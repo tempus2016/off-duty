@@ -705,7 +705,7 @@ class OffDutyPanel extends HTMLElement {
             <span class="unit"><input class="field" type="number" name="minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`)}
           ${opt("dates", "Between two dates, every year", `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01")}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31")}</span>`)}
           ${opt("sun_down", "While the sun is down")}
-          ${opt("entity", "When something else has a state", `<input class="field wide" name="entity_entity" list="all-entities" value="${esc(kind("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off"><datalist id="all-entities">${this._allEntities(id)}</datalist>
+          ${opt("entity", "When another entity is in a certain state", `<input class="field wide" name="entity_entity" list="all-entities" value="${esc(kind("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off"><datalist id="all-entities">${this._allEntities(id)}</datalist>
             <span class="unit">is <input class="field" name="state" list="its-states" value="${esc(kind("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off"></span><datalist id="its-states"></datalist><span class="now"></span>`)}
           ${opt("switch", "When a switch says so", "Off Duty creates a switch for your automations to turn on and off.")}
           ${opt("manual", "Only when set by hand", this._untilFields(`<option value="">${known?.by_hand ? "as it is now" : "not now"}</option>`))}
