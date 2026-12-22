@@ -5,6 +5,9 @@ const esc = (value) =>
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** A mistake in a form, and the field to put right. */
+const mistake = (message, field) => Object.assign(new Error(message), { field });
+
 const byName = (a, b) => a.name.localeCompare(b.name);
 
 // Suggestions shown before "Show all".
@@ -60,53 +63,60 @@ const STYLE = `
 :host { display: block; height: 100%; color: var(--primary-text-color); background: var(--primary-background-color);
   font: 14px/1.45 var(--ha-font-family-body, Roboto, sans-serif);
   --line: var(--divider-color); --muted: var(--secondary-text-color); --chip: var(--secondary-background-color);
-  --accent: var(--primary-color); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --good: var(--success-color, #43a047); }
+  --accent: var(--primary-color); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --good: var(--success-color, #43a047);
+  -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
 button, input, select { font: inherit; color: inherit; }
+/* Controls answer at once, and a long press does not select their text. */
+button, .week label { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: var(--safe-area-inset-top, 0) var(--safe-area-inset-right, 0) 0 var(--safe-area-inset-left, 0); }
 header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
 .bar h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 400; }
-.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .tabs { display: flex; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
 .tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
 .tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
 .scroll { flex: 1; overflow: auto; overscroll-behavior: contain; }
-main { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+.page { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
 .card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 14px 16px 12px; }
 .head h2 { margin: 0; font-size: 16px; font-weight: 500; }
 .sub, small { color: var(--muted); font-size: 13px; }
 .lead { padding: 16px; }
 .lead h2 { margin: 0 0 4px; font-size: 22px; font-weight: 400; text-wrap: balance; }
-.lead p { margin: 0; max-width: 70ch; color: var(--muted); }
+.lead p { margin: 0; max-width: 70ch; color: var(--muted); overflow-wrap: anywhere; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
 .stats.five { grid-template-columns: repeat(5, 1fr); }
-.stat { padding: 12px 16px; border: 0; border-left: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
-.stat:first-child { border-left: 0; }
+.stat { padding: 12px 16px; border: 0; border-inline-start: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
+.stat:first-child { border-inline-start: 0; }
 .stat[disabled] { cursor: default; }
 .stat b { display: block; font-size: 26px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: 13px; }
 .row { display: grid; grid-template-columns: 36px minmax(0, 1.1fr) minmax(0, 1.5fr) 256px; gap: 4px 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); }
 .ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
-.row small { display: block; overflow-wrap: anywhere; }
+.row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .end { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; }
 .chip { padding: 3px 10px; border-radius: 12px; background: var(--chip); font-size: 12px; white-space: nowrap; }
-.chip::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--dot, var(--muted)); }
+.chip::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--dot, var(--muted)); }
 .chip.good { --dot: var(--good); } .chip.warn { --dot: var(--warn); } .chip.bad { --dot: var(--bad); }
 .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .btn.fill { padding: 0 18px; background: var(--accent); color: var(--text-primary-color, #fff); }
 .btn.danger { color: var(--bad); }
 .btn[disabled] { opacity: .5; cursor: default; }
-@media (hover: hover) { .btn:not(.fill):hover, .stat:not([disabled]):hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
+@media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .stat:not([disabled]):hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
+.btn:not(.fill, [disabled]):active, .stat:not([disabled]):active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+.btn.fill:not([disabled]):active { filter: brightness(.88); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .btn.fill:focus-visible { outline-offset: 2px; }
+#title { outline: none; }
 .empty { padding: 0 16px 16px; color: var(--muted); }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 10px 16px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th, td { padding: 10px 16px; border-top: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
 th { color: var(--muted); font-size: 13px; font-weight: 500; }
 td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td:nth-child(3) { overflow-wrap: normal; }
 .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
 .set b { font-weight: 500; }
 .set small { display: block; max-width: 60ch; }
@@ -117,28 +127,34 @@ td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .body .set { padding: 12px 0; }
 .places { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
-.places label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
+.places label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; overflow-wrap: anywhere; }
+.places input { flex: none; }
 .set .end { flex-wrap: nowrap; }
 .field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
 input[type=number].field { width: 84px; }
-.unit { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.unit { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--muted); }
+.unit .field { min-width: 0; }
 .foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
-dialog { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: var(--ha-dialog-border-radius, 24px); background: var(--card-background-color); color: var(--primary-text-color); }
+.foot .sub { min-width: 0; overflow-wrap: anywhere; }
+dialog { inset: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px);
+  width: min(600px, calc(100vw - 24px - var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px))); max-height: calc(100dvh - 24px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)); padding: 0; border: 0; border-radius: var(--ha-dialog-border-radius, 24px); background: var(--card-background-color); color: var(--primary-text-color); }
 dialog[open] { display: flex; }
 dialog::backdrop { background: rgba(0, 0, 0, .5); }
 dialog form { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-dialog h3 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
+dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
 .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
-.body p { margin: 0 0 12px; color: var(--muted); }
+.body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 .acts .gap { flex: 1; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
-.opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-.opt input[type=radio] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
-.opt label { font-weight: 500; }
-.more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; }
+.opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; border-top: 1px solid var(--line); }
+.opt input[type=radio] { grid-area: 1 / 1; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+/* The label lies under the radio button too, so the whole line can be tapped. */
+.opt > label { grid-area: 1 / 1 / 2 / -1; padding: 10px 0; padding-inline-start: 32px; font-weight: 500; }
+.opt .more { padding: 0 0 10px; }
+.more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 .second { padding: 4px 0 14px; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
@@ -148,22 +164,23 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
 .week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
-.error { margin: 0 24px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); }
-.pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
-.pick b { display: block; font-weight: 500; } .pick small { display: block; }
+.error { margin: 0 24px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); overflow-wrap: anywhere; }
+.pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
+.pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
-  main { padding-left: 8px; padding-right: 8px; }
+  .page { padding-left: 8px; padding-right: 8px; }
   .stats, .stats.five { grid-template-columns: 1fr 1fr; } .stat:nth-child(5) { grid-column: 1 / -1; }
-  .stat:nth-child(odd) { border-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .stat:nth-child(odd) { border-inline-start: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
   .row { grid-template-columns: 36px minmax(0, 1fr); }
-  .why, .end { grid-column: 2; } .end { justify-content: flex-start; margin-left: -4px; }
+  .why, .end { grid-column: 2; } .end { justify-content: flex-start; margin-inline-start: -4px; }
   thead { display: none; }
   tr { display: block; padding: 10px 16px; border-top: 1px solid var(--line); }
   td { display: block; padding: 0; border: 0; } td:first-child { color: var(--muted); font-size: 13px; }
   .acts { flex-wrap: wrap; }
 }
+@media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove] { flex: 0 0 100%; } }
 `;
 
 class OffDutyPanel extends HTMLElement {
@@ -203,16 +220,21 @@ class OffDutyPanel extends HTMLElement {
     if (this._unsub) return;
     if (!this._ready) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="app"><header></header><div class="scroll"><main></main></div></div><dialog></dialog>`;
-      this._main = this.shadowRoot.querySelector("main");
+        <div class="app"><header></header><main class="scroll"><div class="page" id="panel" role="tabpanel"></div></main></div><dialog aria-labelledby="title"></dialog>`;
+      this._main = this.shadowRoot.querySelector("#panel");
       this._dialog = this.shadowRoot.querySelector("dialog");
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       this.shadowRoot.addEventListener("submit", (ev) => ev.preventDefault());
       this.shadowRoot.addEventListener("keydown", (ev) => {
+        this._tabKey(ev);
         // Enter in a field saves, as in any form.
         if (ev.key === "Enter" && ev.target.matches?.("input")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
       });
-      this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && this._dialog.close());
+      // A tap next to the dialog closes it, but does not throw away what somebody filled in.
+      this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && this._dialog.close());
+      this._dialog.addEventListener("input", (ev) => (this._edited ||= !ev.target.matches(".search")));
+      this._dialog.addEventListener("close", () => this._opener && !this._opener.isConnected && this._focusAgain(this._opener.dataset));
+      this._main.addEventListener("input", () => (this._unsaved = this._tab === "settings"));
       this._ready = true;
       this._renderHeader();
     }
@@ -287,13 +309,15 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(locale.language || "en", { ...options, ...usesTime, timeZone });
   }
 
-  /** "08:12" today, "21 Dec, 08:12" before that. */
+  /** "08:12" today, "21 Dec, 08:12" before that, with the year when it is another one. */
   _when(iso) {
     const at = new Date(iso);
     const day = this._format({ year: "numeric", month: "numeric", day: "numeric" });
     const time = { hour: "2-digit", minute: "2-digit" };
     const today = day.format(at) === day.format(new Date());
-    return this._format(today ? time : { day: "numeric", month: "short", ...time }).format(at);
+    const year = this._format({ year: "numeric" });
+    const other = year.format(at) === year.format(new Date()) ? {} : { year: "numeric" };
+    return this._format(today ? time : { day: "numeric", month: "short", ...other, ...time }).format(at);
   }
 
   _monthDay(text) {
@@ -386,14 +410,39 @@ class OffDutyPanel extends HTMLElement {
     const header = this.shadowRoot.querySelector("header");
     header.innerHTML = `
       <div class="bar">
-        ${this._narrow ? `<button class="menu" data-do="menu" aria-label="Open the sidebar"><ha-icon icon="mdi:menu"></ha-icon></button>` : ""}
+        ${this._narrow ? `<button class="menu" data-do="menu" aria-label="Open the sidebar"><ha-icon aria-hidden="true" icon="mdi:menu"></ha-icon></button>` : ""}
         <h1>Off Duty</h1>
       </div>
-      <div class="tabs" role="tablist">
+      <div class="tabs" role="tablist" aria-label="Off Duty">
         ${Object.entries(TABS)
-          .map(([key, label]) => `<button class="tab" role="tab" data-do="tab" data-tab="${key}" aria-selected="${key === this._tab}">${label}</button>`)
+          .map(([key, label]) => `<button class="tab" role="tab" id="tab-${key}" aria-controls="panel" data-do="tab" data-tab="${key}" aria-selected="${key === this._tab}" tabindex="${key === this._tab ? 0 : -1}">${label}</button>`)
           .join("")}
       </div>`;
+    this._main.setAttribute("aria-labelledby", `tab-${this._tab}`);
+  }
+
+  _showTab(tab) {
+    this._tab = tab;
+    this._unsaved = false;
+    for (const el of this.shadowRoot.querySelectorAll(".tab")) {
+      el.setAttribute("aria-selected", String(el.dataset.tab === tab));
+      el.tabIndex = el.dataset.tab === tab ? 0 : -1;
+    }
+    this._main.setAttribute("aria-labelledby", `tab-${tab}`);
+    this._render();
+    this.shadowRoot.querySelector(".scroll").scrollTop = 0;
+    if (tab === "log") this._loadLog();
+  }
+
+  /** Arrow keys, Home and End move the focus along the tabs; Enter or Space opens one. */
+  _tabKey(ev) {
+    const tabs = [...this.shadowRoot.querySelectorAll(".tab")];
+    const at = tabs.indexOf(ev.target);
+    const step = getComputedStyle(this).direction === "rtl" ? -1 : 1;
+    const to = { ArrowRight: at + step, ArrowLeft: at - step, Home: 0, End: tabs.length - 1 }[ev.key];
+    if (at < 0 || to === undefined) return;
+    ev.preventDefault();
+    tabs[(to + tabs.length) % tabs.length].focus();
   }
 
   _render() {
@@ -405,10 +454,14 @@ class OffDutyPanel extends HTMLElement {
       : !this._data
         ? `<div class="card"><div class="lead"><p>Loading…</p></div></div>`
         : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
-    if (active?.do) {
-      const id = active.id ? `[data-id="${CSS.escape(active.id)}"]` : "";
-      this._main.querySelector(`[data-do="${active.do}"]${id}`)?.focus({ preventScroll: true });
-    }
+    this._focusAgain(active);
+  }
+
+  /** Focus the button that took the place of one that was drawn again. */
+  _focusAgain(data) {
+    if (!data?.do) return;
+    const id = data.id ? `[data-id="${CSS.escape(data.id)}"]` : "";
+    this._main.querySelector(`[data-do="${data.do}"]${id}`)?.focus({ preventScroll: true });
   }
 
   _overview() {
@@ -467,7 +520,7 @@ class OffDutyPanel extends HTMLElement {
     const all = this._data.devices.filter((d) => d.rule.rule !== "must_stay_on").sort(byName);
     const picked = new Set(devices.length ? devices : chosen || all.map((d) => d.id));
     const tomorrow = this._tomorrow();
-    this._open(`<h3>Holiday mode</h3>
+    this._open(`<h2 id="title" tabindex="-1">Holiday mode</h2>
       <div class="body"><p>These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.</p>
         <div class="holiday">${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
         <div class="set"><div><label for="last"><b>Last day away</b></label><small>Leave empty to end it yourself.</small></div>
@@ -479,8 +532,8 @@ class OffDutyPanel extends HTMLElement {
   _readHoliday() {
     const ids = [...this._dialog.querySelectorAll("[name=away]:checked")].map((box) => box.value);
     const last = this._dialog.querySelector("[name=last]");
-    if (!ids.length) throw new Error("Choose at least one device.");
-    if (!last.checkValidity()) throw new Error("Choose today or a later day.");
+    if (!ids.length) throw mistake("Choose at least one device.", this._dialog.querySelector("[name=away]"));
+    if (!last.checkValidity()) throw mistake("Choose today or a later day.", last);
     return { device_id: ids, ...(last.value ? { until: last.value } : {}) };
   }
 
@@ -526,7 +579,7 @@ class OffDutyPanel extends HTMLElement {
 
   _row(device, why, detail, end, edit = true) {
     return `<div class="row">
-      <div class="ico"><ha-icon icon="${this._icon(device.id)}"></ha-icon></div>
+      <div class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></div>
       <div><b>${esc(device.name)}</b><small>${esc(this._where(device))}</small></div>
       <div class="why"><b>${esc(why)}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(detail)}</small></div>
       <div class="end">${end}${edit ? `<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="Edit ${esc(device.name)}">Edit</button>` : ""}</div>
@@ -606,18 +659,18 @@ class OffDutyPanel extends HTMLElement {
     return `<form class="card" data-form="settings">
       <div class="head"><h2>Defaults</h2></div>
       <div class="set"><div><label for="boot"><b>Boot delay</b></label><small>How long to wait after a device should be back before setting up its integration. A device can have its own.</small></div>
-        <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" min="0" max="900" step="1" required value="${boot_delay}"> s</span></div>
+        <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" required value="${boot_delay}"> s</span></div>
       <div class="set"><div><label for="missing"><b>Must stay on: alert after</b></label><small>How long a device may be unavailable before Off Duty raises a Repairs issue.</small></div>
-        <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" min="1" max="1440" step="any" required value="${missing_minutes}"> min</span></div>
+        <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" inputmode="decimal" min="1" max="1440" step="any" required value="${missing_minutes}"> min</span></div>
       <div class="set"><div><label for="notback"><b>Did not come back: alert after</b></label><small>How long a device may stay unavailable after its integration is set up again. 0 turns this alert off.</small></div>
-        <span class="unit"><input class="field" id="notback" name="not_back_minutes" type="number" min="0" max="1440" step="any" required value="${not_back_minutes}"> min</span></div>
+        <span class="unit"><input class="field" id="notback" name="not_back_minutes" type="number" inputmode="decimal" min="0" max="1440" step="any" required value="${not_back_minutes}"> min</span></div>
       <div class="set wide"><div><b>Send alerts to</b><small>On top of the Repairs issue. You also get a message when the device is back.</small></div>
         <div class="places">${places.map((t) => `<label><input type="checkbox" name="notify" value="${esc(t.id)}" ${notify.includes(t.id) ? "checked" : ""}> ${esc(t.name)}</label>`).join("")}
           <button class="btn" type="button" data-do="test-notify">Send a test</button></div></div>
       <div class="set"><div><label for="repeat"><b>Repeat an alert every</b></label><small>Until the device is back, or you ignore the issue in Repairs. 0 sends it once.</small></div>
-        <span class="unit"><input class="field" id="repeat" name="notify_repeat" type="number" min="0" max="168" step="any" required value="${notify_repeat}"> h</span></div>
-      <div class="set"><div><label for="suggest"><b>Suggest devices</b></label><small>Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.</small></div>
-        <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></div>
+        <span class="unit"><input class="field" id="repeat" name="notify_repeat" type="number" inputmode="decimal" min="0" max="168" step="any" required value="${notify_repeat}"> h</span></div>
+      <label class="set" for="suggest"><span><b>Suggest devices</b><small>Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.</small></span>
+        <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>
       <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">Save</button></div>
     </form>
     ${this._history()}
@@ -661,20 +714,39 @@ class OffDutyPanel extends HTMLElement {
   /* ---------------------------------------------------------------- dialogs */
 
   _open(html) {
+    if (!this._dialog.open) this._opener = this.shadowRoot.activeElement;
+    this._edited = false;
     this._dialog.innerHTML = `<form>${html}</form>`;
     if (!this._dialog.open) this._dialog.showModal();
+    // Not the first field: that would put the focus on a rule that is not the chosen one.
+    this._dialog.querySelector("#title").focus();
   }
 
   _fail(err) {
     this._dialog.querySelector(".error")?.remove();
     this._dialog.querySelector(".acts").insertAdjacentHTML("beforebegin", `<div class="error" role="alert">${esc(err.message || err)}</div>`);
+    err.field?.focus();
   }
 
   _confirmWake(device) {
-    this._open(`<h3>Wake ${esc(device.name)} now?</h3>
+    this._open(`<h2 id="title" tabindex="-1">Wake ${esc(device.name)} now?</h2>
       <div class="body"><p>${device.unloaded ? "Its integration is set up straight away." : "It is no longer marked off duty."} If the device is still off, it may show as failed until its rule next changes.</p></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
         <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">Wake now</button></div>`);
+  }
+
+  _confirmRemove(id, name) {
+    this._open(`<h2 id="title" tabindex="-1">Stop watching ${esc(name)}?</h2>
+      <div class="body"><p>Its rule is deleted. Off Duty no longer unloads its integration or alerts you about it.</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
+        <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">Stop watching</button></div>`);
+  }
+
+  _confirmLeave(tab) {
+    this._open(`<h2 id="title" tabindex="-1">Leave without saving?</h2>
+      <div class="body"><p>Your changes in Settings are not saved yet.</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn danger" type="button" data-do="leave" data-tab="${tab}">Discard changes</button>
+        <button class="btn fill" type="button" data-do="close">Keep editing</button></div>`);
   }
 
   _tomorrow() {
@@ -693,7 +765,7 @@ class OffDutyPanel extends HTMLElement {
     if (choice === "seen") return { until_seen: true };
     if (choice === "date") {
       const until = this._dialog.querySelector("[name=date]").value;
-      if (!until) throw new Error("Choose the last day it is off duty.");
+      if (!until) throw mistake("Choose the last day it is off duty.", this._dialog.querySelector("[name=date]"));
       return { until };
     }
     return {};
@@ -707,7 +779,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _askSet(device) {
-    this._open(`<h3>Set ${esc(device.name)} off duty</h3>
+    this._open(`<h2 id="title" tabindex="-1">Set ${esc(device.name)} off duty</h2>
       <div class="body"><p>This goes on top of its rule. Choose “until it is seen again” when you don't know when it comes back: its integration then stays loaded, because that is how Off Duty sees it.</p>
         <div class="more">${this._untilFields("")}</div></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
@@ -721,8 +793,8 @@ class OffDutyPanel extends HTMLElement {
       .filter((d) => !watched.has(d.id) && d.entry_type !== "service" && !d.disabled_by)
       .map((d) => ({ id: d.id, name: d.name_by_user || d.name || "Unnamed device", sub: [this._area(d.id), d.manufacturer, d.model].filter(Boolean).join(" · ") }))
       .sort(byName);
-    this._open(`<h3>Add a device</h3>
-      <div class="body"><input class="field search" type="search" placeholder="Search by name, room or model" aria-label="Search devices" autocomplete="off"><div class="list"></div></div>
+    this._open(`<h2 id="title" tabindex="-1">Add a device</h2>
+      <div class="body"><input class="field search" type="search" name="search" placeholder="Search by name, room or model…" aria-label="Search devices" autocomplete="off" autocorrect="off" spellcheck="false"><div class="list"></div></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button></div>`);
     const search = this._dialog.querySelector(".search");
     search.addEventListener("input", () => this._listDevices(search.value));
@@ -736,7 +808,7 @@ class OffDutyPanel extends HTMLElement {
     const shown = found.slice(0, 60);
     this._dialog.querySelector(".list").innerHTML =
       shown
-        .map((d) => `<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
+        .map((d) => `<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
         .join("") +
       (found.length > shown.length ? `<p>${found.length - shown.length} more. Type to narrow the list.</p>` : "") +
       (found.length ? "" : `<p>${query ? "No device matches." : "Every device is watched already."}</p>`);
@@ -792,16 +864,16 @@ class OffDutyPanel extends HTMLElement {
     const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._entityOptions(id, is(name) ? rule.entity : "", accept)}</select>`;
     return {
       plug_off: pick("plug_off", isSwitch, "Plug"),
-      plug_power: `<span class="unit"><input class="field" type="number" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
-        <span class="unit"><input class="field" type="number" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`,
+      plug_power: `<span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
+        <span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`,
       times: `<span class="unit">from <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="From"></span>
         <span class="unit">to <input class="field" type="time" name="${prefix}end_time" required value="${is("times") ? esc(rule.end) : "07:00"}" aria-label="To"></span>
         <span class="week" role="group" aria-label="Days it starts on">${WEEKDAYS.map((day) => `<label><input type="checkbox" name="${prefix}days" value="${day}" ${!is("times") || !rule.days || rule.days.includes(day) ? "checked" : ""}><span>${esc(this._weekday(day))}</span></label>`).join("")}</span>
         <small>The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.</small>`,
       dates: `<span class="unit">from ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">to ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: "",
-      entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off">
-        <span class="unit">is <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
+      entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="Search for an entity…" aria-label="Entity" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <span class="unit">is <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
     };
   }
 
@@ -837,7 +909,7 @@ class OffDutyPanel extends HTMLElement {
     const [month, day] = value.split("-").map(Number);
     const language = this._hass.locale?.language || "en";
     const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(language, { month: "short", timeZone: "UTC" }).format(Date.UTC(2024, i, 1)));
-    return `<input class="field" type="number" name="${prefix}${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? "From" : "To"} day">
+    return `<input class="field" type="number" inputmode="numeric" name="${prefix}${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? "From" : "To"} day">
       <select class="field" name="${prefix}${name}_month" aria-label="${name === "start" ? "From" : "To"} month">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
   }
 
@@ -846,7 +918,7 @@ class OffDutyPanel extends HTMLElement {
     try {
       info = await this._hass.callWS({ type: "off_duty/device", device_id: id });
     } catch (err) {
-      this._open(`<h3>Can't open this device</h3><div class="body"><p>${esc(err.message)}</p></div>
+      this._open(`<h2 id="title" tabindex="-1">Can't open this device</h2><div class="body"><p>${esc(err.message)}</p></div>
         <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">Close</button></div>`);
       return;
     }
@@ -869,7 +941,7 @@ class OffDutyPanel extends HTMLElement {
     const second = rule.second || { rule: "dates", start: "11-01", end: "03-31" };
     const secondFields = this._conditionFields(id, second, "second_");
 
-    this._open(`<h3>${esc(name)}</h3>
+    this._open(`<h2 id="title" tabindex="-1">${esc(name)}</h2>
       <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}<p>${esc(about)}</p>
         <fieldset><legend>Off duty when</legend>
           ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, label, fields[value])).join("")}
@@ -888,9 +960,9 @@ class OffDutyPanel extends HTMLElement {
           ${opt("must_stay_on", "Must stay on", this._stayOnFields(id, rule))}
         </fieldset>
         <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>Boot delay</b></label><small>Leave empty for the default, ${this._data.boot_delay} s</small></div>
-          <span class="unit"><input class="field" id="own" name="boot_delay" type="number" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> s</span></div>
+          <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> s</span></div>
       </div>
-      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">Stop watching</button>` : ""}
+      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(name)}">Stop watching</button>` : ""}
         <span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
         <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">Save</button></div>`);
     this._bindUntil();
@@ -922,23 +994,24 @@ class OffDutyPanel extends HTMLElement {
 
   _readNumber(name, label) {
     const el = this._dialog.querySelector(`[name=${name}]`);
-    if (el.value === "" || !el.checkValidity()) throw new Error(`${label} must be between ${el.min} and ${el.max}.`);
+    if (el.value === "" || !el.checkValidity()) throw mistake(`${label} must be between ${el.min} and ${el.max}.`, el);
     return Number(el.value);
   }
 
   _readCondition(kind, prefix) {
-    const value = (name) => this._dialog.querySelector(`[name=${prefix}${name}]`).value.trim();
+    const field = (name) => this._dialog.querySelector(`[name=${prefix}${name}]`);
+    const value = (name) => field(name).value.trim();
     const number = (name, label) => this._readNumber(`${prefix}${name}`, label);
     const rule = { rule: kind };
     if (kind === "plug_off" || kind === "plug_power") {
       rule.entity = value(`${kind}_entity`);
-      if (!rule.entity) throw new Error(kind === "plug_off" ? "Choose the plug that powers this device." : "Choose the sensor that measures its power.");
+      if (!rule.entity) throw mistake(kind === "plug_off" ? "Choose the plug that powers this device." : "Choose the sensor that measures its power.", field(`${kind}_entity`));
     }
     if (kind === "entity") {
       rule.entity = value("entity_entity");
       rule.state = value("state");
-      if (!this._hass.states[rule.entity]) throw new Error("Choose an entity from the list.");
-      if (!rule.state) throw new Error("Enter the state that means off duty.");
+      if (!this._hass.states[rule.entity]) throw mistake("Choose an entity from the list.", field("entity_entity"));
+      if (!rule.state) throw mistake("Enter the state that means off duty.", field("state"));
     }
     if (kind === "plug_power") {
       rule.watts = number("watts", "Watts");
@@ -947,16 +1020,16 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "times") {
       rule.start = value("start_time");
       rule.end = value("end_time");
-      if (!rule.start || !rule.end) throw new Error("Enter both times.");
+      if (!rule.start || !rule.end) throw mistake("Enter both times.", field(rule.start ? "end_time" : "start_time"));
       const days = [...this._dialog.querySelectorAll(`[name=${prefix}days]:checked`)].map((el) => el.value);
-      if (!days.length) throw new Error("Choose at least one day.");
+      if (!days.length) throw mistake("Choose at least one day.", field("days"));
       if (days.length < 7) rule.days = days;
     }
     if (kind === "dates") {
       for (const end of ["start", "end"]) {
         const day = number(`${end}_day`, "The day");
         const month = Number(value(`${end}_month`));
-        if (new Date(Date.UTC(2024, month - 1, day)).getUTCMonth() !== month - 1) throw new Error("That month does not have so many days.");
+        if (new Date(Date.UTC(2024, month - 1, day)).getUTCMonth() !== month - 1) throw mistake("That month does not have so many days.", field(`${end}_day`));
         rule[end] = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       }
     }
@@ -996,11 +1069,14 @@ class OffDutyPanel extends HTMLElement {
         this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
         return;
       case "tab":
-        this._tab = el.dataset.tab;
-        this.shadowRoot.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === this._tab)));
-        this._render();
-        this.shadowRoot.querySelector(".scroll").scrollTop = 0;
-        if (this._tab === "log") this._loadLog();
+        if (this._unsaved && el.dataset.tab !== this._tab) this._confirmLeave(el.dataset.tab);
+        else this._showTab(el.dataset.tab);
+        return;
+      case "leave":
+        this._opener = null;
+        this._dialog.close();
+        this._showTab(el.dataset.tab);
+        this.shadowRoot.querySelector(`#tab-${el.dataset.tab}`).focus();
         return;
       case "retry":
         this._error = "";
@@ -1067,6 +1143,9 @@ class OffDutyPanel extends HTMLElement {
       case "save":
         await this._run(el, () => send("rule/set", { device_id: id, ...this._readRule() }));
         return;
+      case "ask-remove":
+        this._confirmRemove(id, el.dataset.name);
+        return;
       case "remove":
         await this._run(el, () => send("rule/remove", { device_id: id }));
         return;
@@ -1127,6 +1206,7 @@ class OffDutyPanel extends HTMLElement {
         suggestions: form.suggestions.checked,
       });
       status.textContent = "Saved";
+      this._unsaved = false;
     } catch (err) {
       status.textContent = `Not saved: ${err.message}`;
     }
