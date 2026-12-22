@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from .const import (
+    CONF_JOIN,
+    CONF_SECOND,
+    JOIN_AND,
     RULE_DATES,
     RULE_ENTITY,
     RULE_MANUAL,
@@ -78,6 +81,22 @@ def power_low(value: float | None, watts: float, minutes: float, track: PowerTra
     if track.below_since is None:
         track.below_since = now
     return now - track.below_since >= timedelta(minutes=minutes)
+
+
+def conditions(rule: dict) -> list[dict]:
+    """The rule's own condition, and the second one when it has one."""
+    second = rule.get(CONF_SECOND)
+    return [rule, second] if second else [rule]
+
+
+def combine(rule: dict, answers: list[tuple[bool, str]]) -> tuple[bool, str]:
+    """One answer from the answers of the rule's conditions."""
+    if len(answers) > 1 and rule.get(CONF_JOIN) == JOIN_AND:
+        if not all(off for off, _ in answers):
+            return False, ""
+        first, second = (reason for _, reason in answers)
+        return True, f"{first} and {second[:1].lower()}{second[1:]}"
+    return next((answer for answer in answers if answer[0]), (False, ""))
 
 
 def rule_says_off(

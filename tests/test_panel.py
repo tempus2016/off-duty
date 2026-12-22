@@ -94,6 +94,10 @@ async def test_subscription_follows_a_rule_saved_in_the_panel(hass: HomeAssistan
         {"rule": "dates", "start": "02-30", "end": "03-31"},
         {"rule": "sun_down", "boot_delay": 9999},
         {"rule": "whenever"},
+        {"rule": "sun_down", "second": {"rule": "dates", "start": "11-01", "end": "03-31"}},
+        {"rule": "sun_down", "join": "xor", "second": {"rule": "dates", "start": "11-01", "end": "03-31"}},
+        {"rule": "sun_down", "join": "or", "second": {"rule": "manual"}},
+        {"rule": "must_stay_on", "join": "or", "second": {"rule": "sun_down"}},
         {"rule": "entity", "entity": "input_boolean.guest"},
         {"rule": "entity", "entity": "input_boolean.guest", "state": " "},
         {"rule": "entity", "entity": "input_boolean.guest", "state": "Unavailable"},
@@ -232,3 +236,16 @@ async def test_a_rule_cannot_wait_for_off_duty_itself(hass: HomeAssistant, hass_
     result = await _call(await hass_ws_client(hass), "rule/set", device_id=dev, rule=rule)
     assert result["error"]["code"] == "off_duty_entity"
     assert od.options["devices"] == {dev: {"rule": "manual"}}
+
+
+async def test_the_second_condition_is_checked_too(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv"])
+    od = await add_off_duty(hass, {})
+    client, dev = await hass_ws_client(hass), device_id(hass, "lounge_tv")
+    own = {"rule": "entity", "entity": "sensor.lounge_tv", "state": "42"}
+    result = await _call(client, "rule/set", device_id=dev, rule={"rule": "sun_down", "join": "or", "second": own})
+    assert result["error"]["code"] == "own_entity"
+    rule = {"rule": "sun_down", "join": "or", "second": {**own, "entity": "sensor.other"}}
+    assert (await _call(client, "rule/set", device_id=dev, rule=rule))["success"]
+    assert od.options["devices"] == {dev: rule}

@@ -10,6 +10,8 @@ from custom_components.off_duty.rules import (
     PowerTrack,
     all_unavailable,
     any_seen,
+    combine,
+    conditions,
     in_date_range,
     parse_month_day,
     power_low,
@@ -83,3 +85,18 @@ def test_seen_and_unavailable() -> None:
     assert not all_unavailable([])
     assert any_seen(["unavailable", "12"])
     assert not any_seen(["unavailable", "unknown"])
+
+
+def test_two_conditions() -> None:
+    dates = {"rule": "dates", "start": "11-01", "end": "03-31"}
+    either = {"rule": "plug_off", "entity": "switch.p", "join": "or", "second": dates}
+    both = {**either, "join": "and"}
+    assert conditions(either) == [either, dates]
+    assert conditions(dates) == [dates]
+    plug, season, no = (True, "Its plug is off (switch.p)"), (True, "Between 11-01 and 03-31"), (False, "")
+    assert combine(either, [no, no]) == no
+    assert combine(either, [no, season]) == season
+    assert combine(either, [plug, season]) == plug
+    assert combine(both, [plug, no]) == no
+    assert combine(both, [plug, season]) == (True, "Its plug is off (switch.p) and between 11-01 and 03-31")
+    assert combine(dates, [season]) == season

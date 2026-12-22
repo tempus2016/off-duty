@@ -12,6 +12,15 @@ const FEW = 5;
 
 const TABS = { overview: "Overview", log: "Log", settings: "Settings" };
 
+// What a rule can look at. The second condition offers the same.
+const CONDITIONS = {
+  plug_off: "Its plug is off",
+  plug_power: "Its plug draws less than",
+  dates: "Between two dates, every year",
+  sun_down: "While the sun is down",
+  entity: "When another entity is in a certain state",
+};
+
 const ACTIONS = {
   off_duty: "Off duty",
   on_duty: "Back on duty",
@@ -113,6 +122,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt input[type=radio] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
 .opt label { font-weight: 500; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; }
+[hidden] { display: none !important; }
+.second { padding: 4px 0 14px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
 .error { margin: 0 24px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
@@ -275,6 +286,14 @@ class OffDutyPanel extends HTMLElement {
 
   /** The rule in a few words, and what it looks at. */
   _rule(rule) {
+    const [why, detail] = this._condition(rule);
+    if (!rule.second) return [why, detail];
+    const [also, more] = this._condition(rule.second);
+    const text = rule.second.rule === "entity" ? also : also[0].toLowerCase() + also.slice(1);
+    return [`${why} ${rule.join} ${text}`, [detail, more].filter(Boolean).join(" · ")];
+  }
+
+  _condition(rule) {
     switch (rule.rule) {
       case "plug_off":
         return ["Its plug is off", this._entityName(rule.entity)];
@@ -299,7 +318,7 @@ class OffDutyPanel extends HTMLElement {
   _reason(text) {
     return text
       .replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id))
-      .replace(/^Between (\d\d-\d\d) and (\d\d-\d\d)$/, (_, a, b) => `Between ${this._monthDay(a)} and ${this._monthDay(b)}`)
+      .replace(/\b(between) (\d\d-\d\d) and (\d\d-\d\d)/gi, (_, word, a, b) => `${word} ${this._monthDay(a)} and ${this._monthDay(b)}`)
       .replace(/\d{4}-\d\d-\d\d/, (day) => this._date(day));
   }
 
@@ -647,27 +666,57 @@ class OffDutyPanel extends HTMLElement {
       .join("");
   }
 
+  /** The fields each kind of condition needs. The second condition has its own set, with a prefix. */
+  _conditionFields(id, rule, prefix) {
+    const is = (name) => rule.rule === name;
+    const onOff = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
+    const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
+    const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._entityOptions(id, is(name) ? rule.entity : "", accept)}</select>`;
+    return {
+      plug_off: pick("plug_off", onOff, "Plug"),
+      plug_power: `<span class="unit"><input class="field" type="number" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
+        <span class="unit"><input class="field" type="number" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`,
+      dates: `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01", prefix)}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31", prefix)}</span>`,
+      sun_down: "",
+      entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off">
+        <span class="unit">is <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
+    };
+  }
+
+  /** Show only the fields of the second condition that was chosen. */
+  _bindSecond() {
+    const join = this._dialog.querySelector("[name=join]");
+    const kind = this._dialog.querySelector("[name=second_rule]");
+    const show = () => {
+      kind.hidden = !join.value;
+      for (const fields of this._dialog.querySelectorAll("[data-second]")) fields.hidden = !join.value || fields.dataset.second !== kind.value;
+    };
+    join.addEventListener("change", show);
+    kind.addEventListener("change", show);
+    show();
+  }
+
   /** Offer the states an entity can have, and show the one it has now. */
-  _bindEntity() {
-    const entity = this._dialog.querySelector("[name=entity_entity]");
+  _bindEntity(prefix) {
+    const entity = this._dialog.querySelector(`[name=${prefix}entity_entity]`);
     const show = () => {
       const state = this._hass.states[entity.value.trim()];
       const domain = entity.value.split(".")[0];
       const known = { person: ["home", "not_home"], device_tracker: ["home", "not_home"] }[domain] || ["on", "off"];
       const states = state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
-      this._dialog.querySelector("#its-states").innerHTML = states.map((s) => `<option value="${esc(s)}"></option>`).join("");
-      this._dialog.querySelector(".now").textContent = state ? `${this._entityName(state.entity_id)} is ${state.state} now` : "";
+      this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.map((s) => `<option value="${esc(s)}"></option>`).join("");
+      this._dialog.querySelector(`#${prefix}now`).textContent = state ? `${this._entityName(state.entity_id)} is ${state.state} now` : "";
     };
     entity.addEventListener("input", show);
     show();
   }
 
-  _monthDayFields(name, value) {
+  _monthDayFields(name, value, prefix = "") {
     const [month, day] = value.split("-").map(Number);
     const language = this._hass.locale?.language || "en";
     const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(language, { month: "short", timeZone: "UTC" }).format(Date.UTC(2024, i, 1)));
-    return `<input class="field" type="number" name="${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? "From" : "To"} day">
-      <select class="field" name="${name}_month" aria-label="${name === "start" ? "From" : "To"} month">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
+    return `<input class="field" type="number" name="${prefix}${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? "From" : "To"} day">
+      <select class="field" name="${prefix}${name}_month" aria-label="${name === "start" ? "From" : "To"} month">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
   }
 
   async _edit(id) {
@@ -692,23 +741,24 @@ class OffDutyPanel extends HTMLElement {
         : `${info.integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.`;
     const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${rule.rule === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
-    const kind = (name) => rule.rule === name;
-    const onOff = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
-    const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
-    const pick = (kind, accept, label) => `<select class="field wide" name="${kind}_entity" aria-label="${label}">${this._entityOptions(id, rule.rule === kind ? rule.entity : "", accept)}</select>`;
+    const fields = this._conditionFields(id, rule, "");
+    const second = rule.second || { rule: "dates" };
+    const secondFields = this._conditionFields(id, second, "second_");
 
     this._open(`<h3>${esc(name)}</h3>
       <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}<p>${esc(about)}</p>
         <fieldset><legend>Off duty when</legend>
-          ${opt("plug_off", "Its plug is off", pick("plug_off", onOff, "Plug"))}
-          ${opt("plug_power", "Its plug draws less than", `<span class="unit"><input class="field" type="number" name="watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
-            <span class="unit"><input class="field" type="number" name="minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`)}
-          ${opt("dates", "Between two dates, every year", `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01")}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31")}</span>`)}
-          ${opt("sun_down", "While the sun is down")}
-          ${opt("entity", "When another entity is in a certain state", `<input class="field wide" name="entity_entity" list="all-entities" value="${esc(kind("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off"><datalist id="all-entities">${this._allEntities(id)}</datalist>
-            <span class="unit">is <input class="field" name="state" list="its-states" value="${esc(kind("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off"></span><datalist id="its-states"></datalist><span class="now"></span>`)}
+          ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, label, fields[value])).join("")}
+          <datalist id="all-entities">${this._allEntities(id)}</datalist>
           ${opt("switch", "When a switch says so", "Off Duty creates a switch for your automations to turn on and off.")}
           ${opt("manual", "Only when set by hand", this._untilFields(`<option value="">${known?.by_hand ? "as it is now" : "not now"}</option>`))}
+        </fieldset>
+        <fieldset class="second"><legend>Second condition</legend>
+          <div class="more"><select class="field" name="join" aria-label="Second condition">
+              ${[["", "None"], ["or", "Or also"], ["and", "And only"]].map(([value, label]) => `<option value="${value}" ${(rule.join || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select>
+            <select class="field" name="second_rule" aria-label="What the second condition looks at">
+              ${Object.entries(CONDITIONS).map(([value, label]) => `<option value="${value}" ${second.rule === value ? "selected" : ""}>${label.toLowerCase()}</option>`).join("")}</select></div>
+          ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
         </fieldset>
         <fieldset><legend>Or the other way round</legend>
           ${opt("must_stay_on", "Must stay on", "Never off duty. Raises a Repairs issue when it goes missing.")}
@@ -720,10 +770,14 @@ class OffDutyPanel extends HTMLElement {
         <span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
         <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">Save</button></div>`);
     this._bindUntil();
-    this._bindEntity();
+    this._bindEntity("");
+    this._bindEntity("second_");
+    this._bindSecond();
     const boot = this._dialog.querySelector("[data-boot]");
     const update = () => {
-      boot.hidden = this._dialog.querySelector("[name=rule]:checked").value === "must_stay_on";
+      const chosen = this._dialog.querySelector("[name=rule]:checked").value;
+      this._dialog.querySelector(".second").hidden = chosen === "manual" || chosen === "must_stay_on";
+      boot.hidden = chosen === "must_stay_on";
       boot.style.display = boot.hidden ? "none" : "";
     };
     for (const more of this._dialog.querySelectorAll(".opt .more")) {
@@ -738,22 +792,23 @@ class OffDutyPanel extends HTMLElement {
     this._dialog.querySelector(".body").scrollTop = 0;
   }
 
-  _readRule() {
-    const field = (name) => this._dialog.querySelector(`[name=${name}]`);
-    const number = (name, label) => {
-      const el = field(name);
-      if (el.value === "" || !el.checkValidity()) throw new Error(`${label} must be between ${el.min} and ${el.max}.`);
-      return Number(el.value);
-    };
-    const kind = this._dialog.querySelector("[name=rule]:checked").value;
+  _readNumber(name, label) {
+    const el = this._dialog.querySelector(`[name=${name}]`);
+    if (el.value === "" || !el.checkValidity()) throw new Error(`${label} must be between ${el.min} and ${el.max}.`);
+    return Number(el.value);
+  }
+
+  _readCondition(kind, prefix) {
+    const value = (name) => this._dialog.querySelector(`[name=${prefix}${name}]`).value.trim();
+    const number = (name, label) => this._readNumber(`${prefix}${name}`, label);
     const rule = { rule: kind };
     if (kind === "plug_off" || kind === "plug_power") {
-      rule.entity = field(`${kind}_entity`).value;
+      rule.entity = value(`${kind}_entity`);
       if (!rule.entity) throw new Error(kind === "plug_off" ? "Choose the plug that powers this device." : "Choose the sensor that measures its power.");
     }
     if (kind === "entity") {
-      rule.entity = field("entity_entity").value.trim();
-      rule.state = field("state").value.trim();
+      rule.entity = value("entity_entity");
+      rule.state = value("state");
       if (!this._hass.states[rule.entity]) throw new Error("Choose an entity from the list.");
       if (!rule.state) throw new Error("Enter the state that means off duty.");
     }
@@ -764,12 +819,23 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "dates") {
       for (const end of ["start", "end"]) {
         const day = number(`${end}_day`, "The day");
-        const month = Number(field(`${end}_month`).value);
+        const month = Number(value(`${end}_month`));
         if (new Date(Date.UTC(2024, month - 1, day)).getUTCMonth() !== month - 1) throw new Error("That month does not have so many days.");
         rule[end] = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       }
     }
-    if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = number("boot_delay", "The boot delay");
+    return rule;
+  }
+
+  _readRule() {
+    const field = (name) => this._dialog.querySelector(`[name=${name}]`);
+    const kind = this._dialog.querySelector("[name=rule]:checked").value;
+    const rule = this._readCondition(kind, "");
+    if (kind !== "manual" && kind !== "must_stay_on" && field("join").value) {
+      rule.join = field("join").value;
+      rule.second = this._readCondition(field("second_rule").value, "second_");
+    }
+    if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", "The boot delay");
     const message = { rule };
     if (kind === "manual" && field("until").value) message.set = this._readUntil();
     return message;
