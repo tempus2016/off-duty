@@ -19,6 +19,7 @@ STORAGE_KEY: Final = DOMAIN
 CONF_DEVICES: Final = "devices"
 CONF_BOOT_DELAY: Final = "boot_delay"
 CONF_MISSING_MINUTES: Final = "missing_minutes"
+CONF_SUGGESTIONS: Final = "suggestions"
 
 # Per-device rule keys
 CONF_RULE: Final = "rule"
@@ -55,6 +56,9 @@ DEFAULT_MINUTES: Final = 2
 TICK_SECONDS: Final = 15
 
 LOG_SIZE: Final = 200
+
+# A device with this label (named "Off Duty") is suggested whatever its history says.
+SUGGESTION_LABEL: Final = DOMAIN
 
 # Integrations Off Duty never unloads, whatever the rule.
 NEVER_UNLOAD: Final = frozenset(

@@ -197,3 +197,9 @@ async def test_a_boot_delay_of_zero_is_kept(hass: HomeAssistant, freezer: Frozen
     freezer.tick(timedelta(seconds=1))
     await evaluate(hass, od)
     assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_no_history_without_the_recorder(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    await add_off_duty(hass, {})
+    result = await _call(await hass_ws_client(hass), "suggestions/scan")
+    assert result["error"]["code"] == "no_recorder"

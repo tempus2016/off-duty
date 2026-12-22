@@ -7,6 +7,9 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const byName = (a, b) => a.name.localeCompare(b.name);
 
+// Suggestions shown before "Show all".
+const FEW = 5;
+
 const TABS = { overview: "Overview", log: "Log", settings: "Settings" };
 
 const ACTIONS = {
@@ -59,6 +62,7 @@ main { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--sa
 .lead h2 { margin: 0 0 4px; font-size: 22px; font-weight: 400; text-wrap: balance; }
 .lead p { margin: 0; max-width: 70ch; color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.stats.five { grid-template-columns: repeat(5, 1fr); }
 .stat { padding: 12px 16px; border: 0; border-left: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
 .stat:first-child { border-left: 0; }
 .stat[disabled] { cursor: default; }
@@ -87,6 +91,8 @@ td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
 .set b { font-weight: 500; }
 .set small { display: block; max-width: 60ch; }
+.set input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.set .end { flex-wrap: nowrap; }
 .field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
 input[type=number].field { width: 84px; }
@@ -115,7 +121,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (pointer: coarse) { .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   main { padding-left: 8px; padding-right: 8px; }
-  .stats { grid-template-columns: 1fr 1fr; }
+  .stats, .stats.five { grid-template-columns: 1fr 1fr; } .stat:nth-child(5) { grid-column: 1 / -1; }
   .stat:nth-child(odd) { border-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
   .row { grid-template-columns: 36px minmax(0, 1fr); }
   .why, .end { grid-column: 2; } .end { justify-content: flex-start; margin-left: -4px; }
@@ -191,7 +197,9 @@ class OffDutyPanel extends HTMLElement {
     this._error = "";
     if (this._tab === "log") this._loadLog();
     // Settings holds fields somebody may be typing in: only draw them once.
-    if (this._tab !== "settings" || !this._main.querySelector("form")) this._render();
+    const history = this._tab === "settings" && this._main.querySelector("#history");
+    if (history) history.outerHTML = this._history();
+    else this._render();
   }
 
   async _loadLog() {
@@ -339,10 +347,12 @@ class OffDutyPanel extends HTMLElement {
 
   _overview() {
     const devices = [...this._data.devices].sort(byName);
+    const { items } = this._data.suggestions;
+    const suggestions = this._suggestions(items);
     if (!devices.length) {
       return `<div class="card"><div class="lead"><h2>No devices yet</h2>
         <p>Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.</p></div>
-        <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div></div>`;
+        <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div></div>${suggestions}`;
     }
     const must = devices.filter((d) => d.rule.rule === "must_stay_on");
     const rest = devices.filter((d) => d.rule.rule !== "must_stay_on");
@@ -360,31 +370,60 @@ class OffDutyPanel extends HTMLElement {
           <h2>${off.length ? `${plural(off.length, "device")} off on purpose` : "Every device is on duty"}</h2>
           <p>${week.cut_at ? `Since ${esc(this._when(week.cut_at))}` : "In the last 7 days"}: ${week.unloaded} unloaded, ${week.set_up} set up again, ${week.failed} failed.</p>
         </div>
-        <div class="stats">
+        <div class="stats ${items.length ? "five" : ""}">
           ${stat(off.length, "off duty now", "off")}
           ${stat(waking.length, "waking up", "waking")}
           ${stat(on.length, "on duty", "on")}
           ${must.length ? stat(missing ? `${missing} of ${must.length}` : must.length, missing ? "must stay on: missing" : "must stay on", "must") : stat(0, "must stay on", "must")}
+          ${items.length ? stat(items.length, items.length === 1 ? "suggestion" : "suggestions", "suggestions") : ""}
         </div>
         <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div>
       </div>
       ${this._section("must", "Must stay on", "Alerts when one of these goes missing", must, (d) => this._mustRow(d))}
       ${this._section("off", "Off duty now", "Shown as unavailable, not as failed", off, (d) => this._offRow(d))}
       ${this._section("waking", "Waking up", "Set up again after the boot delay", waking, (d) => this._wakingRow(d))}
+      ${suggestions}
       ${this._section("on", "On duty", "Loaded as normal until the rule applies", on, (d) => this._onRow(d))}`;
   }
 
-  _section(id, title, sub, devices, row) {
-    if (!devices.length) return "";
-    return `<section class="card" id="${id}"><div class="head"><h2>${title}</h2><span class="sub">${sub}</span></div>${devices.map(row).join("")}</section>`;
+  _suggestions(items) {
+    const sorted = [...items].sort(byName);
+    const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
+    const more = sorted.length > shown.length ? `<div class="foot"><button class="btn" data-do="all-suggestions">Show all ${sorted.length}</button></div>` : "";
+    return this._section("suggestions", "Suggestions", "These devices look like they need a rule", shown, (d) => this._suggestionRow(d), more);
   }
 
-  _row(device, why, detail, end) {
+  _suggestionRow(d) {
+    const [why, detail] = this._evidence(d);
+    const use = d.kind === "plug" ? "Use this rule" : "Choose a rule";
+    return this._row(d, why, detail, this._button("ignore", d, "Ignore") + this._button("edit", d, use), false);
+  }
+
+  /** Why a device is suggested, and what that is based on. */
+  _evidence(d) {
+    const days = d.days === 1 ? "day" : `${d.days} days`;
+    if (d.kind === "plug") {
+      const times = d.matched === d.total ? `All ${d.total} times` : `${d.matched} of ${d.total} times`;
+      return [`Goes offline when ${this._entityName(d.entity)} turns off`, `${times} in the last ${days}, within ${d.seconds} s`];
+    }
+    if (d.kind === "offline") {
+      const share = d.percent >= 100 ? `for all of the last ${days}` : `for ${d.percent}% of the last ${days}`;
+      return [`Unavailable ${share}`, d.retrying ? "Its integration keeps retrying" : ""];
+    }
+    return ["Has the Off Duty label", d.retrying ? "Its integration keeps retrying" : ""];
+  }
+
+  _section(id, title, sub, devices, row, more = "") {
+    if (!devices.length) return "";
+    return `<section class="card" id="${id}"><div class="head"><h2>${title}</h2><span class="sub">${sub}</span></div>${devices.map(row).join("")}${more}</section>`;
+  }
+
+  _row(device, why, detail, end, edit = true) {
     return `<div class="row">
       <div class="ico"><ha-icon icon="${this._icon(device.id)}"></ha-icon></div>
       <div><b>${esc(device.name)}</b><small>${esc(this._where(device))}</small></div>
       <div class="why"><b>${esc(why)}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(detail)}</small></div>
-      <div class="end">${end}<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="Edit ${esc(device.name)}">Edit</button></div>
+      <div class="end">${end}${edit ? `<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="Edit ${esc(device.name)}">Edit</button>` : ""}</div>
     </div>`;
   }
 
@@ -447,17 +486,49 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _settings() {
-    const { boot_delay, missing_minutes, never_unload } = this._data;
+    const { boot_delay, missing_minutes, never_unload, suggestions } = this._data;
     return `<form class="card" data-form="settings">
       <div class="head"><h2>Defaults</h2></div>
       <div class="set"><div><label for="boot"><b>Boot delay</b></label><small>How long to wait after a device should be back before setting up its integration. A device can have its own.</small></div>
         <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" min="0" max="900" step="1" required value="${boot_delay}"> s</span></div>
       <div class="set"><div><label for="missing"><b>Must stay on: alert after</b></label><small>How long a device may be unavailable before Off Duty raises a Repairs issue.</small></div>
         <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" min="1" max="1440" step="any" required value="${missing_minutes}"> min</span></div>
+      <div class="set"><div><label for="suggest"><b>Suggest devices</b></label><small>Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.</small></div>
+        <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></div>
       <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">Save</button></div>
     </form>
+    ${this._history()}
     <div class="card"><div class="head"><h2>Never unloaded</h2><span class="sub">Whatever the rule says</span></div>
       <div class="empty">${never_unload.map(esc).join(", ")}</div></div>`;
+  }
+
+  /** The part of Settings about suggestions that is not a setting. */
+  _history() {
+    const { enabled, at, ignored, items } = this._data.suggestions;
+    if (!enabled) return `<div id="history" hidden></div>`;
+    const result = this._looking ? "Looking…" : this._lookFailed || (at ? `Last looked ${this._when(at)}: ${plural(items.length, "suggestion")}` : "Looks for the first time 2 minutes after a start");
+    const busy = this._looking ? "disabled" : "";
+    return `<div class="card" id="history"><div class="head"><h2>Suggestions</h2></div>
+      <div class="set"><div><b>History</b><small role="status">${esc(result)}</small></div>
+        <button class="btn" data-do="look" ${busy}>Look now</button></div>
+      ${ignored ? `<div class="set"><div><b>Ignored</b><small>${plural(ignored, "device")} left out</small></div><button class="btn" data-do="unignore" ${busy}>Suggest again</button></div>` : ""}</div>`;
+  }
+
+  async _look(command) {
+    const draw = () => {
+      const card = this._main.querySelector("#history");
+      if (card) card.outerHTML = this._history();
+    };
+    this._looking = true;
+    this._lookFailed = "";
+    draw();
+    try {
+      await this._hass.callWS({ type: `off_duty/suggestions/${command}` });
+    } catch (err) {
+      this._lookFailed = err.message;
+    }
+    this._looking = false;
+    draw();
   }
 
   _tick() {
@@ -585,7 +656,9 @@ class OffDutyPanel extends HTMLElement {
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
-    const rule = known?.rule || { rule: "plug_off" };
+    const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id);
+    const rule = known?.rule || { rule: "plug_off", ...(suggestion?.entity ? { entity: suggestion.entity } : {}) };
+    const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     const about = info.never_unloaded
       ? `${info.integration || "Its integration"} is never unloaded, because other things depend on it. Off Duty marks this device off duty and leaves the integration alone.`
       : info.devices > 1
@@ -598,7 +671,7 @@ class OffDutyPanel extends HTMLElement {
     const pick = (kind, accept, label) => `<select class="field wide" name="${kind}_entity" aria-label="${label}">${this._entityOptions(id, rule.rule === kind ? rule.entity : "", accept)}</select>`;
 
     this._open(`<h3>${esc(name)}</h3>
-      <div class="body"><p>${esc(about)}</p>
+      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}<p>${esc(about)}</p>
         <fieldset><legend>Off duty when</legend>
           ${opt("plug_off", "Its plug is off", pick("plug_off", onOff, "Plug"))}
           ${opt("plug_power", "Its plug draws less than", `<span class="unit"><input class="field" type="number" name="watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
@@ -712,6 +785,22 @@ class OffDutyPanel extends HTMLElement {
       case "set":
         this._askSet(device);
         return;
+      case "all-suggestions":
+        this._allSuggestions = true;
+        this._render();
+        return;
+      case "ignore":
+        await this._run(el, async () => {
+          await send("suggestions/ignore", { device_id: id });
+          this._toast("Ignored. Settings can suggest it again.");
+        });
+        return;
+      case "look":
+        await this._look("scan");
+        return;
+      case "unignore":
+        await this._look("reset");
+        return;
       case "save-settings":
         await this._saveSettings(el);
         return;
@@ -738,9 +827,13 @@ class OffDutyPanel extends HTMLElement {
       if (this._dialog.open) this._dialog.close();
     } catch (err) {
       if (this._dialog.open) this._fail(err);
-      else this.dispatchEvent(new CustomEvent("hass-notification", { bubbles: true, composed: true, detail: { message: err.message } }));
+      else this._toast(err.message);
     }
     button.disabled = false;
+  }
+
+  _toast(message) {
+    this.dispatchEvent(new CustomEvent("hass-notification", { bubbles: true, composed: true, detail: { message } }));
   }
 
   async _saveSettings(button) {
@@ -753,6 +846,7 @@ class OffDutyPanel extends HTMLElement {
         type: "off_duty/settings",
         boot_delay: Number(form.boot_delay.value),
         missing_minutes: Number(form.missing_minutes.value),
+        suggestions: form.suggestions.checked,
       });
       status.textContent = "Saved";
     } catch (err) {

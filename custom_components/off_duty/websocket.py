@@ -7,6 +7,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -23,6 +24,7 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_RULE,
     CONF_START,
+    CONF_SUGGESTIONS,
     CONF_WATTS,
     DOMAIN,
     RULE_DATES,
@@ -34,7 +36,8 @@ from .const import (
     RULE_SWITCH,
     SIGNAL_UPDATE,
 )
-from .manager import OffDutyManager, is_own_entity
+from .devices import is_own_entity
+from .manager import OffDutyManager
 from .rules import parse_month_day
 
 
@@ -74,7 +77,17 @@ RULE_SCHEMA = vol.Any(
 
 @callback
 def async_register_commands(hass: HomeAssistant) -> None:
-    for command in (ws_subscribe, ws_log, ws_device, ws_rule_set, ws_rule_remove, ws_settings):
+    for command in (
+        ws_subscribe,
+        ws_log,
+        ws_device,
+        ws_rule_set,
+        ws_rule_remove,
+        ws_settings,
+        ws_suggestions_scan,
+        ws_suggestions_ignore,
+        ws_suggestions_reset,
+    ):
         websocket_api.async_register_command(hass, command)
 
 
@@ -197,14 +210,61 @@ def ws_rule_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         vol.Required("type"): "off_duty/settings",
         vol.Required(CONF_BOOT_DELAY): _BOOT_DELAY,
         vol.Required(CONF_MISSING_MINUTES): _MISSING_MINUTES,
+        vol.Optional(CONF_SUGGESTIONS): cv.boolean,
     }
 )
 @callback
 def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Change the defaults."""
     if manager := _require_manager(hass, connection, msg):
-        _update_options(hass, manager, {k: msg[k] for k in (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)})
+        settings = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES, CONF_SUGGESTIONS)
+        _update_options(hass, manager, {k: msg[k] for k in settings if k in msg})
         connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/suggestions/scan"})
+@websocket_api.async_response
+async def ws_suggestions_scan(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Look through the history now instead of tomorrow. Answers with the number of suggestions."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            await manager.scanner.async_scan()
+        except HomeAssistantError as err:
+            connection.send_error(msg["id"], err.translation_key or "failed", str(err))
+            return
+        connection.send_result(msg["id"], {"found": len(manager.scanner.snapshot()["items"])})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/suggestions/ignore", vol.Required(ATTR_DEVICE_ID): str}
+)
+@callback
+def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Never suggest this device again."""
+    if manager := _require_manager(hass, connection, msg):
+        manager.scanner.async_ignore(msg[ATTR_DEVICE_ID])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/suggestions/reset"})
+@websocket_api.async_response
+async def ws_suggestions_reset(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Suggest ignored devices again. They were left out of the last look, so take a new one."""
+    if manager := _require_manager(hass, connection, msg):
+        manager.scanner.async_forget_ignored()
+        try:
+            await manager.scanner.async_scan()
+        except HomeAssistantError as err:
+            connection.send_error(msg["id"], err.translation_key or "failed", str(err))
+            return
+        connection.send_result(msg["id"], {"found": len(manager.scanner.snapshot()["items"])})
 
 
 @callback
