@@ -1,0 +1,198 @@
+"""Config flow (one step, no settings) and the options flow that manages watched devices."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import selector
+
+from .const import (
+    CONF_BOOT_DELAY,
+    CONF_DEVICES,
+    CONF_END,
+    CONF_ENTITY,
+    CONF_MINUTES,
+    CONF_MISSING_MINUTES,
+    CONF_RULE,
+    CONF_START,
+    CONF_WATTS,
+    DEFAULT_BOOT_DELAY,
+    DEFAULT_MINUTES,
+    DEFAULT_MISSING_MINUTES,
+    DEFAULT_WATTS,
+    DOMAIN,
+    RULE_DATES,
+    RULE_PLUG_OFF,
+    RULE_PLUG_POWER,
+    RULES,
+)
+from .rules import parse_month_day
+
+CONF_DEVICE = "device"
+
+
+class OffDutyConfigFlow(ConfigFlow, domain=DOMAIN):
+    VERSION = 1
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(
+                title="Off Duty",
+                data={},
+                options={
+                    CONF_DEVICES: {},
+                    CONF_BOOT_DELAY: DEFAULT_BOOT_DELAY,
+                    CONF_MISSING_MINUTES: DEFAULT_MISSING_MINUTES,
+                },
+            )
+        return self.async_show_form(step_id="user")
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return OffDutyOptionsFlow()
+
+
+def _boot_delay_field() -> dict:
+    return {
+        vol.Optional(CONF_BOOT_DELAY): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=0, max=900, step=5, unit_of_measurement="s", mode="box")
+        )
+    }
+
+
+class OffDutyOptionsFlow(OptionsFlow):
+    """Add a device with its rule, remove devices, or change the defaults."""
+
+    def __init__(self) -> None:
+        self._device_id: str | None = None
+        self._rule: str | None = None
+
+    def _options(self) -> dict[str, Any]:
+        options = dict(self.config_entry.options)
+        options[CONF_DEVICES] = dict(options.get(CONF_DEVICES, {}))
+        return options
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        menu = ["add_device", "defaults"]
+        if self.config_entry.options.get(CONF_DEVICES):
+            menu.insert(1, "remove_device")
+        return self.async_show_menu(step_id="init", menu_options=menu)
+
+    async def async_step_add_device(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self._device_id = user_input[CONF_DEVICE]
+            self._rule = user_input[CONF_RULE]
+            return await self.async_step_rule()
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_DEVICE): selector.DeviceSelector(),
+                vol.Required(CONF_RULE, default=RULE_PLUG_OFF): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=RULES, translation_key="rule", mode="list")
+                ),
+            }
+        )
+        return self.async_show_form(step_id="add_device", data_schema=schema)
+
+    async def async_step_rule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The rule's own settings. Rules without settings still ask for the boot delay."""
+        assert self._device_id and self._rule
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            rule: dict[str, Any] = {CONF_RULE: self._rule}
+            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER):
+                rule[CONF_ENTITY] = user_input[CONF_ENTITY]
+            if self._rule == RULE_PLUG_POWER:
+                rule[CONF_WATTS] = float(user_input[CONF_WATTS])
+                rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+            if self._rule == RULE_DATES:
+                for key in (CONF_START, CONF_END):
+                    try:
+                        parse_month_day(user_input[key])
+                        rule[key] = user_input[key].strip()
+                    except ValueError:
+                        errors[key] = "month_day"
+            if user_input.get(CONF_BOOT_DELAY) is not None:
+                rule[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
+            if not errors:
+                options = self._options()
+                options[CONF_DEVICES][self._device_id] = rule
+                return self.async_create_entry(data=options)
+
+        fields: dict[Any, Any] = {}
+        if self._rule == RULE_PLUG_OFF:
+            fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["switch", "light", "input_boolean"])
+            )
+        elif self._rule == RULE_PLUG_POWER:
+            fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="power")
+            )
+            fields[vol.Required(CONF_WATTS, default=DEFAULT_WATTS)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=1000, step=0.1, unit_of_measurement="W", mode="box")
+            )
+            fields[vol.Required(CONF_MINUTES, default=DEFAULT_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=240, step=1, unit_of_measurement="min", mode="box")
+            )
+        elif self._rule == RULE_DATES:
+            fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
+            fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()
+        fields.update(_boot_delay_field())
+        return self.async_show_form(
+            step_id="rule",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders={"device": self._device_name(self._device_id)},
+        )
+
+    async def async_step_remove_device(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        devices = self.config_entry.options.get(CONF_DEVICES, {})
+        if user_input is not None:
+            options = self._options()
+            for device_id in user_input[CONF_DEVICES]:
+                options[CONF_DEVICES].pop(device_id, None)
+            return self.async_create_entry(data=options)
+        choices = [
+            selector.SelectOptionDict(value=device_id, label=self._device_name(device_id)) for device_id in devices
+        ]
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_DEVICES): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=choices, multiple=True, mode="list")
+                )
+            }
+        )
+        return self.async_show_form(step_id="remove_device", data_schema=schema)
+
+    async def async_step_defaults(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            options = self._options()
+            options[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
+            options[CONF_MISSING_MINUTES] = float(user_input[CONF_MISSING_MINUTES])
+            return self.async_create_entry(data=options)
+        current = self.config_entry.options
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_BOOT_DELAY, default=current.get(CONF_BOOT_DELAY, DEFAULT_BOOT_DELAY)
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=900, step=5, unit_of_measurement="s", mode="box")
+                ),
+                vol.Required(
+                    CONF_MISSING_MINUTES, default=current.get(CONF_MISSING_MINUTES, DEFAULT_MISSING_MINUTES)
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=1, max=1440, step=1, unit_of_measurement="min", mode="box")
+                ),
+            }
+        )
+        return self.async_show_form(step_id="defaults", data_schema=schema)
+
+    def _device_name(self, device_id: str) -> str:
+        device = dr.async_get(self.hass).async_get(device_id)
+        if device is None:
+            return device_id
+        return device.name_by_user or device.name or device_id

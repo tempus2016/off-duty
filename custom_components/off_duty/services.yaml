@@ -1,0 +1,28 @@
+set:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+    until:
+      selector:
+        date:
+    until_seen:
+      default: false
+      selector:
+        boolean:
+clear:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+wake:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true

@@ -1,0 +1,529 @@
+"""The Off Duty manager: evaluates every watched device's rule and unloads or sets up its integration."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+    async_track_time_interval,
+)
+from homeassistant.helpers.start import async_at_started
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import (
+    CONF_BOOT_DELAY,
+    CONF_DEVICES,
+    CONF_ENTITY,
+    CONF_MISSING_MINUTES,
+    CONF_RULE,
+    DEFAULT_BOOT_DELAY,
+    DEFAULT_MISSING_MINUTES,
+    DOMAIN,
+    EVENT_CHANGED,
+    EVENT_MISSING,
+    LOG_SIZE,
+    NEVER_UNLOAD,
+    RULE_MUST_STAY_ON,
+    RULE_SWITCH,
+    SIGNAL_UPDATE,
+    STORAGE_KEY,
+    STORAGE_VERSION,
+    SUN_ENTITY,
+    TICK_SECONDS,
+)
+from .rules import PowerTrack, all_unavailable, any_seen, rule_says_off
+
+_LOGGER = logging.getLogger(__name__)
+
+# States in which an entry is running or trying to run, so unloading it changes something.
+_ACTIVE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_ERROR)
+
+
+@dataclass
+class DeviceState:
+    """What Off Duty knows about one watched device right now."""
+
+    device_id: str
+    name: str
+    rule: dict
+    off_duty: bool = False
+    reason: str = ""
+    since: datetime | None = None
+    entry_id: str | None = None
+    unloaded: bool = False
+    note: str = ""
+    switch_on: bool = False
+    woken: bool = False
+    woken_base: bool = False
+    missing: bool = False
+    unavailable_since: datetime | None = None
+    track: PowerTrack = field(default_factory=PowerTrack)
+
+    @property
+    def must_stay_on(self) -> bool:
+        return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
+
+
+def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+    """Entries Off Duty has unloaded: entry_id -> {"setup_at": datetime | None}.
+
+    Kept in hass.data so it survives Off Duty's own reload (after an options change), when the
+    entries it unloaded must stay unloaded.
+    """
+    return hass.data.setdefault(DOMAIN, {}).setdefault("unloaded", {})
+
+
+class OffDutyManager:
+    """Evaluates rules, keeps the log and acts on config entries."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self.devices: dict[str, DeviceState] = {}
+        self.log: list[dict[str, Any]] = []
+        self.overrides: dict[str, dict[str, Any]] = {}
+        self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+        self._lock = asyncio.Lock()
+        self._unsubs: list[Any] = []
+        self._started = False
+        self._debouncer = Debouncer(
+            hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
+        )
+
+    # ------------------------------------------------------------------ options
+
+    @property
+    def boot_delay(self) -> int:
+        return int(self.entry.options.get(CONF_BOOT_DELAY, DEFAULT_BOOT_DELAY))
+
+    @property
+    def missing_minutes(self) -> float:
+        return float(self.entry.options.get(CONF_MISSING_MINUTES, DEFAULT_MISSING_MINUTES))
+
+    @property
+    def watched(self) -> dict[str, dict]:
+        return dict(self.entry.options.get(CONF_DEVICES, {}))
+
+    # ------------------------------------------------------------------ lifecycle
+
+    async def async_start(self) -> None:
+        stored = await self._store.async_load() or {}
+        self.log = list(stored.get("log", []))[-LOG_SIZE:]
+        self.overrides = dict(stored.get("overrides", {}))
+        switches = dict(stored.get("switches", {}))
+
+        dev_reg = dr.async_get(self.hass)
+        for device_id, rule in self.watched.items():
+            device = dev_reg.async_get(device_id)
+            name = _device_name(device) if device else device_id
+            state = DeviceState(device_id=device_id, name=name, rule=dict(rule))
+            state.switch_on = bool(switches.get(device_id, False))
+            self.devices[device_id] = state
+        # Overrides for devices that are no longer watched are dropped.
+        self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
+
+        self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS)))
+        tracked = self._tracked_entities()
+        if tracked:
+            self._unsubs.append(async_track_state_change_event(self.hass, tracked, self._state_changed))
+        self._unsubs.append(async_at_started(self.hass, self._started_cb))
+
+    async def async_stop(self, restore: bool) -> None:
+        """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._debouncer.async_cancel()
+        if restore:
+            for entry_id in list(unloaded_entries(self.hass)):
+                await self._setup(entry_id, "Off Duty was turned off", None)
+            unloaded_entries(self.hass).clear()
+            for device_id in self.devices:
+                ir.async_delete_issue(self.hass, DOMAIN, f"missing_{device_id}")
+        self._save()
+
+    @callback
+    def _started_cb(self, _hass: HomeAssistant) -> None:
+        self._started = True
+        self._debouncer.async_schedule_call()
+
+    @callback
+    def _tick(self, _now: datetime) -> None:
+        self._debouncer.async_schedule_call()
+
+    @callback
+    def _state_changed(self, _event: Event[EventStateChangedData]) -> None:
+        self._debouncer.async_schedule_call()
+
+    def _tracked_entities(self) -> list[str]:
+        ent_reg = er.async_get(self.hass)
+        ids: set[str] = {SUN_ENTITY}
+        for device_id, state in self.devices.items():
+            entity = state.rule.get(CONF_ENTITY)
+            if entity:
+                ids.add(entity)
+            ids.update(e.entity_id for e in _device_entities(ent_reg, device_id))
+        return sorted(ids)
+
+    # ------------------------------------------------------------------ evaluation
+
+    async def async_evaluate(self) -> None:
+        async with self._lock:
+            now = dt_util.utcnow()
+            today = dt_util.now().date()
+            changed = False
+            for state in self.devices.values():
+                changed |= self._evaluate_device(state, now, today)
+            if self._started:
+                changed |= await self._act(now)
+            if changed:
+                self._save()
+            async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def _evaluate_device(self, state: DeviceState, now: datetime, today: date) -> bool:
+        """Work out whether the device is off duty now. Returns True when something changed."""
+        changed = False
+        ent_reg = er.async_get(self.hass)
+        entity_states = [_state(self.hass, e.entity_id) for e in _device_entities(ent_reg, state.device_id)]
+
+        if state.must_stay_on:
+            return self._evaluate_missing(state, entity_states, now)
+
+        rule = state.rule
+        rule_entity = rule.get(CONF_ENTITY)
+        off, reason = rule_says_off(
+            rule,
+            entity_state=_state(self.hass, rule_entity) if rule_entity else None,
+            sun_state=_state(self.hass, SUN_ENTITY),
+            switch_on=state.switch_on,
+            today=today,
+            now=now,
+            track=state.track,
+        )
+
+        override = self.overrides.get(state.device_id)
+        if override:
+            until = override.get("until")
+            if until and date.fromisoformat(until) < today:
+                self.overrides.pop(state.device_id)
+                self._log(state, "override_ended", f"Set by hand until {until}")
+                changed = True
+            elif override.get("until_seen") and any_seen(entity_states):
+                self.overrides.pop(state.device_id)
+                self._log(state, "seen_again", "Set by hand until seen again")
+                changed = True
+            else:
+                off = True
+                if until:
+                    reason = f"Set by hand until {until}"
+                elif override.get("until_seen"):
+                    reason = "Set by hand until it is seen again"
+                else:
+                    reason = "Set by hand"
+
+        if state.woken:
+            if off != state.woken_base:
+                # The rule changed since the wake: it is in charge again.
+                state.woken = False
+            else:
+                off, reason = False, ""
+
+        if off != state.off_duty:
+            state.off_duty = off
+            state.reason = reason
+            state.since = now
+            self._log(state, "off_duty" if off else "on_duty", reason or "Rule no longer applies")
+            self.hass.bus.async_fire(
+                EVENT_CHANGED,
+                {"device_id": state.device_id, "name": state.name, "off_duty": off, "reason": reason},
+            )
+            changed = True
+        elif off and reason != state.reason:
+            state.reason = reason
+            changed = True
+        return changed
+
+    def _evaluate_missing(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        if not all_unavailable(entity_states):
+            state.unavailable_since = None
+            if state.missing:
+                state.missing = False
+                ir.async_delete_issue(self.hass, DOMAIN, f"missing_{state.device_id}")
+                self._log(state, "found", "Back online")
+                self.hass.bus.async_fire(
+                    EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": False}
+                )
+                return True
+            return False
+        if state.unavailable_since is None:
+            state.unavailable_since = now
+        if state.missing or now - state.unavailable_since < timedelta(minutes=self.missing_minutes):
+            return False
+        state.missing = True
+        minutes = f"{self.missing_minutes:g}"
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"missing_{state.device_id}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="missing",
+            translation_placeholders={"name": state.name, "minutes": minutes},
+        )
+        self._log(state, "missing", f"Unavailable for {minutes} min")
+        self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
+        return True
+
+    # ------------------------------------------------------------------ acting on entries
+
+    async def _act(self, now: datetime) -> bool:
+        """Unload or set up config entries to match the devices' off-duty state."""
+        changed = False
+        by_entry: dict[str, list[DeviceState]] = {}
+        for state in self.devices.values():
+            entry_id, note = self._entry_for(state)
+            state.entry_id = entry_id
+            state.note = note
+            if entry_id and not state.must_stay_on:
+                by_entry.setdefault(entry_id, []).append(state)
+
+        unloaded = unloaded_entries(self.hass)
+        dev_reg = dr.async_get(self.hass)
+        for entry_id, states in by_entry.items():
+            entry = self.hass.config_entries.async_get_entry(entry_id)
+            if entry is None:
+                continue
+            devices_of_entry = {d.id for d in dr.async_entries_for_config_entry(dev_reg, entry_id)}
+            all_off = all(
+                (d in self.devices and self.devices[d].off_duty and not self.devices[d].must_stay_on)
+                for d in devices_of_entry
+            )
+            mark_only = any(self._mark_only(s) for s in states)
+            want_unloaded = all_off and not mark_only
+
+            if len(devices_of_entry) > 1 and not all_off:
+                for s in states:
+                    s.note = "Shares its integration with other devices: marked only"
+
+            if want_unloaded:
+                if entry_id in unloaded:
+                    unloaded[entry_id]["setup_at"] = None
+                if entry.state in _ACTIVE and entry.disabled_by is None:
+                    if await self._unload(entry, states):
+                        unloaded[entry_id] = {"setup_at": None}
+                        changed = True
+            elif entry_id in unloaded:
+                pending = unloaded[entry_id].get("setup_at")
+                if pending is None:
+                    delay = max(int(s.rule.get("boot_delay") or self.boot_delay) for s in states)
+                    unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
+                    self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
+                elif now >= pending:
+                    await self._setup(entry_id, "Back on duty", states)
+                    unloaded.pop(entry_id, None)
+                    changed = True
+
+        # Entries unloaded for devices that are no longer watched (or no longer on that entry).
+        for entry_id in [e for e in unloaded if e not in by_entry]:
+            await self._setup(entry_id, "No longer watched", None)
+            unloaded.pop(entry_id, None)
+            changed = True
+
+        for state in self.devices.values():
+            state.unloaded = state.entry_id in unloaded
+            if state.unloaded:
+                setup_at = unloaded[state.entry_id].get("setup_at")
+                if setup_at is None:
+                    state.note = "Integration unloaded"
+                else:
+                    state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
+        return changed
+
+    @callback
+    def _setup_due(self, _now: datetime) -> None:
+        """A boot delay has run out: evaluate now rather than on the next tick."""
+        self._debouncer.async_schedule_call()
+
+    def _mark_only(self, state: DeviceState) -> bool:
+        """Devices that are marked off duty but whose integration must keep running.
+
+        "Until seen again" needs the integration loaded, or the device could never be seen.
+        """
+        override = self.overrides.get(state.device_id)
+        return bool(override and override.get("until_seen"))
+
+    def _entry_for(self, state: DeviceState) -> tuple[str | None, str]:
+        """The config entry Off Duty may unload for this device, or None and why not."""
+        device = dr.async_get(self.hass).async_get(state.device_id)
+        if device is None:
+            return None, "Device not found"
+        state.name = _device_name(device)
+        # Since HA 2026.10 a device belongs to exactly one config entry.
+        entry_id = device.config_entry_id
+        if entry_id == self.entry.entry_id:
+            return None, "Off Duty's own device: marked only"
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if entry is None:
+            return None, "Integration not found"
+        if entry.domain in NEVER_UNLOAD:
+            return None, f"{entry.domain} is never unloaded: marked only"
+        return entry_id, ""
+
+    async def _unload(self, entry: ConfigEntry, states: list[DeviceState]) -> bool:
+        reason = states[0].reason if len(states) == 1 else "All its devices are off duty"
+        try:
+            ok = await self.hass.config_entries.async_unload(entry.entry_id)
+        except Exception as err:  # noqa: BLE001 - any failure is logged and left alone
+            _LOGGER.warning("Could not unload %s (%s): %s", entry.title, entry.domain, err)
+            for s in states:
+                self._log(s, "unload_failed", str(err))
+            return False
+        for s in states:
+            self._log(s, "unloaded" if ok else "unload_failed", reason)
+        return bool(ok)
+
+    async def _setup(self, entry_id: str, reason: str, states: list[DeviceState] | None) -> None:
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if entry is None or entry.disabled_by is not None or entry.state is not ConfigEntryState.NOT_LOADED:
+            return
+        try:
+            ok = await self.hass.config_entries.async_setup(entry_id)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Could not set up %s (%s): %s", entry.title, entry.domain, err)
+            ok = False
+        targets = states or [s for s in self.devices.values() if s.entry_id == entry_id]
+        if not targets:
+            self._log_raw(None, entry.title, "set_up" if ok else "set_up_failed", reason)
+        for s in targets:
+            self._log(s, "set_up" if ok else "set_up_failed", reason)
+
+    # ------------------------------------------------------------------ actions
+
+    async def async_set(self, device_ids: list[str], until: date | None, until_seen: bool) -> None:
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            if state is None:
+                continue
+            self.overrides[device_id] = {"until": until.isoformat() if until else None, "until_seen": until_seen}
+            state.woken = False
+        await self.async_evaluate()
+
+    async def async_clear(self, device_ids: list[str]) -> None:
+        for device_id in device_ids:
+            self.overrides.pop(device_id, None)
+            if device_id in self.devices:
+                self.devices[device_id].woken = False
+        await self.async_evaluate()
+
+    async def async_wake(self, device_ids: list[str]) -> None:
+        """Back on duty now, skipping the boot delay, until the device's rule next changes."""
+        today = dt_util.now().date()
+        now = dt_util.utcnow()
+        unloaded = unloaded_entries(self.hass)
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            if state is None or state.must_stay_on:
+                continue
+            self.overrides.pop(device_id, None)
+            rule_entity = state.rule.get(CONF_ENTITY)
+            base, _ = rule_says_off(
+                state.rule,
+                entity_state=_state(self.hass, rule_entity) if rule_entity else None,
+                sun_state=_state(self.hass, SUN_ENTITY),
+                switch_on=state.switch_on,
+                today=today,
+                now=now,
+                track=PowerTrack(state.track.below_since),
+            )
+            state.woken = True
+            state.woken_base = base
+            if state.entry_id in unloaded:
+                unloaded[state.entry_id]["setup_at"] = now
+        await self.async_evaluate()
+
+    async def async_set_switch(self, device_id: str, on: bool) -> None:
+        state = self.devices.get(device_id)
+        if state is None:
+            return
+        state.switch_on = on
+        state.woken = False
+        await self.async_evaluate()
+
+    # ------------------------------------------------------------------ read side
+
+    @property
+    def off_duty_count(self) -> int:
+        return sum(1 for s in self.devices.values() if s.off_duty)
+
+    @property
+    def missing_count(self) -> int:
+        return sum(1 for s in self.devices.values() if s.missing)
+
+    def attributes(self, state: DeviceState) -> dict[str, Any]:
+        rule = state.rule.get(CONF_RULE)
+        return {
+            "device_id": state.device_id,
+            "rule": rule,
+            "reason": state.reason or None,
+            "since": state.since.isoformat() if state.since else None,
+            "unloaded": state.unloaded,
+            "note": state.note or None,
+        }
+
+    # ------------------------------------------------------------------ log and storage
+
+    def _log(self, state: DeviceState, action: str, reason: str) -> None:
+        self._log_raw(state.device_id, state.name, action, reason)
+
+    def _log_raw(self, device_id: str | None, name: str, action: str, reason: str) -> None:
+        self.log.append(
+            {
+                "at": dt_util.utcnow().isoformat(),
+                "device_id": device_id,
+                "name": name,
+                "action": action,
+                "reason": reason,
+            }
+        )
+        del self.log[:-LOG_SIZE]
+
+    def _save(self) -> None:
+        self._store.async_delay_save(self._data, 2)
+
+    @callback
+    def _data(self) -> dict[str, Any]:
+        return {
+            "log": self.log,
+            "overrides": self.overrides,
+            "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
+        }
+
+
+def _device_name(device: dr.DeviceEntry) -> str:
+    return device.name_by_user or device.name or device.id
+
+
+def _device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
+    return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
+
+
+def _state(hass: HomeAssistant, entity_id: str | None) -> str | None:
+    if not entity_id:
+        return None
+    state = hass.states.get(entity_id)
+    return state.state if state else None
