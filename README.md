@@ -140,6 +140,12 @@ off in the panel's settings.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday` and
   `off_duty.end_holiday`.
 
+## With Shepherd
+
+[Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee,
+Matter, Z-Wave, Wi-Fi and Bluetooth devices. From its next release it leaves out the devices that
+are off duty: no problem, no alert, and no outage in their history. Nothing needs setting up.
+
 ## Install
 
 Off Duty is not in the Marketplace's default catalogue yet. Add it as a custom repository:
