@@ -9,9 +9,12 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from math import ceil
 from statistics import median
 from typing import Any
+
+from .const import WEEKDAYS
 
 UNAVAILABLE = "unavailable"
 
@@ -36,6 +39,14 @@ MIN_POWER_OUTAGE = 2 * SLOT_SECONDS
 MIN_SLOTS = 12  # an hour with the device there, and an hour without it
 MIN_POWER_GAP = 2.0  # W
 MAX_STANDBY = 20.0  # W; more is a meter for several things, such as the whole house
+
+# A device that is off at the same time of day. Shorter outages are more like a nightly restart.
+MIN_TIMES_OUTAGE = 2 * 3600
+MAX_TIMES_OUTAGE = 20 * 3600
+MIN_DAYS = 4
+TIMES_SPREAD = 20  # minutes to either side
+TIMES_STEP = 5  # minutes the suggested times are rounded up to
+DAY_MINUTES = 1440
 
 _CHUNK = 200
 
@@ -195,6 +206,84 @@ def match_power(entity: str, slots: list[Slot], down: list[Span], now: float) ->
     return Meter(entity, watts, matched, len(seen), max(0.0, idle) / busy)
 
 
+@dataclass(frozen=True)
+class Habit:
+    """The time of day at which a device is usually offline."""
+
+    start: str
+    end: str
+    days: list[str] | None  # None is every day
+    matched: int
+    total: int
+
+
+def _minute(at: datetime) -> float:
+    return at.hour * 60 + at.minute + at.second / 60
+
+
+def _apart(minute: float, other: float) -> float:
+    """Minutes from `other` to `minute`, the short way round the clock."""
+    return (minute - other + DAY_MINUTES / 2) % DAY_MINUTES - DAY_MINUTES / 2
+
+
+def match_times(down: list[Span], now: float, tz: tzinfo) -> Habit | None:
+    """Check whether a device goes offline, and comes back, at about the same time on most days."""
+    long = [
+        (datetime.fromtimestamp(d.start, tz), datetime.fromtimestamp(d.end, tz))
+        for d in down
+        if d.end is not None and MIN_TIMES_OUTAGE <= d.end - d.start <= MAX_TIMES_OUTAGE
+    ]
+    if len(long) < MIN_DAYS:
+        return None
+
+    def like(middle: tuple[datetime, datetime]) -> list[tuple[datetime, datetime]]:
+        return [
+            one
+            for one in long
+            if all(abs(_apart(_minute(a), _minute(b))) <= TIMES_SPREAD for a, b in zip(one, middle, strict=True))
+        ]
+
+    middle = max(long, key=lambda one: len(like(one)))
+    same = like(middle)
+    # One that is still going on may well end on time.
+    others = sum(1 for d in down if d.lasted(now) >= MIN_TIMES_OUTAGE and d.end is not None) - len(same)
+    if len(same) / (len(same) + others) < MIN_OUTAGE_SHARE:
+        return None
+    # The latest of both: unloading a device that is still in use is worse than doing it late, and
+    # a device that is not back yet at the end of the period would give an alert.
+    first, last = (
+        ceil((_minute(m) + max(_apart(_minute(one[i]), _minute(m)) for one in same)) / TIMES_STEP)
+        * TIMES_STEP
+        % DAY_MINUTES
+        for i, m in enumerate(middle)
+    )
+    # The day the period starts on. Around midnight that is not always the day the device went offline.
+    dates = {(one[0] + timedelta(minutes=(first - _minute(one[0])) % DAY_MINUTES)).date() for one in same}
+    ended = datetime.fromtimestamp(now, tz) - timedelta(minutes=(last - first) % DAY_MINUTES + first)
+    seen = [min(dates) + timedelta(days=i) for i in range((max(*dates, ended.date()) - min(dates)).days + 1)]
+    week, weekend = ([d for d in seen if (d.weekday() >= 5) == late] for late in (False, True))
+    if not week or not weekend:
+        return None  # too early to tell whether it is every day
+
+    def share(some: list[date]) -> float:
+        return sum(d in dates for d in some) / len(some)
+
+    if min(share(week), share(weekend)) >= 0.5:
+        chosen, days = seen, None
+    elif share(week) > share(weekend):
+        chosen, days = week, WEEKDAYS[:5]
+    else:
+        chosen, days = weekend, WEEKDAYS[5:]
+    matched = sum(d in dates for d in chosen)
+    if matched < MIN_DAYS or matched / len(chosen) < MIN_PLUG_SHARE:
+        return None
+    return Habit(_clock(first), _clock(last), days, matched, len(chosen))
+
+
+def _clock(minute: int) -> str:
+    return f"{minute // 60:02}:{minute % 60:02}"
+
+
 def _share_below(values: list[float], share: float) -> float:
     """The value that this share of the values does not exceed."""
     return sorted(values)[min(len(values) - 1, int(len(values) * share))]
@@ -228,6 +317,7 @@ def suggest(
     now: float,
     days: int,
     power: dict[str, list[Slot]] | None = None,
+    tz: tzinfo = UTC,
 ) -> list[dict[str, Any]]:
     """The devices worth a suggestion, each with the evidence for it."""
     power = power or {}
@@ -280,7 +370,23 @@ def suggest(
                 }
             )
             continue
-        # One entity that still works means the device is there.
+        # One entity that still works means the device is there, here and below.
+        habits = [match_times(gone, now, tz) for gone in down]
+        if habits and None not in habits:
+            habit = min((h for h in habits if h), key=lambda h: h.matched / h.total)
+            found.append(
+                {
+                    "device_id": device.device_id,
+                    "kind": "times",
+                    "start": habit.start,
+                    "end": habit.end,
+                    "weekdays": habit.days,
+                    "matched": habit.matched,
+                    "total": habit.total,
+                    "days": days,
+                }
+            )
+            continue
         share = min((offline_share(gone, now, offline_days) for gone in down), default=0.0)
         if device.judge_offline and share >= MIN_OFFLINE_SHARE:
             found.append(

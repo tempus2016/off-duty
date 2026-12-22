@@ -478,3 +478,22 @@ async def test_holiday(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> N
     assert od.runtime_data.devices[radio].reason == "On holiday"
     await call("end_holiday")
     assert off() == {printer}
+
+
+async def test_time_rule_follows_the_local_clock(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-06-05T21:59:00+00:00")  # Friday 22:59 in London
+    install_fake(hass)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "times", "start": "23:00", "end": "07:00", "days": ["fri"]}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    assert tv.state is ConfigEntryState.LOADED
+
+    freezer.move_to("2026-06-05T22:00:00+00:00")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get(OFF_DUTY).attributes["reason"] == "Between 23:00 and 07:00"
+
+    freezer.move_to("2026-06-06T06:00:00+00:00")
+    await evaluate(hass, od)
+    assert hass.states.get(OFF_DUTY).state == "off"

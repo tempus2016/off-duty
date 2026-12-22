@@ -32,6 +32,7 @@ CONF_WATTS: Final = "watts"
 CONF_MINUTES: Final = "minutes"
 CONF_START: Final = "start"
 CONF_END: Final = "end"
+CONF_DAYS: Final = "days"
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
@@ -47,12 +48,16 @@ TURN_ON_RETRY_SECONDS: Final = 60
 # A plug that keeps switching itself off may do so for safety, so there is an end to it.
 TURN_ON_PER_HOUR: Final = 3
 
+# As in Home Assistant's own time condition. Without the "days" key a rule counts every day.
+WEEKDAYS: Final = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
 JOIN_AND: Final = "and"
 JOIN_OR: Final = "or"
 
 RULE_PLUG_OFF: Final = "plug_off"
 RULE_PLUG_POWER: Final = "plug_power"
 RULE_DATES: Final = "dates"
+RULE_TIMES: Final = "times"
 RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
 RULE_SWITCH: Final = "switch"
@@ -62,6 +67,7 @@ RULE_MUST_STAY_ON: Final = "must_stay_on"
 RULES: Final = [
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_TIMES,
     RULE_DATES,
     RULE_SUN_DOWN,
     RULE_ENTITY,

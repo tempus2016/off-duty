@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 from .const import (
+    CONF_DAYS,
     CONF_JOIN,
     CONF_SECOND,
     JOIN_AND,
@@ -18,10 +19,13 @@ from .const import (
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
+    RULE_TIMES,
+    WEEKDAYS,
 )
 
 UNSEEN = frozenset({"unavailable", "unknown"})
 
+_CLOCK = re.compile(r"^(\d{2}):(\d{2})(?::\d{2})?$")
 _MONTH_DAY = re.compile(r"^(\d{2})-(\d{2})$")
 
 
@@ -46,6 +50,28 @@ def in_date_range(today: date, start: str, end: str) -> bool:
     if first <= last:
         return first <= now <= last
     return now >= first or now <= last
+
+
+def parse_clock(text: str) -> time:
+    """Parse "HH:MM", with or without seconds, which are dropped. Raises ValueError on anything else."""
+    match = _CLOCK.match(str(text).strip())
+    if not match:
+        raise ValueError(f"not HH:MM: {text!r}")
+    return time(int(match.group(1)), int(match.group(2)))
+
+
+def in_time_window(local: datetime, start: str, end: str, days: list[str] | None = None) -> bool:
+    """True from start up to end ("HH:MM") on the given weekdays, in local time.
+
+    A window whose end is not after its start runs into the next day, and belongs to the day it
+    starts on: 23:00 to 07:00 on "fri" ends on Saturday morning. Equal times make 24 hours.
+    """
+    first, last, clock = parse_clock(start), parse_clock(end), local.time()
+    wanted = days or WEEKDAYS
+    today, yesterday = WEEKDAYS[local.weekday()], WEEKDAYS[local.weekday() - 1]
+    if first < last:
+        return today in wanted and first <= clock < last
+    return (today in wanted and clock >= first) or (yesterday in wanted and clock < last)
 
 
 def to_float(state: str | None) -> float | None:
@@ -105,11 +131,15 @@ def rule_says_off(
     entity_state: str | None,
     sun_state: str | None,
     switch_on: bool,
-    today: date,
+    local: datetime,
     now: datetime,
     track: PowerTrack,
 ) -> tuple[bool, str]:
-    """(off duty, reason) for one device's rule. The reason is shown in the log and attributes."""
+    """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
+
+    `local` is `now` in Home Assistant's own time zone. Waits are measured with `now`, which is in UTC,
+    because local times jump when the clocks change.
+    """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
         if entity_state == "off":
@@ -122,7 +152,11 @@ def rule_says_off(
             return True, f"Its plug draws under {watts:g} W for {minutes:g} min ({rule.get('entity')})"
         return False, ""
     if kind == RULE_DATES:
-        if in_date_range(today, rule["start"], rule["end"]):
+        if in_date_range(local.date(), rule["start"], rule["end"]):
+            return True, f"Between {rule['start']} and {rule['end']}"
+        return False, ""
+    if kind == RULE_TIMES:
+        if in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS)):
             return True, f"Between {rule['start']} and {rule['end']}"
         return False, ""
     if kind == RULE_SUN_DOWN:
