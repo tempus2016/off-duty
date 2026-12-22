@@ -18,6 +18,7 @@ from .const import (
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
     CONF_BOOT_DELAY,
+    CONF_DAYS,
     CONF_DEVICES,
     CONF_END,
     CONF_ENTITY,
@@ -45,14 +46,16 @@ from .const import (
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
+    RULE_TIMES,
     SIGNAL_UPDATE,
     SWITCH_DOMAINS,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    WEEKDAYS,
 )
 from .devices import refused_entity
 from .manager import OffDutyManager
-from .rules import UNSEEN, conditions, parse_month_day
+from .rules import UNSEEN, conditions, parse_clock, parse_month_day
 
 
 def _month_day(value: Any) -> str:
@@ -61,6 +64,13 @@ def _month_day(value: Any) -> str:
     except ValueError as err:
         raise vol.Invalid(str(err)) from err
     return str(value).strip()
+
+
+def _clock(value: Any) -> str:
+    try:
+        return parse_clock(value).strftime("%H:%M")
+    except ValueError as err:
+        raise vol.Invalid(str(err)) from err
 
 
 def _wanted_state(value: Any) -> str:
@@ -88,6 +98,11 @@ _CONDITIONS: dict[str, dict] = {
         vol.Required(CONF_ENTITY): cv.entity_id,
         vol.Required(CONF_WATTS): vol.All(vol.Coerce(float), vol.Range(min=0, max=1000)),
         vol.Required(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=240)),
+    },
+    RULE_TIMES: {
+        vol.Required(CONF_START): _clock,
+        vol.Required(CONF_END): _clock,
+        vol.Optional(CONF_DAYS): vol.All([vol.In(WEEKDAYS)], vol.Length(min=1), vol.Unique()),
     },
     RULE_DATES: {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day},
     RULE_SUN_DOWN: {},

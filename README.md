@@ -42,12 +42,17 @@ Each watched device has a rule:
 | --- | --- |
 | Its plug is off | A printer behind `switch.printer_plug` |
 | Its plug draws less than a number of watts for a number of minutes | A TV on a metering plug, under 3 W for 2 min |
+| Between two times of day, on the days you choose | A desk that is switched off from 23:00 to 07:00 |
 | Between two dates, every year | A garden fountain, 1 Nov to 31 Mar |
 | While the sun is down | A solar inverter |
 | Another entity has a certain state | Everything in the guest room while `input_boolean.guest_mode` is `off`, or a heater while a calendar event is on |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
 | By hand | *Set off duty* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |
+
+Between two times of day, the device is off duty whether it is on or not: switched on early, it stays
+unavailable until the period ends or you choose *Wake now*. If it is not back 10 minutes after the period, you
+get the *did not come back* alert.
 
 A rule can have a **second condition**: *or also when* (its plug is off **or** it is between 1 Nov
 and 31 Mar) or *and only when* (its plug is off **and** nobody is home).
@@ -115,6 +120,11 @@ in the panel:
 - **A plug that is always on, but draws next to nothing while the device is off**, such as a TV in
   standby on a metering plug. When the device is offline each time the power is low, at least 3
   times, Off Duty suggests the power rule with a fitting number of watts.
+- **A device that is off at about the same time every day**, for example because somebody switches it
+  off at night. When it goes offline and comes back at about the same times (within 20 minutes) on at
+  least 3 out of 4 days, and at least 4 times, Off Duty suggests that period: *Usually offline between
+  23:10 and 07:05, 9 of 10 days, going by the last 14 days*. It also notices when it is only on weekdays or
+  only at the weekend. It is always a suggestion, so a fault that comes back every day is not hidden.
 - **A device that is mostly offline**: unavailable for at least half of the last 7 days.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.

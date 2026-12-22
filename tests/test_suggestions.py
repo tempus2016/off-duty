@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -27,6 +28,7 @@ from custom_components.off_duty.suggestions import (
     Span,
     match_plug,
     match_power,
+    match_times,
     offline_share,
     outages,
     spans,
@@ -191,7 +193,9 @@ def test_the_plug_with_the_least_left_is_chosen_and_a_switch_goes_first() -> Non
     device = Candidate("tv", {"sensor.tv": None}, frozenset(), True, frozenset(power))
     [item] = suggest([device], history, NOW, 5, power)
     assert (item["kind"], item["entity"], item["matched"], item["total"]) == ("power", "sensor.good", 4, 4)
-    assert suggest([Candidate("tv", {"sensor.tv": None}, frozenset(), True)], history, NOW, 5, power) == []
+    # Without a plug to measure, what is left is that it is off at the same time every day.
+    [item] = suggest([Candidate("tv", {"sensor.tv": None}, frozenset(), True)], history, NOW, 5, power)
+    assert item["kind"] == "times"
 
     history["switch.plug"] = [c for o in offs for c in (Change(o.start, "off", "on"), Change(o.end or 0, "on", "off"))]
     device = Candidate("tv", {"sensor.tv": None}, frozenset({"switch.plug"}), True, frozenset(power))
@@ -461,3 +465,97 @@ async def test_unknown_states_are_left_out(hass: HomeAssistant, house: House) ->
     od = await add_off_duty(hass, {})
     await od.runtime_data.scanner.async_scan()
     assert [i["kind"] for i in od.runtime_data.scanner.snapshot()["items"]] == ["plug"]
+
+
+# ---------------------------------------------------------------- the same time every day
+
+ZONE = ZoneInfo("Europe/London")
+
+
+def _habit(days: list[int], start: str = "23:00", hours: float = 8, late: tuple[int, ...] = (0,)) -> list[Span]:
+    """Offline on these days of June 2026, a few minutes later as `late` says. 1 June is a Monday."""
+    found = []
+    for i, day in enumerate(days):
+        at = datetime.fromisoformat(f"2026-06-{day:02}T{start}").replace(tzinfo=ZONE).timestamp()
+        at += late[i % len(late)] * 60
+        found.append(Span(at, at + hours * HOUR))
+    return found
+
+
+def _june(day: int, hour: int = 12) -> float:
+    return datetime(2026, 6, day, hour, tzinfo=ZONE).timestamp()
+
+
+def test_every_night_is_a_habit() -> None:
+    habit = match_times(_habit(list(range(1, 11)), late=(0, 7, -6)), _june(11), ZONE)
+    assert habit
+    # Rounded up from 23:07 and 07:07, in local time.
+    assert (habit.start, habit.end, habit.days) == ("23:10", "07:10", None)
+    assert (habit.matched, habit.total) == (10, 10)
+
+
+def test_missed_nights_are_counted() -> None:
+    habit = match_times(_habit([1, 2, 4, 5, 6, 7, 8, 10]), _june(11), ZONE)
+    assert habit
+    assert (habit.matched, habit.total) == (8, 10)
+    assert match_times(_habit([1, 3, 5, 7, 9]), _june(11), ZONE) is None
+
+
+def test_a_habit_that_ended_is_not_suggested() -> None:
+    assert match_times(_habit([1, 2, 3, 4, 5, 6, 7]), _june(13), ZONE) is None
+
+
+def test_weekdays_and_weekends_are_told_apart() -> None:
+    habit = match_times(_habit([1, 2, 3, 4, 5, 8, 9, 10, 11, 12]), _june(14), ZONE)
+    assert habit
+    assert (habit.days, habit.matched, habit.total) == (["mon", "tue", "wed", "thu", "fri"], 10, 10)
+    habit = match_times(_habit([6, 7, 13, 14], "10:00"), _june(15), ZONE)
+    assert habit
+    assert (habit.days, habit.matched, habit.total) == (["sat", "sun"], 4, 4)
+
+
+def test_without_a_weekend_it_is_too_early_to_tell() -> None:
+    assert match_times(_habit([1, 2, 3, 4, 5]), _june(6, 9), ZONE) is None
+
+
+def test_a_habit_around_midnight_belongs_to_the_day_it_starts() -> None:
+    habit = match_times(_habit([1, 2, 3, 4, 5, 6, 7], "23:55", late=(0, 12)), _june(8), ZONE)
+    assert habit
+    # The latest start is 00:07, so every night belongs to the day after.
+    assert (habit.start, habit.days, habit.matched, habit.total) == ("00:10", None, 7, 7)
+
+
+def test_other_times_and_short_or_long_outages_are_no_habit() -> None:
+    nights = list(range(1, 11))
+    assert match_times(_habit(nights, late=(0, 90, 180, 270)), _june(11), ZONE) is None
+    assert match_times(_habit(nights, hours=0.2), _june(11), ZONE) is None
+    assert match_times(_habit(nights, hours=23), _june(12), ZONE) is None
+
+
+def test_a_night_that_is_going_on_does_not_count_yet() -> None:
+    down = [*_habit([1, 2, 3, 4, 5, 6, 7]), Span(_june(8, 23), None)]
+    habit = match_times(down, _june(9, 2), ZONE)
+    assert habit
+    assert (habit.matched, habit.total) == (7, 7)
+
+
+def test_times_are_suggested_only_when_the_whole_device_is_gone() -> None:
+    changes = []
+    for night in _habit([1, 2, 3, 4, 5, 6, 7]):
+        changes += [Change(night.start, "unavailable", "on"), Change(night.end or 0, "on", "unavailable")]
+    history = {"light.desk": changes}
+    now = _june(8)
+    desk = Candidate("desk", {"light.desk": None}, frozenset(), True)
+    [item] = suggest([desk], history, now, 10, tz=ZONE)
+    assert item == {
+        "device_id": "desk",
+        "kind": "times",
+        "start": "23:00",
+        "end": "07:00",
+        "weekdays": None,
+        "matched": 7,
+        "total": 7,
+        "days": 10,
+    }
+    partly = Candidate("desk", {"light.desk": None, "sensor.desk": None}, frozenset(), True)
+    assert suggest([partly], history, now, 10, tz=ZONE) == []

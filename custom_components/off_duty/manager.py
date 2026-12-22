@@ -312,17 +312,17 @@ class OffDutyManager:
     async def async_evaluate(self) -> None:
         async with self._lock:
             now = dt_util.utcnow()
-            today = dt_util.now().date()
+            local = dt_util.as_local(now)
             changed = False
             for state in self.devices.values():
-                changed |= self._evaluate_device(state, now, today)
+                changed |= self._evaluate_device(state, now, local)
             if self._started:
                 changed |= await self._act(now)
             if changed:
                 self._save()
             async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
-    def _evaluate_device(self, state: DeviceState, now: datetime, today: date) -> bool:
+    def _evaluate_device(self, state: DeviceState, now: datetime, local: datetime) -> bool:
         """Work out whether the device is off duty now. Returns True when something changed."""
         changed = False
         ent_reg = er.async_get(self.hass)
@@ -334,12 +334,12 @@ class OffDutyManager:
             changed = self._evaluate_switch(state, now)
             return self._evaluate_missing(state, entity_states, now) or changed
 
-        off, reason = self._rule_verdict(state, now, today)
+        off, reason = self._rule_verdict(state, now, local)
 
         override = self.overrides.get(state.device_id)
         if override:
             until = override.get("until")
-            if until and date.fromisoformat(until) < today:
+            if until and date.fromisoformat(until) < local.date():
                 self.overrides.pop(state.device_id)
                 self.log_action(state, "override_ended", _override_reason(override))
                 changed = True
@@ -377,7 +377,7 @@ class OffDutyManager:
             changed = True
         return self._evaluate_return(state, entity_states, now) or changed
 
-    def _rule_verdict(self, state: DeviceState, now: datetime, today: date) -> tuple[bool, str]:
+    def _rule_verdict(self, state: DeviceState, now: datetime, local: datetime) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
 
         While the plug, the entity or the sun has no usable state (it is unavailable, or Home Assistant is
@@ -395,7 +395,7 @@ class OffDutyManager:
                 entity_state=_watts(self.hass, entity) if kind == RULE_PLUG_POWER else _state(self.hass, entity),
                 sun_state=_state(self.hass, SUN_ENTITY),
                 switch_on=state.switch_on,
-                today=today,
+                local=local,
                 now=now,
                 track=check.track,
             )
@@ -711,15 +711,15 @@ class OffDutyManager:
 
     async def async_wake(self, device_ids: list[str]) -> None:
         """Back on duty now, skipping the boot delay, until the device's rule next changes."""
-        today = dt_util.now().date()
         now = dt_util.utcnow()
+        local = dt_util.as_local(now)
         unloaded = unloaded_entries(self.hass)
         for device_id in device_ids:
             state = self.devices.get(device_id)
             if state is None or state.must_stay_on:
                 continue
             self.overrides.pop(device_id, None)
-            state.woken_base, _ = self._rule_verdict(state, now, today)
+            state.woken_base, _ = self._rule_verdict(state, now, local)
             state.woken = True
             if state.entry_id in unloaded:
                 unloaded[state.entry_id]["setup_at"] = now

@@ -128,6 +128,8 @@ class SuggestionScanner:
         plugs = sorted({p for c in candidates for p in c.plugs})
         start = (now - timedelta(days=days)).timestamp()
 
+        tz = dt_util.get_default_time_zone()
+
         def look() -> list[dict[str, Any]]:
             history = read_history(self.hass, entities, plugs, start)
             # Only for devices that went offline often enough: most never do.
@@ -138,7 +140,7 @@ class SuggestionScanner:
                 for meter in c.meters
             }
             power = read_power(self.hass, sorted(meters), start) if meters else {}
-            return suggest(candidates, history, now.timestamp(), days, power)
+            return suggest(candidates, history, now.timestamp(), days, power, tz)
 
         try:
             items = await recorder.async_add_executor_job(look)

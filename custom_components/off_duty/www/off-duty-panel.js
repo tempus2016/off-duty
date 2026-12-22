@@ -17,10 +17,13 @@ const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
 const CONDITIONS = {
   plug_off: "Its plug is off",
   plug_power: "Its plug draws less than",
+  times: "Between two times of day",
   dates: "Between two dates, every year",
   sun_down: "While the sun is down",
   entity: "When another entity is in a certain state",
 };
+
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 const ACTIONS = {
   off_duty: "Off duty",
@@ -138,6 +141,12 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; }
 [hidden] { display: none !important; }
 .second { padding: 4px 0 14px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
+.week label { position: relative; }
+.week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.week span { display: block; padding: 8px 0; text-align: center; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); font-size: 12.5px; }
+.week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
+.week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
 .error { margin: 0 24px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
@@ -293,6 +302,25 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.UTC(2024, month - 1, day));
   }
 
+  /** "23:00", or "11:00 pm" for who uses that. */
+  _clock(text) {
+    const [hour, minute] = text.split(":").map(Number);
+    const hour12 = { 12: true, 24: false }[this._hass.locale?.time_format];
+    return new Intl.DateTimeFormat(this._hass.locale?.language || "en", { hour: "2-digit", minute: "2-digit", hour12, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
+  }
+
+  /** 1 January 2024 was a Monday. */
+  _weekday(day) {
+    return new Intl.DateTimeFormat(this._hass.locale?.language || "en", { weekday: "short", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(day)));
+  }
+
+  _weekdays(days) {
+    if (!days || days.length === 7) return "Every day";
+    const at = WEEKDAYS.filter((day) => days.includes(day));
+    const row = at.length > 2 && WEEKDAYS.indexOf(at.at(-1)) - WEEKDAYS.indexOf(at[0]) === at.length - 1;
+    return row ? `${this._weekday(at[0])} to ${this._weekday(at.at(-1))}` : at.map((day) => this._weekday(day)).join(", ");
+  }
+
   _date(iso) {
     const language = this._hass.locale?.language || "en";
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00Z`));
@@ -313,6 +341,8 @@ class OffDutyPanel extends HTMLElement {
         return ["Its plug is off", this._entityName(rule.entity)];
       case "plug_power":
         return [`Plug under ${rule.watts} W for ${rule.minutes} min`, this._entityName(rule.entity)];
+      case "times":
+        return [`Between ${this._clock(rule.start)} and ${this._clock(rule.end)}`, this._weekdays(rule.days)];
       case "dates":
         return [`Between ${this._monthDay(rule.start)} and ${this._monthDay(rule.end)}`, "Every year"];
       case "sun_down":
@@ -333,6 +363,7 @@ class OffDutyPanel extends HTMLElement {
     return text
       .replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id))
       .replace(/\b(between) (\d\d-\d\d) and (\d\d-\d\d)/gi, (_, word, a, b) => `${word} ${this._monthDay(a)} and ${this._monthDay(b)}`)
+      .replace(/\b(between) (\d\d:\d\d) and (\d\d:\d\d)/gi, (_, word, a, b) => `${word} ${this._clock(a)} and ${this._clock(b)}`)
       .replace(/\d{4}-\d\d-\d\d/, (day) => this._date(day));
   }
 
@@ -462,7 +493,7 @@ class OffDutyPanel extends HTMLElement {
 
   _suggestionRow(d) {
     const [why, detail] = this._evidence(d);
-    const use = d.entity ? "Use this rule" : "Choose a rule";
+    const use = d.entity || d.kind === "times" ? "Use this rule" : "Choose a rule";
     return this._row(d, why, detail, this._button("ignore", d, "Ignore") + this._button("edit", d, use), false);
   }
 
@@ -476,6 +507,10 @@ class OffDutyPanel extends HTMLElement {
     if (d.kind === "power") {
       const times = d.matched === d.total ? `All ${d.total} times` : `${d.matched} of ${d.total} times`;
       return [`Goes offline when ${this._entityName(d.entity)} is under ${d.watts} W`, `${times} in the last ${days}`];
+    }
+    if (d.kind === "times") {
+      const which = { mon: "weekdays", sat: "weekend days" }[d.weekdays?.[0]] || "days";
+      return [`Usually offline between ${this._clock(d.start)} and ${this._clock(d.end)}`, `${d.matched} of ${d.total} ${which}, going by the last ${days}`];
     }
     if (d.kind === "offline") {
       const share = d.percent >= 100 ? `for all of the last ${days}` : `for ${d.percent}% of the last ${days}`;
@@ -759,7 +794,11 @@ class OffDutyPanel extends HTMLElement {
       plug_off: pick("plug_off", isSwitch, "Plug"),
       plug_power: `<span class="unit"><input class="field" type="number" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
         <span class="unit"><input class="field" type="number" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`,
-      dates: `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01", prefix)}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31", prefix)}</span>`,
+      times: `<span class="unit">from <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="From"></span>
+        <span class="unit">to <input class="field" type="time" name="${prefix}end_time" required value="${is("times") ? esc(rule.end) : "07:00"}" aria-label="To"></span>
+        <span class="week" role="group" aria-label="Days it starts on">${WEEKDAYS.map((day) => `<label><input type="checkbox" name="${prefix}days" value="${day}" ${!is("times") || !rule.days || rule.days.includes(day) ? "checked" : ""}><span>${esc(this._weekday(day))}</span></label>`).join("")}</span>
+        <small>The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.</small>`,
+      dates: `<span class="unit">from ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">to ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: "",
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off">
         <span class="unit">is <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
@@ -815,7 +854,8 @@ class OffDutyPanel extends HTMLElement {
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
     const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id);
-    const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity } };
+    const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity },
+      times: { rule: "times", start: suggestion?.start, end: suggestion?.end, ...(suggestion?.weekdays ? { days: suggestion.weekdays } : {}) } };
     const rule = known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     const about = info.never_unloaded
@@ -826,7 +866,7 @@ class OffDutyPanel extends HTMLElement {
     const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${rule.rule === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     const fields = this._conditionFields(id, rule, "");
-    const second = rule.second || { rule: "dates" };
+    const second = rule.second || { rule: "dates", start: "11-01", end: "03-31" };
     const secondFields = this._conditionFields(id, second, "second_");
 
     this._open(`<h3>${esc(name)}</h3>
@@ -903,6 +943,14 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "plug_power") {
       rule.watts = number("watts", "Watts");
       rule.minutes = number("minutes", "Minutes");
+    }
+    if (kind === "times") {
+      rule.start = value("start_time");
+      rule.end = value("end_time");
+      if (!rule.start || !rule.end) throw new Error("Enter both times.");
+      const days = [...this._dialog.querySelectorAll(`[name=${prefix}days]:checked`)].map((el) => el.value);
+      if (!days.length) throw new Error("Choose at least one day.");
+      if (days.length < 7) rule.days = days;
     }
     if (kind === "dates") {
       for (const end of ["start", "end"]) {

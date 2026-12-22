@@ -13,6 +13,8 @@ from custom_components.off_duty.rules import (
     combine,
     conditions,
     in_date_range,
+    in_time_window,
+    parse_clock,
     parse_month_day,
     power_low,
     rule_says_off,
@@ -67,7 +69,7 @@ def test_power_low_ignores_an_unavailable_plug() -> None:
 
 def test_rule_reasons() -> None:
     now = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
-    common = {"sun_state": "above_horizon", "switch_on": False, "today": now.date(), "now": now, "track": PowerTrack()}
+    common = {"sun_state": "above_horizon", "switch_on": False, "local": now, "now": now, "track": PowerTrack()}
     assert rule_says_off({"rule": "plug_off", "entity": "switch.p"}, entity_state="off", **common) == (
         True,
         "Its plug is off (switch.p)",
@@ -100,3 +102,37 @@ def test_two_conditions() -> None:
     assert combine(both, [plug, no]) == no
     assert combine(both, [plug, season]) == (True, "Its plug is off (switch.p) and between 11-01 and 03-31")
     assert combine(dates, [season]) == season
+
+
+def test_parse_clock() -> None:
+    assert parse_clock("23:05").hour == 23
+    assert parse_clock("07:30:00").minute == 30
+    for bad in ("7:30", "24:00", "12:60", "noon", ""):
+        with pytest.raises(ValueError):
+            parse_clock(bad)
+
+
+@pytest.mark.parametrize(
+    ("at", "start", "end", "days", "expected"),
+    [
+        ("2026-06-05T12:59", "13:00", "14:00", None, False),
+        ("2026-06-05T13:00", "13:00", "14:00", None, True),
+        ("2026-06-05T14:00", "13:00", "14:00", None, False),
+        ("2026-06-05T23:30", "23:00", "07:00", None, True),
+        ("2026-06-06T06:59", "23:00", "07:00", None, True),
+        ("2026-06-06T07:00", "23:00", "07:00", None, False),
+        # 5 June 2026 is a Friday, and its night ends on Saturday.
+        ("2026-06-05T23:30", "23:00", "07:00", ["fri"], True),
+        ("2026-06-06T06:00", "23:00", "07:00", ["fri"], True),
+        ("2026-06-05T06:00", "23:00", "07:00", ["fri"], False),
+        ("2026-06-06T23:30", "23:00", "07:00", ["fri"], False),
+        # Monday looks back at Sunday.
+        ("2026-06-08T06:00", "23:00", "07:00", ["sun"], True),
+        # Equal times are the whole day.
+        ("2026-06-06T00:00", "00:00", "00:00", ["sat"], True),
+        ("2026-06-06T23:59", "00:00", "00:00", ["sat"], True),
+        ("2026-06-07T00:00", "00:00", "00:00", ["sat"], False),
+    ],
+)
+def test_time_window(at: str, start: str, end: str, days: list[str] | None, expected: bool) -> None:
+    assert in_time_window(datetime.fromisoformat(at), start, end, days) is expected

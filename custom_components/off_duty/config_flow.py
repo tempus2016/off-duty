@@ -13,6 +13,7 @@ from homeassistant.helpers import selector
 from .alerts import targets
 from .const import (
     CONF_BOOT_DELAY,
+    CONF_DAYS,
     CONF_DEVICES,
     CONF_END,
     CONF_ENTITY,
@@ -38,15 +39,19 @@ from .const import (
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_TIMES,
     RULES,
     SWITCH_DOMAINS,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    WEEKDAYS,
 )
 from .devices import refused_entity
-from .rules import UNSEEN, parse_month_day
+from .rules import UNSEEN, parse_clock, parse_month_day
 
 CONF_DEVICE = "device"
+# The rule keeps these as start and end. The form needs its own names: their labels are about dates.
+TIME_FIELDS = {CONF_START: "start_time", CONF_END: "end_time"}
 
 
 class OffDutyConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -136,6 +141,14 @@ class OffDutyOptionsFlow(OptionsFlow):
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+            if self._rule == RULE_TIMES:
+                for key, field in TIME_FIELDS.items():
+                    rule[key] = parse_clock(user_input[field]).strftime("%H:%M")
+                days = [day for day in WEEKDAYS if day in user_input[CONF_DAYS]]
+                if not days:
+                    errors[CONF_DAYS] = "no_days"
+                elif days != WEEKDAYS:
+                    rule[CONF_DAYS] = days
             if self._rule == RULE_DATES:
                 for key in (CONF_START, CONF_END):
                     try:
@@ -177,6 +190,12 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_ENTITY:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
             fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
+        elif self._rule == RULE_TIMES:
+            fields[vol.Required(TIME_FIELDS[CONF_START], default="23:00:00")] = selector.TimeSelector()
+            fields[vol.Required(TIME_FIELDS[CONF_END], default="07:00:00")] = selector.TimeSelector()
+            fields[vol.Required(CONF_DAYS, default=WEEKDAYS)] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=WEEKDAYS, translation_key="days", multiple=True, mode="list")
+            )
         elif self._rule == RULE_DATES:
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()
