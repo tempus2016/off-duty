@@ -61,18 +61,40 @@ unloads `mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `hassio`, `backup`, `cloud`,
 
 Removing or disabling Off Duty sets up every entry it unloaded.
 
+## Suggestions
+
+Off Duty looks through your history once a day for devices that seem to need a rule, and lists them
+in the panel:
+
+- **A plug that powers a device.** When a device goes offline within 2 minutes of the same plug
+  turning off, at least 3 times and at least 3 out of 4 times, Off Duty suggests that plug and shows
+  the evidence: *Goes offline when Lounge plug turns off, 4 of 5 times in the last 10 days, within 28 s*.
+- **A device that is mostly offline**: unavailable for at least half of the last 7 days.
+- **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
+  then give each one a rule.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Two suggestions: speakers that go offline with their plug, and a printer that was unavailable all week" width="760">
+</p>
+
+Nothing changes until you save a rule. *Use this rule* opens the editor with the plug filled in, and
+*Ignore* stops suggesting a device. Off Duty looks back 14 days, or as far as your recorder keeps
+history (10 days unless you changed it), and nothing leaves Home Assistant. You can turn suggestions
+off in the panel's settings.
+
 ## The panel
 
 **Off Duty** in the sidebar, for administrators:
 
-- **Overview**: what is off duty and why, what is waking up, what is on duty and what must stay on.
+- **Overview**: what is off duty and why, what is waking up, what is on duty, what must stay on and
+  which devices are suggested.
   *Wake now* sets a device's integration up straight away. *Set off duty* puts a device off duty by
   hand, on top of its rule.
 - **Edit** and **Add a device**: choose the device's rule and its own boot delay. The editor says
   whether Off Duty can unload the device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason.
-- **Settings**: the default boot delay, and how long a must-stay-on device may be unavailable before
-  the alert.
+- **Settings**: the default boot delay, how long a must-stay-on device may be unavailable before the
+  alert, and suggestions: on or off, *Look now*, and bringing back ignored devices.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">

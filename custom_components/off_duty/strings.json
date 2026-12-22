@@ -57,11 +57,13 @@
         "title": "Defaults",
         "data": {
           "boot_delay": "Boot delay",
-          "missing_minutes": "Must stay on: alert after"
+          "missing_minutes": "Must stay on: alert after",
+          "suggestions": "Suggest devices"
         },
         "data_description": {
           "boot_delay": "How long to wait after a device should be back before setting up its integration.",
-          "missing_minutes": "How long a must-stay-on device may be unavailable before Off Duty raises a Repairs issue."
+          "missing_minutes": "How long a must-stay-on device may be unavailable before Off Duty raises a Repairs issue.",
+          "suggestions": "Once a day, look through the history for devices that seem to need a rule."
         }
       }
     },
@@ -121,6 +123,12 @@
     },
     "until_or_seen": {
       "message": "Use either until or until_seen, not both."
+    },
+    "no_recorder": {
+      "message": "There is no history to look at: the recorder is not running."
+    },
+    "history_failed": {
+      "message": "The history could not be read. The Home Assistant log says why."
     }
   },
   "services": {

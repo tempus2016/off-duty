@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from typing import Any
 
@@ -197,3 +198,23 @@ async def test_a_boot_delay_of_zero_is_kept(hass: HomeAssistant, freezer: Frozen
     freezer.tick(timedelta(seconds=1))
     await evaluate(hass, od)
     assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_no_history_without_the_recorder(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    await add_off_duty(hass, {})
+    result = await _call(await hass_ws_client(hass), "suggestions/scan")
+    assert result["error"]["code"] == "no_recorder"
+
+
+async def test_a_saved_rule_shows_straight_away(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    """Not only at the next 15 s check."""
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    await add_fake_entry(hass, ["lounge_tv"])
+    await add_off_duty(hass, {})
+    panel, client = await hass_ws_client(hass), await hass_ws_client(hass)
+    await _subscribe(panel)
+    assert (await _call(client, "rule/set", device_id=device_id(hass, "lounge_tv"), rule=PLUG_OFF))["success"]
+    await hass.async_block_till_done()
+    async with asyncio.timeout(1):
+        assert len((await panel.receive_json())["event"]["devices"]) == 1

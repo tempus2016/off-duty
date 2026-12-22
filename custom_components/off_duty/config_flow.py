@@ -19,6 +19,7 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_RULE,
     CONF_START,
+    CONF_SUGGESTIONS,
     CONF_WATTS,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MINUTES,
@@ -30,7 +31,7 @@ from .const import (
     RULE_PLUG_POWER,
     RULES,
 )
-from .manager import is_own_entity
+from .devices import is_own_entity
 from .rules import parse_month_day
 
 CONF_DEVICE = "device"
@@ -48,6 +49,7 @@ class OffDutyConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_DEVICES: {},
                     CONF_BOOT_DELAY: DEFAULT_BOOT_DELAY,
                     CONF_MISSING_MINUTES: DEFAULT_MISSING_MINUTES,
+                    CONF_SUGGESTIONS: True,
                 },
             )
         return self.async_show_form(step_id="user")
@@ -176,6 +178,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options = self._options()
             options[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
             options[CONF_MISSING_MINUTES] = float(user_input[CONF_MISSING_MINUTES])
+            options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
             return self.async_create_entry(data=options)
         current = self.config_entry.options
         schema = vol.Schema(
@@ -190,6 +193,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=1, max=1440, step=1, unit_of_measurement="min", mode="box")
                 ),
+                vol.Required(CONF_SUGGESTIONS, default=current.get(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="defaults", data_schema=schema)

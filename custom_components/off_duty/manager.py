@@ -51,7 +51,9 @@ from .const import (
     SUN_ENTITY,
     TICK_SECONDS,
 )
+from .devices import device_entities, device_name
 from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, rule_says_off, to_float
+from .scanner import SuggestionScanner
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -143,6 +145,7 @@ class OffDutyManager:
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
         self._started = False
+        self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
         )
@@ -169,12 +172,13 @@ class OffDutyManager:
         self.overrides = dict(stored.get("overrides", {}))
         switches = dict(stored.get("switches", {}))
         saved = dict(stored.get("states", {}))
+        self.scanner.restore(stored.get("suggestions", {}))
         reloading = self.hass.state is CoreState.running
 
         dev_reg = dr.async_get(self.hass)
         for device_id, rule in self.watched.items():
             device = dev_reg.async_get(device_id)
-            name = _device_name(device) if device else device_id
+            name = device_name(device) if device else device_id
             state = DeviceState(device_id=device_id, name=name, rule=dict(rule))
             state.switch_on = bool(switches.get(device_id, False))
             if device_id in saved:
@@ -203,6 +207,7 @@ class OffDutyManager:
             unsub()
         self._unsubs.clear()
         self._debouncer.async_cancel()
+        self.scanner.async_stop()
         async with self._lock:
             if restore:
                 for entry_id in list(unloaded_entries(self.hass)):
@@ -219,6 +224,7 @@ class OffDutyManager:
     @callback
     def _started_cb(self, _hass: HomeAssistant) -> None:
         self._started = True
+        self.scanner.async_start()
         self._debouncer.async_schedule_call()
 
     @callback
@@ -236,7 +242,7 @@ class OffDutyManager:
             entity = state.rule.get(CONF_ENTITY)
             if entity:
                 ids.add(entity)
-            ids.update(e.entity_id for e in _device_entities(ent_reg, device_id))
+            ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
         return sorted(ids)
 
     # ------------------------------------------------------------------ evaluation
@@ -258,7 +264,7 @@ class OffDutyManager:
         """Work out whether the device is off duty now. Returns True when something changed."""
         changed = False
         ent_reg = er.async_get(self.hass)
-        entity_states = [_state(self.hass, e.entity_id) for e in _device_entities(ent_reg, state.device_id)]
+        entity_states = [_state(self.hass, e.entity_id) for e in device_entities(ent_reg, state.device_id)]
 
         if state.must_stay_on:
             return self._evaluate_missing(state, entity_states, now)
@@ -453,7 +459,7 @@ class OffDutyManager:
         device = dr.async_get(self.hass).async_get(state.device_id)
         if device is None:
             return None, "Device not found"
-        state.name = _device_name(device)
+        state.name = device_name(device)
         # Since HA 2026.10 a device belongs to exactly one config entry.
         entry_id = device.config_entry_id
         if entry_id == self.entry.entry_id:
@@ -568,6 +574,7 @@ class OffDutyManager:
             "missing_minutes": self.missing_minutes,
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
+            "suggestions": self.scanner.snapshot(),
         }
 
     def _device_snapshot(self, state: DeviceState) -> dict[str, Any]:
@@ -576,7 +583,7 @@ class OffDutyManager:
             "id": state.device_id,
             "name": state.name,
             "rule": state.rule,
-            "integration": self._integration(state.device_id)[0],
+            "integration": self.integration(state.device_id)[0],
             "off_duty": state.off_duty,
             "by_hand": state.device_id in self.overrides,
             # Still held awake against its rule, not just woken once.
@@ -602,7 +609,7 @@ class OffDutyManager:
             "cut_at": lines[0]["at"] if len(lines) == LOG_SIZE else None,
         }
 
-    def _integration(self, device_id: str) -> tuple[str, ConfigEntry | None]:
+    def integration(self, device_id: str) -> tuple[str, ConfigEntry | None]:
         device = dr.async_get(self.hass).async_get(device_id)
         entry = self.hass.config_entries.async_get_entry(device.config_entry_id) if device else None
         if entry is None:
@@ -614,7 +621,7 @@ class OffDutyManager:
 
     def device_info(self, device_id: str) -> dict[str, Any]:
         """Whether Off Duty could unload this device's integration, for the rule editor."""
-        name, entry = self._integration(device_id)
+        name, entry = self.integration(device_id)
         count = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry.entry_id)) if entry else 0
         return {
             "integration": name,
@@ -640,6 +647,11 @@ class OffDutyManager:
         )
         del self.log[:-LOG_SIZE]
 
+    @callback
+    def _suggestions_changed(self) -> None:
+        self._save()
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
     def _save(self) -> None:
         self._store.async_delay_save(self._data, 2)
 
@@ -648,6 +660,7 @@ class OffDutyManager:
         return {
             "log": self.log,
             "overrides": self.overrides,
+            "suggestions": self.scanner.saved(),
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }
@@ -659,27 +672,6 @@ def _iso(value: datetime | None) -> str | None:
 
 def _parse(value: str | None) -> datetime | None:
     return dt_util.parse_datetime(value) if value else None
-
-
-def _device_name(device: dr.DeviceEntry) -> str:
-    return device.name_by_user or device.name or device.id
-
-
-def _device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
-    return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
-
-
-def is_own_entity(hass: HomeAssistant, device_id: str, entity_id: str) -> bool:
-    """True when unloading the device's integration would take this entity down with it.
-
-    A rule must not depend on such an entity: once unloaded, it could never say "back on".
-    """
-    entity = er.async_get(hass).async_get(entity_id)
-    device = dr.async_get(hass).async_get(device_id)
-    if entity is None or device is None or entity.config_entry_id != device.config_entry_id:
-        return False
-    entry = hass.config_entries.async_get_entry(device.config_entry_id)
-    return entry is not None and entry.domain not in NEVER_UNLOAD
 
 
 def _watts(hass: HomeAssistant, entity_id: str | None) -> str | None:

@@ -1,0 +1,247 @@
+"""Looks through the history once a day for devices that seem to need a rule."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.recorder import get_instance
+from homeassistant.util import dt as dt_util
+
+from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL
+from .devices import device_entities, device_name, is_own_entity
+from .suggestions import HISTORY_DAYS, OFFLINE_DAYS, Candidate, read_history, suggest
+
+if TYPE_CHECKING:
+    from .manager import OffDutyManager
+
+_LOGGER = logging.getLogger(__name__)
+
+SCAN_EVERY = timedelta(hours=24)
+# Leaves Home Assistant alone while it is still busy starting.
+FIRST_SCAN = timedelta(minutes=2)
+
+# A device is judged by a few of its entities. Sensors come last: they can have a lot of history.
+_ENTITIES_PER_DEVICE = 3
+_PLUG_DOMAINS = ("switch", "input_boolean")
+_JUDGED_STATES = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY)
+
+
+class SuggestionScanner:
+    """Finds devices to suggest, remembers them and leaves out the ones somebody ignored."""
+
+    def __init__(self, hass: HomeAssistant, manager: OffDutyManager, changed: Callable[[], None]) -> None:
+        self.hass = hass
+        self.manager = manager
+        self.at: datetime | None = None
+        self.items: list[dict[str, Any]] = []
+        self.ignored: set[str] = set()
+        self._changed = changed
+        self._cancel_timer: CALLBACK_TYPE | None = None
+        self._stopped = False
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.manager.entry.options.get(CONF_SUGGESTIONS, True))
+
+    # ------------------------------------------------------------------ storage
+
+    def restore(self, saved: dict[str, Any]) -> None:
+        self.at = dt_util.parse_datetime(saved["at"]) if saved.get("at") else None
+        self.items = list(saved.get("items", []))
+        self.ignored = set(saved.get("ignored", []))
+
+    def saved(self) -> dict[str, Any]:
+        return {
+            "at": self.at.isoformat() if self.at else None,
+            "items": self.items,
+            "ignored": sorted(self.ignored),
+        }
+
+    # ------------------------------------------------------------------ schedule
+
+    @callback
+    def async_start(self) -> None:
+        """Plan the next look. Every reload comes past here, so it counts from the last one."""
+        if not self.enabled:
+            return
+        wait = FIRST_SCAN
+        if self.at:
+            wait = max(wait, self.at + SCAN_EVERY - dt_util.utcnow())
+        self._plan(wait)
+
+    @callback
+    def async_stop(self) -> None:
+        self._stopped = True
+        if self._cancel_timer:
+            self._cancel_timer()
+            self._cancel_timer = None
+
+    @callback
+    def _plan(self, wait: timedelta) -> None:
+        if self._cancel_timer:
+            self._cancel_timer()
+        self._cancel_timer = async_call_later(self.hass, wait, self._due)
+
+    @callback
+    def _due(self, _now: datetime) -> None:
+        self._cancel_timer = None
+        self._plan(SCAN_EVERY)
+        self.manager.entry.async_create_background_task(self.hass, self._scan_quietly(), "off_duty suggestions")
+
+    async def _scan_quietly(self) -> None:
+        try:
+            await self.async_scan()
+        except HomeAssistantError as err:
+            _LOGGER.debug("No suggestions: %s", err)
+
+    # ------------------------------------------------------------------ looking
+
+    async def async_scan(self) -> None:
+        """Go through the history now."""
+        if "recorder" not in self.hass.config.components:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_recorder")
+        recorder = get_instance(self.hass)
+        days = max(1, min(HISTORY_DAYS, recorder.keep_days))
+        now = dt_util.utcnow()
+        candidates = self._candidates(now)
+        entities = sorted({e for c in candidates for e in c.entities})
+        plugs = sorted({p for c in candidates for p in c.plugs})
+        start = (now - timedelta(days=days)).timestamp()
+
+        def look() -> list[dict[str, Any]]:
+            history = read_history(self.hass, entities, plugs, start)
+            return suggest(candidates, history, now.timestamp(), days)
+
+        try:
+            items = await recorder.async_add_executor_job(look)
+        except Exception as err:
+            _LOGGER.warning("Could not read the history for suggestions: %s", err)
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_failed") from err
+        if self._stopped:
+            return  # Off Duty reloaded meanwhile: its new scanner has the say now
+        # A restart writes every state again, so a long outage can look new. A device that was
+        # suggested for being offline stays suggested until it is back.
+        gone = {c.device_id for c in candidates if None not in c.entities.values()}
+        gone -= {item["device_id"] for item in items}
+        items += [item for item in self.items if item["kind"] == "offline" and item["device_id"] in gone]
+        self.at = now
+        self.items = items
+        self._changed()
+
+    def _candidates(self, now: datetime) -> list[Candidate]:
+        """Devices without a rule that Off Duty could do something for."""
+        ent_reg = er.async_get(self.hass)
+        plugs = self._plugs(ent_reg)
+        found: list[Candidate] = []
+        for device in dr.async_get(self.hass).devices:
+            if not self._open(device) or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
+                continue
+            entry = self.hass.config_entries.async_get_entry(device.config_entry_id)
+            if entry is None or entry.domain in NEVER_UNLOAD or entry.state not in _JUDGED_STATES:
+                continue
+            entities = self._judged_by(ent_reg, device.id)
+            if not entities:
+                continue
+            found.append(
+                Candidate(
+                    device_id=device.id,
+                    entities=entities,
+                    plugs=frozenset(
+                        plug
+                        for plug, owner in plugs.items()
+                        if owner != device.id and not is_own_entity(self.hass, device.id, plug)
+                    ),
+                    judge_offline=device.created_at <= now - timedelta(days=OFFLINE_DAYS),
+                )
+            )
+        return found
+
+    def _plugs(self, ent_reg: er.EntityRegistry) -> dict[str, str | None]:
+        """Everything that could cut a device's power: entity id -> the device it belongs to."""
+        plugs: dict[str, str | None] = {}
+        for entity_id in self.hass.states.async_entity_ids(_PLUG_DOMAINS):
+            entity = ent_reg.async_get(entity_id)
+            if entity is None:
+                plugs[entity_id] = None
+            elif entity.platform != DOMAIN and entity.entity_category is None:
+                plugs[entity_id] = entity.device_id
+        return plugs
+
+    def _judged_by(self, ent_reg: er.EntityRegistry, device_id: str) -> dict[str, float | None]:
+        """A few entities that tell whether the device is there, and since when they say it is not."""
+        entities = sorted(
+            (e for e in device_entities(ent_reg, device_id) if e.disabled_by is None),
+            key=lambda e: (e.domain == "sensor", e.entity_category is not None, e.entity_id),
+        )
+        judged: dict[str, float | None] = {}
+        for entity in entities:
+            state = self.hass.states.get(entity.entity_id)
+            if state is None:
+                continue
+            gone = state.state == STATE_UNAVAILABLE
+            judged[entity.entity_id] = state.last_changed_timestamp if gone else None
+            if len(judged) == _ENTITIES_PER_DEVICE:
+                break
+        return judged
+
+    def _open(self, device: dr.DeviceEntry) -> bool:
+        """True for a device that has no rule, was not ignored and is not Off Duty's own."""
+        return (
+            device.id not in self.manager.devices
+            and device.id not in self.ignored
+            and device.config_entry_id != self.manager.entry.entry_id
+        )
+
+    # ------------------------------------------------------------------ read side
+
+    def snapshot(self) -> dict[str, Any]:
+        """What the panel shows. Labels are looked up here, so a new one shows up without a scan."""
+        items: dict[str, dict[str, Any]] = {}
+        if self.enabled:
+            dev_reg = dr.async_get(self.hass)
+            for device in dr.async_entries_for_label(dev_reg, SUGGESTION_LABEL):
+                if self._open(device):
+                    items[device.id] = {"device_id": device.id, "kind": "label"}
+            for item in self.items:
+                items[item["device_id"]] = item
+            items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
+        return {
+            "enabled": self.enabled,
+            "at": self.at.isoformat() if self.at else None,
+            "ignored": len(self.ignored),
+            "items": [self._describe(item) for item in items.values()],
+        }
+
+    def _describe(self, item: dict[str, Any]) -> dict[str, Any]:
+        device = dr.async_get(self.hass).async_get(item["device_id"])
+        assert device
+        integration, entry = self.manager.integration(device.id)
+        return {
+            **{k: v for k, v in item.items() if k != "device_id"},
+            "id": device.id,
+            "name": device_name(device),
+            "integration": integration,
+            "retrying": entry is not None and entry.state is ConfigEntryState.SETUP_RETRY,
+        }
+
+    # ------------------------------------------------------------------ actions
+
+    @callback
+    def async_ignore(self, device_id: str) -> None:
+        self.ignored.add(device_id)
+        self._changed()
+
+    @callback
+    def async_forget_ignored(self) -> None:
+        self.ignored.clear()
+        self._changed()
