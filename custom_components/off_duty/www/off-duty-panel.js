@@ -117,6 +117,7 @@ th, td { padding: 10px 16px; border-top: 1px solid var(--line); text-align: star
 th { color: var(--muted); font-size: 13px; font-weight: 500; }
 td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td:nth-child(3) { overflow-wrap: normal; }
+.day, .time { display: none; }
 .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
 .set b { font-weight: 500; }
 .set small { display: block; max-width: 60ch; }
@@ -154,6 +155,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 10px 0; padding-inline-start: 32px; font-weight: 500; }
 .opt .more { padding: 0 0 10px; }
+/* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
+.opt:not(:has(> input:checked)) > .more { display: none; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 .second { padding: 4px 0 14px; }
@@ -168,16 +171,23 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
 .pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page { padding-left: 8px; padding-right: 8px; }
-  .stats, .stats.five { grid-template-columns: 1fr 1fr; } .stat:nth-child(5) { grid-column: 1 / -1; }
-  .stat:nth-child(odd) { border-inline-start: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  /* One row, without the zeros, so the devices start on the first screen. */
+  .stats { display: flex; } .stat { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; padding: 8px; border-inline-start: 0; } .stat[disabled] { display: none; }
+  .stat:not([disabled]) ~ .stat { border-inline-start: 1px solid var(--line); }
+  .stat:first-child, .stat[disabled]:first-child + .stat { padding-inline-start: 16px; } .stat b { font-size: 20px; white-space: nowrap; } .stat span { display: block; line-height: 1.25; }
   .row { grid-template-columns: 36px minmax(0, 1fr); }
   .why, .end { grid-column: 2; } .end { justify-content: flex-start; margin-inline-start: -4px; }
   thead { display: none; }
+  /* The log: name and time on the first line, what happened and why below it. */
   tr { display: block; padding: 10px 16px; border-top: 1px solid var(--line); }
-  td { display: block; padding: 0; border: 0; } td:first-child { color: var(--muted); font-size: 13px; }
+  td { display: block; padding: 0; border: 0; } td:nth-child(2) { font-weight: 500; }
+  td:first-child { float: inline-end; margin-inline-start: 12px; color: var(--muted); font-size: 13px; }
+  td:nth-child(n+3) { display: inline; color: var(--muted); font-size: 13px; } td:nth-child(4):not(:empty)::before { content: " · "; }
+  .full { display: none; } .time { display: inline; }
+  .day { display: block; padding: 16px 16px 6px; } .day th { display: block; padding: 0; border: 0; } .day + tr { border-top: 0; }
   .acts { flex-wrap: wrap; }
 }
 @media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove] { flex: 0 0 100%; } }
@@ -318,6 +328,17 @@ class OffDutyPanel extends HTMLElement {
     const year = this._format({ year: "numeric" });
     const other = year.format(at) === year.format(new Date()) ? {} : { year: "numeric" };
     return this._format(today ? time : { day: "numeric", month: "short", ...other, ...time }).format(at);
+  }
+
+  /** The heading above a day in the log: "Today", "Yesterday" or "21 Dec". */
+  _day(iso) {
+    const day = this._format({ year: "numeric", month: "numeric", day: "numeric" });
+    const at = day.format(new Date(iso));
+    if (at === day.format(new Date())) return "Today";
+    if (at === day.format(new Date(Date.now() - 864e5))) return "Yesterday";
+    const year = this._format({ year: "numeric" });
+    const other = year.format(new Date(iso)) === year.format(new Date()) ? {} : { year: "numeric" };
+    return this._format({ weekday: "short", day: "numeric", month: "short", ...other }).format(new Date(iso));
   }
 
   _monthDay(text) {
@@ -640,6 +661,15 @@ class OffDutyPanel extends HTMLElement {
     if (!this._log) return `<div class="card"><div class="lead"><p>Loading…</p></div></div>`;
     const head = `<div class="head"><h2>What Off Duty did</h2><span class="sub">The last 200 lines are kept</span></div>`;
     if (!this._log.length) return `<div class="card">${head}<div class="empty">Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.</div></div>`;
+    const time = this._format({ hour: "2-digit", minute: "2-digit" });
+    let last = "";
+    // Phones show a heading for each day and only the time in each line.
+    const heading = (l) => {
+      const day = this._day(l.at);
+      if (day === last) return "";
+      last = day;
+      return `<tr class="day"><th colspan="4" scope="rowgroup">${esc(day)}</th></tr>`;
+    };
     return `<div class="card">${head}<table>
       <thead><tr><th>When</th><th>Device</th><th>Action</th><th>Why</th></tr></thead>
       <tbody>${this._log
@@ -648,7 +678,7 @@ class OffDutyPanel extends HTMLElement {
           const next = log[i - 1];
           return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
         })
-        .map((l) => `<tr><td>${esc(this._when(l.at))}</td><td>${esc(l.name)}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
+        .map((l) => `${heading(l)}<tr><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(l.name)}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
         .join("")}</tbody></table></div>`;
   }
 
@@ -980,16 +1010,17 @@ class OffDutyPanel extends HTMLElement {
       boot.hidden = chosen === "must_stay_on";
       boot.style.display = boot.hidden ? "none" : "";
     };
-    for (const more of this._dialog.querySelectorAll(".opt .more")) {
-      // Changing a rule's own field chooses that rule.
-      more.addEventListener("input", () => {
-        more.parentElement.querySelector("[type=radio]").checked = true;
+    // Keep the chosen rule and its fields in view.
+    const showChosen = () => this._dialog.querySelector("[name=rule]:checked").closest(".opt").scrollIntoView({ block: "nearest" });
+    this._dialog.querySelectorAll("[name=rule]").forEach((radio) =>
+      radio.addEventListener("change", () => {
         update();
-      });
-    }
-    this._dialog.querySelectorAll("[name=rule]").forEach((radio) => radio.addEventListener("change", update));
+        showChosen();
+      }),
+    );
     update();
     this._dialog.querySelector(".body").scrollTop = 0;
+    showChosen();
   }
 
   _readNumber(name, label) {
