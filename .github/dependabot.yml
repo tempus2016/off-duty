@@ -10,6 +10,11 @@ updates:
       - ci
     cooldown:
       default-days: 7
+    # codeql-action's init and analyze steps must run the same version, so bump them in one PR.
+    groups:
+      codeql-action:
+        patterns:
+          - 'github/codeql-action*'
 
   # Test requirements. habluetooth must match the version Home Assistant pins, which moves with
   # pytest-homeassistant-custom-component: bump them together by hand, never alone.
