@@ -1,0 +1,765 @@
+/* Off Duty panel: overview, rule editor, log and settings. Plain web component, no build step. */
+
+const esc = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const byName = (a, b) => a.name.localeCompare(b.name);
+
+const TABS = { overview: "Overview", log: "Log", settings: "Settings" };
+
+const ACTIONS = {
+  off_duty: "Off duty",
+  on_duty: "Back on duty",
+  unloaded: "Unloaded",
+  unload_failed: "Unload failed",
+  set_up: "Set up again",
+  set_up_failed: "Set-up failed",
+  missing: "Missing",
+  found: "Back online",
+  override_ended: "Set by hand ended",
+  seen_again: "Seen again",
+};
+
+// The first of these a device has an entity for gives it its icon.
+const ICONS = [
+  ["media_player", "mdi:television"],
+  ["climate", "mdi:thermostat"],
+  ["vacuum", "mdi:robot-vacuum"],
+  ["camera", "mdi:cctv"],
+  ["cover", "mdi:window-shutter"],
+  ["fan", "mdi:fan"],
+  ["light", "mdi:lightbulb"],
+  ["switch", "mdi:power-socket"],
+];
+
+const STYLE = `
+:host { display: block; height: 100%; color: var(--primary-text-color); background: var(--primary-background-color);
+  font: 14px/1.45 var(--ha-font-family-body, Roboto, sans-serif);
+  --line: var(--divider-color); --muted: var(--secondary-text-color); --chip: var(--secondary-background-color);
+  --accent: var(--primary-color); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --good: var(--success-color, #43a047); }
+* { box-sizing: border-box; }
+button, input, select { font: inherit; color: inherit; }
+.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: var(--safe-area-inset-top, 0) var(--safe-area-inset-right, 0) 0 var(--safe-area-inset-left, 0); }
+header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
+.bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
+.bar h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 400; }
+.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.tabs { display: flex; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
+.tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
+.tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
+.scroll { flex: 1; overflow: auto; overscroll-behavior: contain; }
+main { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+.card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 14px 16px 12px; }
+.head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.sub, small { color: var(--muted); font-size: 13px; }
+.lead { padding: 16px; }
+.lead h2 { margin: 0 0 4px; font-size: 22px; font-weight: 400; text-wrap: balance; }
+.lead p { margin: 0; max-width: 70ch; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.stat { padding: 12px 16px; border: 0; border-left: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.stat:first-child { border-left: 0; }
+.stat[disabled] { cursor: default; }
+.stat b { display: block; font-size: 26px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13px; }
+.row { display: grid; grid-template-columns: 36px minmax(0, 1.1fr) minmax(0, 1.5fr) 256px; gap: 4px 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); }
+.ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
+.row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.row small { display: block; overflow-wrap: anywhere; }
+.end { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; }
+.chip { padding: 3px 10px; border-radius: 12px; background: var(--chip); font-size: 12px; white-space: nowrap; }
+.chip::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--dot, var(--muted)); }
+.chip.good { --dot: var(--good); } .chip.warn { --dot: var(--warn); } .chip.bad { --dot: var(--bad); }
+.btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn.fill { padding: 0 18px; background: var(--accent); color: var(--text-primary-color, #fff); }
+.btn.danger { color: var(--bad); }
+.btn[disabled] { opacity: .5; cursor: default; }
+@media (hover: hover) { .btn:not(.fill):hover, .stat:not([disabled]):hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.btn.fill:focus-visible { outline-offset: 2px; }
+.empty { padding: 0 16px 16px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 16px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-size: 13px; font-weight: 500; }
+td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.set b { font-weight: 500; }
+.set small { display: block; max-width: 60ch; }
+.field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
+select.field { text-overflow: ellipsis; }
+input[type=number].field { width: 84px; }
+.unit { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+dialog { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: var(--ha-dialog-border-radius, 24px); background: var(--card-background-color); color: var(--primary-text-color); }
+dialog[open] { display: flex; }
+dialog::backdrop { background: rgba(0, 0, 0, .5); }
+dialog form { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+dialog h3 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
+.body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
+.body p { margin: 0 0 12px; color: var(--muted); }
+.acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
+.acts .gap { flex: 1; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
+.opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.opt input[type=radio] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.opt label { font-weight: 500; }
+.more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; }
+.more select.wide { flex: 1 1 260px; min-width: 0; }
+.error { margin: 0 24px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); }
+.pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.pick b { display: block; font-weight: 500; } .pick small { display: block; }
+.search { width: 100%; margin-bottom: 8px; min-height: 44px; }
+@media (pointer: coarse) { .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (max-width: 720px) {
+  main { padding-left: 8px; padding-right: 8px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(odd) { border-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .row { grid-template-columns: 36px minmax(0, 1fr); }
+  .why, .end { grid-column: 2; } .end { justify-content: flex-start; margin-left: -4px; }
+  thead { display: none; }
+  tr { display: block; padding: 10px 16px; border-top: 1px solid var(--line); }
+  td { display: block; padding: 0; border: 0; } td:first-child { color: var(--muted); font-size: 13px; }
+  .acts { flex-wrap: wrap; }
+}
+`;
+
+class OffDutyPanel extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._tab = "overview";
+    this._data = null;
+    this._log = null;
+    this._error = "";
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    this.style.colorScheme = hass.themes?.darkMode ? "dark" : "light"; // for the browser's own fields
+    if (first && this.isConnected) this._start();
+  }
+
+  set narrow(narrow) {
+    if (this._narrow === narrow) return;
+    this._narrow = narrow;
+    if (this._ready) this._renderHeader();
+  }
+
+  connectedCallback() {
+    if (this._hass) this._start();
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
+    this._unsub?.then((unsub) => unsub()).catch(() => {});
+    this._unsub = null;
+  }
+
+  _start() {
+    if (this._unsub) return;
+    if (!this._ready) {
+      this.shadowRoot.innerHTML = `<style>${STYLE}</style>
+        <div class="app"><header></header><div class="scroll"><main></main></div></div><dialog></dialog>`;
+      this._main = this.shadowRoot.querySelector("main");
+      this._dialog = this.shadowRoot.querySelector("dialog");
+      this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
+      this.shadowRoot.addEventListener("submit", (ev) => ev.preventDefault());
+      this.shadowRoot.addEventListener("keydown", (ev) => {
+        // Enter in a field saves, as in any form.
+        if (ev.key === "Enter" && ev.target.matches?.("input")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
+      });
+      this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && this._dialog.close());
+      this._ready = true;
+      this._renderHeader();
+    }
+    this._render();
+    this._unsub = this._hass.connection.subscribeMessage((data) => this._received(data), { type: "off_duty/subscribe" });
+    this._unsub.catch((err) => {
+      this._unsub = null;
+      this._error = err.message || "Off Duty did not answer.";
+      this._render();
+    });
+    this._timer = setInterval(() => this._tick(), 1000);
+  }
+
+  _received(data) {
+    this._data = data;
+    this._error = "";
+    if (this._tab === "log") this._loadLog();
+    // Settings holds fields somebody may be typing in: only draw them once.
+    if (this._tab !== "settings" || !this._main.querySelector("form")) this._render();
+  }
+
+  async _loadLog() {
+    try {
+      this._log = await this._hass.callWS({ type: "off_duty/log" });
+    } catch (err) {
+      if (err.code === "not_loaded") return; // reloading: the next update asks again
+      this._error = err.message;
+    }
+    if (this._tab === "log") this._render();
+  }
+
+  /* ---------------------------------------------------------------- texts */
+
+  _device(id) {
+    return this._hass.devices?.[id];
+  }
+
+  _area(id) {
+    return this._hass.areas?.[this._device(id)?.area_id]?.name || "";
+  }
+
+  _entityName(id) {
+    return this._hass.states[id]?.attributes.friendly_name || id;
+  }
+
+  _entitiesOf(deviceId) {
+    return Object.values(this._hass.entities || {}).filter((e) => e.device_id === deviceId);
+  }
+
+  _icon(deviceId) {
+    this._domains ??= new Map();
+    if (this._domainsFrom !== this._hass.entities) {
+      this._domainsFrom = this._hass.entities;
+      this._domains.clear();
+      for (const e of Object.values(this._hass.entities || {})) {
+        if (!e.device_id) continue;
+        if (!this._domains.has(e.device_id)) this._domains.set(e.device_id, new Set());
+        this._domains.get(e.device_id).add(e.entity_id.split(".")[0]);
+      }
+    }
+    const domains = this._domains.get(deviceId);
+    return ICONS.find(([domain]) => domains?.has(domain))?.[1] || "mdi:devices";
+  }
+
+  _format(options) {
+    const locale = this._hass.locale || {};
+    const hour12 = { 12: true, 24: false }[locale.time_format];
+    const timeZone = locale.time_zone === "server" ? this._hass.config.time_zone : undefined;
+    const usesTime = options.hour ? { hour12 } : {};
+    return new Intl.DateTimeFormat(locale.language || "en", { ...options, ...usesTime, timeZone });
+  }
+
+  /** "08:12" today, "21 Dec, 08:12" before that. */
+  _when(iso) {
+    const at = new Date(iso);
+    const day = this._format({ year: "numeric", month: "numeric", day: "numeric" });
+    const time = { hour: "2-digit", minute: "2-digit" };
+    const today = day.format(at) === day.format(new Date());
+    return this._format(today ? time : { day: "numeric", month: "short", ...time }).format(at);
+  }
+
+  _monthDay(text) {
+    const [month, day] = text.split("-").map(Number);
+    const language = this._hass.locale?.language || "en";
+    return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.UTC(2024, month - 1, day));
+  }
+
+  _date(iso) {
+    const language = this._hass.locale?.language || "en";
+    return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00Z`));
+  }
+
+  /** The rule in a few words, and what it looks at. */
+  _rule(rule) {
+    switch (rule.rule) {
+      case "plug_off":
+        return ["Its plug is off", this._entityName(rule.entity)];
+      case "plug_power":
+        return [`Plug under ${rule.watts} W for ${rule.minutes} min`, this._entityName(rule.entity)];
+      case "dates":
+        return [`Between ${this._monthDay(rule.start)} and ${this._monthDay(rule.end)}`, "Every year"];
+      case "sun_down":
+        return ["While the sun is down", ""];
+      case "switch":
+        return ["When its Off Duty switch is on", ""];
+      case "manual":
+        return ["Only when set by hand", ""];
+      default:
+        return ["Must stay on", ""];
+    }
+  }
+
+  /** A reason from the log, with names for entity ids and dates as people write them. */
+  _reason(text) {
+    return text
+      .replace(/\(([a-z_]+\.[a-z0-9_]+)\)/, (_, id) => `(${this._entityName(id)})`)
+      .replace(/^Between (\d\d-\d\d) and (\d\d-\d\d)$/, (_, a, b) => `Between ${this._monthDay(a)} and ${this._monthDay(b)}`)
+      .replace(/\d{4}-\d\d-\d\d/, (day) => this._date(day));
+  }
+
+  _where(device) {
+    return [this._area(device.id), device.integration].filter(Boolean).join(" · ");
+  }
+
+  _seconds(iso) {
+    return Math.max(0, Math.round((new Date(iso) - Date.now()) / 1000));
+  }
+
+  _countdown(iso) {
+    const left = this._seconds(iso);
+    return left ? `Setting up in ${left < 120 ? `${left} s` : `${Math.round(left / 60)} min`}` : "Setting up now";
+  }
+
+  /* ---------------------------------------------------------------- drawing */
+
+  _renderHeader() {
+    const header = this.shadowRoot.querySelector("header");
+    header.innerHTML = `
+      <div class="bar">
+        ${this._narrow ? `<button class="menu" data-do="menu" aria-label="Open the sidebar"><ha-icon icon="mdi:menu"></ha-icon></button>` : ""}
+        <h1>Off Duty</h1>
+      </div>
+      <div class="tabs" role="tablist">
+        ${Object.entries(TABS)
+          .map(([key, label]) => `<button class="tab" role="tab" data-do="tab" data-tab="${key}" aria-selected="${key === this._tab}">${label}</button>`)
+          .join("")}
+      </div>`;
+  }
+
+  _render() {
+    // Keep the keyboard focus where it was: an update redraws the buttons.
+    const active = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
+    this._main.innerHTML = this._error
+      ? `<div class="card"><div class="lead"><h2>Can't show Off Duty</h2><p>${esc(this._error)}</p></div>
+         <div class="foot"><button class="btn fill" data-do="retry">Try again</button></div></div>`
+      : !this._data
+        ? `<div class="card"><div class="lead"><p>Loading…</p></div></div>`
+        : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
+    if (active?.do) {
+      const id = active.id ? `[data-id="${CSS.escape(active.id)}"]` : "";
+      this._main.querySelector(`[data-do="${active.do}"]${id}`)?.focus({ preventScroll: true });
+    }
+  }
+
+  _overview() {
+    const devices = [...this._data.devices].sort(byName);
+    if (!devices.length) {
+      return `<div class="card"><div class="lead"><h2>No devices yet</h2>
+        <p>Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.</p></div>
+        <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div></div>`;
+    }
+    const must = devices.filter((d) => d.rule.rule === "must_stay_on");
+    const rest = devices.filter((d) => d.rule.rule !== "must_stay_on");
+    const off = rest.filter((d) => d.off_duty);
+    const waking = rest.filter((d) => !d.off_duty && d.unloaded);
+    const on = rest.filter((d) => !d.off_duty && !d.unloaded);
+    const missing = must.filter((d) => d.missing).length;
+    const { week } = this._data;
+    const stat = (n, label, target) =>
+      `<button class="stat" data-do="jump" data-id="${target}" ${this._data && n !== 0 ? "" : "disabled"}><b>${n}</b><span>${label}</span></button>`;
+
+    return `
+      <div class="card">
+        <div class="lead">
+          <h2>${off.length ? `${plural(off.length, "device")} off on purpose` : "Every device is on duty"}</h2>
+          <p>${week.cut_at ? `Since ${esc(this._when(week.cut_at))}` : "In the last 7 days"}: ${week.unloaded} unloaded, ${week.set_up} set up again, ${week.failed} failed.</p>
+        </div>
+        <div class="stats">
+          ${stat(off.length, "off duty now", "off")}
+          ${stat(waking.length, "waking up", "waking")}
+          ${stat(on.length, "on duty", "on")}
+          ${must.length ? stat(missing ? `${missing} of ${must.length}` : must.length, missing ? "must stay on: missing" : "must stay on", "must") : stat(0, "must stay on", "must")}
+        </div>
+        <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div>
+      </div>
+      ${this._section("must", "Must stay on", "Alerts when one of these goes missing", must, (d) => this._mustRow(d))}
+      ${this._section("off", "Off duty now", "Shown as unavailable, not as failed", off, (d) => this._offRow(d))}
+      ${this._section("waking", "Waking up", "Set up again after the boot delay", waking, (d) => this._wakingRow(d))}
+      ${this._section("on", "On duty", "Loaded as normal until the rule applies", on, (d) => this._onRow(d))}`;
+  }
+
+  _section(id, title, sub, devices, row) {
+    if (!devices.length) return "";
+    return `<section class="card" id="${id}"><div class="head"><h2>${title}</h2><span class="sub">${sub}</span></div>${devices.map(row).join("")}</section>`;
+  }
+
+  _row(device, why, detail, end) {
+    return `<div class="row">
+      <div class="ico"><ha-icon icon="${this._icon(device.id)}"></ha-icon></div>
+      <div><b>${esc(device.name)}</b><small>${esc(this._where(device))}</small></div>
+      <div class="why"><b>${esc(why)}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(detail)}</small></div>
+      <div class="end">${end}<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="Edit ${esc(device.name)}">Edit</button></div>
+    </div>`;
+  }
+
+  _button(what, device, label) {
+    return `<button class="btn" data-do="${what}" data-id="${esc(device.id)}" aria-label="${label}: ${esc(device.name)}">${label}</button>`;
+  }
+
+  _offRow(d) {
+    const [why, detail] = d.by_hand ? [this._byHand(d), ""] : this._rule(d.rule);
+    const since = d.since ? `${detail ? "since" : "Since"} ${this._when(d.since)}` : "";
+    const chip = d.unloaded
+      ? `<span class="chip">Not loaded</span>`
+      : `<span class="chip warn" title="${esc(d.note)}">${/marked only/.test(d.note) ? "Marked only" : "Still loaded"}</span>`;
+    const note = d.unloaded ? "" : d.note;
+    const text = [detail, since, note].filter(Boolean).join(" · ");
+    return this._row(d, why, text, chip + this._button("wake", d, "Wake now"));
+  }
+
+  _byHand(d) {
+    const until = d.reason.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+    return until ? `Set by hand until ${this._date(until)}` : d.reason;
+  }
+
+  _wakingRow(d) {
+    return this._row(d, "Back on duty", d.setup_at ? this._countdown(d.setup_at) : "", this._button("wake-now", d, "Set up now"));
+  }
+
+  _onRow(d) {
+    const [why, detail] = this._rule(d.rule);
+    const text = d.woken ? "Woken by hand, until its rule next changes" : detail;
+    return this._row(d, why, text, this._button("set", d, "Set off duty"));
+  }
+
+  _mustRow(d) {
+    const minutes = this._data.missing_minutes;
+    if (d.missing) {
+      const since = d.unavailable_since ? `Unavailable since ${this._when(d.unavailable_since)}` : "Unavailable";
+      return this._row(d, since, "Raised under Settings → Repairs", `<span class="chip bad">Missing</span>`);
+    }
+    if (d.unavailable_since) {
+      return this._row(d, `Unavailable since ${this._when(d.unavailable_since)}`, `Alerts after ${minutes} min`, `<span class="chip warn">Watching</span>`);
+    }
+    return this._row(d, "Online", `Alerts when unavailable for ${minutes} min`, `<span class="chip good">Fine</span>`);
+  }
+
+  _logTable() {
+    if (!this._log) return `<div class="card"><div class="lead"><p>Loading…</p></div></div>`;
+    const head = `<div class="head"><h2>What Off Duty did</h2><span class="sub">The last 200 lines are kept</span></div>`;
+    if (!this._log.length) return `<div class="card">${head}<div class="empty">Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.</div></div>`;
+    return `<div class="card">${head}<table>
+      <thead><tr><th>When</th><th>Device</th><th>Action</th><th>Why</th></tr></thead>
+      <tbody>${this._log
+        .filter((l, i, log) => {
+          // "Off duty" and "Unloaded" come together: one line says it all.
+          const next = log[i - 1];
+          return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
+        })
+        .map((l) => `<tr><td>${esc(this._when(l.at))}</td><td>${esc(l.name)}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
+        .join("")}</tbody></table></div>`;
+  }
+
+  _settings() {
+    const { boot_delay, missing_minutes, never_unload } = this._data;
+    return `<form class="card" data-form="settings">
+      <div class="head"><h2>Defaults</h2></div>
+      <div class="set"><div><label for="boot"><b>Boot delay</b></label><small>How long to wait after a device should be back before setting up its integration. A device can have its own.</small></div>
+        <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" min="0" max="900" step="1" required value="${boot_delay}"> s</span></div>
+      <div class="set"><div><label for="missing"><b>Must stay on: alert after</b></label><small>How long a device may be unavailable before Off Duty raises a Repairs issue.</small></div>
+        <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" min="1" max="1440" step="any" required value="${missing_minutes}"> min</span></div>
+      <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">Save</button></div>
+    </form>
+    <div class="card"><div class="head"><h2>Never unloaded</h2><span class="sub">Whatever the rule says</span></div>
+      <div class="empty">${never_unload.map(esc).join(", ")}</div></div>`;
+  }
+
+  _tick() {
+    for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
+  }
+
+  /* ---------------------------------------------------------------- dialogs */
+
+  _open(html) {
+    this._dialog.innerHTML = `<form>${html}</form>`;
+    if (!this._dialog.open) this._dialog.showModal();
+  }
+
+  _fail(err) {
+    this._dialog.querySelector(".error")?.remove();
+    this._dialog.querySelector(".acts").insertAdjacentHTML("beforebegin", `<div class="error" role="alert">${esc(err.message || err)}</div>`);
+  }
+
+  _confirmWake(device) {
+    this._open(`<h3>Wake ${esc(device.name)} now?</h3>
+      <div class="body"><p>${device.unloaded ? "Its integration is set up straight away." : "It is no longer marked off duty."} If the device is still off, it may show as failed until its rule next changes.</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
+        <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">Wake now</button></div>`);
+  }
+
+  _untilFields(first) {
+    const tomorrow = new Date(Date.now() + 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    return `<select class="field" name="until" aria-label="Off duty until">${first}
+        <option value="clear">until I wake it</option><option value="seen">until it is seen again</option><option value="date">until a date</option></select>
+      <input class="field" type="date" name="date" min="${tomorrow}" value="${tomorrow}" aria-label="Last day off duty" hidden>`;
+  }
+
+  _readUntil() {
+    const choice = this._dialog.querySelector("[name=until]").value;
+    if (choice === "seen") return { until_seen: true };
+    if (choice === "date") {
+      const until = this._dialog.querySelector("[name=date]").value;
+      if (!until) throw new Error("Choose the last day it is off duty.");
+      return { until };
+    }
+    return {};
+  }
+
+  _bindUntil() {
+    const select = this._dialog.querySelector("[name=until]");
+    select.addEventListener("change", () => {
+      this._dialog.querySelector("[name=date]").hidden = select.value !== "date";
+    });
+  }
+
+  _askSet(device) {
+    this._open(`<h3>Set ${esc(device.name)} off duty</h3>
+      <div class="body"><p>This goes on top of its rule. Choose “until it is seen again” when you don't know when it comes back: its integration then stays loaded, because that is how Off Duty sees it.</p>
+        <div class="more">${this._untilFields("")}</div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
+        <button class="btn fill" type="button" data-do="set-now" data-id="${esc(device.id)}">Set off duty</button></div>`);
+    this._bindUntil();
+  }
+
+  _pickDevice() {
+    const watched = new Set(this._data.devices.map((d) => d.id));
+    this._choices = Object.values(this._hass.devices || {})
+      .filter((d) => !watched.has(d.id) && d.entry_type !== "service" && !d.disabled_by)
+      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || "Unnamed device", sub: [this._area(d.id), d.manufacturer, d.model].filter(Boolean).join(" · ") }))
+      .sort(byName);
+    this._open(`<h3>Add a device</h3>
+      <div class="body"><input class="field search" type="search" placeholder="Search by name, room or model" aria-label="Search devices" autocomplete="off"><div class="list"></div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button></div>`);
+    const search = this._dialog.querySelector(".search");
+    search.addEventListener("input", () => this._listDevices(search.value));
+    this._listDevices("");
+    search.focus();
+  }
+
+  _listDevices(query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = this._choices.filter((d) => words.every((w) => `${d.name} ${d.sub}`.toLowerCase().includes(w)));
+    const shown = found.slice(0, 60);
+    this._dialog.querySelector(".list").innerHTML =
+      shown
+        .map((d) => `<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
+        .join("") +
+      (found.length > shown.length ? `<p>${found.length - shown.length} more. Type to narrow the list.</p>` : "") +
+      (found.length ? "" : `<p>${query ? "No device matches." : "Every device is watched already."}</p>`);
+  }
+
+  /** Entities for a rule, the ones in the device's own room first. */
+  _entityOptions(deviceId, current, accept) {
+    const room = this._device(deviceId)?.area_id;
+    const areaOf = (id) => {
+      const entity = this._hass.entities?.[id];
+      return entity?.area_id || this._device(entity?.device_id)?.area_id;
+    };
+    const all = Object.values(this._hass.states)
+      .filter((s) => {
+        const entity = this._hass.entities?.[s.entity_id];
+        return s.entity_id === current || (accept(s) && entity?.platform !== "off_duty" && entity?.device_id !== deviceId);
+      })
+      .map((s) => ({ id: s.entity_id, name: this._entityName(s.entity_id) }))
+      .sort(byName);
+    if (current && !this._hass.states[current]) all.unshift({ id: current, name: `${current} (not found)` });
+    const option = (e) => `<option value="${esc(e.id)}" ${e.id === current ? "selected" : ""}>${esc(e.name)}${e.name.startsWith(e.id) ? "" : ` (${esc(e.id)})`}</option>`;
+    const near = room ? all.filter((e) => areaOf(e.id) === room) : [];
+    const far = all.filter((e) => !near.includes(e));
+    return `<option value="">Choose…</option>${near.length ? `<optgroup label="${esc(this._area(deviceId))}">${near.map(option).join("")}</optgroup><optgroup label="Other rooms">${far.map(option).join("")}</optgroup>` : far.map(option).join("")}`;
+  }
+
+  _monthDayFields(name, value) {
+    const [month, day] = value.split("-").map(Number);
+    const language = this._hass.locale?.language || "en";
+    const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(language, { month: "short", timeZone: "UTC" }).format(Date.UTC(2024, i, 1)));
+    return `<input class="field" type="number" name="${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? "From" : "To"} day">
+      <select class="field" name="${name}_month" aria-label="${name === "start" ? "From" : "To"} month">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
+  }
+
+  async _edit(id) {
+    let info;
+    try {
+      info = await this._hass.callWS({ type: "off_duty/device", device_id: id });
+    } catch (err) {
+      this._open(`<h3>Can't open this device</h3><div class="body"><p>${esc(err.message)}</p></div>
+        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">Close</button></div>`);
+      return;
+    }
+    const known = this._data.devices.find((d) => d.id === id);
+    const device = this._device(id);
+    const name = known?.name || device?.name_by_user || device?.name || id;
+    const rule = known?.rule || { rule: "plug_off" };
+    const about = info.never_unloaded
+      ? `${info.integration || "Its integration"} is never unloaded, because other things depend on it. Off Duty marks this device off duty and leaves the integration alone.`
+      : info.devices > 1
+        ? `${info.integration} has ${info.devices} devices under “${info.title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.`
+        : `${info.integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.`;
+    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${rule.rule === value ? "checked" : ""}>
+      <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
+    const onOff = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
+    const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
+    const pick = (kind, accept, label) => `<select class="field wide" name="${kind}_entity" aria-label="${label}">${this._entityOptions(id, rule.rule === kind ? rule.entity : "", accept)}</select>`;
+
+    this._open(`<h3>${esc(name)}</h3>
+      <div class="body"><p>${esc(about)}</p>
+        <fieldset><legend>Off duty when</legend>
+          ${opt("plug_off", "Its plug is off", pick("plug_off", onOff, "Plug"))}
+          ${opt("plug_power", "Its plug draws less than", `<span class="unit"><input class="field" type="number" name="watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
+            <span class="unit"><input class="field" type="number" name="minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`)}
+          ${opt("dates", "Between two dates, every year", `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01")}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31")}</span>`)}
+          ${opt("sun_down", "While the sun is down")}
+          ${opt("switch", "When a switch says so", "Off Duty creates a switch for your automations to turn on and off.")}
+          ${opt("manual", "Only when set by hand", this._untilFields(`<option value="">${known?.by_hand ? "as it is now" : "not now"}</option>`))}
+        </fieldset>
+        <fieldset><legend>Or the other way round</legend>
+          ${opt("must_stay_on", "Must stay on", "Never off duty. Raises a Repairs issue when it goes missing.")}
+        </fieldset>
+        <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>Boot delay</b></label><small>Leave empty for the default, ${this._data.boot_delay} s</small></div>
+          <span class="unit"><input class="field" id="own" name="boot_delay" type="number" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> s</span></div>
+      </div>
+      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">Stop watching</button>` : ""}
+        <span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
+        <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">Save</button></div>`);
+    this._bindUntil();
+    const boot = this._dialog.querySelector("[data-boot]");
+    const update = () => {
+      boot.hidden = this._dialog.querySelector("[name=rule]:checked").value === "must_stay_on";
+      boot.style.display = boot.hidden ? "none" : "";
+    };
+    for (const more of this._dialog.querySelectorAll(".opt .more")) {
+      // Changing a rule's own field chooses that rule.
+      more.addEventListener("input", () => {
+        more.parentElement.querySelector("[type=radio]").checked = true;
+        update();
+      });
+    }
+    this._dialog.querySelectorAll("[name=rule]").forEach((radio) => radio.addEventListener("change", update));
+    update();
+    this._dialog.querySelector(".body").scrollTop = 0;
+  }
+
+  _readRule() {
+    const field = (name) => this._dialog.querySelector(`[name=${name}]`);
+    const number = (name, label) => {
+      const el = field(name);
+      if (el.value === "" || !el.checkValidity()) throw new Error(`${label} must be between ${el.min} and ${el.max}.`);
+      return Number(el.value);
+    };
+    const kind = this._dialog.querySelector("[name=rule]:checked").value;
+    const rule = { rule: kind };
+    if (kind === "plug_off" || kind === "plug_power") {
+      rule.entity = field(`${kind}_entity`).value;
+      if (!rule.entity) throw new Error(kind === "plug_off" ? "Choose the plug that powers this device." : "Choose the sensor that measures its power.");
+    }
+    if (kind === "plug_power") {
+      rule.watts = number("watts", "Watts");
+      rule.minutes = number("minutes", "Minutes");
+    }
+    if (kind === "dates") {
+      for (const end of ["start", "end"]) {
+        const day = number(`${end}_day`, "The day");
+        const month = Number(field(`${end}_month`).value);
+        if (new Date(Date.UTC(2024, month - 1, day)).getUTCMonth() !== month - 1) throw new Error("That month does not have so many days.");
+        rule[end] = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+    }
+    if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = number("boot_delay", "The boot delay");
+    const message = { rule };
+    if (kind === "manual" && field("until").value) message.set = this._readUntil();
+    return message;
+  }
+
+  /* ---------------------------------------------------------------- clicks */
+
+  async _click(ev) {
+    const el = ev.target.closest?.("[data-do]");
+    if (!el || el.disabled) return;
+    const id = el.dataset.id;
+    const device = this._data?.devices.find((d) => d.id === id);
+    const service = (name, data = {}) => this._hass.callService("off_duty", name, { device_id: [id], ...data });
+    const send = (type, data) => this._hass.callWS({ type: `off_duty/${type}`, ...data });
+
+    switch (el.dataset.do) {
+      case "menu":
+        this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+        return;
+      case "tab":
+        this._tab = el.dataset.tab;
+        this.shadowRoot.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === this._tab)));
+        this._render();
+        this.shadowRoot.querySelector(".scroll").scrollTop = 0;
+        if (this._tab === "log") this._loadLog();
+        return;
+      case "retry":
+        this._error = "";
+        clearInterval(this._timer);
+        this._start();
+        return;
+      case "jump":
+        this.shadowRoot.getElementById(id)?.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
+        return;
+      case "close":
+        this._dialog.close();
+        return;
+      case "add":
+        this._pickDevice();
+        return;
+      case "edit":
+        await this._edit(id);
+        return;
+      case "wake":
+        this._confirmWake(device);
+        return;
+      case "set":
+        this._askSet(device);
+        return;
+      case "save-settings":
+        await this._saveSettings(el);
+        return;
+      case "wake-now":
+        await this._run(el, () => service("wake"));
+        return;
+      case "set-now":
+        await this._run(el, () => service("set", this._readUntil()));
+        return;
+      case "save":
+        await this._run(el, () => send("rule/set", { device_id: id, ...this._readRule() }));
+        return;
+      case "remove":
+        await this._run(el, () => send("rule/remove", { device_id: id }));
+        return;
+    }
+  }
+
+  /** Run something from a dialog's button: close on success, say why on failure. */
+  async _run(button, action) {
+    button.disabled = true;
+    try {
+      await action();
+      if (this._dialog.open) this._dialog.close();
+    } catch (err) {
+      if (this._dialog.open) this._fail(err);
+      else this.dispatchEvent(new CustomEvent("hass-notification", { bubbles: true, composed: true, detail: { message: err.message } }));
+    }
+    button.disabled = false;
+  }
+
+  async _saveSettings(button) {
+    const form = this._main.querySelector("form");
+    const status = form.querySelector("[role=status]");
+    if (!form.reportValidity()) return;
+    button.disabled = true;
+    try {
+      await this._hass.callWS({
+        type: "off_duty/settings",
+        boot_delay: Number(form.boot_delay.value),
+        missing_minutes: Number(form.missing_minutes.value),
+      });
+      status.textContent = "Saved";
+    } catch (err) {
+      status.textContent = `Not saved: ${err.message}`;
+    }
+    button.disabled = false;
+  }
+}
+
+if (!customElements.get("off-duty-panel")) customElements.define("off-duty-panel", OffDutyPanel);

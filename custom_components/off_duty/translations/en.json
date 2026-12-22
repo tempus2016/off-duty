@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Off Duty",
-        "description": "Off Duty stops Home Assistant treating devices you switched off on purpose as broken. After adding it, choose Configure to add devices and their rules."
+        "description": "Off Duty stops Home Assistant treating devices you switched off on purpose as broken. After adding it, open Off Duty in the sidebar to add devices and their rules."
       }
     },
     "abort": {
@@ -66,7 +66,8 @@
       }
     },
     "error": {
-      "month_day": "Use the form MM-DD, for example 03-31."
+      "month_day": "Use the form MM-DD, for example 03-31.",
+      "own_entity": "This belongs to the integration Off Duty would unload, so it could never bring the device back. Choose the plug that powers the device."
     }
   },
   "selector": {
@@ -116,7 +117,7 @@
       "message": "Off Duty is not set up."
     },
     "not_watched": {
-      "message": "Off Duty does not watch these devices: {devices}. Add them under Off Duty → Configure first."
+      "message": "Off Duty does not watch these devices: {devices}. Add them in the Off Duty panel first."
     },
     "until_or_seen": {
       "message": "Use either until or until_seen, not both."

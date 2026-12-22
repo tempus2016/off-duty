@@ -8,6 +8,10 @@ DOMAIN: Final = "off_duty"
 
 PLATFORMS: Final = ["binary_sensor", "sensor", "switch"]
 
+PANEL_URL_PATH: Final = "off-duty"
+PANEL_ELEMENT: Final = "off-duty-panel"
+PANEL_STATIC_URL: Final = "/off_duty_static"
+
 STORAGE_VERSION: Final = 1
 STORAGE_KEY: Final = DOMAIN
 

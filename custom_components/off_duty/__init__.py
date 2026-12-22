@@ -23,6 +23,8 @@ from .const import (
     SERVICE_WAKE,
 )
 from .manager import OffDutyManager, unloaded_entries
+from .panel import async_add_panel, async_remove_panel, async_serve_panel
+from .websocket import async_register_commands
 
 type OffDutyConfigEntry = ConfigEntry[OffDutyManager]
 
@@ -41,7 +43,9 @@ DEVICES_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES})
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions once; they look up the loaded entry when called."""
+    """Register the actions and commands once; they look up the loaded entry when called."""
+    async_register_commands(hass)
+    await async_serve_panel(hass)
 
     def manager() -> OffDutyManager:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
@@ -89,6 +93,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     await manager.async_evaluate()
+    await async_add_panel(hass)
     return True
 
 
@@ -97,10 +102,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     # A reload after an options change keeps the entries Off Duty unloaded unloaded. Disabling
     # Off Duty sets them all up again (removal is handled in async_remove_entry).
     await entry.runtime_data.async_stop(restore=entry.disabled_by is not None)
+    if entry.disabled_by is not None:
+        async_remove_panel(hass)
     return ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> None:
+    async_remove_panel(hass)
     for entry_id in list(unloaded_entries(hass)):
         target = hass.config_entries.async_get_entry(entry_id)
         if target is not None and target.disabled_by is None and target.state is ConfigEntryState.NOT_LOADED:

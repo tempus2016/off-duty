@@ -17,7 +17,7 @@ included in backups. It makes no network requests and sends nothing anywhere.
 
 ## Who can use it
 
-The options flow is for administrators, like every integration's. The `off_duty.set`,
+The panel, its WebSocket commands and the options flow are for administrators only. The `off_duty.set`,
 `off_duty.clear` and `off_duty.wake` actions can be called by automations and scripts, and by
 any user who can call actions. The worst they can do is unload or set up the integration of a
 device you already told Off Duty to watch.

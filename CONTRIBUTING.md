@@ -14,6 +14,10 @@ Everything is in `custom_components/off_duty/`:
   actions.
 - `binary_sensor.py`, `sensor.py`, `switch.py`, `entity.py`: the entities.
 - `config_flow.py`: the setup and options flows.
+- `websocket.py`: the panel's commands. `panel.py` adds the sidebar entry.
+- `www/off-duty-panel.js`: the panel, one web component in plain JavaScript with no build step.
+  Escape everything that goes into the page with `esc()`, and use Home Assistant's theme variables
+  for colours.
 - `strings.json` and `translations/en.json`: keep them the same.
 
 ## Checks

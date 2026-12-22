@@ -8,6 +8,12 @@
     "@tempus2016"
   ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/tempus2016/off-duty",
   "integration_type": "service",
   "iot_class": "calculated",
