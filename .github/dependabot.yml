@@ -11,6 +11,8 @@ updates:
     cooldown:
       default-days: 7
 
+  # Test requirements. habluetooth must match the version Home Assistant pins, which moves with
+  # pytest-homeassistant-custom-component: bump them together by hand, never alone.
   - package-ecosystem: 'pip'
     directory: '/'
     schedule:
@@ -19,3 +21,5 @@ updates:
       - dependencies
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: 'habluetooth'
