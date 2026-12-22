@@ -143,7 +143,7 @@ class SuggestionScanner:
         ent_reg = er.async_get(self.hass)
         plugs = self._plugs(ent_reg)
         found: list[Candidate] = []
-        for device in dr.async_get(self.hass).devices.values():
+        for device in dr.async_get(self.hass).devices:
             if not self._open(device) or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
                 continue
             entry = self.hass.config_entries.async_get_entry(device.config_entry_id)

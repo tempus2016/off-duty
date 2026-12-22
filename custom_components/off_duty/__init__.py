@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
@@ -21,6 +22,7 @@ from .const import (
     SERVICE_CLEAR,
     SERVICE_SET,
     SERVICE_WAKE,
+    SIGNAL_UPDATE,
 )
 from .manager import OffDutyManager, unloaded_entries
 from .panel import async_add_panel, async_remove_panel, async_serve_panel
@@ -132,3 +134,5 @@ def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager
 
 async def _options_updated(hass: HomeAssistant, entry: OffDutyConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
+    # What was sent during the reload came before Off Duty counted as loaded, so the panel missed it.
+    async_dispatcher_send(hass, SIGNAL_UPDATE)

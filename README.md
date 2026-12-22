@@ -73,6 +73,10 @@ in the panel:
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Two suggestions: speakers that go offline with their plug, and a printer that was unavailable all week" width="760">
+</p>
+
 Nothing changes until you save a rule. *Use this rule* opens the editor with the plug filled in, and
 *Ignore* stops suggesting a device. Off Duty looks back 14 days, or as far as your recorder keeps
 history (10 days unless you changed it), and nothing leaves Home Assistant. You can turn suggestions
