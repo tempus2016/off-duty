@@ -1,0 +1,79 @@
+"""Config and options flows."""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+
+from custom_components.off_duty.const import DOMAIN
+
+from .conftest import add_fake_entry, add_off_duty, device_id, install_fake
+
+
+async def test_user_flow_creates_one_entry(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["devices"] == {}
+    assert result["options"]["boot_delay"] == 60
+
+    again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert again["type"] is FlowResultType.ABORT
+    assert again["reason"] == "single_instance_allowed"
+
+
+async def test_add_plug_power_device(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv"])
+    entry = await add_off_duty(hass, {})
+    dev = device_id(hass, "lounge_tv")
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "add_device"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"device": dev, "rule": "plug_power"})
+    assert result["step_id"] == "rule"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entity": "sensor.plug_power", "watts": 3, "minutes": 2, "boot_delay": 30}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["devices"][dev] == {
+        "rule": "plug_power",
+        "entity": "sensor.plug_power",
+        "watts": 3.0,
+        "minutes": 2.0,
+        "boot_delay": 30,
+    }
+    assert hass.states.get("binary_sensor.off_duty_lounge_tv") is not None
+
+
+async def test_dates_are_checked(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["fountain"])
+    entry = await add_off_duty(hass, {})
+    dev = device_id(hass, "fountain")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "add_device"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"device": dev, "rule": "dates"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"start": "11-01", "end": "31-03"})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"end": "month_day"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"start": "11-01", "end": "03-31"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_remove_device(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv"])
+    dev = device_id(hass, "lounge_tv")
+    entry = await add_off_duty(hass, {dev: {"rule": "manual"}})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "remove_device" in result["menu_options"]
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "remove_device"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"devices": [dev]})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["devices"] == {}

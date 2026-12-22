@@ -1,0 +1,285 @@
+"""Unloading and setting up integrations for real, with a fake TV integration."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
+from pytest_homeassistant_custom_component.common import async_capture_events, async_fire_time_changed
+
+from custom_components.off_duty.const import DOMAIN, EVENT_CHANGED, EVENT_MISSING
+
+from .conftest import FAKE, add_fake_entry, add_off_duty, device_id, evaluate, install_fake
+
+SENSOR = "sensor.lounge_tv"
+OFF_DUTY = "binary_sensor.off_duty_lounge_tv"
+
+
+async def _tv_on_plug(hass: HomeAssistant, plug: str = "on"):
+    install_fake(hass)
+    hass.states.async_set("switch.plug", plug)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): {"rule": "plug_off", "entity": "switch.plug"}})
+    return tv, od
+
+
+async def test_plug_off_unloads_and_plug_on_sets_up_after_boot_delay(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    tv, od = await _tv_on_plug(hass)
+    events = async_capture_events(hass, EVENT_CHANGED)
+    assert tv.state is ConfigEntryState.LOADED
+    assert hass.states.get(SENSOR).state == "42"
+    assert hass.states.get(OFF_DUTY).state == "off"
+
+    hass.states.async_set("switch.plug", "off")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    sensor = hass.states.get(SENSOR)
+    assert sensor.state == "unavailable"
+    assert sensor.attributes.get("restored") is True
+    off_duty = hass.states.get(OFF_DUTY)
+    assert off_duty.state == "on"
+    assert off_duty.attributes["unloaded"] is True
+    assert off_duty.attributes["reason"] == "Its plug is off (switch.plug)"
+    assert [e.data["off_duty"] for e in events] == [True]
+
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    assert hass.states.get(OFF_DUTY).state == "off"
+    assert tv.state is ConfigEntryState.NOT_LOADED  # boot delay
+
+    # No explicit evaluate: the boot-delay timer itself must set the entry up.
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert tv.state is ConfigEntryState.LOADED
+    assert hass.states.get(SENSOR).state == "42"
+    actions = [line["action"] for line in od.runtime_data.log]
+    assert actions == ["off_duty", "unloaded", "on_duty", "set_up"]
+
+
+async def test_plug_back_on_within_boot_delay_cancels_nothing_twice(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    tv, od = await _tv_on_plug(hass)
+    hass.states.async_set("switch.plug", "off")
+    await evaluate(hass, od)
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    hass.states.async_set("switch.plug", "off")
+    await evaluate(hass, od)
+    freezer.tick(timedelta(seconds=120))
+    async_fire_time_changed(hass)
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_unload_stops_a_retry_loop(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.data[f"{FAKE}_fail"] = True
+    hass.states.async_set("switch.plug", "off")
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    tv = MockConfigEntry(domain=FAKE, data={"devices": ["lounge_tv"]}, title="Lounge TV")
+    tv.add_to_hass(hass)
+    await hass.config_entries.async_setup(tv.entry_id)
+    await hass.async_block_till_done()
+    assert tv.state is ConfigEntryState.SETUP_RETRY
+    # A device that has never loaded has no device entry yet: create one as the integration would.
+    from homeassistant.helpers import device_registry as dr
+
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=tv.entry_id, identifiers={(FAKE, "lounge_tv")}, name="Lounge TV"
+    )
+    od = await add_off_duty(hass, {device.id: {"rule": "plug_off", "entity": "switch.plug"}})
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_entry_with_other_devices_is_only_marked(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    hub = await add_fake_entry(hass, ["lounge_tv", "kitchen_tv"])
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): {"rule": "plug_off", "entity": "switch.plug"}})
+    await evaluate(hass, od)
+    assert hub.state is ConfigEntryState.LOADED
+    state = hass.states.get(OFF_DUTY)
+    assert state.state == "on"
+    assert state.attributes["unloaded"] is False
+    assert "marked only" in state.attributes["note"]
+
+
+async def test_plug_power_waits_for_low_power(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    install_fake(hass)
+    hass.states.async_set("sensor.plug_power", "80")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "plug_power", "entity": "sensor.plug_power", "watts": 3, "minutes": 2}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    assert tv.state is ConfigEntryState.LOADED
+
+    hass.states.async_set("sensor.plug_power", "0.4")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+
+    freezer.tick(timedelta(minutes=2, seconds=1))
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert "under 3 W" in hass.states.get(OFF_DUTY).attributes["reason"]
+
+
+async def test_never_unload_domains(hass: HomeAssistant) -> None:
+    install_fake(hass, "hue")
+    hass.states.async_set("switch.plug", "off")
+    hue = await add_fake_entry(hass, ["lounge_tv"], domain="hue")
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv", "hue"): {"rule": "plug_off", "entity": "switch.plug"}})
+    await evaluate(hass, od)
+    assert hue.state is ConfigEntryState.LOADED
+    assert "never unloaded" in hass.states.get(OFF_DUTY).attributes["note"]
+
+
+async def test_disabling_off_duty_sets_everything_up_again(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    await hass.config_entries.async_set_disabled_by(od.entry_id, ConfigEntryDisabler.USER)
+    await hass.async_block_till_done()
+    assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_removing_off_duty_sets_everything_up_again(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    await hass.config_entries.async_remove(od.entry_id)
+    await hass.async_block_till_done()
+    assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_reload_after_options_change_keeps_entries_unloaded(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    hass.config_entries.async_update_entry(od, options={**od.options, "missing_minutes": 10})
+    await hass.async_block_till_done()
+    assert od.state is ConfigEntryState.LOADED
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get(OFF_DUTY).attributes["unloaded"] is True
+
+
+async def test_unwatched_device_is_set_up_again(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    hass.config_entries.async_update_entry(od, options={**od.options, "devices": {}})
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_set_until_seen_keeps_the_integration_loaded(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    dev = device_id(hass, "lounge_tv")
+    od = await add_off_duty(hass, {dev: {"rule": "manual"}})
+    await hass.services.async_call(DOMAIN, "set", {"device_id": dev, "until_seen": True}, blocking=True)
+    await hass.async_block_till_done()
+    # The TV reports a real state, so it is seen straight away and the override ends.
+    assert tv.state is ConfigEntryState.LOADED
+    assert hass.states.get(OFF_DUTY).state == "off"
+    assert [line["action"] for line in od.runtime_data.log][-1] == "seen_again"
+
+
+async def test_set_and_clear_by_hand(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    install_fake(hass)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    dev = device_id(hass, "lounge_tv")
+    od = await add_off_duty(hass, {dev: {"rule": "manual"}})
+    await hass.services.async_call(DOMAIN, "set", {"device_id": [dev]}, blocking=True)
+    await hass.async_block_till_done()
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get(OFF_DUTY).attributes["reason"] == "Set by hand"
+    await hass.services.async_call(DOMAIN, "clear", {"device_id": [dev]}, blocking=True)
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_wake_sets_up_now_until_the_rule_changes(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    dev = device_id(hass, "lounge_tv")
+    await hass.services.async_call(DOMAIN, "wake", {"device_id": dev}, blocking=True)
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+    # Plug goes on and off again: the rule changed, so it is back in charge.
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    hass.states.async_set("switch.plug", "off")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_switch_rule(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): {"rule": "switch"}})
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.off_duty_lounge_tv"}, blocking=True)
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get("switch.off_duty_lounge_tv").state == "on"
+
+
+async def test_service_rejects_unwatched_device(hass: HomeAssistant) -> None:
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv"])
+    await add_off_duty(hass, {})
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "set", {"device_id": device_id(hass, "lounge_tv")}, blocking=True)
+
+
+async def test_must_stay_on_raises_and_clears_a_repair(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    install_fake(hass)
+    freezer_plug = await add_fake_entry(hass, ["freezer_plug"])
+    dev = device_id(hass, "freezer_plug")
+    od = await add_off_duty(hass, {dev: {"rule": "must_stay_on"}})
+    events = async_capture_events(hass, EVENT_MISSING)
+    missing = "binary_sensor.off_duty_freezer_plug_missing"
+    assert hass.states.get(missing).state == "off"
+
+    # The device drops off: its entities go unavailable.
+    await hass.config_entries.async_unload(freezer_plug.entry_id)
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=4))
+    await evaluate(hass, od)
+    assert hass.states.get(missing).state == "off"
+    freezer.tick(timedelta(minutes=2))
+    await evaluate(hass, od)
+    assert hass.states.get(missing).state == "on"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"missing_{dev}") is not None
+    assert hass.states.get("sensor.off_duty_devices_missing").state == "1"
+
+    await hass.config_entries.async_setup(freezer_plug.entry_id)
+    await evaluate(hass, od)
+    assert hass.states.get(missing).state == "off"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"missing_{dev}") is None
+    assert [e.data["missing"] for e in events] == [True, False]
+    # Off Duty never unloads a must-stay-on device's integration.
+    assert freezer_plug.state is ConfigEntryState.LOADED
+
+
+async def test_count_sensor(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    count = hass.states.get("sensor.off_duty_devices_off_duty")
+    assert count.state == "1"
+    assert count.attributes["devices"] == ["Lounge Tv"]

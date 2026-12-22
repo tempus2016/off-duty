@@ -1,0 +1,18 @@
+{
+  "domain": "off_duty",
+  "name": "Off Duty",
+  "after_dependencies": [
+    "sun"
+  ],
+  "codeowners": [
+    "@tempus2016"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/tempus2016/off-duty",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/tempus2016/off-duty/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

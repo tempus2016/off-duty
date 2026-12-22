@@ -1,0 +1,13 @@
+{
+  "services": {
+    "set": {
+      "service": "mdi:power-sleep"
+    },
+    "clear": {
+      "service": "mdi:close-circle-outline"
+    },
+    "wake": {
+      "service": "mdi:alarm"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty stops Home Assistant treating devices you switched off on purpose as broken. After adding it, choose Configure to add devices and their rules."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Add or change a device",
+          "remove_device": "Stop watching devices",
+          "defaults": "Defaults"
+        }
+      },
+      "add_device": {
+        "title": "Add or change a device",
+        "description": "Choose the device and when it is off on purpose. Choosing a device that is already watched replaces its rule.",
+        "data": {
+          "device": "Device",
+          "rule": "Off duty when"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Settings for this rule. Leave the boot delay empty to use the default.",
+        "data": {
+          "entity": "Plug",
+          "watts": "Below",
+          "minutes": "For",
+          "start": "From (MM-DD)",
+          "end": "To (MM-DD)",
+          "boot_delay": "Boot delay"
+        },
+        "data_description": {
+          "entity": "The plug or switch that powers the device. For the power rule, its power sensor.",
+          "start": "Every year from this day, for example 11-01.",
+          "end": "Up to and including this day, for example 03-31. A range can run over the new year.",
+          "boot_delay": "How long to wait after the device should be back before setting up its integration."
+        }
+      },
+      "remove_device": {
+        "title": "Stop watching devices",
+        "description": "Any integration Off Duty unloaded for these devices is set up again.",
+        "data": {
+          "devices": "Devices"
+        }
+      },
+      "defaults": {
+        "title": "Defaults",
+        "data": {
+          "boot_delay": "Boot delay",
+          "missing_minutes": "Must stay on: alert after"
+        },
+        "data_description": {
+          "boot_delay": "How long to wait after a device should be back before setting up its integration.",
+          "missing_minutes": "How long a must-stay-on device may be unavailable before Off Duty raises a Repairs issue."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Use the form MM-DD, for example 03-31."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Its plug is off",
+        "plug_power": "Its plug draws less than a number of watts",
+        "dates": "Between two dates, every year",
+        "sun_down": "While the sun is down",
+        "switch": "When a switch Off Duty creates is on",
+        "manual": "By hand (the off_duty.set action)",
+        "must_stay_on": "Must stay on: alert when it goes missing"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} missing"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Devices off duty"
+      },
+      "devices_missing": {
+        "name": "Devices missing"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} is missing",
+      "description": "{name} must stay on, but it has been unavailable for more than {minutes} minutes. Check its power and connection. This clears itself when it comes back."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty is not set up."
+    },
+    "not_watched": {
+      "message": "Off Duty does not watch these devices: {devices}. Add them under Off Duty → Configure first."
+    },
+    "until_or_seen": {
+      "message": "Use either until or until_seen, not both."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Set off duty",
+      "description": "Puts devices off duty by hand, on top of their rule.",
+      "fields": {
+        "device_id": {
+          "name": "Devices",
+          "description": "Watched devices to put off duty."
+        },
+        "until": {
+          "name": "Until",
+          "description": "Off duty up to and including this day. Leave empty to keep it until cleared."
+        },
+        "until_seen": {
+          "name": "Until seen again",
+          "description": "Off duty until the device reports again. Its integration keeps running, so it can be seen."
+        }
+      }
+    },
+    "clear": {
+      "name": "Clear off duty",
+      "description": "Removes a by-hand off duty and a wake, so the device's rule decides again.",
+      "fields": {
+        "device_id": {
+          "name": "Devices",
+          "description": "Watched devices to clear."
+        }
+      }
+    },
+    "wake": {
+      "name": "Wake",
+      "description": "Puts devices back on duty now and sets up their integration without the boot delay. Holds until the device's rule next changes.",
+      "fields": {
+        "device_id": {
+          "name": "Devices",
+          "description": "Watched devices to wake."
+        }
+      }
+    }
+  }
+}

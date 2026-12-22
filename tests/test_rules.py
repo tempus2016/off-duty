@@ -1,0 +1,85 @@
+"""The pure rule checks."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from custom_components.off_duty.rules import (
+    PowerTrack,
+    all_unavailable,
+    any_seen,
+    in_date_range,
+    parse_month_day,
+    power_low,
+    rule_says_off,
+)
+
+
+def test_parse_month_day() -> None:
+    assert parse_month_day("03-31") == (3, 31)
+    assert parse_month_day(" 02-29 ") == (2, 29)
+    for bad in ("3-31", "02-30", "13-01", "31/03", ""):
+        with pytest.raises(ValueError):
+            parse_month_day(bad)
+
+
+@pytest.mark.parametrize(
+    ("today", "expected"),
+    [
+        (date(2026, 11, 1), True),
+        (date(2026, 12, 25), True),
+        (date(2027, 1, 1), True),
+        (date(2027, 3, 31), True),
+        (date(2027, 4, 1), False),
+        (date(2026, 10, 31), False),
+    ],
+)
+def test_date_range_wraps_over_new_year(today: date, expected: bool) -> None:
+    assert in_date_range(today, "11-01", "03-31") is expected
+
+
+def test_date_range_inside_one_year() -> None:
+    assert in_date_range(date(2026, 6, 15), "06-01", "06-30")
+    assert not in_date_range(date(2026, 7, 1), "06-01", "06-30")
+
+
+def test_power_low_needs_the_full_wait() -> None:
+    track = PowerTrack()
+    t0 = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
+    assert not power_low(1.0, 3, 2, track, t0)
+    assert not power_low(1.2, 3, 2, track, t0 + timedelta(seconds=90))
+    assert power_low(1.1, 3, 2, track, t0 + timedelta(minutes=2))
+    # Back above the threshold resets the wait.
+    assert not power_low(50, 3, 2, track, t0 + timedelta(minutes=3))
+    assert track.below_since is None
+
+
+def test_power_low_ignores_an_unavailable_plug() -> None:
+    track = PowerTrack()
+    t0 = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
+    assert not power_low(None, 3, 2, track, t0)
+    assert track.below_since is None
+
+
+def test_rule_reasons() -> None:
+    now = datetime(2026, 12, 22, 20, 0, tzinfo=UTC)
+    common = {"sun_state": "above_horizon", "switch_on": False, "today": now.date(), "now": now, "track": PowerTrack()}
+    assert rule_says_off({"rule": "plug_off", "entity": "switch.p"}, entity_state="off", **common) == (
+        True,
+        "Its plug is off (switch.p)",
+    )
+    assert rule_says_off({"rule": "plug_off", "entity": "switch.p"}, entity_state="unavailable", **common)[0] is False
+    assert rule_says_off({"rule": "sun_down"}, entity_state=None, **{**common, "sun_state": "below_horizon"})[0]
+    assert rule_says_off({"rule": "switch"}, entity_state=None, **{**common, "switch_on": True})[0]
+    assert rule_says_off({"rule": "manual"}, entity_state=None, **common)[0] is False
+    assert rule_says_off({"rule": "must_stay_on"}, entity_state=None, **common)[0] is False
+
+
+def test_seen_and_unavailable() -> None:
+    assert all_unavailable(["unavailable", None])
+    assert not all_unavailable(["unavailable", "unknown"])
+    assert not all_unavailable([])
+    assert any_seen(["unavailable", "12"])
+    assert not any_seen(["unavailable", "unknown"])

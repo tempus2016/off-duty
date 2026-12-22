@@ -1,0 +1,89 @@
+"""Constants for Off Duty."""
+
+from __future__ import annotations
+
+from typing import Final
+
+DOMAIN: Final = "off_duty"
+
+PLATFORMS: Final = ["binary_sensor", "sensor", "switch"]
+
+STORAGE_VERSION: Final = 1
+STORAGE_KEY: Final = DOMAIN
+
+# Options keys
+CONF_DEVICES: Final = "devices"
+CONF_BOOT_DELAY: Final = "boot_delay"
+CONF_MISSING_MINUTES: Final = "missing_minutes"
+
+# Per-device rule keys
+CONF_RULE: Final = "rule"
+CONF_ENTITY: Final = "entity"
+CONF_WATTS: Final = "watts"
+CONF_MINUTES: Final = "minutes"
+CONF_START: Final = "start"
+CONF_END: Final = "end"
+
+RULE_PLUG_OFF: Final = "plug_off"
+RULE_PLUG_POWER: Final = "plug_power"
+RULE_DATES: Final = "dates"
+RULE_SUN_DOWN: Final = "sun_down"
+RULE_SWITCH: Final = "switch"
+RULE_MANUAL: Final = "manual"
+RULE_MUST_STAY_ON: Final = "must_stay_on"
+
+RULES: Final = [
+    RULE_PLUG_OFF,
+    RULE_PLUG_POWER,
+    RULE_DATES,
+    RULE_SUN_DOWN,
+    RULE_SWITCH,
+    RULE_MANUAL,
+    RULE_MUST_STAY_ON,
+]
+
+DEFAULT_BOOT_DELAY: Final = 60  # seconds
+DEFAULT_MISSING_MINUTES: Final = 5
+DEFAULT_WATTS: Final = 3.0
+DEFAULT_MINUTES: Final = 2
+
+# How often every rule is evaluated, on top of evaluating on each state change.
+TICK_SECONDS: Final = 15
+
+LOG_SIZE: Final = 200
+
+# Integrations Off Duty never unloads, whatever the rule.
+NEVER_UNLOAD: Final = frozenset(
+    {
+        DOMAIN,
+        "homeassistant",
+        "hassio",
+        "backup",
+        "cloud",
+        "recorder",
+        "mqtt",
+        "zha",
+        "hue",
+        "zwave_js",
+        "matter",
+        "thread",
+        "otbr",
+        "deconz",
+        "sun",
+    }
+)
+
+SUN_ENTITY: Final = "sun.sun"
+
+SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
+
+EVENT_CHANGED: Final = f"{DOMAIN}_changed"
+EVENT_MISSING: Final = f"{DOMAIN}_missing"
+
+SERVICE_SET: Final = "set"
+SERVICE_CLEAR: Final = "clear"
+SERVICE_WAKE: Final = "wake"
+
+ATTR_DEVICE_ID: Final = "device_id"
+ATTR_UNTIL: Final = "until"
+ATTR_UNTIL_SEEN: Final = "until_seen"
