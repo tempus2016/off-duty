@@ -7,14 +7,17 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
+    CONF_RULE,
     DOMAIN,
     PLATFORMS,
+    RULE_SWITCH,
     SERVICE_CLEAR,
     SERVICE_SET,
     SERVICE_WAKE,
@@ -82,6 +85,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> b
     manager = OffDutyManager(hass, entry)
     await manager.async_start()
     entry.runtime_data = manager
+    _remove_old_entities(hass, entry, manager)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     await manager.async_evaluate()
@@ -102,6 +106,20 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
         if target is not None and target.disabled_by is None and target.state is ConfigEntryState.NOT_LOADED:
             await hass.config_entries.async_setup(entry_id)
     unloaded_entries(hass).clear()
+    await OffDutyManager(hass, entry).async_remove_store()
+
+
+def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager: OffDutyManager) -> None:
+    """Remove entities of devices that are no longer watched, or whose rule no longer has them."""
+    keep = {f"{entry.entry_id}_devices_off_duty", f"{entry.entry_id}_devices_missing"}
+    for device_id, state in manager.devices.items():
+        keep.add(f"{device_id}_missing" if state.must_stay_on else f"{device_id}_off_duty")
+        if state.rule.get(CONF_RULE) == RULE_SWITCH:
+            keep.add(f"{device_id}_off_duty_switch")
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id not in keep:
+            registry.async_remove(entity.entity_id)
 
 
 async def _options_updated(hass: HomeAssistant, entry: OffDutyConfigEntry) -> None:

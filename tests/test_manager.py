@@ -283,3 +283,88 @@ async def test_count_sensor(hass: HomeAssistant) -> None:
     count = hass.states.get("sensor.off_duty_devices_off_duty")
     assert count.state == "1"
     assert count.attributes["devices"] == ["Lounge Tv"]
+
+
+async def _reload(hass: HomeAssistant, od, **options) -> None:
+    hass.config_entries.async_update_entry(od, options={**od.options, **options})
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+
+
+async def test_reload_keeps_since_and_adds_nothing_to_the_log(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    _tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    events = async_capture_events(hass, EVENT_CHANGED)
+    since = hass.states.get(OFF_DUTY).attributes["since"]
+    log = list(od.runtime_data.log)
+    freezer.tick(timedelta(minutes=30))
+    await _reload(hass, od, missing_minutes=10)
+    assert hass.states.get(OFF_DUTY).attributes["since"] == since
+    assert od.runtime_data.log == log
+    assert events == []
+
+
+async def test_reload_does_not_wake_a_low_power_device(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    install_fake(hass)
+    hass.states.async_set("sensor.plug_power", "0.4")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "plug_power", "entity": "sensor.plug_power", "watts": 3, "minutes": 5}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    freezer.tick(timedelta(minutes=5, seconds=1))
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    await _reload(hass, od, missing_minutes=10)
+    assert hass.states.get(OFF_DUTY).state == "on"
+    freezer.tick(timedelta(seconds=90))
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_plug_that_goes_unavailable_changes_nothing(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    hass.states.async_set("switch.plug", "unavailable")
+    await evaluate(hass, od)
+    assert hass.states.get(OFF_DUTY).state == "on"
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    assert hass.states.get(OFF_DUTY).state == "off"
+
+
+async def test_missing_survives_a_reload_and_ends_when_unwatched(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    install_fake(hass)
+    plug = await add_fake_entry(hass, ["freezer_plug"])
+    dev = device_id(hass, "freezer_plug")
+    od = await add_off_duty(hass, {dev: {"rule": "must_stay_on"}})
+    await hass.config_entries.async_unload(plug.entry_id)
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=6))
+    await evaluate(hass, od)
+    events = async_capture_events(hass, EVENT_MISSING)
+    await _reload(hass, od, boot_delay=30)
+    assert hass.states.get("binary_sensor.off_duty_freezer_plug_missing").state == "on"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"missing_{dev}") is not None
+    assert events == []
+
+    await _reload(hass, od, devices={})
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"missing_{dev}") is None
+
+
+async def test_changing_the_rule_removes_the_old_entities(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import entity_registry as er
+
+    _tv, od = await _tv_on_plug(hass)
+    dev = device_id(hass, "lounge_tv")
+    registry = er.async_get(hass)
+    await _reload(hass, od, devices={dev: {"rule": "must_stay_on"}})
+    ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, od.entry_id)}
+    assert f"{dev}_missing" in ids
+    assert f"{dev}_off_duty" not in ids
+    await _reload(hass, od, devices={})
+    left = er.async_entries_for_config_entry(registry, od.entry_id)
+    assert {e.domain for e in left} == {"sensor"}
