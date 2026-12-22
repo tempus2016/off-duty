@@ -19,6 +19,9 @@ STORAGE_KEY: Final = DOMAIN
 CONF_DEVICES: Final = "devices"
 CONF_BOOT_DELAY: Final = "boot_delay"
 CONF_MISSING_MINUTES: Final = "missing_minutes"
+CONF_NOT_BACK_MINUTES: Final = "not_back_minutes"
+CONF_NOTIFY: Final = "notify"
+CONF_NOTIFY_REPEAT: Final = "notify_repeat"
 CONF_SUGGESTIONS: Final = "suggestions"
 
 # Per-device rule keys
@@ -57,6 +60,7 @@ RULES: Final = [
 
 DEFAULT_BOOT_DELAY: Final = 60  # seconds
 DEFAULT_MISSING_MINUTES: Final = 5
+DEFAULT_NOT_BACK_MINUTES: Final = 10
 DEFAULT_WATTS: Final = 3.0
 DEFAULT_MINUTES: Final = 2
 
@@ -95,6 +99,7 @@ SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
 
 EVENT_CHANGED: Final = f"{DOMAIN}_changed"
 EVENT_MISSING: Final = f"{DOMAIN}_missing"
+EVENT_NOT_BACK: Final = f"{DOMAIN}_not_back"
 
 SERVICE_SET: Final = "set"
 SERVICE_CLEAR: Final = "clear"

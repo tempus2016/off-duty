@@ -1,0 +1,167 @@
+"""Alerts about a device that should be there and is not: a Repairs issue and a notification."""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
+
+from .const import CONF_NOTIFY, CONF_NOTIFY_REPEAT, DOMAIN, PANEL_URL_PATH
+
+if TYPE_CHECKING:
+    from .manager import DeviceState, OffDutyManager
+
+_LOGGER = logging.getLogger(__name__)
+
+NOTIFY = "notify"
+_PHONE = "mobile_app_"
+_SIDEBAR = "persistent_notification"
+# Not a place to send to: one needs an entity, the other is a group of unknown members.
+_NOT_TARGETS = frozenset({"send_message", NOTIFY})
+
+MISSING = "missing"
+NOT_BACK = "not_back"
+KINDS = (MISSING, NOT_BACK)
+
+
+def targets(hass: HomeAssistant) -> list[dict[str, str]]:
+    """Where a notification can go: phones first, then the rest."""
+    services = [s for s in hass.services.async_services_for_domain(NOTIFY) if s not in _NOT_TARGETS]
+    found = [{"id": f"{NOTIFY}.{service}", "name": _name(service)} for service in services]
+    registry = er.async_get(hass)
+    for state in hass.states.async_all(NOTIFY):
+        entity = registry.async_get(state.entity_id)
+        # A phone has an action as well, and only that one can open the panel when tapped.
+        if entity is None or entity.platform != "mobile_app":
+            found.append({"id": state.entity_id, "name": state.name})
+    return sorted(found, key=lambda t: (not t["id"].startswith(f"{NOTIFY}.{_PHONE}"), t["name"].casefold()))
+
+
+def _name(service: str) -> str:
+    if service == _SIDEBAR:
+        return "Home Assistant's own notifications"
+    text = service.removeprefix(_PHONE).replace("_", " ")
+    return text[:1].upper() + text[1:]
+
+
+async def async_notify(hass: HomeAssistant, target: str, title: str, message: str, tag: str) -> None:
+    """Send one notification. A later one with the same tag replaces it."""
+    service = target.removeprefix(f"{NOTIFY}.")
+    data: dict[str, Any] = {"title": title, "message": message}
+    if not hass.services.has_service(NOTIFY, service):
+        await hass.services.async_call(NOTIFY, "send_message", {**data, "entity_id": target}, blocking=True)
+        return
+    if service.startswith(_PHONE):
+        page = f"/{PANEL_URL_PATH}"
+        data["data"] = {"tag": tag, "url": page, "clickAction": page}
+    elif service == _SIDEBAR:
+        data["data"] = {"notification_id": tag}
+    await hass.services.async_call(NOTIFY, service, data, blocking=True)
+
+
+class Alerts:
+    """Raises, repeats and ends the alerts of the watched devices."""
+
+    def __init__(self, hass: HomeAssistant, manager: OffDutyManager) -> None:
+        self.hass = hass
+        self.manager = manager
+
+    @property
+    def notify(self) -> list[str]:
+        return list(self.manager.entry.options.get(CONF_NOTIFY, []))
+
+    @property
+    def repeat_hours(self) -> float:
+        return float(self.manager.entry.options.get(CONF_NOTIFY_REPEAT, 0))
+
+    # ------------------------------------------------------------------ Repairs
+
+    @callback
+    def create_issue(self, state: DeviceState, kind: str) -> None:
+        minutes = self.manager.missing_minutes if kind == MISSING else self.manager.not_back_minutes
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"{kind}_{state.device_id}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=kind,
+            translation_placeholders={"name": state.name, "minutes": f"{minutes:g}"},
+        )
+
+    @callback
+    def delete_issue(self, device_id: str, kind: str) -> None:
+        ir.async_delete_issue(self.hass, DOMAIN, f"{kind}_{device_id}")
+
+    @callback
+    def restore_issues(self) -> None:
+        """Show the issues of restored devices, and drop those that are out of date."""
+        current = {(s.device_id, kind): s for s in self.manager.devices.values() for kind in KINDS if getattr(s, kind)}
+        for (_, kind), state in current.items():
+            self.create_issue(state, kind)
+        ids = {f"{kind}_{device_id}" for device_id, kind in current}
+        for domain, issue_id in list(ir.async_get(self.hass).issues):
+            if domain == DOMAIN and issue_id not in ids:
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+
+    # ------------------------------------------------------------------ alerts
+
+    @callback
+    def start(self, state: DeviceState, kind: str, now: datetime) -> None:
+        self.create_issue(state, kind)
+        self._tell(state, kind, now)
+
+    @callback
+    def end(self, state: DeviceState, kind: str, back: bool) -> None:
+        """Stop alerting. With `back`, say so to whoever got the alert."""
+        self.delete_issue(state.device_id, kind)
+        if state.notified_at and back:
+            self._send(state, f"{state.name} is back online", "It is available again.")
+        state.notified_at = None
+
+    @callback
+    def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:
+        """Send the alert again when it is time, unless its Repairs issue was ignored."""
+        if not self.repeat_hours or not self.notify:
+            return False
+        if state.notified_at and now - state.notified_at < timedelta(hours=self.repeat_hours):
+            return False
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, f"{kind}_{state.device_id}")
+        if issue is not None and issue.dismissed_version is not None:
+            return False
+        self._tell(state, kind, now)
+        return True
+
+    @callback
+    def _tell(self, state: DeviceState, kind: str, now: datetime) -> None:
+        if not self.notify:
+            return
+        state.notified_at = now
+        since = state.unavailable_since if kind == MISSING else state.expected_since
+        minutes = round((now - since).total_seconds() / 60) if since else 0
+        lasted = f"{minutes} min" if minutes < 120 else f"{round(minutes / 60)} hours"
+        if kind == MISSING:
+            self._send(state, f"{state.name} is missing", f"It must stay on, but has been unavailable for {lasted}.")
+        else:
+            self._send(
+                state,
+                f"{state.name} did not come back",
+                f"It should have been on again {lasted} ago, but is still unavailable.",
+            )
+
+    @callback
+    def _send(self, state: DeviceState, title: str, message: str) -> None:
+        for target in self.notify:
+            self.hass.async_create_task(self._send_one(state, target, title, message), "off_duty notify")
+
+    async def _send_one(self, state: DeviceState, target: str, title: str, message: str) -> None:
+        try:
+            await async_notify(self.hass, target, title, message, f"off_duty_{state.device_id}")
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_action(state, "notify_failed", f"{target}: {err}")

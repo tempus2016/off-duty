@@ -60,12 +60,18 @@
         "data": {
           "boot_delay": "Boot delay",
           "missing_minutes": "Must stay on: alert after",
-          "suggestions": "Suggest devices"
+          "suggestions": "Suggest devices",
+          "not_back_minutes": "Did not come back: alert after",
+          "notify": "Send alerts to",
+          "notify_repeat": "Repeat an alert every"
         },
         "data_description": {
           "boot_delay": "How long to wait after a device should be back before setting up its integration.",
           "missing_minutes": "How long a must-stay-on device may be unavailable before Off Duty raises a Repairs issue.",
-          "suggestions": "Once a day, look through the history for devices that seem to need a rule."
+          "suggestions": "Once a day, look through the history for devices that seem to need a rule.",
+          "not_back_minutes": "How long a device may stay unavailable after it should be back. 0 turns this alert off.",
+          "notify": "Phones and other notifiers that get these alerts, on top of the Repairs issue.",
+          "notify_repeat": "0 sends each alert once."
         }
       }
     },
@@ -117,6 +123,10 @@
     "missing": {
       "title": "{name} is missing",
       "description": "{name} must stay on, but it has been unavailable for more than {minutes} minutes. Check its power and connection. This clears itself when it comes back."
+    },
+    "not_back": {
+      "title": "{name} did not come back",
+      "description": "{name} is on duty again, but it is still unavailable {minutes} minutes after its integration was set up. Check its power and connection. This clears itself when it comes back."
     }
   },
   "exceptions": {

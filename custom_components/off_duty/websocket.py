@@ -12,6 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
+from .alerts import async_notify
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_UNTIL,
@@ -23,6 +24,9 @@ from .const import (
     CONF_JOIN,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
+    CONF_NOT_BACK_MINUTES,
+    CONF_NOTIFY,
+    CONF_NOTIFY_REPEAT,
     CONF_RULE,
     CONF_SECOND,
     CONF_START,
@@ -93,6 +97,9 @@ _SECOND = {
 }
 
 
+_NOTIFY = vol.All([cv.entity_domain("notify")], vol.Unique())
+
+
 def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **fields})
 
@@ -114,6 +121,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_rule_set,
         ws_rule_remove,
         ws_settings,
+        ws_notify_test,
         ws_suggestions_scan,
         ws_suggestions_ignore,
         ws_suggestions_reset,
@@ -238,15 +246,35 @@ def ws_rule_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         vol.Required(CONF_BOOT_DELAY): _BOOT_DELAY,
         vol.Required(CONF_MISSING_MINUTES): _MISSING_MINUTES,
         vol.Optional(CONF_SUGGESTIONS): cv.boolean,
+        # 0 turns this alert off.
+        vol.Optional(CONF_NOT_BACK_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
+        vol.Optional(CONF_NOTIFY): _NOTIFY,
+        # In hours. 0 sends an alert once.
+        vol.Optional(CONF_NOTIFY_REPEAT): vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
     }
 )
 @callback
 def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Change the defaults."""
     if manager := _require_manager(hass, connection, msg):
-        settings = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES, CONF_SUGGESTIONS)
-        _update_options(hass, manager, {k: msg[k] for k in settings if k in msg})
+        _update_options(hass, manager, {k: v for k, v in msg.items() if k not in ("id", "type")})
         connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/notify/test", vol.Required(CONF_NOTIFY): _NOTIFY})
+@websocket_api.async_response
+async def ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Send a test to the chosen targets, saved or not."""
+    for target in msg[CONF_NOTIFY]:
+        try:
+            await async_notify(
+                hass, target, "Off Duty test", "Alerts from Off Duty will look like this.", "off_duty_test"
+            )
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises is the answer
+            connection.send_error(msg["id"], "notify_failed", f"{target}: {err}")
+            return
+    connection.send_result(msg["id"])
 
 
 @websocket_api.require_admin
