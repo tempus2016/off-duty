@@ -20,14 +20,18 @@ from .const import (
     CONF_DEVICES,
     CONF_END,
     CONF_ENTITY,
+    CONF_JOIN,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_RULE,
+    CONF_SECOND,
     CONF_START,
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_WATTS,
     DOMAIN,
+    JOIN_AND,
+    JOIN_OR,
     RULE_DATES,
     RULE_ENTITY,
     RULE_MANUAL,
@@ -40,7 +44,7 @@ from .const import (
 )
 from .devices import refused_entity
 from .manager import OffDutyManager
-from .rules import UNSEEN, parse_month_day
+from .rules import UNSEEN, conditions, parse_month_day
 
 
 def _month_day(value: Any) -> str:
@@ -69,26 +73,35 @@ _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
 _MISSING_MINUTES = vol.All(vol.Coerce(float), vol.Range(min=1, max=1440))
 
 
-def _rule_schema(kind: str, fields: dict | None = None) -> vol.Schema:
-    return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **(fields or {})})
+# What a rule can look at, and the settings that takes.
+_CONDITIONS: dict[str, dict] = {
+    RULE_PLUG_OFF: {vol.Required(CONF_ENTITY): cv.entity_id},
+    RULE_PLUG_POWER: {
+        vol.Required(CONF_ENTITY): cv.entity_id,
+        vol.Required(CONF_WATTS): vol.All(vol.Coerce(float), vol.Range(min=0, max=1000)),
+        vol.Required(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=240)),
+    },
+    RULE_DATES: {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day},
+    RULE_SUN_DOWN: {},
+    RULE_ENTITY: {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state},
+}
+_SECOND = {
+    vol.Inclusive(CONF_JOIN, "second"): vol.In([JOIN_OR, JOIN_AND]),
+    vol.Inclusive(CONF_SECOND, "second"): vol.Any(
+        *(vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items())
+    ),
+}
+
+
+def _rule_schema(kind: str, fields: dict) -> vol.Schema:
+    return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **fields})
 
 
 RULE_SCHEMA = vol.Any(
-    _rule_schema(RULE_PLUG_OFF, {vol.Required(CONF_ENTITY): cv.entity_id}),
-    _rule_schema(
-        RULE_PLUG_POWER,
-        {
-            vol.Required(CONF_ENTITY): cv.entity_id,
-            vol.Required(CONF_WATTS): vol.All(vol.Coerce(float), vol.Range(min=0, max=1000)),
-            vol.Required(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=240)),
-        },
-    ),
-    _rule_schema(RULE_DATES, {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day}),
-    _rule_schema(RULE_SUN_DOWN),
-    _rule_schema(RULE_ENTITY, {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state}),
-    _rule_schema(RULE_SWITCH),
-    _rule_schema(RULE_MANUAL),
-    _rule_schema(RULE_MUST_STAY_ON),
+    *(_rule_schema(kind, {**fields, **_SECOND}) for kind, fields in _CONDITIONS.items()),
+    _rule_schema(RULE_SWITCH, _SECOND),
+    _rule_schema(RULE_MANUAL, {}),
+    _rule_schema(RULE_MUST_STAY_ON, {}),
 )
 
 
@@ -188,9 +201,10 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if dr.async_get(hass).async_get(device_id) is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
         return
-    if CONF_ENTITY in rule and (refused := refused_entity(hass, device_id, rule[CONF_ENTITY])):
-        connection.send_error(msg["id"], refused, _REFUSED[refused])
-        return
+    for condition in conditions(rule):
+        if CONF_ENTITY in condition and (refused := refused_entity(hass, device_id, condition[CONF_ENTITY])):
+            connection.send_error(msg["id"], refused, _REFUSED[refused])
+            return
     until = msg.get("set")
     devices = dict(manager.watched)
     old = devices.get(device_id)

@@ -29,6 +29,11 @@ CONF_WATTS: Final = "watts"
 CONF_MINUTES: Final = "minutes"
 CONF_START: Final = "start"
 CONF_END: Final = "end"
+CONF_JOIN: Final = "join"
+CONF_SECOND: Final = "second"
+
+JOIN_AND: Final = "and"
+JOIN_OR: Final = "or"
 
 RULE_PLUG_OFF: Final = "plug_off"
 RULE_PLUG_POWER: Final = "plug_power"

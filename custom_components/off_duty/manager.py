@@ -53,13 +53,22 @@ from .const import (
     TICK_SECONDS,
 )
 from .devices import device_entities, device_name
-from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, rule_says_off, to_float
+from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
 from .scanner import SuggestionScanner
 
 _LOGGER = logging.getLogger(__name__)
 
 # States in which an entry is running or trying to run, so unloading it changes something.
 _ACTIVE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_ERROR)
+
+
+@dataclass
+class Check:
+    """What one condition of a rule last said."""
+
+    off: bool = False
+    reason: str = ""
+    track: PowerTrack = field(default_factory=PowerTrack)
 
 
 @dataclass
@@ -76,13 +85,19 @@ class DeviceState:
     unloaded: bool = False
     note: str = ""
     switch_on: bool = False
-    rule_off: bool = False  # what the rule alone last said, before anything set by hand
-    rule_reason: str = ""
     woken: bool = False
     woken_base: bool = False
     missing: bool = False
     unavailable_since: datetime | None = None
-    track: PowerTrack = field(default_factory=PowerTrack)
+    checks: list[Check] = field(init=False)  # one for each condition of the rule
+
+    def __post_init__(self) -> None:
+        self.checks = [Check() for _ in conditions(self.rule)]
+
+    @property
+    def verdict(self) -> tuple[bool, str]:
+        """What the rule alone last said, before anything set by hand."""
+        return combine(self.rule, [(check.off, check.reason) for check in self.checks])
 
     @property
     def must_stay_on(self) -> bool:
@@ -95,9 +110,9 @@ class DeviceState:
             "off_duty": self.off_duty,
             "reason": self.reason,
             "since": _iso(self.since),
-            "rule_off": self.rule_off,
-            "rule_reason": self.rule_reason,
-            "below_since": _iso(self.track.below_since),
+            "checks": [
+                {"off": c.off, "reason": c.reason, "below_since": _iso(c.track.below_since)} for c in self.checks
+            ],
             "woken": self.woken,
             "woken_base": self.woken_base,
             "missing": self.missing,
@@ -117,9 +132,10 @@ class DeviceState:
         self.reason = saved.get("reason") or ""
         self.since = _parse(saved.get("since"))
         if saved.get("rule") == self.rule:
-            self.rule_off = bool(saved.get("rule_off"))
-            self.rule_reason = saved.get("rule_reason") or ""
-            self.track.below_since = _parse(saved.get("below_since"))
+            for check, old in zip(self.checks, saved.get("checks", []), strict=False):
+                check.off = bool(old.get("off"))
+                check.reason = old.get("reason") or ""
+                check.track.below_since = _parse(old.get("below_since"))
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
 
@@ -240,9 +256,7 @@ class OffDutyManager:
         ent_reg = er.async_get(self.hass)
         ids: set[str] = {SUN_ENTITY}
         for device_id, state in self.devices.items():
-            entity = state.rule.get(CONF_ENTITY)
-            if entity:
-                ids.add(entity)
+            ids.update(c[CONF_ENTITY] for c in conditions(state.rule) if c.get(CONF_ENTITY))
             ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
         return sorted(ids)
 
@@ -321,25 +335,23 @@ class OffDutyManager:
         While the plug, the entity or the sun has no usable state (it is unavailable, or Home Assistant is
         still starting), the last answer stands: that outage says nothing about the device.
         """
-        entity = state.rule.get(CONF_ENTITY)
-        sources = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_SUN_DOWN: SUN_ENTITY}
-        source = sources.get(state.rule.get(CONF_RULE))
-        if source:
-            value = _state(self.hass, source)
-            if value is None or value in UNSEEN:
-                return state.rule_off, state.rule_reason
-        state.rule_off, state.rule_reason = rule_says_off(
-            state.rule,
-            entity_state=_watts(self.hass, entity)
-            if state.rule.get(CONF_RULE) == RULE_PLUG_POWER
-            else _state(self.hass, entity),
-            sun_state=_state(self.hass, SUN_ENTITY),
-            switch_on=state.switch_on,
-            today=today,
-            now=now,
-            track=state.track,
-        )
-        return state.rule_off, state.rule_reason
+        for condition, check in zip(conditions(state.rule), state.checks, strict=True):
+            kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
+            source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_SUN_DOWN: SUN_ENTITY}.get(kind)
+            if source:
+                value = _state(self.hass, source)
+                if value is None or value in UNSEEN:
+                    continue
+            check.off, check.reason = rule_says_off(
+                condition,
+                entity_state=_watts(self.hass, entity) if kind == RULE_PLUG_POWER else _state(self.hass, entity),
+                sun_state=_state(self.hass, SUN_ENTITY),
+                switch_on=state.switch_on,
+                today=today,
+                now=now,
+                track=check.track,
+            )
+        return state.verdict
 
     def _create_issue(self, state: DeviceState) -> None:
         ir.async_create_issue(
@@ -589,7 +601,7 @@ class OffDutyManager:
             "off_duty": state.off_duty,
             "by_hand": state.device_id in self.overrides,
             # Still held awake against its rule, not just woken once.
-            "woken": state.woken and state.rule_off,
+            "woken": state.woken and state.verdict[0],
             "reason": state.reason,
             "since": _iso(state.since),
             "unloaded": state.unloaded,

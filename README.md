@@ -36,7 +36,7 @@ raises a Repairs issue when it goes missing.
 
 ## When a device is off duty
 
-Each watched device has one rule:
+Each watched device has a rule:
 
 | Rule | Example |
 | --- | --- |
@@ -48,6 +48,9 @@ Each watched device has one rule:
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
 | By hand | *Set off duty* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |
+
+A rule can have a **second condition**: *or also when* (its plug is off **or** it is between 1 Nov
+and 31 Mar) or *and only when* (its plug is off **and** nobody is home).
 
 ## How it keeps things quiet
 

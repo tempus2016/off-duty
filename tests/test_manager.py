@@ -392,3 +392,39 @@ async def test_entity_rule_follows_a_state_and_ignores_an_outage(hass: HomeAssis
     await evaluate(hass, od)
     assert not state.off_duty
     assert tv.state is ConfigEntryState.LOADED
+
+
+async def test_both_conditions_keep_their_own_last_answer(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """The plug is unavailable while the other condition changes, and Off Duty reloads in between."""
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    hass.states.async_set("sensor.watts", "1", {"unit_of_measurement": "W"})
+    await add_fake_entry(hass, ["lounge_tv"])
+    dev = device_id(hass, "lounge_tv")
+    power = {"rule": "plug_power", "entity": "sensor.watts", "watts": 3, "minutes": 2}
+    od = await add_off_duty(hass, {dev: {"rule": "plug_off", "entity": "switch.plug", "join": "and", "second": power}})
+    await evaluate(hass, od)
+    assert not od.runtime_data.devices[dev].off_duty
+    freezer.tick(90)
+    hass.states.async_set("switch.plug", "unavailable")
+    await hass.config_entries.async_reload(od.entry_id)
+    freezer.tick(40)
+    await evaluate(hass, od)
+    assert od.runtime_data.devices[dev].off_duty
+    hass.states.async_set("sensor.watts", "80", {"unit_of_measurement": "W"})
+    await evaluate(hass, od)
+    assert not od.runtime_data.devices[dev].off_duty
+
+
+async def test_a_change_of_the_second_condition_is_noticed_at_once(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    hass.states.async_set("person.guest", "home")
+    await add_fake_entry(hass, ["lounge_tv"])
+    dev = device_id(hass, "lounge_tv")
+    second = {"rule": "entity", "entity": "person.guest", "state": "not_home"}
+    od = await add_off_duty(hass, {dev: {"rule": "plug_off", "entity": "switch.plug", "join": "or", "second": second}})
+    assert "person.guest" in od.runtime_data._tracked_entities()
+    hass.states.async_set("person.guest", "not_home")
+    await evaluate(hass, od)
+    assert od.runtime_data.devices[dev].reason == "person.guest is not_home"
