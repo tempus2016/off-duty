@@ -1,0 +1,213 @@
+"""WebSocket commands for the panel. All of them are for administrators."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+
+from .const import (
+    ATTR_DEVICE_ID,
+    ATTR_UNTIL,
+    ATTR_UNTIL_SEEN,
+    CONF_BOOT_DELAY,
+    CONF_DEVICES,
+    CONF_END,
+    CONF_ENTITY,
+    CONF_MINUTES,
+    CONF_MISSING_MINUTES,
+    CONF_RULE,
+    CONF_START,
+    CONF_WATTS,
+    DOMAIN,
+    RULE_DATES,
+    RULE_MANUAL,
+    RULE_MUST_STAY_ON,
+    RULE_PLUG_OFF,
+    RULE_PLUG_POWER,
+    RULE_SUN_DOWN,
+    RULE_SWITCH,
+    SIGNAL_UPDATE,
+)
+from .manager import OffDutyManager, is_own_entity
+from .rules import parse_month_day
+
+
+def _month_day(value: Any) -> str:
+    try:
+        parse_month_day(value)
+    except ValueError as err:
+        raise vol.Invalid(str(err)) from err
+    return str(value).strip()
+
+
+_BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
+_MISSING_MINUTES = vol.All(vol.Coerce(float), vol.Range(min=1, max=1440))
+
+
+def _rule_schema(kind: str, fields: dict | None = None) -> vol.Schema:
+    return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **(fields or {})})
+
+
+RULE_SCHEMA = vol.Any(
+    _rule_schema(RULE_PLUG_OFF, {vol.Required(CONF_ENTITY): cv.entity_id}),
+    _rule_schema(
+        RULE_PLUG_POWER,
+        {
+            vol.Required(CONF_ENTITY): cv.entity_id,
+            vol.Required(CONF_WATTS): vol.All(vol.Coerce(float), vol.Range(min=0, max=1000)),
+            vol.Required(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=240)),
+        },
+    ),
+    _rule_schema(RULE_DATES, {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day}),
+    _rule_schema(RULE_SUN_DOWN),
+    _rule_schema(RULE_SWITCH),
+    _rule_schema(RULE_MANUAL),
+    _rule_schema(RULE_MUST_STAY_ON),
+)
+
+
+@callback
+def async_register_commands(hass: HomeAssistant) -> None:
+    for command in (ws_subscribe, ws_log, ws_device, ws_rule_set, ws_rule_remove, ws_settings):
+        websocket_api.async_register_command(hass, command)
+
+
+@callback
+def _manager(hass: HomeAssistant) -> OffDutyManager | None:
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    return entries[0].runtime_data if entries else None
+
+
+@callback
+def _require_manager(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> OffDutyManager | None:
+    manager = _manager(hass)
+    if manager is None:
+        connection.send_error(msg["id"], "not_loaded", "Off Duty is not loaded")
+    return manager
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/subscribe"})
+@callback
+def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Send what the panel shows now, and again each time it changes."""
+    last: dict[str, Any] | None = None
+
+    @callback
+    def send() -> None:
+        nonlocal last
+        # Looked up each time: saving a rule reloads Off Duty, which makes a new manager.
+        manager = _manager(hass)
+        if manager is None:
+            return
+        snapshot = manager.snapshot()
+        if snapshot != last:
+            last = snapshot
+            connection.send_event(msg["id"], snapshot)
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, send)
+    connection.send_result(msg["id"])
+    send()
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/log"})
+@callback
+def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The action log, newest first."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], manager.log[::-1])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/device", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """What Off Duty can do for a device, watched or not: shown in the rule editor."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], manager.device_info(msg[ATTR_DEVICE_ID]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/rule/set",
+        vol.Required(ATTR_DEVICE_ID): str,
+        vol.Required("rule"): RULE_SCHEMA,
+        # For the "by hand" rule: put the device off duty as part of saving.
+        vol.Optional("set"): {
+            vol.Optional(ATTR_UNTIL): cv.date,
+            vol.Optional(ATTR_UNTIL_SEEN, default=False): cv.boolean,
+        },
+    }
+)
+@websocket_api.async_response
+async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Watch a device, or change the rule of one that is watched."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    device_id, rule = msg[ATTR_DEVICE_ID], msg["rule"]
+    if dr.async_get(hass).async_get(device_id) is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
+        return
+    if CONF_ENTITY in rule and is_own_entity(hass, device_id, rule[CONF_ENTITY]):
+        connection.send_error(
+            msg["id"],
+            "own_entity",
+            "That entity belongs to the integration Off Duty would unload, so it could never bring the device back.",
+        )
+        return
+    until = msg.get("set")
+    devices = dict(manager.watched)
+    old = devices.get(device_id)
+    devices[device_id] = rule
+    if old is None or old.get(CONF_RULE) != rule[CONF_RULE]:
+        manager.overrides.pop(device_id, None)
+    if until is not None:
+        if old == rule:
+            await manager.async_set([device_id], until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
+        else:
+            manager.add_override(device_id, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
+    _update_options(hass, manager, {CONF_DEVICES: devices})
+    connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/rule/remove", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_rule_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Stop watching a device."""
+    if manager := _require_manager(hass, connection, msg):
+        devices = {k: v for k, v in manager.watched.items() if k != msg[ATTR_DEVICE_ID]}
+        _update_options(hass, manager, {CONF_DEVICES: devices})
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/settings",
+        vol.Required(CONF_BOOT_DELAY): _BOOT_DELAY,
+        vol.Required(CONF_MISSING_MINUTES): _MISSING_MINUTES,
+    }
+)
+@callback
+def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Change the defaults."""
+    if manager := _require_manager(hass, connection, msg):
+        _update_options(hass, manager, {k: msg[k] for k in (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)})
+        connection.send_result(msg["id"])
+
+
+@callback
+def _update_options(hass: HomeAssistant, manager: OffDutyManager, changes: dict[str, Any]) -> None:
+    """Save the options. Off Duty's update listener reloads it when they really changed."""
+    hass.config_entries.async_update_entry(manager.entry, options={**manager.entry.options, **changes})

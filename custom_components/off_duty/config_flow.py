@@ -30,6 +30,7 @@ from .const import (
     RULE_PLUG_POWER,
     RULES,
 )
+from .manager import is_own_entity
 from .rules import parse_month_day
 
 CONF_DEVICE = "device"
@@ -106,6 +107,8 @@ class OffDutyOptionsFlow(OptionsFlow):
             rule: dict[str, Any] = {CONF_RULE: self._rule}
             if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER):
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
+                if is_own_entity(self.hass, self._device_id, rule[CONF_ENTITY]):
+                    errors[CONF_ENTITY] = "own_entity"
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])

@@ -217,6 +217,8 @@ async def test_wake_sets_up_now_until_the_rule_changes(hass: HomeAssistant) -> N
     await hass.async_block_till_done()
     await evaluate(hass, od)
     assert tv.state is ConfigEntryState.LOADED
+    assert [line["reason"] for line in od.runtime_data.log if line["action"] == "on_duty"] == ["Woken by hand"]
+    assert od.runtime_data.snapshot()["devices"][0]["woken"] is True
     # Plug goes on and off again: the rule changed, so it is back in charge.
     hass.states.async_set("switch.plug", "on")
     await evaluate(hass, od)

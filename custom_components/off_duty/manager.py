@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -22,7 +23,9 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
+from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import (
     CONF_BOOT_DELAY,
@@ -39,6 +42,7 @@ from .const import (
     NEVER_UNLOAD,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
+    RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     SIGNAL_UPDATE,
@@ -47,7 +51,7 @@ from .const import (
     SUN_ENTITY,
     TICK_SECONDS,
 )
-from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, rule_says_off
+from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, rule_says_off, to_float
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -292,7 +296,8 @@ class OffDutyManager:
             state.off_duty = off
             state.reason = reason
             state.since = now
-            self._log(state, "off_duty" if off else "on_duty", reason or "Rule no longer applies")
+            ended = "Woken by hand" if state.woken else "Rule no longer applies"
+            self._log(state, "off_duty" if off else "on_duty", reason or ended)
             self.hass.bus.async_fire(
                 EVENT_CHANGED,
                 {"device_id": state.device_id, "name": state.name, "off_duty": off, "reason": reason},
@@ -317,7 +322,9 @@ class OffDutyManager:
                 return state.rule_off, state.rule_reason
         state.rule_off, state.rule_reason = rule_says_off(
             state.rule,
-            entity_state=_state(self.hass, entity),
+            entity_state=_watts(self.hass, entity)
+            if state.rule.get(CONF_RULE) == RULE_PLUG_POWER
+            else _state(self.hass, entity),
             sun_state=_state(self.hass, SUN_ENTITY),
             switch_on=state.switch_on,
             today=today,
@@ -390,6 +397,9 @@ class OffDutyManager:
             if len(devices_of_entry) > 1 and not all_off:
                 for s in states:
                     s.note = "Shares its integration with other devices: marked only"
+            elif all_off and mark_only:
+                for s in states:
+                    s.note = "Kept loaded so it can be seen again: marked only"
 
             if want_unloaded:
                 if entry_id in unloaded:
@@ -401,7 +411,7 @@ class OffDutyManager:
             elif entry_id in unloaded:
                 pending = unloaded[entry_id].get("setup_at")
                 if pending is None:
-                    delay = max(int(s.rule.get("boot_delay") or self.boot_delay) for s in states)
+                    delay = max(int(s.rule.get(CONF_BOOT_DELAY, self.boot_delay)) for s in states)
                     unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
@@ -490,9 +500,13 @@ class OffDutyManager:
             state = self.devices.get(device_id)
             if state is None:
                 continue
-            self.overrides[device_id] = {"until": until.isoformat() if until else None, "until_seen": until_seen}
+            self.add_override(device_id, until, until_seen)
             state.woken = False
         await self.async_evaluate()
+
+    @callback
+    def add_override(self, device_id: str, until: date | None, until_seen: bool) -> None:
+        self.overrides[device_id] = {"until": until.isoformat() if until else None, "until_seen": until_seen}
 
     async def async_clear(self, device_ids: list[str]) -> None:
         for device_id in device_ids:
@@ -546,6 +560,69 @@ class OffDutyManager:
             "note": state.note or None,
         }
 
+    def snapshot(self) -> dict[str, Any]:
+        """Everything the panel's Overview and Settings show."""
+        return {
+            "devices": [self._device_snapshot(s) for s in self.devices.values()],
+            "boot_delay": self.boot_delay,
+            "missing_minutes": self.missing_minutes,
+            "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
+            "week": self._week(),
+        }
+
+    def _device_snapshot(self, state: DeviceState) -> dict[str, Any]:
+        pending = unloaded_entries(self.hass).get(state.entry_id or "", {}).get("setup_at")
+        return {
+            "id": state.device_id,
+            "name": state.name,
+            "rule": state.rule,
+            "integration": self._integration(state.device_id)[0],
+            "off_duty": state.off_duty,
+            "by_hand": state.device_id in self.overrides,
+            # Still held awake against its rule, not just woken once.
+            "woken": state.woken and state.rule_off,
+            "reason": state.reason,
+            "since": _iso(state.since),
+            "unloaded": state.unloaded,
+            "setup_at": _iso(pending),
+            "note": state.note,
+            "missing": state.missing,
+            "unavailable_since": _iso(state.unavailable_since),
+        }
+
+    def _week(self) -> dict[str, Any]:
+        """What was done in the last 7 days, or since the oldest line of a full log."""
+        start = (dt_util.utcnow() - timedelta(days=7)).isoformat()
+        lines = [line for line in self.log if line["at"] >= start]
+        actions = [line["action"] for line in lines]
+        return {
+            "unloaded": actions.count("unloaded"),
+            "set_up": actions.count("set_up"),
+            "failed": actions.count("unload_failed") + actions.count("set_up_failed"),
+            "cut_at": lines[0]["at"] if len(lines) == LOG_SIZE else None,
+        }
+
+    def _integration(self, device_id: str) -> tuple[str, ConfigEntry | None]:
+        device = dr.async_get(self.hass).async_get(device_id)
+        entry = self.hass.config_entries.async_get_entry(device.config_entry_id) if device else None
+        if entry is None:
+            return "", None
+        try:
+            return async_get_loaded_integration(self.hass, entry.domain).name, entry
+        except IntegrationNotLoaded:
+            return entry.domain, entry
+
+    def device_info(self, device_id: str) -> dict[str, Any]:
+        """Whether Off Duty could unload this device's integration, for the rule editor."""
+        name, entry = self._integration(device_id)
+        count = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry.entry_id)) if entry else 0
+        return {
+            "integration": name,
+            "title": entry.title if entry else "",
+            "devices": count,
+            "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+        }
+
     # ------------------------------------------------------------------ log and storage
 
     def _log(self, state: DeviceState, action: str, reason: str) -> None:
@@ -590,6 +667,31 @@ def _device_name(device: dr.DeviceEntry) -> str:
 
 def _device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
     return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
+
+
+def is_own_entity(hass: HomeAssistant, device_id: str, entity_id: str) -> bool:
+    """True when unloading the device's integration would take this entity down with it.
+
+    A rule must not depend on such an entity: once unloaded, it could never say "back on".
+    """
+    entity = er.async_get(hass).async_get(entity_id)
+    device = dr.async_get(hass).async_get(device_id)
+    if entity is None or device is None or entity.config_entry_id != device.config_entry_id:
+        return False
+    entry = hass.config_entries.async_get_entry(device.config_entry_id)
+    return entry is not None and entry.domain not in NEVER_UNLOAD
+
+
+def _watts(hass: HomeAssistant, entity_id: str | None) -> str | None:
+    """The power reading in W, whatever power unit the sensor uses."""
+    state = hass.states.get(entity_id) if entity_id else None
+    if state is None:
+        return None
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    value = to_float(state.state)
+    if value is None or unit == UnitOfPower.WATT or unit not in PowerConverter.VALID_UNITS:
+        return state.state
+    return str(PowerConverter.convert(value, unit, UnitOfPower.WATT))
 
 
 def _state(hass: HomeAssistant, entity_id: str | None) -> str | None:

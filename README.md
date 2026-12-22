@@ -28,6 +28,10 @@ the integration up again after a short boot delay.
 It also does the reverse: mark a device **must stay on** (a freezer plug, a leak sensor) and Off Duty
 raises a Repairs issue when it goes missing.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: devices off on purpose, one that must stay on, and one on duty" width="760">
+</p>
+
 > **Status:** early development. Not in the Marketplace yet.
 
 ## When a device is off duty
@@ -41,7 +45,7 @@ Each watched device has one rule:
 | Between two dates, every year | A garden fountain, 1 Nov to 31 Mar |
 | While the sun is down | A solar inverter |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
-| By hand | The `off_duty.set` action, until a date, until cleared, or until the device is seen again |
+| By hand | *Set off duty* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |
 
 ## How it keeps things quiet
@@ -57,8 +61,26 @@ unloads `mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `hassio`, `backup`, `cloud`,
 
 Removing or disabling Off Duty sets up every entry it unloaded.
 
+## The panel
+
+**Off Duty** in the sidebar, for administrators:
+
+- **Overview**: what is off duty and why, what is waking up, what is on duty and what must stay on.
+  *Wake now* sets a device's integration up straight away. *Set off duty* puts a device off duty by
+  hand, on top of its rule.
+- **Edit** and **Add a device**: choose the device's rule and its own boot delay. The editor says
+  whether Off Duty can unload the device's integration or only mark the device.
+- **Log**: the last 200 things Off Duty did, each with the reason.
+- **Settings**: the default boot delay, and how long a must-stay-on device may be unavailable before
+  the alert.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">
+</p>
+
 ## What you get
 
+- The **Off Duty** panel.
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
   `since`, `rule`, `unloaded`. Use it in a card's visibility condition to hide tiles while the
   device is off.
@@ -81,8 +103,8 @@ Requires **Home Assistant 2026.10** or newer.
 
 ## Setup
 
-Add **Off Duty** from *Settings → Devices & services*, then choose **Configure** to add devices and
-their rules.
+Add **Off Duty** from *Settings → Devices & services*, then open **Off Duty** in the
+sidebar and choose **Add a device**. *Configure* on the integration's page opens the same panel.
 
 [![Add Off Duty](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=off_duty)
 

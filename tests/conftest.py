@@ -16,6 +16,7 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     MockModule,
     MockPlatform,
+    mock_component,
     mock_integration,
     mock_platform,
 )
@@ -28,6 +29,13 @@ FAKE = "fake_tv"
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: Any) -> None:
     """Load custom_components/ in every test."""
+
+
+@pytest.fixture(autouse=True)
+def frontend_is_loaded(hass: HomeAssistant) -> None:
+    """Off Duty depends on the frontend, whose built files are not installed for tests."""
+    mock_component(hass, "frontend")
+    mock_component(hass, "panel_custom")
 
 
 class FakeFlow(ConfigFlow):
