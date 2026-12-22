@@ -13,6 +13,7 @@ const FEW = 5;
 const TABS = { overview: "Overview", log: "Log", settings: "Settings" };
 
 // What a rule can look at. The second condition offers the same.
+const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
 const CONDITIONS = {
   plug_off: "Its plug is off",
   plug_power: "Its plug draws less than",
@@ -31,6 +32,9 @@ const ACTIONS = {
   missing: "Missing",
   found: "Back online",
   not_back: "Did not come back",
+  switched_off: "Switched off",
+  turned_on: "Turned on",
+  turn_on_failed: "Turning on failed",
   alert_ended: "Alert ended",
   notify_failed: "Alert not sent",
   override_ended: "Set by hand ended",
@@ -391,7 +395,7 @@ class OffDutyPanel extends HTMLElement {
     const waking = rest.filter((d) => !d.off_duty && d.unloaded && !d.not_back);
     const lost = rest.filter((d) => d.not_back);
     const on = rest.filter((d) => !d.off_duty && !d.unloaded && !d.not_back);
-    const missing = must.filter((d) => d.missing).length;
+    const missing = must.filter((d) => d.missing || d.switched_off).length;
     const { week } = this._data;
     const stat = (n, label, target) =>
       `<button class="stat" data-do="jump" data-id="${target}" ${this._data && n !== 0 ? "" : "disabled"}><b>${n}</b><span>${label}</span></button>`;
@@ -406,14 +410,14 @@ class OffDutyPanel extends HTMLElement {
           ${stat(off.length, "off duty now", "off")}
           ${stat(waking.length, "waking up", "waking")}
           ${stat(on.length, "on duty", "on")}
-          ${must.length ? stat(missing ? `${missing} of ${must.length}` : must.length, missing ? "must stay on: missing" : "must stay on", "must") : stat(0, "must stay on", "must")}
+          ${must.length ? stat(missing ? `${missing} of ${must.length}` : must.length, missing ? "must stay on: check" : "must stay on", "must") : stat(0, "must stay on", "must")}
           ${items.length ? stat(items.length, items.length === 1 ? "suggestion" : "suggestions", "suggestions") : ""}
         </div>
         ${this._holidayLine()}
         <div class="foot">${rest.length && !this._data.holiday.devices.length ? `<button class="btn" data-do="holiday">Holiday mode</button>` : ""}<button class="btn fill" data-do="add">Add a device</button></div>
       </div>
       ${this._section("lost", "Did not come back", "On duty again, but still unavailable", lost, (d) => this._lostRow(d))}
-      ${this._section("must", "Must stay on", "Alerts when one of these goes missing", must, (d) => this._mustRow(d))}
+      ${this._section("must", "Must stay on", "Alerts when one of these goes missing or is switched off", must, (d) => this._mustRow(d))}
       ${this._section("off", "Off duty now", "Shown as unavailable, not as failed", off, (d) => this._offRow(d))}
       ${this._section("waking", "Waking up", "Set up again after the boot delay", waking, (d) => this._wakingRow(d))}
       ${suggestions}
@@ -531,10 +535,17 @@ class OffDutyPanel extends HTMLElement {
       const since = d.unavailable_since ? `Unavailable since ${this._when(d.unavailable_since)}` : "Unavailable";
       return this._row(d, since, "Raised under Settings → Repairs", `<span class="chip bad">Missing</span>`);
     }
+    if (d.off_since) {
+      const failed = d.switched_off && d.rule.turn_on === "always" ? "Off Duty could not keep it on" : "";
+      const text = d.switched_off ? failed || "Raised under Settings → Repairs" : `Alerts after ${minutes} min`;
+      return this._row(d, `Off since ${this._when(d.off_since)}`, text, `<span class="chip ${d.switched_off ? "bad" : "warn"}">Switched off</span>`);
+    }
     if (d.unavailable_since) {
       return this._row(d, `Unavailable since ${this._when(d.unavailable_since)}`, `Alerts after ${minutes} min`, `<span class="chip warn">Watching</span>`);
     }
-    return this._row(d, "Online", `Alerts when unavailable for ${minutes} min`, `<span class="chip good">Fine</span>`);
+    const { entity, turn_on } = d.rule;
+    const again = { always: ", and turns it on again", after_outage: ", and turns it on after an outage" }[turn_on] || "";
+    return this._row(d, entity ? "Online and on" : "Online", `Alerts when unavailable ${entity ? "or off " : ""}for ${minutes} min${again}`, `<span class="chip good">Fine</span>`);
   }
 
   _logTable() {
@@ -697,7 +708,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** Entities for a rule, the ones in the device's own room first. */
-  _entityOptions(deviceId, current, accept) {
+  _entityOptions(deviceId, current, accept, own = false) {
     const room = this._device(deviceId)?.area_id;
     const areaOf = (id) => {
       const entity = this._hass.entities?.[id];
@@ -706,7 +717,7 @@ class OffDutyPanel extends HTMLElement {
     const all = Object.values(this._hass.states)
       .filter((s) => {
         const entity = this._hass.entities?.[s.entity_id];
-        return s.entity_id === current || (accept(s) && entity?.platform !== "off_duty" && entity?.device_id !== deviceId);
+        return s.entity_id === current || (accept(s) && entity?.platform !== "off_duty" && (own || entity?.device_id !== deviceId));
       })
       .map((s) => ({ id: s.entity_id, name: this._entityName(s.entity_id) }))
       .sort(byName);
@@ -726,14 +737,26 @@ class OffDutyPanel extends HTMLElement {
       .join("");
   }
 
+  /** Which switch must stay on as well, and what to do when it is off. */
+  _stayOnFields(id, rule) {
+    // The one switch of the device itself is the likely choice; a child lock or an LED is not.
+    const own = Object.values(this._hass.entities || {}).filter((e) => e.device_id === id && !e.entity_category && /^(switch|light)\./.test(e.entity_id));
+    const entity = rule.rule === "must_stay_on" ? rule.entity : own.length === 1 ? own[0].entity_id : "";
+    const options = this._entityOptions(id, entity || "", isSwitch, true).replace("Choose…", "No switch");
+    const turnOn = [["", "only tell me"], ["after_outage", "turn it on after an outage"], ["always", "always turn it on"]];
+    return `Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.
+      <select class="field wide" name="stay_entity" aria-label="Its switch">${options}</select>
+      <select class="field wide" name="turn_on" aria-label="If it is off" data-turn-on>
+        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>If it is off: ${label}</option>`).join("")}</select>`;
+  }
+
   /** The fields each kind of condition needs. The second condition has its own set, with a prefix. */
   _conditionFields(id, rule, prefix) {
     const is = (name) => rule.rule === name;
-    const onOff = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
     const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._entityOptions(id, is(name) ? rule.entity : "", accept)}</select>`;
     return {
-      plug_off: pick("plug_off", onOff, "Plug"),
+      plug_off: pick("plug_off", isSwitch, "Plug"),
       plug_power: `<span class="unit"><input class="field" type="number" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
         <span class="unit"><input class="field" type="number" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`,
       dates: `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01", prefix)}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31", prefix)}</span>`,
@@ -822,7 +845,7 @@ class OffDutyPanel extends HTMLElement {
           ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
         </fieldset>
         <fieldset><legend>Or the other way round</legend>
-          ${opt("must_stay_on", "Must stay on", "Never off duty. Raises a Repairs issue when it goes missing.")}
+          ${opt("must_stay_on", "Must stay on", this._stayOnFields(id, rule))}
         </fieldset>
         <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>Boot delay</b></label><small>Leave empty for the default, ${this._data.boot_delay} s</small></div>
           <span class="unit"><input class="field" id="own" name="boot_delay" type="number" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> s</span></div>
@@ -834,6 +857,10 @@ class OffDutyPanel extends HTMLElement {
     this._bindEntity("");
     this._bindEntity("second_");
     this._bindSecond();
+    const stay = this._dialog.querySelector("[name=stay_entity]");
+    const showTurnOn = () => (this._dialog.querySelector("[data-turn-on]").hidden = !stay.value);
+    stay.addEventListener("change", showTurnOn);
+    showTurnOn();
     const boot = this._dialog.querySelector("[data-boot]");
     const update = () => {
       const chosen = this._dialog.querySelector("[name=rule]:checked").value;
@@ -892,6 +919,10 @@ class OffDutyPanel extends HTMLElement {
     const field = (name) => this._dialog.querySelector(`[name=${name}]`);
     const kind = this._dialog.querySelector("[name=rule]:checked").value;
     const rule = this._readCondition(kind, "");
+    if (kind === "must_stay_on" && field("stay_entity").value) {
+      rule.entity = field("stay_entity").value;
+      if (field("turn_on").value) rule.turn_on = field("turn_on").value;
+    }
     if (kind !== "manual" && kind !== "must_stay_on" && field("join").value) {
       rule.join = field("join").value;
       rule.second = this._readCondition(field("second_rule").value, "second_");

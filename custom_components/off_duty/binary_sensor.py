@@ -47,7 +47,7 @@ class OffDutySensor(OffDutyEntity, BinarySensorEntity):
 
 
 class MissingSensor(OffDutyEntity, BinarySensorEntity):
-    """On while a must-stay-on device has been unavailable for longer than allowed."""
+    """On while a must-stay-on device has been unavailable, or switched off, for longer than allowed."""
 
     _attr_translation_key = "missing"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
@@ -60,7 +60,7 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        return self._state.missing
+        return self._state.missing or self._state.switched_off
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -69,4 +69,5 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
             "device_id": self._state.device_id,
             "rule": "must_stay_on",
             "unavailable_since": since.isoformat() if since else None,
+            "switched_off": self._state.switched_off,
         }

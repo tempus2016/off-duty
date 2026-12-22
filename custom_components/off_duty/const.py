@@ -34,6 +34,18 @@ CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
+CONF_TURN_ON: Final = "turn_on"
+
+# When Off Duty turns the switch of a must-stay-on device on again. Without the key it never does.
+TURN_ON_AFTER_OUTAGE: Final = "after_outage"
+TURN_ON_ALWAYS: Final = "always"
+SWITCH_DOMAINS: Final = ["switch", "light", "input_boolean"]
+
+# How long the switch has to be off first: a plug that comes back may report twice.
+TURN_ON_WAIT_SECONDS: Final = 10
+TURN_ON_RETRY_SECONDS: Final = 60
+# A plug that keeps switching itself off may do so for safety, so there is an end to it.
+TURN_ON_PER_HOUR: Final = 3
 
 JOIN_AND: Final = "and"
 JOIN_OR: Final = "or"
@@ -99,6 +111,7 @@ SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
 
 EVENT_CHANGED: Final = f"{DOMAIN}_changed"
 EVENT_MISSING: Final = f"{DOMAIN}_missing"
+EVENT_SWITCHED_OFF: Final = f"{DOMAIN}_switched_off"
 EVENT_NOT_BACK: Final = f"{DOMAIN}_not_back"
 
 SERVICE_SET: Final = "set"

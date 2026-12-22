@@ -32,6 +32,7 @@ from .const import (
     CONF_START,
     CONF_STATE,
     CONF_SUGGESTIONS,
+    CONF_TURN_ON,
     CONF_WATTS,
     DOMAIN,
     JOIN_AND,
@@ -45,6 +46,9 @@ from .const import (
     RULE_SUN_DOWN,
     RULE_SWITCH,
     SIGNAL_UPDATE,
+    SWITCH_DOMAINS,
+    TURN_ON_AFTER_OUTAGE,
+    TURN_ON_ALWAYS,
 )
 from .devices import refused_entity
 from .manager import OffDutyManager
@@ -108,7 +112,13 @@ RULE_SCHEMA = vol.Any(
     *(_rule_schema(kind, {**fields, **_SECOND}) for kind, fields in _CONDITIONS.items()),
     _rule_schema(RULE_SWITCH, _SECOND),
     _rule_schema(RULE_MANUAL, {}),
-    _rule_schema(RULE_MUST_STAY_ON, {}),
+    _rule_schema(
+        RULE_MUST_STAY_ON,
+        {
+            vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
+            vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
+        },
+    ),
 )
 
 
@@ -209,8 +219,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if dr.async_get(hass).async_get(device_id) is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
         return
+    unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
     for condition in conditions(rule):
-        if CONF_ENTITY in condition and (refused := refused_entity(hass, device_id, condition[CONF_ENTITY])):
+        if CONF_ENTITY in condition and (refused := refused_entity(hass, device_id, condition[CONF_ENTITY], unloads)):
             connection.send_error(msg["id"], refused, _REFUSED[refused])
             return
     until = msg.get("set")

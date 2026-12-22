@@ -17,12 +17,15 @@ def device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.Regis
     return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
 
 
-def refused_entity(hass: HomeAssistant, device_id: str, entity_id: str) -> str | None:
-    """Why a rule for this device cannot depend on this entity, as an error key, or None."""
+def refused_entity(hass: HomeAssistant, device_id: str, entity_id: str, unloads: bool = True) -> str | None:
+    """Why a rule for this device cannot depend on this entity, as an error key, or None.
+
+    A must-stay-on device is never unloaded (`unloads` is False), so its own switch is fine.
+    """
     entity = er.async_get(hass).async_get(entity_id)
     if entity is not None and entity.platform == DOMAIN:
         return "off_duty_entity"
-    return "own_entity" if is_own_entity(hass, device_id, entity_id) else None
+    return "own_entity" if unloads and is_own_entity(hass, device_id, entity_id) else None
 
 
 def is_own_entity(hass: HomeAssistant, device_id: str, entity_id: str) -> bool:

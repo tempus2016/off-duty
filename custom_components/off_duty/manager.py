@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -26,7 +26,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from .alerts import KINDS, MISSING, NOT_BACK, Alerts, targets
+from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, Alerts, targets
 from .const import (
     CONF_BOOT_DELAY,
     CONF_DEVICES,
@@ -34,6 +34,7 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_RULE,
+    CONF_TURN_ON,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
@@ -41,6 +42,7 @@ from .const import (
     EVENT_CHANGED,
     EVENT_MISSING,
     EVENT_NOT_BACK,
+    EVENT_SWITCHED_OFF,
     LOG_SIZE,
     NEVER_UNLOAD,
     RULE_ENTITY,
@@ -54,6 +56,11 @@ from .const import (
     STORAGE_VERSION,
     SUN_ENTITY,
     TICK_SECONDS,
+    TURN_ON_AFTER_OUTAGE,
+    TURN_ON_ALWAYS,
+    TURN_ON_PER_HOUR,
+    TURN_ON_RETRY_SECONDS,
+    TURN_ON_WAIT_SECONDS,
 )
 from .devices import device_entities, device_name
 from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
@@ -95,6 +102,12 @@ class DeviceState:
     expected_since: datetime | None = None  # back on duty, and not seen since
     not_back: bool = False
     notified_at: datetime | None = None
+    # The switch of a must-stay-on device.
+    switched_off: bool = False
+    off_since: datetime | None = None
+    switch_gone: bool = False  # it was unavailable when last looked at
+    was_on: bool = False  # on when last seen, and nobody has switched it off since
+    turn_ons: list[datetime] = field(default_factory=list)  # when Off Duty tried, in the last hour
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -104,6 +117,11 @@ class DeviceState:
     def verdict(self) -> tuple[bool, str]:
         """What the rule alone last said, before anything set by hand."""
         return combine(self.rule, [(check.off, check.reason) for check in self.checks])
+
+    @property
+    def tried_turning_on(self) -> bool:
+        """Off Duty tried to turn the switch on since it went off."""
+        return bool(self.turn_ons and self.off_since and self.turn_ons[-1] >= self.off_since)
 
     @property
     def must_stay_on(self) -> bool:
@@ -126,13 +144,25 @@ class DeviceState:
             "expected_since": _iso(self.expected_since),
             "not_back": self.not_back,
             "notified_at": _iso(self.notified_at),
+            "switched_off": self.switched_off,
+            "off_since": _iso(self.off_since),
+            "switch_gone": self.switch_gone,
+            "was_on": self.was_on,
+            "turn_ons": [_iso(at) for at in self.turn_ons],
         }
 
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
         """Carry on from what `saved` returned, so a reload is not logged as a change."""
         if self.must_stay_on:
             self.missing = bool(saved.get("missing"))
-            self.notified_at = _parse(saved.get("notified_at")) if self.missing else None
+            if saved.get("rule", {}).get(CONF_ENTITY) == self.rule.get(CONF_ENTITY):
+                self.switched_off = bool(saved.get("switched_off"))
+                self.off_since = _parse(saved.get("off_since"))
+                self.was_on = bool(saved.get("was_on"))
+                self.turn_ons = [at for text in saved.get("turn_ons", []) if (at := _parse(text))]
+                # A power cut takes Home Assistant down as well: what was on before should be on after it.
+                self.switch_gone = bool(saved.get("switch_gone")) or not reloading
+            self.notified_at = _parse(saved.get("notified_at")) if self.missing or self.switched_off else None
             # After a restart every device starts out unavailable: only a reload, or a device
             # that was already missing, continues the count.
             if reloading or self.missing:
@@ -301,7 +331,8 @@ class OffDutyManager:
         entity_states = [_state(self.hass, e.entity_id) for e in entities]
 
         if state.must_stay_on:
-            return self._evaluate_missing(state, entity_states, now)
+            changed = self._evaluate_switch(state, now)
+            return self._evaluate_missing(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, today)
 
@@ -388,11 +419,91 @@ class OffDutyManager:
             return self.alerts.repeat(state, MISSING, now)
         if now - state.unavailable_since < timedelta(minutes=self.missing_minutes):
             return False
+        if _state(self.hass, state.rule.get(CONF_ENTITY)) == "off":
+            # It has no power: the alert about its switch says so.
+            return False
+        if state.switched_off:
+            # From here on it is missing: one alert at a time.
+            self._end_switched_off(state, back=False)
         state.missing = True
         self.log_action(state, "missing", f"Unavailable for {self.missing_minutes:g} min")
         self.alerts.start(state, MISSING, now)
         self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
         return True
+
+    def _evaluate_switch(self, state: DeviceState, now: datetime) -> bool:
+        """Alert when the switch of a must-stay-on device is off, and turn it on when that was asked for."""
+        entity = state.rule.get(CONF_ENTITY)
+        if not entity or not self._started:
+            return False
+        before = state.saved()
+        value = _state(self.hass, entity)
+        if value == "on":
+            # Long after the last try, it was somebody else.
+            by_us = state.tried_turning_on and now - state.turn_ons[-1] < timedelta(seconds=2 * TURN_ON_RETRY_SECONDS)
+            if by_us:
+                why = "It was off after it had been unavailable" if state.was_on else "It was switched off"
+                self.log_action(state, "turned_on", why)
+                self.alerts.turned_on(state, why)
+            if state.switched_off:
+                self._end_switched_off(state, back=not by_us)
+            if state.off_since and state.unavailable_since and not state.missing:
+                # What is behind the switch has only just got its power back.
+                state.unavailable_since = now
+            state.was_on, state.switch_gone, state.off_since = True, False, None
+        elif value == "off":
+            if state.off_since is None:
+                state.off_since = now
+                if not state.switch_gone:
+                    # It was there all the time, so somebody or something switched it off.
+                    state.was_on = False
+            state.switch_gone = False
+            self._turn_on(state, entity, now)
+            if state.switched_off:
+                self.alerts.repeat(state, SWITCHED_OFF, now)
+            elif not state.missing and now - state.off_since >= timedelta(minutes=self.missing_minutes):
+                state.switched_off = True
+                self.log_action(state, "switched_off", f"Off for {self.missing_minutes:g} min ({entity})")
+                self.alerts.start(state, SWITCHED_OFF, now)
+                self._fire_switched_off(state)
+        else:
+            state.switch_gone = True
+            if not state.switched_off:
+                state.off_since = None
+        return state.saved() != before
+
+    def _turn_on(self, state: DeviceState, entity: str, now: datetime) -> None:
+        wanted = state.rule.get(CONF_TURN_ON)
+        if wanted != TURN_ON_ALWAYS and not (wanted == TURN_ON_AFTER_OUTAGE and state.was_on):
+            return
+        state.turn_ons = [at for at in state.turn_ons if now - at < timedelta(hours=1)]
+        if len(state.turn_ons) >= TURN_ON_PER_HOUR or now - state.off_since < timedelta(seconds=TURN_ON_WAIT_SECONDS):
+            return
+        if state.turn_ons and now - state.turn_ons[-1] < timedelta(seconds=TURN_ON_RETRY_SECONDS):
+            return
+        state.turn_ons.append(now)
+        # Not awaited: a plug that does not answer must not hold up the other devices.
+        self.hass.async_create_task(self._call_turn_on(state, entity), "off_duty turn on")
+
+    async def _call_turn_on(self, state: DeviceState, entity: str) -> None:
+        try:
+            await self.hass.services.async_call(
+                entity.split(".")[0], "turn_on", {ATTR_ENTITY_ID: entity}, blocking=True
+            )
+        except Exception as err:  # noqa: BLE001 - whatever its integration raises must not stop Off Duty
+            _LOGGER.warning("Could not turn on %s: %s", entity, err)
+            self.log_action(state, "turn_on_failed", str(err))
+
+    def _end_switched_off(self, state: DeviceState, back: bool) -> None:
+        state.switched_off = False
+        self.alerts.end(state, SWITCHED_OFF, back=back)
+        self._fire_switched_off(state)
+
+    def _fire_switched_off(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_SWITCHED_OFF,
+            {"device_id": state.device_id, "name": state.name, "switched_off": state.switched_off},
+        )
 
     def _evaluate_return(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Alert when a device that is back on duty is not seen again."""
@@ -630,7 +741,7 @@ class OffDutyManager:
 
     @property
     def missing_count(self) -> int:
-        return sum(1 for s in self.devices.values() if s.missing)
+        return sum(1 for s in self.devices.values() if s.missing or s.switched_off)
 
     def attributes(self, state: DeviceState) -> dict[str, Any]:
         rule = state.rule.get(CONF_RULE)
@@ -682,6 +793,8 @@ class OffDutyManager:
             "note": state.note,
             "missing": state.missing,
             "unavailable_since": _iso(state.unavailable_since),
+            "switched_off": state.switched_off,
+            "off_since": _iso(state.off_since),
             "not_back": state.not_back,
             "expected_since": _iso(state.expected_since),
         }
