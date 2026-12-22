@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
@@ -38,6 +38,8 @@ from .const import (
     LOG_SIZE,
     NEVER_UNLOAD,
     RULE_MUST_STAY_ON,
+    RULE_PLUG_OFF,
+    RULE_SUN_DOWN,
     RULE_SWITCH,
     SIGNAL_UPDATE,
     STORAGE_KEY,
@@ -45,7 +47,7 @@ from .const import (
     SUN_ENTITY,
     TICK_SECONDS,
 )
-from .rules import PowerTrack, all_unavailable, any_seen, rule_says_off
+from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, rule_says_off
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,6 +69,8 @@ class DeviceState:
     unloaded: bool = False
     note: str = ""
     switch_on: bool = False
+    rule_off: bool = False  # what the rule alone last said, before anything set by hand
+    rule_reason: str = ""
     woken: bool = False
     woken_base: bool = False
     missing: bool = False
@@ -76,6 +80,41 @@ class DeviceState:
     @property
     def must_stay_on(self) -> bool:
         return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
+
+    def saved(self) -> dict[str, Any]:
+        """What has to survive Off Duty's own reload and a Home Assistant restart."""
+        return {
+            "rule": self.rule,
+            "off_duty": self.off_duty,
+            "reason": self.reason,
+            "since": _iso(self.since),
+            "rule_off": self.rule_off,
+            "rule_reason": self.rule_reason,
+            "below_since": _iso(self.track.below_since),
+            "woken": self.woken,
+            "woken_base": self.woken_base,
+            "missing": self.missing,
+            "unavailable_since": _iso(self.unavailable_since),
+        }
+
+    def restore(self, saved: dict[str, Any], reloading: bool) -> None:
+        """Carry on from what `saved` returned, so a reload is not logged as a change."""
+        if self.must_stay_on:
+            self.missing = bool(saved.get("missing"))
+            # After a restart every device starts out unavailable: only a reload, or a device
+            # that was already missing, continues the count.
+            if reloading or self.missing:
+                self.unavailable_since = _parse(saved.get("unavailable_since"))
+            return
+        self.off_duty = bool(saved.get("off_duty"))
+        self.reason = saved.get("reason") or ""
+        self.since = _parse(saved.get("since"))
+        if saved.get("rule") == self.rule:
+            self.rule_off = bool(saved.get("rule_off"))
+            self.rule_reason = saved.get("rule_reason") or ""
+            self.track.below_since = _parse(saved.get("below_since"))
+            self.woken = bool(saved.get("woken"))
+            self.woken_base = bool(saved.get("woken_base"))
 
 
 def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
@@ -125,6 +164,8 @@ class OffDutyManager:
         self.log = list(stored.get("log", []))[-LOG_SIZE:]
         self.overrides = dict(stored.get("overrides", {}))
         switches = dict(stored.get("switches", {}))
+        saved = dict(stored.get("states", {}))
+        reloading = self.hass.state is CoreState.running
 
         dev_reg = dr.async_get(self.hass)
         for device_id, rule in self.watched.items():
@@ -132,9 +173,19 @@ class OffDutyManager:
             name = _device_name(device) if device else device_id
             state = DeviceState(device_id=device_id, name=name, rule=dict(rule))
             state.switch_on = bool(switches.get(device_id, False))
+            if device_id in saved:
+                state.restore(saved[device_id], reloading)
             self.devices[device_id] = state
+            if state.missing:
+                self._create_issue(state)
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
+        # A Repairs issue about a device that no longer has to stay on is out of date.
+        for domain, issue_id in list(ir.async_get(self.hass).issues):
+            if domain == DOMAIN and issue_id.startswith("missing_"):
+                watched = self.devices.get(issue_id.removeprefix("missing_"))
+                if watched is None or not watched.missing:
+                    ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS)))
         tracked = self._tracked_entities()
@@ -148,13 +199,18 @@ class OffDutyManager:
             unsub()
         self._unsubs.clear()
         self._debouncer.async_cancel()
-        if restore:
-            for entry_id in list(unloaded_entries(self.hass)):
-                await self._setup(entry_id, "Off Duty was turned off", None)
-            unloaded_entries(self.hass).clear()
-            for device_id in self.devices:
-                ir.async_delete_issue(self.hass, DOMAIN, f"missing_{device_id}")
-        self._save()
+        async with self._lock:
+            if restore:
+                for entry_id in list(unloaded_entries(self.hass)):
+                    await self._setup(entry_id, "Off Duty was turned off", None)
+                unloaded_entries(self.hass).clear()
+                for device_id in self.devices:
+                    ir.async_delete_issue(self.hass, DOMAIN, f"missing_{device_id}")
+            # Written now, not later: on a reload the next manager reads it straight away.
+            await self._store.async_save(self._data())
+
+    async def async_remove_store(self) -> None:
+        await self._store.async_remove()
 
     @callback
     def _started_cb(self, _hass: HomeAssistant) -> None:
@@ -203,17 +259,7 @@ class OffDutyManager:
         if state.must_stay_on:
             return self._evaluate_missing(state, entity_states, now)
 
-        rule = state.rule
-        rule_entity = rule.get(CONF_ENTITY)
-        off, reason = rule_says_off(
-            rule,
-            entity_state=_state(self.hass, rule_entity) if rule_entity else None,
-            sun_state=_state(self.hass, SUN_ENTITY),
-            switch_on=state.switch_on,
-            today=today,
-            now=now,
-            track=state.track,
-        )
+        off, reason = self._rule_verdict(state, now, today)
 
         override = self.overrides.get(state.device_id)
         if override:
@@ -257,6 +303,41 @@ class OffDutyManager:
             changed = True
         return changed
 
+    def _rule_verdict(self, state: DeviceState, now: datetime, today: date) -> tuple[bool, str]:
+        """What the device's rule says, leaving out anything set by hand.
+
+        While the plug or the sun has no usable state (it is unavailable, or Home Assistant is
+        still starting), the last answer stands: that outage says nothing about the device.
+        """
+        entity = state.rule.get(CONF_ENTITY)
+        source = {RULE_PLUG_OFF: entity, RULE_SUN_DOWN: SUN_ENTITY}.get(state.rule.get(CONF_RULE))
+        if source:
+            value = _state(self.hass, source)
+            if value is None or value in UNSEEN:
+                return state.rule_off, state.rule_reason
+        state.rule_off, state.rule_reason = rule_says_off(
+            state.rule,
+            entity_state=_state(self.hass, entity),
+            sun_state=_state(self.hass, SUN_ENTITY),
+            switch_on=state.switch_on,
+            today=today,
+            now=now,
+            track=state.track,
+        )
+        return state.rule_off, state.rule_reason
+
+    def _create_issue(self, state: DeviceState) -> None:
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"missing_{state.device_id}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="missing",
+            translation_placeholders={"name": state.name, "minutes": f"{self.missing_minutes:g}"},
+        )
+
     def _evaluate_missing(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         if not all_unavailable(entity_states):
             state.unavailable_since = None
@@ -274,18 +355,8 @@ class OffDutyManager:
         if state.missing or now - state.unavailable_since < timedelta(minutes=self.missing_minutes):
             return False
         state.missing = True
-        minutes = f"{self.missing_minutes:g}"
-        ir.async_create_issue(
-            self.hass,
-            DOMAIN,
-            f"missing_{state.device_id}",
-            is_fixable=False,
-            is_persistent=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="missing",
-            translation_placeholders={"name": state.name, "minutes": minutes},
-        )
-        self._log(state, "missing", f"Unavailable for {minutes} min")
+        self._create_issue(state)
+        self._log(state, "missing", f"Unavailable for {self.missing_minutes:g} min")
         self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
         return True
 
@@ -440,18 +511,8 @@ class OffDutyManager:
             if state is None or state.must_stay_on:
                 continue
             self.overrides.pop(device_id, None)
-            rule_entity = state.rule.get(CONF_ENTITY)
-            base, _ = rule_says_off(
-                state.rule,
-                entity_state=_state(self.hass, rule_entity) if rule_entity else None,
-                sun_state=_state(self.hass, SUN_ENTITY),
-                switch_on=state.switch_on,
-                today=today,
-                now=now,
-                track=PowerTrack(state.track.below_since),
-            )
+            state.woken_base, _ = self._rule_verdict(state, now, today)
             state.woken = True
-            state.woken_base = base
             if state.entry_id in unloaded:
                 unloaded[state.entry_id]["setup_at"] = now
         await self.async_evaluate()
@@ -510,8 +571,17 @@ class OffDutyManager:
         return {
             "log": self.log,
             "overrides": self.overrides,
+            "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }
+
+
+def _iso(value: datetime | None) -> str | None:
+    return value.isoformat() if value else None
+
+
+def _parse(value: str | None) -> datetime | None:
+    return dt_util.parse_datetime(value) if value else None
 
 
 def _device_name(device: dr.DeviceEntry) -> str:
