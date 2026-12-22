@@ -144,6 +144,9 @@
     },
     "history_failed": {
       "message": "The history could not be read. The Home Assistant log says why."
+    },
+    "no_holiday_devices": {
+      "message": "Choose at least one watched device for the holiday. Devices that must stay on cannot be chosen."
     }
   },
   "services": {
@@ -184,6 +187,24 @@
           "description": "Watched devices to wake."
         }
       }
+    },
+    "start_holiday": {
+      "name": "Start holiday mode",
+      "description": "Puts several devices off duty while you are away.",
+      "fields": {
+        "device_id": {
+          "name": "Devices",
+          "description": "Watched devices to put off duty. Leave empty to use the ones chosen last time."
+        },
+        "until": {
+          "name": "Last day away",
+          "description": "Off duty up to and including this day. Leave empty to keep it until the holiday is ended."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "End holiday mode",
+      "description": "Lets the rules decide again for the devices that are off duty for the holiday."
     }
   }
 }

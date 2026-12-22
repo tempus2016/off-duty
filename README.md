@@ -77,6 +77,16 @@ Both times can be changed in the panel's settings, where you also choose who get
 and whether to repeat them until the device is back. Ignoring the issue in *Repairs* stops the
 repeats. You get one more message when the device is back online.
 
+## Holiday mode
+
+*Holiday mode* on the Overview puts the devices you tick off duty until the day you are back, and
+remembers your choice for next time. On the day after your last day away, or when you choose *End
+now*, the rules decide again. A device you had already set off duty by hand stays that way, and
+must-stay-on devices keep their alerts.
+
+Automations can use `off_duty.start_holiday` (without devices, it takes the ones you chose last) and
+`off_duty.end_holiday`.
+
 ## Suggestions
 
 Off Duty looks through your history once a day for devices that seem to need a rule, and lists them
@@ -124,7 +134,8 @@ off in the panel's settings.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - Events `off_duty_changed`, `off_duty_missing` and `off_duty_not_back`.
-- Actions `off_duty.set`, `off_duty.clear` and `off_duty.wake`.
+- Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday` and
+  `off_duty.end_holiday`.
 
 ## Install
 

@@ -104,6 +104,8 @@ EVENT_NOT_BACK: Final = f"{DOMAIN}_not_back"
 SERVICE_SET: Final = "set"
 SERVICE_CLEAR: Final = "clear"
 SERVICE_WAKE: Final = "wake"
+SERVICE_START_HOLIDAY: Final = "start_holiday"
+SERVICE_END_HOLIDAY: Final = "end_holiday"
 
 ATTR_DEVICE_ID: Final = "device_id"
 ATTR_UNTIL: Final = "until"

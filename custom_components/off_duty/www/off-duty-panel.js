@@ -105,6 +105,10 @@ td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .set small { display: block; max-width: 60ch; }
 .set input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .set.wide { grid-template-columns: minmax(0, 1fr); }
+.holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.holiday b { display: block; font-weight: 500; }
+.holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.body .set { padding: 12px 0; }
 .places { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
 .places label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
 .set .end { flex-wrap: nowrap; }
@@ -405,7 +409,8 @@ class OffDutyPanel extends HTMLElement {
           ${must.length ? stat(missing ? `${missing} of ${must.length}` : must.length, missing ? "must stay on: missing" : "must stay on", "must") : stat(0, "must stay on", "must")}
           ${items.length ? stat(items.length, items.length === 1 ? "suggestion" : "suggestions", "suggestions") : ""}
         </div>
-        <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div>
+        ${this._holidayLine()}
+        <div class="foot">${rest.length && !this._data.holiday.devices.length ? `<button class="btn" data-do="holiday">Holiday mode</button>` : ""}<button class="btn fill" data-do="add">Add a device</button></div>
       </div>
       ${this._section("lost", "Did not come back", "On duty again, but still unavailable", lost, (d) => this._lostRow(d))}
       ${this._section("must", "Must stay on", "Alerts when one of these goes missing", must, (d) => this._mustRow(d))}
@@ -413,6 +418,35 @@ class OffDutyPanel extends HTMLElement {
       ${this._section("waking", "Waking up", "Set up again after the boot delay", waking, (d) => this._wakingRow(d))}
       ${suggestions}
       ${this._section("on", "On duty", "Loaded as normal until the rule applies", on, (d) => this._onRow(d))}`;
+  }
+
+  _holidayLine() {
+    const { devices, until } = this._data.holiday;
+    if (!devices.length) return "";
+    return `<div class="set"><div><b>Holiday mode is on</b><small>${plural(devices.length, "device")} off duty ${until ? `until ${esc(this._date(until))}` : "until you end it"}</small></div>
+      <span class="end"><button class="btn" data-do="holiday">Change</button><button class="btn" data-do="end-holiday">End now</button></span></div>`;
+  }
+
+  _askHoliday() {
+    const { devices, until, chosen } = this._data.holiday;
+    const all = this._data.devices.filter((d) => d.rule.rule !== "must_stay_on").sort(byName);
+    const picked = new Set(devices.length ? devices : chosen || all.map((d) => d.id));
+    const tomorrow = this._tomorrow();
+    this._open(`<h3>Holiday mode</h3>
+      <div class="body"><p>These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.</p>
+        <div class="holiday">${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
+        <div class="set"><div><label for="last"><b>Last day away</b></label><small>Leave empty to end it yourself.</small></div>
+          <input class="field" id="last" name="last" type="date" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
+        <button class="btn fill" type="button" data-do="start-holiday">${devices.length ? "Save" : "Start"}</button></div>`);
+  }
+
+  _readHoliday() {
+    const ids = [...this._dialog.querySelectorAll("[name=away]:checked")].map((box) => box.value);
+    const last = this._dialog.querySelector("[name=last]");
+    if (!ids.length) throw new Error("Choose at least one device.");
+    if (!last.checkValidity()) throw new Error("Choose today or a later day.");
+    return { device_id: ids, ...(last.value ? { until: last.value } : {}) };
   }
 
   _suggestions(items) {
@@ -461,7 +495,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _offRow(d) {
-    const [why, detail] = d.by_hand ? [this._byHand(d), ""] : this._rule(d.rule);
+    const [why, detail] = d.by_hand ? [this._reason(d.reason), ""] : this._rule(d.rule);
     const since = d.since ? `${detail ? "since" : "Since"} ${this._when(d.since)}` : "";
     const chip = d.unloaded
       ? `<span class="chip">Not loaded</span>`
@@ -471,10 +505,6 @@ class OffDutyPanel extends HTMLElement {
     return this._row(d, why, text, chip + this._button("wake", d, "Wake now"));
   }
 
-  _byHand(d) {
-    const until = d.reason.match(/\d{4}-\d{2}-\d{2}/)?.[0];
-    return until ? `Set by hand until ${this._date(until)}` : d.reason;
-  }
 
   _wakingRow(d) {
     return this._row(d, "Back on duty", d.setup_at ? this._countdown(d.setup_at) : "", this._button("wake-now", d, "Set up now"));
@@ -597,8 +627,12 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">Wake now</button></div>`);
   }
 
+  _tomorrow() {
+    return new Date(Date.now() + 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  }
+
   _untilFields(first) {
-    const tomorrow = new Date(Date.now() + 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const tomorrow = this._tomorrow();
     return `<select class="field" name="until" aria-label="Off duty until">${first}
         <option value="clear">until I wake it</option><option value="seen">until it is seen again</option><option value="date">until a date</option></select>
       <input class="field" type="date" name="date" min="${tomorrow}" value="${tomorrow}" aria-label="Last day off duty" hidden>`;
@@ -908,6 +942,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "set":
         this._askSet(device);
+        return;
+      case "holiday":
+        this._askHoliday();
+        return;
+      case "start-holiday":
+        await this._run(el, () => this._hass.callService("off_duty", "start_holiday", this._readHoliday()));
+        return;
+      case "end-holiday":
+        await this._run(el, () => this._hass.callService("off_duty", "end_holiday", {}));
         return;
       case "test-notify":
         await this._testNotify(el);
