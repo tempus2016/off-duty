@@ -1,0 +1,37 @@
+name: Feature Request
+description: Suggest something Off Duty should be able to do
+title: "[FR]: "
+labels: ["enhancement", "needs-triage"]
+assignees:
+  - tempus2016
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Say which device you switch off and how, rather than only the
+        button you would like.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem, rather than the solution. How do you deal with it today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like Off Duty to do?
+      description: A new rule, a sensor, an action, something in the options?
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried instead?
+      description: Automations, disabling the integration by hand, other integrations.
+    validations:
+      required: false

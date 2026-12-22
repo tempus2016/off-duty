@@ -1,0 +1,87 @@
+# Source of truth for repository labels, synced by .github/workflows/labels.yml.
+# Edit here and push to main to create or update labels. Deletion is disabled, so
+# labels not listed here are left alone.
+
+# Type
+- name: bug
+  color: "d73a4a"
+  description: Something isn't working
+- name: enhancement
+  color: "a2eeef"
+  description: New feature or request
+- name: documentation
+  color: "0075ca"
+  description: README, wiki, or in-code documentation
+- name: question
+  color: "d876e3"
+  description: Further information is requested
+- name: invalid
+  color: "e4e669"
+  description: Not a problem with Off Duty
+
+# Triage
+- name: needs-triage
+  color: "ededed"
+  description: Awaiting maintainer triage
+- name: needs-info
+  color: "d4c5f9"
+  description: Waiting on the reporter for more detail
+- name: confirmed
+  color: "0e8a16"
+  description: Reproduced
+- name: wontfix
+  color: "ffffff"
+  description: Deliberately not being changed
+- name: duplicate
+  color: "cfd3d7"
+  description: Already reported elsewhere
+- name: stale
+  color: "795548"
+  description: Inactive while waiting for information
+
+# Area
+- name: integration
+  color: "5319e7"
+  description: The integration itself - rules, unload and set-up, sensors, actions, options
+- name: ci
+  color: "bfd4f2"
+  description: Workflows, linting, release plumbing
+- name: dependencies
+  color: "0366d6"
+  description: Dependency updates
+- name: tests
+  color: "c2e0c6"
+  description: The pytest suite and its fixtures
+- name: upstream
+  color: "e99695"
+  description: Behaviour that depends on another integration or on Home Assistant itself
+
+# Conversation state, set automatically when somebody comments on an issue
+- name: Developer Reply
+  color: "5319e7"
+  description: The developer replied last
+- name: Author Reply
+  color: "1d76db"
+  description: Whoever opened the issue replied last
+- name: User Reply
+  color: "0e8a16"
+  description: Somebody else replied last
+
+# Ways in for somebody who wants to help
+- name: good first issue
+  color: "7057ff"
+  description: Small, self-contained, and someone new to the project could take it
+- name: help wanted
+  color: "008672"
+  description: Worth doing, and not currently being worked on
+
+# Where a request has got to. One at a time: planned, then in progress, then implemented
+- name: planned
+  color: "c5def5"
+  description: Agreed and coming in a future update
+- name: in progress
+  color: "fbca04"
+  description: Being worked on now
+- name: implemented
+  color: "0e8a16"
+  description: Out in a published release

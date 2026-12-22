@@ -1,0 +1,53 @@
+# Contributing
+
+Thanks for looking. This page is the short version of what makes a change easy to accept.
+
+## How the repository is laid out
+
+Everything is in `custom_components/off_duty/`:
+
+- `rules.py`: pure functions that decide whether one device is off duty. No Home Assistant
+  objects, so they are easy to test.
+- `manager.py`: watches the rule entities, keeps each device's state, and unloads or sets up
+  config entries. It also keeps the log and the must-stay-on Repairs issues.
+- `__init__.py`: setup, unload and the `off_duty.set`, `off_duty.clear` and `off_duty.wake`
+  actions.
+- `binary_sensor.py`, `sensor.py`, `switch.py`, `entity.py`: the entities.
+- `config_flow.py`: the setup and options flows.
+- `strings.json` and `translations/en.json`: keep them the same.
+
+## Checks
+
+```bash
+pip install ruff
+ruff check custom_components tests
+ruff format --check custom_components tests
+```
+
+The settings are in `pyproject.toml`. CI also runs hassfest and HACS validation.
+
+## Tests
+
+The tests use `pytest-homeassistant-custom-component` and a fake integration with one device per
+config entry, so they unload and set up real config entries. They need Python 3.14:
+
+```bash
+pip install -r requirements_test.txt
+python -m pytest
+```
+
+A change to a rule, or to when Off Duty unloads or sets something up, should come with a test.
+Anything that can be a pure function should go in `rules.py`.
+
+## Trying it in Home Assistant
+
+Copy `custom_components/off_duty` into your Home Assistant's `custom_components` folder and
+restart. A device whose integration fails to set up while it is off (a TV, a printer, an
+ESPHome node on a plug) is the best test. Check the log for errors and deprecation warnings.
+
+## Pull requests
+
+- One change per pull request.
+- Say what you checked, not only that the checks pass.
+- Reference an issue with `Refs #123`. Issues close when a release ships the change, not when
+  it merges.

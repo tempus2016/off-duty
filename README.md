@@ -1,4 +1,20 @@
-# Off Duty
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/custom_components/off_duty/brand/icon.png" alt="Off Duty" width="120">
+</p>
+
+<h1 align="center">Off Duty</h1>
+
+<p align="center">
+  <strong>Devices you switch off on purpose stop showing as failed.</strong><br>
+  A Home Assistant integration that unloads their integration while they are off, and sets it up again when they are back.
+</p>
+
+<p align="center">
+  <a href="https://github.com/tempus2016/off-duty/releases"><img src="https://img.shields.io/github/v/release/tempus2016/off-duty?include_prereleases" alt="Latest Release"></a>
+  <a href="https://github.com/tempus2016/off-duty/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.10+-blue" alt="HA Version">
+  <a href="https://github.com/tempus2016/off-duty/actions/workflows/lint.yml"><img src="https://github.com/tempus2016/off-duty/actions/workflows/lint.yml/badge.svg" alt="Lint and test"></a>
+</p>
 
 **Home Assistant treats a device you switched off on purpose as a broken one.** The TV in standby, the
 printer behind a smart plug, the fountain that is off all winter, the solar inverter at night: each
@@ -51,10 +67,31 @@ Removing or disabling Off Duty sets up every entry it unloaded.
 - Events `off_duty_changed` and `off_duty_missing`.
 - Actions `off_duty.set`, `off_duty.clear` and `off_duty.wake`.
 
+## Install
+
+Off Duty is not in the Marketplace's default catalogue yet. Add it as a custom repository:
+
+1. **Settings → Marketplace** (HACS on Home Assistant before 2026.11) → ⋮ → **Custom repositories**
+2. Add `https://github.com/tempus2016/off-duty` with the type **Integration**
+3. Search **Off Duty** → **Download**, then restart Home Assistant
+
+[![Open Off Duty in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempus2016&repository=off-duty&category=integration)
+
+Requires **Home Assistant 2026.10** or newer.
+
 ## Setup
 
 Add **Off Duty** from *Settings → Devices & services*, then choose **Configure** to add devices and
 their rules.
+
+[![Add Off Duty](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=off_duty)
+
+## Help and feedback
+
+- Bugs and feature requests: [issues](https://github.com/tempus2016/off-duty/issues)
+- Questions and setups: [discussions](https://github.com/tempus2016/off-duty/discussions)
+- Security problems: see [SECURITY.md](SECURITY.md)
+- Changes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Licence
 

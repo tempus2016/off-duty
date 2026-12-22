@@ -1,0 +1,94 @@
+name: Bug Report
+description: Report something in Off Duty that does not work as documented
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+assignees:
+  - tempus2016
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more of the following you fill in, the
+        faster it can be reproduced.
+
+        Please check the [README](https://github.com/tempus2016/off-duty#readme) and the
+        [existing issues](https://github.com/tempus2016/off-duty/issues) first.
+
+  - type: input
+    id: version
+    attributes:
+      label: Off Duty version
+      description: HACS shows the version, or Settings → Devices & services → Off Duty.
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      description: Settings → System → About
+      placeholder: e.g. 2026.12.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rule
+    attributes:
+      label: Which rule does the device use?
+      options:
+        - Its plug is off
+        - Its plug draws under a number of watts
+        - Between two dates
+        - While the sun is down
+        - A switch Off Duty creates
+        - By hand (off_duty.set)
+        - Must stay on
+        - Not about one device
+    validations:
+      required: true
+
+  - type: input
+    id: integration
+    attributes:
+      label: The device's integration
+      description: The integration Off Duty should unload or set up, e.g. Android TV, ESPHome, WLED.
+      placeholder: e.g. Android TV Remote
+    validations:
+      required: false
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you get instead? Screenshots help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Turn the plug off
+        2. ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: Settings → System → Logs → Show raw logs. Paste the lines mentioning off_duty or the device's integration.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Settings → Devices & services → Off Duty → ⋮ → Download diagnostics, and drag the file here.
+    validations:
+      required: false
