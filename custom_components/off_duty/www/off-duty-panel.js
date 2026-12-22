@@ -458,7 +458,7 @@ class OffDutyPanel extends HTMLElement {
 
   _suggestionRow(d) {
     const [why, detail] = this._evidence(d);
-    const use = d.kind === "plug" ? "Use this rule" : "Choose a rule";
+    const use = d.entity ? "Use this rule" : "Choose a rule";
     return this._row(d, why, detail, this._button("ignore", d, "Ignore") + this._button("edit", d, use), false);
   }
 
@@ -468,6 +468,10 @@ class OffDutyPanel extends HTMLElement {
     if (d.kind === "plug") {
       const times = d.matched === d.total ? `All ${d.total} times` : `${d.matched} of ${d.total} times`;
       return [`Goes offline when ${this._entityName(d.entity)} turns off`, `${times} in the last ${days}, within ${d.seconds} s`];
+    }
+    if (d.kind === "power") {
+      const times = d.matched === d.total ? `All ${d.total} times` : `${d.matched} of ${d.total} times`;
+      return [`Goes offline when ${this._entityName(d.entity)} is under ${d.watts} W`, `${times} in the last ${days}`];
     }
     if (d.kind === "offline") {
       const share = d.percent >= 100 ? `for all of the last ${days}` : `for ${d.percent}% of the last ${days}`;
@@ -788,7 +792,8 @@ class OffDutyPanel extends HTMLElement {
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
     const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id);
-    const rule = known?.rule || { rule: "plug_off", ...(suggestion?.entity ? { entity: suggestion.entity } : {}) };
+    const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity } };
+    const rule = known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     const about = info.never_unloaded
       ? `${info.integration || "Its integration"} is never unloaded, because other things depend on it. Off Duty marks this device off duty and leaves the integration alone.`

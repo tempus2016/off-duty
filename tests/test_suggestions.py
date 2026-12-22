@@ -7,11 +7,14 @@ from typing import Any
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.components.recorder import Recorder
+from homeassistant.components.recorder import Recorder, get_instance
+from homeassistant.components.recorder.db_schema import StatisticsMeta, StatisticsShortTerm
+from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.recorder import session_scope
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
@@ -20,8 +23,10 @@ from custom_components.off_duty.scanner import SCAN_EVERY
 from custom_components.off_duty.suggestions import (
     Candidate,
     Change,
+    Slot,
     Span,
     match_plug,
+    match_power,
     offline_share,
     outages,
     spans,
@@ -130,6 +135,70 @@ def test_current_outage_counts_without_history() -> None:
     assert outages([Change(20, "on", None)], None) == []
 
 
+def _power(down: list[Span], until: float, standby: float = 0.5, running: float = 80) -> list[Slot]:
+    """5-minute readings of a plug that is always on."""
+    slots = []
+    for i in range(int(until // 300)):
+        at = i * 300.0
+        idle = any(d.start - 60 <= at and (d.end is None or at + 300 <= d.end - 60) for d in down)
+        slots.append(Slot(at, standby if idle else running, standby + 0.2 if idle else running * 1.5))
+    return slots
+
+
+def test_power_that_drops_with_the_device_is_matched() -> None:
+    _, down = _nights(4)
+    meter = match_power("sensor.a", _power(down, NOW), down, NOW)
+    assert meter
+    assert (meter.matched, meter.total) == (4, 4)
+    assert 0.7 < meter.watts <= 12
+    # Still offline, and a few blips in between.
+    down = [*down[:3], Span(down[3].start, None)]
+    slots = _power(down, NOW)
+    blips = [Span(d.start + 12 * HOUR, d.start + 12 * HOUR + 20) for d in down[:3]]
+    assert match_power("sensor.a", slots, sorted(down + blips, key=lambda s: s.start), NOW)
+
+
+@pytest.mark.parametrize(
+    ("standby", "running"),
+    [(80, 80), (0.5, 2), (15, 25), (150, 600), (0, 0)],
+    ids=["same", "too close", "not double", "whole house", "nothing"],
+)
+def test_power_that_says_too_little_is_not_matched(standby: float, running: float) -> None:
+    _, down = _nights(4)
+    assert match_power("sensor.a", _power(down, NOW, standby, running), down, NOW) is None
+
+
+def test_power_needs_enough_outages_that_agree() -> None:
+    _, down = _nights(2)
+    assert match_power("sensor.a", _power(down, NOW), down, NOW) is None
+    _, down = _nights(4)
+    # The device drops off while it is running as often as not.
+    assert match_power("sensor.a", _power(down[:2], NOW), down, NOW) is None
+    # The power is low while the device is there.
+    assert match_power("sensor.a", _power([Span(0, NOW)], NOW), down, NOW) is None
+    assert match_power("sensor.a", [], down, NOW) is None
+
+
+def test_the_plug_with_the_least_left_is_chosen_and_a_switch_goes_first() -> None:
+    offs, down = _nights(4)
+    history = {
+        "sensor.tv": [
+            c for d in down for c in (Change(d.start, "unavailable", "on"), Change(d.end or 0, "on", "unavailable"))
+        ]
+    }
+    power = {"sensor.good": _power(down, NOW), "sensor.other": _power(down, NOW, 9, 900)}
+    power["sensor.fuse_box"] = _power(down, NOW, 100, 9000)
+    device = Candidate("tv", {"sensor.tv": None}, frozenset(), True, frozenset(power))
+    [item] = suggest([device], history, NOW, 5, power)
+    assert (item["kind"], item["entity"], item["matched"], item["total"]) == ("power", "sensor.good", 4, 4)
+    assert suggest([Candidate("tv", {"sensor.tv": None}, frozenset(), True)], history, NOW, 5, power) == []
+
+    history["switch.plug"] = [c for o in offs for c in (Change(o.start, "off", "on"), Change(o.end or 0, "on", "off"))]
+    device = Candidate("tv", {"sensor.tv": None}, frozenset({"switch.plug"}), True, frozenset(power))
+    [item] = suggest([device], history, NOW, 5, power)
+    assert item["kind"] == "plug"
+
+
 # ---------------------------------------------------------------- with a recorder
 
 
@@ -218,6 +287,48 @@ async def test_plug_is_found_in_the_history(hass: HomeAssistant, house: House, c
     assert (item["matched"], item["total"], item["seconds"], item["days"]) == (4, 4, 18, 10)
     assert item["name"] == "Lounge Tv"
     assert item["integration"] == FAKE
+
+
+async def test_power_rule_is_found_in_the_statistics(hass: HomeAssistant, house: House, connect: Any) -> None:
+    await add_fake_entry(hass, ["lounge_tv"])
+    tv = house.entity("lounge_tv")
+    attributes = {"device_class": "power", "unit_of_measurement": "kW"}
+    hass.states.async_set("sensor.wall_plug_power", "0.08", attributes)
+    began = dt_util.utcnow().timestamp()
+    down = []
+    for _ in range(4):
+        await house.set(tv, "42", 8 * HOUR)
+        await house.set(tv, "unavailable", 16 * HOUR)
+        start = dt_util.utcnow().timestamp()
+        down.append(Span(start, start + 8 * HOUR))
+    await house.set(tv, "42", 8 * HOUR)
+    await house.set("sensor.other", "1", HOUR)
+
+    def store() -> None:
+        with session_scope(hass=hass) as session:
+            meta = StatisticsMeta(
+                statistic_id="sensor.wall_plug_power",
+                source="recorder",
+                unit_of_measurement="kW",
+                has_sum=False,
+                mean_type=StatisticMeanType.ARITHMETIC,
+            )
+            session.add(meta)
+            session.flush()
+            for i in range(int((dt_util.utcnow().timestamp() - began) // 300)):
+                at = began + i * 300
+                idle = any(d.start <= at and at + 300 <= (d.end or 0) for d in down)
+                low, high = (0.0004, 0.0006) if idle else (0.08, 0.12)
+                session.add(StatisticsShortTerm(metadata_id=meta.id, start_ts=at, min=low, max=high))
+
+    await get_instance(hass).async_add_executor_job(store)
+    await add_off_duty(hass, {})
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 1}
+    [item] = await _items(client)
+    assert (item["kind"], item["entity"]) == ("power", "sensor.wall_plug_power")
+    assert (item["matched"], item["total"]) == (4, 4)
+    assert 0.6 < item["watts"] <= 11
 
 
 async def test_watched_and_ignored_devices_are_not_suggested(hass: HomeAssistant, house: House, connect: Any) -> None:

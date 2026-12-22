@@ -7,8 +7,9 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import ATTR_DEVICE_CLASS, STATE_UNAVAILABLE
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -19,7 +20,16 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL
 from .devices import device_entities, device_name, is_own_entity
-from .suggestions import HISTORY_DAYS, OFFLINE_DAYS, Candidate, read_history, suggest
+from .suggestions import (
+    HISTORY_DAYS,
+    MIN_MATCHES,
+    OFFLINE_DAYS,
+    Candidate,
+    long_outages,
+    read_history,
+    read_power,
+    suggest,
+)
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
@@ -120,7 +130,15 @@ class SuggestionScanner:
 
         def look() -> list[dict[str, Any]]:
             history = read_history(self.hass, entities, plugs, start)
-            return suggest(candidates, history, now.timestamp(), days)
+            # Only for devices that went offline often enough: most never do.
+            meters = {
+                meter
+                for c in candidates
+                if any(len(long_outages(gone, now.timestamp())) >= MIN_MATCHES for gone in c.down(history))
+                for meter in c.meters
+            }
+            power = read_power(self.hass, sorted(meters), start) if meters else {}
+            return suggest(candidates, history, now.timestamp(), days, power)
 
         try:
             items = await recorder.async_add_executor_job(look)
@@ -142,6 +160,7 @@ class SuggestionScanner:
         """Devices without a rule that Off Duty could do something for."""
         ent_reg = er.async_get(self.hass)
         plugs = self._plugs(ent_reg)
+        meters = self._meters(ent_reg)
         found: list[Candidate] = []
         for device in dr.async_get(self.hass).devices:
             if not self._open(device) or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
@@ -156,15 +175,29 @@ class SuggestionScanner:
                 Candidate(
                     device_id=device.id,
                     entities=entities,
-                    plugs=frozenset(
-                        plug
-                        for plug, owner in plugs.items()
-                        if owner != device.id and not is_own_entity(self.hass, device.id, plug)
-                    ),
+                    plugs=self._usable(device.id, plugs),
+                    meters=self._usable(device.id, meters),
                     judge_offline=device.created_at <= now - timedelta(days=OFFLINE_DAYS),
                 )
             )
         return found
+
+    def _usable(self, device_id: str, sources: dict[str, str | None]) -> frozenset[str]:
+        """The entities that keep working while the device's integration is unloaded."""
+        return frozenset(
+            entity_id
+            for entity_id, owner in sources.items()
+            if owner != device_id and not is_own_entity(self.hass, device_id, entity_id)
+        )
+
+    def _meters(self, ent_reg: er.EntityRegistry) -> dict[str, str | None]:
+        """Everything that measures power: entity id -> the device it belongs to."""
+        meters: dict[str, str | None] = {}
+        for state in self.hass.states.async_all("sensor"):
+            if state.attributes.get(ATTR_DEVICE_CLASS) == SensorDeviceClass.POWER:
+                entity = ent_reg.async_get(state.entity_id)
+                meters[state.entity_id] = entity.device_id if entity else None
+        return meters
 
     def _plugs(self, ent_reg: er.EntityRegistry) -> dict[str, str | None]:
         """Everything that could cut a device's power: entity id -> the device it belongs to."""

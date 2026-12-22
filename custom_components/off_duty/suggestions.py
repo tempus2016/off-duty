@@ -1,13 +1,15 @@
 """Spots devices that look like they need a rule, from what the recorder kept.
 
-The matching is plain functions over rows. Only `read_history` touches the database, and it has to
-run in the recorder's executor.
+The matching is plain functions over rows. Only `read_history` and `read_power` touch the
+database, and they have to run in the recorder's executor.
 """
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from dataclasses import dataclass
+from math import ceil
 from statistics import median
 from typing import Any
 
@@ -27,6 +29,13 @@ MIN_PLUG_SHARE = 0.75
 MIN_OUTAGE_SHARE = 0.5
 
 MIN_OFFLINE_SHARE = 0.5
+
+# Power is compared per 5 minutes, the way Home Assistant's own statistics keep it.
+SLOT_SECONDS = 300
+MIN_POWER_OUTAGE = 2 * SLOT_SECONDS
+MIN_SLOTS = 12  # an hour with the device there, and an hour without it
+MIN_POWER_GAP = 2.0  # W
+MAX_STANDBY = 20.0  # W; more is a meter for several things, such as the whole house
 
 _CHUNK = 200
 
@@ -48,7 +57,10 @@ class Span:
     end: float | None
 
     def lasted(self, now: float) -> float:
-        return (now if self.end is None else self.end) - self.start
+        return self.until(now) - self.start
+
+    def until(self, now: float) -> float:
+        return now if self.end is None else self.end
 
 
 @dataclass(frozen=True)
@@ -64,6 +76,30 @@ class Pair:
     @property
     def rank(self) -> tuple[float, float]:
         return (-self.matched / self.total, self.typical)
+
+
+@dataclass(frozen=True)
+class Slot:
+    """The lowest and highest power in 5 minutes, in W."""
+
+    at: float
+    low: float
+    high: float
+
+
+@dataclass(frozen=True)
+class Meter:
+    """How well a plug's power explains when a device goes offline."""
+
+    entity: str
+    watts: float
+    matched: int
+    total: int
+    left: float  # the part of its power that is left while the device is offline
+
+    @property
+    def rank(self) -> tuple[float, float]:
+        return (-self.matched / self.total, self.left)
 
 
 def spans(changes: Iterable[Change], state: str, after: str | None = None) -> list[Span]:
@@ -117,6 +153,53 @@ def match_plug(entity: str, offs: list[Span], down: list[Span], now: float) -> P
     return Pair(entity, len(delays), total, max(1, round(max(delays))), median(delays))
 
 
+def long_outages(down: list[Span], now: float) -> list[Span]:
+    """The outages that last long enough to compare with the power."""
+    return [d for d in down if d.lasted(now) >= MIN_POWER_OUTAGE]
+
+
+def match_power(entity: str, slots: list[Slot], down: list[Span], now: float) -> Meter | None:
+    """Check whether a plug draws clearly less power whenever a device is offline.
+
+    That is how a TV behind a plug that is always on looks: it draws next to nothing in standby.
+    """
+    if len(long_outages(down, now)) < MIN_MATCHES:
+        return None
+    during: dict[Span, list[Slot]] = {}
+    there: list[Slot] = []
+    starts = [d.start for d in down]
+    for slot in slots:
+        end = slot.at + SLOT_SECONDS
+        # Outages follow each other, so only the last one that began by now can touch this slot.
+        # Around an outage the power changes before the device is noticed as gone or back.
+        near = bisect_left(starts, end + MIN_POWER_OUTAGE) - 1
+        if near < 0 or slot.at >= down[near].until(now) + MIN_POWER_OUTAGE:
+            there.append(slot)
+            continue
+        last = bisect_right(starts, slot.at) - 1
+        if last >= 0 and end <= down[last].until(now) and down[last].lasted(now) >= MIN_POWER_OUTAGE:
+            during.setdefault(down[last], []).append(slot)
+    gone = [slot for part in during.values() for slot in part]
+    if len(gone) < MIN_SLOTS or len(there) < MIN_SLOTS:
+        return None
+    idle = _share_below([slot.high for slot in gone], 0.9)
+    busy = _share_below([slot.low for slot in there], 0.1)
+    if idle > MAX_STANDBY or busy - idle < MIN_POWER_GAP or busy < 2 * idle:
+        return None
+    # Close to idle, so a dark scene on a TV is not taken for standby.
+    watts = ceil(2 * (idle + min(10.0, max(1.0, (busy - idle) / 5)))) / 2
+    seen = during.values()
+    matched = sum(1 for part in seen if _share_below([slot.high for slot in part], 0.5) < watts)
+    if matched < MIN_MATCHES or matched / len(seen) < MIN_PLUG_SHARE:
+        return None
+    return Meter(entity, watts, matched, len(seen), max(0.0, idle) / busy)
+
+
+def _share_below(values: list[float], share: float) -> float:
+    """The value that this share of the values does not exceed."""
+    return sorted(values)[min(len(values) - 1, int(len(values) * share))]
+
+
 def offline_share(down: list[Span], now: float, days: int) -> float:
     """The part of the last `days` days that was spent unavailable, from 0 to 1."""
     start = now - days * DAY
@@ -132,12 +215,22 @@ class Candidate:
     entities: dict[str, float | None]  # entity id -> unavailable since, or None when it is available
     plugs: frozenset[str]  # the plugs that could power it
     judge_offline: bool
+    meters: frozenset[str] = frozenset()  # the power sensors that could measure it
+
+    def down(self, history: dict[str, list[Change]]) -> list[list[Span]]:
+        """When each of its entities was unavailable."""
+        return [outages(history.get(entity, []), since) for entity, since in self.entities.items()]
 
 
 def suggest(
-    candidates: Iterable[Candidate], history: dict[str, list[Change]], now: float, days: int
+    candidates: Iterable[Candidate],
+    history: dict[str, list[Change]],
+    now: float,
+    days: int,
+    power: dict[str, list[Slot]] | None = None,
 ) -> list[dict[str, Any]]:
     """The devices worth a suggestion, each with the evidence for it."""
+    power = power or {}
     offline_days = min(OFFLINE_DAYS, days)
     offs = {
         plug: spans(history[plug], "off", after="on")
@@ -145,7 +238,7 @@ def suggest(
     }
     found: list[dict[str, Any]] = []
     for device in candidates:
-        down = [outages(history.get(entity, []), since) for entity, since in device.entities.items()]
+        down = device.down(history)
         pairs = [
             pair
             for gone in down
@@ -163,6 +256,26 @@ def suggest(
                     "matched": best.matched,
                     "total": best.total,
                     "seconds": best.seconds,
+                    "days": days,
+                }
+            )
+            continue
+        meters = [
+            meter
+            for gone in down
+            for entity in device.meters & set(power)
+            if (meter := match_power(entity, power[entity], gone, now))
+        ]
+        if meters:
+            clearest = min(meters, key=lambda m: (m.rank, m.entity))
+            found.append(
+                {
+                    "device_id": device.device_id,
+                    "kind": "power",
+                    "entity": clearest.entity,
+                    "watts": clearest.watts,
+                    "matched": clearest.matched,
+                    "total": clearest.total,
                     "days": days,
                 }
             )
@@ -222,3 +335,36 @@ def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) 
                 for entity_id, at, state, prev in session.execute(query):
                     history.setdefault(entity_id, []).append(Change(at, state, prev))
     return history
+
+
+def read_power(hass: Any, meters: list[str], start: float) -> dict[str, list[Slot]]:
+    """Each power sensor's 5-minute statistics since `start`, in W."""
+    from homeassistant.components.recorder.db_schema import StatisticsMeta, StatisticsShortTerm
+    from homeassistant.const import UnitOfPower
+    from homeassistant.helpers.recorder import session_scope
+    from homeassistant.util.unit_conversion import PowerConverter
+    from sqlalchemy import select
+
+    power: dict[str, list[Slot]] = {}
+    with session_scope(hass=hass, read_only=True) as session:
+        for first in range(0, len(meters), _CHUNK):
+            query = (
+                select(
+                    StatisticsMeta.statistic_id,
+                    StatisticsMeta.unit_of_measurement,
+                    StatisticsShortTerm.start_ts,
+                    StatisticsShortTerm.min,
+                    StatisticsShortTerm.max,
+                )
+                .join(StatisticsMeta, StatisticsMeta.id == StatisticsShortTerm.metadata_id)
+                .where(StatisticsMeta.statistic_id.in_(meters[first : first + _CHUNK]))
+                .where(StatisticsShortTerm.start_ts >= start)
+                .where(StatisticsShortTerm.min.is_not(None), StatisticsShortTerm.max.is_not(None))
+                .order_by(StatisticsMeta.statistic_id, StatisticsShortTerm.start_ts)
+            )
+            for entity_id, unit, at, low, high in session.execute(query):
+                if unit not in PowerConverter.VALID_UNITS:
+                    continue
+                factor = PowerConverter.convert(1, unit, UnitOfPower.WATT)
+                power.setdefault(entity_id, []).append(Slot(at, low * factor, high * factor))
+    return power

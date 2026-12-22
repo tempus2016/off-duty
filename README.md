@@ -95,6 +95,9 @@ in the panel:
 - **A plug that powers a device.** When a device goes offline within 2 minutes of the same plug
   turning off, at least 3 times and at least 3 out of 4 times, Off Duty suggests that plug and shows
   the evidence: *Goes offline when Lounge plug turns off, 4 of 5 times in the last 10 days, within 28 s*.
+- **A plug that is always on, but draws next to nothing while the device is off**, such as a TV in
+  standby on a metering plug. When the device is offline each time the power is low, at least 3
+  times, Off Duty suggests the power rule with a fitting number of watts.
 - **A device that is mostly offline**: unavailable for at least half of the last 7 days.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
@@ -103,7 +106,7 @@ in the panel:
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Two suggestions: speakers that go offline with their plug, and a printer that was unavailable all week" width="760">
 </p>
 
-Nothing changes until you save a rule. *Use this rule* opens the editor with the plug filled in, and
+Nothing changes until you save a rule. *Use this rule* opens the editor with the rule filled in, and
 *Ignore* stops suggesting a device. Off Duty looks back 14 days, or as far as your recorder keeps
 history (10 days unless you changed it), and nothing leaves Home Assistant. You can turn suggestions
 off in the panel's settings.
