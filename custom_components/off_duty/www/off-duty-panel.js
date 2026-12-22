@@ -30,6 +30,9 @@ const ACTIONS = {
   set_up_failed: "Set-up failed",
   missing: "Missing",
   found: "Back online",
+  not_back: "Did not come back",
+  alert_ended: "Alert ended",
+  notify_failed: "Alert not sent",
   override_ended: "Set by hand ended",
   seen_again: "Seen again",
 };
@@ -101,6 +104,9 @@ td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .set b { font-weight: 500; }
 .set small { display: block; max-width: 60ch; }
 .set input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.set.wide { grid-template-columns: minmax(0, 1fr); }
+.places { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+.places label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
 .set .end { flex-wrap: nowrap; }
 .field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
@@ -378,8 +384,9 @@ class OffDutyPanel extends HTMLElement {
     const must = devices.filter((d) => d.rule.rule === "must_stay_on");
     const rest = devices.filter((d) => d.rule.rule !== "must_stay_on");
     const off = rest.filter((d) => d.off_duty);
-    const waking = rest.filter((d) => !d.off_duty && d.unloaded);
-    const on = rest.filter((d) => !d.off_duty && !d.unloaded);
+    const waking = rest.filter((d) => !d.off_duty && d.unloaded && !d.not_back);
+    const lost = rest.filter((d) => d.not_back);
+    const on = rest.filter((d) => !d.off_duty && !d.unloaded && !d.not_back);
     const missing = must.filter((d) => d.missing).length;
     const { week } = this._data;
     const stat = (n, label, target) =>
@@ -400,6 +407,7 @@ class OffDutyPanel extends HTMLElement {
         </div>
         <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div>
       </div>
+      ${this._section("lost", "Did not come back", "On duty again, but still unavailable", lost, (d) => this._lostRow(d))}
       ${this._section("must", "Must stay on", "Alerts when one of these goes missing", must, (d) => this._mustRow(d))}
       ${this._section("off", "Off duty now", "Shown as unavailable, not as failed", off, (d) => this._offRow(d))}
       ${this._section("waking", "Waking up", "Set up again after the boot delay", waking, (d) => this._wakingRow(d))}
@@ -478,6 +486,11 @@ class OffDutyPanel extends HTMLElement {
     return this._row(d, why, text, this._button("set", d, "Set off duty"));
   }
 
+  _lostRow(d) {
+    const since = d.expected_since ? `Expected since ${this._when(d.expected_since)}` : "Expected back";
+    return this._row(d, since, "Check its power and connection", `<span class="chip bad">Unavailable</span>`);
+  }
+
   _mustRow(d) {
     const minutes = this._data.missing_minutes;
     if (d.missing) {
@@ -507,13 +520,22 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _settings() {
-    const { boot_delay, missing_minutes, never_unload, suggestions } = this._data;
+    const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, suggestions } = this._data;
+    const known = new Set(notify_targets.map((t) => t.id));
+    const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: `${id} (not found)` }))];
     return `<form class="card" data-form="settings">
       <div class="head"><h2>Defaults</h2></div>
       <div class="set"><div><label for="boot"><b>Boot delay</b></label><small>How long to wait after a device should be back before setting up its integration. A device can have its own.</small></div>
         <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" min="0" max="900" step="1" required value="${boot_delay}"> s</span></div>
       <div class="set"><div><label for="missing"><b>Must stay on: alert after</b></label><small>How long a device may be unavailable before Off Duty raises a Repairs issue.</small></div>
         <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" min="1" max="1440" step="any" required value="${missing_minutes}"> min</span></div>
+      <div class="set"><div><label for="notback"><b>Did not come back: alert after</b></label><small>How long a device may stay unavailable after its integration is set up again. 0 turns this alert off.</small></div>
+        <span class="unit"><input class="field" id="notback" name="not_back_minutes" type="number" min="0" max="1440" step="any" required value="${not_back_minutes}"> min</span></div>
+      <div class="set wide"><div><b>Send alerts to</b><small>On top of the Repairs issue. You also get a message when the device is back.</small></div>
+        <div class="places">${places.map((t) => `<label><input type="checkbox" name="notify" value="${esc(t.id)}" ${notify.includes(t.id) ? "checked" : ""}> ${esc(t.name)}</label>`).join("")}
+          <button class="btn" type="button" data-do="test-notify">Send a test</button></div></div>
+      <div class="set"><div><label for="repeat"><b>Repeat an alert every</b></label><small>Until the device is back, or you ignore the issue in Repairs. 0 sends it once.</small></div>
+        <span class="unit"><input class="field" id="repeat" name="notify_repeat" type="number" min="0" max="168" step="any" required value="${notify_repeat}"> h</span></div>
       <div class="set"><div><label for="suggest"><b>Suggest devices</b></label><small>Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.</small></div>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></div>
       <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">Save</button></div>
@@ -887,6 +909,9 @@ class OffDutyPanel extends HTMLElement {
       case "set":
         this._askSet(device);
         return;
+      case "test-notify":
+        await this._testNotify(el);
+        return;
       case "all-suggestions":
         this._allSuggestions = true;
         this._render();
@@ -938,6 +963,27 @@ class OffDutyPanel extends HTMLElement {
     this.dispatchEvent(new CustomEvent("hass-notification", { bubbles: true, composed: true, detail: { message } }));
   }
 
+  _notifyChosen() {
+    return [...this._main.querySelectorAll("[name=notify]:checked")].map((box) => box.value);
+  }
+
+  async _testNotify(button) {
+    const status = this._main.querySelector("form [role=status]");
+    const notify = this._notifyChosen();
+    if (!notify.length) {
+      status.textContent = "Choose where to send alerts first.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      await this._hass.callWS({ type: "off_duty/notify/test", notify });
+      status.textContent = "Test sent. Save to keep your choice.";
+    } catch (err) {
+      status.textContent = `Not sent: ${err.message}`;
+    }
+    button.disabled = false;
+  }
+
   async _saveSettings(button) {
     const form = this._main.querySelector("form");
     const status = form.querySelector("[role=status]");
@@ -948,6 +994,9 @@ class OffDutyPanel extends HTMLElement {
         type: "off_duty/settings",
         boot_delay: Number(form.boot_delay.value),
         missing_minutes: Number(form.missing_minutes.value),
+        not_back_minutes: Number(form.not_back_minutes.value),
+        notify: this._notifyChosen(),
+        notify_repeat: Number(form.notify_repeat.value),
         suggestions: form.suggestions.checked,
       });
       status.textContent = "Saved";

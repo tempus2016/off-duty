@@ -26,7 +26,7 @@ entities stay where they are and read `unavailable`. When the device should be b
 the integration up again after a short boot delay.
 
 It also does the reverse: mark a device **must stay on** (a freezer plug, a leak sensor) and Off Duty
-raises a Repairs issue when it goes missing.
+raises a Repairs issue when it goes missing, and can tell your phone.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: devices off on purpose, one that must stay on, and one on duty" width="760">
@@ -65,6 +65,18 @@ unloads `mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `hassio`, `backup`, `cloud`,
 
 Removing or disabling Off Duty sets up every entry it unloaded.
 
+## Alerts
+
+Off Duty raises a Repairs issue, and sends a notification to the phones you choose, when:
+
+- a **must-stay-on** device has been unavailable for 5 minutes;
+- a device **did not come back**: it should be on duty again, but is still unavailable 10 minutes
+  after its integration was set up.
+
+Both times can be changed in the panel's settings, where you also choose who gets the notifications
+and whether to repeat them until the device is back. Ignoring the issue in *Repairs* stops the
+repeats. You get one more message when the device is back online.
+
 ## Suggestions
 
 Off Duty looks through your history once a day for devices that seem to need a rule, and lists them
@@ -97,8 +109,7 @@ off in the panel's settings.
 - **Edit** and **Add a device**: choose the device's rule and its own boot delay. The editor says
   whether Off Duty can unload the device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason.
-- **Settings**: the default boot delay, how long a must-stay-on device may be unavailable before the
-  alert, and suggestions: on or off, *Look now*, and bringing back ignored devices.
+- **Settings**: the default boot delay, the alerts and who gets them, and suggestions: on or off, *Look now*, and bringing back ignored devices.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">
@@ -112,7 +123,7 @@ off in the panel's settings.
   device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
-- Events `off_duty_changed` and `off_duty_missing`.
+- Events `off_duty_changed`, `off_duty_missing` and `off_duty_not_back`.
 - Actions `off_duty.set`, `off_duty.clear` and `off_duty.wake`.
 
 ## Install

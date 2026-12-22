@@ -13,7 +13,6 @@ from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
@@ -27,17 +26,21 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
+from .alerts import KINDS, MISSING, NOT_BACK, Alerts, targets
 from .const import (
     CONF_BOOT_DELAY,
     CONF_DEVICES,
     CONF_ENTITY,
     CONF_MISSING_MINUTES,
+    CONF_NOT_BACK_MINUTES,
     CONF_RULE,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MISSING_MINUTES,
+    DEFAULT_NOT_BACK_MINUTES,
     DOMAIN,
     EVENT_CHANGED,
     EVENT_MISSING,
+    EVENT_NOT_BACK,
     LOG_SIZE,
     NEVER_UNLOAD,
     RULE_ENTITY,
@@ -89,6 +92,9 @@ class DeviceState:
     woken_base: bool = False
     missing: bool = False
     unavailable_since: datetime | None = None
+    expected_since: datetime | None = None  # back on duty, and not seen since
+    not_back: bool = False
+    notified_at: datetime | None = None
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -117,12 +123,16 @@ class DeviceState:
             "woken_base": self.woken_base,
             "missing": self.missing,
             "unavailable_since": _iso(self.unavailable_since),
+            "expected_since": _iso(self.expected_since),
+            "not_back": self.not_back,
+            "notified_at": _iso(self.notified_at),
         }
 
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
         """Carry on from what `saved` returned, so a reload is not logged as a change."""
         if self.must_stay_on:
             self.missing = bool(saved.get("missing"))
+            self.notified_at = _parse(saved.get("notified_at")) if self.missing else None
             # After a restart every device starts out unavailable: only a reload, or a device
             # that was already missing, continues the count.
             if reloading or self.missing:
@@ -138,6 +148,12 @@ class DeviceState:
                 check.track.below_since = _parse(old.get("below_since"))
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
+            self.not_back = bool(saved.get("not_back"))
+            self.notified_at = _parse(saved.get("notified_at")) if self.not_back else None
+            if saved.get("expected_since"):
+                # A restart makes every device unavailable for a moment: count from here again.
+                started = reloading or self.not_back
+                self.expected_since = _parse(saved["expected_since"]) if started else dt_util.utcnow()
 
 
 def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
@@ -162,6 +178,7 @@ class OffDutyManager:
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
         self._started = False
+        self.alerts = Alerts(hass, self)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
@@ -176,6 +193,10 @@ class OffDutyManager:
     @property
     def missing_minutes(self) -> float:
         return float(self.entry.options.get(CONF_MISSING_MINUTES, DEFAULT_MISSING_MINUTES))
+
+    @property
+    def not_back_minutes(self) -> float:
+        return float(self.entry.options.get(CONF_NOT_BACK_MINUTES, DEFAULT_NOT_BACK_MINUTES))
 
     @property
     def watched(self) -> dict[str, dict]:
@@ -201,16 +222,9 @@ class OffDutyManager:
             if device_id in saved:
                 state.restore(saved[device_id], reloading)
             self.devices[device_id] = state
-            if state.missing:
-                self._create_issue(state)
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
-        # A Repairs issue about a device that no longer has to stay on is out of date.
-        for domain, issue_id in list(ir.async_get(self.hass).issues):
-            if domain == DOMAIN and issue_id.startswith("missing_"):
-                watched = self.devices.get(issue_id.removeprefix("missing_"))
-                if watched is None or not watched.missing:
-                    ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+        self.alerts.restore_issues()
 
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS)))
         tracked = self._tracked_entities()
@@ -231,7 +245,8 @@ class OffDutyManager:
                     await self._setup(entry_id, "Off Duty was turned off", None)
                 unloaded_entries(self.hass).clear()
                 for device_id in self.devices:
-                    ir.async_delete_issue(self.hass, DOMAIN, f"missing_{device_id}")
+                    for kind in KINDS:
+                        self.alerts.delete_issue(device_id, kind)
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
 
@@ -279,7 +294,9 @@ class OffDutyManager:
         """Work out whether the device is off duty now. Returns True when something changed."""
         changed = False
         ent_reg = er.async_get(self.hass)
-        entity_states = [_state(self.hass, e.entity_id) for e in device_entities(ent_reg, state.device_id)]
+        # An entity somebody disabled has no state, which says nothing about the device.
+        entities = [e for e in device_entities(ent_reg, state.device_id) if e.disabled_by is None]
+        entity_states = [_state(self.hass, e.entity_id) for e in entities]
 
         if state.must_stay_on:
             return self._evaluate_missing(state, entity_states, now)
@@ -291,11 +308,11 @@ class OffDutyManager:
             until = override.get("until")
             if until and date.fromisoformat(until) < today:
                 self.overrides.pop(state.device_id)
-                self._log(state, "override_ended", f"Set by hand until {until}")
+                self.log_action(state, "override_ended", f"Set by hand until {until}")
                 changed = True
             elif override.get("until_seen") and any_seen(entity_states):
                 self.overrides.pop(state.device_id)
-                self._log(state, "seen_again", "Set by hand until seen again")
+                self.log_action(state, "seen_again", "Set by hand until seen again")
                 changed = True
             else:
                 off = True
@@ -317,8 +334,11 @@ class OffDutyManager:
             state.off_duty = off
             state.reason = reason
             state.since = now
+            # Somebody who wakes a device by hand may know that it is still off.
+            if not off and not state.woken:
+                state.expected_since = now
             ended = "Woken by hand" if state.woken else "Rule no longer applies"
-            self._log(state, "off_duty" if off else "on_duty", reason or ended)
+            self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
             self.hass.bus.async_fire(
                 EVENT_CHANGED,
                 {"device_id": state.device_id, "name": state.name, "off_duty": off, "reason": reason},
@@ -327,7 +347,7 @@ class OffDutyManager:
         elif off and reason != state.reason:
             state.reason = reason
             changed = True
-        return changed
+        return self._evaluate_return(state, entity_states, now) or changed
 
     def _rule_verdict(self, state: DeviceState, now: datetime, today: date) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
@@ -353,25 +373,13 @@ class OffDutyManager:
             )
         return state.verdict
 
-    def _create_issue(self, state: DeviceState) -> None:
-        ir.async_create_issue(
-            self.hass,
-            DOMAIN,
-            f"missing_{state.device_id}",
-            is_fixable=False,
-            is_persistent=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="missing",
-            translation_placeholders={"name": state.name, "minutes": f"{self.missing_minutes:g}"},
-        )
-
     def _evaluate_missing(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         if not all_unavailable(entity_states):
             state.unavailable_since = None
             if state.missing:
                 state.missing = False
-                ir.async_delete_issue(self.hass, DOMAIN, f"missing_{state.device_id}")
-                self._log(state, "found", "Back online")
+                self.alerts.end(state, MISSING, back=True)
+                self.log_action(state, "found", "Back online")
                 self.hass.bus.async_fire(
                     EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": False}
                 )
@@ -379,13 +387,47 @@ class OffDutyManager:
             return False
         if state.unavailable_since is None:
             state.unavailable_since = now
-        if state.missing or now - state.unavailable_since < timedelta(minutes=self.missing_minutes):
+        if state.missing:
+            return self.alerts.repeat(state, MISSING, now)
+        if now - state.unavailable_since < timedelta(minutes=self.missing_minutes):
             return False
         state.missing = True
-        self._create_issue(state)
-        self._log(state, "missing", f"Unavailable for {self.missing_minutes:g} min")
+        self.log_action(state, "missing", f"Unavailable for {self.missing_minutes:g} min")
+        self.alerts.start(state, MISSING, now)
         self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
         return True
+
+    def _evaluate_return(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        """Alert when a device that is back on duty is not seen again."""
+        if state.expected_since is None:
+            return False
+        seen = not all_unavailable(entity_states)
+        if seen or state.off_duty or state.woken or not self.not_back_minutes:
+            state.expected_since = None
+            if state.not_back:
+                state.not_back = False
+                self.alerts.end(state, NOT_BACK, back=seen)
+                self.log_action(state, "found" if seen else "alert_ended", "Back online" if seen else "Off duty again")
+                self._fire_not_back(state)
+            return True
+        if state.not_back:
+            return self.alerts.repeat(state, NOT_BACK, now)
+        wait = timedelta(seconds=self._delay(state), minutes=self.not_back_minutes)
+        if now - state.expected_since < wait:
+            return False
+        state.not_back = True
+        self.log_action(state, "not_back", f"Still unavailable {self.not_back_minutes:g} min after it should be back")
+        self.alerts.start(state, NOT_BACK, now)
+        self._fire_not_back(state)
+        return True
+
+    def _fire_not_back(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_NOT_BACK, {"device_id": state.device_id, "name": state.name, "not_back": state.not_back}
+        )
+
+    def _delay(self, state: DeviceState) -> int:
+        return int(state.rule.get(CONF_BOOT_DELAY, self.boot_delay))
 
     # ------------------------------------------------------------------ acting on entries
 
@@ -431,7 +473,7 @@ class OffDutyManager:
             elif entry_id in unloaded:
                 pending = unloaded[entry_id].get("setup_at")
                 if pending is None:
-                    delay = max(int(s.rule.get(CONF_BOOT_DELAY, self.boot_delay)) for s in states)
+                    delay = max(self._delay(s) for s in states)
                     unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
@@ -492,10 +534,10 @@ class OffDutyManager:
         except Exception as err:  # noqa: BLE001 - any failure is logged and left alone
             _LOGGER.warning("Could not unload %s (%s): %s", entry.title, entry.domain, err)
             for s in states:
-                self._log(s, "unload_failed", str(err))
+                self.log_action(s, "unload_failed", str(err))
             return False
         for s in states:
-            self._log(s, "unloaded" if ok else "unload_failed", reason)
+            self.log_action(s, "unloaded" if ok else "unload_failed", reason)
         return bool(ok)
 
     async def _setup(self, entry_id: str, reason: str, states: list[DeviceState] | None) -> None:
@@ -511,7 +553,7 @@ class OffDutyManager:
         if not targets:
             self._log_raw(None, entry.title, "set_up" if ok else "set_up_failed", reason)
         for s in targets:
-            self._log(s, "set_up" if ok else "set_up_failed", reason)
+            self.log_action(s, "set_up" if ok else "set_up_failed", reason)
 
     # ------------------------------------------------------------------ actions
 
@@ -578,6 +620,7 @@ class OffDutyManager:
             "since": state.since.isoformat() if state.since else None,
             "unloaded": state.unloaded,
             "note": state.note or None,
+            "not_back": state.not_back,
         }
 
     def snapshot(self) -> dict[str, Any]:
@@ -586,6 +629,10 @@ class OffDutyManager:
             "devices": [self._device_snapshot(s) for s in self.devices.values()],
             "boot_delay": self.boot_delay,
             "missing_minutes": self.missing_minutes,
+            "not_back_minutes": self.not_back_minutes,
+            "notify": self.alerts.notify,
+            "notify_repeat": self.alerts.repeat_hours,
+            "notify_targets": targets(self.hass),
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
             "suggestions": self.scanner.snapshot(),
@@ -609,6 +656,8 @@ class OffDutyManager:
             "note": state.note,
             "missing": state.missing,
             "unavailable_since": _iso(state.unavailable_since),
+            "not_back": state.not_back,
+            "expected_since": _iso(state.expected_since),
         }
 
     def _week(self) -> dict[str, Any]:
@@ -646,7 +695,7 @@ class OffDutyManager:
 
     # ------------------------------------------------------------------ log and storage
 
-    def _log(self, state: DeviceState, action: str, reason: str) -> None:
+    def log_action(self, state: DeviceState, action: str, reason: str) -> None:
         self._log_raw(state.device_id, state.name, action, reason)
 
     def _log_raw(self, device_id: str | None, name: str, action: str, reason: str) -> None:

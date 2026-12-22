@@ -10,6 +10,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
 
+from .alerts import targets
 from .const import (
     CONF_BOOT_DELAY,
     CONF_DEVICES,
@@ -17,6 +18,9 @@ from .const import (
     CONF_ENTITY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
+    CONF_NOT_BACK_MINUTES,
+    CONF_NOTIFY,
+    CONF_NOTIFY_REPEAT,
     CONF_RULE,
     CONF_START,
     CONF_STATE,
@@ -25,6 +29,7 @@ from .const import (
     DEFAULT_BOOT_DELAY,
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
+    DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_WATTS,
     DOMAIN,
     RULE_DATES,
@@ -187,9 +192,13 @@ class OffDutyOptionsFlow(OptionsFlow):
             options = self._options()
             options[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
             options[CONF_MISSING_MINUTES] = float(user_input[CONF_MISSING_MINUTES])
+            options[CONF_NOT_BACK_MINUTES] = float(user_input[CONF_NOT_BACK_MINUTES])
+            options[CONF_NOTIFY] = user_input[CONF_NOTIFY]
+            options[CONF_NOTIFY_REPEAT] = float(user_input[CONF_NOTIFY_REPEAT])
             options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
             return self.async_create_entry(data=options)
         current = self.config_entry.options
+        places = [selector.SelectOptionDict(value=t["id"], label=t["name"]) for t in targets(self.hass)]
         schema = vol.Schema(
             {
                 vol.Required(
@@ -201,6 +210,17 @@ class OffDutyOptionsFlow(OptionsFlow):
                     CONF_MISSING_MINUTES, default=current.get(CONF_MISSING_MINUTES, DEFAULT_MISSING_MINUTES)
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=1, max=1440, step=1, unit_of_measurement="min", mode="box")
+                ),
+                vol.Required(
+                    CONF_NOT_BACK_MINUTES, default=current.get(CONF_NOT_BACK_MINUTES, DEFAULT_NOT_BACK_MINUTES)
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=1440, step=1, unit_of_measurement="min", mode="box")
+                ),
+                vol.Required(CONF_NOTIFY, default=current.get(CONF_NOTIFY, [])): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=places, multiple=True, custom_value=True)
+                ),
+                vol.Required(CONF_NOTIFY_REPEAT, default=current.get(CONF_NOTIFY_REPEAT, 0)): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=168, step=1, unit_of_measurement="h", mode="box")
                 ),
                 vol.Required(CONF_SUGGESTIONS, default=current.get(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
             }
