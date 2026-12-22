@@ -69,13 +69,30 @@ Removing or disabling Off Duty sets up every entry it unloaded.
 
 Off Duty raises a Repairs issue, and sends a notification to the phones you choose, when:
 
-- a **must-stay-on** device has been unavailable for 5 minutes;
+- a **must-stay-on** device has been unavailable, or switched off, for 5 minutes;
 - a device **did not come back**: it should be on duty again, but is still unavailable 10 minutes
   after its integration was set up.
 
 Both times can be changed in the panel's settings, where you also choose who gets the notifications
 and whether to repeat them until the device is back. Ignoring the issue in *Repairs* stops the
 repeats. You get one more message when the device is back online.
+
+### Turning it on again
+
+A smart plug can come back from a power cut switched off, with the freezer behind it. Choose the
+switch of a must-stay-on device, and what to do when it is off:
+
+- **Only tell me.** The default.
+- **Turn it on if it was on before an outage.** For a plug that was unavailable, or a restart of
+  Home Assistant, and is off afterwards. A plug that somebody switches off stays off, and you get
+  the alert.
+- **Always turn it on**, also when somebody switched it off.
+
+Off Duty waits 10 seconds, turns it on, checks that it is on and tells your phone. It tries at most
+3 times an hour: a plug that keeps switching itself off may do so for safety, and then you get the
+alert instead. A power cut so short that Home Assistant never saw the plug go unavailable looks the
+same as somebody switching it off. If your plug has its own setting for what to do after a power
+cut, set that to *on* as well: it works without Home Assistant.
 
 ## Holiday mode
 

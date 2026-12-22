@@ -51,4 +51,4 @@ class MissingCount(OffDutyEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, list[str]]:
-        return {"devices": sorted(s.name for s in self.manager.devices.values() if s.missing)}
+        return {"devices": sorted(s.name for s in self.manager.devices.values() if s.missing or s.switched_off)}

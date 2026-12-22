@@ -25,7 +25,8 @@ _NOT_TARGETS = frozenset({"send_message", NOTIFY})
 
 MISSING = "missing"
 NOT_BACK = "not_back"
-KINDS = (MISSING, NOT_BACK)
+SWITCHED_OFF = "switched_off"
+KINDS = (MISSING, NOT_BACK, SWITCHED_OFF)
 
 
 def targets(hass: HomeAssistant) -> list[dict[str, str]]:
@@ -82,7 +83,7 @@ class Alerts:
 
     @callback
     def create_issue(self, state: DeviceState, kind: str) -> None:
-        minutes = self.manager.missing_minutes if kind == MISSING else self.manager.not_back_minutes
+        minutes = self.manager.not_back_minutes if kind == NOT_BACK else self.manager.missing_minutes
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -121,8 +122,16 @@ class Alerts:
         """Stop alerting. With `back`, say so to whoever got the alert."""
         self.delete_issue(state.device_id, kind)
         if state.notified_at and back:
-            self._send(state, f"{state.name} is back online", "It is available again.")
+            if kind == SWITCHED_OFF:
+                self._send(state, f"{state.name} is on again", "It was switched on again.")
+            else:
+                self._send(state, f"{state.name} is back online", "It is available again.")
         state.notified_at = None
+
+    @callback
+    def turned_on(self, state: DeviceState, why: str) -> None:
+        """Tell that Off Duty switched the device on again."""
+        self._send(state, f"{state.name} is on again", f"{why}, so Off Duty turned it on.")
 
     @callback
     def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:
@@ -142,11 +151,16 @@ class Alerts:
         if not self.notify:
             return
         state.notified_at = now
-        since = state.unavailable_since if kind == MISSING else state.expected_since
+        since = {MISSING: state.unavailable_since, NOT_BACK: state.expected_since}.get(kind, state.off_since)
         minutes = round((now - since).total_seconds() / 60) if since else 0
         lasted = f"{minutes} min" if minutes < 120 else f"{round(minutes / 60)} hours"
         if kind == MISSING:
             self._send(state, f"{state.name} is missing", f"It must stay on, but has been unavailable for {lasted}.")
+        elif kind == SWITCHED_OFF:
+            tried = " Off Duty tried to turn it on, but it did not stay on." if state.tried_turning_on else ""
+            self._send(
+                state, f"{state.name} is switched off", f"It must stay on, but has been off for {lasted}.{tried}"
+            )
         else:
             self._send(
                 state,

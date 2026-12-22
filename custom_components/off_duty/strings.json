@@ -38,14 +38,16 @@
           "start": "From (MM-DD)",
           "end": "To (MM-DD)",
           "boot_delay": "Boot delay",
-          "state": "Is"
+          "state": "Is",
+          "turn_on": "If it is off"
         },
         "data_description": {
-          "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity.",
+          "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
           "start": "Every year from this day, for example 11-01.",
           "end": "Up to and including this day, for example 03-31. A range can run over the new year.",
           "boot_delay": "How long to wait after the device should be back before setting up its integration.",
-          "state": "The state that means off duty, for example off or not_home."
+          "state": "The state that means off duty, for example off or not_home.",
+          "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour."
         }
       },
       "remove_device": {
@@ -67,7 +69,7 @@
         },
         "data_description": {
           "boot_delay": "How long to wait after a device should be back before setting up its integration.",
-          "missing_minutes": "How long a must-stay-on device may be unavailable before Off Duty raises a Repairs issue.",
+          "missing_minutes": "How long a must-stay-on device may be unavailable or switched off before Off Duty raises a Repairs issue.",
           "suggestions": "Once a day, look through the history for devices that seem to need a rule.",
           "not_back_minutes": "How long a device may stay unavailable after it should be back. 0 turns this alert off.",
           "notify": "Phones and other notifiers that get these alerts, on top of the Repairs issue.",
@@ -93,6 +95,13 @@
         "switch": "When a switch Off Duty creates is on",
         "manual": "By hand (the off_duty.set action)",
         "must_stay_on": "Must stay on: alert when it goes missing"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Only tell me",
+        "after_outage": "Turn it on if it was on before an outage",
+        "always": "Always turn it on"
       }
     }
   },
@@ -123,6 +132,10 @@
     "missing": {
       "title": "{name} is missing",
       "description": "{name} must stay on, but it has been unavailable for more than {minutes} minutes. Check its power and connection. This clears itself when it comes back."
+    },
+    "switched_off": {
+      "title": "{name} is switched off",
+      "description": "{name} must stay on, but its switch has been off for more than {minutes} minutes. This clears itself when it is switched on."
     },
     "not_back": {
       "title": "{name} did not come back",

@@ -25,6 +25,7 @@ from .const import (
     CONF_START,
     CONF_STATE,
     CONF_SUGGESTIONS,
+    CONF_TURN_ON,
     CONF_WATTS,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MINUTES,
@@ -34,9 +35,13 @@ from .const import (
     DOMAIN,
     RULE_DATES,
     RULE_ENTITY,
+    RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULES,
+    SWITCH_DOMAINS,
+    TURN_ON_AFTER_OUTAGE,
+    TURN_ON_ALWAYS,
 )
 from .devices import refused_entity
 from .rules import UNSEEN, parse_month_day
@@ -118,6 +123,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
                 if refused := refused_entity(self.hass, self._device_id, rule[CONF_ENTITY]):
                     errors[CONF_ENTITY] = refused
+            if self._rule == RULE_MUST_STAY_ON and user_input.get(CONF_ENTITY):
+                rule[CONF_ENTITY] = user_input[CONF_ENTITY]
+                if refused := refused_entity(self.hass, self._device_id, rule[CONF_ENTITY], unloads=False):
+                    errors[CONF_ENTITY] = refused
+                if user_input[CONF_TURN_ON] != "never":
+                    rule[CONF_TURN_ON] = user_input[CONF_TURN_ON]
             if self._rule == RULE_ENTITY:
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
@@ -142,7 +153,16 @@ class OffDutyOptionsFlow(OptionsFlow):
         fields: dict[Any, Any] = {}
         if self._rule == RULE_PLUG_OFF:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
-                selector.EntitySelectorConfig(domain=["switch", "light", "input_boolean"])
+                selector.EntitySelectorConfig(domain=SWITCH_DOMAINS)
+            )
+        elif self._rule == RULE_MUST_STAY_ON:
+            fields[vol.Optional(CONF_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=SWITCH_DOMAINS)
+            )
+            fields[vol.Required(CONF_TURN_ON, default="never")] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=["never", TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS], translation_key="turn_on", mode="list"
+                )
             )
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
@@ -160,7 +180,8 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_DATES:
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()
-        fields.update(_boot_delay_field())
+        if self._rule != RULE_MUST_STAY_ON:
+            fields.update(_boot_delay_field())
         return self.async_show_form(
             step_id="rule",
             data_schema=vol.Schema(fields),
