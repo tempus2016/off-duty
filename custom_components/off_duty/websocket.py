@@ -24,10 +24,12 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_RULE,
     CONF_START,
+    CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_WATTS,
     DOMAIN,
     RULE_DATES,
+    RULE_ENTITY,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
@@ -36,9 +38,9 @@ from .const import (
     RULE_SWITCH,
     SIGNAL_UPDATE,
 )
-from .devices import is_own_entity
+from .devices import refused_entity
 from .manager import OffDutyManager
-from .rules import parse_month_day
+from .rules import UNSEEN, parse_month_day
 
 
 def _month_day(value: Any) -> str:
@@ -48,6 +50,20 @@ def _month_day(value: Any) -> str:
         raise vol.Invalid(str(err)) from err
     return str(value).strip()
 
+
+def _wanted_state(value: Any) -> str:
+    """A state to wait for. While an entity is unavailable or unknown, the last answer stands."""
+    text = cv.string(value).strip()
+    if not text or text.casefold() in UNSEEN:
+        raise vol.Invalid("not a state a rule can wait for")
+    return text
+
+
+_REFUSED = {
+    "own_entity": "That entity belongs to the integration Off Duty would unload, "
+    "so it could never bring the device back.",
+    "off_duty_entity": "That entity is Off Duty's own, so the rule could end up waiting for itself.",
+}
 
 _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
 _MISSING_MINUTES = vol.All(vol.Coerce(float), vol.Range(min=1, max=1440))
@@ -69,6 +85,7 @@ RULE_SCHEMA = vol.Any(
     ),
     _rule_schema(RULE_DATES, {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day}),
     _rule_schema(RULE_SUN_DOWN),
+    _rule_schema(RULE_ENTITY, {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state}),
     _rule_schema(RULE_SWITCH),
     _rule_schema(RULE_MANUAL),
     _rule_schema(RULE_MUST_STAY_ON),
@@ -171,12 +188,8 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if dr.async_get(hass).async_get(device_id) is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
         return
-    if CONF_ENTITY in rule and is_own_entity(hass, device_id, rule[CONF_ENTITY]):
-        connection.send_error(
-            msg["id"],
-            "own_entity",
-            "That entity belongs to the integration Off Duty would unload, so it could never bring the device back.",
-        )
+    if CONF_ENTITY in rule and (refused := refused_entity(hass, device_id, rule[CONF_ENTITY])):
+        connection.send_error(msg["id"], refused, _REFUSED[refused])
         return
     until = msg.get("set")
     devices = dict(manager.watched)

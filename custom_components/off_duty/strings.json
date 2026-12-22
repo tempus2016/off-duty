@@ -32,18 +32,20 @@
         "title": "{device}",
         "description": "Settings for this rule. Leave the boot delay empty to use the default.",
         "data": {
-          "entity": "Plug",
+          "entity": "Plug or entity",
           "watts": "Below",
           "minutes": "For",
           "start": "From (MM-DD)",
           "end": "To (MM-DD)",
-          "boot_delay": "Boot delay"
+          "boot_delay": "Boot delay",
+          "state": "Is"
         },
         "data_description": {
-          "entity": "The plug or switch that powers the device. For the power rule, its power sensor.",
+          "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity.",
           "start": "Every year from this day, for example 11-01.",
           "end": "Up to and including this day, for example 03-31. A range can run over the new year.",
-          "boot_delay": "How long to wait after the device should be back before setting up its integration."
+          "boot_delay": "How long to wait after the device should be back before setting up its integration.",
+          "state": "The state that means off duty, for example off or not_home."
         }
       },
       "remove_device": {
@@ -69,7 +71,9 @@
     },
     "error": {
       "month_day": "Use the form MM-DD, for example 03-31.",
-      "own_entity": "This belongs to the integration Off Duty would unload, so it could never bring the device back. Choose the plug that powers the device."
+      "own_entity": "This belongs to the integration Off Duty would unload, so it could never bring the device back. Choose the plug that powers the device.",
+      "off_duty_entity": "This is Off Duty's own entity, so the rule could end up waiting for itself.",
+      "state": "Enter a state other than unavailable or unknown."
     }
   },
   "selector": {
@@ -79,6 +83,7 @@
         "plug_power": "Its plug draws less than a number of watts",
         "dates": "Between two dates, every year",
         "sun_down": "While the sun is down",
+        "entity": "When another entity has a certain state",
         "switch": "When a switch Off Duty creates is on",
         "manual": "By hand (the off_duty.set action)",
         "must_stay_on": "Must stay on: alert when it goes missing"

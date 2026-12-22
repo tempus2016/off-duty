@@ -40,6 +40,7 @@ from .const import (
     EVENT_MISSING,
     LOG_SIZE,
     NEVER_UNLOAD,
+    RULE_ENTITY,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -317,11 +318,12 @@ class OffDutyManager:
     def _rule_verdict(self, state: DeviceState, now: datetime, today: date) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
 
-        While the plug or the sun has no usable state (it is unavailable, or Home Assistant is
+        While the plug, the entity or the sun has no usable state (it is unavailable, or Home Assistant is
         still starting), the last answer stands: that outage says nothing about the device.
         """
         entity = state.rule.get(CONF_ENTITY)
-        source = {RULE_PLUG_OFF: entity, RULE_SUN_DOWN: SUN_ENTITY}.get(state.rule.get(CONF_RULE))
+        sources = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_SUN_DOWN: SUN_ENTITY}
+        source = sources.get(state.rule.get(CONF_RULE))
         if source:
             value = _state(self.hass, source)
             if value is None or value in UNSEEN:

@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 
 from .const import (
     RULE_DATES,
+    RULE_ENTITY,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
@@ -108,6 +109,11 @@ def rule_says_off(
     if kind == RULE_SUN_DOWN:
         if sun_state == "below_horizon":
             return True, "The sun is down"
+        return False, ""
+    if kind == RULE_ENTITY:
+        wanted = str(rule.get("state"))
+        if entity_state is not None and entity_state.casefold() == wanted.casefold():
+            return True, f"{rule.get('entity')} is {wanted}"
         return False, ""
     if kind == RULE_SWITCH:
         if switch_on:

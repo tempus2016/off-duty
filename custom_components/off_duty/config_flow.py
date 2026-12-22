@@ -19,6 +19,7 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_RULE,
     CONF_START,
+    CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_WATTS,
     DEFAULT_BOOT_DELAY,
@@ -27,12 +28,13 @@ from .const import (
     DEFAULT_WATTS,
     DOMAIN,
     RULE_DATES,
+    RULE_ENTITY,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULES,
 )
-from .devices import is_own_entity
-from .rules import parse_month_day
+from .devices import refused_entity
+from .rules import UNSEEN, parse_month_day
 
 CONF_DEVICE = "device"
 
@@ -107,10 +109,14 @@ class OffDutyOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             rule: dict[str, Any] = {CONF_RULE: self._rule}
-            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER):
+            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY):
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
-                if is_own_entity(self.hass, self._device_id, rule[CONF_ENTITY]):
-                    errors[CONF_ENTITY] = "own_entity"
+                if refused := refused_entity(self.hass, self._device_id, rule[CONF_ENTITY]):
+                    errors[CONF_ENTITY] = refused
+            if self._rule == RULE_ENTITY:
+                rule[CONF_STATE] = user_input[CONF_STATE].strip()
+                if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
+                    errors[CONF_STATE] = "state"
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
@@ -143,6 +149,9 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_MINUTES, default=DEFAULT_MINUTES)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=240, step=1, unit_of_measurement="min", mode="box")
             )
+        elif self._rule == RULE_ENTITY:
+            fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
+            fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
         elif self._rule == RULE_DATES:
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()

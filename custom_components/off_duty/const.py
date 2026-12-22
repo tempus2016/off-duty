@@ -24,6 +24,7 @@ CONF_SUGGESTIONS: Final = "suggestions"
 # Per-device rule keys
 CONF_RULE: Final = "rule"
 CONF_ENTITY: Final = "entity"
+CONF_STATE: Final = "state"
 CONF_WATTS: Final = "watts"
 CONF_MINUTES: Final = "minutes"
 CONF_START: Final = "start"
@@ -33,6 +34,7 @@ RULE_PLUG_OFF: Final = "plug_off"
 RULE_PLUG_POWER: Final = "plug_power"
 RULE_DATES: Final = "dates"
 RULE_SUN_DOWN: Final = "sun_down"
+RULE_ENTITY: Final = "entity"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
@@ -42,6 +44,7 @@ RULES: Final = [
     RULE_PLUG_POWER,
     RULE_DATES,
     RULE_SUN_DOWN,
+    RULE_ENTITY,
     RULE_SWITCH,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,

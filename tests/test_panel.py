@@ -94,6 +94,9 @@ async def test_subscription_follows_a_rule_saved_in_the_panel(hass: HomeAssistan
         {"rule": "dates", "start": "02-30", "end": "03-31"},
         {"rule": "sun_down", "boot_delay": 9999},
         {"rule": "whenever"},
+        {"rule": "entity", "entity": "input_boolean.guest"},
+        {"rule": "entity", "entity": "input_boolean.guest", "state": " "},
+        {"rule": "entity", "entity": "input_boolean.guest", "state": "Unavailable"},
     ],
 )
 async def test_bad_rules_are_refused(hass: HomeAssistant, hass_ws_client: Any, rule: dict) -> None:
@@ -218,3 +221,14 @@ async def test_a_saved_rule_shows_straight_away(hass: HomeAssistant, hass_ws_cli
     await hass.async_block_till_done()
     async with asyncio.timeout(1):
         assert len((await panel.receive_json())["event"]["devices"]) == 1
+
+
+async def test_a_rule_cannot_wait_for_off_duty_itself(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv"])
+    dev = device_id(hass, "lounge_tv")
+    od = await add_off_duty(hass, {dev: {"rule": "manual"}})
+    rule = {"rule": "entity", "entity": "binary_sensor.off_duty_lounge_tv", "state": "on"}
+    result = await _call(await hass_ws_client(hass), "rule/set", device_id=dev, rule=rule)
+    assert result["error"]["code"] == "off_duty_entity"
+    assert od.options["devices"] == {dev: {"rule": "manual"}}

@@ -44,6 +44,7 @@ Each watched device has one rule:
 | Its plug draws less than a number of watts for a number of minutes | A TV on a metering plug, under 3 W for 2 min |
 | Between two dates, every year | A garden fountain, 1 Nov to 31 Mar |
 | While the sun is down | A solar inverter |
+| Another entity has a certain state | Everything in the guest room while `input_boolean.guest_mode` is `off`, or a heater while a calendar event is on |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
 | By hand | *Set off duty* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |
