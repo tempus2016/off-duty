@@ -370,3 +370,25 @@ async def test_changing_the_rule_removes_the_old_entities(hass: HomeAssistant) -
     await _reload(hass, od, devices={})
     left = er.async_entries_for_config_entry(registry, od.entry_id)
     assert {e.domain for e in left} == {"sensor"}
+
+
+async def test_entity_rule_follows_a_state_and_ignores_an_outage(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.states.async_set("person.guest", "not_home")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "entity", "entity": "person.guest", "state": "Not_Home", "boot_delay": 0}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    state = next(iter(od.runtime_data.devices.values()))
+    assert state.reason == "person.guest is Not_Home"
+
+    hass.states.async_set("person.guest", "unavailable")
+    await evaluate(hass, od)
+    assert state.off_duty
+
+    hass.states.async_set("person.guest", "home")
+    await evaluate(hass, od)
+    await evaluate(hass, od)
+    assert not state.off_duty
+    assert tv.state is ConfigEntryState.LOADED

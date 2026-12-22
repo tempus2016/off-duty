@@ -113,7 +113,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt input[type=radio] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
 .opt label { font-weight: 500; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; }
-.more select.wide { flex: 1 1 260px; min-width: 0; }
+.more .wide { flex: 1 1 260px; min-width: 0; }
 .error { margin: 0 24px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
 .pick b { display: block; font-weight: 500; } .pick small { display: block; }
@@ -284,6 +284,8 @@ class OffDutyPanel extends HTMLElement {
         return [`Between ${this._monthDay(rule.start)} and ${this._monthDay(rule.end)}`, "Every year"];
       case "sun_down":
         return ["While the sun is down", ""];
+      case "entity":
+        return [`${this._entityName(rule.entity)} is ${rule.state}`, ""];
       case "switch":
         return ["When its Off Duty switch is on", ""];
       case "manual":
@@ -296,7 +298,7 @@ class OffDutyPanel extends HTMLElement {
   /** A reason from the log, with names for entity ids and dates as people write them. */
   _reason(text) {
     return text
-      .replace(/\(([a-z_]+\.[a-z0-9_]+)\)/, (_, id) => `(${this._entityName(id)})`)
+      .replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id))
       .replace(/^Between (\d\d-\d\d) and (\d\d-\d\d)$/, (_, a, b) => `Between ${this._monthDay(a)} and ${this._monthDay(b)}`)
       .replace(/\d{4}-\d\d-\d\d/, (day) => this._date(day));
   }
@@ -636,6 +638,30 @@ class OffDutyPanel extends HTMLElement {
     return `<option value="">Choose…</option>${near.length ? `<optgroup label="${esc(this._area(deviceId))}">${near.map(option).join("")}</optgroup><optgroup label="Other rooms">${far.map(option).join("")}</optgroup>` : far.map(option).join("")}`;
   }
 
+  _allEntities(deviceId) {
+    return Object.keys(this._hass.states)
+      .filter((id) => this._hass.entities?.[id]?.platform !== "off_duty" && this._hass.entities?.[id]?.device_id !== deviceId)
+      .map((id) => ({ id, name: this._entityName(id) }))
+      .sort(byName)
+      .map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`)
+      .join("");
+  }
+
+  /** Offer the states an entity can have, and show the one it has now. */
+  _bindEntity() {
+    const entity = this._dialog.querySelector("[name=entity_entity]");
+    const show = () => {
+      const state = this._hass.states[entity.value.trim()];
+      const domain = entity.value.split(".")[0];
+      const known = { person: ["home", "not_home"], device_tracker: ["home", "not_home"] }[domain] || ["on", "off"];
+      const states = state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
+      this._dialog.querySelector("#its-states").innerHTML = states.map((s) => `<option value="${esc(s)}"></option>`).join("");
+      this._dialog.querySelector(".now").textContent = state ? `${this._entityName(state.entity_id)} is ${state.state} now` : "";
+    };
+    entity.addEventListener("input", show);
+    show();
+  }
+
   _monthDayFields(name, value) {
     const [month, day] = value.split("-").map(Number);
     const language = this._hass.locale?.language || "en";
@@ -666,6 +692,7 @@ class OffDutyPanel extends HTMLElement {
         : `${info.integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.`;
     const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${rule.rule === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
+    const kind = (name) => rule.rule === name;
     const onOff = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
     const pick = (kind, accept, label) => `<select class="field wide" name="${kind}_entity" aria-label="${label}">${this._entityOptions(id, rule.rule === kind ? rule.entity : "", accept)}</select>`;
@@ -678,6 +705,8 @@ class OffDutyPanel extends HTMLElement {
             <span class="unit"><input class="field" type="number" name="minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`)}
           ${opt("dates", "Between two dates, every year", `<span class="unit">from ${this._monthDayFields("start", rule.start || "11-01")}</span><span class="unit">to ${this._monthDayFields("end", rule.end || "03-31")}</span>`)}
           ${opt("sun_down", "While the sun is down")}
+          ${opt("entity", "When another entity is in a certain state", `<input class="field wide" name="entity_entity" list="all-entities" value="${esc(kind("entity") ? rule.entity : "")}" placeholder="Search for an entity" aria-label="Entity" autocomplete="off"><datalist id="all-entities">${this._allEntities(id)}</datalist>
+            <span class="unit">is <input class="field" name="state" list="its-states" value="${esc(kind("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off"></span><datalist id="its-states"></datalist><span class="now"></span>`)}
           ${opt("switch", "When a switch says so", "Off Duty creates a switch for your automations to turn on and off.")}
           ${opt("manual", "Only when set by hand", this._untilFields(`<option value="">${known?.by_hand ? "as it is now" : "not now"}</option>`))}
         </fieldset>
@@ -691,6 +720,7 @@ class OffDutyPanel extends HTMLElement {
         <span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
         <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">Save</button></div>`);
     this._bindUntil();
+    this._bindEntity();
     const boot = this._dialog.querySelector("[data-boot]");
     const update = () => {
       boot.hidden = this._dialog.querySelector("[name=rule]:checked").value === "must_stay_on";
@@ -720,6 +750,12 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "plug_off" || kind === "plug_power") {
       rule.entity = field(`${kind}_entity`).value;
       if (!rule.entity) throw new Error(kind === "plug_off" ? "Choose the plug that powers this device." : "Choose the sensor that measures its power.");
+    }
+    if (kind === "entity") {
+      rule.entity = field("entity_entity").value.trim();
+      rule.state = field("state").value.trim();
+      if (!this._hass.states[rule.entity]) throw new Error("Choose an entity from the list.");
+      if (!rule.state) throw new Error("Enter the state that means off duty.");
     }
     if (kind === "plug_power") {
       rule.watts = number("watts", "Watts");
