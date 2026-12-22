@@ -174,6 +174,7 @@ class OffDutyManager:
         self.devices: dict[str, DeviceState] = {}
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
+        self.holiday_devices: list[str] | None = None  # the last choice; None before the first
         self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
@@ -210,6 +211,7 @@ class OffDutyManager:
         self.overrides = dict(stored.get("overrides", {}))
         switches = dict(stored.get("switches", {}))
         saved = dict(stored.get("states", {}))
+        self.holiday_devices = stored.get("holiday_devices")
         self.scanner.restore(stored.get("suggestions", {}))
         reloading = self.hass.state is CoreState.running
 
@@ -308,7 +310,7 @@ class OffDutyManager:
             until = override.get("until")
             if until and date.fromisoformat(until) < today:
                 self.overrides.pop(state.device_id)
-                self.log_action(state, "override_ended", f"Set by hand until {until}")
+                self.log_action(state, "override_ended", _override_reason(override))
                 changed = True
             elif override.get("until_seen") and any_seen(entity_states):
                 self.overrides.pop(state.device_id)
@@ -316,12 +318,7 @@ class OffDutyManager:
                 changed = True
             else:
                 off = True
-                if until:
-                    reason = f"Set by hand until {until}"
-                elif override.get("until_seen"):
-                    reason = "Set by hand until it is seen again"
-                else:
-                    reason = "Set by hand"
+                reason = _override_reason(override)
 
         if state.woken:
             if off != state.woken_base:
@@ -570,6 +567,30 @@ class OffDutyManager:
     def add_override(self, device_id: str, until: date | None, until_seen: bool) -> None:
         self.overrides[device_id] = {"until": until.isoformat() if until else None, "until_seen": until_seen}
 
+    async def async_start_holiday(self, device_ids: list[str], until: date | None) -> None:
+        """Put devices off duty for a while. One that was set by hand already stays as it is."""
+        self.holiday_devices = list(device_ids)
+        for device_id in device_ids:
+            old = self.overrides.get(device_id)
+            if old is None or old.get("holiday"):
+                self.add_override(device_id, until, False)
+                self.overrides[device_id]["holiday"] = True
+                self.devices[device_id].woken = False
+        # A holiday that was started before may have had other devices.
+        for device_id in self.on_holiday:
+            if device_id not in device_ids:
+                self.overrides.pop(device_id)
+        self._save()
+        await self.async_evaluate()
+
+    async def async_end_holiday(self) -> None:
+        """Let the rules decide again for every device that is off duty for the holiday."""
+        await self.async_clear(self.on_holiday)
+
+    @property
+    def on_holiday(self) -> list[str]:
+        return [device_id for device_id, override in self.overrides.items() if override.get("holiday")]
+
     async def async_clear(self, device_ids: list[str]) -> None:
         for device_id in device_ids:
             self.overrides.pop(device_id, None)
@@ -636,6 +657,11 @@ class OffDutyManager:
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
             "suggestions": self.scanner.snapshot(),
+            "holiday": {
+                "devices": self.on_holiday,
+                "until": next((self.overrides[d]["until"] for d in self.on_holiday), None),
+                "chosen": self.holiday_devices,
+            },
         }
 
     def _device_snapshot(self, state: DeviceState) -> dict[str, Any]:
@@ -723,10 +749,18 @@ class OffDutyManager:
         return {
             "log": self.log,
             "overrides": self.overrides,
+            "holiday_devices": self.holiday_devices,
             "suggestions": self.scanner.saved(),
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }
+
+
+def _override_reason(override: dict[str, Any]) -> str:
+    who = "On holiday" if override.get("holiday") else "Set by hand"
+    if override.get("until"):
+        return f"{who} until {override['until']}"
+    return f"{who} until it is seen again" if override.get("until_seen") else who
 
 
 def _iso(value: datetime | None) -> str | None:

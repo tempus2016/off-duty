@@ -26,3 +26,13 @@ wake:
       selector:
         device:
           multiple: true
+start_holiday:
+  fields:
+    device_id:
+      selector:
+        device:
+          multiple: true
+    until:
+      selector:
+        date:
+end_holiday:

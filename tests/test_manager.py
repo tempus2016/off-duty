@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import async_capture_events, async_fire_time_changed
 
@@ -428,3 +431,50 @@ async def test_a_change_of_the_second_condition_is_noticed_at_once(hass: HomeAss
     hass.states.async_set("person.guest", "not_home")
     await evaluate(hass, od)
     assert od.runtime_data.devices[dev].reason == "person.guest is not_home"
+
+
+async def test_holiday(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    install_fake(hass)
+    keys = ["lounge_tv", "printer", "radio", "freezer"]
+    for key in keys:
+        await add_fake_entry(hass, [key])
+    tv, printer, radio, cold = (device_id(hass, key) for key in keys)
+    manual = {"rule": "manual"}
+    od = await add_off_duty(hass, {tv: manual, printer: manual, radio: manual, cold: {"rule": "must_stay_on"}})
+    freezer.move_to("2026-12-22 12:00:00+00:00")
+
+    def off() -> set[str]:
+        return {d.device_id for d in od.runtime_data.devices.values() if d.off_duty}
+
+    async def call(name: str, **data: Any) -> None:
+        await hass.services.async_call("off_duty", name, data, blocking=True)
+        await hass.async_block_till_done()
+
+    with pytest.raises(ServiceValidationError):
+        await call("start_holiday")
+    with pytest.raises(ServiceValidationError):
+        await call("start_holiday", device_id=[cold])
+    await call("set", device_id=[printer])
+    await call("start_holiday", device_id=[tv, printer, cold], until="2026-12-24")
+    assert off() == {tv, printer}
+    assert od.runtime_data.devices[tv].reason == "On holiday until 2026-12-24"
+    assert od.runtime_data.devices[printer].reason == "Set by hand"
+
+    # Changed while it runs: the TV is no longer part of it.
+    await call("start_holiday", device_id=[radio], until="2026-12-25")
+    assert off() == {printer, radio}
+    await hass.config_entries.async_reload(od.entry_id)
+    assert od.runtime_data.snapshot()["holiday"] == {"devices": [radio], "until": "2026-12-25", "chosen": [radio]}
+
+    freezer.move_to("2026-12-25 12:00:00+00:00")
+    await evaluate(hass, od)
+    assert off() == {printer, radio}
+    freezer.move_to("2026-12-26 12:00:00+00:00")
+    await evaluate(hass, od)
+    assert off() == {printer}
+
+    # The last choice is used again, without an end this time.
+    await call("start_holiday")
+    assert od.runtime_data.devices[radio].reason == "On holiday"
+    await call("end_holiday")
+    assert off() == {printer}

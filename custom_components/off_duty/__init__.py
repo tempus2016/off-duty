@@ -20,7 +20,9 @@ from .const import (
     PLATFORMS,
     RULE_SWITCH,
     SERVICE_CLEAR,
+    SERVICE_END_HOLIDAY,
     SERVICE_SET,
+    SERVICE_START_HOLIDAY,
     SERVICE_WAKE,
     SIGNAL_UPDATE,
 )
@@ -41,6 +43,7 @@ SET_SCHEMA = vol.Schema(
         vol.Optional(ATTR_UNTIL_SEEN, default=False): cv.boolean,
     }
 )
+HOLIDAY_SCHEMA = vol.Schema({vol.Optional(ATTR_DEVICE_ID): _DEVICES, vol.Optional(ATTR_UNTIL): cv.date})
 DEVICES_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES})
 
 
@@ -81,6 +84,23 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         mgr = manager()
         await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]))
 
+    async def handle_start_holiday(call: ServiceCall) -> None:
+        mgr = manager()
+        if ATTR_DEVICE_ID in call.data:
+            devices = watched(mgr, call.data[ATTR_DEVICE_ID])
+        else:
+            devices = [d for d in mgr.holiday_devices or [] if d in mgr.devices]
+        # A device that must stay on must do so on holiday too.
+        devices = [d for d in devices if not mgr.devices[d].must_stay_on]
+        if not devices:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_holiday_devices")
+        await mgr.async_start_holiday(devices, call.data.get(ATTR_UNTIL))
+
+    async def handle_end_holiday(call: ServiceCall) -> None:
+        await manager().async_end_holiday()
+
+    hass.services.async_register(DOMAIN, SERVICE_START_HOLIDAY, handle_start_holiday, schema=HOLIDAY_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_END_HOLIDAY, handle_end_holiday, schema=vol.Schema({}))
     hass.services.async_register(DOMAIN, SERVICE_SET, handle_set, schema=SET_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CLEAR, handle_clear, schema=DEVICES_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_WAKE, handle_wake, schema=DEVICES_SCHEMA)
