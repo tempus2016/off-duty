@@ -310,6 +310,11 @@ class Candidate:
         """When each of its entities was unavailable."""
         return [outages(history.get(entity, []), since) for entity, since in self.entities.items()]
 
+    def known_since(self, history: dict[str, list[Change]], now: float) -> float:
+        """The first thing on record. What was purged says nothing, neither good nor bad."""
+        starts = [history[entity][0].at if history.get(entity) else since for entity, since in self.entities.items()]
+        return min((at for at in starts if at is not None), default=now)
+
 
 def suggest(
     candidates: Iterable[Candidate],
@@ -389,12 +394,13 @@ def suggest(
             continue
         share = min((offline_share(gone, now, offline_days) for gone in down), default=0.0)
         if device.judge_offline and share >= MIN_OFFLINE_SHARE:
+            known_days = min(offline_days, (now - device.known_since(history, now)) / DAY)
             found.append(
                 {
                     "device_id": device.device_id,
                     "kind": "offline",
-                    "percent": round(share * 100),
-                    "days": offline_days,
+                    "percent": min(100, round(share * offline_days / known_days * 100)),
+                    "days": max(1, round(known_days)),
                 }
             )
     return found
@@ -403,13 +409,18 @@ def suggest(
 def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) -> dict[str, list[Change]]:
     """State changes since `start`: in and out of unavailable for `devices`, all of them for `plugs`.
 
+    Each list begins with the last state from before `start`, when the recorder still has it. Without it,
+    an outage that was going on already would seem to begin at the next restart.
+
     The database does the filtering, so a sensor that changes every second costs no memory here.
     """
     # Not at the top: without the recorder, its requirements may be missing.
     from homeassistant.components.recorder.db_schema import States, StatesMeta
     from homeassistant.helpers.recorder import session_scope
     from sqlalchemy import and_, func, or_, select
+    from sqlalchemy.orm import aliased
 
+    earlier = aliased(States)
     history: dict[str, list[Change]] = {}
     with session_scope(hass=hass, read_only=True) as session:
         for entities, outages_only in ((devices, True), (plugs, False)):
@@ -440,7 +451,30 @@ def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) 
                 )
                 for entity_id, at, state, prev in session.execute(query):
                     history.setdefault(entity_id, []).append(Change(at, state, prev))
+                last = (
+                    select(func.max(earlier.last_updated_ts))
+                    .where(earlier.metadata_id == StatesMeta.metadata_id, earlier.last_updated_ts < start)
+                    .where(earlier.state.is_not(None), earlier.state != "unknown")
+                    .correlate(StatesMeta)
+                    .scalar_subquery()
+                )
+                before = (
+                    select(StatesMeta.entity_id, States.last_updated_ts, States.state)
+                    .join(States, and_(States.metadata_id == StatesMeta.metadata_id, States.last_updated_ts == last))
+                    .where(StatesMeta.entity_id.in_(entities[first : first + _CHUNK]))
+                    .where(States.state.is_not(None), States.state != "unknown")
+                )
+                for entity_id, at, state in session.execute(before):
+                    history[entity_id] = _join(Change(at, state, None), history.get(entity_id, []))
     return history
+
+
+def _join(before: Change, changes: list[Change]) -> list[Change]:
+    """Put the state from before the window in front, now that it is known what the first one changed."""
+    if not changes:
+        return [before]
+    first, *rest = changes
+    return [before, *([] if first.state == before.state else [Change(first.at, first.state, before.state)]), *rest]
 
 
 def read_power(hass: Any, meters: list[str], start: float) -> dict[str, list[Slot]]:
