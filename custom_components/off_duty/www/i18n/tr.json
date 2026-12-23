@@ -373,5 +373,27 @@
   "The sun is at {degrees}° now": "Güneş şu anda {degrees}° yükseklikte",
   "Today that is {start} to {end}": "Bugün bu {start} ile {end} arası",
   "With these minutes no night is left": "Bu dakikalarla geceden bir şey kalmıyor",
-  "The height of the sun": "Güneşin yüksekliği"
+  "The height of the sun": "Güneşin yüksekliği",
+  "When another device is off duty": "Başka bir cihaz dinlenmedeyken",
+  "Wakes with it too, after this device's own boot delay.": "Onunla birlikte geri de gelir, bu cihazın kendi başlatma gecikmesinden sonra.",
+  "Device to follow": "İzlenecek cihaz",
+  "Choose the device to follow.": "İzlenecek cihazı seçin.",
+  "No other watched device can be followed": "İzlenebilecek başka bir izlenen cihaz yok",
+  "whenever {device} is off duty": "{device} dinlenmedeyken",
+  "another device": "başka bir cihaz",
+  "{device} is off duty": "{device} dinlenmede",
+  "{device} is off duty now": "{device} şu anda dinlenmede",
+  "{device} is off duty now: {reason}": "{device} şu anda dinlenmede: {reason}",
+  "{device} is on duty now": "{device} şu anda görevde",
+  "Its rule no longer works": "Kuralı artık çalışmıyor",
+  "Its rule does not work: the device it follows is not watched any more": "Kuralı çalışmıyor: izlediği cihaz artık izlenmiyor",
+  "Its rule does not work: the device it follows must stay on": "Kuralı çalışmıyor: izlediği cihaz açık kalmalı",
+  "Its rule does not work: it follows a device that follows it": "Kuralı çalışmıyor: kendisini izleyen bir cihazı izliyor",
+  "A device cannot follow itself.": "Bir cihaz kendini izleyemez.",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "O cihaz Off Duty tarafından izlenmiyor; izlenecek bir şey yok.",
+  "That device must stay on, so it is never off duty.": "O cihaz açık kalmalı; bu yüzden hiç dinlenmede olmaz.",
+  "That device follows this one, so the two would wait for each other.": "O cihaz bunu izliyor; ikisi birbirini beklerdi.",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "other": "{n} cihaz bunu izliyor: {names}. Kuralları çalışmaz olur ve siz değiştirene kadar görevde kalırlar."
+  }
 }

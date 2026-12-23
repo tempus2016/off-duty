@@ -385,5 +385,28 @@
   "The sun is at {degrees}° now": "O sol está a {degrees}° agora",
   "Today that is {start} to {end}": "Hoje isso é de {start} até {end}",
   "With these minutes no night is left": "Com esses minutos não sobra noite",
-  "The height of the sun": "Altura do sol"
+  "The height of the sun": "Altura do sol",
+  "When another device is off duty": "Quando outro dispositivo está em repouso",
+  "Wakes with it too, after this device's own boot delay.": "Também volta com ele, após o atraso de inicialização próprio deste dispositivo.",
+  "Device to follow": "Dispositivo a seguir",
+  "Choose the device to follow.": "Escolha o dispositivo a seguir.",
+  "No other watched device can be followed": "Nenhum outro dispositivo monitorado para seguir",
+  "whenever {device} is off duty": "sempre que {device} estiver em repouso",
+  "another device": "outro dispositivo",
+  "{device} is off duty": "{device} está em repouso",
+  "{device} is off duty now": "{device} está em repouso agora",
+  "{device} is off duty now: {reason}": "{device} está em repouso agora: {reason}",
+  "{device} is on duty now": "{device} está em serviço agora",
+  "Its rule no longer works": "A regra não funciona mais",
+  "Its rule does not work: the device it follows is not watched any more": "A regra não funciona: o dispositivo que ele segue não é mais monitorado",
+  "Its rule does not work: the device it follows must stay on": "A regra não funciona: o dispositivo que ele segue deve ficar ligado",
+  "Its rule does not work: it follows a device that follows it": "A regra não funciona: ele segue um dispositivo que o segue",
+  "A device cannot follow itself.": "Um dispositivo não pode seguir a si mesmo.",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "O Off Duty não monitora esse dispositivo, então não há nada para seguir.",
+  "That device must stay on, so it is never off duty.": "Esse dispositivo deve ficar ligado, então nunca está em repouso.",
+  "That device follows this one, so the two would wait for each other.": "Esse dispositivo segue este, então os dois esperariam um pelo outro.",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{names} segue este dispositivo. A regra dele deixa de funcionar, e ele fica em serviço até você alterá-la.",
+    "other": "{n} dispositivos seguem este: {names}. As regras deles deixam de funcionar, e eles ficam em serviço até você alterá-las."
+  }
 }

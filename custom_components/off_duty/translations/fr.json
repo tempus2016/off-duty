@@ -39,6 +39,7 @@
           "end": "Au (MM-JJ)",
           "boot_delay": "Délai de démarrage",
           "state": "Est",
+          "device": "Appareil à suivre",
           "turn_on": "S’il est éteint",
           "start_time": "De",
           "end_time": "À",
@@ -55,6 +56,7 @@
           "end": "Jusqu’à ce jour inclus, par exemple 03-31. Une période peut passer le nouvel an.",
           "boot_delay": "Temps d’attente entre le retour prévu de l’appareil et la configuration de son intégration.",
           "state": "L’état qui signifie au repos, par exemple off ou not_home.",
+          "device": "Un appareil surveillé par Off Duty. Celui-ci est au repos chaque fois que l’autre l’est, et revient avec lui, après son propre délai de démarrage.",
           "turn_on": "Un appareil qui s’éteint sans cesse est rallumé au plus 3 fois par heure.",
           "end_time": "Une heure antérieure au début tombe le lendemain.",
           "days": "Les jours où la période commence.",
@@ -100,7 +102,12 @@
       "off_duty_entity": "Cette entité appartient à Off Duty : la règle pourrait finir par s’attendre elle-même.",
       "state": "Entrez un état autre que unavailable ou unknown.",
       "no_days": "Choisissez au moins un jour.",
-      "sun_mix": "Utilisez les minutes ou la hauteur du soleil, pas les deux."
+      "sun_mix": "Utilisez les minutes ou la hauteur du soleil, pas les deux.",
+      "follow_self": "Un appareil ne peut pas se suivre lui-même.",
+      "follow_gone": "Cet appareil n’est pas surveillé par Off Duty : il n’y a donc rien à suivre.",
+      "follow_must_stay_on": "Cet appareil doit rester allumé : il n’est donc jamais au repos.",
+      "follow_loop": "Cet appareil suit celui que vous ajoutez : les deux s’attendraient l’un l’autre.",
+      "follow_none": "Il n’y a aucun autre appareil surveillé qu’il pourrait suivre. Ajoutez d’abord cet appareil."
     }
   },
   "selector": {
@@ -112,6 +119,7 @@
         "dates": "Entre deux dates, chaque année",
         "sun_down": "Tant que le soleil est couché",
         "entity": "Quand une autre entité a un certain état",
+        "follows": "Quand un autre appareil est au repos",
         "switch": "Quand un interrupteur créé par Off Duty est activé",
         "manual": "À la main (l’action off_duty.set)",
         "must_stay_on": "Doit rester allumé : alerte quand il manque"
@@ -281,6 +289,7 @@
     "why_sun_below": "le soleil est sous {degrees}°",
     "why_sun_offset": "entre le coucher et le lever du soleil",
     "why_switch": "son interrupteur Off Duty est activé",
+    "why_follows": "suit {device}",
     "why_by_hand": "réglé à la main",
     "why_holiday": "en vacances"
   }

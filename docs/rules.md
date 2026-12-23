@@ -10,6 +10,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [Between two dates, every year](#between-two-dates-every-year) | A garden fountain in winter |
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
+| [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [I decide, by hand or with an automation](#i-decide-by-hand-or-with-an-automation) | Speakers you pack away |
 | [Must stay on](must-stay-on.md) | A freezer. This one is never off duty |
 
@@ -90,6 +91,31 @@ Off duty while any entity has the state you enter. Capitals do not matter. Examp
 
 You cannot use `unavailable` or `unknown`: while an entity has no usable state, the last answer stands.
 
+## When another device is off duty
+
+Off duty whenever another device that Off Duty watches is off duty. The monitor follows the PC, the soundbar follows the TV. They do not need to share a plug, and the other device can have any rule.
+
+- It follows the other device **whatever the reason**: its rule, *Set off* by hand, or [holiday mode](holiday-mode.md).
+- It wakes with the other device too, **after its own boot delay**. Both delays start at the same moment: the moment the other device is back on duty, not the moment its integration is set up again. A monitor with a boot delay of 10 s is back 10 s after the PC's plug goes on, even if the PC itself takes 60 s.
+- *Wake* on the other device wakes this one as well, after its boot delay. *Wake* on this device alone holds until the other device next changes.
+- A chain works: the lamp follows the monitor, which follows the PC. All three change together.
+- The log and the sensor say *Office PC is off duty*.
+- Both devices can be on the same integration. As always, the integration is unloaded only while all its devices are off duty.
+
+The list has the devices that can be followed. Left out are:
+
+- the device itself,
+- devices that [must stay on](must-stay-on.md), because they are never off duty,
+- devices that follow this one, directly or through other devices: the two would wait for each other.
+
+Add the other device to Off Duty first if it is not in the list.
+
+### When the other device is gone
+
+If you stop watching the other device, remove it from Home Assistant or change it to *Must stay on*, the rule has nothing to follow. The device then goes **back on duty** and stays there, and its integration is set up again. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another device to follow, or another rule.
+
+*Stop watching* warns you when other devices follow the one you are about to remove. With a second condition joined by **or**, that condition still works on its own.
+
 ## I decide, by hand or with an automation
 
 Two ways:
@@ -104,7 +130,7 @@ Choose **Add a second condition** to combine two conditions:
 - **Or**: off duty when either is true. *Its plug is off* or *it is between 1 November and 31 March*.
 - **And**: off duty only when both are true. *Its plug is off* and *nobody is home*.
 
-The second condition can be any of the first six rules. A device set only by hand, or one that must stay on, has no second condition.
+The second condition can be any of the first seven rules. A device set only by hand, or one that must stay on, has no second condition.
 
 ## Include all devices of an integration
 
@@ -128,6 +154,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
+- With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
 
 If one of the devices cannot use the rule, for example because the entity belongs to its own integration, nothing is saved and the message names the device.
 

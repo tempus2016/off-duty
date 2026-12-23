@@ -385,5 +385,28 @@
   "The sun is at {degrees}° now": "Le soleil est maintenant à {degrees}°",
   "Today that is {start} to {end}": "Aujourd'hui, c'est de {start} à {end}",
   "With these minutes no night is left": "Avec ces minutes, il ne reste pas de nuit",
-  "The height of the sun": "Hauteur du soleil"
+  "The height of the sun": "Hauteur du soleil",
+  "When another device is off duty": "Quand un autre appareil est au repos",
+  "Wakes with it too, after this device's own boot delay.": "Revient aussi avec lui, après le délai de démarrage propre à cet appareil.",
+  "Device to follow": "Appareil à suivre",
+  "Choose the device to follow.": "Choisissez l’appareil à suivre.",
+  "No other watched device can be followed": "Aucun autre appareil surveillé à suivre",
+  "whenever {device} is off duty": "chaque fois que {device} est au repos",
+  "another device": "un autre appareil",
+  "{device} is off duty": "{device} est au repos",
+  "{device} is off duty now": "{device} est maintenant au repos",
+  "{device} is off duty now: {reason}": "{device} est maintenant au repos : {reason}",
+  "{device} is on duty now": "{device} est maintenant en service",
+  "Its rule no longer works": "Sa règle ne fonctionne plus",
+  "Its rule does not work: the device it follows is not watched any more": "Sa règle ne fonctionne pas : l’appareil qu’il suit n’est plus surveillé",
+  "Its rule does not work: the device it follows must stay on": "Sa règle ne fonctionne pas : l’appareil qu’il suit doit rester allumé",
+  "Its rule does not work: it follows a device that follows it": "Sa règle ne fonctionne pas : il suit un appareil qui le suit lui-même",
+  "A device cannot follow itself.": "Un appareil ne peut pas se suivre lui-même.",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "Cet appareil n’est pas surveillé par Off Duty : il n’y a donc rien à suivre.",
+  "That device must stay on, so it is never off duty.": "Cet appareil doit rester allumé : il n’est donc jamais au repos.",
+  "That device follows this one, so the two would wait for each other.": "Cet appareil suit celui-ci : les deux s’attendraient l’un l’autre.",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{names} suit cet appareil. Sa règle ne fonctionnera plus, et il restera en service jusqu’à ce que vous la modifiiez.",
+    "other": "{n} appareils suivent celui-ci : {names}. Leurs règles ne fonctionneront plus, et ils resteront en service jusqu’à ce que vous les modifiiez."
+  }
 }

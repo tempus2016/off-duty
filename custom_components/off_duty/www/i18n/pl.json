@@ -412,5 +412,30 @@
   "The sun is at {degrees}° now": "Słońce jest teraz na wysokości {degrees}°",
   "Today that is {start} to {end}": "Dziś to od {start} do {end}",
   "With these minutes no night is left": "Przy tych minutach nie zostaje nic z nocy",
-  "The height of the sun": "Wysokość słońca"
+  "The height of the sun": "Wysokość słońca",
+  "When another device is off duty": "Gdy inne urządzenie jest w spoczynku",
+  "Wakes with it too, after this device's own boot delay.": "Wraca też razem z nim, po własnym opóźnieniu startu tego urządzenia.",
+  "Device to follow": "Urządzenie, za którym podąża",
+  "Choose the device to follow.": "Wybierz urządzenie, za którym ma podążać.",
+  "No other watched device can be followed": "Brak innego obserwowanego urządzenia, za którym można podążać",
+  "whenever {device} is off duty": "zawsze gdy {device} jest w spoczynku",
+  "another device": "inne urządzenie",
+  "{device} is off duty": "{device} jest w spoczynku",
+  "{device} is off duty now": "{device} jest teraz w spoczynku",
+  "{device} is off duty now: {reason}": "{device} jest teraz w spoczynku: {reason}",
+  "{device} is on duty now": "{device} jest teraz w użyciu",
+  "Its rule no longer works": "Reguła już nie działa",
+  "Its rule does not work: the device it follows is not watched any more": "Reguła nie działa: urządzenie, za którym podąża, nie jest już obserwowane",
+  "Its rule does not work: the device it follows must stay on": "Reguła nie działa: urządzenie, za którym podąża, musi pozostać włączone",
+  "Its rule does not work: it follows a device that follows it": "Reguła nie działa: podąża za urządzeniem, które podąża za nim",
+  "A device cannot follow itself.": "Urządzenie nie może podążać samo za sobą.",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "Off Duty nie obserwuje tamtego urządzenia, więc nie ma za czym podążać.",
+  "That device must stay on, so it is never off duty.": "Tamto urządzenie musi pozostać włączone, więc nigdy nie jest w spoczynku.",
+  "That device follows this one, so the two would wait for each other.": "Tamto urządzenie podąża za tym, więc oba czekałyby na siebie nawzajem.",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{n} urządzenie podąża za tym: {names}. Jego reguła przestanie działać i pozostanie ono w użyciu, dopóki jej nie zmienisz.",
+    "few": "{n} urządzenia podążają za tym: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz.",
+    "many": "{n} urządzeń podąża za tym: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz.",
+    "other": "{n} urządzenia podąża za tym: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz."
+  }
 }

@@ -10,13 +10,19 @@ from .const import (
     CONF_BELOW,
     CONF_DAYS,
     CONF_END_OFFSET,
+    CONF_FOLLOWED,
     CONF_JOIN,
     CONF_ON_DUTY,
     CONF_SECOND,
     CONF_START_OFFSET,
+    FOLLOW_GONE,
+    FOLLOW_LOOP,
+    FOLLOW_MUST_STAY_ON,
+    FOLLOW_SELF,
     JOIN_AND,
     RULE_DATES,
     RULE_ENTITY,
+    RULE_FOLLOWS,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
@@ -155,8 +161,60 @@ def combine(rule: dict, answers: list[tuple[bool, str]]) -> tuple[bool, str]:
         if not all(off for off, _ in answers):
             return False, ""
         first, second = (reason for _, reason in answers)
-        return True, f"{first} and {second[:1].lower()}{second[1:]}"
+        # A reason that starts with the name of a device keeps its capital.
+        named = rule[CONF_SECOND].get("rule") == RULE_FOLLOWS
+        return True, f"{first} and {second if named else second[:1].lower() + second[1:]}"
     return next((answer for answer in answers if answer[0]), (False, ""))
+
+
+def followed(rule: dict) -> list[str]:
+    """The devices this rule follows, by device id."""
+    return [
+        condition[CONF_FOLLOWED]
+        for condition in conditions(rule)
+        if condition.get("rule") == RULE_FOLLOWS and condition.get(CONF_FOLLOWED)
+    ]
+
+
+def follow_problem(rules: dict[str, dict], device_id: str, target: str) -> str | None:
+    """Why the device cannot follow `target`, as an error key, or None. `rules` has the rule of every watched device.
+
+    A loop is any way back: the target follows this device, or follows one that does, however long the chain.
+    """
+    if target == device_id:
+        return FOLLOW_SELF
+    if target not in rules:
+        return FOLLOW_GONE
+    if rules[target].get("rule") == RULE_MUST_STAY_ON:
+        return FOLLOW_MUST_STAY_ON
+    seen, waiting = {target}, [target]
+    while waiting:
+        for nxt in followed(rules.get(waiting.pop(), {})):
+            if nxt == device_id:
+                return FOLLOW_LOOP
+            if nxt not in seen:
+                seen.add(nxt)
+                waiting.append(nxt)
+    return None
+
+
+def follow_order(rules: dict[str, dict]) -> list[str]:
+    """Every watched device once, each after the devices it follows, so one pass settles a whole chain.
+
+    No recursion, and a loop (which is refused when a rule is saved, but could be in edited storage) ends
+    it: the devices of the loop come in some order.
+    """
+    done: dict[str, None] = {}
+    for start in rules:
+        path = [start]
+        while path:
+            current = path[-1]
+            first = next((t for t in followed(rules[current]) if t in rules and t not in done and t not in path), None)
+            if first is None or current in done:
+                done.setdefault(path.pop())
+            else:
+                path.append(first)
+    return list(done)
 
 
 def rule_says_off(
@@ -168,6 +226,7 @@ def rule_says_off(
     local: datetime,
     now: datetime,
     track: PowerTrack,
+    followed_off: tuple[bool, str] = (False, ""),
     sun_elevation: float | None = None,
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
 ) -> tuple[bool, str]:
@@ -175,7 +234,8 @@ def rule_says_off(
 
     `local` is `now` in Home Assistant's own time zone. Waits are measured with `now`, which is in UTC,
     because local times jump when the clocks change. `sun_events` are the sunsets and sunrises of the days
-    around `now`, for a sun rule with offsets.
+    around `now`, for a sun rule with offsets. `followed_off` is for a follows rule: whether the device it
+    follows is off duty, and that device's name.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -224,6 +284,11 @@ def rule_says_off(
         wanted = str(rule.get("state"))
         if entity_state is not None and entity_state.casefold() == wanted.casefold():
             return True, f"{rule.get('entity')} is {wanted}"
+        return False, ""
+    if kind == RULE_FOLLOWS:
+        is_off, name = followed_off
+        if is_off:
+            return True, f"{name} is off duty"
         return False, ""
     if kind == RULE_SWITCH:
         if switch_on:

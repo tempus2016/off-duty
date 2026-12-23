@@ -19,6 +19,7 @@ from .const import (
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_FOLLOWED,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
@@ -45,6 +46,7 @@ from .const import (
     MIN_SUN_BELOW,
     RULE_DATES,
     RULE_ENTITY,
+    RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -56,7 +58,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import refused_entity, siblings
+from .devices import refused_entity, refused_follow, siblings
 from .rules import UNSEEN, parse_clock, parse_month_day
 
 CONF_DEVICE = "device"
@@ -116,10 +118,13 @@ class OffDutyOptionsFlow(OptionsFlow):
         return self.async_show_menu(step_id="init", menu_options=menu)
 
     async def async_step_add_device(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
             self._device_id = user_input[CONF_DEVICE]
             self._rule = user_input[CONF_RULE]
-            return await self.async_step_rule()
+            if self._rule != RULE_FOLLOWS or self._can_follow():
+                return await self.async_step_rule()
+            errors[CONF_RULE] = "follow_none"
         schema = vol.Schema(
             {
                 vol.Required(CONF_DEVICE): selector.DeviceSelector(),
@@ -128,7 +133,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                 ),
             }
         )
-        return self.async_show_form(step_id="add_device", data_schema=schema)
+        return self.async_show_form(step_id="add_device", data_schema=schema, errors=errors)
+
+    def _can_follow(self) -> list[str]:
+        """The watched devices this one can be off duty with: not itself, not one that must stay on, no loop."""
+        assert self._device_id
+        rules = self.config_entry.options.get(CONF_DEVICES, {})
+        return [other for other in rules if not refused_follow(self.hass, rules, self._device_id, other)]
 
     async def async_step_rule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The rule's own settings. Rules without settings still ask for the boot delay."""
@@ -150,6 +161,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
                     errors[CONF_STATE] = "state"
+            if self._rule == RULE_FOLLOWS:
+                rule[CONF_FOLLOWED] = user_input[CONF_FOLLOWED]
+                if refused := refused_follow(
+                    self.hass, self.config_entry.options.get(CONF_DEVICES, {}), self._device_id, rule[CONF_FOLLOWED]
+                ):
+                    errors[CONF_FOLLOWED] = refused
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
@@ -216,6 +233,13 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_ENTITY:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
             fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
+        elif self._rule == RULE_FOLLOWS:
+            choices = [
+                selector.SelectOptionDict(value=other, label=self._device_name(other)) for other in self._can_follow()
+            ]
+            fields[vol.Required(CONF_FOLLOWED)] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=choices, mode="dropdown")
+            )
         elif self._rule == RULE_TIMES:
             fields[vol.Required(CONF_ON_DUTY, default=False)] = selector.BooleanSelector()
             fields[vol.Required(TIME_FIELDS[CONF_START], default="23:00:00")] = selector.TimeSelector()
