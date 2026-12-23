@@ -251,6 +251,7 @@ tr.bad td:nth-child(n+3) { color: var(--bad); }
 .unsaved [role=status] { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
 .group { margin: 12px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 .holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.others label { min-height: 44px; }
 .holiday b { display: block; font-weight: 500; }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 /* The field goes below its label when large text leaves the label no room. */
@@ -427,7 +428,7 @@ class OffDutyPanel extends HTMLElement {
       this.shadowRoot.addEventListener("keydown", (ev) => {
         this._tabKey(ev);
         // Enter in a field saves, as in any form.
-        if (ev.key === "Enter" && ev.target.matches?.("input")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
+        if (ev.key === "Enter" && ev.target.matches?.("input:not(.search)")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
       });
       // A tap next to the dialog closes it, but does not throw away what somebody filled in.
       this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && this._dialog.close());
@@ -1123,13 +1124,25 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn fill" type="button" data-do="set-now" data-id="${esc(device.id)}">${t("Set off duty")}</button></div>`);
   }
 
+  /** Every device a rule can be for: by room, the ones without a room last. */
+  _allDevices() {
+    return Object.values(this._hass.devices || {})
+      .filter((d) => d.entry_type !== "service" && !d.disabled_by)
+      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || t("Unnamed device"), room: this._area(d.id), sub: [d.manufacturer, d.model].filter(Boolean).join(" · ") }))
+      .sort((a, b) => !a.room - !b.room || a.room.localeCompare(b.room) || byName(a, b));
+  }
+
+  /** The devices that match what somebody typed, and how many more there are than fit in a list. */
+  _matching(devices, query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = devices.filter((d) => words.every((w) => `${d.name} ${d.room} ${d.sub}`.toLowerCase().includes(w)));
+    const shown = found.slice(0, 60);
+    return { shown, more: found.length > shown.length ? `<p>${t("{n} more. Type to narrow the list.", { n: found.length - shown.length })}</p>` : "" };
+  }
+
   _pickDevice() {
     const watched = new Set(this._data.devices.map((d) => d.id));
-    this._choices = Object.values(this._hass.devices || {})
-      .filter((d) => !watched.has(d.id) && d.entry_type !== "service" && !d.disabled_by)
-      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || t("Unnamed device"), room: this._area(d.id), sub: [d.manufacturer, d.model].filter(Boolean).join(" · ") }))
-      // By room, the devices without one last.
-      .sort((a, b) => !a.room - !b.room || a.room.localeCompare(b.room) || byName(a, b));
+    this._choices = this._allDevices().filter((d) => !watched.has(d.id));
     // The ones that look like they need a rule come first, with the reason.
     const suggested = new Map(this._data.suggestions.items.map((d) => [d.id, this._evidence(d)[0]]));
     this._choices = [
@@ -1146,15 +1159,46 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _listDevices(query) {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = this._choices.filter((d) => words.every((w) => `${d.name} ${d.room} ${d.sub}`.toLowerCase().includes(w)));
-    const shown = found.slice(0, 60);
+    const { shown, more } = this._matching(this._choices, query);
     this._dialog.querySelector(".list").innerHTML =
       shown
         .map((d, i) => `${d.group === shown[i - 1]?.group ? "" : `<h3 class="group">${esc(d.group)}</h3>`}<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
         .join("") +
-      (found.length > shown.length ? `<p>${t("{n} more. Type to narrow the list.", { n: found.length - shown.length })}</p>` : "") +
-      (found.length ? "" : `<p>${query ? t("No device matches.") : t("Every device is watched already.")}</p>`);
+      more +
+      (shown.length ? "" : `<p>${query ? t("No device matches.") : t("Every device is watched already.")}</p>`);
+  }
+
+  /** The other devices this rule can be saved for. The chosen ones stay on top while somebody searches. */
+  _listOthers(id, query) {
+    const rules = new Map(this._data.devices.map((d) => [d.id, d.rule]));
+    // One that must stay on has to be changed on purpose, not with a tick in a list.
+    const others = this._allDevices().filter((d) => d.id !== id && rules.get(d.id)?.rule !== "must_stay_on");
+    const chosen = others.filter((d) => this._also.has(d.id)).map((d) => ({ ...d, group: t("Chosen") }));
+    const { shown, more } = this._matching(others.filter((d) => !this._also.has(d.id)), query);
+    const list = [...chosen, ...shown.map((d) => ({ ...d, group: d.room || t("No room") }))];
+    this._dialog.querySelector(".others").innerHTML =
+      list
+        .map((d, i) => `${d.group === list[i - 1]?.group ? "" : `<h3 class="group">${esc(d.group)}</h3>`}<label><input type="checkbox" name="also" value="${esc(d.id)}" ${this._also.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(rules.has(d.id) ? t("Replaces its rule: {rule}", { rule: this._rule(rules.get(d.id)) }) : d.sub)}</small></span></label>`)
+        .join("") +
+      more +
+      (shown.length ? "" : `<p>${t("No device matches.")}</p>`);
+  }
+
+  _bindOthers(id) {
+    this._also = new Set();
+    const fold = this._dialog.querySelector("[data-others]");
+    const search = fold.querySelector(".search");
+    fold.addEventListener("toggle", () => {
+      if (!fold.open) return;
+      this._listOthers(id, search.value);
+      // It is the last thing in the editor, so the list would open below the edge.
+      fold.scrollIntoView({ block: "start" });
+    });
+    search.addEventListener("input", () => this._listOthers(id, search.value));
+    fold.querySelector(".others").addEventListener("change", ({ target }) => {
+      this._also[target.checked ? "add" : "delete"](target.value);
+      fold.querySelector(".count").textContent = this._also.size || "";
+    });
   }
 
   /** Entities for a rule, the ones in the device's own room first. */
@@ -1431,6 +1475,10 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           <p>${esc(about)}</p></details>
+        <details class="options" data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
+          <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
+          <div class="holiday others"></div></details>
       </div>
       <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
         <span class="gap"></span><button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`, "full");
@@ -1438,6 +1486,7 @@ class OffDutyPanel extends HTMLElement {
     this._bindEntity("");
     this._bindEntity("second_");
     this._bindSecond();
+    this._bindOthers(id);
     const find = (selector) => this._dialog.querySelector(selector);
     const update = () => {
       const kind = this._kind();
@@ -1520,6 +1569,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     const message = { rule };
+    if (kind !== "must_stay_on" && this._also.size) message.also = [...this._also];
     if (kind === "manual" && field("until").value) message.set = this._readUntil();
     return message;
   }
@@ -1626,7 +1676,15 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, () => service("set", this._readUntil()));
         return;
       case "save":
-        await this._run(el, () => send("rule/set", { device_id: id, ...this._readRule() }));
+        await this._run(el, async () => {
+          try {
+            await send("rule/set", { device_id: id, ...this._readRule() });
+          } catch (err) {
+            // One of the other devices refused the rule: say which.
+            const name = err?.translation_placeholders?.name;
+            throw name ? new Error(`${name}: ${t(err.message)}`) : err;
+          }
+        });
         return;
       case "add-second":
       case "drop-second":

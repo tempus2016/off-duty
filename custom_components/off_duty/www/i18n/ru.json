@@ -370,5 +370,9 @@
   "Devices without a rule of their own follow this one: {names}": "Устройства без собственного правила следуют этому: {names}",
   "Show the reason in the integration's name": "Показывать причину в названии интеграции",
   "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Пока интеграция выгружена, причина указана после её названия в настройках Home Assistant. Перед загрузкой ей возвращается собственное название.",
-  "While a device is off duty": "Пока устройство в покое"
+  "While a device is off duty": "Пока устройство в покое",
+  "Use this rule for other devices too": "Использовать это правило и для других устройств",
+  "Chosen": "Выбрано",
+  "Replaces its rule: {rule}": "Заменит текущее правило: {rule}",
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Они получат то же условие, с той же розеткой или объектом. Задержка запуска и «Включить все устройства этой интеграции» не копируются."
 }

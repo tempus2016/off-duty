@@ -75,6 +75,23 @@ Tick **Include all devices of this integration** in the printer's rule, and the 
 
 A device with a rule of its own keeps that rule. One that must stay on keeps the integration loaded.
 
+## One rule for several devices
+
+Devices from different integrations often follow the same rule, such as everything in a holiday home that is off from October to May. Enter it once:
+
+1. Open one of the devices, or add it with **+**, and set its rule.
+2. Open **Use this rule for other devices too** at the bottom of the editor.
+3. Tick the other devices, from any integration, and choose **Save**.
+
+Each device gets its own copy. If you change the rule of one device later, the others keep theirs until you save it for them again in the same way.
+
+- The copies use the same plug or entity. That fits devices that share a plug, or a rule that looks at `person.sam`. For devices with a plug of their own, give each its own rule.
+- The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
+- A device that has a rule already shows it in the list. Ticking the device replaces that rule.
+- Devices that must stay on are not in the list. Change their rule in their own editor first.
+
+If one of the devices cannot use the rule, for example because the entity belongs to its own integration, nothing is saved and the message names the device.
+
 ## Set off and Wake
 
 You can overrule any rule, from the panel or with an [action](actions-and-events.md):

@@ -331,5 +331,9 @@
   "Devices without a rule of their own follow this one: {names}": "Kendi kuralı olmayan cihazlar bunu izler: {names}",
   "Show the reason in the integration's name": "Nedeni entegrasyonun adında göster",
   "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
-  "While a device is off duty": "Bir cihaz dinlenmedeyken"
+  "While a device is off duty": "Bir cihaz dinlenmedeyken",
+  "Use this rule for other devices too": "Bu kuralı başka cihazlar için de kullan",
+  "Chosen": "Seçilenler",
+  "Replaces its rule: {rule}": "Mevcut kuralın yerini alır: {rule}",
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Aynı koşulu, aynı priz veya varlıkla alırlar. Başlatma gecikmesi ve “Bu entegrasyonun tüm cihazlarını dahil et” kopyalanmaz."
 }
