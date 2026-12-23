@@ -1,0 +1,59 @@
+# The panel
+
+**Off Duty** in the sidebar, for administrators. *Configure* on the integration's page opens the same panel.
+
+## Overview
+
+![The Overview tab](images/overview.png)
+
+From top to bottom: what needs attention, what is off duty and why, what is waking up, suggestions, and what is on duty or must stay on.
+
+| Button | What it does |
+| --- | --- |
+| **+** | Adds a device |
+| **Set off** | Puts a device off duty by hand, on top of its rule |
+| **Wake** | Puts it back on duty and sets its integration up straight away |
+| **Now** | Sets up a device that is waking up without waiting for the rest of the boot delay |
+| **Turn on** | Switches the plug of a must-stay-on device back on |
+| **Review** | Opens a [suggestion](suggestions.md) in the editor |
+| **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
+
+Tap a device to open its editor.
+
+## The editor
+
+![The rule editor](images/editor.png)
+
+The sentence at the top says what the rule does, and what it would do right now. It changes while you edit.
+
+- **Off on purpose** or **Must stay on** decides what kind of device it is. See [Rules](rules.md) and [Must stay on](must-stay-on.md).
+- **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
+- **More options** has the device's own boot delay. It also says whether Off Duty can unload its integration or only mark the device.
+- **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again.
+
+## Log
+
+![The Log tab](images/log.png)
+
+The last 200 things Off Duty did, each with the reason. **Problems** shows only what went wrong.
+
+## Settings
+
+![The Settings tab](images/settings.png)
+
+| Setting | Default | Range |
+| --- | --- | --- |
+| Boot delay | 60 s | 0 to 900 s |
+| Alert if it is still unavailable after | 10 min | 0 (off) to 1440 min |
+| Must-stay-on devices: alert after | 5 min | 1 to 1440 min |
+| Where alerts go | Repairs only | Any notifier |
+| Repeat every | 0 (once) | 0 to 168 h |
+| Suggest devices | On | On or off |
+
+*Save* appears as soon as something changed.
+
+## Languages
+
+The panel is in English, Brazilian Portuguese, Dutch, French, German, Italian, Polish, Russian, Simplified Chinese, Spanish and Turkish. It uses the language of your profile. Repairs issues and settings are translated too, and notifications use the language of Home Assistant.
+
+Native speakers have not checked the translations yet. [Corrections are welcome](https://github.com/tempus2016/off-duty/issues/new/choose).

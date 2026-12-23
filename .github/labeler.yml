@@ -10,6 +10,9 @@ documentation:
   - changed-files:
       - any-glob-to-any-file:
           - README.md
+          - docs/**
+          - zensical.toml
+          - requirements_docs.txt
           - CONTRIBUTING.md
           - SECURITY.md
 
