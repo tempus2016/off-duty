@@ -13,6 +13,16 @@ def device_name(device: dr.DeviceEntry) -> str:
     return device.name_by_user or device.name or device.id
 
 
+def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:
+    """The other devices of the same config entry, or none when Off Duty never unloads that entry."""
+    dev_reg = dr.async_get(hass)
+    device = dev_reg.async_get(device_id)
+    entry = hass.config_entries.async_get_entry(device.config_entry_id) if device else None
+    if entry is None or entry.domain in NEVER_UNLOAD:
+        return []
+    return [d for d in dr.async_entries_for_config_entry(dev_reg, entry.entry_id) if d.id != device_id]
+
+
 def device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
     return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
 

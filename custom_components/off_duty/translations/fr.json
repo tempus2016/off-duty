@@ -42,7 +42,8 @@
           "turn_on": "S’il est éteint",
           "start_time": "De",
           "end_time": "À",
-          "days": "Le"
+          "days": "Le",
+          "whole_integration": "Inclure tous les appareils de cette intégration"
         },
         "data_description": {
           "entity": "La prise ou l’interrupteur qui alimente l’appareil. Pour la règle de puissance, son capteur de puissance. Pour la règle d’entité, n’importe quelle entité. Pour « Doit rester allumé », l’interrupteur qui doit le rester, s’il y en a un.",
@@ -52,7 +53,8 @@
           "state": "L’état qui signifie au repos, par exemple off ou not_home.",
           "turn_on": "Un appareil qui s’éteint sans cesse est rallumé au plus 3 fois par heure.",
           "end_time": "Une heure antérieure au début tombe le lendemain.",
-          "days": "Les jours où la période commence."
+          "days": "Les jours où la période commence.",
+          "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration."
         }
       },
       "remove_device": {

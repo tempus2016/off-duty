@@ -42,7 +42,8 @@
           "turn_on": "Se estiver desligado",
           "start_time": "De",
           "end_time": "Até",
-          "days": "Em"
+          "days": "Em",
+          "whole_integration": "Incluir todos os dispositivos desta integração"
         },
         "data_description": {
           "entity": "A tomada ou o interruptor que alimenta o dispositivo. Para a regra de potência, o sensor de potência. Para a regra de entidade, qualquer entidade. Para “Deve ficar ligado”, o interruptor que precisa ficar ligado, se houver.",
@@ -52,7 +53,8 @@
           "state": "O estado que significa em repouso, por exemplo off ou not_home.",
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
-          "days": "Os dias em que o período começa."
+          "days": "Os dias em que o período começa.",
+          "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração."
         }
       },
       "remove_device": {

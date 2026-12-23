@@ -365,5 +365,7 @@
   "{entity} is still off, so it may show as failed until that changes.": "{entity}: всё ещё выключено, поэтому устройство может отображаться с ошибкой, пока это не изменится.",
   "If it is still off, it may show as failed until its rule next changes.": "Если оно ещё выключено, оно может отображаться с ошибкой до следующего изменения правила.",
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "Правило будет удалено. Устройство и его объекты останутся в Home Assistant.",
-  "Lost the connection to Home Assistant. Try again when it is back.": "Связь с Home Assistant потеряна. Повторите попытку, когда она восстановится."
+  "Lost the connection to Home Assistant. Try again when it is back.": "Связь с Home Assistant потеряна. Повторите попытку, когда она восстановится.",
+  "Include all devices of this integration": "Включить все устройства этой интеграции",
+  "Devices without a rule of their own follow this one: {names}": "Устройства без собственного правила следуют этому: {names}"
 }

@@ -35,6 +35,7 @@ from .const import (
     CONF_NOT_BACK_MINUTES,
     CONF_RULE,
     CONF_TURN_ON,
+    CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
@@ -62,7 +63,7 @@ from .const import (
     TURN_ON_RETRY_SECONDS,
     TURN_ON_WAIT_SECONDS,
 )
-from .devices import device_entities, device_name
+from .devices import device_entities, device_name, siblings
 from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
 from .scanner import SuggestionScanner
 
@@ -232,6 +233,14 @@ class OffDutyManager:
     @property
     def watched(self) -> dict[str, dict]:
         return dict(self.entry.options.get(CONF_DEVICES, {}))
+
+    def follows_a_rule(self, device: dr.DeviceEntry) -> bool:
+        """True when the rule of another device of the same integration includes this one."""
+        dev_reg = dr.async_get(self.hass)
+        return any(
+            rule.get(CONF_WHOLE) and (d := dev_reg.async_get(k)) and d.config_entry_id == device.config_entry_id
+            for k, rule in self.watched.items()
+        )
 
     # ------------------------------------------------------------------ lifecycle
 
@@ -557,8 +566,10 @@ class OffDutyManager:
             if entry is None:
                 continue
             devices_of_entry = {d.id for d in dr.async_entries_for_config_entry(dev_reg, entry_id)}
+            # A device without a rule only counts as off duty when another one's rule includes it.
+            others_off = any(s.off_duty and s.rule.get(CONF_WHOLE) for s in states)
             all_off = all(
-                (d in self.devices and self.devices[d].off_duty and not self.devices[d].must_stay_on)
+                (self.devices[d].off_duty and not self.devices[d].must_stay_on) if d in self.devices else others_off
                 for d in devices_of_entry
             )
             mark_only = any(self._mark_only(s) for s in states)
@@ -566,7 +577,9 @@ class OffDutyManager:
 
             if len(devices_of_entry) > 1 and not all_off:
                 for s in states:
-                    s.note = "Shares its integration with other devices: marked only"
+                    # On duty, a rule that includes the others says nothing yet about unloading.
+                    if s.off_duty or not s.rule.get(CONF_WHOLE):
+                        s.note = "Shares its integration with other devices: marked only"
             elif all_off and mark_only:
                 for s in states:
                     s.note = "Kept loaded so it can be seen again: marked only"
@@ -829,6 +842,9 @@ class OffDutyManager:
             "integration": name,
             "title": entry.title if entry else "",
             "devices": count,
+            "others": sorted(
+                (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
+            ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
         }
 

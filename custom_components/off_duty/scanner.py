@@ -235,6 +235,7 @@ class SuggestionScanner:
             device.id not in self.manager.devices
             and device.id not in self.ignored
             and device.config_entry_id != self.manager.entry.entry_id
+            and not self.manager.follows_a_rule(device)
         )
 
     # ------------------------------------------------------------------ read side

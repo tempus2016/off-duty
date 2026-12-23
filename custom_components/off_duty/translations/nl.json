@@ -42,7 +42,8 @@
           "turn_on": "Als het uit is",
           "start_time": "Van",
           "end_time": "Tot",
-          "days": "Op"
+          "days": "Op",
+          "whole_integration": "Alle apparaten van deze integratie meenemen"
         },
         "data_description": {
           "entity": "De stekker of schakelaar die het apparaat van stroom voorziet. Voor de vermogensregel de vermogenssensor. Voor de entiteitsregel een willekeurige entiteit. Voor ‘Moet aan blijven’ de schakelaar die aan moet blijven, als die er is.",
@@ -52,7 +53,8 @@
           "state": "De status die in rust betekent, bijvoorbeeld off of not_home.",
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
-          "days": "De dagen waarop de periode begint."
+          "days": "De dagen waarop de periode begint.",
+          "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen."
         }
       },
       "remove_device": {

@@ -36,6 +36,8 @@ CONF_DAYS: Final = "days"
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
+# The rule also counts for the devices of the same integration entry that have none of their own.
+CONF_WHOLE: Final = "whole_integration"
 
 # When Off Duty turns the switch of a must-stay-on device on again. Without the key it never does.
 TURN_ON_AFTER_OUTAGE: Final = "after_outage"

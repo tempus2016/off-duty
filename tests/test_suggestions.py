@@ -359,6 +359,20 @@ async def test_watched_and_ignored_devices_are_not_suggested(hass: HomeAssistant
     assert od.runtime_data.scanner.snapshot()["items"] == []
 
 
+async def test_devices_that_follow_a_rule_are_not_suggested(hass: HomeAssistant, house: House, connect: Any) -> None:
+    await add_fake_entry(hass, ["lounge_tv", "spool"])
+    await house.nights("input_boolean.plug", "spool", 4)
+    await house.set("sensor.other", "1", HOUR)
+    rule = {"rule": "manual"}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 1}
+    rule = {**rule, "whole_integration": True}
+    await _call(client, "rule/set", device_id=device_id(hass, "lounge_tv"), rule=rule)
+    await hass.async_block_till_done()
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+
+
 async def test_device_that_is_mostly_offline_is_suggested(hass: HomeAssistant, house: House, connect: Any) -> None:
     await add_fake_entry(hass, ["printer"])
     hass.data[f"{FAKE}_fail"] = True

@@ -42,7 +42,8 @@
           "turn_on": "Jeśli jest wyłączone",
           "start_time": "Od",
           "end_time": "Do",
-          "days": "W dni"
+          "days": "W dni",
+          "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji"
         },
         "data_description": {
           "entity": "Gniazdko lub przełącznik, który zasila urządzenie. Dla reguły mocy jego czujnik mocy. Dla reguły encji dowolna encja. Dla „Musi pozostać włączone” przełącznik, który musi pozostać włączony, jeśli jest.",
@@ -52,7 +53,8 @@
           "state": "Stan, który oznacza spoczynek, na przykład off lub not_home.",
           "turn_on": "Urządzenie, które ciągle się wyłącza, jest włączane najwyżej 3 razy na godzinę.",
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
-          "days": "Dni, w których okres się zaczyna."
+          "days": "Dni, w których okres się zaczyna.",
+          "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację."
         }
       },
       "remove_device": {

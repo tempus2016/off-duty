@@ -42,7 +42,8 @@
           "turn_on": "Wenn es aus ist",
           "start_time": "Von",
           "end_time": "Bis",
-          "days": "Am"
+          "days": "Am",
+          "whole_integration": "Alle Geräte dieser Integration einbeziehen"
         },
         "data_description": {
           "entity": "Die Steckdose oder der Schalter, der das Gerät versorgt. Für die Leistungsregel ihr Leistungssensor. Für die Entitätsregel eine beliebige Entität. Für „Muss anbleiben“ der Schalter, der anbleiben muss, falls es einen gibt.",
@@ -52,7 +53,8 @@
           "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home.",
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
-          "days": "Die Tage, an denen der Zeitraum beginnt."
+          "days": "Die Tage, an denen der Zeitraum beginnt.",
+          "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann."
         }
       },
       "remove_device": {

@@ -326,5 +326,7 @@
   "{entity} is still off, so it may show as failed until that changes.": "{entity} 仍然关闭，因此在其变化之前设备可能显示为失败。",
   "If it is still off, it may show as failed until its rule next changes.": "如果它仍然关闭，在规则下次变化之前可能显示为失败。",
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "其规则将被删除。设备及其实体会保留在 Home Assistant 中。",
-  "Lost the connection to Home Assistant. Try again when it is back.": "与 Home Assistant 的连接已断开。请在恢复后重试。"
+  "Lost the connection to Home Assistant. Try again when it is back.": "与 Home Assistant 的连接已断开。请在恢复后重试。",
+  "Include all devices of this integration": "包括此集成的所有设备",
+  "Devices without a rule of their own follow this one: {names}": "没有自己规则的设备遵循此规则：{names}"
 }

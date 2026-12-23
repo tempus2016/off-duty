@@ -232,7 +232,7 @@ td:nth-child(3) { overflow-wrap: normal; }
 tr.bad td:nth-child(n+3) { color: var(--bad); }
 .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
 .set b { font-weight: 500; }
-.set small { display: block; max-width: 60ch; }
+.set small { display: block; max-width: 60ch; overflow-wrap: anywhere; }
 .set input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .settings { display: grid; gap: 16px; }
 .settings > * { min-width: 0; } .set b { overflow-wrap: anywhere; }
@@ -1375,6 +1375,7 @@ class OffDutyPanel extends HTMLElement {
       : info.devices > 1
         ? tn(info.devices, "", "{integration} has {n} devices under “{title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.", info)
         : t("{integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.", info);
+    const others = info.others.slice(0, 6).join(", ") + (info.others.length > 6 ? ", …" : "");
     const must = rule.rule === "must_stay_on";
     const hand = rule.rule === "manual" || rule.rule === "switch";
     const chosen = must ? "plug_off" : hand ? "hand" : rule.rule;
@@ -1408,6 +1409,8 @@ class OffDutyPanel extends HTMLElement {
               ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
               <button class="btn danger" type="button" data-do="drop-second">${t("Remove")}</button></fieldset></div>
         </div>
+        ${info.others.length || rule.whole_integration ? `<label class="set" data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
+          <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
         <details class="options" ${rule.boot_delay === undefined ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
@@ -1500,6 +1503,7 @@ class OffDutyPanel extends HTMLElement {
       rule.second = this._readCondition(field("second_rule").value, "second_");
     }
     if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
+    if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     const message = { rule };
     if (kind === "manual" && field("until").value) message.set = this._readUntil();
     return message;

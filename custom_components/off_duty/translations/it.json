@@ -42,7 +42,8 @@
           "turn_on": "Se è spento",
           "start_time": "Da",
           "end_time": "A",
-          "days": "Di"
+          "days": "Di",
+          "whole_integration": "Includi tutti i dispositivi di questa integrazione"
         },
         "data_description": {
           "entity": "La presa o l’interruttore che alimenta il dispositivo. Per la regola di potenza, il suo sensore di potenza. Per la regola dell’entità, qualsiasi entità. Per «Deve restare acceso», l’interruttore che deve restare acceso, se c’è.",
@@ -52,7 +53,8 @@
           "state": "Lo stato che significa a riposo, per esempio off o not_home.",
           "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
-          "days": "I giorni in cui inizia il periodo."
+          "days": "I giorni in cui inizia il periodo.",
+          "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione."
         }
       },
       "remove_device": {

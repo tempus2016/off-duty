@@ -116,6 +116,50 @@ async def test_entry_with_other_devices_is_only_marked(hass: HomeAssistant) -> N
     assert "marked only" in state.attributes["note"]
 
 
+async def test_a_rule_can_include_the_whole_integration(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    printer = await add_fake_entry(hass, ["lounge_tv", "filament_unit", "spool"])
+    tv, spool = device_id(hass, "lounge_tv"), device_id(hass, "spool")
+    rule = {"rule": "plug_off", "entity": "switch.plug", "boot_delay": 0, "whole_integration": True}
+    od = await add_off_duty(hass, {tv: rule})
+    await evaluate(hass, od)
+    assert printer.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get("sensor.spool").state == "unavailable"
+
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    await evaluate(hass, od)
+    assert printer.state is ConfigEntryState.LOADED
+    assert hass.states.get(OFF_DUTY).attributes["note"] is None
+
+    # A device with a rule of its own keeps it, and one that must stay on keeps the integration loaded.
+    hass.states.async_set("switch.plug", "off")
+    for own in ({"rule": "manual"}, {"rule": "must_stay_on"}):
+        hass.config_entries.async_update_entry(od, options={**od.options, "devices": {tv: rule, spool: own}})
+        await hass.async_block_till_done()
+        await evaluate(hass, od)
+        await evaluate(hass, od)
+        assert printer.state is ConfigEntryState.LOADED
+        assert "marked only" in hass.states.get(OFF_DUTY).attributes["note"]
+
+
+async def test_leaving_the_integration_out_again_sets_it_up(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    printer = await add_fake_entry(hass, ["lounge_tv", "spool"])
+    tv = device_id(hass, "lounge_tv")
+    rule = {"rule": "plug_off", "entity": "switch.plug", "boot_delay": 0}
+    od = await add_off_duty(hass, {tv: {**rule, "whole_integration": True}})
+    await evaluate(hass, od)
+    assert printer.state is ConfigEntryState.NOT_LOADED
+    hass.config_entries.async_update_entry(od, options={**od.options, "devices": {tv: rule}})
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    await evaluate(hass, od)
+    assert printer.state is ConfigEntryState.LOADED
+
+
 async def test_plug_power_waits_for_low_power(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     install_fake(hass)
     hass.states.async_set("sensor.plug_power", "80")
