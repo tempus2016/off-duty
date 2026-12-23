@@ -1,0 +1,53 @@
+# Troubleshooting
+
+Start with the **Log** tab in the panel. Every line has a reason, and **Problems** shows only what went wrong.
+
+## The device is off duty, but its integration still shows as failed
+
+It is probably [marked only](how-it-works.md#marked-only). Open the device and look under **More options**, or read the `note` attribute of its binary sensor:
+
+| Note | What to do |
+| --- | --- |
+| *Shares its integration with other devices* | Open the device and tick **Include all devices of this integration**, or give the other devices a rule too. It is unloaded only while all of them are off duty |
+| *… is never unloaded* | Nothing. Other things depend on that integration |
+| *Kept loaded so it can be seen again* | Choose *Set off* again, with a date or *until I wake it* |
+
+## The device stays unavailable although it is on
+
+- The Overview shows it as waking up: the boot delay is still running. Choose **Wake** to skip it.
+- It is still off duty: the reason says which rule or setting holds it. The [time of day](rules.md#between-two-times-of-day), date and sun rules do not look at whether the device is on.
+- It is on duty: reload its integration in **Settings → Devices & services** and read the error there.
+
+## "Did not come back", but the device is fine
+
+It needs longer to start than the boot delay plus 10 minutes, or the rule ends before the device is really on. Give the device a longer boot delay, or change the times. You can also raise the 10 minutes in the settings.
+
+## I reload the integration and it is unloaded again
+
+The device is still off duty, so Off Duty unloads it again. Use **Wake** instead.
+
+## "Unload failed" in the log
+
+The integration did not let Home Assistant unload it. Home Assistant usually needs a restart before that integration works again. Please report it to the integration's own project, with the error from the log.
+
+## I cannot save a rule: the entity belongs to the integration that would be unloaded
+
+Once unloaded, that entity could never say that the device is back. Choose the smart plug, or another entity from a different integration.
+
+## No suggestions
+
+- Off Duty first looks 2 minutes after a start, then once a day. **Settings → Look now** does it straight away.
+- Most suggestions need at least 3 outages in your history. See [Suggestions](suggestions.md).
+- The recorder must be running, and must record the device and its plug.
+
+## Notifications do not arrive
+
+Use **Send a test** in the settings. The log has a line *Alert not sent* with the error when a notifier fails.
+
+## Off Duty is not in the sidebar
+
+Only administrators see it. If you are one, check that the integration is loaded in **Settings → Devices & services**, and reload the page.
+
+## Still stuck
+
+[Open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) and add the diagnostics: **Settings → Devices & services → Off Duty → ⋮ → Download diagnostics**. The file has your rules, the names of the watched devices and the last 50 log lines. Read it before you post it.

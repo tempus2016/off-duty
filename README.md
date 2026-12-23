@@ -44,7 +44,7 @@ raises a Repairs issue when it goes missing, and can tell your phone.
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: a freezer that needs attention, two devices off on purpose, one waking up, and four on duty" width="760">
 </p>
 
-📖 **The full documentation is in the [wiki](https://github.com/tempus2016/off-duty/wiki).** What changed in each version is on the
+📖 **The full documentation is at [tempus2016.github.io/off-duty](https://tempus2016.github.io/off-duty/).** What changed in each version is on the
 [releases page](https://github.com/tempus2016/off-duty/releases).
 
 ## When a device is off duty
@@ -80,7 +80,7 @@ It only unloads an entry that belongs to the watched device alone (a TV, a print
 WLED, most Wi-Fi devices). A hub that runs many devices from one entry, such as Zigbee2MQTT, ZHA or
 Hue, is never unloaded: its devices are marked off duty, and nothing else changes. Off Duty never
 unloads hubs and core parts of Home Assistant (`mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `recorder` and
-[a few more](https://github.com/tempus2016/off-duty/wiki/How-It-Works#never-unloaded)) or itself.
+[a few more](https://tempus2016.github.io/off-duty/how-it-works/#never-unloaded)) or itself.
 
 Some integrations make several devices for one thing, such as a 3D printer with its filament unit and
 spool holder. Tick *Include all devices of this integration* in the printer's rule, and the devices that
@@ -232,7 +232,7 @@ sidebar and choose **Add a device**. *Configure* on the integration's page opens
 
 ## Help and feedback
 
-- How something works, and what to do when it does not: the [wiki](https://github.com/tempus2016/off-duty/wiki)
+- How something works, and what to do when it does not: the [documentation](https://tempus2016.github.io/off-duty/)
 - Bugs and feature requests: [issues](https://github.com/tempus2016/off-duty/issues)
 - Questions and setups: [discussions](https://github.com/tempus2016/off-duty/discussions) or the [community forum](https://community.home-assistant.io/t/off-duty-devices-you-switch-off-on-purpose-stop-showing-as-failed/1040966)
 - Security problems: see [SECURITY.md](SECURITY.md)

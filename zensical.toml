@@ -1,0 +1,76 @@
+# The documentation site: https://tempus2016.github.io/off-duty/
+# Preview it with: pip install -r requirements_docs.txt && zensical serve
+[project]
+site_name = "Off Duty"
+site_url = "https://tempus2016.github.io/off-duty/"
+site_description = "A Home Assistant integration. Devices you switch off on purpose stop showing as failed."
+repo_url = "https://github.com/tempus2016/off-duty"
+repo_name = "tempus2016/off-duty"
+extra_css = ["assets/site.css"]
+extra_javascript = ["assets/demo.js"]
+nav = [
+  { "Home" = "index.md" },
+  { "Start" = [
+    { "Installation" = "installation.md" },
+    { "Quick start" = "quick-start.md" },
+    { "How it works" = "how-it-works.md" },
+  ] },
+  { "Using it" = [
+    { "The panel" = "the-panel.md" },
+    { "Rules" = "rules.md" },
+    { "Must stay on" = "must-stay-on.md" },
+    { "Alerts and notifications" = "alerts-and-notifications.md" },
+    { "Holiday mode" = "holiday-mode.md" },
+    { "Suggestions" = "suggestions.md" },
+  ] },
+  { "Home Assistant" = [
+    { "Entities" = "entities.md" },
+    { "Actions and events" = "actions-and-events.md" },
+    { "Automation examples" = "automation-examples.md" },
+  ] },
+  { "Help" = [
+    { "Troubleshooting" = "troubleshooting.md" },
+    { "FAQ" = "faq.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+logo = "assets/icon.png"
+favicon = "assets/icon.png"
+# No fonts from Google: the site brings its own (assets/site.css).
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.superfences = {}

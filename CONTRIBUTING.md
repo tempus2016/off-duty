@@ -47,6 +47,19 @@ python -m pytest
 A change to a rule, or to when Off Duty unloads or sets something up, should come with a test.
 Anything that can be a pure function should go in `rules.py`.
 
+## Documentation
+
+The [documentation](https://tempus2016.github.io/off-duty/) is the Markdown in `docs/`. When a change
+makes a page out of date, update the page in the same pull request. The site is published with the
+next release, so it always describes the released version. To see it while you write:
+
+```bash
+pip install -r requirements_docs.txt
+zensical serve
+```
+
+CI builds it with `zensical build --strict`, which fails on a broken link.
+
 ## Texts and translations
 
 The panel's texts are written in English in `off-duty-panel.js`, and the English text is the key in

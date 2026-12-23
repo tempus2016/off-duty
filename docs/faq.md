@@ -1,0 +1,33 @@
+# FAQ
+
+## Does Off Duty switch my devices off?
+
+No. It never switches anything off. The only thing it switches *on* is the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that.
+
+## Why not disable the integration instead?
+
+Disabling removes its entities from your dashboards and automations. Off Duty unloads it, so the entities stay and read `unavailable`.
+
+## Do my automations break while a device is off duty?
+
+Its entities read `unavailable`, as they do now when the device is off. Automations keep their references to them.
+
+## Can I use it with Zigbee devices?
+
+Yes, but they are [marked only](how-it-works.md#marked-only). The integration also runs your other Zigbee devices, so Off Duty leaves it alone. *Must stay on* works fully for them.
+
+## Can a device have two rules?
+
+One rule, with up to [two conditions](rules.md#two-conditions). For anything more complicated, make a template binary sensor and use the rule *When another entity is in a certain state*, or let an automation flip an Off Duty switch.
+
+## What happens to the history?
+
+Nothing is deleted. The history shows the entities as unavailable while the device is off duty.
+
+## Does it work with Shepherd?
+
+Yes. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee, Matter, Z-Wave, Wi-Fi and Bluetooth devices. From its next release it leaves out devices that are off duty: no problem, no alert and no outage in their history. Nothing needs setting up.
+
+## Can other users see the panel?
+
+Only administrators. Everybody can use the [entities](entities.md) on a dashboard.

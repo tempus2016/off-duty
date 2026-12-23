@@ -1,0 +1,38 @@
+# Entities
+
+All of them belong to one service device named *Off Duty*.
+
+| Entity | For | State |
+| --- | --- | --- |
+| `binary_sensor.off_duty_<device>` | Each device with an off-duty rule | `on` while it is off on purpose |
+| `binary_sensor.off_duty_<device>_missing` | Each must-stay-on device | `on` while it is missing or switched off |
+| `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
+| `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
+| `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |
+
+Both sensors have a `devices` attribute with the names.
+
+Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change.
+
+## Attributes of `binary_sensor.off_duty_<device>`
+
+| Attribute | Meaning |
+| --- | --- |
+| `device_id` | The watched device |
+| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `switch` or `manual` |
+| `reason` | Why it is off duty, for example `Its plug is off (switch.printer_plug)`. Empty while it is on duty |
+| `since` | When it last went off or back on duty |
+| `unloaded` | `true` while its integration is unloaded |
+| `note` | What Off Duty is doing, such as `Integration unloaded`, or why the device is marked only |
+| `not_back` | `true` while the *did not come back* alert is active |
+
+Reasons and notes are always in English, so automations can rely on them.
+
+## Attributes of `binary_sensor.off_duty_<device>_missing`
+
+| Attribute | Meaning |
+| --- | --- |
+| `device_id` | The watched device |
+| `rule` | `must_stay_on` |
+| `unavailable_since` | When it became unavailable |
+| `switched_off` | `true` when the alert is about its switch |

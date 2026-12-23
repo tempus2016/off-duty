@@ -1,0 +1,31 @@
+# Alerts and notifications
+
+## The alerts
+
+| Alert | When | Default |
+| --- | --- | --- |
+| **Is missing** | A [must-stay-on](must-stay-on.md) device has been unavailable | 5 minutes |
+| **Is switched off** | The switch of a must-stay-on device has been off | 5 minutes |
+| **Did not come back** | A device should be on duty again, but is still unavailable after its integration was set up | 10 minutes after the boot delay |
+
+Each one raises an issue in **Settings → System → Repairs**. The issue clears itself when the problem is solved.
+
+*Did not come back* is not raised for a device you woke by hand, because you may know that it is still off. Setting it to `0` turns it off for all devices.
+
+## Who gets them
+
+![The Settings tab: boot delay, alert times, where alerts go, and suggestions](images/settings.png)
+
+In **Settings → Where alerts go**, tick the phones and other notifiers that should get a message as well. **Send a test** uses the boxes you ticked, saved or not.
+
+- Tapping the notification on a phone opens Off Duty.
+- A new message about the same device replaces the old one.
+- You get one more message when the device is back.
+
+## Repeating
+
+**Repeat every** sends the alert again every so many hours until it is solved. `0` sends it once. To stop the repeats for one problem, choose *Ignore* on its issue in Repairs.
+
+## In automations
+
+Each alert also fires an [event](actions-and-events.md#events), so you can add a siren or a light.
