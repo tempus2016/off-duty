@@ -29,7 +29,7 @@ It also does the reverse: mark a device **must stay on** (a freezer plug, a leak
 raises a Repairs issue when it goes missing, and can tell your phone.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: devices off on purpose, one that must stay on, and one on duty" width="760">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: a freezer that needs attention, two devices off on purpose, one waking up, and four on duty" width="760">
 </p>
 
 > **Status:** early development. Not in the Marketplace yet.
@@ -47,11 +47,11 @@ Each watched device has a rule:
 | While the sun is down | A solar inverter |
 | Another entity has a certain state | Everything in the guest room while `input_boolean.guest_mode` is `off`, or a heater while a calendar event is on |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
-| By hand | *Set off duty* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
+| By hand | *Set off* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |
 
 Between two times of day, the device is off duty whether it is on or not: switched on early, it stays
-unavailable until the period ends or you choose *Wake now*. If it is not back 10 minutes after the period, you
+unavailable until the period ends or you choose *Wake*. If it is not back 10 minutes after the period, you
 get the *did not come back* alert.
 
 A rule can have a **second condition**: *or also when* (its plug is off **or** it is between 1 Nov
@@ -130,11 +130,11 @@ in the panel:
   then give each one a rule.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Two suggestions: speakers that go offline with their plug, and a printer that was unavailable all week" width="760">
+  <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Three suggestions: a monitor that is offline every night, a printer that was unavailable all week, and speakers that go offline with their plug" width="420">
 </p>
 
-Nothing changes until you save a rule. *Use this rule* opens the editor with the rule filled in, and
-*Ignore* stops suggesting a device. Off Duty looks back 14 days, or as far as your recorder keeps
+Nothing changes until you save a rule. *Review* opens the editor with the rule filled in, and
+*Ignore* in the editor stops suggesting a device. Off Duty looks back 14 days, or as far as your recorder keeps
 history (10 days unless you changed it), and nothing leaves Home Assistant. You can turn suggestions
 off in the panel's settings.
 
@@ -142,13 +142,13 @@ off in the panel's settings.
 
 **Off Duty** in the sidebar, for administrators:
 
-- **Overview**: what is off duty and why, what is waking up, what is on duty, what must stay on and
-  which devices are suggested.
-  *Wake now* sets a device's integration up straight away. *Set off duty* puts a device off duty by
-  hand, on top of its rule.
-- **Edit** and **Add a device**: choose the device's rule and its own boot delay. The editor says
+- **Overview**: what needs attention, what is off duty and why, what is waking up, which devices are
+  suggested, what must stay on and what is on duty.
+  *Wake* sets a device's integration up straight away. *Set off* puts a device off duty by hand, on
+  top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
+- **Tap a device**, or **+** to add one: choose the device's rule and its own boot delay. The editor says
   whether Off Duty can unload the device's integration or only mark the device.
-- **Log**: the last 200 things Off Duty did, each with the reason.
+- **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, and suggestions: on or off, *Look now*, and bringing back ignored devices.
 
 <p align="center">

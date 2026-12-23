@@ -77,6 +77,9 @@ const ACTIONS = {
   seen_again: N("Seen again"),
 };
 
+// What the log shows in red.
+const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed"]);
+
 // The reasons and notes Off Duty writes, which stay English in the log. Two can be joined with "and".
 const REASONS = [
   N("Its plug is off ({entity})"),
@@ -165,7 +168,7 @@ button, .week label { touch-action: manipulation; user-select: none; -webkit-use
 header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
 .bar h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 400; }
-.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .tabs { display: flex; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
 .tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
 .tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
@@ -178,27 +181,33 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .lead { padding: 16px; }
 .lead h2 { margin: 0 0 4px; font-size: 22px; font-weight: 400; text-wrap: balance; }
 .lead p { margin: 0; max-width: 70ch; color: var(--muted); overflow-wrap: anywhere; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
-.stats.five { grid-template-columns: repeat(5, 1fr); }
-.stat { padding: 12px 16px; border: 0; border-inline-start: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
-.stat:first-child { border-inline-start: 0; }
-.stat[disabled] { cursor: default; }
-.stat b { display: block; font-size: 26px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.stat span { color: var(--muted); font-size: 13px; }
-.row { display: grid; grid-template-columns: 36px minmax(0, 1.1fr) minmax(0, 1.5fr) 256px; gap: 4px 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); }
-.ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
+/* A device: tap it to change its rule, and one button for what it needs now. */
+.row { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 10px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
+.open > span:last-child { min-width: 0; }
+.ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.end { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; }
-.chip { padding: 3px 10px; border-radius: 12px; background: var(--chip); font-size: 12px; white-space: nowrap; }
-.chip::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--dot, var(--muted)); }
-.chip.good { --dot: var(--good); } .chip.warn { --dot: var(--warn); } .chip.bad { --dot: var(--bad); }
+.row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; }
+.row.bad .ico { background: var(--bad); color: #fff; } .bad small { color: var(--bad); }
+.count { color: var(--muted); font-weight: 400; }
+summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary .head { align-items: center; } summary ha-icon { margin-inline-start: auto; color: var(--muted); } [open] > summary ha-icon { transform: rotate(180deg); }
+.cols, .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (min-width: 721px) { .cols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
+.banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
+.big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 6px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
+.end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+.filter { display: flex; gap: 8px; } .filter button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
+.filter [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); color: var(--accent); }
 .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .btn.fill { padding: 0 18px; background: var(--accent); color: var(--text-primary-color, #fff); }
+.btn.soft { padding: 0 18px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .btn.danger { color: var(--bad); }
 .btn[disabled] { opacity: .5; cursor: default; }
-@media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .stat:not([disabled]):hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
-.btn:not(.fill, [disabled]):active, .stat:not([disabled]):active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+@media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
+.btn:not(.fill, [disabled]):active, .open:active, summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 .btn.fill:not([disabled]):active { filter: brightness(.88); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .btn.fill:focus-visible { outline-offset: 2px; }
@@ -210,6 +219,7 @@ th { color: var(--muted); font-size: 13px; font-weight: 500; }
 td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td:nth-child(3) { overflow-wrap: normal; }
 .day, .time { display: none; }
+tr.bad td:nth-child(n+3) { color: var(--bad); }
 .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
 .set b { font-weight: 500; }
 .set small { display: block; max-width: 60ch; }
@@ -223,7 +233,6 @@ td:nth-child(3) { overflow-wrap: normal; }
 .places { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
 .places label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; overflow-wrap: anywhere; }
 .places input { flex: none; }
-.set .end { flex-wrap: nowrap; }
 .field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
 input[type=number].field { width: 84px; }
@@ -267,18 +276,12 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (pointer: coarse) { .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page { padding-left: 8px; padding-right: 8px; }
-  /* One row, without the zeros, so the devices start on the first screen. */
-  .stats { display: flex; } .stat { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; padding: 8px; border-inline-start: 0; } .stat[disabled] { display: none; }
-  .stat:not([disabled]) ~ .stat { border-inline-start: 1px solid var(--line); }
-  .stat:first-child, .stat[disabled]:first-child + .stat { padding-inline-start: 16px; } .stat b { font-size: 20px; white-space: nowrap; } .stat span { display: block; line-height: 1.25; }
-  .row { grid-template-columns: 36px minmax(0, 1fr); }
-  .why, .end { grid-column: 2; } .end { justify-content: flex-start; margin-inline-start: -4px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
   tr { display: block; padding: 10px 16px; border-top: 1px solid var(--line); }
   td { display: block; padding: 0; border: 0; } td:nth-child(2) { font-weight: 500; }
   td:first-child { float: inline-end; margin-inline-start: 12px; color: var(--muted); font-size: 13px; }
-  td:nth-child(n+3) { display: inline; color: var(--muted); font-size: 13px; } td:nth-child(4):not(:empty)::before { content: " · "; }
+  tr:not(.bad) td:nth-child(n+3) { color: var(--muted); } td:nth-child(n+3) { display: inline; font-size: 13px; } td:nth-child(4):not(:empty)::before { content: " · "; }
   .full { display: none; } .time { display: inline; }
   .day { display: block; padding: 16px 16px 6px; } .day th { display: block; padding: 0; border: 0; } .day + tr { border-top: 0; }
   .acts { flex-wrap: wrap; }
@@ -294,6 +297,8 @@ class OffDutyPanel extends HTMLElement {
     this._data = null;
     this._log = null;
     this._error = "";
+    this._folds = {}; // sections somebody opened or closed
+    this._problems = false; // the log shows only what went wrong
   }
 
   set hass(hass) {
@@ -367,6 +372,10 @@ class OffDutyPanel extends HTMLElement {
       this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && this._dialog.close());
       this._dialog.addEventListener("input", (ev) => (this._edited ||= !ev.target.matches(".search")));
       this._dialog.addEventListener("close", () => this._opener && !this._opener.isConnected && this._focusAgain(this._opener.dataset));
+      this._main.addEventListener("click", (ev) => {
+        const fold = ev.target.closest("summary")?.parentElement;
+        if (fold) this._folds[fold.dataset.fold] = !fold.open;
+      });
       this._main.addEventListener("input", () => (this._unsaved = this._tab === "settings"));
       this._ready = true;
       this._renderHeader();
@@ -436,9 +445,10 @@ class OffDutyPanel extends HTMLElement {
 
   _format(options) {
     const locale = this._hass.locale || {};
-    const hour12 = { 12: true, 24: false }[locale.time_format];
+    // Not hour12: with it, some browsers write "00:15 pm" for a quarter past noon.
+    const hourCycle = { 12: "h12", 24: "h23" }[locale.time_format];
     const timeZone = locale.time_zone === "server" ? this._hass.config.time_zone : undefined;
-    const usesTime = options.hour ? { hour12 } : {};
+    const usesTime = options.hour ? { hourCycle } : {};
     return new Intl.DateTimeFormat(this._locale(), { ...options, ...usesTime, timeZone });
   }
 
@@ -473,8 +483,8 @@ class OffDutyPanel extends HTMLElement {
   /** "23:00", or "11:00 pm" for who uses that. */
   _clock(text) {
     const [hour, minute] = text.split(":").map(Number);
-    const hour12 = { 12: true, 24: false }[this._hass.locale?.time_format];
-    return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hour12, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
+    const hourCycle = { 12: "h12", 24: "h23" }[this._hass.locale?.time_format];
+    return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hourCycle, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
   }
 
   /** 1 January 2024 was a Monday. */
@@ -482,8 +492,9 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(this._locale(), { weekday: "short", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(day)));
   }
 
+  /** "Mon to Fri", or nothing for every day. */
   _weekdays(days) {
-    if (!days || days.length === 7) return t("Every day");
+    if (!days || days.length === 7) return "";
     const at = WEEKDAYS.filter((day) => days.includes(day));
     const row = at.length > 2 && WEEKDAYS.indexOf(at.at(-1)) - WEEKDAYS.indexOf(at[0]) === at.length - 1;
     return row ? t("{first} to {last}", { first: this._weekday(at[0]), last: this._weekday(at.at(-1)) }) : at.map((day) => this._weekday(day)).join(", ");
@@ -494,35 +505,35 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00Z`));
   }
 
-  /** The rule in a few words, and what it looks at. */
+  /** The rule as a sentence: "Off duty when TV plug is off and between 1 Nov and 31 Mar, every year". */
   _rule(rule) {
-    const [why, detail] = this._condition(rule);
-    if (!rule.second) return [why, detail];
-    const [also, more] = this._condition(rule.second);
-    const both = { first: why, second: rule.second.rule === "entity" ? also : lower(also) };
-    return [rule.join === "or" ? t("{first} or {second}", both) : t("{first} and {second}", both), [detail, more].filter(Boolean).join(" · ")];
+    const first = this._condition(rule);
+    const second = rule.second && this._condition(rule.second);
+    const when = !second ? first : rule.join === "or" ? t("{first} or {second}", { first, second }) : t("{first} and {second}", { first, second });
+    return t("Off duty {when}", { when });
   }
 
   _condition(rule) {
+    const entity = rule.entity && this._entityName(rule.entity);
     switch (rule.rule) {
       case "plug_off":
-        return [t("Its plug is off"), this._entityName(rule.entity)];
+        return t("when {entity} is off", { entity });
       case "plug_power":
-        return [t("Plug under {watts} W for {minutes} min", rule), this._entityName(rule.entity)];
-      case "times":
-        return [t("Between {start} and {end}", { start: this._clock(rule.start), end: this._clock(rule.end) }), this._weekdays(rule.days)];
+        return t("when {entity} draws less than {watts} W for {minutes} min", { ...rule, entity });
+      case "times": {
+        const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
+        return times.days ? t("between {start} and {end} ({days})", times) : t("between {start} and {end}", times);
+      }
       case "dates":
-        return [t("Between {start} and {end}", { start: this._monthDay(rule.start), end: this._monthDay(rule.end) }), t("Every year")];
+        return t("between {start} and {end}, every year", { start: this._monthDay(rule.start), end: this._monthDay(rule.end) });
       case "sun_down":
-        return [t("While the sun is down"), ""];
+        return t("while the sun is down");
       case "entity":
-        return [t("{entity} is {state}", { entity: this._entityName(rule.entity), state: rule.state }), ""];
+        return t("when {entity} is {state}", { entity, state: rule.state });
       case "switch":
-        return [t("When its Off Duty switch is on"), ""];
-      case "manual":
-        return [t("Only when set by hand"), ""];
+        return t("when its Off Duty switch is on");
       default:
-        return [t("Must stay on"), ""];
+        return t("only when set by hand");
     }
   }
 
@@ -572,6 +583,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="bar">
         ${this._narrow ? `<button class="menu" data-do="menu" aria-label="${t("Open the sidebar")}"><ha-icon aria-hidden="true" icon="mdi:menu"></ha-icon></button>` : ""}
         <h1>Off Duty</h1>
+        <button class="menu" data-do="add" aria-label="${t("Add a device")}"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon></button>
       </div>
       <div class="tabs" role="tablist" aria-label="Off Duty">
         ${Object.entries(TABS)
@@ -610,8 +622,8 @@ class OffDutyPanel extends HTMLElement {
     // Keep the keyboard focus where it was: an update redraws the buttons.
     const active = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
     this._main.innerHTML = this._error
-      ? `<div class="card"><div class="lead"><h2>${t("Can't show Off Duty")}</h2><p>${esc(t(this._error))}</p></div>
-         <div class="foot"><button class="btn fill" data-do="retry">${t("Try again")}</button></div></div>`
+      ? `<div class="card big"><h2>${t("Can't show Off Duty")}</h2><p>${esc(t(this._error))}</p>
+         <p>${t("It may still be starting. If this stays, look at the integrations in Settings.")}</p><button class="btn fill" data-do="retry">${t("Try again")}</button></div>`
       : !this._data
         ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
         : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
@@ -627,52 +639,43 @@ class OffDutyPanel extends HTMLElement {
 
   _overview() {
     const devices = [...this._data.devices].sort(byName);
-    const { items } = this._data.suggestions;
-    const suggestions = this._suggestions(items);
+    const suggestions = this._suggestions(this._data.suggestions.items);
     if (!devices.length) {
-      return `<div class="card"><div class="lead"><h2>${t("No devices yet")}</h2>
-        <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p></div>
-        <div class="foot"><button class="btn fill" data-do="add">${t("Add a device")}</button></div></div>${suggestions}`;
+      return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
+        <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
+        <button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
     }
-    const must = devices.filter((d) => d.rule.rule === "must_stay_on");
-    const rest = devices.filter((d) => d.rule.rule !== "must_stay_on");
+    const isMust = (d) => d.rule.rule === "must_stay_on";
+    const isWrong = (d) => (isMust(d) ? d.missing || d.off_since || d.unavailable_since : d.not_back);
+    const wrong = devices.filter(isWrong);
+    const must = devices.filter((d) => isMust(d) && !isWrong(d));
+    const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
     const off = rest.filter((d) => d.off_duty);
-    const waking = rest.filter((d) => !d.off_duty && d.unloaded && !d.not_back);
-    const lost = rest.filter((d) => d.not_back);
-    const on = rest.filter((d) => !d.off_duty && !d.unloaded && !d.not_back);
-    const missing = must.filter((d) => d.missing || d.switched_off).length;
-    const { week } = this._data;
-    const stat = (n, label, target) =>
-      `<button class="stat" data-do="jump" data-id="${target}" ${this._data && n !== 0 ? "" : "disabled"}><b>${n}</b><span>${label}</span></button>`;
-
-    return `
-      <div class="card">
-        <div class="lead">
-          <h2>${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Every device is on duty")}</h2>
-          <p>${week.cut_at ? t("Since {when}: {unloaded} unloaded, {set_up} set up again, {failed} failed.", { ...week, when: esc(this._when(week.cut_at)) }) : t("In the last 7 days: {unloaded} unloaded, {set_up} set up again, {failed} failed.", week)}</p>
-        </div>
-        <div class="stats ${items.length ? "five" : ""}">
-          ${stat(off.length, t("off duty now"), "off")}
-          ${stat(waking.length, t("waking up"), "waking")}
-          ${stat(on.length, t("on duty"), "on")}
-          ${must.length ? stat(missing ? t("{matched} of {total}", { matched: missing, total: must.length }) : must.length, missing ? t("must stay on: check") : t("must stay on"), "must") : stat(0, t("must stay on"), "must")}
-          ${items.length ? stat(items.length, tn(items.length, "suggestion", "suggestions"), "suggestions") : ""}
-        </div>
-        ${this._holidayLine()}
-        <div class="foot">${rest.length && !this._data.holiday.devices.length ? `<button class="btn" data-do="holiday">${t("Holiday mode")}</button>` : ""}<button class="btn fill" data-do="add">${t("Add a device")}</button></div>
-      </div>
-      ${this._section("lost", t("Did not come back"), t("On duty again, but still unavailable"), lost, (d) => this._lostRow(d))}
-      ${this._section("must", t("Must stay on"), t("Alerts when one of these goes missing or is switched off"), must, (d) => this._mustRow(d))}
-      ${this._section("off", t("Off duty now"), t("Shown as unavailable, not as failed"), off, (d) => this._offRow(d))}
-      ${this._section("waking", t("Waking up"), t("Set up again after the boot delay"), waking, (d) => this._wakingRow(d))}
-      ${suggestions}
-      ${this._section("on", t("On duty"), t("Loaded as normal until the rule applies"), on, (d) => this._onRow(d))}`;
+    const waking = rest.filter((d) => !d.off_duty && d.unloaded);
+    const on = rest.filter((d) => !d.off_duty && !d.unloaded);
+    const holiday = this._data.holiday.devices.length > 0;
+    const offRows = off.map((d) => this._offRow(d)).join("");
+    const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up")].filter(Boolean).join(" · ");
+    const start = devices.some((d) => !isMust(d)) && !holiday ? `<div class="foot"><button class="btn soft" data-do="holiday">${t("Holiday mode")}</button></div>` : "";
+    const left =
+      (holiday
+        ? this._fold("off", t("Off duty"), off, offRows, true)
+        : `<section class="card"><div class="lead"><h2>${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
+      this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d));
+    const wide = matchMedia("(min-width: 721px)").matches;
+    const right =
+      suggestions +
+      this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
+      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide);
+    return `${this._holidayLine()}
+      ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d))}
+      <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
   }
 
   _holidayLine() {
     const { devices, until } = this._data.holiday;
     if (!devices.length) return "";
-    return `<div class="set"><div><b>${t("Holiday mode is on")}</b><small>${until ? tn(devices.length, "{n} device off duty until {date}", "{n} devices off duty until {date}", { date: esc(this._date(until)) }) : tn(devices.length, "{n} device off duty until you end it", "{n} devices off duty until you end it")}</small></div>
+    return `<div class="banner"><span><b>${until ? t("Holiday mode until {date}", { date: esc(this._date(until)) }) : t("Holiday mode is on")}</b>${tn(devices.length, "{n} device off duty", "{n} devices off duty")}</span>
       <span class="end"><button class="btn" data-do="holiday">${t("Change")}</button><button class="btn" data-do="end-holiday">${t("End now")}</button></span></div>`;
   }
 
@@ -702,13 +705,11 @@ class OffDutyPanel extends HTMLElement {
     const sorted = [...items].sort(byName);
     const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
     const more = sorted.length > shown.length ? `<div class="foot"><button class="btn" data-do="all-suggestions">${t("Show all {n}", { n: sorted.length })}</button></div>` : "";
-    return this._section("suggestions", t("Suggestions"), t("These devices look like they need a rule"), shown, (d) => this._suggestionRow(d), more);
+    return this._section("suggestions", t("Suggestions"), shown, (d) => this._suggestionRow(d), more, sorted.length);
   }
 
   _suggestionRow(d) {
-    const [why, detail] = this._evidence(d);
-    const use = d.entity || d.kind === "times" ? t("Use this rule") : t("Choose a rule");
-    return this._row(d, why, detail, this._button("ignore", d, t("Ignore")) + this._button("edit", d, use), false);
+    return this._row(d, this._evidence(d)[0], this._button("edit", d, t("Review")));
   }
 
   /** Why a device is suggested, and what that is based on. */
@@ -740,77 +741,76 @@ class OffDutyPanel extends HTMLElement {
     return [t("Has the Off Duty label"), retrying];
   }
 
-  _section(id, title, sub, devices, row, more = "") {
+  _section(id, title, devices, row, more = "", count = devices.length) {
     if (!devices.length) return "";
-    return `<section class="card" id="${id}"><div class="head"><h2>${title}</h2><span class="sub">${sub}</span></div>${devices.map(row).join("")}${more}</section>`;
+    return `<section class="card" id="${id}"><div class="head"><h2>${title} <span class="count">${count}</span></h2></div>${devices.map(row).join("")}${more}</section>`;
   }
 
-  _row(device, why, detail, end, edit = true) {
-    return `<div class="row">
-      <div class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></div>
-      <div><b>${esc(device.name)}</b><small>${esc(this._where(device))}</small></div>
-      <div class="why"><b>${esc(why)}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(detail)}</small></div>
-      <div class="end">${end}${edit ? `<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="${t("Edit {name}", { name: esc(device.name) })}">${t("Edit")}</button>` : ""}</div>
-    </div>`;
+  /** A section that opens and closes. It stays the way somebody left it. */
+  _fold(id, title, devices, rows, open) {
+    if (!devices.length) return "";
+    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
   }
 
-  _button(what, device, label) {
-    return `<button class="btn" data-do="${what}" data-id="${esc(device.id)}" aria-label="${label}: ${esc(device.name)}">${label}</button>`;
+  _row(device, text, button = "", kind = "") {
+    return `<div class="row ${kind}"><button class="open" data-do="edit" data-id="${esc(device.id)}">
+      <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
+      <span><b>${esc(device.name)}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
+  }
+
+  _button(what, device, label, full = label) {
+    return `<button class="btn" data-do="${what}" data-id="${esc(device.id)}" aria-label="${full}: ${esc(device.name)}">${label}</button>`;
   }
 
   _offRow(d) {
-    const [why, detail] = d.by_hand ? [this._reason(d.reason), ""] : this._rule(d.rule);
-    const when = { when: d.since && this._when(d.since) };
-    const since = d.since ? (detail ? t("since {when}", when) : t("Since {when}", when)) : "";
-    const chip = d.unloaded
-      ? `<span class="chip">${t("Not loaded")}</span>`
-      : `<span class="chip warn" title="${esc(this._reason(d.note))}">${/marked only/.test(d.note) ? t("Marked only") : t("Still loaded")}</span>`;
+    const since = d.since ? t("since {when}", { when: this._when(d.since) }) : "";
     const note = d.unloaded ? "" : this._reason(d.note);
-    const text = [detail, since, note].filter(Boolean).join(" · ");
-    return this._row(d, why, text, chip + this._button("wake", d, t("Wake now")));
+    return this._row(d, [this._reason(d.reason), since, note].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
   }
 
-
   _wakingRow(d) {
-    return this._row(d, t("Back on duty"), d.setup_at ? this._countdown(d.setup_at) : "", this._button("wake-now", d, t("Set up now")));
+    return this._row(d, d.setup_at ? this._countdown(d.setup_at) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
   }
 
   _onRow(d) {
-    const [why, detail] = this._rule(d.rule);
-    const text = d.woken ? t("Woken by hand, until its rule next changes") : detail;
-    return this._row(d, why, text, this._button("set", d, t("Set off duty")));
+    const text = d.woken ? t("Woken by hand, until its rule next changes") : this._rule(d.rule);
+    return this._row(d, text, this._button("set", d, t("Set off"), t("Set off duty")));
   }
 
-  _lostRow(d) {
-    const since = d.expected_since ? t("Expected since {when}", { when: this._when(d.expected_since) }) : t("Expected back");
-    return this._row(d, since, t("Check its power and connection"), `<span class="chip bad">${t("Unavailable")}</span>`);
+  /** A device that is not as it should be, or that will raise an alert if this goes on. */
+  _wrongRow(d) {
+    if (d.not_back) {
+      return this._row(d, [t("Did not come back"), d.expected_since && t("Expected since {when}", { when: this._when(d.expected_since) })].filter(Boolean).join(" · "), "", "bad");
+    }
+    const alerted = d.missing || d.switched_off;
+    const what =
+      d.off_since && !d.missing
+        ? t("Off since {when}", { when: this._when(d.off_since) })
+        : d.unavailable_since
+          ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) })
+          : t("Unavailable");
+    const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
+    const next = alerted ? failed : t("Alerts after {minutes} min", { minutes: this._data.missing_minutes });
+    const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
+    return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), turnOn, alerted ? "bad" : "");
   }
 
   _mustRow(d) {
-    const minutes = this._data.missing_minutes;
-    if (d.missing) {
-      const since = d.unavailable_since ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) }) : t("Unavailable");
-      return this._row(d, since, t("Raised under Settings → Repairs"), `<span class="chip bad">${t("Missing")}</span>`);
-    }
-    if (d.off_since) {
-      const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
-      const text = d.switched_off ? failed || t("Raised under Settings → Repairs") : t("Alerts after {minutes} min", { minutes });
-      return this._row(d, t("Off since {when}", { when: this._when(d.off_since) }), text, `<span class="chip ${d.switched_off ? "bad" : "warn"}">${t("Switched off")}</span>`);
-    }
-    if (d.unavailable_since) {
-      return this._row(d, t("Unavailable since {when}", { when: this._when(d.unavailable_since) }), t("Alerts after {minutes} min", { minutes }), `<span class="chip warn">${t("Watching")}</span>`);
-    }
     const { entity, turn_on } = d.rule;
     const alerts = !entity
       ? N("Alerts when unavailable for {minutes} min")
       : { always: N("Alerts when unavailable or off for {minutes} min, and turns it on again"), after_outage: N("Alerts when unavailable or off for {minutes} min, and turns it on after an outage") }[turn_on] ||
         N("Alerts when unavailable or off for {minutes} min");
-    return this._row(d, entity ? t("Online and on") : t("Online"), t(alerts, { minutes }), `<span class="chip good">${t("Fine")}</span>`);
+    return this._row(d, t(alerts, { minutes: this._data.missing_minutes }));
   }
 
   _logTable() {
     if (!this._log) return `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`;
-    const head = `<div class="head"><h2>${t("What Off Duty did")}</h2><span class="sub">${t("The last 200 lines are kept")}</span></div>`;
+    const { week } = this._data;
+    const counts = week.cut_at
+      ? t("Since {when}: {unloaded} unloaded, {set_up} set up again, {failed} failed.", { ...week, when: esc(this._when(week.cut_at)) })
+      : t("In the last 7 days: {unloaded} unloaded, {set_up} set up again, {failed} failed.", week);
+    const head = `<div class="head"><h2>${t("What Off Duty did")}</h2><span class="sub">${counts}</span></div>`;
     if (!this._log.length) return `<div class="card">${head}<div class="empty">${t("Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.")}</div></div>`;
     const time = this._format({ hour: "2-digit", minute: "2-digit" });
     let last = "";
@@ -821,7 +821,11 @@ class OffDutyPanel extends HTMLElement {
       last = day;
       return `<tr class="day"><th colspan="4" scope="rowgroup">${esc(day)}</th></tr>`;
     };
-    return `<div class="card">${head}<table>
+    const filter = `<div class="filter" role="group" aria-label="${t("Log")}">${[[false, t("All")], [true, t("Problems")]]
+      .map(([only, label]) => `<button data-do="filter" data-id="${only}" aria-pressed="${only === this._problems}">${label}</button>`)
+      .join("")}</div>`;
+    if (this._problems && !this._log.some((l) => PROBLEMS.has(l.action))) return `${filter}<div class="card">${head}<div class="empty">${t("No problems.")}</div></div>`;
+    return `${filter}<div class="card">${head}<table>
       <thead><tr><th>${t("When")}</th><th>${t("Device")}</th><th>${t("Action")}</th><th>${t("Why")}</th></tr></thead>
       <tbody>${this._log
         .filter((l, i, log) => {
@@ -829,8 +833,9 @@ class OffDutyPanel extends HTMLElement {
           const next = log[i - 1];
           return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
         })
-        .map((l) => `${heading(l)}<tr><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(l.name)}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
-        .join("")}</tbody></table></div>`;
+        .filter((l) => !this._problems || PROBLEMS.has(l.action))
+        .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(l.name)}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
+        .join("")}</tbody></table><div class="foot"><span class="sub">${t("The last 200 lines are kept")}</span></div></div>`;
   }
 
   _settings() {
@@ -1143,7 +1148,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
           <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
       </div>
-      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(name)}">${t("Stop watching")}</button>` : ""}
+      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(name)}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
         <span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`);
     this._bindUntil();
@@ -1265,16 +1270,18 @@ class OffDutyPanel extends HTMLElement {
         clearInterval(this._timer);
         this._start();
         return;
-      case "jump":
-        this.shadowRoot.getElementById(id)?.scrollIntoView({
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        });
+      case "filter":
+        this._problems = id === "true";
+        this._render();
+        return;
+      case "turn-on":
+        await this._run(el, () => this._hass.callService("homeassistant", "turn_on", { entity_id: device.rule.entity }));
         return;
       case "close":
         this._dialog.close();
         return;
       case "add":
-        this._pickDevice();
+        if (this._data) this._pickDevice();
         return;
       case "edit":
         await this._edit(id);
