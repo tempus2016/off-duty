@@ -72,7 +72,8 @@
           "suggestions": "Geräte vorschlagen",
           "not_back_minutes": "Nicht zurückgekommen: Alarm nach",
           "notify": "Alarme senden an",
-          "notify_repeat": "Alarm wiederholen alle"
+          "notify_repeat": "Alarm wiederholen alle",
+          "show_reason": "Den Grund im Namen der Integration zeigen"
         },
         "data_description": {
           "boot_delay": "Wie lange gewartet wird, nachdem ein Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
@@ -80,7 +81,8 @@
           "suggestions": "Einmal am Tag den Verlauf nach Geräten durchsuchen, die eine Regel zu brauchen scheinen.",
           "not_back_minutes": "Wie lange ein Gerät nicht verfügbar bleiben darf, nachdem es zurück sein müsste. 0 schaltet diesen Alarm aus.",
           "notify": "Telefone und andere Empfänger, die diese Alarme zusätzlich zur Meldung unter Reparaturen bekommen.",
-          "notify_repeat": "0 sendet jeden Alarm einmal."
+          "notify_repeat": "0 sendet jeden Alarm einmal.",
+          "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} min",
     "hours": "{count} Stunden",
     "test_title": "Off-Duty-Test",
-    "test": "So sehen Alarme von Off Duty aus."
+    "test": "So sehen Alarme von Off Duty aus.",
+    "why_off_duty": "außer Dienst",
+    "why_plug_off": "die Steckdose ist aus",
+    "why_plug_power": "die Steckdose zieht kaum Strom",
+    "why_between": "zwischen {start} und {end}",
+    "why_sun_down": "die Sonne ist untergegangen",
+    "why_switch": "der Off-Duty-Schalter ist an",
+    "why_by_hand": "manuell gesetzt",
+    "why_holiday": "im Urlaub"
   }
 }

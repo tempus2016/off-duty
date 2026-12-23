@@ -131,12 +131,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
 
 async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> None:
     async_remove_panel(hass)
+    manager = OffDutyManager(hass, entry)
+    await manager.async_restore_names()
     for entry_id in list(unloaded_entries(hass)):
         target = hass.config_entries.async_get_entry(entry_id)
         if target is not None and target.disabled_by is None and target.state is ConfigEntryState.NOT_LOADED:
             await hass.config_entries.async_setup(entry_id)
     unloaded_entries(hass).clear()
-    await OffDutyManager(hass, entry).async_remove_store()
+    await manager.async_remove_store()
 
 
 def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager: OffDutyManager) -> None:

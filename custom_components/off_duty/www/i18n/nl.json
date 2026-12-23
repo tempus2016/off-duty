@@ -340,5 +340,8 @@
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "De regel wordt verwijderd. Het apparaat en de entiteiten blijven in Home Assistant.",
   "Lost the connection to Home Assistant. Try again when it is back.": "De verbinding met Home Assistant is weg. Probeer het opnieuw als die er weer is.",
   "Include all devices of this integration": "Alle apparaten van deze integratie meenemen",
-  "Devices without a rule of their own follow this one: {names}": "Apparaten zonder eigen regel volgen deze: {names}"
+  "Devices without a rule of their own follow this one: {names}": "Apparaten zonder eigen regel volgen deze: {names}",
+  "Show the reason in the integration's name": "De reden in de naam van de integratie tonen",
+  "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug.",
+  "While a device is off duty": "Terwijl een apparaat in rust is"
 }

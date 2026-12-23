@@ -23,6 +23,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_RULE,
+    CONF_SHOW_REASON,
     CONF_START,
     CONF_STATE,
     CONF_SUGGESTIONS,
@@ -241,6 +242,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_NOTIFY] = user_input[CONF_NOTIFY]
             options[CONF_NOTIFY_REPEAT] = float(user_input[CONF_NOTIFY_REPEAT])
             options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
+            options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
             return self.async_create_entry(data=options)
         current = self.config_entry.options
         places = [selector.SelectOptionDict(value=t["id"], label=t["name"]) for t in targets(self.hass)]
@@ -268,6 +270,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                     selector.NumberSelectorConfig(min=0, max=168, step=1, unit_of_measurement="h", mode="box")
                 ),
                 vol.Required(CONF_SUGGESTIONS, default=current.get(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_SHOW_REASON, default=current.get(CONF_SHOW_REASON, False)
+                ): selector.BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="defaults", data_schema=schema)

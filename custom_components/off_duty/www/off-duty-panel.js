@@ -940,7 +940,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _settings() {
-    const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, suggestions } = this._data;
+    const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, show_reason, suggestions } = this._data;
     const known = new Set(notify_targets.map((place) => place.id));
     const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: t("{name} (not found)", { name: id }) }))];
     const card = (title, rows) => `<section class="card"><div class="head"><h2>${title}</h2></div>${rows}</section>`;
@@ -950,6 +950,8 @@ class OffDutyPanel extends HTMLElement {
     return `<form class="settings">
       ${card(t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
         number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
+      ${card(t("While a device is off duty"), `<label class="set" for="reason"><span><b>${t("Show the reason in the integration's name")}</b><small>${t("While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.")}</small></span>
+        <input id="reason" name="show_reason" type="checkbox" ${show_reason ? "checked" : ""}></label>`)}
       ${card(t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`))}
       ${card(t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
         ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
@@ -973,6 +975,7 @@ class OffDutyPanel extends HTMLElement {
       notify: this._notifyChosen(),
       notify_repeat: number("notify_repeat"),
       suggestions: form.suggestions.checked,
+      show_reason: form.show_reason.checked,
     };
   }
 

@@ -72,7 +72,8 @@
           "suggestions": "建议设备",
           "not_back_minutes": "没有恢复：多久后提醒",
           "notify": "提醒发送至",
-          "notify_repeat": "重复提醒间隔"
+          "notify_repeat": "重复提醒间隔",
+          "show_reason": "在集成名称中显示原因"
         },
         "data_description": {
           "boot_delay": "设备应恢复后，等待多久再设置其集成。",
@@ -80,7 +81,8 @@
           "suggestions": "每天一次，在历史中查找似乎需要规则的设备。",
           "not_back_minutes": "设备应恢复后，可以保持不可用多久。0 表示关闭此提醒。",
           "notify": "除“修复”中的问题外，接收这些提醒的手机和其他通知方式。",
-          "notify_repeat": "0 表示每条提醒只发送一次。"
+          "notify_repeat": "0 表示每条提醒只发送一次。",
+          "show_reason": "集成被卸载期间，原因会显示在 Home Assistant 设置中其名称之后。重新加载之前会恢复原来的名称。"
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} 分钟",
     "hours": "{count} 小时",
     "test_title": "Off Duty 测试",
-    "test": "Off Duty 的提醒看起来就是这样。"
+    "test": "Off Duty 的提醒看起来就是这样。",
+    "why_off_duty": "休息中",
+    "why_plug_off": "插座已关闭",
+    "why_plug_power": "插座功率很低",
+    "why_between": "{start} 至 {end} 之间",
+    "why_sun_down": "太阳已落山",
+    "why_switch": "Off Duty 开关已打开",
+    "why_by_hand": "手动设置",
+    "why_holiday": "度假中"
   }
 }

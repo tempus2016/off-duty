@@ -72,7 +72,8 @@
           "suggestions": "Sugeruj urządzenia",
           "not_back_minutes": "Nie wróciło: alert po",
           "notify": "Wysyłaj alerty do",
-          "notify_repeat": "Powtarzaj alert co"
+          "notify_repeat": "Powtarzaj alert co",
+          "show_reason": "Pokazuj powód w nazwie integracji"
         },
         "data_description": {
           "boot_delay": "Ile czekać od chwili, gdy urządzenie powinno wrócić, do skonfigurowania jego integracji.",
@@ -80,7 +81,8 @@
           "suggestions": "Raz dziennie szukaj w historii urządzeń, które chyba potrzebują reguły.",
           "not_back_minutes": "Jak długo urządzenie może pozostać niedostępne po spodziewanym powrocie. 0 wyłącza ten alert.",
           "notify": "Telefony i inni odbiorcy, którzy dostają te alerty oprócz zgłoszenia w Problemach.",
-          "notify_repeat": "0 wysyła każdy alert raz."
+          "notify_repeat": "0 wysyła każdy alert raz.",
+          "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} min",
     "hours": "{count} godz.",
     "test_title": "Test Off Duty",
-    "test": "Tak będą wyglądać alerty z Off Duty."
+    "test": "Tak będą wyglądać alerty z Off Duty.",
+    "why_off_duty": "w spoczynku",
+    "why_plug_off": "gniazdko jest wyłączone",
+    "why_plug_power": "gniazdko pobiera bardzo mało prądu",
+    "why_between": "między {start} a {end}",
+    "why_sun_down": "słońce jest za horyzontem",
+    "why_switch": "przełącznik Off Duty jest włączony",
+    "why_by_hand": "ustawione ręcznie",
+    "why_holiday": "na urlopie"
   }
 }

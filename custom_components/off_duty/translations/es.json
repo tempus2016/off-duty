@@ -72,7 +72,8 @@
           "suggestions": "Sugerir dispositivos",
           "not_back_minutes": "No ha vuelto: avisar tras",
           "notify": "Enviar alertas a",
-          "notify_repeat": "Repetir una alerta cada"
+          "notify_repeat": "Repetir una alerta cada",
+          "show_reason": "Mostrar el motivo en el nombre de la integración"
         },
         "data_description": {
           "boot_delay": "Cuánto esperar desde que un dispositivo debería haber vuelto hasta configurar su integración.",
@@ -80,7 +81,8 @@
           "suggestions": "Una vez al día, buscar en el historial dispositivos que parecen necesitar una regla.",
           "not_back_minutes": "Cuánto tiempo puede seguir sin estar disponible un dispositivo después de cuando debía volver. 0 desactiva esta alerta.",
           "notify": "Teléfonos y otros destinatarios que reciben estas alertas, además del aviso en Reparaciones.",
-          "notify_repeat": "0 envía cada alerta una vez."
+          "notify_repeat": "0 envía cada alerta una vez.",
+          "show_reason": "Mientras una integración está descargada, el motivo aparece detrás de su nombre en los ajustes de Home Assistant. Recupera su propio nombre antes de volver a cargarse."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} min",
     "hours": "{count} horas",
     "test_title": "Prueba de Off Duty",
-    "test": "Así se verán las alertas de Off Duty."
+    "test": "Así se verán las alertas de Off Duty.",
+    "why_off_duty": "en descanso",
+    "why_plug_off": "su enchufe está apagado",
+    "why_plug_power": "su enchufe consume muy poco",
+    "why_between": "entre {start} y {end}",
+    "why_sun_down": "el sol está puesto",
+    "why_switch": "su interruptor de Off Duty está encendido",
+    "why_by_hand": "puesto a mano",
+    "why_holiday": "de vacaciones"
   }
 }

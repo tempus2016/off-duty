@@ -72,7 +72,8 @@
           "suggestions": "Apparaten voorstellen",
           "not_back_minutes": "Niet teruggekomen: melding na",
           "notify": "Meldingen sturen naar",
-          "notify_repeat": "Melding herhalen elke"
+          "notify_repeat": "Melding herhalen elke",
+          "show_reason": "De reden in de naam van de integratie tonen"
         },
         "data_description": {
           "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat een apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
@@ -80,7 +81,8 @@
           "suggestions": "Eén keer per dag in de geschiedenis zoeken naar apparaten die een regel nodig lijken te hebben.",
           "not_back_minutes": "Hoelang een apparaat niet beschikbaar mag blijven nadat het terug had moeten zijn. 0 zet deze melding uit.",
           "notify": "Telefoons en andere ontvangers die deze meldingen krijgen, naast de melding onder Reparaties.",
-          "notify_repeat": "0 stuurt elke melding één keer."
+          "notify_repeat": "0 stuurt elke melding één keer.",
+          "show_reason": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} min",
     "hours": "{count} uur",
     "test_title": "Off Duty-test",
-    "test": "Zo zien meldingen van Off Duty eruit."
+    "test": "Zo zien meldingen van Off Duty eruit.",
+    "why_off_duty": "in rust",
+    "why_plug_off": "de stekker is uit",
+    "why_plug_power": "de stekker verbruikt bijna niets",
+    "why_between": "tussen {start} en {end}",
+    "why_sun_down": "de zon is onder",
+    "why_switch": "de Off Duty-schakelaar staat aan",
+    "why_by_hand": "handmatig ingesteld",
+    "why_holiday": "op vakantie"
   }
 }

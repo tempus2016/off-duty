@@ -172,8 +172,9 @@ off in the panel's settings.
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,
-  and bringing back ignored devices), and the integrations that are never unloaded. *Save* appears as soon
-  as something changed.
+  and bringing back ignored devices), and the integrations that are never unloaded. One setting, off by
+  default, shows why an integration is not loaded in its name under *Devices & services*, for example
+  *Living room TV (off duty: its plug is off)*. *Save* appears as soon as something changed.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">

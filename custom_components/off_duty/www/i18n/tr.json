@@ -328,5 +328,8 @@
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "Kuralı silinir. Cihaz ve varlıkları Home Assistant’ta kalır.",
   "Lost the connection to Home Assistant. Try again when it is back.": "Home Assistant bağlantısı koptu. Bağlantı geri gelince yeniden deneyin.",
   "Include all devices of this integration": "Bu entegrasyonun tüm cihazlarını dahil et",
-  "Devices without a rule of their own follow this one: {names}": "Kendi kuralı olmayan cihazlar bunu izler: {names}"
+  "Devices without a rule of their own follow this one: {names}": "Kendi kuralı olmayan cihazlar bunu izler: {names}",
+  "Show the reason in the integration's name": "Nedeni entegrasyonun adında göster",
+  "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
+  "While a device is off duty": "Bir cihaz dinlenmedeyken"
 }

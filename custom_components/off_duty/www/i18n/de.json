@@ -340,5 +340,8 @@
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "Die Regel wird gelöscht. Das Gerät und seine Entitäten bleiben in Home Assistant.",
   "Lost the connection to Home Assistant. Try again when it is back.": "Die Verbindung zu Home Assistant ist unterbrochen. Versuche es noch einmal, wenn sie wieder da ist.",
   "Include all devices of this integration": "Alle Geräte dieser Integration einbeziehen",
-  "Devices without a rule of their own follow this one: {names}": "Geräte ohne eigene Regel folgen dieser: {names}"
+  "Devices without a rule of their own follow this one: {names}": "Geräte ohne eigene Regel folgen dieser: {names}",
+  "Show the reason in the integration's name": "Den Grund im Namen der Integration zeigen",
+  "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück.",
+  "While a device is off duty": "Während ein Gerät außer Dienst ist"
 }
