@@ -394,6 +394,40 @@ async def test_device_that_is_mostly_offline_is_suggested(hass: HomeAssistant, h
     assert (item["kind"], item["percent"], item["days"], item["retrying"]) == ("offline", 100, 7, False)
 
 
+@pytest.mark.parametrize(("purged", "days"), [(False, 7), (True, 6)])
+async def test_a_restart_does_not_shorten_an_outage(
+    hass: HomeAssistant, house: House, recorder: Recorder, purged: bool, days: int
+) -> None:
+    """The recorder keeps 7 days here, and the first state in them was written by a restart."""
+    await add_fake_entry(hass, ["printer"])
+    sensor = house.entity("printer")
+    await house.set(sensor, "unavailable", HOUR)
+    hass.states.async_remove(sensor)
+    await house.set(sensor, "unavailable", 48 * HOUR)
+    house.freezer.tick(6 * 24 * HOUR)
+    recorder.keep_days = 7
+    if purged:
+        await hass.services.async_call("recorder", "purge", {"keep_days": 7}, blocking=True)
+        await async_wait_recording_done(hass)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    [item] = od.runtime_data.scanner.snapshot()["items"]
+    assert (item["kind"], item["percent"], item["days"]) == ("offline", 100, days)
+
+
+async def test_a_device_that_was_there_before_the_window_is_not_offline_all_of_it(
+    hass: HomeAssistant, house: House, recorder: Recorder
+) -> None:
+    await add_fake_entry(hass, ["printer"])
+    await house.set(house.entity("printer"), "unavailable", 48 * HOUR)
+    house.freezer.tick(5 * 24 * HOUR)
+    recorder.keep_days = 6
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    [item] = od.runtime_data.scanner.snapshot()["items"]
+    assert (item["percent"], item["days"]) == (83, 6)
+
+
 async def test_offline_device_stays_suggested_after_a_restart(hass: HomeAssistant, house: House) -> None:
     """A restart writes every state again, so the outage then looks new."""
     await add_fake_entry(hass, ["printer"])
