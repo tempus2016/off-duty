@@ -99,6 +99,29 @@ async def test_times_and_days(hass: HomeAssistant) -> None:
     assert entry.options["devices"][dev] == {"rule": "times", "start": "22:30", "end": "06:00", "days": ["mon", "tue"]}
 
 
+async def test_on_duty_hours(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["desk"])
+    entry = await add_off_duty(hass, {})
+    dev = device_id(hass, "desk")
+    configure = hass.config_entries.options.async_configure
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = result["flow_id"]
+    await configure(flow, {"next_step_id": "add_device"})
+    await configure(flow, {"device": dev, "rule": "times"})
+    week = ["mon", "tue", "wed", "thu", "fri"]
+    hours = {"on_duty": True, "start_time": "08:00:00", "end_time": "17:00:00", "days": week}
+    result = await configure(flow, hours)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["devices"][dev] == {
+        "rule": "times",
+        "start": "08:00",
+        "end": "17:00",
+        "days": week,
+        "on_duty": True,
+    }
+
+
 async def test_remove_device(hass: HomeAssistant) -> None:
     install_fake(hass)
     await add_fake_entry(hass, ["lounge_tv"])

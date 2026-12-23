@@ -43,6 +43,7 @@
           "start_time": "Od",
           "end_time": "Do",
           "days": "W dni",
+          "on_duty": "To są godziny, w których jest w użyciu",
           "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Urządzenie, które ciągle się wyłącza, jest włączane najwyżej 3 razy na godzinę.",
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
           "days": "Dni, w których okres się zaczyna.",
+          "on_duty": "Wyłączone: w spoczynku między dwiema godzinami. Włączone: w użyciu między nimi w wybrane dni, a w spoczynku w każdym innym czasie tygodnia.",
           "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "gniazdko jest wyłączone",
     "why_plug_power": "gniazdko pobiera bardzo mało prądu",
     "why_between": "między {start} a {end}",
+    "why_outside": "poza {start} – {end}",
     "why_sun_down": "słońce jest za horyzontem",
     "why_switch": "przełącznik Off Duty jest włączony",
     "why_by_hand": "ustawione ręcznie",

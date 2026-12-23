@@ -350,5 +350,15 @@
   "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Sie bekommen dieselbe Bedingung, mit derselben Steckdose oder Entität. Die Startverzögerung und „Alle Geräte dieser Integration einbeziehen“ werden nicht übernommen.",
   "Stored data updated": "Gespeicherte Daten aktualisiert",
   "From version {old} to {new} · {count} rules kept, a copy of the old file is saved": "Von Version {old} auf {new} · Regeln behalten: {count}, eine Kopie der alten Datei ist gespeichert",
-  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Regeln und Einstellungen von Version {old} auf {new} · Regeln behalten: {count}, eine Kopie der alten ist gespeichert"
+  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Regeln und Einstellungen von Version {old} auf {new} · Regeln behalten: {count}, eine Kopie der alten ist gespeichert",
+  "Outside {start} to {end}": "Außerhalb von {start} bis {end}",
+  "outside {start} to {end}": "außerhalb von {start} bis {end}",
+  "outside {start} to {end} ({days})": "außerhalb von {start} bis {end} ({days})",
+  "On duty {days} from {start} to {end}": "Im Dienst: {days}, von {start} bis {end}",
+  "On duty every day from {start} to {end}": "Im Dienst: jeden Tag von {start} bis {end}",
+  "What the times mean": "Was die Zeiten bedeuten",
+  "Off duty between": "Außer Dienst zwischen",
+  "On duty between": "Im Dienst zwischen",
+  "The days are the ones it starts on. At every other time the device is unloaded, even if it is on.": "Gemeint sind die Tage, an denen der Zeitraum beginnt. Zu jeder anderen Zeit wird das Gerät entladen, auch wenn es an ist.",
+  "Off duty the rest: {hours} of the 168 hours in a week.": "Sonst außer Dienst: {hours} der 168 Stunden einer Woche."
 }

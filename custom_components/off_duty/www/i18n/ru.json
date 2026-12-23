@@ -377,5 +377,15 @@
   "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Они получат то же условие, с той же розеткой или объектом. Задержка запуска и «Включить все устройства этой интеграции» не копируются.",
   "Stored data updated": "Сохранённые данные обновлены",
   "From version {old} to {new} · {count} rules kept, a copy of the old file is saved": "С версии {old} на {new} · сохранено правил: {count}, копия старого файла сохранена",
-  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Правила и настройки с версии {old} на {new} · сохранено правил: {count}, копия старых сохранена"
+  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Правила и настройки с версии {old} на {new} · сохранено правил: {count}, копия старых сохранена",
+  "Outside {start} to {end}": "Вне {start} – {end}",
+  "outside {start} to {end}": "вне {start} – {end}",
+  "outside {start} to {end} ({days})": "вне {start} – {end} ({days})",
+  "On duty {days} from {start} to {end}": "В работе: {days}, с {start} до {end}",
+  "On duty every day from {start} to {end}": "В работе: каждый день с {start} до {end}",
+  "What the times mean": "Что означает это время",
+  "Off duty between": "В покое между",
+  "On duty between": "В работе между",
+  "The days are the ones it starts on. At every other time the device is unloaded, even if it is on.": "Это дни, в которые период начинается. В любое другое время устройство будет выгружено, даже если оно включено.",
+  "Off duty the rest: {hours} of the 168 hours in a week.": "В покое остальное время: {hours} из 168 часов недели."
 }

@@ -43,6 +43,7 @@
           "start_time": "De",
           "end_time": "Até",
           "days": "Em",
+          "on_duty": "Estes são os horários em serviço",
           "whole_integration": "Incluir todos os dispositivos desta integração"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
           "days": "Os dias em que o período começa.",
+          "on_duty": "Desativado: em repouso entre os dois horários. Ativado: em serviço entre eles nos dias escolhidos, e em repouso em qualquer outro momento da semana.",
           "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "a tomada está desligada",
     "why_plug_power": "a tomada consome muito pouco",
     "why_between": "entre {start} e {end}",
+    "why_outside": "fora de {start} a {end}",
     "why_sun_down": "o sol está abaixo do horizonte",
     "why_switch": "o interruptor do Off Duty está ligado",
     "why_by_hand": "definido manualmente",

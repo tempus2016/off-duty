@@ -43,6 +43,7 @@
           "start_time": "De",
           "end_time": "À",
           "days": "Le",
+          "on_duty": "Ce sont ses heures de service",
           "whole_integration": "Inclure tous les appareils de cette intégration"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Un appareil qui s’éteint sans cesse est rallumé au plus 3 fois par heure.",
           "end_time": "Une heure antérieure au début tombe le lendemain.",
           "days": "Les jours où la période commence.",
+          "on_duty": "Désactivé : au repos entre les deux heures. Activé : en service entre elles les jours choisis, et au repos à tout autre moment de la semaine.",
           "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "sa prise est éteinte",
     "why_plug_power": "sa prise consomme très peu",
     "why_between": "entre {start} et {end}",
+    "why_outside": "en dehors de {start} à {end}",
     "why_sun_down": "le soleil est couché",
     "why_switch": "son interrupteur Off Duty est activé",
     "why_by_hand": "réglé à la main",

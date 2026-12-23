@@ -81,6 +81,71 @@ def test_rule_reasons() -> None:
     assert rule_says_off({"rule": "must_stay_on"}, entity_state=None, **common)[0] is False
 
 
+OFFICE = {
+    "rule": "times",
+    "start": "08:00",
+    "end": "17:00",
+    "days": ["mon", "tue", "wed", "thu", "fri"],
+    "on_duty": True,
+}
+NIGHT_SHIFT = {"rule": "times", "start": "22:00", "end": "06:00", "days": ["fri"], "on_duty": True}
+
+
+@pytest.mark.parametrize(
+    ("rule", "at", "off"),
+    [
+        # 5 June 2026 is a Friday.
+        (OFFICE, "2026-06-05T07:59", True),
+        (OFFICE, "2026-06-05T08:00", False),
+        (OFFICE, "2026-06-05T16:59", False),
+        (OFFICE, "2026-06-05T17:00", True),
+        # The whole of a day that is not chosen is off duty.
+        (OFFICE, "2026-06-06T12:00", True),
+        (OFFICE, "2026-06-07T23:59", True),
+        (OFFICE, "2026-06-08T08:00", False),
+        # Hours that run past midnight belong to the day they start on.
+        (NIGHT_SHIFT, "2026-06-05T21:59", True),
+        (NIGHT_SHIFT, "2026-06-05T22:00", False),
+        (NIGHT_SHIFT, "2026-06-06T05:59", False),
+        (NIGHT_SHIFT, "2026-06-06T06:00", True),
+        (NIGHT_SHIFT, "2026-06-05T05:00", True),
+        (NIGHT_SHIFT, "2026-06-06T23:00", True),
+        # Every day, and equal times: on duty all week, so never off duty.
+        ({"rule": "times", "start": "08:00", "end": "17:00", "on_duty": True}, "2026-06-06T12:00", False),
+        ({"rule": "times", "start": "08:00", "end": "17:00", "on_duty": True}, "2026-06-06T18:00", True),
+        ({"rule": "times", "start": "06:00", "end": "06:00", "on_duty": True}, "2026-06-06T05:59", False),
+        # Without the key, or with it off, the times are the off duty ones as before.
+        ({"rule": "times", "start": "08:00", "end": "17:00", "on_duty": False}, "2026-06-06T12:00", True),
+        ({"rule": "times", "start": "08:00", "end": "17:00"}, "2026-06-06T18:00", False),
+    ],
+)
+def test_on_duty_hours(rule: dict, at: str, off: bool) -> None:
+    local = datetime.fromisoformat(at)
+    verdict = rule_says_off(
+        rule, entity_state=None, sun_state=None, switch_on=False, local=local, now=local, track=PowerTrack()
+    )
+    reason = f"{'Outside' if rule.get('on_duty') else 'Between'} {rule['start']} {'to' if rule.get('on_duty') else 'and'} {rule['end']}"
+    assert verdict == ((True, reason) if off else (False, ""))
+
+
+def test_on_duty_hours_as_a_second_condition() -> None:
+    rule = {"rule": "plug_off", "entity": "switch.p", "join": "and", "second": OFFICE}
+    saturday = datetime.fromisoformat("2026-06-06T12:00")
+    answers = [
+        rule_says_off(
+            condition,
+            entity_state="off",
+            sun_state=None,
+            switch_on=False,
+            local=saturday,
+            now=saturday,
+            track=PowerTrack(),
+        )
+        for condition in conditions(rule)
+    ]
+    assert combine(rule, answers) == (True, "Its plug is off (switch.p) and outside 08:00 to 17:00")
+
+
 def test_seen_and_unavailable() -> None:
     assert all_unavailable(["unavailable", None])
     assert not all_unavailable(["unavailable", "unknown"])

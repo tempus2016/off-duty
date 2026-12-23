@@ -43,6 +43,7 @@
           "start_time": "De",
           "end_time": "A",
           "days": "El",
+          "on_duty": "Estas son sus horas de servicio",
           "whole_integration": "Incluir todos los dispositivos de esta integración"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Un dispositivo que se apaga una y otra vez se enciende como máximo 3 veces por hora.",
           "end_time": "Una hora anterior al inicio cae en el día siguiente.",
           "days": "Los días en los que empieza el periodo.",
+          "on_duty": "Desactivado: en descanso entre las dos horas. Activado: en servicio entre ellas los días elegidos, y en descanso en cualquier otro momento de la semana.",
           "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "su enchufe está apagado",
     "why_plug_power": "su enchufe consume muy poco",
     "why_between": "entre {start} y {end}",
+    "why_outside": "fuera de {start} a {end}",
     "why_sun_down": "el sol está puesto",
     "why_switch": "su interruptor de Off Duty está encendido",
     "why_by_hand": "puesto a mano",

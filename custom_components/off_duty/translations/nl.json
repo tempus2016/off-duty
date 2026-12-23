@@ -43,6 +43,7 @@
           "start_time": "Van",
           "end_time": "Tot",
           "days": "Op",
+          "on_duty": "Dit zijn de uren waarop het in dienst is",
           "whole_integration": "Alle apparaten van deze integratie meenemen"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
+          "on_duty": "Uit: in rust tussen de twee tijden. Aan: in dienst tussen de twee tijden op de gekozen dagen, en in rust op elk ander moment van de week.",
           "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "de stekker is uit",
     "why_plug_power": "de stekker verbruikt bijna niets",
     "why_between": "tussen {start} en {end}",
+    "why_outside": "buiten {start} tot {end}",
     "why_sun_down": "de zon is onder",
     "why_switch": "de Off Duty-schakelaar staat aan",
     "why_by_hand": "handmatig ingesteld",

@@ -17,6 +17,7 @@ from .alerts import message_text
 from .const import (
     CONF_END,
     CONF_ENTITY,
+    CONF_ON_DUTY,
     CONF_RULE,
     CONF_START,
     CONF_STATE,
@@ -51,7 +52,8 @@ async def why(hass: HomeAssistant, conditions: list[dict[str, Any]], override: d
             texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {condition[CONF_STATE]}")
         elif kind in _TEXTS:
             values = {"start": condition.get(CONF_START, ""), "end": condition.get(CONF_END, "")}
-            texts.append(await message_text(hass, _TEXTS[kind], **values))
+            on_duty_hours = kind == RULE_TIMES and condition.get(CONF_ON_DUTY)
+            texts.append(await message_text(hass, "why_outside" if on_duty_hours else _TEXTS[kind], **values))
     return ", ".join(texts)
 
 

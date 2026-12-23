@@ -43,6 +43,7 @@
           "start_time": "Da",
           "end_time": "A",
           "days": "Di",
+          "on_duty": "Questi sono i suoi orari di servizio",
           "whole_integration": "Includi tutti i dispositivi di questa integrazione"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
+          "on_duty": "Disattivato: a riposo tra i due orari. Attivato: in servizio tra i due orari nei giorni scelti, e a riposo in ogni altro momento della settimana.",
           "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "la sua presa è spenta",
     "why_plug_power": "la sua presa assorbe pochissimo",
     "why_between": "tra {start} e {end}",
+    "why_outside": "fuori da {start} – {end}",
     "why_sun_down": "il sole è tramontato",
     "why_switch": "il suo interruttore Off Duty è acceso",
     "why_by_hand": "impostato a mano",
