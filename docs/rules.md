@@ -12,6 +12,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
+| [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
 | [I decide, by hand or with an automation](#i-decide-by-hand-or-with-an-automation) | Speakers you pack away |
 | [Must stay on](must-stay-on.md) | A freezer. This one is never off duty |
 
@@ -139,6 +140,34 @@ A person needs a **device tracker**, such as the Home Assistant app on a phone. 
 ### When the person is gone
 
 If you delete the person, or remove their last device tracker, the rule cannot work. The device then goes **back on duty** and stays there. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another person, or another rule. With a second condition joined by **or**, that condition still works on its own.
+
+## During events of a calendar
+
+Off duty from the start to the end of each event of a calendar you choose. Good for a shift rota, or for a holiday let with a calendar of the days nobody stays there. Any calendar of Home Assistant works: *Local Calendar*, Google Calendar, CalDAV and others.
+
+- **All-day events** count from midnight to midnight, in the time zone of Home Assistant.
+- An event that runs past midnight, such as a night shift from 19:00 to 07:00, is one period.
+- When the last event ends, the integration is set up again after the device's boot delay.
+- The log and the sensor say *During an event of Shift rota*.
+- The editor shows the next event under the sentence at the top, or until when the event of this moment lasts. It looks 30 days ahead.
+
+### Only events with a word
+
+Tick **Only events with the word** and enter a word, for example `nights`. Only events that have it in their name count, and capitals do not matter: *Nights*, *Late nights* and *NIGHTS ward 3* all do. Other events in the same calendar are ignored, also when they overlap one that counts.
+
+For this, Off Duty reads the events of the next day from the calendar: every 5 minutes, and at once when the calendar changes what it shows. So an event you add or move is known within 5 minutes. The start and end of an event that is known are followed to within 15 seconds.
+
+Some calendars fetch their events from the internet only now and then, Google Calendar every 15 minutes for example. A change you make there reaches Home Assistant first, and Off Duty after that.
+
+### When the calendar cannot be read
+
+- While the calendar is *Unavailable* or *Unknown*, **the last answer stands**. A device that was off duty stays off duty.
+- With a word: if the events cannot be read, the ones Off Duty read before still count, for up to a day. After that the last answer stands until the calendar answers again.
+- A calendar that comes from the integration Off Duty would unload cannot be used: once unloaded, it could never say that the event is over. Off Duty refuses to save such a rule.
+
+### When the calendar is gone
+
+If you delete or disable the calendar, the rule cannot work. The device then goes **back on duty** and stays there. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another calendar, or another rule. With a second condition joined by **or**, that condition still works on its own.
 
 ## I decide, by hand or with an automation
 

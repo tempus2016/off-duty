@@ -47,6 +47,7 @@ You choose [a rule](rules.md) for each device:
 - the sun is down
 - another entity has a certain state, such as guest mode
 - somebody is away, or nobody is home
+- a calendar has an event, such as a shift rota
 - you say so, by hand or from an automation
 
 Not sure which devices need one? Off Duty looks through your history and [suggests them](suggestions.md), with a rule that fits.

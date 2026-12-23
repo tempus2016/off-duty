@@ -48,6 +48,9 @@ MAX_SUN_BELOW: Final = 60
 CONF_FOLLOWED: Final = "device"
 # For the away rule: the person to wait for. Without the key: everybody, so nobody is home.
 CONF_PERSON: Final = "person"
+# For the calendar rule: only events whose name has this word in it. Without the key: every event.
+CONF_WORD: Final = "word"
+MAX_WORD_LENGTH: Final = 100
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
@@ -79,6 +82,7 @@ RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
 RULE_FOLLOWS: Final = "follows"
 RULE_AWAY: Final = "away"
+RULE_CALENDAR: Final = "calendar"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
@@ -92,6 +96,7 @@ RULES: Final = [
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_AWAY,
+    RULE_CALENDAR,
     RULE_SWITCH,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -108,6 +113,10 @@ AWAY_GONE: Final = "away_gone"
 AWAY_UNTRACKED: Final = "away_untracked"
 AWAY_NOBODY: Final = "away_nobody"
 AWAY_OWN_TRACKER: Final = "away_own_tracker"
+
+# Why a calendar rule cannot work: its calendar is not in Home Assistant any more. The device stays on duty.
+CALENDAR_GONE: Final = "calendar_gone"
+CALENDAR_DOMAIN: Final = "calendar"
 
 DEFAULT_BOOT_DELAY: Final = 60  # seconds
 DEFAULT_MISSING_MINUTES: Final = 5

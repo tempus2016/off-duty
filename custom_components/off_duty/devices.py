@@ -11,6 +11,7 @@ from .const import (
     AWAY_NOBODY,
     AWAY_OWN_TRACKER,
     AWAY_UNTRACKED,
+    CALENDAR_GONE,
     CONF_PERSON,
     DOMAIN,
     FOLLOW_GONE,
@@ -58,6 +59,24 @@ def refused_follow(hass: HomeAssistant, rules: dict[str, dict], device_id: str, 
     if problem is None and dr.async_get(hass).async_get(target) is None:
         return FOLLOW_GONE
     return problem
+
+
+def calendar_gone(hass: HomeAssistant, entity_id: str | None) -> bool:
+    """True when the calendar of a rule is not in Home Assistant: removed, disabled, or never there.
+
+    One that only has no state yet, because its integration is still being set up, is not gone.
+    """
+    if not entity_id or hass.states.get(entity_id) is not None:
+        return False
+    entity = er.async_get(hass).async_get(entity_id)
+    return entity is None or entity.disabled_by is not None
+
+
+def refused_calendar(hass: HomeAssistant, device_id: str, entity_id: str) -> str | None:
+    """Why a calendar rule for this device cannot use this calendar, as an error key, or None."""
+    if refused := refused_entity(hass, device_id, entity_id):
+        return refused
+    return CALENDAR_GONE if calendar_gone(hass, entity_id) else None
 
 
 def _trackers(person: State) -> list[str]:

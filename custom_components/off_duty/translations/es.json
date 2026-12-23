@@ -41,6 +41,7 @@
           "state": "Está en",
           "device": "Dispositivo al que sigue",
           "person": "Quién está fuera",
+          "word": "Solo eventos con la palabra",
           "turn_on": "Si está apagado",
           "start_time": "De",
           "end_time": "A",
@@ -59,6 +60,7 @@
           "state": "El estado que significa en descanso, por ejemplo off o not_home.",
           "device": "Un dispositivo que Off Duty vigila. Este está en descanso siempre que aquel lo esté, y vuelve con él, tras su propia espera de arranque.",
           "person": "Déjalo vacío para todos: en descanso mientras no hay nadie en casa. Estar fuera menos minutos que este número no cuenta.",
+          "word": "Para la regla de calendario. Déjalo vacío para todos los eventos. Con una palabra, solo cuentan los eventos que la tienen en su nombre, con o sin mayúsculas.",
           "turn_on": "Un dispositivo que se apaga una y otra vez se enciende como máximo 3 veces por hora.",
           "end_time": "Una hora anterior al inicio cae en el día siguiente.",
           "days": "Los días en los que empieza el periodo.",
@@ -113,7 +115,8 @@
       "away_gone": "Esta persona ya no está en Home Assistant.",
       "away_untracked": "Home Assistant no puede saber dónde está esta persona: no tiene ningún rastreador de dispositivo.",
       "away_nobody": "Home Assistant no puede saber dónde está nadie: ninguna persona tiene un rastreador de dispositivo.",
-      "away_own_tracker": "La integración que Off Duty descargaría dice dónde está esta persona, así que no se vería a nadie volver a casa."
+      "away_own_tracker": "La integración que Off Duty descargaría dice dónde está esta persona, así que no se vería a nadie volver a casa.",
+      "calendar_gone": "Este calendario no está en Home Assistant."
     }
   },
   "selector": {
@@ -127,6 +130,7 @@
         "entity": "Cuando otra entidad tiene un estado determinado",
         "follows": "Cuando otro dispositivo está en descanso",
         "away": "Mientras alguien está fuera",
+        "calendar": "Durante los eventos de un calendario",
         "switch": "Cuando un interruptor creado por Off Duty está encendido",
         "manual": "A mano (la acción off_duty.set)",
         "must_stay_on": "Debe seguir encendido: avisar cuando falte"
@@ -299,6 +303,7 @@
     "why_follows": "sigue a {device}",
     "why_away": "{person} está fuera",
     "why_nobody_home": "no hay nadie en casa",
+    "why_calendar": "evento en {calendar}",
     "why_by_hand": "puesto a mano",
     "why_holiday": "de vacaciones"
   }

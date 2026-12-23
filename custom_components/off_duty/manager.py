@@ -27,7 +27,9 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, Alerts, targets
+from .calendars import CalendarEvents
 from .const import (
+    CALENDAR_GONE,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DEVICES,
@@ -42,6 +44,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_TURN_ON,
     CONF_WHOLE,
+    CONF_WORD,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
@@ -53,6 +56,7 @@ from .const import (
     LOG_SIZE,
     NEVER_UNLOAD,
     RULE_AWAY,
+    RULE_CALENDAR,
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
@@ -69,7 +73,7 @@ from .const import (
     TURN_ON_RETRY_SECONDS,
     TURN_ON_WAIT_SECONDS,
 )
-from .devices import away_people, device_entities, device_name, refused_away, refused_follow, siblings
+from .devices import away_people, calendar_gone, device_entities, device_name, refused_away, refused_follow, siblings
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .rules import (
@@ -237,6 +241,8 @@ class OffDutyManager:
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
+        self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
+        self._word_calendars: set[str] = set()
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
@@ -300,6 +306,13 @@ class OffDutyManager:
         self._rules = {device_id: state.rule for device_id, state in self.devices.items()}
         # A device that follows another one comes after it: it needs that one's answer of the same pass.
         self._order = follow_order(self._rules)
+        # The calendars whose events have to be read: the state of a calendar does not say which event is going on.
+        self._word_calendars = {
+            condition[CONF_ENTITY]
+            for rule in self._rules.values()
+            for condition in conditions(rule)
+            if condition.get(CONF_RULE) == RULE_CALENDAR and condition.get(CONF_WORD) and condition.get(CONF_ENTITY)
+        }
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
         self.alerts.restore_issues()
@@ -362,7 +375,15 @@ class OffDutyManager:
         self._debouncer.async_schedule_call()
 
     @callback
-    def _state_changed(self, _event: Event[EventStateChangedData]) -> None:
+    def _state_changed(self, event: Event[EventStateChangedData]) -> None:
+        if event.data["entity_id"] in self._word_calendars:
+            # An event was added, changed or removed, or one began or ended.
+            self.calendars.stale(event.data["entity_id"])
+        self._debouncer.async_schedule_call()
+
+    @callback
+    def _calendar_changed(self) -> None:
+        """The events of a calendar were read, and they are not the ones from before."""
         self._debouncer.async_schedule_call()
 
     def _tracked_entities(self) -> list[str]:
@@ -385,6 +406,7 @@ class OffDutyManager:
             now = dt_util.utcnow()
             local = dt_util.as_local(now)
             changed = False
+            self.calendars.refresh(self._word_calendars, now)
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
             if self._started:
@@ -456,7 +478,9 @@ class OffDutyManager:
         """What the device's rule says, leaving out anything set by hand.
 
         While the plug, the entity or the sun has no usable state (it is unavailable, or Home Assistant is
-        still starting), the last answer stands: that outage says nothing about the device.
+        still starting), the last answer stands: that outage says nothing about the device. The same goes for
+        a calendar, and for a calendar rule with a word while the events of its calendar are not known.
+        A calendar that is not in Home Assistant any more leaves the device on duty.
 
         A follows rule takes the answer the other device got just before, in the same pass (`_order`). That
         device counts as on duty from the moment its rule ends, so while it is still waiting for its boot
@@ -484,11 +508,22 @@ class OffDutyManager:
                         check.off, check.reason, check.track.below_since = False, "", None
                     continue
                 people = away_people(self.hass, condition)
-            source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_SUN_DOWN: SUN_ENTITY}.get(kind)
-            if source:
-                value = _state(self.hass, source)
+            if kind == RULE_CALENDAR and calendar_gone(self.hass, entity):
+                # While Home Assistant starts, its integration may not have made it yet.
+                if self._started:
+                    state.problem = state.problem or CALENDAR_GONE
+                    check.off, check.reason = False, ""
+                continue
+            source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_CALENDAR: entity, RULE_SUN_DOWN: SUN_ENTITY}
+            if source.get(kind):
+                value = _state(self.hass, source[kind])
                 if value is None or value in UNSEEN:
                     continue
+            # With a word the state of the calendar is not enough: it shows one event, and events can overlap.
+            events = self.calendars.events(entity, now) if kind == RULE_CALENDAR and condition.get(CONF_WORD) else []
+            if events is None:
+                continue
+            calendar = self.hass.states.get(entity) if kind == RULE_CALENDAR else None
             sun = self.hass.states.get(SUN_ENTITY) if kind == RULE_SUN_DOWN else None
             elevation = to_float(str(sun.attributes.get("elevation"))) if sun else None
             if kind == RULE_SUN_DOWN and CONF_BELOW in condition and elevation is None:
@@ -507,6 +542,8 @@ class OffDutyManager:
                 sun_events=self.sun_times.events(now) if offsets else ([], []),
                 people=[person.state for person in people],
                 person_name=people[0].name if people else "",
+                events=events,
+                calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
             )
         return state.verdict
 

@@ -434,5 +434,24 @@
   "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
     "one": "Gebruikt de personen en zones van Home Assistant. Korter dan {n} minuut weg telt niet.",
     "other": "Gebruikt de personen en zones van Home Assistant. Korter dan {n} minuten weg telt niet."
-  }
+  },
+  "Calendar": "Agenda",
+  "Choose the calendar.": "Kies de agenda.",
+  "During an event of {calendar}": "Tijdens een afspraak in {calendar}",
+  "During events of a calendar": "Tijdens afspraken in een agenda",
+  "Enter the word, or take the tick away.": "Vul het woord in of haal het vinkje weg.",
+  "Its rule does not work: its calendar is not in Home Assistant any more": "De regel werkt niet: de agenda staat niet meer in Home Assistant",
+  "Next: {when}": "Volgende: {when}",
+  "No event in the next {days} days": "Geen afspraak in de komende {days} dagen",
+  "No event with “{word}” in the next {days} days": "Geen afspraak met ‘{word}’ in de komende {days} dagen",
+  "Now: {event}, until {end}": "Nu: {event}, tot {end}",
+  "Off duty from the start to the end of each event. Capitals in the word do not matter.": "Buiten dienst van het begin tot het einde van elke afspraak. Hoofdletters in het woord maken niet uit.",
+  "Only events with the word": "Alleen afspraken met het woord",
+  "That calendar is not in Home Assistant.": "Die agenda staat niet in Home Assistant.",
+  "Word in the name of the event": "Woord in de naam van de afspraak",
+  "during events of {calendar}": "tijdens afspraken in {calendar}",
+  "during events of {calendar} with “{word}”": "tijdens afspraken in {calendar} met ‘{word}’",
+  "{day}, all day": "{day}, de hele dag",
+  "{start} to {end}": "{start} tot {end}",
+  "{start} to {end}, all day": "{start} tot {end}, de hele dag"
 }

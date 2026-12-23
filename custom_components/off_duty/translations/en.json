@@ -41,6 +41,7 @@
           "state": "Is",
           "device": "Device to follow",
           "person": "Who is away",
+          "word": "Only events with the word",
           "turn_on": "If it is off",
           "start_time": "From",
           "end_time": "To",
@@ -59,6 +60,7 @@
           "state": "The state that means off duty, for example off or not_home.",
           "device": "A device Off Duty watches. This one is off duty whenever that one is, and wakes with it, after its own boot delay.",
           "person": "Leave empty for everybody: off duty while nobody is home. Away for less than the number of minutes does not count.",
+          "word": "For the calendar rule. Leave empty for every event. With a word, only events that have it in their name count, capitals or not.",
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
@@ -113,7 +115,8 @@
       "away_gone": "This person is not in Home Assistant any more.",
       "away_untracked": "Home Assistant cannot tell where this person is: the person has no device tracker.",
       "away_nobody": "Home Assistant cannot tell where anybody is: no person has a device tracker.",
-      "away_own_tracker": "The integration Off Duty would unload says where this person is, so nobody would be seen to come home."
+      "away_own_tracker": "The integration Off Duty would unload says where this person is, so nobody would be seen to come home.",
+      "calendar_gone": "This calendar is not in Home Assistant."
     }
   },
   "selector": {
@@ -127,6 +130,7 @@
         "entity": "When another entity has a certain state",
         "follows": "When another device is off duty",
         "away": "While somebody is away",
+        "calendar": "During events of a calendar",
         "switch": "When a switch Off Duty creates is on",
         "manual": "By hand (the off_duty.set action)",
         "must_stay_on": "Must stay on: alert when it goes missing"
@@ -299,6 +303,7 @@
     "why_follows": "follows {device}",
     "why_away": "{person} is away",
     "why_nobody_home": "nobody is home",
+    "why_calendar": "event in {calendar}",
     "why_by_hand": "set by hand",
     "why_holiday": "on holiday"
   }

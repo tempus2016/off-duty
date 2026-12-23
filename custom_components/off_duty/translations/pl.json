@@ -41,6 +41,7 @@
           "state": "Ma stan",
           "device": "Urządzenie, za którym podąża",
           "person": "Kogo nie ma",
+          "word": "Tylko wydarzenia ze słowem",
           "turn_on": "Jeśli jest wyłączone",
           "start_time": "Od",
           "end_time": "Do",
@@ -59,6 +60,7 @@
           "state": "Stan, który oznacza spoczynek, na przykład off lub not_home.",
           "device": "Urządzenie obserwowane przez Off Duty. To urządzenie jest w spoczynku zawsze wtedy, gdy tamto, i wraca razem z nim, po własnym opóźnieniu startu.",
           "person": "Zostaw puste dla wszystkich: w spoczynku, dopóki nikogo nie ma w domu. Nieobecność krótsza niż ta liczba minut się nie liczy.",
+          "word": "Dla reguły kalendarza. Zostaw puste, aby liczyło się każde wydarzenie. Ze słowem liczą się tylko wydarzenia, które mają je w nazwie, bez względu na wielkość liter.",
           "turn_on": "Urządzenie, które ciągle się wyłącza, jest włączane najwyżej 3 razy na godzinę.",
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
           "days": "Dni, w których okres się zaczyna.",
@@ -113,7 +115,8 @@
       "away_gone": "Tej osoby nie ma już w Home Assistant.",
       "away_untracked": "Home Assistant nie może stwierdzić, gdzie jest ta osoba: nie ma ona żadnego lokalizatora urządzenia.",
       "away_nobody": "Home Assistant nie może stwierdzić, gdzie ktokolwiek jest: żadna osoba nie ma lokalizatora urządzenia.",
-      "away_own_tracker": "Integracja, którą Off Duty by wyładowało, podaje, gdzie jest ta osoba, więc nie byłoby widać, że ktoś wraca do domu."
+      "away_own_tracker": "Integracja, którą Off Duty by wyładowało, podaje, gdzie jest ta osoba, więc nie byłoby widać, że ktoś wraca do domu.",
+      "calendar_gone": "Tego kalendarza nie ma w Home Assistant."
     }
   },
   "selector": {
@@ -127,6 +130,7 @@
         "entity": "Gdy inna encja ma określony stan",
         "follows": "Gdy inne urządzenie jest w spoczynku",
         "away": "Gdy kogoś nie ma",
+        "calendar": "Podczas wydarzeń z kalendarza",
         "switch": "Gdy przełącznik utworzony przez Off Duty jest włączony",
         "manual": "Ręcznie (akcja off_duty.set)",
         "must_stay_on": "Musi pozostać włączone: alert, gdy go brakuje"
@@ -299,6 +303,7 @@
     "why_follows": "podąża za: {device}",
     "why_away": "{person}: poza domem",
     "why_nobody_home": "nikogo nie ma w domu",
+    "why_calendar": "wydarzenie w {calendar}",
     "why_by_hand": "ustawione ręcznie",
     "why_holiday": "na urlopie"
   }

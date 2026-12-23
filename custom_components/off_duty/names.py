@@ -28,6 +28,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     RULE_AWAY,
+    RULE_CALENDAR,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -63,6 +64,10 @@ async def why(hass: HomeAssistant, conditions: list[dict[str, Any]], override: d
             device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
             name = device_name(device) if device else condition[CONF_FOLLOWED]
             texts.append(await message_text(hass, "why_follows", device=name))
+        elif kind == RULE_CALENDAR:
+            state = hass.states.get(condition[CONF_ENTITY])
+            name = state.name if state else condition[CONF_ENTITY]
+            texts.append(await message_text(hass, "why_calendar", calendar=name))
         elif kind == RULE_AWAY and condition.get(CONF_PERSON):
             state = hass.states.get(condition[CONF_PERSON])
             name = state.name if state else condition[CONF_PERSON]

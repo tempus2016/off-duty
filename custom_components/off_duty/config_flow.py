@@ -12,6 +12,7 @@ from homeassistant.helpers import selector
 
 from .alerts import targets
 from .const import (
+    CALENDAR_DOMAIN,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
@@ -36,6 +37,7 @@ from .const import (
     CONF_TURN_ON,
     CONF_WATTS,
     CONF_WHOLE,
+    CONF_WORD,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MINUTES,
@@ -46,9 +48,11 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
+    MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
     PERSON_DOMAIN,
     RULE_AWAY,
+    RULE_CALENDAR,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -63,7 +67,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import refused_away, refused_entity, refused_follow, siblings
+from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .rules import UNSEEN, parse_clock, parse_month_day
 
 CONF_DEVICE = "device"
@@ -152,9 +156,10 @@ class OffDutyOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             rule: dict[str, Any] = {CONF_RULE: self._rule}
-            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY):
+            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_CALENDAR):
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
-                if refused := refused_entity(self.hass, self._device_id, rule[CONF_ENTITY]):
+                check = refused_calendar if self._rule == RULE_CALENDAR else refused_entity
+                if refused := check(self.hass, self._device_id, rule[CONF_ENTITY]):
                     errors[CONF_ENTITY] = refused
             if self._rule == RULE_MUST_STAY_ON and user_input.get(CONF_ENTITY):
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
@@ -166,6 +171,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
                     errors[CONF_STATE] = "state"
+            if self._rule == RULE_CALENDAR and (word := (user_input.get(CONF_WORD) or "").strip()):
+                rule[CONF_WORD] = word[:MAX_WORD_LENGTH]
             if self._rule == RULE_FOLLOWS:
                 rule[CONF_FOLLOWED] = user_input[CONF_FOLLOWED]
                 if refused := refused_follow(
@@ -244,6 +251,11 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_ENTITY:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
             fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
+        elif self._rule == RULE_CALENDAR:
+            fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=CALENDAR_DOMAIN)
+            )
+            fields[vol.Optional(CONF_WORD)] = selector.TextSelector()
         elif self._rule == RULE_FOLLOWS:
             choices = [
                 selector.SelectOptionDict(value=other, label=self._device_name(other)) for other in self._can_follow()

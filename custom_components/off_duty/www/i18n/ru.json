@@ -465,5 +465,24 @@
     "few": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минут не считается.",
     "many": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минут не считается.",
     "other": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минуты не считается."
-  }
+  },
+  "Calendar": "Календарь",
+  "Choose the calendar.": "Выберите календарь.",
+  "During an event of {calendar}": "Во время события в календаре «{calendar}»",
+  "During events of a calendar": "Во время событий календаря",
+  "Enter the word, or take the tick away.": "Введите слово или снимите флажок.",
+  "Its rule does not work: its calendar is not in Home Assistant any more": "Правило не работает: его календаря больше нет в Home Assistant",
+  "Next: {when}": "Следующее: {when}",
+  "No event in the next {days} days": "Нет событий в ближайшие {days} дн.",
+  "No event with “{word}” in the next {days} days": "Нет событий со словом «{word}» в ближайшие {days} дн.",
+  "Now: {event}, until {end}": "Сейчас: {event}, до {end}",
+  "Off duty from the start to the end of each event. Capitals in the word do not matter.": "Вне службы с начала до конца каждого события. Регистр букв в слове не важен.",
+  "Only events with the word": "Только события со словом",
+  "That calendar is not in Home Assistant.": "Этого календаря нет в Home Assistant.",
+  "Word in the name of the event": "Слово в названии события",
+  "during events of {calendar}": "во время событий календаря «{calendar}»",
+  "during events of {calendar} with “{word}”": "во время событий календаря «{calendar}» со словом «{word}»",
+  "{day}, all day": "{day}, весь день",
+  "{start} to {end}": "{start} – {end}",
+  "{start} to {end}, all day": "{start} – {end}, весь день"
 }
