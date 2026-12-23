@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Choose at least one watched device for the holiday. Devices that must stay on cannot be chosen."
+    },
+    "stored_data_newer": {
+      "message": "The stored data of Off Duty is from a newer version ({found}) than this one can read ({known}). Nothing was changed. Update Off Duty again, or restore the backup from before the update."
     }
   },
   "services": {

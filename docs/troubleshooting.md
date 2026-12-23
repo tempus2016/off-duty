@@ -48,6 +48,14 @@ Use **Send a test** in the settings. The log has a line *Alert not sent* with th
 
 Only administrators see it. If you are one, check that the integration is loaded in **Settings → Devices & services**, and reload the page.
 
+## Off Duty does not start after I went back to an older version
+
+Off Duty keeps its rules, and what it knows about each device, under a version number. An update may change how they are kept. It then saves a copy of the old ones first, and the log gets a line *Stored data updated*.
+
+An older Off Duty cannot always read what a newer one wrote. When it cannot, it does not start and changes nothing: the integration shows an error that says so. Update Off Duty again, or restore the Home Assistant backup from before the update.
+
+The copies are in the `.storage` folder of Home Assistant's configuration, and their names start with `off_duty.backup_`. They are removed when you remove Off Duty.
+
 ## Still stuck
 
 [Open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) and add the diagnostics: **Settings → Devices & services → Off Duty → ⋮ → Download diagnostics**. The file has your rules, the names of the watched devices and the last 50 log lines. Read it before you post it.

@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Kies minstens één bewaakt apparaat voor de vakantie. Apparaten die aan moeten blijven, kun je niet kiezen."
+    },
+    "stored_data_newer": {
+      "message": "De opgeslagen gegevens van Off Duty komen van een nieuwere versie ({found}) dan deze kan lezen ({known}). Er is niets gewijzigd. Werk Off Duty opnieuw bij of zet de back-up van vóór de update terug."
     }
   },
   "services": {

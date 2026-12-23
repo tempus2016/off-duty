@@ -12,7 +12,9 @@ PANEL_URL_PATH: Final = "off-duty"
 PANEL_ELEMENT: Final = "off-duty-panel"
 PANEL_STATIC_URL: Final = "/off_duty_static"
 
+# Change these only together with a step in migrate.py, which says how.
 STORAGE_VERSION: Final = 1
+STORAGE_MINOR_VERSION: Final = 1
 STORAGE_KEY: Final = DOMAIN
 
 # Options keys

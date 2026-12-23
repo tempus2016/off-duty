@@ -21,7 +21,7 @@ from homeassistant.helpers.event import (
     async_track_time_interval,
 )
 from homeassistant.helpers.start import async_at_started
-from homeassistant.helpers.storage import Store
+from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
@@ -54,8 +54,6 @@ from .const import (
     RULE_SUN_DOWN,
     RULE_SWITCH,
     SIGNAL_UPDATE,
-    STORAGE_KEY,
-    STORAGE_VERSION,
     SUN_ENTITY,
     TICK_SECONDS,
     TURN_ON_AFTER_OUTAGE,
@@ -65,6 +63,7 @@ from .const import (
     TURN_ON_WAIT_SECONDS,
 )
 from .devices import device_entities, device_name, siblings
+from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
 from .scanner import SuggestionScanner
@@ -208,7 +207,7 @@ class OffDutyManager:
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
-        self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+        self._store = OffDutyStore(hass)
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
         self._started = False
@@ -278,6 +277,7 @@ class OffDutyManager:
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
         self.alerts.restore_issues()
+        self._log_updates()
 
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS)))
         tracked = self._tracked_entities()
@@ -307,7 +307,12 @@ class OffDutyManager:
 
     async def async_restore_names(self) -> None:
         """Undo what an earlier manager did to the names, before Off Duty is gone."""
-        self.names.added = dict((await self._store.async_load() or {}).get("names", {}))
+        try:
+            stored = await self._store.async_load() or {}
+        except UnsupportedStorageVersionError:
+            # Written by a newer Off Duty. That one gave every name back when Home Assistant stopped.
+            return
+        self.names.added = dict(stored.get("names", {}))
         self.names.restore_all()
 
     async def async_remove_store(self) -> None:
@@ -921,6 +926,21 @@ class OffDutyManager:
             }
         )
         del self.log[:-LOG_SIZE]
+
+    def _log_updates(self) -> None:
+        """One line for each update of the stored data or the rules that an update of Off Duty brought."""
+        done = updates(self.hass)
+        count = len(self.watched)
+        for update in done:
+            old, new = update["old"], update["new"]
+            if update["what"] == OPTIONS:
+                reason = f"Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved"
+            else:
+                reason = f"From version {old} to {new} · {count} rules kept, a copy of the old file is saved"
+            self._log_raw(None, self.entry.title, "data_updated", reason)
+        if done:
+            done.clear()
+            self._save()
 
     @callback
     def _suggestions_changed(self) -> None:

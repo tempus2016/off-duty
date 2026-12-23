@@ -335,5 +335,8 @@
   "Use this rule for other devices too": "将此规则也用于其他设备",
   "Chosen": "已选择",
   "Replaces its rule: {rule}": "将替换其现有规则：{rule}",
-  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "它们会使用相同的条件，以及相同的插座或实体。启动延迟和“包括此集成的所有设备”不会被复制。"
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "它们会使用相同的条件，以及相同的插座或实体。启动延迟和“包括此集成的所有设备”不会被复制。",
+  "Stored data updated": "已更新存储的数据",
+  "From version {old} to {new} · {count} rules kept, a copy of the old file is saved": "从版本 {old} 到 {new} · 保留了 {count} 条规则，旧文件的副本已保存",
+  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "规则和设置从版本 {old} 到 {new} · 保留了 {count} 条规则，旧内容的副本已保存"
 }

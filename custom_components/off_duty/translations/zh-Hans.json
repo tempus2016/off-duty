@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "请至少为度假选择一个受监视的设备。必须保持开启的设备不能选择。"
+    },
+    "stored_data_newer": {
+      "message": "Off Duty 存储的数据来自更新的版本（{found}），此版本只能读取到 {known}。未做任何更改。请再次更新 Off Duty，或恢复更新前的备份。"
     }
   },
   "services": {

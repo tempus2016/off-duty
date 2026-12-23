@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Wybierz co najmniej jedno obserwowane urządzenie na urlop. Nie można wybrać urządzeń, które muszą pozostać włączone."
+    },
+    "stored_data_newer": {
+      "message": "Zapisane dane Off Duty pochodzą z nowszej wersji ({found}) niż ta, którą ta wersja potrafi odczytać ({known}). Nic nie zostało zmienione. Zaktualizuj ponownie Off Duty albo przywróć kopię zapasową sprzed aktualizacji."
     }
   },
   "services": {

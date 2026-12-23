@@ -85,6 +85,7 @@ const ACTIONS = {
   notify_failed: N("Alert not sent"),
   override_ended: N("Set by hand ended"),
   seen_again: N("Seen again"),
+  data_updated: N("Stored data updated"),
 };
 
 // What the log shows in red.
@@ -125,6 +126,8 @@ const REASONS = [
   N("{domain} is never unloaded: marked only"),
   N("Shares its integration with other devices: marked only"),
   N("Kept loaded so it can be seen again: marked only"),
+  N("From version {old} to {new} · {count} rules kept, a copy of the old file is saved"),
+  N("Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved"),
 ];
 const VALUES = {
   entity: "[a-z_]+\\.[a-z0-9_]+",
@@ -136,6 +139,9 @@ const VALUES = {
   watts: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
   domain: "\\w+",
+  old: "[\\d.]+",
+  new: "[\\d.]+",
+  count: "\\d+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);

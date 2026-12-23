@@ -347,5 +347,8 @@
   "Use this rule for other devices too": "Usar esta regra também para outros dispositivos",
   "Chosen": "Escolhidos",
   "Replaces its rule: {rule}": "Substitui a regra atual: {rule}",
-  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Eles recebem a mesma condição, com a mesma tomada ou entidade. O atraso de inicialização e “Incluir todos os dispositivos desta integração” não são copiados."
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Eles recebem a mesma condição, com a mesma tomada ou entidade. O atraso de inicialização e “Incluir todos os dispositivos desta integração” não são copiados.",
+  "Stored data updated": "Dados salvos atualizados",
+  "From version {old} to {new} · {count} rules kept, a copy of the old file is saved": "Da versão {old} para a {new} · regras mantidas: {count}, uma cópia do arquivo antigo foi salva",
+  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Regras e configurações da versão {old} para a {new} · regras mantidas: {count}, uma cópia das antigas foi salva"
 }

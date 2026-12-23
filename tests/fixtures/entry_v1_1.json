@@ -1,0 +1,106 @@
+{
+  "created_at": "2026-10-01T08:00:00.417203+00:00",
+  "data": {},
+  "disabled_by": null,
+  "discovery_keys": {},
+  "domain": "off_duty",
+  "entry_id": "ENTRY_off_duty",
+  "minor_version": 1,
+  "modified_at": "2026-12-23T11:00:00.417203+00:00",
+  "options": {
+    "boot_delay": 60,
+    "devices": {
+      "DEV_lounge_tv": {
+        "rule": "plug_off",
+        "entity": "switch.tv_plug",
+        "boot_delay": 90
+      },
+      "DEV_printer": {
+        "rule": "plug_power",
+        "entity": "sensor.printer_plug_power",
+        "watts": 3.0,
+        "minutes": 2.0,
+        "whole_integration": true
+      },
+      "DEV_heater": {
+        "rule": "dates",
+        "start": "04-01",
+        "end": "09-30"
+      },
+      "DEV_monitor": {
+        "rule": "times",
+        "start": "23:00",
+        "end": "07:00",
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "boot_delay": 0
+      },
+      "DEV_garden_lights": {
+        "rule": "sun_down"
+      },
+      "DEV_speakers": {
+        "rule": "entity",
+        "entity": "input_boolean.hall_lamp",
+        "state": "off",
+        "join": "or",
+        "second": {
+          "rule": "plug_off",
+          "entity": "switch.speaker_plug"
+        }
+      },
+      "DEV_projector": {
+        "rule": "times",
+        "start": "22:00",
+        "end": "06:00",
+        "join": "and",
+        "second": {
+          "rule": "sun_down"
+        }
+      },
+      "DEV_fountain": {
+        "rule": "switch"
+      },
+      "DEV_caravan": {
+        "rule": "manual"
+      },
+      "DEV_camera": {
+        "rule": "plug_off",
+        "entity": "switch.camera_plug"
+      },
+      "DEV_freezer": {
+        "rule": "must_stay_on",
+        "entity": "switch.freezer_plug",
+        "turn_on": "after_outage"
+      },
+      "DEV_router": {
+        "rule": "must_stay_on"
+      },
+      "DEV_server": {
+        "rule": "must_stay_on",
+        "entity": "switch.server_plug",
+        "turn_on": "always"
+      }
+    },
+    "missing_minutes": 5.0,
+    "not_back_minutes": 10.0,
+    "notify": [
+      "notify.mobile_app_test_phone",
+      "notify.kitchen_display"
+    ],
+    "notify_repeat": 6.0,
+    "show_reason": true,
+    "suggestions": true
+  },
+  "pref_disable_new_entities": false,
+  "pref_disable_polling": false,
+  "source": "user",
+  "subentries": [],
+  "title": "Off Duty",
+  "unique_id": null,
+  "version": 1
+}

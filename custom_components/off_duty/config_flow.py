@@ -57,7 +57,9 @@ TIME_FIELDS = {CONF_START: "start_time", CONF_END: "end_time"}
 
 
 class OffDutyConfigFlow(ConfigFlow, domain=DOMAIN):
+    # Change these only together with a step in migrate.py, which says how.
     VERSION = 1
+    MINOR_VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
