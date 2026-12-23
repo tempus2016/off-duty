@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Wähle mindestens ein überwachtes Gerät für den Urlaub. Geräte, die anbleiben müssen, können nicht gewählt werden."
+    },
+    "stored_data_newer": {
+      "message": "Die gespeicherten Daten von Off Duty stammen aus einer neueren Version ({found}), als diese lesen kann ({known}). Es wurde nichts geändert. Aktualisiere Off Duty wieder oder stelle die Sicherung von vor dem Update wieder her."
     }
   },
   "services": {

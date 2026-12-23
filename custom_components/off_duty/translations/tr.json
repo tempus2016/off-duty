@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Tatil için izlenen en az bir cihaz seçin. Açık kalması gereken cihazlar seçilemez."
+    },
+    "stored_data_newer": {
+      "message": "Off Duty'nin kayıtlı verileri, bu sürümün okuyabildiğinden ({known}) daha yeni bir sürümden ({found}) geliyor. Hiçbir şey değiştirilmedi. Off Duty'yi yeniden güncelleyin veya güncellemeden önceki yedeği geri yükleyin."
     }
   },
   "services": {

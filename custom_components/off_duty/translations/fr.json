@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Choisissez au moins un appareil surveillé pour les vacances. Les appareils qui doivent rester allumés ne peuvent pas être choisis."
+    },
+    "stored_data_newer": {
+      "message": "Les données enregistrées d'Off Duty viennent d'une version plus récente ({found}) que celle que cette version peut lire ({known}). Rien n'a été modifié. Mettez de nouveau Off Duty à jour, ou restaurez la sauvegarde d'avant la mise à jour."
     }
   },
   "services": {

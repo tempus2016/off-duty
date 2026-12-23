@@ -5,10 +5,11 @@ from __future__ import annotations
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import ConfigEntryError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
@@ -27,6 +28,7 @@ from .const import (
     SIGNAL_UPDATE,
 )
 from .manager import OffDutyManager, unloaded_entries
+from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_panel, async_remove_panel, async_serve_panel
 from .websocket import async_register_commands
 
@@ -107,9 +109,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> bool:
+    """Called by Home Assistant when the entry has another version than the config flow. See migrate.py."""
+    return await _migrate_entry(hass, entry)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> bool:
     manager = OffDutyManager(hass, entry)
-    await manager.async_start()
+    try:
+        await manager.async_start()
+    except UnsupportedStorageVersionError as err:
+        # Written by a newer Off Duty, in a shape this one cannot read. The file stays as it is.
+        raise ConfigEntryError(
+            translation_domain=DOMAIN,
+            translation_key="stored_data_newer",
+            translation_placeholders={"found": str(err.found_version), "known": str(err.max_supported_version)},
+        ) from err
     entry.runtime_data = manager
     _remove_old_entities(hass, entry, manager)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Escolha pelo menos um dispositivo monitorado para as férias. Os que devem ficar ligados não podem ser escolhidos."
+    },
+    "stored_data_newer": {
+      "message": "Os dados salvos do Off Duty são de uma versão mais nova ({found}) do que esta consegue ler ({known}). Nada foi alterado. Atualize o Off Duty de novo ou restaure o backup de antes da atualização."
     }
   },
   "services": {

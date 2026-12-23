@@ -182,6 +182,9 @@
     },
     "no_holiday_devices": {
       "message": "Elige al menos un dispositivo vigilado para las vacaciones. Los que deben seguir encendidos no se pueden elegir."
+    },
+    "stored_data_newer": {
+      "message": "Los datos guardados de Off Duty son de una versión más nueva ({found}) de la que esta puede leer ({known}). No se ha cambiado nada. Actualiza Off Duty de nuevo o restaura la copia de seguridad anterior a la actualización."
     }
   },
   "services": {
