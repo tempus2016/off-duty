@@ -8,6 +8,8 @@
 
 From top to bottom: what needs attention, what is off duty and why, what is waking up, suggestions, and what is on duty or must stay on.
 
+The mark in front of a heading shows the state: a ring is off duty, half filled is waking up, and filled is on duty. Green means that every must-stay-on device in the list is fine, orange that an alert is on its way, and red that something is wrong.
+
 | Button | What it does |
 | --- | --- |
 | **+** | Adds a device |
