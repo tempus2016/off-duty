@@ -32,6 +32,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_HOST,
     CONF_JOIN,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
@@ -56,9 +57,13 @@ from .const import (
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
     FOLLOW_SELF,
+    HOST_INVALID,
+    HOST_OUTSIDE,
     JOIN_AND,
     JOIN_OR,
     MAX_AWAY_MINUTES,
+    MAX_HOST_LENGTH,
+    MAX_NO_ANSWER_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_WORD_LENGTH,
@@ -71,6 +76,7 @@ from .const import (
     RULE_FOLLOWS,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
+    RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -84,6 +90,7 @@ from .const import (
 )
 from .devices import device_name, refused_away, refused_calendar, refused_entity, refused_follow
 from .manager import OffDutyManager
+from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day
 
 
@@ -124,7 +131,11 @@ _REFUSED = {
     AWAY_OWN_TRACKER: "The integration Off Duty would unload says where that person is, "
     "so nobody would be seen to come home.",
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
+    HOST_INVALID: "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
+    HOST_OUTSIDE: "That address is not in your own network. Off Duty only asks devices at home.",
 }
+
+_HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
 
 _SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET))
 
@@ -176,6 +187,12 @@ _CONDITIONS: dict[str, dict] = {
     RULE_CALENDAR: {
         vol.Required(CONF_ENTITY): cv.entity_domain(CALENDAR_DOMAIN),
         vol.Optional(CONF_WORD): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_WORD_LENGTH)),
+    },
+    # An address or a name of the home network; which ones is checked when the rule is saved. The minutes are
+    # how long it has to be silent first.
+    RULE_NO_ANSWER: {
+        vol.Required(CONF_HOST): _HOST,
+        vol.Optional(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_NO_ANSWER_MINUTES)),
     },
 }
 _SECOND = {
@@ -286,6 +303,8 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
         vol.Required(ATTR_DEVICE_ID): str,
         # The calendars the editor shows the next event of.
         vol.Optional("calendars", default=[]): vol.All([cv.entity_domain(CALENDAR_DOMAIN)], vol.Length(max=4)),
+        # The hosts the editor shows whether they answer.
+        vol.Optional("hosts", default=[]): vol.All([_HOST], vol.Length(max=2)),
     }
 )
 @websocket_api.async_response
@@ -295,6 +314,10 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         info = manager.device_info(msg[ATTR_DEVICE_ID])
         # The panel cannot read these either: it shows when the next event of a calendar rule is.
         info["calendars"] = await manager.calendars.async_ahead(msg["calendars"], dt_util.utcnow())
+        # Only hosts a rule may ask: the editor is not a way to ping anything else.
+        info["pings"] = await manager.async_pings(
+            msg[ATTR_DEVICE_ID], [host for host in msg["hosts"] if not refused_host(host)]
+        )
         connection.send_result(msg["id"], info)
 
 
@@ -345,6 +368,8 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
                 refused = refused_entity(hass, target, condition[CONF_ENTITY], unloads)
             elif condition[CONF_RULE] == RULE_AWAY:
                 refused = refused_away(hass, target, condition)
+            elif condition[CONF_RULE] == RULE_NO_ANSWER:
+                refused = refused_host(condition[CONF_HOST])
             if refused:
                 # The editor shows one device: say so when it is another one.
                 names = {"name": device_name(device)} if target != device_id else None

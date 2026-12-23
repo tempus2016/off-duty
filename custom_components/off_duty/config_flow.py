@@ -21,6 +21,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_HOST,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
@@ -46,6 +47,7 @@ from .const import (
     DEFAULT_WATTS,
     DOMAIN,
     MAX_AWAY_MINUTES,
+    MAX_NO_ANSWER_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_WORD_LENGTH,
@@ -57,6 +59,7 @@ from .const import (
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
+    RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -68,6 +71,7 @@ from .const import (
     WEEKDAYS,
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
+from .pings import clean_host, refused_host
 from .rules import UNSEEN, parse_clock, parse_month_day
 
 CONF_DEVICE = "device"
@@ -185,6 +189,11 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
                 if refused := refused_away(self.hass, self._device_id, rule):
                     errors[CONF_PERSON] = refused
+            if self._rule == RULE_NO_ANSWER:
+                rule[CONF_HOST] = clean_host(user_input[CONF_HOST])
+                rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+                if refused := refused_host(rule[CONF_HOST]):
+                    errors[CONF_HOST] = refused
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
@@ -270,6 +279,13 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_MINUTES, default=DEFAULT_AWAY_MINUTES)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=1, max=MAX_AWAY_MINUTES, step=1, unit_of_measurement="min", mode="box"
+                )
+            )
+        elif self._rule == RULE_NO_ANSWER:
+            fields[vol.Required(CONF_HOST)] = selector.TextSelector()
+            fields[vol.Required(CONF_MINUTES, default=DEFAULT_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=1, max=MAX_NO_ANSWER_MINUTES, step=1, unit_of_measurement="min", mode="box"
                 )
             )
         elif self._rule == RULE_TIMES:

@@ -21,6 +21,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_HOST,
     CONF_ON_DUTY,
     CONF_PERSON,
     CONF_RULE,
@@ -32,6 +33,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -74,6 +76,8 @@ async def why(hass: HomeAssistant, conditions: list[dict[str, Any]], override: d
             texts.append(await message_text(hass, "why_away", person=name))
         elif kind == RULE_AWAY:
             texts.append(await message_text(hass, "why_nobody_home"))
+        elif kind == RULE_NO_ANSWER:
+            texts.append(await message_text(hass, "why_no_answer", host=condition[CONF_HOST]))
         elif kind == RULE_SUN_DOWN and CONF_BELOW in condition:
             texts.append(await message_text(hass, "why_sun_below", degrees=f"{condition[CONF_BELOW]:g}"))
         elif kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET)):

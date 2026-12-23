@@ -62,6 +62,7 @@ Each watched device has a rule:
 | Another device is off duty | A monitor that is off whenever the PC is |
 | Somebody is away, or nobody is home | A games console while Alex is away, an office printer while the house is empty |
 | During events of a calendar | A work laptop during the *Nights* events of a shift rota, the TV of a holiday let between bookings |
+| It does not answer on the network | A printer at `192.168.1.40` that has not answered a ping for 2 min. Best together with *its plug is off*, so a real fault is not hidden |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
 | By hand | *Set off* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |

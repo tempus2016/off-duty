@@ -19,7 +19,9 @@
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/tempus2016/off-duty/issues",
-  "requirements": [],
+  "requirements": [
+    "icmplib==3.0.4"
+  ],
   "single_config_entry": true,
   "version": "0.3.0"
 }

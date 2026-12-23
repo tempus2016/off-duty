@@ -453,5 +453,21 @@
   "during events of {calendar} with “{word}”": "pendant les événements de {calendar} avec « {word} »",
   "{day}, all day": "{day}, toute la journée",
   "{start} to {end}": "{start} à {end}",
-  "{start} to {end}, all day": "{start} à {end}, toute la journée"
+  "{start} to {end}, all day": "{start} à {end}, toute la journée",
+  "It does not answer on the network": "Il ne répond pas sur le réseau",
+  "Its rule does not work: no device with that name was found on the network": "Sa règle ne fonctionne pas : aucun appareil portant ce nom n’a été trouvé sur le réseau",
+  "Its rule does not work: that name leads to an address outside your own network": "Sa règle ne fonctionne pas : ce nom mène à une adresse hors de votre réseau",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "Sa règle ne fonctionne pas : Home Assistant n’est pas autorisé à envoyer un ping ici",
+  "Its rule does not work: the ping could not be sent": "Sa règle ne fonctionne pas : le ping n’a pas pu être envoyé",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Saisissez une adresse ou un nom de votre réseau, par exemple 192.168.1.40 ou printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Cette adresse n’est pas dans votre réseau. Off Duty n’interroge que les appareils de la maison.",
+  "{host} does not answer": "{host} ne répond pas",
+  "when {host} does not answer for {minutes} min": "quand {host} ne répond pas pendant {minutes} min",
+  "address": "adresse",
+  "Address or name on your network": "Adresse ou nom sur votre réseau",
+  "Minutes without an answer": "Minutes sans réponse",
+  "Asked once a minute with a ping. An address of your own network only.": "Interrogé une fois par minute avec un ping. Uniquement une adresse de votre réseau.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Un appareil planté ne répond pas non plus. Ajoutez « Sa prise est éteinte » comme deuxième condition avec Et, pour qu’une vraie panne ne soit pas masquée.",
+  "{host} answers now": "{host} répond en ce moment",
+  "{host} does not answer now": "{host} ne répond pas en ce moment"
 }

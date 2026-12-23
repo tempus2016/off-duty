@@ -484,5 +484,21 @@
   "during events of {calendar} with “{word}”": "во время событий календаря «{calendar}» со словом «{word}»",
   "{day}, all day": "{day}, весь день",
   "{start} to {end}": "{start} – {end}",
-  "{start} to {end}, all day": "{start} – {end}, весь день"
+  "{start} to {end}, all day": "{start} – {end}, весь день",
+  "It does not answer on the network": "Не отвечает в сети",
+  "Its rule does not work: no device with that name was found on the network": "Правило не работает: устройство с таким именем в сети не найдено",
+  "Its rule does not work: that name leads to an address outside your own network": "Правило не работает: это имя ведёт на адрес за пределами вашей сети",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "Правило не работает: Home Assistant здесь не может отправлять пинг",
+  "Its rule does not work: the ping could not be sent": "Правило не работает: не удалось отправить пинг",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Введите адрес или имя из вашей сети, например 192.168.1.40 или printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Этот адрес не в вашей сети. Off Duty опрашивает только домашние устройства.",
+  "{host} does not answer": "{host} не отвечает",
+  "when {host} does not answer for {minutes} min": "когда {host} не отвечает в течение {minutes} мин",
+  "address": "адрес",
+  "Address or name on your network": "Адрес или имя в вашей сети",
+  "Minutes without an answer": "Минут без ответа",
+  "Asked once a minute with a ping. An address of your own network only.": "Опрашивается раз в минуту пингом. Только адрес из вашей сети.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Зависшее устройство тоже не отвечает. Добавьте «Розетка выключена» вторым условием через И, чтобы настоящая неисправность не осталась скрытой.",
+  "{host} answers now": "{host} сейчас отвечает",
+  "{host} does not answer now": "{host} сейчас не отвечает"
 }

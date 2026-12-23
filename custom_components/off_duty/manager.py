@@ -36,6 +36,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_HOST,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_PERSON,
@@ -55,11 +56,13 @@ from .const import (
     EVENT_SWITCHED_OFF,
     LOG_SIZE,
     NEVER_UNLOAD,
+    PING_FAILED,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
+    RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -76,6 +79,7 @@ from .const import (
 from .devices import away_people, calendar_gone, device_entities, device_name, refused_away, refused_follow, siblings
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
+from .pings import Pings
 from .rules import (
     UNSEEN,
     PowerTrack,
@@ -243,6 +247,7 @@ class OffDutyManager:
         self.sun_times = SunTimes(hass)
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
         self._word_calendars: set[str] = set()
+        self.pings = Pings(hass, entry, self._calendar_changed, self._save)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
@@ -289,6 +294,7 @@ class OffDutyManager:
         self.holiday_devices = stored.get("holiday_devices")
         self.scanner.restore(stored.get("suggestions", {}))
         self.names.added = dict(stored.get("names", {}))
+        self.pings.addresses = dict(stored.get("pings", {}))
         # Left over from a crash: after a normal stop, every entry has its own name.
         for entry_id in [e for e in self.names.added if e not in unloaded_entries(self.hass)]:
             self.names.restore(entry_id)
@@ -313,6 +319,16 @@ class OffDutyManager:
             for condition in conditions(rule)
             if condition.get(CONF_RULE) == RULE_CALENDAR and condition.get(CONF_WORD) and condition.get(CONF_ENTITY)
         }
+        # The hosts that are asked whether they answer. They are asked whatever their device is: an unloaded
+        # integration cannot say that its device is back, the ping can.
+        self.pings.start(
+            {
+                condition[CONF_HOST]
+                for rule in self._rules.values()
+                for condition in conditions(rule)
+                if condition.get(CONF_RULE) == RULE_NO_ANSWER and condition.get(CONF_HOST)
+            }
+        )
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
         self.alerts.restore_issues()
@@ -332,6 +348,7 @@ class OffDutyManager:
         self._unsubs.clear()
         self._debouncer.async_cancel()
         self.scanner.async_stop()
+        self.pings.stop()
         async with self._lock:
             if restore:
                 for entry_id in list(unloaded_entries(self.hass)):
@@ -383,7 +400,7 @@ class OffDutyManager:
 
     @callback
     def _calendar_changed(self) -> None:
-        """The events of a calendar were read, and they are not the ones from before."""
+        """The events of a calendar were read, and they are not the ones from before. Or a host answers, or stopped."""
         self._debouncer.async_schedule_call()
 
     def _tracked_entities(self) -> list[str]:
@@ -489,6 +506,12 @@ class OffDutyManager:
 
         So does an away rule that cannot work (its person is gone or has no device tracker). While Home
         Assistant starts, the persons may not be there yet: until it has started, the last answer stands.
+
+        A no_answer rule reads what the last ping to its host said (`pings`). Until the first ping after a
+        start, the stored answer stands. A host no ping could be sent to yet (the name is not known, there is
+        no permission) leaves the device on duty, so a typing mistake unloads nothing; once a ping has been
+        sent, one that cannot be sent changes nothing. Nor does one that fails because Home Assistant has no
+        network.
         """
         state.problem = ""
         for condition, check in zip(conditions(state.rule), state.checks, strict=True):
@@ -514,6 +537,18 @@ class OffDutyManager:
                     state.problem = state.problem or CALENDAR_GONE
                     check.off, check.reason = False, ""
                 continue
+            answers: bool | None = None
+            if kind == RULE_NO_ANSWER:
+                if (answer := self.pings.answer(condition.get(CONF_HOST, ""))) is None:
+                    continue
+                if answer.answers is None:
+                    state.problem = state.problem or answer.problem
+                    # Home Assistant without a network, just after a start for example, says nothing: the
+                    # stored answer stands. A name nobody has, or no permission, will not get better by itself.
+                    if answer.problem != PING_FAILED:
+                        check.off, check.reason, check.track.below_since = False, "", None
+                    continue
+                answers = answer.answers
             source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_CALENDAR: entity, RULE_SUN_DOWN: SUN_ENTITY}
             if source.get(kind):
                 value = _state(self.hass, source[kind])
@@ -544,6 +579,7 @@ class OffDutyManager:
                 person_name=people[0].name if people else "",
                 events=events,
                 calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
+                answers=answers,
             )
         return state.verdict
 
@@ -1001,6 +1037,24 @@ class OffDutyManager:
         except IntegrationNotLoaded:
             return entry.domain, entry
 
+    async def async_pings(self, device_id: str, hosts: list[str]) -> dict[str, dict[str, Any]]:
+        """Whether these hosts answer now, for the rule editor. `since` is from when on that counts for this device."""
+        state = self.devices.get(device_id)
+        waits = (
+            dict(zip((c.get(CONF_HOST) for c in conditions(state.rule)), state.checks, strict=True)) if state else {}
+        )
+        found: dict[str, dict[str, Any]] = {}
+        for host in hosts:
+            answer = await self.pings.async_ask(host)
+            # The wait of the device's own rule went on through reloads; the ping only knows this run.
+            since = waits[host].track.below_since if host in waits else None
+            found[host] = {
+                "answers": answer.answers,
+                "problem": "" if answer.answers is not None else answer.problem,
+                "since": _iso(since or answer.since),
+            }
+        return found
+
     def device_info(self, device_id: str) -> dict[str, Any]:
         """Whether Off Duty could unload this device's integration, for the rule editor."""
         name, entry = self.integration(device_id)
@@ -1074,6 +1128,7 @@ class OffDutyManager:
             "holiday_devices": self.holiday_devices,
             "suggestions": self.scanner.saved(),
             "names": self.names.added,
+            "pings": self.pings.addresses,
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }

@@ -453,5 +453,21 @@
   "during events of {calendar} with “{word}”": "durante os eventos de {calendar} com “{word}”",
   "{day}, all day": "{day}, o dia todo",
   "{start} to {end}": "{start} a {end}",
-  "{start} to {end}, all day": "{start} a {end}, o dia todo"
+  "{start} to {end}, all day": "{start} a {end}, o dia todo",
+  "It does not answer on the network": "Não responde na rede",
+  "Its rule does not work: no device with that name was found on the network": "A regra não funciona: nenhum dispositivo com esse nome foi encontrado na rede",
+  "Its rule does not work: that name leads to an address outside your own network": "A regra não funciona: esse nome leva a um endereço fora da sua rede",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "A regra não funciona: o Home Assistant não tem permissão para enviar um ping aqui",
+  "Its rule does not work: the ping could not be sent": "A regra não funciona: não foi possível enviar o ping",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Informe um endereço ou um nome da sua rede, por exemplo 192.168.1.40 ou printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Esse endereço não está na sua rede. O Off Duty só consulta dispositivos de casa.",
+  "{host} does not answer": "{host} não responde",
+  "when {host} does not answer for {minutes} min": "quando {host} não responde por {minutes} min",
+  "address": "endereço",
+  "Address or name on your network": "Endereço ou nome na sua rede",
+  "Minutes without an answer": "Minutos sem resposta",
+  "Asked once a minute with a ping. An address of your own network only.": "Consultado uma vez por minuto com um ping. Somente um endereço da sua rede.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Um dispositivo travado também não responde. Adicione “A tomada está desligada” como segunda condição com E, para que uma falha real não fique escondida.",
+  "{host} answers now": "{host} responde agora",
+  "{host} does not answer now": "{host} não responde agora"
 }

@@ -453,5 +453,21 @@
   "during events of {calendar} with “{word}”": "durante gli eventi di {calendar} con «{word}»",
   "{day}, all day": "{day}, tutto il giorno",
   "{start} to {end}": "{start} – {end}",
-  "{start} to {end}, all day": "{start} – {end}, tutto il giorno"
+  "{start} to {end}, all day": "{start} – {end}, tutto il giorno",
+  "It does not answer on the network": "Non risponde in rete",
+  "Its rule does not work: no device with that name was found on the network": "La sua regola non funziona: in rete non è stato trovato nessun dispositivo con quel nome",
+  "Its rule does not work: that name leads to an address outside your own network": "La sua regola non funziona: quel nome porta a un indirizzo fuori dalla tua rete",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "La sua regola non funziona: qui Home Assistant non ha il permesso di inviare un ping",
+  "Its rule does not work: the ping could not be sent": "La sua regola non funziona: non è stato possibile inviare il ping",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Inserisci un indirizzo o un nome della tua rete, per esempio 192.168.1.40 o printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Quell’indirizzo non è nella tua rete. Off Duty interroga solo i dispositivi di casa.",
+  "{host} does not answer": "{host} non risponde",
+  "when {host} does not answer for {minutes} min": "quando {host} non risponde per {minutes} min",
+  "address": "indirizzo",
+  "Address or name on your network": "Indirizzo o nome nella tua rete",
+  "Minutes without an answer": "Minuti senza risposta",
+  "Asked once a minute with a ping. An address of your own network only.": "Interrogato una volta al minuto con un ping. Solo un indirizzo della tua rete.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Nemmeno un dispositivo bloccato risponde. Aggiungi «La sua presa è spenta» come seconda condizione con E, così un guasto vero non resta nascosto.",
+  "{host} answers now": "{host} ora risponde",
+  "{host} does not answer now": "{host} ora non risponde"
 }

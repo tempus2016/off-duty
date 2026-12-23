@@ -439,5 +439,21 @@
   "during events of {calendar} with “{word}”": "在 {calendar} 中包含“{word}”的日程期间",
   "{day}, all day": "{day}，全天",
   "{start} to {end}": "{start} 至 {end}",
-  "{start} to {end}, all day": "{start} 至 {end}，全天"
+  "{start} to {end}, all day": "{start} 至 {end}，全天",
+  "It does not answer on the network": "在网络上没有应答",
+  "Its rule does not work: no device with that name was found on the network": "规则无法生效：网络上找不到这个名称的设备",
+  "Its rule does not work: that name leads to an address outside your own network": "规则无法生效：这个名称指向您自己网络之外的地址",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "规则无法生效：Home Assistant 在这里无权发送 ping",
+  "Its rule does not work: the ping could not be sent": "规则无法生效：无法发送 ping",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "请输入您自己网络中的地址或名称，例如 192.168.1.40 或 printer.local。",
+  "That address is not in your own network. Off Duty only asks devices at home.": "该地址不在您自己的网络中。Off Duty 只询问家里的设备。",
+  "{host} does not answer": "{host}没有应答",
+  "when {host} does not answer for {minutes} min": "{host} 持续 {minutes} 分钟没有应答时",
+  "address": "地址",
+  "Address or name on your network": "您网络中的地址或名称",
+  "Minutes without an answer": "没有应答的分钟数",
+  "Asked once a minute with a ping. An address of your own network only.": "每分钟用 ping 询问一次。只能是您自己网络中的地址。",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "死机的设备同样没有应答。请用“并且”添加“插座已关闭”作为第二个条件，这样真正的故障不会被掩盖。",
+  "{host} answers now": "{host} 当前有应答",
+  "{host} does not answer now": "{host} 当前没有应答"
 }

@@ -51,6 +51,10 @@ CONF_PERSON: Final = "person"
 # For the calendar rule: only events whose name has this word in it. Without the key: every event.
 CONF_WORD: Final = "word"
 MAX_WORD_LENGTH: Final = 100
+# For the no_answer rule: an address or a name of the home network, asked with a ping once a minute.
+CONF_HOST: Final = "host"
+MAX_HOST_LENGTH: Final = 253
+MAX_NO_ANSWER_MINUTES: Final = 1440
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
@@ -83,6 +87,7 @@ RULE_ENTITY: Final = "entity"
 RULE_FOLLOWS: Final = "follows"
 RULE_AWAY: Final = "away"
 RULE_CALENDAR: Final = "calendar"
+RULE_NO_ANSWER: Final = "no_answer"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
@@ -97,6 +102,7 @@ RULES: Final = [
     RULE_FOLLOWS,
     RULE_AWAY,
     RULE_CALENDAR,
+    RULE_NO_ANSWER,
     RULE_SWITCH,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -117,6 +123,15 @@ AWAY_OWN_TRACKER: Final = "away_own_tracker"
 # Why a calendar rule cannot work: its calendar is not in Home Assistant any more. The device stays on duty.
 CALENDAR_GONE: Final = "calendar_gone"
 CALENDAR_DOMAIN: Final = "calendar"
+
+# Why the host of a no_answer rule is refused when a rule is saved.
+HOST_INVALID: Final = "host_invalid"
+HOST_OUTSIDE: Final = "host_outside"
+# Why a no_answer rule cannot work: no ping could be sent yet. The device stays on duty.
+PING_NO_NAME: Final = "ping_no_name"
+PING_OUTSIDE: Final = "ping_outside"
+PING_NO_PERMISSION: Final = "ping_no_permission"
+PING_FAILED: Final = "ping_failed"
 
 DEFAULT_BOOT_DELAY: Final = 60  # seconds
 DEFAULT_MISSING_MINUTES: Final = 5

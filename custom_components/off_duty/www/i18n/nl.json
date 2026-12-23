@@ -453,5 +453,21 @@
   "during events of {calendar} with “{word}”": "tijdens afspraken in {calendar} met ‘{word}’",
   "{day}, all day": "{day}, de hele dag",
   "{start} to {end}": "{start} tot {end}",
-  "{start} to {end}, all day": "{start} tot {end}, de hele dag"
+  "{start} to {end}, all day": "{start} tot {end}, de hele dag",
+  "It does not answer on the network": "Het antwoordt niet op het netwerk",
+  "Its rule does not work: no device with that name was found on the network": "De regel werkt niet: op het netwerk is geen apparaat met die naam gevonden",
+  "Its rule does not work: that name leads to an address outside your own network": "De regel werkt niet: die naam leidt naar een adres buiten je eigen netwerk",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "De regel werkt niet: Home Assistant mag hier geen ping versturen",
+  "Its rule does not work: the ping could not be sent": "De regel werkt niet: de ping kon niet worden verstuurd",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Vul een adres of een naam van je eigen netwerk in, bijvoorbeeld 192.168.1.40 of printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Dat adres ligt niet in je eigen netwerk. Off Duty vraagt alleen apparaten thuis.",
+  "{host} does not answer": "{host} antwoordt niet",
+  "when {host} does not answer for {minutes} min": "als {host} {minutes} min niet antwoordt",
+  "address": "adres",
+  "Address or name on your network": "Adres of naam op je netwerk",
+  "Minutes without an answer": "Minuten zonder antwoord",
+  "Asked once a minute with a ping. An address of your own network only.": "Wordt één keer per minuut gevraagd met een ping. Alleen een adres van je eigen netwerk.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Een vastgelopen apparaat antwoordt ook niet. Voeg ‘De stekker is uit’ toe als tweede voorwaarde met En, zodat een echte storing niet verborgen blijft.",
+  "{host} answers now": "{host} antwoordt nu",
+  "{host} does not answer now": "{host} antwoordt nu niet"
 }
