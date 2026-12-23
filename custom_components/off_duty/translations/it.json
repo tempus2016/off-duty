@@ -40,6 +40,7 @@
           "boot_delay": "Attesa di avvio",
           "state": "È",
           "device": "Dispositivo da seguire",
+          "person": "Chi è via",
           "turn_on": "Se è spento",
           "start_time": "Da",
           "end_time": "A",
@@ -57,6 +58,7 @@
           "boot_delay": "Quanto aspettare, da quando il dispositivo dovrebbe essere tornato, prima di configurare la sua integrazione.",
           "state": "Lo stato che significa a riposo, per esempio off o not_home.",
           "device": "Un dispositivo che Off Duty sorveglia. Questo è a riposo ogni volta che lo è l’altro, e torna con lui, dopo la propria attesa di avvio.",
+          "person": "Lascia vuoto per tutti: a riposo finché non c’è nessuno in casa. Un’assenza più breve di questi minuti non conta.",
           "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
@@ -107,7 +109,11 @@
       "follow_gone": "Questo dispositivo non è sorvegliato da Off Duty, quindi non c’è niente da seguire.",
       "follow_must_stay_on": "Questo dispositivo deve restare acceso, quindi non è mai a riposo.",
       "follow_loop": "Questo dispositivo segue quello che stai aggiungendo, quindi i due si aspetterebbero a vicenda.",
-      "follow_none": "Non c’è nessun altro dispositivo sorvegliato che possa seguire. Aggiungi prima quel dispositivo."
+      "follow_none": "Non c’è nessun altro dispositivo sorvegliato che possa seguire. Aggiungi prima quel dispositivo.",
+      "away_gone": "Questa persona non è più in Home Assistant.",
+      "away_untracked": "Home Assistant non può dire dov’è questa persona: non ha nessun localizzatore di dispositivo.",
+      "away_nobody": "Home Assistant non può dire dov’è nessuno: nessuna persona ha un localizzatore di dispositivo.",
+      "away_own_tracker": "L’integrazione che Off Duty scaricherebbe dice dov’è questa persona, quindi non si vedrebbe nessuno tornare a casa."
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "Mentre il sole è tramontato",
         "entity": "Quando un’altra entità ha un certo stato",
         "follows": "Quando un altro dispositivo è a riposo",
+        "away": "Finché qualcuno è via",
         "switch": "Quando un interruttore creato da Off Duty è acceso",
         "manual": "A mano (l’azione off_duty.set)",
         "must_stay_on": "Deve restare acceso: avvisa quando manca"
@@ -290,6 +297,8 @@
     "why_sun_offset": "tra il tramonto e l'alba",
     "why_switch": "il suo interruttore Off Duty è acceso",
     "why_follows": "segue {device}",
+    "why_away": "{person} è via",
+    "why_nobody_home": "non c’è nessuno in casa",
     "why_by_hand": "impostato a mano",
     "why_holiday": "in vacanza"
   }

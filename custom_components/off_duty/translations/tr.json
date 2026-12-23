@@ -40,6 +40,7 @@
           "boot_delay": "Başlatma gecikmesi",
           "state": "Durumu",
           "device": "İzlenecek cihaz",
+          "person": "Kim dışarıda",
           "turn_on": "Kapalıysa",
           "start_time": "Başlangıç",
           "end_time": "Bitiş",
@@ -57,6 +58,7 @@
           "boot_delay": "Cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
           "state": "Dinlenmede anlamına gelen durum, örneğin off veya not_home.",
           "device": "Off Duty tarafından izlenen bir cihaz. Bu cihaz, o cihaz dinlenmedeyken dinlenmede olur ve kendi başlatma gecikmesinden sonra onunla birlikte geri gelir.",
+          "person": "Herkes için boş bırakın: evde kimse yokken dinlenmede. Bu dakika sayısından kısa süren yokluk sayılmaz.",
           "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
@@ -107,7 +109,11 @@
       "follow_gone": "Bu cihaz Off Duty tarafından izlenmiyor; izlenecek bir şey yok.",
       "follow_must_stay_on": "Bu cihaz açık kalmalı; bu yüzden hiç dinlenmede olmaz.",
       "follow_loop": "Bu cihaz, eklediğiniz cihazı izliyor; ikisi birbirini beklerdi.",
-      "follow_none": "İzleyebileceği başka bir izlenen cihaz yok. Önce o cihazı ekleyin."
+      "follow_none": "İzleyebileceği başka bir izlenen cihaz yok. Önce o cihazı ekleyin.",
+      "away_gone": "Bu kişi artık Home Assistant’ta yok.",
+      "away_untracked": "Home Assistant bu kişinin nerede olduğunu bilemiyor: kişinin cihaz izleyicisi yok.",
+      "away_nobody": "Home Assistant kimsenin nerede olduğunu bilemiyor: hiçbir kişinin cihaz izleyicisi yok.",
+      "away_own_tracker": "Off Duty tarafından kaldırılacak entegrasyon bu kişinin nerede olduğunu bildiriyor; bu yüzden eve gelen kimse görülmezdi."
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "Güneş batmışken",
         "entity": "Başka bir varlık belirli bir duruma sahipken",
         "follows": "Başka bir cihaz dinlenmedeyken",
+        "away": "Biri dışarıdayken",
         "switch": "Off Duty tarafından oluşturulan bir anahtar açıkken",
         "manual": "Elle (off_duty.set eylemi)",
         "must_stay_on": "Açık kalmalı: kaybolduğunda uyar"
@@ -290,6 +297,8 @@
     "why_sun_offset": "gün batımı ile gün doğumu arasında",
     "why_switch": "Off Duty anahtarı açık",
     "why_follows": "şunu izliyor: {device}",
+    "why_away": "{person} dışarıda",
+    "why_nobody_home": "evde kimse yok",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde"
   }

@@ -46,6 +46,8 @@ MIN_SUN_BELOW: Final = -30
 MAX_SUN_BELOW: Final = 60
 # For the follows rule: the id of the watched device this one is off duty with.
 CONF_FOLLOWED: Final = "device"
+# For the away rule: the person to wait for. Without the key: everybody, so nobody is home.
+CONF_PERSON: Final = "person"
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
@@ -76,6 +78,7 @@ RULE_TIMES: Final = "times"
 RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
 RULE_FOLLOWS: Final = "follows"
+RULE_AWAY: Final = "away"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
@@ -88,6 +91,7 @@ RULES: Final = [
     RULE_SUN_DOWN,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_AWAY,
     RULE_SWITCH,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -99,11 +103,22 @@ FOLLOW_GONE: Final = "follow_gone"
 FOLLOW_MUST_STAY_ON: Final = "follow_must_stay_on"
 FOLLOW_LOOP: Final = "follow_loop"
 
+# Why an away rule cannot work. Refused when a rule is saved; one that breaks later leaves its device on duty.
+AWAY_GONE: Final = "away_gone"
+AWAY_UNTRACKED: Final = "away_untracked"
+AWAY_NOBODY: Final = "away_nobody"
+AWAY_OWN_TRACKER: Final = "away_own_tracker"
+
 DEFAULT_BOOT_DELAY: Final = 60  # seconds
 DEFAULT_MISSING_MINUTES: Final = 5
 DEFAULT_NOT_BACK_MINUTES: Final = 10
 DEFAULT_WATTS: Final = 3.0
 DEFAULT_MINUTES: Final = 2
+# How long somebody has to be away first: a phone that drops off the Wi-Fi for a moment is not away.
+DEFAULT_AWAY_MINUTES: Final = 5
+MAX_AWAY_MINUTES: Final = 1440
+PERSON_DOMAIN: Final = "person"
+STATE_HOME: Final = "home"
 
 # How often every rule is evaluated, on top of evaluating on each state change.
 TICK_SECONDS: Final = 15

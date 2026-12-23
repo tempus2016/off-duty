@@ -17,6 +17,10 @@ from .const import (
     ATTR_DEVICE_ID,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
+    AWAY_GONE,
+    AWAY_NOBODY,
+    AWAY_OWN_TRACKER,
+    AWAY_UNTRACKED,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
@@ -32,6 +36,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_ON_DUTY,
+    CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -49,9 +54,12 @@ from .const import (
     FOLLOW_SELF,
     JOIN_AND,
     JOIN_OR,
+    MAX_AWAY_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MIN_SUN_BELOW,
+    PERSON_DOMAIN,
+    RULE_AWAY,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -68,7 +76,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import device_name, refused_entity, refused_follow
+from .devices import device_name, refused_away, refused_entity, refused_follow
 from .manager import OffDutyManager
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day
 
@@ -104,6 +112,11 @@ _REFUSED = {
     FOLLOW_GONE: "That device is not watched by Off Duty, so there is nothing to follow.",
     FOLLOW_MUST_STAY_ON: "That device must stay on, so it is never off duty.",
     FOLLOW_LOOP: "That device follows this one, so the two would wait for each other.",
+    AWAY_GONE: "That person is not in Home Assistant any more.",
+    AWAY_UNTRACKED: "Home Assistant cannot tell where that person is: the person has no device tracker.",
+    AWAY_NOBODY: "Home Assistant cannot tell where anybody is: no person has a device tracker.",
+    AWAY_OWN_TRACKER: "The integration Off Duty would unload says where that person is, "
+    "so nobody would be seen to come home.",
 }
 
 _SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET))
@@ -147,6 +160,11 @@ _CONDITIONS: dict[str, dict] = {
     RULE_ENTITY: {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state},
     # The id of another watched device. Which ones can be followed is checked when the rule is saved.
     RULE_FOLLOWS: {vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1))},
+    # Without a person: everybody, so off duty while nobody is home. The minutes are how long away first.
+    RULE_AWAY: {
+        vol.Optional(CONF_PERSON): cv.entity_domain(PERSON_DOMAIN),
+        vol.Optional(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_AWAY_MINUTES)),
+    },
 }
 _SECOND = {
     vol.Inclusive(CONF_JOIN, "second"): vol.In([JOIN_OR, JOIN_AND]),
@@ -298,7 +316,12 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
             connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
             return
         for condition in conditions(rule):
-            if CONF_ENTITY in condition and (refused := refused_entity(hass, target, condition[CONF_ENTITY], unloads)):
+            refused = None
+            if CONF_ENTITY in condition:
+                refused = refused_entity(hass, target, condition[CONF_ENTITY], unloads)
+            elif condition[CONF_RULE] == RULE_AWAY:
+                refused = refused_away(hass, target, condition)
+            if refused:
                 # The editor shows one device: say so when it is another one.
                 names = {"name": device_name(device)} if target != device_id else None
                 connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)

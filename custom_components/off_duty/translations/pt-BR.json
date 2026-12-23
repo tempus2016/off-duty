@@ -40,6 +40,7 @@
           "boot_delay": "Atraso de inicialização",
           "state": "Está em",
           "device": "Dispositivo a seguir",
+          "person": "Quem está fora",
           "turn_on": "Se estiver desligado",
           "start_time": "De",
           "end_time": "Até",
@@ -57,6 +58,7 @@
           "boot_delay": "Quanto esperar, a partir de quando o dispositivo deveria voltar, antes de configurar a integração dele.",
           "state": "O estado que significa em repouso, por exemplo off ou not_home.",
           "device": "Um dispositivo que o Off Duty monitora. Este fica em repouso sempre que o outro estiver, e volta com ele, após o próprio atraso de inicialização.",
+          "person": "Deixe vazio para todos: em repouso enquanto não há ninguém em casa. Ficar fora por menos minutos que este número não conta.",
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
           "days": "Os dias em que o período começa.",
@@ -107,7 +109,11 @@
       "follow_gone": "O Off Duty não monitora este dispositivo, então não há nada para seguir.",
       "follow_must_stay_on": "Este dispositivo deve ficar ligado, então nunca está em repouso.",
       "follow_loop": "Este dispositivo segue o que você está adicionando, então os dois esperariam um pelo outro.",
-      "follow_none": "Não há outro dispositivo monitorado que ele possa seguir. Adicione esse dispositivo primeiro."
+      "follow_none": "Não há outro dispositivo monitorado que ele possa seguir. Adicione esse dispositivo primeiro.",
+      "away_gone": "Esta pessoa não está mais no Home Assistant.",
+      "away_untracked": "O Home Assistant não consegue saber onde esta pessoa está: ela não tem nenhum rastreador de dispositivo.",
+      "away_nobody": "O Home Assistant não consegue saber onde ninguém está: nenhuma pessoa tem um rastreador de dispositivo.",
+      "away_own_tracker": "A integração que o Off Duty descarregaria diz onde esta pessoa está, então ninguém seria visto chegando em casa."
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "Enquanto o sol está abaixo do horizonte",
         "entity": "Quando outra entidade tem um certo estado",
         "follows": "Quando outro dispositivo está em repouso",
+        "away": "Enquanto alguém está fora",
         "switch": "Quando um interruptor criado pelo Off Duty está ligado",
         "manual": "Manualmente (a ação off_duty.set)",
         "must_stay_on": "Deve ficar ligado: alertar quando sumir"
@@ -290,6 +297,8 @@
     "why_sun_offset": "entre o pôr e o nascer do sol",
     "why_switch": "o interruptor do Off Duty está ligado",
     "why_follows": "segue {device}",
+    "why_away": "{person} está fora",
+    "why_nobody_home": "não há ninguém em casa",
     "why_by_hand": "definido manualmente",
     "why_holiday": "de férias"
   }

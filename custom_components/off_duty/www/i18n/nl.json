@@ -408,5 +408,31 @@
   "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
     "one": "{names} volgt dit apparaat. De regel werkt dan niet meer, en het blijft in dienst tot je die wijzigt.",
     "other": "{n} apparaten volgen dit apparaat: {names}. Hun regels werken dan niet meer, en ze blijven in dienst tot je die wijzigt."
+  },
+  "While somebody is away": "Zolang iemand weg is",
+  "Everybody (nobody is home)": "Iedereen (niemand is thuis)",
+  "Who is away": "Wie weg is",
+  "Minutes away": "Minuten weg",
+  "for": "gedurende",
+  "{name} (no device tracker)": "{name} (geen apparaattracker)",
+  "when {person} is away": "als {person} weg is",
+  "while nobody is home": "zolang er niemand thuis is",
+  "{person} is away": "{person} is weg",
+  "Nobody is home": "Er is niemand thuis",
+  "{person} is away now": "{person} is nu weg",
+  "{person} is home now": "{person} is nu thuis",
+  "Nobody is home now": "Er is nu niemand thuis",
+  "Home Assistant does not know where {person} is now": "Home Assistant weet nu niet waar {person} is",
+  "Its rule does not work: the person it waits for is not in Home Assistant any more": "De regel werkt niet: de persoon waarop ze wacht staat niet meer in Home Assistant",
+  "Its rule does not work: the person it waits for has no device tracker": "De regel werkt niet: de persoon waarop ze wacht heeft geen apparaattracker",
+  "Its rule does not work: no person in Home Assistant has a device tracker": "De regel werkt niet: geen enkele persoon in Home Assistant heeft een apparaattracker",
+  "Its rule does not work: its own integration says where the person is": "De regel werkt niet: de eigen integratie zegt waar de persoon is",
+  "That person is not in Home Assistant any more.": "Die persoon staat niet meer in Home Assistant.",
+  "Home Assistant cannot tell where that person is: the person has no device tracker.": "Home Assistant kan niet zien waar die persoon is: de persoon heeft geen apparaattracker.",
+  "Home Assistant cannot tell where anybody is: no person has a device tracker.": "Home Assistant kan van niemand zien waar die is: geen enkele persoon heeft een apparaattracker.",
+  "The integration Off Duty would unload says where that person is, so nobody would be seen to come home.": "De integratie die Off Duty zou ontladen zegt waar die persoon is. Er zou dan niemand thuis zien komen.",
+  "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
+    "one": "Gebruikt de personen en zones van Home Assistant. Korter dan {n} minuut weg telt niet.",
+    "other": "Gebruikt de personen en zones van Home Assistant. Korter dan {n} minuten weg telt niet."
   }
 }

@@ -40,6 +40,7 @@
           "boot_delay": "启动延迟",
           "state": "为",
           "device": "要跟随的设备",
+          "person": "谁不在家",
           "turn_on": "如果关闭",
           "start_time": "从",
           "end_time": "至",
@@ -57,6 +58,7 @@
           "boot_delay": "设备应恢复后，等待多久再设置其集成。",
           "state": "表示休息的状态，例如 off 或 not_home。",
           "device": "Off Duty 监视的一台设备。那台设备休息时，此设备也休息，并在自己的启动延迟后随它一起恢复。",
+          "person": "留空表示所有人：家里没人时休息。离开时间短于这个分钟数不算。",
           "turn_on": "对于不断自行关闭的设备，每小时最多打开 3 次。",
           "end_time": "早于开始时间表示第二天。",
           "days": "时段开始的日子。",
@@ -107,7 +109,11 @@
       "follow_gone": "Off Duty 没有监视此设备，因此无可跟随。",
       "follow_must_stay_on": "此设备必须保持开启，因此永远不会休息。",
       "follow_loop": "此设备正在跟随您要添加的设备，因此两者会互相等待。",
-      "follow_none": "没有其他可以跟随的受监视设备。请先添加那台设备。"
+      "follow_none": "没有其他可以跟随的受监视设备。请先添加那台设备。",
+      "away_gone": "Home Assistant 中已没有此人员。",
+      "away_untracked": "Home Assistant 无法得知此人员在哪里：该人员没有设备追踪器。",
+      "away_nobody": "Home Assistant 无法得知任何人在哪里：没有人员拥有设备追踪器。",
+      "away_own_tracker": "Off Duty 将要卸载的集成负责报告此人员的位置，因此将无法看到有人回家。"
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "太阳落山期间",
         "entity": "当另一个实体具有某个状态时",
         "follows": "当另一台设备休息时",
+        "away": "有人不在家时",
         "switch": "当 Off Duty 创建的开关打开时",
         "manual": "手动（off_duty.set 动作）",
         "must_stay_on": "必须保持开启：失联时提醒"
@@ -290,6 +297,8 @@
     "why_sun_offset": "日落至日出之间",
     "why_switch": "Off Duty 开关已打开",
     "why_follows": "跟随 {device}",
+    "why_away": "{person} 不在家",
+    "why_nobody_home": "家里没人",
     "why_by_hand": "手动设置",
     "why_holiday": "度假中"
   }

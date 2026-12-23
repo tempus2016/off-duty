@@ -437,5 +437,33 @@
     "few": "{n} устройства следуют за этим: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените.",
     "many": "{n} устройств следуют за этим: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените.",
     "other": "{n} устройства следуют за этим: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените."
+  },
+  "While somebody is away": "Пока кого-то нет дома",
+  "Everybody (nobody is home)": "Все (никого нет дома)",
+  "Who is away": "Кого нет дома",
+  "Minutes away": "Минут отсутствия",
+  "for": "в течение",
+  "{name} (no device tracker)": "{name} (нет трекера устройства)",
+  "when {person} is away": "когда {person} нет дома",
+  "while nobody is home": "пока никого нет дома",
+  "{person} is away": "{person}: нет дома",
+  "Nobody is home": "Никого нет дома",
+  "{person} is away now": "{person}: сейчас нет дома",
+  "{person} is home now": "{person}: сейчас дома",
+  "Nobody is home now": "Сейчас никого нет дома",
+  "Home Assistant does not know where {person} is now": "Home Assistant сейчас не знает, где находится {person}",
+  "Its rule does not work: the person it waits for is not in Home Assistant any more": "Правило не работает: персоны, которую оно ждёт, больше нет в Home Assistant",
+  "Its rule does not work: the person it waits for has no device tracker": "Правило не работает: у персоны, которую оно ждёт, нет трекера устройства",
+  "Its rule does not work: no person in Home Assistant has a device tracker": "Правило не работает: ни у одной персоны в Home Assistant нет трекера устройства",
+  "Its rule does not work: its own integration says where the person is": "Правило не работает: его собственная интеграция сообщает, где персона",
+  "That person is not in Home Assistant any more.": "Этой персоны больше нет в Home Assistant.",
+  "Home Assistant cannot tell where that person is: the person has no device tracker.": "Home Assistant не может определить, где эта персона: у неё нет трекера устройства.",
+  "Home Assistant cannot tell where anybody is: no person has a device tracker.": "Home Assistant не может определить, где кто-либо находится: ни у одной персоны нет трекера устройства.",
+  "The integration Off Duty would unload says where that person is, so nobody would be seen to come home.": "Интеграция, которую выгрузил бы Off Duty, сообщает, где эта персона, поэтому никто не был бы замечен вернувшимся домой.",
+  "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
+    "one": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минуты не считается.",
+    "few": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минут не считается.",
+    "many": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минут не считается.",
+    "other": "Использует персон и зоны Home Assistant. Отсутствие короче {n} минуты не считается."
   }
 }

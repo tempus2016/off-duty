@@ -40,6 +40,7 @@
           "boot_delay": "Startverzögerung",
           "state": "Ist",
           "device": "Gerät, dem es folgt",
+          "person": "Wer weg ist",
           "turn_on": "Wenn es aus ist",
           "start_time": "Von",
           "end_time": "Bis",
@@ -57,6 +58,7 @@
           "boot_delay": "Wie lange gewartet wird, nachdem das Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
           "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home.",
           "device": "Ein Gerät, das Off Duty überwacht. Dieses Gerät ist immer dann außer Dienst, wenn das andere es ist, und kommt mit ihm zurück, nach seiner eigenen Startverzögerung.",
+          "person": "Leer lassen für alle: außer Dienst, solange niemand zu Hause ist. Kürzer weg als die Zahl der Minuten zählt nicht.",
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
@@ -107,7 +109,11 @@
       "follow_gone": "Dieses Gerät wird von Off Duty nicht überwacht. Es gibt also nichts, dem man folgen könnte.",
       "follow_must_stay_on": "Dieses Gerät muss anbleiben und ist deshalb nie außer Dienst.",
       "follow_loop": "Dieses Gerät folgt dem Gerät, das du gerade hinzufügst. Die beiden würden aufeinander warten.",
-      "follow_none": "Es gibt kein anderes überwachtes Gerät, dem es folgen könnte. Füge dieses Gerät zuerst hinzu."
+      "follow_none": "Es gibt kein anderes überwachtes Gerät, dem es folgen könnte. Füge dieses Gerät zuerst hinzu.",
+      "away_gone": "Diese Person gibt es in Home Assistant nicht mehr.",
+      "away_untracked": "Home Assistant kann nicht sagen, wo diese Person ist: Sie hat keinen Geräte-Tracker.",
+      "away_nobody": "Home Assistant kann von niemandem sagen, wo er ist: Keine Person hat einen Geräte-Tracker.",
+      "away_own_tracker": "Die Integration, die Off Duty entladen würde, sagt, wo diese Person ist. Es würde also niemand gesehen, der nach Hause kommt."
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "Solange die Sonne untergegangen ist",
         "entity": "Wenn eine andere Entität einen bestimmten Zustand hat",
         "follows": "Wenn ein anderes Gerät außer Dienst ist",
+        "away": "Solange jemand weg ist",
         "switch": "Wenn ein von Off Duty erstellter Schalter an ist",
         "manual": "Manuell (die Aktion off_duty.set)",
         "must_stay_on": "Muss anbleiben: Alarm, wenn es fehlt"
@@ -290,6 +297,8 @@
     "why_sun_offset": "zwischen Sonnenuntergang und Sonnenaufgang",
     "why_switch": "der Off-Duty-Schalter ist an",
     "why_follows": "folgt {device}",
+    "why_away": "{person} ist weg",
+    "why_nobody_home": "niemand ist zu Hause",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub"
   }

@@ -437,5 +437,33 @@
     "few": "{n} urządzenia podążają za tym: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz.",
     "many": "{n} urządzeń podąża za tym: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz.",
     "other": "{n} urządzenia podąża za tym: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz."
+  },
+  "While somebody is away": "Gdy kogoś nie ma",
+  "Everybody (nobody is home)": "Wszyscy (nikogo nie ma w domu)",
+  "Who is away": "Kogo nie ma",
+  "Minutes away": "Minuty nieobecności",
+  "for": "przez",
+  "{name} (no device tracker)": "{name} (brak lokalizatora urządzenia)",
+  "when {person} is away": "gdy {person} jest poza domem",
+  "while nobody is home": "gdy nikogo nie ma w domu",
+  "{person} is away": "{person}: poza domem",
+  "Nobody is home": "Nikogo nie ma w domu",
+  "{person} is away now": "{person}: teraz poza domem",
+  "{person} is home now": "{person}: teraz w domu",
+  "Nobody is home now": "Teraz nikogo nie ma w domu",
+  "Home Assistant does not know where {person} is now": "Home Assistant nie wie teraz, gdzie jest {person}",
+  "Its rule does not work: the person it waits for is not in Home Assistant any more": "Reguła nie działa: osoby, na którą czeka, nie ma już w Home Assistant",
+  "Its rule does not work: the person it waits for has no device tracker": "Reguła nie działa: osoba, na którą czeka, nie ma lokalizatora urządzenia",
+  "Its rule does not work: no person in Home Assistant has a device tracker": "Reguła nie działa: żadna osoba w Home Assistant nie ma lokalizatora urządzenia",
+  "Its rule does not work: its own integration says where the person is": "Reguła nie działa: jego własna integracja podaje, gdzie jest osoba",
+  "That person is not in Home Assistant any more.": "Tej osoby nie ma już w Home Assistant.",
+  "Home Assistant cannot tell where that person is: the person has no device tracker.": "Home Assistant nie może stwierdzić, gdzie jest ta osoba: nie ma ona żadnego lokalizatora urządzenia.",
+  "Home Assistant cannot tell where anybody is: no person has a device tracker.": "Home Assistant nie może stwierdzić, gdzie ktokolwiek jest: żadna osoba nie ma lokalizatora urządzenia.",
+  "The integration Off Duty would unload says where that person is, so nobody would be seen to come home.": "Integracja, którą Off Duty by wyładowało, podaje, gdzie jest ta osoba, więc nie byłoby widać, że ktoś wraca do domu.",
+  "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
+    "one": "Korzysta z osób i stref Home Assistant. Nieobecność krótsza niż {n} minuta się nie liczy.",
+    "few": "Korzysta z osób i stref Home Assistant. Nieobecność krótsza niż {n} minuty się nie liczy.",
+    "many": "Korzysta z osób i stref Home Assistant. Nieobecność krótsza niż {n} minut się nie liczy.",
+    "other": "Korzysta z osób i stref Home Assistant. Nieobecność krótsza niż {n} minuty się nie liczy."
   }
 }

@@ -40,6 +40,7 @@
           "boot_delay": "Opstartvertraging",
           "state": "Is",
           "device": "Apparaat om te volgen",
+          "person": "Wie weg is",
           "turn_on": "Als het uit is",
           "start_time": "Van",
           "end_time": "Tot",
@@ -57,6 +58,7 @@
           "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat het apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
           "state": "De status die in rust betekent, bijvoorbeeld off of not_home.",
           "device": "Een apparaat dat Off Duty bewaakt. Dit apparaat is in rust zolang het andere dat is, en komt samen met dat apparaat terug, na zijn eigen opstartvertraging.",
+          "person": "Laat leeg voor iedereen: in rust zolang er niemand thuis is. Korter weg dan dit aantal minuten telt niet.",
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
@@ -107,7 +109,11 @@
       "follow_gone": "Dit apparaat wordt niet door Off Duty bewaakt. Er is dus niets om te volgen.",
       "follow_must_stay_on": "Dit apparaat moet aan blijven en is dus nooit in rust.",
       "follow_loop": "Dit apparaat volgt het apparaat dat je nu toevoegt. De twee zouden dan op elkaar wachten.",
-      "follow_none": "Er is geen ander bewaakt apparaat dat het kan volgen. Voeg dat apparaat eerst toe."
+      "follow_none": "Er is geen ander bewaakt apparaat dat het kan volgen. Voeg dat apparaat eerst toe.",
+      "away_gone": "Deze persoon staat niet meer in Home Assistant.",
+      "away_untracked": "Home Assistant kan niet zien waar deze persoon is: de persoon heeft geen apparaattracker.",
+      "away_nobody": "Home Assistant kan van niemand zien waar die is: geen enkele persoon heeft een apparaattracker.",
+      "away_own_tracker": "De integratie die Off Duty zou ontladen zegt waar deze persoon is. Er zou dan niemand thuis zien komen."
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "Zolang de zon onder is",
         "entity": "Als een andere entiteit een bepaalde status heeft",
         "follows": "Als een ander apparaat in rust is",
+        "away": "Zolang iemand weg is",
         "switch": "Als een schakelaar die Off Duty maakt aan staat",
         "manual": "Handmatig (de actie off_duty.set)",
         "must_stay_on": "Moet aan blijven: melding als het ontbreekt"
@@ -290,6 +297,8 @@
     "why_sun_offset": "tussen zonsondergang en zonsopkomst",
     "why_switch": "de Off Duty-schakelaar staat aan",
     "why_follows": "volgt {device}",
+    "why_away": "{person} is weg",
+    "why_nobody_home": "er is niemand thuis",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie"
   }
