@@ -136,12 +136,12 @@
   "Unavailable": "不可用",
   "Unavailable since {when}": "自 {when} 起不可用",
   "Off Duty could not keep it on": "Off Duty 无法让它保持开启",
-  "Alerts after {minutes} min": "{minutes} 分钟后提醒",
+  "Alerts after {time}": "{time}后提醒",
   "Off since {when}": "自 {when} 起关闭",
-  "Alerts when unavailable for {minutes} min": "不可用达 {minutes} 分钟时提醒",
-  "Alerts when unavailable or off for {minutes} min, and turns it on again": "不可用或关闭达 {minutes} 分钟时提醒，并重新打开",
-  "Alerts when unavailable or off for {minutes} min, and turns it on after an outage": "不可用或关闭达 {minutes} 分钟时提醒，并在断电后重新打开",
-  "Alerts when unavailable or off for {minutes} min": "不可用或关闭达 {minutes} 分钟时提醒",
+  "Alerts when unavailable for {time}": "不可用达 {time}时提醒",
+  "Alerts when unavailable or off for {time}, and turns it on again": "不可用或关闭达 {time}时提醒，并重新打开",
+  "Alerts when unavailable or off for {time}, and turns it on after an outage": "不可用或关闭达 {time}时提醒，并在断电后重新打开",
+  "Alerts when unavailable or off for {time}": "不可用或关闭达 {time}时提醒",
   "What Off Duty did": "Off Duty 做了什么",
   "The last 200 lines are kept": "保留最近 200 条",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "还没有记录。每当设备开始休息或恢复时，都会连同原因列在这里。",
@@ -325,5 +325,6 @@
   "Its integration stays loaded, because that is how Off Duty sees it": "其集成保持加载，因为 Off Duty 靠它发现设备",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} 仍然关闭，因此在其变化之前设备可能显示为失败。",
   "If it is still off, it may show as failed until its rule next changes.": "如果它仍然关闭，在规则下次变化之前可能显示为失败。",
-  "Its rule is deleted. The device and its entities stay in Home Assistant.": "其规则将被删除。设备及其实体会保留在 Home Assistant 中。"
+  "Its rule is deleted. The device and its entities stay in Home Assistant.": "其规则将被删除。设备及其实体会保留在 Home Assistant 中。",
+  "Lost the connection to Home Assistant. Try again when it is back.": "与 Home Assistant 的连接已断开。请在恢复后重试。"
 }

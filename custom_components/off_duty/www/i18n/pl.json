@@ -154,12 +154,12 @@
   "Unavailable": "Niedostępne",
   "Unavailable since {when}": "Niedostępne od {when}",
   "Off Duty could not keep it on": "Off Duty nie zdołało utrzymać go włączonego",
-  "Alerts after {minutes} min": "Alert po {minutes} min",
+  "Alerts after {time}": "Alert po {time}",
   "Off since {when}": "Wyłączone od {when}",
-  "Alerts when unavailable for {minutes} min": "Alert, gdy niedostępne przez {minutes} min",
-  "Alerts when unavailable or off for {minutes} min, and turns it on again": "Alert, gdy niedostępne lub wyłączone przez {minutes} min, i włącza je ponownie",
-  "Alerts when unavailable or off for {minutes} min, and turns it on after an outage": "Alert, gdy niedostępne lub wyłączone przez {minutes} min, i włącza je po awarii",
-  "Alerts when unavailable or off for {minutes} min": "Alert, gdy niedostępne lub wyłączone przez {minutes} min",
+  "Alerts when unavailable for {time}": "Alert, gdy niedostępne przez {time}",
+  "Alerts when unavailable or off for {time}, and turns it on again": "Alert, gdy niedostępne lub wyłączone przez {time}, i włącza je ponownie",
+  "Alerts when unavailable or off for {time}, and turns it on after an outage": "Alert, gdy niedostępne lub wyłączone przez {time}, i włącza je po awarii",
+  "Alerts when unavailable or off for {time}": "Alert, gdy niedostępne lub wyłączone przez {time}",
   "What Off Duty did": "Co zrobiło Off Duty",
   "The last 200 lines are kept": "Przechowywanych jest ostatnich 200 wierszy",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Jeszcze nic. Za każdym razem, gdy urządzenie przechodzi w spoczynek lub wraca, pojawia się tu wpis z powodem.",
@@ -364,5 +364,6 @@
   "Its integration stays loaded, because that is how Off Duty sees it": "Integracja pozostaje załadowana, bo dzięki niej Off Duty widzi urządzenie",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} jest nadal wyłączone, więc urządzenie może pokazywać się jako błąd, dopóki to się nie zmieni.",
   "If it is still off, it may show as failed until its rule next changes.": "Jeśli jest nadal wyłączone, może pokazywać się jako błąd do następnej zmiany reguły.",
-  "Its rule is deleted. The device and its entities stay in Home Assistant.": "Reguła zostanie usunięta. Urządzenie i jego encje pozostaną w Home Assistant."
+  "Its rule is deleted. The device and its entities stay in Home Assistant.": "Reguła zostanie usunięta. Urządzenie i jego encje pozostaną w Home Assistant.",
+  "Lost the connection to Home Assistant. Try again when it is back.": "Utracono połączenie z Home Assistant. Spróbuj ponownie, gdy wróci."
 }

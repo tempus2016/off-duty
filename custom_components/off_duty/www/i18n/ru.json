@@ -154,12 +154,12 @@
   "Unavailable": "Недоступно",
   "Unavailable since {when}": "Недоступно с {when}",
   "Off Duty could not keep it on": "Off Duty не смог удержать его включённым",
-  "Alerts after {minutes} min": "Оповещение через {minutes} мин",
+  "Alerts after {time}": "Оповещение через {time}",
   "Off since {when}": "Выключено с {when}",
-  "Alerts when unavailable for {minutes} min": "Оповещение, если недоступно {minutes} мин",
-  "Alerts when unavailable or off for {minutes} min, and turns it on again": "Оповещение, если недоступно или выключено {minutes} мин, и повторное включение",
-  "Alerts when unavailable or off for {minutes} min, and turns it on after an outage": "Оповещение, если недоступно или выключено {minutes} мин, и включение после сбоя",
-  "Alerts when unavailable or off for {minutes} min": "Оповещение, если недоступно или выключено {minutes} мин",
+  "Alerts when unavailable for {time}": "Оповещение, если недоступно {time}",
+  "Alerts when unavailable or off for {time}, and turns it on again": "Оповещение, если недоступно или выключено {time}, и повторное включение",
+  "Alerts when unavailable or off for {time}, and turns it on after an outage": "Оповещение, если недоступно или выключено {time}, и включение после сбоя",
+  "Alerts when unavailable or off for {time}": "Оповещение, если недоступно или выключено {time}",
   "What Off Duty did": "Что сделал Off Duty",
   "The last 200 lines are kept": "Хранятся последние 200 строк",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Пока ничего. Каждый раз, когда устройство уходит в покой или возвращается, здесь появляется запись с причиной.",
@@ -364,5 +364,6 @@
   "Its integration stays loaded, because that is how Off Duty sees it": "Интеграция остаётся загруженной, потому что так Off Duty видит устройство",
   "{entity} is still off, so it may show as failed until that changes.": "{entity}: всё ещё выключено, поэтому устройство может отображаться с ошибкой, пока это не изменится.",
   "If it is still off, it may show as failed until its rule next changes.": "Если оно ещё выключено, оно может отображаться с ошибкой до следующего изменения правила.",
-  "Its rule is deleted. The device and its entities stay in Home Assistant.": "Правило будет удалено. Устройство и его объекты останутся в Home Assistant."
+  "Its rule is deleted. The device and its entities stay in Home Assistant.": "Правило будет удалено. Устройство и его объекты останутся в Home Assistant.",
+  "Lost the connection to Home Assistant. Try again when it is back.": "Связь с Home Assistant потеряна. Повторите попытку, когда она восстановится."
 }

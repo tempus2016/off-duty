@@ -142,12 +142,12 @@
   "Unavailable": "Niet beschikbaar",
   "Unavailable since {when}": "Niet beschikbaar sinds {when}",
   "Off Duty could not keep it on": "Off Duty kon het niet aan houden",
-  "Alerts after {minutes} min": "Melding na {minutes} min",
+  "Alerts after {time}": "Melding na {time}",
   "Off since {when}": "Uit sinds {when}",
-  "Alerts when unavailable for {minutes} min": "Melding bij {minutes} min niet beschikbaar",
-  "Alerts when unavailable or off for {minutes} min, and turns it on again": "Melding bij {minutes} min niet beschikbaar of uit, en zet het weer aan",
-  "Alerts when unavailable or off for {minutes} min, and turns it on after an outage": "Melding bij {minutes} min niet beschikbaar of uit, en zet het na een storing aan",
-  "Alerts when unavailable or off for {minutes} min": "Melding bij {minutes} min niet beschikbaar of uit",
+  "Alerts when unavailable for {time}": "Melding bij {time} niet beschikbaar",
+  "Alerts when unavailable or off for {time}, and turns it on again": "Melding bij {time} niet beschikbaar of uit, en zet het weer aan",
+  "Alerts when unavailable or off for {time}, and turns it on after an outage": "Melding bij {time} niet beschikbaar of uit, en zet het na een storing aan",
+  "Alerts when unavailable or off for {time}": "Melding bij {time} niet beschikbaar of uit",
   "What Off Duty did": "Wat Off Duty heeft gedaan",
   "The last 200 lines are kept": "De laatste 200 regels worden bewaard",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Nog niets. Elke keer dat een apparaat in rust gaat of terugkomt, staat het hier met de reden.",
@@ -337,5 +337,6 @@
   "Its integration stays loaded, because that is how Off Duty sees it": "De integratie blijft geladen, want zo ziet Off Duty het apparaat",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} is nog uit, dus het kan als mislukt verschijnen tot dat verandert.",
   "If it is still off, it may show as failed until its rule next changes.": "Als het nog uit is, kan het als mislukt verschijnen tot de regel weer verandert.",
-  "Its rule is deleted. The device and its entities stay in Home Assistant.": "De regel wordt verwijderd. Het apparaat en de entiteiten blijven in Home Assistant."
+  "Its rule is deleted. The device and its entities stay in Home Assistant.": "De regel wordt verwijderd. Het apparaat en de entiteiten blijven in Home Assistant.",
+  "Lost the connection to Home Assistant. Try again when it is back.": "De verbinding met Home Assistant is weg. Probeer het opnieuw als die er weer is."
 }
