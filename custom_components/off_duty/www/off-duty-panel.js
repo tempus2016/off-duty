@@ -125,7 +125,7 @@ const VALUES = {
   domain: "\\w+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
-  const pattern = text.replace(/[().]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
+  const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
   return [text, new RegExp(`^${pattern}$`, "i")];
 });
 
