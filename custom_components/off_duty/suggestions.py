@@ -32,6 +32,8 @@ MIN_PLUG_SHARE = 0.75
 MIN_OUTAGE_SHARE = 0.5
 
 MIN_OFFLINE_SHARE = 0.5
+# With less than this on record, a normal day off looks the same as a device that is always off.
+MIN_KNOWN_DAYS = 3
 
 # Power is compared per 5 minutes, the way Home Assistant's own statistics keep it.
 SLOT_SECONDS = 300
@@ -392,15 +394,21 @@ def suggest(
                 }
             )
             continue
-        share = min((offline_share(gone, now, offline_days) for gone in down), default=0.0)
-        if device.judge_offline and share >= MIN_OFFLINE_SHARE:
-            known_days = min(offline_days, (now - device.known_since(history, now)) / DAY)
+        if not device.judge_offline:
+            continue
+        # Only the days on record count: the recorder may have deleted what came before a restart.
+        known_days = min(offline_days, (now - device.known_since(history, now)) / DAY)
+        if known_days < min(MIN_KNOWN_DAYS, offline_days):
+            continue
+        lost = min((offline_share(gone, now, offline_days) for gone in down), default=0.0) * offline_days
+        share = min(1.0, lost / known_days)
+        if share >= MIN_OFFLINE_SHARE:
             found.append(
                 {
                     "device_id": device.device_id,
                     "kind": "offline",
-                    "percent": min(100, round(share * offline_days / known_days * 100)),
-                    "days": max(1, round(known_days)),
+                    "percent": round(share * 100),
+                    "days": round(known_days),
                 }
             )
     return found

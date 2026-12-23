@@ -144,7 +144,8 @@ in the panel:
   least 3 out of 4 days, and at least 4 times, Off Duty suggests that period: *Usually offline between
   23:10 and 07:05, 9 of 10 days, going by the last 14 days*. It also notices when it is only on weekdays or
   only at the weekend. It is always a suggestion, so a fault that comes back every day is not hidden.
-- **A device that is mostly offline**: unavailable for at least half of the last 7 days.
+- **A device that is mostly offline**: unavailable for at least half of the last 7 days, or of the days on record if
+  there are only 3 to 6.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
 

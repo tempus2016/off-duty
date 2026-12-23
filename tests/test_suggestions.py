@@ -132,6 +132,34 @@ def test_offline_share() -> None:
     assert offline_share([Span(0, now - 6 * day), Span(now - day, None)], now, 7) == pytest.approx(2 / 7)
 
 
+@pytest.mark.parametrize(
+    ("known", "gone", "expected"),
+    [
+        (3.2, 3.2, (100, 3)),  # restarted 3 days ago, and nothing older is on record
+        (4, 2.4, (60, 4)),
+        (4, 1.8, None),  # there for most of what is known
+        (2.9, 2.9, None),  # too little to go on
+        (7, 3.3, None),
+    ],
+)
+def test_only_the_days_on_record_count(known: float, gone: float, expected: tuple[int, int] | None) -> None:
+    day = 24 * HOUR
+    now = 20 * day
+    changes = [Change(now - gone * day, "unavailable", "on" if known > gone else None)]
+    if known > gone:
+        changes.insert(0, Change(now - known * day, "on", None))
+    device = Candidate("dev", {"switch.tv": now - gone * day}, frozenset(), True)
+    found = suggest([device], {"switch.tv": changes}, now, 14)
+    assert [(i["percent"], i["days"]) for i in found] == ([expected] if expected else [])
+
+
+def test_a_recorder_that_keeps_one_day_can_still_suggest() -> None:
+    now = 20 * 24 * HOUR
+    device = Candidate("dev", {"switch.tv": 1.0}, frozenset(), True)
+    [item] = suggest([device], {"switch.tv": [Change(1, "unavailable", None)]}, now, 1)
+    assert (item["percent"], item["days"]) == (100, 1)
+
+
 def test_current_outage_counts_without_history() -> None:
     assert outages([], 50) == [Span(50, None)]
     assert outages([Change(20, "unavailable", "on")], 50) == [Span(20, None)]
