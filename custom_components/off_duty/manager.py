@@ -33,6 +33,7 @@ from .const import (
     CONF_DEVICES,
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_FOLLOWED,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_RULE,
@@ -51,6 +52,7 @@ from .const import (
     LOG_SIZE,
     NEVER_UNLOAD,
     RULE_ENTITY,
+    RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -65,10 +67,20 @@ from .const import (
     TURN_ON_RETRY_SECONDS,
     TURN_ON_WAIT_SECONDS,
 )
-from .devices import device_entities, device_name, siblings
+from .devices import device_entities, device_name, refused_follow, siblings
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
-from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
+from .rules import (
+    UNSEEN,
+    PowerTrack,
+    all_unavailable,
+    any_seen,
+    combine,
+    conditions,
+    follow_order,
+    rule_says_off,
+    to_float,
+)
 from .scanner import SuggestionScanner
 from .sun import SunTimes
 
@@ -100,6 +112,8 @@ class DeviceState:
     entry_id: str | None = None
     unloaded: bool = False
     note: str = ""
+    # Why its rule cannot work, as a key (FOLLOW_GONE, ...), or empty. Worked out on every pass, never stored.
+    problem: str = ""
     switch_on: bool = False
     woken: bool = False
     woken_base: bool = False
@@ -216,6 +230,8 @@ class OffDutyManager:
         self._unsubs: list[Any] = []
         self._started = False
         self._stopping = False
+        self._rules: dict[str, dict] = {}
+        self._order: list[str] = []
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
@@ -279,6 +295,9 @@ class OffDutyManager:
             if device_id in saved:
                 state.restore(saved[device_id], reloading)
             self.devices[device_id] = state
+        self._rules = {device_id: state.rule for device_id, state in self.devices.items()}
+        # A device that follows another one comes after it: it needs that one's answer of the same pass.
+        self._order = follow_order(self._rules)
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
         self.alerts.restore_issues()
@@ -359,8 +378,8 @@ class OffDutyManager:
             now = dt_util.utcnow()
             local = dt_util.as_local(now)
             changed = False
-            for state in self.devices.values():
-                changed |= self._evaluate_device(state, now, local)
+            for device_id in self._order:
+                changed |= self._evaluate_device(self.devices[device_id], now, local)
             if self._started:
                 changed |= await self._act(now)
                 if not self._stopping:
@@ -413,6 +432,8 @@ class OffDutyManager:
             if not off and not state.woken:
                 state.expected_since = now
             ended = "Woken by hand" if state.woken else "Rule no longer applies"
+            if not off and not state.woken and state.problem:
+                ended = "Its rule no longer works"
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
             self.hass.bus.async_fire(
                 EVENT_CHANGED,
@@ -429,9 +450,22 @@ class OffDutyManager:
 
         While the plug, the entity or the sun has no usable state (it is unavailable, or Home Assistant is
         still starting), the last answer stands: that outage says nothing about the device.
+
+        A follows rule takes the answer the other device got just before, in the same pass (`_order`). That
+        device counts as on duty from the moment its rule ends, so while it is still waiting for its boot
+        delay: this one starts its own delay at the same time. A follows rule that cannot work (the other
+        device is not watched any more, must stay on, or follows this one) leaves the device on duty.
         """
+        state.problem = ""
         for condition, check in zip(conditions(state.rule), state.checks, strict=True):
             kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
+            followed_off = (False, "")
+            if kind == RULE_FOLLOWS:
+                target = condition.get(CONF_FOLLOWED, "")
+                if problem := refused_follow(self.hass, self._rules, state.device_id, target):
+                    state.problem = state.problem or problem
+                else:
+                    followed_off = (self.devices[target].off_duty, self.devices[target].name)
             source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_SUN_DOWN: SUN_ENTITY}.get(kind)
             if source:
                 value = _state(self.hass, source)
@@ -450,6 +484,7 @@ class OffDutyManager:
                 local=local,
                 now=now,
                 track=check.track,
+                followed_off=followed_off,
                 sun_elevation=elevation,
                 sun_events=self.sun_times.events(now) if offsets else ([], []),
             )
@@ -878,6 +913,7 @@ class OffDutyManager:
             "unloaded": state.unloaded,
             "setup_at": _iso(pending),
             "note": state.note,
+            "problem": state.problem,
             "missing": state.missing,
             "unavailable_since": _iso(state.unavailable_since),
             "switched_off": state.switched_off,

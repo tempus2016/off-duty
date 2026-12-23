@@ -373,5 +373,27 @@
   "The sun is at {degrees}° now": "太阳当前高度为 {degrees}°",
   "Today that is {start} to {end}": "今天是 {start} 至 {end}",
   "With these minutes no night is left": "按这些分钟数，夜间没有剩余时间",
-  "The height of the sun": "太阳高度"
+  "The height of the sun": "太阳高度",
+  "When another device is off duty": "当另一台设备休息时",
+  "Wakes with it too, after this device's own boot delay.": "也会随它一起恢复，在此设备自己的启动延迟之后。",
+  "Device to follow": "要跟随的设备",
+  "Choose the device to follow.": "请选择要跟随的设备。",
+  "No other watched device can be followed": "没有其他可以跟随的受监视设备",
+  "whenever {device} is off duty": "每当 {device} 休息时",
+  "another device": "另一台设备",
+  "{device} is off duty": "{device} 正在休息",
+  "{device} is off duty now": "{device} 当前正在休息",
+  "{device} is off duty now: {reason}": "{device} 当前正在休息：{reason}",
+  "{device} is on duty now": "{device} 当前在工作",
+  "Its rule no longer works": "其规则已失效",
+  "Its rule does not work: the device it follows is not watched any more": "其规则无效：它跟随的设备已不再受监视",
+  "Its rule does not work: the device it follows must stay on": "其规则无效：它跟随的设备必须保持开启",
+  "Its rule does not work: it follows a device that follows it": "其规则无效：它跟随的设备又在跟随它",
+  "A device cannot follow itself.": "设备不能跟随自己。",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "Off Duty 没有监视那台设备，因此无可跟随。",
+  "That device must stay on, so it is never off duty.": "那台设备必须保持开启，因此永远不会休息。",
+  "That device follows this one, so the two would wait for each other.": "那台设备正在跟随此设备，因此两者会互相等待。",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "other": "有 {n} 台设备在跟随此设备：{names}。它们的规则将失效，并在您更改之前一直保持工作。"
+  }
 }

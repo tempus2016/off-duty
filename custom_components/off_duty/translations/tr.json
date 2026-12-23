@@ -39,6 +39,7 @@
           "end": "Bitiş (AA-GG)",
           "boot_delay": "Başlatma gecikmesi",
           "state": "Durumu",
+          "device": "İzlenecek cihaz",
           "turn_on": "Kapalıysa",
           "start_time": "Başlangıç",
           "end_time": "Bitiş",
@@ -55,6 +56,7 @@
           "end": "Bu gün dahil, örneğin 03-31. Dönem yılbaşını aşabilir.",
           "boot_delay": "Cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
           "state": "Dinlenmede anlamına gelen durum, örneğin off veya not_home.",
+          "device": "Off Duty tarafından izlenen bir cihaz. Bu cihaz, o cihaz dinlenmedeyken dinlenmede olur ve kendi başlatma gecikmesinden sonra onunla birlikte geri gelir.",
           "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
@@ -100,7 +102,12 @@
       "off_duty_entity": "Bu, Off Duty uygulamasının kendi varlığı; kural kendi kendini bekleyebilirdi.",
       "state": "unavailable veya unknown dışında bir durum girin.",
       "no_days": "En az bir gün seçin.",
-      "sun_mix": "Dakikaları veya güneşin yüksekliğini kullanın, ikisini birden değil."
+      "sun_mix": "Dakikaları veya güneşin yüksekliğini kullanın, ikisini birden değil.",
+      "follow_self": "Bir cihaz kendini izleyemez.",
+      "follow_gone": "Bu cihaz Off Duty tarafından izlenmiyor; izlenecek bir şey yok.",
+      "follow_must_stay_on": "Bu cihaz açık kalmalı; bu yüzden hiç dinlenmede olmaz.",
+      "follow_loop": "Bu cihaz, eklediğiniz cihazı izliyor; ikisi birbirini beklerdi.",
+      "follow_none": "İzleyebileceği başka bir izlenen cihaz yok. Önce o cihazı ekleyin."
     }
   },
   "selector": {
@@ -112,6 +119,7 @@
         "dates": "Her yıl iki tarih arasında",
         "sun_down": "Güneş batmışken",
         "entity": "Başka bir varlık belirli bir duruma sahipken",
+        "follows": "Başka bir cihaz dinlenmedeyken",
         "switch": "Off Duty tarafından oluşturulan bir anahtar açıkken",
         "manual": "Elle (off_duty.set eylemi)",
         "must_stay_on": "Açık kalmalı: kaybolduğunda uyar"
@@ -281,6 +289,7 @@
     "why_sun_below": "güneş {degrees}° altında",
     "why_sun_offset": "gün batımı ile gün doğumu arasında",
     "why_switch": "Off Duty anahtarı açık",
+    "why_follows": "şunu izliyor: {device}",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde"
   }

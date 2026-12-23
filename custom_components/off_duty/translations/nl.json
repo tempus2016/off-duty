@@ -39,6 +39,7 @@
           "end": "Tot en met (MM-DD)",
           "boot_delay": "Opstartvertraging",
           "state": "Is",
+          "device": "Apparaat om te volgen",
           "turn_on": "Als het uit is",
           "start_time": "Van",
           "end_time": "Tot",
@@ -55,6 +56,7 @@
           "end": "Tot en met deze dag, bijvoorbeeld 03-31. Een periode kan over de jaarwisseling heen lopen.",
           "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat het apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
           "state": "De status die in rust betekent, bijvoorbeeld off of not_home.",
+          "device": "Een apparaat dat Off Duty bewaakt. Dit apparaat is in rust zolang het andere dat is, en komt samen met dat apparaat terug, na zijn eigen opstartvertraging.",
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
@@ -100,7 +102,12 @@
       "off_duty_entity": "Dit is een entiteit van Off Duty zelf. De regel zou dan op zichzelf kunnen wachten.",
       "state": "Vul een andere status in dan unavailable of unknown.",
       "no_days": "Kies minstens één dag.",
-      "sun_mix": "Gebruik de minuten of de hoogte van de zon, niet allebei."
+      "sun_mix": "Gebruik de minuten of de hoogte van de zon, niet allebei.",
+      "follow_self": "Een apparaat kan zichzelf niet volgen.",
+      "follow_gone": "Dit apparaat wordt niet door Off Duty bewaakt. Er is dus niets om te volgen.",
+      "follow_must_stay_on": "Dit apparaat moet aan blijven en is dus nooit in rust.",
+      "follow_loop": "Dit apparaat volgt het apparaat dat je nu toevoegt. De twee zouden dan op elkaar wachten.",
+      "follow_none": "Er is geen ander bewaakt apparaat dat het kan volgen. Voeg dat apparaat eerst toe."
     }
   },
   "selector": {
@@ -112,6 +119,7 @@
         "dates": "Tussen twee datums, elk jaar",
         "sun_down": "Zolang de zon onder is",
         "entity": "Als een andere entiteit een bepaalde status heeft",
+        "follows": "Als een ander apparaat in rust is",
         "switch": "Als een schakelaar die Off Duty maakt aan staat",
         "manual": "Handmatig (de actie off_duty.set)",
         "must_stay_on": "Moet aan blijven: melding als het ontbreekt"
@@ -281,6 +289,7 @@
     "why_sun_below": "de zon staat onder {degrees}°",
     "why_sun_offset": "tussen zonsondergang en zonsopkomst",
     "why_switch": "de Off Duty-schakelaar staat aan",
+    "why_follows": "volgt {device}",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie"
   }

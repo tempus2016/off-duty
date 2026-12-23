@@ -44,6 +44,8 @@ CONF_BELOW: Final = "below"
 MAX_SUN_OFFSET: Final = 240
 MIN_SUN_BELOW: Final = -30
 MAX_SUN_BELOW: Final = 60
+# For the follows rule: the id of the watched device this one is off duty with.
+CONF_FOLLOWED: Final = "device"
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
@@ -73,6 +75,7 @@ RULE_DATES: Final = "dates"
 RULE_TIMES: Final = "times"
 RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
+RULE_FOLLOWS: Final = "follows"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
@@ -84,10 +87,17 @@ RULES: Final = [
     RULE_DATES,
     RULE_SUN_DOWN,
     RULE_ENTITY,
+    RULE_FOLLOWS,
     RULE_SWITCH,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
 ]
+
+# Why a follows rule cannot work. Refused when a rule is saved; one that breaks later leaves its device on duty.
+FOLLOW_SELF: Final = "follow_self"
+FOLLOW_GONE: Final = "follow_gone"
+FOLLOW_MUST_STAY_ON: Final = "follow_must_stay_on"
+FOLLOW_LOOP: Final = "follow_loop"
 
 DEFAULT_BOOT_DELAY: Final = 60  # seconds
 DEFAULT_MISSING_MINUTES: Final = 5

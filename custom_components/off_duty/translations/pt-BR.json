@@ -39,6 +39,7 @@
           "end": "Até (MM-DD)",
           "boot_delay": "Atraso de inicialização",
           "state": "Está em",
+          "device": "Dispositivo a seguir",
           "turn_on": "Se estiver desligado",
           "start_time": "De",
           "end_time": "Até",
@@ -55,6 +56,7 @@
           "end": "Até este dia, inclusive, por exemplo 03-31. Um período pode passar pelo ano-novo.",
           "boot_delay": "Quanto esperar, a partir de quando o dispositivo deveria voltar, antes de configurar a integração dele.",
           "state": "O estado que significa em repouso, por exemplo off ou not_home.",
+          "device": "Um dispositivo que o Off Duty monitora. Este fica em repouso sempre que o outro estiver, e volta com ele, após o próprio atraso de inicialização.",
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
           "days": "Os dias em que o período começa.",
@@ -100,7 +102,12 @@
       "off_duty_entity": "Esta entidade é do próprio Off Duty, então a regra poderia acabar esperando por si mesma.",
       "state": "Informe um estado diferente de unavailable ou unknown.",
       "no_days": "Escolha pelo menos um dia.",
-      "sun_mix": "Use os minutos ou a altura do sol, não os dois."
+      "sun_mix": "Use os minutos ou a altura do sol, não os dois.",
+      "follow_self": "Um dispositivo não pode seguir a si mesmo.",
+      "follow_gone": "O Off Duty não monitora este dispositivo, então não há nada para seguir.",
+      "follow_must_stay_on": "Este dispositivo deve ficar ligado, então nunca está em repouso.",
+      "follow_loop": "Este dispositivo segue o que você está adicionando, então os dois esperariam um pelo outro.",
+      "follow_none": "Não há outro dispositivo monitorado que ele possa seguir. Adicione esse dispositivo primeiro."
     }
   },
   "selector": {
@@ -112,6 +119,7 @@
         "dates": "Entre duas datas, todo ano",
         "sun_down": "Enquanto o sol está abaixo do horizonte",
         "entity": "Quando outra entidade tem um certo estado",
+        "follows": "Quando outro dispositivo está em repouso",
         "switch": "Quando um interruptor criado pelo Off Duty está ligado",
         "manual": "Manualmente (a ação off_duty.set)",
         "must_stay_on": "Deve ficar ligado: alertar quando sumir"
@@ -281,6 +289,7 @@
     "why_sun_below": "o sol está abaixo de {degrees}°",
     "why_sun_offset": "entre o pôr e o nascer do sol",
     "why_switch": "o interruptor do Off Duty está ligado",
+    "why_follows": "segue {device}",
     "why_by_hand": "definido manualmente",
     "why_holiday": "de férias"
   }

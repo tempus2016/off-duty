@@ -39,6 +39,7 @@
           "end": "Bis (MM-TT)",
           "boot_delay": "Startverzögerung",
           "state": "Ist",
+          "device": "Gerät, dem es folgt",
           "turn_on": "Wenn es aus ist",
           "start_time": "Von",
           "end_time": "Bis",
@@ -55,6 +56,7 @@
           "end": "Bis einschließlich dieses Tages, zum Beispiel 03-31. Ein Zeitraum kann über den Jahreswechsel gehen.",
           "boot_delay": "Wie lange gewartet wird, nachdem das Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
           "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home.",
+          "device": "Ein Gerät, das Off Duty überwacht. Dieses Gerät ist immer dann außer Dienst, wenn das andere es ist, und kommt mit ihm zurück, nach seiner eigenen Startverzögerung.",
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
@@ -100,7 +102,12 @@
       "off_duty_entity": "Diese Entität gehört zu Off Duty selbst. Die Regel könnte so auf sich selbst warten.",
       "state": "Gib einen anderen Zustand als unavailable oder unknown ein.",
       "no_days": "Wähle mindestens einen Tag.",
-      "sun_mix": "Verwende die Minuten oder den Sonnenstand, nicht beides."
+      "sun_mix": "Verwende die Minuten oder den Sonnenstand, nicht beides.",
+      "follow_self": "Ein Gerät kann nicht sich selbst folgen.",
+      "follow_gone": "Dieses Gerät wird von Off Duty nicht überwacht. Es gibt also nichts, dem man folgen könnte.",
+      "follow_must_stay_on": "Dieses Gerät muss anbleiben und ist deshalb nie außer Dienst.",
+      "follow_loop": "Dieses Gerät folgt dem Gerät, das du gerade hinzufügst. Die beiden würden aufeinander warten.",
+      "follow_none": "Es gibt kein anderes überwachtes Gerät, dem es folgen könnte. Füge dieses Gerät zuerst hinzu."
     }
   },
   "selector": {
@@ -112,6 +119,7 @@
         "dates": "Zwischen zwei Daten, jedes Jahr",
         "sun_down": "Solange die Sonne untergegangen ist",
         "entity": "Wenn eine andere Entität einen bestimmten Zustand hat",
+        "follows": "Wenn ein anderes Gerät außer Dienst ist",
         "switch": "Wenn ein von Off Duty erstellter Schalter an ist",
         "manual": "Manuell (die Aktion off_duty.set)",
         "must_stay_on": "Muss anbleiben: Alarm, wenn es fehlt"
@@ -281,6 +289,7 @@
     "why_sun_below": "die Sonne steht unter {degrees}°",
     "why_sun_offset": "zwischen Sonnenuntergang und Sonnenaufgang",
     "why_switch": "der Off-Duty-Schalter ist an",
+    "why_follows": "folgt {device}",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub"
   }

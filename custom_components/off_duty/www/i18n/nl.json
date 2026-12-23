@@ -385,5 +385,28 @@
   "The sun is at {degrees}° now": "De zon staat nu op {degrees}°",
   "Today that is {start} to {end}": "Vandaag is dat {start} tot {end}",
   "With these minutes no night is left": "Met deze minuten blijft er geen nacht over",
-  "The height of the sun": "Hoogte van de zon"
+  "The height of the sun": "Hoogte van de zon",
+  "When another device is off duty": "Als een ander apparaat in rust is",
+  "Wakes with it too, after this device's own boot delay.": "Komt ook samen met dat apparaat terug, na de eigen opstartvertraging van dit apparaat.",
+  "Device to follow": "Apparaat om te volgen",
+  "Choose the device to follow.": "Kies het apparaat om te volgen.",
+  "No other watched device can be followed": "Geen ander bewaakt apparaat om te volgen",
+  "whenever {device} is off duty": "zolang {device} in rust is",
+  "another device": "een ander apparaat",
+  "{device} is off duty": "{device} is in rust",
+  "{device} is off duty now": "{device} is nu in rust",
+  "{device} is off duty now: {reason}": "{device} is nu in rust: {reason}",
+  "{device} is on duty now": "{device} is nu in dienst",
+  "Its rule no longer works": "De regel werkt niet meer",
+  "Its rule does not work: the device it follows is not watched any more": "De regel werkt niet: het apparaat dat het volgt wordt niet meer bewaakt",
+  "Its rule does not work: the device it follows must stay on": "De regel werkt niet: het apparaat dat het volgt moet aan blijven",
+  "Its rule does not work: it follows a device that follows it": "De regel werkt niet: het volgt een apparaat dat dit apparaat volgt",
+  "A device cannot follow itself.": "Een apparaat kan zichzelf niet volgen.",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "Dat apparaat wordt niet door Off Duty bewaakt. Er is dus niets om te volgen.",
+  "That device must stay on, so it is never off duty.": "Dat apparaat moet aan blijven en is dus nooit in rust.",
+  "That device follows this one, so the two would wait for each other.": "Dat apparaat volgt dit apparaat. De twee zouden dan op elkaar wachten.",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{names} volgt dit apparaat. De regel werkt dan niet meer, en het blijft in dienst tot je die wijzigt.",
+    "other": "{n} apparaten volgen dit apparaat: {names}. Hun regels werken dan niet meer, en ze blijven in dienst tot je die wijzigt."
+  }
 }

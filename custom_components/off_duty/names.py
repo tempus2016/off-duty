@@ -12,6 +12,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 
 from .alerts import message_text
 from .const import (
@@ -19,6 +20,7 @@ from .const import (
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_FOLLOWED,
     CONF_ON_DUTY,
     CONF_RULE,
     CONF_START,
@@ -26,12 +28,14 @@ from .const import (
     CONF_STATE,
     RULE_DATES,
     RULE_ENTITY,
+    RULE_FOLLOWS,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TIMES,
 )
+from .devices import device_name
 
 _TEXTS = {
     RULE_PLUG_OFF: "why_plug_off",
@@ -53,6 +57,10 @@ async def why(hass: HomeAssistant, conditions: list[dict[str, Any]], override: d
         if kind == RULE_ENTITY:
             state = hass.states.get(condition[CONF_ENTITY])
             texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {condition[CONF_STATE]}")
+        elif kind == RULE_FOLLOWS:
+            device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
+            name = device_name(device) if device else condition[CONF_FOLLOWED]
+            texts.append(await message_text(hass, "why_follows", device=name))
         elif kind == RULE_SUN_DOWN and CONF_BELOW in condition:
             texts.append(await message_text(hass, "why_sun_below", degrees=f"{condition[CONF_BELOW]:g}"))
         elif kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET)):

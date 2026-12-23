@@ -64,7 +64,19 @@ const CONDITIONS = {
   dates: N("Between two dates, every year"),
   sun_down: N("While the sun is down"),
   entity: N("When another entity is in a certain state"),
+  follows: N("When another device is off duty"),
 };
+
+/** The devices a rule follows, by device id. As in rules.py. */
+const followed = (rule) => [rule, rule?.second].filter((condition) => condition?.rule === "follows" && condition.device).map((condition) => condition.device);
+
+// Why a rule that follows another device cannot work. The server says which.
+const BROKEN = {
+  follow_gone: N("Its rule does not work: the device it follows is not watched any more"),
+  follow_must_stay_on: N("Its rule does not work: the device it follows must stay on"),
+  follow_loop: N("Its rule does not work: it follows a device that follows it"),
+};
+BROKEN.follow_self = BROKEN.follow_loop;
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
@@ -101,6 +113,7 @@ const REASONS = [
   N("The sun is below {degrees}°"),
   N("Its Off Duty switch is on"),
   N("{entity} is {state}"),
+  N("{device} is off duty"),
   N("Set by hand"),
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
@@ -109,6 +122,7 @@ const REASONS = [
   N("On holiday until {date}"),
   N("Woken by hand"),
   N("Rule no longer applies"),
+  N("Its rule no longer works"),
   N("Back online"),
   N("Back on duty"),
   N("Off duty again"),
@@ -134,6 +148,7 @@ const REASONS = [
 const VALUES = {
   entity: "[a-z_]+\\.[a-z0-9_]+",
   state: ".+",
+  device: ".+",
   start: "\\d\\d[-:]\\d\\d",
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
@@ -157,6 +172,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant's own notifications"),
   N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
   N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
+  N("A device cannot follow itself."),
+  N("That device is not watched by Off Duty, so there is nothing to follow."),
+  N("That device must stay on, so it is never off duty."),
+  N("That device follows this one, so the two would wait for each other."),
   N("There is no history to look at: the recorder is not running."),
   N("The history could not be read. The Home Assistant log says why."),
 ];
@@ -211,7 +230,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
-.row.bad .ico { background: var(--bad); color: #fff; } .bad small { color: var(--bad); }
+.row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
 /* The state of a section: a ring is off, half is waking up, filled is on. */
 .mark { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border: 2px solid var(--mark, var(--muted)); border-radius: 50%; }
@@ -646,6 +665,8 @@ class OffDutyPanel extends HTMLElement {
       }
       case "entity":
         return t("when {entity} is {state}", { entity, state: rule.state });
+      case "follows":
+        return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
       case "switch":
         return t("when its Off Duty switch is on");
       default:
@@ -658,9 +679,14 @@ class OffDutyPanel extends HTMLElement {
     // Two reasons first: a state can be any text, so "is {state}" would take the second one with it.
     for (let at = text.indexOf(" and "); at > 0; at = text.indexOf(" and ", at + 1)) {
       const [first, second] = [this._knownReason(text.slice(0, at)), this._knownReason(text.slice(at + 5))];
-      if (first && second) return t("{first} and {second}", { first, second: /^[a-z_]+\.\w+ is /.test(text.slice(at + 5)) ? second : lower(second) });
+      if (first && second) return t("{first} and {second}", { first, second: this._startsWithName(text.slice(at + 5)) ? second : lower(second) });
     }
     return this._knownReason(text) || text.replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id));
+  }
+
+  /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
+  _startsWithName(text) {
+    return /^[a-z_]+\.\w+ is /.test(text) || / is off duty$/.test(text);
   }
 
   _knownReason(text) {
@@ -675,6 +701,36 @@ class OffDutyPanel extends HTMLElement {
       return t(reason, shown);
     }
     return "";
+  }
+
+  /** The name of a device a rule follows. One that is gone from Home Assistant has none. */
+  _watchedName(id) {
+    const device = this._device(id);
+    const name = this._data?.devices.find((d) => d.id === id)?.name || device?.name_by_user || device?.name;
+    return name ? this._name(id, name) : t("another device");
+  }
+
+  /** Why the device cannot follow `target`, or nothing. As follow_problem in rules.py; `rules` is a Map of every watched device's rule. */
+  _followProblem(rules, id, target) {
+    if (target === id) return "follow_self";
+    if (!rules.has(target) || (this._hass.devices && !this._hass.devices[target])) return "follow_gone";
+    if (rules.get(target).rule === "must_stay_on") return "follow_must_stay_on";
+    const seen = new Set([target]);
+    const waiting = [target];
+    while (waiting.length) {
+      for (const next of followed(rules.get(waiting.pop()))) {
+        if (next === id) return "follow_loop";
+        if (!seen.has(next)) {
+          seen.add(next);
+          waiting.push(next);
+        }
+      }
+    }
+    return "";
+  }
+
+  _rules() {
+    return new Map(this._data.devices.map((d) => [d.id, d.rule]));
   }
 
   /** The name, with the room when another device has the same name: "Android TV (Kitchen)". */
@@ -938,8 +994,8 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _onRow(d) {
-    const text = d.woken ? t("Woken by hand, until its rule next changes") : this._rule(d.rule);
-    return this._row(d, text, this._button("set", d, t("Set off"), t("Set off duty")));
+    const text = d.woken ? t("Woken by hand, until its rule next changes") : d.problem ? t(BROKEN[d.problem] || d.problem) : this._rule(d.rule);
+    return this._row(d, text, this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
   }
 
   /** A device that is not as it should be, or that will raise an alert if this goes on. */
@@ -1120,8 +1176,14 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _confirmRemove(id, name) {
+    // Their rules are left as they are: the overview shows that they do not work any more.
+    const followers = this._data.devices.filter((d) => followed(d.rule).includes(id));
+    const names = followers.map((d) => this._name(d.id, d.name)).join(", ");
+    const warning = followers.length
+      ? tn(followers.length, "{names} follows this device. Its rule stops working, and it stays on duty until you change it.", "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.", { names })
+      : "";
     this._open(`<h2 id="title" tabindex="-1">${t("Stop watching {name}?", { name: esc(name) })}</h2>
-      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p></div>
+      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p>${warning ? `<p>${esc(warning)}</p>` : ""}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">${t("Stop watching")}</button></div>`);
   }
@@ -1226,7 +1288,17 @@ class OffDutyPanel extends HTMLElement {
   _listOthers(id, query) {
     const rules = new Map(this._data.devices.map((d) => [d.id, d.rule]));
     // One that must stay on has to be changed on purpose, not with a tick in a list.
-    const others = this._allDevices().filter((d) => d.id !== id && rules.get(d.id)?.rule !== "must_stay_on");
+    // Nor one that would end up following itself, or a device that follows it.
+    let targets = [];
+    try {
+      targets = followed(this._readRule().rule);
+    } catch {
+      // The rule is not filled in yet.
+    }
+    const loops = (other) => targets.some((target) => ["follow_self", "follow_loop"].includes(this._followProblem(rules, other, target)));
+    for (const other of [...this._also]) if (loops(other)) this._also.delete(other);
+    const others = this._allDevices().filter((d) => d.id !== id && rules.get(d.id)?.rule !== "must_stay_on" && !loops(d.id));
+    this._dialog.querySelector("[data-others] .count").textContent = this._also.size || "";
     const chosen = others.filter((d) => this._also.has(d.id)).map((d) => ({ ...d, group: t("Chosen") }));
     const { shown, more } = this._matching(others.filter((d) => !this._also.has(d.id)), query);
     const list = [...chosen, ...shown.map((d) => ({ ...d, group: d.room || t("No room") }))];
@@ -1335,9 +1407,20 @@ class OffDutyPanel extends HTMLElement {
         <small data-duty="${prefix}on_duty" data-is="1">${t("The days are the ones it starts on. At every other time the device is unloaded, even if it is on.")}</small>`,
       dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: this._sunFields(is("sun_down") ? rule : {}, prefix),
+      follows: this._followFields(id, is("follows") ? rule : {}, prefix),
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
+  }
+
+  /** The watched devices this one can follow: not one that must stay on, and not one that follows this one. */
+  _followFields(id, rule, prefix) {
+    const rules = this._rules();
+    const choices = this._data.devices.filter((d) => !this._followProblem(rules, id, d.id)).map((d) => ({ id: d.id, name: this._name(d.id, d.name) })).sort(byName);
+    const broken = rule.device ? this._followProblem(rules, id, rule.device) : "";
+    const none = choices.length ? t("Choose…") : t("No other watched device can be followed");
+    return `<select class="field wide" name="${prefix}follows_device" aria-label="${t("Device to follow")}"><option value="">${none}</option>${choices.map((d) => `<option value="${esc(d.id)}" ${d.id === rule.device ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
+      ${broken ? `<small class="bad">${t(BROKEN[broken])}</small>` : ""}<small>${t("Wakes with it too, after this device's own boot delay.")}</small>`;
   }
 
   /** Minutes before or after sunset and sunrise, or the height of the sun instead. */
@@ -1467,6 +1550,17 @@ class OffDutyPanel extends HTMLElement {
       }
       // Without offsets, and on days without a sunset or sunrise.
       return { off: sun.state === "below_horizon" };
+    }
+    if (rule.rule === "follows") {
+      const other = this._data.devices.find((d) => d.id === rule.device);
+      const problem = this._followProblem(this._rules(), id, rule.device);
+      if (problem || !other) return { off: false, fact: t(BROKEN[problem || "follow_gone"]) };
+      const device = this._name(other.id, other.name);
+      // Waking up counts as on duty: this device starts its own boot delay at the same moment.
+      if (!other.off_duty) return { off: false, fact: t("{device} is on duty now", { device }) };
+      const reason = this._reason(other.reason);
+      if (!reason) return { off: true, fact: t("{device} is off duty now", { device }) };
+      return { off: true, fact: t("{device} is off duty now: {reason}", { device, reason: this._startsWithName(other.reason) ? reason : lower(reason) }) };
     }
     if (rule.rule === "switch") {
       const own = this._entitiesOf(id).find((e) => e.platform === "off_duty" && e.entity_id.startsWith("switch."));
@@ -1623,6 +1717,10 @@ class OffDutyPanel extends HTMLElement {
       rule.state = value("state");
       if (!this._hass.states[rule.entity]) throw mistake(t("Choose an entity from the list."), field("entity_entity"));
       if (!rule.state) throw mistake(t("Enter the state that means off duty."), field("state"));
+    }
+    if (kind === "follows") {
+      rule.device = value("follows_device");
+      if (!rule.device) throw mistake(t("Choose the device to follow."), field("follows_device"));
     }
     if (kind === "plug_power") {
       rule.watts = number("watts", t("Watts"));

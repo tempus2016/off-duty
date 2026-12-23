@@ -24,6 +24,7 @@ from .const import (
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_FOLLOWED,
     CONF_JOIN,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
@@ -42,6 +43,10 @@ from .const import (
     CONF_WATTS,
     CONF_WHOLE,
     DOMAIN,
+    FOLLOW_GONE,
+    FOLLOW_LOOP,
+    FOLLOW_MUST_STAY_ON,
+    FOLLOW_SELF,
     JOIN_AND,
     JOIN_OR,
     MAX_SUN_BELOW,
@@ -49,6 +54,7 @@ from .const import (
     MIN_SUN_BELOW,
     RULE_DATES,
     RULE_ENTITY,
+    RULE_FOLLOWS,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
@@ -62,9 +68,9 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import device_name, refused_entity
+from .devices import device_name, refused_entity, refused_follow
 from .manager import OffDutyManager
-from .rules import UNSEEN, conditions, parse_clock, parse_month_day
+from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day
 
 
 def _month_day(value: Any) -> str:
@@ -94,6 +100,10 @@ _REFUSED = {
     "own_entity": "That entity belongs to the integration Off Duty would unload, "
     "so it could never bring the device back.",
     "off_duty_entity": "That entity is Off Duty's own, so the rule could end up waiting for itself.",
+    FOLLOW_SELF: "A device cannot follow itself.",
+    FOLLOW_GONE: "That device is not watched by Off Duty, so there is nothing to follow.",
+    FOLLOW_MUST_STAY_ON: "That device must stay on, so it is never off duty.",
+    FOLLOW_LOOP: "That device follows this one, so the two would wait for each other.",
 }
 
 _SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET))
@@ -135,6 +145,8 @@ _CONDITIONS: dict[str, dict] = {
         vol.Optional(CONF_BELOW): vol.All(vol.Coerce(float), vol.Range(min=MIN_SUN_BELOW, max=MAX_SUN_BELOW)),
     },
     RULE_ENTITY: {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state},
+    # The id of another watched device. Which ones can be followed is checked when the rule is saved.
+    RULE_FOLLOWS: {vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1))},
 }
 _SECOND = {
     vol.Inclusive(CONF_JOIN, "second"): vol.In([JOIN_OR, JOIN_AND]),
@@ -291,6 +303,14 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
                 names = {"name": device_name(device)} if target != device_id else None
                 connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
                 return
+    # With the new rules in place: a device cannot follow itself, one that is never off duty, or one that follows it.
+    devices = {**manager.watched, **rules}
+    for target, new in rules.items():
+        for other in followed(new):
+            if refused := refused_follow(hass, devices, target, other):
+                names = {"name": device_name(dr.async_get(hass).async_get(target))} if target != device_id else None
+                connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
+                return
     until = msg.get("set")
     unchanged = [target for target, new in rules.items() if manager.watched.get(target) == new]
     for target, new in rules.items():
@@ -301,7 +321,6 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
             manager.add_override(target, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
     if until is not None and unchanged:
         await manager.async_set(unchanged, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
-    devices = {**manager.watched, **rules}
     _update_options(hass, manager, {CONF_DEVICES: devices})
     connection.send_result(msg["id"])
 

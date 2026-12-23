@@ -39,6 +39,7 @@
           "end": "至（MM-DD）",
           "boot_delay": "启动延迟",
           "state": "为",
+          "device": "要跟随的设备",
           "turn_on": "如果关闭",
           "start_time": "从",
           "end_time": "至",
@@ -55,6 +56,7 @@
           "end": "到这一天为止（含当天），例如 03-31。时段可以跨越新年。",
           "boot_delay": "设备应恢复后，等待多久再设置其集成。",
           "state": "表示休息的状态，例如 off 或 not_home。",
+          "device": "Off Duty 监视的一台设备。那台设备休息时，此设备也休息，并在自己的启动延迟后随它一起恢复。",
           "turn_on": "对于不断自行关闭的设备，每小时最多打开 3 次。",
           "end_time": "早于开始时间表示第二天。",
           "days": "时段开始的日子。",
@@ -100,7 +102,12 @@
       "off_duty_entity": "这是 Off Duty 自己的实体，因此规则可能会一直等待自己。",
       "state": "请输入 unavailable 或 unknown 以外的状态。",
       "no_days": "请至少选择一天。",
-      "sun_mix": "请使用分钟数或太阳高度，不要同时使用。"
+      "sun_mix": "请使用分钟数或太阳高度，不要同时使用。",
+      "follow_self": "设备不能跟随自己。",
+      "follow_gone": "Off Duty 没有监视此设备，因此无可跟随。",
+      "follow_must_stay_on": "此设备必须保持开启，因此永远不会休息。",
+      "follow_loop": "此设备正在跟随您要添加的设备，因此两者会互相等待。",
+      "follow_none": "没有其他可以跟随的受监视设备。请先添加那台设备。"
     }
   },
   "selector": {
@@ -112,6 +119,7 @@
         "dates": "每年的两个日期之间",
         "sun_down": "太阳落山期间",
         "entity": "当另一个实体具有某个状态时",
+        "follows": "当另一台设备休息时",
         "switch": "当 Off Duty 创建的开关打开时",
         "manual": "手动（off_duty.set 动作）",
         "must_stay_on": "必须保持开启：失联时提醒"
@@ -281,6 +289,7 @@
     "why_sun_below": "太阳低于 {degrees}°",
     "why_sun_offset": "日落至日出之间",
     "why_switch": "Off Duty 开关已打开",
+    "why_follows": "跟随 {device}",
     "why_by_hand": "手动设置",
     "why_holiday": "度假中"
   }

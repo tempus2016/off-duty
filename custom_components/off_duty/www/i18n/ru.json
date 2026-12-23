@@ -412,5 +412,30 @@
   "The sun is at {degrees}° now": "Солнце сейчас на высоте {degrees}°",
   "Today that is {start} to {end}": "Сегодня это с {start} до {end}",
   "With these minutes no night is left": "С такими минутами от ночи ничего не остаётся",
-  "The height of the sun": "Высота солнца"
+  "The height of the sun": "Высота солнца",
+  "When another device is off duty": "Когда другое устройство в покое",
+  "Wakes with it too, after this device's own boot delay.": "Возвращается тоже вместе с ним, после собственной задержки запуска этого устройства.",
+  "Device to follow": "Устройство, за которым следовать",
+  "Choose the device to follow.": "Выберите устройство, за которым следовать.",
+  "No other watched device can be followed": "Нет другого отслеживаемого устройства, за которым можно следовать",
+  "whenever {device} is off duty": "всегда, когда {device} в покое",
+  "another device": "другое устройство",
+  "{device} is off duty": "{device} в покое",
+  "{device} is off duty now": "{device} сейчас в покое",
+  "{device} is off duty now: {reason}": "{device} сейчас в покое: {reason}",
+  "{device} is on duty now": "{device} сейчас в работе",
+  "Its rule no longer works": "Правило больше не работает",
+  "Its rule does not work: the device it follows is not watched any more": "Правило не работает: устройство, за которым оно следует, больше не отслеживается",
+  "Its rule does not work: the device it follows must stay on": "Правило не работает: устройство, за которым оно следует, должно быть включено",
+  "Its rule does not work: it follows a device that follows it": "Правило не работает: оно следует за устройством, которое следует за ним",
+  "A device cannot follow itself.": "Устройство не может следовать за самим собой.",
+  "That device is not watched by Off Duty, so there is nothing to follow.": "Off Duty не отслеживает то устройство, поэтому следовать не за чем.",
+  "That device must stay on, so it is never off duty.": "То устройство должно быть включено, поэтому оно никогда не бывает в покое.",
+  "That device follows this one, so the two would wait for each other.": "То устройство следует за этим, поэтому они ждали бы друг друга.",
+  "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{n} устройство следует за этим: {names}. Его правило перестанет работать, и оно останется в работе, пока вы его не измените.",
+    "few": "{n} устройства следуют за этим: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените.",
+    "many": "{n} устройств следуют за этим: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените.",
+    "other": "{n} устройства следуют за этим: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените."
+  }
 }

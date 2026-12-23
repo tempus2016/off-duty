@@ -6,7 +6,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, NEVER_UNLOAD
+from .const import DOMAIN, FOLLOW_GONE, NEVER_UNLOAD
+from .rules import follow_problem
 
 
 def device_name(device: dr.DeviceEntry) -> str:
@@ -36,6 +37,17 @@ def refused_entity(hass: HomeAssistant, device_id: str, entity_id: str, unloads:
     if entity is not None and entity.platform == DOMAIN:
         return "off_duty_entity"
     return "own_entity" if unloads and is_own_entity(hass, device_id, entity_id) else None
+
+
+def refused_follow(hass: HomeAssistant, rules: dict[str, dict], device_id: str, target: str) -> str | None:
+    """Why this device cannot follow `target`, as an error key, or None. `rules` has every watched device's rule.
+
+    A device that was removed from Home Assistant can still have a rule: it is gone all the same.
+    """
+    problem = follow_problem(rules, device_id, target)
+    if problem is None and dr.async_get(hass).async_get(target) is None:
+        return FOLLOW_GONE
+    return problem
 
 
 def is_own_entity(hass: HomeAssistant, device_id: str, entity_id: str) -> bool:
