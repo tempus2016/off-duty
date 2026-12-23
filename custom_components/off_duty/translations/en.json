@@ -43,6 +43,7 @@
           "start_time": "From",
           "end_time": "To",
           "days": "On",
+          "on_duty": "These are its on duty hours",
           "whole_integration": "Include all devices of this integration"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
+          "on_duty": "Off: off duty between the two times. On: on duty between them on the chosen days, and off duty at every other time of the week.",
           "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "its plug is off",
     "why_plug_power": "its plug draws little power",
     "why_between": "between {start} and {end}",
+    "why_outside": "outside {start} to {end}",
     "why_sun_down": "the sun is down",
     "why_switch": "its Off Duty switch is on",
     "why_by_hand": "set by hand",

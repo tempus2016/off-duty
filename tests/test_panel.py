@@ -96,6 +96,9 @@ async def test_subscription_follows_a_rule_saved_in_the_panel(hass: HomeAssistan
         {"rule": "times", "start": "25:00", "end": "07:00"},
         {"rule": "times", "start": "23:00", "end": "07:00", "days": []},
         {"rule": "times", "start": "23:00", "end": "07:00", "days": ["friday"]},
+        {"rule": "times", "start": "08:00", "end": "17:00", "on_duty": "sometimes"},
+        {"rule": "dates", "start": "11-01", "end": "03-31", "on_duty": True},
+        {"rule": "sun_down", "on_duty": True},
         {"rule": "whenever"},
         {"rule": "sun_down", "second": {"rule": "dates", "start": "11-01", "end": "03-31"}},
         {"rule": "sun_down", "join": "xor", "second": {"rule": "dates", "start": "11-01", "end": "03-31"}},
@@ -113,6 +116,23 @@ async def test_bad_rules_are_refused(hass: HomeAssistant, hass_ws_client: Any, r
     result = await _call(await hass_ws_client(hass), "rule/set", device_id=device_id(hass, "lounge_tv"), rule=rule)
     assert result["error"]["code"] == "invalid_format"
     assert od.options["devices"] == {}
+
+
+async def test_on_duty_hours_are_saved(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    await add_fake_entry(hass, ["lounge_tv"])
+    od = await add_off_duty(hass, {})
+    dev, client = device_id(hass, "lounge_tv"), await hass_ws_client(hass)
+    hours = {"rule": "times", "start": "08:00", "end": "17:00", "days": ["mon", "fri"], "on_duty": True}
+    assert (await _call(client, "rule/set", device_id=dev, rule=hours))["success"]
+    await hass.async_block_till_done()
+    assert od.options["devices"][dev] == hours
+
+    both = {"rule": "plug_off", "entity": "switch.plug", "join": "or", "second": hours}
+    assert (await _call(client, "rule/set", device_id=dev, rule=both))["success"]
+    await hass.async_block_till_done()
+    assert od.options["devices"][dev] == both
 
 
 async def test_a_rule_cannot_depend_on_what_it_unloads(hass: HomeAssistant, hass_ws_client: Any) -> None:

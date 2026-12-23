@@ -27,11 +27,27 @@ To find a good number, look at the sensor's history while the device is in stand
 
 ## Between two times of day
 
-Off duty from the first time up to the second, in Home Assistant's time zone, on the days you choose.
+Off duty from the first time up to the second, in Home Assistant's time zone, on the days you choose. Or the other way round, with [on duty hours](#on-duty-hours).
 
 - A period can run past midnight: 23:00 to 07:00.
 - The days are the ones on which the period **starts**. 23:00 to 07:00 on Friday ends on Saturday morning.
 - The device is off duty at these times **whether it is on or not**. Switched on early, it stays unavailable until the period ends or you choose *Wake*.
+
+### On duty hours
+
+Often it is easier to say when the device is in use. Choose **On duty between** above the two times, and Off Duty works out the rest: with 08:00 to 17:00 from Monday to Friday the device is off duty for the other 123 of the 168 hours in a week. The editor shows that number as you change the times.
+
+- The device is on duty on the days you choose, from the first time up to the second. It is off duty at **every other moment**: before and after those hours, and for the whole of the days you did not choose.
+- Hours that run past midnight belong to the day they **start** on. 22:00 to 06:00 on Friday is on duty from Friday 22:00 to Saturday 06:00, also when Saturday is not chosen.
+- Two equal times are 24 hours: on duty for the whole of each chosen day.
+- With every day chosen and two equal times the device is never off duty.
+- Outside its hours the device is off duty **whether it is on or not**, just as with off duty times. Switched on at the weekend, it stays unavailable until you choose *Wake*.
+- The times are in Home Assistant's time zone, and follow the clock when it changes: 08:00 is 08:00 in summer and in winter.
+- As a second condition it reads as *outside* the hours: "when Office plug is off **and** outside 08:00 to 17:00".
+
+While the device is off duty for this reason, the log and the sensor say *Outside 08:00 to 17:00*.
+
+[Learned times](suggestions.md) are always suggested as off duty times. You can change them to on duty hours in the editor.
 
 ## Between two dates, every year
 

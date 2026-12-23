@@ -43,6 +43,7 @@
           "start_time": "Von",
           "end_time": "Bis",
           "days": "Am",
+          "on_duty": "Das sind seine Dienstzeiten",
           "whole_integration": "Alle Geräte dieser Integration einbeziehen"
         },
         "data_description": {
@@ -54,6 +55,7 @@
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
+          "on_duty": "Aus: außer Dienst zwischen den beiden Uhrzeiten. An: an den gewählten Tagen zwischen ihnen im Dienst und zu jeder anderen Zeit der Woche außer Dienst.",
           "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann."
         }
       },
@@ -267,6 +269,7 @@
     "why_plug_off": "die Steckdose ist aus",
     "why_plug_power": "die Steckdose zieht kaum Strom",
     "why_between": "zwischen {start} und {end}",
+    "why_outside": "außerhalb von {start} bis {end}",
     "why_sun_down": "die Sonne ist untergegangen",
     "why_switch": "der Off-Duty-Schalter ist an",
     "why_by_hand": "manuell gesetzt",

@@ -28,6 +28,7 @@ from .const import (
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
+    CONF_ON_DUTY,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -105,6 +106,8 @@ _CONDITIONS: dict[str, dict] = {
         vol.Required(CONF_START): _clock,
         vol.Required(CONF_END): _clock,
         vol.Optional(CONF_DAYS): vol.All([vol.In(WEEKDAYS)], vol.Length(min=1), vol.Unique()),
+        # The times say when the device is in use, and it is off duty the rest of the week.
+        vol.Optional(CONF_ON_DUTY): cv.boolean,
     },
     RULE_DATES: {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day},
     RULE_SUN_DOWN: {},

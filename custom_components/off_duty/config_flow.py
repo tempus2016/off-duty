@@ -22,6 +22,7 @@ from .const import (
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
+    CONF_ON_DUTY,
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START,
@@ -153,6 +154,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_DAYS] = "no_days"
                 elif days != WEEKDAYS:
                     rule[CONF_DAYS] = days
+                if user_input.get(CONF_ON_DUTY):
+                    rule[CONF_ON_DUTY] = True
             if self._rule == RULE_DATES:
                 for key in (CONF_START, CONF_END):
                     try:
@@ -197,6 +200,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
             fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
         elif self._rule == RULE_TIMES:
+            fields[vol.Required(CONF_ON_DUTY, default=False)] = selector.BooleanSelector()
             fields[vol.Required(TIME_FIELDS[CONF_START], default="23:00:00")] = selector.TimeSelector()
             fields[vol.Required(TIME_FIELDS[CONF_END], default="07:00:00")] = selector.TimeSelector()
             fields[vol.Required(CONF_DAYS, default=WEEKDAYS)] = selector.SelectSelector(

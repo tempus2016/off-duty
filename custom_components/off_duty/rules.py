@@ -9,6 +9,7 @@ from datetime import date, datetime, time, timedelta
 from .const import (
     CONF_DAYS,
     CONF_JOIN,
+    CONF_ON_DUTY,
     CONF_SECOND,
     JOIN_AND,
     RULE_DATES,
@@ -156,7 +157,13 @@ def rule_says_off(
             return True, f"Between {rule['start']} and {rule['end']}"
         return False, ""
     if kind == RULE_TIMES:
-        if in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS)):
+        inside = in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS))
+        if rule.get(CONF_ON_DUTY):
+            # The times say when the device is in use: off duty at every other moment of the week.
+            if not inside:
+                return True, f"Outside {rule['start']} to {rule['end']}"
+            return False, ""
+        if inside:
             return True, f"Between {rule['start']} and {rule['end']}"
         return False, ""
     if kind == RULE_SUN_DOWN:

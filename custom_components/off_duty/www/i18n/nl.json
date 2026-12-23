@@ -350,5 +350,15 @@
   "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Ze krijgen dezelfde voorwaarde, met dezelfde stekker of entiteit. De opstartvertraging en ‘Alle apparaten van deze integratie meenemen’ worden niet overgenomen.",
   "Stored data updated": "Opgeslagen gegevens bijgewerkt",
   "From version {old} to {new} · {count} rules kept, a copy of the old file is saved": "Van versie {old} naar {new} · regels behouden: {count}, een kopie van het oude bestand is bewaard",
-  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Regels en instellingen van versie {old} naar {new} · regels behouden: {count}, een kopie van de oude is bewaard"
+  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Regels en instellingen van versie {old} naar {new} · regels behouden: {count}, een kopie van de oude is bewaard",
+  "Outside {start} to {end}": "Buiten {start} tot {end}",
+  "outside {start} to {end}": "buiten {start} tot {end}",
+  "outside {start} to {end} ({days})": "buiten {start} tot {end} ({days})",
+  "On duty {days} from {start} to {end}": "In dienst: {days}, van {start} tot {end}",
+  "On duty every day from {start} to {end}": "In dienst: elke dag van {start} tot {end}",
+  "What the times mean": "Wat de tijden betekenen",
+  "Off duty between": "In rust tussen",
+  "On duty between": "In dienst tussen",
+  "The days are the ones it starts on. At every other time the device is unloaded, even if it is on.": "Dit zijn de dagen waarop het begint. Op elk ander moment wordt het apparaat ontladen, ook als het aanstaat.",
+  "Off duty the rest: {hours} of the 168 hours in a week.": "In rust de rest van de tijd: {hours} van de 168 uur in een week."
 }

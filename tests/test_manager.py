@@ -548,6 +548,49 @@ async def test_time_rule_follows_the_local_clock(hass: HomeAssistant, freezer: F
     assert hass.states.get(OFF_DUTY).state == "off"
 
 
+async def test_on_duty_hours_follow_the_local_clock(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-06-05T15:59:00+00:00")  # Friday 16:59 in London
+    install_fake(hass)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "times", "start": "08:00", "end": "17:00", "days": ["mon", "tue", "wed", "thu", "fri"]}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): {**rule, "on_duty": True}})
+    assert tv.state is ConfigEntryState.LOADED
+    assert hass.states.get(OFF_DUTY).state == "off"
+
+    freezer.move_to("2026-06-05T16:00:00+00:00")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get(OFF_DUTY).attributes["reason"] == "Outside 08:00 to 17:00"
+
+    # Still off duty all weekend, and on Monday until 08:00 in London.
+    for at in ("2026-06-06T11:00:00+00:00", "2026-06-07T11:00:00+00:00", "2026-06-08T06:59:00+00:00"):
+        freezer.move_to(at)
+        await evaluate(hass, od)
+        assert hass.states.get(OFF_DUTY).state == "on"
+
+    freezer.move_to("2026-06-08T07:00:00+00:00")
+    await evaluate(hass, od)
+    assert hass.states.get(OFF_DUTY).state == "off"
+
+
+async def test_on_duty_hours_on_the_night_the_clocks_change(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """01:00 to 02:00 does not exist in London on 29 March 2026: the hours just end at the next real minute."""
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-03-29T00:30:00+00:00")  # 00:30 GMT, on duty
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "times", "start": "00:00", "end": "01:30", "on_duty": True}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    assert hass.states.get(OFF_DUTY).state == "off"
+
+    freezer.move_to("2026-03-29T01:00:00+00:00")  # 02:00 BST
+    await evaluate(hass, od)
+    assert hass.states.get(OFF_DUTY).state == "on"
+
+
 async def _names_shown(hass: HomeAssistant, **rule: Any):
     install_fake(hass)
     hass.states.async_set("switch.plug", "off")
@@ -646,6 +689,13 @@ async def test_an_integration_that_still_listens_is_not_renamed(hass: HomeAssist
     od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule}, show_reason=True)
     await evaluate(hass, od)
     assert (tv.state, tv.title, calls) == (ConfigEntryState.NOT_LOADED, "lounge_tv", [])
+
+
+async def test_the_name_says_outside_for_on_duty_hours(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    freezer.move_to("2026-06-06T12:00:00+00:00")  # a Saturday
+    hours = {"rule": "times", "start": "08:00", "end": "17:00", "days": ["mon"], "on_duty": True}
+    tv, _od = await _names_shown(hass, join="and", second=hours)
+    assert tv.title == "lounge_tv (off duty: its plug is off, outside 08:00 to 17:00)"
 
 
 async def test_the_name_uses_the_language_and_every_condition(hass: HomeAssistant) -> None:

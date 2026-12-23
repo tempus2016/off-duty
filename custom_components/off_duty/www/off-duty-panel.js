@@ -96,6 +96,7 @@ const REASONS = [
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
+  N("Outside {start} to {end}"),
   N("The sun is down"),
   N("Its Off Duty switch is on"),
   N("{entity} is {state}"),
@@ -310,6 +311,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
 .week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
+.more .seg { flex: 1 1 100%; margin: 0; } .more .seg input:checked + span { color: var(--primary-text-color); }
 .acts:has(.error) { flex-wrap: wrap; }
 .error { flex: 1 0 100%; max-height: 30dvh; overflow-y: auto; padding: 12px; border-radius: 8px; border: 1px solid var(--bad); overflow-wrap: anywhere; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
@@ -575,10 +577,26 @@ class OffDutyPanel extends HTMLElement {
 
   /** The rule as a sentence: "Off duty when TV plug is off and between 1 Nov and 31 Mar, every year". */
   _rule(rule) {
+    if (this._onDutyHours(rule)) {
+      const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
+      return times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
+    }
     const first = this._condition(rule);
     const second = rule.second && this._condition(rule.second);
     const when = !second ? first : rule.join === "or" ? t("{first} or {second}", { first, second }) : t("{first} and {second}", { first, second });
     return t("Off duty {when}", { when });
+  }
+
+  /** A rule that is only the hours the device is in use: said as "On duty …", not as "Off duty outside …". */
+  _onDutyHours(rule) {
+    return rule.rule === "times" && Boolean(rule.on_duty) && !rule.second;
+  }
+
+  /** How many of the 168 hours of a week the device is off duty with these on duty hours. Equal times are 24 hours. */
+  _hoursOff(rule) {
+    const [start, end] = [rule.start, rule.end].map((clock) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5)));
+    const minutes = ((end - start + 1439) % 1440) + 1;
+    return Math.round((168 - (minutes * (rule.days?.length ?? 7)) / 60) * 10) / 10;
   }
 
   _condition(rule) {
@@ -590,6 +608,7 @@ class OffDutyPanel extends HTMLElement {
         return t("when {entity} draws less than {watts} W for {minutes} min", { ...rule, entity });
       case "times": {
         const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
+        if (rule.on_duty) return times.days ? t("outside {start} to {end} ({days})", times) : t("outside {start} to {end}", times);
         return times.days ? t("between {start} and {end} ({days})", times) : t("between {start} and {end}", times);
       }
       case "dates":
@@ -1279,10 +1298,12 @@ class OffDutyPanel extends HTMLElement {
       plug_off: pick("plug_off", isSwitch, t("Plug")),
       plug_power: `<span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="${t("Watts")}"> ${t("W for")}</span>
         <span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="${t("Minutes")}"> ${t("min")}</span>${pick("plug_power", power, t("Power sensor"))}`,
-      times: `<span class="unit">${t("from")} <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="${t("From")}"></span>
+      times: `<span class="seg" role="radiogroup" aria-label="${t("What the times mean")}">${[["", t("Off duty between")], ["1", t("On duty between")]].map(([value, text]) => `<label><input type="radio" name="${prefix}on_duty" value="${value}" ${(is("times") && rule.on_duty ? "1" : "") === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</span>
+        <span class="unit">${t("from")} <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="${t("From")}"></span>
         <span class="unit">${t("to")} <input class="field" type="time" name="${prefix}end_time" required value="${is("times") ? esc(rule.end) : "07:00"}" aria-label="${t("To")}"></span>
         <span class="week" role="group" aria-label="${t("Days it starts on")}">${WEEKDAYS.map((day) => `<label><input type="checkbox" name="${prefix}days" value="${day}" ${!is("times") || !rule.days || rule.days.includes(day) ? "checked" : ""}><span>${esc(this._weekday(day))}</span></label>`).join("")}</span>
-        <small>${t("The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.")}</small>`,
+        <small data-duty="${prefix}on_duty" data-is="">${t("The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.")}</small>
+        <small data-duty="${prefix}on_duty" data-is="1">${t("The days are the ones it starts on. At every other time the device is unloaded, even if it is on.")}</small>`,
       dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: "",
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -1351,8 +1372,9 @@ class OffDutyPanel extends HTMLElement {
     const off = rule.join === "and" ? (all.includes(false) ? false : all.includes(null) ? null : true) : all.includes(true) ? true : all.includes(null) ? null : false;
     const { wait } = answers.find((answer) => answer.wait) || {};
     const waiting = off && (rule.join === "and" ? wait : answers.every((answer) => !answer.off || answer.wait));
+    const hours = this._onDutyHours(rule) && t("Off duty the rest: {hours} of the 168 hours in a week.", { hours: formatNumber(this._hoursOff(rule)) });
     const result = waiting ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
-    return [...answers.map((answer) => answer.fact && `${answer.fact}.`), result].filter(Boolean).join(" ");
+    return [hours, ...answers.map((answer) => answer.fact && `${answer.fact}.`), result].filter(Boolean).join(" ");
   }
 
   /** Whether a condition is true now, as rules.py works it out, or null when that is not known. */
@@ -1382,7 +1404,9 @@ class OffDutyPanel extends HTMLElement {
       const clock = `${at.hour}:${at.minute}`;
       const today = WEEKDAYS.indexOf(at.weekday.toLowerCase());
       const wanted = (day) => !rule.days || rule.days.includes(WEEKDAYS[(day + 7) % 7]);
-      return { off: start < end ? wanted(today) && start <= clock && clock < end : (wanted(today) && clock >= start) || (wanted(today - 1) && clock < end) };
+      const inside = start < end ? wanted(today) && start <= clock && clock < end : (wanted(today) && clock >= start) || (wanted(today - 1) && clock < end);
+      // On duty hours: off duty at every other moment.
+      return { off: rule.on_duty ? !inside : inside };
     }
     if (rule.rule === "sun_down") {
       const sun = this._hass.states["sun.sun"]?.state;
@@ -1498,6 +1522,7 @@ class OffDutyPanel extends HTMLElement {
       const kind = this._kind();
       for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
       for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
+      for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
       find(".second").hidden = kind === "manual";
       this._fillLists();
       find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
@@ -1548,6 +1573,7 @@ class OffDutyPanel extends HTMLElement {
       const days = [...this._dialog.querySelectorAll(`[name=${prefix}days]:checked`)].map((el) => el.value);
       if (!days.length) throw mistake(t("Choose at least one day."), field("days"));
       if (days.length < 7) rule.days = days;
+      if (this._dialog.querySelector(`[name=${prefix}on_duty]:checked`).value) rule.on_duty = true;
     }
     if (kind === "dates") {
       for (const end of ["start", "end"]) {

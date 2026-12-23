@@ -338,5 +338,15 @@
   "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Aynı koşulu, aynı priz veya varlıkla alırlar. Başlatma gecikmesi ve “Bu entegrasyonun tüm cihazlarını dahil et” kopyalanmaz.",
   "Stored data updated": "Kayıtlı veriler güncellendi",
   "From version {old} to {new} · {count} rules kept, a copy of the old file is saved": "Sürüm {old} → {new} · korunan kural sayısı: {count}, eski dosyanın bir kopyası kaydedildi",
-  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Kurallar ve ayarlar, sürüm {old} → {new} · korunan kural sayısı: {count}, eskilerinin bir kopyası kaydedildi"
+  "Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved": "Kurallar ve ayarlar, sürüm {old} → {new} · korunan kural sayısı: {count}, eskilerinin bir kopyası kaydedildi",
+  "Outside {start} to {end}": "{start} – {end} dışında",
+  "outside {start} to {end}": "{start} – {end} dışında",
+  "outside {start} to {end} ({days})": "{start} – {end} dışında ({days})",
+  "On duty {days} from {start} to {end}": "Görevde: {days}, {start} – {end}",
+  "On duty every day from {start} to {end}": "Görevde: her gün {start} – {end}",
+  "What the times mean": "Saatlerin anlamı",
+  "Off duty between": "Dinlenmede olduğu saatler",
+  "On duty between": "Görevde olduğu saatler",
+  "The days are the ones it starts on. At every other time the device is unloaded, even if it is on.": "Bunlar dönemin başladığı günlerdir. Diğer tüm zamanlarda cihaz açık olsa bile kaldırılır.",
+  "Off duty the rest: {hours} of the 168 hours in a week.": "Geri kalan sürede dinlenmede: haftanın 168 saatinin {hours} saati."
 }
