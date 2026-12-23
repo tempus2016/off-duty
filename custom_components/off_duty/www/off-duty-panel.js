@@ -163,7 +163,7 @@ const STYLE = `
 * { box-sizing: border-box; }
 button, input, select { font: inherit; color: inherit; }
 /* Controls answer at once, and a long press does not select their text. */
-button, .week label { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button, .week label, .seg label { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: var(--safe-area-inset-top, 0) var(--safe-area-inset-right, 0) 0 var(--safe-area-inset-left, 0); }
 header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
@@ -261,7 +261,17 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt:not(:has(> input:checked)) > .more { display: none; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
-.second { padding: 4px 0 14px; }
+.top { display: flex; gap: 8px; align-items: center; padding-block: 12px 8px; padding-inline: 12px 24px; }
+.top h2 { flex: 1; min-width: 0; padding: 0; } .top small { display: block; line-height: 1.3; } .top .menu { flex: none; margin: 0; }
+/* What the rule does, in a sentence that follows the fields. */
+.say { max-height: 30dvh; overflow-y: auto; margin: 0 16px 12px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); overflow-wrap: anywhere; }
+.say b { display: block; font-size: 15px; font-weight: 500; } .say span { color: var(--muted); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-bottom: 8px; padding: 4px; border-radius: 24px; background: var(--chip); }
+.seg label { position: relative; } .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: grid; place-items: center; min-height: 36px; height: 100%; padding: 4px 8px; border-radius: 20px; font-weight: 500; text-align: center; }
+.seg input:checked + span { background: color-mix(in srgb, var(--accent) 30%, var(--card-background-color)); } .seg input:focus-visible + span { outline: 2px solid var(--accent); }
+.second { margin: 8px 0; } .second > .btn { width: 100%; } .second fieldset { padding: 8px 0 4px; } .second .more { padding-bottom: 8px; }
+.options { border-top: 1px solid var(--line); } .options summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
 .week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -273,7 +283,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
 .pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .seg span { min-height: 44px; } .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page { padding-left: 8px; padding-right: 8px; }
   thead { display: none; }
@@ -285,8 +295,11 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   .full { display: none; } .time { display: inline; }
   .day { display: block; padding: 16px 16px 6px; } .day th { display: block; padding: 0; border: 0; } .day + tr { border-top: 0; }
   .acts { flex-wrap: wrap; }
+  /* The rule editor fills a phone's screen. */
+  .top h2 { font-size: 18px; }
+  dialog.full { width: auto; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
 }
-@media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove] { flex: 0 0 100%; } }
+@media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove], .acts [data-do=ignore] { margin-inline-end: auto; } }
 `;
 
 class OffDutyPanel extends HTMLElement {
@@ -796,12 +809,15 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _mustRow(d) {
-    const { entity, turn_on } = d.rule;
+    return this._row(d, this._alerts(d.rule));
+  }
+
+  _alerts({ entity, turn_on }) {
     const alerts = !entity
       ? N("Alerts when unavailable for {minutes} min")
       : { always: N("Alerts when unavailable or off for {minutes} min, and turns it on again"), after_outage: N("Alerts when unavailable or off for {minutes} min, and turns it on after an outage") }[turn_on] ||
         N("Alerts when unavailable or off for {minutes} min");
-    return this._row(d, t(alerts, { minutes: this._data.missing_minutes }));
+    return t(alerts, { minutes: this._data.missing_minutes });
   }
 
   _logTable() {
@@ -894,14 +910,16 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _tick() {
+    this._say();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
   }
 
   /* ---------------------------------------------------------------- dialogs */
 
-  _open(html) {
+  _open(html, kind = "") {
     if (!this._dialog.open) this._opener = this.shadowRoot.activeElement;
     this._edited = false;
+    this._dialog.className = kind;
     this._dialog.innerHTML = `<form>${html}</form>`;
     if (!this._dialog.open) this._dialog.showModal();
     // Not the first field: that would put the focus on a rule that is not the chosen one.
@@ -911,6 +929,7 @@ class OffDutyPanel extends HTMLElement {
   _fail(err) {
     this._dialog.querySelector(".error")?.remove();
     this._dialog.querySelector(".acts").insertAdjacentHTML("beforebegin", `<div class="error" role="alert">${esc(t(err.message || err))}</div>`);
+    err.field?.closest("details")?.setAttribute("open", "");
     err.field?.focus();
   }
 
@@ -1037,10 +1056,10 @@ class OffDutyPanel extends HTMLElement {
     const entity = rule.rule === "must_stay_on" ? rule.entity : own.length === 1 ? own[0].entity_id : "";
     const options = this._entityOptions(id, entity || "", isSwitch, true, t("No switch"));
     const turnOn = [["", t("If it is off: only tell me")], ["after_outage", t("If it is off: turn it on after an outage")], ["always", t("If it is off: always turn it on")]];
-    return `${t("Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.")}
-      <select class="field wide" name="stay_entity" aria-label="${t("Its switch")}">${options}</select>
+    return `<p>${t("Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.")}</p>
+      <div class="more"><select class="field wide" name="stay_entity" aria-label="${t("Its switch")}">${options}</select>
       <select class="field wide" name="turn_on" aria-label="${t("If it is off")}" data-turn-on>
-        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select>`;
+        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
   }
 
   /** The fields each kind of condition needs. The second condition has its own set, with a prefix. */
@@ -1059,24 +1078,116 @@ class OffDutyPanel extends HTMLElement {
       dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: "",
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
+        <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
   }
 
   /** Show only the fields of the second condition that was chosen. */
   _bindSecond() {
-    const join = this._dialog.querySelector("[name=join]");
     const kind = this._dialog.querySelector("[name=second_rule]");
     const show = () => {
-      kind.hidden = !join.value;
-      for (const fields of this._dialog.querySelectorAll("[data-second]")) fields.hidden = !join.value || fields.dataset.second !== kind.value;
+      for (const fields of this._dialog.querySelectorAll("[data-second]")) fields.hidden = fields.dataset.second !== kind.value;
     };
-    join.addEventListener("change", show);
     kind.addEventListener("change", show);
     show();
   }
 
-  /** Offer the states an entity can have, and show the one it has now. */
+  _showSecond(on) {
+    this._edited = true;
+    this._dialog.querySelector("[data-box]").hidden = !on;
+    const add = this._dialog.querySelector("[data-do=add-second]");
+    add.hidden = on;
+    const kind = this._dialog.querySelector("[name=second_rule]");
+    if (on && kind.value === this._kind()) {
+      kind.value = kind.value === "dates" ? "plug_off" : "dates";
+      kind.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    (on ? kind : add).focus();
+    this._say();
+  }
+
+  /** The rule that is chosen in the editor. */
+  _kind() {
+    const chosen = (name) => this._dialog.querySelector(`[name=${name}]:checked`).value;
+    if (chosen("mode") === "on") return "must_stay_on";
+    const rule = chosen("rule");
+    return rule === "hand" ? this._dialog.querySelector("[name=how]").value : rule;
+  }
+
+  /** The sentence on top of the editor: what the rule does, and what it would do right now. */
+  _say() {
+    const box = this._dialog.querySelector(".say");
+    if (!box) return;
+    let text;
+    let now = "";
+    try {
+      const { rule } = this._readRule();
+      if (rule.rule === "must_stay_on") {
+        text = t("Must stay on");
+        now = this._alerts(rule);
+      } else {
+        text = this._rule(rule);
+        now = this._rightNow(rule, box.dataset.id);
+      }
+    } catch (err) {
+      text = err.message;
+    }
+    // Only when it changes: a screen reader reads it out.
+    for (const [el, value] of [[box.firstElementChild, text], [box.lastElementChild, now]]) if (el.textContent !== value) el.textContent = value;
+  }
+
+  _rightNow(rule, id) {
+    const answers = [rule, rule.second].filter(Boolean).map((condition) => this._holds(condition, id));
+    const all = answers.map((answer) => answer.off);
+    const off = rule.join === "and" ? (all.includes(false) ? false : all.includes(null) ? null : true) : all.includes(true) ? true : all.includes(null) ? null : false;
+    const { wait } = answers.find((answer) => answer.wait) || {};
+    const waiting = off && (rule.join === "and" ? wait : answers.every((answer) => !answer.off || answer.wait));
+    const result = waiting ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
+    return [...answers.map((answer) => answer.fact && `${answer.fact}.`), result].filter(Boolean).join(" ");
+  }
+
+  /** Whether a condition is true now, as rules.py works it out, or null when that is not known. */
+  _holds(rule, id) {
+    if (rule.entity) {
+      const state = this._hass.states[rule.entity];
+      const fact = state ? t("{entity} is {state} now", { entity: this._entityName(rule.entity), state: this._hass.formatEntityState?.(state) ?? state.state }) : "";
+      if (!state || ["unavailable", "unknown"].includes(state.state)) return { off: null, fact };
+      if (rule.rule === "plug_power") {
+        const watts = Number(state.state);
+        if (Number.isNaN(watts)) return { off: null, fact };
+        // Low since the last reading at least: how long before that is not known here.
+        const wait = Date.now() - new Date(state.last_changed) < rule.minutes * 60000 && rule.minutes;
+        return { off: watts < rule.watts, fact, wait: watts < rule.watts && wait };
+      }
+      return { off: state.state.toLowerCase() === (rule.rule === "plug_off" ? "off" : rule.state.toLowerCase()), fact };
+    }
+    if (rule.rule === "times" || rule.rule === "dates") {
+      // In the time zone of Home Assistant, which can be another one than this device's.
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: this._hass.config?.time_zone, weekday: "short", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+      const at = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      const { start, end } = rule;
+      if (rule.rule === "dates") {
+        const day = `${at.month}-${at.day}`;
+        return { off: start <= end ? start <= day && day <= end : day >= start || day <= end };
+      }
+      const clock = `${at.hour}:${at.minute}`;
+      const today = WEEKDAYS.indexOf(at.weekday.toLowerCase());
+      const wanted = (day) => !rule.days || rule.days.includes(WEEKDAYS[(day + 7) % 7]);
+      return { off: start < end ? wanted(today) && start <= clock && clock < end : (wanted(today) && clock >= start) || (wanted(today - 1) && clock < end) };
+    }
+    if (rule.rule === "sun_down") {
+      const sun = this._hass.states["sun.sun"]?.state;
+      return { off: sun ? sun === "below_horizon" : null };
+    }
+    if (rule.rule === "switch") {
+      const own = this._entitiesOf(id).find((e) => e.platform === "off_duty" && e.entity_id.startsWith("switch."));
+      const state = own && this._hass.states[own.entity_id]?.state;
+      return { off: state === "on" };
+    }
+    return { off: Boolean(this._dialog.querySelector("[name=until]").value || this._data.devices.find((d) => d.id === id)?.by_hand) };
+  }
+
+  /** Offer the states an entity can have. */
   _bindEntity(prefix) {
     const entity = this._dialog.querySelector(`[name=${prefix}entity_entity]`);
     const show = () => {
@@ -1085,7 +1196,6 @@ class OffDutyPanel extends HTMLElement {
       const known = { person: ["home", "not_home"], device_tracker: ["home", "not_home"] }[domain] || ["on", "off"];
       const states = state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
       this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.map((s) => `<option value="${esc(s)}"></option>`).join("");
-      this._dialog.querySelector(`#${prefix}now`).textContent = state ? t("{entity} is {state} now", { entity: this._entityName(state.entity_id), state: state.state }) : "";
     };
     entity.addEventListener("input", show);
     show();
@@ -1121,62 +1231,70 @@ class OffDutyPanel extends HTMLElement {
       : info.devices > 1
         ? tn(info.devices, "", "{integration} has {n} devices under “{title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.", info)
         : t("{integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.", info);
-    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${rule.rule === value ? "checked" : ""}>
+    const must = rule.rule === "must_stay_on";
+    const hand = rule.rule === "manual" || rule.rule === "switch";
+    const chosen = must ? "plug_off" : hand ? "hand" : rule.rule;
+    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${chosen === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
+    const seg = (name, label, items, value) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
+    const option = (value, label, now) => `<option value="${value}" ${value === now ? "selected" : ""}>${label}</option>`;
     const fields = this._conditionFields(id, rule, "");
     const second = rule.second || { rule: "dates", start: "11-01", end: "03-31" };
     const secondFields = this._conditionFields(id, second, "second_");
+    const where = [this._area(id), info.integration].filter(Boolean).join(" · ");
 
-    this._open(`<h2 id="title" tabindex="-1">${esc(name)}</h2>
-      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}<p>${esc(about)}</p>
-        <fieldset><legend>${t("Off duty when")}</legend>
-          ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
-          <datalist id="all-entities">${this._allEntities(id)}</datalist>
-          ${opt("switch", t("When a switch says so"), t("Off Duty creates a switch for your automations to turn on and off."))}
-          ${opt("manual", t("Only when set by hand"), this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`))}
-        </fieldset>
-        <fieldset class="second"><legend>${t("Second condition")}</legend>
-          <div class="more"><select class="field" name="join" aria-label="${t("Second condition")}">
-              ${[["", t("None")], ["or", t("Or also")], ["and", t("And only")]].map(([value, label]) => `<option value="${value}" ${(rule.join || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select>
-            <select class="field" name="second_rule" aria-label="${t("What the second condition looks at")}">
-              ${Object.entries(CONDITIONS).map(([value, label]) => `<option value="${value}" ${second.rule === value ? "selected" : ""}>${lower(t(label))}</option>`).join("")}</select></div>
-          ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
-        </fieldset>
-        <fieldset><legend>${t("Or the other way round")}</legend>
-          ${opt("must_stay_on", t("Must stay on"), this._stayOnFields(id, rule))}
-        </fieldset>
-        <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
-          <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
+    this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
+        <h2 id="title" tabindex="-1">${esc(name)}<small>${esc(where)}</small></h2></div>
+      <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
+      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}
+        ${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}
+        <div data-mode="off">
+          <fieldset><legend>${t("Off duty when")}</legend>
+            ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
+            <datalist id="all-entities">${this._allEntities(id)}</datalist>
+            ${opt("hand", t("I decide, by hand or with an automation"), `<select class="field wide" name="how" aria-label="${t("How")}">${option("manual", t("By hand, in this panel"), rule.rule)}${option("switch", t("With a switch for automations"), rule.rule)}</select>
+              <span class="more" data-how="manual">${this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`)}</span>
+              <span data-how="switch">${t("Off Duty creates a switch for your automations to turn on and off.")}</span>`)}
+          </fieldset>
+          <div class="second"><button class="btn soft" type="button" data-do="add-second" ${rule.second ? "hidden" : ""}>${t("Add a second condition")}</button>
+            <fieldset data-box ${rule.second ? "" : "hidden"}><legend>${t("Second condition")}</legend>
+              ${seg("join", t("Second condition"), [["and", t("And")], ["or", t("Or")]], rule.join || "and")}
+              <div class="more"><select class="field wide" name="second_rule" aria-label="${t("What the second condition looks at")}">${Object.entries(CONDITIONS).map(([value, label]) => option(value, t(label), second.rule)).join("")}</select></div>
+              ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
+              <button class="btn danger" type="button" data-do="drop-second">${t("Remove")}</button></fieldset></div>
+        </div>
+        <div data-mode="on">${this._stayOnFields(id, rule)}</div>
+        <details class="options" ${rule.boot_delay === undefined ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
+            <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
+          <p>${esc(about)}</p></details>
       </div>
       <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(name)}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
-        <span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
-        <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`);
+        <span class="gap"></span><button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`, "full");
     this._bindUntil();
     this._bindEntity("");
     this._bindEntity("second_");
     this._bindSecond();
-    const stay = this._dialog.querySelector("[name=stay_entity]");
-    const showTurnOn = () => (this._dialog.querySelector("[data-turn-on]").hidden = !stay.value);
-    stay.addEventListener("change", showTurnOn);
-    showTurnOn();
-    const boot = this._dialog.querySelector("[data-boot]");
+    const find = (selector) => this._dialog.querySelector(selector);
     const update = () => {
-      const chosen = this._dialog.querySelector("[name=rule]:checked").value;
-      this._dialog.querySelector(".second").hidden = chosen === "manual" || chosen === "must_stay_on";
-      boot.hidden = chosen === "must_stay_on";
-      boot.style.display = boot.hidden ? "none" : "";
+      const kind = this._kind();
+      for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
+      for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
+      find(".second").hidden = kind === "manual";
+      find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
+      this._say();
     };
     // Keep the chosen rule and its fields in view.
-    const showChosen = () => this._dialog.querySelector("[name=rule]:checked").closest(".opt").scrollIntoView({ block: "nearest" });
-    this._dialog.querySelectorAll("[name=rule]").forEach((radio) =>
-      radio.addEventListener("change", () => {
-        update();
-        showChosen();
-      }),
-    );
+    const showChosen = () => find("[name=rule]:checked").closest(".opt").scrollIntoView({ block: "nearest" });
+    const form = find("form");
+    form.addEventListener("input", update);
+    form.addEventListener("change", (ev) => {
+      update();
+      if (ev.target.name === "rule") showChosen();
+    });
     update();
-    this._dialog.querySelector(".body").scrollTop = 0;
-    showChosen();
+    find(".body").scrollTop = 0;
+    if (!must) showChosen();
   }
 
   _readNumber(name, label) {
@@ -1225,14 +1343,14 @@ class OffDutyPanel extends HTMLElement {
 
   _readRule() {
     const field = (name) => this._dialog.querySelector(`[name=${name}]`);
-    const kind = this._dialog.querySelector("[name=rule]:checked").value;
+    const kind = this._kind();
     const rule = this._readCondition(kind, "");
     if (kind === "must_stay_on" && field("stay_entity").value) {
       rule.entity = field("stay_entity").value;
       if (field("turn_on").value) rule.turn_on = field("turn_on").value;
     }
-    if (kind !== "manual" && kind !== "must_stay_on" && field("join").value) {
-      rule.join = field("join").value;
+    if (kind !== "manual" && kind !== "must_stay_on" && !this._dialog.querySelector("[data-box]").hidden) {
+      rule.join = this._dialog.querySelector("[name=join]:checked").value;
       rule.second = this._readCondition(field("second_rule").value, "second_");
     }
     if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
@@ -1331,6 +1449,10 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "save":
         await this._run(el, () => send("rule/set", { device_id: id, ...this._readRule() }));
+        return;
+      case "add-second":
+      case "drop-second":
+        this._showSecond(el.dataset.do === "add-second");
         return;
       case "ask-remove":
         this._confirmRemove(id, el.dataset.name);
