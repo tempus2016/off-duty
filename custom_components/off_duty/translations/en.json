@@ -40,6 +40,7 @@
           "boot_delay": "Boot delay",
           "state": "Is",
           "device": "Device to follow",
+          "person": "Who is away",
           "turn_on": "If it is off",
           "start_time": "From",
           "end_time": "To",
@@ -57,6 +58,7 @@
           "boot_delay": "How long to wait after the device should be back before setting up its integration.",
           "state": "The state that means off duty, for example off or not_home.",
           "device": "A device Off Duty watches. This one is off duty whenever that one is, and wakes with it, after its own boot delay.",
+          "person": "Leave empty for everybody: off duty while nobody is home. Away for less than the number of minutes does not count.",
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
@@ -107,7 +109,11 @@
       "follow_gone": "This device is not watched by Off Duty, so there is nothing to follow.",
       "follow_must_stay_on": "This device must stay on, so it is never off duty.",
       "follow_loop": "This device follows the one you are adding, so the two would wait for each other.",
-      "follow_none": "There is no other watched device it could follow. Add that device first."
+      "follow_none": "There is no other watched device it could follow. Add that device first.",
+      "away_gone": "This person is not in Home Assistant any more.",
+      "away_untracked": "Home Assistant cannot tell where this person is: the person has no device tracker.",
+      "away_nobody": "Home Assistant cannot tell where anybody is: no person has a device tracker.",
+      "away_own_tracker": "The integration Off Duty would unload says where this person is, so nobody would be seen to come home."
     }
   },
   "selector": {
@@ -120,6 +126,7 @@
         "sun_down": "While the sun is down",
         "entity": "When another entity has a certain state",
         "follows": "When another device is off duty",
+        "away": "While somebody is away",
         "switch": "When a switch Off Duty creates is on",
         "manual": "By hand (the off_duty.set action)",
         "must_stay_on": "Must stay on: alert when it goes missing"
@@ -290,6 +297,8 @@
     "why_sun_offset": "between sunset and sunrise",
     "why_switch": "its Off Duty switch is on",
     "why_follows": "follows {device}",
+    "why_away": "{person} is away",
+    "why_nobody_home": "nobody is home",
     "why_by_hand": "set by hand",
     "why_holiday": "on holiday"
   }

@@ -12,14 +12,18 @@ from .const import (
     CONF_END_OFFSET,
     CONF_FOLLOWED,
     CONF_JOIN,
+    CONF_MINUTES,
     CONF_ON_DUTY,
+    CONF_PERSON,
     CONF_SECOND,
     CONF_START_OFFSET,
+    DEFAULT_AWAY_MINUTES,
     FOLLOW_GONE,
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
     FOLLOW_SELF,
     JOIN_AND,
+    RULE_AWAY,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -30,6 +34,7 @@ from .const import (
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TIMES,
+    STATE_HOME,
     WEEKDAYS,
 )
 
@@ -126,7 +131,10 @@ def to_float(state: str | None) -> float | None:
 
 @dataclass
 class PowerTrack:
-    """When the plug's power first went under the threshold, for the plug_power rule."""
+    """When the plug's power first went under the threshold, for the plug_power rule.
+
+    The away rule keeps the moment somebody was first seen to be away in it too.
+    """
 
     below_since: datetime | None = None
 
@@ -149,6 +157,37 @@ def power_low(value: float | None, watts: float, minutes: float, track: PowerTra
     return now - track.below_since >= timedelta(minutes=minutes)
 
 
+def is_away(people: list[str | None]) -> bool | None:
+    """Whether these people are all away, or None when that cannot be told. Each one is the state of a person.
+
+    One person at home is enough for False, whatever is known about the others. A person whose state is
+    unavailable or unknown could be at home: never count that as away, or a restart of Home Assistant
+    would look like an empty house.
+    """
+    if STATE_HOME in people:
+        return False
+    if not people or any(state is None or state in UNSEEN for state in people):
+        return None
+    return True
+
+
+def away_long(people: list[str | None], minutes: float, track: PowerTrack, now: datetime) -> bool:
+    """True once these people have all been away for `minutes`. Updates `track`.
+
+    While it cannot be told, the wait neither starts nor ends, as with a plug that is unavailable.
+    Somebody coming home ends it at once.
+    """
+    away = is_away(people)
+    if away is False:
+        track.below_since = None
+        return False
+    if track.below_since is None:
+        if away is None:
+            return False
+        track.below_since = now
+    return now - track.below_since >= timedelta(minutes=minutes)
+
+
 def conditions(rule: dict) -> list[dict]:
     """The rule's own condition, and the second one when it has one."""
     second = rule.get(CONF_SECOND)
@@ -162,7 +201,8 @@ def combine(rule: dict, answers: list[tuple[bool, str]]) -> tuple[bool, str]:
             return False, ""
         first, second = (reason for _, reason in answers)
         # A reason that starts with the name of a device keeps its capital.
-        named = rule[CONF_SECOND].get("rule") == RULE_FOLLOWS
+        last = rule[CONF_SECOND]
+        named = last.get("rule") == RULE_FOLLOWS or (last.get("rule") == RULE_AWAY and bool(last.get(CONF_PERSON)))
         return True, f"{first} and {second if named else second[:1].lower() + second[1:]}"
     return next((answer for answer in answers if answer[0]), (False, ""))
 
@@ -229,13 +269,16 @@ def rule_says_off(
     followed_off: tuple[bool, str] = (False, ""),
     sun_elevation: float | None = None,
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    people: list[str | None] | None = None,
+    person_name: str = "",
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
     `local` is `now` in Home Assistant's own time zone. Waits are measured with `now`, which is in UTC,
     because local times jump when the clocks change. `sun_events` are the sunsets and sunrises of the days
     around `now`, for a sun rule with offsets. `followed_off` is for a follows rule: whether the device it
-    follows is off duty, and that device's name.
+    follows is off duty, and that device's name. `people` is for an away rule: the states of the persons it
+    waits for, and `person_name` the name of the one person it names.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -289,6 +332,11 @@ def rule_says_off(
         is_off, name = followed_off
         if is_off:
             return True, f"{name} is off duty"
+        return False, ""
+    if kind == RULE_AWAY:
+        minutes = float(rule.get(CONF_MINUTES, DEFAULT_AWAY_MINUTES))
+        if away_long(people or [], minutes, track, now):
+            return True, f"{person_name} is away" if rule.get(CONF_PERSON) else "Nobody is home"
         return False, ""
     if kind == RULE_SWITCH:
         if switch_on:

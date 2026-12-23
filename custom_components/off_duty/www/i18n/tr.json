@@ -395,5 +395,31 @@
   "That device follows this one, so the two would wait for each other.": "O cihaz bunu izliyor; ikisi birbirini beklerdi.",
   "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
     "other": "{n} cihaz bunu izliyor: {names}. Kuralları çalışmaz olur ve siz değiştirene kadar görevde kalırlar."
+  },
+  "While somebody is away": "Biri dışarıdayken",
+  "Everybody (nobody is home)": "Herkes (evde kimse yok)",
+  "Who is away": "Kim dışarıda",
+  "Minutes away": "Dışarıda geçen dakika",
+  "for": "süre:",
+  "{name} (no device tracker)": "{name} (cihaz izleyicisi yok)",
+  "when {person} is away": "{person} dışarıdayken",
+  "while nobody is home": "evde kimse yokken",
+  "{person} is away": "{person} dışarıda",
+  "Nobody is home": "Evde kimse yok",
+  "{person} is away now": "{person} şu anda dışarıda",
+  "{person} is home now": "{person} şu anda evde",
+  "Nobody is home now": "Şu anda evde kimse yok",
+  "Home Assistant does not know where {person} is now": "Home Assistant şu anda {person} nerede bilmiyor",
+  "Its rule does not work: the person it waits for is not in Home Assistant any more": "Kuralı çalışmıyor: beklediği kişi artık Home Assistant’ta yok",
+  "Its rule does not work: the person it waits for has no device tracker": "Kuralı çalışmıyor: beklediği kişinin cihaz izleyicisi yok",
+  "Its rule does not work: no person in Home Assistant has a device tracker": "Kuralı çalışmıyor: Home Assistant’taki hiçbir kişinin cihaz izleyicisi yok",
+  "Its rule does not work: its own integration says where the person is": "Kuralı çalışmıyor: kişinin nerede olduğunu kendi entegrasyonu bildiriyor",
+  "That person is not in Home Assistant any more.": "O kişi artık Home Assistant’ta yok.",
+  "Home Assistant cannot tell where that person is: the person has no device tracker.": "Home Assistant o kişinin nerede olduğunu bilemiyor: kişinin cihaz izleyicisi yok.",
+  "Home Assistant cannot tell where anybody is: no person has a device tracker.": "Home Assistant kimsenin nerede olduğunu bilemiyor: hiçbir kişinin cihaz izleyicisi yok.",
+  "The integration Off Duty would unload says where that person is, so nobody would be seen to come home.": "Off Duty tarafından kaldırılacak entegrasyon o kişinin nerede olduğunu bildiriyor; bu yüzden eve gelen kimse görülmezdi.",
+  "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
+    "one": "Home Assistant’ın kişilerini ve bölgelerini kullanır. {n} dakikadan kısa süren yokluk sayılmaz.",
+    "other": "Home Assistant’ın kişilerini ve bölgelerini kullanır. {n} dakikadan kısa süren yokluk sayılmaz."
   }
 }

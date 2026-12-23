@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, FOLLOW_GONE, NEVER_UNLOAD
+from .const import (
+    AWAY_GONE,
+    AWAY_NOBODY,
+    AWAY_OWN_TRACKER,
+    AWAY_UNTRACKED,
+    CONF_PERSON,
+    DOMAIN,
+    FOLLOW_GONE,
+    NEVER_UNLOAD,
+    PERSON_DOMAIN,
+)
 from .rules import follow_problem
 
 
@@ -48,6 +58,37 @@ def refused_follow(hass: HomeAssistant, rules: dict[str, dict], device_id: str, 
     if problem is None and dr.async_get(hass).async_get(target) is None:
         return FOLLOW_GONE
     return problem
+
+
+def _trackers(person: State) -> list[str]:
+    """The device trackers Home Assistant locates this person with."""
+    return list(person.attributes.get("device_trackers") or [])
+
+
+def away_people(hass: HomeAssistant, condition: dict) -> list[State]:
+    """The persons an away rule waits for: the one it names, or everybody Home Assistant can locate.
+
+    A person without a device tracker is unknown for ever, so "everybody" leaves that person out.
+    """
+    if person := condition.get(CONF_PERSON):
+        return [state] if (state := hass.states.get(person)) else []
+    return [state for state in hass.states.async_all(PERSON_DOMAIN) if _trackers(state)]
+
+
+def refused_away(hass: HomeAssistant, device_id: str, condition: dict) -> str | None:
+    """Why an away rule for this device cannot work, as an error key, or None.
+
+    A tracker of the integration Off Duty would unload goes away with it: the person would be unknown from
+    then on, and nobody would be seen to come home.
+    """
+    people = away_people(hass, condition)
+    if not people:
+        return AWAY_GONE if condition.get(CONF_PERSON) else AWAY_NOBODY
+    if not all(_trackers(person) for person in people):
+        return AWAY_UNTRACKED
+    if any(is_own_entity(hass, device_id, tracker) for person in people for tracker in _trackers(person)):
+        return AWAY_OWN_TRACKER
+    return None
 
 
 def is_own_entity(hass: HomeAssistant, device_id: str, entity_id: str) -> bool:

@@ -26,6 +26,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_ON_DUTY,
+    CONF_PERSON,
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START,
@@ -35,15 +36,19 @@ from .const import (
     CONF_TURN_ON,
     CONF_WATTS,
     CONF_WHOLE,
+    DEFAULT_AWAY_MINUTES,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_WATTS,
     DOMAIN,
+    MAX_AWAY_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MIN_SUN_BELOW,
+    PERSON_DOMAIN,
+    RULE_AWAY,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -58,7 +63,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import refused_entity, refused_follow, siblings
+from .devices import refused_away, refused_entity, refused_follow, siblings
 from .rules import UNSEEN, parse_clock, parse_month_day
 
 CONF_DEVICE = "device"
@@ -167,6 +172,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                     self.hass, self.config_entry.options.get(CONF_DEVICES, {}), self._device_id, rule[CONF_FOLLOWED]
                 ):
                     errors[CONF_FOLLOWED] = refused
+            if self._rule == RULE_AWAY:
+                if user_input.get(CONF_PERSON):
+                    rule[CONF_PERSON] = user_input[CONF_PERSON]
+                rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+                if refused := refused_away(self.hass, self._device_id, rule):
+                    errors[CONF_PERSON] = refused
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
@@ -239,6 +250,15 @@ class OffDutyOptionsFlow(OptionsFlow):
             ]
             fields[vol.Required(CONF_FOLLOWED)] = selector.SelectSelector(
                 selector.SelectSelectorConfig(options=choices, mode="dropdown")
+            )
+        elif self._rule == RULE_AWAY:
+            fields[vol.Optional(CONF_PERSON)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=PERSON_DOMAIN)
+            )
+            fields[vol.Required(CONF_MINUTES, default=DEFAULT_AWAY_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=1, max=MAX_AWAY_MINUTES, step=1, unit_of_measurement="min", mode="box"
+                )
             )
         elif self._rule == RULE_TIMES:
             fields[vol.Required(CONF_ON_DUTY, default=False)] = selector.BooleanSelector()

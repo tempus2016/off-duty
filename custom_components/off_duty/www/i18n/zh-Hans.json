@@ -395,5 +395,30 @@
   "That device follows this one, so the two would wait for each other.": "那台设备正在跟随此设备，因此两者会互相等待。",
   "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.": {
     "other": "有 {n} 台设备在跟随此设备：{names}。它们的规则将失效，并在您更改之前一直保持工作。"
+  },
+  "While somebody is away": "有人不在家时",
+  "Everybody (nobody is home)": "所有人（家里没人）",
+  "Who is away": "谁不在家",
+  "Minutes away": "离开的分钟数",
+  "for": "持续",
+  "{name} (no device tracker)": "{name}（没有设备追踪器）",
+  "when {person} is away": "{person} 不在家时",
+  "while nobody is home": "家里没人时",
+  "{person} is away": "{person} 不在家",
+  "Nobody is home": "家里没人",
+  "{person} is away now": "{person} 当前不在家",
+  "{person} is home now": "{person} 当前在家",
+  "Nobody is home now": "当前家里没人",
+  "Home Assistant does not know where {person} is now": "Home Assistant 当前不知道 {person} 在哪里",
+  "Its rule does not work: the person it waits for is not in Home Assistant any more": "其规则无效：它等待的人员已不在 Home Assistant 中",
+  "Its rule does not work: the person it waits for has no device tracker": "其规则无效：它等待的人员没有设备追踪器",
+  "Its rule does not work: no person in Home Assistant has a device tracker": "其规则无效：Home Assistant 中没有人员拥有设备追踪器",
+  "Its rule does not work: its own integration says where the person is": "其规则无效：人员的位置由它自己的集成报告",
+  "That person is not in Home Assistant any more.": "Home Assistant 中已没有该人员。",
+  "Home Assistant cannot tell where that person is: the person has no device tracker.": "Home Assistant 无法得知该人员在哪里：该人员没有设备追踪器。",
+  "Home Assistant cannot tell where anybody is: no person has a device tracker.": "Home Assistant 无法得知任何人在哪里：没有人员拥有设备追踪器。",
+  "The integration Off Duty would unload says where that person is, so nobody would be seen to come home.": "Off Duty 将要卸载的集成负责报告该人员的位置，因此将无法看到有人回家。",
+  "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
+    "other": "使用 Home Assistant 的人员和区域。离开不足 {n} 分钟不算。"
   }
 }

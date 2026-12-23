@@ -11,6 +11,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
+| [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [I decide, by hand or with an automation](#i-decide-by-hand-or-with-an-automation) | Speakers you pack away |
 | [Must stay on](must-stay-on.md) | A freezer. This one is never off duty |
 
@@ -115,6 +116,29 @@ Add the other device to Off Duty first if it is not in the list.
 If you stop watching the other device, remove it from Home Assistant or change it to *Must stay on*, the rule has nothing to follow. The device then goes **back on duty** and stays there, and its integration is set up again. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another device to follow, or another rule.
 
 *Stop watching* warns you when other devices follow the one you are about to remove. With a second condition joined by **or**, that condition still works on its own.
+
+## While somebody is away
+
+Off duty while one person is away, or while nobody is home. Choose a person by name, or **Everybody (nobody is home)**. A games console can be off duty when Alex is away, an office printer while the house is empty.
+
+The rule uses the people and zones of Home Assistant (*Settings > People*). A person is home while Home Assistant shows them as *Home*. Any other place counts as away, also a zone such as *Work*.
+
+- **Away for less than 5 minutes does not count.** You can change the number, from 1 minute to 24 hours. It keeps a phone that drops off the Wi-Fi for a moment from unloading anything. The wait carries on through a restart of Home Assistant.
+- **Coming home ends it at once.** The integration is set up again after the device's boot delay.
+- With **Everybody**, one person at home is enough to keep the device on duty.
+- The log and the sensor say *Alex is away* or *Nobody is home*.
+
+### People that Home Assistant cannot locate
+
+A person needs a **device tracker**, such as the Home Assistant app on a phone. Without one, Home Assistant never knows where that person is.
+
+- A person without a device tracker cannot be chosen, and **Everybody** leaves that person out.
+- While Home Assistant does not know where a person is (*Unknown* or *Unavailable*, for example just after a restart, or while a phone has not reported yet), **the last answer stands**. Nobody is counted as away because of it, and a device that was off duty stays off duty. With **Everybody**, the rule waits until it knows about each person, unless somebody is home: that always puts the device on duty.
+- A device tracker that comes from the integration Off Duty would unload cannot be used: once unloaded, it could never say that somebody came home. Off Duty refuses to save such a rule.
+
+### When the person is gone
+
+If you delete the person, or remove their last device tracker, the rule cannot work. The device then goes **back on duty** and stays there. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another person, or another rule. With a second condition joined by **or**, that condition still works on its own.
 
 ## I decide, by hand or with an automation
 

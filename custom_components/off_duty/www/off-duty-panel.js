@@ -65,6 +65,7 @@ const CONDITIONS = {
   sun_down: N("While the sun is down"),
   entity: N("When another entity is in a certain state"),
   follows: N("When another device is off duty"),
+  away: N("While somebody is away"),
 };
 
 /** The devices a rule follows, by device id. As in rules.py. */
@@ -77,6 +78,13 @@ const BROKEN = {
   follow_loop: N("Its rule does not work: it follows a device that follows it"),
 };
 BROKEN.follow_self = BROKEN.follow_loop;
+// Why a rule that waits for somebody to be away cannot work.
+Object.assign(BROKEN, {
+  away_gone: N("Its rule does not work: the person it waits for is not in Home Assistant any more"),
+  away_untracked: N("Its rule does not work: the person it waits for has no device tracker"),
+  away_nobody: N("Its rule does not work: no person in Home Assistant has a device tracker"),
+  away_own_tracker: N("Its rule does not work: its own integration says where the person is"),
+});
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
@@ -114,6 +122,8 @@ const REASONS = [
   N("Its Off Duty switch is on"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
+  N("{person} is away"),
+  N("Nobody is home"),
   N("Set by hand"),
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
@@ -149,6 +159,7 @@ const VALUES = {
   entity: "[a-z_]+\\.[a-z0-9_]+",
   state: ".+",
   device: ".+",
+  person: ".+",
   start: "\\d\\d[-:]\\d\\d",
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
@@ -176,6 +187,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That device is not watched by Off Duty, so there is nothing to follow."),
   N("That device must stay on, so it is never off duty."),
   N("That device follows this one, so the two would wait for each other."),
+  N("That person is not in Home Assistant any more."),
+  N("Home Assistant cannot tell where that person is: the person has no device tracker."),
+  N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
+  N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("There is no history to look at: the recorder is not running."),
   N("The history could not be read. The Home Assistant log says why."),
 ];
@@ -667,6 +682,8 @@ class OffDutyPanel extends HTMLElement {
         return t("when {entity} is {state}", { entity, state: rule.state });
       case "follows":
         return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
+      case "away":
+        return rule.person ? t("when {person} is away", { person: this._entityName(rule.person) }) : t("while nobody is home");
       case "switch":
         return t("when its Off Duty switch is on");
       default:
@@ -686,7 +703,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
   _startsWithName(text) {
-    return /^[a-z_]+\.\w+ is /.test(text) || / is off duty$/.test(text);
+    return /^[a-z_]+\.\w+ is /.test(text) || / is (off duty|away)$/.test(text);
   }
 
   _knownReason(text) {
@@ -727,6 +744,26 @@ class OffDutyPanel extends HTMLElement {
       }
     }
     return "";
+  }
+
+  /** The persons of Home Assistant. One without a device tracker is never located. */
+  _people() {
+    return Object.values(this._hass.states)
+      .filter((s) => s.entity_id.startsWith("person."))
+      .map((s) => ({ id: s.entity_id, name: this._entityName(s.entity_id), tracked: Boolean(s.attributes.device_trackers?.length), state: s.state, changed: s.last_changed }))
+      .sort(byName);
+  }
+
+  /** The persons an away rule waits for: the one it names, or everybody who can be located. As away_people in devices.py. */
+  _awayPeople(rule) {
+    return this._people().filter((p) => (rule.person ? p.id === rule.person : p.tracked));
+  }
+
+  /** Why an away rule cannot work, or nothing. The server also refuses a tracker of the device's own integration. */
+  _awayProblem(rule) {
+    const people = this._awayPeople(rule);
+    if (!people.length) return rule.person ? "away_gone" : "away_nobody";
+    return people.every((p) => p.tracked) ? "" : "away_untracked";
   }
 
   _rules() {
@@ -1408,6 +1445,7 @@ class OffDutyPanel extends HTMLElement {
       dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: this._sunFields(is("sun_down") ? rule : {}, prefix),
       follows: this._followFields(id, is("follows") ? rule : {}, prefix),
+      away: this._awayFields(is("away") ? rule : null, prefix),
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
@@ -1421,6 +1459,17 @@ class OffDutyPanel extends HTMLElement {
     const none = choices.length ? t("Choose…") : t("No other watched device can be followed");
     return `<select class="field wide" name="${prefix}follows_device" aria-label="${t("Device to follow")}"><option value="">${none}</option>${choices.map((d) => `<option value="${esc(d.id)}" ${d.id === rule.device ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
       ${broken ? `<small class="bad">${t(BROKEN[broken])}</small>` : ""}<small>${t("Wakes with it too, after this device's own boot delay.")}</small>`;
+  }
+
+  /** Who has to be away, and for how long first. A new rule starts with the first person; without one it is everybody. */
+  _awayFields(rule, prefix) {
+    const people = this._people();
+    const chosen = rule ? rule.person || "" : (people.find((p) => p.tracked)?.id ?? "");
+    if (chosen && !people.some((p) => p.id === chosen)) people.unshift({ id: chosen, name: t("{name} (not found)", { name: chosen }), tracked: true });
+    const option = (p) => `<option value="${esc(p.id)}" ${p.id === chosen ? "selected" : ""} ${p.tracked || p.id === chosen ? "" : "disabled"}>${esc(p.tracked ? p.name : t("{name} (no device tracker)", { name: p.name }))}</option>`;
+    return `<select class="field wide" name="${prefix}away_person" aria-label="${t("Who is away")}">${people.map(option).join("")}<option value="" ${chosen ? "" : "selected"}>${t("Everybody (nobody is home)")}</option></select>
+      <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}away_minutes" min="1" max="1440" step="any" value="${rule?.minutes ?? 5}" aria-label="${t("Minutes away")}"> ${t("min")}</span>
+      <small data-away="${prefix}away_minutes"></small>`;
   }
 
   /** Minutes before or after sunset and sunrise, or the height of the sun instead. */
@@ -1562,6 +1611,20 @@ class OffDutyPanel extends HTMLElement {
       if (!reason) return { off: true, fact: t("{device} is off duty now", { device }) };
       return { off: true, fact: t("{device} is off duty now: {reason}", { device, reason: this._startsWithName(other.reason) ? reason : lower(reason) }) };
     }
+    if (rule.rule === "away") {
+      const problem = this._awayProblem(rule);
+      if (problem) return { off: false, fact: t(BROKEN[problem]) };
+      const people = this._awayPeople(rule);
+      const home = people.find((p) => p.state === "home");
+      if (home) return { off: false, fact: t("{person} is home now", { person: home.name }) };
+      // Somebody who cannot be located could be at home: the last answer stands.
+      const lost = people.find((p) => ["unavailable", "unknown"].includes(p.state));
+      if (lost) return { off: null, fact: t("Home Assistant does not know where {person} is now", { person: lost.name }) };
+      const minutes = rule.minutes ?? 5;
+      // Away since the last change at least: how long before that is not known here.
+      const wait = Date.now() - Math.max(...people.map((p) => new Date(p.changed))) < minutes * 60000 && minutes;
+      return { off: true, fact: rule.person ? t("{person} is away now", { person: people[0].name }) : t("Nobody is home now"), wait };
+    }
     if (rule.rule === "switch") {
       const own = this._entitiesOf(id).find((e) => e.platform === "off_duty" && e.entity_id.startsWith("switch."));
       const state = own && this._hass.states[own.entity_id]?.state;
@@ -1679,6 +1742,10 @@ class OffDutyPanel extends HTMLElement {
         for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=${prefix}sun_${name}]`).disabled = height;
         find(`[name=${prefix}sun_below]`).disabled = !height;
       }
+      for (const el of this._dialog.querySelectorAll("[data-away]")) {
+        const minutes = Number(find(`[name=${el.dataset.away}]`).value) || 0;
+        el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
+      }
       find(".second").hidden = kind === "manual";
       this._fillLists();
       find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
@@ -1721,6 +1788,10 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "follows") {
       rule.device = value("follows_device");
       if (!rule.device) throw mistake(t("Choose the device to follow."), field("follows_device"));
+    }
+    if (kind === "away") {
+      if (value("away_person")) rule.person = value("away_person");
+      rule.minutes = number("away_minutes", t("Minutes"));
     }
     if (kind === "plug_power") {
       rule.watts = number("watts", t("Watts"));

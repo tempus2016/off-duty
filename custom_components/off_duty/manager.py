@@ -10,7 +10,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, EVENT_HOMEASSISTANT_STOP, UnitOfPower
-from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
@@ -36,6 +36,7 @@ from .const import (
     CONF_FOLLOWED,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
+    CONF_PERSON,
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START_OFFSET,
@@ -51,6 +52,7 @@ from .const import (
     EVENT_SWITCHED_OFF,
     LOG_SIZE,
     NEVER_UNLOAD,
+    RULE_AWAY,
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
@@ -67,7 +69,7 @@ from .const import (
     TURN_ON_RETRY_SECONDS,
     TURN_ON_WAIT_SECONDS,
 )
-from .devices import device_entities, device_name, refused_follow, siblings
+from .devices import away_people, device_entities, device_name, refused_away, refused_follow, siblings
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .rules import (
@@ -368,6 +370,11 @@ class OffDutyManager:
         ids: set[str] = {SUN_ENTITY}
         for device_id, state in self.devices.items():
             ids.update(c[CONF_ENTITY] for c in conditions(state.rule) if c.get(CONF_ENTITY))
+            for condition in conditions(state.rule):
+                if condition.get(CONF_RULE) == RULE_AWAY:
+                    # Everybody: a person who is added later is seen on the next tick.
+                    named = [condition[CONF_PERSON]] if condition.get(CONF_PERSON) else []
+                    ids.update(named or (person.entity_id for person in away_people(self.hass, condition)))
             ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
         return sorted(ids)
 
@@ -455,6 +462,9 @@ class OffDutyManager:
         device counts as on duty from the moment its rule ends, so while it is still waiting for its boot
         delay: this one starts its own delay at the same time. A follows rule that cannot work (the other
         device is not watched any more, must stay on, or follows this one) leaves the device on duty.
+
+        So does an away rule that cannot work (its person is gone or has no device tracker). While Home
+        Assistant starts, the persons may not be there yet: until it has started, the last answer stands.
         """
         state.problem = ""
         for condition, check in zip(conditions(state.rule), state.checks, strict=True):
@@ -466,6 +476,14 @@ class OffDutyManager:
                     state.problem = state.problem or problem
                 else:
                     followed_off = (self.devices[target].off_duty, self.devices[target].name)
+            people: list[State] = []
+            if kind == RULE_AWAY:
+                if problem := refused_away(self.hass, state.device_id, condition):
+                    if self._started:
+                        state.problem = state.problem or problem
+                        check.off, check.reason, check.track.below_since = False, "", None
+                    continue
+                people = away_people(self.hass, condition)
             source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_SUN_DOWN: SUN_ENTITY}.get(kind)
             if source:
                 value = _state(self.hass, source)
@@ -487,6 +505,8 @@ class OffDutyManager:
                 followed_off=followed_off,
                 sun_elevation=elevation,
                 sun_events=self.sun_times.events(now) if offsets else ([], []),
+                people=[person.state for person in people],
+                person_name=people[0].name if people else "",
             )
         return state.verdict
 
