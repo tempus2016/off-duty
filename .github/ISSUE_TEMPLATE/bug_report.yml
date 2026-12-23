@@ -12,14 +12,14 @@ body:
         Thanks for taking the time to report this. The more of the following you fill in, the
         faster it can be reproduced.
 
-        Please check the [README](https://github.com/tempus2016/off-duty#readme) and the
+        Please check [Troubleshooting](https://github.com/tempus2016/off-duty/wiki/Troubleshooting) and the
         [existing issues](https://github.com/tempus2016/off-duty/issues) first.
 
   - type: input
     id: version
     attributes:
       label: Off Duty version
-      description: HACS shows the version, or Settings → Devices & services → Off Duty.
+      description: The Marketplace (HACS) shows the version, or Settings → Devices & services → Off Duty.
       placeholder: e.g. 0.1.0
     validations:
       required: true
@@ -39,10 +39,12 @@ body:
       label: Which rule does the device use?
       options:
         - Its plug is off
-        - Its plug draws under a number of watts
+        - Its plug draws less than a number of watts
+        - Between two times of day
         - Between two dates
         - While the sun is down
-        - A switch Off Duty creates
+        - Another entity is in a certain state
+        - A switch for automations
         - By hand (off_duty.set)
         - Must stay on
         - Not about one device

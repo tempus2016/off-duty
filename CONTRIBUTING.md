@@ -10,8 +10,10 @@ Everything is in `custom_components/off_duty/`:
   objects, so they are easy to test.
 - `manager.py`: watches the rule entities, keeps each device's state, and unloads or sets up
   config entries. It also keeps the log and the must-stay-on Repairs issues.
-- `__init__.py`: setup, unload and the `off_duty.set`, `off_duty.clear` and `off_duty.wake`
-  actions.
+- `alerts.py`: the Repairs issues and the notifications.
+- `suggestions.py`: finds devices that seem to need a rule. Plain functions, plus the recorder
+  queries. `scanner.py` runs it once a day.
+- `__init__.py`: setup, unload and the actions.
 - `binary_sensor.py`, `sensor.py`, `switch.py`, `entity.py`: the entities.
 - `config_flow.py`: the setup and options flows.
 - `websocket.py`: the panel's commands. `panel.py` adds the sidebar entry.

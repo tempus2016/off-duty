@@ -9,12 +9,23 @@
   A Home Assistant integration that unloads their integration while they are off, and sets it up again when they are back.
 </p>
 
+<!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <a href="https://github.com/tempus2016/off-duty/releases"><img src="https://img.shields.io/github/v/release/tempus2016/off-duty?include_prereleases" alt="Latest Release"></a>
+  <a href="https://github.com/tempus2016/off-duty/releases"><img src="https://img.shields.io/github/v/release/tempus2016/off-duty" alt="Latest Release"></a>
+  <a href="https://github.com/tempus2016/off-duty#install"><img src="https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg" alt="Marketplace custom repository"></a>
   <a href="https://github.com/tempus2016/off-duty/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.10+-blue" alt="HA Version">
-  <a href="https://github.com/tempus2016/off-duty/actions/workflows/lint.yml"><img src="https://github.com/tempus2016/off-duty/actions/workflows/lint.yml/badge.svg" alt="Lint and test"></a>
+  <a href="https://github.com/tempus2016/off-duty/releases"><img src="https://img.shields.io/github/downloads/tempus2016/off-duty/total" alt="Downloads"></a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/tempus2016/off-duty/actions/workflows/lint.yml"><img src="https://github.com/tempus2016/off-duty/actions/workflows/lint.yml/badge.svg" alt="Lint and test"></a>
+  <a href="https://github.com/tempus2016/off-duty/actions/workflows/hacs.yml"><img src="https://github.com/tempus2016/off-duty/actions/workflows/hacs.yml/badge.svg" alt="Marketplace validation"></a>
+  <a href="https://github.com/tempus2016/off-duty/actions/workflows/hassfest.yml"><img src="https://github.com/tempus2016/off-duty/actions/workflows/hassfest.yml/badge.svg" alt="hassfest"></a>
+  <a href="https://github.com/tempus2016/off-duty/actions/workflows/codeql.yml"><img src="https://github.com/tempus2016/off-duty/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+  <a href="https://github.com/tempus2016/off-duty/commits/main"><img src="https://img.shields.io/github/commit-activity/y/tempus2016/off-duty" alt="Commit activity"></a>
+</p>
+<!-- ha-marketplace:exclude-end -->
 
 **Home Assistant treats a device you switched off on purpose as a broken one.** The TV in standby, the
 printer behind a smart plug, the fountain that is off all winter, the solar inverter at night: each
@@ -32,7 +43,8 @@ raises a Repairs issue when it goes missing, and can tell your phone.
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: a freezer that needs attention, two devices off on purpose, one waking up, and four on duty" width="760">
 </p>
 
-> **Status:** early development. Not in the Marketplace yet.
+📖 **The full documentation is in the [wiki](https://github.com/tempus2016/off-duty/wiki).** What changed in each version is on the
+[releases page](https://github.com/tempus2016/off-duty/releases).
 
 ## When a device is off duty
 
@@ -66,7 +78,8 @@ its entities are written back as `unavailable`. Nothing is disabled, removed or 
 It only unloads an entry that belongs to the watched device alone (a TV, a printer, an ESPHome node,
 WLED, most Wi-Fi devices). A hub that runs many devices from one entry, such as Zigbee2MQTT, ZHA or
 Hue, is never unloaded: its devices are marked off duty, and nothing else changes. Off Duty never
-unloads `mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `hassio`, `backup`, `cloud`, `recorder` or itself.
+unloads hubs and core parts of Home Assistant (`mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `recorder` and
+[a few more](https://github.com/tempus2016/off-duty/wiki/How-It-Works#never-unloaded)) or itself.
 
 Removing or disabling Off Duty sets up every entry it unloaded.
 
@@ -167,7 +180,8 @@ off in the panel's settings.
   device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
-- Events `off_duty_changed`, `off_duty_missing` and `off_duty_not_back`.
+- `switch.off_duty_<device>` for each device with the *switch* rule.
+- Events `off_duty_changed`, `off_duty_missing`, `off_duty_switched_off` and `off_duty_not_back`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday` and
   `off_duty.end_holiday`.
 
@@ -210,6 +224,7 @@ sidebar and choose **Add a device**. *Configure* on the integration's page opens
 
 ## Help and feedback
 
+- How something works, and what to do when it does not: the [wiki](https://github.com/tempus2016/off-duty/wiki)
 - Bugs and feature requests: [issues](https://github.com/tempus2016/off-duty/issues)
 - Questions and setups: [discussions](https://github.com/tempus2016/off-duty/discussions)
 - Security problems: see [SECURITY.md](SECURITY.md)

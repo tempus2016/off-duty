@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📚 README
-    url: https://github.com/tempus2016/off-duty#readme
+  - name: 📚 Wiki
+    url: https://github.com/tempus2016/off-duty/wiki
     about: What Off Duty does, the rules, and how to set it up
   - name: 💬 Discussions
     url: https://github.com/tempus2016/off-duty/discussions
