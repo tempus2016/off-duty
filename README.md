@@ -146,12 +146,14 @@ off in the panel's settings.
   suggested, what must stay on and what is on duty.
   *Wake* sets a device's integration up straight away. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
-- **Tap a device**, or **+** to add one: choose whether it is off on purpose or must stay on, and when.
+- **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
   change it. *More options* has the device's own boot delay, and says whether Off Duty can unload the
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
-- **Settings**: the default boot delay, the alerts and who gets them, and suggestions: on or off, *Look now*, and bringing back ignored devices.
+- **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,
+  and bringing back ignored devices), and the integrations that are never unloaded. *Save* appears as soon
+  as something changed.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">
