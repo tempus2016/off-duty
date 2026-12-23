@@ -136,12 +136,12 @@
   "Unavailable": "Kullanım dışı",
   "Unavailable since {when}": "Kullanım dışı, başlangıç: {when}",
   "Off Duty could not keep it on": "Off Duty açık tutamadı",
-  "Alerts after {minutes} min": "{minutes} dk sonra uyarır",
+  "Alerts after {time}": "{time} sonra uyarır",
   "Off since {when}": "Kapalı, başlangıç: {when}",
-  "Alerts when unavailable for {minutes} min": "{minutes} dk kullanım dışı kalırsa uyarır",
-  "Alerts when unavailable or off for {minutes} min, and turns it on again": "{minutes} dk kullanım dışı veya kapalı kalırsa uyarır ve yeniden açar",
-  "Alerts when unavailable or off for {minutes} min, and turns it on after an outage": "{minutes} dk kullanım dışı veya kapalı kalırsa uyarır ve kesintiden sonra açar",
-  "Alerts when unavailable or off for {minutes} min": "{minutes} dk kullanım dışı veya kapalı kalırsa uyarır",
+  "Alerts when unavailable for {time}": "{time} kullanım dışı kalırsa uyarır",
+  "Alerts when unavailable or off for {time}, and turns it on again": "{time} kullanım dışı veya kapalı kalırsa uyarır ve yeniden açar",
+  "Alerts when unavailable or off for {time}, and turns it on after an outage": "{time} kullanım dışı veya kapalı kalırsa uyarır ve kesintiden sonra açar",
+  "Alerts when unavailable or off for {time}": "{time} kullanım dışı veya kapalı kalırsa uyarır",
   "What Off Duty did": "Off Duty neler yaptı",
   "The last 200 lines are kept": "Son 200 satır saklanır",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Henüz bir şey yok. Bir cihaz dinlenmeye geçtiğinde veya geri geldiğinde nedeniyle birlikte burada listelenir.",
@@ -325,5 +325,6 @@
   "Its integration stays loaded, because that is how Off Duty sees it": "Entegrasyonu yüklü kalır, çünkü Off Duty onu böyle görür",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} hâlâ kapalı, bu yüzden bu değişene kadar hatalı görünebilir.",
   "If it is still off, it may show as failed until its rule next changes.": "Hâlâ kapalıysa kuralı bir daha değişene kadar hatalı görünebilir.",
-  "Its rule is deleted. The device and its entities stay in Home Assistant.": "Kuralı silinir. Cihaz ve varlıkları Home Assistant’ta kalır."
+  "Its rule is deleted. The device and its entities stay in Home Assistant.": "Kuralı silinir. Cihaz ve varlıkları Home Assistant’ta kalır.",
+  "Lost the connection to Home Assistant. Try again when it is back.": "Home Assistant bağlantısı koptu. Bağlantı geri gelince yeniden deneyin."
 }
