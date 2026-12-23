@@ -44,6 +44,9 @@
           "end_time": "Bitiş",
           "days": "Günler",
           "on_duty": "Bunlar görevde olduğu saatlerdir",
+          "start_offset": "Başlangıç, gün batımından sonraki dakika",
+          "end_offset": "Bitiş, gün doğumundan sonraki dakika",
+          "below": "Veya güneş şunun altındayken",
           "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
           "on_duty": "Kapalı: iki saat arasında dinlenmede. Açık: seçilen günlerde bu iki saat arasında görevde, haftanın diğer tüm zamanlarında dinlenmede.",
+          "start_offset": "Sıfırın altındaki bir sayı gün batımından önce başlatır. 0, gün batımında başlatır.",
+          "end_offset": "Sıfırın altındaki bir sayı gün doğumundan önce bitirir. 0, gün doğumunda bitirir.",
+          "below": "Güneşin derece cinsinden yüksekliği, örneğin alacakaranlığın sonu için -6. Gün batımı ve gün doğumunu kullanmak için boş bırakın. Bir yükseklik girerseniz iki dakika sayısını da 0 bırakın.",
           "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "Bu, Off Duty tarafından kaldırılacak entegrasyona ait; cihaz bu yüzden hiç geri gelemezdi. Cihaza güç veren prizi seçin.",
       "off_duty_entity": "Bu, Off Duty uygulamasının kendi varlığı; kural kendi kendini bekleyebilirdi.",
       "state": "unavailable veya unknown dışında bir durum girin.",
-      "no_days": "En az bir gün seçin."
+      "no_days": "En az bir gün seçin.",
+      "sun_mix": "Dakikaları veya güneşin yüksekliğini kullanın, ikisini birden değil."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "{start} ile {end} arasında",
     "why_outside": "{start} – {end} dışında",
     "why_sun_down": "güneş battı",
+    "why_sun_below": "güneş {degrees}° altında",
+    "why_sun_offset": "gün batımı ile gün doğumu arasında",
     "why_switch": "Off Duty anahtarı açık",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde"

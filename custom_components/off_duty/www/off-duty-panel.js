@@ -98,6 +98,7 @@ const REASONS = [
   N("Between {start} and {end}"),
   N("Outside {start} to {end}"),
   N("The sun is down"),
+  N("The sun is below {degrees}°"),
   N("Its Off Duty switch is on"),
   N("{entity} is {state}"),
   N("Set by hand"),
@@ -138,6 +139,7 @@ const VALUES = {
   date: "\\d{4}-\\d\\d-\\d\\d",
   time: "[\\d:]+",
   watts: "[\\d.e+-]+",
+  degrees: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
   domain: "\\w+",
   old: "[\\d.]+",
@@ -311,6 +313,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
 .week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
+.more .line { flex: 1 1 100%; flex-wrap: wrap; } .field:disabled { opacity: .5; }
+.tick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; } .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .more .seg { flex: 1 1 100%; margin: 0; } .more .seg input:checked + span { color: var(--primary-text-color); }
 .acts:has(.error) { flex-wrap: wrap; }
 .error { flex: 1 0 100%; max-height: 30dvh; overflow-y: auto; padding: 12px; border-radius: 8px; border: 1px solid var(--bad); overflow-wrap: anywhere; }
@@ -557,6 +561,24 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hourCycle, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
   }
 
+  /** A moment as a time of day where Home Assistant is, which can be another time zone than this device's. */
+  _clockAt(at) {
+    const hourCycle = { 12: "h12", 24: "h23" }[this._hass.locale?.time_format];
+    return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hourCycle, timeZone: this._hass.config?.time_zone }).format(at);
+  }
+
+  /** The nights between these sunsets and sunrises, moved by the offsets in minutes, as sun_windows in rules.py makes them. */
+  _nights(sunsets, sunrises, startOffset, endOffset) {
+    const [sets, rises] = [sunsets, sunrises].map((list) => list.map((iso) => new Date(iso).getTime()));
+    const nights = [];
+    if (rises.length && !(sets[0] <= rises[0])) nights.push([null, rises[0] + endOffset * 60000]);
+    for (const set of sets) {
+      const rise = rises.find((at) => at > set);
+      nights.push([set + startOffset * 60000, rise === undefined ? null : rise + endOffset * 60000]);
+    }
+    return nights.filter(([start, end]) => start === null || end === null || start < end);
+  }
+
   /** 1 January 2024 was a Monday. */
   _weekday(day) {
     return new Intl.DateTimeFormat(this._locale(), { weekday: "short", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(day)));
@@ -613,8 +635,15 @@ class OffDutyPanel extends HTMLElement {
       }
       case "dates":
         return t("between {start} and {end}, every year", { start: this._monthDay(rule.start), end: this._monthDay(rule.end) });
-      case "sun_down":
-        return t("while the sun is down");
+      case "sun_down": {
+        if (rule.below !== undefined) return t("while the sun is below {degrees}°", { degrees: formatNumber(rule.below) });
+        if (!rule.start_offset && !rule.end_offset) return t("while the sun is down");
+        const at = (minutes, after, before, exact) => t(minutes > 0 ? after : minutes < 0 ? before : exact, { minutes: formatNumber(Math.abs(minutes || 0)) });
+        return t("from {start} to {end}", {
+          start: at(rule.start_offset, N("{minutes} min after sunset"), N("{minutes} min before sunset"), N("sunset")),
+          end: at(rule.end_offset, N("{minutes} min after sunrise"), N("{minutes} min before sunrise"), N("sunrise")),
+        });
+      }
       case "entity":
         return t("when {entity} is {state}", { entity, state: rule.state });
       case "switch":
@@ -641,7 +670,7 @@ class OffDutyPanel extends HTMLElement {
       const shown = { ...values };
       if (shown.entity) shown.entity = this._entityName(shown.entity);
       if (shown.date) shown.date = this._date(shown.date);
-      for (const key of ["watts", "minutes"]) if (shown[key]) shown[key] = Number(shown[key]);
+      for (const key of ["watts", "minutes", "degrees"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
       return t(reason, shown);
     }
@@ -1305,10 +1334,20 @@ class OffDutyPanel extends HTMLElement {
         <small data-duty="${prefix}on_duty" data-is="">${t("The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.")}</small>
         <small data-duty="${prefix}on_duty" data-is="1">${t("The days are the ones it starts on. At every other time the device is unloaded, even if it is on.")}</small>`,
       dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
-      sun_down: "",
+      sun_down: this._sunFields(is("sun_down") ? rule : {}, prefix),
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
+  }
+
+  /** Minutes before or after sunset and sunrise, or the height of the sun instead. */
+  _sunFields(rule, prefix) {
+    const line = (end, word, minutes, sides, label, sideLabel) => `<span class="unit line">${word} <input class="field" type="number" inputmode="numeric" name="${prefix}sun_${end}" min="0" max="240" step="1" value="${Math.abs(minutes || 0)}" aria-label="${label}"> ${t("min")}
+      <select class="field" name="${prefix}sun_${end}_side" aria-label="${sideLabel}">${sides.map(([value, text], i) => `<option value="${value}" ${(minutes ? (minutes < 0 ? "before" : "after") === value : !i) ? "selected" : ""}>${text}</option>`).join("")}</select></span>`;
+    return `${line("start", t("starts"), rule.start_offset, [["after", t("after sunset")], ["before", t("before sunset")]], t("Minutes from sunset"), t("Before or after sunset"))}
+      ${line("end", t("ends"), rule.end_offset, [["before", t("before sunrise")], ["after", t("after sunrise")]], t("Minutes from sunrise"), t("Before or after sunrise"))}
+      <span class="unit line"><label class="tick"><input type="checkbox" name="${prefix}sun_height" ${rule.below === undefined ? "" : "checked"}> ${t("or use the height of the sun: below")}</label>
+        <span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}sun_below" min="-30" max="60" step="any" value="${rule.below ?? -6}" aria-label="${t("Height of the sun in degrees")}"> °</span></span>`;
   }
 
   /** Show only the fields of the second condition that was chosen. */
@@ -1409,8 +1448,25 @@ class OffDutyPanel extends HTMLElement {
       return { off: rule.on_duty ? !inside : inside };
     }
     if (rule.rule === "sun_down") {
-      const sun = this._hass.states["sun.sun"]?.state;
-      return { off: sun ? sun === "below_horizon" : null };
+      const sun = this._hass.states["sun.sun"];
+      if (!sun || ["unavailable", "unknown"].includes(sun.state)) return { off: null };
+      if (rule.below !== undefined) {
+        const height = Number(sun.attributes?.elevation ?? NaN);
+        if (Number.isNaN(height)) return { off: null };
+        return { off: height < rule.below, fact: t("The sun is at {degrees}° now", { degrees: formatNumber(height) }) };
+      }
+      const { sunsets = [], sunrises = [] } = this._sun || {};
+      if ((rule.start_offset || rule.end_offset) && sunsets.length + sunrises.length) {
+        const now = Date.now();
+        const nights = this._nights(sunsets, sunrises, rule.start_offset || 0, rule.end_offset || 0);
+        const inside = nights.find(([start, end]) => (start === null || start <= now) && (end === null || now < end));
+        // The night it is now, or else the next one.
+        const shown = [inside, nights.find(([start, end]) => start > now && end !== null)].find((night) => night && night[0] !== null && night[1] !== null);
+        const fact = shown ? t("Today that is {start} to {end}", { start: this._clockAt(shown[0]), end: this._clockAt(shown[1]) }) : inside ? "" : t("With these minutes no night is left");
+        return { off: Boolean(inside), fact };
+      }
+      // Without offsets, and on days without a sunset or sunrise.
+      return { off: sun.state === "below_horizon" };
     }
     if (rule.rule === "switch") {
       const own = this._entitiesOf(id).find((e) => e.platform === "off_duty" && e.entity_id.startsWith("switch."));
@@ -1451,6 +1507,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
       return;
     }
+    this._sun = info.sun;
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
@@ -1523,6 +1580,11 @@ class OffDutyPanel extends HTMLElement {
       for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
       for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
       for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
+      for (const prefix of ["", "second_"]) {
+        const height = find(`[name=${prefix}sun_height]`).checked;
+        for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=${prefix}sun_${name}]`).disabled = height;
+        find(`[name=${prefix}sun_below]`).disabled = !height;
+      }
       find(".second").hidden = kind === "manual";
       this._fillLists();
       find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
@@ -1574,6 +1636,15 @@ class OffDutyPanel extends HTMLElement {
       if (!days.length) throw mistake(t("Choose at least one day."), field("days"));
       if (days.length < 7) rule.days = days;
       if (this._dialog.querySelector(`[name=${prefix}on_duty]:checked`).value) rule.on_duty = true;
+    }
+    if (kind === "sun_down") {
+      if (field("sun_height").checked) rule.below = number("sun_below", t("The height of the sun"));
+      else {
+        for (const end of ["start", "end"]) {
+          const minutes = number(`sun_${end}`, t("Minutes"));
+          if (minutes) rule[`${end}_offset`] = value(`sun_${end}_side`) === "before" ? -minutes : minutes;
+        }
+      }
     }
     if (kind === "dates") {
       for (const end of ["start", "end"]) {

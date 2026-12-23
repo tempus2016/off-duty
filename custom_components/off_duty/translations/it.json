@@ -44,6 +44,9 @@
           "end_time": "A",
           "days": "Di",
           "on_duty": "Questi sono i suoi orari di servizio",
+          "start_offset": "Inizia, minuti dopo il tramonto",
+          "end_offset": "Finisce, minuti dopo l'alba",
+          "below": "Oppure mentre il sole è sotto",
           "whole_integration": "Includi tutti i dispositivi di questa integrazione"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
           "on_duty": "Disattivato: a riposo tra i due orari. Attivato: in servizio tra i due orari nei giorni scelti, e a riposo in ogni altro momento della settimana.",
+          "start_offset": "Un numero sotto zero inizia prima del tramonto. 0 inizia al tramonto.",
+          "end_offset": "Un numero sotto zero finisce prima dell'alba. 0 finisce all'alba.",
+          "below": "L'altezza del sole in gradi, per esempio -6 per la fine del crepuscolo. Lascia vuoto per usare tramonto e alba. Con un'altezza, lascia a 0 entrambi i numeri di minuti.",
           "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "Appartiene all’integrazione che Off Duty scaricherebbe, quindi il dispositivo non potrebbe mai tornare. Scegli la presa che alimenta il dispositivo.",
       "off_duty_entity": "Questa entità è di Off Duty stesso, quindi la regola potrebbe finire per aspettare sé stessa.",
       "state": "Inserisci uno stato diverso da unavailable o unknown.",
-      "no_days": "Scegli almeno un giorno."
+      "no_days": "Scegli almeno un giorno.",
+      "sun_mix": "Usa i minuti o l'altezza del sole, non entrambi."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "tra {start} e {end}",
     "why_outside": "fuori da {start} – {end}",
     "why_sun_down": "il sole è tramontato",
+    "why_sun_below": "il sole è sotto {degrees}°",
+    "why_sun_offset": "tra il tramonto e l'alba",
     "why_switch": "il suo interruttore Off Duty è acceso",
     "why_by_hand": "impostato a mano",
     "why_holiday": "in vacanza"

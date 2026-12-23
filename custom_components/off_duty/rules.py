@@ -7,10 +7,13 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
 from .const import (
+    CONF_BELOW,
     CONF_DAYS,
+    CONF_END_OFFSET,
     CONF_JOIN,
     CONF_ON_DUTY,
     CONF_SECOND,
+    CONF_START_OFFSET,
     JOIN_AND,
     RULE_DATES,
     RULE_ENTITY,
@@ -75,6 +78,36 @@ def in_time_window(local: datetime, start: str, end: str, days: list[str] | None
     return (today in wanted and clock >= first) or (yesterday in wanted and clock < last)
 
 
+type SunWindow = tuple[datetime | None, datetime | None]
+
+
+def sun_windows(
+    sunsets: list[datetime], sunrises: list[datetime], start_offset: float, end_offset: float
+) -> list[SunWindow]:
+    """The nights in a row of sunsets and sunrises, each from its sunset to the next sunrise, moved by the offsets.
+
+    The offsets are minutes after the sunset and after the sunrise; below zero is before. A night that
+    began before the first sunset has no start, and one whose sunrise comes after the last one has no
+    end: near the poles that can be weeks. A night the offsets leave nothing of is left out.
+    """
+    start_by, end_by = timedelta(minutes=start_offset), timedelta(minutes=end_offset)
+    windows: list[SunWindow] = []
+    if sunrises and (not sunsets or sunrises[0] < sunsets[0]):
+        windows.append((None, sunrises[0] + end_by))
+    for sunset in sunsets:
+        sunrise = next((rise for rise in sunrises if rise > sunset), None)
+        windows.append((sunset + start_by, sunrise + end_by if sunrise else None))
+    return [(start, end) for start, end in windows if start is None or end is None or start < end]
+
+
+def sun_window(windows: list[SunWindow], now: datetime) -> SunWindow | None:
+    """The night that `now` is in, if any."""
+    for start, end in windows:
+        if (start is None or start <= now) and (end is None or now < end):
+            return start, end
+    return None
+
+
 def to_float(state: str | None) -> float | None:
     """A state as a number, or None when it is not one."""
     if state is None or state in UNSEEN:
@@ -135,11 +168,14 @@ def rule_says_off(
     local: datetime,
     now: datetime,
     track: PowerTrack,
+    sun_elevation: float | None = None,
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
     `local` is `now` in Home Assistant's own time zone. Waits are measured with `now`, which is in UTC,
-    because local times jump when the clocks change.
+    because local times jump when the clocks change. `sun_events` are the sunsets and sunrises of the days
+    around `now`, for a sun rule with offsets.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -167,6 +203,20 @@ def rule_says_off(
             return True, f"Between {rule['start']} and {rule['end']}"
         return False, ""
     if kind == RULE_SUN_DOWN:
+        if CONF_BELOW in rule:
+            if sun_elevation is not None and sun_elevation < rule[CONF_BELOW]:
+                return True, f"The sun is below {rule[CONF_BELOW]:g}°"
+            return False, ""
+        start_offset, end_offset = rule.get(CONF_START_OFFSET, 0), rule.get(CONF_END_OFFSET, 0)
+        if (start_offset or end_offset) and any(sun_events):
+            window = sun_window(sun_windows(*sun_events, start_offset, end_offset), now)
+            if window is None:
+                return False, ""
+            if None in window:
+                return True, "The sun is down"
+            start, end = (at.astimezone(local.tzinfo).strftime("%H:%M") for at in window)
+            return True, f"Between {start} and {end}"
+        # Also with offsets on a day without a sunset or sunrise: there is nothing to count from.
         if sun_state == "below_horizon":
             return True, "The sun is down"
         return False, ""

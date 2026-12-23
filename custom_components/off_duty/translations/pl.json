@@ -44,6 +44,9 @@
           "end_time": "Do",
           "days": "W dni",
           "on_duty": "To są godziny, w których jest w użyciu",
+          "start_offset": "Zaczyna się, minuty po zachodzie słońca",
+          "end_offset": "Kończy się, minuty po wschodzie słońca",
+          "below": "Albo gdy słońce jest poniżej",
           "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
           "days": "Dni, w których okres się zaczyna.",
           "on_duty": "Wyłączone: w spoczynku między dwiema godzinami. Włączone: w użyciu między nimi w wybrane dni, a w spoczynku w każdym innym czasie tygodnia.",
+          "start_offset": "Liczba poniżej zera zaczyna przed zachodem słońca. 0 zaczyna o zachodzie.",
+          "end_offset": "Liczba poniżej zera kończy przed wschodem słońca. 0 kończy o wschodzie.",
+          "below": "Wysokość słońca w stopniach, na przykład -6 dla końca zmierzchu. Zostaw puste, aby użyć zachodu i wschodu słońca. Przy wysokości zostaw obie liczby minut na 0.",
           "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "To należy do integracji, którą Off Duty by wyładowało, więc urządzenie nigdy nie mogłoby wrócić. Wybierz gniazdko, które zasila urządzenie.",
       "off_duty_entity": "To własna encja Off Duty, więc reguła mogłaby czekać sama na siebie.",
       "state": "Podaj stan inny niż unavailable lub unknown.",
-      "no_days": "Wybierz co najmniej jeden dzień."
+      "no_days": "Wybierz co najmniej jeden dzień.",
+      "sun_mix": "Użyj minut albo wysokości słońca, nie obu naraz."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "między {start} a {end}",
     "why_outside": "poza {start} – {end}",
     "why_sun_down": "słońce jest za horyzontem",
+    "why_sun_below": "słońce jest poniżej {degrees}°",
+    "why_sun_offset": "między zachodem a wschodem słońca",
     "why_switch": "przełącznik Off Duty jest włączony",
     "why_by_hand": "ustawione ręcznie",
     "why_holiday": "na urlopie"

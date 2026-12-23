@@ -55,7 +55,30 @@ Both days are included. A range can run over the new year: 1 November to 31 Marc
 
 ## While the sun is down
 
-Off duty while `sun.sun` is `below_horizon`. An inverter often starts some time after sunrise. If you get *did not come back* alerts in the morning, give the device a longer boot delay, or use the power or time rule.
+Off duty while `sun.sun` is `below_horizon`: from sunset to sunrise. An inverter often goes to sleep some time after sunset and starts some time after sunrise, so you can move both ends, or use the height of the sun instead.
+
+If you get *did not come back* alerts in the morning, end the rule later, give the device a longer boot delay, or use the power or time rule.
+
+### Minutes before or after sunset and sunrise
+
+Enter a number of minutes for the start, for the end, or for both, and choose *before* or *after*: "starts 30 min after sunset, ends 15 min before sunrise". Under the sentence the editor shows what that is today: *Today that is 16:12 to 08:34.*
+
+- Each end can move up to 240 minutes. With 0 the rule is at sunset or sunrise itself.
+- The times follow the sun through the year. Off Duty works them out for where your Home Assistant is (*Settings > System > General*), the same way Home Assistant's own sun automations do.
+- While the device is off duty for this reason, the log and the sensor give the times of that night: *Between 16:12 and 08:34*.
+- In summer the offsets can leave nothing of a short night: with "starts 120 min after sunset" and a night of 90 minutes the device stays on duty. The editor says so when that is the case today.
+- On a day without a sunset or a sunrise (north of the polar circle) there is nothing to count from. The rule then follows the sun itself: off duty while it is down.
+
+### The height of the sun
+
+Tick **or use the height of the sun** and enter a number of degrees. The device is off duty while the sun is lower than that, morning and evening alike. The minutes are not used then.
+
+- 0° is the horizon. -6° is the end of dusk, when it gets dark. A panel behind a hill or a roof may stop at 5° or 10°.
+- Any number from -30° to 60°.
+- The height is the `elevation` attribute of `sun.sun`, which Home Assistant updates every few minutes. The editor shows what it is now.
+- The log and the sensor say *The sun is below -6°*.
+
+A sun rule from an earlier version has no minutes and no height, and works as it always did.
 
 ## When another entity is in a certain state
 

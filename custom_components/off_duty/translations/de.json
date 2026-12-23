@@ -44,6 +44,9 @@
           "end_time": "Bis",
           "days": "Am",
           "on_duty": "Das sind seine Dienstzeiten",
+          "start_offset": "Beginnt, Minuten nach Sonnenuntergang",
+          "end_offset": "Endet, Minuten nach Sonnenaufgang",
+          "below": "Oder solange die Sonne unter diesem Stand steht",
           "whole_integration": "Alle Geräte dieser Integration einbeziehen"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
           "on_duty": "Aus: außer Dienst zwischen den beiden Uhrzeiten. An: an den gewählten Tagen zwischen ihnen im Dienst und zu jeder anderen Zeit der Woche außer Dienst.",
+          "start_offset": "Eine Zahl unter null beginnt vor Sonnenuntergang. 0 beginnt bei Sonnenuntergang.",
+          "end_offset": "Eine Zahl unter null endet vor Sonnenaufgang. 0 endet bei Sonnenaufgang.",
+          "below": "Der Sonnenstand in Grad, zum Beispiel -6 für das Ende der Dämmerung. Leer lassen, um Sonnenuntergang und Sonnenaufgang zu verwenden. Mit einem Sonnenstand beide Minutenzahlen auf 0 lassen.",
           "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "Das gehört zu der Integration, die Off Duty entladen würde. Das Gerät könnte so nie zurückkommen. Wähle die Steckdose, die das Gerät versorgt.",
       "off_duty_entity": "Diese Entität gehört zu Off Duty selbst. Die Regel könnte so auf sich selbst warten.",
       "state": "Gib einen anderen Zustand als unavailable oder unknown ein.",
-      "no_days": "Wähle mindestens einen Tag."
+      "no_days": "Wähle mindestens einen Tag.",
+      "sun_mix": "Verwende die Minuten oder den Sonnenstand, nicht beides."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "zwischen {start} und {end}",
     "why_outside": "außerhalb von {start} bis {end}",
     "why_sun_down": "die Sonne ist untergegangen",
+    "why_sun_below": "die Sonne steht unter {degrees}°",
+    "why_sun_offset": "zwischen Sonnenuntergang und Sonnenaufgang",
     "why_switch": "der Off-Duty-Schalter ist an",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub"

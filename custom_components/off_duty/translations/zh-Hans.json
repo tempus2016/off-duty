@@ -44,6 +44,9 @@
           "end_time": "至",
           "days": "星期",
           "on_duty": "这是它的工作时间",
+          "start_offset": "开始：日落后的分钟数",
+          "end_offset": "结束：日出后的分钟数",
+          "below": "或者太阳低于",
           "whole_integration": "包括此集成的所有设备"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "早于开始时间表示第二天。",
           "days": "时段开始的日子。",
           "on_duty": "关闭：两个时间之间休息。打开：所选日子的两个时间之间工作，一周中的其他时间休息。",
+          "start_offset": "小于零的数表示在日落前开始。0 表示在日落时开始。",
+          "end_offset": "小于零的数表示在日出前结束。0 表示在日出时结束。",
+          "below": "太阳高度（度），例如 -6 表示黄昏结束。留空则使用日落和日出。填写高度时，请将两个分钟数都保持为 0。",
           "whole_integration": "没有自己规则的设备遵循此规则，以便 Off Duty 可以卸载集成。"
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "它属于 Off Duty 将要卸载的集成，因此设备将永远无法恢复。请选择为设备供电的插座。",
       "off_duty_entity": "这是 Off Duty 自己的实体，因此规则可能会一直等待自己。",
       "state": "请输入 unavailable 或 unknown 以外的状态。",
-      "no_days": "请至少选择一天。"
+      "no_days": "请至少选择一天。",
+      "sun_mix": "请使用分钟数或太阳高度，不要同时使用。"
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "{start} 至 {end} 之间",
     "why_outside": "{start} 至 {end} 之外",
     "why_sun_down": "太阳已落山",
+    "why_sun_below": "太阳低于 {degrees}°",
+    "why_sun_offset": "日落至日出之间",
     "why_switch": "Off Duty 开关已打开",
     "why_by_hand": "手动设置",
     "why_holiday": "度假中"

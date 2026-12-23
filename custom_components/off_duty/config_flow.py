@@ -12,10 +12,12 @@ from homeassistant.helpers import selector
 
 from .alerts import targets
 from .const import (
+    CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
     CONF_DEVICES,
     CONF_END,
+    CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
@@ -26,6 +28,7 @@ from .const import (
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START,
+    CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_TURN_ON,
@@ -37,11 +40,15 @@ from .const import (
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_WATTS,
     DOMAIN,
+    MAX_SUN_BELOW,
+    MAX_SUN_OFFSET,
+    MIN_SUN_BELOW,
     RULE_DATES,
     RULE_ENTITY,
     RULE_MUST_STAY_ON,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_SUN_DOWN,
     RULE_TIMES,
     RULES,
     SWITCH_DOMAINS,
@@ -163,6 +170,16 @@ class OffDutyOptionsFlow(OptionsFlow):
                         rule[key] = user_input[key].strip()
                     except ValueError:
                         errors[key] = "month_day"
+            if self._rule == RULE_SUN_DOWN:
+                offsets = {
+                    key: int(user_input[key]) for key in (CONF_START_OFFSET, CONF_END_OFFSET) if user_input.get(key)
+                }
+                if user_input.get(CONF_BELOW) is None:
+                    rule.update(offsets)
+                elif offsets:
+                    errors[CONF_BELOW] = "sun_mix"
+                else:
+                    rule[CONF_BELOW] = float(user_input[CONF_BELOW])
             if user_input.get(CONF_BOOT_DELAY) is not None:
                 rule[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
             if user_input.get(CONF_WHOLE):
@@ -209,6 +226,18 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_DATES:
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()
+        elif self._rule == RULE_SUN_DOWN:
+            for key in (CONF_START_OFFSET, CONF_END_OFFSET):
+                fields[vol.Required(key, default=0)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET, step=1, unit_of_measurement="min", mode="box"
+                    )
+                )
+            fields[vol.Optional(CONF_BELOW)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_SUN_BELOW, max=MAX_SUN_BELOW, step=0.5, unit_of_measurement="°", mode="box"
+                )
+            )
         if self._rule != RULE_MUST_STAY_ON:
             if siblings(self.hass, self._device_id):
                 fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()

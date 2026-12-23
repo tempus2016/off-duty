@@ -37,6 +37,13 @@ CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_DAYS: Final = "days"
 CONF_ON_DUTY: Final = "on_duty"
+# For the sun rule: minutes after (or, below zero, before) sunset and sunrise, or a height of the sun instead.
+CONF_START_OFFSET: Final = "start_offset"
+CONF_END_OFFSET: Final = "end_offset"
+CONF_BELOW: Final = "below"
+MAX_SUN_OFFSET: Final = 240
+MIN_SUN_BELOW: Final = -30
+MAX_SUN_BELOW: Final = 60
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
