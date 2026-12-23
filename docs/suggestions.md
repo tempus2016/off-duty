@@ -13,7 +13,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **A plug that powers the device** | The device goes offline within 2 minutes of the same plug turning off, at least 3 times and at least 3 out of 4 times |
 | **A plug that is always on, but draws next to nothing** | The device is offline each time the plug's power is low, at least 3 times. The suggested rule has a fitting number of watts |
 | **Off at about the same time every day** | It goes offline and comes back at about the same times (within 20 minutes) on at least 3 out of 4 days, and at least 4 times. Weekdays and weekends are told apart |
-| **Mostly offline** | Unavailable for at least half of the last 7 days |
+| **Mostly offline** | Unavailable for at least half of the last 7 days, or of the days on record if there are only 3 to 6 |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
 
 Power suggestions leave out sensors that measure more than 20 W while the device is off, such as a meter for the whole house.
