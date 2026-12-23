@@ -15,6 +15,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.recorder import session_scope
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -364,6 +365,9 @@ async def test_device_that_is_mostly_offline_is_suggested(hass: HomeAssistant, h
     retrying = await add_fake_entry(hass, ["old_printer"])
     hass.data.pop(f"{FAKE}_fail")
     assert retrying.state is ConfigEntryState.SETUP_RETRY
+    # Home Assistant 2026.12 does not take this from the frozen clock.
+    printer = dr.async_get(hass).async_get(device_id(hass, "printer"))
+    object.__setattr__(printer, "created_at", dt_util.utcnow())
     await house.set(house.entity("printer"), "unavailable", 24 * HOUR)
     await house.set("sensor.other", "1", 4 * 24 * HOUR)
     od = await add_off_duty(hass, {})
@@ -404,6 +408,7 @@ async def test_a_hubs_devices_are_not_judged_but_their_label_counts(
     od = await add_off_duty(hass, {})
     client, dev = await connect(), device_id(hass, "bulb", "hue")
     assert (await _call(client, "suggestions/scan"))["result"] == {"found": 0}
+    lr.async_get(hass).async_create("Off Duty")
     dr.async_get(hass).async_update_device(dev, labels={"off_duty"})
     [item] = od.runtime_data.scanner.snapshot()["items"]
     assert (item["id"], item["kind"]) == (dev, "label")
