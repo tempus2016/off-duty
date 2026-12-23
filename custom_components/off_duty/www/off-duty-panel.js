@@ -164,6 +164,9 @@ const ICONS = [
   ["switch", "mdi:power-socket"],
 ];
 
+const mark = (kind) => `<i class="mark ${kind}" aria-hidden="true"></i>`;
+const MARKS = { off: mark(""), waking: mark("wait"), on: mark("on"), must: mark("good"), warn: mark("warn"), bad: mark("bad") };
+
 const STYLE = `
 :host { display: block; height: 100%; color: var(--primary-text-color); background: var(--primary-background-color);
   font: 14px/1.45 var(--ha-font-family-body, Roboto, sans-serif);
@@ -179,43 +182,50 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
 .bar h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 400; }
 .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.tabs { display: flex; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
+.tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
 .tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
 .tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
 .scroll { flex: 1; overflow: auto; overscroll-behavior: contain; }
 .page { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
 .card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
-.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 14px 16px 12px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 16px 12px; }
 .head h2 { margin: 0; font-size: 16px; font-weight: 500; }
 .sub, small { color: var(--muted); font-size: 13px; }
 .lead { padding: 16px; }
-.lead h2 { margin: 0 0 4px; font-size: 22px; font-weight: 400; text-wrap: balance; }
+.lead h2 { margin: 0 0 4px; font-size: 20px; font-weight: 400; text-wrap: balance; }
 .lead p { margin: 0; max-width: 70ch; color: var(--muted); overflow-wrap: anywhere; }
 /* A device: tap it to change its rule, and one button for what it needs now. */
 .row { display: flex; align-items: center; border-top: 1px solid var(--line); }
-.open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 10px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
+.open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
 .open > span:last-child { min-width: 0; }
 .ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; }
+.row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
+/* The state of a section: a ring is off, half is waking up, filled is on. */
+.mark { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border: 2px solid var(--mark, var(--muted)); border-radius: 50%; }
+.mark.on, .mark.good, .mark.warn, .mark.bad { background: var(--mark, var(--muted)); }
+.mark.wait { background: linear-gradient(to top, var(--muted) 50%, transparent 50%); }
+.mark.good { --mark: var(--good); } .mark.warn { --mark: var(--warn); } .mark.bad { --mark: var(--bad); }
 summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
 summary .head { align-items: center; } summary ha-icon { margin-inline-start: auto; color: var(--muted); } [open] > summary ha-icon { transform: rotate(180deg); }
 .cols, .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (min-width: 721px) { .cols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
 .banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
-.big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 6px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
+.big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .filter { display: flex; gap: 8px; } .filter button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
 .filter [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); color: var(--accent); }
-.btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
-.btn.fill { padding: 0 18px; background: var(--accent); color: var(--text-primary-color, #fff); }
-.btn.soft { padding: 0 18px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn.fill { padding: 0 20px; background: var(--accent); color: var(--text-primary-color, #fff); }
+.btn.soft { padding: 0 20px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .btn.danger { color: var(--bad); }
 .btn[disabled] { opacity: .5; cursor: default; }
+small, .lead p, .big p, .body p { text-wrap: pretty; }
+.btn, .open, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
 @media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
 .btn:not(.fill, [disabled]):active, .open:active, summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 .btn.fill:not([disabled]):active { filter: brightness(.88); }
@@ -224,7 +234,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 #title { outline: none; }
 .empty { padding: 0 16px 16px; color: var(--muted); overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 10px 16px; border-top: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+th, td { padding: 12px 16px; border-top: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
 th { color: var(--muted); font-size: 13px; font-weight: 500; }
 td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td:nth-child(3) { overflow-wrap: normal; }
@@ -245,11 +255,13 @@ tr.bad td:nth-child(n+3) { color: var(--bad); }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 /* The field goes below its label when large text leaves the label no room. */
 .body .set { display: flex; flex-wrap: wrap; padding: 12px 0; } .body .set > div { flex: 1 1 10em; min-width: 0; }
-.field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
+.field { min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
 input[type=number].field { width: 84px; }
-.unit { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--muted); }
+.unit { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; color: var(--muted); }
 .unit .field { min-width: 0; }
+/* The number fields line up, whatever the length of the unit behind them. */
+.settings .set > .unit { display: grid; grid-template-columns: 84px minmax(28px, auto); }
 .foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .foot .sub { min-width: 0; overflow-wrap: anywhere; }
 dialog { inset: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px);
@@ -267,8 +279,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; border-top: 1px solid var(--line); }
 .opt input[type=radio] { grid-area: 1 / 1; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 /* The label lies under the radio button too, so the whole line can be tapped. */
-.opt > label { grid-area: 1 / 1 / 2 / -1; padding: 10px 0; padding-inline-start: 32px; font-weight: 500; }
-.opt .more { padding: 0 0 10px; } .opt small { display: block; font-weight: 400; }
+.opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; font-weight: 500; }
+.opt .more { padding: 0 0 12px; } .opt small { display: block; font-weight: 400; }
 /* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
 .opt:not(:has(> input:checked)) > .more { display: none; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
@@ -287,26 +299,26 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
 .week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.week span { display: block; padding: 8px 0; text-align: center; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); font-size: 12.5px; }
+.week span { display: block; padding: 8px 0; text-align: center; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; }
 .week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
 .week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
 .acts:has(.error) { flex-wrap: wrap; }
-.error { flex: 1 0 100%; max-height: 30dvh; overflow-y: auto; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); overflow-wrap: anywhere; }
+.error { flex: 1 0 100%; max-height: 30dvh; overflow-y: auto; padding: 12px; border-radius: 8px; border: 1px solid var(--bad); overflow-wrap: anywhere; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
 .pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .seg span { min-height: 44px; } .opt > label { padding-block: 12px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page { padding-left: 8px; padding-right: 8px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
-  tr { display: block; padding: 10px 16px; border-top: 1px solid var(--line); }
+  tr { display: block; padding: 12px 16px; border-top: 1px solid var(--line); }
   td { display: block; padding: 0; border: 0; } td:nth-child(2) { font-weight: 500; }
   td:first-child { float: inline-end; margin-inline-start: 12px; color: var(--muted); font-size: 13px; }
   tr:not(.bad) td:nth-child(n+3) { color: var(--muted); } td:nth-child(n+3) { display: inline; font-size: 13px; } td:nth-child(4):not(:empty)::before { content: " · "; }
   .full { display: none; } .time { display: inline; }
-  .day { display: block; padding: 16px 16px 6px; } .day th { display: block; padding: 0; border: 0; } .day + tr { border-top: 0; }
+  .day { display: block; padding: 16px 16px 4px; } .day th { display: block; padding: 0; border: 0; } .day + tr { border-top: 0; }
   .acts { flex-wrap: wrap; }
   /* Popups come up from the bottom, near the thumb. */
   dialog { bottom: 0; width: auto; max-width: none; margin: auto 0 0; padding-bottom: var(--safe-area-inset-bottom, 0px); border-end-start-radius: 0; border-end-end-radius: 0; }
@@ -738,7 +750,7 @@ class OffDutyPanel extends HTMLElement {
     const left =
       (holiday
         ? this._fold("off", t("Off duty"), off, offRows, true)
-        : `<section class="card"><div class="lead"><h2>${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
+        : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
       this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d));
     const wide = matchMedia("(min-width: 721px)").matches;
     const right =
@@ -746,7 +758,7 @@ class OffDutyPanel extends HTMLElement {
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide);
     return `${this._holidayLine()}
-      ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d))}
+      ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
   }
 
@@ -839,15 +851,15 @@ class OffDutyPanel extends HTMLElement {
     return [t("Has the Off Duty label"), retrying];
   }
 
-  _section(id, title, devices, row, more = "", count = devices.length) {
+  _section(id, title, devices, row, more = "", count = devices.length, mark = MARKS[id] || "") {
     if (!devices.length) return "";
-    return `<section class="card" id="${id}"><div class="head"><h2>${title} <span class="count">${count}</span></h2></div>${devices.map(row).join("")}${more}</section>`;
+    return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${devices.map(row).join("")}${more}</section>`;
   }
 
   /** A section that opens and closes. It stays the way somebody left it. */
   _fold(id, title, devices, rows, open) {
     if (!devices.length) return "";
-    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
+    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${MARKS[id] || ""}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
   }
 
   _row(device, text, button = "", kind = "") {
