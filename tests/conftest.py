@@ -74,7 +74,9 @@ def install_fake(hass: HomeAssistant, domain: str = FAKE) -> None:
     async def sensor_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add_entities) -> None:
         add_entities([FakeSensor(key, domain) for key in entry.data["devices"]])
 
-    mock_integration(hass, MockModule(domain, async_setup_entry=setup_entry, async_unload_entry=unload_entry))
+    # Custom: a built-in integration may not return a boolean from these since Home Assistant 2026.12.
+    module = MockModule(domain, async_setup_entry=setup_entry, async_unload_entry=unload_entry)
+    mock_integration(hass, module, built_in=False)
     mock_platform(hass, f"{domain}.sensor", MockPlatform(async_setup_entry=sensor_setup_entry))
     mock_platform(hass, f"{domain}.config_flow", None)
     config_entries.HANDLERS[domain] = FakeFlow
