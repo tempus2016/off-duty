@@ -44,6 +44,9 @@
           "end_time": "À",
           "days": "Le",
           "on_duty": "Ce sont ses heures de service",
+          "start_offset": "Commence, minutes après le coucher du soleil",
+          "end_offset": "Finit, minutes après le lever du soleil",
+          "below": "Ou tant que le soleil est sous",
           "whole_integration": "Inclure tous les appareils de cette intégration"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "Une heure antérieure au début tombe le lendemain.",
           "days": "Les jours où la période commence.",
           "on_duty": "Désactivé : au repos entre les deux heures. Activé : en service entre elles les jours choisis, et au repos à tout autre moment de la semaine.",
+          "start_offset": "Un nombre inférieur à zéro commence avant le coucher du soleil. 0 commence au coucher du soleil.",
+          "end_offset": "Un nombre inférieur à zéro finit avant le lever du soleil. 0 finit au lever du soleil.",
+          "below": "La hauteur du soleil en degrés, par exemple -6 pour la fin du crépuscule. Laissez vide pour utiliser le coucher et le lever du soleil. Avec une hauteur, laissez les deux nombres de minutes à 0.",
           "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "Ceci appartient à l’intégration qu’Off Duty déchargerait : l’appareil ne pourrait donc jamais revenir. Choisissez la prise qui alimente l’appareil.",
       "off_duty_entity": "Cette entité appartient à Off Duty : la règle pourrait finir par s’attendre elle-même.",
       "state": "Entrez un état autre que unavailable ou unknown.",
-      "no_days": "Choisissez au moins un jour."
+      "no_days": "Choisissez au moins un jour.",
+      "sun_mix": "Utilisez les minutes ou la hauteur du soleil, pas les deux."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "entre {start} et {end}",
     "why_outside": "en dehors de {start} à {end}",
     "why_sun_down": "le soleil est couché",
+    "why_sun_below": "le soleil est sous {degrees}°",
+    "why_sun_offset": "entre le coucher et le lever du soleil",
     "why_switch": "son interrupteur Off Duty est activé",
     "why_by_hand": "réglé à la main",
     "why_holiday": "en vacances"

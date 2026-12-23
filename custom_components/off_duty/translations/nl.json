@@ -44,6 +44,9 @@
           "end_time": "Tot",
           "days": "Op",
           "on_duty": "Dit zijn de uren waarop het in dienst is",
+          "start_offset": "Begint, minuten na zonsondergang",
+          "end_offset": "Eindigt, minuten na zonsopkomst",
+          "below": "Of zolang de zon lager staat dan",
           "whole_integration": "Alle apparaten van deze integratie meenemen"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
           "on_duty": "Uit: in rust tussen de twee tijden. Aan: in dienst tussen de twee tijden op de gekozen dagen, en in rust op elk ander moment van de week.",
+          "start_offset": "Een getal onder nul begint voor zonsondergang. 0 begint bij zonsondergang.",
+          "end_offset": "Een getal onder nul eindigt voor zonsopkomst. 0 eindigt bij zonsopkomst.",
+          "below": "De hoogte van de zon in graden, bijvoorbeeld -6 voor het einde van de schemering. Laat leeg om zonsondergang en zonsopkomst te gebruiken. Laat met een hoogte beide aantallen minuten op 0.",
           "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "Dit hoort bij de integratie die Off Duty zou ontladen. Het apparaat zou dan nooit terug kunnen komen. Kies de stekker die het apparaat van stroom voorziet.",
       "off_duty_entity": "Dit is een entiteit van Off Duty zelf. De regel zou dan op zichzelf kunnen wachten.",
       "state": "Vul een andere status in dan unavailable of unknown.",
-      "no_days": "Kies minstens één dag."
+      "no_days": "Kies minstens één dag.",
+      "sun_mix": "Gebruik de minuten of de hoogte van de zon, niet allebei."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "tussen {start} en {end}",
     "why_outside": "buiten {start} tot {end}",
     "why_sun_down": "de zon is onder",
+    "why_sun_below": "de zon staat onder {degrees}°",
+    "why_sun_offset": "tussen zonsondergang en zonsopkomst",
     "why_switch": "de Off Duty-schakelaar staat aan",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie"

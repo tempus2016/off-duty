@@ -15,11 +15,14 @@ from homeassistant.core import HomeAssistant, callback
 
 from .alerts import message_text
 from .const import (
+    CONF_BELOW,
     CONF_END,
+    CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_ON_DUTY,
     CONF_RULE,
     CONF_START,
+    CONF_START_OFFSET,
     CONF_STATE,
     RULE_DATES,
     RULE_ENTITY,
@@ -50,6 +53,11 @@ async def why(hass: HomeAssistant, conditions: list[dict[str, Any]], override: d
         if kind == RULE_ENTITY:
             state = hass.states.get(condition[CONF_ENTITY])
             texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {condition[CONF_STATE]}")
+        elif kind == RULE_SUN_DOWN and CONF_BELOW in condition:
+            texts.append(await message_text(hass, "why_sun_below", degrees=f"{condition[CONF_BELOW]:g}"))
+        elif kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET)):
+            # With offsets the sun can still be up.
+            texts.append(await message_text(hass, "why_sun_offset"))
         elif kind in _TEXTS:
             values = {"start": condition.get(CONF_START, ""), "end": condition.get(CONF_END, "")}
             on_duty_hours = kind == RULE_TIMES and condition.get(CONF_ON_DUTY)

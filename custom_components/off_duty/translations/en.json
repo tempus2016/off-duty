@@ -44,6 +44,9 @@
           "end_time": "To",
           "days": "On",
           "on_duty": "These are its on duty hours",
+          "start_offset": "Starts, minutes after sunset",
+          "end_offset": "Ends, minutes after sunrise",
+          "below": "Or while the sun is below",
           "whole_integration": "Include all devices of this integration"
         },
         "data_description": {
@@ -56,6 +59,9 @@
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
           "on_duty": "Off: off duty between the two times. On: on duty between them on the chosen days, and off duty at every other time of the week.",
+          "start_offset": "A number below zero starts before sunset. 0 starts at sunset.",
+          "end_offset": "A number below zero ends before sunrise. 0 ends at sunrise.",
+          "below": "The height of the sun in degrees, for example -6 for the end of dusk. Leave empty to use sunset and sunrise. With a height, leave both numbers of minutes at 0.",
           "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration."
         }
       },
@@ -93,7 +99,8 @@
       "own_entity": "This belongs to the integration Off Duty would unload, so it could never bring the device back. Choose the plug that powers the device.",
       "off_duty_entity": "This is Off Duty's own entity, so the rule could end up waiting for itself.",
       "state": "Enter a state other than unavailable or unknown.",
-      "no_days": "Choose at least one day."
+      "no_days": "Choose at least one day.",
+      "sun_mix": "Use the minutes or the height of the sun, not both."
     }
   },
   "selector": {
@@ -271,6 +278,8 @@
     "why_between": "between {start} and {end}",
     "why_outside": "outside {start} to {end}",
     "why_sun_down": "the sun is down",
+    "why_sun_below": "the sun is below {degrees}°",
+    "why_sun_offset": "between sunset and sunrise",
     "why_switch": "its Off Duty switch is on",
     "why_by_hand": "set by hand",
     "why_holiday": "on holiday"

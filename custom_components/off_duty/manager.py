@@ -28,13 +28,16 @@ from homeassistant.util.unit_conversion import PowerConverter
 
 from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, Alerts, targets
 from .const import (
+    CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DEVICES,
+    CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_RULE,
     CONF_SHOW_REASON,
+    CONF_START_OFFSET,
     CONF_TURN_ON,
     CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
@@ -67,6 +70,7 @@ from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
 from .scanner import SuggestionScanner
+from .sun import SunTimes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -214,6 +218,7 @@ class OffDutyManager:
         self._stopping = False
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
+        self.sun_times = SunTimes(hass)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
@@ -432,6 +437,11 @@ class OffDutyManager:
                 value = _state(self.hass, source)
                 if value is None or value in UNSEEN:
                     continue
+            sun = self.hass.states.get(SUN_ENTITY) if kind == RULE_SUN_DOWN else None
+            elevation = to_float(str(sun.attributes.get("elevation"))) if sun else None
+            if kind == RULE_SUN_DOWN and CONF_BELOW in condition and elevation is None:
+                continue
+            offsets = kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET))
             check.off, check.reason = rule_says_off(
                 condition,
                 entity_state=_watts(self.hass, entity) if kind == RULE_PLUG_POWER else _state(self.hass, entity),
@@ -440,6 +450,8 @@ class OffDutyManager:
                 local=local,
                 now=now,
                 track=check.track,
+                sun_elevation=elevation,
+                sun_events=self.sun_times.events(now) if offsets else ([], []),
             )
         return state.verdict
 
@@ -908,6 +920,14 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # The panel cannot work these out: it shows when a sun rule with offsets starts and ends.
+            "sun": dict(
+                zip(
+                    ("sunsets", "sunrises"),
+                    ([at.isoformat() for at in times] for times in self.sun_times.events(dt_util.utcnow())),
+                    strict=True,
+                )
+            ),
         }
 
     # ------------------------------------------------------------------ log and storage

@@ -17,10 +17,12 @@ from .const import (
     ATTR_DEVICE_ID,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
+    CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
     CONF_DEVICES,
     CONF_END,
+    CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_JOIN,
     CONF_MINUTES,
@@ -33,6 +35,7 @@ from .const import (
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_START,
+    CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_TURN_ON,
@@ -41,6 +44,9 @@ from .const import (
     DOMAIN,
     JOIN_AND,
     JOIN_OR,
+    MAX_SUN_BELOW,
+    MAX_SUN_OFFSET,
+    MIN_SUN_BELOW,
     RULE_DATES,
     RULE_ENTITY,
     RULE_MANUAL,
@@ -90,6 +96,17 @@ _REFUSED = {
     "off_duty_entity": "That entity is Off Duty's own, so the rule could end up waiting for itself.",
 }
 
+_SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET))
+
+
+def _one_way_for_the_sun(rule: dict[str, Any]) -> dict[str, Any]:
+    """The sun rule counts from sunset and sunrise, or looks at the height of the sun: not both."""
+    for condition in conditions(rule):
+        if CONF_BELOW in condition and (CONF_START_OFFSET in condition or CONF_END_OFFSET in condition):
+            raise vol.Invalid("use the minutes or the height of the sun, not both")
+    return rule
+
+
 _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
 _MISSING_MINUTES = vol.All(vol.Coerce(float), vol.Range(min=1, max=1440))
 
@@ -110,7 +127,13 @@ _CONDITIONS: dict[str, dict] = {
         vol.Optional(CONF_ON_DUTY): cv.boolean,
     },
     RULE_DATES: {vol.Required(CONF_START): _month_day, vol.Required(CONF_END): _month_day},
-    RULE_SUN_DOWN: {},
+    RULE_SUN_DOWN: {
+        # Minutes after sunset and after sunrise; below zero is before.
+        vol.Optional(CONF_START_OFFSET): _SUN_OFFSET,
+        vol.Optional(CONF_END_OFFSET): _SUN_OFFSET,
+        # Instead of those: off duty while the sun is lower than this, in degrees.
+        vol.Optional(CONF_BELOW): vol.All(vol.Coerce(float), vol.Range(min=MIN_SUN_BELOW, max=MAX_SUN_BELOW)),
+    },
     RULE_ENTITY: {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state},
 }
 _SECOND = {
@@ -131,17 +154,20 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **fields})
 
 
-RULE_SCHEMA = vol.Any(
-    *(_rule_schema(kind, {**fields, **_SECOND, **_WHOLE}) for kind, fields in _CONDITIONS.items()),
-    _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE}),
-    _rule_schema(RULE_MANUAL, _WHOLE),
-    _rule_schema(
-        RULE_MUST_STAY_ON,
-        {
-            vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
-            vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
-        },
+RULE_SCHEMA = vol.All(
+    vol.Any(
+        *(_rule_schema(kind, {**fields, **_SECOND, **_WHOLE}) for kind, fields in _CONDITIONS.items()),
+        _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE}),
+        _rule_schema(RULE_MANUAL, _WHOLE),
+        _rule_schema(
+            RULE_MUST_STAY_ON,
+            {
+                vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
+                vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
+            },
+        ),
     ),
+    _one_way_for_the_sun,
 )
 
 
