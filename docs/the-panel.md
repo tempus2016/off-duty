@@ -49,8 +49,11 @@ The last 200 things Off Duty did, each with the reason. **Problems** shows only 
 | Where alerts go | Repairs only | Any notifier |
 | Repeat every | 0 (once) | 0 to 168 h |
 | Suggest devices | On | On or off |
+| Show the reason in the integration's name | Off | On or off |
 
 *Save* appears as soon as something changed.
+
+**Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
 
 ## Languages
 
