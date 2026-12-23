@@ -127,6 +127,8 @@ async def test_a_rule_can_include_the_whole_integration(hass: HomeAssistant) -> 
     await evaluate(hass, od)
     assert printer.state is ConfigEntryState.NOT_LOADED
     assert hass.states.get("sensor.spool").state == "unavailable"
+    included = sorted([spool, device_id(hass, "filament_unit")])
+    assert hass.states.get(OFF_DUTY).attributes["included_devices"] == included
 
     hass.states.async_set("switch.plug", "on")
     await evaluate(hass, od)
@@ -143,6 +145,7 @@ async def test_a_rule_can_include_the_whole_integration(hass: HomeAssistant) -> 
         await evaluate(hass, od)
         assert printer.state is ConfigEntryState.LOADED
         assert "marked only" in hass.states.get(OFF_DUTY).attributes["note"]
+        assert hass.states.get(OFF_DUTY).attributes["included_devices"] == [device_id(hass, "filament_unit")]
 
 
 async def test_leaving_the_integration_out_again_sets_it_up(hass: HomeAssistant) -> None:
@@ -159,6 +162,7 @@ async def test_leaving_the_integration_out_again_sets_it_up(hass: HomeAssistant)
     await evaluate(hass, od)
     await evaluate(hass, od)
     assert printer.state is ConfigEntryState.LOADED
+    assert hass.states.get(OFF_DUTY).attributes["included_devices"] == []
 
 
 async def test_plug_power_waits_for_low_power(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:

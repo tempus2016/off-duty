@@ -184,8 +184,8 @@ off in the panel's settings.
 
 - The **Off Duty** panel.
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
-  `since`, `rule`, `unloaded`. Use it in a card's visibility condition to hide tiles while the
-  device is off.
+  `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
+  card's visibility condition to hide tiles while the device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
