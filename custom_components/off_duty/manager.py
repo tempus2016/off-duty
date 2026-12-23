@@ -815,7 +815,14 @@ class OffDutyManager:
             "unloaded": state.unloaded,
             "note": state.note or None,
             "not_back": state.not_back,
+            "included_devices": self.included(state),
         }
+
+    def included(self, state: DeviceState) -> list[str]:
+        """The devices without a rule of their own that follow this one, by device id."""
+        if not state.rule.get(CONF_WHOLE):
+            return []
+        return sorted(d.id for d in siblings(self.hass, state.device_id) if d.id not in self.devices)
 
     def snapshot(self) -> dict[str, Any]:
         """Everything the panel's Overview and Settings show."""
