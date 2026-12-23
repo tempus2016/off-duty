@@ -16,6 +16,7 @@
   <a href="https://github.com/tempus2016/off-duty/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.10+-blue" alt="HA Version">
   <a href="https://github.com/tempus2016/off-duty/releases"><img src="https://img.shields.io/github/downloads/tempus2016/off-duty/total" alt="Downloads"></a>
+  <a href="https://community.home-assistant.io/t/off-duty-devices-you-switch-off-on-purpose-stop-showing-as-failed/1040966"><img src="https://img.shields.io/badge/community-forum-41BDF5?logo=home-assistant&logoColor=white" alt="Community Forum"></a>
 </p>
 
 <p align="center">
@@ -226,7 +227,7 @@ sidebar and choose **Add a device**. *Configure* on the integration's page opens
 
 - How something works, and what to do when it does not: the [wiki](https://github.com/tempus2016/off-duty/wiki)
 - Bugs and feature requests: [issues](https://github.com/tempus2016/off-duty/issues)
-- Questions and setups: [discussions](https://github.com/tempus2016/off-duty/discussions)
+- Questions and setups: [discussions](https://github.com/tempus2016/off-duty/discussions) or the [community forum](https://community.home-assistant.io/t/off-duty-devices-you-switch-off-on-purpose-stop-showing-as-failed/1040966)
 - Security problems: see [SECURITY.md](SECURITY.md)
 - Changes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md)
 
