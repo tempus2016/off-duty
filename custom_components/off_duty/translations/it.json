@@ -72,7 +72,8 @@
           "suggestions": "Suggerisci dispositivi",
           "not_back_minutes": "Non è tornato: avvisa dopo",
           "notify": "Invia gli avvisi a",
-          "notify_repeat": "Ripeti un avviso ogni"
+          "notify_repeat": "Ripeti un avviso ogni",
+          "show_reason": "Mostra il motivo nel nome dell’integrazione"
         },
         "data_description": {
           "boot_delay": "Quanto aspettare, da quando un dispositivo dovrebbe essere tornato, prima di configurare la sua integrazione.",
@@ -80,7 +81,8 @@
           "suggestions": "Una volta al giorno, cerca nella cronologia i dispositivi che sembrano aver bisogno di una regola.",
           "not_back_minutes": "Per quanto un dispositivo può restare non disponibile dopo il ritorno previsto. 0 disattiva questo avviso.",
           "notify": "Telefoni e altri destinatari che ricevono questi avvisi, oltre alla segnalazione in Riparazioni.",
-          "notify_repeat": "0 invia ogni avviso una volta sola."
+          "notify_repeat": "0 invia ogni avviso una volta sola.",
+          "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} min",
     "hours": "{count} ore",
     "test_title": "Prova di Off Duty",
-    "test": "Gli avvisi di Off Duty avranno questo aspetto."
+    "test": "Gli avvisi di Off Duty avranno questo aspetto.",
+    "why_off_duty": "a riposo",
+    "why_plug_off": "la sua presa è spenta",
+    "why_plug_power": "la sua presa assorbe pochissimo",
+    "why_between": "tra {start} e {end}",
+    "why_sun_down": "il sole è tramontato",
+    "why_switch": "il suo interruttore Off Duty è acceso",
+    "why_by_hand": "impostato a mano",
+    "why_holiday": "in vacanza"
   }
 }

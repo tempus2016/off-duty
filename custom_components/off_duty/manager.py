@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, EVENT_HOMEASSISTANT_STOP, UnitOfPower
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -34,6 +34,7 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_RULE,
+    CONF_SHOW_REASON,
     CONF_TURN_ON,
     CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
@@ -64,6 +65,7 @@ from .const import (
     TURN_ON_WAIT_SECONDS,
 )
 from .devices import device_entities, device_name, siblings
+from .names import EntryNames, suffix, why
 from .rules import UNSEEN, PowerTrack, all_unavailable, any_seen, combine, conditions, rule_says_off, to_float
 from .scanner import SuggestionScanner
 
@@ -210,6 +212,8 @@ class OffDutyManager:
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
         self._started = False
+        self._stopping = False
+        self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
@@ -229,6 +233,10 @@ class OffDutyManager:
     @property
     def not_back_minutes(self) -> float:
         return float(self.entry.options.get(CONF_NOT_BACK_MINUTES, DEFAULT_NOT_BACK_MINUTES))
+
+    @property
+    def show_reason(self) -> bool:
+        return bool(self.entry.options.get(CONF_SHOW_REASON, False))
 
     @property
     def watched(self) -> dict[str, dict]:
@@ -252,6 +260,10 @@ class OffDutyManager:
         saved = dict(stored.get("states", {}))
         self.holiday_devices = stored.get("holiday_devices")
         self.scanner.restore(stored.get("suggestions", {}))
+        self.names.added = dict(stored.get("names", {}))
+        # Left over from a crash: after a normal stop, every entry has its own name.
+        for entry_id in [e for e in self.names.added if e not in unloaded_entries(self.hass)]:
+            self.names.restore(entry_id)
         reloading = self.hass.state is CoreState.running
 
         dev_reg = dr.async_get(self.hass)
@@ -272,6 +284,7 @@ class OffDutyManager:
         if tracked:
             self._unsubs.append(async_track_state_change_event(self.hass, tracked, self._state_changed))
         self._unsubs.append(async_at_started(self.hass, self._started_cb))
+        self._unsubs.append(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stop_cb))
 
     async def async_stop(self, restore: bool) -> None:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
@@ -285,14 +298,27 @@ class OffDutyManager:
                 for entry_id in list(unloaded_entries(self.hass)):
                     await self._setup(entry_id, "Off Duty was turned off", None)
                 unloaded_entries(self.hass).clear()
+                self.names.restore_all()
                 for device_id in self.devices:
                     for kind in KINDS:
                         self.alerts.delete_issue(device_id, kind)
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
 
+    async def async_restore_names(self) -> None:
+        """Undo what an earlier manager did to the names, before Off Duty is gone."""
+        self.names.added = dict((await self._store.async_load() or {}).get("names", {}))
+        self.names.restore_all()
+
     async def async_remove_store(self) -> None:
         await self._store.async_remove()
+
+    @callback
+    def _stop_cb(self, _event: Event) -> None:
+        """Every integration is set up at the next start, with its own name."""
+        self._stopping = True
+        self.names.restore_all()
+        self._save()
 
     @callback
     def _started_cb(self, _hass: HomeAssistant) -> None:
@@ -327,6 +353,8 @@ class OffDutyManager:
                 changed |= self._evaluate_device(state, now, local)
             if self._started:
                 changed |= await self._act(now)
+                if not self._stopping:
+                    await self._show_reasons()
             if changed:
                 self._save()
             async_dispatcher_send(self.hass, SIGNAL_UPDATE)
@@ -618,6 +646,25 @@ class OffDutyManager:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
 
+    async def _show_reasons(self) -> None:
+        """Put the reason behind the names of the entries that are unloaded, if that was asked for."""
+        wanted: dict[str, str] = {}
+        # One that is waiting for its boot delay has its own name again already.
+        resting = [e for e, info in unloaded_entries(self.hass).items() if info.get("setup_at") is None]
+        for entry_id in resting if self.show_reason else []:
+            reasons = {
+                await why(
+                    self.hass,
+                    [c for c, check in zip(conditions(s.rule), s.checks, strict=True) if check.off],
+                    self.overrides.get(s.device_id),
+                )
+                for s in self.devices.values()
+                if s.entry_id == entry_id and s.off_duty
+            }
+            wanted[entry_id] = await suffix(self.hass, reasons)
+        if not self._stopping:
+            await self.names.async_show(wanted)
+
     @callback
     def _setup_due(self, _now: datetime) -> None:
         """A boot delay has run out: evaluate now rather than on the next tick."""
@@ -662,6 +709,8 @@ class OffDutyManager:
         return bool(ok)
 
     async def _setup(self, entry_id: str, reason: str, states: list[DeviceState] | None) -> None:
+        # First: some integrations name their devices after it.
+        self.names.restore(entry_id)
         entry = self.hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.disabled_by is not None or entry.state is not ConfigEntryState.NOT_LOADED:
             return
@@ -778,6 +827,7 @@ class OffDutyManager:
             "notify": self.alerts.notify,
             "notify_repeat": self.alerts.repeat_hours,
             "notify_targets": targets(self.hass),
+            "show_reason": self.show_reason,
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
             "suggestions": self.scanner.snapshot(),
@@ -840,7 +890,7 @@ class OffDutyManager:
         count = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry.entry_id)) if entry else 0
         return {
             "integration": name,
-            "title": entry.title if entry else "",
+            "title": self.names.original(entry) if entry else "",
             "devices": count,
             "others": sorted(
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
@@ -873,6 +923,9 @@ class OffDutyManager:
     def _save(self) -> None:
         self._store.async_delay_save(self._data, 2)
 
+    async def _save_now(self) -> None:
+        await self._store.async_save(self._data())
+
     @callback
     def _data(self) -> dict[str, Any]:
         return {
@@ -880,6 +933,7 @@ class OffDutyManager:
             "overrides": self.overrides,
             "holiday_devices": self.holiday_devices,
             "suggestions": self.scanner.saved(),
+            "names": self.names.added,
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }

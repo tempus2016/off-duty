@@ -72,7 +72,8 @@
           "suggestions": "Cihaz öner",
           "not_back_minutes": "Geri gelmedi: uyarı süresi",
           "notify": "Uyarıların gönderileceği yer",
-          "notify_repeat": "Uyarıyı yineleme aralığı"
+          "notify_repeat": "Uyarıyı yineleme aralığı",
+          "show_reason": "Nedeni entegrasyonun adında göster"
         },
         "data_description": {
           "boot_delay": "Bir cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
@@ -80,7 +81,8 @@
           "suggestions": "Günde bir kez, geçmişte bir kurala ihtiyacı var gibi görünen cihazları arar.",
           "not_back_minutes": "Dönmesi gereken zamandan sonra bir cihazın ne kadar kullanım dışı kalabileceği. 0 bu uyarıyı kapatır.",
           "notify": "Onarımlar altındaki bildirime ek olarak bu uyarıları alan telefonlar ve diğer alıcılar.",
-          "notify_repeat": "0 her uyarıyı bir kez gönderir."
+          "notify_repeat": "0 her uyarıyı bir kez gönderir.",
+          "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} dakika",
     "hours": "{count} saat",
     "test_title": "Off Duty denemesi",
-    "test": "Off Duty uyarıları böyle görünecek."
+    "test": "Off Duty uyarıları böyle görünecek.",
+    "why_off_duty": "dinlenmede",
+    "why_plug_off": "prizi kapalı",
+    "why_plug_power": "prizi çok az güç çekiyor",
+    "why_between": "{start} ile {end} arasında",
+    "why_sun_down": "güneş battı",
+    "why_switch": "Off Duty anahtarı açık",
+    "why_by_hand": "elle ayarlandı",
+    "why_holiday": "tatilde"
   }
 }

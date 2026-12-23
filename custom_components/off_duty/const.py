@@ -23,6 +23,7 @@ CONF_NOT_BACK_MINUTES: Final = "not_back_minutes"
 CONF_NOTIFY: Final = "notify"
 CONF_NOTIFY_REPEAT: Final = "notify_repeat"
 CONF_SUGGESTIONS: Final = "suggestions"
+CONF_SHOW_REASON: Final = "show_reason"
 
 # Per-device rule keys
 CONF_RULE: Final = "rule"

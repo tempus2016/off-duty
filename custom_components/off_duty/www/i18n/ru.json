@@ -367,5 +367,8 @@
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "Правило будет удалено. Устройство и его объекты останутся в Home Assistant.",
   "Lost the connection to Home Assistant. Try again when it is back.": "Связь с Home Assistant потеряна. Повторите попытку, когда она восстановится.",
   "Include all devices of this integration": "Включить все устройства этой интеграции",
-  "Devices without a rule of their own follow this one: {names}": "Устройства без собственного правила следуют этому: {names}"
+  "Devices without a rule of their own follow this one: {names}": "Устройства без собственного правила следуют этому: {names}",
+  "Show the reason in the integration's name": "Показывать причину в названии интеграции",
+  "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Пока интеграция выгружена, причина указана после её названия в настройках Home Assistant. Перед загрузкой ей возвращается собственное название.",
+  "While a device is off duty": "Пока устройство в покое"
 }

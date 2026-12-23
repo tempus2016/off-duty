@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
@@ -541,3 +542,128 @@ async def test_time_rule_follows_the_local_clock(hass: HomeAssistant, freezer: F
     freezer.move_to("2026-06-06T06:00:00+00:00")
     await evaluate(hass, od)
     assert hass.states.get(OFF_DUTY).state == "off"
+
+
+async def _names_shown(hass: HomeAssistant, **rule: Any):
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "plug_off", "entity": "switch.plug", **rule}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule}, show_reason=True)
+    await evaluate(hass, od)
+    return tv, od
+
+
+async def test_the_reason_is_not_in_the_name_unless_asked_for(hass: HomeAssistant) -> None:
+    tv, od = await _tv_on_plug(hass, plug="off")
+    await evaluate(hass, od)
+    assert (tv.state, tv.title) == (ConfigEntryState.NOT_LOADED, "lounge_tv")
+
+
+async def test_the_reason_is_in_the_name_until_the_device_is_back(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    tv, od = await _names_shown(hass)
+    assert tv.title == "lounge_tv (off duty: its plug is off)"
+    assert od.runtime_data.device_info(device_id(hass, "lounge_tv"))["title"] == "lounge_tv"
+    await hass.services.async_call(DOMAIN, "set", {"device_id": device_id(hass, "lounge_tv")}, blocking=True)
+    assert tv.title == "lounge_tv (off duty: set by hand)"
+    # Whatever somebody makes of the name is kept, with or without the reason still behind it.
+    hass.config_entries.async_update_entry(tv, title="TV (off duty: set by hand)")
+    await evaluate(hass, od)
+    hass.config_entries.async_update_entry(tv, title="Big TV")
+    await evaluate(hass, od)
+    assert tv.title == "Big TV (off duty: set by hand)"
+    await hass.services.async_call(DOMAIN, "clear", {"device_id": device_id(hass, "lounge_tv")}, blocking=True)
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    assert (tv.state, tv.title) == (ConfigEntryState.NOT_LOADED, "Big TV")  # boot delay
+    freezer.tick(timedelta(seconds=61))
+    await evaluate(hass, od)
+    assert (tv.state, tv.title) == (ConfigEntryState.LOADED, "Big TV")
+
+
+async def test_turning_the_reason_off_or_reloading(hass: HomeAssistant) -> None:
+    tv, od = await _names_shown(hass)
+    hass.config_entries.async_update_entry(od, options={**od.options, "missing_minutes": 10})
+    await hass.async_block_till_done()
+    assert tv.title == "lounge_tv (off duty: its plug is off)"
+    hass.config_entries.async_update_entry(od, options={**od.options, "show_reason": False})
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    assert (tv.state, tv.title) == (ConfigEntryState.NOT_LOADED, "lounge_tv")
+
+
+@pytest.mark.parametrize("how", ["disable", "remove", "unwatch", "stop"])
+async def test_the_name_is_put_back(hass: HomeAssistant, how: str) -> None:
+    tv, od = await _names_shown(hass)
+    assert tv.title != "lounge_tv"
+    if how == "disable":
+        await hass.config_entries.async_set_disabled_by(od.entry_id, ConfigEntryDisabler.USER)
+    elif how == "remove":
+        await hass.config_entries.async_remove(od.entry_id)
+    elif how == "unwatch":
+        hass.config_entries.async_update_entry(od, options={**od.options, "devices": {}})
+        await hass.async_block_till_done()
+        await evaluate(hass, od)
+    else:
+        hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+        await hass.async_block_till_done()
+        await evaluate(hass, od)
+        assert tv.state is ConfigEntryState.NOT_LOADED
+    await hass.async_block_till_done()
+    assert tv.title == "lounge_tv"
+
+
+async def test_a_name_left_by_a_crash_is_put_back(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    hass.config_entries.async_update_entry(tv, title="lounge_tv (off duty)")
+    names = {tv.entry_id: " (off duty)", "gone": " (off duty)"}
+    hass_storage[DOMAIN] = {"version": 1, "key": DOMAIN, "data": {"names": names}}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): {"rule": "manual"}}, show_reason=True)
+    assert tv.title == "lounge_tv"
+    assert od.runtime_data.names.added == {}
+
+
+async def test_an_integration_that_still_listens_is_not_renamed(hass: HomeAssistant) -> None:
+    """It could load itself again when its name changes."""
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    calls = []
+
+    async def listener(*_: Any) -> None:
+        calls.append(1)
+
+    tv.add_update_listener(listener)
+    rule = {"rule": "plug_off", "entity": "switch.plug"}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule}, show_reason=True)
+    await evaluate(hass, od)
+    assert (tv.state, tv.title, calls) == (ConfigEntryState.NOT_LOADED, "lounge_tv", [])
+
+
+async def test_the_name_uses_the_language_and_every_condition(hass: HomeAssistant) -> None:
+    hass.states.async_set("sensor.mode", "away", {"friendly_name": "House"})
+    second = {"rule": "entity", "entity": "sensor.mode", "state": "away"}
+    tv, od = await _names_shown(hass, join="and", second=second)
+    assert tv.title == "lounge_tv (off duty: its plug is off, House: away)"
+    await hass.config.async_update(language="de")
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    assert tv.title == "lounge_tv (außer Dienst: die Steckdose ist aus, House: away)"
+
+
+async def test_devices_with_different_reasons_only_say_off_duty(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "off")
+    hass.states.async_set("sun.sun", "below_horizon")
+    tv = await add_fake_entry(hass, ["lounge_tv", "kitchen_tv"])
+    rules = {
+        device_id(hass, "lounge_tv"): {"rule": "plug_off", "entity": "switch.plug"},
+        device_id(hass, "kitchen_tv"): {"rule": "sun_down"},
+    }
+    od = await add_off_duty(hass, rules, show_reason=True)
+    await evaluate(hass, od)
+    assert tv.title == "lounge_tv (off duty)"

@@ -72,7 +72,8 @@
           "suggestions": "Suggest devices",
           "not_back_minutes": "Did not come back: alert after",
           "notify": "Send alerts to",
-          "notify_repeat": "Repeat an alert every"
+          "notify_repeat": "Repeat an alert every",
+          "show_reason": "Show the reason in the integration's name"
         },
         "data_description": {
           "boot_delay": "How long to wait after a device should be back before setting up its integration.",
@@ -80,7 +81,8 @@
           "suggestions": "Once a day, look through the history for devices that seem to need a rule.",
           "not_back_minutes": "How long a device may stay unavailable after it should be back. 0 turns this alert off.",
           "notify": "Phones and other notifiers that get these alerts, on top of the Repairs issue.",
-          "notify_repeat": "0 sends each alert once."
+          "notify_repeat": "0 sends each alert once.",
+          "show_reason": "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again."
         }
       }
     },
@@ -257,6 +259,14 @@
     "minutes": "{count} min",
     "hours": "{count} hours",
     "test_title": "Off Duty test",
-    "test": "Alerts from Off Duty will look like this."
+    "test": "Alerts from Off Duty will look like this.",
+    "why_off_duty": "off duty",
+    "why_plug_off": "its plug is off",
+    "why_plug_power": "its plug draws little power",
+    "why_between": "between {start} and {end}",
+    "why_sun_down": "the sun is down",
+    "why_switch": "its Off Duty switch is on",
+    "why_by_hand": "set by hand",
+    "why_holiday": "on holiday"
   }
 }
