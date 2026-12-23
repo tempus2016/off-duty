@@ -14,6 +14,14 @@ from .const import DOMAIN, PANEL_ELEMENT, PANEL_STATIC_URL, PANEL_URL_PATH
 _FILE = Path(__file__).parent / "www" / "off-duty-panel.js"
 
 
+def _digest() -> str:
+    """Changes when the script or one of its translations does."""
+    found = hashlib.sha256()
+    for file in (_FILE, *sorted(_FILE.parent.glob("i18n/*.json"))):
+        found.update(file.read_bytes())
+    return found.hexdigest()[:10]
+
+
 async def async_serve_panel(hass: HomeAssistant) -> None:
     """Serve the panel's script. Once per Home Assistant run: a static path cannot be removed."""
     await hass.http.async_register_static_paths([StaticPathConfig(PANEL_STATIC_URL, str(_FILE.parent), False)])
@@ -27,8 +35,8 @@ async def async_add_panel(hass: HomeAssistant) -> None:
     """
     if frontend.async_panel_exists(hass, PANEL_URL_PATH):
         return
-    # The hash makes browsers fetch the script again after an update.
-    digest = hashlib.sha256(await hass.async_add_executor_job(_FILE.read_bytes)).hexdigest()[:10]
+    # The hash makes browsers fetch the script and its translations again after an update.
+    digest = await hass.async_add_executor_job(_digest)
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL_PATH,

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.translation import async_get_translations
 
 from .const import CONF_NOTIFY, CONF_NOTIFY_REPEAT, DOMAIN, PANEL_URL_PATH
 
@@ -47,6 +48,13 @@ def _name(service: str) -> str:
         return "Home Assistant's own notifications"
     text = service.removeprefix(_PHONE).replace("_", " ")
     return text[:1].upper() + text[1:]
+
+
+async def message_text(hass: HomeAssistant, key: str, **values: str) -> str:
+    """A text for a notification, in Home Assistant's own language. English where it has no translation."""
+    # Not from the cache: that can be empty after Home Assistant's language was changed.
+    texts = await async_get_translations(hass, hass.config.language, "common", {DOMAIN})
+    return texts[f"component.{DOMAIN}.common.{key}"].format(**values)
 
 
 async def async_notify(hass: HomeAssistant, target: str, title: str, message: str, tag: str) -> None:
@@ -123,15 +131,15 @@ class Alerts:
         self.delete_issue(state.device_id, kind)
         if state.notified_at and back:
             if kind == SWITCHED_OFF:
-                self._send(state, f"{state.name} is on again", "It was switched on again.")
+                self._send(state, "on_again_title", "on_again")
             else:
-                self._send(state, f"{state.name} is back online", "It is available again.")
+                self._send(state, "back_title", "back")
         state.notified_at = None
 
     @callback
-    def turned_on(self, state: DeviceState, why: str) -> None:
+    def turned_on(self, state: DeviceState) -> None:
         """Tell that Off Duty switched the device on again."""
-        self._send(state, f"{state.name} is on again", f"{why}, so Off Duty turned it on.")
+        self._send(state, "on_again_title", "turned_on_after_outage" if state.was_on else "turned_on")
 
     @callback
     def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:
@@ -153,29 +161,32 @@ class Alerts:
         state.notified_at = now
         since = {MISSING: state.unavailable_since, NOT_BACK: state.expected_since}.get(kind, state.off_since)
         minutes = round((now - since).total_seconds() / 60) if since else 0
-        lasted = f"{minutes} min" if minutes < 120 else f"{round(minutes / 60)} hours"
         if kind == MISSING:
-            self._send(state, f"{state.name} is missing", f"It must stay on, but has been unavailable for {lasted}.")
+            self._send(state, "missing_title", "missing", minutes)
         elif kind == SWITCHED_OFF:
-            tried = " Off Duty tried to turn it on, but it did not stay on." if state.tried_turning_on else ""
-            self._send(
-                state, f"{state.name} is switched off", f"It must stay on, but has been off for {lasted}.{tried}"
-            )
+            key = "switched_off_tried" if state.tried_turning_on else "switched_off"
+            self._send(state, "switched_off_title", key, minutes)
         else:
-            self._send(
-                state,
-                f"{state.name} did not come back",
-                f"It should have been on again {lasted} ago, but is still unavailable.",
-            )
+            self._send(state, "not_back_title", "not_back", minutes)
 
     @callback
-    def _send(self, state: DeviceState, title: str, message: str) -> None:
+    def _send(self, state: DeviceState, title: str, message: str, minutes: int = 0) -> None:
+        """Send the texts with these keys. `minutes` is how long it has lasted."""
         for target in self.notify:
-            self.hass.async_create_task(self._send_one(state, target, title, message), "off_duty notify")
+            self.hass.async_create_task(self._send_one(state, target, title, message, minutes), "off_duty notify")
 
-    async def _send_one(self, state: DeviceState, target: str, title: str, message: str) -> None:
+    async def _send_one(self, state: DeviceState, target: str, title: str, message: str, minutes: int) -> None:
+        name = state.name
         try:
-            await async_notify(self.hass, target, title, message, f"off_duty_{state.device_id}")
+            unit, count = ("minutes", minutes) if minutes < 120 else ("hours", round(minutes / 60))
+            lasted = await message_text(self.hass, unit, count=str(count))
+            await async_notify(
+                self.hass,
+                target,
+                await message_text(self.hass, title, name=name),
+                await message_text(self.hass, message, lasted=lasted),
+                f"off_duty_{state.device_id}",
+            )
         except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
             _LOGGER.warning("Could not send a notification to %s: %s", target, err)
             self.manager.log_action(state, "notify_failed", f"{target}: {err}")

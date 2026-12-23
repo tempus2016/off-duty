@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty sorgt dafür, dass Home Assistant absichtlich ausgeschaltete Geräte nicht als defekt behandelt. Öffne nach dem Hinzufügen Off Duty in der Seitenleiste, um Geräte und ihre Regeln hinzuzufügen."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Gerät hinzufügen oder ändern",
+          "remove_device": "Geräte nicht mehr überwachen",
+          "defaults": "Standardwerte"
+        }
+      },
+      "add_device": {
+        "title": "Gerät hinzufügen oder ändern",
+        "description": "Wähle das Gerät und wann es absichtlich aus ist. Wählst du ein Gerät, das schon überwacht wird, wird seine Regel ersetzt.",
+        "data": {
+          "device": "Gerät",
+          "rule": "Außer Dienst, wenn"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Einstellungen für diese Regel. Lass die Startverzögerung leer, um den Standardwert zu verwenden.",
+        "data": {
+          "entity": "Steckdose oder Entität",
+          "watts": "Unter",
+          "minutes": "Für",
+          "start": "Von (MM-TT)",
+          "end": "Bis (MM-TT)",
+          "boot_delay": "Startverzögerung",
+          "state": "Ist",
+          "turn_on": "Wenn es aus ist",
+          "start_time": "Von",
+          "end_time": "Bis",
+          "days": "Am"
+        },
+        "data_description": {
+          "entity": "Die Steckdose oder der Schalter, der das Gerät versorgt. Für die Leistungsregel ihr Leistungssensor. Für die Entitätsregel eine beliebige Entität. Für „Muss anbleiben“ der Schalter, der anbleiben muss, falls es einen gibt.",
+          "start": "Jedes Jahr ab diesem Tag, zum Beispiel 11-01.",
+          "end": "Bis einschließlich dieses Tages, zum Beispiel 03-31. Ein Zeitraum kann über den Jahreswechsel gehen.",
+          "boot_delay": "Wie lange gewartet wird, nachdem das Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
+          "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home.",
+          "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
+          "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
+          "days": "Die Tage, an denen der Zeitraum beginnt."
+        }
+      },
+      "remove_device": {
+        "title": "Geräte nicht mehr überwachen",
+        "description": "Jede Integration, die Off Duty für diese Geräte entladen hat, wird wieder eingerichtet.",
+        "data": {
+          "devices": "Geräte"
+        }
+      },
+      "defaults": {
+        "title": "Standardwerte",
+        "data": {
+          "boot_delay": "Startverzögerung",
+          "missing_minutes": "Muss anbleiben: Alarm nach",
+          "suggestions": "Geräte vorschlagen",
+          "not_back_minutes": "Nicht zurückgekommen: Alarm nach",
+          "notify": "Alarme senden an",
+          "notify_repeat": "Alarm wiederholen alle"
+        },
+        "data_description": {
+          "boot_delay": "Wie lange gewartet wird, nachdem ein Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
+          "missing_minutes": "Wie lange ein Gerät, das anbleiben muss, nicht verfügbar oder ausgeschaltet sein darf, bevor Off Duty es unter Reparaturen meldet.",
+          "suggestions": "Einmal am Tag den Verlauf nach Geräten durchsuchen, die eine Regel zu brauchen scheinen.",
+          "not_back_minutes": "Wie lange ein Gerät nicht verfügbar bleiben darf, nachdem es zurück sein müsste. 0 schaltet diesen Alarm aus.",
+          "notify": "Telefone und andere Empfänger, die diese Alarme zusätzlich zur Meldung unter Reparaturen bekommen.",
+          "notify_repeat": "0 sendet jeden Alarm einmal."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Verwende die Form MM-TT, zum Beispiel 03-31.",
+      "own_entity": "Das gehört zu der Integration, die Off Duty entladen würde. Das Gerät könnte so nie zurückkommen. Wähle die Steckdose, die das Gerät versorgt.",
+      "off_duty_entity": "Diese Entität gehört zu Off Duty selbst. Die Regel könnte so auf sich selbst warten.",
+      "state": "Gib einen anderen Zustand als unavailable oder unknown ein.",
+      "no_days": "Wähle mindestens einen Tag."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Die Steckdose ist aus",
+        "plug_power": "Die Steckdose zieht weniger als eine bestimmte Wattzahl",
+        "times": "Zwischen zwei Uhrzeiten",
+        "dates": "Zwischen zwei Daten, jedes Jahr",
+        "sun_down": "Solange die Sonne untergegangen ist",
+        "entity": "Wenn eine andere Entität einen bestimmten Zustand hat",
+        "switch": "Wenn ein von Off Duty erstellter Schalter an ist",
+        "manual": "Manuell (die Aktion off_duty.set)",
+        "must_stay_on": "Muss anbleiben: Alarm, wenn es fehlt"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Nur melden",
+        "after_outage": "Einschalten, wenn es vor einem Ausfall an war",
+        "always": "Immer einschalten"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Montag",
+        "tue": "Dienstag",
+        "wed": "Mittwoch",
+        "thu": "Donnerstag",
+        "fri": "Freitag",
+        "sat": "Samstag",
+        "sun": "Sonntag"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} fehlt"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Geräte außer Dienst"
+      },
+      "devices_missing": {
+        "name": "Fehlende Geräte"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} fehlt",
+      "description": "{name} muss anbleiben, ist aber seit mehr als {minutes} Minuten nicht verfügbar. Prüfe Stromversorgung und Verbindung. Diese Meldung verschwindet von selbst, wenn das Gerät zurückkommt."
+    },
+    "switched_off": {
+      "title": "{name} ist ausgeschaltet",
+      "description": "{name} muss anbleiben, aber der Schalter ist seit mehr als {minutes} Minuten aus. Diese Meldung verschwindet von selbst, wenn er eingeschaltet wird."
+    },
+    "not_back": {
+      "title": "{name} ist nicht zurückgekommen",
+      "description": "{name} ist wieder im Dienst, aber {minutes} Minuten nach dem Einrichten der Integration noch nicht verfügbar. Prüfe Stromversorgung und Verbindung. Diese Meldung verschwindet von selbst, wenn das Gerät zurückkommt."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty ist nicht eingerichtet."
+    },
+    "not_watched": {
+      "message": "Off Duty überwacht diese Geräte nicht: {devices}. Füge sie zuerst im Off-Duty-Panel hinzu."
+    },
+    "until_or_seen": {
+      "message": "Verwende entweder until oder until_seen, nicht beides."
+    },
+    "no_recorder": {
+      "message": "Es gibt keinen Verlauf zum Auswerten: Der Recorder läuft nicht."
+    },
+    "history_failed": {
+      "message": "Der Verlauf konnte nicht gelesen werden. Der Grund steht im Protokoll von Home Assistant."
+    },
+    "no_holiday_devices": {
+      "message": "Wähle mindestens ein überwachtes Gerät für den Urlaub. Geräte, die anbleiben müssen, können nicht gewählt werden."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Außer Dienst setzen",
+      "description": "Setzt Geräte manuell außer Dienst, zusätzlich zu ihrer Regel.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte, die außer Dienst gesetzt werden."
+        },
+        "until": {
+          "name": "Bis",
+          "description": "Außer Dienst bis einschließlich dieses Tages. Leer lassen, damit es bis zum Aufheben gilt."
+        },
+        "until_seen": {
+          "name": "Bis es wieder gesehen wird",
+          "description": "Außer Dienst, bis sich das Gerät wieder meldet. Die Integration läuft weiter, damit es gesehen werden kann."
+        }
+      }
+    },
+    "clear": {
+      "name": "Außer Dienst aufheben",
+      "description": "Hebt ein manuelles Außer-Dienst-Setzen und ein Wecken auf, sodass wieder die Regel des Geräts entscheidet.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte, für die es aufgehoben wird."
+        }
+      }
+    },
+    "wake": {
+      "name": "Wecken",
+      "description": "Bringt Geräte sofort wieder in Dienst und richtet ihre Integration ohne Startverzögerung ein. Gilt, bis sich die Regel des Geräts das nächste Mal ändert.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte, die geweckt werden."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Urlaubsmodus starten",
+      "description": "Setzt mehrere Geräte außer Dienst, solange du weg bist.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte, die außer Dienst gesetzt werden. Leer lassen, um die zuletzt gewählten zu verwenden."
+        },
+        "until": {
+          "name": "Letzter Tag der Abwesenheit",
+          "description": "Außer Dienst bis einschließlich dieses Tages. Leer lassen, damit es bis zum Ende des Urlaubs gilt."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Urlaubsmodus beenden",
+      "description": "Lässt für die Geräte, die wegen des Urlaubs außer Dienst sind, wieder die Regeln entscheiden."
+    }
+  },
+  "common": {
+    "missing_title": "{name} fehlt",
+    "missing": "Es muss anbleiben, ist aber seit {lasted} nicht verfügbar.",
+    "switched_off_title": "{name} ist ausgeschaltet",
+    "switched_off": "Es muss anbleiben, ist aber seit {lasted} aus.",
+    "switched_off_tried": "Es muss anbleiben, ist aber seit {lasted} aus. Off Duty hat versucht, es einzuschalten, aber es blieb nicht an.",
+    "not_back_title": "{name} ist nicht zurückgekommen",
+    "not_back": "Es hätte vor {lasted} wieder an sein müssen, ist aber noch nicht verfügbar.",
+    "back_title": "{name} ist wieder online",
+    "back": "Es ist wieder verfügbar.",
+    "on_again_title": "{name} ist wieder an",
+    "on_again": "Es wurde wieder eingeschaltet.",
+    "turned_on": "Es wurde ausgeschaltet, deshalb hat Off Duty es eingeschaltet.",
+    "turned_on_after_outage": "Es war aus, nachdem es nicht verfügbar war, deshalb hat Off Duty es eingeschaltet.",
+    "minutes": "{count} min",
+    "hours": "{count} Stunden",
+    "test_title": "Off-Duty-Test",
+    "test": "So sehen Alarme von Off Duty aus."
+  }
+}

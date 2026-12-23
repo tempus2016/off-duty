@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "O Off Duty evita que o Home Assistant trate como defeituosos os dispositivos que você desligou de propósito. Depois de adicioná-lo, abra o Off Duty na barra lateral para adicionar dispositivos e suas regras."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "O Off Duty já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Adicionar ou alterar um dispositivo",
+          "remove_device": "Parar de monitorar dispositivos",
+          "defaults": "Padrões"
+        }
+      },
+      "add_device": {
+        "title": "Adicionar ou alterar um dispositivo",
+        "description": "Escolha o dispositivo e quando ele fica desligado de propósito. Escolher um dispositivo que já é monitorado substitui a regra dele.",
+        "data": {
+          "device": "Dispositivo",
+          "rule": "Em repouso quando"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Configurações desta regra. Deixe o atraso de inicialização vazio para usar o padrão.",
+        "data": {
+          "entity": "Tomada ou entidade",
+          "watts": "Abaixo de",
+          "minutes": "Por",
+          "start": "De (MM-DD)",
+          "end": "Até (MM-DD)",
+          "boot_delay": "Atraso de inicialização",
+          "state": "Está em",
+          "turn_on": "Se estiver desligado",
+          "start_time": "De",
+          "end_time": "Até",
+          "days": "Em"
+        },
+        "data_description": {
+          "entity": "A tomada ou o interruptor que alimenta o dispositivo. Para a regra de potência, o sensor de potência. Para a regra de entidade, qualquer entidade. Para “Deve ficar ligado”, o interruptor que precisa ficar ligado, se houver.",
+          "start": "Todo ano a partir deste dia, por exemplo 11-01.",
+          "end": "Até este dia, inclusive, por exemplo 03-31. Um período pode passar pelo ano-novo.",
+          "boot_delay": "Quanto esperar, a partir de quando o dispositivo deveria voltar, antes de configurar a integração dele.",
+          "state": "O estado que significa em repouso, por exemplo off ou not_home.",
+          "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
+          "end_time": "Um horário anterior ao início cai no dia seguinte.",
+          "days": "Os dias em que o período começa."
+        }
+      },
+      "remove_device": {
+        "title": "Parar de monitorar dispositivos",
+        "description": "Toda integração que o Off Duty descarregou por causa destes dispositivos é configurada novamente.",
+        "data": {
+          "devices": "Dispositivos"
+        }
+      },
+      "defaults": {
+        "title": "Padrões",
+        "data": {
+          "boot_delay": "Atraso de inicialização",
+          "missing_minutes": "Deve ficar ligado: alertar após",
+          "suggestions": "Sugerir dispositivos",
+          "not_back_minutes": "Não voltou: alertar após",
+          "notify": "Enviar alertas para",
+          "notify_repeat": "Repetir um alerta a cada"
+        },
+        "data_description": {
+          "boot_delay": "Quanto esperar, a partir de quando um dispositivo deveria voltar, antes de configurar a integração dele.",
+          "missing_minutes": "Quanto tempo um dispositivo que deve ficar ligado pode ficar indisponível ou desligado antes de o Off Duty avisar em Reparos.",
+          "suggestions": "Uma vez por dia, procurar no histórico dispositivos que parecem precisar de uma regra.",
+          "not_back_minutes": "Quanto tempo um dispositivo pode continuar indisponível depois de quando deveria voltar. 0 desativa este alerta.",
+          "notify": "Telefones e outros destinatários que recebem estes alertas, além do aviso em Reparos.",
+          "notify_repeat": "0 envia cada alerta uma vez."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Use o formato MM-DD, por exemplo 03-31.",
+      "own_entity": "Isto pertence à integração que o Off Duty descarregaria, então o dispositivo nunca poderia voltar. Escolha a tomada que alimenta o dispositivo.",
+      "off_duty_entity": "Esta entidade é do próprio Off Duty, então a regra poderia acabar esperando por si mesma.",
+      "state": "Informe um estado diferente de unavailable ou unknown.",
+      "no_days": "Escolha pelo menos um dia."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "A tomada está desligada",
+        "plug_power": "A tomada consome menos que um certo número de watts",
+        "times": "Entre dois horários do dia",
+        "dates": "Entre duas datas, todo ano",
+        "sun_down": "Enquanto o sol está abaixo do horizonte",
+        "entity": "Quando outra entidade tem um certo estado",
+        "switch": "Quando um interruptor criado pelo Off Duty está ligado",
+        "manual": "Manualmente (a ação off_duty.set)",
+        "must_stay_on": "Deve ficar ligado: alertar quando sumir"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Apenas me avisar",
+        "after_outage": "Ligar se estava ligado antes de uma queda",
+        "always": "Sempre ligar"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Segunda-feira",
+        "tue": "Terça-feira",
+        "wed": "Quarta-feira",
+        "thu": "Quinta-feira",
+        "fri": "Sexta-feira",
+        "sat": "Sábado",
+        "sun": "Domingo"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} ausente"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Dispositivos em repouso"
+      },
+      "devices_missing": {
+        "name": "Dispositivos ausentes"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} está ausente",
+      "description": "{name} deve ficar ligado, mas está indisponível há mais de {minutes} minutos. Verifique a alimentação e a conexão. Este aviso some sozinho quando ele voltar."
+    },
+    "switched_off": {
+      "title": "{name} está desligado",
+      "description": "{name} deve ficar ligado, mas o interruptor está desligado há mais de {minutes} minutos. Este aviso some sozinho quando ele for ligado."
+    },
+    "not_back": {
+      "title": "{name} não voltou",
+      "description": "{name} está de volta ao serviço, mas continua indisponível {minutes} minutos após a configuração da integração. Verifique a alimentação e a conexão. Este aviso some sozinho quando ele voltar."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "O Off Duty não está configurado."
+    },
+    "not_watched": {
+      "message": "O Off Duty não monitora estes dispositivos: {devices}. Adicione-os primeiro no painel do Off Duty."
+    },
+    "until_or_seen": {
+      "message": "Use until ou until_seen, não os dois."
+    },
+    "no_recorder": {
+      "message": "Não há histórico para analisar: o gravador não está em execução."
+    },
+    "history_failed": {
+      "message": "Não foi possível ler o histórico. O log do Home Assistant diz o motivo."
+    },
+    "no_holiday_devices": {
+      "message": "Escolha pelo menos um dispositivo monitorado para as férias. Os que devem ficar ligados não podem ser escolhidos."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Colocar em repouso",
+      "description": "Coloca dispositivos em repouso manualmente, além da regra deles.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados a colocar em repouso."
+        },
+        "until": {
+          "name": "Até",
+          "description": "Em repouso até este dia, inclusive. Deixe vazio para manter até ser cancelado."
+        },
+        "until_seen": {
+          "name": "Até ser visto novamente",
+          "description": "Em repouso até o dispositivo dar sinal de novo. A integração continua funcionando para que ele possa ser visto."
+        }
+      }
+    },
+    "clear": {
+      "name": "Cancelar o repouso",
+      "description": "Remove um repouso manual e um despertar, para que a regra do dispositivo volte a decidir.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados para os quais cancelar."
+        }
+      }
+    },
+    "wake": {
+      "name": "Acordar",
+      "description": "Coloca dispositivos de volta ao serviço agora e configura a integração sem o atraso de inicialização. Vale até a regra do dispositivo mudar de novo.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados a acordar."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Iniciar o modo férias",
+      "description": "Coloca vários dispositivos em repouso enquanto você está fora.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados a colocar em repouso. Deixe vazio para usar os escolhidos da última vez."
+        },
+        "until": {
+          "name": "Último dia fora",
+          "description": "Em repouso até este dia, inclusive. Deixe vazio para manter até as férias serem encerradas."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Encerrar o modo férias",
+      "description": "Deixa as regras decidirem novamente para os dispositivos em repouso por causa das férias."
+    }
+  },
+  "common": {
+    "missing_title": "{name} está ausente",
+    "missing": "Ele deve ficar ligado, mas está indisponível há {lasted}.",
+    "switched_off_title": "{name} está desligado",
+    "switched_off": "Ele deve ficar ligado, mas está desligado há {lasted}.",
+    "switched_off_tried": "Ele deve ficar ligado, mas está desligado há {lasted}. O Off Duty tentou ligá-lo, mas ele não ficou ligado.",
+    "not_back_title": "{name} não voltou",
+    "not_back": "Ele deveria ter voltado há {lasted}, mas continua indisponível.",
+    "back_title": "{name} está online novamente",
+    "back": "Está disponível novamente.",
+    "on_again_title": "{name} está ligado novamente",
+    "on_again": "Foi ligado novamente.",
+    "turned_on": "Ele foi desligado, então o Off Duty o ligou.",
+    "turned_on_after_outage": "Ele estava desligado depois de ter ficado indisponível, então o Off Duty o ligou.",
+    "minutes": "{count} min",
+    "hours": "{count} horas",
+    "test_title": "Teste do Off Duty",
+    "test": "Os alertas do Off Duty terão esta aparência."
+  }
+}

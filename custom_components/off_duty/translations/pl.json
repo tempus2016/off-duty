@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Dzięki Off Duty Home Assistant nie traktuje celowo wyłączonych urządzeń jak zepsutych. Po dodaniu otwórz Off Duty na pasku bocznym, aby dodać urządzenia i ich reguły."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty jest już skonfigurowane."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Dodaj lub zmień urządzenie",
+          "remove_device": "Przestań obserwować urządzenia",
+          "defaults": "Wartości domyślne"
+        }
+      },
+      "add_device": {
+        "title": "Dodaj lub zmień urządzenie",
+        "description": "Wybierz urządzenie i kiedy jest celowo wyłączone. Wybranie urządzenia, które jest już obserwowane, zastępuje jego regułę.",
+        "data": {
+          "device": "Urządzenie",
+          "rule": "W spoczynku, gdy"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Ustawienia tej reguły. Zostaw opóźnienie startu puste, aby użyć wartości domyślnej.",
+        "data": {
+          "entity": "Gniazdko lub encja",
+          "watts": "Poniżej",
+          "minutes": "Przez",
+          "start": "Od (MM-DD)",
+          "end": "Do (MM-DD)",
+          "boot_delay": "Opóźnienie startu",
+          "state": "Ma stan",
+          "turn_on": "Jeśli jest wyłączone",
+          "start_time": "Od",
+          "end_time": "Do",
+          "days": "W dni"
+        },
+        "data_description": {
+          "entity": "Gniazdko lub przełącznik, który zasila urządzenie. Dla reguły mocy jego czujnik mocy. Dla reguły encji dowolna encja. Dla „Musi pozostać włączone” przełącznik, który musi pozostać włączony, jeśli jest.",
+          "start": "Co roku od tego dnia, na przykład 11-01.",
+          "end": "Do tego dnia włącznie, na przykład 03-31. Okres może obejmować Nowy Rok.",
+          "boot_delay": "Ile czekać od chwili, gdy urządzenie powinno wrócić, do skonfigurowania integracji.",
+          "state": "Stan, który oznacza spoczynek, na przykład off lub not_home.",
+          "turn_on": "Urządzenie, które ciągle się wyłącza, jest włączane najwyżej 3 razy na godzinę.",
+          "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
+          "days": "Dni, w których okres się zaczyna."
+        }
+      },
+      "remove_device": {
+        "title": "Przestań obserwować urządzenia",
+        "description": "Każda integracja, którą Off Duty wyładowało dla tych urządzeń, zostanie skonfigurowana ponownie.",
+        "data": {
+          "devices": "Urządzenia"
+        }
+      },
+      "defaults": {
+        "title": "Wartości domyślne",
+        "data": {
+          "boot_delay": "Opóźnienie startu",
+          "missing_minutes": "Musi pozostać włączone: alert po",
+          "suggestions": "Sugeruj urządzenia",
+          "not_back_minutes": "Nie wróciło: alert po",
+          "notify": "Wysyłaj alerty do",
+          "notify_repeat": "Powtarzaj alert co"
+        },
+        "data_description": {
+          "boot_delay": "Ile czekać od chwili, gdy urządzenie powinno wrócić, do skonfigurowania jego integracji.",
+          "missing_minutes": "Jak długo urządzenie, które musi pozostać włączone, może być niedostępne lub wyłączone, zanim Off Duty zgłosi to w Problemach.",
+          "suggestions": "Raz dziennie szukaj w historii urządzeń, które chyba potrzebują reguły.",
+          "not_back_minutes": "Jak długo urządzenie może pozostać niedostępne po spodziewanym powrocie. 0 wyłącza ten alert.",
+          "notify": "Telefony i inni odbiorcy, którzy dostają te alerty oprócz zgłoszenia w Problemach.",
+          "notify_repeat": "0 wysyła każdy alert raz."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Użyj formatu MM-DD, na przykład 03-31.",
+      "own_entity": "To należy do integracji, którą Off Duty by wyładowało, więc urządzenie nigdy nie mogłoby wrócić. Wybierz gniazdko, które zasila urządzenie.",
+      "off_duty_entity": "To własna encja Off Duty, więc reguła mogłaby czekać sama na siebie.",
+      "state": "Podaj stan inny niż unavailable lub unknown.",
+      "no_days": "Wybierz co najmniej jeden dzień."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Gniazdko jest wyłączone",
+        "plug_power": "Gniazdko pobiera mniej niż określoną liczbę watów",
+        "times": "Między dwiema godzinami w ciągu dnia",
+        "dates": "Między dwiema datami, co roku",
+        "sun_down": "Gdy słońce jest za horyzontem",
+        "entity": "Gdy inna encja ma określony stan",
+        "switch": "Gdy przełącznik utworzony przez Off Duty jest włączony",
+        "manual": "Ręcznie (akcja off_duty.set)",
+        "must_stay_on": "Musi pozostać włączone: alert, gdy go brakuje"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Tylko powiadom",
+        "after_outage": "Włącz, jeśli było włączone przed awarią",
+        "always": "Zawsze włącz"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Poniedziałek",
+        "tue": "Wtorek",
+        "wed": "Środa",
+        "thu": "Czwartek",
+        "fri": "Piątek",
+        "sat": "Sobota",
+        "sun": "Niedziela"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} – brak"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Urządzenia w spoczynku"
+      },
+      "devices_missing": {
+        "name": "Brakujące urządzenia"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "Brakuje urządzenia {name}",
+      "description": "Urządzenie {name} musi pozostać włączone, ale jest niedostępne od ponad {minutes} min. Sprawdź zasilanie i połączenie. Zgłoszenie zniknie samo, gdy urządzenie wróci."
+    },
+    "switched_off": {
+      "title": "Urządzenie {name} jest wyłączone",
+      "description": "Urządzenie {name} musi pozostać włączone, ale jego przełącznik jest wyłączony od ponad {minutes} min. Zgłoszenie zniknie samo, gdy zostanie włączony."
+    },
+    "not_back": {
+      "title": "Urządzenie {name} nie wróciło",
+      "description": "Urządzenie {name} jest znowu w użyciu, ale nadal jest niedostępne {minutes} min po skonfigurowaniu integracji. Sprawdź zasilanie i połączenie. Zgłoszenie zniknie samo, gdy urządzenie wróci."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty nie jest skonfigurowane."
+    },
+    "not_watched": {
+      "message": "Off Duty nie obserwuje tych urządzeń: {devices}. Najpierw dodaj je w panelu Off Duty."
+    },
+    "until_or_seen": {
+      "message": "Użyj until albo until_seen, nie obu."
+    },
+    "no_recorder": {
+      "message": "Nie ma historii do sprawdzenia: rejestrator nie działa."
+    },
+    "history_failed": {
+      "message": "Nie udało się odczytać historii. Powód jest w logu Home Assistant."
+    },
+    "no_holiday_devices": {
+      "message": "Wybierz co najmniej jedno obserwowane urządzenie na urlop. Nie można wybrać urządzeń, które muszą pozostać włączone."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Ustaw w spoczynek",
+      "description": "Ręcznie ustawia urządzenia w spoczynek, niezależnie od ich reguły.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia do ustawienia w spoczynek."
+        },
+        "until": {
+          "name": "Do",
+          "description": "W spoczynku do tego dnia włącznie. Zostaw puste, aby trwało do odwołania."
+        },
+        "until_seen": {
+          "name": "Aż znowu będzie widoczne",
+          "description": "W spoczynku, aż urządzenie znowu się zgłosi. Jego integracja działa dalej, aby było widoczne."
+        }
+      }
+    },
+    "clear": {
+      "name": "Zakończ spoczynek",
+      "description": "Usuwa ręczny spoczynek i wybudzenie, więc znowu decyduje reguła urządzenia.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia, których to dotyczy."
+        }
+      }
+    },
+    "wake": {
+      "name": "Wybudź",
+      "description": "Od razu przywraca urządzenia do użycia i konfiguruje ich integrację bez opóźnienia startu. Obowiązuje do następnej zmiany reguły urządzenia.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia do wybudzenia."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Rozpocznij tryb urlopowy",
+      "description": "Ustawia kilka urządzeń w spoczynek podczas twojej nieobecności.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia do ustawienia w spoczynek. Zostaw puste, aby użyć ostatnio wybranych."
+        },
+        "until": {
+          "name": "Ostatni dzień nieobecności",
+          "description": "W spoczynku do tego dnia włącznie. Zostaw puste, aby trwało do zakończenia urlopu."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Zakończ tryb urlopowy",
+      "description": "Pozwala regułom znowu decydować o urządzeniach, które są w spoczynku z powodu urlopu."
+    }
+  },
+  "common": {
+    "missing_title": "Brakuje urządzenia {name}",
+    "missing": "Musi pozostać włączone, ale jest niedostępne od {lasted}.",
+    "switched_off_title": "Urządzenie {name} jest wyłączone",
+    "switched_off": "Musi pozostać włączone, ale jest wyłączone od {lasted}.",
+    "switched_off_tried": "Musi pozostać włączone, ale jest wyłączone od {lasted}. Off Duty próbowało je włączyć, ale nie pozostało włączone.",
+    "not_back_title": "Urządzenie {name} nie wróciło",
+    "not_back": "Powinno być znowu włączone {lasted} temu, ale nadal jest niedostępne.",
+    "back_title": "Urządzenie {name} jest znowu online",
+    "back": "Jest znowu dostępne.",
+    "on_again_title": "Urządzenie {name} jest znowu włączone",
+    "on_again": "Zostało ponownie włączone.",
+    "turned_on": "Zostało wyłączone, więc Off Duty je włączyło.",
+    "turned_on_after_outage": "Było wyłączone po okresie niedostępności, więc Off Duty je włączyło.",
+    "minutes": "{count} min",
+    "hours": "{count} godz.",
+    "test_title": "Test Off Duty",
+    "test": "Tak będą wyglądać alerty z Off Duty."
+  }
+}

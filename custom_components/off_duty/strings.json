@@ -237,5 +237,24 @@
       "name": "End holiday mode",
       "description": "Lets the rules decide again for the devices that are off duty for the holiday."
     }
+  },
+  "common": {
+    "missing_title": "{name} is missing",
+    "missing": "It must stay on, but has been unavailable for {lasted}.",
+    "switched_off_title": "{name} is switched off",
+    "switched_off": "It must stay on, but has been off for {lasted}.",
+    "switched_off_tried": "It must stay on, but has been off for {lasted}. Off Duty tried to turn it on, but it did not stay on.",
+    "not_back_title": "{name} did not come back",
+    "not_back": "It should have been on again {lasted} ago, but is still unavailable.",
+    "back_title": "{name} is back online",
+    "back": "It is available again.",
+    "on_again_title": "{name} is on again",
+    "on_again": "It was switched on again.",
+    "turned_on": "It was switched off, so Off Duty turned it on.",
+    "turned_on_after_outage": "It was off after it had been unavailable, so Off Duty turned it on.",
+    "minutes": "{count} min",
+    "hours": "{count} hours",
+    "test_title": "Off Duty test",
+    "test": "Alerts from Off Duty will look like this."
   }
 }

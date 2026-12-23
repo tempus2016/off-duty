@@ -1,0 +1,127 @@
+"""Every language has every text, with the same placeholders, and the panel knows every reason."""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+from pathlib import Path
+
+import pytest
+from homeassistant.core import HomeAssistant
+
+from custom_components.off_duty.alerts import message_text
+
+ROOT = Path(__file__).parent.parent / "custom_components/off_duty"
+PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
+LANGUAGES = json.loads(re.search(r"const LANGUAGES = (\[.*?\]);", PANEL)[1])
+STRING = r'("(?:[^"\\]|\\.)*")'
+# The plural forms whose number is always written out: "one" is also used for 21 in Russian.
+FORMS = {"pl": {"one", "few", "many", "other"}, "ru": {"one", "few", "many", "other"}}
+
+
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _placeholders(text: str) -> set[str]:
+    return set(re.findall(r"\{\w+\}", text))
+
+
+def _flat(data: dict, prefix: str = "") -> dict[str, str]:
+    found = {}
+    for key, value in data.items():
+        found.update(_flat(value, f"{prefix}{key}.") if isinstance(value, dict) else {f"{prefix}{key}": value})
+    return found
+
+
+def _panel_texts() -> tuple[set[str], set[str]]:
+    """The texts in the panel's script: plain ones, and those with plural forms."""
+    plain = {json.loads(text) for text in re.findall(rf"\b[tN]\(\s*{STRING}", PANEL)}
+    counted = {json.loads(text) for text in re.findall(rf"\btn\([^,]+,\s*{STRING[1:-1]},\s*{STRING}", PANEL)}
+    return plain, counted
+
+
+def test_every_language_is_in_both_folders() -> None:
+    assert sorted(LANGUAGES) == sorted(p.stem for p in (ROOT / "www/i18n").glob("*.json"))
+    assert sorted([*LANGUAGES, "en"]) == sorted(p.stem for p in (ROOT / "translations").glob("*.json"))
+    assert _load(ROOT / "strings.json") == _load(ROOT / "translations/en.json")
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_panel(language: str) -> None:
+    plain, counted = _panel_texts()
+    assert len(plain) > 200 and len(counted) > 10
+    texts = _load(ROOT / f"www/i18n/{language}.json")
+    assert set(texts) == plain | counted
+    for english, translated in texts.items():
+        if english in counted:
+            assert set(translated) in (FORMS.get(language, {"one", "other"}), {"other"}), english
+            forms = translated
+        else:
+            forms = {"other": translated}
+        for form, text in forms.items():
+            missing = _placeholders(english) ^ _placeholders(text)
+            assert not missing or (form == "one" and missing == {"{n}"}), text
+            assert text.strip() and not re.search(r'["<>&]', text), text
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_home_assistant_texts(language: str) -> None:
+    english, texts = _flat(_load(ROOT / "strings.json")), _flat(_load(ROOT / f"translations/{language}.json"))
+    assert set(texts) == set(english)
+    for key, text in texts.items():
+        assert _placeholders(text) == _placeholders(english[key]), key
+        assert text == text.strip() != "", key
+
+
+def _texts_in(node: ast.AST) -> list[str]:
+    """The strings in an expression, with {} for what an f-string fills in."""
+    if isinstance(node, ast.JoinedStr):
+        return ["".join(v.value if isinstance(v, ast.Constant) else "{}" for v in node.values)]
+    if isinstance(node, ast.Constant):
+        return [node.value] if isinstance(node.value, str) and " " in node.value else []
+    if isinstance(node, ast.IfExp):
+        return _texts_in(node.body) + _texts_in(node.orelse)
+    if isinstance(node, ast.Tuple | ast.BoolOp):
+        return [text for value in getattr(node, "elts", getattr(node, "values", [])) for text in _texts_in(value)]
+    return []
+
+
+def test_the_panel_knows_every_reason() -> None:
+    """Reasons and notes are written in English by the manager and translated by the panel."""
+    written: set[str] = set()
+    for name in ("rules.py", "manager.py"):
+        tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in ("log_action", "_log_raw", "_setup"):
+                written.update(text for arg in node.args for text in _texts_in(arg))
+            elif isinstance(node, ast.Assign) and getattr(
+                node.targets[0], "attr", getattr(node.targets[0], "id", "")
+            ) in (
+                "note",
+                "reason",
+                "ended",
+                "why",
+            ):
+                written.update(_texts_in(node.value))
+            elif isinstance(node, ast.FunctionDef) and node.name in ("rule_says_off", "_entry_for"):
+                for found in ast.walk(node):
+                    if isinstance(found, ast.Return) and found.value:
+                        written.update(_texts_in(found.value))
+    assert len(written) > 25
+    known = {re.sub(r"\{\w+\}", "{}", text) for text in _panel_texts()[0]}
+    assert written - known == set()
+
+
+async def test_notifications_use_the_language_of_home_assistant(hass: HomeAssistant) -> None:
+    from .conftest import add_off_duty
+
+    await add_off_duty(hass, {})
+    assert await message_text(hass, "missing_title", name="Freezer") == "Freezer is missing"
+    await hass.config.async_update(language="de")
+    await hass.async_block_till_done()
+    assert await message_text(hass, "missing_title", name="Freezer") == "Freezer fehlt"
+    await hass.config.async_update(language="sv")
+    await hass.async_block_till_done()
+    assert await message_text(hass, "missing_title", name="Freezer") == "Freezer is missing"

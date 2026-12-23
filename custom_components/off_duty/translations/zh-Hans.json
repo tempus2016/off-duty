@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty 让 Home Assistant 不再把您特意关闭的设备当作故障。添加后，请在侧边栏打开 Off Duty，添加设备及其规则。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty 已经设置过了。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "添加或更改设备",
+          "remove_device": "停止监视设备",
+          "defaults": "默认值"
+        }
+      },
+      "add_device": {
+        "title": "添加或更改设备",
+        "description": "选择设备以及它何时被特意关闭。选择已在监视中的设备会替换其规则。",
+        "data": {
+          "device": "设备",
+          "rule": "何时休息"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "此规则的设置。启动延迟留空则使用默认值。",
+        "data": {
+          "entity": "插座或实体",
+          "watts": "低于",
+          "minutes": "持续",
+          "start": "从（MM-DD）",
+          "end": "至（MM-DD）",
+          "boot_delay": "启动延迟",
+          "state": "为",
+          "turn_on": "如果关闭",
+          "start_time": "从",
+          "end_time": "至",
+          "days": "星期"
+        },
+        "data_description": {
+          "entity": "为设备供电的插座或开关。功率规则请选择其功率传感器。实体规则可选择任意实体。“必须保持开启”请选择必须保持打开的开关（如果有）。",
+          "start": "每年从这一天开始，例如 11-01。",
+          "end": "到这一天为止（含当天），例如 03-31。时段可以跨越新年。",
+          "boot_delay": "设备应恢复后，等待多久再设置其集成。",
+          "state": "表示休息的状态，例如 off 或 not_home。",
+          "turn_on": "对于不断自行关闭的设备，每小时最多打开 3 次。",
+          "end_time": "早于开始时间表示第二天。",
+          "days": "时段开始的日子。"
+        }
+      },
+      "remove_device": {
+        "title": "停止监视设备",
+        "description": "Off Duty 因这些设备而卸载的所有集成都会重新设置。",
+        "data": {
+          "devices": "设备"
+        }
+      },
+      "defaults": {
+        "title": "默认值",
+        "data": {
+          "boot_delay": "启动延迟",
+          "missing_minutes": "必须保持开启：多久后提醒",
+          "suggestions": "建议设备",
+          "not_back_minutes": "没有恢复：多久后提醒",
+          "notify": "提醒发送至",
+          "notify_repeat": "重复提醒间隔"
+        },
+        "data_description": {
+          "boot_delay": "设备应恢复后，等待多久再设置其集成。",
+          "missing_minutes": "必须保持开启的设备不可用或关闭多久后，Off Duty 会在“修复”中报告。",
+          "suggestions": "每天一次，在历史中查找似乎需要规则的设备。",
+          "not_back_minutes": "设备应恢复后，可以保持不可用多久。0 表示关闭此提醒。",
+          "notify": "除“修复”中的问题外，接收这些提醒的手机和其他通知方式。",
+          "notify_repeat": "0 表示每条提醒只发送一次。"
+        }
+      }
+    },
+    "error": {
+      "month_day": "请使用 MM-DD 格式，例如 03-31。",
+      "own_entity": "它属于 Off Duty 将要卸载的集成，因此设备将永远无法恢复。请选择为设备供电的插座。",
+      "off_duty_entity": "这是 Off Duty 自己的实体，因此规则可能会一直等待自己。",
+      "state": "请输入 unavailable 或 unknown 以外的状态。",
+      "no_days": "请至少选择一天。"
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "插座已关闭",
+        "plug_power": "插座功率低于指定瓦数",
+        "times": "每天的两个时间之间",
+        "dates": "每年的两个日期之间",
+        "sun_down": "太阳落山期间",
+        "entity": "当另一个实体具有某个状态时",
+        "switch": "当 Off Duty 创建的开关打开时",
+        "manual": "手动（off_duty.set 动作）",
+        "must_stay_on": "必须保持开启：失联时提醒"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "仅通知我",
+        "after_outage": "如果断电前是打开的，则打开它",
+        "always": "始终打开"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "星期一",
+        "tue": "星期二",
+        "wed": "星期三",
+        "thu": "星期四",
+        "fri": "星期五",
+        "sat": "星期六",
+        "sun": "星期日"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} 失联"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "休息中的设备"
+      },
+      "devices_missing": {
+        "name": "失联的设备"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} 失联",
+      "description": "{name} 必须保持开启，但已超过 {minutes} 分钟不可用。请检查电源和连接。设备恢复后，此问题会自动消失。"
+    },
+    "switched_off": {
+      "title": "{name} 已关闭",
+      "description": "{name} 必须保持开启，但其开关已关闭超过 {minutes} 分钟。打开后，此问题会自动消失。"
+    },
+    "not_back": {
+      "title": "{name} 没有恢复",
+      "description": "{name} 已恢复工作，但在设置其集成 {minutes} 分钟后仍不可用。请检查电源和连接。设备恢复后，此问题会自动消失。"
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty 尚未设置。"
+    },
+    "not_watched": {
+      "message": "Off Duty 没有监视这些设备：{devices}。请先在 Off Duty 面板中添加它们。"
+    },
+    "until_or_seen": {
+      "message": "请使用 until 或 until_seen，不要同时使用。"
+    },
+    "no_recorder": {
+      "message": "没有可查看的历史：记录器未运行。"
+    },
+    "history_failed": {
+      "message": "无法读取历史。原因见 Home Assistant 日志。"
+    },
+    "no_holiday_devices": {
+      "message": "请至少为度假选择一个受监视的设备。必须保持开启的设备不能选择。"
+    }
+  },
+  "services": {
+    "set": {
+      "name": "设为休息",
+      "description": "手动将设备设为休息，叠加在其规则之上。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要设为休息的受监视设备。"
+        },
+        "until": {
+          "name": "直到",
+          "description": "休息到这一天（含当天）。留空则一直保持到被清除。"
+        },
+        "until_seen": {
+          "name": "直到再次出现",
+          "description": "休息到设备再次上报为止。其集成会继续运行，以便发现设备。"
+        }
+      }
+    },
+    "clear": {
+      "name": "清除休息",
+      "description": "清除手动休息和唤醒，重新由设备的规则决定。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要清除的受监视设备。"
+        }
+      }
+    },
+    "wake": {
+      "name": "唤醒",
+      "description": "立即让设备恢复工作，并跳过启动延迟设置其集成。保持到设备的规则下次变化为止。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要唤醒的受监视设备。"
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "开始度假模式",
+      "description": "在您外出期间将多个设备设为休息。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要设为休息的受监视设备。留空则使用上次选择的设备。"
+        },
+        "until": {
+          "name": "外出的最后一天",
+          "description": "休息到这一天（含当天）。留空则一直保持到度假结束。"
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "结束度假模式",
+      "description": "让因度假而休息的设备重新由规则决定。"
+    }
+  },
+  "common": {
+    "missing_title": "{name} 失联",
+    "missing": "它必须保持开启，但已不可用 {lasted}。",
+    "switched_off_title": "{name} 已关闭",
+    "switched_off": "它必须保持开启，但已关闭 {lasted}。",
+    "switched_off_tried": "它必须保持开启，但已关闭 {lasted}。Off Duty 尝试打开它，但它没有保持开启。",
+    "not_back_title": "{name} 没有恢复",
+    "not_back": "它应在 {lasted}前恢复开启，但仍不可用。",
+    "back_title": "{name} 重新上线",
+    "back": "它已恢复可用。",
+    "on_again_title": "{name} 已重新打开",
+    "on_again": "它已被重新打开。",
+    "turned_on": "它被关闭了，因此 Off Duty 将其打开。",
+    "turned_on_after_outage": "它在不可用之后处于关闭状态，因此 Off Duty 将其打开。",
+    "minutes": "{count} 分钟",
+    "hours": "{count} 小时",
+    "test_title": "Off Duty 测试",
+    "test": "Off Duty 的提醒看起来就是这样。"
+  }
+}
