@@ -224,15 +224,17 @@ tr.bad td:nth-child(n+3) { color: var(--bad); }
 .set b { font-weight: 500; }
 .set small { display: block; max-width: 60ch; }
 .set input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.set.wide { grid-template-columns: minmax(0, 1fr); }
+.settings { display: grid; gap: 16px; }
+.settings > * { min-width: 0; } .set b { overflow-wrap: anywhere; }
+/* In reach wherever somebody is on the page, and only there when something changed. */
+.unsaved { position: sticky; bottom: 8px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
+.unsaved [role=status] { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.group { margin: 12px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 .holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .holiday b { display: block; font-weight: 500; }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .body .set { padding: 12px 0; }
 @media (max-width: 360px) { .body .set { grid-template-columns: minmax(0, 1fr); } }
-.places { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
-.places label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; overflow-wrap: anywhere; }
-.places input { flex: none; }
 .field { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
 input[type=number].field { width: 84px; }
@@ -256,7 +258,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt input[type=radio] { grid-area: 1 / 1; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 10px 0; padding-inline-start: 32px; font-weight: 500; }
-.opt .more { padding: 0 0 10px; }
+.opt .more { padding: 0 0 10px; } .opt small { display: block; font-weight: 400; }
 /* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
 .opt:not(:has(> input:checked)) > .more { display: none; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
@@ -283,7 +285,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
 .pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .seg span { min-height: 44px; } .opt > label { padding-block: 12px; } .places label { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .seg span { min-height: 44px; } .opt > label { padding-block: 12px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page { padding-left: 8px; padding-right: 8px; }
   thead { display: none; }
@@ -295,9 +297,13 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   .full { display: none; } .time { display: inline; }
   .day { display: block; padding: 16px 16px 6px; } .day th { display: block; padding: 0; border: 0; } .day + tr { border-top: 0; }
   .acts { flex-wrap: wrap; }
+  /* Popups come up from the bottom, near the thumb. */
+  dialog { bottom: 0; width: auto; max-width: none; margin: auto 0 0; padding-bottom: var(--safe-area-inset-bottom, 0px); border-end-start-radius: 0; border-end-end-radius: 0; }
+  /* As high as it gets, or it would jump with every letter in the search field. */
+  dialog.tall { height: 100dvh; }
   /* The rule editor fills a phone's screen. */
   .top h2 { font-size: 18px; }
-  dialog.full { width: auto; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
+  dialog.full { height: auto; max-height: none; margin: 0; border-radius: 0; }
 }
 @media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove], .acts [data-do=ignore] { margin-inline-end: auto; } }
 `;
@@ -389,7 +395,7 @@ class OffDutyPanel extends HTMLElement {
         const fold = ev.target.closest("summary")?.parentElement;
         if (fold) this._folds[fold.dataset.fold] = !fold.open;
       });
-      this._main.addEventListener("input", () => (this._unsaved = this._tab === "settings"));
+      this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
       this._ready = true;
       this._renderHeader();
     }
@@ -608,7 +614,7 @@ class OffDutyPanel extends HTMLElement {
 
   _showTab(tab) {
     this._tab = tab;
-    this._unsaved = false;
+    this._unsaved = 0;
     for (const el of this.shadowRoot.querySelectorAll(".tab")) {
       el.setAttribute("aria-selected", String(el.dataset.tab === tab));
       el.tabIndex = el.dataset.tab === tab ? 0 : -1;
@@ -617,6 +623,11 @@ class OffDutyPanel extends HTMLElement {
     this._render();
     this.shadowRoot.querySelector(".scroll").scrollTop = 0;
     if (tab === "log") this._loadLog();
+  }
+
+  _leave(tab) {
+    this._showTab(tab);
+    this.shadowRoot.querySelector(`#tab-${tab}`).focus();
   }
 
   /** Arrow keys, Home and End move the focus along the tabs; Enter or Space opens one. */
@@ -698,12 +709,32 @@ class OffDutyPanel extends HTMLElement {
     const picked = new Set(devices.length ? devices : chosen || all.map((d) => d.id));
     const tomorrow = this._tomorrow();
     this._open(`<h2 id="title" tabindex="-1">${t("Holiday mode")}</h2>
-      <div class="body"><p>${t("These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.")}</p>
-        <div class="holiday">${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
-        <div class="set"><div><label for="last"><b>${t("Last day away")}</b></label><small>${t("Leave empty to end it yourself.")}</small></div>
-          <input class="field" id="last" name="last" type="date" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div></div>
+      <div class="say" role="status"><b></b><span>${t("These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.")}</span></div>
+      <div class="body"><div class="set"><div><label for="last"><b>${t("Last day away")}</b></label><small>${t("Leave empty to end it yourself.")}</small></div>
+          <input class="field" id="last" name="last" type="date" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div>
+        <div class="holiday"><label><input type="checkbox" id="everything"><b>${t("All devices")}</b></label>
+          ${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" data-do="start-holiday">${devices.length ? t("Save") : t("Start")}</button></div>`);
+    const boxes = [...this._dialog.querySelectorAll("[name=away]")];
+    const everything = this._dialog.querySelector("#everything");
+    const last = this._dialog.querySelector("#last");
+    const count = () => {
+      const n = boxes.filter((box) => box.checked).length;
+      everything.checked = n === boxes.length;
+      everything.indeterminate = n > 0 && n < boxes.length;
+      this._dialog.querySelector(".say b").textContent = !n
+        ? t("Choose at least one device.")
+        : last.value
+          ? tn(n, "{n} device off duty until {date}", "{n} devices off duty until {date}", { date: this._date(last.value) })
+          : tn(n, "{n} device off duty", "{n} devices off duty");
+    };
+    everything.addEventListener("change", () => {
+      for (const box of boxes) box.checked = everything.checked;
+      count();
+    });
+    this._dialog.querySelector(".body").addEventListener("input", (ev) => ev.target !== everything && count());
+    count();
   }
 
   _readHoliday() {
@@ -858,26 +889,47 @@ class OffDutyPanel extends HTMLElement {
     const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, suggestions } = this._data;
     const known = new Set(notify_targets.map((place) => place.id));
     const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: t("{name} (not found)", { name: id }) }))];
-    return `<form class="card" data-form="settings">
-      <div class="head"><h2>${t("Defaults")}</h2></div>
-      <div class="set"><div><label for="boot"><b>${t("Boot delay")}</b></label><small>${t("How long to wait after a device should be back before setting up its integration. A device can have its own.")}</small></div>
-        <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" required value="${boot_delay}"> ${t("s")}</span></div>
-      <div class="set"><div><label for="missing"><b>${t("Must stay on: alert after")}</b></label><small>${t("How long a device may be unavailable before Off Duty raises a Repairs issue.")}</small></div>
-        <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" inputmode="decimal" min="1" max="1440" step="any" required value="${missing_minutes}"> ${t("min")}</span></div>
-      <div class="set"><div><label for="notback"><b>${t("Did not come back: alert after")}</b></label><small>${t("How long a device may stay unavailable after its integration is set up again. 0 turns this alert off.")}</small></div>
-        <span class="unit"><input class="field" id="notback" name="not_back_minutes" type="number" inputmode="decimal" min="0" max="1440" step="any" required value="${not_back_minutes}"> ${t("min")}</span></div>
-      <div class="set wide"><div><b>${t("Send alerts to")}</b><small>${t("On top of the Repairs issue. You also get a message when the device is back.")}</small></div>
-        <div class="places">${places.map((place) => `<label><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}> ${esc(t(place.name))}</label>`).join("")}
-          <button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div></div>
-      <div class="set"><div><label for="repeat"><b>${t("Repeat an alert every")}</b></label><small>${t("Until the device is back, or you ignore the issue in Repairs. 0 sends it once.")}</small></div>
-        <span class="unit"><input class="field" id="repeat" name="notify_repeat" type="number" inputmode="decimal" min="0" max="168" step="any" required value="${notify_repeat}"> ${t("h")}</span></div>
-      <label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
-        <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>
-      <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">${t("Save")}</button></div>
-    </form>
-    ${this._history()}
-    <div class="card"><div class="head"><h2>${t("Never unloaded")}</h2><span class="sub">${t("Whatever the rule says")}</span></div>
-      <div class="empty">${never_unload.map(esc).join(", ")}</div></div>`;
+    const card = (title, rows) => `<section class="card"><div class="head"><h2>${title}</h2></div>${rows}</section>`;
+    const number = (id, name, label, help, value, unit, limits) => `<div class="set"><div><label for="${id}"><b>${label}</b></label><small>${help}</small></div>
+        <span class="unit"><input class="field" id="${id}" name="${name}" type="number" ${limits} required value="${value}"> ${unit}</span></div>`;
+    const decimal = 'inputmode="decimal" step="any"';
+    return `<form class="settings">
+      ${card(t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
+        number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
+      ${card(t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`))}
+      ${card(t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
+        ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
+        <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
+        ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
+      ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
+        <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
+      ${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
+      <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
+    </form>`;
+  }
+
+  /** The settings as they are filled in now. */
+  _readSettings() {
+    const form = this._main.querySelector("form");
+    const number = (name) => form[name].valueAsNumber;
+    return {
+      boot_delay: number("boot_delay"),
+      missing_minutes: number("missing_minutes"),
+      not_back_minutes: number("not_back_minutes"),
+      notify: this._notifyChosen(),
+      notify_repeat: number("notify_repeat"),
+      suggestions: form.suggestions.checked,
+    };
+  }
+
+  /** Show the save bar while a setting differs from what is saved. */
+  _countChanges() {
+    const saved = { ...this._data, suggestions: this._data.suggestions.enabled };
+    const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
+    this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
+    const bar = this._main.querySelector(".unsaved");
+    bar.hidden = !this._unsaved;
+    bar.querySelector("[role=status]").textContent = this._unsaved ? t("Not saved yet") : "";
   }
 
   /** The part of Settings about suggestions that is not a setting. */
@@ -886,10 +938,10 @@ class OffDutyPanel extends HTMLElement {
     if (!enabled) return `<div id="history" hidden></div>`;
     const result = this._looking ? t("Looking…") : t(this._lookFailed) || (at ? tn(items.length, "Last looked {when}: {n} suggestion", "Last looked {when}: {n} suggestions", { when: this._when(at) }) : t("Looks for the first time 2 minutes after a start"));
     const busy = this._looking ? "disabled" : "";
-    return `<div class="card" id="history"><div class="head"><h2>${t("Suggestions")}</h2></div>
+    return `<div id="history">
       <div class="set"><div><b>${t("History")}</b><small role="status">${esc(result)}</small></div>
-        <button class="btn" data-do="look" ${busy}>${t("Look now")}</button></div>
-      ${ignored ? `<div class="set"><div><b>${t("Ignored")}</b><small>${tn(ignored, "{n} device left out", "{n} devices left out")}</small></div><button class="btn" data-do="unignore" ${busy}>${t("Suggest again")}</button></div>` : ""}</div>`;
+        <button class="btn" type="button" data-do="look" ${busy}>${t("Look now")}</button></div>
+      ${ignored ? `<div class="set"><div><b>${t("Ignored")}</b><small>${tn(ignored, "{n} device left out", "{n} devices left out")}</small></div><button class="btn" type="button" data-do="unignore" ${busy}>${t("Suggest again")}</button></div>` : ""}</div>`;
   }
 
   async _look(command) {
@@ -934,39 +986,46 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _confirmWake(device) {
+    const { rule, entity, second } = device.rule;
+    const off = rule === "plug_off" && !second && this._hass.states[entity]?.state === "off";
+    const warning = off ? t("{entity} is still off, so it may show as failed until that changes.", { entity: this._entityName(entity) }) : t("If it is still off, it may show as failed until its rule next changes.");
     this._open(`<h2 id="title" tabindex="-1">${t("Wake {name} now?", { name: esc(device.name) })}</h2>
-      <div class="body"><p>${device.unloaded ? t("Its integration is set up straight away. If the device is still off, it may show as failed until its rule next changes.") : t("It is no longer marked off duty. If the device is still off, it may show as failed until its rule next changes.")}</p></div>
+      <div class="body"><p>${esc(warning)}</p></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">${t("Wake now")}</button></div>`);
   }
 
   _confirmRemove(id, name) {
     this._open(`<h2 id="title" tabindex="-1">${t("Stop watching {name}?", { name: esc(name) })}</h2>
-      <div class="body"><p>${t("Its rule is deleted. Off Duty no longer unloads its integration or alerts you about it.")}</p></div>
+      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">${t("Stop watching")}</button></div>`);
   }
 
   _confirmLeave(tab) {
-    this._open(`<h2 id="title" tabindex="-1">${t("Leave without saving?")}</h2>
-      <div class="body"><p>${t("Your changes in Settings are not saved yet.")}</p></div>
-      <div class="acts"><span class="gap"></span><button class="btn danger" type="button" data-do="leave" data-tab="${tab}">${t("Discard changes")}</button>
-        <button class="btn fill" type="button" data-do="close">${t("Keep editing")}</button></div>`);
+    this._open(`<h2 id="title" tabindex="-1">${t("Save your changes?")}</h2>
+      <div class="body"><p>${tn(this._unsaved, "{n} setting changed", "{n} settings changed")}</p></div>
+      <div class="acts"><button class="btn danger" type="button" data-do="leave" data-tab="${tab}">${t("Discard")}</button><span class="gap"></span>
+        <button class="btn" type="button" data-do="close">${t("Keep editing")}</button><button class="btn fill" type="button" data-do="save-leave" data-tab="${tab}">${t("Save")}</button></div>`);
   }
 
   _tomorrow() {
     return new Date(Date.now() + 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   }
 
-  _untilFields(first) {
+  _lastDay() {
     const tomorrow = this._tomorrow();
+    return `<input class="field" type="date" name="date" min="${tomorrow}" value="${tomorrow}" aria-label="${t("Last day off duty")}">`;
+  }
+
+  _untilFields(first) {
     return `<select class="field" name="until" aria-label="${t("Off duty until")}">${first}
         <option value="clear">${t("until I wake it")}</option><option value="seen">${t("until it is seen again")}</option><option value="date">${t("until a date")}</option></select>
-      <input class="field" type="date" name="date" min="${tomorrow}" value="${tomorrow}" aria-label="${t("Last day off duty")}" hidden>`;
+      ${this._lastDay()}`;
   }
 
   _readUntil() {
-    const choice = this._dialog.querySelector("[name=until]").value;
+    const choice = this._dialog.querySelector("select[name=until], [name=until]:checked").value;
     if (choice === "seen") return { until_seen: true };
     if (choice === "date") {
       const until = this._dialog.querySelector("[name=date]").value;
@@ -978,29 +1037,39 @@ class OffDutyPanel extends HTMLElement {
 
   _bindUntil() {
     const select = this._dialog.querySelector("[name=until]");
-    select.addEventListener("change", () => {
-      this._dialog.querySelector("[name=date]").hidden = select.value !== "date";
-    });
+    const show = () => (this._dialog.querySelector("[name=date]").hidden = select.value !== "date");
+    select.addEventListener("change", show);
+    show();
   }
 
   _askSet(device) {
+    const opt = (value, label, help, more = "") => `<div class="opt"><input type="radio" name="until" id="u-${value}" value="${value}" ${value === "clear" ? "checked" : ""}>
+      <label for="u-${value}">${label}<small>${help}</small></label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     this._open(`<h2 id="title" tabindex="-1">${t("Set {name} off duty", { name: esc(device.name) })}</h2>
-      <div class="body"><p>${t("This goes on top of its rule. Choose “until it is seen again” when you don't know when it comes back: its integration then stays loaded, because that is how Off Duty sees it.")}</p>
-        <div class="more">${this._untilFields("")}</div></div>
+      <div class="body"><fieldset aria-label="${t("Off duty until")}">
+        ${opt("clear", t("Until I wake it"), t("Its rule waits until then"))}
+        ${opt("date", t("Until a date"), t("Including that day"), this._lastDay())}
+        ${opt("seen", t("Until it is seen again"), t("Its integration stays loaded, because that is how Off Duty sees it"))}</fieldset></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" data-do="set-now" data-id="${esc(device.id)}">${t("Set off duty")}</button></div>`);
-    this._bindUntil();
   }
 
   _pickDevice() {
     const watched = new Set(this._data.devices.map((d) => d.id));
     this._choices = Object.values(this._hass.devices || {})
       .filter((d) => !watched.has(d.id) && d.entry_type !== "service" && !d.disabled_by)
-      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || t("Unnamed device"), sub: [this._area(d.id), d.manufacturer, d.model].filter(Boolean).join(" · ") }))
-      .sort(byName);
+      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || t("Unnamed device"), room: this._area(d.id), sub: [d.manufacturer, d.model].filter(Boolean).join(" · ") }))
+      // By room, the devices without one last.
+      .sort((a, b) => !a.room - !b.room || a.room.localeCompare(b.room) || byName(a, b));
+    // The ones that look like they need a rule come first, with the reason.
+    const suggested = new Map(this._data.suggestions.items.map((d) => [d.id, this._evidence(d)[0]]));
+    this._choices = [
+      ...this._choices.filter((d) => suggested.has(d.id)).map((d) => ({ ...d, group: t("Suggested"), sub: suggested.get(d.id) })),
+      ...this._choices.filter((d) => !suggested.has(d.id)).map((d) => ({ ...d, group: d.room || t("No room") })),
+    ];
     this._open(`<h2 id="title" tabindex="-1">${t("Add a device")}</h2>
       <div class="body"><input class="field search" type="search" name="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="list"></div></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button></div>`);
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button></div>`, "tall");
     const search = this._dialog.querySelector(".search");
     search.addEventListener("input", () => this._listDevices(search.value));
     this._listDevices("");
@@ -1009,11 +1078,11 @@ class OffDutyPanel extends HTMLElement {
 
   _listDevices(query) {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = this._choices.filter((d) => words.every((w) => `${d.name} ${d.sub}`.toLowerCase().includes(w)));
+    const found = this._choices.filter((d) => words.every((w) => `${d.name} ${d.room} ${d.sub}`.toLowerCase().includes(w)));
     const shown = found.slice(0, 60);
     this._dialog.querySelector(".list").innerHTML =
       shown
-        .map((d) => `<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
+        .map((d, i) => `${d.group === shown[i - 1]?.group ? "" : `<h3 class="group">${esc(d.group)}</h3>`}<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
         .join("") +
       (found.length > shown.length ? `<p>${t("{n} more. Type to narrow the list.", { n: found.length - shown.length })}</p>` : "") +
       (found.length ? "" : `<p>${query ? t("No device matches.") : t("Every device is watched already.")}</p>`);
@@ -1116,7 +1185,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The sentence on top of the editor: what the rule does, and what it would do right now. */
   _say() {
-    const box = this._dialog.querySelector(".say");
+    const box = this._dialog.querySelector(".say[data-id]");
     if (!box) return;
     let text;
     let now = "";
@@ -1378,10 +1447,8 @@ class OffDutyPanel extends HTMLElement {
         else this._showTab(el.dataset.tab);
         return;
       case "leave":
-        this._opener = null;
         this._dialog.close();
-        this._showTab(el.dataset.tab);
-        this.shadowRoot.querySelector(`#tab-${el.dataset.tab}`).focus();
+        this._leave(el.dataset.tab);
         return;
       case "retry":
         this._error = "";
@@ -1439,7 +1506,16 @@ class OffDutyPanel extends HTMLElement {
         await this._look("reset");
         return;
       case "save-settings":
-        await this._saveSettings(el);
+        if (await this._saveSettings()) this.shadowRoot.querySelector("#tab-settings").focus();
+        return;
+      case "save-leave":
+        this._dialog.close();
+        if (await this._saveSettings()) this._leave(el.dataset.tab);
+        return;
+      case "discard":
+        this._unsaved = 0;
+        this._render();
+        this.shadowRoot.querySelector("#tab-settings").focus();
         return;
       case "wake-now":
         await this._run(el, () => service("wake"));
@@ -1485,7 +1561,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   async _testNotify(button) {
-    const status = this._main.querySelector("form [role=status]");
+    const status = this._main.querySelector("#tested");
     const notify = this._notifyChosen();
     if (!notify.length) {
       status.textContent = t("Choose where to send alerts first.");
@@ -1501,27 +1577,24 @@ class OffDutyPanel extends HTMLElement {
     button.disabled = false;
   }
 
-  async _saveSettings(button) {
+  /** True when the settings are saved. */
+  async _saveSettings() {
     const form = this._main.querySelector("form");
-    const status = form.querySelector("[role=status]");
-    if (!form.reportValidity()) return;
+    if (!this._unsaved || !form.reportValidity()) return false;
+    const button = form.querySelector("[data-do=save-settings]");
+    const settings = this._readSettings();
     button.disabled = true;
     try {
-      await this._hass.callWS({
-        type: "off_duty/settings",
-        boot_delay: Number(form.boot_delay.value),
-        missing_minutes: Number(form.missing_minutes.value),
-        not_back_minutes: Number(form.not_back_minutes.value),
-        notify: this._notifyChosen(),
-        notify_repeat: Number(form.notify_repeat.value),
-        suggestions: form.suggestions.checked,
-      });
-      status.textContent = t("Saved");
-      this._unsaved = false;
+      await this._hass.callWS({ type: "off_duty/settings", ...settings });
+      // The update with the new values comes a moment later, after a reload.
+      this._data = { ...this._data, ...settings, suggestions: { ...this._data.suggestions, enabled: settings.suggestions } };
+      this._countChanges();
+      this._toast(t("Saved"));
     } catch (err) {
-      status.textContent = t("Not saved: {error}", { error: t(err.message) });
+      form.querySelector(".unsaved [role=status]").textContent = t("Not saved: {error}", { error: t(err.message) });
     }
     button.disabled = false;
+    return !this._unsaved;
   }
 }
 
