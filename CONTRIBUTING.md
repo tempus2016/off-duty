@@ -18,7 +18,9 @@ Everything is in `custom_components/off_duty/`:
 - `www/off-duty-panel.js`: the panel, one web component in plain JavaScript with no build step.
   Escape everything that goes into the page with `esc()`, and use Home Assistant's theme variables
   for colours.
-- `strings.json` and `translations/en.json`: keep them the same.
+- `strings.json` and `translations/en.json`: keep them the same. The other files in `translations/`
+  hold the same keys in other languages. Notifications use the texts under `common`.
+- `www/i18n/<language>.json`: the panel's texts in other languages.
 
 ## Checks
 
@@ -42,6 +44,24 @@ python -m pytest
 
 A change to a rule, or to when Off Duty unloads or sets something up, should come with a test.
 Anything that can be a pure function should go in `rules.py`.
+
+## Texts and translations
+
+The panel's texts are written in English in `off-duty-panel.js`, and the English text is the key in
+`www/i18n/<language>.json`. There is no English file.
+
+- `t("Text with a {name}", { name })` for a text. Escape the values, not the text.
+- `tn(n, "{n} device", "{n} devices")` for a text with a number. Its key is the second one, and its
+  translation has the plural forms of the language (`one`, `few`, `many`, `other`; `other` always).
+- `N("Text")` marks a text that `t()` gets later through a variable.
+- Always pass a plain `"..."` string, on one line, so the tests can find it.
+- Write whole sentences. Do not glue pieces together: the word order differs between languages.
+- No `"`, `<`, `>` or `&` in a translation: they go into the page as they are.
+- Reasons and notes in the log stay English in Python. Each one needs its pattern in `REASONS`.
+
+When you add, change or remove a text, do the same in every language. `tests/test_translations.py`
+fails when a language misses a text or has one too many, or when placeholders differ. A new language
+needs a file in both folders and its code in `LANGUAGES` in the panel.
 
 ## Trying it in Home Assistant
 

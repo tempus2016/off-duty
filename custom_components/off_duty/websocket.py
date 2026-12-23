@@ -12,7 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from .alerts import async_notify
+from .alerts import async_notify, message_text
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_UNTIL,
@@ -292,11 +292,10 @@ def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 @websocket_api.async_response
 async def ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Send a test to the chosen targets, saved or not."""
+    title, message = await message_text(hass, "test_title"), await message_text(hass, "test")
     for target in msg[CONF_NOTIFY]:
         try:
-            await async_notify(
-                hass, target, "Off Duty test", "Alerts from Off Duty will look like this.", "off_duty_test"
-            )
+            await async_notify(hass, target, title, message, "off_duty_test")
         except Exception as err:  # noqa: BLE001 - whatever a notifier raises is the answer
             connection.send_error(msg["id"], "notify_failed", f"{target}: {err}")
             return

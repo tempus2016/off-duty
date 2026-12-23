@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty, bilerek kapattığınız cihazların Home Assistant tarafından bozuk sayılmasını önler. Ekledikten sonra cihazları ve kurallarını eklemek için kenar çubuğundan Off Duty panelini açın."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty zaten kurulu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Cihaz ekle veya değiştir",
+          "remove_device": "Cihazları izlemeyi bırak",
+          "defaults": "Varsayılanlar"
+        }
+      },
+      "add_device": {
+        "title": "Cihaz ekle veya değiştir",
+        "description": "Cihazı ve ne zaman bilerek kapalı olduğunu seçin. Zaten izlenen bir cihazı seçmek kuralını değiştirir.",
+        "data": {
+          "device": "Cihaz",
+          "rule": "Dinlenmede olduğu zaman"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Bu kuralın ayarları. Varsayılanı kullanmak için başlatma gecikmesini boş bırakın.",
+        "data": {
+          "entity": "Priz veya varlık",
+          "watts": "Şunun altında",
+          "minutes": "Süre",
+          "start": "Başlangıç (AA-GG)",
+          "end": "Bitiş (AA-GG)",
+          "boot_delay": "Başlatma gecikmesi",
+          "state": "Durumu",
+          "turn_on": "Kapalıysa",
+          "start_time": "Başlangıç",
+          "end_time": "Bitiş",
+          "days": "Günler"
+        },
+        "data_description": {
+          "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
+          "start": "Her yıl bu günden itibaren, örneğin 11-01.",
+          "end": "Bu gün dahil, örneğin 03-31. Dönem yılbaşını aşabilir.",
+          "boot_delay": "Cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
+          "state": "Dinlenmede anlamına gelen durum, örneğin off veya not_home.",
+          "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
+          "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
+          "days": "Dönemin başladığı günler."
+        }
+      },
+      "remove_device": {
+        "title": "Cihazları izlemeyi bırak",
+        "description": "Off Duty tarafından bu cihazlar için kaldırılan tüm entegrasyonlar yeniden kurulur.",
+        "data": {
+          "devices": "Cihazlar"
+        }
+      },
+      "defaults": {
+        "title": "Varsayılanlar",
+        "data": {
+          "boot_delay": "Başlatma gecikmesi",
+          "missing_minutes": "Açık kalmalı: uyarı süresi",
+          "suggestions": "Cihaz öner",
+          "not_back_minutes": "Geri gelmedi: uyarı süresi",
+          "notify": "Uyarıların gönderileceği yer",
+          "notify_repeat": "Uyarıyı yineleme aralığı"
+        },
+        "data_description": {
+          "boot_delay": "Bir cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
+          "missing_minutes": "Off Duty, Onarımlar altında bildirmeden önce açık kalması gereken bir cihazın ne kadar kullanım dışı veya kapalı kalabileceği.",
+          "suggestions": "Günde bir kez, geçmişte bir kurala ihtiyacı var gibi görünen cihazları arar.",
+          "not_back_minutes": "Dönmesi gereken zamandan sonra bir cihazın ne kadar kullanım dışı kalabileceği. 0 bu uyarıyı kapatır.",
+          "notify": "Onarımlar altındaki bildirime ek olarak bu uyarıları alan telefonlar ve diğer alıcılar.",
+          "notify_repeat": "0 her uyarıyı bir kez gönderir."
+        }
+      }
+    },
+    "error": {
+      "month_day": "AA-GG biçimini kullanın, örneğin 03-31.",
+      "own_entity": "Bu, Off Duty tarafından kaldırılacak entegrasyona ait; cihaz bu yüzden hiç geri gelemezdi. Cihaza güç veren prizi seçin.",
+      "off_duty_entity": "Bu, Off Duty uygulamasının kendi varlığı; kural kendi kendini bekleyebilirdi.",
+      "state": "unavailable veya unknown dışında bir durum girin.",
+      "no_days": "En az bir gün seçin."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Prizi kapalı",
+        "plug_power": "Prizi belirli bir watt değerinden az güç çekiyor",
+        "times": "Günün iki saati arasında",
+        "dates": "Her yıl iki tarih arasında",
+        "sun_down": "Güneş batmışken",
+        "entity": "Başka bir varlık belirli bir duruma sahipken",
+        "switch": "Off Duty tarafından oluşturulan bir anahtar açıkken",
+        "manual": "Elle (off_duty.set eylemi)",
+        "must_stay_on": "Açık kalmalı: kaybolduğunda uyar"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Yalnızca bildir",
+        "after_outage": "Kesintiden önce açıksa aç",
+        "always": "Her zaman aç"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Pazartesi",
+        "tue": "Salı",
+        "wed": "Çarşamba",
+        "thu": "Perşembe",
+        "fri": "Cuma",
+        "sat": "Cumartesi",
+        "sun": "Pazar"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} kayıp"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Dinlenmedeki cihazlar"
+      },
+      "devices_missing": {
+        "name": "Kayıp cihazlar"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} kayıp",
+      "description": "{name} açık kalmalı ama {minutes} dakikadan uzun süredir kullanım dışı. Gücünü ve bağlantısını kontrol edin. Cihaz geri geldiğinde bu bildirim kendiliğinden kalkar."
+    },
+    "switched_off": {
+      "title": "{name} kapalı",
+      "description": "{name} açık kalmalı ama anahtarı {minutes} dakikadan uzun süredir kapalı. Açıldığında bu bildirim kendiliğinden kalkar."
+    },
+    "not_back": {
+      "title": "{name} geri gelmedi",
+      "description": "{name} yeniden görevde ama entegrasyonu kurulduktan {minutes} dakika sonra hâlâ kullanım dışı. Gücünü ve bağlantısını kontrol edin. Cihaz geri geldiğinde bu bildirim kendiliğinden kalkar."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty kurulu değil."
+    },
+    "not_watched": {
+      "message": "Off Duty şu cihazları izlemiyor: {devices}. Önce onları Off Duty paneline ekleyin."
+    },
+    "until_or_seen": {
+      "message": "until veya until_seen kullanın, ikisini birden değil."
+    },
+    "no_recorder": {
+      "message": "Bakılacak geçmiş yok: kaydedici çalışmıyor."
+    },
+    "history_failed": {
+      "message": "Geçmiş okunamadı. Nedeni Home Assistant günlüğünde yazıyor."
+    },
+    "no_holiday_devices": {
+      "message": "Tatil için izlenen en az bir cihaz seçin. Açık kalması gereken cihazlar seçilemez."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Dinlenmeye al",
+      "description": "Cihazları kurallarına ek olarak elle dinlenmeye alır.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Dinlenmeye alınacak izlenen cihazlar."
+        },
+        "until": {
+          "name": "Son gün",
+          "description": "Bu gün dahil dinlenmede. İptal edilene kadar sürmesi için boş bırakın."
+        },
+        "until_seen": {
+          "name": "Yeniden görülene kadar",
+          "description": "Cihaz yeniden bildirimde bulunana kadar dinlenmede. Görülebilmesi için entegrasyonu çalışmaya devam eder."
+        }
+      }
+    },
+    "clear": {
+      "name": "Dinlenmeyi iptal et",
+      "description": "Elle dinlenmeyi ve uyandırmayı kaldırır; böylece yeniden cihazın kuralı karar verir.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "İptal edilecek izlenen cihazlar."
+        }
+      }
+    },
+    "wake": {
+      "name": "Uyandır",
+      "description": "Cihazları hemen yeniden göreve alır ve entegrasyonlarını başlatma gecikmesi olmadan kurar. Cihazın kuralı bir daha değişene kadar geçerlidir.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Uyandırılacak izlenen cihazlar."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Tatil modunu başlat",
+      "description": "Siz yokken birkaç cihazı dinlenmeye alır.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Dinlenmeye alınacak izlenen cihazlar. Son seçilenleri kullanmak için boş bırakın."
+        },
+        "until": {
+          "name": "Uzakta olduğunuz son gün",
+          "description": "Bu gün dahil dinlenmede. Tatil bitirilene kadar sürmesi için boş bırakın."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Tatil modunu bitir",
+      "description": "Tatil nedeniyle dinlenmede olan cihazlar için yeniden kuralların karar vermesini sağlar."
+    }
+  },
+  "common": {
+    "missing_title": "{name} kayıp",
+    "missing": "Açık kalmalı ama {lasted} süredir kullanım dışı.",
+    "switched_off_title": "{name} kapalı",
+    "switched_off": "Açık kalmalı ama {lasted} süredir kapalı.",
+    "switched_off_tried": "Açık kalmalı ama {lasted} süredir kapalı. Off Duty açmayı denedi ama açık kalmadı.",
+    "not_back_title": "{name} geri gelmedi",
+    "not_back": "{lasted} önce yeniden açılmış olmalıydı ama hâlâ kullanım dışı.",
+    "back_title": "{name} yeniden çevrimiçi",
+    "back": "Yeniden kullanılabilir.",
+    "on_again_title": "{name} yeniden açık",
+    "on_again": "Yeniden açıldı.",
+    "turned_on": "Kapatılmıştı, bu yüzden Off Duty açtı.",
+    "turned_on_after_outage": "Kullanım dışı kaldıktan sonra kapalıydı, bu yüzden Off Duty açtı.",
+    "minutes": "{count} dakika",
+    "hours": "{count} saat",
+    "test_title": "Off Duty denemesi",
+    "test": "Off Duty uyarıları böyle görünecek."
+  }
+}

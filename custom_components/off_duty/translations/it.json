@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty evita che Home Assistant consideri guasti i dispositivi che hai spento di proposito. Dopo averlo aggiunto, apri Off Duty nella barra laterale per aggiungere i dispositivi e le loro regole."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Aggiungi o cambia un dispositivo",
+          "remove_device": "Smetti di sorvegliare dispositivi",
+          "defaults": "Valori predefiniti"
+        }
+      },
+      "add_device": {
+        "title": "Aggiungi o cambia un dispositivo",
+        "description": "Scegli il dispositivo e quando è spento di proposito. Se scegli un dispositivo già sorvegliato, la sua regola viene sostituita.",
+        "data": {
+          "device": "Dispositivo",
+          "rule": "A riposo quando"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Impostazioni di questa regola. Lascia vuota l’attesa di avvio per usare il valore predefinito.",
+        "data": {
+          "entity": "Presa o entità",
+          "watts": "Sotto",
+          "minutes": "Per",
+          "start": "Da (MM-GG)",
+          "end": "A (MM-GG)",
+          "boot_delay": "Attesa di avvio",
+          "state": "È",
+          "turn_on": "Se è spento",
+          "start_time": "Da",
+          "end_time": "A",
+          "days": "Di"
+        },
+        "data_description": {
+          "entity": "La presa o l’interruttore che alimenta il dispositivo. Per la regola di potenza, il suo sensore di potenza. Per la regola dell’entità, qualsiasi entità. Per «Deve restare acceso», l’interruttore che deve restare acceso, se c’è.",
+          "start": "Ogni anno da questo giorno, per esempio 11-01.",
+          "end": "Fino a questo giorno compreso, per esempio 03-31. Un periodo può passare per il capodanno.",
+          "boot_delay": "Quanto aspettare, da quando il dispositivo dovrebbe essere tornato, prima di configurare la sua integrazione.",
+          "state": "Lo stato che significa a riposo, per esempio off o not_home.",
+          "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
+          "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
+          "days": "I giorni in cui inizia il periodo."
+        }
+      },
+      "remove_device": {
+        "title": "Smetti di sorvegliare dispositivi",
+        "description": "Ogni integrazione che Off Duty ha scaricato per questi dispositivi viene configurata di nuovo.",
+        "data": {
+          "devices": "Dispositivi"
+        }
+      },
+      "defaults": {
+        "title": "Valori predefiniti",
+        "data": {
+          "boot_delay": "Attesa di avvio",
+          "missing_minutes": "Deve restare acceso: avvisa dopo",
+          "suggestions": "Suggerisci dispositivi",
+          "not_back_minutes": "Non è tornato: avvisa dopo",
+          "notify": "Invia gli avvisi a",
+          "notify_repeat": "Ripeti un avviso ogni"
+        },
+        "data_description": {
+          "boot_delay": "Quanto aspettare, da quando un dispositivo dovrebbe essere tornato, prima di configurare la sua integrazione.",
+          "missing_minutes": "Per quanto un dispositivo che deve restare acceso può essere non disponibile o spento prima che Off Duty lo segnali in Riparazioni.",
+          "suggestions": "Una volta al giorno, cerca nella cronologia i dispositivi che sembrano aver bisogno di una regola.",
+          "not_back_minutes": "Per quanto un dispositivo può restare non disponibile dopo il ritorno previsto. 0 disattiva questo avviso.",
+          "notify": "Telefoni e altri destinatari che ricevono questi avvisi, oltre alla segnalazione in Riparazioni.",
+          "notify_repeat": "0 invia ogni avviso una volta sola."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Usa la forma MM-GG, per esempio 03-31.",
+      "own_entity": "Appartiene all’integrazione che Off Duty scaricherebbe, quindi il dispositivo non potrebbe mai tornare. Scegli la presa che alimenta il dispositivo.",
+      "off_duty_entity": "Questa entità è di Off Duty stesso, quindi la regola potrebbe finire per aspettare sé stessa.",
+      "state": "Inserisci uno stato diverso da unavailable o unknown.",
+      "no_days": "Scegli almeno un giorno."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "La sua presa è spenta",
+        "plug_power": "La sua presa assorbe meno di un certo numero di watt",
+        "times": "Tra due orari del giorno",
+        "dates": "Tra due date, ogni anno",
+        "sun_down": "Mentre il sole è tramontato",
+        "entity": "Quando un’altra entità ha un certo stato",
+        "switch": "Quando un interruttore creato da Off Duty è acceso",
+        "manual": "A mano (l’azione off_duty.set)",
+        "must_stay_on": "Deve restare acceso: avvisa quando manca"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Avvisami soltanto",
+        "after_outage": "Riaccendilo se era acceso prima di un’interruzione",
+        "always": "Riaccendilo sempre"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Lunedì",
+        "tue": "Martedì",
+        "wed": "Mercoledì",
+        "thu": "Giovedì",
+        "fri": "Venerdì",
+        "sat": "Sabato",
+        "sun": "Domenica"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} mancante"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Dispositivi a riposo"
+      },
+      "devices_missing": {
+        "name": "Dispositivi mancanti"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} manca",
+      "description": "{name} deve restare acceso, ma non è disponibile da più di {minutes} minuti. Controlla alimentazione e connessione. La segnalazione scompare da sola quando torna."
+    },
+    "switched_off": {
+      "title": "{name} è spento",
+      "description": "{name} deve restare acceso, ma il suo interruttore è spento da più di {minutes} minuti. La segnalazione scompare da sola quando viene acceso."
+    },
+    "not_back": {
+      "title": "{name} non è tornato",
+      "description": "{name} è di nuovo in servizio, ma non è ancora disponibile {minutes} minuti dopo la configurazione della sua integrazione. Controlla alimentazione e connessione. La segnalazione scompare da sola quando torna."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty non è configurato."
+    },
+    "not_watched": {
+      "message": "Off Duty non sorveglia questi dispositivi: {devices}. Aggiungili prima nel pannello Off Duty."
+    },
+    "until_or_seen": {
+      "message": "Usa until oppure until_seen, non entrambi."
+    },
+    "no_recorder": {
+      "message": "Non c’è una cronologia da esaminare: il registratore non è in funzione."
+    },
+    "history_failed": {
+      "message": "Impossibile leggere la cronologia. Il registro di Home Assistant spiega perché."
+    },
+    "no_holiday_devices": {
+      "message": "Scegli almeno un dispositivo sorvegliato per la vacanza. Quelli che devono restare accesi non si possono scegliere."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Metti a riposo",
+      "description": "Mette a riposo dei dispositivi a mano, oltre alla loro regola.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati da mettere a riposo."
+        },
+        "until": {
+          "name": "Fino al",
+          "description": "A riposo fino a questo giorno compreso. Lascia vuoto per mantenerlo finché non viene annullato."
+        },
+        "until_seen": {
+          "name": "Finché non viene rivisto",
+          "description": "A riposo finché il dispositivo non si fa vivo. La sua integrazione resta in funzione, così può essere visto."
+        }
+      }
+    },
+    "clear": {
+      "name": "Annulla il riposo",
+      "description": "Annulla un riposo impostato a mano e un risveglio, così torna a decidere la regola del dispositivo.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati per cui annullarlo."
+        }
+      }
+    },
+    "wake": {
+      "name": "Sveglia",
+      "description": "Rimette subito in servizio i dispositivi e configura la loro integrazione senza l’attesa di avvio. Vale fino al prossimo cambio della regola del dispositivo.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati da svegliare."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Avvia la modalità vacanza",
+      "description": "Mette a riposo più dispositivi mentre sei via.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati da mettere a riposo. Lascia vuoto per usare quelli scelti l’ultima volta."
+        },
+        "until": {
+          "name": "Ultimo giorno di assenza",
+          "description": "A riposo fino a questo giorno compreso. Lascia vuoto per mantenerlo fino alla fine della vacanza."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Termina la modalità vacanza",
+      "description": "Lascia di nuovo decidere le regole per i dispositivi a riposo per la vacanza."
+    }
+  },
+  "common": {
+    "missing_title": "{name} manca",
+    "missing": "Deve restare acceso, ma non è disponibile da {lasted}.",
+    "switched_off_title": "{name} è spento",
+    "switched_off": "Deve restare acceso, ma è spento da {lasted}.",
+    "switched_off_tried": "Deve restare acceso, ma è spento da {lasted}. Off Duty ha provato ad accenderlo, ma non è rimasto acceso.",
+    "not_back_title": "{name} non è tornato",
+    "not_back": "Avrebbe dovuto riaccendersi {lasted} fa, ma non è ancora disponibile.",
+    "back_title": "{name} è di nuovo online",
+    "back": "È di nuovo disponibile.",
+    "on_again_title": "{name} è di nuovo acceso",
+    "on_again": "È stato riacceso.",
+    "turned_on": "Era stato spento, quindi Off Duty lo ha acceso.",
+    "turned_on_after_outage": "Era spento dopo essere stato non disponibile, quindi Off Duty lo ha acceso.",
+    "minutes": "{count} min",
+    "hours": "{count} ore",
+    "test_title": "Prova di Off Duty",
+    "test": "Gli avvisi di Off Duty avranno questo aspetto."
+  }
+}

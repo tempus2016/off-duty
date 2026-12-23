@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty voorkomt dat Home Assistant apparaten die je bewust hebt uitgezet als defect behandelt. Open na het toevoegen Off Duty in de zijbalk om apparaten en hun regels toe te voegen."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Apparaat toevoegen of wijzigen",
+          "remove_device": "Apparaten niet meer bewaken",
+          "defaults": "Standaardwaarden"
+        }
+      },
+      "add_device": {
+        "title": "Apparaat toevoegen of wijzigen",
+        "description": "Kies het apparaat en wanneer het bewust uit is. Kies je een apparaat dat al wordt bewaakt, dan wordt de regel vervangen.",
+        "data": {
+          "device": "Apparaat",
+          "rule": "In rust als"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Instellingen voor deze regel. Laat de opstartvertraging leeg om de standaardwaarde te gebruiken.",
+        "data": {
+          "entity": "Stekker of entiteit",
+          "watts": "Onder",
+          "minutes": "Gedurende",
+          "start": "Van (MM-DD)",
+          "end": "Tot en met (MM-DD)",
+          "boot_delay": "Opstartvertraging",
+          "state": "Is",
+          "turn_on": "Als het uit is",
+          "start_time": "Van",
+          "end_time": "Tot",
+          "days": "Op"
+        },
+        "data_description": {
+          "entity": "De stekker of schakelaar die het apparaat van stroom voorziet. Voor de vermogensregel de vermogenssensor. Voor de entiteitsregel een willekeurige entiteit. Voor ‘Moet aan blijven’ de schakelaar die aan moet blijven, als die er is.",
+          "start": "Elk jaar vanaf deze dag, bijvoorbeeld 11-01.",
+          "end": "Tot en met deze dag, bijvoorbeeld 03-31. Een periode kan over de jaarwisseling heen lopen.",
+          "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat het apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
+          "state": "De status die in rust betekent, bijvoorbeeld off of not_home.",
+          "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
+          "end_time": "Een tijd vóór het begin valt op de volgende dag.",
+          "days": "De dagen waarop de periode begint."
+        }
+      },
+      "remove_device": {
+        "title": "Apparaten niet meer bewaken",
+        "description": "Elke integratie die Off Duty voor deze apparaten heeft ontladen, wordt weer ingesteld.",
+        "data": {
+          "devices": "Apparaten"
+        }
+      },
+      "defaults": {
+        "title": "Standaardwaarden",
+        "data": {
+          "boot_delay": "Opstartvertraging",
+          "missing_minutes": "Moet aan blijven: melding na",
+          "suggestions": "Apparaten voorstellen",
+          "not_back_minutes": "Niet teruggekomen: melding na",
+          "notify": "Meldingen sturen naar",
+          "notify_repeat": "Melding herhalen elke"
+        },
+        "data_description": {
+          "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat een apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
+          "missing_minutes": "Hoelang een apparaat dat aan moet blijven niet beschikbaar of uitgeschakeld mag zijn voordat Off Duty het onder Reparaties meldt.",
+          "suggestions": "Eén keer per dag in de geschiedenis zoeken naar apparaten die een regel nodig lijken te hebben.",
+          "not_back_minutes": "Hoelang een apparaat niet beschikbaar mag blijven nadat het terug had moeten zijn. 0 zet deze melding uit.",
+          "notify": "Telefoons en andere ontvangers die deze meldingen krijgen, naast de melding onder Reparaties.",
+          "notify_repeat": "0 stuurt elke melding één keer."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Gebruik de vorm MM-DD, bijvoorbeeld 03-31.",
+      "own_entity": "Dit hoort bij de integratie die Off Duty zou ontladen. Het apparaat zou dan nooit terug kunnen komen. Kies de stekker die het apparaat van stroom voorziet.",
+      "off_duty_entity": "Dit is een entiteit van Off Duty zelf. De regel zou dan op zichzelf kunnen wachten.",
+      "state": "Vul een andere status in dan unavailable of unknown.",
+      "no_days": "Kies minstens één dag."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "De stekker is uit",
+        "plug_power": "De stekker verbruikt minder dan een aantal watt",
+        "times": "Tussen twee tijden op de dag",
+        "dates": "Tussen twee datums, elk jaar",
+        "sun_down": "Zolang de zon onder is",
+        "entity": "Als een andere entiteit een bepaalde status heeft",
+        "switch": "Als een schakelaar die Off Duty maakt aan staat",
+        "manual": "Handmatig (de actie off_duty.set)",
+        "must_stay_on": "Moet aan blijven: melding als het ontbreekt"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Alleen melden",
+        "after_outage": "Aanzetten als het vóór een storing aan was",
+        "always": "Altijd aanzetten"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Maandag",
+        "tue": "Dinsdag",
+        "wed": "Woensdag",
+        "thu": "Donderdag",
+        "fri": "Vrijdag",
+        "sat": "Zaterdag",
+        "sun": "Zondag"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} ontbreekt"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Apparaten in rust"
+      },
+      "devices_missing": {
+        "name": "Ontbrekende apparaten"
+      }
+    },
+    "switch": {
+      "off_duty_switch": {
+        "name": "{device}"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} ontbreekt",
+      "description": "{name} moet aan blijven, maar is al meer dan {minutes} minuten niet beschikbaar. Controleer de voeding en de verbinding. Deze melding verdwijnt vanzelf als het apparaat terugkomt."
+    },
+    "switched_off": {
+      "title": "{name} is uitgeschakeld",
+      "description": "{name} moet aan blijven, maar de schakelaar staat al meer dan {minutes} minuten uit. Deze melding verdwijnt vanzelf als hij wordt aangezet."
+    },
+    "not_back": {
+      "title": "{name} is niet teruggekomen",
+      "description": "{name} is weer in dienst, maar {minutes} minuten na het instellen van de integratie nog niet beschikbaar. Controleer de voeding en de verbinding. Deze melding verdwijnt vanzelf als het apparaat terugkomt."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty is niet ingesteld."
+    },
+    "not_watched": {
+      "message": "Off Duty bewaakt deze apparaten niet: {devices}. Voeg ze eerst toe in het Off Duty-paneel."
+    },
+    "until_or_seen": {
+      "message": "Gebruik until of until_seen, niet allebei."
+    },
+    "no_recorder": {
+      "message": "Er is geen geschiedenis om te bekijken: de recorder draait niet."
+    },
+    "history_failed": {
+      "message": "De geschiedenis kon niet worden gelezen. In het logboek van Home Assistant staat waarom."
+    },
+    "no_holiday_devices": {
+      "message": "Kies minstens één bewaakt apparaat voor de vakantie. Apparaten die aan moeten blijven, kun je niet kiezen."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "In rust zetten",
+      "description": "Zet apparaten handmatig in rust, boven op hun regel.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten die in rust worden gezet."
+        },
+        "until": {
+          "name": "Tot en met",
+          "description": "In rust tot en met deze dag. Laat leeg om het te laten gelden tot het wordt opgeheven."
+        },
+        "until_seen": {
+          "name": "Tot het weer wordt gezien",
+          "description": "In rust tot het apparaat weer iets van zich laat horen. De integratie blijft draaien, zodat het kan worden gezien."
+        }
+      }
+    },
+    "clear": {
+      "name": "Rust opheffen",
+      "description": "Heft handmatige rust en een wekactie op, zodat de regel van het apparaat weer beslist.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten waarvoor het wordt opgeheven."
+        }
+      }
+    },
+    "wake": {
+      "name": "Wekken",
+      "description": "Zet apparaten nu weer in dienst en stelt hun integratie in zonder opstartvertraging. Geldt tot de regel van het apparaat weer verandert.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten die worden gewekt."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Vakantiemodus starten",
+      "description": "Zet meerdere apparaten in rust zolang je weg bent.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten die in rust worden gezet. Laat leeg om de laatst gekozen apparaten te gebruiken."
+        },
+        "until": {
+          "name": "Laatste dag weg",
+          "description": "In rust tot en met deze dag. Laat leeg om het te laten gelden tot de vakantie wordt beëindigd."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Vakantiemodus beëindigen",
+      "description": "Laat de regels weer beslissen voor de apparaten die vanwege de vakantie in rust zijn."
+    }
+  },
+  "common": {
+    "missing_title": "{name} ontbreekt",
+    "missing": "Het moet aan blijven, maar is al {lasted} niet beschikbaar.",
+    "switched_off_title": "{name} is uitgeschakeld",
+    "switched_off": "Het moet aan blijven, maar staat al {lasted} uit.",
+    "switched_off_tried": "Het moet aan blijven, maar staat al {lasted} uit. Off Duty heeft geprobeerd het aan te zetten, maar het bleef niet aan.",
+    "not_back_title": "{name} is niet teruggekomen",
+    "not_back": "Het had {lasted} geleden weer aan moeten zijn, maar is nog niet beschikbaar.",
+    "back_title": "{name} is weer online",
+    "back": "Het is weer beschikbaar.",
+    "on_again_title": "{name} staat weer aan",
+    "on_again": "Het is weer aangezet.",
+    "turned_on": "Het was uitgeschakeld, dus Off Duty heeft het aangezet.",
+    "turned_on_after_outage": "Het stond uit nadat het niet beschikbaar was geweest, dus Off Duty heeft het aangezet.",
+    "minutes": "{count} min",
+    "hours": "{count} uur",
+    "test_title": "Off Duty-test",
+    "test": "Zo zien meldingen van Off Duty eruit."
+  }
+}

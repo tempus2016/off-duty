@@ -444,7 +444,7 @@ class OffDutyManager:
             if by_us:
                 why = "It was off after it had been unavailable" if state.was_on else "It was switched off"
                 self.log_action(state, "turned_on", why)
-                self.alerts.turned_on(state, why)
+                self.alerts.turned_on(state)
             if state.switched_off:
                 self._end_switched_off(state, back=not by_us)
             if state.off_since and state.unavailable_since and not state.missing:

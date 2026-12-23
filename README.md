@@ -167,6 +167,18 @@ off in the panel's settings.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday` and
   `off_duty.end_holiday`.
 
+## Languages
+
+The panel, the settings, the Repairs issues and the notifications are in English, Brazilian
+Portuguese, Dutch, French, German, Italian, Polish, Russian, Simplified Chinese, Spanish and Turkish.
+The panel uses the language of your profile; notifications use the language of Home Assistant.
+Reasons in attributes and events stay in English, so automations can rely on them.
+
+Home Assistant names new entities in its own language, so an entity id such as
+`binary_sensor.off_duty_freezer_missing` can end differently on yours. Existing ids do not change.
+
+The translations have not been checked by native speakers yet. Corrections are welcome.
+
 ## With Shepherd
 
 [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee,

@@ -3,7 +3,37 @@
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/*
+ * Texts are written here in English. i18n/<language>.json has the translation of each one, under the
+ * English text; a text that is not in it stays English.
+ */
+const LANGUAGES = ["de", "es", "fr", "it", "nl", "pl", "pt-BR", "ru", "tr", "zh-Hans"];
+let texts = Object.create(null);
+let plurals = new Intl.PluralRules("en");
+
+const fill = (text, values) => String(text ?? "").replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
+
+/** A text in the user's language, with its {placeholders} filled in. */
+const t = (text, values = {}) => fill(texts[text] ?? text, values);
+
+/** The same for a text with a number in it. The translation is under the English text for many. */
+const tn = (n, one, many, values = {}) => {
+  const forms = texts[many];
+  return fill(forms ? (forms[plurals.select(n)] ?? forms.other) : n === 1 ? one : many, { n, ...values });
+};
+
+/** Marks a text that t() translates later on. */
+const N = (text) => text;
+
+/** For the second half of a sentence. */
+const lower = (text) => text.charAt(0).toLocaleLowerCase(plurals.resolvedOptions().locale) + text.slice(1);
+
+/** The translation to use for a language: the same one, or another variant of it. */
+const translationFor = (language) => {
+  if (/^zh-(hant|tw|hk|mo)/i.test(language)) return undefined;
+  const base = (code) => code.split("-")[0];
+  return LANGUAGES.find((code) => code === language) || LANGUAGES.find((code) => base(code) === base(language));
+};
 
 /** A mistake in a form, and the field to put right. */
 const mistake = (message, field) => Object.assign(new Error(message), { field });
@@ -13,39 +43,101 @@ const byName = (a, b) => a.name.localeCompare(b.name);
 // Suggestions shown before "Show all".
 const FEW = 5;
 
-const TABS = { overview: "Overview", log: "Log", settings: "Settings" };
+const TABS = { overview: N("Overview"), log: N("Log"), settings: N("Settings") };
 
 // What a rule can look at. The second condition offers the same.
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
 const CONDITIONS = {
-  plug_off: "Its plug is off",
-  plug_power: "Its plug draws less than",
-  times: "Between two times of day",
-  dates: "Between two dates, every year",
-  sun_down: "While the sun is down",
-  entity: "When another entity is in a certain state",
+  plug_off: N("Its plug is off"),
+  plug_power: N("Its plug draws less than"),
+  times: N("Between two times of day"),
+  dates: N("Between two dates, every year"),
+  sun_down: N("While the sun is down"),
+  entity: N("When another entity is in a certain state"),
 };
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 const ACTIONS = {
-  off_duty: "Off duty",
-  on_duty: "Back on duty",
-  unloaded: "Unloaded",
-  unload_failed: "Unload failed",
-  set_up: "Set up again",
-  set_up_failed: "Set-up failed",
-  missing: "Missing",
-  found: "Back online",
-  not_back: "Did not come back",
-  switched_off: "Switched off",
-  turned_on: "Turned on",
-  turn_on_failed: "Turning on failed",
-  alert_ended: "Alert ended",
-  notify_failed: "Alert not sent",
-  override_ended: "Set by hand ended",
-  seen_again: "Seen again",
+  off_duty: N("Off duty"),
+  on_duty: N("Back on duty"),
+  unloaded: N("Unloaded"),
+  unload_failed: N("Unload failed"),
+  set_up: N("Set up again"),
+  set_up_failed: N("Set-up failed"),
+  missing: N("Missing"),
+  found: N("Back online"),
+  not_back: N("Did not come back"),
+  switched_off: N("Switched off"),
+  turned_on: N("Turned on"),
+  turn_on_failed: N("Turning on failed"),
+  alert_ended: N("Alert ended"),
+  notify_failed: N("Alert not sent"),
+  override_ended: N("Set by hand ended"),
+  seen_again: N("Seen again"),
 };
+
+// The reasons and notes Off Duty writes, which stay English in the log. Two can be joined with "and".
+const REASONS = [
+  N("Its plug is off ({entity})"),
+  N("Its plug draws under {watts} W for {minutes} min ({entity})"),
+  N("Between {start} and {end}"),
+  N("The sun is down"),
+  N("Its Off Duty switch is on"),
+  N("{entity} is {state}"),
+  N("Set by hand"),
+  N("Set by hand until {date}"),
+  N("Set by hand until it is seen again"),
+  N("Set by hand until seen again"),
+  N("On holiday"),
+  N("On holiday until {date}"),
+  N("Woken by hand"),
+  N("Rule no longer applies"),
+  N("Back online"),
+  N("Back on duty"),
+  N("Off duty again"),
+  N("No longer watched"),
+  N("Off Duty was turned off"),
+  N("All its devices are off duty"),
+  N("Unavailable for {minutes} min"),
+  N("Off for {minutes} min ({entity})"),
+  N("Still unavailable {minutes} min after it should be back"),
+  N("It was off after it had been unavailable"),
+  N("It was switched off"),
+  N("Integration unloaded"),
+  N("Setting up again at {time}"),
+  N("Device not found"),
+  N("Integration not found"),
+  N("Off Duty's own device: marked only"),
+  N("{domain} is never unloaded: marked only"),
+  N("Shares its integration with other devices: marked only"),
+  N("Kept loaded so it can be seen again: marked only"),
+];
+const VALUES = {
+  entity: "[a-z_]+\\.[a-z0-9_]+",
+  state: ".+",
+  start: "\\d\\d[-:]\\d\\d",
+  end: "\\d\\d[-:]\\d\\d",
+  date: "\\d{4}-\\d\\d-\\d\\d",
+  time: "[\\d:]+",
+  watts: "[\\d.e+-]+",
+  minutes: "[\\d.e+-]+",
+  domain: "\\w+",
+};
+const REASON_PATTERNS = REASONS.map((text) => {
+  const pattern = text.replace(/[().]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
+  return [text, new RegExp(`^${pattern}$`, "i")];
+});
+
+// Other texts from the server that the panel shows.
+[
+  N("Off Duty is not loaded"),
+  N("Home Assistant's own notifications"),
+  N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
+  N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
+  N("There is no history to look at: the recorder is not running."),
+  N("The history could not be read. The Home Assistant log says why."),
+];
 
 // The first of these a device has an entity for gives it its icon.
 const ICONS = [
@@ -127,6 +219,7 @@ td:nth-child(3) { overflow-wrap: normal; }
 .holiday b { display: block; font-weight: 500; }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .body .set { padding: 12px 0; }
+@media (max-width: 360px) { .body .set { grid-template-columns: minmax(0, 1fr); } }
 .places { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
 .places label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; overflow-wrap: anywhere; }
 .places input { flex: none; }
@@ -207,6 +300,8 @@ class OffDutyPanel extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     this.style.colorScheme = hass.themes?.darkMode ? "dark" : "light"; // for the browser's own fields
+    const language = this._locale();
+    if (language !== this._language) this._loadTexts(language);
     if (first && this.isConnected) this._start();
   }
 
@@ -224,6 +319,34 @@ class OffDutyPanel extends HTMLElement {
     clearInterval(this._timer);
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
+  }
+
+  /** The user's language, which is also how dates and times are written. */
+  _locale() {
+    return this._hass.locale?.language || "en";
+  }
+
+  /** Nothing is drawn before this is done, so nobody sees English first. */
+  async _loadTexts(language) {
+    this._language = language;
+    const name = translationFor(language);
+    let found = {};
+    if (name) {
+      try {
+        // With the version of this script, so that an update brings new texts too.
+        const answer = await fetch(new URL(`i18n/${name}.json${new URL(import.meta.url).search}`, import.meta.url));
+        if (answer.ok) found = await answer.json();
+      } catch {
+        // English is better than nothing.
+      }
+      if (language !== this._language) return;
+    }
+    texts = Object.assign(Object.create(null), found);
+    plurals = new Intl.PluralRules(name || "en");
+    this._translated = true;
+    if (!this._ready) return;
+    this._renderHeader();
+    this._render();
   }
 
   _start() {
@@ -252,7 +375,7 @@ class OffDutyPanel extends HTMLElement {
     this._unsub = this._hass.connection.subscribeMessage((data) => this._received(data), { type: "off_duty/subscribe" });
     this._unsub.catch((err) => {
       this._unsub = null;
-      this._error = err.message || "Off Duty did not answer.";
+      this._error = err.message || N("Off Duty did not answer.");
       this._render();
     });
     this._timer = setInterval(() => this._tick(), 1000);
@@ -316,7 +439,7 @@ class OffDutyPanel extends HTMLElement {
     const hour12 = { 12: true, 24: false }[locale.time_format];
     const timeZone = locale.time_zone === "server" ? this._hass.config.time_zone : undefined;
     const usesTime = options.hour ? { hour12 } : {};
-    return new Intl.DateTimeFormat(locale.language || "en", { ...options, ...usesTime, timeZone });
+    return new Intl.DateTimeFormat(this._locale(), { ...options, ...usesTime, timeZone });
   }
 
   /** "08:12" today, "21 Dec, 08:12" before that, with the year when it is another one. */
@@ -334,8 +457,8 @@ class OffDutyPanel extends HTMLElement {
   _day(iso) {
     const day = this._format({ year: "numeric", month: "numeric", day: "numeric" });
     const at = day.format(new Date(iso));
-    if (at === day.format(new Date())) return "Today";
-    if (at === day.format(new Date(Date.now() - 864e5))) return "Yesterday";
+    if (at === day.format(new Date())) return t("Today");
+    if (at === day.format(new Date(Date.now() - 864e5))) return t("Yesterday");
     const year = this._format({ year: "numeric" });
     const other = year.format(new Date(iso)) === year.format(new Date()) ? {} : { year: "numeric" };
     return this._format({ weekday: "short", day: "numeric", month: "short", ...other }).format(new Date(iso));
@@ -343,7 +466,7 @@ class OffDutyPanel extends HTMLElement {
 
   _monthDay(text) {
     const [month, day] = text.split("-").map(Number);
-    const language = this._hass.locale?.language || "en";
+    const language = this._locale();
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.UTC(2024, month - 1, day));
   }
 
@@ -351,23 +474,23 @@ class OffDutyPanel extends HTMLElement {
   _clock(text) {
     const [hour, minute] = text.split(":").map(Number);
     const hour12 = { 12: true, 24: false }[this._hass.locale?.time_format];
-    return new Intl.DateTimeFormat(this._hass.locale?.language || "en", { hour: "2-digit", minute: "2-digit", hour12, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
+    return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hour12, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
   }
 
   /** 1 January 2024 was a Monday. */
   _weekday(day) {
-    return new Intl.DateTimeFormat(this._hass.locale?.language || "en", { weekday: "short", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(day)));
+    return new Intl.DateTimeFormat(this._locale(), { weekday: "short", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(day)));
   }
 
   _weekdays(days) {
-    if (!days || days.length === 7) return "Every day";
+    if (!days || days.length === 7) return t("Every day");
     const at = WEEKDAYS.filter((day) => days.includes(day));
     const row = at.length > 2 && WEEKDAYS.indexOf(at.at(-1)) - WEEKDAYS.indexOf(at[0]) === at.length - 1;
-    return row ? `${this._weekday(at[0])} to ${this._weekday(at.at(-1))}` : at.map((day) => this._weekday(day)).join(", ");
+    return row ? t("{first} to {last}", { first: this._weekday(at[0]), last: this._weekday(at.at(-1)) }) : at.map((day) => this._weekday(day)).join(", ");
   }
 
   _date(iso) {
-    const language = this._hass.locale?.language || "en";
+    const language = this._locale();
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00Z`));
   }
 
@@ -376,40 +499,54 @@ class OffDutyPanel extends HTMLElement {
     const [why, detail] = this._condition(rule);
     if (!rule.second) return [why, detail];
     const [also, more] = this._condition(rule.second);
-    const text = rule.second.rule === "entity" ? also : also[0].toLowerCase() + also.slice(1);
-    return [`${why} ${rule.join} ${text}`, [detail, more].filter(Boolean).join(" · ")];
+    const both = { first: why, second: rule.second.rule === "entity" ? also : lower(also) };
+    return [rule.join === "or" ? t("{first} or {second}", both) : t("{first} and {second}", both), [detail, more].filter(Boolean).join(" · ")];
   }
 
   _condition(rule) {
     switch (rule.rule) {
       case "plug_off":
-        return ["Its plug is off", this._entityName(rule.entity)];
+        return [t("Its plug is off"), this._entityName(rule.entity)];
       case "plug_power":
-        return [`Plug under ${rule.watts} W for ${rule.minutes} min`, this._entityName(rule.entity)];
+        return [t("Plug under {watts} W for {minutes} min", rule), this._entityName(rule.entity)];
       case "times":
-        return [`Between ${this._clock(rule.start)} and ${this._clock(rule.end)}`, this._weekdays(rule.days)];
+        return [t("Between {start} and {end}", { start: this._clock(rule.start), end: this._clock(rule.end) }), this._weekdays(rule.days)];
       case "dates":
-        return [`Between ${this._monthDay(rule.start)} and ${this._monthDay(rule.end)}`, "Every year"];
+        return [t("Between {start} and {end}", { start: this._monthDay(rule.start), end: this._monthDay(rule.end) }), t("Every year")];
       case "sun_down":
-        return ["While the sun is down", ""];
+        return [t("While the sun is down"), ""];
       case "entity":
-        return [`${this._entityName(rule.entity)} is ${rule.state}`, ""];
+        return [t("{entity} is {state}", { entity: this._entityName(rule.entity), state: rule.state }), ""];
       case "switch":
-        return ["When its Off Duty switch is on", ""];
+        return [t("When its Off Duty switch is on"), ""];
       case "manual":
-        return ["Only when set by hand", ""];
+        return [t("Only when set by hand"), ""];
       default:
-        return ["Must stay on", ""];
+        return [t("Must stay on"), ""];
     }
   }
 
-  /** A reason from the log, with names for entity ids and dates as people write them. */
+  /** A reason from the log in the user's language, with names for entity ids and dates as people write them. */
   _reason(text) {
-    return text
-      .replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id))
-      .replace(/\b(between) (\d\d-\d\d) and (\d\d-\d\d)/gi, (_, word, a, b) => `${word} ${this._monthDay(a)} and ${this._monthDay(b)}`)
-      .replace(/\b(between) (\d\d:\d\d) and (\d\d:\d\d)/gi, (_, word, a, b) => `${word} ${this._clock(a)} and ${this._clock(b)}`)
-      .replace(/\d{4}-\d\d-\d\d/, (day) => this._date(day));
+    // Two reasons first: a state can be any text, so "is {state}" would take the second one with it.
+    for (let at = text.indexOf(" and "); at > 0; at = text.indexOf(" and ", at + 1)) {
+      const [first, second] = [this._knownReason(text.slice(0, at)), this._knownReason(text.slice(at + 5))];
+      if (first && second) return t("{first} and {second}", { first, second: /^[a-z_]+\.\w+ is /.test(text.slice(at + 5)) ? second : lower(second) });
+    }
+    return this._knownReason(text) || text.replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id));
+  }
+
+  _knownReason(text) {
+    for (const [reason, pattern] of REASON_PATTERNS) {
+      const values = pattern.exec(text)?.groups;
+      if (values === undefined && !pattern.test(text)) continue;
+      const shown = { ...values };
+      if (shown.entity) shown.entity = this._entityName(shown.entity);
+      if (shown.date) shown.date = this._date(shown.date);
+      for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
+      return t(reason, shown);
+    }
+    return "";
   }
 
   _where(device) {
@@ -422,21 +559,23 @@ class OffDutyPanel extends HTMLElement {
 
   _countdown(iso) {
     const left = this._seconds(iso);
-    return left ? `Setting up in ${left < 120 ? `${left} s` : `${Math.round(left / 60)} min`}` : "Setting up now";
+    if (!left) return t("Setting up now");
+    return left < 120 ? t("Setting up in {n} s", { n: left }) : t("Setting up in {n} min", { n: Math.round(left / 60) });
   }
 
   /* ---------------------------------------------------------------- drawing */
 
   _renderHeader() {
+    if (!this._translated) return;
     const header = this.shadowRoot.querySelector("header");
     header.innerHTML = `
       <div class="bar">
-        ${this._narrow ? `<button class="menu" data-do="menu" aria-label="Open the sidebar"><ha-icon aria-hidden="true" icon="mdi:menu"></ha-icon></button>` : ""}
+        ${this._narrow ? `<button class="menu" data-do="menu" aria-label="${t("Open the sidebar")}"><ha-icon aria-hidden="true" icon="mdi:menu"></ha-icon></button>` : ""}
         <h1>Off Duty</h1>
       </div>
       <div class="tabs" role="tablist" aria-label="Off Duty">
         ${Object.entries(TABS)
-          .map(([key, label]) => `<button class="tab" role="tab" id="tab-${key}" aria-controls="panel" data-do="tab" data-tab="${key}" aria-selected="${key === this._tab}" tabindex="${key === this._tab ? 0 : -1}">${label}</button>`)
+          .map(([key, label]) => `<button class="tab" role="tab" id="tab-${key}" aria-controls="panel" data-do="tab" data-tab="${key}" aria-selected="${key === this._tab}" tabindex="${key === this._tab ? 0 : -1}">${t(label)}</button>`)
           .join("")}
       </div>`;
     this._main.setAttribute("aria-labelledby", `tab-${this._tab}`);
@@ -467,13 +606,14 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _render() {
+    if (!this._translated) return;
     // Keep the keyboard focus where it was: an update redraws the buttons.
     const active = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
     this._main.innerHTML = this._error
-      ? `<div class="card"><div class="lead"><h2>Can't show Off Duty</h2><p>${esc(this._error)}</p></div>
-         <div class="foot"><button class="btn fill" data-do="retry">Try again</button></div></div>`
+      ? `<div class="card"><div class="lead"><h2>${t("Can't show Off Duty")}</h2><p>${esc(t(this._error))}</p></div>
+         <div class="foot"><button class="btn fill" data-do="retry">${t("Try again")}</button></div></div>`
       : !this._data
-        ? `<div class="card"><div class="lead"><p>Loading…</p></div></div>`
+        ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
         : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
     this._focusAgain(active);
   }
@@ -490,9 +630,9 @@ class OffDutyPanel extends HTMLElement {
     const { items } = this._data.suggestions;
     const suggestions = this._suggestions(items);
     if (!devices.length) {
-      return `<div class="card"><div class="lead"><h2>No devices yet</h2>
-        <p>Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.</p></div>
-        <div class="foot"><button class="btn fill" data-do="add">Add a device</button></div></div>${suggestions}`;
+      return `<div class="card"><div class="lead"><h2>${t("No devices yet")}</h2>
+        <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p></div>
+        <div class="foot"><button class="btn fill" data-do="add">${t("Add a device")}</button></div></div>${suggestions}`;
     }
     const must = devices.filter((d) => d.rule.rule === "must_stay_on");
     const rest = devices.filter((d) => d.rule.rule !== "must_stay_on");
@@ -508,32 +648,32 @@ class OffDutyPanel extends HTMLElement {
     return `
       <div class="card">
         <div class="lead">
-          <h2>${off.length ? `${plural(off.length, "device")} off on purpose` : "Every device is on duty"}</h2>
-          <p>${week.cut_at ? `Since ${esc(this._when(week.cut_at))}` : "In the last 7 days"}: ${week.unloaded} unloaded, ${week.set_up} set up again, ${week.failed} failed.</p>
+          <h2>${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Every device is on duty")}</h2>
+          <p>${week.cut_at ? t("Since {when}: {unloaded} unloaded, {set_up} set up again, {failed} failed.", { ...week, when: esc(this._when(week.cut_at)) }) : t("In the last 7 days: {unloaded} unloaded, {set_up} set up again, {failed} failed.", week)}</p>
         </div>
         <div class="stats ${items.length ? "five" : ""}">
-          ${stat(off.length, "off duty now", "off")}
-          ${stat(waking.length, "waking up", "waking")}
-          ${stat(on.length, "on duty", "on")}
-          ${must.length ? stat(missing ? `${missing} of ${must.length}` : must.length, missing ? "must stay on: check" : "must stay on", "must") : stat(0, "must stay on", "must")}
-          ${items.length ? stat(items.length, items.length === 1 ? "suggestion" : "suggestions", "suggestions") : ""}
+          ${stat(off.length, t("off duty now"), "off")}
+          ${stat(waking.length, t("waking up"), "waking")}
+          ${stat(on.length, t("on duty"), "on")}
+          ${must.length ? stat(missing ? t("{matched} of {total}", { matched: missing, total: must.length }) : must.length, missing ? t("must stay on: check") : t("must stay on"), "must") : stat(0, t("must stay on"), "must")}
+          ${items.length ? stat(items.length, tn(items.length, "suggestion", "suggestions"), "suggestions") : ""}
         </div>
         ${this._holidayLine()}
-        <div class="foot">${rest.length && !this._data.holiday.devices.length ? `<button class="btn" data-do="holiday">Holiday mode</button>` : ""}<button class="btn fill" data-do="add">Add a device</button></div>
+        <div class="foot">${rest.length && !this._data.holiday.devices.length ? `<button class="btn" data-do="holiday">${t("Holiday mode")}</button>` : ""}<button class="btn fill" data-do="add">${t("Add a device")}</button></div>
       </div>
-      ${this._section("lost", "Did not come back", "On duty again, but still unavailable", lost, (d) => this._lostRow(d))}
-      ${this._section("must", "Must stay on", "Alerts when one of these goes missing or is switched off", must, (d) => this._mustRow(d))}
-      ${this._section("off", "Off duty now", "Shown as unavailable, not as failed", off, (d) => this._offRow(d))}
-      ${this._section("waking", "Waking up", "Set up again after the boot delay", waking, (d) => this._wakingRow(d))}
+      ${this._section("lost", t("Did not come back"), t("On duty again, but still unavailable"), lost, (d) => this._lostRow(d))}
+      ${this._section("must", t("Must stay on"), t("Alerts when one of these goes missing or is switched off"), must, (d) => this._mustRow(d))}
+      ${this._section("off", t("Off duty now"), t("Shown as unavailable, not as failed"), off, (d) => this._offRow(d))}
+      ${this._section("waking", t("Waking up"), t("Set up again after the boot delay"), waking, (d) => this._wakingRow(d))}
       ${suggestions}
-      ${this._section("on", "On duty", "Loaded as normal until the rule applies", on, (d) => this._onRow(d))}`;
+      ${this._section("on", t("On duty"), t("Loaded as normal until the rule applies"), on, (d) => this._onRow(d))}`;
   }
 
   _holidayLine() {
     const { devices, until } = this._data.holiday;
     if (!devices.length) return "";
-    return `<div class="set"><div><b>Holiday mode is on</b><small>${plural(devices.length, "device")} off duty ${until ? `until ${esc(this._date(until))}` : "until you end it"}</small></div>
-      <span class="end"><button class="btn" data-do="holiday">Change</button><button class="btn" data-do="end-holiday">End now</button></span></div>`;
+    return `<div class="set"><div><b>${t("Holiday mode is on")}</b><small>${until ? tn(devices.length, "{n} device off duty until {date}", "{n} devices off duty until {date}", { date: esc(this._date(until)) }) : tn(devices.length, "{n} device off duty until you end it", "{n} devices off duty until you end it")}</small></div>
+      <span class="end"><button class="btn" data-do="holiday">${t("Change")}</button><button class="btn" data-do="end-holiday">${t("End now")}</button></span></div>`;
   }
 
   _askHoliday() {
@@ -541,56 +681,63 @@ class OffDutyPanel extends HTMLElement {
     const all = this._data.devices.filter((d) => d.rule.rule !== "must_stay_on").sort(byName);
     const picked = new Set(devices.length ? devices : chosen || all.map((d) => d.id));
     const tomorrow = this._tomorrow();
-    this._open(`<h2 id="title" tabindex="-1">Holiday mode</h2>
-      <div class="body"><p>These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.</p>
+    this._open(`<h2 id="title" tabindex="-1">${t("Holiday mode")}</h2>
+      <div class="body"><p>${t("These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.")}</p>
         <div class="holiday">${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
-        <div class="set"><div><label for="last"><b>Last day away</b></label><small>Leave empty to end it yourself.</small></div>
+        <div class="set"><div><label for="last"><b>${t("Last day away")}</b></label><small>${t("Leave empty to end it yourself.")}</small></div>
           <input class="field" id="last" name="last" type="date" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
-        <button class="btn fill" type="button" data-do="start-holiday">${devices.length ? "Save" : "Start"}</button></div>`);
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="start-holiday">${devices.length ? t("Save") : t("Start")}</button></div>`);
   }
 
   _readHoliday() {
     const ids = [...this._dialog.querySelectorAll("[name=away]:checked")].map((box) => box.value);
     const last = this._dialog.querySelector("[name=last]");
-    if (!ids.length) throw mistake("Choose at least one device.", this._dialog.querySelector("[name=away]"));
-    if (!last.checkValidity()) throw mistake("Choose today or a later day.", last);
+    if (!ids.length) throw mistake(t("Choose at least one device."), this._dialog.querySelector("[name=away]"));
+    if (!last.checkValidity()) throw mistake(t("Choose today or a later day."), last);
     return { device_id: ids, ...(last.value ? { until: last.value } : {}) };
   }
 
   _suggestions(items) {
     const sorted = [...items].sort(byName);
     const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
-    const more = sorted.length > shown.length ? `<div class="foot"><button class="btn" data-do="all-suggestions">Show all ${sorted.length}</button></div>` : "";
-    return this._section("suggestions", "Suggestions", "These devices look like they need a rule", shown, (d) => this._suggestionRow(d), more);
+    const more = sorted.length > shown.length ? `<div class="foot"><button class="btn" data-do="all-suggestions">${t("Show all {n}", { n: sorted.length })}</button></div>` : "";
+    return this._section("suggestions", t("Suggestions"), t("These devices look like they need a rule"), shown, (d) => this._suggestionRow(d), more);
   }
 
   _suggestionRow(d) {
     const [why, detail] = this._evidence(d);
-    const use = d.entity || d.kind === "times" ? "Use this rule" : "Choose a rule";
-    return this._row(d, why, detail, this._button("ignore", d, "Ignore") + this._button("edit", d, use), false);
+    const use = d.entity || d.kind === "times" ? t("Use this rule") : t("Choose a rule");
+    return this._row(d, why, detail, this._button("ignore", d, t("Ignore")) + this._button("edit", d, use), false);
   }
 
   /** Why a device is suggested, and what that is based on. */
   _evidence(d) {
-    const days = d.days === 1 ? "day" : `${d.days} days`;
-    if (d.kind === "plug") {
-      const times = d.matched === d.total ? `All ${d.total} times` : `${d.matched} of ${d.total} times`;
-      return [`Goes offline when ${this._entityName(d.entity)} turns off`, `${times} in the last ${days}, within ${d.seconds} s`];
-    }
-    if (d.kind === "power") {
-      const times = d.matched === d.total ? `All ${d.total} times` : `${d.matched} of ${d.total} times`;
-      return [`Goes offline when ${this._entityName(d.entity)} is under ${d.watts} W`, `${times} in the last ${days}`];
+    const n = d.days;
+    const retrying = d.retrying ? t("Its integration keeps retrying") : "";
+    if (d.kind === "plug" || d.kind === "power") {
+      const entity = this._entityName(d.entity);
+      const times = d.matched === d.total ? tn(d.total, "All {n} times", "All {n} times") : t("{matched} of {total} times", d);
+      return d.kind === "plug"
+        ? [t("Goes offline when {entity} turns off", { entity }), tn(n, "{times} in the last day, within {seconds} s", "{times} in the last {n} days, within {seconds} s", { times, seconds: d.seconds })]
+        : [t("Goes offline when {entity} is under {watts} W", { entity, watts: d.watts }), tn(n, "{times} in the last day", "{times} in the last {n} days", { times })];
     }
     if (d.kind === "times") {
-      const which = { mon: "weekdays", sat: "weekend days" }[d.weekdays?.[0]] || "days";
-      return [`Usually offline between ${this._clock(d.start)} and ${this._clock(d.end)}`, `${d.matched} of ${d.total} ${which}, going by the last ${days}`];
+      const which = { mon: N("{matched} of {total} weekdays"), sat: N("{matched} of {total} weekend days") }[d.weekdays?.[0]] || N("{matched} of {total} days");
+      return [
+        t("Usually offline between {start} and {end}", { start: this._clock(d.start), end: this._clock(d.end) }),
+        tn(n, "{times}, going by the last day", "{times}, going by the last {n} days", { times: t(which, d) }),
+      ];
     }
     if (d.kind === "offline") {
-      const share = d.percent >= 100 ? `for all of the last ${days}` : `for ${d.percent}% of the last ${days}`;
-      return [`Unavailable ${share}`, d.retrying ? "Its integration keeps retrying" : ""];
+      return [
+        d.percent >= 100
+          ? tn(n, "Unavailable for all of the last day", "Unavailable for all of the last {n} days")
+          : tn(n, "Unavailable for {percent}% of the last day", "Unavailable for {percent}% of the last {n} days", { percent: d.percent }),
+        retrying,
+      ];
     }
-    return ["Has the Off Duty label", d.retrying ? "Its integration keeps retrying" : ""];
+    return [t("Has the Off Duty label"), retrying];
   }
 
   _section(id, title, sub, devices, row, more = "") {
@@ -603,7 +750,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></div>
       <div><b>${esc(device.name)}</b><small>${esc(this._where(device))}</small></div>
       <div class="why"><b>${esc(why)}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(detail)}</small></div>
-      <div class="end">${end}${edit ? `<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="Edit ${esc(device.name)}">Edit</button>` : ""}</div>
+      <div class="end">${end}${edit ? `<button class="btn" data-do="edit" data-id="${esc(device.id)}" aria-label="${t("Edit {name}", { name: esc(device.name) })}">${t("Edit")}</button>` : ""}</div>
     </div>`;
   }
 
@@ -613,54 +760,58 @@ class OffDutyPanel extends HTMLElement {
 
   _offRow(d) {
     const [why, detail] = d.by_hand ? [this._reason(d.reason), ""] : this._rule(d.rule);
-    const since = d.since ? `${detail ? "since" : "Since"} ${this._when(d.since)}` : "";
+    const when = { when: d.since && this._when(d.since) };
+    const since = d.since ? (detail ? t("since {when}", when) : t("Since {when}", when)) : "";
     const chip = d.unloaded
-      ? `<span class="chip">Not loaded</span>`
-      : `<span class="chip warn" title="${esc(d.note)}">${/marked only/.test(d.note) ? "Marked only" : "Still loaded"}</span>`;
-    const note = d.unloaded ? "" : d.note;
+      ? `<span class="chip">${t("Not loaded")}</span>`
+      : `<span class="chip warn" title="${esc(this._reason(d.note))}">${/marked only/.test(d.note) ? t("Marked only") : t("Still loaded")}</span>`;
+    const note = d.unloaded ? "" : this._reason(d.note);
     const text = [detail, since, note].filter(Boolean).join(" · ");
-    return this._row(d, why, text, chip + this._button("wake", d, "Wake now"));
+    return this._row(d, why, text, chip + this._button("wake", d, t("Wake now")));
   }
 
 
   _wakingRow(d) {
-    return this._row(d, "Back on duty", d.setup_at ? this._countdown(d.setup_at) : "", this._button("wake-now", d, "Set up now"));
+    return this._row(d, t("Back on duty"), d.setup_at ? this._countdown(d.setup_at) : "", this._button("wake-now", d, t("Set up now")));
   }
 
   _onRow(d) {
     const [why, detail] = this._rule(d.rule);
-    const text = d.woken ? "Woken by hand, until its rule next changes" : detail;
-    return this._row(d, why, text, this._button("set", d, "Set off duty"));
+    const text = d.woken ? t("Woken by hand, until its rule next changes") : detail;
+    return this._row(d, why, text, this._button("set", d, t("Set off duty")));
   }
 
   _lostRow(d) {
-    const since = d.expected_since ? `Expected since ${this._when(d.expected_since)}` : "Expected back";
-    return this._row(d, since, "Check its power and connection", `<span class="chip bad">Unavailable</span>`);
+    const since = d.expected_since ? t("Expected since {when}", { when: this._when(d.expected_since) }) : t("Expected back");
+    return this._row(d, since, t("Check its power and connection"), `<span class="chip bad">${t("Unavailable")}</span>`);
   }
 
   _mustRow(d) {
     const minutes = this._data.missing_minutes;
     if (d.missing) {
-      const since = d.unavailable_since ? `Unavailable since ${this._when(d.unavailable_since)}` : "Unavailable";
-      return this._row(d, since, "Raised under Settings → Repairs", `<span class="chip bad">Missing</span>`);
+      const since = d.unavailable_since ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) }) : t("Unavailable");
+      return this._row(d, since, t("Raised under Settings → Repairs"), `<span class="chip bad">${t("Missing")}</span>`);
     }
     if (d.off_since) {
-      const failed = d.switched_off && d.rule.turn_on === "always" ? "Off Duty could not keep it on" : "";
-      const text = d.switched_off ? failed || "Raised under Settings → Repairs" : `Alerts after ${minutes} min`;
-      return this._row(d, `Off since ${this._when(d.off_since)}`, text, `<span class="chip ${d.switched_off ? "bad" : "warn"}">Switched off</span>`);
+      const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
+      const text = d.switched_off ? failed || t("Raised under Settings → Repairs") : t("Alerts after {minutes} min", { minutes });
+      return this._row(d, t("Off since {when}", { when: this._when(d.off_since) }), text, `<span class="chip ${d.switched_off ? "bad" : "warn"}">${t("Switched off")}</span>`);
     }
     if (d.unavailable_since) {
-      return this._row(d, `Unavailable since ${this._when(d.unavailable_since)}`, `Alerts after ${minutes} min`, `<span class="chip warn">Watching</span>`);
+      return this._row(d, t("Unavailable since {when}", { when: this._when(d.unavailable_since) }), t("Alerts after {minutes} min", { minutes }), `<span class="chip warn">${t("Watching")}</span>`);
     }
     const { entity, turn_on } = d.rule;
-    const again = { always: ", and turns it on again", after_outage: ", and turns it on after an outage" }[turn_on] || "";
-    return this._row(d, entity ? "Online and on" : "Online", `Alerts when unavailable ${entity ? "or off " : ""}for ${minutes} min${again}`, `<span class="chip good">Fine</span>`);
+    const alerts = !entity
+      ? N("Alerts when unavailable for {minutes} min")
+      : { always: N("Alerts when unavailable or off for {minutes} min, and turns it on again"), after_outage: N("Alerts when unavailable or off for {minutes} min, and turns it on after an outage") }[turn_on] ||
+        N("Alerts when unavailable or off for {minutes} min");
+    return this._row(d, entity ? t("Online and on") : t("Online"), t(alerts, { minutes }), `<span class="chip good">${t("Fine")}</span>`);
   }
 
   _logTable() {
-    if (!this._log) return `<div class="card"><div class="lead"><p>Loading…</p></div></div>`;
-    const head = `<div class="head"><h2>What Off Duty did</h2><span class="sub">The last 200 lines are kept</span></div>`;
-    if (!this._log.length) return `<div class="card">${head}<div class="empty">Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.</div></div>`;
+    if (!this._log) return `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`;
+    const head = `<div class="head"><h2>${t("What Off Duty did")}</h2><span class="sub">${t("The last 200 lines are kept")}</span></div>`;
+    if (!this._log.length) return `<div class="card">${head}<div class="empty">${t("Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.")}</div></div>`;
     const time = this._format({ hour: "2-digit", minute: "2-digit" });
     let last = "";
     // Phones show a heading for each day and only the time in each line.
@@ -671,40 +822,40 @@ class OffDutyPanel extends HTMLElement {
       return `<tr class="day"><th colspan="4" scope="rowgroup">${esc(day)}</th></tr>`;
     };
     return `<div class="card">${head}<table>
-      <thead><tr><th>When</th><th>Device</th><th>Action</th><th>Why</th></tr></thead>
+      <thead><tr><th>${t("When")}</th><th>${t("Device")}</th><th>${t("Action")}</th><th>${t("Why")}</th></tr></thead>
       <tbody>${this._log
         .filter((l, i, log) => {
           // "Off duty" and "Unloaded" come together: one line says it all.
           const next = log[i - 1];
           return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
         })
-        .map((l) => `${heading(l)}<tr><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(l.name)}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
+        .map((l) => `${heading(l)}<tr><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(l.name)}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
         .join("")}</tbody></table></div>`;
   }
 
   _settings() {
     const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, suggestions } = this._data;
-    const known = new Set(notify_targets.map((t) => t.id));
-    const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: `${id} (not found)` }))];
+    const known = new Set(notify_targets.map((place) => place.id));
+    const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: t("{name} (not found)", { name: id }) }))];
     return `<form class="card" data-form="settings">
-      <div class="head"><h2>Defaults</h2></div>
-      <div class="set"><div><label for="boot"><b>Boot delay</b></label><small>How long to wait after a device should be back before setting up its integration. A device can have its own.</small></div>
-        <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" required value="${boot_delay}"> s</span></div>
-      <div class="set"><div><label for="missing"><b>Must stay on: alert after</b></label><small>How long a device may be unavailable before Off Duty raises a Repairs issue.</small></div>
-        <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" inputmode="decimal" min="1" max="1440" step="any" required value="${missing_minutes}"> min</span></div>
-      <div class="set"><div><label for="notback"><b>Did not come back: alert after</b></label><small>How long a device may stay unavailable after its integration is set up again. 0 turns this alert off.</small></div>
-        <span class="unit"><input class="field" id="notback" name="not_back_minutes" type="number" inputmode="decimal" min="0" max="1440" step="any" required value="${not_back_minutes}"> min</span></div>
-      <div class="set wide"><div><b>Send alerts to</b><small>On top of the Repairs issue. You also get a message when the device is back.</small></div>
-        <div class="places">${places.map((t) => `<label><input type="checkbox" name="notify" value="${esc(t.id)}" ${notify.includes(t.id) ? "checked" : ""}> ${esc(t.name)}</label>`).join("")}
-          <button class="btn" type="button" data-do="test-notify">Send a test</button></div></div>
-      <div class="set"><div><label for="repeat"><b>Repeat an alert every</b></label><small>Until the device is back, or you ignore the issue in Repairs. 0 sends it once.</small></div>
-        <span class="unit"><input class="field" id="repeat" name="notify_repeat" type="number" inputmode="decimal" min="0" max="168" step="any" required value="${notify_repeat}"> h</span></div>
-      <label class="set" for="suggest"><span><b>Suggest devices</b><small>Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.</small></span>
+      <div class="head"><h2>${t("Defaults")}</h2></div>
+      <div class="set"><div><label for="boot"><b>${t("Boot delay")}</b></label><small>${t("How long to wait after a device should be back before setting up its integration. A device can have its own.")}</small></div>
+        <span class="unit"><input class="field" id="boot" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" required value="${boot_delay}"> ${t("s")}</span></div>
+      <div class="set"><div><label for="missing"><b>${t("Must stay on: alert after")}</b></label><small>${t("How long a device may be unavailable before Off Duty raises a Repairs issue.")}</small></div>
+        <span class="unit"><input class="field" id="missing" name="missing_minutes" type="number" inputmode="decimal" min="1" max="1440" step="any" required value="${missing_minutes}"> ${t("min")}</span></div>
+      <div class="set"><div><label for="notback"><b>${t("Did not come back: alert after")}</b></label><small>${t("How long a device may stay unavailable after its integration is set up again. 0 turns this alert off.")}</small></div>
+        <span class="unit"><input class="field" id="notback" name="not_back_minutes" type="number" inputmode="decimal" min="0" max="1440" step="any" required value="${not_back_minutes}"> ${t("min")}</span></div>
+      <div class="set wide"><div><b>${t("Send alerts to")}</b><small>${t("On top of the Repairs issue. You also get a message when the device is back.")}</small></div>
+        <div class="places">${places.map((place) => `<label><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}> ${esc(t(place.name))}</label>`).join("")}
+          <button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div></div>
+      <div class="set"><div><label for="repeat"><b>${t("Repeat an alert every")}</b></label><small>${t("Until the device is back, or you ignore the issue in Repairs. 0 sends it once.")}</small></div>
+        <span class="unit"><input class="field" id="repeat" name="notify_repeat" type="number" inputmode="decimal" min="0" max="168" step="any" required value="${notify_repeat}"> ${t("h")}</span></div>
+      <label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>
-      <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">Save</button></div>
+      <div class="foot"><span class="sub" role="status"></span><button class="btn fill" data-do="save-settings" type="button">${t("Save")}</button></div>
     </form>
     ${this._history()}
-    <div class="card"><div class="head"><h2>Never unloaded</h2><span class="sub">Whatever the rule says</span></div>
+    <div class="card"><div class="head"><h2>${t("Never unloaded")}</h2><span class="sub">${t("Whatever the rule says")}</span></div>
       <div class="empty">${never_unload.map(esc).join(", ")}</div></div>`;
   }
 
@@ -712,12 +863,12 @@ class OffDutyPanel extends HTMLElement {
   _history() {
     const { enabled, at, ignored, items } = this._data.suggestions;
     if (!enabled) return `<div id="history" hidden></div>`;
-    const result = this._looking ? "Looking…" : this._lookFailed || (at ? `Last looked ${this._when(at)}: ${plural(items.length, "suggestion")}` : "Looks for the first time 2 minutes after a start");
+    const result = this._looking ? t("Looking…") : t(this._lookFailed) || (at ? tn(items.length, "Last looked {when}: {n} suggestion", "Last looked {when}: {n} suggestions", { when: this._when(at) }) : t("Looks for the first time 2 minutes after a start"));
     const busy = this._looking ? "disabled" : "";
-    return `<div class="card" id="history"><div class="head"><h2>Suggestions</h2></div>
-      <div class="set"><div><b>History</b><small role="status">${esc(result)}</small></div>
-        <button class="btn" data-do="look" ${busy}>Look now</button></div>
-      ${ignored ? `<div class="set"><div><b>Ignored</b><small>${plural(ignored, "device")} left out</small></div><button class="btn" data-do="unignore" ${busy}>Suggest again</button></div>` : ""}</div>`;
+    return `<div class="card" id="history"><div class="head"><h2>${t("Suggestions")}</h2></div>
+      <div class="set"><div><b>${t("History")}</b><small role="status">${esc(result)}</small></div>
+        <button class="btn" data-do="look" ${busy}>${t("Look now")}</button></div>
+      ${ignored ? `<div class="set"><div><b>${t("Ignored")}</b><small>${tn(ignored, "{n} device left out", "{n} devices left out")}</small></div><button class="btn" data-do="unignore" ${busy}>${t("Suggest again")}</button></div>` : ""}</div>`;
   }
 
   async _look(command) {
@@ -754,29 +905,29 @@ class OffDutyPanel extends HTMLElement {
 
   _fail(err) {
     this._dialog.querySelector(".error")?.remove();
-    this._dialog.querySelector(".acts").insertAdjacentHTML("beforebegin", `<div class="error" role="alert">${esc(err.message || err)}</div>`);
+    this._dialog.querySelector(".acts").insertAdjacentHTML("beforebegin", `<div class="error" role="alert">${esc(t(err.message || err))}</div>`);
     err.field?.focus();
   }
 
   _confirmWake(device) {
-    this._open(`<h2 id="title" tabindex="-1">Wake ${esc(device.name)} now?</h2>
-      <div class="body"><p>${device.unloaded ? "Its integration is set up straight away." : "It is no longer marked off duty."} If the device is still off, it may show as failed until its rule next changes.</p></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
-        <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">Wake now</button></div>`);
+    this._open(`<h2 id="title" tabindex="-1">${t("Wake {name} now?", { name: esc(device.name) })}</h2>
+      <div class="body"><p>${device.unloaded ? t("Its integration is set up straight away. If the device is still off, it may show as failed until its rule next changes.") : t("It is no longer marked off duty. If the device is still off, it may show as failed until its rule next changes.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">${t("Wake now")}</button></div>`);
   }
 
   _confirmRemove(id, name) {
-    this._open(`<h2 id="title" tabindex="-1">Stop watching ${esc(name)}?</h2>
-      <div class="body"><p>Its rule is deleted. Off Duty no longer unloads its integration or alerts you about it.</p></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
-        <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">Stop watching</button></div>`);
+    this._open(`<h2 id="title" tabindex="-1">${t("Stop watching {name}?", { name: esc(name) })}</h2>
+      <div class="body"><p>${t("Its rule is deleted. Off Duty no longer unloads its integration or alerts you about it.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">${t("Stop watching")}</button></div>`);
   }
 
   _confirmLeave(tab) {
-    this._open(`<h2 id="title" tabindex="-1">Leave without saving?</h2>
-      <div class="body"><p>Your changes in Settings are not saved yet.</p></div>
-      <div class="acts"><span class="gap"></span><button class="btn danger" type="button" data-do="leave" data-tab="${tab}">Discard changes</button>
-        <button class="btn fill" type="button" data-do="close">Keep editing</button></div>`);
+    this._open(`<h2 id="title" tabindex="-1">${t("Leave without saving?")}</h2>
+      <div class="body"><p>${t("Your changes in Settings are not saved yet.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn danger" type="button" data-do="leave" data-tab="${tab}">${t("Discard changes")}</button>
+        <button class="btn fill" type="button" data-do="close">${t("Keep editing")}</button></div>`);
   }
 
   _tomorrow() {
@@ -785,9 +936,9 @@ class OffDutyPanel extends HTMLElement {
 
   _untilFields(first) {
     const tomorrow = this._tomorrow();
-    return `<select class="field" name="until" aria-label="Off duty until">${first}
-        <option value="clear">until I wake it</option><option value="seen">until it is seen again</option><option value="date">until a date</option></select>
-      <input class="field" type="date" name="date" min="${tomorrow}" value="${tomorrow}" aria-label="Last day off duty" hidden>`;
+    return `<select class="field" name="until" aria-label="${t("Off duty until")}">${first}
+        <option value="clear">${t("until I wake it")}</option><option value="seen">${t("until it is seen again")}</option><option value="date">${t("until a date")}</option></select>
+      <input class="field" type="date" name="date" min="${tomorrow}" value="${tomorrow}" aria-label="${t("Last day off duty")}" hidden>`;
   }
 
   _readUntil() {
@@ -795,7 +946,7 @@ class OffDutyPanel extends HTMLElement {
     if (choice === "seen") return { until_seen: true };
     if (choice === "date") {
       const until = this._dialog.querySelector("[name=date]").value;
-      if (!until) throw mistake("Choose the last day it is off duty.", this._dialog.querySelector("[name=date]"));
+      if (!until) throw mistake(t("Choose the last day it is off duty."), this._dialog.querySelector("[name=date]"));
       return { until };
     }
     return {};
@@ -809,11 +960,11 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _askSet(device) {
-    this._open(`<h2 id="title" tabindex="-1">Set ${esc(device.name)} off duty</h2>
-      <div class="body"><p>This goes on top of its rule. Choose “until it is seen again” when you don't know when it comes back: its integration then stays loaded, because that is how Off Duty sees it.</p>
+    this._open(`<h2 id="title" tabindex="-1">${t("Set {name} off duty", { name: esc(device.name) })}</h2>
+      <div class="body"><p>${t("This goes on top of its rule. Choose “until it is seen again” when you don't know when it comes back: its integration then stays loaded, because that is how Off Duty sees it.")}</p>
         <div class="more">${this._untilFields("")}</div></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
-        <button class="btn fill" type="button" data-do="set-now" data-id="${esc(device.id)}">Set off duty</button></div>`);
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="set-now" data-id="${esc(device.id)}">${t("Set off duty")}</button></div>`);
     this._bindUntil();
   }
 
@@ -821,11 +972,11 @@ class OffDutyPanel extends HTMLElement {
     const watched = new Set(this._data.devices.map((d) => d.id));
     this._choices = Object.values(this._hass.devices || {})
       .filter((d) => !watched.has(d.id) && d.entry_type !== "service" && !d.disabled_by)
-      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || "Unnamed device", sub: [this._area(d.id), d.manufacturer, d.model].filter(Boolean).join(" · ") }))
+      .map((d) => ({ id: d.id, name: d.name_by_user || d.name || t("Unnamed device"), sub: [this._area(d.id), d.manufacturer, d.model].filter(Boolean).join(" · ") }))
       .sort(byName);
-    this._open(`<h2 id="title" tabindex="-1">Add a device</h2>
-      <div class="body"><input class="field search" type="search" name="search" placeholder="Search by name, room or model…" aria-label="Search devices" autocomplete="off" autocorrect="off" spellcheck="false"><div class="list"></div></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button></div>`);
+    this._open(`<h2 id="title" tabindex="-1">${t("Add a device")}</h2>
+      <div class="body"><input class="field search" type="search" name="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="list"></div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button></div>`);
     const search = this._dialog.querySelector(".search");
     search.addEventListener("input", () => this._listDevices(search.value));
     this._listDevices("");
@@ -840,12 +991,12 @@ class OffDutyPanel extends HTMLElement {
       shown
         .map((d) => `<button class="pick" type="button" data-do="edit" data-id="${esc(d.id)}"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(d.id)}"></ha-icon></span><span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span></button>`)
         .join("") +
-      (found.length > shown.length ? `<p>${found.length - shown.length} more. Type to narrow the list.</p>` : "") +
-      (found.length ? "" : `<p>${query ? "No device matches." : "Every device is watched already."}</p>`);
+      (found.length > shown.length ? `<p>${t("{n} more. Type to narrow the list.", { n: found.length - shown.length })}</p>` : "") +
+      (found.length ? "" : `<p>${query ? t("No device matches.") : t("Every device is watched already.")}</p>`);
   }
 
   /** Entities for a rule, the ones in the device's own room first. */
-  _entityOptions(deviceId, current, accept, own = false) {
+  _entityOptions(deviceId, current, accept, own = false, none = t("Choose…")) {
     const room = this._device(deviceId)?.area_id;
     const areaOf = (id) => {
       const entity = this._hass.entities?.[id];
@@ -858,11 +1009,11 @@ class OffDutyPanel extends HTMLElement {
       })
       .map((s) => ({ id: s.entity_id, name: this._entityName(s.entity_id) }))
       .sort(byName);
-    if (current && !this._hass.states[current]) all.unshift({ id: current, name: `${current} (not found)` });
+    if (current && !this._hass.states[current]) all.unshift({ id: current, name: t("{name} (not found)", { name: current }) });
     const option = (e) => `<option value="${esc(e.id)}" ${e.id === current ? "selected" : ""}>${esc(e.name)}${e.name.startsWith(e.id) ? "" : ` (${esc(e.id)})`}</option>`;
     const near = room ? all.filter((e) => areaOf(e.id) === room) : [];
     const far = all.filter((e) => !near.includes(e));
-    return `<option value="">Choose…</option>${near.length ? `<optgroup label="${esc(this._area(deviceId))}">${near.map(option).join("")}</optgroup><optgroup label="Other rooms">${far.map(option).join("")}</optgroup>` : far.map(option).join("")}`;
+    return `<option value="">${none}</option>${near.length ? `<optgroup label="${esc(this._area(deviceId))}">${near.map(option).join("")}</optgroup><optgroup label="${t("Other rooms")}">${far.map(option).join("")}</optgroup>` : far.map(option).join("")}`;
   }
 
   _allEntities(deviceId) {
@@ -879,12 +1030,12 @@ class OffDutyPanel extends HTMLElement {
     // The one switch of the device itself is the likely choice; a child lock or an LED is not.
     const own = Object.values(this._hass.entities || {}).filter((e) => e.device_id === id && !e.entity_category && /^(switch|light)\./.test(e.entity_id));
     const entity = rule.rule === "must_stay_on" ? rule.entity : own.length === 1 ? own[0].entity_id : "";
-    const options = this._entityOptions(id, entity || "", isSwitch, true).replace("Choose…", "No switch");
-    const turnOn = [["", "only tell me"], ["after_outage", "turn it on after an outage"], ["always", "always turn it on"]];
-    return `Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.
-      <select class="field wide" name="stay_entity" aria-label="Its switch">${options}</select>
-      <select class="field wide" name="turn_on" aria-label="If it is off" data-turn-on>
-        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>If it is off: ${label}</option>`).join("")}</select>`;
+    const options = this._entityOptions(id, entity || "", isSwitch, true, t("No switch"));
+    const turnOn = [["", t("If it is off: only tell me")], ["after_outage", t("If it is off: turn it on after an outage")], ["always", t("If it is off: always turn it on")]];
+    return `${t("Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.")}
+      <select class="field wide" name="stay_entity" aria-label="${t("Its switch")}">${options}</select>
+      <select class="field wide" name="turn_on" aria-label="${t("If it is off")}" data-turn-on>
+        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select>`;
   }
 
   /** The fields each kind of condition needs. The second condition has its own set, with a prefix. */
@@ -893,17 +1044,17 @@ class OffDutyPanel extends HTMLElement {
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
     const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._entityOptions(id, is(name) ? rule.entity : "", accept)}</select>`;
     return {
-      plug_off: pick("plug_off", isSwitch, "Plug"),
-      plug_power: `<span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="Watts"> W for</span>
-        <span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="Minutes"> min</span>${pick("plug_power", power, "Power sensor")}`,
-      times: `<span class="unit">from <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="From"></span>
-        <span class="unit">to <input class="field" type="time" name="${prefix}end_time" required value="${is("times") ? esc(rule.end) : "07:00"}" aria-label="To"></span>
-        <span class="week" role="group" aria-label="Days it starts on">${WEEKDAYS.map((day) => `<label><input type="checkbox" name="${prefix}days" value="${day}" ${!is("times") || !rule.days || rule.days.includes(day) ? "checked" : ""}><span>${esc(this._weekday(day))}</span></label>`).join("")}</span>
-        <small>The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.</small>`,
-      dates: `<span class="unit">from ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">to ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
+      plug_off: pick("plug_off", isSwitch, t("Plug")),
+      plug_power: `<span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="${t("Watts")}"> ${t("W for")}</span>
+        <span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}minutes" min="0" max="240" step="any" value="${rule.minutes ?? 2}" aria-label="${t("Minutes")}"> ${t("min")}</span>${pick("plug_power", power, t("Power sensor"))}`,
+      times: `<span class="unit">${t("from")} <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="${t("From")}"></span>
+        <span class="unit">${t("to")} <input class="field" type="time" name="${prefix}end_time" required value="${is("times") ? esc(rule.end) : "07:00"}" aria-label="${t("To")}"></span>
+        <span class="week" role="group" aria-label="${t("Days it starts on")}">${WEEKDAYS.map((day) => `<label><input type="checkbox" name="${prefix}days" value="${day}" ${!is("times") || !rule.days || rule.days.includes(day) ? "checked" : ""}><span>${esc(this._weekday(day))}</span></label>`).join("")}</span>
+        <small>${t("The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.")}</small>`,
+      dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
       sun_down: "",
-      entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="Search for an entity…" aria-label="Entity" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <span class="unit">is <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="State" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
+      entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist><span id="${prefix}now"></span>`,
     };
   }
 
@@ -929,7 +1080,7 @@ class OffDutyPanel extends HTMLElement {
       const known = { person: ["home", "not_home"], device_tracker: ["home", "not_home"] }[domain] || ["on", "off"];
       const states = state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
       this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.map((s) => `<option value="${esc(s)}"></option>`).join("");
-      this._dialog.querySelector(`#${prefix}now`).textContent = state ? `${this._entityName(state.entity_id)} is ${state.state} now` : "";
+      this._dialog.querySelector(`#${prefix}now`).textContent = state ? t("{entity} is {state} now", { entity: this._entityName(state.entity_id), state: state.state }) : "";
     };
     entity.addEventListener("input", show);
     show();
@@ -937,10 +1088,10 @@ class OffDutyPanel extends HTMLElement {
 
   _monthDayFields(name, value, prefix = "") {
     const [month, day] = value.split("-").map(Number);
-    const language = this._hass.locale?.language || "en";
+    const language = this._locale();
     const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(language, { month: "short", timeZone: "UTC" }).format(Date.UTC(2024, i, 1)));
-    return `<input class="field" type="number" inputmode="numeric" name="${prefix}${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? "From" : "To"} day">
-      <select class="field" name="${prefix}${name}_month" aria-label="${name === "start" ? "From" : "To"} month">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
+    return `<input class="field" type="number" inputmode="numeric" name="${prefix}${name}_day" min="1" max="31" value="${day}" aria-label="${name === "start" ? t("From day") : t("To day")}">
+      <select class="field" name="${prefix}${name}_month" aria-label="${name === "start" ? t("From month") : t("To month")}">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
   }
 
   async _edit(id) {
@@ -948,8 +1099,8 @@ class OffDutyPanel extends HTMLElement {
     try {
       info = await this._hass.callWS({ type: "off_duty/device", device_id: id });
     } catch (err) {
-      this._open(`<h2 id="title" tabindex="-1">Can't open this device</h2><div class="body"><p>${esc(err.message)}</p></div>
-        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">Close</button></div>`);
+      this._open(`<h2 id="title" tabindex="-1">${t("Can't open this device")}</h2><div class="body"><p>${esc(t(err.message))}</p></div>
+        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
       return;
     }
     const known = this._data.devices.find((d) => d.id === id);
@@ -961,10 +1112,10 @@ class OffDutyPanel extends HTMLElement {
     const rule = known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     const about = info.never_unloaded
-      ? `${info.integration || "Its integration"} is never unloaded, because other things depend on it. Off Duty marks this device off duty and leaves the integration alone.`
+      ? t("{integration} is never unloaded, because other things depend on it. Off Duty marks this device off duty and leaves the integration alone.", { integration: info.integration || t("Its integration") })
       : info.devices > 1
-        ? `${info.integration} has ${info.devices} devices under “${info.title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.`
-        : `${info.integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.`;
+        ? tn(info.devices, "", "{integration} has {n} devices under “{title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.", info)
+        : t("{integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.", info);
     const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${rule.rule === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     const fields = this._conditionFields(id, rule, "");
@@ -973,28 +1124,28 @@ class OffDutyPanel extends HTMLElement {
 
     this._open(`<h2 id="title" tabindex="-1">${esc(name)}</h2>
       <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}<p>${esc(about)}</p>
-        <fieldset><legend>Off duty when</legend>
-          ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, label, fields[value])).join("")}
+        <fieldset><legend>${t("Off duty when")}</legend>
+          ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
           <datalist id="all-entities">${this._allEntities(id)}</datalist>
-          ${opt("switch", "When a switch says so", "Off Duty creates a switch for your automations to turn on and off.")}
-          ${opt("manual", "Only when set by hand", this._untilFields(`<option value="">${known?.by_hand ? "as it is now" : "not now"}</option>`))}
+          ${opt("switch", t("When a switch says so"), t("Off Duty creates a switch for your automations to turn on and off."))}
+          ${opt("manual", t("Only when set by hand"), this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`))}
         </fieldset>
-        <fieldset class="second"><legend>Second condition</legend>
-          <div class="more"><select class="field" name="join" aria-label="Second condition">
-              ${[["", "None"], ["or", "Or also"], ["and", "And only"]].map(([value, label]) => `<option value="${value}" ${(rule.join || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select>
-            <select class="field" name="second_rule" aria-label="What the second condition looks at">
-              ${Object.entries(CONDITIONS).map(([value, label]) => `<option value="${value}" ${second.rule === value ? "selected" : ""}>${label.toLowerCase()}</option>`).join("")}</select></div>
+        <fieldset class="second"><legend>${t("Second condition")}</legend>
+          <div class="more"><select class="field" name="join" aria-label="${t("Second condition")}">
+              ${[["", t("None")], ["or", t("Or also")], ["and", t("And only")]].map(([value, label]) => `<option value="${value}" ${(rule.join || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select>
+            <select class="field" name="second_rule" aria-label="${t("What the second condition looks at")}">
+              ${Object.entries(CONDITIONS).map(([value, label]) => `<option value="${value}" ${second.rule === value ? "selected" : ""}>${lower(t(label))}</option>`).join("")}</select></div>
           ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
         </fieldset>
-        <fieldset><legend>Or the other way round</legend>
-          ${opt("must_stay_on", "Must stay on", this._stayOnFields(id, rule))}
+        <fieldset><legend>${t("Or the other way round")}</legend>
+          ${opt("must_stay_on", t("Must stay on"), this._stayOnFields(id, rule))}
         </fieldset>
-        <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>Boot delay</b></label><small>Leave empty for the default, ${this._data.boot_delay} s</small></div>
-          <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> s</span></div>
+        <div class="set" style="padding:12px 0" data-boot><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
+          <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
       </div>
-      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(name)}">Stop watching</button>` : ""}
-        <span class="gap"></span><button class="btn" type="button" data-do="close">Cancel</button>
-        <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">Save</button></div>`);
+      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(name)}">${t("Stop watching")}</button>` : ""}
+        <span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`);
     this._bindUntil();
     this._bindEntity("");
     this._bindEntity("second_");
@@ -1025,7 +1176,7 @@ class OffDutyPanel extends HTMLElement {
 
   _readNumber(name, label) {
     const el = this._dialog.querySelector(`[name=${name}]`);
-    if (el.value === "" || !el.checkValidity()) throw mistake(`${label} must be between ${el.min} and ${el.max}.`, el);
+    if (el.value === "" || !el.checkValidity()) throw mistake(t("{name} must be between {min} and {max}.", { name: label, min: el.min, max: el.max }), el);
     return Number(el.value);
   }
 
@@ -1036,31 +1187,31 @@ class OffDutyPanel extends HTMLElement {
     const rule = { rule: kind };
     if (kind === "plug_off" || kind === "plug_power") {
       rule.entity = value(`${kind}_entity`);
-      if (!rule.entity) throw mistake(kind === "plug_off" ? "Choose the plug that powers this device." : "Choose the sensor that measures its power.", field(`${kind}_entity`));
+      if (!rule.entity) throw mistake(kind === "plug_off" ? t("Choose the plug that powers this device.") : t("Choose the sensor that measures its power."), field(`${kind}_entity`));
     }
     if (kind === "entity") {
       rule.entity = value("entity_entity");
       rule.state = value("state");
-      if (!this._hass.states[rule.entity]) throw mistake("Choose an entity from the list.", field("entity_entity"));
-      if (!rule.state) throw mistake("Enter the state that means off duty.", field("state"));
+      if (!this._hass.states[rule.entity]) throw mistake(t("Choose an entity from the list."), field("entity_entity"));
+      if (!rule.state) throw mistake(t("Enter the state that means off duty."), field("state"));
     }
     if (kind === "plug_power") {
-      rule.watts = number("watts", "Watts");
-      rule.minutes = number("minutes", "Minutes");
+      rule.watts = number("watts", t("Watts"));
+      rule.minutes = number("minutes", t("Minutes"));
     }
     if (kind === "times") {
       rule.start = value("start_time");
       rule.end = value("end_time");
-      if (!rule.start || !rule.end) throw mistake("Enter both times.", field(rule.start ? "end_time" : "start_time"));
+      if (!rule.start || !rule.end) throw mistake(t("Enter both times."), field(rule.start ? "end_time" : "start_time"));
       const days = [...this._dialog.querySelectorAll(`[name=${prefix}days]:checked`)].map((el) => el.value);
-      if (!days.length) throw mistake("Choose at least one day.", field("days"));
+      if (!days.length) throw mistake(t("Choose at least one day."), field("days"));
       if (days.length < 7) rule.days = days;
     }
     if (kind === "dates") {
       for (const end of ["start", "end"]) {
-        const day = number(`${end}_day`, "The day");
+        const day = number(`${end}_day`, t("The day"));
         const month = Number(value(`${end}_month`));
-        if (new Date(Date.UTC(2024, month - 1, day)).getUTCMonth() !== month - 1) throw mistake("That month does not have so many days.", field(`${end}_day`));
+        if (new Date(Date.UTC(2024, month - 1, day)).getUTCMonth() !== month - 1) throw mistake(t("That month does not have so many days."), field(`${end}_day`));
         rule[end] = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       }
     }
@@ -1079,7 +1230,7 @@ class OffDutyPanel extends HTMLElement {
       rule.join = field("join").value;
       rule.second = this._readCondition(field("second_rule").value, "second_");
     }
-    if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", "The boot delay");
+    if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
     const message = { rule };
     if (kind === "manual" && field("until").value) message.set = this._readUntil();
     return message;
@@ -1153,7 +1304,7 @@ class OffDutyPanel extends HTMLElement {
       case "ignore":
         await this._run(el, async () => {
           await send("suggestions/ignore", { device_id: id });
-          this._toast("Ignored. Settings can suggest it again.");
+          this._toast(t("Ignored. Settings can suggest it again."));
         });
         return;
       case "look":
@@ -1191,7 +1342,7 @@ class OffDutyPanel extends HTMLElement {
       if (this._dialog.open) this._dialog.close();
     } catch (err) {
       if (this._dialog.open) this._fail(err);
-      else this._toast(err.message);
+      else this._toast(t(err.message));
     }
     button.disabled = false;
   }
@@ -1208,15 +1359,15 @@ class OffDutyPanel extends HTMLElement {
     const status = this._main.querySelector("form [role=status]");
     const notify = this._notifyChosen();
     if (!notify.length) {
-      status.textContent = "Choose where to send alerts first.";
+      status.textContent = t("Choose where to send alerts first.");
       return;
     }
     button.disabled = true;
     try {
       await this._hass.callWS({ type: "off_duty/notify/test", notify });
-      status.textContent = "Test sent. Save to keep your choice.";
+      status.textContent = t("Test sent. Save to keep your choice.");
     } catch (err) {
-      status.textContent = `Not sent: ${err.message}`;
+      status.textContent = t("Not sent: {error}", { error: t(err.message) });
     }
     button.disabled = false;
   }
@@ -1236,10 +1387,10 @@ class OffDutyPanel extends HTMLElement {
         notify_repeat: Number(form.notify_repeat.value),
         suggestions: form.suggestions.checked,
       });
-      status.textContent = "Saved";
+      status.textContent = t("Saved");
       this._unsaved = false;
     } catch (err) {
-      status.textContent = `Not saved: ${err.message}`;
+      status.textContent = t("Not saved: {error}", { error: t(err.message) });
     }
     button.disabled = false;
   }
