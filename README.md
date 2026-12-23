@@ -58,8 +58,10 @@ Each watched device has a rule:
 | Between two times of day, on the days you choose | A desk that is switched off from 23:00 to 07:00 |
 | Between two dates, every year | A garden fountain, 1 Nov to 31 Mar |
 | While the sun is down | A solar inverter |
-| Another entity has a certain state | Everything in the guest room while `input_boolean.guest_mode` is `off`, or a heater while a calendar event is on |
+| Another entity has a certain state | Everything in the guest room while `input_boolean.guest_mode` is `off` |
+| Another device is off duty | A monitor that is off whenever the PC is |
 | Somebody is away, or nobody is home | A games console while Alex is away, an office printer while the house is empty |
+| During events of a calendar | A work laptop during the *Nights* events of a shift rota, the TV of a holiday let between bookings |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
 | By hand | *Set off* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing |

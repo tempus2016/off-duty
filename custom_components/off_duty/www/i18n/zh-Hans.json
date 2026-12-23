@@ -420,5 +420,24 @@
   "The integration Off Duty would unload says where that person is, so nobody would be seen to come home.": "Off Duty 将要卸载的集成负责报告该人员的位置，因此将无法看到有人回家。",
   "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
     "other": "使用 Home Assistant 的人员和区域。离开不足 {n} 分钟不算。"
-  }
+  },
+  "Calendar": "日历",
+  "Choose the calendar.": "请选择日历。",
+  "During an event of {calendar}": "{calendar} 中有日程进行时",
+  "During events of a calendar": "在某个日历的日程期间",
+  "Enter the word, or take the tick away.": "请输入该词，或取消勾选。",
+  "Its rule does not work: its calendar is not in Home Assistant any more": "规则无法生效：其日历已不在 Home Assistant 中",
+  "Next: {when}": "下一个：{when}",
+  "No event in the next {days} days": "未来 {days} 天内没有日程",
+  "No event with “{word}” in the next {days} days": "未来 {days} 天内没有包含“{word}”的日程",
+  "Now: {event}, until {end}": "现在：{event}，至 {end}",
+  "Off duty from the start to the end of each event. Capitals in the word do not matter.": "在每个日程的开始到结束期间休班。该词不区分大小写。",
+  "Only events with the word": "仅包含此词的日程",
+  "That calendar is not in Home Assistant.": "Home Assistant 中没有该日历。",
+  "Word in the name of the event": "日程名称中的词",
+  "during events of {calendar}": "在 {calendar} 的日程期间",
+  "during events of {calendar} with “{word}”": "在 {calendar} 中包含“{word}”的日程期间",
+  "{day}, all day": "{day}，全天",
+  "{start} to {end}": "{start} 至 {end}",
+  "{start} to {end}, all day": "{start} 至 {end}，全天"
 }

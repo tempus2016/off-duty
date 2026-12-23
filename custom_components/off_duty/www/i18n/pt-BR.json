@@ -434,5 +434,24 @@
   "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.": {
     "one": "Usa as pessoas e zonas do Home Assistant. Ficar fora por menos de {n} minuto não conta.",
     "other": "Usa as pessoas e zonas do Home Assistant. Ficar fora por menos de {n} minutos não conta."
-  }
+  },
+  "Calendar": "Calendário",
+  "Choose the calendar.": "Escolha o calendário.",
+  "During an event of {calendar}": "Durante um evento de {calendar}",
+  "During events of a calendar": "Durante os eventos de um calendário",
+  "Enter the word, or take the tick away.": "Digite a palavra ou desmarque a caixa.",
+  "Its rule does not work: its calendar is not in Home Assistant any more": "A regra não funciona: o calendário não está mais no Home Assistant",
+  "Next: {when}": "Próximo: {when}",
+  "No event in the next {days} days": "Nenhum evento nos próximos {days} dias",
+  "No event with “{word}” in the next {days} days": "Nenhum evento com “{word}” nos próximos {days} dias",
+  "Now: {event}, until {end}": "Agora: {event}, até {end}",
+  "Off duty from the start to the end of each event. Capitals in the word do not matter.": "Fora de serviço do início ao fim de cada evento. Maiúsculas na palavra não importam.",
+  "Only events with the word": "Somente eventos com a palavra",
+  "That calendar is not in Home Assistant.": "Esse calendário não está no Home Assistant.",
+  "Word in the name of the event": "Palavra no nome do evento",
+  "during events of {calendar}": "durante os eventos de {calendar}",
+  "during events of {calendar} with “{word}”": "durante os eventos de {calendar} com “{word}”",
+  "{day}, all day": "{day}, o dia todo",
+  "{start} to {end}": "{start} a {end}",
+  "{start} to {end}, all day": "{start} a {end}, o dia todo"
 }

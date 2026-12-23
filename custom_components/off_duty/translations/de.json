@@ -41,6 +41,7 @@
           "state": "Ist",
           "device": "Gerät, dem es folgt",
           "person": "Wer weg ist",
+          "word": "Nur Termine mit dem Wort",
           "turn_on": "Wenn es aus ist",
           "start_time": "Von",
           "end_time": "Bis",
@@ -59,6 +60,7 @@
           "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home.",
           "device": "Ein Gerät, das Off Duty überwacht. Dieses Gerät ist immer dann außer Dienst, wenn das andere es ist, und kommt mit ihm zurück, nach seiner eigenen Startverzögerung.",
           "person": "Leer lassen für alle: außer Dienst, solange niemand zu Hause ist. Kürzer weg als die Zahl der Minuten zählt nicht.",
+          "word": "Für die Kalenderregel. Leer lassen für jeden Termin. Mit einem Wort zählen nur Termine, die es im Namen haben, egal ob groß oder klein geschrieben.",
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
@@ -113,7 +115,8 @@
       "away_gone": "Diese Person gibt es in Home Assistant nicht mehr.",
       "away_untracked": "Home Assistant kann nicht sagen, wo diese Person ist: Sie hat keinen Geräte-Tracker.",
       "away_nobody": "Home Assistant kann von niemandem sagen, wo er ist: Keine Person hat einen Geräte-Tracker.",
-      "away_own_tracker": "Die Integration, die Off Duty entladen würde, sagt, wo diese Person ist. Es würde also niemand gesehen, der nach Hause kommt."
+      "away_own_tracker": "Die Integration, die Off Duty entladen würde, sagt, wo diese Person ist. Es würde also niemand gesehen, der nach Hause kommt.",
+      "calendar_gone": "Dieser Kalender ist nicht in Home Assistant vorhanden."
     }
   },
   "selector": {
@@ -127,6 +130,7 @@
         "entity": "Wenn eine andere Entität einen bestimmten Zustand hat",
         "follows": "Wenn ein anderes Gerät außer Dienst ist",
         "away": "Solange jemand weg ist",
+        "calendar": "Während der Termine eines Kalenders",
         "switch": "Wenn ein von Off Duty erstellter Schalter an ist",
         "manual": "Manuell (die Aktion off_duty.set)",
         "must_stay_on": "Muss anbleiben: Alarm, wenn es fehlt"
@@ -299,6 +303,7 @@
     "why_follows": "folgt {device}",
     "why_away": "{person} ist weg",
     "why_nobody_home": "niemand ist zu Hause",
+    "why_calendar": "Termin in {calendar}",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub"
   }

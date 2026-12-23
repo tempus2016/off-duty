@@ -17,6 +17,7 @@ from .const import (
     CONF_PERSON,
     CONF_SECOND,
     CONF_START_OFFSET,
+    CONF_WORD,
     DEFAULT_AWAY_MINUTES,
     FOLLOW_GONE,
     FOLLOW_LOOP,
@@ -24,6 +25,7 @@ from .const import (
     FOLLOW_SELF,
     JOIN_AND,
     RULE_AWAY,
+    RULE_CALENDAR,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -188,6 +190,27 @@ def away_long(people: list[str | None], minutes: float, track: PowerTrack, now: 
     return now - track.below_since >= timedelta(minutes=minutes)
 
 
+@dataclass(frozen=True)
+class CalendarEvent:
+    """One event of a calendar. An all-day event runs from midnight to midnight where Home Assistant is."""
+
+    start: datetime
+    end: datetime
+    summary: str
+    all_day: bool = False
+
+
+def has_word(summary: str, word: str | None) -> bool:
+    """True when the name of an event has the word in it, capitals or not. Without a word every event counts."""
+    return not word or word.casefold() in summary.casefold()
+
+
+def event_now(events: list[CalendarEvent], now: datetime, word: str | None = None) -> CalendarEvent | None:
+    """The event with the word that is going on at `now`: of several, the one that ends last."""
+    going_on = [event for event in events if event.start <= now < event.end and has_word(event.summary, word)]
+    return max(going_on, key=lambda event: event.end, default=None)
+
+
 def conditions(rule: dict) -> list[dict]:
     """The rule's own condition, and the second one when it has one."""
     second = rule.get(CONF_SECOND)
@@ -271,6 +294,8 @@ def rule_says_off(
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     people: list[str | None] | None = None,
     person_name: str = "",
+    events: list[CalendarEvent] | None = None,
+    calendar_name: str = "",
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -278,7 +303,9 @@ def rule_says_off(
     because local times jump when the clocks change. `sun_events` are the sunsets and sunrises of the days
     around `now`, for a sun rule with offsets. `followed_off` is for a follows rule: whether the device it
     follows is off duty, and that device's name. `people` is for an away rule: the states of the persons it
-    waits for, and `person_name` the name of the one person it names.
+    waits for, and `person_name` the name of the one person it names. `events` is for a calendar rule with
+    a word: the events of its calendar around `now`. Without a word the state of the calendar says enough.
+    `calendar_name` is the name of that calendar.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -337,6 +364,11 @@ def rule_says_off(
         minutes = float(rule.get(CONF_MINUTES, DEFAULT_AWAY_MINUTES))
         if away_long(people or [], minutes, track, now):
             return True, f"{person_name} is away" if rule.get(CONF_PERSON) else "Nobody is home"
+        return False, ""
+    if kind == RULE_CALENDAR:
+        word = rule.get(CONF_WORD)
+        if event_now(events or [], now, word) if word else entity_state == "on":
+            return True, f"During an event of {calendar_name or rule.get('entity')}"
         return False, ""
     if kind == RULE_SWITCH:
         if switch_on:

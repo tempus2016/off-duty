@@ -11,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.util import dt as dt_util
 
 from .alerts import async_notify, message_text
 from .const import (
@@ -21,6 +22,8 @@ from .const import (
     AWAY_NOBODY,
     AWAY_OWN_TRACKER,
     AWAY_UNTRACKED,
+    CALENDAR_DOMAIN,
+    CALENDAR_GONE,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
@@ -47,6 +50,7 @@ from .const import (
     CONF_TURN_ON,
     CONF_WATTS,
     CONF_WHOLE,
+    CONF_WORD,
     DOMAIN,
     FOLLOW_GONE,
     FOLLOW_LOOP,
@@ -57,9 +61,11 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
+    MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
     PERSON_DOMAIN,
     RULE_AWAY,
+    RULE_CALENDAR,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -76,7 +82,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import device_name, refused_away, refused_entity, refused_follow
+from .devices import device_name, refused_away, refused_calendar, refused_entity, refused_follow
 from .manager import OffDutyManager
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day
 
@@ -117,6 +123,7 @@ _REFUSED = {
     AWAY_NOBODY: "Home Assistant cannot tell where anybody is: no person has a device tracker.",
     AWAY_OWN_TRACKER: "The integration Off Duty would unload says where that person is, "
     "so nobody would be seen to come home.",
+    CALENDAR_GONE: "That calendar is not in Home Assistant.",
 }
 
 _SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET))
@@ -164,6 +171,11 @@ _CONDITIONS: dict[str, dict] = {
     RULE_AWAY: {
         vol.Optional(CONF_PERSON): cv.entity_domain(PERSON_DOMAIN),
         vol.Optional(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_AWAY_MINUTES)),
+    },
+    # During the events of a calendar. With a word: only the events that have it in their name.
+    RULE_CALENDAR: {
+        vol.Required(CONF_ENTITY): cv.entity_domain(CALENDAR_DOMAIN),
+        vol.Optional(CONF_WORD): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_WORD_LENGTH)),
     },
 }
 _SECOND = {
@@ -268,12 +280,22 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "off_duty/device", vol.Required(ATTR_DEVICE_ID): str})
-@callback
-def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/device",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # The calendars the editor shows the next event of.
+        vol.Optional("calendars", default=[]): vol.All([cv.entity_domain(CALENDAR_DOMAIN)], vol.Length(max=4)),
+    }
+)
+@websocket_api.async_response
+async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """What Off Duty can do for a device, watched or not: shown in the rule editor."""
     if manager := _require_manager(hass, connection, msg):
-        connection.send_result(msg["id"], manager.device_info(msg[ATTR_DEVICE_ID]))
+        info = manager.device_info(msg[ATTR_DEVICE_ID])
+        # The panel cannot read these either: it shows when the next event of a calendar rule is.
+        info["calendars"] = await manager.calendars.async_ahead(msg["calendars"], dt_util.utcnow())
+        connection.send_result(msg["id"], info)
 
 
 def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
@@ -317,7 +339,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
             return
         for condition in conditions(rule):
             refused = None
-            if CONF_ENTITY in condition:
+            if condition[CONF_RULE] == RULE_CALENDAR:
+                refused = refused_calendar(hass, target, condition[CONF_ENTITY])
+            elif CONF_ENTITY in condition:
                 refused = refused_entity(hass, target, condition[CONF_ENTITY], unloads)
             elif condition[CONF_RULE] == RULE_AWAY:
                 refused = refused_away(hass, target, condition)

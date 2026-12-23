@@ -66,6 +66,7 @@ const CONDITIONS = {
   entity: N("When another entity is in a certain state"),
   follows: N("When another device is off duty"),
   away: N("While somebody is away"),
+  calendar: N("During events of a calendar"),
 };
 
 /** The devices a rule follows, by device id. As in rules.py. */
@@ -85,6 +86,11 @@ Object.assign(BROKEN, {
   away_nobody: N("Its rule does not work: no person in Home Assistant has a device tracker"),
   away_own_tracker: N("Its rule does not work: its own integration says where the person is"),
 });
+
+// Why a calendar rule cannot work.
+BROKEN.calendar_gone = N("Its rule does not work: its calendar is not in Home Assistant any more");
+// How far ahead the server reads the events of a calendar for the rule editor. As EDITOR_DAYS in calendars.py.
+const CALENDAR_DAYS = 30;
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
@@ -122,6 +128,7 @@ const REASONS = [
   N("Its Off Duty switch is on"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
+  N("During an event of {calendar}"),
   N("{person} is away"),
   N("Nobody is home"),
   N("Set by hand"),
@@ -160,6 +167,7 @@ const VALUES = {
   state: ".+",
   device: ".+",
   person: ".+",
+  calendar: ".+",
   start: "\\d\\d[-:]\\d\\d",
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
@@ -191,6 +199,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where that person is: the person has no device tracker."),
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
+  N("That calendar is not in Home Assistant."),
   N("There is no history to look at: the recorder is not running."),
   N("The history could not be read. The Home Assistant log says why."),
 ];
@@ -601,6 +610,37 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hourCycle, timeZone: this._hass.config?.time_zone }).format(at);
   }
 
+  /** A moment as "Mon 28 Dec, 19:00" where Home Assistant is, or only the day. */
+  _dayAt(at, time = true) {
+    const hourCycle = { 12: "h12", 24: "h23" }[this._hass.locale?.time_format];
+    const clock = time ? { hour: "2-digit", minute: "2-digit", hourCycle } : {};
+    return new Intl.DateTimeFormat(this._locale(), { weekday: "short", day: "numeric", month: "short", ...clock, timeZone: this._hass.config?.time_zone }).format(new Date(at));
+  }
+
+  /** From when to when an event of a calendar is. An all-day event ends at midnight: its last day is the one before. */
+  _span(event) {
+    // On one day: the day is said once.
+    const sameDay = this._dayAt(event.start, false) === this._dayAt(event.end, false);
+    if (!event.all_day) return t("{start} to {end}", { start: this._dayAt(event.start), end: sameDay ? this._clockAt(new Date(event.end)) : this._dayAt(event.end) });
+    const [start, end] = [this._dayAt(event.start, false), this._dayAt(new Date(event.end) - 3600000, false)];
+    return start === end ? t("{day}, all day", { day: start }) : t("{start} to {end}, all day", { start, end });
+  }
+
+  /** The events of the calendars that are chosen in the editor: the panel cannot read them itself. */
+  async _readCalendars(id) {
+    const dialog = this._dialog;
+    const wanted = ["", "second_"].map((prefix) => dialog.querySelector(`[name=${prefix}calendar_entity]`)?.value).filter((entity) => entity && !(entity in this._calendars));
+    if (!wanted.length) return;
+    // Null while they are read, and when they cannot be read.
+    for (const entity of wanted) this._calendars[entity] = null;
+    try {
+      Object.assign(this._calendars, (await this._hass.callWS({ type: "off_duty/device", device_id: id, calendars: [...new Set(wanted)] })).calendars);
+    } catch (err) {
+      for (const entity of wanted) delete this._calendars[entity];
+    }
+    if (this._dialog === dialog) this._say();
+  }
+
   /** The nights between these sunsets and sunrises, moved by the offsets in minutes, as sun_windows in rules.py makes them. */
   _nights(sunsets, sunrises, startOffset, endOffset) {
     const [sets, rises] = [sunsets, sunrises].map((list) => list.map((iso) => new Date(iso).getTime()));
@@ -684,6 +724,8 @@ class OffDutyPanel extends HTMLElement {
         return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
       case "away":
         return rule.person ? t("when {person} is away", { person: this._entityName(rule.person) }) : t("while nobody is home");
+      case "calendar":
+        return rule.word ? t("during events of {calendar} with “{word}”", { calendar: entity, word: rule.word }) : t("during events of {calendar}", { calendar: entity });
       case "switch":
         return t("when its Off Duty switch is on");
       default:
@@ -1446,6 +1488,10 @@ class OffDutyPanel extends HTMLElement {
       sun_down: this._sunFields(is("sun_down") ? rule : {}, prefix),
       follows: this._followFields(id, is("follows") ? rule : {}, prefix),
       away: this._awayFields(is("away") ? rule : null, prefix),
+      calendar: `${pick("calendar", (s) => s.entity_id.startsWith("calendar."), t("Calendar"))}
+        <span class="unit line"><label class="tick"><input type="checkbox" name="${prefix}calendar_only" ${is("calendar") && rule.word ? "checked" : ""}> ${t("Only events with the word")}</label>
+          <input class="field" name="${prefix}calendar_word" maxlength="100" value="${esc(is("calendar") ? rule.word || "" : "")}" aria-label="${t("Word in the name of the event")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
+        <small>${t("Off duty from the start to the end of each event. Capitals in the word do not matter.")}</small>`,
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
@@ -1550,6 +1596,22 @@ class OffDutyPanel extends HTMLElement {
 
   /** Whether a condition is true now, as rules.py works it out, or null when that is not known. */
   _holds(rule, id) {
+    if (rule.rule === "calendar") {
+      const state = this._hass.states[rule.entity];
+      if (!state) return { off: false, fact: t(BROKEN.calendar_gone) };
+      if (["unavailable", "unknown"].includes(state.state)) return { off: null, fact: t("{entity} is {state} now", { entity: this._entityName(rule.entity), state: this._hass.formatEntityState?.(state) ?? state.state }) };
+      // As has_word and event_now in rules.py. Without a word the state of the calendar says enough.
+      const word = (rule.word || "").toLowerCase();
+      const events = this._calendars?.[rule.entity]?.filter((event) => event.summary.toLowerCase().includes(word));
+      const now = Date.now();
+      const going = events?.filter((event) => new Date(event.start) <= now && now < new Date(event.end)).sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+      const next = events?.find((event) => new Date(event.start) > now);
+      const off = word ? (events ? Boolean(going) : null) : state.state === "on";
+      if (going) return { off, fact: t("Now: {event}, until {end}", { event: going.summary || this._entityName(rule.entity), end: this._dayAt(going.end) }) };
+      if (next) return { off, fact: t("Next: {when}", { when: this._span(next) }) };
+      if (!events) return { off, fact: "" };
+      return { off, fact: word ? t("No event with “{word}” in the next {days} days", { word: rule.word, days: CALENDAR_DAYS }) : t("No event in the next {days} days", { days: CALENDAR_DAYS }) };
+    }
     if (rule.entity) {
       const state = this._hass.states[rule.entity];
       const fact = state ? t("{entity} is {state} now", { entity: this._entityName(rule.entity), state: this._hass.formatEntityState?.(state) ?? state.state }) : "";
@@ -1658,13 +1720,17 @@ class OffDutyPanel extends HTMLElement {
   async _edit(id) {
     let info;
     try {
-      info = await this._hass.callWS({ type: "off_duty/device", device_id: id });
+      const saved = this._data.devices.find((d) => d.id === id)?.rule;
+      const calendars = [saved, saved?.second].filter((condition) => condition?.rule === "calendar").map((condition) => condition.entity);
+      // Without the key when there is none: a server from before the calendar rule refuses it.
+      info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}) });
     } catch (err) {
       this._open(`<h2 id="title" tabindex="-1">${t("Can't open this device")}</h2><div class="body"><p>${esc(t(problem(err)))}</p></div>
         <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
       return;
     }
     this._sun = info.sun;
+    this._calendars = { ...info.calendars };
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
@@ -1741,7 +1807,9 @@ class OffDutyPanel extends HTMLElement {
         const height = find(`[name=${prefix}sun_height]`).checked;
         for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=${prefix}sun_${name}]`).disabled = height;
         find(`[name=${prefix}sun_below]`).disabled = !height;
+        find(`[name=${prefix}calendar_word]`).disabled = !find(`[name=${prefix}calendar_only]`).checked;
       }
+      this._readCalendars(id);
       for (const el of this._dialog.querySelectorAll("[data-away]")) {
         const minutes = Number(find(`[name=${el.dataset.away}]`).value) || 0;
         el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
@@ -1792,6 +1860,14 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "away") {
       if (value("away_person")) rule.person = value("away_person");
       rule.minutes = number("away_minutes", t("Minutes"));
+    }
+    if (kind === "calendar") {
+      rule.entity = value("calendar_entity");
+      if (!rule.entity) throw mistake(t("Choose the calendar."), field("calendar_entity"));
+      if (field("calendar_only").checked) {
+        rule.word = value("calendar_word");
+        if (!rule.word) throw mistake(t("Enter the word, or take the tick away."), field("calendar_word"));
+      }
     }
     if (kind === "plug_power") {
       rule.watts = number("watts", t("Watts"));
