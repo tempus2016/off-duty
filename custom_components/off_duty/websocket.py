@@ -55,7 +55,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import refused_entity
+from .devices import device_name, refused_entity
 from .manager import OffDutyManager
 from .rules import UNSEEN, conditions, parse_clock, parse_month_day
 
@@ -217,12 +217,20 @@ def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
         connection.send_result(msg["id"], manager.device_info(msg[ATTR_DEVICE_ID]))
 
 
+def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
+    """A rule for another device: when it is off duty is copied, how its integration is handled is its own."""
+    own = (CONF_BOOT_DELAY, CONF_WHOLE)
+    return {k: v for k, v in rule.items() if k not in own} | {k: v for k, v in old.items() if k in own}
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "off_duty/rule/set",
         vol.Required(ATTR_DEVICE_ID): str,
         vol.Required("rule"): RULE_SCHEMA,
+        # Other devices that get the same condition.
+        vol.Optional("also", default=[]): [str],
         # For the "by hand" rule: put the device off duty as part of saving.
         vol.Optional("set"): {
             vol.Optional(ATTR_UNTIL): cv.date,
@@ -232,29 +240,39 @@ def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
 )
 @websocket_api.async_response
 async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Watch a device, or change the rule of one that is watched."""
+    """Watch devices, or change the rule of ones that are watched. All of them are saved, or none."""
     if (manager := _require_manager(hass, connection, msg)) is None:
         return
     device_id, rule = msg[ATTR_DEVICE_ID], msg["rule"]
-    if dr.async_get(hass).async_get(device_id) is None:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
-        return
     unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
-    for condition in conditions(rule):
-        if CONF_ENTITY in condition and (refused := refused_entity(hass, device_id, condition[CONF_ENTITY], unloads)):
-            connection.send_error(msg["id"], refused, _REFUSED[refused])
+    if msg["also"] and not unloads:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "A must-stay-on rule is for one device")
+        return
+    rules = {device_id: rule}
+    for other in msg["also"]:
+        if other != device_id:
+            rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
+    for target in rules:
+        if (device := dr.async_get(hass).async_get(target)) is None:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
             return
+        for condition in conditions(rule):
+            if CONF_ENTITY in condition and (refused := refused_entity(hass, target, condition[CONF_ENTITY], unloads)):
+                # The editor shows one device: say so when it is another one.
+                names = {"name": device_name(device)} if target != device_id else None
+                connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
+                return
     until = msg.get("set")
-    devices = dict(manager.watched)
-    old = devices.get(device_id)
-    devices[device_id] = rule
-    if old is None or old.get(CONF_RULE) != rule[CONF_RULE]:
-        manager.overrides.pop(device_id, None)
-    if until is not None:
-        if old == rule:
-            await manager.async_set([device_id], until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
-        else:
-            manager.add_override(device_id, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
+    unchanged = [target for target, new in rules.items() if manager.watched.get(target) == new]
+    for target, new in rules.items():
+        old = manager.watched.get(target)
+        if old is None or old.get(CONF_RULE) != new[CONF_RULE]:
+            manager.overrides.pop(target, None)
+        if until is not None and target not in unchanged:
+            manager.add_override(target, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
+    if until is not None and unchanged:
+        await manager.async_set(unchanged, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
+    devices = {**manager.watched, **rules}
     _update_options(hass, manager, {CONF_DEVICES: devices})
     connection.send_result(msg["id"])
 

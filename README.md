@@ -87,6 +87,9 @@ spool holder. Tick *Include all devices of this integration* in the printer's ru
 have no rule of their own follow it. Off Duty then unloads the integration while the printer is off. A
 device with its own rule keeps it, so one that must stay on keeps the integration loaded.
 
+Devices from different integrations can get the same rule in one go: open *Use this rule for other
+devices too* in the rule editor and tick them. Each one gets its own copy.
+
 Removing or disabling Off Duty sets up every entry it unloaded.
 
 ## Alerts

@@ -331,5 +331,9 @@
   "Devices without a rule of their own follow this one: {names}": "没有自己规则的设备遵循此规则：{names}",
   "Show the reason in the integration's name": "在集成名称中显示原因",
   "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "集成被卸载期间，原因会显示在 Home Assistant 设置中其名称之后。重新加载之前会恢复原来的名称。",
-  "While a device is off duty": "设备休息期间"
+  "While a device is off duty": "设备休息期间",
+  "Use this rule for other devices too": "将此规则也用于其他设备",
+  "Chosen": "已选择",
+  "Replaces its rule: {rule}": "将替换其现有规则：{rule}",
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "它们会使用相同的条件，以及相同的插座或实体。启动延迟和“包括此集成的所有设备”不会被复制。"
 }

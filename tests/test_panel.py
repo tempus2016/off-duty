@@ -150,6 +150,65 @@ async def test_by_hand_is_set_while_saving(hass: HomeAssistant, hass_ws_client: 
     assert od.runtime_data.devices[dev].off_duty is False
 
 
+async def test_one_rule_for_several_devices(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    install_fake(hass)
+    install_fake(hass, "fake_cam")
+    await add_fake_entry(hass, ["lounge_tv"])
+    await add_fake_entry(hass, ["trailer_cam"], domain="fake_cam")
+    await add_fake_entry(hass, ["lake_cam"], domain="fake_cam")
+    tv, trailer, lake = (
+        device_id(hass, "lounge_tv"),
+        device_id(hass, "trailer_cam", "fake_cam"),
+        device_id(hass, "lake_cam", "fake_cam"),
+    )
+    od = await add_off_duty(hass, {lake: {**PLUG_OFF, "boot_delay": 5, "whole_integration": True}})
+    client = await hass_ws_client(hass)
+    dates = {"rule": "dates", "start": "10-01", "end": "05-01"}
+    rule = {**dates, "boot_delay": 300, "whole_integration": True}
+    before = od.runtime_data
+    assert (await _call(client, "rule/set", device_id=tv, rule=rule, also=[trailer, lake, tv]))["success"]
+    await hass.async_block_till_done()
+    # When it is off duty is copied. The boot delay and the whole integration are each device's own.
+    assert od.options["devices"] == {
+        tv: rule,
+        trailer: dates,
+        lake: {**dates, "boot_delay": 5, "whole_integration": True},
+    }
+    assert od.runtime_data is not before
+
+    # By hand: all of them are set, the ones with a new rule and the ones that had it already.
+    by_hand = {"rule": "manual"}
+    assert (await _call(client, "rule/set", device_id=trailer, rule=by_hand))["success"]
+    await hass.async_block_till_done()
+    assert (await _call(client, "rule/set", device_id=tv, rule=by_hand, also=[trailer], set={}))["success"]
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    devices = od.runtime_data.devices
+    assert [devices[d].reason for d in (tv, trailer)] == ["Set by hand"] * 2
+
+
+async def test_several_devices_are_all_saved_or_none(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    install_fake(hass)
+    install_fake(hass, "fake_cam")
+    await add_fake_entry(hass, ["lounge_tv"])
+    await add_fake_entry(hass, ["trailer_cam"], domain="fake_cam")
+    od = await add_off_duty(hass, {})
+    client = await hass_ws_client(hass)
+    tv, cam = device_id(hass, "lounge_tv"), device_id(hass, "trailer_cam", "fake_cam")
+    # Fine for the TV, but the camera would wait for its own sensor.
+    rule = {"rule": "entity", "entity": "sensor.trailer_cam", "state": "0"}
+    error = (await _call(client, "rule/set", device_id=tv, rule=rule, also=[cam]))["error"]
+    assert (error["code"], error["translation_placeholders"]) == ("own_entity", {"name": "Trailer Cam"})
+    error = (await _call(client, "rule/set", device_id=cam, rule=rule, also=[tv]))["error"]
+    assert error["code"] == "own_entity"
+    assert not error.get("translation_placeholders")
+    error = (await _call(client, "rule/set", device_id=tv, rule={"rule": "manual"}, also=["gone"]))["error"]
+    assert error["code"] == "not_found"
+    error = (await _call(client, "rule/set", device_id=tv, rule={"rule": "must_stay_on"}, also=[cam]))["error"]
+    assert error["code"] == "invalid_format"
+    assert od.options["devices"] == {}
+
+
 async def test_settings_and_device_info(hass: HomeAssistant, hass_ws_client: Any) -> None:
     install_fake(hass)
     install_fake(hass, "hue")

@@ -343,5 +343,9 @@
   "Devices without a rule of their own follow this one: {names}": "Los dispositivos sin regla propia siguen esta: {names}",
   "Show the reason in the integration's name": "Mostrar el motivo en el nombre de la integración",
   "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Mientras una integración está descargada, el motivo aparece detrás de su nombre en los ajustes de Home Assistant. Recupera su propio nombre antes de volver a cargarse.",
-  "While a device is off duty": "Mientras un dispositivo está en descanso"
+  "While a device is off duty": "Mientras un dispositivo está en descanso",
+  "Use this rule for other devices too": "Usar esta regla también para otros dispositivos",
+  "Chosen": "Elegidos",
+  "Replaces its rule: {rule}": "Sustituye su regla: {rule}",
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Reciben la misma condición, con el mismo enchufe o entidad. La espera de arranque y «Incluir todos los dispositivos de esta integración» no se copian."
 }

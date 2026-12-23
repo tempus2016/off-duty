@@ -343,5 +343,9 @@
   "Devices without a rule of their own follow this one: {names}": "Apparaten zonder eigen regel volgen deze: {names}",
   "Show the reason in the integration's name": "De reden in de naam van de integratie tonen",
   "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug.",
-  "While a device is off duty": "Terwijl een apparaat in rust is"
+  "While a device is off duty": "Terwijl een apparaat in rust is",
+  "Use this rule for other devices too": "Deze regel ook voor andere apparaten gebruiken",
+  "Chosen": "Gekozen",
+  "Replaces its rule: {rule}": "Vervangt de huidige regel: {rule}",
+  "They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.": "Ze krijgen dezelfde voorwaarde, met dezelfde stekker of entiteit. De opstartvertraging en ‘Alle apparaten van deze integratie meenemen’ worden niet overgenomen."
 }
