@@ -54,8 +54,8 @@ Between two times of day, the device is off duty whether it is on or not: switch
 unavailable until the period ends or you choose *Wake*. If it is not back 10 minutes after the period, you
 get the *did not come back* alert.
 
-A rule can have a **second condition**: *or also when* (its plug is off **or** it is between 1 Nov
-and 31 Mar) or *and only when* (its plug is off **and** nobody is home).
+A rule can have a **second condition**, joined with *Or* (its plug is off **or** it is between 1 Nov
+and 31 Mar) or with *And* (its plug is off **and** nobody is home).
 
 ## How it keeps things quiet
 
@@ -146,8 +146,10 @@ off in the panel's settings.
   suggested, what must stay on and what is on duty.
   *Wake* sets a device's integration up straight away. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
-- **Tap a device**, or **+** to add one: choose the device's rule and its own boot delay. The editor says
-  whether Off Duty can unload the device's integration or only mark the device.
+- **Tap a device**, or **+** to add one: choose whether it is off on purpose or must stay on, and when.
+  The top of the editor says in one sentence what the rule does, and what it would do right now, while you
+  change it. *More options* has the device's own boot delay, and says whether Off Duty can unload the
+  device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, and suggestions: on or off, *Look now*, and bringing back ignored devices.
 
