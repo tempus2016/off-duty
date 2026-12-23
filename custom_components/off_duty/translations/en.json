@@ -42,7 +42,8 @@
           "turn_on": "If it is off",
           "start_time": "From",
           "end_time": "To",
-          "days": "On"
+          "days": "On",
+          "whole_integration": "Include all devices of this integration"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -52,7 +53,8 @@
           "state": "The state that means off duty, for example off or not_home.",
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
           "end_time": "A time before the start is on the next day.",
-          "days": "The days on which the period starts."
+          "days": "The days on which the period starts.",
+          "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration."
         }
       },
       "remove_device": {

@@ -338,5 +338,7 @@
   "{entity} is still off, so it may show as failed until that changes.": "{entity} est encore éteint : l’appareil peut apparaître en échec jusqu’à ce que cela change.",
   "If it is still off, it may show as failed until its rule next changes.": "S’il est encore éteint, il peut apparaître en échec jusqu’au prochain changement de sa règle.",
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "Sa règle est supprimée. L’appareil et ses entités restent dans Home Assistant.",
-  "Lost the connection to Home Assistant. Try again when it is back.": "La connexion à Home Assistant est perdue. Réessayez quand elle sera rétablie."
+  "Lost the connection to Home Assistant. Try again when it is back.": "La connexion à Home Assistant est perdue. Réessayez quand elle sera rétablie.",
+  "Include all devices of this integration": "Inclure tous les appareils de cette intégration",
+  "Devices without a rule of their own follow this one: {names}": "Les appareils sans règle propre suivent celle-ci : {names}"
 }

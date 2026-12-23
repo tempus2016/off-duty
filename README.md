@@ -82,6 +82,11 @@ Hue, is never unloaded: its devices are marked off duty, and nothing else change
 unloads hubs and core parts of Home Assistant (`mqtt`, `zha`, `hue`, `zwave_js`, `matter`, `recorder` and
 [a few more](https://github.com/tempus2016/off-duty/wiki/How-It-Works#never-unloaded)) or itself.
 
+Some integrations make several devices for one thing, such as a 3D printer with its filament unit and
+spool holder. Tick *Include all devices of this integration* in the printer's rule, and the devices that
+have no rule of their own follow it. Off Duty then unloads the integration while the printer is off. A
+device with its own rule keeps it, so one that must stay on keeps the integration loaded.
+
 Removing or disabling Off Duty sets up every entry it unloaded.
 
 ## Alerts
@@ -162,7 +167,7 @@ off in the panel's settings.
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
-  change it. *More options* has the device's own boot delay, and says whether Off Duty can unload the
+  change it. When the integration has more devices, one box includes them all. *More options* has the device's own boot delay, and says whether Off Duty can unload the
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,

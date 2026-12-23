@@ -42,7 +42,8 @@
           "turn_on": "Si está apagado",
           "start_time": "De",
           "end_time": "A",
-          "days": "El"
+          "days": "El",
+          "whole_integration": "Incluir todos los dispositivos de esta integración"
         },
         "data_description": {
           "entity": "El enchufe o interruptor que alimenta el dispositivo. Para la regla de potencia, su sensor de potencia. Para la regla de entidad, cualquier entidad. Para «Debe seguir encendido», el interruptor que debe seguir encendido, si lo hay.",
@@ -52,7 +53,8 @@
           "state": "El estado que significa en descanso, por ejemplo off o not_home.",
           "turn_on": "Un dispositivo que se apaga una y otra vez se enciende como máximo 3 veces por hora.",
           "end_time": "Una hora anterior al inicio cae en el día siguiente.",
-          "days": "Los días en los que empieza el periodo."
+          "days": "Los días en los que empieza el periodo.",
+          "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración."
         }
       },
       "remove_device": {

@@ -35,6 +35,7 @@ from .const import (
     CONF_SUGGESTIONS,
     CONF_TURN_ON,
     CONF_WATTS,
+    CONF_WHOLE,
     DOMAIN,
     JOIN_AND,
     JOIN_OR,
@@ -119,14 +120,17 @@ _SECOND = {
 _NOTIFY = vol.All([cv.entity_domain("notify")], vol.Unique())
 
 
+_WHOLE = {vol.Optional(CONF_WHOLE): cv.boolean}
+
+
 def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **fields})
 
 
 RULE_SCHEMA = vol.Any(
-    *(_rule_schema(kind, {**fields, **_SECOND}) for kind, fields in _CONDITIONS.items()),
-    _rule_schema(RULE_SWITCH, _SECOND),
-    _rule_schema(RULE_MANUAL, {}),
+    *(_rule_schema(kind, {**fields, **_SECOND, **_WHOLE}) for kind, fields in _CONDITIONS.items()),
+    _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE}),
+    _rule_schema(RULE_MANUAL, _WHOLE),
     _rule_schema(
         RULE_MUST_STAY_ON,
         {

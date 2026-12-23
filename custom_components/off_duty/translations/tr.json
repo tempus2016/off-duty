@@ -42,7 +42,8 @@
           "turn_on": "Kapalıysa",
           "start_time": "Başlangıç",
           "end_time": "Bitiş",
-          "days": "Günler"
+          "days": "Günler",
+          "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et"
         },
         "data_description": {
           "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
@@ -52,7 +53,8 @@
           "state": "Dinlenmede anlamına gelen durum, örneğin off veya not_home.",
           "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
-          "days": "Dönemin başladığı günler."
+          "days": "Dönemin başladığı günler.",
+          "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir."
         }
       },
       "remove_device": {

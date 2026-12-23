@@ -163,9 +163,17 @@ async def test_settings_and_device_info(hass: HomeAssistant, hass_ws_client: Any
     assert not (await _call(client, "settings", boot_delay=-1, missing_minutes=10))["success"]
 
     info = (await _call(client, "device", device_id=device_id(hass, "lounge_tv")))["result"]
-    assert (info["devices"], info["never_unloaded"]) == (2, False)
+    assert (info["devices"], info["never_unloaded"], info["others"]) == (2, False, ["Kitchen Tv"])
     info = (await _call(client, "device", device_id=device_id(hass, "lamp", "hue")))["result"]
-    assert info["never_unloaded"] is True
+    assert (info["never_unloaded"], info["others"]) == (True, [])
+
+    rule = {"rule": "manual", "whole_integration": True}
+    tv = device_id(hass, "lounge_tv")
+    assert (await _call(client, "rule/set", device_id=tv, rule=rule))["success"]
+    await hass.async_block_till_done()
+    assert od.options["devices"][tv] == rule
+    refused = {"rule": "must_stay_on", "whole_integration": True}
+    assert not (await _call(client, "rule/set", device_id=tv, rule=refused))["success"]
 
 
 async def test_commands_are_for_administrators(

@@ -50,6 +50,22 @@ async def test_add_plug_power_device(hass: HomeAssistant) -> None:
     assert hass.states.get("binary_sensor.off_duty_lounge_tv") is not None
 
 
+async def test_whole_integration_is_asked_when_there_are_more_devices(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["lounge_tv", "spool"])
+    await add_fake_entry(hass, ["lamp"])
+    entry = await add_off_duty(hass, {})
+    options = hass.config_entries.options
+    for key, asked in (("lamp", False), ("lounge_tv", True)):
+        result = await options.async_init(entry.entry_id)
+        result = await options.async_configure(result["flow_id"], {"next_step_id": "add_device"})
+        result = await options.async_configure(result["flow_id"], {"device": device_id(hass, key), "rule": "manual"})
+        assert ("whole_integration" in result["data_schema"].schema) is asked
+    result = await options.async_configure(result["flow_id"], {"whole_integration": True})
+    await hass.async_block_till_done()
+    assert entry.options["devices"][device_id(hass, "lounge_tv")] == {"rule": "manual", "whole_integration": True}
+
+
 async def test_dates_are_checked(hass: HomeAssistant) -> None:
     install_fake(hass)
     await add_fake_entry(hass, ["fountain"])

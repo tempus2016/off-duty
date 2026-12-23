@@ -28,6 +28,7 @@ from .const import (
     CONF_SUGGESTIONS,
     CONF_TURN_ON,
     CONF_WATTS,
+    CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
@@ -46,7 +47,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import refused_entity
+from .devices import refused_entity, siblings
 from .rules import UNSEEN, parse_clock, parse_month_day
 
 CONF_DEVICE = "device"
@@ -158,6 +159,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                         errors[key] = "month_day"
             if user_input.get(CONF_BOOT_DELAY) is not None:
                 rule[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
+            if user_input.get(CONF_WHOLE):
+                rule[CONF_WHOLE] = True
             if not errors:
                 options = self._options()
                 options[CONF_DEVICES][self._device_id] = rule
@@ -200,6 +203,8 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()
         if self._rule != RULE_MUST_STAY_ON:
+            if siblings(self.hass, self._device_id):
+                fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()
             fields.update(_boot_delay_field())
         return self.async_show_form(
             step_id="rule",

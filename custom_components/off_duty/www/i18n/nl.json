@@ -338,5 +338,7 @@
   "{entity} is still off, so it may show as failed until that changes.": "{entity} is nog uit, dus het kan als mislukt verschijnen tot dat verandert.",
   "If it is still off, it may show as failed until its rule next changes.": "Als het nog uit is, kan het als mislukt verschijnen tot de regel weer verandert.",
   "Its rule is deleted. The device and its entities stay in Home Assistant.": "De regel wordt verwijderd. Het apparaat en de entiteiten blijven in Home Assistant.",
-  "Lost the connection to Home Assistant. Try again when it is back.": "De verbinding met Home Assistant is weg. Probeer het opnieuw als die er weer is."
+  "Lost the connection to Home Assistant. Try again when it is back.": "De verbinding met Home Assistant is weg. Probeer het opnieuw als die er weer is.",
+  "Include all devices of this integration": "Alle apparaten van deze integratie meenemen",
+  "Devices without a rule of their own follow this one: {names}": "Apparaten zonder eigen regel volgen deze: {names}"
 }

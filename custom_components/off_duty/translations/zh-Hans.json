@@ -42,7 +42,8 @@
           "turn_on": "如果关闭",
           "start_time": "从",
           "end_time": "至",
-          "days": "星期"
+          "days": "星期",
+          "whole_integration": "包括此集成的所有设备"
         },
         "data_description": {
           "entity": "为设备供电的插座或开关。功率规则请选择其功率传感器。实体规则可选择任意实体。“必须保持开启”请选择必须保持打开的开关（如果有）。",
@@ -52,7 +53,8 @@
           "state": "表示休息的状态，例如 off 或 not_home。",
           "turn_on": "对于不断自行关闭的设备，每小时最多打开 3 次。",
           "end_time": "早于开始时间表示第二天。",
-          "days": "时段开始的日子。"
+          "days": "时段开始的日子。",
+          "whole_integration": "没有自己规则的设备遵循此规则，以便 Off Duty 可以卸载集成。"
         }
       },
       "remove_device": {
