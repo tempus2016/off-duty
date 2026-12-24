@@ -2658,6 +2658,49 @@ class OffDutyManager:
                 state.try_at = now
         await self.async_evaluate()
 
+    async def async_start_again(self, device_id: str) -> str:
+        """Start the integration of a device that did not come back once more, because somebody asked for it.
+
+        The answer says what came of it: `back` (it is there again, or was already), `not_started` (its
+        integration did not start: the tries go on as after any start that failed), `no_answer` (it started,
+        but the device says nothing yet) or `cannot_start` (nothing was tried: Off Duty never unloads this
+        integration, it is disabled, or it runs and has devices that are not Off Duty's to restart).
+        """
+        state = self.devices.get(device_id)
+        if state is None or not state.not_back:
+            return "back"
+        async with self._lock:
+            entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+            if entry is None or entry.disabled_by is not None or state.entry_id in unloaded_entries(self.hass):
+                return "cannot_start"
+            states = [s for s in self.devices.values() if s.entry_id == entry.entry_id and not s.must_stay_on]
+            if entry.state is ConfigEntryState.LOADED and not self._may_restart(entry.entry_id, states):
+                return "cannot_start"
+            if entry.state is not ConfigEntryState.NOT_LOADED:
+                try:
+                    # Also ends the wait for Home Assistant's own next try.
+                    await self.hass.config_entries.async_unload(entry.entry_id)
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.warning("Could not set up %s (%s) again: %s", entry.title, entry.domain, err)
+            if not await self._start(entry.entry_id):
+                return "cannot_start"
+            # The first try of a new row: one that fails is tried again as after the boot delay.
+            self._tried(entry, states, 1, dt_util.utcnow())
+            self._save()
+        await self.async_evaluate()
+        if not state.not_back:
+            return "back"
+        return "no_answer" if entry.state is ConfigEntryState.LOADED else "not_started"
+
+    def _may_restart(self, entry_id: str, states: list[DeviceState]) -> bool:
+        """Whether an integration that runs has only devices Off Duty may unload: the others would go with it."""
+        if any(self._mark_only(s) for s in states):
+            return False
+        whole = any(s.rule.get(CONF_WHOLE) for s in states)
+        ours = {s.device_id for s in states}
+        found = dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)
+        return all(d.id in ours or (whole and d.id not in self.devices) for d in found)
+
     async def async_end_trial(self, device_id: str) -> bool:
         """Make the rule of this device real: from now on it unloads. False when it has no rule on trial.
 

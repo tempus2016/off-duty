@@ -103,6 +103,8 @@ Good to know:
 
 The sentence at the top says what the rule does, and what it would do right now. It changes while you edit.
 
+A link of the form `/off-duty?edit=<device id>` opens the editor of that device. The *Change its rule* choice on a [Repairs issue](alerts-and-notifications.md#solving-it-from-the-issue) uses it.
+
 ### What happens next
 
 A rule with times of day, dates or the sun shows **What happens next** under the sentence: a bar of today from midnight to midnight with the hours the rule holds, and one line such as

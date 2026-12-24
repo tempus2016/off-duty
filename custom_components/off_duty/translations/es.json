@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "Falta {name}",
-      "description": "{name} debe seguir encendido, pero lleva más de {minutes} minutos sin estar disponible. Comprueba su alimentación y su conexión. Este aviso desaparece solo cuando vuelve."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Falta {name}",
+            "description": "{name} debe seguir encendido, pero lleva más de {minutes} minutos sin estar disponible. Comprueba su alimentación y su conexión.\n\nEste aviso desaparece solo cuando vuelve.\n\nMientras trabajas en él, Off Duty no envía avisos sobre él ni lo enciende, hasta que pulses Hecho en el panel de Off Duty.",
+            "menu_options": {
+              "working": "Estoy trabajando en él",
+              "ignore": "Ignorar hasta que vuelva"
+            }
+          }
+        },
+        "abort": {
+          "over": "La alerta sobre {name} ha terminado. No queda nada por hacer.",
+          "gone": "Off Duty ya no vigila {name}. No queda nada por hacer.",
+          "not_running": "Off Duty se está reiniciando. Inténtalo de nuevo en un momento.",
+          "ignored": "Ignorado hasta que {name} vuelva. La notificación sobre él no se repite, y el aviso queda con los ignorados en Reparaciones."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} está apagado",
-      "description": "{name} debe seguir encendido, pero su interruptor lleva más de {minutes} minutos apagado. Este aviso desaparece solo cuando se enciende."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} está apagado",
+            "description": "{name} debe seguir encendido, pero su interruptor lleva más de {minutes} minutos apagado.\n\nEste aviso desaparece solo cuando se enciende.\n\nMientras trabajas en él, Off Duty no envía avisos sobre él ni lo enciende, hasta que pulses Hecho en el panel de Off Duty.",
+            "menu_options": {
+              "working": "Estoy trabajando en él",
+              "ignore": "Ignorar hasta que esté encendido de nuevo"
+            }
+          }
+        },
+        "abort": {
+          "over": "La alerta sobre {name} ha terminado. No queda nada por hacer.",
+          "gone": "Off Duty ya no vigila {name}. No queda nada por hacer.",
+          "not_running": "Off Duty se está reiniciando. Inténtalo de nuevo en un momento.",
+          "ignored": "Ignorado hasta que {name} esté encendido de nuevo. La notificación sobre él no se repite, y el aviso queda con los ignorados en Reparaciones."
+        }
+      }
     },
     "not_back": {
       "title": "{name} no ha vuelto",
-      "description": "{name} está de nuevo en servicio, pero sigue sin estar disponible {minutes} minutos después de configurar su integración. Comprueba su alimentación y su conexión. Este aviso desaparece solo cuando vuelve."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} no ha vuelto",
+            "description": "{name} está de nuevo en servicio desde las {since}, pero sigue sin estar disponible {minutes} minutos después de configurar su integración. Comprueba su alimentación y su conexión.\n\nEste aviso desaparece solo cuando vuelve.",
+            "menu_options": {
+              "again": "Intentar de nuevo ahora",
+              "change_rule": "Cambiar su regla",
+              "ignore": "Ignorar hasta que vuelva"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Da el enlace a su regla en Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} no ha vuelto",
+            "description": "{name} está de nuevo en servicio desde las {since}, pero su integración no ha arrancado. Su último error: {error}\n\nEste aviso desaparece solo cuando vuelve.",
+            "menu_options": {
+              "again": "Intentar de nuevo ahora",
+              "change_rule": "Cambiar su regla",
+              "ignore": "Ignorar hasta que vuelva"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Da el enlace a su regla en Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} ha vuelto, o ya no se le espera. No queda nada por hacer.",
+          "gone": "Off Duty ya no vigila {name}. No queda nada por hacer.",
+          "not_running": "Off Duty se está reiniciando. Inténtalo de nuevo en un momento.",
+          "not_started": "Off Duty lo ha intentado de nuevo, pero la integración de {name} no ha arrancado. Este aviso sigue hasta que vuelva.",
+          "no_answer": "La integración de {name} ha arrancado, pero el dispositivo aún no responde. Este aviso desaparece solo cuando responda.",
+          "cannot_start": "Off Duty no puede volver a arrancar la integración de {name}: Off Duty nunca la descarga, está deshabilitada o está en marcha y tiene otros dispositivos. Recárgala en Ajustes > Dispositivos y servicios.",
+          "change_rule": "[Abrir la regla de {name} en Off Duty]({url})\n\nUna espera de arranque más larga ayuda cuando el dispositivo necesita más tiempo para arrancar. Este aviso sigue hasta que vuelva.",
+          "ignored": "Ignorado hasta que {name} vuelva. La notificación sobre él no se repite, y el aviso queda con los ignorados en Reparaciones."
+        }
+      }
     },
     "worked_on": {
       "title": "{name} sigue marcado como en trabajos",
-      "description": "{name} debe seguir encendido, pero se marcó como en trabajos hace más de un día, sin final. En todo ese tiempo Off Duty no envía avisos sobre él ni lo enciende. Cuando el trabajo esté terminado, pulsa Hecho en el panel de Off Duty. Este aviso desaparece solo entonces."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} sigue marcado como en trabajos",
+            "description": "{name} debe seguir encendido, pero se marcó como en trabajos hace más de un día, sin final. En todo ese tiempo Off Duty no envía avisos sobre él ni lo enciende.\n\n¿Está terminado el trabajo? Entonces continúa aquí, o pulsa Hecho en el panel de Off Duty: desde ese momento Off Duty vuelve a vigilar {name}."
+          }
+        },
+        "abort": {
+          "over": "{name} ya no está marcado como en trabajos. No queda nada por hacer.",
+          "gone": "Off Duty ya no vigila {name}. No queda nada por hacer.",
+          "not_running": "Off Duty se está reiniciando. Inténtalo de nuevo en un momento."
+        }
+      }
     },
     "battery_low": {
       "title": "{name} tiene poca batería",

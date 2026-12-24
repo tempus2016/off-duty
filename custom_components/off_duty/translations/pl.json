@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "Brakuje urządzenia {name}",
-      "description": "Urządzenie {name} musi pozostać włączone, ale jest niedostępne od ponad {minutes} min. Sprawdź zasilanie i połączenie. Zgłoszenie zniknie samo, gdy urządzenie wróci."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Brakuje urządzenia {name}",
+            "description": "Urządzenie {name} musi pozostać włączone, ale jest niedostępne od ponad {minutes} min. Sprawdź zasilanie i połączenie.\n\nZgłoszenie zniknie samo, gdy urządzenie wróci.\n\nDopóki przy nim pracujesz, Off Duty nie wysyła o nim alertów i go nie włącza, aż naciśniesz Gotowe w panelu Off Duty.",
+            "menu_options": {
+              "working": "Pracuję przy nim",
+              "ignore": "Ignoruj, dopóki nie wróci"
+            }
+          }
+        },
+        "abort": {
+          "over": "Alert o urządzeniu {name} się skończył. Nie ma już nic do zrobienia.",
+          "gone": "Off Duty nie obserwuje już urządzenia {name}. Nie ma już nic do zrobienia.",
+          "not_running": "Off Duty uruchamia się ponownie. Spróbuj za chwilę.",
+          "ignored": "Ignorowane, dopóki urządzenie {name} nie wróci. Powiadomienie o nim nie jest powtarzane, a zgłoszenie jest wśród ignorowanych w Naprawach."
+        }
+      }
     },
     "switched_off": {
       "title": "Urządzenie {name} jest wyłączone",
-      "description": "Urządzenie {name} musi pozostać włączone, ale jego przełącznik jest wyłączony od ponad {minutes} min. Zgłoszenie zniknie samo, gdy zostanie włączony."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Urządzenie {name} jest wyłączone",
+            "description": "Urządzenie {name} musi pozostać włączone, ale jego przełącznik jest wyłączony od ponad {minutes} min.\n\nZgłoszenie zniknie samo, gdy zostanie włączony.\n\nDopóki przy nim pracujesz, Off Duty nie wysyła o nim alertów i go nie włącza, aż naciśniesz Gotowe w panelu Off Duty.",
+            "menu_options": {
+              "working": "Pracuję przy nim",
+              "ignore": "Ignoruj, dopóki nie będzie znowu włączone"
+            }
+          }
+        },
+        "abort": {
+          "over": "Alert o urządzeniu {name} się skończył. Nie ma już nic do zrobienia.",
+          "gone": "Off Duty nie obserwuje już urządzenia {name}. Nie ma już nic do zrobienia.",
+          "not_running": "Off Duty uruchamia się ponownie. Spróbuj za chwilę.",
+          "ignored": "Ignorowane, dopóki urządzenie {name} nie będzie znowu włączone. Powiadomienie o nim nie jest powtarzane, a zgłoszenie jest wśród ignorowanych w Naprawach."
+        }
+      }
     },
     "not_back": {
       "title": "Urządzenie {name} nie wróciło",
-      "description": "Urządzenie {name} jest znowu w użyciu, ale nadal jest niedostępne {minutes} min po skonfigurowaniu integracji. Sprawdź zasilanie i połączenie. Zgłoszenie zniknie samo, gdy urządzenie wróci."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Urządzenie {name} nie wróciło",
+            "description": "Urządzenie {name} jest znowu w użyciu od {since}, ale nadal jest niedostępne {minutes} min po skonfigurowaniu integracji. Sprawdź zasilanie i połączenie.\n\nZgłoszenie zniknie samo, gdy urządzenie wróci.",
+            "menu_options": {
+              "again": "Spróbuj ponownie teraz",
+              "change_rule": "Zmień jego regułę",
+              "ignore": "Ignoruj, dopóki nie wróci"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Podaje link do jego reguły w Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "Urządzenie {name} nie wróciło",
+            "description": "Urządzenie {name} jest znowu w użyciu od {since}, ale jego integracja się nie uruchomiła. Jej ostatni błąd: {error}\n\nZgłoszenie zniknie samo, gdy urządzenie wróci.",
+            "menu_options": {
+              "again": "Spróbuj ponownie teraz",
+              "change_rule": "Zmień jego regułę",
+              "ignore": "Ignoruj, dopóki nie wróci"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Podaje link do jego reguły w Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "Urządzenie {name} wróciło albo nie jest już oczekiwane. Nie ma już nic do zrobienia.",
+          "gone": "Off Duty nie obserwuje już urządzenia {name}. Nie ma już nic do zrobienia.",
+          "not_running": "Off Duty uruchamia się ponownie. Spróbuj za chwilę.",
+          "not_started": "Off Duty spróbował ponownie, ale integracja urządzenia {name} się nie uruchomiła. Zgłoszenie zostaje, dopóki urządzenie nie wróci.",
+          "no_answer": "Integracja urządzenia {name} uruchomiła się, ale urządzenie jeszcze nie odpowiada. Zgłoszenie zniknie samo, gdy odpowie.",
+          "cannot_start": "Off Duty nie może ponownie uruchomić integracji urządzenia {name}: Off Duty nigdy jej nie wyładowuje, jest wyłączona albo działa i ma inne urządzenia. Wczytaj ją ponownie w Ustawienia > Urządzenia i usługi.",
+          "change_rule": "[Otwórz regułę urządzenia {name} w Off Duty]({url})\n\nDłuższe opóźnienie startu pomaga, gdy urządzenie potrzebuje więcej czasu na uruchomienie. Zgłoszenie zostaje, dopóki urządzenie nie wróci.",
+          "ignored": "Ignorowane, dopóki urządzenie {name} nie wróci. Powiadomienie o nim nie jest powtarzane, a zgłoszenie jest wśród ignorowanych w Naprawach."
+        }
+      }
     },
     "worked_on": {
       "title": "Urządzenie {name} jest nadal oznaczone jako w trakcie prac",
-      "description": "Urządzenie {name} musi pozostać włączone, ale ponad dzień temu oznaczono je jako w trakcie prac, bez końca. Przez cały ten czas Off Duty nie wysyła o nim alertów i go nie włącza. Gdy praca będzie zakończona, naciśnij Gotowe w panelu Off Duty. Zgłoszenie zniknie wtedy samo."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "Urządzenie {name} jest nadal oznaczone jako w trakcie prac",
+            "description": "Urządzenie {name} musi pozostać włączone, ale ponad dzień temu oznaczono je jako w trakcie prac, bez końca. Przez cały ten czas Off Duty nie wysyła o nim alertów i go nie włącza.\n\nPraca zakończona? Przejdź dalej tutaj albo naciśnij Gotowe w panelu Off Duty: od tej chwili Off Duty znowu obserwuje urządzenie {name}."
+          }
+        },
+        "abort": {
+          "over": "Urządzenie {name} nie jest już oznaczone jako w trakcie prac. Nie ma już nic do zrobienia.",
+          "gone": "Off Duty nie obserwuje już urządzenia {name}. Nie ma już nic do zrobienia.",
+          "not_running": "Off Duty uruchamia się ponownie. Spróbuj za chwilę."
+        }
+      }
     },
     "battery_low": {
       "title": "Słaba bateria urządzenia {name}",

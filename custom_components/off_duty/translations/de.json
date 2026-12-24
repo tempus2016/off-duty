@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} fehlt",
-      "description": "{name} muss anbleiben, ist aber seit mehr als {minutes} Minuten nicht verfügbar. Prüfe Stromversorgung und Verbindung. Diese Meldung verschwindet von selbst, wenn das Gerät zurückkommt."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} fehlt",
+            "description": "{name} muss anbleiben, ist aber seit mehr als {minutes} Minuten nicht verfügbar. Prüfe Stromversorgung und Verbindung.\n\nDiese Meldung verschwindet von selbst, wenn das Gerät zurückkommt.\n\nSolange du daran arbeitest, sendet Off Duty keinen Alarm dazu und schaltet es nicht ein, bis du im Off-Duty-Panel auf Fertig drückst.",
+            "menu_options": {
+              "working": "Ich arbeite daran",
+              "ignore": "Ignorieren, bis es zurück ist"
+            }
+          }
+        },
+        "abort": {
+          "over": "Der Alarm zu {name} ist vorbei. Es gibt nichts mehr zu tun.",
+          "gone": "Off Duty überwacht {name} nicht mehr. Es gibt nichts mehr zu tun.",
+          "not_running": "Off Duty startet gerade neu. Versuche es gleich noch einmal.",
+          "ignored": "Ignoriert, bis {name} zurück ist. Die Benachrichtigung dazu wird nicht wiederholt, und die Meldung steht unter Reparaturen bei den ignorierten."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} ist ausgeschaltet",
-      "description": "{name} muss anbleiben, aber der Schalter ist seit mehr als {minutes} Minuten aus. Diese Meldung verschwindet von selbst, wenn er eingeschaltet wird."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} ist ausgeschaltet",
+            "description": "{name} muss anbleiben, aber der Schalter ist seit mehr als {minutes} Minuten aus.\n\nDiese Meldung verschwindet von selbst, wenn er eingeschaltet wird.\n\nSolange du daran arbeitest, sendet Off Duty keinen Alarm dazu und schaltet es nicht ein, bis du im Off-Duty-Panel auf Fertig drückst.",
+            "menu_options": {
+              "working": "Ich arbeite daran",
+              "ignore": "Ignorieren, bis es wieder an ist"
+            }
+          }
+        },
+        "abort": {
+          "over": "Der Alarm zu {name} ist vorbei. Es gibt nichts mehr zu tun.",
+          "gone": "Off Duty überwacht {name} nicht mehr. Es gibt nichts mehr zu tun.",
+          "not_running": "Off Duty startet gerade neu. Versuche es gleich noch einmal.",
+          "ignored": "Ignoriert, bis {name} wieder an ist. Die Benachrichtigung dazu wird nicht wiederholt, und die Meldung steht unter Reparaturen bei den ignorierten."
+        }
+      }
     },
     "not_back": {
       "title": "{name} ist nicht zurückgekommen",
-      "description": "{name} ist wieder im Dienst, aber {minutes} Minuten nach dem Einrichten der Integration noch nicht verfügbar. Prüfe Stromversorgung und Verbindung. Diese Meldung verschwindet von selbst, wenn das Gerät zurückkommt."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} ist nicht zurückgekommen",
+            "description": "{name} ist seit {since} wieder im Dienst, aber {minutes} Minuten nach dem Einrichten der Integration noch nicht verfügbar. Prüfe Stromversorgung und Verbindung.\n\nDiese Meldung verschwindet von selbst, wenn das Gerät zurückkommt.",
+            "menu_options": {
+              "again": "Jetzt noch einmal versuchen",
+              "change_rule": "Regel ändern",
+              "ignore": "Ignorieren, bis es zurück ist"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Zeigt den Link zur Regel in Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} ist nicht zurückgekommen",
+            "description": "{name} ist seit {since} wieder im Dienst, aber die Integration ist nicht gestartet. Ihr letzter Fehler: {error}\n\nDiese Meldung verschwindet von selbst, wenn das Gerät zurückkommt.",
+            "menu_options": {
+              "again": "Jetzt noch einmal versuchen",
+              "change_rule": "Regel ändern",
+              "ignore": "Ignorieren, bis es zurück ist"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Zeigt den Link zur Regel in Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} ist zurück oder wird nicht mehr erwartet. Es gibt nichts mehr zu tun.",
+          "gone": "Off Duty überwacht {name} nicht mehr. Es gibt nichts mehr zu tun.",
+          "not_running": "Off Duty startet gerade neu. Versuche es gleich noch einmal.",
+          "not_started": "Off Duty hat es noch einmal versucht, aber die Integration von {name} ist nicht gestartet. Diese Meldung bleibt, bis das Gerät zurück ist.",
+          "no_answer": "Die Integration von {name} ist gestartet, aber das Gerät antwortet noch nicht. Diese Meldung verschwindet von selbst, wenn es antwortet.",
+          "cannot_start": "Off Duty kann die Integration von {name} nicht neu starten: Off Duty entlädt sie nie, sie ist deaktiviert, oder sie läuft und hat weitere Geräte. Lade sie unter Einstellungen > Geräte & Dienste neu.",
+          "change_rule": "[Regel von {name} in Off Duty öffnen]({url})\n\nEine längere Startverzögerung hilft, wenn das Gerät mehr Zeit zum Starten braucht. Diese Meldung bleibt, bis das Gerät zurück ist.",
+          "ignored": "Ignoriert, bis {name} zurück ist. Die Benachrichtigung dazu wird nicht wiederholt, und die Meldung steht unter Reparaturen bei den ignorierten."
+        }
+      }
     },
     "worked_on": {
       "title": "An {name} wird laut Off Duty immer noch gearbeitet",
-      "description": "{name} muss anbleiben, wurde aber vor mehr als einem Tag ohne Ende als „in Arbeit“ markiert. In dieser ganzen Zeit sendet Off Duty keinen Alarm dazu und schaltet es nicht ein. Drücke im Off-Duty-Panel auf Fertig, wenn die Arbeit beendet ist. Diese Meldung verschwindet dann von selbst."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "An {name} wird laut Off Duty immer noch gearbeitet",
+            "description": "{name} muss anbleiben, wurde aber vor mehr als einem Tag ohne Ende als „in Arbeit“ markiert. In dieser ganzen Zeit sendet Off Duty keinen Alarm dazu und schaltet es nicht ein.\n\nIst die Arbeit beendet? Dann bestätige hier oder drücke im Off-Duty-Panel auf Fertig: Ab dann überwacht Off Duty {name} wieder."
+          }
+        },
+        "abort": {
+          "over": "{name} ist nicht mehr als „in Arbeit“ markiert. Es gibt nichts mehr zu tun.",
+          "gone": "Off Duty überwacht {name} nicht mehr. Es gibt nichts mehr zu tun.",
+          "not_running": "Off Duty startet gerade neu. Versuche es gleich noch einmal."
+        }
+      }
     },
     "battery_low": {
       "title": "Batterie von {name} ist schwach",

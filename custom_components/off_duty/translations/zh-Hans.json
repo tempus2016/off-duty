@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} 失联",
-      "description": "{name} 必须保持开启，但已超过 {minutes} 分钟不可用。请检查电源和连接。设备恢复后，此问题会自动消失。"
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} 失联",
+            "description": "{name} 必须保持开启，但已超过 {minutes} 分钟不可用。请检查电源和连接。\n\n设备恢复后，此问题会自动消失。\n\n在您检修期间，Off Duty 不会发送有关它的提醒，也不会打开它，直到您在 Off Duty 面板中按“完成”。",
+            "menu_options": {
+              "working": "我在检修",
+              "ignore": "忽略，直到它恢复"
+            }
+          }
+        },
+        "abort": {
+          "over": "有关 {name} 的提醒已结束。无需再做任何事。",
+          "gone": "Off Duty 不再监视 {name}。无需再做任何事。",
+          "not_running": "Off Duty 正在重新启动。请稍后再试。",
+          "ignored": "已忽略，直到 {name} 恢复。 不会再重复发送有关它的通知，此问题位于“修复”中已忽略的问题里。"
+        }
+      }
     },
     "switched_off": {
       "title": "{name} 已关闭",
-      "description": "{name} 必须保持开启，但其开关已关闭超过 {minutes} 分钟。打开后，此问题会自动消失。"
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} 已关闭",
+            "description": "{name} 必须保持开启，但其开关已关闭超过 {minutes} 分钟。\n\n打开后，此问题会自动消失。\n\n在您检修期间，Off Duty 不会发送有关它的提醒，也不会打开它，直到您在 Off Duty 面板中按“完成”。",
+            "menu_options": {
+              "working": "我在检修",
+              "ignore": "忽略，直到它重新开启"
+            }
+          }
+        },
+        "abort": {
+          "over": "有关 {name} 的提醒已结束。无需再做任何事。",
+          "gone": "Off Duty 不再监视 {name}。无需再做任何事。",
+          "not_running": "Off Duty 正在重新启动。请稍后再试。",
+          "ignored": "已忽略，直到 {name} 重新开启。 不会再重复发送有关它的通知，此问题位于“修复”中已忽略的问题里。"
+        }
+      }
     },
     "not_back": {
       "title": "{name} 没有恢复",
-      "description": "{name} 已恢复工作，但在设置其集成 {minutes} 分钟后仍不可用。请检查电源和连接。设备恢复后，此问题会自动消失。"
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} 没有恢复",
+            "description": "{name} 自 {since} 起已恢复工作，但在设置其集成 {minutes} 分钟后仍不可用。请检查电源和连接。\n\n设备恢复后，此问题会自动消失。",
+            "menu_options": {
+              "again": "立即重试",
+              "change_rule": "修改它的规则",
+              "ignore": "忽略，直到它恢复"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "提供它在 Off Duty 中的规则的链接。"
+            }
+          },
+          "not_started": {
+            "title": "{name} 没有恢复",
+            "description": "{name} 自 {since} 起已恢复工作，但其集成没有启动。它最近的错误：{error}\n\n设备恢复后，此问题会自动消失。",
+            "menu_options": {
+              "again": "立即重试",
+              "change_rule": "修改它的规则",
+              "ignore": "忽略，直到它恢复"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "提供它在 Off Duty 中的规则的链接。"
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} 已恢复，或不再需要等待。无需再做任何事。",
+          "gone": "Off Duty 不再监视 {name}。无需再做任何事。",
+          "not_running": "Off Duty 正在重新启动。请稍后再试。",
+          "not_started": "Off Duty 已重试，但 {name} 的集成没有启动。此问题会保留到设备恢复为止。",
+          "no_answer": "{name} 的集成已启动，但设备还没有响应。设备响应后，此问题会自动消失。",
+          "cannot_start": "Off Duty 无法重新启动 {name} 的集成：Off Duty 从不卸载它，或它已被禁用，或它正在运行并且还有其他设备。请在“设置 > 设备与服务”中重新加载它。",
+          "change_rule": "[在 Off Duty 中打开 {name} 的规则]({url})\n\n如果设备需要更长时间启动，更长的启动延迟会有帮助。此问题会保留到设备恢复为止。",
+          "ignored": "已忽略，直到 {name} 恢复。 不会再重复发送有关它的通知，此问题位于“修复”中已忽略的问题里。"
+        }
+      }
     },
     "worked_on": {
       "title": "{name} 仍被标记为正在检修",
-      "description": "{name} 必须保持开启，但它在一天多以前被标记为正在检修，且没有结束时间。在此期间 Off Duty 不会发送有关它的提醒，也不会打开它。检修结束后，请在 Off Duty 面板中按“完成”。此问题届时会自动消失。"
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} 仍被标记为正在检修",
+            "description": "{name} 必须保持开启，但它在一天多以前被标记为正在检修，且没有结束时间。在此期间 Off Duty 不会发送有关它的提醒，也不会打开它。\n\n检修结束了吗？请在此继续，或在 Off Duty 面板中按“完成”：从那时起 Off Duty 会重新监视 {name}。"
+          }
+        },
+        "abort": {
+          "over": "{name} 不再被标记为正在检修。无需再做任何事。",
+          "gone": "Off Duty 不再监视 {name}。无需再做任何事。",
+          "not_running": "Off Duty 正在重新启动。请稍后再试。"
+        }
+      }
     },
     "battery_low": {
       "title": "{name} 电量低",

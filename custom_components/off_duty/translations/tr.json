@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} kayıp",
-      "description": "{name} açık kalmalı ama {minutes} dakikadan uzun süredir kullanım dışı. Gücünü ve bağlantısını kontrol edin. Cihaz geri geldiğinde bu bildirim kendiliğinden kalkar."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} kayıp",
+            "description": "{name} açık kalmalı ama {minutes} dakikadan uzun süredir kullanım dışı. Gücünü ve bağlantısını kontrol edin.\n\nCihaz geri geldiğinde bu bildirim kendiliğinden kalkar.\n\nSiz üzerinde çalışırken, Off Duty panelinde Bitti’ye basana kadar Off Duty onunla ilgili uyarı göndermez ve onu açmaz.",
+            "menu_options": {
+              "working": "Üzerinde çalışıyorum",
+              "ignore": "Geri gelene kadar yok say"
+            }
+          }
+        },
+        "abort": {
+          "over": "{name} ile ilgili uyarı sona erdi. Yapılacak bir şey kalmadı.",
+          "gone": "Off Duty artık {name} cihazını izlemiyor. Yapılacak bir şey kalmadı.",
+          "not_running": "Off Duty yeniden başlıyor. Birazdan yeniden deneyin.",
+          "ignored": "{name} geri gelene kadar yok sayılıyor. Onunla ilgili bildirim yinelenmez ve bu bildirim Onarımlar bölümünde yok sayılanların arasındadır."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} kapalı",
-      "description": "{name} açık kalmalı ama anahtarı {minutes} dakikadan uzun süredir kapalı. Açıldığında bu bildirim kendiliğinden kalkar."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} kapalı",
+            "description": "{name} açık kalmalı ama anahtarı {minutes} dakikadan uzun süredir kapalı.\n\nAçıldığında bu bildirim kendiliğinden kalkar.\n\nSiz üzerinde çalışırken, Off Duty panelinde Bitti’ye basana kadar Off Duty onunla ilgili uyarı göndermez ve onu açmaz.",
+            "menu_options": {
+              "working": "Üzerinde çalışıyorum",
+              "ignore": "Yeniden açılana kadar yok say"
+            }
+          }
+        },
+        "abort": {
+          "over": "{name} ile ilgili uyarı sona erdi. Yapılacak bir şey kalmadı.",
+          "gone": "Off Duty artık {name} cihazını izlemiyor. Yapılacak bir şey kalmadı.",
+          "not_running": "Off Duty yeniden başlıyor. Birazdan yeniden deneyin.",
+          "ignored": "{name} yeniden açılana kadar yok sayılıyor. Onunla ilgili bildirim yinelenmez ve bu bildirim Onarımlar bölümünde yok sayılanların arasındadır."
+        }
+      }
     },
     "not_back": {
       "title": "{name} geri gelmedi",
-      "description": "{name} yeniden görevde ama entegrasyonu kurulduktan {minutes} dakika sonra hâlâ kullanım dışı. Gücünü ve bağlantısını kontrol edin. Cihaz geri geldiğinde bu bildirim kendiliğinden kalkar."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} geri gelmedi",
+            "description": "{name} saat {since} itibarıyla yeniden görevde ama entegrasyonu kurulduktan {minutes} dakika sonra hâlâ kullanım dışı. Gücünü ve bağlantısını kontrol edin.\n\nCihaz geri geldiğinde bu bildirim kendiliğinden kalkar.",
+            "menu_options": {
+              "again": "Şimdi yeniden dene",
+              "change_rule": "Kuralını değiştir",
+              "ignore": "Geri gelene kadar yok say"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Off Duty’deki kuralının bağlantısını verir."
+            }
+          },
+          "not_started": {
+            "title": "{name} geri gelmedi",
+            "description": "{name} saat {since} itibarıyla yeniden görevde ama entegrasyonu başlamadı. Son hatası: {error}\n\nCihaz geri geldiğinde bu bildirim kendiliğinden kalkar.",
+            "menu_options": {
+              "again": "Şimdi yeniden dene",
+              "change_rule": "Kuralını değiştir",
+              "ignore": "Geri gelene kadar yok say"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Off Duty’deki kuralının bağlantısını verir."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} geri geldi ya da artık beklenmiyor. Yapılacak bir şey kalmadı.",
+          "gone": "Off Duty artık {name} cihazını izlemiyor. Yapılacak bir şey kalmadı.",
+          "not_running": "Off Duty yeniden başlıyor. Birazdan yeniden deneyin.",
+          "not_started": "Off Duty yeniden denedi ama {name} cihazının entegrasyonu başlamadı. Cihaz geri gelene kadar bu bildirim kalır.",
+          "no_answer": "{name} cihazının entegrasyonu başladı ama cihaz henüz yanıt vermiyor. Yanıt verdiğinde bu bildirim kendiliğinden kalkar.",
+          "cannot_start": "Off Duty, {name} cihazının entegrasyonunu yeniden başlatamıyor: Off Duty onu hiç kaldırmaz, devre dışı ya da çalışıyor ve başka cihazları var. Ayarlar > Cihazlar ve hizmetler bölümünden yeniden yükleyin.",
+          "change_rule": "[{name} cihazının kuralını Off Duty’de aç]({url})\n\nCihazın başlaması için daha çok zaman gerekiyorsa daha uzun bir başlatma gecikmesi işe yarar. Cihaz geri gelene kadar bu bildirim kalır.",
+          "ignored": "{name} geri gelene kadar yok sayılıyor. Onunla ilgili bildirim yinelenmez ve bu bildirim Onarımlar bölümünde yok sayılanların arasındadır."
+        }
+      }
     },
     "worked_on": {
       "title": "{name} hâlâ üzerinde çalışılıyor olarak işaretli",
-      "description": "{name} açık kalmalı ama bir günden uzun süre önce, bitiş zamanı olmadan, üzerinde çalışılıyor olarak işaretlendi. Bu süre boyunca Off Duty onunla ilgili uyarı göndermez ve onu açmaz. Çalışma bitince Off Duty panelinde Bitti’ye basın. Bu bildirim o zaman kendiliğinden kalkar."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} hâlâ üzerinde çalışılıyor olarak işaretli",
+            "description": "{name} açık kalmalı ama bir günden uzun süre önce, bitiş zamanı olmadan, üzerinde çalışılıyor olarak işaretlendi. Bu süre boyunca Off Duty onunla ilgili uyarı göndermez ve onu açmaz.\n\nÇalışma bitti mi? Öyleyse buradan devam edin ya da Off Duty panelinde Bitti’ye basın: o andan itibaren Off Duty {name} cihazını yeniden izler."
+          }
+        },
+        "abort": {
+          "over": "{name} artık üzerinde çalışılıyor olarak işaretli değil. Yapılacak bir şey kalmadı.",
+          "gone": "Off Duty artık {name} cihazını izlemiyor. Yapılacak bir şey kalmadı.",
+          "not_running": "Off Duty yeniden başlıyor. Birazdan yeniden deneyin."
+        }
+      }
     },
     "battery_low": {
       "title": "{name} pili zayıf",
