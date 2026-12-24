@@ -659,11 +659,11 @@
     "asked_handled_title": "{name}: già gestito",
     "asked_handled": "Questo pulsante è già stato usato, oppure l’avviso è terminato. Non è stato fatto nulla.",
     "holiday_started_title": "Modalità vacanza avviata",
-    "holiday_started_away": "Da {hours} ore non c’è nessuno in casa. Dispositivi ora a riposo: {count}. Terminala in Off Duty se non è corretto.",
-    "holiday_started_calendar": "È iniziato un evento del tuo calendario delle vacanze. Dispositivi ora a riposo: {count}. Terminala in Off Duty se non è corretto.",
+    "holiday_started_away": "Da {hours} h non c’è nessuno in casa. Dispositivi a riposo per la vacanza: {count}. Terminala in Off Duty se non è corretto.",
+    "holiday_started_calendar": "È iniziato un evento del tuo calendario delle vacanze. Dispositivi a riposo per la vacanza: {count}. Terminala in Off Duty se non è corretto.",
     "holiday_ended_title": "Modalità vacanza terminata",
-    "holiday_ended_home": "Qualcuno è in casa. Dispositivi che si stanno risvegliando: {count}.",
-    "holiday_ended_event": "L’evento del tuo calendario delle vacanze è finito. Dispositivi che si stanno risvegliando: {count}."
+    "holiday_ended_home": "Qualcuno è in casa. Dispositivi che non sono più in vacanza: {count}. Le loro regole decidono di nuovo.",
+    "holiday_ended_event": "L’evento del tuo calendario delle vacanze è finito. Dispositivi che non sono più in vacanza: {count}. Le loro regole decidono di nuovo."
   },
   "system_health": {
     "info": {

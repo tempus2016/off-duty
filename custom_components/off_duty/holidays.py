@@ -45,7 +45,7 @@ from .const import (
     DOMAIN,
 )
 from .devices import away_people
-from .rules import CalendarEvent, event_now, is_away
+from .rules import UNSEEN, CalendarEvent, event_now, is_away
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
@@ -103,6 +103,8 @@ class AutoHoliday:
         self.away_since: datetime | None = None
         # This absence had its holiday, or somebody decided about it by hand. Until somebody was home.
         self.away_done = False
+        # The persons `away_since` was counted for, as the settings had them. Other persons: another count.
+        self.away_who: list[str] | None = None
         # The events that had their holiday, or that somebody decided about by hand: [start, end] each.
         self.events_done: list[list[str]] = []
         # Somebody decided by hand while the calendar could not be read: the event that is going on then is done.
@@ -160,6 +162,8 @@ class AutoHoliday:
         self.left = bool(saved.get("left"))
         self.away_since = _moment(saved.get("away_since"))
         self.away_done = bool(saved.get("away_done"))
+        who = saved.get("away_who")
+        self.away_who = [str(person) for person in who] if isinstance(who, list) else None
         done = saved.get("events_done")
         self.events_done = [
             [str(part) for part in event]
@@ -175,6 +179,7 @@ class AutoHoliday:
             "left": self.left,
             "away_since": self.away_since.isoformat() if self.away_since else None,
             "away_done": self.away_done,
+            "away_who": self.away_who,
             "events_done": self.events_done,
             "event_next_done": self.event_next_done,
         }
@@ -204,6 +209,10 @@ class AutoHoliday:
     def _event(self, now: datetime) -> tuple[bool, CalendarEvent | None]:
         """Whether the events of the calendar are known for this moment, and the one that is going on."""
         if not self.calendar:
+            return False, None
+        state = self.hass.states.get(self.calendar)
+        if state is None or state.state in UNSEEN:
+            # The calendar is not there now: what was read before says nothing about this moment.
             return False, None
         events = self.manager.calendars.events(self.calendar, now)
         if events is None:
@@ -264,7 +273,14 @@ class AutoHoliday:
         away = self._away()
         known, event = self._event(now)
 
-        # Since when everybody is away. Unknown keeps what was.
+        # Since when everybody is away. Unknown keeps what was. Counted for the persons of the settings: when
+        # those are changed, somebody who left an hour ago must not get the hours of the others.
+        who = sorted(self.persons)
+        if self.away_who != who:
+            if self.away_since is not None and not self.by:
+                self.away_since = None
+            self.away_who = who
+            changed = True
         if away is False or not (self.away_on or self.by):
             if self.away_since is not None or self.away_done:
                 self.away_since, self.away_done = None, False
@@ -331,7 +347,7 @@ class AutoHoliday:
         devices = self._devices()
         if not devices:
             return False
-        self.manager.begin_holiday(devices, None)
+        self.manager.begin_holiday(devices, None, chosen=False)
         devices = self.manager.on_holiday
         if not devices:
             # Every one of them is off duty by hand already: there is no holiday to speak of.

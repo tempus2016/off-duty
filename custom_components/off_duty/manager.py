@@ -2547,9 +2547,15 @@ class OffDutyManager:
         await self.async_evaluate()
 
     @callback
-    def begin_holiday(self, device_ids: list[str], until: date | None) -> None:
-        """Mark these devices as on holiday. The next look at the devices does the rest."""
-        self.holiday_devices = list(device_ids)
+    def begin_holiday(self, device_ids: list[str], until: date | None, chosen: bool = True) -> None:
+        """Mark these devices as on holiday. The next look at the devices does the rest.
+
+        `chosen`: somebody chose these devices, so they are the choice for next time. A holiday that starts
+        by itself takes the last choice, or every device while there never was one: that stays as it is, so
+        a device that gets a rule later is part of the next one.
+        """
+        if chosen:
+            self.holiday_devices = list(device_ids)
         for device_id in device_ids:
             old = self.overrides.get(device_id)
             if old is None or old.get("holiday"):

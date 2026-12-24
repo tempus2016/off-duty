@@ -164,12 +164,13 @@ async def test_it_starts_after_everybody_was_away_for_the_hours(
     assert house.manager.devices[house.tv].reason == "On holiday"
     assert house.freezer not in house.manager.overrides
     assert house.entries["freezer"].state is ConfigEntryState.LOADED
+    assert house.manager.holiday_devices is None, "nobody chose devices: the next holiday is for all there are then"
     assert house.entries["lounge_tv"].state is ConfigEntryState.NOT_LOADED
     # Rule 5: told, and in the log with the cause.
     assert house.sent == [
         (
             "Holiday mode started",
-            "Everybody has been away for 24 hours. Devices that are off duty now: 2. "
+            "Everybody has been away for 24 h. Devices that are off duty for the holiday: 2. "
             "End it in Off Duty if that is wrong.",
         )
     ]
@@ -190,7 +191,10 @@ async def test_the_first_person_home_ends_it_at_once(hass: HomeAssistant, freeze
     assert house.off() == set()
     await house.look()
     assert house.entries["lounge_tv"].state is ConfigEntryState.LOADED
-    assert house.sent[-1] == ("Holiday mode ended", "Somebody is home. Devices that are waking up: 2.")
+    assert house.sent[-1] == (
+        "Holiday mode ended",
+        "Somebody is home. Devices that are no longer on holiday: 2. Their rules decide again.",
+    )
     assert house.logged("holiday_ended") == ["Somebody is home"]
     assert house.auto.by is None and house.auto.away_since is None
     # The next absence is counted from its own start.
@@ -230,6 +234,25 @@ async def test_only_the_chosen_persons_count(hass: HomeAssistant, freezer: Froze
     assert house.off() == set()
 
 
+async def test_other_persons_are_counted_from_the_start(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Alex has been away for a day, Sam left an hour ago. From "only Alex" to "everybody" is a new count."""
+    house = await _away_house(hass, freezer, holiday_persons=["person.alex"])
+    _person(hass, "sam", "home")
+    freezer.tick(timedelta(hours=23))
+    await house.look()
+    _person(hass, "sam", "not_home")
+    hass.config_entries.async_update_entry(house.od, options={**house.od.options, "holiday_persons": []})
+    await hass.async_block_till_done()
+    await house.look()
+    freezer.tick(timedelta(hours=1))
+    await house.look()
+    assert house.off() == set(), "Sam has been away for an hour"
+    assert house.auto.away_since == datetime(2026, 12, 23, 11, tzinfo=UTC)
+    freezer.tick(timedelta(hours=23))
+    await house.look()
+    assert house.off() == {house.tv, house.radio}
+
+
 async def test_a_chosen_person_who_is_gone_starts_nothing(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     house = await _away_house(hass, freezer, holiday_persons=["person.alex", "person.gone"])
     freezer.tick(timedelta(hours=48))
@@ -243,7 +266,9 @@ async def test_only_the_devices_that_were_chosen(hass: HomeAssistant, freezer: F
     freezer.tick(timedelta(hours=24))
     await house.look()
     assert house.off() == {house.radio}
-    assert house.sent[-1][1].startswith("Everybody has been away for 24 hours. Devices that are off duty now: 1.")
+    assert house.sent[-1][1].startswith(
+        "Everybody has been away for 24 h. Devices that are off duty for the holiday: 1."
+    )
 
 
 async def test_no_place_for_alerts_no_notification(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -309,7 +334,7 @@ async def test_nobody_who_can_be_located_starts_nothing(hass: HomeAssistant, fre
 
 def _stored(hours_away: float, **more: Any) -> dict[str, Any]:
     since = (datetime.now(UTC) - timedelta(hours=hours_away)).isoformat()
-    about = {"by": None, "since": None, "left": False, "away_since": since, "away_done": False, **more}
+    about = {"by": None, "since": None, "left": False, "away_since": since, "away_done": False, "away_who": [], **more}
     return {"version": 1, "minor_version": 1, "key": "off_duty", "data": {"holiday_auto": about}}
 
 
@@ -530,7 +555,7 @@ async def test_it_starts_with_an_event_and_ends_with_it(hass: HomeAssistant, fre
     assert house.sent == [
         (
             "Holiday mode started",
-            "An event of your holiday calendar began. Devices that are off duty now: 2. "
+            "An event of your holiday calendar began. Devices that are off duty for the holiday: 2. "
             "End it in Off Duty if that is wrong.",
         )
     ]
@@ -547,7 +572,8 @@ async def test_it_starts_with_an_event_and_ends_with_it(hass: HomeAssistant, fre
     assert house.off() == set()
     assert house.sent[-1] == (
         "Holiday mode ended",
-        "The event of your holiday calendar is over. Devices that are waking up: 2.",
+        "The event of your holiday calendar is over. Devices that are no longer on holiday: 2. "
+        "Their rules decide again.",
     )
     assert house.logged("holiday_ended") == ["The event of the calendar is over"]
 
@@ -686,6 +712,39 @@ async def test_a_calendar_that_cannot_be_read(hass: HomeAssistant, freezer: Froz
     rota.add("Later", dt_util.now() - timedelta(minutes=1), dt_util.now() + timedelta(hours=4))
     await house.look()
     assert house.off() == {house.tv, house.radio}
+
+
+async def test_a_calendar_that_is_unavailable_starts_nothing(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Its events were read before, and one of them would be going on now. That is not an answer of now."""
+    house, rota = await _calendar_house(hass, freezer)
+    now = dt_util.now()
+    rota.add("Away", now + timedelta(hours=1), now + timedelta(hours=4))
+    await house.look()
+    rota.fail = True
+    freezer.tick(timedelta(hours=2))
+    rota._attr_available = False
+    rota.async_write_ha_state()
+    await house.look()
+    assert hass.states.get(ROTA).state == "unavailable"
+    assert house.manager.calendars.events(ROTA, dt_util.utcnow()), "the events from before are still kept"
+    assert house.off() == set() and house.sent == []
+    rota.fail = False
+    rota._attr_available = True
+    rota.async_write_ha_state()
+    await house.look()
+    assert house.off() == {house.tv, house.radio}
+    # And a holiday that runs goes on while the calendar is unavailable, also past the end that was read.
+    rota._attr_available = False
+    rota.async_write_ha_state()
+    freezer.tick(timedelta(hours=3))
+    await house.look()
+    assert house.off() == {house.tv, house.radio}
+    rota._attr_available = True
+    rota.async_write_ha_state()
+    await house.look()
+    assert house.off() == set()
 
 
 async def test_after_the_event_the_holiday_goes_on_when_everybody_is_still_away(
