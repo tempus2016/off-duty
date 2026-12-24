@@ -208,6 +208,9 @@
       },
       "devices_missing": {
         "name": "Ontbrekende apparaten"
+      },
+      "uptime": {
+        "name": "{device} beschikbaarheid"
       }
     },
     "switch": {

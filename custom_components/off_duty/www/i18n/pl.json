@@ -852,5 +852,17 @@
   "Alert at once": "Powiadom od razu",
   "Its integration is a hub: Off Duty does not reload it.": "Jego integracja to hub: Off Duty nie wczytuje jej ponownie.",
   "This switch has no integration that Off Duty could reload.": "Ten przełącznik nie ma integracji, którą Off Duty mogłoby wczytać ponownie.",
-  "A plug that hangs often answers again after a reload.": "Gniazdko, które się zawiesiło, często odpowiada znowu po ponownym wczytaniu."
+  "A plug that hangs often answers again after a reload.": "Gniazdko, które się zawiesiło, często odpowiada znowu po ponownym wczytaniu.",
+  "{n} days": {
+    "one": "{n} dzień",
+    "few": "{n} dni",
+    "many": "{n} dni",
+    "other": "{n} dnia"
+  },
+  "No data yet": "Brak danych",
+  "No data": "brak danych",
+  "No outage": "bez przerw",
+  "Down for {time}": "niedostępne przez {time}",
+  "{date}: {what}": "{date}: {what}",
+  "Uptime": "Dostępność"
 }

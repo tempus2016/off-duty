@@ -81,6 +81,43 @@ actions:
       flash: long
 ```
 
+## Tell me on Sunday which devices were below 99%
+
+Each must-stay-on device has an [uptime sensor](must-stay-on.md#uptime). Its `days_7` attribute is the percentage over the last 7 days:
+
+```yaml
+alias: Weekly uptime report
+triggers:
+  - trigger: time
+    at: "18:00:00"
+conditions:
+  - condition: time
+    weekday:
+      - sun
+actions:
+  - variables:
+      low: >-
+        {% set found = namespace(lines=[]) %}
+        {% for sensor in states.sensor
+           if sensor.entity_id.startswith('sensor.off_duty_')
+           and sensor.attributes.days_7 is number
+           and sensor.attributes.days_7 < 99 %}
+          {% set found.lines = found.lines + [sensor.name ~ ': ' ~ sensor.attributes.days_7 ~ '%, '
+             ~ sensor.attributes.outages_7 ~ ' outages'] %}
+        {% endfor %}
+        {{ found.lines | join('\n') }}
+  - if:
+      - condition: template
+        value_template: "{{ low | trim != '' }}"
+    then:
+      - action: notify.mobile_app_your_phone
+        data:
+          title: Below 99% this week
+          message: "{{ low }}"
+```
+
+Only the uptime sensors have `days_7`, so the two counts are left out by themselves. A sensor that has less than an hour of numbers has no figure yet and is left out too.
+
 ## Wake the TV before a film
 
 ```yaml

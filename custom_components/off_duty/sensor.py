@@ -1,21 +1,25 @@
-"""Counts: how many devices are off duty, and how many must-stay-on devices are missing."""
+"""Counts: how many devices are off duty, and how many must-stay-on devices are missing. And their uptime."""
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import OffDutyConfigEntry
 from .entity import OffDutyEntity
-from .manager import OffDutyManager
+from .manager import DeviceState, OffDutyManager
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: OffDutyConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     manager = entry.runtime_data
-    async_add_entities([OffDutyCount(manager), MissingCount(manager)])
+    uptimes = [UptimeSensor(manager, state) for state in manager.devices.values() if state.must_stay_on]
+    async_add_entities([OffDutyCount(manager), MissingCount(manager), *uptimes])
 
 
 class OffDutyCount(OffDutyEntity, SensorEntity):
@@ -52,3 +56,30 @@ class MissingCount(OffDutyEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, list[str]]:
         return {"devices": sorted(s.name for s in self.manager.devices.values() if s.missing or s.switched_off)}
+
+
+class UptimeSensor(OffDutyEntity, SensorEntity):
+    """The share of the last 30 days a must-stay-on device was there. Unknown before an hour is known."""
+
+    _attr_translation_key = "uptime"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:chart-timeline-variant"
+
+    def __init__(self, manager: OffDutyManager, state: DeviceState) -> None:
+        super().__init__(manager)
+        self._state = state
+        self._attr_unique_id = f"{state.device_id}_uptime"
+        self._attr_translation_placeholders = {"device": state.name}
+
+    @property
+    def native_value(self) -> float | None:
+        return self._state.uptime.figures.get("percent")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The figures change once a minute at most, so this does not write a state on every look."""
+        figures = self._state.uptime.figures
+        names = ("days_7", "outages_30", "outages_7", "downtime_30", "maintenance_30", "since")
+        return {"device_id": self._state.device_id, **{name: figures.get(name) for name in names}}

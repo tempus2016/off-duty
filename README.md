@@ -148,6 +148,16 @@ watching starts fresh: the device gets the usual 5 minutes, and a plug that is s
 on if its rule says so. Work without an end is not forgotten: after 24 hours, and every day after
 that, Off Duty reminds you with a Repairs issue and a notification.
 
+### Uptime
+
+Each must-stay-on device has its uptime on its row: the percentage of the last 30 days it was
+there, and a bar for each day, red for a day with an outage. `sensor.off_duty_<device>_uptime` has
+the same figure, with the last 7 days and the number of outages as attributes. Down is what raises
+the alert: every entity unavailable, or its switch off. Time you were working on it is left out,
+and so is time Home Assistant was not running. Off Duty counts from the day it first watches the device, so the
+first figures are over fewer days. Devices that are off on purpose have no uptime: their time off is
+not downtime.
+
 ## Holiday mode
 
 *Holiday mode* on the Overview puts the devices you tick off duty until the day you are back, and
@@ -233,6 +243,9 @@ off in the panel's settings.
   card's visibility condition to hide tiles while the device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device, and
   `binary_sensor.off_duty_<device>`, which is on while somebody is working on it.
+- `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
+  it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
+  `since`.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.

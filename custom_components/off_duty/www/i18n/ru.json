@@ -852,5 +852,17 @@
   "Alert at once": "Сообщить сразу",
   "Its integration is a hub: Off Duty does not reload it.": "Его интеграция — хаб: Off Duty её не перезагружает.",
   "This switch has no integration that Off Duty could reload.": "У этого выключателя нет интеграции, которую Off Duty мог бы перезагрузить.",
-  "A plug that hangs often answers again after a reload.": "Зависшая розетка часто снова отвечает после перезагрузки."
+  "A plug that hangs often answers again after a reload.": "Зависшая розетка часто снова отвечает после перезагрузки.",
+  "{n} days": {
+    "one": "{n} день",
+    "few": "{n} дня",
+    "many": "{n} дней",
+    "other": "{n} дня"
+  },
+  "No data yet": "Данных пока нет",
+  "No data": "нет данных",
+  "No outage": "без сбоев",
+  "Down for {time}": "не работало {time}",
+  "{date}: {what}": "{date}: {what}",
+  "Uptime": "Доступность"
 }

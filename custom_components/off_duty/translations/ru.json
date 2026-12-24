@@ -208,6 +208,9 @@
       },
       "devices_missing": {
         "name": "Пропавшие устройства"
+      },
+      "uptime": {
+        "name": "{device}: доступность"
       }
     },
     "switch": {

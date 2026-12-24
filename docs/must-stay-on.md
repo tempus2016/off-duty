@@ -94,6 +94,39 @@ The longest time is 24 hours. Work goes on through a restart of Home Assistant, 
 
 Automations can use [`off_duty.start_maintenance`](actions-and-events.md#off_dutystart_maintenance) and `off_duty.end_maintenance`.
 
+## Uptime
+
+For each must-stay-on device Off Duty keeps how much of the time it was there. On the Overview, under **Must stay on**, each row shows:
+
+- the figure, such as **99.98%**, with the days it is over. That is *30 days*, or fewer while Off Duty has not counted that long.
+- a bar for each of the last 30 days. Green is a day without an outage, red a day with one, grey a day there are no numbers for. Hold the pointer over a bar for the date and how long the device was down.
+
+The same figure is the sensor [`sensor.off_duty_<device>_uptime`](entities.md#uptime-sensor), with the figure for the last 7 days and the number of outages as attributes.
+
+What counts as **down** is what raises the alert, but from the first second and not after the 5 minutes:
+
+- every entity of the device is `unavailable`, or
+- its switch is `off`, if the rule has one.
+
+What does not count:
+
+- **Time you are [working on it](#working-on-it).** That is planned. It is counted apart, as `maintenance_30`, and is left out of the percentage.
+- **Time nobody watched.** While Home Assistant is off, restarting or starting, or Off Duty is turned off, nobody knows how the device was. That time is neither up nor down: the percentage is over the time that is known. A device that was down before a restart and is still down after it has one outage, not two.
+- An `unknown` entity, as for the alert.
+- A switch that is itself `unavailable`. That says nothing about what is behind it.
+
+An **outage** is counted once the device has been down for a minute. A shorter one adds its seconds to the downtime, but a device that misses one poll does not show as 12 outages. An outage that goes on over midnight is one outage, on the day it began, and each day gets its own share of the time.
+
+A day is a day of the clock at home. The 30 days are today and the 29 before it, and the 7 days are today and the 6 before it.
+
+The sensor is `unknown` until one hour is known, because the first minute down would otherwise read as a disaster. It never shows 100% when there was any downtime: 99.999% is shown as 99.99%.
+
+Off Duty counts this itself, from the day you install the version that has it or make the rule. It does not read the history: Home Assistant keeps 10 days of it unless you changed that, and after a restart the history looks as if every device had been away. So the first figures are over a few days only, and the row says how many. The numbers survive a restart. They are deleted with the rule.
+
+!!! note "Only for must-stay-on devices"
+
+    A device with an off-duty rule has no uptime. It is off on purpose for hours each day, and that time is not downtime. A percentage that mixed the two would say nothing.
+
 ## Holiday mode
 
 Must-stay-on devices cannot be chosen for [holiday mode](holiday-mode.md), and keep their alerts while you are away.

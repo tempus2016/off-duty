@@ -208,6 +208,9 @@
       },
       "devices_missing": {
         "name": "Devices missing"
+      },
+      "uptime": {
+        "name": "{device} uptime"
       }
     },
     "switch": {
