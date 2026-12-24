@@ -429,6 +429,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_notify_test,
         ws_suggestions_scan,
         ws_suggestions_ignore,
+        ws_suggestions_keep,
         ws_suggestions_reset,
         ws_suggestions_watch,
     ):
@@ -900,6 +901,16 @@ def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveC
             manager.ignore_boot(msg[ATTR_DEVICE_ID])
         else:
             manager.scanner.async_ignore(msg[ATTR_DEVICE_ID])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/suggestions/keep", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_suggestions_keep(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Keep a rule that was suggested for a look because it was not used. It is suggested again after as long again."""
+    if manager := _require_manager(hass, connection, msg):
+        manager.keep_unused(msg[ATTR_DEVICE_ID])
         connection.send_result(msg["id"])
 
 

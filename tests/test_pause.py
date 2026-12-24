@@ -593,9 +593,9 @@ def test_the_pause_is_stored(hass: HomeAssistant) -> None:
     mgr = OffDutyManager(hass, entry)
     assert mgr._data()["pause"] is None
     mgr.paused = True
-    assert mgr._data()["pause"] == {"until": None}
+    assert mgr._data()["pause"] == {"until": None, "since": None}
     mgr.paused_until = datetime(2026, 6, 1, 14, 30, 0, 5, tzinfo=UTC)
-    assert mgr._data()["pause"] == {"until": "2026-06-01T14:30:00.000005+00:00"}
+    assert mgr._data()["pause"] == {"until": "2026-06-01T14:30:00.000005+00:00", "since": None}
     # What is only true during a pause is worked out again, never stored.
     assert "paused_off" not in DeviceState("d", "D", dict(PLUG_OFF)).saved()
 
