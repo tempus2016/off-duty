@@ -35,7 +35,32 @@ Removes what was set by hand, and any wake, so the rule decides again. Takes `de
 
 ### `off_duty.wake`
 
-Puts devices back on duty now, without the boot delay. It lasts until the device's rule next changes. Takes `device_id`.
+Puts devices back on duty now, without the boot delay.
+
+| Field | Needed | Meaning |
+| --- | --- | --- |
+| `device_id` | Yes | One or more devices |
+| `minutes` | No | Awake for this many minutes, 1 to 1440 |
+| `until_time` | No | Awake until the clock next shows this time, such as `"18:00"`. A time that has passed today means tomorrow |
+
+Use `minutes` or `until_time`, not both. With neither, the wake lasts until the device's rule next changes.
+
+With one of them, the wake ends by itself. The rule then decides again: if it still says off duty, the device goes off duty at once, and [Wait before unloading](rules.md#wait-before-unloading) does not start again. If the rule changes before that, the wake ends then, as any wake does. A device that was set off by hand or is on [holiday](holiday-mode.md) is off duty again at the end: a wake for a while only pauses that. A wake without an end clears it.
+
+Calling the action again for a device that is awake moves the end.
+
+Wake the printer for two hours when a print is sent:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: input_button.send_print
+actions:
+  - action: off_duty.wake
+    data:
+      device_id: "{{ device_id('sensor.workshop_3d_printer_status') }}"
+      minutes: 120
+```
 
 ### `off_duty.start_holiday`
 

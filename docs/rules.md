@@ -418,6 +418,25 @@ You can overrule any rule, from the panel or with an [action](actions-and-events
 - **Set off** puts a device off duty on top of its rule: until you wake it, until a date (that day included), or until it is seen again.
 - **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again.
 
+### Wake for a while
+
+*Wake* asks how long:
+
+| Choice | What it does |
+| --- | --- |
+| **Until its rule next changes** | The wake has no end of its own. This is what *Wake* always did |
+| **For a while** | Awake for the minutes you type, 1 to 1440 |
+| **Until a time** | Awake until the clock next shows that time. A time that has passed today means tomorrow |
+
+With the last two, the device goes off duty again by itself, if its rule still says so. The Overview counts down: *Woken by hand · off duty again in 24 min*. **Longer** on that line changes the end.
+
+- At the end the rule decides. If it still says off duty, the device goes off duty at once: [Wait before unloading](#wait-before-unloading) does not start again, because the rule held all along. If it does not, the device simply stays on duty.
+- If the rule changes before the end, the wake ends then, as any wake does.
+- A device you had set off by hand, or that is on [holiday](holiday-mode.md), is off duty again at the end, for the same reason as before. A wake for a while only pauses that. *Until its rule next changes* clears it for good.
+- The end survives a restart of Home Assistant. One that passed while Home Assistant was down counts at the start.
+- If the device is still off, its integration may show as failed while it is awake. Off Duty raises no *did not come back* alert for a device you woke by hand.
+- Waking one device of an integration that several devices share sets up the integration for all of them. At the end it is unloaded again, if all its devices are off duty.
+
 *Until it is seen again* keeps the integration loaded, because that is how Off Duty sees the device return. It may therefore show as failed in the meantime.
 
 ## Entities you cannot choose

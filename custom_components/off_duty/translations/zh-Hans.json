@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "请使用 until 或 until_seen，不要同时使用。"
     },
+    "minutes_or_until_time": {
+      "message": "请使用 minutes 或 until_time，不要同时使用。"
+    },
     "no_recorder": {
       "message": "没有可查看的历史：记录器未运行。"
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "唤醒",
-      "description": "立即让设备恢复工作，并跳过启动延迟设置其集成。保持到设备的规则下次变化为止。",
+      "description": "立即让设备恢复工作，并跳过启动延迟设置其集成。保持到设备的规则下次变化为止，或保持您在此指定的时间。",
       "fields": {
         "device_id": {
           "name": "设备",
           "description": "要唤醒的受监视设备。"
+        },
+        "minutes": {
+          "name": "分钟",
+          "description": "保持唤醒的分钟数，1 到 1440。之后如果规则仍然这样要求，设备会自动恢复休息。"
+        },
+        "until_time": {
+          "name": "直到某个时间",
+          "description": "保持唤醒，直到时钟下一次显示这个时间。之后如果规则仍然这样要求，设备会自动恢复休息。"
         }
       }
     },

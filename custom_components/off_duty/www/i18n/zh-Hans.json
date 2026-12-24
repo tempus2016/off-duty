@@ -170,7 +170,6 @@
     "other": "已排除 {n} 个设备"
   },
   "Suggest again": "重新建议",
-  "Wake {name} now?": "立即唤醒 {name}？",
   "Stop watching {name}?": "停止监视 {name}？",
   "Stop watching": "停止监视",
   "Keep editing": "继续编辑",
@@ -576,5 +575,21 @@
   "off duty in {n} s": "{n} 秒后休息",
   "off duty in {time}": "{time}后休息",
   "{reason} for {time}": "{reason}，已持续 {time}",
-  "{rule}, after {time}": "{rule}，持续 {time}后"
+  "{rule}, after {time}": "{rule}，持续 {time}后",
+  "Wake {name}?": "唤醒 {name}？",
+  "Keep {name} awake": "让 {name} 保持唤醒",
+  "Awake until": "保持唤醒直到",
+  "Until its rule next changes": "直到规则下次变化",
+  "For a while": "一段时间",
+  "Until a time": "直到某个时间",
+  "Then it goes off duty again by itself, if its rule still says so.": "之后如果规则仍然这样要求，它会自动恢复休息。",
+  "Then it is off duty again, as it is now.": "之后它会像现在一样恢复休息。",
+  "Choose a time.": "请选择时间。",
+  "off duty again in {n} s": "{n} 秒后恢复休息",
+  "off duty again in {time}": "{time}后恢复休息",
+  "Longer": "延长",
+  "Keep awake longer": "延长唤醒时间",
+  "Wake changed": "唤醒已更改",
+  "Wake ended": "唤醒已结束",
+  "Woken by hand until {time}": "已手动唤醒，直到 {time}"
 }

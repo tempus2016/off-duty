@@ -25,6 +25,7 @@ Home Assistant names new entities in its own language, so an entity id can end d
 | `unloaded` | `true` while its integration is unloaded |
 | `note` | What Off Duty is doing, such as `Integration unloaded`, or why the device is marked only |
 | `not_back` | `true` while the *did not come back* alert is active |
+| `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
 | `from` | Where the rule is from when it is not the device's own: `label:<label id>` or `area:<area id>`. See [a rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room). Empty otherwise |
 

@@ -11,11 +11,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from .const import (
     ATTR_DEVICE_ID,
+    ATTR_MINUTES,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
+    ATTR_UNTIL_TIME,
     CONF_RULE,
     DOMAIN,
     PLATFORMS,
@@ -27,7 +30,7 @@ from .const import (
     SERVICE_WAKE,
     SIGNAL_UPDATE,
 )
-from .manager import OffDutyManager, unloaded_entries
+from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_panel, async_remove_panel, async_serve_panel
 from .websocket import async_register_commands
@@ -47,6 +50,13 @@ SET_SCHEMA = vol.Schema(
 )
 HOLIDAY_SCHEMA = vol.Schema({vol.Optional(ATTR_DEVICE_ID): _DEVICES, vol.Optional(ATTR_UNTIL): cv.date})
 DEVICES_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES})
+WAKE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_DEVICE_ID): _DEVICES,
+        vol.Optional(ATTR_MINUTES): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
+        vol.Optional(ATTR_UNTIL_TIME): cv.time,
+    }
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -84,7 +94,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def handle_wake(call: ServiceCall) -> None:
         mgr = manager()
-        await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]))
+        minutes, at = call.data.get(ATTR_MINUTES), call.data.get(ATTR_UNTIL_TIME)
+        if minutes is not None and at is not None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="minutes_or_until_time")
+        await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]), wake_end(dt_util.utcnow(), minutes, at))
 
     async def handle_start_holiday(call: ServiceCall) -> None:
         mgr = manager()
@@ -105,7 +118,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, SERVICE_END_HOLIDAY, handle_end_holiday, schema=vol.Schema({}))
     hass.services.async_register(DOMAIN, SERVICE_SET, handle_set, schema=SET_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CLEAR, handle_clear, schema=DEVICES_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_WAKE, handle_wake, schema=DEVICES_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_WAKE, handle_wake, schema=WAKE_SCHEMA)
     return True
 
 

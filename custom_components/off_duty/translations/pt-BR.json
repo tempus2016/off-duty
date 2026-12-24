@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Use until ou until_seen, não os dois."
     },
+    "minutes_or_until_time": {
+      "message": "Use minutes ou until_time, não os dois."
+    },
     "no_recorder": {
       "message": "Não há histórico para analisar: o gravador não está em execução."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Acordar",
-      "description": "Coloca dispositivos de volta ao serviço agora e configura a integração sem o atraso de inicialização. Vale até a regra do dispositivo mudar de novo.",
+      "description": "Coloca dispositivos de volta ao serviço agora e configura a integração sem o atraso de inicialização. Vale até a regra do dispositivo mudar de novo, ou pelo tempo que você indicar aqui.",
       "fields": {
         "device_id": {
           "name": "Dispositivos",
           "description": "Dispositivos monitorados a acordar."
+        },
+        "minutes": {
+          "name": "Minutos",
+          "description": "Acordado por estes minutos, de 1 a 1440. Depois o dispositivo volta ao repouso sozinho, se a regra ainda disser isso."
+        },
+        "until_time": {
+          "name": "Até um horário",
+          "description": "Acordado até a próxima vez que o relógio marcar este horário. Depois o dispositivo volta ao repouso sozinho, se a regra ainda disser isso."
         }
       }
     },

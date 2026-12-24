@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Gebruik until of until_seen, niet allebei."
     },
+    "minutes_or_until_time": {
+      "message": "Gebruik minutes of until_time, niet allebei."
+    },
     "no_recorder": {
       "message": "Er is geen geschiedenis om te bekijken: de recorder draait niet."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Wekken",
-      "description": "Zet apparaten nu weer in dienst en stelt hun integratie in zonder opstartvertraging. Geldt tot de regel van het apparaat weer verandert.",
+      "description": "Zet apparaten nu weer in dienst en stelt hun integratie in zonder opstartvertraging. Geldt tot de regel van het apparaat weer verandert, of zo lang als je hier opgeeft.",
       "fields": {
         "device_id": {
           "name": "Apparaten",
           "description": "Bewaakte apparaten die worden gewekt."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Zoveel minuten wakker, 1 tot 1440. Daarna gaat het apparaat vanzelf weer in rust, als de regel dat dan nog zegt."
+        },
+        "until_time": {
+          "name": "Tot een tijdstip",
+          "description": "Wakker tot de klok de volgende keer deze tijd aanwijst. Daarna gaat het apparaat vanzelf weer in rust, als de regel dat dan nog zegt."
         }
       }
     },

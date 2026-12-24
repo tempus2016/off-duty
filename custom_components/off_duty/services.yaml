@@ -26,6 +26,16 @@ wake:
       selector:
         device:
           multiple: true
+    minutes:
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+    until_time:
+      selector:
+        time:
 start_holiday:
   fields:
     device_id:

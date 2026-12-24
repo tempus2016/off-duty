@@ -177,7 +177,7 @@ off in the panel's settings.
 
 - **Overview**: what needs attention, what is off duty and why, what is waking up, which devices are
   suggested, what must stay on and what is on duty.
-  *Wake* sets a device's integration up straight away. *Set off* puts a device off duty by hand, on
+  *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you

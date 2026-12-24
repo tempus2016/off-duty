@@ -194,7 +194,6 @@
     "other": "{n} urządzeń pominiętych"
   },
   "Suggest again": "Sugeruj ponownie",
-  "Wake {name} now?": "Wybudzić teraz: {name}?",
   "Stop watching {name}?": "Przestać obserwować: {name}?",
   "Stop watching": "Przestań obserwować",
   "Keep editing": "Edytuj dalej",
@@ -633,5 +632,21 @@
   "off duty in {n} s": "w spoczynku za {n} s",
   "off duty in {time}": "w spoczynku za {time}",
   "{reason} for {time}": "{reason} od {time}",
-  "{rule}, after {time}": "{rule}, po {time}"
+  "{rule}, after {time}": "{rule}, po {time}",
+  "Wake {name}?": "Wybudzić: {name}?",
+  "Keep {name} awake": "Nie usypiaj: {name}",
+  "Awake until": "Wybudzone do",
+  "Until its rule next changes": "Do następnej zmiany reguły",
+  "For a while": "Na jakiś czas",
+  "Until a time": "Do godziny",
+  "Then it goes off duty again by itself, if its rule still says so.": "Potem samo wróci do spoczynku, jeśli reguła nadal tak mówi.",
+  "Then it is off duty again, as it is now.": "Potem znów będzie w spoczynku, tak jak teraz.",
+  "Choose a time.": "Wybierz godzinę.",
+  "off duty again in {n} s": "znów w spoczynku za {n} s",
+  "off duty again in {time}": "znów w spoczynku za {time}",
+  "Longer": "Dłużej",
+  "Keep awake longer": "Nie usypiaj dłużej",
+  "Wake changed": "Zmieniono wybudzenie",
+  "Wake ended": "Wybudzenie zakończone",
+  "Woken by hand until {time}": "Wybudzone ręcznie do {time}"
 }

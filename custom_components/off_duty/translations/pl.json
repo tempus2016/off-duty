@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Użyj until albo until_seen, nie obu."
     },
+    "minutes_or_until_time": {
+      "message": "Użyj minutes albo until_time, nie obu."
+    },
     "no_recorder": {
       "message": "Nie ma historii do sprawdzenia: rejestrator nie działa."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Wybudź",
-      "description": "Od razu przywraca urządzenia do użycia i konfiguruje ich integrację bez opóźnienia startu. Obowiązuje do następnej zmiany reguły urządzenia.",
+      "description": "Od razu przywraca urządzenia do użycia i konfiguruje ich integrację bez opóźnienia startu. Obowiązuje do następnej zmiany reguły urządzenia albo tak długo, jak tu podasz.",
       "fields": {
         "device_id": {
           "name": "Urządzenia",
           "description": "Obserwowane urządzenia do wybudzenia."
+        },
+        "minutes": {
+          "name": "Minuty",
+          "description": "Wybudzone na tyle minut, od 1 do 1440. Potem urządzenie samo wróci do spoczynku, jeśli reguła nadal tak mówi."
+        },
+        "until_time": {
+          "name": "Do godziny",
+          "description": "Wybudzone, aż zegar następnym razem pokaże tę godzinę. Potem urządzenie samo wróci do spoczynku, jeśli reguła nadal tak mówi."
         }
       }
     },
