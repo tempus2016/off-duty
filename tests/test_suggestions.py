@@ -319,6 +319,12 @@ async def test_plug_is_found_in_the_history(hass: HomeAssistant, house: House, c
     assert item["kind"] == "plug"
     assert item["entity"] == "input_boolean.plug"
     assert (item["matched"], item["total"], item["seconds"], item["days"]) == (4, 4, 18, 10)
+    assert (item["low"], item["others"]) == (18, 0)
+    chart = item["chart"]
+    assert (len(chart["down"]), len(chart["against"])) == (4, 4)
+    # Each outage begins 18 s after the plug went off, as the suggestion says.
+    assert [down[0] - off[0] for down, off in zip(chart["down"], chart["against"], strict=True)] == [18] * 4
+    assert chart["end"] - chart["start"] <= 10 * 24 * HOUR
     assert item["name"] == "Lounge Tv"
     assert item["integration"] == FAKE
 
@@ -481,10 +487,12 @@ async def test_offline_device_stays_suggested_after_a_restart(hass: HomeAssistan
     await house.set("sensor.other", "1", 8 * 24 * HOUR)
     od = await add_off_duty(hass, {})
     scanner = od.runtime_data.scanner
-    scanner.items = [{"device_id": device_id(hass, "printer"), "kind": "offline", "percent": 100, "days": 7}]
+    kept = {"device_id": device_id(hass, "printer"), "kind": "offline", "percent": 100, "days": 7}
+    scanner.items = [{**kept, "chart": {"start": 1, "end": 2, "down": [[1, None]]}}]
     await house.set(sensor, "unavailable", HOUR)
     await scanner.async_scan()
-    assert [i["percent"] for i in scanner.items] == [100]
+    # Without the chart of the old scan: it ended back then.
+    assert scanner.items == [kept]
     await house.set(sensor, "42", HOUR)
     await scanner.async_scan()
     assert scanner.items == []

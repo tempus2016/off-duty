@@ -913,5 +913,35 @@
   "Its rule uses {entity}, unavailable for {time}": "A regra usa {entity}, indisponível há {time}",
   "The rule keeps its last answer": "A regra mantém a última resposta",
   "Fix rule": "Corrigir regra",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Altere a regra abaixo e salve. Este aviso some quando a regra voltar a funcionar."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Altere a regra abaixo e salve. Este aviso some quando a regra voltar a funcionar.",
+  "{entity} off": "{entity} desligado",
+  "{entity} under {watts} W": "{entity} abaixo de {watts} W",
+  "Could not connect": "Sem conexão",
+  "{name} offline": "{name} offline",
+  "{n} periods": {
+    "one": "{n} período",
+    "other": "{n} períodos"
+  },
+  "Very sure": "Muito seguro",
+  "Sure": "Seguro",
+  "Fairly sure": "Razoavelmente seguro",
+  "{n} outages without it": {
+    "one": "{n} falha sem ela",
+    "other": "{n} falhas sem ela"
+  },
+  "no outage without it": "nenhuma falha sem ela",
+  "Under {watts} W in all {n} outages": {
+    "one": "Abaixo de {watts} W na única falha",
+    "other": "Abaixo de {watts} W em todas as {n} falhas"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Abaixo de {watts} W em {matched} de {total} falhas",
+  "{n} long outages at other hours": {
+    "one": "{n} falha longa em outros horários",
+    "other": "{n} falhas longas em outros horários"
+  },
+  "no long outage at other hours": "nenhuma falha longa em outros horários",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Cada falha começa de {low} a {high} s depois da tomada, e nenhuma sem ela",
+  "Every outage starts {seconds} s after the plug, and none without it": "Cada falha começa {seconds} s depois da tomada, e nenhuma sem ela",
+  "{times}, {low} to {high} s after the plug": "{times}, de {low} a {high} s depois da tomada",
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s depois da tomada"
 }

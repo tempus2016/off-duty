@@ -913,5 +913,35 @@
   "Its rule uses {entity}, unavailable for {time}": "Seine Regel verwendet {entity}, nicht verfügbar seit {time}",
   "The rule keeps its last answer": "Die Regel behält ihre letzte Antwort",
   "Fix rule": "Regel korrigieren",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Ändere die Regel unten und speichere sie. Diese Warnung verschwindet, wenn die Regel wieder funktioniert."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Ändere die Regel unten und speichere sie. Diese Warnung verschwindet, wenn die Regel wieder funktioniert.",
+  "{entity} off": "{entity} aus",
+  "{entity} under {watts} W": "{entity} unter {watts} W",
+  "Could not connect": "Keine Verbindung",
+  "{name} offline": "{name} offline",
+  "{n} periods": {
+    "one": "{n} Zeitraum",
+    "other": "{n} Zeiträume"
+  },
+  "Very sure": "Sehr sicher",
+  "Sure": "Sicher",
+  "Fairly sure": "Ziemlich sicher",
+  "{n} outages without it": {
+    "one": "{n} Ausfall ohne sie",
+    "other": "{n} Ausfälle ohne sie"
+  },
+  "no outage without it": "kein Ausfall ohne sie",
+  "Under {watts} W in all {n} outages": {
+    "one": "Bei dem einen Ausfall unter {watts} W",
+    "other": "Bei allen {n} Ausfällen unter {watts} W"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Bei {matched} von {total} Ausfällen unter {watts} W",
+  "{n} long outages at other hours": {
+    "one": "{n} langer Ausfall zu anderen Zeiten",
+    "other": "{n} lange Ausfälle zu anderen Zeiten"
+  },
+  "no long outage at other hours": "kein langer Ausfall zu anderen Zeiten",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Jeder Ausfall beginnt {low} bis {high} s nach der Steckdose, und keiner ohne sie",
+  "Every outage starts {seconds} s after the plug, and none without it": "Jeder Ausfall beginnt {seconds} s nach der Steckdose, und keiner ohne sie",
+  "{times}, {low} to {high} s after the plug": "{times}, {low} bis {high} s nach der Steckdose",
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s nach der Steckdose"
 }

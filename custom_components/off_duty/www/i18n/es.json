@@ -913,5 +913,35 @@
   "Its rule uses {entity}, unavailable for {time}": "Su regla usa {entity}, no disponible desde hace {time}",
   "The rule keeps its last answer": "La regla mantiene su última respuesta",
   "Fix rule": "Corregir regla",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Cambia la regla abajo y guárdala. Este aviso desaparece cuando la regla vuelve a funcionar."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Cambia la regla abajo y guárdala. Este aviso desaparece cuando la regla vuelve a funcionar.",
+  "{entity} off": "{entity} apagado",
+  "{entity} under {watts} W": "{entity} por debajo de {watts} W",
+  "Could not connect": "Sin conexión",
+  "{name} offline": "{name} sin conexión",
+  "{n} periods": {
+    "one": "{n} periodo",
+    "other": "{n} periodos"
+  },
+  "Very sure": "Muy seguro",
+  "Sure": "Seguro",
+  "Fairly sure": "Bastante seguro",
+  "{n} outages without it": {
+    "one": "{n} corte sin él",
+    "other": "{n} cortes sin él"
+  },
+  "no outage without it": "ningún corte sin él",
+  "Under {watts} W in all {n} outages": {
+    "one": "Por debajo de {watts} W en el único corte",
+    "other": "Por debajo de {watts} W en los {n} cortes"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Por debajo de {watts} W en {matched} de {total} cortes",
+  "{n} long outages at other hours": {
+    "one": "{n} corte largo a otras horas",
+    "other": "{n} cortes largos a otras horas"
+  },
+  "no long outage at other hours": "ningún corte largo a otras horas",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Cada corte empieza de {low} a {high} s después del enchufe, y ninguno sin él",
+  "Every outage starts {seconds} s after the plug, and none without it": "Cada corte empieza {seconds} s después del enchufe, y ninguno sin él",
+  "{times}, {low} to {high} s after the plug": "{times}, de {low} a {high} s después del enchufe",
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s después del enchufe"
 }
