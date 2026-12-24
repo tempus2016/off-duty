@@ -19,7 +19,6 @@
   "Did not come back": "Geri gelmedi",
   "Switched off": "Kapatıldı",
   "Turned on": "Açıldı",
-  "Turning on failed": "Açılamadı",
   "Alert ended": "Uyarı sona erdi",
   "Alert not sent": "Uyarı gönderilemedi",
   "Set by hand ended": "Elle ayar sona erdi",
@@ -755,5 +754,19 @@
   "Not watched": "İzlenmiyor",
   "For 30 minutes": "30 dakikalığına",
   "For 2 hours": "2 saatliğine",
-  "Until I say it is done": "Ben bitti diyene kadar"
+  "Until I say it is done": "Ben bitti diyene kadar",
+  "Could not turn it on": "Açılamadı",
+  "Reloaded its integration": "Entegrasyonu yeniden yüklendi",
+  "Try {count} of {total}": "Deneme {count} / {total}",
+  "Turning it on failed {count} times": "Açma {count} kez başarısız oldu",
+  "After the reload": "Yeniden yüklemeden sonra",
+  "Still off after the reload": "Yeniden yüklemeden sonra hâlâ kapalı",
+  "No answer after the reload": "Yeniden yüklemeden sonra yanıt yok",
+  "Reloading its integration…": "Entegrasyonu yeniden yükleniyor…",
+  "If turning it on fails": "Açılamazsa",
+  "Reload its integration, then alert": "Entegrasyonunu yeniden yükle, sonra bildir",
+  "Alert at once": "Hemen bildir",
+  "Its integration is a hub: Off Duty does not reload it.": "Entegrasyonu bir hub: Off Duty onu yeniden yüklemez.",
+  "This switch has no integration that Off Duty could reload.": "Bu anahtarın Off Duty’nin yeniden yükleyebileceği bir entegrasyonu yok.",
+  "A plug that hangs often answers again after a reload.": "Takılan bir priz, yeniden yüklemeden sonra çoğu zaman tekrar yanıt verir."
 }

@@ -19,7 +19,6 @@
   "Did not come back": "Nie wróciło",
   "Switched off": "Wyłączone",
   "Turned on": "Włączone",
-  "Turning on failed": "Włączenie nie powiodło się",
   "Alert ended": "Alert zakończony",
   "Alert not sent": "Alert niewysłany",
   "Set by hand ended": "Ustawienie ręczne zakończone",
@@ -839,5 +838,19 @@
   "Not watched": "Bez obserwacji",
   "For 30 minutes": "Na 30 minut",
   "For 2 hours": "Na 2 godziny",
-  "Until I say it is done": "Dopóki nie powiem, że gotowe"
+  "Until I say it is done": "Dopóki nie powiem, że gotowe",
+  "Could not turn it on": "Nie udało się włączyć",
+  "Reloaded its integration": "Integracja wczytana ponownie",
+  "Try {count} of {total}": "Próba {count} z {total}",
+  "Turning it on failed {count} times": "Włączenie nie udało się {count} razy",
+  "After the reload": "Po ponownym wczytaniu",
+  "Still off after the reload": "Nadal wyłączone po ponownym wczytaniu",
+  "No answer after the reload": "Brak odpowiedzi po ponownym wczytaniu",
+  "Reloading its integration…": "Ponowne wczytywanie integracji…",
+  "If turning it on fails": "Jeśli włączenie się nie uda",
+  "Reload its integration, then alert": "Wczytaj ponownie integrację, potem powiadom",
+  "Alert at once": "Powiadom od razu",
+  "Its integration is a hub: Off Duty does not reload it.": "Jego integracja to hub: Off Duty nie wczytuje jej ponownie.",
+  "This switch has no integration that Off Duty could reload.": "Ten przełącznik nie ma integracji, którą Off Duty mogłoby wczytać ponownie.",
+  "A plug that hangs often answers again after a reload.": "Gniazdko, które się zawiesiło, często odpowiada znowu po ponownym wczytaniu."
 }

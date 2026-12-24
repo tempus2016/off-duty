@@ -412,3 +412,25 @@ async def test_what_the_panel_can_save_and_ask(hass: HomeAssistant, home: Kitche
         "switch.zigbee_plug": "hub",
         "input_boolean.from_yaml": "no_entry",
     }
+
+
+async def test_the_options_flow_asks_too(hass: HomeAssistant) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["freezer"])
+    dev = device_id(hass, "freezer")
+    hass.states.async_set(PLUG, "on")
+    entry = await add_off_duty(hass, {})
+    options = hass.config_entries.options
+
+    async def add(**given: Any) -> dict[str, Any]:
+        result = await options.async_init(entry.entry_id)
+        result = await options.async_configure(result["flow_id"], {"next_step_id": "add_device"})
+        result = await options.async_configure(result["flow_id"], {"device": dev, "rule": "must_stay_on"})
+        await options.async_configure(result["flow_id"], given)
+        await hass.async_block_till_done()
+        return entry.options["devices"][dev]
+
+    # Not asked for is not done: a reload is chosen, never the default.
+    assert await add(entity=PLUG, turn_on="always") == {"rule": "must_stay_on", "entity": PLUG, "turn_on": "always"}
+    assert (await add(entity=PLUG, turn_on="always", on_fail="reload"))["on_fail"] == "reload"
+    assert "on_fail" not in await add(entity=PLUG, turn_on="never", on_fail="reload")

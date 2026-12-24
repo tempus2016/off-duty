@@ -19,7 +19,6 @@
   "Did not come back": "Non è tornato",
   "Switched off": "Spento",
   "Turned on": "Acceso",
-  "Turning on failed": "Accensione non riuscita",
   "Alert ended": "Avviso terminato",
   "Alert not sent": "Avviso non inviato",
   "Set by hand ended": "Impostazione manuale terminata",
@@ -772,5 +771,19 @@
   "Not watched": "Non sorvegliato",
   "For 30 minutes": "Per 30 minuti",
   "For 2 hours": "Per 2 ore",
-  "Until I say it is done": "Finché non dico che è finito"
+  "Until I say it is done": "Finché non dico che è finito",
+  "Could not turn it on": "Impossibile accenderlo",
+  "Reloaded its integration": "Integrazione ricaricata",
+  "Try {count} of {total}": "Tentativo {count} di {total}",
+  "Turning it on failed {count} times": "L’accensione non è riuscita {count} volte",
+  "After the reload": "Dopo il ricaricamento",
+  "Still off after the reload": "Ancora spento dopo il ricaricamento",
+  "No answer after the reload": "Nessuna risposta dopo il ricaricamento",
+  "Reloading its integration…": "Ricaricamento dell’integrazione…",
+  "If turning it on fails": "Se l’accensione non riesce",
+  "Reload its integration, then alert": "Ricarica la sua integrazione, poi avvisa",
+  "Alert at once": "Avvisa subito",
+  "Its integration is a hub: Off Duty does not reload it.": "La sua integrazione è un hub: Off Duty non la ricarica.",
+  "This switch has no integration that Off Duty could reload.": "Questo interruttore non ha un’integrazione che Off Duty possa ricaricare.",
+  "A plug that hangs often answers again after a reload.": "Una presa che si blocca spesso risponde di nuovo dopo un ricaricamento."
 }

@@ -19,7 +19,6 @@
   "Did not come back": "No ha vuelto",
   "Switched off": "Apagado",
   "Turned on": "Encendido",
-  "Turning on failed": "Error al encender",
   "Alert ended": "Alerta terminada",
   "Alert not sent": "Alerta no enviada",
   "Set by hand ended": "Ajuste manual terminado",
@@ -772,5 +771,19 @@
   "Not watched": "Sin vigilar",
   "For 30 minutes": "Durante 30 minutos",
   "For 2 hours": "Durante 2 horas",
-  "Until I say it is done": "Hasta que yo diga que está hecho"
+  "Until I say it is done": "Hasta que yo diga que está hecho",
+  "Could not turn it on": "No se pudo encender",
+  "Reloaded its integration": "Integración recargada",
+  "Try {count} of {total}": "Intento {count} de {total}",
+  "Turning it on failed {count} times": "No se pudo encender {count} veces",
+  "After the reload": "Tras la recarga",
+  "Still off after the reload": "Sigue apagado tras la recarga",
+  "No answer after the reload": "Sin respuesta tras la recarga",
+  "Reloading its integration…": "Recargando su integración…",
+  "If turning it on fails": "Si no se consigue encenderlo",
+  "Reload its integration, then alert": "Recargar su integración y luego avisar",
+  "Alert at once": "Avisar enseguida",
+  "Its integration is a hub: Off Duty does not reload it.": "Su integración es un concentrador: Off Duty no la recarga.",
+  "This switch has no integration that Off Duty could reload.": "Este interruptor no tiene una integración que Off Duty pueda recargar.",
+  "A plug that hangs often answers again after a reload.": "Un enchufe que se cuelga suele responder de nuevo tras una recarga."
 }

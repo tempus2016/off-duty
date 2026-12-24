@@ -19,7 +19,6 @@
   "Did not come back": "Niet teruggekomen",
   "Switched off": "Uitgeschakeld",
   "Turned on": "Ingeschakeld",
-  "Turning on failed": "Inschakelen mislukt",
   "Alert ended": "Melding beëindigd",
   "Alert not sent": "Melding niet verzonden",
   "Set by hand ended": "Handmatige instelling beëindigd",
@@ -772,5 +771,19 @@
   "Not watched": "Niet bewaakt",
   "For 30 minutes": "30 minuten",
   "For 2 hours": "2 uur",
-  "Until I say it is done": "Tot ik zeg dat het klaar is"
+  "Until I say it is done": "Tot ik zeg dat het klaar is",
+  "Could not turn it on": "Aanzetten lukte niet",
+  "Reloaded its integration": "Integratie opnieuw geladen",
+  "Try {count} of {total}": "Poging {count} van {total}",
+  "Turning it on failed {count} times": "Aanzetten is {count} keer mislukt",
+  "After the reload": "Na het opnieuw laden",
+  "Still off after the reload": "Nog steeds uit na het opnieuw laden",
+  "No answer after the reload": "Geen reactie na het opnieuw laden",
+  "Reloading its integration…": "Integratie wordt opnieuw geladen…",
+  "If turning it on fails": "Als aanzetten mislukt",
+  "Reload its integration, then alert": "Integratie opnieuw laden, dan melden",
+  "Alert at once": "Meteen melden",
+  "Its integration is a hub: Off Duty does not reload it.": "De integratie is een hub: Off Duty laadt die niet opnieuw.",
+  "This switch has no integration that Off Duty could reload.": "Deze schakelaar heeft geen integratie die Off Duty opnieuw kan laden.",
+  "A plug that hangs often answers again after a reload.": "Een stekker die vastloopt, reageert na opnieuw laden vaak weer."
 }

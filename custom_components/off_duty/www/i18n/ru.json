@@ -19,7 +19,6 @@
   "Did not come back": "Не вернулось",
   "Switched off": "Выключено",
   "Turned on": "Включено",
-  "Turning on failed": "Не удалось включить",
   "Alert ended": "Оповещение завершено",
   "Alert not sent": "Оповещение не отправлено",
   "Set by hand ended": "Ручная установка завершена",
@@ -839,5 +838,19 @@
   "Not watched": "Без наблюдения",
   "For 30 minutes": "На 30 минут",
   "For 2 hours": "На 2 часа",
-  "Until I say it is done": "Пока я не скажу, что готово"
+  "Until I say it is done": "Пока я не скажу, что готово",
+  "Could not turn it on": "Не удалось включить",
+  "Reloaded its integration": "Интеграция перезагружена",
+  "Try {count} of {total}": "Попытка {count} из {total}",
+  "Turning it on failed {count} times": "Включить не удалось {count} раза",
+  "After the reload": "После перезагрузки",
+  "Still off after the reload": "Всё ещё выключено после перезагрузки",
+  "No answer after the reload": "Нет ответа после перезагрузки",
+  "Reloading its integration…": "Интеграция перезагружается…",
+  "If turning it on fails": "Если включить не удалось",
+  "Reload its integration, then alert": "Перезагрузить интеграцию, затем сообщить",
+  "Alert at once": "Сообщить сразу",
+  "Its integration is a hub: Off Duty does not reload it.": "Его интеграция — хаб: Off Duty её не перезагружает.",
+  "This switch has no integration that Off Duty could reload.": "У этого выключателя нет интеграции, которую Off Duty мог бы перезагрузить.",
+  "A plug that hangs often answers again after a reload.": "Зависшая розетка часто снова отвечает после перезагрузки."
 }
