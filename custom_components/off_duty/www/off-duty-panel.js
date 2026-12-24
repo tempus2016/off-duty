@@ -553,6 +553,10 @@ textarea.field.code { flex: 1 1 100%; box-sizing: border-box; min-height: 76px; 
 .unit .field { min-width: 0; }
 /* The number fields line up, whatever the length of the unit behind them. */
 .settings .set > .unit { display: grid; grid-template-columns: 84px minmax(28px, auto); }
+/* The weekly summary: on or off, the day and the time in one row. They go under the text when there is no room. */
+.card > .set:first-child { border-top: 0; }
+.set.weekly { display: flex; flex-wrap: wrap; } .set.weekly > div { flex: 1 1 12em; min-width: 0; }
+.set .day { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; } .set .day select { max-width: 12em; }
 .foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .foot .sub { min-width: 0; overflow-wrap: anywhere; }
 dialog { inset: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px);
@@ -1916,11 +1920,26 @@ class OffDutyPanel extends HTMLElement {
         ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
+      <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
+  }
+
+  /** The weekly summary: on or off, its day and time, and when the next one comes. */
+  _weekly() {
+    const { summary = false, summary_day = "sun", summary_time = "18:00", summary_next, notify } = this._data;
+    const long = new Intl.DateTimeFormat(this._locale(), { weekday: "long", timeZone: "UTC" });
+    const days = WEEKDAYS.map((day, i) => `<option value="${day}" ${day === summary_day ? "selected" : ""}>${esc(long.format(Date.UTC(2024, 0, 1 + i)))}</option>`).join("");
+    // Sent by hand it goes to the saved places, so the row is about what is saved.
+    const next = !notify.length ? t("Nobody gets it yet. Choose a place under Where alerts go.") : summary_next ? t("The next one comes {when}. A week with nothing to tell sends none.", { when: this._when(summary_next) }) : "";
+    return `<div class="set weekly"><div><label for="summary"><b>${t("Weekly summary")}</b></label><small>${t("To the same phones as the alerts.")}</small></div>
+        <span class="day"><input id="summary" name="summary" type="checkbox" ${summary ? "checked" : ""}>
+          <select class="field" name="summary_day" aria-label="${t("Day of the week")}">${days}</select>
+          <input class="field" type="time" name="summary_time" required value="${esc(summary_time)}" aria-label="${t("Time of day")}"></span></div>
+      ${summary ? `<div class="set"><small role="status" id="summarised">${esc(next)}</small><button class="btn" type="button" data-do="send-summary">${t("Send now")}</button></div>` : ""}`;
   }
 
   /** The settings as they are filled in now. */
@@ -1936,12 +1955,15 @@ class OffDutyPanel extends HTMLElement {
       suggestions: form.suggestions.checked,
       show_reason: form.show_reason.checked,
       group_alerts: form.group_alerts.checked,
+      summary: form.summary.checked,
+      summary_day: form.summary_day.value,
+      summary_time: form.summary_time.value,
     };
   }
 
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
-    const saved = { group_alerts: true, ...this._data, suggestions: this._data.suggestions.enabled };
+    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", ...this._data, suggestions: this._data.suggestions.enabled };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
     const bar = this._main.querySelector(".unsaved");
@@ -3527,6 +3549,9 @@ class OffDutyPanel extends HTMLElement {
           this._toast(tn(watched, "Watching it. You get an alert when it goes missing.", "Watching {n} devices. You get an alert when one goes missing."));
         });
         return;
+      case "send-summary":
+        await this._sendSummary(el);
+        return;
       case "look":
         await this._look("scan");
         return;
@@ -3650,6 +3675,18 @@ class OffDutyPanel extends HTMLElement {
     try {
       await this._hass.callWS({ type: "off_duty/notify/test", notify });
       status.textContent = t("Test sent. Save to keep your choice.");
+    } catch (err) {
+      status.textContent = t("Not sent: {error}", { error: t(problem(err)) });
+    }
+    button.disabled = false;
+  }
+
+  async _sendSummary(button) {
+    const status = this._main.querySelector("#summarised");
+    button.disabled = true;
+    try {
+      await this._hass.callWS({ type: "off_duty/summary/send" });
+      status.textContent = t("Sent.");
     } catch (err) {
       status.textContent = t("Not sent: {error}", { error: t(problem(err)) });
     }

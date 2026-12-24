@@ -893,5 +893,13 @@
   "Every outage starts {low} to {high} s after the plug, and none without it": "每次中断都在插座关闭后 {low} 至 {high} 秒开始，没有与插座无关的中断",
   "Every outage starts {seconds} s after the plug, and none without it": "每次中断都在插座关闭后 {seconds} 秒开始，没有与插座无关的中断",
   "{times}, {low} to {high} s after the plug": "{times}，插座关闭后 {low} 至 {high} 秒",
-  "{times}, {seconds} s after the plug": "{times}，插座关闭后 {seconds} 秒"
+  "{times}, {seconds} s after the plug": "{times}，插座关闭后 {seconds} 秒",
+  "Weekly summary": "每周摘要",
+  "To the same phones as the alerts.": "发送到与提醒相同的手机。",
+  "Nobody gets it yet. Choose a place under Where alerts go.": "目前还没有人会收到。请在“提醒发送到哪里”中选择一个位置。",
+  "The next one comes {when}. A week with nothing to tell sends none.": "下一条在 {when} 发送。没有任何情况的一周不发送。",
+  "Day of the week": "星期",
+  "Time of day": "时间",
+  "Send now": "立即发送",
+  "Sent.": "已发送。"
 }

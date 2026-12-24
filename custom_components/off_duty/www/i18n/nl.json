@@ -943,5 +943,13 @@
   "Every outage starts {low} to {high} s after the plug, and none without it": "Elke uitval begint {low} tot {high} s na de stekker, en geen enkele zonder",
   "Every outage starts {seconds} s after the plug, and none without it": "Elke uitval begint {seconds} s na de stekker, en geen enkele zonder",
   "{times}, {low} to {high} s after the plug": "{times}, {low} tot {high} s na de stekker",
-  "{times}, {seconds} s after the plug": "{times}, {seconds} s na de stekker"
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s na de stekker",
+  "Weekly summary": "Weekoverzicht",
+  "To the same phones as the alerts.": "Naar dezelfde telefoons als de meldingen.",
+  "Nobody gets it yet. Choose a place under Where alerts go.": "Nog niemand krijgt het. Kies een plek onder ‘Waar meldingen heen gaan’.",
+  "The next one comes {when}. A week with nothing to tell sends none.": "Het volgende komt {when}. Een week waarin niets te melden is, stuurt er geen.",
+  "Day of the week": "Dag van de week",
+  "Time of day": "Tijdstip",
+  "Send now": "Nu versturen",
+  "Sent.": "Verstuurd."
 }

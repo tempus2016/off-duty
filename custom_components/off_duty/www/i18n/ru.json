@@ -1046,5 +1046,13 @@
   "Every outage starts {low} to {high} s after the plug, and none without it": "Каждый сбой начинается через {low}–{high} с после розетки, и ни одного без неё",
   "Every outage starts {seconds} s after the plug, and none without it": "Каждый сбой начинается через {seconds} с после розетки, и ни одного без неё",
   "{times}, {low} to {high} s after the plug": "{times}, через {low}–{high} с после розетки",
-  "{times}, {seconds} s after the plug": "{times}, через {seconds} с после розетки"
+  "{times}, {seconds} s after the plug": "{times}, через {seconds} с после розетки",
+  "Weekly summary": "Сводка за неделю",
+  "To the same phones as the alerts.": "На те же телефоны, что и оповещения.",
+  "Nobody gets it yet. Choose a place under Where alerts go.": "Её пока никто не получает. Выберите получателя в разделе «Куда приходят оповещения».",
+  "The next one comes {when}. A week with nothing to tell sends none.": "Следующая придёт {when}. За неделю, в которую ничего не было, сводка не отправляется.",
+  "Day of the week": "День недели",
+  "Time of day": "Время",
+  "Send now": "Отправить сейчас",
+  "Sent.": "Отправлено."
 }
