@@ -343,6 +343,9 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - [Blueprints](https://tempus2016.github.io/off-duty/blueprints/) to import, in `blueprints/`: *Tell me when a
   must stay on device is missing*, *Wake a device before I need it* and *Holiday mode when everybody
   is away*. A form to fill in, no YAML.
+- [Voice](https://tempus2016.github.io/off-duty/voice/): ask Assist *Is the printer off duty?* or
+  *What is off duty?*, or say *Wake the printer*. Only for devices you exposed to Assist. The English
+  sentences are one file to copy; an assistant with a language model gets the same as tools.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
   together), `off_duty_switched_off` and `off_duty_not_back`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,

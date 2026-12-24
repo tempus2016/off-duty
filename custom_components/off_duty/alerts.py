@@ -85,10 +85,13 @@ def _name(service: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-async def message_text(hass: HomeAssistant, key: str, **values: str) -> str:
-    """A text for a notification, in Home Assistant's own language. English where it has no translation."""
+async def message_text(hass: HomeAssistant, key: str, language: str | None = None, **values: str) -> str:
+    """A text for a notification, in Home Assistant's own language. English where it has no translation.
+
+    `language`: another one, for an answer to somebody who asked in it (Assist).
+    """
     # Not from the cache: that can be empty after Home Assistant's language was changed.
-    texts = await async_get_translations(hass, hass.config.language, "common", {DOMAIN})
+    texts = await async_get_translations(hass, language or hass.config.language, "common", {DOMAIN})
     return texts[f"component.{DOMAIN}.common.{key}"].format(**values)
 
 

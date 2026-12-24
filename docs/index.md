@@ -64,6 +64,7 @@ Not sure which devices need one? Off Duty looks through your history and [sugges
 | Stop all unloading while I look for a fault | [Pause](pause.md) |
 | Use it in automations and dashboards | [Automation examples](automation-examples.md) |
 | Get an automation without writing one | [Blueprints](blueprints.md) |
+| Ask Assist what is off duty, or to wake a device | [Voice](voice.md) |
 | Fix something | [Troubleshooting](troubleshooting.md) |
 
 Off Duty is free and open source, and everything runs inside Home Assistant. What changed in each version is on the [releases page](https://github.com/tempus2016/off-duty/releases).
