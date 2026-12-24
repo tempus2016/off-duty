@@ -961,5 +961,18 @@
   "The rule of the room {name} is deleted": "De regel van de kamer {name} is verwijderd",
   "That can no longer be undone.": "Dat kan niet meer ongedaan worden gemaakt.",
   "There is another rule in its place now, so nothing was changed.": "Er staat nu een andere regel op die plek. Er is dus niets gewijzigd.",
-  "That device is not in Home Assistant any more, so nothing was changed.": "Dat apparaat staat niet meer in Home Assistant. Er is dus niets gewijzigd."
+  "That device is not in Home Assistant any more, so nothing was changed.": "Dat apparaat staat niet meer in Home Assistant. Er is dus niets gewijzigd.",
+  "Search {n} devices": {
+    "one": "Zoek in {n} apparaat",
+    "other": "Zoek in {n} apparaten"
+  },
+  "{shown} of {n} devices": {
+    "one": "{shown} van {n} apparaat",
+    "other": "{shown} van {n} apparaten"
+  },
+  "Every room": "Alle kamers",
+  "Every rule": "Alle regels",
+  "Room": "Kamer",
+  "Rule": "Regel",
+  "Show all devices": "Alle apparaten tonen"
 }

@@ -1064,5 +1064,22 @@
   "The rule of the room {name} is deleted": "Правило комнаты {name} удалено",
   "That can no longer be undone.": "Это уже нельзя отменить.",
   "There is another rule in its place now, so nothing was changed.": "На его месте теперь другое правило, поэтому ничего не изменено.",
-  "That device is not in Home Assistant any more, so nothing was changed.": "Этого устройства больше нет в Home Assistant, поэтому ничего не изменено."
+  "That device is not in Home Assistant any more, so nothing was changed.": "Этого устройства больше нет в Home Assistant, поэтому ничего не изменено.",
+  "Search {n} devices": {
+    "one": "Поиск среди {n} устройства",
+    "few": "Поиск среди {n} устройств",
+    "many": "Поиск среди {n} устройств",
+    "other": "Поиск среди {n} устройств"
+  },
+  "{shown} of {n} devices": {
+    "one": "{shown} из {n} устройства",
+    "few": "{shown} из {n} устройств",
+    "many": "{shown} из {n} устройств",
+    "other": "{shown} из {n} устройств"
+  },
+  "Every room": "Все комнаты",
+  "Every rule": "Все правила",
+  "Room": "Комната",
+  "Rule": "Правило",
+  "Show all devices": "Показать все устройства"
 }

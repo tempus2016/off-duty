@@ -961,5 +961,18 @@
   "The rule of the room {name} is deleted": "Se eliminó la regla de la habitación {name}",
   "That can no longer be undone.": "Eso ya no se puede deshacer.",
   "There is another rule in its place now, so nothing was changed.": "Ahora hay otra regla en su lugar, así que no se cambió nada.",
-  "That device is not in Home Assistant any more, so nothing was changed.": "Ese dispositivo ya no está en Home Assistant, así que no se cambió nada."
+  "That device is not in Home Assistant any more, so nothing was changed.": "Ese dispositivo ya no está en Home Assistant, así que no se cambió nada.",
+  "Search {n} devices": {
+    "one": "Buscar en {n} dispositivo",
+    "other": "Buscar en {n} dispositivos"
+  },
+  "{shown} of {n} devices": {
+    "one": "{shown} de {n} dispositivo",
+    "other": "{shown} de {n} dispositivos"
+  },
+  "Every room": "Todas las habitaciones",
+  "Every rule": "Todas las reglas",
+  "Room": "Habitación",
+  "Rule": "Regla",
+  "Show all devices": "Mostrar todos los dispositivos"
 }
