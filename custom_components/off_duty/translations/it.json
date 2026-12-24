@@ -642,6 +642,21 @@
     "summary_on_thu": "giovedì",
     "summary_on_fri": "venerdì",
     "summary_on_sat": "sabato",
-    "summary_on_sun": "domenica"
+    "summary_on_sun": "domenica",
+    "button_turn_on": "Riaccendi",
+    "button_on_purpose": "È spento di proposito",
+    "button_working": "Ci sto lavorando",
+    "asked_still_off_title": "{name} è ancora spento",
+    "asked_still_off": "Off Duty ha detto al suo interruttore di accendersi, ma non risulta ancora acceso. Riceverai un messaggio quando lo sarà.",
+    "asked_refused_title": "{name} non è stato acceso",
+    "asked_refused": "Off Duty ha già provato {count} volte nell’ultima ora e non prova più spesso: una presa può spegnersi da sola per sicurezza.",
+    "asked_on_purpose_title": "{name} è spento di proposito",
+    "asked_on_purpose": "Nessun avviso e nessuna accensione finché non torna. Poi Off Duty lo sorveglia di nuovo.",
+    "asked_off_duty_title": "{name} è spento di proposito",
+    "asked_off_duty": "Ora è fuori servizio, impostato a mano. Sveglialo in Off Duty quando sarà di nuovo acceso.",
+    "asked_working_title": "{name} è in lavorazione",
+    "asked_working": "Nessun avviso e nessuna accensione finché non premi Fatto in Off Duty.",
+    "asked_handled_title": "{name}: già gestito",
+    "asked_handled": "Questo pulsante è già stato usato, oppure l’avviso è terminato. Non è stato fatto nulla."
   }
 }

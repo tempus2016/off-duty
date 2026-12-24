@@ -346,6 +346,8 @@ const ACTIONS = {
   maintenance_started: N("Being worked on"),
   maintenance_ended: N("Watched again"),
   maintenance_reminder: N("Still being worked on"),
+  // Somebody pressed a button under an alert on a phone. The reason says which one.
+  button: N("Button on a notification"),
   // Of a device that must stay on and is there: two warnings, and their ends.
   battery_low: N("Battery low"),
   battery_ok: N("Battery fine again"),
@@ -402,6 +404,12 @@ const REASONS = [
   N("Until {time}"),
   N("Until you resume"),
   N("Until you say it is done"),
+  N("Until it is back"),
+  N("It is back"),
+  N("Turn on again: not done, {count} tries in the last hour already"),
+  N("Turn on again"),
+  N("It is off on purpose"),
+  N("Working on it"),
   N("Still marked as being worked on"),
   N("Battery {level}% (under {below}%)"),
   N("Battery {level}%"),
@@ -2445,11 +2453,11 @@ class OffDutyPanel extends HTMLElement {
     if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
     // "Being worked on · watching starts again at 15:40 · off since 13:38". Without an end it says since when,
     // and turns red once Off Duty has reminded of it.
-    const { since, until, reminded } = d.maintenance;
+    const { since, until, reminded, until_back: untilBack } = d.maintenance;
     const how = d.off_since ? t("Off since {when}", { when: this._when(d.off_since) }) : d.unavailable_since ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) }) : "";
     const text = until
       ? [t("Being worked on"), t("watching starts again at {time}", { time: this._when(until) })]
-      : [t("Being worked on since {when}", { when: this._when(since) }), t("not watched until you say it is done")];
+      : [t("Being worked on since {when}", { when: this._when(since) }), untilBack ? t("not watched until it is back") : t("not watched until you say it is done")];
     return this._row(d, [...text, how && lower(how)].filter(Boolean).join(" · "), this._beside(figure, this._button("work-done", d, t("Done"), t("Work is done"))), `${reminded ? "bad" : ""} ${figure ? "two" : ""}`, days);
   }
 

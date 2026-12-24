@@ -12,16 +12,19 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
+from .buttons import ACTIONS, ON_PURPOSE, TURN_ON, UNLOCKED, Buttons, buttons
 from .causes import EVERYTHING, Group
 from .const import (
     ATTENTION_REPEAT_HOURS,
     BATTERY_CLEAR_MARGIN,
     CONF_BATTERY_BELOW,
+    CONF_ENTITY,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_QUIET_HOURS,
     DOMAIN,
     PANEL_URL_PATH,
+    TURN_ON_PER_HOUR,
 )
 from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Problem
 
@@ -45,6 +48,15 @@ KINDS = (MISSING, NOT_BACK, SWITCHED_OFF)
 BATTERY_LOW = "battery_low"
 QUIET = "quiet"
 ATTENTION = (BATTERY_LOW, QUIET)
+# What a press of a button led to, as `OffDutyManager.async_asked` returns it. Each but the first has a text
+# `asked_<this>` and a title `asked_<this>_title` that go back to the phones.
+ASKED_ON = "on"  # the switch is on: the usual message about that says so
+ASKED_STILL_OFF = "still_off"
+ASKED_REFUSED = "refused"
+ASKED_ON_PURPOSE = "on_purpose"
+ASKED_OFF_DUTY = "off_duty"
+ASKED_WORKING = "working"
+ASKED_HANDLED = "handled"
 # How many devices a notification about a cause names. Its Repairs issue names them all.
 CAUSE_NAMES = 3
 # Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
@@ -80,8 +92,19 @@ async def message_text(hass: HomeAssistant, key: str, **values: str) -> str:
     return texts[f"component.{DOMAIN}.common.{key}"].format(**values)
 
 
-async def async_notify(hass: HomeAssistant, target: str, title: str, message: str, tag: str) -> None:
-    """Send one notification. A later one with the same tag replaces it."""
+async def async_notify(
+    hass: HomeAssistant,
+    target: str,
+    title: str,
+    message: str,
+    tag: str,
+    actions: list[dict[str, Any]] | None = None,
+) -> None:
+    """Send one notification. A later one with the same tag replaces it.
+
+    `actions`: the buttons under it. Only the apps on a phone know them, so only a phone gets them: a group,
+    a mail or a chat gets the text as it always was.
+    """
     service = target.removeprefix(f"{NOTIFY}.")
     data: dict[str, Any] = {"title": title, "message": message}
     if not hass.services.has_service(NOTIFY, service):
@@ -90,6 +113,8 @@ async def async_notify(hass: HomeAssistant, target: str, title: str, message: st
     if service.startswith(_PHONE):
         page = f"/{PANEL_URL_PATH}"
         data["data"] = {"tag": tag, "url": page, "clickAction": page}
+        if actions:
+            data["data"]["actions"] = actions
     elif service == _SIDEBAR:
         data["data"] = {"notification_id": tag}
     await hass.services.async_call(NOTIFY, service, data, blocking=True)
@@ -105,6 +130,10 @@ class Alerts:
     @property
     def notify(self) -> list[str]:
         return list(self.manager.entry.options.get(CONF_NOTIFY, []))
+
+    @property
+    def buttons(self) -> Buttons:
+        return buttons(self.hass)
 
     @property
     def repeat_hours(self) -> float:
@@ -174,6 +203,7 @@ class Alerts:
     def end(self, state: DeviceState, kind: str, back: bool) -> None:
         """Stop alerting. With `back`, say so to whoever got the alert."""
         self.delete_issue(state.device_id, kind)
+        self.buttons.close(state.device_id, kind)
         if state.notified_at and back:
             if kind == SWITCHED_OFF:
                 self._send(state, "on_again_title", "on_again")
@@ -426,19 +456,77 @@ class Alerts:
         state.notified_at = now
         since = {MISSING: state.unavailable_since, NOT_BACK: state.expected_since}.get(kind, state.off_since)
         minutes = round((now - since).total_seconds() / 60) if since else 0
+        # Only when a phone is told: nothing else can show a button.
+        to_phone = any(target.startswith(f"{NOTIFY}.{_PHONE}") for target in self.notify)
+        ids = self.buttons.offer(state.device_id, kind, self._offered(state, kind) if to_phone else [], now)
         if kind == MISSING:
-            self._send(state, "missing_title", "missing", minutes)
+            self._send(state, "missing_title", "missing", minutes, buttons=ids)
         elif kind == SWITCHED_OFF:
             key = "switched_off_tried" if state.tried_turning_on else "switched_off"
             if state.reload_tried:
                 key = "switched_off_reloaded"
-            self._send(state, "switched_off_title", key, minutes)
+            self._send(state, "switched_off_title", key, minutes, buttons=ids)
         else:
-            self._send(state, "not_back_title", "not_back", minutes)
+            self._send(state, "not_back_title", "not_back", minutes, buttons=ids)
+
+    # ------------------------------------------------------------------ buttons on a phone
+
+    def _offered(self, state: DeviceState, kind: str) -> list[str]:
+        """The buttons an alert gets. See buttons.py."""
+        if not state.must_stay_on:
+            # Did not come back: Off Duty has no switch of it to turn on, and nobody works on it.
+            return [ON_PURPOSE]
+        # Turning it on only where Off Duty can: the rule names its switch, and that switch says "off".
+        switch = self.hass.states.get(state.rule.get(CONF_ENTITY) or "")
+        can_turn_on = switch is not None and switch.state == "off"
+        return [action for action in ACTIONS if action != TURN_ON or can_turn_on]
+
+    async def _actions(self, ids: dict[str, str]) -> list[dict[str, Any]]:
+        """The buttons as the apps want them. `ids`: the text each one sends back, by what it does."""
+        return [
+            {
+                "action": text,
+                "title": await message_text(self.hass, f"button_{action}"),
+                # Not from a locked phone that lies on the table.
+                **({"authenticationRequired": True} if action in UNLOCKED else {}),
+                # Red on an iPhone: this one ends the watching for now.
+                **({"destructive": True} if action == ON_PURPOSE else {}),
+            }
+            for action, text in ids.items()
+        ]
+
+    async def async_pressed(self, device_id: str, kind: str, action: str, fresh: bool, user_id: str | None) -> None:
+        """A button of the alert `kind` of this device was pressed. Do it, and say on the phones what came of it.
+
+        `fresh`: the button was not used before and its time is not over. Otherwise nothing is done.
+        """
+        state = self.manager.devices.get(device_id)
+        if state is None:
+            return
+        done = await self.manager.async_asked(device_id, kind, action) if fresh else ASKED_HANDLED
+        _LOGGER.info("Button %s on the alert %s of %s, pressed by user %s: %s", action, kind, state.name, user_id, done)
+        if done == ASKED_ON:
+            # The message that Off Duty turned it on is on its way, in the place of the alert.
+            return
+        if done == ASKED_HANDLED:
+            # Beside whatever is shown about the device now: it may be a newer alert, which must stay.
+            self._send(state, "asked_handled_title", "asked_handled", tag="button")
+            return
+        # In the place of the alert, on every phone that got it. After a try to turn it on, with the buttons
+        # that are left: when the switch stays off, "working on it" is still the next thing to say.
+        ids = self.buttons.left(device_id, kind, dt_util.utcnow()) if done in (ASKED_STILL_OFF, ASKED_REFUSED) else {}
+        self._send(state, f"asked_{done}_title", f"asked_{done}", buttons=ids, count=str(TURN_ON_PER_HOUR))
 
     @callback
     def _send(
-        self, state: DeviceState, title: str, message: str, minutes: int = 0, tag: str = "", **values: str
+        self,
+        state: DeviceState,
+        title: str,
+        message: str,
+        minutes: int = 0,
+        tag: str = "",
+        buttons: dict[str, str] | None = None,
+        **values: str,
     ) -> None:
         """Send the texts with these keys. `minutes` is how long it has lasted.
 
@@ -447,11 +535,19 @@ class Alerts:
         """
         for target in self.notify:
             self.hass.async_create_task(
-                self._send_one(state, target, title, message, minutes, tag, values), "off_duty notify"
+                self._send_one(state, target, title, message, minutes, tag, values, buttons or {}), "off_duty notify"
             )
 
     async def _send_one(
-        self, state: DeviceState, target: str, title: str, message: str, minutes: int, tag: str, values: dict[str, str]
+        self,
+        state: DeviceState,
+        target: str,
+        title: str,
+        message: str,
+        minutes: int,
+        tag: str,
+        values: dict[str, str],
+        buttons: dict[str, str],
     ) -> None:
         name = state.name
         try:
@@ -463,6 +559,7 @@ class Alerts:
                 await message_text(self.hass, title, name=name),
                 await message_text(self.hass, message, lasted=lasted, **values),
                 f"off_duty_{state.device_id}{f'_{tag}' if tag else ''}",
+                await self._actions(buttons),
             )
         except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
             _LOGGER.warning("Could not send a notification to %s: %s", target, err)

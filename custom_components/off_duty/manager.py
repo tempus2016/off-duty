@@ -40,6 +40,13 @@ from homeassistant.util.unit_conversion import PowerConverter
 
 from . import boot, unused
 from .alerts import (
+    ASKED_HANDLED,
+    ASKED_OFF_DUTY,
+    ASKED_ON,
+    ASKED_ON_PURPOSE,
+    ASKED_REFUSED,
+    ASKED_STILL_OFF,
+    ASKED_WORKING,
     ATTENTION,
     BATTERY_LOW,
     KINDS,
@@ -54,6 +61,9 @@ from .alerts import (
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
+from .buttons import ON_PURPOSE as BUTTON_ON_PURPOSE
+from .buttons import TURN_ON as BUTTON_TURN_ON
+from .buttons import WORKING as BUTTON_WORKING
 from .calendars import CalendarEvents
 from .causes import HUB, Cause, Found, Group, hub_gone, is_gone
 from .causes import find as find_causes
@@ -269,6 +279,8 @@ class DeviceState:
     maintenance_since: datetime | None = None
     maintenance_until: datetime | None = None
     maintenance_reminded: datetime | None = None
+    # The work ends by itself when the device is back: somebody said "it is off on purpose" for this once.
+    maintenance_until_back: bool = False
     # A must-stay-on device that is there, but may not be for long. See health.py. Its battery is low, the
     # level it last gave (None: only a sensor that says "low"), and when that was last told.
     battery_low: bool = False
@@ -352,6 +364,8 @@ class DeviceState:
     @property
     def maintenance_reason(self) -> str:
         """What the log says about how long it is worked on."""
+        if self.maintenance_until_back:
+            return "Until it is back"
         if self.maintenance_until is None:
             return "Until you say it is done"
         return f"Until {dt_util.as_local(self.maintenance_until).strftime('%H:%M')}"
@@ -394,6 +408,9 @@ class DeviceState:
                         "since": _iso(self.maintenance_since),
                         "until": _iso(self.maintenance_until),
                         "reminded": _iso(self.maintenance_reminded),
+                        # Only when it is so: a store without it is one from before, or of work that ends
+                        # by the clock or by hand.
+                        **({"until_back": True} if self.maintenance_until_back else {}),
                     }
                 }
                 if self.maintenance
@@ -473,6 +490,7 @@ class DeviceState:
                 self.maintenance_since = since
                 self.maintenance_until = _parse(work.get("until"))
                 self.maintenance_reminded = _parse(work.get("reminded"))
+                self.maintenance_until_back = work.get("until_back") is True
             # A warning that was told is not told again after a reload or a restart, as long as the rule still
             # asks for it. A store from before these has no such key.
             care = saved.get("attention")
@@ -1077,6 +1095,10 @@ class OffDutyManager:
             if state.maintenance:
                 # Somebody is working on it: Off Duty only looks, so the overview can say how the device is.
                 changed = self._watch_quietly(state, entity_states, now) or changed
+                if state.maintenance_until_back and self._is_back(state, entity_states):
+                    # It was off on purpose, and now it is on again: from here on it is watched as before.
+                    self._end_maintenance(state, "It is back", now)
+                    changed = True
             else:
                 changed |= self._evaluate_switch(state, now)
                 changed = self._evaluate_missing(state, entity_states, now) or changed
@@ -1856,9 +1878,19 @@ class OffDutyManager:
                 self.alerts.still_worked_on(state, now)
         return state.saved() != before
 
+    def _is_back(self, state: DeviceState, entity_states: list[str | None]) -> bool:
+        """A must-stay-on device is there again: its switch says on, if it has one, and it is not unavailable."""
+        if not self._started:
+            return False
+        entity = state.rule.get(CONF_ENTITY)
+        if entity and _state(self.hass, entity) != "on":
+            return False
+        return bool(entity_states) and not all_unavailable(entity_states)
+
     def _end_maintenance(self, state: DeviceState, reason: str, now: datetime) -> None:
         """Watch the device again, from this moment: it gets the usual time before an alert."""
         state.maintenance_since = state.maintenance_until = state.maintenance_reminded = None
+        state.maintenance_until_back = False
         self.alerts.delete_issue(state.device_id, WORKED_ON)
         if state.off_since:
             # Also for turning it on again: a usual try, after the usual wait.
@@ -2593,11 +2625,16 @@ class OffDutyManager:
         """How many devices would be off duty now, were it not for the pause."""
         return sum(1 for s in self.devices.values() if s.paused_off)
 
-    async def async_start_maintenance(self, device_ids: list[str], until: datetime | None = None) -> None:
+    async def async_start_maintenance(
+        self, device_ids: list[str], until: datetime | None = None, until_back: bool = False
+    ) -> None:
         """Somebody works on these must-stay-on devices: no alerts and no turning on, until a moment or until done.
 
         An alert that is open is ended, without the message that the device is back. Called again for a
         device that is worked on already, it moves the end.
+
+        `until_back`: it ends by itself when the device is there again (and its switch is on). Without an
+        `until` Off Duty reminds of it once a day all the same.
         """
         now = dt_util.utcnow()
         for device_id in device_ids:
@@ -2622,6 +2659,7 @@ class OffDutyManager:
             state.answered()
             state.maintenance_since = state.maintenance_since or now
             state.maintenance_until = until
+            state.maintenance_until_back = until_back
             state.maintenance_reminded = None
             self.alerts.delete_issue(state.device_id, WORKED_ON)
             self.log_action(state, "maintenance_started", state.maintenance_reason)
@@ -2727,6 +2765,53 @@ class OffDutyManager:
             self.log_action(member, "trial_real", "From now on its integration is unloaded")
         self.hass.config_entries.async_update_entry(self.entry, options=options)
         return True
+
+    async def async_asked(self, device_id: str, kind: str, action: str) -> str:
+        """Do what a button on a notification asked for. Returns what came of it: one of `alerts.ASKED_...`.
+
+        `kind` is the alert the button was under. When that alert is over, nothing is done. Nothing here
+        changes a rule: a must-stay-on device stays one, whatever is pressed.
+        """
+        state = self.devices.get(device_id)
+        if state is None or kind not in KINDS or not getattr(state, kind):
+            return ASKED_HANDLED
+        if action == BUTTON_ON_PURPOSE and not state.must_stay_on:
+            # Did not come back, and that is fine: off duty by hand, until somebody wakes it.
+            self.log_action(state, "button", "It is off on purpose")
+            await self.async_set([device_id], None, False)
+            return ASKED_OFF_DUTY
+        if not state.must_stay_on:
+            return ASKED_HANDLED
+        if action == BUTTON_ON_PURPOSE:
+            # Not a rule of another kind: that would end the watching for good, from a lock screen.
+            self.log_action(state, "button", "It is off on purpose")
+            await self.async_start_maintenance([device_id], until_back=True)
+            return ASKED_ON_PURPOSE
+        if action == BUTTON_WORKING:
+            self.log_action(state, "button", "Working on it")
+            await self.async_start_maintenance([device_id])
+            return ASKED_WORKING
+        entity = state.rule.get(CONF_ENTITY)
+        if action != BUTTON_TURN_ON or not entity or _state(self.hass, entity) != "off":
+            return ASKED_HANDLED
+        now = dt_util.utcnow()
+        state.turn_ons = [at for at in state.turn_ons if now - at < timedelta(hours=1)]
+        if len(state.turn_ons) >= TURN_ON_PER_HOUR:
+            # The limit is there because a plug may switch itself off for safety. A press is a try like any other.
+            reason = f"Turn on again: not done, {TURN_ON_PER_HOUR} tries in the last hour already"
+            self.log_action(state, "button", reason)
+            return ASKED_REFUSED
+        self.log_action(state, "button", "Turn on again")
+        if state.off_since is None:
+            state.off_since = now
+        state.turn_ons.append(now)
+        state.turn_on_fails += 1
+        self._save()
+        # Awaited, unlike the tries Off Duty makes by itself: nothing else waits for this one, and the answer
+        # to the phone must not overtake the message that the switch is on.
+        await self._call_turn_on(state, entity)
+        await self.async_evaluate()
+        return ASKED_ON if _state(self.hass, entity) == "on" else ASKED_STILL_OFF
 
     async def async_set_switch(self, device_id: str, on: bool) -> None:
         state = self.devices.get(device_id)
@@ -2900,6 +2985,7 @@ class OffDutyManager:
                     "since": _iso(state.maintenance_since),
                     "until": _iso(state.maintenance_until),
                     "reminded": state.maintenance_reminded is not None,
+                    "until_back": state.maintenance_until_back,
                 }
                 if state.maintenance
                 else None

@@ -642,6 +642,21 @@
     "summary_on_thu": "el jueves",
     "summary_on_fri": "el viernes",
     "summary_on_sat": "el sábado",
-    "summary_on_sun": "el domingo"
+    "summary_on_sun": "el domingo",
+    "button_turn_on": "Encender de nuevo",
+    "button_on_purpose": "Está apagado a propósito",
+    "button_working": "Estoy trabajando en él",
+    "asked_still_off_title": "{name} sigue apagado",
+    "asked_still_off": "Off Duty ha ordenado a su interruptor que se encienda, pero aún no dice que lo esté. Recibirás un mensaje cuando lo esté.",
+    "asked_refused_title": "{name} no se ha encendido",
+    "asked_refused": "Off Duty ya lo ha intentado {count} veces en la última hora y no lo intenta más a menudo: un enchufe puede apagarse solo por seguridad.",
+    "asked_on_purpose_title": "{name} está apagado a propósito",
+    "asked_on_purpose": "Sin alertas y sin encenderlo hasta que vuelva. Después Off Duty lo vigila de nuevo.",
+    "asked_off_duty_title": "{name} está apagado a propósito",
+    "asked_off_duty": "Ahora está fuera de servicio, puesto a mano. Despiértalo en Off Duty cuando vuelva a estar encendido.",
+    "asked_working_title": "{name} está en trabajos",
+    "asked_working": "Sin alertas y sin encenderlo hasta que pulses Hecho en Off Duty.",
+    "asked_handled_title": "{name}: ya atendido",
+    "asked_handled": "Este botón ya se ha usado, o la alerta ha terminado. No se ha hecho nada."
   }
 }

@@ -642,6 +642,21 @@
     "summary_on_thu": "on Thursday",
     "summary_on_fri": "on Friday",
     "summary_on_sat": "on Saturday",
-    "summary_on_sun": "on Sunday"
+    "summary_on_sun": "on Sunday",
+    "button_turn_on": "Turn on again",
+    "button_on_purpose": "It is off on purpose",
+    "button_working": "Working on it",
+    "asked_still_off_title": "{name} is still off",
+    "asked_still_off": "Off Duty told its switch to turn on, but it does not say it is on yet. You get a message when it is.",
+    "asked_refused_title": "{name} was not turned on",
+    "asked_refused": "Off Duty tried {count} times in the last hour already, and does not try more often: a plug may switch itself off for safety.",
+    "asked_on_purpose_title": "{name} is off on purpose",
+    "asked_on_purpose": "No alerts and no turning on until it is back. Then Off Duty watches it again.",
+    "asked_off_duty_title": "{name} is off on purpose",
+    "asked_off_duty": "It is off duty now, set by hand. Wake it in Off Duty when it is on again.",
+    "asked_working_title": "{name} is being worked on",
+    "asked_working": "No alerts and no turning on until you press Done in Off Duty.",
+    "asked_handled_title": "{name}: already handled",
+    "asked_handled": "This button was used already, or the alert is over. Nothing was done."
   }
 }

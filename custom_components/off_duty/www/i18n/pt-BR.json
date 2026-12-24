@@ -828,7 +828,7 @@
   "Devices that must stay on and are missing with it: {count}": "Dispositivos que devem ficar ligados e sumiram junto: {count}",
   "No device is missing with it any more": "Nenhum dispositivo está mais ausente junto",
   "Everything went missing at once": "Tudo sumiu de uma vez",
-  "It is back": "Voltou",
+  "It is back": "Ele voltou",
   "Check the network or the power": "Verifique a rede ou a energia",
   "Hide": "Ocultar",
   "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "Quando um hub ou uma integração cai, ou tudo de uma vez, chega um alerta que diz a causa, e não um para cada dispositivo.",
@@ -1247,5 +1247,11 @@
   "{n} more suggestions are in the overview, under Suggestions.": {
     "one": "Há mais {n} sugestão na visão geral, em Sugestões.",
     "other": "Há mais {n} sugestões na visão geral, em Sugestões."
-  }
+  },
+  "Button on a notification": "Botão de uma notificação",
+  "Turn on again": "Ligar de novo",
+  "Turn on again: not done, {count} tries in the last hour already": "Ligar de novo: não feito, já houve {count} tentativas na última hora",
+  "It is off on purpose": "Está desligado de propósito",
+  "Until it is back": "Até ele voltar",
+  "not watched until it is back": "sem monitorar até ele voltar"
 }

@@ -642,6 +642,21 @@
     "summary_on_thu": "星期四",
     "summary_on_fri": "星期五",
     "summary_on_sat": "星期六",
-    "summary_on_sun": "星期日"
+    "summary_on_sun": "星期日",
+    "button_turn_on": "重新打开",
+    "button_on_purpose": "它是故意关闭的",
+    "button_working": "我在检修",
+    "asked_still_off_title": "{name} 仍然关闭",
+    "asked_still_off": "Off Duty 已让它的开关打开，但开关尚未报告已开启。开启后您会收到消息。",
+    "asked_refused_title": "{name} 未被打开",
+    "asked_refused": "Off Duty 在过去一小时内已尝试 {count} 次，不会更频繁地尝试：插座可能出于安全原因自行关闭。",
+    "asked_on_purpose_title": "{name} 是故意关闭的",
+    "asked_on_purpose": "在它恢复之前不发警报，也不打开它。之后 Off Duty 会重新监视它。",
+    "asked_off_duty_title": "{name} 是故意关闭的",
+    "asked_off_duty": "它现在处于休班状态，手动设置。重新开启后，请在 Off Duty 中唤醒它。",
+    "asked_working_title": "{name} 正在检修",
+    "asked_working": "在您于 Off Duty 中按“完成”之前，不发警报，也不打开它。",
+    "asked_handled_title": "{name}：已处理",
+    "asked_handled": "此按钮已被使用，或警报已结束。未执行任何操作。"
   }
 }

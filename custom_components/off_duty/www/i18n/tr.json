@@ -1193,5 +1193,11 @@
   },
   "{n} more suggestions are in the overview, under Suggestions.": {
     "other": "Genel bakışta, Öneriler altında {n} öneri daha var."
-  }
+  },
+  "Button on a notification": "Bildirimdeki düğme",
+  "Turn on again": "Yeniden aç",
+  "Turn on again: not done, {count} tries in the last hour already": "Yeniden aç: yapılmadı, son bir saatte zaten {count} deneme var",
+  "It is off on purpose": "Bilerek kapalı",
+  "Until it is back": "Geri gelene kadar",
+  "not watched until it is back": "geri gelene kadar izlenmiyor"
 }

@@ -88,6 +88,8 @@ Watching starts again at the end of the time, or when you choose **Done**. It st
 - If its switch is off and you chose *Always turn it on*, Off Duty turns it on after 10 seconds. That try counts toward the 3 an hour.
 - With *Turn it on after an outage*, a switch you switched off during the work stays off, and you get the alert after the 5 minutes.
 
+There is a fourth way, which only a [button on a phone alert](alerts-and-notifications.md#buttons-on-a-phone) starts: **It is off on purpose**. The device is then not watched *until it is back*, which is when its switch is on again and it is available. The row says *Being worked on since 13:38 · not watched until it is back*, and **Done** ends it sooner. Like work without an end, it reminds you after 24 hours.
+
 The longest time is 24 hours. Work goes on through a restart of Home Assistant, and an end that passed while Home Assistant was down takes effect when it starts.
 
 !!! warning "Until I say it is done has no end"

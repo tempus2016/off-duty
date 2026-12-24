@@ -642,6 +642,21 @@
     "summary_on_thu": "w czwartek",
     "summary_on_fri": "w piątek",
     "summary_on_sat": "w sobotę",
-    "summary_on_sun": "w niedzielę"
+    "summary_on_sun": "w niedzielę",
+    "button_turn_on": "Włącz ponownie",
+    "button_on_purpose": "Jest wyłączone celowo",
+    "button_working": "Pracuję przy nim",
+    "asked_still_off_title": "Urządzenie {name} jest nadal wyłączone",
+    "asked_still_off": "Off Duty poleciło jego przełącznikowi się włączyć, ale ten jeszcze nie zgłasza włączenia. Dostaniesz wiadomość, gdy to nastąpi.",
+    "asked_refused_title": "Urządzenie {name} nie zostało włączone",
+    "asked_refused": "Off Duty próbowało już {count} razy w ciągu ostatniej godziny i nie próbuje częściej: gniazdko może samo się wyłączyć dla bezpieczeństwa.",
+    "asked_on_purpose_title": "Urządzenie {name} jest wyłączone celowo",
+    "asked_on_purpose": "Bez alertów i bez włączania, dopóki nie wróci. Potem Off Duty znowu je obserwuje.",
+    "asked_off_duty_title": "Urządzenie {name} jest wyłączone celowo",
+    "asked_off_duty": "Jest teraz poza służbą, ustawione ręcznie. Wybudź je w Off Duty, gdy znowu będzie włączone.",
+    "asked_working_title": "Urządzenie {name} jest w trakcie prac",
+    "asked_working": "Bez alertów i bez włączania, dopóki nie naciśniesz Gotowe w Off Duty.",
+    "asked_handled_title": "{name}: już załatwione",
+    "asked_handled": "Ten przycisk został już użyty albo alert się skończył. Nic nie zrobiono."
   }
 }

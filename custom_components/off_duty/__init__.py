@@ -15,6 +15,7 @@ from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_MINUTES,
@@ -71,6 +72,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await async_serve_panel(hass)
     # Once, and not by the manager: that one is gone during every reload of Off Duty.
     Renames(hass).async_start()
+    # Once as well: an alert goes on through a reload of Off Duty, and so do the buttons under it.
+    buttons(hass).async_start()
 
     def manager() -> OffDutyManager:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)

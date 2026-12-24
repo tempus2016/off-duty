@@ -642,6 +642,21 @@
     "summary_on_thu": "op donderdag",
     "summary_on_fri": "op vrijdag",
     "summary_on_sat": "op zaterdag",
-    "summary_on_sun": "op zondag"
+    "summary_on_sun": "op zondag",
+    "button_turn_on": "Weer aanzetten",
+    "button_on_purpose": "Het is expres uit",
+    "button_working": "Ik werk eraan",
+    "asked_still_off_title": "{name} is nog uit",
+    "asked_still_off": "Off Duty heeft de schakelaar gevraagd aan te gaan, maar die meldt nog niet dat hij aan is. Je krijgt een bericht zodra dat zo is.",
+    "asked_refused_title": "{name} is niet aangezet",
+    "asked_refused": "Off Duty heeft het in het laatste uur al {count} keer geprobeerd en probeert het niet vaker: een stekker kan zichzelf voor de veiligheid uitschakelen.",
+    "asked_on_purpose_title": "{name} is expres uit",
+    "asked_on_purpose": "Geen meldingen en niet aanzetten tot het terug is. Daarna bewaakt Off Duty het weer.",
+    "asked_off_duty_title": "{name} is expres uit",
+    "asked_off_duty": "Het is nu buiten dienst, handmatig ingesteld. Wek het in Off Duty als het weer aan is.",
+    "asked_working_title": "{name} is in bewerking",
+    "asked_working": "Geen meldingen en niet aanzetten tot je in Off Duty op Klaar drukt.",
+    "asked_handled_title": "{name}: al afgehandeld",
+    "asked_handled": "Deze knop is al gebruikt, of de melding is voorbij. Er is niets gedaan."
   }
 }
