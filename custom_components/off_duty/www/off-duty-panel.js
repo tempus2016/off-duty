@@ -479,6 +479,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .cols, .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (min-width: 721px) { .cols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
+.body > .banner { margin-bottom: 8px; }
 .banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }

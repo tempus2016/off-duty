@@ -92,6 +92,30 @@ A device that has a rule can be suggested too. Off Duty [times how long each dev
 
 This needs no history: Off Duty measures it itself. Devices that have their rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room) are not listed here, because that rule has one boot delay for all its devices. Their editor shows the measurement when you give them a rule of their own.
 
+## A rule that is not used
+
+Rules pile up: the projector moved to another plug, the heater is gone. Off Duty keeps, for each device, when its rule last had it off duty. A rule that was not used for 60 days is pointed out, at the end of the list:
+
+*Projector · Its rule was last used 74 days ago (Projector plug is never off)*
+
+For a rule that was never used it says *Its rule has not been used in the 74 days it has had it*. The reason in brackets is only there when Off Duty is sure of it: the rule is *Its plug is off* and nothing else, the plug is on, and the rule never saw it off in that time.
+
+**Review** opens the editor, with that line at the top and two ways out:
+
+- **Stop watching**, at the bottom as always, removes the rule.
+- **Keep it** takes the suggestion away. It comes back after another 60 days without use.
+
+Off Duty never removes a rule by itself. What counts and what does not:
+
+- Only the rule counts. Off duty because you set it by hand, or for a [holiday](holiday-mode.md), is not a use.
+- The time Off Duty was [paused](pause.md) does not count: the rule could not be used then.
+- A rule with [dates](rules.md#between-two-dates-every-year) in it is for a season, so it gets a full year instead of 60 days.
+- Changing the conditions of a rule starts the count again. So does making a rule on trial real.
+- Never pointed out: a device that must stay on, a rule you work by hand or with an automation ([*I decide*](rules.md#i-decide-by-hand-or-with-an-automation)), a rule [on trial](rules.md#try-a-rule-first), and a device that has its rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room).
+- A device that is off duty right now, or whose rule holds right now, is not listed.
+
+This needs no history either. Off Duty started keeping these times with the version that brought this suggestion. For rules you already had, it reads the last use from its own log where that still has it, and otherwise counts from the day of the update: nothing is pointed out before 60 days after it. Such a rule reads *Its rule has not been used in the last 74 days*.
+
 ## Many devices at once
 
 Create a label named **Off Duty** and give it to devices from the device list. They all show up as suggestions, so you can give each one a rule.
@@ -100,14 +124,14 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. Off Duty also stops recording which integrations cannot connect.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules. Off Duty also stops recording which integrations cannot connect.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, and the boot delays you ignored.
+- **Suggest again** brings back the devices you ignored, the boot delays you ignored and the unused rules you kept.
 
 ## How far back
 
 The daily look goes back 14 days, or as far as your recorder keeps history. That is 10 days unless you changed it. It needs the recorder, and entities you excluded from it cannot be matched.
 
-An [integration that cannot connect](#an-integration-that-cannot-connect) and a [longer boot delay](#a-longer-boot-delay) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first and the last 8 starts of the second.
+An [integration that cannot connect](#an-integration-that-cannot-connect), a [longer boot delay](#a-longer-boot-delay) and a [rule that is not used](#a-rule-that-is-not-used) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first and the last 8 starts of the second.
 
 Nothing leaves Home Assistant.
