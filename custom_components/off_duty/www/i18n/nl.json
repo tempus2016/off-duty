@@ -1204,5 +1204,48 @@
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "one": "Home Assistant bewaart {n} dag geschiedenis, dus de balken beginnen later.",
     "other": "Home Assistant bewaart {n} dagen geschiedenis, dus de balken beginnen later."
+  },
+  "Step {n} of {total}": "Stap {n} van {total}",
+  "Skip": "Overslaan",
+  "Next": "Volgende",
+  "Open": "Openen",
+  "First time guide": "Eerste stappen",
+  "Show it again": "Opnieuw tonen",
+  "A short walk through, with the devices Off Duty found in your history.": "Een korte rondleiding, met de apparaten die Off Duty in je geschiedenis vond.",
+  "Devices you switch off on purpose stop showing as failed": "Apparaten die je bewust uitzet, verschijnen niet meer als mislukt",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Een tv op een slimme stekker, een printer die je alleen aanzet om te printen: zolang ze uit zijn, toont Home Assistant hun integratie als mislukt en blijft het proberen te verbinden.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty ontlaadt de integratie zolang het apparaat bewust uit is, en stelt die weer in als het apparaat terug is. Er wordt niets ontladen voordat een apparaat een regel heeft.",
+  "Looking through your history…": "Je geschiedenis wordt doorzocht…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty zoekt naar apparaten die offline gaan als een stekker uitgaat.",
+  "No device that goes off with a plug yet": "Nog geen apparaat dat met een stekker uitgaat",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty doorzoekt je geschiedenis één keer per dag. Wat het vindt, staat in het overzicht onder Suggesties. Je kunt altijd zelf een apparaat toevoegen.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "Suggesties staan uit in Instellingen. Je kunt altijd zelf een apparaat toevoegen.",
+  "That is all": "Dat is alles",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "Het overzicht toont wat in rust is en wat aandacht vraagt. Met ‘Apparaat toevoegen’ krijgt elk ander apparaat een regel.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Een verwijderde regel kun je een paar seconden lang terugzetten. Deze rondleiding staat in Instellingen als je die nog eens wilt zien.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} wordt niet meer met een regel voorgesteld. Er is dus niets opgeslagen.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "Gevonden in je geschiedenis van de laatste dag. Vink aan welke bewust uit zijn, dan verschijnen ze niet meer als mislukt.",
+    "other": "Gevonden in je geschiedenis van de laatste {n} dagen. Vink aan welke bewust uit zijn, dan verschijnen ze niet meer als mislukt."
+  },
+  "These {n} go off with a plug": {
+    "one": "Dit gaat uit met een stekker",
+    "other": "Deze {n} gaan uit met een stekker"
+  },
+  "Use these {n}": {
+    "one": "Dit gebruiken",
+    "other": "Deze {n} gebruiken"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Als de stekker uit is, is het in rust, niet mislukt. Off Duty stelt de integratie weer in als de stekker weer aan is.",
+    "other": "Als hun stekker uit is, zijn ze in rust, niet mislukt. Off Duty stelt hun integratie weer in als de stekker weer aan is."
+  },
+  "{n} devices have a rule now": {
+    "one": "{n} apparaat heeft nu een regel",
+    "other": "{n} apparaten hebben nu een regel"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "Er staat nog {n} suggestie in het overzicht, onder Suggesties.",
+    "other": "Er staan nog {n} suggesties in het overzicht, onder Suggesties."
   }
 }

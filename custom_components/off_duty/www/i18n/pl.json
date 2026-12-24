@@ -1369,5 +1369,60 @@
     "few": "Home Assistant przechowuje {n} dni historii, więc paski zaczynają się później.",
     "many": "Home Assistant przechowuje {n} dni historii, więc paski zaczynają się później.",
     "other": "Home Assistant przechowuje {n} dnia historii, więc paski zaczynają się później."
+  },
+  "Step {n} of {total}": "Krok {n} z {total}",
+  "Skip": "Pomiń",
+  "Next": "Dalej",
+  "Open": "Otwórz",
+  "First time guide": "Przewodnik na początek",
+  "Show it again": "Pokaż ponownie",
+  "A short walk through, with the devices Off Duty found in your history.": "Krótkie wprowadzenie, z urządzeniami, które Off Duty znalazł w Twojej historii.",
+  "Devices you switch off on purpose stop showing as failed": "Urządzenia, które wyłączasz celowo, nie pokazują się już jako błąd",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Telewizor na inteligentnym gniazdku, drukarka włączana tylko do drukowania: gdy są wyłączone, Home Assistant pokazuje ich integrację jako błąd i wciąż próbuje się połączyć.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty wyładowuje integrację, gdy urządzenie jest celowo wyłączone, i konfiguruje ją ponownie, gdy urządzenie wróci. Nic nie jest wyładowywane, zanim urządzenie dostanie regułę.",
+  "Looking through your history…": "Przeszukiwanie Twojej historii…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty szuka urządzeń, które przechodzą offline, gdy wyłącza się gniazdko.",
+  "No device that goes off with a plug yet": "Nie ma jeszcze urządzenia, które wyłącza się z gniazdkiem",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty przeszukuje Twoją historię raz dziennie. To, co znajdzie, pojawia się w przeglądzie w sekcji Sugestie. W każdej chwili możesz samodzielnie dodać urządzenie.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "Sugestie są wyłączone w Ustawieniach. W każdej chwili możesz samodzielnie dodać urządzenie.",
+  "That is all": "To wszystko",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "Przegląd pokazuje, co jest w spoczynku, a co wymaga uwagi. Przez „Dodaj urządzenie” każde inne urządzenie dostaje regułę.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Usuniętą regułę można przywrócić przez kilka sekund. Ten przewodnik znajdziesz w Ustawieniach, jeśli zechcesz zobaczyć go ponownie.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} nie jest już sugerowane z regułą, więc nic nie zapisano.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "Znalezione w Twojej historii z ostatniego dnia. Zaznacz te, które są wyłączone celowo, a przestaną pokazywać się jako błąd.",
+    "few": "Znalezione w Twojej historii z ostatnich {n} dni. Zaznacz te, które są wyłączone celowo, a przestaną pokazywać się jako błąd.",
+    "many": "Znalezione w Twojej historii z ostatnich {n} dni. Zaznacz te, które są wyłączone celowo, a przestaną pokazywać się jako błąd.",
+    "other": "Znalezione w Twojej historii z ostatnich {n} dni. Zaznacz te, które są wyłączone celowo, a przestaną pokazywać się jako błąd."
+  },
+  "These {n} go off with a plug": {
+    "one": "To wyłącza się z gniazdkiem",
+    "few": "Te {n} wyłączają się z gniazdkiem",
+    "many": "Tych {n} wyłącza się z gniazdkiem",
+    "other": "Te {n} wyłączają się z gniazdkiem"
+  },
+  "Use these {n}": {
+    "one": "Użyj tego",
+    "few": "Użyj tych {n}",
+    "many": "Użyj tych {n}",
+    "other": "Użyj tych {n}"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Gdy jego gniazdko jest wyłączone, urządzenie jest w spoczynku, a nie w błędzie. Off Duty konfiguruje jego integrację ponownie, gdy gniazdko znów się włączy.",
+    "few": "Gdy ich gniazdko jest wyłączone, urządzenia są w spoczynku, a nie w błędzie. Off Duty konfiguruje ich integrację ponownie, gdy gniazdko znów się włączy.",
+    "many": "Gdy ich gniazdko jest wyłączone, urządzenia są w spoczynku, a nie w błędzie. Off Duty konfiguruje ich integrację ponownie, gdy gniazdko znów się włączy.",
+    "other": "Gdy ich gniazdko jest wyłączone, urządzenia są w spoczynku, a nie w błędzie. Off Duty konfiguruje ich integrację ponownie, gdy gniazdko znów się włączy."
+  },
+  "{n} devices have a rule now": {
+    "one": "{n} urządzenie ma teraz regułę",
+    "few": "{n} urządzenia mają teraz regułę",
+    "many": "{n} urządzeń ma teraz regułę",
+    "other": "{n} urządzenia mają teraz regułę"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "Jeszcze {n} sugestia jest w przeglądzie, w sekcji Sugestie.",
+    "few": "Jeszcze {n} sugestie są w przeglądzie, w sekcji Sugestie.",
+    "many": "Jeszcze {n} sugestii jest w przeglądzie, w sekcji Sugestie.",
+    "other": "Jeszcze {n} sugestie są w przeglądzie, w sekcji Sugestie."
   }
 }

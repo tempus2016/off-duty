@@ -210,6 +210,10 @@ UNDO_DEVICE_GONE: Final = "undo_device_gone"
 
 # Why several rules at once are not changed: one of the chosen devices cannot have the change.
 SEVERAL_NOT_WATCHED: Final = "several_not_watched"
+# A device of the first time guide that is not suggested with a rule any more.
+NOT_SUGGESTED: Final = "not_suggested"
+# How many suggestions can be accepted in one go. The first time guide shows 3.
+MAX_ACCEPTED: Final = 20
 SEVERAL_GROUP_RULE: Final = "several_group_rule"
 SEVERAL_NO_BOOT_DELAY: Final = "several_no_boot_delay"
 

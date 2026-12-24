@@ -86,6 +86,7 @@ from .const import (
     HOST_OUTSIDE,
     JOIN_AND,
     JOIN_OR,
+    MAX_ACCEPTED,
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
@@ -103,6 +104,7 @@ from .const import (
     MIN_SUN_BELOW,
     NO_BATTERY,
     NO_LAST_SEEN,
+    NOT_SUGGESTED,
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
@@ -227,6 +229,7 @@ _REFUSED = {
     SEVERAL_NOT_WATCHED: "{name} has no rule, so nothing was changed.",
     SEVERAL_GROUP_RULE: "{name} has the rule of a label or a room and none of its own, so nothing was changed.",
     SEVERAL_NO_BOOT_DELAY: "{name} must stay on, so it has no boot delay. Nothing was changed.",
+    NOT_SUGGESTED: "{name} is not suggested with a rule any more, so nothing was saved.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -507,6 +510,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_suggestions_keep,
         ws_suggestions_reset,
         ws_suggestions_watch,
+        ws_suggestions_accept,
+        ws_guide_seen,
     ):
         websocket_api.async_register_command(hass, command)
     # Here, not at the top: the rules as a file are held against the checks of this module.
@@ -1229,6 +1234,57 @@ def ws_suggestions_watch(hass: HomeAssistant, connection: websocket_api.ActiveCo
         rules = {device_id: {CONF_RULE: RULE_MUST_STAY_ON} for device_id in chosen}
         _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **rules}})
         connection.send_result(msg["id"], {"watched": len(chosen)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/suggestions/accept",
+        vol.Required(ATTR_DEVICE_ID): vol.All([str], vol.Length(min=1, max=MAX_ACCEPTED)),
+    }
+)
+@websocket_api.async_response
+async def ws_suggestions_accept(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Give suggested devices the rule they are suggested with, all in one save. Answers with how many got it.
+
+    For the first time guide. Each rule is the one the editor fills in for that suggestion, and it goes through
+    the checks of a rule that is saved there: the same schema, and the same reasons to refuse it. Only devices
+    that are suggested with a rule right now. All of them or none: the error names the device.
+    """
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    offered = manager.scanner.ready_rules()
+    rules: dict[str, dict[str, Any]] = {}
+    for device_id in dict.fromkeys(msg[ATTR_DEVICE_ID]):
+        device = dr.async_get(hass).async_get(device_id)
+        names = {"name": device_name(device) if device else device_id}
+        if device_id not in offered:
+            connection.send_error(msg["id"], NOT_SUGGESTED, _REFUSED[NOT_SUGGESTED], NOT_SUGGESTED, DOMAIN, names)
+            return
+        try:
+            rule = RULE_SCHEMA(offered[device_id])
+        except vol.Invalid as err:
+            connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, f"{names['name']}: {err}")
+            return
+        if found := _refused(hass, device_id, rule, await _checked(hass, rule)):
+            refused, about = found
+            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, about | names)
+            return
+        rules[device_id] = rule
+    _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **rules}})
+    connection.send_result(msg["id"], {"accepted": len(rules)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/guide/seen"})
+@callback
+def ws_guide_seen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The first time guide was closed. It does not open by itself again, on any screen."""
+    if manager := _require_manager(hass, connection, msg):
+        manager.async_guide_seen()
+        connection.send_result(msg["id"])
 
 
 def _kind(rule: dict) -> str | None:

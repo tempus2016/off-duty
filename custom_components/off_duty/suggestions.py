@@ -14,7 +14,16 @@ from math import ceil
 from statistics import median
 from typing import Any
 
-from .const import WEEKDAYS
+from .const import (
+    CONF_ENTITY,
+    CONF_MINUTES,
+    CONF_RULE,
+    CONF_WATTS,
+    DEFAULT_MINUTES,
+    RULE_PLUG_OFF,
+    RULE_PLUG_POWER,
+    WEEKDAYS,
+)
 
 UNAVAILABLE = "unavailable"
 
@@ -678,3 +687,21 @@ def read_power(hass: Any, meters: list[str], start: float) -> dict[str, list[Slo
                 factor = PowerConverter.convert(1, unit, UnitOfPower.WATT)
                 power.setdefault(entity_id, []).append(Slot(at, low * factor, high * factor))
     return power
+
+
+def rule_for(item: dict[str, Any]) -> dict[str, Any] | None:
+    """The rule a suggestion comes with, as the editor fills it in for it. None for one that has none to offer.
+
+    Only what goes off with a plug: the plug itself, or its power. A time of day is never taken over without
+    somebody looking at it (a daily fault would get hidden), and the other kinds leave the rule to choose.
+    """
+    if item.get("kind") == "plug" and item.get("entity"):
+        return {CONF_RULE: RULE_PLUG_OFF, CONF_ENTITY: item["entity"]}
+    if item.get("kind") == "power" and item.get("entity") and item.get("watts") is not None:
+        return {
+            CONF_RULE: RULE_PLUG_POWER,
+            CONF_ENTITY: item["entity"],
+            CONF_WATTS: item["watts"],
+            CONF_MINUTES: DEFAULT_MINUTES,
+        }
+    return None

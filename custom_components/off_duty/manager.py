@@ -578,6 +578,8 @@ class OffDutyManager:
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
+        # Somebody saw the first time guide, or had rules before there was one. See `async_start`.
+        self.guide_seen = False
         # Paused: nothing is unloaded, for whatever reason. With an end (UTC), or until somebody resumes.
         self.paused = False
         self.paused_until: datetime | None = None
@@ -696,6 +698,10 @@ class OffDutyManager:
         self.paused_until = _parse(pause.get("until")) if self.paused else None
         # Since when: a pause from before that was kept counts from now.
         self.paused_since = (_parse(pause.get("since")) or dt_util.utcnow()) if self.paused else None
+        # A store from before the first time guide has no such key. Whoever has a rule is not here for the
+        # first time: an update must never bring the guide. And once there was a rule, the guide stays away
+        # when the last one is deleted.
+        self.guide_seen = bool(stored.get("guide_seen")) or bool(self.watched or self.groups)
         self.scanner.restore(stored.get("suggestions", {}))
         # A store from before failing integrations were suggested has no such key.
         self.failing.restore(stored.get("failing"))
@@ -2749,6 +2755,8 @@ class OffDutyManager:
             "week": self._week(),
             "figures": self._figures(),
             "log_size": LOG_SIZE,
+            # True until somebody saw the first time guide: the panel opens it by itself.
+            "guide": not self.guide_seen,
             "suggestions": self.scanner.snapshot(),
             "groups": [self._group_snapshot(group) for group in self.groups],
             "pause": {
@@ -3110,6 +3118,13 @@ class OffDutyManager:
             self._save()
 
     @callback
+    def async_guide_seen(self) -> None:
+        """The first time guide was closed, finished or not. It does not open by itself again."""
+        if not self.guide_seen:
+            self.guide_seen = True
+            self._suggestions_changed()
+
+    @callback
     def _suggestions_changed(self) -> None:
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
@@ -3145,6 +3160,7 @@ class OffDutyManager:
             "log": self.log,
             "overrides": {**self.overrides, **self._returning["overrides"]},
             "holiday_devices": self.holiday_devices,
+            "guide_seen": self.guide_seen,
             "pause": {"until": _iso(self.paused_until), "since": _iso(self.paused_since)} if self.paused else None,
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),

@@ -1156,5 +1156,42 @@
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "one": "Home Assistant {n} günlük geçmiş tutuyor, bu yüzden çubuklar daha geç başlıyor.",
     "other": "Home Assistant {n} günlük geçmiş tutuyor, bu yüzden çubuklar daha geç başlıyor."
+  },
+  "Step {n} of {total}": "Adım {n} / {total}",
+  "Skip": "Atla",
+  "Next": "İleri",
+  "Open": "Aç",
+  "First time guide": "İlk kullanım kılavuzu",
+  "Show it again": "Yeniden göster",
+  "A short walk through, with the devices Off Duty found in your history.": "Off Duty’nin geçmişinizde bulduğu cihazlarla kısa bir tur.",
+  "Devices you switch off on purpose stop showing as failed": "Bilerek kapattığınız cihazlar artık hatalı görünmez",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Akıllı prizdeki bir televizyon, yalnızca yazdırmak için açtığınız bir yazıcı: kapalıyken Home Assistant entegrasyonlarını hatalı gösterir ve bağlanmayı denemeye devam eder.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty, cihaz bilerek kapalıyken entegrasyonu kaldırır ve cihaz geri geldiğinde yeniden kurar. Bir cihazın kuralı olmadan hiçbir şey kaldırılmaz.",
+  "Looking through your history…": "Geçmişiniz taranıyor…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty, bir priz kapandığında çevrimdışı olan cihazları arar.",
+  "No device that goes off with a plug yet": "Henüz bir prizle birlikte kapanan cihaz yok",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty geçmişinizi günde bir kez tarar. Buldukları, genel bakışta Öneriler altında görünür. İstediğiniz zaman kendiniz bir cihaz ekleyebilirsiniz.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "Öneriler Ayarlar bölümünde kapalı. İstediğiniz zaman kendiniz bir cihaz ekleyebilirsiniz.",
+  "That is all": "Hepsi bu",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "Genel bakış, neyin dinlenmede olduğunu ve neyin ilgi gerektirdiğini gösterir. “Cihaz ekle” ile başka herhangi bir cihaz bir kural alır.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Sildiğiniz bir kural birkaç saniye içinde geri alınabilir. Bu kılavuzu yeniden görmek isterseniz Ayarlar bölümünde bulabilirsiniz.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} artık bir kuralla önerilmiyor, bu yüzden hiçbir şey kaydedilmedi.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "other": "Son {n} günlük geçmişinizde bulundu. Bilerek kapalı olanları işaretleyin; artık hatalı görünmezler."
+  },
+  "These {n} go off with a plug": {
+    "other": "Bu {n} cihaz bir prizle birlikte kapanıyor"
+  },
+  "Use these {n}": {
+    "other": "Bu {n} cihazı kullan"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "other": "Prizleri kapalıyken hatalı değil, dinlenmede olurlar. Priz yeniden açıldığında Off Duty entegrasyonlarını yeniden kurar."
+  },
+  "{n} devices have a rule now": {
+    "other": "{n} cihazın artık bir kuralı var"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "other": "Genel bakışta, Öneriler altında {n} öneri daha var."
   }
 }

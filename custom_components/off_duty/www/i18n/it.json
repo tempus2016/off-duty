@@ -1204,5 +1204,48 @@
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "one": "Home Assistant conserva {n} giorno di cronologia, quindi le barre iniziano più tardi.",
     "other": "Home Assistant conserva {n} giorni di cronologia, quindi le barre iniziano più tardi."
+  },
+  "Step {n} of {total}": "Passo {n} di {total}",
+  "Skip": "Salta",
+  "Next": "Avanti",
+  "Open": "Apri",
+  "First time guide": "Guida introduttiva",
+  "Show it again": "Mostrala di nuovo",
+  "A short walk through, with the devices Off Duty found in your history.": "Una breve presentazione, con i dispositivi che Off Duty ha trovato nella tua cronologia.",
+  "Devices you switch off on purpose stop showing as failed": "I dispositivi che spegni di proposito non risultano più in errore",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Una TV su una presa smart, una stampante che accendi solo per stampare: finché sono spente, Home Assistant mostra la loro integrazione in errore e continua a provare a connettersi.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty scarica l’integrazione finché il dispositivo è spento di proposito e la configura di nuovo quando il dispositivo torna. Nulla viene scaricato prima che un dispositivo abbia una regola.",
+  "Looking through your history…": "Ricerca nella tua cronologia…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty cerca i dispositivi che vanno offline quando una presa si spegne.",
+  "No device that goes off with a plug yet": "Ancora nessun dispositivo che si spegne con una presa",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty cerca nella tua cronologia una volta al giorno. Ciò che trova compare in Suggerimenti, nella panoramica. Puoi aggiungere un dispositivo tu stesso in qualsiasi momento.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "I suggerimenti sono disattivati nelle Impostazioni. Puoi aggiungere un dispositivo tu stesso in qualsiasi momento.",
+  "That is all": "È tutto",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "La panoramica mostra cosa è a riposo e cosa è da controllare. Con «Aggiungi un dispositivo», qualsiasi altro dispositivo riceve una regola.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Una regola eliminata si può ripristinare per qualche secondo. Questa guida è nelle Impostazioni se vuoi rivederla.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} non è più suggerito con una regola, quindi non è stato salvato nulla.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "Trovato nella tua cronologia dell’ultimo giorno. Seleziona quelli spenti di proposito e non risulteranno più in errore.",
+    "other": "Trovato nella tua cronologia degli ultimi {n} giorni. Seleziona quelli spenti di proposito e non risulteranno più in errore."
+  },
+  "These {n} go off with a plug": {
+    "one": "Questo si spegne con una presa",
+    "other": "Questi {n} si spengono con una presa"
+  },
+  "Use these {n}": {
+    "one": "Usa questo",
+    "other": "Usa questi {n}"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Quando la sua presa è spenta, è a riposo, non in errore. Off Duty configura di nuovo la sua integrazione quando la presa si riaccende.",
+    "other": "Quando la loro presa è spenta, sono a riposo, non in errore. Off Duty configura di nuovo la loro integrazione quando la presa si riaccende."
+  },
+  "{n} devices have a rule now": {
+    "one": "{n} dispositivo ha ora una regola",
+    "other": "{n} dispositivi hanno ora una regola"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "C’è {n} altro suggerimento nella panoramica, in Suggerimenti.",
+    "other": "Ci sono altri {n} suggerimenti nella panoramica, in Suggerimenti."
   }
 }

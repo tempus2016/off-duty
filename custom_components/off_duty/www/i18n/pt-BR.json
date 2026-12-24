@@ -1204,5 +1204,48 @@
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "one": "O Home Assistant guarda {n} dia de histórico, então as barras começam mais tarde.",
     "other": "O Home Assistant guarda {n} dias de histórico, então as barras começam mais tarde."
+  },
+  "Step {n} of {total}": "Passo {n} de {total}",
+  "Skip": "Pular",
+  "Next": "Avançar",
+  "Open": "Abrir",
+  "First time guide": "Guia de início",
+  "Show it again": "Mostrar de novo",
+  "A short walk through, with the devices Off Duty found in your history.": "Um passeio rápido, com os dispositivos que o Off Duty encontrou no seu histórico.",
+  "Devices you switch off on purpose stop showing as failed": "Dispositivos que você desliga de propósito deixam de aparecer como falha",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Uma TV em uma tomada inteligente, uma impressora que você só liga para imprimir: enquanto estão desligadas, o Home Assistant mostra a integração como falha e continua tentando conectar.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "O Off Duty descarrega a integração enquanto o dispositivo está desligado de propósito e a configura de novo quando o dispositivo volta. Nada é descarregado antes de um dispositivo ter uma regra.",
+  "Looking through your history…": "Procurando no seu histórico…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "O Off Duty procura dispositivos que ficam offline quando uma tomada desliga.",
+  "No device that goes off with a plug yet": "Nenhum dispositivo que desliga com uma tomada ainda",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "O Off Duty procura no seu histórico uma vez por dia. O que ele encontra aparece em Sugestões, na visão geral. Você pode adicionar um dispositivo por conta própria a qualquer momento.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "As sugestões estão desativadas em Configurações. Você pode adicionar um dispositivo por conta própria a qualquer momento.",
+  "That is all": "Isso é tudo",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "A visão geral mostra o que está em repouso e o que requer atenção. Com “Adicionar um dispositivo”, qualquer outro dispositivo recebe uma regra.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Uma regra excluída pode ser restaurada por alguns segundos. Este guia fica em Configurações, se você quiser vê-lo de novo.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} não é mais sugerido com uma regra, então nada foi salvo.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "Encontrado no seu histórico do último dia. Marque os que ficam desligados de propósito e eles deixam de aparecer como falha.",
+    "other": "Encontrado no seu histórico dos últimos {n} dias. Marque os que ficam desligados de propósito e eles deixam de aparecer como falha."
+  },
+  "These {n} go off with a plug": {
+    "one": "Este desliga com uma tomada",
+    "other": "Estes {n} desligam com uma tomada"
+  },
+  "Use these {n}": {
+    "one": "Usar este",
+    "other": "Usar estes {n}"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Quando a tomada está desligada, ele fica em repouso, não em falha. O Off Duty configura a integração de novo quando a tomada volta a ligar.",
+    "other": "Quando a tomada está desligada, eles ficam em repouso, não em falha. O Off Duty configura a integração deles de novo quando a tomada volta a ligar."
+  },
+  "{n} devices have a rule now": {
+    "one": "{n} dispositivo tem uma regra agora",
+    "other": "{n} dispositivos têm uma regra agora"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "Há mais {n} sugestão na visão geral, em Sugestões.",
+    "other": "Há mais {n} sugestões na visão geral, em Sugestões."
   }
 }

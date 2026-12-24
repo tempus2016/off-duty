@@ -31,6 +31,7 @@ from .suggestions import (
     long_outages,
     read_history,
     read_power,
+    rule_for,
     suggest,
 )
 
@@ -341,6 +342,10 @@ class SuggestionScanner:
         """The ones among these devices that are suggested as devices that must stay on, right now."""
         offered = {item["id"] for item in self.snapshot()["items"] if item["kind"] == "watch"}
         return [device_id for device_id in dict.fromkeys(device_ids) if device_id in offered]
+
+    def ready_rules(self) -> dict[str, dict[str, Any]]:
+        """The rule of each device that is suggested with one right now: what the first time guide can save."""
+        return {item["id"]: rule for item in self.snapshot()["items"] if (rule := rule_for(item))}
 
     @callback
     def async_forget_ignored(self) -> None:

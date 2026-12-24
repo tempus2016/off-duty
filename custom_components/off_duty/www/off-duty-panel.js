@@ -137,6 +137,9 @@ const SEVERAL = { boot: (d) => !d.from && !isMust(d), set: (d) => !isMust(d) && 
 const FEW = 5;
 // How sure a suggestion is, surest first. The panel works it out from the matcher's numbers (_sure).
 const SURE = [N("Very sure"), N("Sure"), N("Fairly sure")];
+// The first time guide: its steps, and how many suggestions it shows.
+const GUIDE_STEPS = 3;
+const GUIDE_FEW = 3;
 
 // Why a device without a rule looks like one that must stay on, strongest first. The backend finds it (suggestions.py).
 const WATCH = {
@@ -496,6 +499,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("{name} has no rule, so nothing was changed."),
   N("{name} has the rule of a label or a room and none of its own, so nothing was changed."),
   N("{name} must stay on, so it has no boot delay. Nothing was changed."),
+  N("{name} is not suggested with a rule any more, so nothing was saved."),
   N("That can no longer be undone."),
   N("A rule or a setting was changed since, so nothing was put back."),
   N("That file is too big to be a file of Off Duty rules."),
@@ -732,6 +736,9 @@ dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .filecode { max-height: 40dvh; margin: 12px 0 8px; padding: 8px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .holiday input[disabled] { opacity: .5; }
+/* The first time guide: which step this is, above its title. */
+h2 .step { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.guide .holiday label { min-height: 44px; } .guide .holiday small { display: block; }
 .holiday label.long { align-items: start; } .holiday label.long input { margin-top: 2px; }
 .holiday label.long small { display: block; } .holiday label.long small + small { margin-top: 4px; }
 .body .entity { margin-top: 12px; } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
@@ -848,6 +855,8 @@ class OffDutyPanel extends HTMLElement {
     this._picking = false; // the overview has a box to tick in front of each device
     this._picked = new Set(); // the devices that are ticked: kept over every update, gone with the overview
     this._several = []; // the devices the open dialog is about
+    this._guide = null; // the first time guide while it is open: its step, what it offers and what is ticked
+    this._guideOver = false; // it was closed on this page: it does not open by itself again
   }
 
   set hass(hass) {
@@ -920,6 +929,7 @@ class OffDutyPanel extends HTMLElement {
     if (!this._ready) return;
     this._renderHeader();
     this._render();
+    this._guideIfNew();
   }
 
   _start() {
@@ -956,6 +966,8 @@ class OffDutyPanel extends HTMLElement {
       this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && this._dialog.close());
       this._dialog.addEventListener("input", (ev) => (this._edited ||= !ev.target.matches(".search")));
       this._dialog.addEventListener("close", () => this._opener && !this._opener.isConnected && this._focusAgain(this._opener.dataset));
+      // However the first time guide is closed (Skip, Done, Escape, a tap next to it): it was seen.
+      this._dialog.addEventListener("close", () => this._guide && this._guideClosed());
       this._main.addEventListener("click", (ev) => {
         const fold = ev.target.closest("summary")?.parentElement;
         if (fold) this._folds[fold.dataset.fold] = !fold.open;
@@ -978,6 +990,9 @@ class OffDutyPanel extends HTMLElement {
     // An Off Duty from before the rules for labels and rooms, until Home Assistant has restarted, sends none.
     this._data = { groups: [], ...data };
     this._error = "";
+    // Said while Off Duty was reloading: said again now that it is back.
+    if (this._seenLater) this._guideSeen();
+    this._guideIfNew();
     if (this._tab === "log") this._loadLog();
     if (this._tab === "timeline") {
       if (this._timelineStill()) return this._drawFinder();
@@ -2508,6 +2523,8 @@ class OffDutyPanel extends HTMLElement {
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${card(t("Rules as a file"), this._fileRows())}
+      ${card(t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
+        <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
       ${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
@@ -2961,6 +2978,142 @@ class OffDutyPanel extends HTMLElement {
     undo.key = null;
     if (focused) this.shadowRoot.querySelector(`#tab-${this._tab}`)?.focus();
     button.remove();
+  }
+
+  /* ---------------------------------------------------------------- first time guide */
+
+  /**
+   * The first time somebody opens Off Duty: a short walk through, in the dialog. The server says whether this
+   * is the first time (`guide`), for the whole installation and not for this browser. An Off Duty from before
+   * the guide, until Home Assistant has restarted, says nothing: no guide then.
+   */
+  _guideIfNew() {
+    if (this._data?.guide !== true || this._guide || this._guideOver || !this._translated || this._dialog.open) return;
+    this._openGuide();
+  }
+
+  _openGuide() {
+    this._guide = { step: 0, items: [], picked: new Set(), looking: false, accepted: 0, days: 0, more: 0 };
+    this._guideStep(1);
+  }
+
+  _guideClosed() {
+    this._guide = null;
+    this._guideOver = true;
+    this._guideSeen();
+  }
+
+  async _guideSeen() {
+    this._seenLater = false;
+    try {
+      await this._hass.callWS({ type: "off_duty/guide/seen" });
+    } catch (err) {
+      // Off Duty is reloading, or the connection is gone: the next update says it again. Anything else is final.
+      this._seenLater = !err?.code || err.code === "not_loaded";
+    }
+  }
+
+  /** What the guide offers to tick: the suggestions that go off with a plug, surest first. Those come with a rule. */
+  _guideFound() {
+    const guide = this._guide;
+    const all = this._data?.suggestions.items || [];
+    const rank = (d) => SURE.indexOf(this._sure(d)[0]);
+    const ready = all.filter((d) => (d.kind === "plug" || (d.kind === "power" && d.watts !== undefined)) && d.entity && rank(d) >= 0);
+    guide.items = ready.sort((a, b) => rank(a) - rank(b) || b.matched - a.matched || byName(a, b)).slice(0, GUIDE_FEW);
+    // Ticked: the ones without a miss, or nearly. One that fits less often is for somebody to tick.
+    guide.picked = new Set(guide.items.filter((d) => rank(d) < 2).map((d) => d.id));
+    guide.days = Math.max(0, ...guide.items.map((d) => d.days || 0));
+    guide.more = all.length - guide.items.length;
+  }
+
+  async _guideStep(step) {
+    const guide = this._guide;
+    guide.step = step;
+    if (step !== 2) return this._guideDraw();
+    const { enabled, at } = this._data.suggestions;
+    // Off Duty first looks 2 minutes after a start. Somebody who is here sooner does not have to wait for that.
+    if (enabled && !at) {
+      guide.looking = true;
+      this._guideDraw();
+      try {
+        await this._hass.callWS({ type: "off_duty/suggestions/scan" });
+      } catch {
+        // No recorder, or no answer: there is nothing to tick, and the guide says so.
+      }
+      if (this._guide !== guide || guide.step !== 2) return;
+      guide.looking = false;
+    }
+    this._guideFound();
+    this._guideDraw();
+  }
+
+  _guideDraw() {
+    const guide = this._guide;
+    const head = (title) => `<h2 id="title" tabindex="-1"><small class="step">${t("Step {n} of {total}", { n: guide.step, total: GUIDE_STEPS })}</small>${title}</h2>`;
+    const skip = `<button class="btn" type="button" data-do="close">${t("Skip")}</button>`;
+    const next = `<button class="btn fill" type="button" data-do="guide-next">${t("Next")}</button>`;
+    const acts = (buttons) => `<div class="acts"><span class="gap"></span>${buttons}</div>`;
+    if (guide.step === 1) {
+      this._open(`${head(t("Devices you switch off on purpose stop showing as failed"))}
+        <div class="body"><p>${t("A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.")}</p>
+          <p>${t("Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.")}</p></div>
+        ${acts(skip + next)}`, "guide");
+    } else if (guide.step === 2 && guide.looking) {
+      this._open(`${head(t("Looking through your history…"))}<div class="body"><p>${t("Off Duty looks for devices that go offline when a plug turns off.")}</p></div>${acts(skip)}`, "guide");
+    } else if (guide.step === 2) {
+      const n = guide.items.length;
+      const more = guide.more > 0 ? `<p>${tn(guide.more, "{n} more suggestion is in the overview, under Suggestions.", "{n} more suggestions are in the overview, under Suggestions.")}</p>` : "";
+      if (!n) {
+        const why = this._data.suggestions.enabled
+          ? t("Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.")
+          : t("Suggestions are turned off in Settings. You can add a device yourself at any time.");
+        this._open(`${head(t("No device that goes off with a plug yet"))}<div class="body"><p>${why}</p>${more}</div>${acts(skip + next)}`, "guide");
+        return;
+      }
+      const row = (d) => `<label><input type="checkbox" name="use" value="${esc(d.id)}" ${guide.picked.has(d.id) ? "checked" : ""}><span><b>${esc(this._name(d.id, d.name))}</b><small>${esc(`${this._evidence(d)[0]} · ${t("{matched} of {total} times", d)}`)}</small></span></label>`;
+      this._open(`${head(tn(n, "This one goes off with a plug", "These {n} go off with a plug"))}
+        <div class="body"><p>${tn(guide.days, "Found in your history of the last day. Tick the ones that are off on purpose, and they stop showing as failed.", "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.")}</p>
+          <div class="holiday">${guide.items.map(row).join("")}</div>${more}</div>
+        ${acts(`${skip}<button class="btn fill" type="button" data-do="guide-use"></button>`)}`, "guide");
+      const button = this._dialog.querySelector("[data-do=guide-use]");
+      const count = () => {
+        guide.picked = new Set([...this._dialog.querySelectorAll("[name=use]:checked")].map((box) => box.value));
+        // Nothing ticked: nothing is saved, and the guide goes on.
+        button.textContent = guide.picked.size ? tn(guide.picked.size, "Use this one", "Use these {n}") : t("Next");
+      };
+      this._dialog.querySelector(".body").addEventListener("change", count);
+      count();
+    } else {
+      const n = guide.accepted;
+      this._open(`${head(n ? tn(n, "{n} device has a rule now", "{n} devices have a rule now") : t("That is all"))}
+        <div class="body">${n ? `<p>${tn(n, "When its plug is off, it is off duty, not failed. Off Duty sets its integration up again when the plug is back on.", "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.")}</p>` : ""}
+          <p>${t("The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.")}</p>
+          <p>${t("A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.")}</p></div>
+        ${acts(`<button class="btn fill" type="button" data-do="close">${t("Done")}</button>`)}`, "guide");
+    }
+  }
+
+  /**
+   * Save the rules of the ticked devices: all in one go, so Off Duty reloads once. The server makes each rule
+   * from its own suggestion and checks it as it checks a rule of the editor. The guide stays open over the reload.
+   */
+  async _guideUse(button) {
+    const guide = this._guide;
+    if (!guide.picked.size) return this._guideStep(3);
+    button.disabled = true;
+    try {
+      const { accepted } = await this._hass.callWS({ type: "off_duty/suggestions/accept", device_id: [...guide.picked] });
+      if (this._guide !== guide) return;
+      guide.accepted = accepted;
+      this._guideStep(3);
+    } catch (err) {
+      button.disabled = false;
+      if (this._guide !== guide) return;
+      // The error is about one device: say which, when its text does not.
+      const name = err?.translation_placeholders?.name;
+      const text = err?.message ? t(err.message, err.translation_placeholders || {}) : "";
+      this._fail(name && !err.message.includes("{name}") ? new Error(`${name}: ${text}`) : text ? new Error(text) : err);
+    }
   }
 
   /* ---------------------------------------------------------------- dialogs */
@@ -4708,6 +4861,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "send-summary":
         await this._sendSummary(el);
+        return;
+      case "guide":
+        this._openGuide();
+        return;
+      case "guide-next":
+        this._guideStep(this._guide.step + 1);
+        return;
+      case "guide-use":
+        await this._guideUse(el);
         return;
       case "look":
         await this._look("scan");

@@ -1369,5 +1369,60 @@
     "few": "Home Assistant хранит {n} дня истории, поэтому полосы начинаются позже.",
     "many": "Home Assistant хранит {n} дней истории, поэтому полосы начинаются позже.",
     "other": "Home Assistant хранит {n} дня истории, поэтому полосы начинаются позже."
+  },
+  "Step {n} of {total}": "Шаг {n} из {total}",
+  "Skip": "Пропустить",
+  "Next": "Далее",
+  "Open": "Открыть",
+  "First time guide": "Первое знакомство",
+  "Show it again": "Показать ещё раз",
+  "A short walk through, with the devices Off Duty found in your history.": "Короткий обзор с устройствами, которые Off Duty нашёл в вашей истории.",
+  "Devices you switch off on purpose stop showing as failed": "Устройства, которые вы выключаете намеренно, больше не отображаются как ошибка",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Телевизор на умной розетке, принтер, который вы включаете только для печати: пока они выключены, Home Assistant показывает их интеграцию как ошибку и продолжает попытки подключиться.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty выгружает интеграцию, пока устройство выключено намеренно, и настраивает её снова, когда устройство возвращается. Ничего не выгружается, пока у устройства нет правила.",
+  "Looking through your history…": "Поиск в вашей истории…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty ищет устройства, которые уходят из сети, когда выключается розетка.",
+  "No device that goes off with a plug yet": "Устройств, которые выключаются вместе с розеткой, пока нет",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty просматривает вашу историю раз в день. Найденное появляется в обзоре, в разделе «Предложения». Вы можете в любой момент добавить устройство сами.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "Предложения выключены в настройках. Вы можете в любой момент добавить устройство сами.",
+  "That is all": "Это всё",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "В обзоре видно, что в покое и что требует внимания. Через «Добавить устройство» правило получает любое другое устройство.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Удалённое правило можно восстановить в течение нескольких секунд. Это знакомство есть в настройках, если захотите пройти его снова.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} больше не предлагается с правилом, поэтому ничего не сохранено.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "Найдено в вашей истории за последний {n} день. Отметьте те, что выключены намеренно, и они перестанут отображаться как ошибка.",
+    "few": "Найдено в вашей истории за последние {n} дня. Отметьте те, что выключены намеренно, и они перестанут отображаться как ошибка.",
+    "many": "Найдено в вашей истории за последние {n} дней. Отметьте те, что выключены намеренно, и они перестанут отображаться как ошибка.",
+    "other": "Найдено в вашей истории за последние {n} дня. Отметьте те, что выключены намеренно, и они перестанут отображаться как ошибка."
+  },
+  "These {n} go off with a plug": {
+    "one": "Это выключается вместе с розеткой",
+    "few": "Эти {n} выключаются вместе с розеткой",
+    "many": "Эти {n} выключаются вместе с розеткой",
+    "other": "Эти {n} выключаются вместе с розеткой"
+  },
+  "Use these {n}": {
+    "one": "Использовать это",
+    "few": "Использовать эти {n}",
+    "many": "Использовать эти {n}",
+    "other": "Использовать эти {n}"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Когда его розетка выключена, оно в покое, а не в ошибке. Off Duty снова настраивает его интеграцию, когда розетка включается.",
+    "few": "Когда их розетка выключена, они в покое, а не в ошибке. Off Duty снова настраивает их интеграцию, когда розетка включается.",
+    "many": "Когда их розетка выключена, они в покое, а не в ошибке. Off Duty снова настраивает их интеграцию, когда розетка включается.",
+    "other": "Когда их розетка выключена, они в покое, а не в ошибке. Off Duty снова настраивает их интеграцию, когда розетка включается."
+  },
+  "{n} devices have a rule now": {
+    "one": "Теперь у {n} устройства есть правило",
+    "few": "Теперь у {n} устройств есть правило",
+    "many": "Теперь у {n} устройств есть правило",
+    "other": "Теперь у {n} устройств есть правило"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "Ещё {n} предложение есть в обзоре, в разделе «Предложения».",
+    "few": "Ещё {n} предложения есть в обзоре, в разделе «Предложения».",
+    "many": "Ещё {n} предложений есть в обзоре, в разделе «Предложения».",
+    "other": "Ещё {n} предложения есть в обзоре, в разделе «Предложения»."
   }
 }
