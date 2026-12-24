@@ -55,6 +55,9 @@ class Deleted:
     states: dict[str, dict[str, Any]] = field(default_factory=dict)
     overrides: dict[str, dict[str, Any]] = field(default_factory=dict)
     switches: dict[str, bool] = field(default_factory=dict)
+    # Or an import: the options as they were before it, and as it left them. See transfer.py.
+    options: dict[str, Any] | None = None
+    after: dict[str, Any] | None = None
 
 
 @callback
@@ -107,6 +110,17 @@ def remember_group(hass: HomeAssistant, manager: OffDutyManager, wanted: tuple[s
     deleted = Deleted(dt_util.utcnow() + KEEP, group=groups[index], index=index)
     mine = [k for k, s in manager.devices.items() if s.source and (s.source.kind, s.source.id) == wanted]
     return _remember(hass, manager, deleted, mine)
+
+
+@callback
+def remember_import(hass: HomeAssistant, manager: OffDutyManager, after: dict[str, Any], replaced: list[str]) -> str:
+    """Keep the rules and settings as they are just before an import changes them. Returns the key to undo it with.
+
+    With what Off Duty knows about the devices whose rule the import replaces, and what was set by hand for
+    them: the manager that follows may drop that for a rule of another kind.
+    """
+    deleted = Deleted(dt_util.utcnow() + KEEP, options=dict(manager.entry.options), after=after)
+    return _remember(hass, manager, deleted, [device_id for device_id in replaced if device_id in manager.devices])
 
 
 @callback

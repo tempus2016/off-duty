@@ -204,6 +204,8 @@ RULES: Final = [
 # Why a deleted rule cannot be put back. See undo.py.
 UNDO_GONE: Final = "undo_gone"
 UNDO_OTHER_RULE: Final = "undo_other_rule"
+# An import can only be undone while the rules and settings are as it left them.
+UNDO_CHANGED: Final = "undo_changed"
 UNDO_DEVICE_GONE: Final = "undo_device_gone"
 
 # Why several rules at once are not changed: one of the chosen devices cannot have the change.

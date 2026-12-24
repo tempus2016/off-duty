@@ -135,6 +135,7 @@ from .const import (
     TEMPLATE_SLOW,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    UNDO_CHANGED,
     UNDO_DEVICE_GONE,
     UNDO_GONE,
     UNDO_OTHER_RULE,
@@ -219,6 +220,7 @@ _REFUSED = {
     AUTOMATION_GONE: "{entity} is not in Home Assistant, so Off Duty cannot switch it off.",
     AUTOMATION_DISABLED: "{entity} is disabled in Home Assistant, so there is nothing to switch off.",
     UNDO_GONE: "That can no longer be undone.",
+    UNDO_CHANGED: "A rule or a setting was changed since, so nothing was put back.",
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
     # {name} is filled in by the panel, from what is sent along.
@@ -467,6 +469,11 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_suggestions_watch,
     ):
         websocket_api.async_register_command(hass, command)
+    # Here, not at the top: the rules as a file are held against the checks of this module.
+    from .transfer import COMMANDS  # noqa: PLC0415
+
+    for command in COMMANDS:
+        websocket_api.async_register_command(hass, command)
 
 
 @callback
@@ -588,7 +595,9 @@ def _refused(
         refused = None
         about: dict[str, str] = {}
         if condition[CONF_RULE] == RULE_TEMPLATE:
-            if found := refused_template(hass, target, checked[condition[CONF_TEMPLATE]]):
+            # Without an answer the template was not worked out: an import shows it to somebody first.
+            answer = checked.get(condition[CONF_TEMPLATE])
+            if answer is not None and (found := refused_template(hass, target, answer)):
                 refused = found[0]
                 if found[1]:
                     about = {"error" if refused == TEMPLATE_ERROR else "entity": found[1]}
@@ -988,6 +997,10 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     refused = None
     if deleted is None:
         refused = UNDO_GONE
+    elif deleted.options is not None:
+        # An import: only while the rules and settings are still as it left them.
+        if dict(manager.entry.options) != deleted.after:
+            refused = UNDO_CHANGED
     elif deleted.group is not None:
         if target_of(deleted.group) in map(target_of, manager.groups):
             refused = UNDO_OTHER_RULE
@@ -1005,7 +1018,10 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         {k: v for k, v in deleted.overrides.items() if k in back},
         {k: v for k, v in deleted.switches.items() if k in back},
     )
-    if deleted.group is not None:
+    if deleted.options is not None:
+        # Every rule and setting as before the import, in one save. Rules the import added are gone again.
+        hass.config_entries.async_update_entry(manager.entry, options=deleted.options)
+    elif deleted.group is not None:
         groups = manager.groups
         groups.insert(deleted.index, deleted.group)
         _update_options(hass, manager, {CONF_GROUPS: groups})
@@ -1015,24 +1031,31 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     connection.send_result(msg["id"])
 
 
+# The settings, each with what it may be. A file that is imported is held against the same ones: see transfer.py.
+SETTINGS: dict[str, Any] = {
+    CONF_BOOT_DELAY: _BOOT_DELAY,
+    CONF_MISSING_MINUTES: _MISSING_MINUTES,
+    CONF_SUGGESTIONS: cv.boolean,
+    CONF_SHOW_REASON: cv.boolean,
+    CONF_GROUP_ALERTS: cv.boolean,
+    # 0 turns this alert off.
+    CONF_NOT_BACK_MINUTES: vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
+    CONF_NOTIFY: _NOTIFY,
+    # In hours. 0 sends an alert once.
+    CONF_NOTIFY_REPEAT: vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
+    # The weekly summary: on or off, its weekday and its time of day ("HH:MM"), in local time.
+    CONF_SUMMARY: cv.boolean,
+    CONF_SUMMARY_DAY: vol.In(WEEKDAYS),
+    CONF_SUMMARY_TIME: _clock,
+}
+_ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "off_duty/settings",
-        vol.Required(CONF_BOOT_DELAY): _BOOT_DELAY,
-        vol.Required(CONF_MISSING_MINUTES): _MISSING_MINUTES,
-        vol.Optional(CONF_SUGGESTIONS): cv.boolean,
-        vol.Optional(CONF_SHOW_REASON): cv.boolean,
-        vol.Optional(CONF_GROUP_ALERTS): cv.boolean,
-        # 0 turns this alert off.
-        vol.Optional(CONF_NOT_BACK_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
-        vol.Optional(CONF_NOTIFY): _NOTIFY,
-        # In hours. 0 sends an alert once.
-        vol.Optional(CONF_NOTIFY_REPEAT): vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
-        # The weekly summary: on or off, its weekday and its time of day ("HH:MM"), in local time.
-        vol.Optional(CONF_SUMMARY): cv.boolean,
-        vol.Optional(CONF_SUMMARY_DAY): vol.In(WEEKDAYS),
-        vol.Optional(CONF_SUMMARY_TIME): _clock,
+        **{(vol.Required if key in _ALWAYS_SENT else vol.Optional)(key): value for key, value in SETTINGS.items()},
     }
 )
 @callback
