@@ -593,13 +593,26 @@ def ahead_days(rule: dict) -> int:
     return AHEAD_DAYS_DATES if dated else AHEAD_DAYS
 
 
-def _judge(condition: dict, zone: tzinfo, sun_events: tuple[list[datetime], list[datetime]]):
+type Planned = dict[str, list[CalendarEvent]]
+
+
+def _judge(
+    condition: dict,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]],
+    planned: Planned | None = None,
+):
     """What tells whether a condition holds at a moment to come, or None when nobody can know that.
 
     The clock, the calendar and the sunsets are known ahead. A plug, an entity, a person, an event, a host,
-    another device and a template are not, and neither is how high the sun stands.
+    another device and a template are not, and neither is how high the sun stands. The events of a calendar
+    are only known to who has read them: `planned` has them by the entity id of the calendar, for the days
+    that are asked about.
     """
     kind = condition.get(CONF_RULE)
+    if kind == RULE_CALENDAR and planned is not None and condition.get("entity") in planned:
+        events, word = planned[condition["entity"]], condition.get(CONF_WORD)
+        return lambda at: event_now(events, at, word) is not None
     if kind in (RULE_TIMES, RULE_DATES):
         # The check the manager makes on every tick, with nothing else to look at.
         return lambda at: rule_says_off(
@@ -623,10 +636,11 @@ def _edges(
     end: datetime,
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]],
+    planned: Planned | None = None,
 ) -> list[datetime]:
     """Every moment between start and end at which a condition that is known ahead may change, oldest first.
 
-    That is each midnight, each time of day a condition names, each start and end of a night, and each
+    That is each midnight, each time of day a condition names, each start and end of a night or an event, and each
     moment the clocks change: a time of day that is skipped then begins at the change, and one that comes
     twice begins twice. Both are what the manager does, which only ever asks what the local time is.
     """
@@ -639,6 +653,9 @@ def _edges(
         elif kind == RULE_SUN_DOWN and CONF_BELOW not in condition:
             offsets = condition.get(CONF_START_OFFSET, 0), condition.get(CONF_END_OFFSET, 0)
             found.update(at for window in sun_windows(*sun_events, *offsets) for at in window if at is not None)
+        elif kind == RULE_CALENDAR and planned:
+            for event in planned.get(condition.get("entity"), []):
+                found.update((event.start, event.end))
     day, last = start.astimezone(zone).date() - timedelta(days=1), end.astimezone(zone).date() + timedelta(days=1)
     while day <= last:
         for clock in clocks:
@@ -784,20 +801,22 @@ def windows(
     end: datetime,
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    planned: Planned | None = None,
 ) -> tuple[list[tuple[datetime, datetime]], bool] | None:
-    """The hours of a rule between two moments, looking back as well: for the timeline.
+    """The hours of a rule between two moments, looking back as well: for the timeline and the calendar.
 
     The stretches in which the rule holds going by what is known ahead of it (the clock, the calendar, the
     sunsets), found the way `ahead` finds them. When the rule holds in them whatever its other conditions
     do, or has no others, the second answer is False. When it never holds for sure, the stretches are those
     in which it holds if the others do, and the second answer is True. None when there is nothing to draw:
-    a rule with nothing known ahead, or one whose known part leaves every hour open.
+    a rule with nothing known ahead, or one whose known part leaves every hour open. `planned` has the events
+    of calendars that were read for these days: a calendar condition with events in it is known ahead too.
     """
     members = conditions(rule)
-    judges = [_judge(condition, zone, sun_events) for condition in members]
+    judges = [_judge(condition, zone, sun_events, planned) for condition in members]
     if not any(judges):
         return None
-    edges = _edges(members, start, end, zone, sun_events)
+    edges = _edges(members, start, end, zone, sun_events, planned)
 
     def spans(assume: bool) -> list[tuple[datetime, datetime]]:
         def holds(at: datetime) -> bool:
@@ -810,6 +829,16 @@ def windows(
         return sure, False
     could = spans(True)
     return None if could == [(start, end)] else (could, True)
+
+
+def not_known_ahead(
+    rule: dict,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    planned: Planned | None = None,
+) -> list[dict]:
+    """The conditions of a rule that `windows` cannot look ahead for: a plug, a person, a template."""
+    return [condition for condition in conditions(rule) if _judge(condition, zone, sun_events, planned) is None]
 
 
 def all_unavailable(states: list[str | None]) -> bool:

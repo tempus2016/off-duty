@@ -219,7 +219,12 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
 
 def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager: OffDutyManager) -> None:
     """Remove entities of devices that are no longer watched, or whose rule no longer has them."""
-    keep = {f"{entry.entry_id}_devices_off_duty", f"{entry.entry_id}_devices_missing", f"{entry.entry_id}_paused"}
+    keep = {
+        f"{entry.entry_id}_devices_off_duty",
+        f"{entry.entry_id}_devices_missing",
+        f"{entry.entry_id}_paused",
+        f"{entry.entry_id}_calendar",
+    }
     for device_id, state in manager.devices.items():
         keep.add(f"{device_id}_off_duty")
         if state.must_stay_on:

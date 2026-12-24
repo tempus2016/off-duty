@@ -56,7 +56,8 @@ class Rota(CalendarEntity):
         return coming[0] if coming else None
 
     async def async_get_events(self, hass: HomeAssistant, start_date: datetime, end_date: datetime):
-        self.reads += 1
+        # Only what a rule reads, the day to come. Off Duty's own calendar reads weeks, for what is planned.
+        self.reads += end_date - start_date <= AHEAD + timedelta(hours=1)
         if self.fail:
             raise HomeAssistantError("the calendar's server does not answer")
         return [e for e in self.events if e.start_datetime_local < end_date and e.end_datetime_local > start_date]

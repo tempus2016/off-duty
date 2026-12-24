@@ -329,6 +329,9 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   dashboard, or an automation that wakes the printer before a print.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.
+- `calendar.off_duty`: the off duty hours and dates that are planned, of all devices, for Home
+  Assistant's calendar. Hours of the day, dates, the sun and events of a calendar are in it; a plug
+  is not, because nobody knows ahead when it goes off.
 - Triggers in the automation editor: *Went off duty*, *Came back on duty*, *Did not come back*,
   *Went missing* and *Was switched off*, for one device or for all of them, and the conditions
   *Is off duty* and *Is on duty*. No event names to type.
