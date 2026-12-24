@@ -778,8 +778,10 @@ class OffDutyPanel extends HTMLElement {
     if (this._tab === "log") this._loadLog();
     // Settings holds fields somebody may be typing in: only draw them once.
     const history = this._tab === "settings" && this._main.querySelector("#history");
-    if (history) history.outerHTML = this._history();
-    else this._render();
+    if (history) {
+      history.outerHTML = this._history();
+      this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
+    } else this._render();
   }
 
   async _loadLog() {
@@ -1928,18 +1930,25 @@ class OffDutyPanel extends HTMLElement {
     </form>`;
   }
 
-  /** The weekly summary: on or off, its day and time, and when the next one comes. */
+  /** The weekly summary: on or off, its day and time. */
   _weekly() {
-    const { summary = false, summary_day = "sun", summary_time = "18:00", summary_next, notify } = this._data;
+    const { summary_day = "sun", summary_time = "18:00" } = this._data;
     const long = new Intl.DateTimeFormat(this._locale(), { weekday: "long", timeZone: "UTC" });
     const days = WEEKDAYS.map((day, i) => `<option value="${day}" ${day === summary_day ? "selected" : ""}>${esc(long.format(Date.UTC(2024, 0, 1 + i)))}</option>`).join("");
-    // Sent by hand it goes to the saved places, so the row is about what is saved.
-    const next = !notify.length ? t("Nobody gets it yet. Choose a place under Where alerts go.") : summary_next ? t("The next one comes {when}. A week with nothing to tell sends none.", { when: this._when(summary_next) }) : "";
     return `<div class="set weekly"><div><label for="summary"><b>${t("Weekly summary")}</b></label><small>${t("To the same phones as the alerts.")}</small></div>
-        <span class="day"><input id="summary" name="summary" type="checkbox" ${summary ? "checked" : ""}>
+        <span class="day"><input id="summary" name="summary" type="checkbox" ${this._data.summary ? "checked" : ""}>
           <select class="field" name="summary_day" aria-label="${t("Day of the week")}">${days}</select>
           <input class="field" type="time" name="summary_time" required value="${esc(summary_time)}" aria-label="${t("Time of day")}"></span></div>
-      ${summary ? `<div class="set"><small role="status" id="summarised">${esc(next)}</small><button class="btn" type="button" data-do="send-summary">${t("Send now")}</button></div>` : ""}`;
+      ${this._weeklyNext()}`;
+  }
+
+  /** The part about the weekly summary that is not a setting: when the saved one comes next, and sending it now. */
+  _weeklyNext() {
+    const { summary, summary_next, notify } = this._data;
+    if (!summary) return `<div id="weeknext" hidden></div>`;
+    // Sent by hand it goes to the saved places, so the row is about what is saved.
+    const next = !notify.length ? t("Nobody gets it yet. Choose a place under Where alerts go.") : summary_next ? t("The next one comes {when}. A week with nothing to tell sends none.", { when: this._when(summary_next) }) : "";
+    return `<div class="set" id="weeknext"><small role="status" id="summarised">${esc(next)}</small><button class="btn" type="button" data-do="send-summary">${t("Send now")}</button></div>`;
   }
 
   /** The settings as they are filled in now. */
