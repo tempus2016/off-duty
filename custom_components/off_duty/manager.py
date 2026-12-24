@@ -2724,6 +2724,7 @@ class OffDutyManager:
             "causes": [self._cause_snapshot(group) for group in self.causes.values()],
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
+            "log_size": LOG_SIZE,
             "suggestions": self.scanner.snapshot(),
             "groups": [self._group_snapshot(group) for group in self.groups],
             "pause": {

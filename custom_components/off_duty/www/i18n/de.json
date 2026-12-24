@@ -148,7 +148,6 @@
   "Alerts when unavailable or off for {time}, and turns it on after an outage": "Alarm, wenn {time} nicht verfügbar oder aus, und schaltet es nach einem Ausfall ein",
   "Alerts when unavailable or off for {time}": "Alarm, wenn {time} nicht verfügbar oder aus",
   "What Off Duty did": "Was Off Duty getan hat",
-  "The last 200 lines are kept": "Die letzten 200 Zeilen bleiben erhalten",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Noch nichts. Jedes Mal, wenn ein Gerät außer Dienst geht oder zurückkommt, steht es hier mit dem Grund.",
   "When": "Wann",
   "Device": "Gerät",
@@ -974,5 +973,14 @@
   "Every rule": "Alle Regeln",
   "Room": "Raum",
   "Rule": "Regel",
-  "Show all devices": "Alle Geräte anzeigen"
+  "Show all devices": "Alle Geräte anzeigen",
+  "Every device": "Alle Geräte",
+  "Download the lines shown as a CSV file": "Die angezeigten Zeilen als CSV-Datei herunterladen",
+  "{shown} of {n} lines": {
+    "one": "{shown} von {n} Zeile",
+    "other": "{shown} von {n} Zeilen"
+  },
+  "Show all lines": "Alle Zeilen anzeigen",
+  "No problems for this device.": "Keine Probleme bei diesem Gerät.",
+  "The last {n} lines are kept": "Die letzten {n} Zeilen bleiben erhalten"
 }

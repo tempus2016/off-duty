@@ -160,7 +160,6 @@
   "Alerts when unavailable or off for {time}, and turns it on after an outage": "Оповещение, если недоступно или выключено {time}, и включение после сбоя",
   "Alerts when unavailable or off for {time}": "Оповещение, если недоступно или выключено {time}",
   "What Off Duty did": "Что сделал Off Duty",
-  "The last 200 lines are kept": "Хранятся последние 200 строк",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Пока ничего. Каждый раз, когда устройство уходит в покой или возвращается, здесь появляется запись с причиной.",
   "When": "Когда",
   "Device": "Устройство",
@@ -1081,5 +1080,16 @@
   "Every rule": "Все правила",
   "Room": "Комната",
   "Rule": "Правило",
-  "Show all devices": "Показать все устройства"
+  "Show all devices": "Показать все устройства",
+  "Every device": "Все устройства",
+  "Download the lines shown as a CSV file": "Скачать показанные строки как файл CSV",
+  "{shown} of {n} lines": {
+    "one": "{shown} из {n} строки",
+    "few": "{shown} из {n} строк",
+    "many": "{shown} из {n} строк",
+    "other": "{shown} из {n} строк"
+  },
+  "Show all lines": "Показать все строки",
+  "No problems for this device.": "У этого устройства проблем нет.",
+  "The last {n} lines are kept": "Хранятся последние {n} строк"
 }

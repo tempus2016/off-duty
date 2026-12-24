@@ -142,7 +142,6 @@
   "Alerts when unavailable or off for {time}, and turns it on after an outage": "不可用或关闭达 {time}时提醒，并在断电后重新打开",
   "Alerts when unavailable or off for {time}": "不可用或关闭达 {time}时提醒",
   "What Off Duty did": "Off Duty 做了什么",
-  "The last 200 lines are kept": "保留最近 200 条",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "还没有记录。每当设备开始休息或恢复时，都会连同原因列在这里。",
   "When": "时间",
   "Device": "设备",
@@ -922,5 +921,13 @@
   "Every rule": "所有规则",
   "Room": "房间",
   "Rule": "规则",
-  "Show all devices": "显示全部设备"
+  "Show all devices": "显示全部设备",
+  "Every device": "所有设备",
+  "Download the lines shown as a CSV file": "将显示的记录下载为 CSV 文件",
+  "{shown} of {n} lines": {
+    "other": "{n} 条记录中的 {shown} 条"
+  },
+  "Show all lines": "显示全部记录",
+  "No problems for this device.": "此设备没有问题。",
+  "The last {n} lines are kept": "保留最近 {n} 条"
 }

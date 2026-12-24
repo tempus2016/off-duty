@@ -142,7 +142,6 @@
   "Alerts when unavailable or off for {time}, and turns it on after an outage": "{time} kullanım dışı veya kapalı kalırsa uyarır ve kesintiden sonra açar",
   "Alerts when unavailable or off for {time}": "{time} kullanım dışı veya kapalı kalırsa uyarır",
   "What Off Duty did": "Off Duty neler yaptı",
-  "The last 200 lines are kept": "Son 200 satır saklanır",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Henüz bir şey yok. Bir cihaz dinlenmeye geçtiğinde veya geri geldiğinde nedeniyle birlikte burada listelenir.",
   "When": "Zaman",
   "Device": "Cihaz",
@@ -941,5 +940,14 @@
   "Every rule": "Tüm kurallar",
   "Room": "Oda",
   "Rule": "Kural",
-  "Show all devices": "Tüm cihazları göster"
+  "Show all devices": "Tüm cihazları göster",
+  "Every device": "Tüm cihazlar",
+  "Download the lines shown as a CSV file": "Gösterilen satırları CSV dosyası olarak indir",
+  "{shown} of {n} lines": {
+    "one": "{n} satırdan {shown}",
+    "other": "{n} satırdan {shown}"
+  },
+  "Show all lines": "Tüm satırları göster",
+  "No problems for this device.": "Bu cihazda sorun yok.",
+  "The last {n} lines are kept": "Son {n} satır saklanır"
 }
