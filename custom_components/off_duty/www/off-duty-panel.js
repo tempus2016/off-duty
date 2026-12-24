@@ -517,7 +517,8 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .stats b { display: block; font-size: 26px; font-weight: 400; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .stats b.bad { color: var(--bad); }
 .stats small { display: block; overflow-wrap: anywhere; }
 .whole { margin: 0; padding: 10px 16px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.counted summary { padding-inline: 16px; font-weight: 400; color: var(--muted); } .counted p { margin: 0; padding: 0 16px 12px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+/* As More options in the editor, but quieter: it explains, it sets nothing. */
+.counted { border-top: 1px solid var(--line); } .counted summary { display: flex; align-items: center; min-height: 44px; padding-inline: 16px; color: var(--muted); } .counted p { margin: 0; padding: 0 16px 12px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 /* A device: tap it to change its rule, and one button for what it needs now. */
 .row { display: flex; align-items: center; border-top: 1px solid var(--line); }
 .open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
@@ -1638,7 +1639,7 @@ class OffDutyPanel extends HTMLElement {
       t("Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher."),
     ];
     return `<div class="stats" role="group" aria-label="${t("Figures")}">${tiles.map(([n, text, kind = ""]) => `<div><b class="${kind}">${esc(formatNumber(Number(n) || 0))}</b><small>${esc(text)}</small></div>`).join("")}</div>${whole}
-      <details class="options counted" data-fold="figures" ${this._folds.figures ? "open" : ""}><summary>${t("How these are counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}</details>`;
+      <details class="counted" data-fold="figures" ${this._folds.figures ? "open" : ""}><summary>${t("How these are counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}</details>`;
   }
 
   /* A rule for a label or a room is called a group here, as in groups.py. Its key is "label:<id>" or "area:<id>". */
