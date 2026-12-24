@@ -418,7 +418,9 @@ async def test_a_device_of_mqtt_is_not_heard_without_a_last_seen_sensor(leak: Le
     assert last_heard(leak.hass, leak.dev, datetime.now(UTC)) is None
     # A rule like this cannot be saved. One that is there warns of nothing, and says why.
     await leak.wait(5 * HOUR)
-    assert not leak.state.quiet and leak.sent == [] and leak.issues == []
+    assert not leak.state.quiet and leak.sent == []
+    # Only the issue that says its rule cannot work.
+    assert leak.issues == [f"rule_{leak.dev}"]
     assert leak.shown["problem"] == "no_last_seen"
 
 
@@ -431,7 +433,7 @@ async def test_a_device_of_mqtt_with_a_last_seen_sensor(leak: Leak) -> None:
     # The sensor is disabled: nothing can be told any more, so nothing is said either way.
     er.async_get(leak.hass).async_update_entity("sensor.leak_last_seen", disabled_by=er.RegistryEntryDisabler.USER)
     await leak.wait(60)
-    assert not leak.state.quiet and leak.issues == [] and leak.sent == ["Leak has gone quiet"]
+    assert not leak.state.quiet and leak.issues == [f"rule_{leak.dev}"] and leak.sent == ["Leak has gone quiet"]
     assert leak.shown["problem"] == "no_last_seen"
     assert ("alert_ended", "Its Last seen sensor is gone") in leak.log
     # And back: it works again.
