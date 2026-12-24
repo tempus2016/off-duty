@@ -90,6 +90,9 @@ async def why(hass: HomeAssistant, conditions: list[dict[str, Any]], override: d
             values = {"start": condition.get(CONF_START, ""), "end": condition.get(CONF_END, "")}
             on_duty_hours = kind == RULE_TIMES and condition.get(CONF_ON_DUTY)
             texts.append(await message_text(hass, "why_outside" if on_duty_hours else _TEXTS[kind], **values))
+    if len(texts) > 2:
+        # A name is no place for a list: the first one, and how many more there are.
+        return await message_text(hass, "why_more", reason=texts[0], count=str(len(texts) - 1))
     return ", ".join(texts)
 
 

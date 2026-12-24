@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Ajouter ou modifier un appareil",
-        "description": "Choisissez l’appareil et quand il est éteint volontairement. Choisir un appareil déjà surveillé remplace sa règle.",
+        "description": "Choisissez l’appareil et quand il est éteint volontairement. Choisir un appareil déjà surveillé remplace sa règle. Une règle créée ici a une seule condition ; le panneau Off Duty peut en combiner jusqu’à 6.",
         "data": {
           "device": "Appareil",
           "rule": "Au repos quand"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "Cet appareil doit rester allumé : il n’est donc jamais au repos.",
       "follow_loop": "Cet appareil suit celui que vous ajoutez : les deux s’attendraient l’un l’autre.",
       "follow_none": "Il n’y a aucun autre appareil surveillé qu’il pourrait suivre. Ajoutez d’abord cet appareil.",
+      "several_conditions": "La règle de cet appareil a plusieurs conditions. Modifiez-la dans le panneau Off Duty : une règle créée ici n’en a qu’une.",
       "away_gone": "Cette personne n’est plus dans Home Assistant.",
       "away_untracked": "Home Assistant ne peut pas dire où est cette personne : elle n’a aucun traceur d’appareil.",
       "away_nobody": "Home Assistant ne peut dire où est personne : aucune personne n’a de traceur d’appareil.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} ne répond pas",
     "why_template": "son modèle est vrai",
     "why_by_hand": "réglé à la main",
-    "why_holiday": "en vacances"
+    "why_holiday": "en vacances",
+    "why_more": "{reason} et {count} de plus"
   }
 }

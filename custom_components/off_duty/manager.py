@@ -91,6 +91,7 @@ from .rules import (
     combine,
     conditions,
     follow_order,
+    holding,
     rule_says_off,
     to_float,
 )
@@ -205,11 +206,19 @@ class DeviceState:
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
         self.since = _parse(saved.get("since"))
+        # Each condition carries on from what the same condition last said, wherever it is in the rule now: a
+        # condition that was added, moved or taken away leaves the waits of the others as they were. The
+        # stored answers are in the order of the conditions of the stored rule.
+        before = list(zip(conditions(saved.get("rule") or {}), saved.get("checks") or [], strict=False))
+        for condition, check in zip(conditions(self.rule), self.checks, strict=True):
+            at = next((index for index, (old, _) in enumerate(before) if old == condition), None)
+            if at is None:
+                continue
+            old = before.pop(at)[1]
+            check.off = bool(old.get("off"))
+            check.reason = old.get("reason") or ""
+            check.track.below_since = _parse(old.get("below_since"))
         if saved.get("rule") == self.rule:
-            for check, old in zip(self.checks, saved.get("checks", []), strict=False):
-                check.off = bool(old.get("off"))
-                check.reason = old.get("reason") or ""
-                check.track.below_since = _parse(old.get("below_since"))
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
             self.not_back = bool(saved.get("not_back"))
@@ -839,7 +848,7 @@ class OffDutyManager:
             reasons = {
                 await why(
                     self.hass,
-                    [c for c, check in zip(conditions(s.rule), s.checks, strict=True) if check.off],
+                    holding(s.rule, [check.off for check in s.checks]),
                     self.overrides.get(s.device_id),
                 )
                 for s in self.devices.values()
@@ -990,10 +999,10 @@ class OffDutyManager:
         return sum(1 for s in self.devices.values() if s.missing or s.switched_off)
 
     def attributes(self, state: DeviceState) -> dict[str, Any]:
-        rule = state.rule.get(CONF_RULE)
         return {
             "device_id": state.device_id,
-            "rule": rule,
+            # Of a rule with several conditions: what the first one looks at.
+            "rule": next((condition.get(CONF_RULE) for condition in conditions(state.rule)), None),
             "reason": state.reason or None,
             "since": state.since.isoformat() if state.since else None,
             "unloaded": state.unloaded,

@@ -55,7 +55,7 @@ const FEW = 5;
 
 const TABS = { overview: N("Overview"), log: N("Log"), settings: N("Settings") };
 
-// What a rule can look at. The second condition offers the same.
+// What a rule can look at. Every condition of a rule offers the same.
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
 const CONDITIONS = {
   plug_off: N("Its plug is off"),
@@ -71,8 +71,42 @@ const CONDITIONS = {
   template: N("While a template is true"),
 };
 
+// A rule with more than two conditions, or with groups, is kept as { rule: "combined", join, conditions }. As in const.py.
+const MAX_CONDITIONS = 6;
+const MAX_GROUPS = 3;
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration"];
+
+/** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
+const shape = (rule) => {
+  const join = rule?.join === "and" ? "and" : "or";
+  if (!rule) return { join, items: [] };
+  if (rule.rule !== "combined") {
+    const first = Object.fromEntries(Object.entries(rule).filter(([key]) => !NOT_OF_A_CONDITION.includes(key)));
+    return { join, items: rule.second ? [first, rule.second] : [first] };
+  }
+  const items = (rule.conditions || []).map((item) => (item.conditions ? { join: item.join === "or" ? "or" : "and", conditions: [...item.conditions] } : item));
+  return { join, items: items.filter((item) => !item.conditions || item.conditions.length) };
+};
+
+/** Every condition of a rule, in the order they are written in. */
+const leaves = (rule) => shape(rule).items.flatMap((item) => item.conditions || [item]);
+
+/** The rule as it is saved: one or two conditions without a group as ever. As stored in rules.py. */
+const toRule = (join, items) => {
+  let list = items.filter((item) => !item.conditions || item.conditions.length).map((item) => (item.conditions?.length === 1 ? item.conditions[0] : item));
+  if (list.length === 1 && list[0].conditions) [join, list] = [list[0].join, list[0].conditions];
+  if (list.length <= 2 && !list.some((item) => item.conditions)) return { ...list[0], ...(list[1] ? { join, second: list[1] } : {}) };
+  return { rule: "combined", join, conditions: list };
+};
+
+/** One answer from several, each true, false or not known (null). As _joined in rules.py, which has no "not known". */
+const joined = (join, answers) => {
+  if (join === "and") return answers.includes(false) ? false : answers.includes(null) ? null : answers.length > 0;
+  return answers.includes(true) ? true : answers.includes(null) ? null : false;
+};
+
 /** The devices a rule follows, by device id. As in rules.py. */
-const followed = (rule) => [rule, rule?.second].filter((condition) => condition?.rule === "follows" && condition.device).map((condition) => condition.device);
+const followed = (rule) => leaves(rule).filter((condition) => condition?.rule === "follows" && condition.device).map((condition) => condition.device);
 
 // Why a rule that follows another device cannot work. The server says which.
 const BROKEN = {
@@ -163,7 +197,7 @@ const ACTIONS = {
 // What the log shows in red.
 const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed"]);
 
-// The reasons and notes Off Duty writes, which stay English in the log. Two can be joined with "and".
+// The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
@@ -179,6 +213,8 @@ const REASONS = [
   N("Nobody is home"),
   N("{host} does not answer"),
   N("Its template is true"),
+  // The last of the reasons of a rule with many conditions.
+  N("{count} more"),
   N("Set by hand"),
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
@@ -399,7 +435,24 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .seg label { position: relative; } .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .seg span { display: grid; place-items: center; min-height: 36px; height: 100%; padding: 4px 8px; border-radius: 20px; font-weight: 500; text-align: center; }
 .seg input:checked + span { background: color-mix(in srgb, var(--accent) 30%, var(--card-background-color)); } .seg input:focus-visible + span { outline: 2px solid var(--accent); }
-.second { margin: 8px 0; } .second > .btn { width: 100%; } .second fieldset { padding: 8px 0 4px; } .second .more { padding-bottom: 8px; }
+/* The conditions of a rule with more than one: a line each, a box with a dashed edge for a group. */
+.conds { display: grid; gap: 8px; margin: 8px 0; }
+.cond { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding-block: 4px; padding-inline: 12px 4px; border: 1px solid var(--line); border-radius: 12px; }
+.cond .what { display: flex; flex: 1 1 12em; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding-block: 4px; }
+.cond b { font-weight: 500; overflow-wrap: anywhere; }
+.chip { max-width: 100%; padding: 2px 10px; border-radius: 12px; background: var(--chip); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cond .end { margin-inline-start: auto; } .conds .menu { flex: none; margin: 0; color: var(--muted); --mdc-icon-size: 20px; }
+.grp { display: grid; gap: 8px; min-width: 0; padding: 8px; border: 1px dashed var(--muted); border-radius: 12px; }
+.grp > .end { flex-wrap: wrap; }
+.conds .seg, .between .seg { justify-self: start; width: max-content; max-width: 100%; margin: 0; } .conds .seg span, .between .seg span { min-width: 64px; }
+/* Above the one condition that is being changed: how it is joined to the others, and the way back to them. */
+.between { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .between .end { margin-inline-start: auto; }
+.sub .between { position: sticky; top: 0; z-index: 1; padding-bottom: 8px; background: var(--card-background-color); }
+.also { padding-inline-start: 16px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.adds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; } .adds small { flex: 1 1 100%; }
+.btn ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; }
+/* One condition is being changed: the rest of the editor waits. */
+.sub [data-main] { display: none; }
 .options { border-top: 1px solid var(--line); } .options summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
@@ -681,7 +734,7 @@ class OffDutyPanel extends HTMLElement {
   /** The events of the calendars that are chosen in the editor: the panel cannot read them itself. */
   async _readCalendars(id) {
     const dialog = this._dialog;
-    const wanted = ["", "second_"].map((prefix) => dialog.querySelector(`[name=${prefix}calendar_entity]`)?.value).filter((entity) => entity && !(entity in this._calendars));
+    const wanted = this._leavesNow().filter((condition) => condition.rule === "calendar").map((condition) => condition.entity).filter((entity) => entity && !(entity in this._calendars));
     if (!wanted.length) return;
     // Null while they are read, and when they cannot be read.
     for (const entity of wanted) this._calendars[entity] = null;
@@ -729,10 +782,24 @@ class OffDutyPanel extends HTMLElement {
       const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
       return times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
     }
-    const first = this._condition(rule, mine);
-    const second = rule.second && this._condition(rule.second, mine);
-    const when = !second ? first : rule.join === "or" ? t("{first} or {second}", { first, second }) : t("{first} and {second}", { first, second });
-    return t("Off duty {when}", { when });
+    const { join, items } = shape(rule);
+    const say = (condition) => this._condition(condition, mine);
+    const chain = (said, text) => said.reduce((first, second) => t(text, { first, second }));
+    const plain = { and: N("{first} and {second}"), or: N("{first} or {second}") };
+    if (!items.some((item) => item.conditions)) {
+      // "A or B", and with more: "A, B or C".
+      const said = items.map(say);
+      const when = said.length < 3 ? chain(said, plain[join]) : t(plain[join], { first: chain(said.slice(0, -1), N("{first}, {second}")), second: said.at(-1) });
+      return t("Off duty {when}", { when });
+    }
+    // With groups: a comma where one item ends, so "A, or B and C" is A, or both B and C. A group of "or" in
+    // a rule of "and" would still read two ways, so it starts with "either".
+    const said = items.map((item) => {
+      if (!item.conditions) return say(item);
+      const inside = chain(item.conditions.map(say), plain[item.join]);
+      return item.join === "or" && join === "and" && item.conditions.length > 1 ? t("either {conditions}", { conditions: inside }) : inside;
+    });
+    return t("Off duty {when}", { when: chain(said, join === "and" ? N("{first}, and {second}") : N("{first}, or {second}")) });
   }
 
   /** A rule that is only the hours the device is in use: said as "On duty …", not as "Off duty outside …". */
@@ -792,12 +859,21 @@ class OffDutyPanel extends HTMLElement {
 
   /** A reason from the log in the user's language, with names for entity ids and dates as people write them. */
   _reason(text) {
-    // Two reasons first: a state can be any text, so "is {state}" would take the second one with it.
+    const found = this._reasons(text);
+    if (!found) return text.replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id));
+    return found.map(([written, shown], index) => (!index || this._startsWithName(written) ? shown : lower(shown))).reduce((first, second) => t("{first} and {second}", { first, second }));
+  }
+
+  /** The reasons in a text, one or several joined with "and", each as written and as shown. Nothing when it is not what Off Duty writes. */
+  _reasons(text) {
+    // Several reasons first: a state can be any text, so "is {state}" would take the next one with it.
     for (let at = text.indexOf(" and "); at > 0; at = text.indexOf(" and ", at + 1)) {
-      const [first, second] = [this._knownReason(text.slice(0, at)), this._knownReason(text.slice(at + 5))];
-      if (first && second) return t("{first} and {second}", { first, second: this._startsWithName(text.slice(at + 5)) ? second : lower(second) });
+      const first = this._knownReason(text.slice(0, at));
+      const rest = first && this._reasons(text.slice(at + 5));
+      if (rest) return [[text.slice(0, at), first], ...rest];
     }
-    return this._knownReason(text) || text.replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id));
+    const known = this._knownReason(text);
+    return known ? [[text, known]] : null;
   }
 
   /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
@@ -1494,11 +1570,10 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _fillLists() {
-    const second = !this._dialog.querySelector("[data-box]").hidden && this._dialog.querySelector("[name=second_rule]").value;
     const kind = this._kind();
-    const shown = [`[name=${kind}_entity]`, `[name=second_${second}_entity]`];
+    const shown = [`[name=${kind}_entity]`];
     if (kind === "must_stay_on") shown.push("[name=stay_entity]");
-    if (kind === "entity" || second === "entity") shown.push("#all-entities");
+    if (kind === "entity") shown.push("#all-entities");
     for (const selector of shown) {
       const options = this._lists.get(selector);
       if (!options) continue;
@@ -1532,7 +1607,7 @@ class OffDutyPanel extends HTMLElement {
   /** Ask the server whether the hosts in the editor answer, once somebody has stopped typing. */
   _readPings(id) {
     const dialog = this._dialog;
-    const wanted = ["", "second_"].map((prefix) => dialog.querySelector(`[name=${prefix}host]`)?.value.trim().toLowerCase()).filter((host) => host && !hostProblem(host) && !(host in this._pings));
+    const wanted = this._leavesNow().filter((condition) => condition.rule === "no_answer").map((condition) => condition.host).filter((host) => host && !hostProblem(host) && !(host in this._pings));
     clearTimeout(this._pingTimer);
     if (!wanted.length) return;
     this._pingTimer = setTimeout(async () => {
@@ -1552,9 +1627,8 @@ class OffDutyPanel extends HTMLElement {
   _templateTexts() {
     const dialog = this._dialog;
     if (!dialog.querySelector(".say[data-id]") || !this._templates) return [];
-    const kind = this._kind();
-    const second = !["manual", "must_stay_on"].includes(kind) && !dialog.querySelector("[data-box]").hidden && dialog.querySelector("[name=second_rule]").value === "template";
-    return [kind === "template" && "template", second && "second_template"].filter(Boolean).map((name) => dialog.querySelector(`[name=${name}]`).value.trim()).filter((text) => text && text.length <= TEMPLATE_LENGTH);
+    if (this._kind() === "must_stay_on") return [];
+    return this._leavesNow().filter((condition) => condition.rule === "template").map((condition) => condition.template).filter((text) => text && text.length <= TEMPLATE_LENGTH);
   }
 
   /** Ask the server what the templates in the editor give, once somebody has stopped typing. */
@@ -1613,7 +1687,7 @@ class OffDutyPanel extends HTMLElement {
     return [now, ...listens].filter(Boolean).join(" ");
   }
 
-  /** The fields each kind of condition needs. The second condition has its own set, with a prefix. */
+  /** The fields each kind of condition needs. */
   _conditionFields(id, rule, prefix) {
     const is = (name) => rule.rule === name;
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
@@ -1680,37 +1754,291 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}sun_below" min="-30" max="60" step="any" value="${rule.below ?? -6}" aria-label="${t("Height of the sun in degrees")}"> °</span></span>`;
   }
 
-  /** Show only the fields of the second condition that was chosen. */
-  _bindSecond() {
-    const kind = this._dialog.querySelector("[name=second_rule]");
-    const show = () => {
-      for (const fields of this._dialog.querySelectorAll("[data-second]")) fields.hidden = fields.dataset.second !== kind.value;
-    };
-    kind.addEventListener("change", show);
-    show();
-  }
-
-  _showSecond(on) {
-    this._edited = true;
-    this._dialog.querySelector("[data-box]").hidden = !on;
-    const add = this._dialog.querySelector("[data-do=add-second]");
-    add.hidden = on;
-    const kind = this._dialog.querySelector("[name=second_rule]");
-    if (on && kind.value === this._kind()) {
-      kind.value = kind.value === "dates" ? "plug_off" : "dates";
-      kind.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    this._fillLists();
-    (on ? kind : add).focus();
-    this._say();
+  /** The condition that is chosen in the form, or nothing while the editor shows the list of conditions. */
+  _formKind() {
+    const rule = this._dialog.querySelector("[name=rule]:checked")?.value;
+    return rule === "hand" ? this._dialog.querySelector("[name=how]").value : rule || "";
   }
 
   /** The rule that is chosen in the editor. */
   _kind() {
-    const chosen = (name) => this._dialog.querySelector(`[name=${name}]:checked`).value;
-    if (chosen("mode") === "on") return "must_stay_on";
-    const rule = chosen("rule");
-    return rule === "hand" ? this._dialog.querySelector("[name=how]").value : rule;
+    return this._dialog.querySelector("[name=mode]:checked").value === "on" ? "must_stay_on" : this._formKind();
+  }
+
+  /* The conditions of the rule in the editor are in `_items`, each a condition or a group { join, conditions }, and
+   * `_join` is how they are joined. The form shows one of them at a time: the one at `_at`, which is [item] or
+   * [group, condition], or nothing while the list is shown. A rule of one condition is only that form. */
+
+  _total() {
+    return this._items.reduce((count, item) => count + (item.conditions?.length ?? 1), 0);
+  }
+
+  _single() {
+    return this._items.length === 1 && !this._items[0].conditions;
+  }
+
+  /** The list a place is in, and where in it. */
+  _place([item, member]) {
+    return member === undefined ? [this._items, item] : [this._items[item].conditions, member];
+  }
+
+  /** The items with what the form says now for the one it shows. Throws when that one is not filled in. */
+  _itemsNow() {
+    const items = this._items.map((item) => (item.conditions ? { ...item, conditions: [...item.conditions] } : item));
+    if (this._at) {
+      const [list, index] = this._at.length === 1 ? [items, this._at[0]] : [items[this._at[0]].conditions, this._at[1]];
+      list[index] = this._readCondition(this._formKind(), "");
+    }
+    return items;
+  }
+
+  /** The conditions in the editor as they are now. While the form is not filled in, as they were. */
+  _leavesNow() {
+    let items = this._items;
+    try {
+      items = this._itemsNow();
+    } catch {
+      // A field is empty or wrong: the sentence on top says which.
+    }
+    return items.flatMap((item) => item.conditions || [item]);
+  }
+
+  /** A condition as a line in the list: what it looks at, and its own choice in a few words. */
+  _line(c) {
+    const name = (id) => (id ? this._entityName(id) : "");
+    switch (c.rule) {
+      case "plug_power":
+        return [t(CONDITIONS.plug_power), `${formatNumber(c.watts)} ${t("W for")} ${formatNumber(c.minutes)} ${t("min")} · ${name(c.entity)}`];
+      case "times":
+        return [c.on_duty ? t("On duty between") : t(CONDITIONS.times), [t("{start} to {end}", { start: this._clock(c.start), end: this._clock(c.end) }), this._weekdays(c.days)].filter(Boolean).join(" · ")];
+      case "dates":
+        return [t(CONDITIONS.dates), t("{start} to {end}", { start: this._monthDay(c.start), end: this._monthDay(c.end) })];
+      case "sun_down":
+        return [t(CONDITIONS.sun_down), c.below !== undefined || c.start_offset || c.end_offset ? this._condition(c) : ""];
+      case "entity":
+        return [t(CONDITIONS.entity), `${name(c.entity)}: ${c.state}`];
+      case "follows":
+        return [t(CONDITIONS.follows), this._watchedName(c.device)];
+      case "away":
+        return [t(CONDITIONS.away), c.person ? name(c.person) : t("Everybody")];
+      case "calendar":
+        return [t(CONDITIONS.calendar), c.word ? `${name(c.entity)} · “${c.word}”` : name(c.entity)];
+      case "no_answer":
+        return [t(CONDITIONS.no_answer), c.host];
+      case "template":
+        return [t(CONDITIONS.template), c.template.trim().split("\n")[0]];
+      case "switch":
+        return [t("With a switch for automations"), ""];
+      case "manual":
+        return [t("By hand, in this panel"), ""];
+      default:
+        return [t(CONDITIONS[c.rule] || c.rule), name(c.entity)];
+    }
+  }
+
+  /** The choice of conditions with their fields, for the one condition the form shows. */
+  _formHtml(id) {
+    const [list, index] = this._place(this._at);
+    const rule = list[index];
+    const known = this._data.devices.find((d) => d.id === id);
+    const total = this._total();
+    const chosen = rule.rule === "manual" || rule.rule === "switch" ? "hand" : rule.rule;
+    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${chosen === value ? "checked" : ""}>
+      <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
+    const option = (value, label, more = "") => `<option value="${value}" ${value === rule.rule ? "selected" : ""} ${more}>${label}</option>`;
+    const fields = this._conditionFields(id, rule, "");
+    // By hand is a rule of its own. With a switch it can have one more condition, as ever, and it is never in a group.
+    const byHand = this._at.length === 1 && !this._at[0] && total <= 2 && !this._items.some((item) => item.conditions);
+    const place = { n: this._items.slice(0, this._at[0]).reduce((count, item) => count + (item.conditions?.length ?? 1), 0) + (this._at[1] ?? 0) + 1, count: total };
+    return `<legend>${total > 1 ? t("Condition {n} of {count}", place) : t("Off duty when")}</legend>
+      ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
+      ${byHand ? opt("hand", t("I decide, by hand or with an automation"), `<select class="field wide" name="how" aria-label="${t("How")}">${option("manual", t("By hand, in this panel"), total > 1 ? "disabled" : "")}${option("switch", t("With a switch for automations"))}</select>
+        <span class="more" data-how="manual">${this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`)}</span>
+        <span data-how="switch">${t("Off Duty creates a switch for your automations to turn on and off.")}</span>`) : ""}`;
+  }
+
+  /** The conditions as a list, with how they are joined between them. A group is a box of its own. */
+  _listHtml() {
+    const total = this._total();
+    const hand = ["manual", "switch"].includes(this._items[0].rule);
+    const room = !hand && total < MAX_CONDITIONS;
+    const seg = (name, value, label) => `<div class="seg" role="radiogroup" aria-label="${label}">${[["and", t("And")], ["or", t("Or")]].map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
+    // One choice for the whole list: it is made between the first two, and repeated in words after that.
+    const between = (index, name, value, label) => (!index ? "" : index === 1 ? seg(name, value, label) : `<div class="also">${value === "and" ? t("And") : t("Or")}</div>`);
+    const icon = (what, at, label, shape) => `<button class="menu" type="button" data-do="${what}" data-at="${at}" aria-label="${esc(label)}" title="${esc(label)}"><ha-icon aria-hidden="true" icon="mdi:${shape}"></ha-icon></button>`;
+    const row = (c, at, first) => {
+      const [title, value] = this._line(c);
+      const name = value ? `${title} (${value})` : title;
+      return `<div class="cond"><span class="what"><b>${esc(title)}</b>${value ? `<span class="chip">${esc(value)}</span>` : ""}</span>
+        <span class="end">${first || hand ? "" : icon("up-condition", at, t("Move up: {name}", { name }), "arrow-up")}${total > 1 ? icon("drop-condition", at, t("Remove: {name}", { name }), "close") : ""}<button class="btn" type="button" data-do="change-condition" data-at="${at}" aria-label="${esc(t("Change: {name}", { name }))}">${t("Change")}</button></span></div>`;
+    };
+    const group = (g, i) => `<div class="grp" role="group" aria-label="${t("Group")}">
+        ${g.conditions.map((c, j) => between(j, `gjoin${i}`, g.join, t("How the conditions of the group are joined")) + row(c, `${i}.${j}`, !j)).join("")}
+        <div class="end">${i ? icon("up-condition", i, t("Move the group up"), "arrow-up") : ""}${room ? `<button class="btn" type="button" data-do="add-condition" data-at="${i}"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a condition")}</button>` : ""}
+          ${g.conditions.length === 1 ? `<button class="btn" type="button" data-do="ungroup" data-at="${i}">${t("Ungroup")}</button>` : ""}<button class="btn danger" type="button" data-do="drop-group" data-at="${i}">${t("Remove group")}</button></div></div>`;
+    return this._items.map((item, i) => between(i, "join", this._join, t("How the conditions are joined")) + (item.conditions ? group(item, i) : row(item, String(i), !i))).join("");
+  }
+
+  /** Show the form for one condition, or the list of all of them. `focus` says where the keyboard goes on. */
+  _show(focus) {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const sub = Boolean(this._at) && !this._single();
+    find("form").classList.toggle("sub", sub);
+    find("[data-view=form]").hidden = !this._at;
+    find("[data-view=list]").hidden = Boolean(this._at);
+    // Only one of the two is there: both have a choice between And and Or with the same name.
+    find("[data-form]").innerHTML = this._at ? this._formHtml(this._editing) : "";
+    find("[data-view=list]").innerHTML = this._at ? "" : this._listHtml();
+    let between = "";
+    if (sub) {
+      const [list] = this._place(this._at);
+      const [name, value, label] = this._at.length === 1 ? ["join", this._join, t("How the conditions are joined")] : [`gjoin${this._at[0]}`, this._items[this._at[0]].join, t("How the conditions of the group are joined")];
+      if (list.length > 1) between = `<div class="seg" role="radiogroup" aria-label="${label}">${[["and", t("And")], ["or", t("Or")]].map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
+    }
+    find("[data-between]").innerHTML = between;
+    find("[data-sub]").hidden = !sub;
+    if (this._at) {
+      if (find("[name=until]")) this._bindUntil();
+      this._bindEntity("");
+    }
+    this._refresh();
+    if (sub) find(".body").scrollTop = 0;
+    if (focus === "[name=rule]:checked") this._showChosen();
+    if (focus) (find(focus) || find("[data-do=add-condition]") || find("#title")).focus();
+  }
+
+  /** Keep the chosen condition and its fields in view. */
+  _showChosen() {
+    this._dialog.querySelector("[name=rule]:checked")?.closest(".opt").scrollIntoView({ block: "nearest" });
+  }
+
+  /** What the editor shows follows what is chosen in it. Runs on every change. */
+  _refresh() {
+    const id = this._editing;
+    const find = (selector) => this._dialog.querySelector(selector);
+    const kind = this._kind();
+    for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
+    for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
+    for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
+    if (this._at) {
+      const height = find("[name=sun_height]").checked;
+      for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=sun_${name}]`).disabled = height;
+      find("[name=sun_below]").disabled = !height;
+      find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
+    }
+    this._readCalendars(id);
+    this._readPings(id);
+    this._readTemplates(id);
+    // As high as its text. One that is not shown has no height to measure.
+    for (const el of this._dialog.querySelectorAll("textarea.code")) {
+      if (!el.offsetParent) continue;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + 2}px`;
+    }
+    for (const el of this._dialog.querySelectorAll("[data-away]")) {
+      const minutes = Number(find(`[name=${el.dataset.away}]`).value) || 0;
+      el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
+    }
+    // By hand has no other condition; with a switch there can be one more, as ever. Otherwise up to the limits.
+    const first = this._at?.length === 1 && !this._at[0] ? this._formKind() : this._items[0].rule;
+    const hand = first === "manual" || first === "switch";
+    const total = this._total();
+    const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
+    const groups = this._items.filter((item) => item.conditions).length;
+    find("[data-adds] [data-do=add-condition]").hidden = !more;
+    find("[data-adds] [data-do=add-group]").hidden = hand || !more || groups >= MAX_GROUPS;
+    find("[data-limit]").hidden = hand || (more && groups < MAX_GROUPS);
+    this._fillLists();
+    find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
+    this._say();
+  }
+
+  /** Put what the form says into the list. Throws when it is not filled in. */
+  _keep() {
+    this._items = this._itemsNow();
+  }
+
+  /** Add a condition, to the rule or to a group, and show the form for it. */
+  _addCondition(group) {
+    this._keep();
+    // Not one the rule has already: the other one of the two that need nothing chosen to be valid.
+    const fresh = this._leavesNow().some((c) => c.rule === "dates") ? { rule: "plug_off" } : { rule: "dates", start: "11-01", end: "03-31" };
+    if (group === "new") {
+      // A group joined like the rule around it would change nothing.
+      if (this._single()) this._join = "or";
+      this._items.push({ join: this._join === "and" ? "or" : "and", conditions: [fresh] });
+      this._at = [this._items.length - 1, 0];
+    } else if (group === undefined) {
+      this._items.push(fresh);
+      this._at = [this._items.length - 1];
+    } else {
+      this._items[group].conditions.push(fresh);
+      this._at = [group, this._items[group].conditions.length - 1];
+    }
+    this._fresh = true;
+    this._edited = true;
+    this._show("[name=rule]:checked");
+  }
+
+  /** Take a condition away: the one of a line in the list, or the one the form shows. */
+  _dropCondition(at) {
+    const [list, index] = this._place(at);
+    list.splice(index, 1);
+    this._items = this._items.filter((item) => !item.conditions || item.conditions.length);
+    this._edited = true;
+    this._toList();
+  }
+
+  /** Back to the list, or to the form when one condition is all there is. */
+  _toList(focus = "[data-do=change-condition]") {
+    this._fresh = false;
+    this._at = this._single() ? [0] : null;
+    // With one condition left, the keyboard is where it was before the other one was added.
+    this._show(this._at ? "[data-adds] [data-do=add-condition]" : focus);
+  }
+
+  /** What a button in the list of conditions does. `at` is the place its line is at. */
+  _conditionClick(what, at) {
+    const change = (place) => `[data-do=change-condition][data-at="${place.join(".")}"]`;
+    switch (what) {
+      case "add-condition":
+        this._addCondition(at?.[0]);
+        return;
+      case "add-group":
+        this._addCondition("new");
+        return;
+      case "change-condition":
+        this._at = at;
+        this._show("[name=rule]:checked");
+        return;
+      case "done-condition": {
+        const shown = this._at;
+        this._keep();
+        this._toList(change(shown));
+        return;
+      }
+      case "drop-condition":
+        this._dropCondition(at || this._at);
+        return;
+      case "up-condition": {
+        const [list, index] = this._place(at);
+        list.splice(index - 1, 0, ...list.splice(index, 1));
+        this._edited = true;
+        const now = [...at.slice(0, -1), index - 1];
+        this._show(index > 1 ? `[data-do=up-condition][data-at="${now.join(".")}"]` : at.length === 1 && list[0].conditions ? `[data-do=add-condition][data-at="0"], [data-do=drop-group][data-at="0"]` : change(now));
+        return;
+      }
+      case "ungroup":
+        this._items.splice(at[0], 1, ...this._items[at[0]].conditions);
+        this._edited = true;
+        this._toList(change(at));
+        return;
+      case "drop-group":
+        this._items.splice(at[0], 1);
+        this._edited = true;
+        this._toList();
+        return;
+    }
   }
 
   /** The sentence on top of the editor: what the rule does, and what it would do right now. */
@@ -1742,15 +2070,25 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _rightNow(rule, id) {
-    if (rule.rule === "template" && !rule.second) return this._templateNow(rule.template);
-    const answers = [rule, rule.second].filter(Boolean).map((condition) => this._holds(condition, id));
-    const all = answers.map((answer) => answer.off);
-    const off = rule.join === "and" ? (all.includes(false) ? false : all.includes(null) ? null : true) : all.includes(true) ? true : all.includes(null) ? null : false;
-    const { wait } = answers.find((answer) => answer.wait) || {};
-    const waiting = off && (rule.join === "and" ? wait : answers.every((answer) => !answer.off || answer.wait));
+    const { join, items } = shape(rule);
+    if (items.length === 1 && items[0].rule === "template") return this._templateNow(items[0].template);
+    const facts = [];
+    const holds = (condition) => {
+      const answer = this._holds(condition, id);
+      if (answer.fact) facts.push(`${answer.fact}.`);
+      return answer;
+    };
+    // As combine in rules.py: a group is the "and" or the "or" of its conditions, and the rule that of its items.
+    // A wait only counts when nothing else makes it true at once.
+    const together = (how, answers) => {
+      const off = joined(how, answers.map((answer) => answer.off));
+      const waits = off && (how === "and" ? answers.some((answer) => answer.wait) : answers.every((answer) => !answer.off || answer.wait));
+      return { off, wait: waits && answers.find((answer) => answer.wait).wait };
+    };
+    const { off, wait } = together(join, items.map((item) => (item.conditions ? together(item.join, item.conditions.map(holds)) : holds(item))));
     const hours = this._onDutyHours(rule) && t("Off duty the rest: {hours} of the 168 hours in a week.", { hours: formatNumber(this._hoursOff(rule)) });
-    const result = waiting ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
-    return [hours, ...answers.map((answer) => answer.fact && `${answer.fact}.`), result].filter(Boolean).join(" ");
+    const result = wait ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
+    return [hours, ...new Set(facts), result].filter(Boolean).join(" ");
   }
 
   /** Whether a condition is true now, as rules.py works it out, or null when that is not known. */
@@ -1899,9 +2237,8 @@ class OffDutyPanel extends HTMLElement {
     let info;
     try {
       const saved = this._data.devices.find((d) => d.id === id)?.rule;
-      const calendars = [saved, saved?.second].filter((condition) => condition?.rule === "calendar").map((condition) => condition.entity);
-      const hosts = [saved, saved?.second].filter((condition) => condition?.rule === "no_answer").map((condition) => condition.host);
-      const templates = [saved, saved?.second].filter((condition) => condition?.rule === "template").map((condition) => condition.template);
+      const of = (kind, key) => leaves(saved).filter((condition) => condition.rule === kind).map((condition) => condition[key]);
+      const [calendars, hosts, templates] = [of("calendar", "entity"), of("no_answer", "host"), of("template", "template")];
       // Without the key when there is none: a server from before the calendar rule refuses it.
       info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}), ...(templates.length ? { templates: [...new Set(templates)] } : {}) });
     } catch (err) {
@@ -1928,98 +2265,61 @@ class OffDutyPanel extends HTMLElement {
         : t("{integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.", info);
     const others = info.others.slice(0, 6).join(", ") + (info.others.length > 6 ? ", …" : "");
     const must = rule.rule === "must_stay_on";
-    const hand = rule.rule === "manual" || rule.rule === "switch";
-    const chosen = must ? "plug_off" : hand ? "hand" : rule.rule;
-    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${chosen === value ? "checked" : ""}>
-      <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     const seg = (name, label, items, value) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
-    const option = (value, label, now) => `<option value="${value}" ${value === now ? "selected" : ""}>${label}</option>`;
     this._lists = new Map([["#all-entities", () => this._allEntities(id)]]);
-    const fields = this._conditionFields(id, rule, "");
-    const second = rule.second || { rule: "dates", start: "11-01", end: "03-31" };
-    const secondFields = this._conditionFields(id, second, "second_");
+    this._editing = id;
+    this._items = must ? [{ rule: "plug_off" }] : shape(rule).items;
+    // A condition that is added is joined with And until somebody chooses.
+    this._join = rule.join === "or" ? "or" : "and";
+    this._at = this._single() ? [0] : null;
+    this._fresh = false;
+    const plus = `<ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon>`;
     const where = [this._area(id), info.integration].filter(Boolean).join(" · ");
 
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${esc(name)}<small>${esc(where)}</small></h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
       <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}
-        ${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}
+        <div data-main>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
-          <fieldset><legend>${t("Off duty when")}</legend>
-            ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
-            <datalist id="all-entities"></datalist>
-            ${opt("hand", t("I decide, by hand or with an automation"), `<select class="field wide" name="how" aria-label="${t("How")}">${option("manual", t("By hand, in this panel"), rule.rule)}${option("switch", t("With a switch for automations"), rule.rule)}</select>
-              <span class="more" data-how="manual">${this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`)}</span>
-              <span data-how="switch">${t("Off Duty creates a switch for your automations to turn on and off.")}</span>`)}
-          </fieldset>
-          <div class="second"><button class="btn soft" type="button" data-do="add-second" ${rule.second ? "hidden" : ""}>${t("Add a second condition")}</button>
-            <fieldset data-box ${rule.second ? "" : "hidden"}><legend>${t("Second condition")}</legend>
-              ${seg("join", t("Second condition"), [["and", t("And")], ["or", t("Or")]], rule.join || "and")}
-              <div class="more"><select class="field wide" name="second_rule" aria-label="${t("What the second condition looks at")}">${Object.entries(CONDITIONS).map(([value, label]) => option(value, t(label), second.rule)).join("")}</select></div>
-              ${Object.keys(CONDITIONS).map((name) => (secondFields[name] ? `<div class="more" data-second="${name}">${secondFields[name]}</div>` : "")).join("")}
-              <button class="btn danger" type="button" data-do="drop-second">${t("Remove")}</button></fieldset></div>
+          <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
+            <fieldset data-form></fieldset></div>
+          <datalist id="all-entities"></datalist>
+          <div class="conds" data-view="list"></div>
+          <div class="adds" data-main data-adds><button class="btn soft" type="button" data-do="add-condition">${plus} ${t("Add a condition")}</button><button class="btn soft" type="button" data-do="add-group">${plus} ${t("Add a group")}</button>
+            <small data-limit>${t("A rule can have {conditions} conditions and {groups} groups at most.", { conditions: MAX_CONDITIONS, groups: MAX_GROUPS })}</small></div>
         </div>
-        ${info.others.length || rule.whole_integration ? `<label class="set" data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
+        ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
-        <details class="options" ${rule.boot_delay === undefined ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           <p>${esc(about)}</p></details>
-        <details class="options" data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
           <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
           <div class="holiday others"></div></details>
       </div>
       <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
         <span class="gap"></span><button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`, "full");
-    this._bindUntil();
-    this._bindEntity("");
-    this._bindEntity("second_");
-    this._bindSecond();
     this._bindOthers(id);
-    const find = (selector) => this._dialog.querySelector(selector);
-    const update = () => {
-      const kind = this._kind();
-      for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
-      for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
-      for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
-      for (const prefix of ["", "second_"]) {
-        const height = find(`[name=${prefix}sun_height]`).checked;
-        for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=${prefix}sun_${name}]`).disabled = height;
-        find(`[name=${prefix}sun_below]`).disabled = !height;
-        find(`[name=${prefix}calendar_word]`).disabled = !find(`[name=${prefix}calendar_only]`).checked;
-      }
-      this._readCalendars(id);
-      this._readPings(id);
-      this._readTemplates(id);
-      // As high as its text. One that is not shown has no height to measure.
-      for (const el of this._dialog.querySelectorAll("textarea.code")) {
-        if (!el.offsetParent) continue;
-        el.style.height = "auto";
-        el.style.height = `${el.scrollHeight + 2}px`;
-      }
-      for (const el of this._dialog.querySelectorAll("[data-away]")) {
-        const minutes = Number(find(`[name=${el.dataset.away}]`).value) || 0;
-        el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
-      }
-      find(".second").hidden = kind === "manual";
-      this._fillLists();
-      find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
-      this._say();
-    };
-    // Keep the chosen rule and its fields in view.
-    const showChosen = () => find("[name=rule]:checked").closest(".opt").scrollIntoView({ block: "nearest" });
-    const form = find("form");
-    form.addEventListener("input", update);
+    const form = this._dialog.querySelector("form");
+    form.addEventListener("input", () => this._refresh());
     form.addEventListener("change", (ev) => {
-      update();
-      if (ev.target.name === "rule") showChosen();
+      const between = /^(join|gjoin(\d+))$/.exec(ev.target.name || "");
+      if (between) {
+        if (between[2]) this._items[between[2]].join = ev.target.value;
+        else this._join = ev.target.value;
+        // The other places in the list that say it.
+        if (!this._at) this._show(`[name=${between[1]}]:checked`);
+      }
+      this._refresh();
+      if (ev.target.name === "rule") this._showChosen();
     });
-    update();
-    find(".body").scrollTop = 0;
-    if (!must) showChosen();
+    this._show();
+    this._dialog.querySelector(".body").scrollTop = 0;
+    if (!must) this._showChosen();
   }
 
   _readNumber(name, label) {
@@ -2105,20 +2405,17 @@ class OffDutyPanel extends HTMLElement {
   _readRule() {
     const field = (name) => this._dialog.querySelector(`[name=${name}]`);
     const kind = this._kind();
-    const rule = this._readCondition(kind, "");
+    // One or two conditions without a group go as ever: the first one is the rule, the other its "second".
+    const rule = kind === "must_stay_on" ? { rule: kind } : toRule(this._join, this._itemsNow());
     if (kind === "must_stay_on" && field("stay_entity").value) {
       rule.entity = field("stay_entity").value;
       if (field("turn_on").value) rule.turn_on = field("turn_on").value;
-    }
-    if (kind !== "manual" && kind !== "must_stay_on" && !this._dialog.querySelector("[data-box]").hidden) {
-      rule.join = this._dialog.querySelector("[name=join]:checked").value;
-      rule.second = this._readCondition(field("second_rule").value, "second_");
     }
     if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     const message = { rule };
     if (kind !== "must_stay_on" && this._also.size) message.also = [...this._also];
-    if (kind === "manual" && field("until").value) message.set = this._readUntil();
+    if (rule.rule === "manual" && field("until").value) message.set = this._readUntil();
     return message;
   }
 
@@ -2236,9 +2533,21 @@ class OffDutyPanel extends HTMLElement {
           }
         });
         return;
-      case "add-second":
-      case "drop-second":
-        this._showSecond(el.dataset.do === "add-second");
+      case "add-condition":
+      case "add-group":
+      case "change-condition":
+      case "done-condition":
+      case "drop-condition":
+      case "up-condition":
+      case "ungroup":
+      case "drop-group":
+        try {
+          this._dialog.querySelector(".error")?.remove();
+          this._conditionClick(el.dataset.do, el.dataset.at?.split(".").map(Number));
+        } catch (err) {
+          // The condition in the form is not filled in: it has to be, before another one is shown.
+          this._fail(err);
+        }
         return;
       case "ask-remove":
         this._confirmRemove(id, el.dataset.name);

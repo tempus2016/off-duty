@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Apparaat toevoegen of wijzigen",
-        "description": "Kies het apparaat en wanneer het bewust uit is. Kies je een apparaat dat al wordt bewaakt, dan wordt de regel vervangen.",
+        "description": "Kies het apparaat en wanneer het bewust uit is. Kies je een apparaat dat al wordt bewaakt, dan wordt de regel vervangen. Een regel die je hier maakt heeft één voorwaarde; in het Off Duty-paneel kun je er tot 6 combineren.",
         "data": {
           "device": "Apparaat",
           "rule": "In rust als"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "Dit apparaat moet aan blijven en is dus nooit in rust.",
       "follow_loop": "Dit apparaat volgt het apparaat dat je nu toevoegt. De twee zouden dan op elkaar wachten.",
       "follow_none": "Er is geen ander bewaakt apparaat dat het kan volgen. Voeg dat apparaat eerst toe.",
+      "several_conditions": "De regel van dit apparaat heeft meerdere voorwaarden. Wijzig hem in het Off Duty-paneel: een regel die je hier maakt heeft er maar één.",
       "away_gone": "Deze persoon staat niet meer in Home Assistant.",
       "away_untracked": "Home Assistant kan niet zien waar deze persoon is: de persoon heeft geen apparaattracker.",
       "away_nobody": "Home Assistant kan van niemand zien waar die is: geen enkele persoon heeft een apparaattracker.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} antwoordt niet",
     "why_template": "het sjabloon is waar",
     "why_by_hand": "handmatig ingesteld",
-    "why_holiday": "op vakantie"
+    "why_holiday": "op vakantie",
+    "why_more": "{reason} en nog {count}"
   }
 }

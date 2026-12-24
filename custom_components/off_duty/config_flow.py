@@ -75,7 +75,7 @@ from .const import (
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, parse_clock, parse_month_day
+from .rules import UNSEEN, conditions, parse_clock, parse_month_day
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
@@ -139,9 +139,14 @@ class OffDutyOptionsFlow(OptionsFlow):
         if user_input is not None:
             self._device_id = user_input[CONF_DEVICE]
             self._rule = user_input[CONF_RULE]
-            if self._rule != RULE_FOLLOWS or self._can_follow():
+            old = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id)
+            if old and len(conditions(old)) > 1:
+                # A rule made here has one condition: replacing this one would throw the others away.
+                errors[CONF_DEVICE] = "several_conditions"
+            elif self._rule != RULE_FOLLOWS or self._can_follow():
                 return await self.async_step_rule()
-            errors[CONF_RULE] = "follow_none"
+            else:
+                errors[CONF_RULE] = "follow_none"
         schema = vol.Schema(
             {
                 vol.Required(CONF_DEVICE): selector.DeviceSelector(),

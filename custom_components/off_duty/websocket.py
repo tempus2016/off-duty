@@ -26,6 +26,7 @@ from .const import (
     CALENDAR_GONE,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CONDITIONS,
     CONF_DAYS,
     CONF_DEVICES,
     CONF_END,
@@ -63,6 +64,7 @@ from .const import (
     JOIN_AND,
     JOIN_OR,
     MAX_AWAY_MINUTES,
+    MAX_CONDITIONS,
     MAX_HOST_LENGTH,
     MAX_NO_ANSWER_MINUTES,
     MAX_SUN_BELOW,
@@ -73,6 +75,7 @@ from .const import (
     PERSON_DOMAIN,
     RULE_AWAY,
     RULE_CALENDAR,
+    RULE_COMBINED,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -101,7 +104,7 @@ from .const import (
 from .devices import device_name, refused_away, refused_calendar, refused_entity, refused_follow
 from .manager import OffDutyManager
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day
+from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
 from .templates import async_check, preview, refused_template
 
 
@@ -222,12 +225,23 @@ _CONDITIONS: dict[str, dict] = {
     # A template of Home Assistant, as text. What it may read is checked when the rule is saved.
     RULE_TEMPLATE: {vol.Required(CONF_TEMPLATE): _TEMPLATE},
 }
-_SECOND = {
-    vol.Inclusive(CONF_JOIN, "second"): vol.In([JOIN_OR, JOIN_AND]),
-    vol.Inclusive(CONF_SECOND, "second"): vol.Any(
-        *(vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items())
-    ),
+_JOIN = vol.In([JOIN_OR, JOIN_AND])
+_CONDITION = vol.Any(*(vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items()))
+_SECOND = {vol.Inclusive(CONF_JOIN, "second"): _JOIN, vol.Inclusive(CONF_SECOND, "second"): _CONDITION}
+# More than two conditions, or groups: a list of conditions and groups. A group has no group in it.
+_GROUP = vol.Schema(
+    {vol.Required(CONF_JOIN): _JOIN, vol.Required(CONF_CONDITIONS): vol.All([_CONDITION], vol.Length(min=1))}
+)
+_COMBINED = {
+    vol.Required(CONF_JOIN): _JOIN,
+    vol.Required(CONF_CONDITIONS): vol.All([vol.Any(_GROUP, _CONDITION)], vol.Length(min=1)),
 }
+
+
+def _not_too_much(rule: dict[str, Any]) -> dict[str, Any]:
+    if problem := too_much(rule):
+        raise vol.Invalid(problem)
+    return rule
 
 
 _NOTIFY = vol.All([cv.entity_domain("notify")], vol.Unique())
@@ -244,6 +258,7 @@ RULE_SCHEMA = vol.All(
     vol.Any(
         *(_rule_schema(kind, {**fields, **_SECOND, **_WHOLE}) for kind, fields in _CONDITIONS.items()),
         _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE}),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE}),
         _rule_schema(RULE_MANUAL, _WHOLE),
         _rule_schema(
             RULE_MUST_STAY_ON,
@@ -254,6 +269,9 @@ RULE_SCHEMA = vol.All(
         ),
     ),
     _one_way_for_the_sun,
+    _not_too_much,
+    # One or two conditions without a group are kept as ever, however they were sent.
+    stored,
 )
 
 
@@ -329,11 +347,13 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
         vol.Required("type"): "off_duty/device",
         vol.Required(ATTR_DEVICE_ID): str,
         # The calendars the editor shows the next event of.
-        vol.Optional("calendars", default=[]): vol.All([cv.entity_domain(CALENDAR_DOMAIN)], vol.Length(max=4)),
+        vol.Optional("calendars", default=[]): vol.All(
+            [cv.entity_domain(CALENDAR_DOMAIN)], vol.Length(max=MAX_CONDITIONS)
+        ),
         # The hosts the editor shows whether they answer.
-        vol.Optional("hosts", default=[]): vol.All([_HOST], vol.Length(max=2)),
+        vol.Optional("hosts", default=[]): vol.All([_HOST], vol.Length(max=MAX_CONDITIONS)),
         # The templates the editor shows the answer of, while somebody types them.
-        vol.Optional("templates", default=[]): vol.All([_TEMPLATE], vol.Length(max=2)),
+        vol.Optional("templates", default=[]): vol.All([_TEMPLATE], vol.Length(max=MAX_CONDITIONS)),
     }
 )
 @websocket_api.async_response

@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Dodaj lub zmień urządzenie",
-        "description": "Wybierz urządzenie i kiedy jest celowo wyłączone. Wybranie urządzenia, które jest już obserwowane, zastępuje jego regułę.",
+        "description": "Wybierz urządzenie i kiedy jest celowo wyłączone. Wybranie urządzenia, które jest już obserwowane, zastępuje jego regułę. Reguła utworzona tutaj ma jeden warunek; w panelu Off Duty można połączyć do 6.",
         "data": {
           "device": "Urządzenie",
           "rule": "W spoczynku, gdy"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "To urządzenie musi pozostać włączone, więc nigdy nie jest w spoczynku.",
       "follow_loop": "To urządzenie podąża za tym, które właśnie dodajesz, więc oba czekałyby na siebie nawzajem.",
       "follow_none": "Nie ma innego obserwowanego urządzenia, za którym mogłoby podążać. Najpierw dodaj tamto urządzenie.",
+      "several_conditions": "Reguła tego urządzenia ma kilka warunków. Zmień ją w panelu Off Duty: reguła utworzona tutaj ma tylko jeden.",
       "away_gone": "Tej osoby nie ma już w Home Assistant.",
       "away_untracked": "Home Assistant nie może stwierdzić, gdzie jest ta osoba: nie ma ona żadnego lokalizatora urządzenia.",
       "away_nobody": "Home Assistant nie może stwierdzić, gdzie ktokolwiek jest: żadna osoba nie ma lokalizatora urządzenia.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} nie odpowiada",
     "why_template": "jego szablon jest prawdziwy",
     "why_by_hand": "ustawione ręcznie",
-    "why_holiday": "na urlopie"
+    "why_holiday": "na urlopie",
+    "why_more": "{reason} i jeszcze {count}"
   }
 }

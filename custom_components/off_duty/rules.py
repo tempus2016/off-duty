@@ -8,6 +8,8 @@ from datetime import date, datetime, time, timedelta
 
 from .const import (
     CONF_BELOW,
+    CONF_BOOT_DELAY,
+    CONF_CONDITIONS,
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_FOLLOWED,
@@ -16,8 +18,10 @@ from .const import (
     CONF_MINUTES,
     CONF_ON_DUTY,
     CONF_PERSON,
+    CONF_RULE,
     CONF_SECOND,
     CONF_START_OFFSET,
+    CONF_WHOLE,
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_MINUTES,
@@ -26,8 +30,12 @@ from .const import (
     FOLLOW_MUST_STAY_ON,
     FOLLOW_SELF,
     JOIN_AND,
+    JOIN_OR,
+    MAX_CONDITIONS,
+    MAX_GROUPS,
     RULE_AWAY,
     RULE_CALENDAR,
+    RULE_COMBINED,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -232,23 +240,142 @@ def event_now(events: list[CalendarEvent], now: datetime, word: str | None = Non
     return max(going_on, key=lambda event: event.end, default=None)
 
 
-def conditions(rule: dict) -> list[dict]:
-    """The rule's own condition, and the second one when it has one."""
+# What a rule says about its device, not about when it is off duty.
+_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE)
+_NOT_OF_A_CONDITION = (CONF_JOIN, CONF_SECOND, CONF_CONDITIONS, *_OF_THE_RULE)
+
+# How many reasons a combined rule gives by name. Of more, the first two and how many more there are.
+MAX_REASONS = 3
+
+# How its conditions are joined, and the conditions. One condition alone is a group of one.
+type Group = tuple[str, list[dict]]
+
+
+def parts(rule: dict) -> tuple[str, list[Group]]:
+    """The rule as how its groups are joined, and the groups: the one shape every rule is evaluated in.
+
+    A rule is kept in one of two shapes. With one or two conditions and no group, the rule is its first
+    condition and has the other one under "second", as Off Duty has always kept it. With more, its "rule"
+    is "combined" and its conditions and groups are under "conditions". Nothing else may tell the two apart.
+    """
+    if rule.get(CONF_RULE) == RULE_COMBINED:
+        groups: list[Group] = []
+        for item in rule.get(CONF_CONDITIONS) or []:
+            if CONF_CONDITIONS in item:
+                if members := list(item[CONF_CONDITIONS] or []):
+                    groups.append((JOIN_OR if item.get(CONF_JOIN) == JOIN_OR else JOIN_AND, members))
+            else:
+                groups.append((JOIN_AND, [item]))
+        return _join_of(rule), groups
+    first = {key: value for key, value in rule.items() if key not in _NOT_OF_A_CONDITION}
     second = rule.get(CONF_SECOND)
-    return [rule, second] if second else [rule]
+    return _join_of(rule), [(JOIN_AND, [first]), (JOIN_AND, [second])] if second else [(JOIN_AND, [first])]
+
+
+def _join_of(rule: dict) -> str:
+    return JOIN_AND if rule.get(CONF_JOIN) == JOIN_AND else JOIN_OR
+
+
+def conditions(rule: dict) -> list[dict]:
+    """Every condition of the rule, in the order they are written in. Each one has only its own settings."""
+    return [condition for _, members in parts(rule)[1] for condition in members]
+
+
+def stored(rule: dict) -> dict:
+    """The rule in the shape it is kept in: one or two conditions without a group exactly as ever.
+
+    Only a rule that needs more is kept as a combined one, so nothing changes for a rule from before, and
+    an older Off Duty reads it after a downgrade as it always did. A group of one is that one condition,
+    and one group alone is the whole rule.
+    """
+    if rule.get(CONF_RULE) != RULE_COMBINED:
+        return rule
+    join, groups = parts(rule)
+    if len(groups) == 1:
+        join, groups = groups[0][0], [(JOIN_AND, [member]) for member in groups[0][1]]
+    own = {key: rule[key] for key in _OF_THE_RULE if key in rule}
+    if len(groups) <= 2 and all(len(members) == 1 for _, members in groups):
+        more = {CONF_JOIN: join, CONF_SECOND: groups[1][1][0]} if len(groups) == 2 else {}
+        return {**(groups[0][1][0] if groups else {}), **more, **own}
+    items = [
+        members[0] if len(members) == 1 else {CONF_JOIN: group_join, CONF_CONDITIONS: members}
+        for group_join, members in groups
+    ]
+    return {CONF_RULE: RULE_COMBINED, CONF_JOIN: join, CONF_CONDITIONS: items, **own}
+
+
+def too_much(rule: dict) -> str | None:
+    """Why the rule has more than a rule may have, or None."""
+    groups = parts(rule)[1]
+    if sum(len(members) for _, members in groups) > MAX_CONDITIONS:
+        return f"a rule has {MAX_CONDITIONS} conditions at most"
+    if sum(1 for _, members in groups if len(members) > 1) > MAX_GROUPS:
+        return f"a rule has {MAX_GROUPS} groups at most"
+    return None
+
+
+def _named(condition: dict) -> bool:
+    """A reason that starts with the name of a device or a person keeps its capital."""
+    kind = condition.get(CONF_RULE)
+    return kind == RULE_FOLLOWS or (kind == RULE_AWAY and bool(condition.get(CONF_PERSON)))
+
+
+def _joined(join: str, answers: list[tuple[bool, list]]) -> tuple[bool, list]:
+    """One answer from several. Joined by "and", the reasons of all of them; by "or", of the first that holds."""
+    if join == JOIN_AND:
+        if answers and all(off for off, _ in answers):
+            return True, [reason for _, reasons in answers for reason in reasons]
+        return False, []
+    return next((answer for answer in answers if answer[0]), (False, []))
 
 
 def combine(rule: dict, answers: list[tuple[bool, str]]) -> tuple[bool, str]:
-    """One answer from the answers of the rule's conditions."""
-    if len(answers) > 1 and rule.get(CONF_JOIN) == JOIN_AND:
-        if not all(off for off, _ in answers):
-            return False, ""
-        first, second = (reason for _, reason in answers)
-        # A reason that starts with the name of a device keeps its capital.
-        last = rule[CONF_SECOND]
-        named = last.get("rule") == RULE_FOLLOWS or (last.get("rule") == RULE_AWAY and bool(last.get(CONF_PERSON)))
-        return True, f"{first} and {second if named else second[:1].lower() + second[1:]}"
-    return next((answer for answer in answers if answer[0]), (False, ""))
+    """One answer from the answers of the rule's conditions, which come in the order of `conditions`.
+
+    A group is the "and" or the "or" of its conditions, and the rule that of its groups. The reason names
+    the conditions that made it true: joined by "and" all of them, joined by "or" the first one that holds.
+    """
+    join, groups = parts(rule)
+    said: list[tuple[bool, list]] = []
+    at = 0
+    for group_join, members in groups:
+        mine = answers[at : at + len(members)]
+        at += len(members)
+        said.append(
+            _joined(
+                group_join,
+                [(off, [(condition, reason)]) for condition, (off, reason) in zip(members, mine, strict=True)],
+            )
+        )
+    off, reasons = _joined(join, said)
+    if not off:
+        return False, ""
+    # A reason that starts with the name of a device keeps its capital.
+    texts = [
+        reason if not index or _named(condition) else reason[:1].lower() + reason[1:]
+        for index, (condition, reason) in enumerate(reasons)
+    ]
+    if len(texts) > MAX_REASONS:
+        texts = [*texts[: MAX_REASONS - 1], f"{len(texts) - MAX_REASONS + 1} more"]
+    return True, " and ".join(texts)
+
+
+def holding(rule: dict, offs: list[bool]) -> list[dict]:
+    """The conditions that hold and count towards the rule being true, for the answers in the order of `conditions`.
+
+    A condition that holds in a group that does not, says nothing about why the device is off duty.
+    """
+    join, groups = parts(rule)
+    found: list[list[dict]] = []
+    at = 0
+    for group_join, members in groups:
+        mine = offs[at : at + len(members)]
+        at += len(members)
+        if all(mine) if group_join == JOIN_AND else any(mine):
+            found.append([condition for condition, off in zip(members, mine, strict=True) if off])
+    if join == JOIN_AND and len(found) < len(groups):
+        return []
+    return [condition for group in found for condition in group]
 
 
 def followed(rule: dict) -> list[str]:

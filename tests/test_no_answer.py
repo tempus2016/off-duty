@@ -592,7 +592,7 @@ async def test_the_editor_is_told_whether_a_host_answers(
     net.pinged.clear()
     answer = await _call(client, "device", device_id=state.device_id, hosts=["8.8.8.8", "example.com"])
     assert answer["result"]["pings"] == {} and net.pinged == [] and net.looked_up[-1] == "nobody.local"
-    assert not (await _call(client, "device", device_id=state.device_id, hosts=[IP, "a", "b"]))["success"]
+    assert not (await _call(client, "device", device_id=state.device_id, hosts=[IP, *"abcdef"]))["success"]
     assert (await _call(client, "device", device_id=state.device_id))["result"]["pings"] == {}
 
 

@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Adicionar ou alterar um dispositivo",
-        "description": "Escolha o dispositivo e quando ele fica desligado de propósito. Escolher um dispositivo que já é monitorado substitui a regra dele.",
+        "description": "Escolha o dispositivo e quando ele fica desligado de propósito. Escolher um dispositivo que já é monitorado substitui a regra dele. Uma regra criada aqui tem uma condição; o painel do Off Duty pode combinar até 6.",
         "data": {
           "device": "Dispositivo",
           "rule": "Em repouso quando"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "Este dispositivo deve ficar ligado, então nunca está em repouso.",
       "follow_loop": "Este dispositivo segue o que você está adicionando, então os dois esperariam um pelo outro.",
       "follow_none": "Não há outro dispositivo monitorado que ele possa seguir. Adicione esse dispositivo primeiro.",
+      "several_conditions": "A regra deste dispositivo tem várias condições. Altere-a no painel do Off Duty: uma regra criada aqui tem apenas uma.",
       "away_gone": "Esta pessoa não está mais no Home Assistant.",
       "away_untracked": "O Home Assistant não consegue saber onde esta pessoa está: ela não tem nenhum rastreador de dispositivo.",
       "away_nobody": "O Home Assistant não consegue saber onde ninguém está: nenhuma pessoa tem um rastreador de dispositivo.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} não responde",
     "why_template": "o modelo é verdadeiro",
     "why_by_hand": "definido manualmente",
-    "why_holiday": "de férias"
+    "why_holiday": "de férias",
+    "why_more": "{reason} e mais {count}"
   }
 }

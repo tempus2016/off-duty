@@ -228,8 +228,6 @@
   "Off Duty creates a switch for your automations to turn on and off.": "Off Duty, otomasyonlarınızın açıp kapatabileceği bir anahtar oluşturur.",
   "as it is now": "şu anki gibi",
   "not now": "şimdi değil",
-  "Second condition": "Ek koşul",
-  "What the second condition looks at": "Ek koşulun baktığı şey",
   "Leave empty for the default, {seconds} s": "Varsayılan için boş bırakın, {seconds} sn",
   "{name} must be between {min} and {max}.": "{name}: {min} ile {max} arasında bir değer girin.",
   "Choose the plug that powers this device.": "Bu cihaza güç veren prizi seçin.",
@@ -276,7 +274,6 @@
   "{n} waking up": {
     "other": "{n} uyanıyor"
   },
-  "Add a second condition": "Ek koşul ekle",
   "And": "Ve",
   "Or": "Veya",
   "By hand, in this panel": "Elle, bu panelden",
@@ -491,5 +488,25 @@
   "while its template is true": "şablonu doğruyken",
   "while your template is true": "şablonunuz doğruyken",
   "{entity} has no state to go by now": "{entity} şu anda kullanılabilir bir durumda değil",
-  "{entity} has no state to go by now, so the last answer stands.": "{entity} şu anda kullanılabilir bir durumda değil, bu yüzden son yanıt geçerli."
+  "{entity} has no state to go by now, so the last answer stands.": "{entity} şu anda kullanılabilir bir durumda değil, bu yüzden son yanıt geçerli.",
+  "A rule can have {conditions} conditions and {groups} groups at most.": "Bir kuralda en fazla {conditions} koşul ve {groups} grup olabilir.",
+  "Add a condition": "Koşul ekle",
+  "Add a group": "Grup ekle",
+  "Change: {name}": "Değiştir: {name}",
+  "Condition {n} of {count}": "Koşul {n} / {count}",
+  "Done": "Tamam",
+  "Everybody": "Herkes",
+  "Group": "Grup",
+  "How the conditions are joined": "Koşulların nasıl bağlandığı",
+  "How the conditions of the group are joined": "Gruptaki koşulların nasıl bağlandığı",
+  "Move the group up": "Grubu yukarı taşı",
+  "Move up: {name}": "Yukarı taşı: {name}",
+  "Remove group": "Grubu kaldır",
+  "Remove: {name}": "Kaldır: {name}",
+  "Ungroup": "Grubu çöz",
+  "either {conditions}": "({conditions})",
+  "{count} more": "{count} tane daha",
+  "{first}, and {second}": "{first}, ve {second}",
+  "{first}, or {second}": "{first}, veya {second}",
+  "{first}, {second}": "{first}, {second}"
 }

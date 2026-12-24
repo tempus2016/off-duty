@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Gerät hinzufügen oder ändern",
-        "description": "Wähle das Gerät und wann es absichtlich aus ist. Wählst du ein Gerät, das schon überwacht wird, wird seine Regel ersetzt.",
+        "description": "Wähle das Gerät und wann es absichtlich aus ist. Wählst du ein Gerät, das schon überwacht wird, wird seine Regel ersetzt. Eine hier erstellte Regel hat eine Bedingung; im Off-Duty-Panel lassen sich bis zu 6 verbinden.",
         "data": {
           "device": "Gerät",
           "rule": "Außer Dienst, wenn"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "Dieses Gerät muss anbleiben und ist deshalb nie außer Dienst.",
       "follow_loop": "Dieses Gerät folgt dem Gerät, das du gerade hinzufügst. Die beiden würden aufeinander warten.",
       "follow_none": "Es gibt kein anderes überwachtes Gerät, dem es folgen könnte. Füge dieses Gerät zuerst hinzu.",
+      "several_conditions": "Die Regel dieses Geräts hat mehrere Bedingungen. Ändere sie im Off-Duty-Panel: Eine hier erstellte Regel hat nur eine.",
       "away_gone": "Diese Person gibt es in Home Assistant nicht mehr.",
       "away_untracked": "Home Assistant kann nicht sagen, wo diese Person ist: Sie hat keinen Geräte-Tracker.",
       "away_nobody": "Home Assistant kann von niemandem sagen, wo er ist: Keine Person hat einen Geräte-Tracker.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} antwortet nicht",
     "why_template": "sein Template ist wahr",
     "why_by_hand": "manuell gesetzt",
-    "why_holiday": "im Urlaub"
+    "why_holiday": "im Urlaub",
+    "why_more": "{reason} und {count} weitere"
   }
 }
