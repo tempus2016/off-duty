@@ -133,7 +133,7 @@ from .devices import (
     siblings,
 )
 from .groups import Source, members, name_of, rule_of, target
-from .health import battery, battery_low, last_heard
+from .health import battery, battery_low, last_heard, quiet_problem
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
@@ -1292,23 +1292,32 @@ class OffDutyManager:
         hours = state.rule.get(CONF_QUIET_HOURS)
         if hours is None or not self._started:
             return False
+        # Its "Last seen" sensor was removed or disabled since the rule was saved: nothing can be told.
+        problem = quiet_problem(self.hass, state.device_id) or ""
+        changed = problem != state.problem
+        state.problem = problem
+        if problem:
+            if state.quiet:
+                self._end_quiet(state, back=False)
+                self.log_action(state, "alert_ended", "Its Last seen sensor is gone")
+                return True
+            return changed
         if state.missing or state.switched_off or state.off_since:
             if state.quiet:
                 self._end_quiet(state, back=False)
                 self.log_action(state, "alert_ended", "Another alert says more")
                 return True
-            return False
+            return changed
         if all_unavailable(entity_states):
-            return False
+            return changed
         heard = last_heard(self.hass, state.device_id, now)
         if heard is None:
             # Nothing to go by: the last answer stands.
-            return False
+            return changed
         if state.quiet and self._settled_at and heard <= self._settled_at:
             # Home Assistant has just started and wrote every state again: that is not the device speaking.
-            return False
+            return changed
         state.last_heard = heard
-        changed = False
         if state.quiet_from and heard >= state.quiet_from:
             state.quiet_from = None
             changed = True
@@ -2467,6 +2476,8 @@ class OffDutyManager:
             # and when it last sent something (None: that cannot be told).
             "battery": self._battery_now(device_id),
             "last_heard": _iso(last_heard(self.hass, device_id, dt_util.utcnow())),
+            # Why that cannot be told for this device, as a key, or None.
+            "quiet_problem": quiet_problem(self.hass, device_id),
             # Every automation, for "also switch off": the ones that use this device come first in the editor.
             "automations": automation_choices(self.hass, device_id),
             # The panel cannot work these out: it shows when a sun rule with offsets starts and ends.

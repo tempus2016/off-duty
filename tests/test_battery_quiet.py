@@ -14,7 +14,7 @@ from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import async_capture_events
 
 from custom_components.off_duty.const import DOMAIN, EVENT_BATTERY_LOW, EVENT_MISSING, EVENT_QUIET
-from custom_components.off_duty.health import Battery, battery, battery_low, last_heard
+from custom_components.off_duty.health import Battery, battery, battery_low, last_heard, quiet_problem
 
 from .conftest import FAKE, add_fake_entry, add_off_duty, device_id, install_fake
 
@@ -32,9 +32,11 @@ class Leak:
         self.sent: list[str] = []
         self.messages: list[str] = []
         self.tags: list[str] = []
+        self.domain = FAKE
 
-    async def install(self) -> None:
-        install_fake(self.hass)
+    async def install(self, domain: str = FAKE) -> None:
+        self.domain = domain
+        install_fake(self.hass, domain)
 
         async def notify(call: ServiceCall) -> None:
             self.sent.append(call.data["title"])
@@ -42,8 +44,8 @@ class Leak:
             self.tags.append(call.data["data"]["tag"])
 
         self.hass.services.async_register("notify", "mobile_app_pixel", notify)
-        self.entry = await add_fake_entry(self.hass, ["leak"])
-        self.dev = device_id(self.hass, "leak")
+        self.entry = await add_fake_entry(self.hass, ["leak"], domain)
+        self.dev = device_id(self.hass, "leak", domain)
 
     def add(self, entity_id: str, state: str | None, device_class: str = "battery", **more: Any) -> None:
         """One more entity of the device, as its integration would make it."""
@@ -51,7 +53,7 @@ class Leak:
         unit = more.pop("unit_of_measurement", "%" if domain == "sensor" and device_class == "battery" else None)
         er.async_get(self.hass).async_get_or_create(
             domain,
-            more.pop("platform", FAKE),
+            more.pop("platform", self.domain),
             name,
             suggested_object_id=name,
             config_entry=more.pop("config_entry", self.entry),
@@ -394,6 +396,81 @@ async def test_what_counts_as_heard(leak: Leak) -> None:
     assert last_heard(leak.hass, "no such device", datetime.now(UTC)) is None
 
 
+# ---------------------------------------------------------------------- MQTT, which only passes on changes
+
+
+async def _zigbee(leak: Leak, seen: datetime | None, **rule: Any) -> None:
+    """A device of MQTT, as every Zigbee2MQTT device is. With a moment: it has a "Last seen" sensor."""
+    await leak.install("mqtt")
+    leak.add(BATTERY, "80")
+    if seen is not None:
+        leak.add("sensor.leak_last_seen", seen.isoformat(), "timestamp")
+    leak.od = await add_off_duty(
+        leak.hass, {leak.dev: {"rule": "must_stay_on", **rule}}, notify=["notify.mobile_app_pixel"]
+    )
+    await leak.wait()
+
+
+async def test_a_device_of_mqtt_is_not_heard_without_a_last_seen_sensor(leak: Leak) -> None:
+    """Home Assistant writes the state of an MQTT sensor only when it changed: the same value again is silence."""
+    await _zigbee(leak, None, quiet_hours=1)
+    assert quiet_problem(leak.hass, leak.dev) == "no_last_seen"
+    assert last_heard(leak.hass, leak.dev, datetime.now(UTC)) is None
+    # A rule like this cannot be saved. One that is there warns of nothing, and says why.
+    await leak.wait(5 * HOUR)
+    assert not leak.state.quiet and leak.sent == [] and leak.issues == []
+    assert leak.shown["problem"] == "no_last_seen"
+
+
+async def test_a_device_of_mqtt_with_a_last_seen_sensor(leak: Leak) -> None:
+    await _zigbee(leak, datetime.now(UTC).replace(microsecond=0), quiet_hours=2)
+    assert quiet_problem(leak.hass, leak.dev) is None
+    assert leak.shown["problem"] == ""
+    await leak.wait(2 * HOUR)
+    assert leak.state.quiet and leak.sent == ["Leak has gone quiet"]
+    # The sensor is disabled: nothing can be told any more, so nothing is said either way.
+    er.async_get(leak.hass).async_update_entity("sensor.leak_last_seen", disabled_by=er.RegistryEntryDisabler.USER)
+    await leak.wait(60)
+    assert not leak.state.quiet and leak.issues == [] and leak.sent == ["Leak has gone quiet"]
+    assert leak.shown["problem"] == "no_last_seen"
+    assert ("alert_ended", "Its Last seen sensor is gone") in leak.log
+    # And back: it works again.
+    er.async_get(leak.hass).async_update_entity("sensor.leak_last_seen", disabled_by=None)
+    await leak.wait(60)
+    assert leak.shown["problem"] == "" and leak.state.quiet
+
+
+async def test_a_last_seen_sensor_that_says_nothing_keeps_the_last_answer(leak: Leak) -> None:
+    await _zigbee(leak, datetime.now(UTC).replace(microsecond=0), quiet_hours=2)
+    await leak.set("sensor.leak_last_seen", "unknown", 3 * HOUR)
+    assert not leak.state.quiet and leak.sent == []
+
+
+async def test_quiet_is_refused_for_a_device_of_mqtt_without_a_last_seen_sensor(
+    leak: Leak, hass_ws_client: Any
+) -> None:
+    await leak.install("mqtt")
+    od = await add_off_duty(leak.hass, {})
+    client = await hass_ws_client(leak.hass)
+    rule = {"rule": "must_stay_on", "quiet_hours": 6}
+    said = await _call(client, "rule/set", device_id=leak.dev, rule=rule)
+    assert not said["success"] and said["error"]["code"] == "no_last_seen"
+    assert od.options["devices"] == {}
+    assert (await _call(client, "device", device_id=leak.dev))["result"]["quiet_problem"] == "no_last_seen"
+    # The options do not ask for it either.
+    options = leak.hass.config_entries.options
+    result = await options.async_init(od.entry_id)
+    result = await options.async_configure(result["flow_id"], {"next_step_id": "add_device"})
+    result = await options.async_configure(result["flow_id"], {"device": leak.dev, "rule": "must_stay_on"})
+    assert "quiet_hours" not in {str(key) for key in result["data_schema"].schema}
+    # With the sensor it can be saved.
+    seen = datetime.now(UTC).replace(microsecond=0) - timedelta(minutes=3)
+    leak.add("sensor.leak_last_seen", seen.isoformat(), "timestamp")
+    info = (await _call(client, "device", device_id=leak.dev))["result"]
+    assert info["quiet_problem"] is None and info["last_heard"] == seen.isoformat()
+    assert (await _call(client, "rule/set", device_id=leak.dev, rule=rule))["success"]
+
+
 async def test_an_unavailable_device_is_the_other_alerts_business(leak: Leak) -> None:
     await leak.start(battery=None, quiet_hours=1)
     quiet = async_capture_events(leak.hass, EVENT_QUIET)
@@ -682,7 +759,7 @@ async def test_the_editor_is_told_what_the_device_says_now(leak: Leak, hass_ws_c
     await add_off_duty(leak.hass, {})
     client = await hass_ws_client(leak.hass)
     info = (await _call(client, "device", device_id=leak.dev))["result"]
-    assert info["battery"] is None
+    assert info["battery"] is None and info["quiet_problem"] is None
     assert info["last_heard"] == leak.hass.states.get(LEAK).last_reported.isoformat()
     leak.add(BATTERY, "82")
     info = (await _call(client, "device", device_id=leak.dev))["result"]

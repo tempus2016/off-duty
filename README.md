@@ -148,6 +148,18 @@ watching starts fresh: the device gets the usual 5 minutes, and a plug that is s
 on if its rule says so. Work without an end is not forgotten: after 24 hours, and every day after
 that, Off Duty reminds you with a Repairs issue and a notification.
 
+### Low battery and gone quiet
+
+A leak sensor with an empty battery often still shows as available, so it never goes missing. Tick
+**Alert when its battery is low** (under 15 %, or your own number) and **Alert when it goes quiet**
+(nothing received for 6 hours, or your own number) in the editor of a must-stay-on device. Both are
+warnings: the device is listed under *Needs attention* in orange, with a Repairs issue and one
+notification, and `binary_sensor.off_duty_<device>_missing` stays off. The battery warning ends 5 %
+above the limit, so a battery around the limit is told once. A Zigbee2MQTT device needs its *Last
+seen* sensor for the second one, because Home Assistant only hears an MQTT sensor when its value
+changes. After a restart of Home Assistant the hours start again, so that warning can come late,
+never early.
+
 ### Uptime
 
 Each must-stay-on device has its uptime on its row: the percentage of the last 30 days it was
@@ -242,7 +254,8 @@ off in the panel's settings.
   `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
   card's visibility condition to hide tiles while the device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device, and
-  `binary_sensor.off_duty_<device>`, which is on while somebody is working on it.
+  `binary_sensor.off_duty_<device>`, which is on while somebody is working on it. The first has the
+  attributes `battery_low`, `battery`, `quiet` and `last_heard` for the two warnings.
 - `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
   it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
   `since`.

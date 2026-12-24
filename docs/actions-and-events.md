@@ -148,3 +148,5 @@ Every event has `device_id` and `name`. While somebody is [working on](must-stay
 | `off_duty_missing` | `missing` | A must-stay-on device goes missing (`true`) or is back (`false`) |
 | `off_duty_switched_off` | `switched_off` | The alert about a must-stay-on device's switch starts (`true`) or ends (`false`) |
 | `off_duty_not_back` | `not_back` | A device did not come back (`true`), or that ended (`false`) |
+| `off_duty_battery_low` | `battery_low`, `battery` | The [battery of a must-stay-on device](must-stay-on.md#low-battery-and-gone-quiet) is low (`true`), or fine again (`false`). `battery` is the percentage, or empty when its sensor only says *low* |
+| `off_duty_quiet` | `quiet`, `last_heard` | A must-stay-on device [has gone quiet](must-stay-on.md#gone-quiet) (`true`), or is heard again (`false`). `last_heard` is when it last sent something |

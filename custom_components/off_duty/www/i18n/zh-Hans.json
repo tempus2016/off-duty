@@ -786,5 +786,9 @@
   "Its battery is no longer low": "电量不再偏低",
   "Nothing received for {hours} h": "已有 {hours} 小时没有收到任何消息",
   "It sent something again": "它又发送了消息",
-  "Another alert says more": "另一条提醒说明得更多"
+  "Another alert says more": "另一条提醒说明得更多",
+  "Cannot tell when it was last heard: its Last seen sensor is gone": "无法得知它最后一次发消息的时间：它的“上次活动”传感器不见了",
+  "Its Last seen sensor is gone": "它的“上次活动”传感器不见了",
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "只有数值变化时 Home Assistant 才会收到此设备的消息，因此 Off Duty 需要它的“上次活动”传感器，而该传感器不存在或未启用。",
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "只有数值变化时 Home Assistant 才会收到此设备的消息，因此 Off Duty 需要它的“上次活动”传感器。使用 Zigbee2MQTT 时：在其设置中打开 Last seen，然后在 Home Assistant 中启用此设备的该传感器。"
 }

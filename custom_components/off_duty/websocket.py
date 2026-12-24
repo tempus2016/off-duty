@@ -98,6 +98,7 @@ from .const import (
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
     NO_BATTERY,
+    NO_LAST_SEEN,
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
@@ -132,7 +133,7 @@ from .const import (
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
-from .health import battery
+from .health import battery, quiet_problem
 from .manager import OffDutyManager, wake_end
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
@@ -177,6 +178,8 @@ _REFUSED = {
     "so nobody would be seen to come home.",
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
     NO_BATTERY: "This device has no battery sensor, so Off Duty cannot watch its battery.",
+    NO_LAST_SEEN: "Home Assistant only hears from this device when a value changes, "
+    "so Off Duty needs its Last seen sensor, and that is not there or not enabled.",
     HOST_INVALID: "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
     HOST_OUTSIDE: "That address is not in your own network. Off Duty only asks devices at home.",
     # {entity} and {error} are filled in by the panel, from what is sent along.
@@ -618,6 +621,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
             return
         if CONF_BATTERY_BELOW in rule and not battery(hass, target).found:
             connection.send_error(msg["id"], NO_BATTERY, _REFUSED[NO_BATTERY], NO_BATTERY, DOMAIN)
+            return
+        if CONF_QUIET_HOURS in rule and (refused := quiet_problem(hass, target)):
+            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
             return
         if found := _refused(hass, target, rule, checked, unloads):
             refused, about = found

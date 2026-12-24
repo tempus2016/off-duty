@@ -81,6 +81,25 @@ actions:
       flash: long
 ```
 
+## Put batteries on the shopping list
+
+A must-stay-on device with [Alert when its battery is low](must-stay-on.md#low-battery-and-gone-quiet) fires an event when the warning starts. The event has the name of the device:
+
+```yaml
+alias: Batteries on the shopping list
+triggers:
+  - trigger: event
+    event_type: off_duty_battery_low
+    event_data:
+      battery_low: true
+actions:
+  - action: todo.add_item
+    target:
+      entity_id: todo.shopping_list
+    data:
+      item: "Battery for {{ trigger.event.data.name }}"
+```
+
 ## Tell me on Sunday which devices were below 99%
 
 Each must-stay-on device has an [uptime sensor](must-stay-on.md#uptime). Its `days_7` attribute is the percentage over the last 7 days:

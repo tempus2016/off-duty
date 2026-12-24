@@ -97,7 +97,7 @@ from .const import (
     WEEKDAYS,
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
-from .health import battery
+from .health import battery, quiet_problem
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, parse_clock, parse_month_day
 from .templates import async_check, refused_template
@@ -237,7 +237,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                     if user_input.get(CONF_ON_FAIL) == ON_FAIL_RELOAD:
                         rule[CONF_ON_FAIL] = ON_FAIL_RELOAD
             if self._rule == RULE_MUST_STAY_ON:
-                # Empty: no such warning. The battery is only asked about for a device that has one.
+                # Empty: no such warning. Each is only asked about for a device it can work for.
                 for key in (CONF_BATTERY_BELOW, CONF_QUIET_HOURS):
                     if user_input.get(key):
                         rule[key] = int(user_input[key])
@@ -356,9 +356,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                         min=1, max=MAX_BATTERY_BELOW, step=1, unit_of_measurement="%", mode="box"
                     )
                 )
-            fields[vol.Optional(CONF_QUIET_HOURS)] = selector.NumberSelector(
-                selector.NumberSelectorConfig(min=1, max=MAX_QUIET_HOURS, step=1, unit_of_measurement="h", mode="box")
-            )
+            if not quiet_problem(self.hass, self._device_id):
+                fields[vol.Optional(CONF_QUIET_HOURS)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1, max=MAX_QUIET_HOURS, step=1, unit_of_measurement="h", mode="box"
+                    )
+                )
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="power")

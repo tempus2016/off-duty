@@ -801,5 +801,9 @@
   "Its battery is no longer low": "Pili artık zayıf değil",
   "Nothing received for {hours} h": "{hours} saattir hiçbir şey alınmadı",
   "It sent something again": "Yeniden bir şey gönderdi",
-  "Another alert says more": "Başka bir uyarı daha fazlasını söylüyor"
+  "Another alert says more": "Başka bir uyarı daha fazlasını söylüyor",
+  "Cannot tell when it was last heard: its Last seen sensor is gone": "En son ne zaman duyulduğu bilinemiyor: Son görülme sensörü yok",
+  "Its Last seen sensor is gone": "Son görülme sensörü yok",
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "Home Assistant bu cihazdan yalnızca bir değer değiştiğinde haber alır, bu yüzden Off Duty Son görülme sensörüne ihtiyaç duyar; o da yok ya da etkin değil.",
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant bu cihazdan yalnızca bir değer değiştiğinde haber alır, bu yüzden Off Duty Son görülme sensörüne ihtiyaç duyar. Zigbee2MQTT ile: ayarlarından Last seen seçeneğini açın, sonra bu cihazın o sensörünü Home Assistant içinde etkinleştirin."
 }

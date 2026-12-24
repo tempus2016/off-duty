@@ -122,6 +122,8 @@ const BROKEN = {
   follow_loop: N("Its rule does not work: it follows a device that follows it"),
 };
 BROKEN.follow_self = BROKEN.follow_loop;
+// Of a device that must stay on: the warning when it goes quiet has nothing to go by any more.
+BROKEN.no_last_seen = N("Cannot tell when it was last heard: its Last seen sensor is gone");
 // Why a rule that waits for somebody to be away cannot work.
 Object.assign(BROKEN, {
   away_gone: N("Its rule does not work: the person it waits for is not in Home Assistant any more"),
@@ -287,6 +289,7 @@ const REASONS = [
   N("Nothing received for {hours} h"),
   N("It sent something again"),
   N("Another alert says more"),
+  N("Its Last seen sensor is gone"),
   N("By hand"),
   N("The time is up"),
   N("All its devices are off duty"),
@@ -378,6 +381,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
   N("This device has no battery sensor, so Off Duty cannot watch its battery."),
+  N("Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled."),
   N("{entity} is not in Home Assistant, so Off Duty cannot switch it off."),
   N("{entity} is disabled in Home Assistant, so there is nothing to switch off."),
   N("Label or room not found"),
@@ -1528,10 +1532,11 @@ class OffDutyPanel extends HTMLElement {
     return level === null || level === undefined ? t("Battery low") : t("Battery {n}%", { n: formatNumber(Math.round(level)) });
   }
 
-  /** "Last heard 14 h ago": to the minute under two hours, then in whole hours. */
+  /** "Last heard 14 h ago": to the minute under two hours, then in whole hours, and in days from two days on. */
   _heard(iso) {
     const minutes = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
-    return t("Last heard {time} ago", { time: this._duration(minutes < 120 ? minutes : Math.round(minutes / 60) * 60) });
+    const time = minutes >= 2880 ? tn(Math.round(minutes / 1440), "{n} day", "{n} days") : this._duration(minutes < 120 ? minutes : Math.round(minutes / 60) * 60);
+    return t("Last heard {time} ago", { time });
   }
 
   /** "1 min 30 s" would be too much: seconds under a minute, then "12 min" or "2 h 5 min". */
@@ -1577,7 +1582,7 @@ class OffDutyPanel extends HTMLElement {
 
   _mustRow(d) {
     const [figure, days] = this._uptime(d);
-    if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
+    if (!d.maintenance) return this._row(d, d.problem ? t(BROKEN[d.problem] || d.problem) : this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
     // "Being worked on · watching starts again at 15:40 · off since 13:38". Without an end it says since when,
     // and turns red once Off Duty has reminded of it.
     const { since, until, reminded } = d.maintenance;
@@ -2086,6 +2091,10 @@ class OffDutyPanel extends HTMLElement {
       ? `<div class="set"><div><label for="battery"><b>${t("Alert when its battery is low")}</b></label><small>${t("Uses the battery sensor of the device.")} ${esc(level)} <span data-battery-ends></span></small></div>
           <span class="unit"><input type="checkbox" id="battery" name="battery" ${must && rule.battery_below ? "checked" : ""}> ${t("under {field} %", { field: number("battery_below", (must && rule.battery_below) || 15, 99, t("The battery limit")) })}</span></div>`
       : `<div class="set"><div><b>${t("Alert when its battery is low")}</b><small>${t("This device has no battery sensor.")}</small></div></div>`;
+    // A device of MQTT is only heard when a value changes: without its "Last seen" sensor nothing can be told.
+    if (info.quiet_problem) {
+      return `${battery}<div class="set"><div><b>${t("Alert when it goes quiet")}</b><small>${t("Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.")}</small></div></div>`;
+    }
     return `${battery}
       <div class="set"><div><label for="quiet"><b>${t("Alert when it goes quiet")}</b></label><small>${t("Nothing received for this long, although it shows as available.")} ${esc(heard)}</small></div>
         <span class="unit"><input type="checkbox" id="quiet" name="quiet" ${must && rule.quiet_hours ? "checked" : ""}> ${number("quiet_hours", (must && rule.quiet_hours) || 6, 168, t("The number of hours"))} ${t("h")}</span></div>`;
@@ -2483,7 +2492,8 @@ class OffDutyPanel extends HTMLElement {
       // Some percent above the limit, so a battery that hovers around it is told once.
       find("[data-battery-ends]").textContent = below.value !== "" && below.checkValidity() ? t("The alert ends at {n}% or more.", { n: Math.min(limit + 5, 100) }) : "";
     }
-    find("[name=quiet_hours]").disabled = !find("[name=quiet]").checked;
+    const hours = find("[name=quiet_hours]");
+    if (hours) hours.disabled = !find("[name=quiet]").checked;
     const total = this._total();
     const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
     const groups = this._items.filter((item) => item.conditions).length;
@@ -3085,7 +3095,7 @@ class OffDutyPanel extends HTMLElement {
       }
     }
     if (kind === "must_stay_on" && field("battery")?.checked) rule.battery_below = this._readNumber("battery_below", t("The battery limit"));
-    if (kind === "must_stay_on" && field("quiet").checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
+    if (kind === "must_stay_on" && field("quiet")?.checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;
     if (kind !== "must_stay_on" && this._autos.size) {

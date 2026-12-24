@@ -8,10 +8,17 @@ The battery is read from the entities of the device that have the device class b
 or a binary sensor that is on while the battery is low. With several (a lock with two cells) the lowest
 counts. A battery that is unavailable or unknown says nothing, so the last answer stands.
 
-"Last heard" is the last moment an entity of the device reported, changed or not (`last_reported` of its
+"Last heard" is, when the device has one, what its sensor called "Last seen" says: a sensor with a moment in
+it, as Zigbee2MQTT can make. That is what the hub itself says, and it survives a restart.
+
+Without one it is the last moment an entity of the device reported, changed or not (`last_reported` of its
 states). Only entities that the integration of the device made count: a helper that somebody attached to the
-device writes its state by itself. Entities that are unavailable do not count either. A sensor called "Last
-seen" with a moment in it, as Zigbee2MQTT can make, goes first: it is what the hub itself says.
+device writes its state by itself. Entities that are unavailable do not count either.
+
+That second way does not work for MQTT. Home Assistant writes the state of an MQTT sensor only when the value
+changed, so a leak sensor that reports "dry, 80%" every hour is not heard for weeks. For a device of MQTT,
+which every Zigbee2MQTT device is, only a "Last seen" sensor counts, and without one nothing can be told:
+the rule is refused when it is saved, and one that loses its sensor later says so and warns of nothing.
 
 Home Assistant keeps none of this over a restart: every entity is written again when it starts, so after a
 restart "last heard" is at best the moment of the restart, unless there is a "Last seen" sensor. That makes
@@ -29,7 +36,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import BATTERY_CLEAR_MARGIN
+from .const import BATTERY_CLEAR_MARGIN, CHANGES_ONLY, NO_LAST_SEEN
 from .devices import device_entities
 from .rules import UNSEEN, to_float
 
@@ -117,7 +124,22 @@ def last_heard(hass: HomeAssistant, device_id: str, now: datetime) -> datetime |
             continue
         if heard is None or state.last_reported > heard:
             heard = state.last_reported
-    return heard
+    return None if _changes_only(hass, device) else heard
+
+
+def quiet_problem(hass: HomeAssistant, device_id: str) -> str | None:
+    """Why it cannot be told when this device last sent something, as a key, or None when it can."""
+    device = dr.async_get(hass).async_get(device_id)
+    if device is None or not _changes_only(hass, device):
+        return None
+    mine = (e for e in _entities(hass, device_id) if e.config_entry_id == device.config_entry_id)
+    return None if any(_is_last_seen(entity) for entity in mine) else NO_LAST_SEEN
+
+
+def _changes_only(hass: HomeAssistant, device: dr.DeviceEntry) -> bool:
+    """Its integration writes a state only when it changed, so the same value again is not heard."""
+    entry = hass.config_entries.async_get_entry(device.config_entry_id) if device.config_entry_id else None
+    return entry is not None and entry.domain in CHANGES_ONLY
 
 
 def _is_last_seen(entity: er.RegistryEntry) -> bool:

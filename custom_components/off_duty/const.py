@@ -136,6 +136,12 @@ ATTENTION_REPEAT_HOURS: Final = 24
 QUIET_RESTART_MINUTES: Final = 5
 # Why a rule cannot watch the battery: the device has no battery sensor.
 NO_BATTERY: Final = "no_battery"
+# Why a rule cannot tell when the device last sent something: its integration only passes on values that
+# changed, and the device has no "Last seen" sensor that is in use.
+NO_LAST_SEEN: Final = "no_last_seen"
+# Integrations that write a state only when it changed, so a device that sends the same value again is not
+# heard. Checked on Home Assistant 2026.12 for MQTT, which is how Zigbee2MQTT devices get there.
+CHANGES_ONLY: Final = frozenset({"mqtt"})
 # Work on a must-stay-on device that has no end: Off Duty reminds of it after this long, and again every so long.
 MAINTENANCE_REMIND_HOURS: Final = 24
 

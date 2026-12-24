@@ -819,5 +819,9 @@
   "Its battery is no longer low": "La batteria non è più scarica",
   "Nothing received for {hours} h": "Nulla ricevuto da {hours} h",
   "It sent something again": "Ha inviato di nuovo qualcosa",
-  "Another alert says more": "Un altro avviso dice di più"
+  "Another alert says more": "Un altro avviso dice di più",
+  "Cannot tell when it was last heard: its Last seen sensor is gone": "Impossibile sapere quando si è fatto sentire: manca il sensore «Visto l'ultima volta»",
+  "Its Last seen sensor is gone": "Manca il sensore «Visto l'ultima volta»",
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "Home Assistant riceve qualcosa da questo dispositivo solo quando un valore cambia, quindi Off Duty ha bisogno del sensore «Visto l'ultima volta», che manca o non è abilitato.",
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant riceve qualcosa da questo dispositivo solo quando un valore cambia, quindi Off Duty ha bisogno del sensore «Visto l'ultima volta». Con Zigbee2MQTT: attiva Last seen nelle sue impostazioni, poi abilita quel sensore del dispositivo in Home Assistant."
 }
