@@ -80,6 +80,10 @@ const UNDO_MS = 10000;
 const UNDO_HELD_MS = 25000;
 // More deletes than this in those seconds: the oldest bar goes, so that the bars do not cover the page.
 const UNDO_BARS = 3;
+// Several devices at once: which of the chosen ones each change is for. One that has its rule from a label or a
+// room has no rule of its own to change or delete, and one that must stay on has no boot delay and is never off duty.
+const isMust = (device) => device.rule.rule === "must_stay_on";
+const SEVERAL = { boot: (d) => !d.from && !isMust(d), set: (d) => !isMust(d) && !d.off_duty, remove: (d) => !d.from };
 
 // Suggestions shown before "Show all".
 const FEW = 5;
@@ -439,6 +443,9 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant's own notifications"),
   N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
   N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
+  N("{name} has no rule, so nothing was changed."),
+  N("{name} has the rule of a label or a room and none of its own, so nothing was changed."),
+  N("{name} must stay on, so it has no boot delay. Nothing was changed."),
   N("That can no longer be undone."),
   N("There is another rule in its place now, so nothing was changed."),
   N("That device is not in Home Assistant any more, so nothing was changed."),
@@ -499,9 +506,16 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .page { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
 /* Undo: after a rule is deleted. Over the page, at the bottom, in the colours of Home Assistant's own toast: the page's, swapped. */
 .app { position: relative; }
-.undos { position: absolute; z-index: 2; inset-inline: 0; bottom: calc(16px + var(--safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 8px; padding-inline: 16px; pointer-events: none; }
+.undos { position: absolute; z-index: 2; inset-inline: 0; bottom: calc(16px + var(--chosen, 0px) + var(--safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 8px; padding-inline: 16px; pointer-events: none; }
 .undo { display: flex; align-items: center; gap: 16px; width: min(420px, 100%); min-height: 48px; padding-block: 6px; padding-inline: 16px 8px; border-radius: 8px; background: var(--primary-text-color); color: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); pointer-events: auto; }
 .undo span { flex: 1; min-width: 0; padding-block: 4px; overflow-wrap: anywhere; } .undo .btn { flex: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; } .undo .btn:focus-visible { outline-color: currentColor; }
+/* Several devices at once: a box to tick in front of each device, one for all of a list, and under the page what to do
+   with the chosen ones. That bar takes its own room, so it covers no device, and the undo bars stay above it (--chosen). */
+.choose { display: grid; flex: none; place-items: center; align-self: stretch; width: 44px; min-height: 44px; margin-inline-end: -12px; cursor: pointer; }
+.choose input, .every input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.every { display: flex; align-items: center; gap: 20px; min-height: 44px; padding-inline: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); cursor: pointer; overflow-wrap: anywhere; }
+.chosen { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; width: min(948px, calc(100% - 32px)); margin: 8px auto calc(8px + var(--safe-area-inset-bottom, 0px)); padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
+.chosen [role=status] { flex: 1 1 100px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 16px 12px; }
 .head h2 { margin: 0; font-size: 16px; font-weight: 500; }
@@ -700,6 +714,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page, .finder { padding-left: 8px; padding-right: 8px; }
+  .chosen { width: calc(100% - 16px); }
   .why { padding-inline-start: 16px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
@@ -727,7 +742,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   .top h2, .top small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* Not every language is translated: English in a right-to-left page keeps its own order. */
-:is(h1, h2, h3, b, small, p, th, td, .sub, .empty, .say span, .banner span, .shown span):dir(rtl) { unicode-bidi: plaintext; text-align: right; }
+:is(h1, h2, h3, b, small, p, th, td, .sub, .empty, .say span, .banner span, .shown span, .chosen span):dir(rtl) { unicode-bidi: plaintext; text-align: right; }
 .big :is(h2, p):dir(rtl) { text-align: center; }
 /* On a phone, what happened and why are one line of text. */
 @media (max-width: 720px) { tr:dir(rtl) { direction: ltr; text-align: right; } td:first-child:dir(rtl) { float: left; margin: 0 12px 0 0; } }
@@ -748,6 +763,9 @@ class OffDutyPanel extends HTMLElement {
     this._logDevice = ""; // the log shows only the lines of this device (a `logKey`)
     this._undos = []; // deletes that can still be undone, each with its bar
     this._find = { text: "", state: "", room: "", rule: "" }; // what the overview is narrowed to; kept until the page is loaded again
+    this._picking = false; // the overview has a box to tick in front of each device
+    this._picked = new Set(); // the devices that are ticked: kept over every update, gone with the overview
+    this._several = []; // the devices the open dialog is about
   }
 
   set hass(hass) {
@@ -825,8 +843,11 @@ class OffDutyPanel extends HTMLElement {
     if (this._unsub) return;
     if (!this._ready) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main></div><dialog aria-labelledby="title"></dialog>`;
+        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main><div class="chosen" role="group" hidden></div></div><dialog aria-labelledby="title"></dialog>`;
       this._main = this.shadowRoot.querySelector("#panel");
+      this._bar = this.shadowRoot.querySelector(".chosen");
+      // The undo bars stay above the bar of the chosen devices, however many lines that takes.
+      new ResizeObserver(() => this._bar.parentElement.style.setProperty("--chosen", `${this._bar.hidden ? 0 : this._bar.offsetHeight + 8}px`)).observe(this._bar);
       this._dialog = this.shadowRoot.querySelector("dialog");
       this._finder = this.shadowRoot.querySelector(".finder");
       this._finder.addEventListener("input", (ev) => ev.target.matches(".search") && this._typed(ev.target.value));
@@ -1293,6 +1314,8 @@ class OffDutyPanel extends HTMLElement {
   _showTab(tab) {
     this._tab = tab;
     this._unsaved = 0;
+    // What was ticked is for the list somebody was looking at.
+    if (tab !== "overview") this._pickMode(false);
     for (const el of this.shadowRoot.querySelectorAll(".tab")) {
       el.setAttribute("aria-selected", String(el.dataset.tab === tab));
       el.tabIndex = el.dataset.tab === tab ? 0 : -1;
@@ -1331,7 +1354,10 @@ class OffDutyPanel extends HTMLElement {
         ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
         : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
     this._focusAgain(active);
+    // Nothing to choose from: no overview, or no device on it.
+    if (this._picking && !(this._tab === "overview" && !this._error && this._data?.devices.length)) this._pickMode(false, false);
     this._drawFinder();
+    this._drawPicked();
   }
 
   /* ---------------------------------------------------------------- search and filter */
@@ -1418,6 +1444,8 @@ class OffDutyPanel extends HTMLElement {
         seen.lists.length > 1 ? state("", t("All"), seen.all) + seen.lists.map(([id, n]) => state(id, t(LISTS[id]), n)).join("") : "",
         seen.rooms.length > 1 ? select("room", t("Room"), t("Every room"), seen.rooms, this._find.room) : "",
         seen.kinds.length > 1 ? select("rule", t("Rule"), t("Every rule"), seen.kinds, this._find.rule) : "",
+        // Boxes to tick in front of the devices, to change several at once. "Done" takes them away again.
+        `<button class="btn" type="button" data-do="pick-mode" data-id="pick">${this._picking ? t("Done") : `<ha-icon aria-hidden="true" icon="mdi:checkbox-multiple-marked-outline"></ha-icon> ${t("Select")}`}</button>`,
       ].join("");
       // "12 of 87 devices": the lists below count what is shown.
       said = this._finding() ? tn(seen.total, "{shown} of {n} device", "{shown} of {n} devices", { shown: formatNumber(seen.shown) }) : "";
@@ -1520,6 +1548,8 @@ class OffDutyPanel extends HTMLElement {
 
   _overview() {
     const devices = [...this._data.devices].sort(byName);
+    // A device that is not watched any more is not chosen any more.
+    for (const id of [...this._picked]) if (!devices.some((d) => d.id === id)) this._picked.delete(id);
     // With the devices that need a longer boot delay: nobody opens the editor to look for that.
     const slow = devices.filter((d) => d.boot?.card).map((d) => ({ ...d.boot, id: d.id, name: d.name, kind: "boot" }));
     // And the rules nobody has needed for a long time. A device has one row: the boot delay goes first.
@@ -1574,6 +1604,8 @@ class OffDutyPanel extends HTMLElement {
     this._seen = {
       total: devices.length,
       shown: count([wrong, sick, must, off, waking, trial, on]),
+      // The devices of the lists as they are now: a chosen one that the search hides stays chosen, and is counted as not shown.
+      ids: new Set([wrong, sick, must, off, waking, trial, on].flat().map((d) => d.id)),
       all: count(Object.values(fits)),
       // A list the house has nothing in is no filter. The numbers are what the search leaves of each.
       lists: Object.keys(LISTS).filter((id) => all[id].length || (id === "wrong" && all.sick.length)).map((id) => [id, fits[id].length + (id === "wrong" ? fits.sick.length : 0)]),
@@ -1601,7 +1633,7 @@ class OffDutyPanel extends HTMLElement {
         ? alone + this._fold("off", t("Off duty"), off, offRows + start, true)
         : finding && !off.length
           ? alone
-          : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${figures}${offRows}${start}</section>`) +
+          : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${figures}${off.length ? this._everyBox(t("Off duty")) : ""}${offRows}${start}</section>`) +
       this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)) +
       this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking);
     const wide = matchMedia("(min-width: 721px)").matches;
@@ -1943,7 +1975,7 @@ class OffDutyPanel extends HTMLElement {
 
   _section(id, title, devices, row, more = "", count = devices.length, mark = MARKS[id] || "") {
     if (!devices.length) return "";
-    return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${devices.map(row).join("")}${more}</section>`;
+    return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${this._everyBox(title)}${devices.map(row).join("")}${more}</section>`;
   }
 
   /** A device that was woken for a while: "Woken by hand · off duty again in 24 min". */
@@ -1958,11 +1990,11 @@ class OffDutyPanel extends HTMLElement {
     if (!devices.length) return "";
     // What was looked for is not hidden in a closed list. How somebody left the lists before stays as it was.
     if (this._finding()) [id, open] = [`find-${id}`, true];
-    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${mark}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
+    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${mark}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${this._everyBox(title)}${rows}</details>`;
   }
 
   _row(device, text, button = "", kind = "", under = "") {
-    return `<div class="row ${kind}"><button class="open" data-do="edit" data-id="${esc(device.id)}">
+    return `<div class="row ${kind}">${this._pickBox(device)}<button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
       <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${under}</span></button>${button}</div>`;
   }
@@ -2359,6 +2391,134 @@ class OffDutyPanel extends HTMLElement {
     for (const el of this._main.querySelectorAll("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
   }
 
+  /* ---------------------------------------------------------------- several devices at once */
+
+  /**
+   * Tick devices in the overview, then change the boot delay of all of them, set them off duty or delete their
+   * rules in one go. The boxes are only there while somebody is choosing ("Select" next to the filters, then
+   * "Done"), so the list is as calm as ever the rest of the time.
+   *
+   * What is ticked is kept by device, not by row: an update draws the rows again, and a device may have two
+   * (its rule cannot work, and it is on duty). A device that the search hides stays ticked, and the bar says
+   * how many are not shown; one that is not watched any more is dropped. Leaving the overview ends it.
+   */
+  _pickMode(on, draw = true) {
+    if (on === this._picking) return;
+    const inBar = this._bar.contains(this.shadowRoot.activeElement);
+    this._picking = on;
+    this._picked.clear();
+    this._lastPick = null;
+    if (!on) {
+      this._bar.hidden = true;
+      this._bar.innerHTML = "";
+    }
+    if (!draw) return;
+    this._render();
+    // "Done" in the bar is gone with the bar: the focus goes to the button that brings it back.
+    if (inBar) this._finder.querySelector("[data-do=pick-mode]")?.focus({ preventScroll: true });
+  }
+
+  _pickBox(device) {
+    if (!this._picking) return "";
+    return `<label class="choose"><input type="checkbox" data-do="pick" data-id="${esc(device.id)}" aria-label="${t("Select")}: ${esc(this._name(device.id, device.name))}" ${this._picked.has(device.id) ? "checked" : ""}></label>`;
+  }
+
+  /** One box for all devices of a list. Of the devices that are shown: the search may have left only some. */
+  _everyBox(title) {
+    if (!this._picking) return "";
+    return `<label class="every"><input type="checkbox" data-do="pick-all" data-id="${esc(title)}" aria-label="${t("Select all")}: ${esc(title)}">${t("Select all")}</label>`;
+  }
+
+  /** The boxes somebody can see: not those of a list that is closed, or of a cause whose devices are not shown. */
+  _boxes(root) {
+    return [...root.querySelectorAll("input[data-do=pick]")].filter((box) => box.getClientRects().length);
+  }
+
+  /** A box was ticked or cleared. With Shift: every box from the last one to this one gets the same. */
+  _pick(el, range) {
+    const boxes = this._boxes(this._main);
+    const [from, to] = [boxes.findIndex((box) => box.dataset.id === this._lastPick), boxes.indexOf(el)];
+    const ids = range && from >= 0 && to >= 0 ? boxes.slice(Math.min(from, to), Math.max(from, to) + 1).map((box) => box.dataset.id) : [el.dataset.id];
+    for (const id of ids) el.checked ? this._picked.add(id) : this._picked.delete(id);
+    this._lastPick = el.dataset.id;
+    this._drawPicked();
+  }
+
+  _pickEvery(el) {
+    for (const box of this._boxes(el.closest(".card"))) el.checked ? this._picked.add(box.dataset.id) : this._picked.delete(box.dataset.id);
+    this._lastPick = null;
+    this._drawPicked();
+  }
+
+  /**
+   * The boxes and the bar as they are now. The rows are not drawn again for a tick, so the focus stays where
+   * it is. The bar is made once and its count is a live region: a screen reader says "3 chosen" as it changes.
+   */
+  _drawPicked() {
+    if (!this._picking) return;
+    const picked = this._picked;
+    for (const box of this._main.querySelectorAll("input[data-do=pick]")) box.checked = picked.has(box.dataset.id);
+    for (const every of this._main.querySelectorAll("input[data-do=pick-all]")) {
+      const boxes = this._boxes(every.closest(".card"));
+      const n = boxes.filter((box) => box.checked).length;
+      every.checked = n > 0 && n === boxes.length;
+      every.indeterminate = n > 0 && n < boxes.length;
+    }
+    const bar = this._bar;
+    if (!bar.firstChild) {
+      const button = (what, label, kind = "") => `<button class="btn ${kind}" type="button" data-do="several-${what}" data-several>${label}</button>`;
+      bar.setAttribute("aria-label", t("Chosen devices"));
+      bar.innerHTML = `<span role="status"></span>${button("boot", t("Boot delay…"))}${button("set", t("Set off duty"))}${button("remove", t("Stop watching"), "danger")}<button class="btn" type="button" data-do="pick-mode">${t("Done")}</button>`;
+    }
+    const hidden = [...picked].filter((id) => !this._seen?.ids.has(id)).length;
+    const said = picked.size ? [tn(picked.size, "{n} chosen", "{n} chosen"), hidden ? tn(hidden, "{n} not shown", "{n} not shown") : ""].filter(Boolean).join(" · ") : t("Nothing chosen");
+    if (bar.firstChild.textContent !== said) bar.firstChild.textContent = said;
+    for (const button of bar.querySelectorAll("[data-several]")) button.disabled = !picked.size;
+    bar.hidden = false;
+  }
+
+  /**
+   * The question before something is done with the chosen devices. It names them, the ones the search hides
+   * too, and says which are left as they are and why: `SEVERAL` has which devices each change is for.
+   */
+  _askSeveral(kind) {
+    const chosen = this._data.devices.filter((d) => this._picked.has(d.id)).sort(byName);
+    const fits = chosen.filter(SEVERAL[kind]);
+    const name = (d) => this._name(d.id, d.name);
+    const why = (d) => (kind !== "set" && d.from ? this._from(d) : lower(t(isMust(d) ? "Must stay on" : "Off duty")));
+    const left = chosen.filter((d) => !SEVERAL[kind](d)).map((d) => `${name(d)} (${why(d)})`);
+    const out = left.length ? `<p>${esc(t("Not changed: {names}", { names: left.join(", ") }))}</p>` : "";
+    const names = `<p>${esc(fits.map(name).join(", "))}</p>`;
+    const n = fits.length;
+    const acts = (button) => `<div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>${button}</div>`;
+    this._several = fits.map((d) => d.id);
+    if (!n) {
+      this._open(`<h2 id="title" tabindex="-1">${t("Nothing to change")}</h2><div class="body">${out}</div>
+        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
+    } else if (kind === "set") this._askSet(fits[0], names + out);
+    else if (kind === "boot") {
+      // The delay they all have, or an empty field when they differ.
+      const delays = new Set(fits.map((d) => d.rule.boot_delay ?? ""));
+      this._open(`<h2 id="title" tabindex="-1">${tn(n, "Boot delay of {n} device", "Boot delay of {n} devices")}</h2>
+        <div class="body">${names}<div class="set"><div><label for="boots"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
+          <span class="unit"><input class="field" id="boots" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${delays.size === 1 ? esc([...delays][0]) : ""}" placeholder="${esc(this._data.boot_delay)}"> ${t("s")}</span></div>${out}</div>
+        ${acts(`<button class="btn fill" type="button" data-do="several-boot-save">${t("Save")}</button>`)}`);
+    } else {
+      // As for one device: what else changes with it.
+      const off = fits.filter((d) => d.unloaded).length;
+      const followers = this._data.devices.filter((d) => !this._several.includes(d.id) && followed(d.rule).some((id) => this._several.includes(id)));
+      const back = fits.filter((d) => this._groupOf(d.id)).length;
+      const more = [
+        off && tn(off, "{n} of them is off duty now: its integration is set up again.", "{n} of them are off duty now: their integrations are set up again."),
+        followers.length && tn(followers.length, "{names} follows one of them. Its rule stops working, and it stays on duty until you change it.", "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.", { names: followers.map(name).join(", ") }),
+        back && tn(back, "{n} of them gets the rule of its label or room and stays watched.", "{n} of them get the rule of their label or room and stay watched."),
+      ].filter(Boolean);
+      this._open(`<h2 id="title" tabindex="-1">${tn(n, "Stop watching {n} device?", "Stop watching {n} devices?")}</h2>
+        <div class="body">${names}<p>${tn(n, "Its rule is deleted. The device and its entities stay in Home Assistant.", "Their rules are deleted. The devices and their entities stay in Home Assistant.")}</p>${more.map((text) => `<p>${esc(text)}</p>`).join("")}${out}</div>
+        ${acts(`<button class="btn danger" type="button" data-do="several-remove-now">${tn(n, "Stop watching", "Stop watching {n}")}</button>`)}`);
+    }
+  }
+
   /* ---------------------------------------------------------------- undo */
 
   /**
@@ -2552,16 +2712,18 @@ class OffDutyPanel extends HTMLElement {
     show();
   }
 
-  _askSet(device) {
+  /** Set a device off duty by hand. With `several`: the devices of `_several`, and `several` says which they are. */
+  _askSet(device, several = "") {
+    const n = several ? this._several.length : 1;
     const opt = (value, label, help, more = "") => `<div class="opt"><input type="radio" name="until" id="u-${value}" value="${value}" ${value === "clear" ? "checked" : ""}>
       <label for="u-${value}">${label}<small>${help}</small></label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
-    this._open(`<h2 id="title" tabindex="-1">${t("Set {name} off duty", { name: esc(this._name(device.id, device.name)) })}</h2>
-      <div class="body"><fieldset aria-label="${t("Off duty until")}">
-        ${opt("clear", t("Until I wake it"), t("Its rule waits until then"))}
+    this._open(`<h2 id="title" tabindex="-1">${several ? tn(n, "Set {n} device off duty", "Set {n} devices off duty") : t("Set {name} off duty", { name: esc(this._name(device.id, device.name)) })}</h2>
+      <div class="body">${several}<fieldset aria-label="${t("Off duty until")}">
+        ${opt("clear", n > 1 ? t("Until I wake them") : t("Until I wake it"), n > 1 ? t("Their rules wait until then") : t("Its rule waits until then"))}
         ${opt("date", t("Until a date"), t("Including that day"), this._lastDay())}
-        ${opt("seen", t("Until it is seen again"), t("Its integration stays loaded, because that is how Off Duty sees it"))}</fieldset></div>
+        ${opt("seen", n > 1 ? t("Until they are seen again") : t("Until it is seen again"), n > 1 ? t("Their integrations stay loaded, because that is how Off Duty sees them") : t("Its integration stays loaded, because that is how Off Duty sees it"))}</fieldset></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
-        <button class="btn fill" type="button" data-do="set-now" data-id="${esc(device.id)}">${t("Set off duty")}</button></div>`);
+        <button class="btn fill" type="button" ${several ? 'data-do="several-set-now"' : `data-do="set-now" data-id="${esc(device.id)}"`}>${t("Set off duty")}</button></div>`);
   }
 
   /** Every device a rule can be for: by room, the ones without a room last. */
@@ -3936,6 +4098,16 @@ class OffDutyPanel extends HTMLElement {
     const device = this._data?.devices.find((d) => d.id === id);
     const service = (name, data = {}) => this._hass.callService("off_duty", name, { device_id: [id], ...data });
     const send = (type, data) => this._hass.callWS({ type: `off_duty/${type}`, ...data });
+    // For the devices of the open dialog. All of them or none: the error names the device that cannot have it.
+    const several = async (type, data = {}) => {
+      try {
+        return await send(type, { device_id: this._several, ...data });
+      } catch (err) {
+        const names = err?.translation_placeholders;
+        if (!names?.name) throw err;
+        throw new Error(t(err.message, names));
+      }
+    };
 
     switch (el.dataset.do) {
       case "menu":
@@ -4018,6 +4190,39 @@ class OffDutyPanel extends HTMLElement {
       }
       case "undo":
         await this._undo(id);
+        return;
+      case "pick-mode":
+        this._pickMode(!this._picking);
+        return;
+      case "pick":
+        this._pick(el, ev.shiftKey);
+        return;
+      case "pick-all":
+        this._pickEvery(el);
+        return;
+      case "several-boot":
+      case "several-set":
+      case "several-remove":
+        if (this._picked.size) this._askSeveral(el.dataset.do.slice(8));
+        return;
+      case "several-boot-save":
+        await this._run(el, async () => {
+          const n = this._several.length;
+          // An empty field: the default of the settings again.
+          const typed = this._dialog.querySelector("[name=boot_delay]").value !== "";
+          await several("rules/boot_delay", typed ? { boot_delay: this._readNumber("boot_delay", t("The boot delay")) } : {});
+          this._toast(tn(n, "The boot delay of {n} device is saved", "The boot delay of {n} devices is saved"));
+        });
+        return;
+      case "several-set-now":
+        await this._run(el, () => this._hass.callService("off_duty", "set", { device_id: this._several, ...this._readUntil() }));
+        return;
+      case "several-remove-now":
+        await this._run(el, async () => {
+          const n = this._several.length;
+          // One bar for all of them: its undo puts every rule back.
+          this._offerUndo((await several("rules/remove"))?.undo, tn(n, "{n} device is not watched any more", "{n} devices are not watched any more"));
+        });
         return;
       case "group-save":
         await this._run(el, async () => {

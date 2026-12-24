@@ -988,5 +988,67 @@
   },
   "These are of the whole house, not only of the devices the search shows.": "Bu rakamlar yalnızca aramanın gösterdiği cihazlara değil, tüm eve aittir.",
   "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Bağlantı denemeleri: kaldırılmış bir entegrasyon hiçbir şey yazmaz, bu yüzden bunu kimse ölçemez. Sayı, her entegrasyonun bugün kaldırılmış kaldığı süreden ve bir entegrasyon bağlanamadığında Home Assistant'ın nasıl yeniden denediğinden hesaplanır: 5, 10, 20 saniye sonra ve böyle devam ederek, ardından her 10 dakikada bir. Yüklü kalan bir entegrasyon daha sık veya daha seyrek deneyebilir. Gece yarısı 0'dan başlar.",
-  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Kaldırıldı: bir cihazın kaç kez dinlenmeye geçtiği ve entegrasyonunun kaldırıldığı, bunlardan kaçının yeniden kurulduğu. Haftalık özetteki gibi sayılır. Günlükte her kaldırma için, yeniden başlatmadan sonra da, bir satır vardır; bu yüzden oradaki sayılar daha yüksek olabilir."
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Kaldırıldı: bir cihazın kaç kez dinlenmeye geçtiği ve entegrasyonunun kaldırıldığı, bunlardan kaçının yeniden kurulduğu. Haftalık özetteki gibi sayılır. Günlükte her kaldırma için, yeniden başlatmadan sonra da, bir satır vardır; bu yüzden oradaki sayılar daha yüksek olabilir.",
+  "Boot delay…": "Başlatma gecikmesi…",
+  "Chosen devices": "Seçilen cihazlar",
+  "Not changed: {names}": "Değiştirilmedi: {names}",
+  "Nothing chosen": "Hiçbir şey seçilmedi",
+  "Nothing to change": "Değiştirilecek bir şey yok",
+  "Select": "Seç",
+  "Select all": "Tümünü seç",
+  "Until I wake them": "Ben uyandırana kadar",
+  "Their rules wait until then": "Kuralları o zamana kadar bekler",
+  "Until they are seen again": "Yeniden görülene kadar",
+  "Their integrations stay loaded, because that is how Off Duty sees them": "Entegrasyonları yüklü kalır, çünkü Off Duty onları böyle görür",
+  "{name} has no rule, so nothing was changed.": "{name} için kural yok, bu yüzden hiçbir şey değiştirilmedi.",
+  "{name} has the rule of a label or a room and none of its own, so nothing was changed.": "{name} bir etiketin veya odanın kuralını kullanıyor, kendi kuralı yok; bu yüzden hiçbir şey değiştirilmedi.",
+  "{name} must stay on, so it has no boot delay. Nothing was changed.": "{name} açık kalmalı, bu yüzden başlatma gecikmesi yok. Hiçbir şey değiştirilmedi.",
+  "Boot delay of {n} devices": {
+    "one": "{n} cihazın başlatma gecikmesi",
+    "other": "{n} cihazın başlatma gecikmesi"
+  },
+  "Set {n} devices off duty": {
+    "one": "{n} cihaz dinlenmeye alınsın",
+    "other": "{n} cihaz dinlenmeye alınsın"
+  },
+  "Stop watching {n}": {
+    "one": "İzlemeyi bırak",
+    "other": "{n} cihazı izlemeyi bırak"
+  },
+  "Stop watching {n} devices?": {
+    "one": "{n} cihaz artık izlenmesin mi?",
+    "other": "{n} cihaz artık izlenmesin mi?"
+  },
+  "The boot delay of {n} devices is saved": {
+    "one": "{n} cihazın başlatma gecikmesi kaydedildi",
+    "other": "{n} cihazın başlatma gecikmesi kaydedildi"
+  },
+  "Their rules are deleted. The devices and their entities stay in Home Assistant.": {
+    "one": "Kuralı silinir. Cihaz ve varlıkları Home Assistant’ta kalır.",
+    "other": "Kuralları silinir. Cihazlar ve varlıkları Home Assistant’ta kalır."
+  },
+  "{n} chosen": {
+    "one": "{n} seçildi",
+    "other": "{n} seçildi"
+  },
+  "{n} not shown": {
+    "one": "{n} gösterilmiyor",
+    "other": "{n} gösterilmiyor"
+  },
+  "{n} devices are not watched any more": {
+    "one": "{n} cihaz artık izlenmiyor",
+    "other": "{n} cihaz artık izlenmiyor"
+  },
+  "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{n} cihaz bunlardan birini izliyor: {names}. Kuralı çalışmaz olur ve siz değiştirene kadar görevde kalır.",
+    "other": "{n} cihaz bunlardan birini izliyor: {names}. Kuralları çalışmaz olur ve siz değiştirene kadar görevde kalırlar."
+  },
+  "{n} of them are off duty now: their integrations are set up again.": {
+    "one": "Bunlardan {n} tanesi şu anda dinlenmede: entegrasyonu yeniden kurulur.",
+    "other": "Bunlardan {n} tanesi şu anda dinlenmede: entegrasyonları yeniden kurulur."
+  },
+  "{n} of them get the rule of their label or room and stay watched.": {
+    "one": "Bunlardan {n} tanesi etiketinin veya odasının kuralını alır ve izlenmeye devam eder.",
+    "other": "Bunlardan {n} tanesi etiketinin veya odasının kuralını alır ve izlenmeye devam eder."
+  }
 }

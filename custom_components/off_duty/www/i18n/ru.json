@@ -1133,5 +1133,91 @@
   },
   "These are of the whole house, not only of the devices the search shows.": "Эти цифры относятся ко всему дому, а не только к устройствам, которые показывает поиск.",
   "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Попытки подключения: выгруженная интеграция ничего не пишет, поэтому измерить это нельзя. Число рассчитано по времени, в течение которого каждая интеграция была сегодня выгружена, и по тому, как Home Assistant повторяет попытки, когда интеграция не может подключиться: через 5, 10, 20 секунд и так далее, затем каждые 10 минут. Интеграция, которая остаётся загруженной, может пытаться чаще или реже. В полночь счёт начинается с 0.",
-  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Выгружено: сколько раз устройство уходило в покой и его интеграция выгружалась, и сколько из них было снова настроено. Подсчитано, как в сводке за неделю. В журнале есть строка для каждой выгрузки, в том числе после перезапуска, поэтому его числа могут быть больше."
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Выгружено: сколько раз устройство уходило в покой и его интеграция выгружалась, и сколько из них было снова настроено. Подсчитано, как в сводке за неделю. В журнале есть строка для каждой выгрузки, в том числе после перезапуска, поэтому его числа могут быть больше.",
+  "Boot delay…": "Задержка запуска…",
+  "Chosen devices": "Выбранные устройства",
+  "Not changed: {names}": "Без изменений: {names}",
+  "Nothing chosen": "Ничего не выбрано",
+  "Nothing to change": "Нечего менять",
+  "Select": "Выбрать",
+  "Select all": "Выбрать все",
+  "Until I wake them": "Пока я не разбужу",
+  "Their rules wait until then": "Правила ждут до этого момента",
+  "Until they are seen again": "Пока не появятся снова",
+  "Their integrations stay loaded, because that is how Off Duty sees them": "Интеграции остаются загруженными, потому что так Off Duty видит устройства",
+  "{name} has no rule, so nothing was changed.": "У {name} нет правила, поэтому ничего не изменено.",
+  "{name} has the rule of a label or a room and none of its own, so nothing was changed.": "У {name} правило ярлыка или комнаты, а своего нет, поэтому ничего не изменено.",
+  "{name} must stay on, so it has no boot delay. Nothing was changed.": "{name} должно быть включено, поэтому у него нет задержки запуска. Ничего не изменено.",
+  "Boot delay of {n} devices": {
+    "one": "Задержка запуска {n} устройства",
+    "few": "Задержка запуска {n} устройств",
+    "many": "Задержка запуска {n} устройств",
+    "other": "Задержка запуска {n} устройств"
+  },
+  "Set {n} devices off duty": {
+    "one": "Перевести {n} устройство в покой",
+    "few": "Перевести {n} устройства в покой",
+    "many": "Перевести {n} устройств в покой",
+    "other": "Перевести {n} устройства в покой"
+  },
+  "Stop watching {n}": {
+    "one": "Прекратить отслеживать",
+    "few": "Прекратить отслеживать {n}",
+    "many": "Прекратить отслеживать {n}",
+    "other": "Прекратить отслеживать {n}"
+  },
+  "Stop watching {n} devices?": {
+    "one": "Прекратить отслеживать {n} устройство?",
+    "few": "Прекратить отслеживать {n} устройства?",
+    "many": "Прекратить отслеживать {n} устройств?",
+    "other": "Прекратить отслеживать {n} устройства?"
+  },
+  "The boot delay of {n} devices is saved": {
+    "one": "Задержка запуска {n} устройства сохранена",
+    "few": "Задержка запуска {n} устройств сохранена",
+    "many": "Задержка запуска {n} устройств сохранена",
+    "other": "Задержка запуска {n} устройств сохранена"
+  },
+  "Their rules are deleted. The devices and their entities stay in Home Assistant.": {
+    "one": "Правило будет удалено. Устройство и его объекты останутся в Home Assistant.",
+    "few": "Правила будут удалены. Устройства и их объекты останутся в Home Assistant.",
+    "many": "Правила будут удалены. Устройства и их объекты останутся в Home Assistant.",
+    "other": "Правила будут удалены. Устройства и их объекты останутся в Home Assistant."
+  },
+  "{n} chosen": {
+    "one": "Выбрано: {n}",
+    "few": "Выбрано: {n}",
+    "many": "Выбрано: {n}",
+    "other": "Выбрано: {n}"
+  },
+  "{n} not shown": {
+    "one": "{n} не показано",
+    "few": "{n} не показаны",
+    "many": "{n} не показано",
+    "other": "{n} не показаны"
+  },
+  "{n} devices are not watched any more": {
+    "one": "{n} устройство больше не отслеживается",
+    "few": "{n} устройства больше не отслеживаются",
+    "many": "{n} устройств больше не отслеживаются",
+    "other": "{n} устройства больше не отслеживаются"
+  },
+  "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{n} устройство следует за одним из них: {names}. Его правило перестанет работать, и оно останется в работе, пока вы его не измените.",
+    "few": "{n} устройства следуют за одним из них: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените.",
+    "many": "{n} устройств следуют за одним из них: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените.",
+    "other": "{n} устройства следуют за одним из них: {names}. Их правила перестанут работать, и они останутся в работе, пока вы их не измените."
+  },
+  "{n} of them are off duty now: their integrations are set up again.": {
+    "one": "{n} из них сейчас в покое: его интеграция будет настроена снова.",
+    "few": "{n} из них сейчас в покое: их интеграции будут настроены снова.",
+    "many": "{n} из них сейчас в покое: их интеграции будут настроены снова.",
+    "other": "{n} из них сейчас в покое: их интеграции будут настроены снова."
+  },
+  "{n} of them get the rule of their label or room and stay watched.": {
+    "one": "{n} из них получит правило своего ярлыка или комнаты и останется под наблюдением.",
+    "few": "{n} из них получат правило своего ярлыка или комнаты и останутся под наблюдением.",
+    "many": "{n} из них получат правило своего ярлыка или комнаты и останутся под наблюдением.",
+    "other": "{n} из них получат правило своего ярлыка или комнаты и останутся под наблюдением."
+  }
 }
