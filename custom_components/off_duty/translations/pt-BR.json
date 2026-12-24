@@ -58,7 +58,9 @@
           "whole_integration": "Incluir todos os dispositivos desta integração",
           "mark_only": "Apenas marcar",
           "automations": "Enquanto estiver em repouso, desligar também",
-          "template": "Modelo"
+          "template": "Modelo",
+          "battery_below": "Alertar quando a bateria estiver abaixo de",
+          "quiet_hours": "Alertar quando nada for recebido por"
         },
         "data_description": {
           "entity": "A tomada ou o interruptor que alimenta o dispositivo. Para a regra de potência, o sensor de potência. Para a regra de entidade, qualquer entidade. Para “Deve ficar ligado”, o interruptor que precisa ficar ligado, se houver.",
@@ -84,7 +86,9 @@
           "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração.",
           "mark_only": "Mantém a integração carregada. O Off Duty só diz que está desligado de propósito, para o Shepherd e suas automações. Não há atraso de inicialização e nada é tentado de novo.",
           "automations": "Automações que são desligadas enquanto o dispositivo está em repouso. Só as que o Off Duty desligou são ligadas de novo quando o dispositivo volta.",
-          "template": "Para a regra de modelo. O dispositivo fica em repouso enquanto o modelo resulta em verdadeiro. Ele não pode ler uma entidade da integração que o Off Duty descarregaria, nem todas as entidades do Home Assistant."
+          "template": "Para a regra de modelo. O dispositivo fica em repouso enquanto o modelo resulta em verdadeiro. Ele não pode ler uma entidade da integração que o Off Duty descarregaria, nem todas as entidades do Home Assistant.",
+          "battery_below": "Usa o sensor de bateria do dispositivo. O alerta termina sozinho quando a bateria volta a ficar 5% acima disso. Deixe vazio para não alertar.",
+          "quiet_hours": "Para um dispositivo que ainda aparece como disponível, mas não enviou nada por essas horas, como um sensor Zigbee com a bateria vazia. Depois de reiniciar o Home Assistant a contagem começa de novo. Deixe vazio para não alertar."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} ainda está marcado como em manutenção",
       "description": "{name} deve ficar ligado, mas foi marcado como em manutenção há mais de um dia, sem fim. Durante todo esse tempo o Off Duty não envia alertas sobre ele nem o liga. Quando o trabalho terminar, toque em Pronto no painel do Off Duty. Este aviso some sozinho então."
+    },
+    "battery_low": {
+      "title": "{name} está com a bateria fraca",
+      "description": "{name} deve ficar ligado, e a bateria dele está abaixo de {below}%. Troque ou carregue a bateria. Este aviso some sozinho quando a bateria estiver em {clear}% ou mais."
+    },
+    "quiet": {
+      "title": "{name} parou de se comunicar",
+      "description": "{name} deve ficar ligado. Ele ainda aparece como disponível, mas o Home Assistant não recebe nada dele há mais de {hours} horas. Verifique a bateria e a conexão. Este aviso some sozinho quando ele enviar algo de novo."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "de férias",
     "why_more": "{reason} e mais {count}",
     "worked_on_title": "{name} ainda está marcado como em manutenção",
-    "worked_on": "O Off Duty não o monitora há {lasted}. Toque em Pronto no Off Duty quando o trabalho terminar."
+    "worked_on": "O Off Duty não o monitora há {lasted}. Toque em Pronto no Off Duty quando o trabalho terminar.",
+    "battery_low_title": "{name} está com a bateria fraca",
+    "battery_low": "A bateria está em {level}%.",
+    "battery_low_no_level": "O sensor de bateria diz que ela está fraca.",
+    "battery_ok_title": "{name}: a bateria está boa de novo",
+    "battery_ok": "A bateria não está mais fraca.",
+    "quiet_title": "{name} parou de se comunicar",
+    "quiet": "Nada foi recebido dele há {lasted}, embora apareça como disponível.",
+    "heard_again_title": "{name} voltou a se comunicar",
+    "heard_again": "Ele enviou algo de novo."
   }
 }

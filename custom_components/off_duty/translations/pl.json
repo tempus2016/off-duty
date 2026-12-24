@@ -58,7 +58,9 @@
           "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji",
           "mark_only": "Tylko oznacz",
           "automations": "Gdy jest w spoczynku, wyłącz też",
-          "template": "Szablon"
+          "template": "Szablon",
+          "battery_below": "Powiadom, gdy bateria spadnie poniżej",
+          "quiet_hours": "Powiadom, gdy nic nie przyjdzie przez"
         },
         "data_description": {
           "entity": "Gniazdko lub przełącznik, który zasila urządzenie. Dla reguły mocy jego czujnik mocy. Dla reguły encji dowolna encja. Dla „Musi pozostać włączone” przełącznik, który musi pozostać włączony, jeśli jest.",
@@ -84,7 +86,9 @@
           "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację.",
           "mark_only": "Integracja pozostaje wczytana. Off Duty mówi tylko, że urządzenie jest wyłączone celowo, dla Shepherd i twoich automatyzacji. Nie ma opóźnienia startu i nic nie jest ponawiane.",
           "automations": "Automatyzacje wyłączane, gdy urządzenie jest w spoczynku. Tylko te, które wyłączył Off Duty, są włączane ponownie, gdy urządzenie wraca.",
-          "template": "Dla reguły z szablonem. Urządzenie jest w spoczynku, gdy szablon daje prawdę. Nie może odczytywać encji integracji, którą Off Duty by wyładowało, ani każdej encji w Home Assistant."
+          "template": "Dla reguły z szablonem. Urządzenie jest w spoczynku, gdy szablon daje prawdę. Nie może odczytywać encji integracji, którą Off Duty by wyładowało, ani każdej encji w Home Assistant.",
+          "battery_below": "Korzysta z czujnika baterii urządzenia. Alert kończy się sam, gdy bateria znów jest o 5% wyżej. Zostaw puste, aby nie powiadamiać.",
+          "quiet_hours": "Dla urządzenia, które nadal jest pokazywane jako dostępne, ale nic nie wysłało przez tyle godzin, na przykład czujnik Zigbee z wyczerpaną baterią. Po restarcie Home Assistant liczenie zaczyna się od nowa. Zostaw puste, aby nie powiadamiać."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "Urządzenie {name} jest nadal oznaczone jako w trakcie prac",
       "description": "Urządzenie {name} musi pozostać włączone, ale ponad dzień temu oznaczono je jako w trakcie prac, bez końca. Przez cały ten czas Off Duty nie wysyła o nim alertów i go nie włącza. Gdy praca będzie zakończona, naciśnij Gotowe w panelu Off Duty. Zgłoszenie zniknie wtedy samo."
+    },
+    "battery_low": {
+      "title": "Słaba bateria urządzenia {name}",
+      "description": "Urządzenie {name} musi pozostać włączone, a jego bateria ma mniej niż {below}%. Wymień lub naładuj baterię. Zgłoszenie zniknie samo, gdy bateria będzie mieć {clear}% lub więcej."
+    },
+    "quiet": {
+      "title": "Urządzenie {name} zamilkło",
+      "description": "Urządzenie {name} musi pozostać włączone. Nadal jest pokazywane jako dostępne, ale Home Assistant nie otrzymał od niego niczego od ponad {hours} godz. Sprawdź baterię i połączenie. Zgłoszenie zniknie samo, gdy urządzenie znów coś wyśle."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "na urlopie",
     "why_more": "{reason} i jeszcze {count}",
     "worked_on_title": "Urządzenie {name} jest nadal oznaczone jako w trakcie prac",
-    "worked_on": "Off Duty nie obserwuje go od {lasted}. Naciśnij Gotowe w Off Duty, gdy praca będzie zakończona."
+    "worked_on": "Off Duty nie obserwuje go od {lasted}. Naciśnij Gotowe w Off Duty, gdy praca będzie zakończona.",
+    "battery_low_title": "Słaba bateria urządzenia {name}",
+    "battery_low": "Bateria ma {level}%.",
+    "battery_low_no_level": "Czujnik baterii zgłasza słabą baterię.",
+    "battery_ok_title": "{name}: bateria znów w porządku",
+    "battery_ok": "Bateria nie jest już słaba.",
+    "quiet_title": "Urządzenie {name} zamilkło",
+    "quiet": "Od {lasted} nic od niego nie przyszło, choć jest pokazywane jako dostępne.",
+    "heard_again_title": "Urządzenie {name} znów się odzywa",
+    "heard_again": "Znów coś wysłało."
   }
 }

@@ -11,6 +11,8 @@ You get an [alert](alerts-and-notifications.md) when, for 5 minutes:
 
 You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unknown` entity does not count as missing.
 
+A device on a battery can also warn you before it is gone: when its [battery is low, or when it has sent nothing for hours](#low-battery-and-gone-quiet).
+
 ## Its switch
 
 Choose the switch that powers the device. It can be a `switch`, a `light` or an `input_boolean`. The device's own switch is fine here.
@@ -93,6 +95,61 @@ The longest time is 24 hours. Work goes on through a restart of Home Assistant, 
 [Pause](pause.md) is for something else: it stops unloading, and must-stay-on devices are watched as always. *Working on it* is the way to silence one of them.
 
 Automations can use [`off_duty.start_maintenance`](actions-and-events.md#off_dutystart_maintenance) and `off_duty.end_maintenance`.
+
+## Low battery and gone quiet
+
+A leak sensor with an empty battery often still shows as available: nothing tells Home Assistant that it stopped. So the alert above never comes. Two more settings in the editor of a must-stay-on device catch it earlier:
+
+| Setting | You get a warning when |
+| --- | --- |
+| **Alert when its battery is low**, under 15 % | The battery of the device is under the number you chose |
+| **Alert when it goes quiet**, 6 h | Nothing was received from the device for that many hours, although it shows as available |
+
+Both are off until you tick them, and a rule you made before they existed does neither. Beside each one the editor shows what the device says now, such as *Now 82%* and *Last heard 3 min ago*, so you can choose numbers that fit.
+
+These are warnings, not alerts that the device is gone:
+
+- The device is listed under **Needs attention** in orange, as *Must stay on · Battery 9% · last heard 14 h ago*.
+- There is one Repairs issue for each, and it clears itself.
+- You get one notification when it starts and one when it is over, at the places [where your alerts go](alerts-and-notifications.md#who-gets-them). With **Repeat every** set, it is repeated once a day at most, however short the repeat time is.
+- `binary_sensor.off_duty_<device>_missing` stays `off`, and the count of missing devices does not change. Automations that react to a device that is gone are not triggered. The sensor has the [attributes](entities.md#attributes-of-binary_sensoroff_duty_device_missing) `battery_low`, `battery`, `quiet` and `last_heard`, and there is an [event](actions-and-events.md#events) for each.
+- They do not count as downtime in the [uptime](#uptime).
+- While you are [working on the device](#working-on-it) there is neither. Afterwards a battery that is still low is told again, and the hours without a message count from the end of the work.
+
+### The battery
+
+Off Duty reads the battery from the entities of the device with the device class *battery*:
+
+- a sensor in percent, or
+- a binary sensor that is `on` while the battery is low. That one counts as low whatever number you chose.
+
+With several, such as a lock with two cells, the lowest counts. A device without any gets no such setting: the editor says *This device has no battery sensor*.
+
+The warning starts when the battery is **under** your number. It ends when the battery is **5 % above** it or more, so 20 % for a limit of 15 %. A battery that moves between 14 % and 16 % is told once, not every hour. The editor shows where it ends.
+
+A battery sensor that is `unavailable` or `unknown` says nothing. Whatever was the case before stays so.
+
+### Gone quiet
+
+"Last heard" is the moment Home Assistant last got something from the device. Off Duty finds it in one of two ways:
+
+1. **The device has a *Last seen* sensor**: a sensor with a date and time in it and `last_seen` in its entity id. That is what the hub itself says, and it is used alone.
+2. **Otherwise**: the last time one of its entities reported, whether the value changed or not. Only the entities its own integration made count. A helper you attached to the device does not, and neither does an entity that is `unavailable`.
+
+!!! warning "Zigbee2MQTT and other MQTT devices need the Last seen sensor"
+
+    Home Assistant writes the state of an MQTT sensor only when the value changes. A leak sensor that reports *dry, 80 %* every hour is not heard at all until one of the two changes, which can take weeks. The second way would call such a device quiet while it works. So for a device of MQTT, and every Zigbee2MQTT device is one, Off Duty only uses the *Last seen* sensor, and does not offer the setting without it.
+
+    To get it with Zigbee2MQTT: in Zigbee2MQTT, open **Settings → Advanced** and set **Last seen** to `ISO_8601`. Then, in Home Assistant, open the device and enable its entity *Last seen*, which is disabled at first.
+
+    If that sensor is removed or disabled later, the row of the device says *Cannot tell when it was last heard*, and there is no warning until it is back.
+
+Other things to know:
+
+- **After a restart of Home Assistant the count starts again**, unless the device has a *Last seen* sensor. Home Assistant does not remember when an entity last reported: when it starts, every entity is written again, and that looks like a message from the device. So a device that went quiet at noon, with Home Assistant restarted at 5 pm and a limit of 6 hours, is told at 11 pm and not at 6 pm. The warning can come late after a restart. It never comes early.
+- A device that was already called quiet before a restart stays so: what Home Assistant writes in its first 5 minutes does not end the warning.
+- Look at *Last heard* in the editor on a day the device works. A device that only sends when something changes, such as a door contact that nobody opens while you are away, is quiet for a long time and is fine. Choose more hours than its longest normal silence, or leave the setting off for it. The most is 168 hours, a week.
+- A device that is `unavailable` or whose switch is off is not called quiet. The alert about that says it, and one alert for one device is enough. If the device was quiet first, that warning ends when the alert starts.
 
 ## Uptime
 

@@ -67,6 +67,7 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         since = self._state.unavailable_since
         until = self._state.maintenance_until
+        heard = self._state.last_heard
         return {
             "device_id": self._state.device_id,
             "rule": "must_stay_on",
@@ -76,6 +77,13 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
             # has an end.
             "maintenance": self._state.maintenance,
             "maintenance_until": until.isoformat() if until else None,
+            # Two warnings about a device that is there. This sensor stays off for them: it is for a device
+            # that is gone. The level is the last one read while the rule watches the battery, and
+            # `last_heard` is only there while the device is quiet: it would change with every message.
+            "battery_low": self._state.battery_low,
+            "battery": self._state.battery,
+            "quiet": self._state.quiet,
+            "last_heard": heard.isoformat() if self._state.quiet and heard else None,
         }
 
 

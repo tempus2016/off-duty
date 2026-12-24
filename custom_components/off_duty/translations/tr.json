@@ -58,7 +58,9 @@
           "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et",
           "mark_only": "Yalnızca işaretle",
           "automations": "Dinlenmedeyken şunları da kapat",
-          "template": "Şablon"
+          "template": "Şablon",
+          "battery_below": "Pili bu değerin altına düşünce uyar",
+          "quiet_hours": "Bu kadar süre hiçbir şey alınmazsa uyar"
         },
         "data_description": {
           "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
@@ -84,7 +86,9 @@
           "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir.",
           "mark_only": "Entegrasyon yüklü kalır. Off Duty yalnızca bilerek kapalı olduğunu söyler; Shepherd ve otomasyonların için. Başlatma gecikmesi yoktur ve hiçbir şey yeniden denenmez.",
           "automations": "Cihaz dinlenmedeyken kapatılan otomasyonlar. Cihaz döndüğünde yalnızca Off Duty'nin kapattıkları yeniden açılır.",
-          "template": "Şablon kuralı için. Şablon doğru verdiği sürece cihaz dinlenmededir. Off Duty tarafından kaldırılacak entegrasyonun bir varlığını ya da Home Assistant içindeki her varlığı okumamalıdır."
+          "template": "Şablon kuralı için. Şablon doğru verdiği sürece cihaz dinlenmededir. Off Duty tarafından kaldırılacak entegrasyonun bir varlığını ya da Home Assistant içindeki her varlığı okumamalıdır.",
+          "battery_below": "Cihazın pil sensörünü kullanır. Pil yeniden bunun %5 üstüne çıkınca uyarı kendiliğinden biter. Uyarı istemiyorsanız boş bırakın.",
+          "quiet_hours": "Hâlâ kullanılabilir görünen ama bu kadar saattir hiçbir şey göndermeyen bir cihaz için, örneğin pili bitmiş bir Zigbee sensörü. Home Assistant yeniden başlatılınca sayım baştan başlar. Uyarı istemiyorsanız boş bırakın."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} hâlâ üzerinde çalışılıyor olarak işaretli",
       "description": "{name} açık kalmalı ama bir günden uzun süre önce, bitiş zamanı olmadan, üzerinde çalışılıyor olarak işaretlendi. Bu süre boyunca Off Duty onunla ilgili uyarı göndermez ve onu açmaz. Çalışma bitince Off Duty panelinde Bitti’ye basın. Bu bildirim o zaman kendiliğinden kalkar."
+    },
+    "battery_low": {
+      "title": "{name} pili zayıf",
+      "description": "{name} açık kalmalı ve pili %{below} değerinin altında. Pili değiştirin veya şarj edin. Pil %{clear} veya üstüne çıkınca bu bildirim kendiliğinden kalkar."
+    },
+    "quiet": {
+      "title": "{name} sessizleşti",
+      "description": "{name} açık kalmalı. Hâlâ kullanılabilir görünüyor ama Home Assistant {hours} saatten uzun süredir ondan hiçbir şey almadı. Pilini ve bağlantısını kontrol edin. Yeniden bir şey gönderdiğinde bu bildirim kendiliğinden kalkar."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "tatilde",
     "why_more": "{reason} ve {count} tane daha",
     "worked_on_title": "{name} hâlâ üzerinde çalışılıyor olarak işaretli",
-    "worked_on": "Off Duty onu {lasted} süredir izlemiyor. Çalışma bitince Off Duty’de Bitti’ye basın."
+    "worked_on": "Off Duty onu {lasted} süredir izlemiyor. Çalışma bitince Off Duty’de Bitti’ye basın.",
+    "battery_low_title": "{name} pili zayıf",
+    "battery_low": "Pili %{level} düzeyinde.",
+    "battery_low_no_level": "Pil sensörü pilin zayıf olduğunu söylüyor.",
+    "battery_ok_title": "{name}: pil yeniden iyi",
+    "battery_ok": "Pili artık zayıf değil.",
+    "quiet_title": "{name} sessizleşti",
+    "quiet": "Kullanılabilir görünmesine rağmen {lasted} süredir ondan hiçbir şey alınmadı.",
+    "heard_again_title": "{name} yeniden duyuldu",
+    "heard_again": "Yeniden bir şey gönderdi."
   }
 }

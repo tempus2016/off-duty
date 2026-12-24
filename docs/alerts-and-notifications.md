@@ -16,9 +16,22 @@ While Off Duty is still [trying to start the integration again](how-it-works.md#
 
 *Did not come back* is not raised for a device you woke by hand, because you may know that it is still off. Setting it to `0` turns it off for all devices.
 
+## Two warnings
+
+A must-stay-on device on a battery can stop without ever showing as unavailable. Two settings of its rule warn you before, or when, that happens:
+
+| Warning | When | Default |
+| --- | --- | --- |
+| **Has a low battery** | Its battery is under the number in its rule | Off. 15 % when you tick it |
+| **Has gone quiet** | Nothing was received from it for the hours in its rule, although it shows as available | Off. 6 hours when you tick it |
+
+They are calmer than the alerts above. The device is listed under **Needs attention** in orange, not red. Each has its own Repairs issue, which clears itself, and its own notification, so one about a battery does not replace one that says the device is missing. You get one more message when the battery is fine again, or when the device is heard again. `binary_sensor.off_duty_<device>_missing` stays `off`.
+
+[How they work](must-stay-on.md#low-battery-and-gone-quiet), and what a restart of Home Assistant does to *gone quiet*, is on the must-stay-on page.
+
 ## While you work on a device
 
-A must-stay-on device you marked with [Working on it](must-stay-on.md#working-on-it) raises no alert until the work is done, and an alert that is open is cleared. The time before an alert starts fresh at the end.
+A must-stay-on device you marked with [Working on it](must-stay-on.md#working-on-it) raises no alert and no warning until the work is done, and one that is open is cleared. The time before an alert starts fresh at the end.
 
 Work without an end is the one thing Off Duty reminds you of: after 24 hours, and every 24 hours after that, there is a Repairs issue *is still marked as being worked on* and a notification.
 
@@ -35,6 +48,8 @@ In **Settings → Where alerts go**, tick the phones and other notifiers that sh
 ## Repeating
 
 **Repeat every** sends the alert again every so many hours until it is solved. `0` sends it once. To stop the repeats for one problem, choose *Ignore* on its issue in Repairs.
+
+The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
 
 ## In automations
 

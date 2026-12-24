@@ -11,7 +11,16 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.translation import async_get_translations
 
-from .const import CONF_NOTIFY, CONF_NOTIFY_REPEAT, DOMAIN, PANEL_URL_PATH
+from .const import (
+    ATTENTION_REPEAT_HOURS,
+    BATTERY_CLEAR_MARGIN,
+    CONF_BATTERY_BELOW,
+    CONF_NOTIFY,
+    CONF_NOTIFY_REPEAT,
+    CONF_QUIET_HOURS,
+    DOMAIN,
+    PANEL_URL_PATH,
+)
 
 if TYPE_CHECKING:
     from .manager import DeviceState, OffDutyManager
@@ -28,6 +37,11 @@ MISSING = "missing"
 NOT_BACK = "not_back"
 SWITCHED_OFF = "switched_off"
 KINDS = (MISSING, NOT_BACK, SWITCHED_OFF)
+# Warnings about a must-stay-on device that is still there: its battery is low, or it sent nothing for hours.
+# Calmer than the alerts above: told once, and again once a day at most.
+BATTERY_LOW = "battery_low"
+QUIET = "quiet"
+ATTENTION = (BATTERY_LOW, QUIET)
 # Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
 WORKED_ON = "worked_on"
 
@@ -117,6 +131,11 @@ class Alerts:
             self.create_issue(state, kind)
         ids = {f"{kind}_{device_id}" for device_id, kind in current}
         for state in self.manager.devices.values():
+            for kind in ATTENTION:
+                if getattr(state, kind):
+                    self._create_attention(state, kind)
+                    ids.add(f"{kind}_{state.device_id}")
+        for state in self.manager.devices.values():
             if state.maintenance_reminded:
                 self._create_worked_on(state)
                 ids.add(f"{WORKED_ON}_{state.device_id}")
@@ -167,6 +186,72 @@ class Alerts:
             translation_placeholders={"name": state.name},
         )
 
+    # ------------------------------------------------------------------ battery and last heard
+
+    @callback
+    def _create_attention(self, state: DeviceState, kind: str) -> None:
+        below = float(state.rule.get(CONF_BATTERY_BELOW, 0))
+        about = {
+            "name": state.name,
+            "below": f"{below:g}",
+            "clear": f"{min(below + BATTERY_CLEAR_MARGIN, 100):g}",
+            "hours": f"{float(state.rule.get(CONF_QUIET_HOURS, 0)):g}",
+        }
+        used = ("name", "below", "clear") if kind == BATTERY_LOW else ("name", "hours")
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"{kind}_{state.device_id}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=kind,
+            translation_placeholders={key: about[key] for key in used},
+        )
+
+    @callback
+    def start_attention(self, state: DeviceState, kind: str, now: datetime) -> None:
+        self._create_attention(state, kind)
+        self._tell_attention(state, kind, now)
+
+    @callback
+    def end_attention(self, state: DeviceState, kind: str, back: bool) -> None:
+        """Stop warning. With `back`, say that it is over to whoever was told."""
+        self.delete_issue(state.device_id, kind)
+        if getattr(state, f"{kind}_told_at") and back:
+            if kind == BATTERY_LOW:
+                self._send(state, "battery_ok_title", "battery_ok", tag=kind)
+            else:
+                self._send(state, "heard_again_title", "heard_again", tag=kind)
+        setattr(state, f"{kind}_told_at", None)
+
+    @callback
+    def repeat_attention(self, state: DeviceState, kind: str, now: datetime) -> bool:
+        """Tell again when the alerts are repeated at all, but once a day at most: a low battery is no emergency."""
+        if not self.repeat_hours or not self.notify:
+            return False
+        told = getattr(state, f"{kind}_told_at")
+        if told and now - told < timedelta(hours=max(self.repeat_hours, ATTENTION_REPEAT_HOURS)):
+            return False
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, f"{kind}_{state.device_id}")
+        if issue is not None and issue.dismissed_version is not None:
+            return False
+        self._tell_attention(state, kind, now)
+        return True
+
+    @callback
+    def _tell_attention(self, state: DeviceState, kind: str, now: datetime) -> None:
+        if not self.notify:
+            return
+        setattr(state, f"{kind}_told_at", now)
+        if kind == QUIET:
+            minutes = round((now - state.last_heard).total_seconds() / 60) if state.last_heard else 0
+            self._send(state, "quiet_title", "quiet", minutes, tag=kind)
+        elif state.battery is None:
+            self._send(state, "battery_low_title", "battery_low_no_level", tag=kind)
+        else:
+            self._send(state, "battery_low_title", "battery_low", tag=kind, level=f"{state.battery:g}")
+
     @callback
     def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:
         """Send the alert again when it is time, unless its Repairs issue was ignored."""
@@ -198,12 +283,22 @@ class Alerts:
             self._send(state, "not_back_title", "not_back", minutes)
 
     @callback
-    def _send(self, state: DeviceState, title: str, message: str, minutes: int = 0) -> None:
-        """Send the texts with these keys. `minutes` is how long it has lasted."""
-        for target in self.notify:
-            self.hass.async_create_task(self._send_one(state, target, title, message, minutes), "off_duty notify")
+    def _send(
+        self, state: DeviceState, title: str, message: str, minutes: int = 0, tag: str = "", **values: str
+    ) -> None:
+        """Send the texts with these keys. `minutes` is how long it has lasted.
 
-    async def _send_one(self, state: DeviceState, target: str, title: str, message: str, minutes: int) -> None:
+        A notification replaces the one before it with the same tag: the warnings have their own, so that
+        one about a battery does not take the place of one that says the device is missing.
+        """
+        for target in self.notify:
+            self.hass.async_create_task(
+                self._send_one(state, target, title, message, minutes, tag, values), "off_duty notify"
+            )
+
+    async def _send_one(
+        self, state: DeviceState, target: str, title: str, message: str, minutes: int, tag: str, values: dict[str, str]
+    ) -> None:
         name = state.name
         try:
             unit, count = ("minutes", minutes) if minutes < 120 else ("hours", round(minutes / 60))
@@ -212,8 +307,8 @@ class Alerts:
                 self.hass,
                 target,
                 await message_text(self.hass, title, name=name),
-                await message_text(self.hass, message, lasted=lasted),
-                f"off_duty_{state.device_id}",
+                await message_text(self.hass, message, lasted=lasted, **values),
+                f"off_duty_{state.device_id}{f'_{tag}' if tag else ''}",
             )
         except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
             _LOGGER.warning("Could not send a notification to %s: %s", target, err)

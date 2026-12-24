@@ -120,6 +120,28 @@ RELOAD_EVERY_MINUTES: Final = 60
 # Why Off Duty does not reload the integration of a switch.
 NO_RELOAD_HUB: Final = "hub"
 NO_RELOAD_NO_ENTRY: Final = "no_entry"
+# Two warnings about a must-stay-on device that still shows as available. See health.py.
+# Alert when its battery is under this many percent. Without the key: no alert.
+CONF_BATTERY_BELOW: Final = "battery_below"
+MAX_BATTERY_BELOW: Final = 99
+# The alert ends when the battery is this many percent above the limit, so one that hovers around it tells once.
+BATTERY_CLEAR_MARGIN: Final = 5
+# Alert when nothing was received from it for this many hours. Without the key: no alert.
+CONF_QUIET_HOURS: Final = "quiet_hours"
+MAX_QUIET_HOURS: Final = 168
+# These are told again once a day at most, however often the other alerts are repeated.
+ATTENTION_REPEAT_HOURS: Final = 24
+# When Home Assistant starts it writes every state again, and a Zigbee hub sends the last values it has. For
+# this long after a start that does not count as a sign of life from a device that was quiet before it.
+QUIET_RESTART_MINUTES: Final = 5
+# Why a rule cannot watch the battery: the device has no battery sensor.
+NO_BATTERY: Final = "no_battery"
+# Why a rule cannot tell when the device last sent something: its integration only passes on values that
+# changed, and the device has no "Last seen" sensor that is in use.
+NO_LAST_SEEN: Final = "no_last_seen"
+# Integrations that write a state only when it changed, so a device that sends the same value again is not
+# heard. Checked on Home Assistant 2026.12 for MQTT, which is how Zigbee2MQTT devices get there.
+CHANGES_ONLY: Final = frozenset({"mqtt"})
 # Work on a must-stay-on device that has no end: Off Duty reminds of it after this long, and again every so long.
 MAINTENANCE_REMIND_HOURS: Final = 24
 
@@ -249,6 +271,8 @@ EVENT_CHANGED: Final = f"{DOMAIN}_changed"
 EVENT_MISSING: Final = f"{DOMAIN}_missing"
 EVENT_SWITCHED_OFF: Final = f"{DOMAIN}_switched_off"
 EVENT_NOT_BACK: Final = f"{DOMAIN}_not_back"
+EVENT_BATTERY_LOW: Final = f"{DOMAIN}_battery_low"
+EVENT_QUIET: Final = f"{DOMAIN}_quiet"
 
 SERVICE_SET: Final = "set"
 SERVICE_CLEAR: Final = "clear"

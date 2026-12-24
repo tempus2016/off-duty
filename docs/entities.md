@@ -49,6 +49,12 @@ Reasons and notes are always in English, so automations can rely on them.
 | `switched_off` | `true` when the alert is about its switch |
 | `maintenance` | `true` while [somebody is working on it](must-stay-on.md#working-on-it). The sensor is then `off`, whatever the device does |
 | `maintenance_until` | When that work ends by itself. Empty for work without an end |
+| `battery_low` | `true` while the [low battery warning](must-stay-on.md#low-battery-and-gone-quiet) is on. The sensor itself stays `off` for it |
+| `battery` | The battery in percent, the lowest when the device has several, as last read. Empty when the rule does not watch the battery, or when the device only has a sensor that says *low* |
+| `quiet` | `true` while the device [has gone quiet](must-stay-on.md#gone-quiet). The sensor itself stays `off` for it |
+| `last_heard` | When the device last sent something. Only filled while `quiet` is `true`: otherwise it would change with every message |
+
+This sensor is for a device that is gone, so the two warnings do not turn it on. To act on them, use the attributes in a state trigger, or the [events](actions-and-events.md#events) `off_duty_battery_low` and `off_duty_quiet`.
 
 ## Attributes of `sensor.off_duty_<device>_uptime` { #uptime-sensor }
 

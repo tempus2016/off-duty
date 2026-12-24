@@ -58,7 +58,9 @@
           "whole_integration": "Inclure tous les appareils de cette intégration",
           "mark_only": "Seulement le marquer",
           "automations": "Pendant qu'il est au repos, désactiver aussi",
-          "template": "Modèle"
+          "template": "Modèle",
+          "battery_below": "Alerter quand sa batterie passe sous",
+          "quiet_hours": "Alerter quand rien n'est reçu pendant"
         },
         "data_description": {
           "entity": "La prise ou l’interrupteur qui alimente l’appareil. Pour la règle de puissance, son capteur de puissance. Pour la règle d’entité, n’importe quelle entité. Pour « Doit rester allumé », l’interrupteur qui doit le rester, s’il y en a un.",
@@ -84,7 +86,9 @@
           "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration.",
           "mark_only": "L’intégration reste chargée. Off Duty dit seulement qu’il est éteint volontairement, pour Shepherd et vos automatisations. Il n’y a pas de délai de démarrage et rien n’est réessayé.",
           "automations": "Automatisations désactivées tant que l'appareil est au repos. Seules celles qu'Off Duty a désactivées sont réactivées au retour de l'appareil.",
-          "template": "Pour la règle par modèle. L’appareil est au repos tant que le modèle donne vrai. Il ne doit lire aucune entité de l’intégration qu’Off Duty déchargerait, ni toutes les entités de Home Assistant."
+          "template": "Pour la règle par modèle. L’appareil est au repos tant que le modèle donne vrai. Il ne doit lire aucune entité de l’intégration qu’Off Duty déchargerait, ni toutes les entités de Home Assistant.",
+          "battery_below": "Utilise le capteur de batterie de l'appareil. L'alerte se termine d'elle-même quand la batterie repasse 5 % au-dessus. Laissez vide pour ne pas alerter.",
+          "quiet_hours": "Pour un appareil qui s'affiche encore comme disponible mais n'a rien envoyé pendant ce nombre d'heures, comme un capteur Zigbee dont la pile est vide. Après un redémarrage de Home Assistant, le compte repart de zéro. Laissez vide pour ne pas alerter."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} est toujours marqué comme en travaux",
       "description": "{name} doit rester allumé, mais il a été marqué comme en travaux il y a plus d’un jour, sans fin. Pendant tout ce temps, Off Duty n’envoie aucune alerte à son sujet et ne le rallume pas. Quand le travail est fini, appuyez sur Terminé dans le panneau Off Duty. Ce signalement disparaît alors de lui-même."
+    },
+    "battery_low": {
+      "title": "La batterie de {name} est faible",
+      "description": "{name} doit rester allumé, et sa batterie est sous {below} %. Remplacez ou rechargez la batterie. Ce signalement disparaît de lui-même quand la batterie est à {clear} % ou plus."
+    },
+    "quiet": {
+      "title": "{name} ne donne plus de nouvelles",
+      "description": "{name} doit rester allumé. Il s'affiche encore comme disponible, mais Home Assistant n'a rien reçu de lui depuis plus de {hours} heures. Vérifiez sa batterie et sa connexion. Ce signalement disparaît de lui-même quand il envoie de nouveau quelque chose."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "en vacances",
     "why_more": "{reason} et {count} de plus",
     "worked_on_title": "{name} est toujours marqué comme en travaux",
-    "worked_on": "Off Duty ne le surveille pas depuis {lasted}. Appuyez sur Terminé dans Off Duty quand le travail est fini."
+    "worked_on": "Off Duty ne le surveille pas depuis {lasted}. Appuyez sur Terminé dans Off Duty quand le travail est fini.",
+    "battery_low_title": "La batterie de {name} est faible",
+    "battery_low": "Sa batterie est à {level} %.",
+    "battery_low_no_level": "Son capteur de batterie indique qu'elle est faible.",
+    "battery_ok_title": "{name} : la batterie est de nouveau bonne",
+    "battery_ok": "Sa batterie n'est plus faible.",
+    "quiet_title": "{name} ne donne plus de nouvelles",
+    "quiet": "Rien n'a été reçu de lui depuis {lasted}, bien qu'il s'affiche comme disponible.",
+    "heard_again_title": "{name} donne de nouveau des nouvelles",
+    "heard_again": "Il a de nouveau envoyé quelque chose."
   }
 }

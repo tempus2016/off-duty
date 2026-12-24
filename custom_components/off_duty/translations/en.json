@@ -58,7 +58,9 @@
           "whole_integration": "Include all devices of this integration",
           "mark_only": "Only mark it",
           "automations": "While it is off duty, also switch off",
-          "template": "Template"
+          "template": "Template",
+          "battery_below": "Alert when its battery is under",
+          "quiet_hours": "Alert when nothing is received for"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -84,7 +86,9 @@
           "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration.",
           "mark_only": "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations. There is no boot delay and nothing is tried again.",
           "automations": "Automations that are switched off while the device is off duty. Only the ones Off Duty switched off are switched on again, when the device is back.",
-          "template": "For the template rule. The device is off duty while the template gives true. It must not read an entity of the integration Off Duty would unload, nor every entity in Home Assistant."
+          "template": "For the template rule. The device is off duty while the template gives true. It must not read an entity of the integration Off Duty would unload, nor every entity in Home Assistant.",
+          "battery_below": "Uses the battery sensor of the device. The alert ends by itself when the battery is 5% above this again. Leave empty for no alert.",
+          "quiet_hours": "For a device that still shows as available but has sent nothing for this many hours, such as a Zigbee sensor with an empty battery. After a restart of Home Assistant the count starts again. Leave empty for no alert."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} is still marked as being worked on",
       "description": "{name} must stay on, but it was marked as being worked on more than a day ago, without an end. All that time Off Duty sends no alert about it and does not turn it on. When the work is finished, press Done in the Off Duty panel. This clears itself then."
+    },
+    "battery_low": {
+      "title": "{name} has a low battery",
+      "description": "{name} must stay on, and its battery is under {below}%. Replace or charge the battery. This clears itself when the battery is at {clear}% or more."
+    },
+    "quiet": {
+      "title": "{name} has gone quiet",
+      "description": "{name} must stay on. It still shows as available, but Home Assistant has received nothing from it for more than {hours} hours. Check its battery and its connection. This clears itself when it sends something again."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "on holiday",
     "why_more": "{reason} and {count} more",
     "worked_on_title": "{name} is still marked as being worked on",
-    "worked_on": "Off Duty has not watched it for {lasted}. Press Done in Off Duty when the work is finished."
+    "worked_on": "Off Duty has not watched it for {lasted}. Press Done in Off Duty when the work is finished.",
+    "battery_low_title": "{name} has a low battery",
+    "battery_low": "Its battery is at {level}%.",
+    "battery_low_no_level": "Its battery sensor says the battery is low.",
+    "battery_ok_title": "{name}: battery is fine again",
+    "battery_ok": "Its battery is no longer low.",
+    "quiet_title": "{name} has gone quiet",
+    "quiet": "Nothing was received from it for {lasted}, although it shows as available.",
+    "heard_again_title": "{name} is heard again",
+    "heard_again": "It has sent something again."
   }
 }

@@ -18,6 +18,7 @@ from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_DOMAIN,
     CONF_AUTOMATIONS,
+    CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
@@ -36,6 +37,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START,
@@ -60,7 +62,9 @@ from .const import (
     DOMAIN,
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
+    MAX_BATTERY_BELOW,
     MAX_NO_ANSWER_MINUTES,
+    MAX_QUIET_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -93,6 +97,7 @@ from .const import (
     WEEKDAYS,
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
+from .health import battery, quiet_problem
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, parse_clock, parse_month_day
 from .templates import async_check, refused_template
@@ -231,6 +236,11 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[CONF_TURN_ON] = user_input[CONF_TURN_ON]
                     if user_input.get(CONF_ON_FAIL) == ON_FAIL_RELOAD:
                         rule[CONF_ON_FAIL] = ON_FAIL_RELOAD
+            if self._rule == RULE_MUST_STAY_ON:
+                # Empty: no such warning. Each is only asked about for a device it can work for.
+                for key in (CONF_BATTERY_BELOW, CONF_QUIET_HOURS):
+                    if user_input.get(key):
+                        rule[key] = int(user_input[key])
             if self._rule == RULE_ENTITY:
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
@@ -340,6 +350,18 @@ class OffDutyOptionsFlow(OptionsFlow):
                     options=[ON_FAIL_ALERT, ON_FAIL_RELOAD], translation_key="on_fail", mode="list"
                 )
             )
+            if battery(self.hass, self._device_id).found:
+                fields[vol.Optional(CONF_BATTERY_BELOW)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1, max=MAX_BATTERY_BELOW, step=1, unit_of_measurement="%", mode="box"
+                    )
+                )
+            if not quiet_problem(self.hass, self._device_id):
+                fields[vol.Optional(CONF_QUIET_HOURS)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1, max=MAX_QUIET_HOURS, step=1, unit_of_measurement="h", mode="box"
+                    )
+                )
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="power")
