@@ -51,7 +51,8 @@
           "start_offset": "Começa, minutos depois do pôr do sol",
           "end_offset": "Termina, minutos depois do nascer do sol",
           "below": "Ou enquanto o sol está abaixo de",
-          "whole_integration": "Incluir todos os dispositivos desta integração"
+          "whole_integration": "Incluir todos os dispositivos desta integração",
+          "template": "Modelo"
         },
         "data_description": {
           "entity": "A tomada ou o interruptor que alimenta o dispositivo. Para a regra de potência, o sensor de potência. Para a regra de entidade, qualquer entidade. Para “Deve ficar ligado”, o interruptor que precisa ficar ligado, se houver.",
@@ -70,7 +71,8 @@
           "start_offset": "Um número abaixo de zero começa antes do pôr do sol. 0 começa no pôr do sol.",
           "end_offset": "Um número abaixo de zero termina antes do nascer do sol. 0 termina no nascer do sol.",
           "below": "A altura do sol em graus, por exemplo -6 para o fim do crepúsculo. Deixe vazio para usar o pôr e o nascer do sol. Com uma altura, deixe os dois números de minutos em 0.",
-          "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração."
+          "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração.",
+          "template": "Para a regra de modelo. O dispositivo fica em repouso enquanto o modelo resulta em verdadeiro. Ele não pode ler uma entidade da integração que o Off Duty descarregaria, nem todas as entidades do Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "A integração que o Off Duty descarregaria diz onde esta pessoa está, então ninguém seria visto chegando em casa.",
       "calendar_gone": "Este calendário não está no Home Assistant.",
       "host_invalid": "Informe um endereço ou um nome da sua rede, por exemplo 192.168.1.40 ou printer.local.",
-      "host_outside": "Este endereço não está na sua rede. O Off Duty só consulta dispositivos de casa."
+      "host_outside": "Este endereço não está na sua rede. O Off Duty só consulta dispositivos de casa.",
+      "template_long": "Digite um modelo com no máximo 5.000 caracteres.",
+      "template_error": "Seu modelo não funciona: {error}",
+      "template_own_entity": "Seu modelo lê {entity}, que pertence à integração que o Off Duty descarregaria, então o dispositivo nunca poderia voltar.",
+      "template_off_duty_entity": "Seu modelo lê {entity}, que é do próprio Off Duty, então a regra poderia acabar esperando por si mesma.",
+      "template_own_domain": "Seu modelo lê todas as entidades do tipo {entity}, e a integração que o Off Duty descarregaria tem uma delas. Em vez disso, indique as entidades de que ele precisa.",
+      "template_all_states": "Seu modelo lê todas as entidades do Home Assistant, então seria recalculado a cada mudança na casa. Em vez disso, indique as entidades de que ele precisa.",
+      "template_nothing": "Seu modelo não lê nenhuma entidade nem o relógio, então a resposta nunca mudaria.",
+      "template_slow": "Seu modelo demora demais para ser calculado."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Enquanto alguém está fora",
         "calendar": "Durante os eventos de um calendário",
         "no_answer": "Não responde na rede",
+        "template": "Enquanto um modelo é verdadeiro",
         "switch": "Quando um interruptor criado pelo Off Duty está ligado",
         "manual": "Manualmente (a ação off_duty.set)",
         "must_stay_on": "Deve ficar ligado: alertar quando sumir"
@@ -310,6 +321,7 @@
     "why_nobody_home": "não há ninguém em casa",
     "why_calendar": "evento em {calendar}",
     "why_no_answer": "{host} não responde",
+    "why_template": "o modelo é verdadeiro",
     "why_by_hand": "definido manualmente",
     "why_holiday": "de férias"
   }

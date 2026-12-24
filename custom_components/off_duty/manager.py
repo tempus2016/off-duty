@@ -43,6 +43,7 @@ from .const import (
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START_OFFSET,
+    CONF_TEMPLATE,
     CONF_TURN_ON,
     CONF_WHOLE,
     CONF_WORD,
@@ -67,8 +68,10 @@ from .const import (
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
+    RULE_TEMPLATE,
     SIGNAL_UPDATE,
     SUN_ENTITY,
+    TEMPLATE_ERROR,
     TICK_SECONDS,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
@@ -93,6 +96,7 @@ from .rules import (
 )
 from .scanner import SuggestionScanner
 from .sun import SunTimes
+from .templates import Templates, refused_listens
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -248,6 +252,7 @@ class OffDutyManager:
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
         self._word_calendars: set[str] = set()
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
+        self.templates = Templates(hass, self._calendar_changed)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
@@ -329,6 +334,15 @@ class OffDutyManager:
                 if condition.get(CONF_RULE) == RULE_NO_ANSWER and condition.get(CONF_HOST)
             }
         )
+        # Home Assistant works a template out again when something it reads changes, and tells.
+        self.templates.start(
+            {
+                (device_id, index): condition[CONF_TEMPLATE]
+                for device_id, rule in self._rules.items()
+                for index, condition in enumerate(conditions(rule))
+                if condition.get(CONF_RULE) == RULE_TEMPLATE and condition.get(CONF_TEMPLATE)
+            }
+        )
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
         self.alerts.restore_issues()
@@ -349,6 +363,7 @@ class OffDutyManager:
         self._debouncer.async_cancel()
         self.scanner.async_stop()
         self.pings.stop()
+        self.templates.stop()
         async with self._lock:
             if restore:
                 for entry_id in list(unloaded_entries(self.hass)):
@@ -400,7 +415,10 @@ class OffDutyManager:
 
     @callback
     def _calendar_changed(self) -> None:
-        """The events of a calendar were read, and they are not the ones from before. Or a host answers, or stopped."""
+        """The events of a calendar were read, and they are not the ones from before. Or a host answers, or stopped.
+
+        Or a template gives another answer, or reads other entities than before.
+        """
         self._debouncer.async_schedule_call()
 
     def _tracked_entities(self) -> list[str]:
@@ -512,9 +530,15 @@ class OffDutyManager:
         no permission) leaves the device on duty, so a typing mistake unloads nothing; once a ping has been
         sent, one that cannot be sent changes nothing. Nor does one that fails because Home Assistant has no
         network.
+
+        A template rule reads what its template last said (`templates`). An answer only counts when nothing
+        is in its way: while the template has an error, or an entity it names is not there, unavailable or
+        unknown, the last answer stands, so a new rule leaves its device on duty. A template that has come
+        to read an entity of the integration Off Duty would unload, or every entity in the house, leaves the
+        device on duty: unloaded, that integration could never make it false again.
         """
         state.problem = ""
-        for condition, check in zip(conditions(state.rule), state.checks, strict=True):
+        for index, (condition, check) in enumerate(zip(conditions(state.rule), state.checks, strict=True)):
             kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
             followed_off = (False, "")
             if kind == RULE_FOLLOWS:
@@ -549,6 +573,20 @@ class OffDutyManager:
                         check.off, check.reason, check.track.below_since = False, "", None
                     continue
                 answers = answer.answers
+            template_true = False
+            if kind == RULE_TEMPLATE:
+                if (said := self.templates.answer(state.device_id, index)) is None:
+                    continue
+                if refused := refused_listens(self.hass, state.device_id, said.listens):
+                    state.problem = state.problem or refused[0]
+                    check.off, check.reason = False, ""
+                    continue
+                if said.true is None:
+                    state.problem = state.problem or TEMPLATE_ERROR
+                    continue
+                if said.unseen(self.hass):
+                    continue
+                template_true = said.true
             source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_CALENDAR: entity, RULE_SUN_DOWN: SUN_ENTITY}
             if source.get(kind):
                 value = _state(self.hass, source[kind])
@@ -580,6 +618,7 @@ class OffDutyManager:
                 events=events,
                 calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
                 answers=answers,
+                template_true=template_true,
             )
         return state.verdict
 

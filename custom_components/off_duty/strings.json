@@ -51,7 +51,8 @@
           "start_offset": "Starts, minutes after sunset",
           "end_offset": "Ends, minutes after sunrise",
           "below": "Or while the sun is below",
-          "whole_integration": "Include all devices of this integration"
+          "whole_integration": "Include all devices of this integration",
+          "template": "Template"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -70,7 +71,8 @@
           "start_offset": "A number below zero starts before sunset. 0 starts at sunset.",
           "end_offset": "A number below zero ends before sunrise. 0 ends at sunrise.",
           "below": "The height of the sun in degrees, for example -6 for the end of dusk. Leave empty to use sunset and sunrise. With a height, leave both numbers of minutes at 0.",
-          "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration."
+          "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration.",
+          "template": "For the template rule. The device is off duty while the template gives true. It must not read an entity of the integration Off Duty would unload, nor every entity in Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "The integration Off Duty would unload says where this person is, so nobody would be seen to come home.",
       "calendar_gone": "This calendar is not in Home Assistant.",
       "host_invalid": "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
-      "host_outside": "This address is not in your own network. Off Duty only asks devices at home."
+      "host_outside": "This address is not in your own network. Off Duty only asks devices at home.",
+      "template_long": "Enter a template of at most 5,000 characters.",
+      "template_error": "Your template does not work: {error}",
+      "template_own_entity": "Your template reads {entity}, which belongs to the integration Off Duty would unload, so it could never bring the device back.",
+      "template_off_duty_entity": "Your template reads {entity}, which is Off Duty's own, so the rule could end up waiting for itself.",
+      "template_own_domain": "Your template reads every {entity} entity, and the integration Off Duty would unload has one of those. Name the entities it needs instead.",
+      "template_all_states": "Your template reads every entity in Home Assistant, so it would be worked out again on every change in the house. Name the entities it needs instead.",
+      "template_nothing": "Your template reads no entity and no clock, so its answer would never change.",
+      "template_slow": "Your template takes too long to work out."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "While somebody is away",
         "calendar": "During events of a calendar",
         "no_answer": "It does not answer on the network",
+        "template": "While a template is true",
         "switch": "When a switch Off Duty creates is on",
         "manual": "By hand (the off_duty.set action)",
         "must_stay_on": "Must stay on: alert when it goes missing"
@@ -310,6 +321,7 @@
     "why_nobody_home": "nobody is home",
     "why_calendar": "event in {calendar}",
     "why_no_answer": "{host} does not answer",
+    "why_template": "its template is true",
     "why_by_hand": "set by hand",
     "why_holiday": "on holiday"
   }

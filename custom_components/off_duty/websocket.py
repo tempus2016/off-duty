@@ -48,6 +48,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
+    CONF_TEMPLATE,
     CONF_TURN_ON,
     CONF_WATTS,
     CONF_WHOLE,
@@ -66,6 +67,7 @@ from .const import (
     MAX_NO_ANSWER_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
+    MAX_TEMPLATE_LENGTH,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
     PERSON_DOMAIN,
@@ -81,9 +83,17 @@ from .const import (
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
+    RULE_TEMPLATE,
     RULE_TIMES,
     SIGNAL_UPDATE,
     SWITCH_DOMAINS,
+    TEMPLATE_ALL_STATES,
+    TEMPLATE_ERROR,
+    TEMPLATE_NOTHING,
+    TEMPLATE_OFF_DUTY_ENTITY,
+    TEMPLATE_OWN_DOMAIN,
+    TEMPLATE_OWN_ENTITY,
+    TEMPLATE_SLOW,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
     WEEKDAYS,
@@ -92,6 +102,7 @@ from .devices import device_name, refused_away, refused_calendar, refused_entity
 from .manager import OffDutyManager
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day
+from .templates import async_check, preview, refused_template
 
 
 def _month_day(value: Any) -> str:
@@ -133,9 +144,23 @@ _REFUSED = {
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
     HOST_INVALID: "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
     HOST_OUTSIDE: "That address is not in your own network. Off Duty only asks devices at home.",
+    # {entity} and {error} are filled in by the panel, from what is sent along.
+    TEMPLATE_ERROR: "Your template does not work: {error}",
+    TEMPLATE_OWN_ENTITY: "Your template reads {entity}, which belongs to the integration Off Duty would unload, "
+    "so it could never bring the device back.",
+    TEMPLATE_OFF_DUTY_ENTITY: "Your template reads {entity}, which is Off Duty's own, "
+    "so the rule could end up waiting for itself.",
+    TEMPLATE_OWN_DOMAIN: "Your template reads every {entity} entity, and the integration Off Duty would unload "
+    "has one of those. Name the entities it needs instead.",
+    TEMPLATE_ALL_STATES: "Your template reads every entity in Home Assistant, so it would be worked out again "
+    "on every change in the house. Name the entities it needs instead.",
+    TEMPLATE_NOTHING: "Your template reads no entity and no clock, so its answer would never change.",
+    TEMPLATE_SLOW: "Your template takes too long to work out.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
+
+_TEMPLATE = vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_TEMPLATE_LENGTH))
 
 _SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SUN_OFFSET))
 
@@ -194,6 +219,8 @@ _CONDITIONS: dict[str, dict] = {
         vol.Required(CONF_HOST): _HOST,
         vol.Optional(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_NO_ANSWER_MINUTES)),
     },
+    # A template of Home Assistant, as text. What it may read is checked when the rule is saved.
+    RULE_TEMPLATE: {vol.Required(CONF_TEMPLATE): _TEMPLATE},
 }
 _SECOND = {
     vol.Inclusive(CONF_JOIN, "second"): vol.In([JOIN_OR, JOIN_AND]),
@@ -305,6 +332,8 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
         vol.Optional("calendars", default=[]): vol.All([cv.entity_domain(CALENDAR_DOMAIN)], vol.Length(max=4)),
         # The hosts the editor shows whether they answer.
         vol.Optional("hosts", default=[]): vol.All([_HOST], vol.Length(max=2)),
+        # The templates the editor shows the answer of, while somebody types them.
+        vol.Optional("templates", default=[]): vol.All([_TEMPLATE], vol.Length(max=2)),
     }
 )
 @websocket_api.async_response
@@ -318,6 +347,10 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         info["pings"] = await manager.async_pings(
             msg[ATTR_DEVICE_ID], [host for host in msg["hosts"] if not refused_host(host)]
         )
+        # Worked out here and now, off the event loop first: the editor shows what a rule with it would do.
+        info["templates"] = {
+            text: preview(hass, msg[ATTR_DEVICE_ID], await async_check(hass, text)) for text in msg["templates"]
+        }
         connection.send_result(msg["id"], info)
 
 
@@ -356,13 +389,25 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     for other in msg["also"]:
         if other != device_id:
             rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
+    # Each template is worked out once. What it read is then held against every device that gets the rule.
+    checked = {
+        condition[CONF_TEMPLATE]: await async_check(hass, condition[CONF_TEMPLATE])
+        for condition in conditions(rule)
+        if condition[CONF_RULE] == RULE_TEMPLATE
+    }
     for target in rules:
         if (device := dr.async_get(hass).async_get(target)) is None:
             connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
             return
         for condition in conditions(rule):
             refused = None
-            if condition[CONF_RULE] == RULE_CALENDAR:
+            about: dict[str, str] = {}
+            if condition[CONF_RULE] == RULE_TEMPLATE:
+                if found := refused_template(hass, target, checked[condition[CONF_TEMPLATE]]):
+                    refused = found[0]
+                    if found[1]:
+                        about = {"error" if refused == TEMPLATE_ERROR else "entity": found[1]}
+            elif condition[CONF_RULE] == RULE_CALENDAR:
                 refused = refused_calendar(hass, target, condition[CONF_ENTITY])
             elif CONF_ENTITY in condition:
                 refused = refused_entity(hass, target, condition[CONF_ENTITY], unloads)
@@ -372,8 +417,8 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
                 refused = refused_host(condition[CONF_HOST])
             if refused:
                 # The editor shows one device: say so when it is another one.
-                names = {"name": device_name(device)} if target != device_id else None
-                connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
+                names = about | ({"name": device_name(device)} if target != device_id else {})
+                connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names or None)
                 return
     # With the new rules in place: a device cannot follow itself, one that is never off duty, or one that follows it.
     devices = {**manager.watched, **rules}

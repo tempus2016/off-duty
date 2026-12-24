@@ -55,6 +55,9 @@ MAX_WORD_LENGTH: Final = 100
 CONF_HOST: Final = "host"
 MAX_HOST_LENGTH: Final = 253
 MAX_NO_ANSWER_MINUTES: Final = 1440
+# For the template rule: a template of Home Assistant. The device is off duty while it gives true.
+CONF_TEMPLATE: Final = "template"
+MAX_TEMPLATE_LENGTH: Final = 5000
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
 CONF_TURN_ON: Final = "turn_on"
@@ -88,6 +91,7 @@ RULE_FOLLOWS: Final = "follows"
 RULE_AWAY: Final = "away"
 RULE_CALENDAR: Final = "calendar"
 RULE_NO_ANSWER: Final = "no_answer"
+RULE_TEMPLATE: Final = "template"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
@@ -103,6 +107,7 @@ RULES: Final = [
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_NO_ANSWER,
+    RULE_TEMPLATE,
     RULE_SWITCH,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -132,6 +137,17 @@ PING_NO_NAME: Final = "ping_no_name"
 PING_OUTSIDE: Final = "ping_outside"
 PING_NO_PERMISSION: Final = "ping_no_permission"
 PING_FAILED: Final = "ping_failed"
+
+# Why a template rule is refused when it is saved. One that breaks later leaves its device on duty, except
+# for an error: then the last answer stands, as with a plug that is unavailable.
+TEMPLATE_ERROR: Final = "template_error"
+TEMPLATE_OWN_ENTITY: Final = "template_own_entity"
+TEMPLATE_OFF_DUTY_ENTITY: Final = "template_off_duty_entity"
+TEMPLATE_OWN_DOMAIN: Final = "template_own_domain"
+TEMPLATE_ALL_STATES: Final = "template_all_states"
+# Refused when saved only: it reads no entity and no clock, or takes too long to work out.
+TEMPLATE_NOTHING: Final = "template_nothing"
+TEMPLATE_SLOW: Final = "template_slow"
 
 DEFAULT_BOOT_DELAY: Final = 60  # seconds
 DEFAULT_MISSING_MINUTES: Final = 5

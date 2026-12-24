@@ -49,6 +49,7 @@ You choose [a rule](rules.md) for each device:
 - somebody is away, or nobody is home
 - a calendar has an event, such as a shift rota
 - it does not answer on the network
+- a template you write is true
 - you say so, by hand or from an automation
 
 Not sure which devices need one? Off Duty looks through your history and [suggests them](suggestions.md), with a rule that fits.

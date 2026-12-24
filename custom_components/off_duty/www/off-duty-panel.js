@@ -68,6 +68,7 @@ const CONDITIONS = {
   away: N("While somebody is away"),
   calendar: N("During events of a calendar"),
   no_answer: N("It does not answer on the network"),
+  template: N("While a template is true"),
 };
 
 /** The devices a rule follows, by device id. As in rules.py. */
@@ -115,6 +116,28 @@ const hostProblem = (host) => {
   return !host.includes(".") || [".local", ".lan", ".home", ".home.arpa", ".internal"].some((ending) => host.endsWith(ending)) ? "" : HOST_OUTSIDE;
 };
 
+// Why a template rule cannot work. Its template is worked out by the server: the panel cannot.
+Object.assign(BROKEN, {
+  template_error: N("Its rule does not work: its template has an error"),
+  template_own_entity: N("Its rule does not work: its template reads an entity of its own integration"),
+  template_off_duty_entity: N("Its rule does not work: its template reads an entity of Off Duty"),
+  template_own_domain: N("Its rule does not work: its template reads every entity of a kind its own integration has"),
+  template_all_states: N("Its rule does not work: its template reads every entity in Home Assistant"),
+});
+// Why the server refuses a template, as it says so itself when a rule is saved.
+const TEMPLATE_REFUSED = {
+  template_error: N("Your template does not work: {error}"),
+  template_own_entity: N("Your template reads {entity}, which belongs to the integration Off Duty would unload, so it could never bring the device back."),
+  template_off_duty_entity: N("Your template reads {entity}, which is Off Duty's own, so the rule could end up waiting for itself."),
+  template_own_domain: N("Your template reads every {entity} entity, and the integration Off Duty would unload has one of those. Name the entities it needs instead."),
+  template_all_states: N("Your template reads every entity in Home Assistant, so it would be worked out again on every change in the house. Name the entities it needs instead."),
+  template_nothing: N("Your template reads no entity and no clock, so its answer would never change."),
+  template_slow: N("Your template takes too long to work out."),
+};
+// As MAX_TEMPLATE_LENGTH in const.py, and how old an answer in the rule editor may get, in milliseconds.
+const TEMPLATE_LENGTH = 5000;
+const TEMPLATE_AGE = 10000;
+
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 const ACTIONS = {
@@ -155,6 +178,7 @@ const REASONS = [
   N("{person} is away"),
   N("Nobody is home"),
   N("{host} does not answer"),
+  N("Its template is true"),
   N("Set by hand"),
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
@@ -338,6 +362,7 @@ tr.bad td:nth-child(n+3) { color: var(--bad); }
 .field { min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
 select.field { text-overflow: ellipsis; }
 input[type=number].field { width: 84px; } .field.host { width: 190px; }
+textarea.field.code { flex: 1 1 100%; box-sizing: border-box; min-height: 76px; max-height: 50dvh; padding: 8px 12px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; color: inherit; overflow-wrap: anywhere; }
 .unit { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; color: var(--muted); }
 .unit .field { min-width: 0; }
 /* The number fields line up, whatever the length of the unit behind them. */
@@ -699,13 +724,13 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** The rule as a sentence: "Off duty when TV plug is off and between 1 Nov and 31 Mar, every year". */
-  _rule(rule) {
+  _rule(rule, mine = false) {
     if (this._onDutyHours(rule)) {
       const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
       return times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
     }
-    const first = this._condition(rule);
-    const second = rule.second && this._condition(rule.second);
+    const first = this._condition(rule, mine);
+    const second = rule.second && this._condition(rule.second, mine);
     const when = !second ? first : rule.join === "or" ? t("{first} or {second}", { first, second }) : t("{first} and {second}", { first, second });
     return t("Off duty {when}", { when });
   }
@@ -722,7 +747,8 @@ class OffDutyPanel extends HTMLElement {
     return Math.round((168 - (minutes * (rule.days?.length ?? 7)) / 60) * 10) / 10;
   }
 
-  _condition(rule) {
+  /** `mine` is for the rule editor, which speaks to the one who writes the rule. */
+  _condition(rule, mine = false) {
     const entity = rule.entity && this._entityName(rule.entity);
     switch (rule.rule) {
       case "plug_off":
@@ -755,6 +781,8 @@ class OffDutyPanel extends HTMLElement {
         return rule.word ? t("during events of {calendar} with “{word}”", { calendar: entity, word: rule.word }) : t("during events of {calendar}", { calendar: entity });
       case "no_answer":
         return t("when {host} does not answer for {minutes} min", { host: rule.host, minutes: formatNumber(rule.minutes ?? 2) });
+      case "template":
+        return mine ? t("while your template is true") : t("while its template is true");
       case "switch":
         return t("when its Off Duty switch is on");
       default:
@@ -1094,7 +1122,9 @@ class OffDutyPanel extends HTMLElement {
   _offRow(d) {
     const since = d.since ? t("since {when}", { when: this._when(d.since) }) : "";
     const note = d.unloaded ? "" : this._reason(d.note);
-    return this._row(d, [this._reason(d.reason), since, note].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
+    // Off duty on the last answer of a rule that cannot be worked out now.
+    const broken = d.problem && !d.by_hand ? t(BROKEN[d.problem] || d.problem) : "";
+    return this._row(d, [this._reason(d.reason), since, note, broken].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
   }
 
   _wakingRow(d) {
@@ -1251,6 +1281,7 @@ class OffDutyPanel extends HTMLElement {
 
   _tick() {
     this._say();
+    this._freshTemplates();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
   }
 
@@ -1517,6 +1548,71 @@ class OffDutyPanel extends HTMLElement {
     }, 700);
   }
 
+  /** The templates of the conditions that are chosen in the editor, as the server keeps them. */
+  _templateTexts() {
+    const dialog = this._dialog;
+    if (!dialog.querySelector(".say[data-id]") || !this._templates) return [];
+    const kind = this._kind();
+    const second = !["manual", "must_stay_on"].includes(kind) && !dialog.querySelector("[data-box]").hidden && dialog.querySelector("[name=second_rule]").value === "template";
+    return [kind === "template" && "template", second && "second_template"].filter(Boolean).map((name) => dialog.querySelector(`[name=${name}]`).value.trim()).filter((text) => text && text.length <= TEMPLATE_LENGTH);
+  }
+
+  /** Ask the server what the templates in the editor give, once somebody has stopped typing. */
+  _readTemplates(id) {
+    const wanted = this._templateTexts().filter((text) => !(text in this._templates));
+    clearTimeout(this._templateTimer);
+    if (wanted.length) this._templateTimer = setTimeout(() => this._askTemplates(id, wanted), 700);
+  }
+
+  /** And again every few seconds while the editor is open: what a template reads changes, and only the server can work it out. */
+  _freshTemplates() {
+    const id = this._dialog?.querySelector(".say[data-id]")?.dataset.id;
+    const old = id ? this._templateTexts().filter((text) => this._templates[text] && Date.now() - this._templates[text].at > TEMPLATE_AGE) : [];
+    for (const text of old) this._templates[text].at = Date.now();
+    if (old.length) this._askTemplates(id, old);
+  }
+
+  async _askTemplates(id, wanted) {
+    const open = () => this._dialog.querySelector(".say[data-id]")?.dataset.id === id;
+    if (!open()) return;
+    const asked = this._templates;
+    // Null while one is asked for the first time.
+    for (const text of wanted) asked[text] ??= null;
+    try {
+      const found = (await this._hass.callWS({ type: "off_duty/device", device_id: id, templates: [...new Set(wanted)] })).templates;
+      for (const text of wanted) asked[text] = { ...found[text], at: Date.now() };
+    } catch (err) {
+      for (const text of wanted) if (asked[text] === null) delete asked[text];
+    }
+    if (open()) this._say();
+  }
+
+  /** Why the server refuses a template, with the entity or the error it names. */
+  _templateRefused(said) {
+    const entity = said.refused === "template_own_domain" ? said.about : this._entityName(said.about);
+    return t(TEMPLATE_REFUSED[said.refused] || said.refused, { entity, error: said.about });
+  }
+
+  /** What a rule with only a template would do right now, and what makes Home Assistant work the template out again. */
+  _templateNow(text) {
+    const said = this._templates?.[text];
+    if (!said) return said === null ? t("Checking your template…") : "";
+    if (said.refused) return this._templateRefused(said);
+    const listens = [
+      said.count ? tn(said.count, "It listens to {n} entity.", "It listens to {n} entities.") : "",
+      said.domains.length ? t("It listens to every entity of: {kinds}.", { kinds: said.domains.join(", ") }) : "",
+      said.time ? t("It is worked out again every minute.") : "",
+    ];
+    const now = said.unseen.length
+      ? t("{entity} has no state to go by now, so the last answer stands.", { entity: this._entityName(said.unseen[0]) })
+      : said.true
+        ? t("Right now it is true, so off duty.")
+        : said.plain
+          ? t("Right now it is false, so on duty.")
+          : t("Right now it gives “{result}”, which counts as false, so on duty.", { result: said.result });
+    return [now, ...listens].filter(Boolean).join(" ");
+  }
+
   /** The fields each kind of condition needs. The second condition has its own set, with a prefix. */
   _conditionFields(id, rule, prefix) {
     const is = (name) => rule.rule === name;
@@ -1544,6 +1640,10 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}host_minutes" min="1" max="1440" step="any" value="${(is("no_answer") && rule.minutes) || 2}" aria-label="${t("Minutes without an answer")}"> ${t("min")}</span>
         <small>${t("Asked once a minute with a ping. An address of your own network only.")}</small>
         <small>${t("A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.")}</small>`,
+      template: `<textarea class="field wide code" name="${prefix}template" rows="3" maxlength="${TEMPLATE_LENGTH}" placeholder="{{ is_state('input_boolean.guests', 'off') }}" aria-label="${t("Template")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">${esc(is("template") ? rule.template : "")}</textarea>
+        <small>${t("An entity of the device itself is refused, as in every rule.")}</small>
+        <small>${t("A template that is true while the device is really broken hides the fault.")}</small>
+        <small data-listens="${prefix}template"></small>`,
       entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
@@ -1625,7 +1725,7 @@ class OffDutyPanel extends HTMLElement {
         text = t("Must stay on");
         now = this._alerts(rule);
       } else {
-        text = this._rule(rule);
+        text = this._rule(rule, true);
         now = this._rightNow(rule, box.dataset.id);
       }
     } catch (err) {
@@ -1633,9 +1733,16 @@ class OffDutyPanel extends HTMLElement {
     }
     // Only when it changes: a screen reader reads it out.
     for (const [el, value] of [[box.firstElementChild, text], [box.lastElementChild, now]]) if (el.textContent !== value) el.textContent = value;
+    for (const el of this._dialog.querySelectorAll("[data-listens]")) {
+      const said = this._templates?.[this._dialog.querySelector(`[name=${el.dataset.listens}]`).value.trim()];
+      const names = said?.entities.map((entity) => this._entityName(entity)) || [];
+      const value = names.length ? t("Listens to: {names}", { names: names.join(", ") + (said.count > names.length ? ", …" : "") }) : "";
+      if (el.textContent !== value) el.textContent = value;
+    }
   }
 
   _rightNow(rule, id) {
+    if (rule.rule === "template" && !rule.second) return this._templateNow(rule.template);
     const answers = [rule, rule.second].filter(Boolean).map((condition) => this._holds(condition, id));
     const all = answers.map((answer) => answer.off);
     const off = rule.join === "and" ? (all.includes(false) ? false : all.includes(null) ? null : true) : all.includes(true) ? true : all.includes(null) ? null : false;
@@ -1750,6 +1857,14 @@ class OffDutyPanel extends HTMLElement {
       const wait = Date.now() - new Date(ping.since) < minutes * 60000 && minutes;
       return { off: true, fact: t("{host} does not answer now", { host: rule.host }), wait };
     }
+    if (rule.rule === "template") {
+      // What the server answered when it was last asked: a template cannot be worked out here.
+      const said = this._templates?.[rule.template];
+      if (!said) return { off: null, fact: "" };
+      if (said.refused) return { off: false, fact: this._templateRefused(said).replace(/\.$/, "") };
+      if (said.unseen.length) return { off: null, fact: t("{entity} has no state to go by now", { entity: this._entityName(said.unseen[0]) }) };
+      return { off: said.true, fact: said.true ? t("Your template is true now") : t("Your template is false now") };
+    }
     if (rule.rule === "switch") {
       const own = this._entitiesOf(id).find((e) => e.platform === "off_duty" && e.entity_id.startsWith("switch."));
       const state = own && this._hass.states[own.entity_id]?.state;
@@ -1786,8 +1901,9 @@ class OffDutyPanel extends HTMLElement {
       const saved = this._data.devices.find((d) => d.id === id)?.rule;
       const calendars = [saved, saved?.second].filter((condition) => condition?.rule === "calendar").map((condition) => condition.entity);
       const hosts = [saved, saved?.second].filter((condition) => condition?.rule === "no_answer").map((condition) => condition.host);
+      const templates = [saved, saved?.second].filter((condition) => condition?.rule === "template").map((condition) => condition.template);
       // Without the key when there is none: a server from before the calendar rule refuses it.
-      info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}) });
+      info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}), ...(templates.length ? { templates: [...new Set(templates)] } : {}) });
     } catch (err) {
       this._open(`<h2 id="title" tabindex="-1">${t("Can't open this device")}</h2><div class="body"><p>${esc(t(problem(err)))}</p></div>
         <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
@@ -1796,6 +1912,7 @@ class OffDutyPanel extends HTMLElement {
     this._sun = info.sun;
     this._calendars = { ...info.calendars };
     this._pings = { ...info.pings };
+    this._templates = Object.fromEntries(Object.entries(info.templates || {}).map(([text, said]) => [text, { ...said, at: Date.now() }]));
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
@@ -1876,6 +1993,13 @@ class OffDutyPanel extends HTMLElement {
       }
       this._readCalendars(id);
       this._readPings(id);
+      this._readTemplates(id);
+      // As high as its text. One that is not shown has no height to measure.
+      for (const el of this._dialog.querySelectorAll("textarea.code")) {
+        if (!el.offsetParent) continue;
+        el.style.height = "auto";
+        el.style.height = `${el.scrollHeight + 2}px`;
+      }
       for (const el of this._dialog.querySelectorAll("[data-away]")) {
         const minutes = Number(find(`[name=${el.dataset.away}]`).value) || 0;
         el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
@@ -1932,6 +2056,10 @@ class OffDutyPanel extends HTMLElement {
       const refused = hostProblem(rule.host);
       if (refused) throw mistake(t(refused), field("host"));
       rule.minutes = number("host_minutes", t("Minutes"));
+    }
+    if (kind === "template") {
+      rule.template = value("template");
+      if (!rule.template) throw mistake(t("Enter a template."), field("template"));
     }
     if (kind === "calendar") {
       rule.entity = value("calendar_entity");
@@ -2100,9 +2228,11 @@ class OffDutyPanel extends HTMLElement {
           try {
             await send("rule/set", { device_id: id, ...this._readRule() });
           } catch (err) {
-            // One of the other devices refused the rule: say which.
-            const name = err?.translation_placeholders?.name;
-            throw name ? new Error(`${name}: ${t(err.message)}`) : err;
+            // One of the other devices refused the rule: say which. A refused template comes with what it is about.
+            const { name, entity, error } = err?.translation_placeholders || {};
+            if (!name && !entity && !error) throw err;
+            const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+            throw new Error(name ? `${name}: ${text}` : text);
           }
         });
         return;

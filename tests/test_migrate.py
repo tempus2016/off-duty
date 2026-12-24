@@ -158,9 +158,15 @@ def test_the_fixtures_have_every_kind_of_rule_and_state() -> None:
     rules = entry["options"]["devices"]
     assert (stored["version"], stored["minor_version"]) == (1, 1) == (entry["version"], entry["minor_version"])
     assert set(rules) == {f"DEV_{key}" for key in WATCHED} == set(stored["data"]["states"])
-    # The follows, away, calendar and no_answer rules came after v0.3.0 wrote these files, with nothing new in the store: tests/test_follows.py
+    # The follows, away, calendar, no_answer and template rules came after v0.3.0 wrote these files, with nothing new in the store: tests/test_follows.py
     # loads one next to an older rule, and tests/test_away.py has its own stored states.
-    assert {rule["rule"] for rule in rules.values()} == set(RULES) - {"follows", "away", "calendar", "no_answer"}
+    assert {rule["rule"] for rule in rules.values()} == set(RULES) - {
+        "follows",
+        "away",
+        "calendar",
+        "no_answer",
+        "template",
+    }
     assert {rule["join"] for rule in rules.values() if "second" in rule} == {"and", "or"}
     for key in ("boot_delay", "days", "whole_integration", "turn_on", "watts", "minutes", "state"):
         assert any(key in rule for rule in rules.values()), key

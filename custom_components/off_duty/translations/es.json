@@ -51,7 +51,8 @@
           "start_offset": "Empieza, minutos después de la puesta del sol",
           "end_offset": "Termina, minutos después de la salida del sol",
           "below": "O mientras el sol está por debajo de",
-          "whole_integration": "Incluir todos los dispositivos de esta integración"
+          "whole_integration": "Incluir todos los dispositivos de esta integración",
+          "template": "Plantilla"
         },
         "data_description": {
           "entity": "El enchufe o interruptor que alimenta el dispositivo. Para la regla de potencia, su sensor de potencia. Para la regla de entidad, cualquier entidad. Para «Debe seguir encendido», el interruptor que debe seguir encendido, si lo hay.",
@@ -70,7 +71,8 @@
           "start_offset": "Un número menor que cero empieza antes de la puesta del sol. 0 empieza con la puesta del sol.",
           "end_offset": "Un número menor que cero termina antes de la salida del sol. 0 termina con la salida del sol.",
           "below": "La altura del sol en grados, por ejemplo -6 para el final del crepúsculo. Déjalo vacío para usar la puesta y la salida del sol. Con una altura, deja los dos números de minutos en 0.",
-          "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración."
+          "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración.",
+          "template": "Para la regla de plantilla. El dispositivo está en descanso mientras la plantilla da verdadero. No debe leer ninguna entidad de la integración que Off Duty descargaría, ni todas las entidades de Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "La integración que Off Duty descargaría dice dónde está esta persona, así que no se vería a nadie volver a casa.",
       "calendar_gone": "Este calendario no está en Home Assistant.",
       "host_invalid": "Introduce una dirección o un nombre de tu propia red, por ejemplo 192.168.1.40 o printer.local.",
-      "host_outside": "Esta dirección no está en tu propia red. Off Duty solo pregunta a dispositivos de casa."
+      "host_outside": "Esta dirección no está en tu propia red. Off Duty solo pregunta a dispositivos de casa.",
+      "template_long": "Escribe una plantilla de 5000 caracteres como máximo.",
+      "template_error": "Tu plantilla no funciona: {error}",
+      "template_own_entity": "Tu plantilla lee {entity}, que pertenece a la integración que Off Duty descargaría, así que el dispositivo nunca podría volver.",
+      "template_off_duty_entity": "Tu plantilla lee {entity}, que es del propio Off Duty, así que la regla podría acabar esperándose a sí misma.",
+      "template_own_domain": "Tu plantilla lee todas las entidades de tipo {entity}, y la integración que Off Duty descargaría tiene una de ellas. Nombra en su lugar las entidades que necesita.",
+      "template_all_states": "Tu plantilla lee todas las entidades de Home Assistant, así que se volvería a calcular con cada cambio en la casa. Nombra en su lugar las entidades que necesita.",
+      "template_nothing": "Tu plantilla no lee ninguna entidad ni el reloj, así que su respuesta nunca cambiaría.",
+      "template_slow": "Tu plantilla tarda demasiado en calcularse."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Mientras alguien está fuera",
         "calendar": "Durante los eventos de un calendario",
         "no_answer": "No responde en la red",
+        "template": "Mientras una plantilla es verdadera",
         "switch": "Cuando un interruptor creado por Off Duty está encendido",
         "manual": "A mano (la acción off_duty.set)",
         "must_stay_on": "Debe seguir encendido: avisar cuando falte"
@@ -310,6 +321,7 @@
     "why_nobody_home": "no hay nadie en casa",
     "why_calendar": "evento en {calendar}",
     "why_no_answer": "{host} no responde",
+    "why_template": "su plantilla es verdadera",
     "why_by_hand": "puesto a mano",
     "why_holiday": "de vacaciones"
   }

@@ -51,7 +51,8 @@
           "start_offset": "Commence, minutes après le coucher du soleil",
           "end_offset": "Finit, minutes après le lever du soleil",
           "below": "Ou tant que le soleil est sous",
-          "whole_integration": "Inclure tous les appareils de cette intégration"
+          "whole_integration": "Inclure tous les appareils de cette intégration",
+          "template": "Modèle"
         },
         "data_description": {
           "entity": "La prise ou l’interrupteur qui alimente l’appareil. Pour la règle de puissance, son capteur de puissance. Pour la règle d’entité, n’importe quelle entité. Pour « Doit rester allumé », l’interrupteur qui doit le rester, s’il y en a un.",
@@ -70,7 +71,8 @@
           "start_offset": "Un nombre inférieur à zéro commence avant le coucher du soleil. 0 commence au coucher du soleil.",
           "end_offset": "Un nombre inférieur à zéro finit avant le lever du soleil. 0 finit au lever du soleil.",
           "below": "La hauteur du soleil en degrés, par exemple -6 pour la fin du crépuscule. Laissez vide pour utiliser le coucher et le lever du soleil. Avec une hauteur, laissez les deux nombres de minutes à 0.",
-          "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration."
+          "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration.",
+          "template": "Pour la règle par modèle. L’appareil est au repos tant que le modèle donne vrai. Il ne doit lire aucune entité de l’intégration qu’Off Duty déchargerait, ni toutes les entités de Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "L’intégration qu’Off Duty déchargerait indique où est cette personne : on ne verrait donc personne rentrer.",
       "calendar_gone": "Ce calendrier n'est pas dans Home Assistant.",
       "host_invalid": "Saisissez une adresse ou un nom de votre réseau, par exemple 192.168.1.40 ou printer.local.",
-      "host_outside": "Cette adresse n’est pas dans votre réseau. Off Duty n’interroge que les appareils de la maison."
+      "host_outside": "Cette adresse n’est pas dans votre réseau. Off Duty n’interroge que les appareils de la maison.",
+      "template_long": "Saisissez un modèle de 5 000 caractères au maximum.",
+      "template_error": "Votre modèle ne fonctionne pas : {error}",
+      "template_own_entity": "Votre modèle lit {entity}, qui appartient à l’intégration qu’Off Duty déchargerait : l’appareil ne pourrait donc jamais revenir.",
+      "template_off_duty_entity": "Votre modèle lit {entity}, qui appartient à Off Duty : la règle pourrait finir par s’attendre elle-même.",
+      "template_own_domain": "Votre modèle lit toutes les entités de type {entity}, et l’intégration qu’Off Duty déchargerait en possède une. Nommez plutôt les entités dont il a besoin.",
+      "template_all_states": "Votre modèle lit toutes les entités de Home Assistant : il serait recalculé à chaque changement dans la maison. Nommez plutôt les entités dont il a besoin.",
+      "template_nothing": "Votre modèle ne lit aucune entité ni l’heure : sa réponse ne changerait donc jamais.",
+      "template_slow": "Le calcul de votre modèle prend trop de temps."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Tant que quelqu’un est absent",
         "calendar": "Pendant les événements d'un calendrier",
         "no_answer": "Il ne répond pas sur le réseau",
+        "template": "Tant qu’un modèle est vrai",
         "switch": "Quand un interrupteur créé par Off Duty est activé",
         "manual": "À la main (l’action off_duty.set)",
         "must_stay_on": "Doit rester allumé : alerte quand il manque"
@@ -310,6 +321,7 @@
     "why_nobody_home": "il n’y a personne à la maison",
     "why_calendar": "événement dans {calendar}",
     "why_no_answer": "{host} ne répond pas",
+    "why_template": "son modèle est vrai",
     "why_by_hand": "réglé à la main",
     "why_holiday": "en vacances"
   }

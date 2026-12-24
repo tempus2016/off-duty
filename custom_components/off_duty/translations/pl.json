@@ -51,7 +51,8 @@
           "start_offset": "Zaczyna się, minuty po zachodzie słońca",
           "end_offset": "Kończy się, minuty po wschodzie słońca",
           "below": "Albo gdy słońce jest poniżej",
-          "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji"
+          "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji",
+          "template": "Szablon"
         },
         "data_description": {
           "entity": "Gniazdko lub przełącznik, który zasila urządzenie. Dla reguły mocy jego czujnik mocy. Dla reguły encji dowolna encja. Dla „Musi pozostać włączone” przełącznik, który musi pozostać włączony, jeśli jest.",
@@ -70,7 +71,8 @@
           "start_offset": "Liczba poniżej zera zaczyna przed zachodem słońca. 0 zaczyna o zachodzie.",
           "end_offset": "Liczba poniżej zera kończy przed wschodem słońca. 0 kończy o wschodzie.",
           "below": "Wysokość słońca w stopniach, na przykład -6 dla końca zmierzchu. Zostaw puste, aby użyć zachodu i wschodu słońca. Przy wysokości zostaw obie liczby minut na 0.",
-          "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację."
+          "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację.",
+          "template": "Dla reguły z szablonem. Urządzenie jest w spoczynku, gdy szablon daje prawdę. Nie może odczytywać encji integracji, którą Off Duty by wyładowało, ani każdej encji w Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "Integracja, którą Off Duty by wyładowało, podaje, gdzie jest ta osoba, więc nie byłoby widać, że ktoś wraca do domu.",
       "calendar_gone": "Tego kalendarza nie ma w Home Assistant.",
       "host_invalid": "Wpisz adres lub nazwę z własnej sieci, na przykład 192.168.1.40 albo printer.local.",
-      "host_outside": "Ten adres nie należy do Twojej sieci. Off Duty odpytuje tylko urządzenia w domu."
+      "host_outside": "Ten adres nie należy do Twojej sieci. Off Duty odpytuje tylko urządzenia w domu.",
+      "template_long": "Wpisz szablon o długości najwyżej 5000 znaków.",
+      "template_error": "Szablon nie działa: {error}",
+      "template_own_entity": "Szablon odczytuje {entity}, co należy do integracji, którą Off Duty by wyładowało, więc urządzenie nigdy nie mogłoby wrócić.",
+      "template_off_duty_entity": "Szablon odczytuje {entity}, co należy do samego Off Duty, więc reguła mogłaby czekać sama na siebie.",
+      "template_own_domain": "Szablon odczytuje każdą encję rodzaju {entity}, a integracja, którą Off Duty by wyładowało, ma jedną z nich. Podaj zamiast tego encje, których potrzebuje.",
+      "template_all_states": "Szablon odczytuje każdą encję w Home Assistant, więc byłby obliczany ponownie przy każdej zmianie w domu. Podaj zamiast tego encje, których potrzebuje.",
+      "template_nothing": "Szablon nie odczytuje żadnej encji ani zegara, więc jego wynik nigdy by się nie zmienił.",
+      "template_slow": "Obliczanie szablonu trwa zbyt długo."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Gdy kogoś nie ma",
         "calendar": "Podczas wydarzeń z kalendarza",
         "no_answer": "Nie odpowiada w sieci",
+        "template": "Gdy szablon jest prawdziwy",
         "switch": "Gdy przełącznik utworzony przez Off Duty jest włączony",
         "manual": "Ręcznie (akcja off_duty.set)",
         "must_stay_on": "Musi pozostać włączone: alert, gdy go brakuje"
@@ -310,6 +321,7 @@
     "why_nobody_home": "nikogo nie ma w domu",
     "why_calendar": "wydarzenie w {calendar}",
     "why_no_answer": "{host} nie odpowiada",
+    "why_template": "jego szablon jest prawdziwy",
     "why_by_hand": "ustawione ręcznie",
     "why_holiday": "na urlopie"
   }
