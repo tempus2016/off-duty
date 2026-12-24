@@ -692,7 +692,7 @@
   },
   "Change rule": "Изменить правило",
   "Decide": "Решить",
-  "Make it real": "Включить по-настоящему",
+  "Make it real": "Включить всерьёз",
   "Make the rule of {name} real?": "Включить правило для {name} по-настоящему?",
   "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Отныне Off Duty выгружает интеграцию каждый раз, когда правило действует. На пробе он только записывал в журнал, что сделал бы.",
   "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Ничего не выгружается, пока вы не решите. Когда правило включено по-настоящему, Off Duty выгружает интеграцию каждый раз, когда правило действует.",

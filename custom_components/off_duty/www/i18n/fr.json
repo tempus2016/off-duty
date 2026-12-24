@@ -647,7 +647,7 @@
   },
   "Change rule": "Modifier la règle",
   "Decide": "Décider",
-  "Make it real": "Activer pour de bon",
+  "Make it real": "La rendre effective",
   "Make the rule of {name} real?": "Activer pour de bon la règle de {name} ?",
   "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Désormais, Off Duty décharge l’intégration chaque fois que la règle s’applique. À l’essai, il écrivait seulement dans le journal ce qu’il ferait.",
   "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Rien n’est déchargé tant que vous n’avez pas décidé. Une fois la règle activée pour de bon, Off Duty décharge l’intégration chaque fois que la règle s’applique.",

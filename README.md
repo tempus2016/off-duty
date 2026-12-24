@@ -100,6 +100,11 @@ A label or a room can have a rule too: every device with the label *Seasonal*, s
 November to March. A device that gets the label later joins on its own, you change the rule in one
 place, and a device with a rule of its own is an exception.
 
+Not sure a rule is right? Tick *Try it first*. For a week, or as many days as you say, Off Duty unloads
+nothing and only notes what the rule would do. The Overview then says, for example, *Would have been
+off duty 6 times, 41 h in all · every time it was really off*, or *this rule does not fit* when the
+device was in use at one of those times. The rule only starts to unload when you choose *Make it real*.
+
 Removing or disabling Off Duty sets up every entry it unloaded.
 
 ## Alerts
@@ -180,12 +185,13 @@ off in the panel's settings.
 **Off Duty** in the sidebar, for administrators:
 
 - **Overview**: what needs attention, what is off duty and why, what is waking up, which devices are
-  suggested, what must stay on and what is on duty.
+  suggested, what must stay on and what is on duty. Devices whose rule is on trial have their own list,
+  with what the rule would have done and *Make it real*.
   *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
-  change it. When the integration has more devices, one box includes them all. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, and says whether Off Duty can unload the
+  change it. When the integration has more devices, one box includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, and says whether Off Duty can unload the
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,

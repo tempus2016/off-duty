@@ -647,7 +647,7 @@
   },
   "Change rule": "Cambiar regla",
   "Decide": "Decidir",
-  "Make it real": "Aplicarla de verdad",
+  "Make it real": "Hacerla efectiva",
   "Make the rule of {name} real?": "¿Aplicar de verdad la regla de {name}?",
   "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "A partir de ahora Off Duty descarga la integración siempre que la regla se cumpla. A prueba solo escribía en el registro lo que haría.",
   "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "No se descarga nada hasta que decidas. Cuando la regla se aplique de verdad, Off Duty descargará la integración siempre que la regla se cumpla.",

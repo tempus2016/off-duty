@@ -383,7 +383,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
-.row > .btn.soft { margin-inline-end: 12px; color: var(--accent); }
+.row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
 /* The state of a section: a ring is off, half is waking up, filled is on. */
