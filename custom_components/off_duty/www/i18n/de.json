@@ -178,7 +178,6 @@
     "other": "{n} Geräte ausgelassen"
   },
   "Suggest again": "Wieder vorschlagen",
-  "Wake {name} now?": "{name} jetzt wecken?",
   "Stop watching {name}?": "{name} nicht mehr überwachen?",
   "Stop watching": "Nicht mehr überwachen",
   "Keep editing": "Weiter bearbeiten",
@@ -594,5 +593,21 @@
   "off duty in {n} s": "außer Dienst in {n} s",
   "off duty in {time}": "außer Dienst in {time}",
   "{reason} for {time}": "{reason} seit {time}",
-  "{rule}, after {time}": "{rule}, nach {time}"
+  "{rule}, after {time}": "{rule}, nach {time}",
+  "Wake {name}?": "{name} wecken?",
+  "Keep {name} awake": "{name} wach halten",
+  "Awake until": "Wach bis",
+  "Until its rule next changes": "Bis sich die Regel das nächste Mal ändert",
+  "For a while": "Für eine Weile",
+  "Until a time": "Bis zu einer Uhrzeit",
+  "Then it goes off duty again by itself, if its rule still says so.": "Danach geht es von selbst wieder außer Dienst, wenn die Regel das dann noch sagt.",
+  "Then it is off duty again, as it is now.": "Danach ist es wieder außer Dienst, so wie jetzt.",
+  "Choose a time.": "Wähle eine Uhrzeit.",
+  "off duty again in {n} s": "wieder außer Dienst in {n} s",
+  "off duty again in {time}": "wieder außer Dienst in {time}",
+  "Longer": "Länger",
+  "Keep awake longer": "Länger wach halten",
+  "Wake changed": "Wecken geändert",
+  "Wake ended": "Wecken beendet",
+  "Woken by hand until {time}": "Manuell geweckt bis {time}"
 }

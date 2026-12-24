@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "until veya until_seen kullanın, ikisini birden değil."
     },
+    "minutes_or_until_time": {
+      "message": "minutes veya until_time kullanın, ikisini birden değil."
+    },
     "no_recorder": {
       "message": "Bakılacak geçmiş yok: kaydedici çalışmıyor."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Uyandır",
-      "description": "Cihazları hemen yeniden göreve alır ve entegrasyonlarını başlatma gecikmesi olmadan kurar. Cihazın kuralı bir daha değişene kadar geçerlidir.",
+      "description": "Cihazları hemen yeniden göreve alır ve entegrasyonlarını başlatma gecikmesi olmadan kurar. Cihazın kuralı bir daha değişene kadar veya burada belirttiğiniz süre boyunca geçerlidir.",
       "fields": {
         "device_id": {
           "name": "Cihazlar",
           "description": "Uyandırılacak izlenen cihazlar."
+        },
+        "minutes": {
+          "name": "Dakika",
+          "description": "Bu kadar dakika uyanık kalır, 1 ile 1440 arası. Sonra kuralı hâlâ öyle diyorsa cihaz kendiliğinden yeniden dinlenmeye geçer."
+        },
+        "until_time": {
+          "name": "Bir saate kadar",
+          "description": "Saat bir sonraki kez bu zamanı gösterene kadar uyanık kalır. Sonra kuralı hâlâ öyle diyorsa cihaz kendiliğinden yeniden dinlenmeye geçer."
         }
       }
     },

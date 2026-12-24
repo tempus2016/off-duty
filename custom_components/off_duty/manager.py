@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState, OperationNotAllowed, UnknownEntry
@@ -153,6 +153,8 @@ class DeviceState:
     waiting_reason: str = ""
     woken: bool = False
     woken_base: bool = False
+    # When a wake for a while ends, or None for one that holds until the rule next changes.
+    woken_until: datetime | None = None
     missing: bool = False
     unavailable_since: datetime | None = None
     expected_since: datetime | None = None  # back on duty, and not seen since
@@ -183,6 +185,17 @@ class DeviceState:
     def must_stay_on(self) -> bool:
         return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
 
+    def end_wake(self) -> None:
+        self.woken = False
+        self.woken_until = None
+
+    @property
+    def woken_reason(self) -> str:
+        """What the log says about the wake."""
+        if self.woken_until is None:
+            return "Woken by hand"
+        return f"Woken by hand until {dt_util.as_local(self.woken_until).strftime('%H:%M')}"
+
     def saved(self) -> dict[str, Any]:
         """What has to survive Off Duty's own reload and a Home Assistant restart."""
         return {
@@ -196,6 +209,7 @@ class DeviceState:
             "held_since": _iso(self.held_since),
             "woken": self.woken,
             "woken_base": self.woken_base,
+            "woken_until": _iso(self.woken_until),
             "missing": self.missing,
             "unavailable_since": _iso(self.unavailable_since),
             "expected_since": _iso(self.expected_since),
@@ -247,6 +261,7 @@ class DeviceState:
         if saved.get("rule") == self.rule:
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
+            self.woken_until = _parse(saved.get("woken_until")) if self.woken else None
             self.not_back = bool(saved.get("not_back"))
             self.notified_at = _parse(saved.get("notified_at")) if self.not_back else None
             if saved.get("expected_since"):
@@ -284,6 +299,8 @@ class OffDutyManager:
         self._order: list[str] = []
         # For each device that waits for its rule to hold long enough: until when, and how to cancel the timer.
         self._wait_timers: dict[str, tuple[datetime, Any]] = {}
+        # The same for each device that was woken for a while.
+        self._wake_timers: dict[str, tuple[datetime, Any]] = {}
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
@@ -412,9 +429,10 @@ class OffDutyManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        for _, cancel in self._wait_timers.values():
-            cancel()
-        self._wait_timers.clear()
+        for timers in (self._wait_timers, self._wake_timers):
+            for _, cancel in timers.values():
+                cancel()
+            timers.clear()
         self._debouncer.async_cancel()
         self.scanner.async_stop()
         self.pings.stop()
@@ -583,6 +601,7 @@ class OffDutyManager:
             state.held_since = held_since
             changed = True
         waits = True
+        by_hand = False
 
         override = self.overrides.get(state.device_id)
         if override:
@@ -600,13 +619,26 @@ class OffDutyManager:
                 reason = _override_reason(override)
                 # Set by hand, or on holiday: at once.
                 waits = False
+                by_hand = True
 
         if state.woken:
-            if off != state.woken_base:
+            if state.woken_until and now >= state.woken_until:
+                # The time is up: the rule decides again, and so does what was set by hand. A rule that held all
+                # the while has held long enough (`held_since` went on counting), so nothing waits again.
+                if off:
+                    self.log_action(state, "wake_ended", state.woken_reason)
+                state.end_wake()
+                changed = True
+            elif by_hand and state.woken_until:
+                # A wake for a while only pauses a holiday or what was set by hand: it comes back at the end.
+                off, reason = False, ""
+            elif off != state.woken_base:
                 # The rule changed since the wake: it is in charge again.
-                state.woken = False
+                state.end_wake()
+                changed = True
             else:
                 off, reason = False, ""
+        self._plan(self._wake_timers, state.device_id, state.woken_until, now)
 
         # A rule may have to hold for some minutes first, so that a plug that drops out for a moment unloads
         # nothing. Until then the device is on duty in every way. One that is off duty already stays so, and one
@@ -617,7 +649,7 @@ class OffDutyManager:
             if now < until:
                 state.waiting_until, state.waiting_reason = until, reason
                 off, reason = False, ""
-        self._plan_wait(state, now)
+        self._plan(self._wait_timers, state.device_id, state.waiting_until, now)
 
         if off != state.off_duty:
             state.off_duty = off
@@ -626,7 +658,7 @@ class OffDutyManager:
             # Somebody who wakes a device by hand may know that it is still off.
             if not off and not state.woken:
                 state.expected_since = now
-            ended = "Woken by hand" if state.woken else "Rule no longer applies"
+            ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and not state.woken and state.problem:
                 ended = "Its rule no longer works"
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
@@ -758,21 +790,22 @@ class OffDutyManager:
             )
         return state.verdict
 
-    def _plan_wait(self, state: DeviceState, now: datetime) -> None:
-        """Evaluate again at the moment the wait of this device ends, not up to a tick later."""
-        planned = self._wait_timers.get(state.device_id)
-        if planned and planned[0] == state.waiting_until:
+    def _plan(
+        self, timers: dict[str, tuple[datetime, Any]], device_id: str, until: datetime | None, now: datetime
+    ) -> None:
+        """Evaluate again at the moment a wait or a wake of this device ends, not up to a tick later."""
+        planned = timers.get(device_id)
+        if planned and planned[0] == until:
             return
         if planned:
-            self._wait_timers.pop(state.device_id)[1]()
-        if state.waiting_until:
-            delay = (state.waiting_until - now).total_seconds() + 0.1
-            cancel = async_call_later(self.hass, delay, self._wait_due)
-            self._wait_timers[state.device_id] = (state.waiting_until, cancel)
+            timers.pop(device_id)[1]()
+        if until:
+            delay = max(0.0, (until - now).total_seconds()) + 0.1
+            timers[device_id] = (until, async_call_later(self.hass, delay, self._wait_due))
 
     @callback
     def _wait_due(self, _now: datetime) -> None:
-        """A rule has held long enough."""
+        """A rule has held long enough, or the time of a wake is up."""
         self._debouncer.async_schedule_call()
 
     def _member_problem(self, state: DeviceState) -> str:
@@ -1087,7 +1120,7 @@ class OffDutyManager:
             if state is None:
                 continue
             self.add_override(device_id, until, until_seen)
-            state.woken = False
+            state.end_wake()
         await self.async_evaluate()
 
     @callback
@@ -1102,7 +1135,7 @@ class OffDutyManager:
             if old is None or old.get("holiday"):
                 self.add_override(device_id, until, False)
                 self.overrides[device_id]["holiday"] = True
-                self.devices[device_id].woken = False
+                self.devices[device_id].end_wake()
         # A holiday that was started before may have had other devices.
         for device_id in self.on_holiday:
             if device_id not in device_ids:
@@ -1122,11 +1155,15 @@ class OffDutyManager:
         for device_id in device_ids:
             self.overrides.pop(device_id, None)
             if device_id in self.devices:
-                self.devices[device_id].woken = False
+                self.devices[device_id].end_wake()
         await self.async_evaluate()
 
-    async def async_wake(self, device_ids: list[str]) -> None:
-        """Back on duty now, skipping the boot delay, until the device's rule next changes."""
+    async def async_wake(self, device_ids: list[str], until: datetime | None = None) -> None:
+        """Back on duty now, skipping the boot delay, until the device's rule next changes or until a moment.
+
+        A wake without an end clears a holiday and what was set by hand for good. A wake for a while only
+        pauses them: at its end the device is off duty again, as it was.
+        """
         now = dt_util.utcnow()
         local = dt_util.as_local(now)
         unloaded = unloaded_entries(self.hass)
@@ -1134,11 +1171,19 @@ class OffDutyManager:
             state = self.devices.get(device_id)
             if state is None or state.must_stay_on:
                 continue
-            self.overrides.pop(device_id, None)
+            if until is None:
+                self.overrides.pop(device_id, None)
+            again = state.woken and not state.off_duty
             state.woken_base, _ = self._rule_verdict(state, now, local)
             state.woken = True
+            state.woken_until = until
+            if again:
+                # No change of duty to log: only the end of the wake moved.
+                self.log_action(state, "wake_changed", state.woken_reason)
             if state.entry_id in unloaded:
                 unloaded[state.entry_id]["setup_at"] = now
+        # The end of a wake has to outlive a restart, also when nothing else changed.
+        self._save()
         await self.async_evaluate()
 
     async def async_skip_wait(self, device_ids: list[str]) -> None:
@@ -1156,7 +1201,7 @@ class OffDutyManager:
         if state is None:
             return
         state.switch_on = on
-        state.woken = False
+        state.end_wake()
         await self.async_evaluate()
 
     # ------------------------------------------------------------------ read side
@@ -1179,6 +1224,8 @@ class OffDutyManager:
             "unloaded": state.unloaded,
             "note": state.note or None,
             "not_back": state.not_back,
+            # When a wake for a while ends, or None.
+            "woken_until": _iso(state.woken_until),
             "included_devices": self.included(state),
             # The label or the room its rule is from ("label:seasonal", "area:guest_room"), or None for its own rule.
             "from": state.source.key if state.source else None,
@@ -1241,7 +1288,8 @@ class OffDutyManager:
             "off_duty": state.off_duty,
             "by_hand": state.device_id in self.overrides,
             # Still held awake against its rule, not just woken once.
-            "woken": state.woken and state.verdict[0],
+            "woken": self._held_awake(state),
+            "woken_until": _iso(state.woken_until) if self._held_awake(state) else None,
             "reason": state.reason,
             "since": _iso(state.since),
             # Its rule holds, but not long enough yet: since when, until when, and what the rule says.
@@ -1260,6 +1308,12 @@ class OffDutyManager:
             "not_back": state.not_back,
             "expected_since": _iso(state.expected_since),
         }
+
+    def _held_awake(self, state: DeviceState) -> bool:
+        """Woken, and its rule, a holiday or something set by hand would have it off duty."""
+        return state.woken and (
+            state.verdict[0] or (state.woken_until is not None and state.device_id in self.overrides)
+        )
 
     def _week(self) -> dict[str, Any]:
         """What was done in the last 7 days, or since the oldest line of a full log."""
@@ -1378,6 +1432,21 @@ class OffDutyManager:
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }
+
+
+def wake_end(now: datetime, minutes: int | None, at: time | None) -> datetime | None:
+    """The moment a wake ends: after some minutes, or the next time the clock at home shows `at`. In UTC."""
+    if minutes is not None:
+        return now + timedelta(minutes=minutes)
+    if at is None:
+        return None
+    local = dt_util.as_local(now)
+    for days in (0, 1):
+        # From the clock at home of that day: the day the clocks change has 23 or 25 hours.
+        end = dt_util.as_utc(datetime.combine(local.date() + timedelta(days=days), at, tzinfo=local.tzinfo))
+        if end > now:
+            return end
+    return now + timedelta(days=1)
 
 
 def _override_reason(override: dict[str, Any]) -> str:

@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Use either until or until_seen, not both."
     },
+    "minutes_or_until_time": {
+      "message": "Use either minutes or until_time, not both."
+    },
     "no_recorder": {
       "message": "There is no history to look at: the recorder is not running."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Wake",
-      "description": "Puts devices back on duty now and sets up their integration without the boot delay. Holds until the device's rule next changes.",
+      "description": "Puts devices back on duty now and sets up their integration without the boot delay. Holds until the device's rule next changes, or for as long as you say here.",
       "fields": {
         "device_id": {
           "name": "Devices",
           "description": "Watched devices to wake."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Awake for this many minutes, 1 to 1440. Then the device goes off duty again by itself, if its rule still says so."
+        },
+        "until_time": {
+          "name": "Until a time",
+          "description": "Awake until the clock next shows this time. Then the device goes off duty again by itself, if its rule still says so."
         }
       }
     },

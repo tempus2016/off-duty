@@ -178,7 +178,6 @@
     "other": "{n} dispositivos omitidos"
   },
   "Suggest again": "Volver a sugerir",
-  "Wake {name} now?": "¿Despertar {name} ahora?",
   "Stop watching {name}?": "¿Dejar de vigilar {name}?",
   "Stop watching": "Dejar de vigilar",
   "Keep editing": "Seguir editando",
@@ -594,5 +593,21 @@
   "off duty in {n} s": "en descanso en {n} s",
   "off duty in {time}": "en descanso en {time}",
   "{reason} for {time}": "{reason} desde hace {time}",
-  "{rule}, after {time}": "{rule}, tras {time}"
+  "{rule}, after {time}": "{rule}, tras {time}",
+  "Wake {name}?": "¿Despertar {name}?",
+  "Keep {name} awake": "Mantener {name} despierto",
+  "Awake until": "Despierto hasta",
+  "Until its rule next changes": "Hasta que cambie su regla",
+  "For a while": "Durante un rato",
+  "Until a time": "Hasta una hora",
+  "Then it goes off duty again by itself, if its rule still says so.": "Después vuelve a descanso por sí solo, si su regla lo sigue diciendo.",
+  "Then it is off duty again, as it is now.": "Después vuelve a estar en descanso, como ahora.",
+  "Choose a time.": "Elige una hora.",
+  "off duty again in {n} s": "de nuevo en descanso en {n} s",
+  "off duty again in {time}": "de nuevo en descanso en {time}",
+  "Longer": "Más tiempo",
+  "Keep awake longer": "Mantener despierto más tiempo",
+  "Wake changed": "Despertar cambiado",
+  "Wake ended": "Despertar terminado",
+  "Woken by hand until {time}": "Despertado a mano hasta las {time}"
 }

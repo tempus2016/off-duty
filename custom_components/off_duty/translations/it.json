@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Usa until oppure until_seen, non entrambi."
     },
+    "minutes_or_until_time": {
+      "message": "Usa minutes oppure until_time, non entrambi."
+    },
     "no_recorder": {
       "message": "Non c’è una cronologia da esaminare: il registratore non è in funzione."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Sveglia",
-      "description": "Rimette subito in servizio i dispositivi e configura la loro integrazione senza l’attesa di avvio. Vale fino al prossimo cambio della regola del dispositivo.",
+      "description": "Rimette subito in servizio i dispositivi e configura la loro integrazione senza l’attesa di avvio. Vale fino al prossimo cambio della regola del dispositivo, o per il tempo che indichi qui.",
       "fields": {
         "device_id": {
           "name": "Dispositivi",
           "description": "Dispositivi sorvegliati da svegliare."
+        },
+        "minutes": {
+          "name": "Minuti",
+          "description": "Sveglio per questi minuti, da 1 a 1440. Poi il dispositivo torna a riposo da solo, se la sua regola lo dice ancora."
+        },
+        "until_time": {
+          "name": "Fino a un’ora",
+          "description": "Sveglio fino alla prossima volta che l’orologio segna quest’ora. Poi il dispositivo torna a riposo da solo, se la sua regola lo dice ancora."
         }
       }
     },

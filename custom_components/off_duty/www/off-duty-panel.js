@@ -198,6 +198,8 @@ const ACTIONS = {
   rule_added: N("Rule added"),
   rule_changed: N("Rule changed"),
   rule_removed: N("Rule removed"),
+  wake_changed: N("Wake changed"),
+  wake_ended: N("Wake ended"),
 };
 
 // What the log shows in red.
@@ -228,6 +230,7 @@ const REASONS = [
   N("On holiday"),
   N("On holiday until {date}"),
   N("Woken by hand"),
+  N("Woken by hand until {time}"),
   N("Rule no longer applies"),
   N("Its rule no longer works"),
   N("Back online"),
@@ -436,7 +439,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt input[type=radio] { grid-area: 1 / 1; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; font-weight: 500; }
-.opt .more { padding: 0 0 12px; } .opt small { display: block; font-weight: 400; }
+.opt .more { padding: 0 0 12px; } .opt small { display: block; font-weight: 400; } .opt .more small { flex-basis: 100%; }
 /* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
 .opt:not(:has(> input:checked)) > .more { display: none; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
@@ -912,6 +915,7 @@ class OffDutyPanel extends HTMLElement {
       const shown = { ...values };
       if (shown.entity) shown.entity = this._entityName(shown.entity);
       if (shown.date) shown.date = this._date(shown.date);
+      if (/^\d\d:\d\d$/.test(shown.time || "")) shown.time = this._clock(shown.time);
       for (const key of ["watts", "minutes", "degrees"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
       return t(reason, shown);
@@ -1098,7 +1102,7 @@ class OffDutyPanel extends HTMLElement {
     const off = rest.filter((d) => d.off_duty);
     const waking = rest.filter((d) => !d.off_duty && d.unloaded);
     // The ones that are about to go off duty come first.
-    const on = rest.filter((d) => !d.off_duty && !d.unloaded).sort((a, b) => !a.waiting_until - !b.waiting_until);
+    const on = rest.filter((d) => !d.off_duty && !d.unloaded).sort((a, b) => !(a.waiting_until || a.woken_until) - !(b.waiting_until || b.woken_until));
     const holiday = this._data.holiday.devices.length > 0;
     const offRows = off.map((d) => this._offRow(d)).join("");
     const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up")].filter(Boolean).join(" · ");
@@ -1113,7 +1117,7 @@ class OffDutyPanel extends HTMLElement {
       suggestions +
       this._groupsCard() +
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
-      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some((d) => d.waiting_until));
+      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some((d) => d.waiting_until || d.woken_until));
     return `${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
@@ -1252,6 +1256,13 @@ class OffDutyPanel extends HTMLElement {
     return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${devices.map(row).join("")}${more}</section>`;
   }
 
+  /** A device that was woken for a while: "Woken by hand · off duty again in 24 min". */
+  _woken(until, rest = "") {
+    const left = this._seconds(until);
+    const next = left < 120 ? t("off duty again in {n} s", { n: left }) : t("off duty again in {time}", { time: this._duration(Math.round(left / 60)) });
+    return [t("Woken by hand"), next, rest].filter(Boolean).join(" · ");
+  }
+
   /** A section that opens and closes. It stays the way somebody left it. */
   _fold(id, title, devices, rows, open) {
     if (!devices.length) return "";
@@ -1261,7 +1272,7 @@ class OffDutyPanel extends HTMLElement {
   _row(device, text, button = "", kind = "") {
     return `<div class="row ${kind}"><button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label) {
@@ -1284,6 +1295,7 @@ class OffDutyPanel extends HTMLElement {
     if (d.waiting_until) {
       return this._row(d, this._waiting(this._reason(d.waiting_reason), d.held_since, d.waiting_until), this._button("wait-now", d, t("Now"), t("Off duty now")), "waits");
     }
+    if (d.woken && d.woken_until) return this._row(d, this._woken(d.woken_until, this._from(d)), this._button("longer", d, t("Longer"), t("Keep awake longer")), "woken");
     const text = d.woken ? t("Woken by hand, until its rule next changes") : d.problem ? t(BROKEN[d.problem] || d.problem) : this._rule(d.rule);
     return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
   }
@@ -1436,6 +1448,7 @@ class OffDutyPanel extends HTMLElement {
     this._freshTemplates();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
     for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
+    for (const el of this._main.querySelectorAll("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
   }
 
   /* ---------------------------------------------------------------- dialogs */
@@ -1457,14 +1470,37 @@ class OffDutyPanel extends HTMLElement {
     err.field?.focus();
   }
 
-  _confirmWake(device) {
+  /** Wake a device, or with `longer` change when the wake of one that is awake ends. */
+  _confirmWake(device, longer = false) {
     const { rule, entity, second } = device.rule;
+    const name = esc(this._name(device.id, device.name));
     const off = rule === "plug_off" && !second && this._hass.states[entity]?.state === "off";
     const warning = off ? t("{entity} is still off, so it may show as failed until that changes.", { entity: this._entityName(entity) }) : t("If it is still off, it may show as failed until its rule next changes.");
-    this._open(`<h2 id="title" tabindex="-1">${t("Wake {name} now?", { name: esc(this._name(device.id, device.name)) })}</h2>
-      <div class="body"><p>${esc(warning)}</p></div>
+    // The next full hour, as the clock at home shows it now.
+    const hour = `${String((new Date().getHours() + 1) % 24).padStart(2, "0")}:00`;
+    const then = device.by_hand ? t("Then it is off duty again, as it is now.") : t("Then it goes off duty again by itself, if its rule still says so.");
+    const chosen = longer ? "for" : "rule";
+    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="wake" id="w-${value}" value="${value}" ${value === chosen ? "checked" : ""}>
+      <label for="w-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
+    this._open(`<h2 id="title" tabindex="-1">${longer ? t("Keep {name} awake", { name }) : t("Wake {name}?", { name })}</h2>
+      <div class="body">${longer ? "" : `<p>${esc(warning)}</p>`}<fieldset aria-label="${t("Awake until")}">
+        ${opt("rule", t("Until its rule next changes"))}
+        ${opt("for", t("For a while"), `<span class="unit"><input class="field" type="number" inputmode="numeric" name="wake_minutes" min="1" max="1440" step="1" value="30" aria-label="${t("Minutes")}"> ${t("min")}</span><small>${then}</small>`)}
+        ${opt("time", t("Until a time"), `<input class="field" type="time" name="wake_time" value="${hour}" aria-label="${t("Awake until")}"><small>${then}</small>`)}</fieldset></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
-        <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">${t("Wake now")}</button></div>`);
+        <button class="btn fill" type="button" data-do="wake-now" data-id="${esc(device.id)}">${longer ? t("Save") : t("Wake")}</button></div>`);
+  }
+
+  /** What the wake dialog says: nothing for a wake until the rule next changes, else minutes or a time. */
+  _readWake() {
+    const choice = this._dialog.querySelector("[name=wake]:checked")?.value;
+    if (choice === "for") return { minutes: this._readNumber("wake_minutes", t("Minutes")) };
+    if (choice === "time") {
+      const field = this._dialog.querySelector("[name=wake_time]");
+      if (!field.value) throw mistake(t("Choose a time."), field);
+      return { until_time: field.value };
+    }
+    return {};
   }
 
   _confirmRemove(id, name) {
@@ -2671,6 +2707,9 @@ class OffDutyPanel extends HTMLElement {
       case "wake":
         this._confirmWake(device);
         return;
+      case "longer":
+        this._confirmWake(device, true);
+        return;
       case "set":
         this._askSet(device);
         return;
@@ -2715,7 +2754,8 @@ class OffDutyPanel extends HTMLElement {
         this.shadowRoot.querySelector("#tab-settings").focus();
         return;
       case "wake-now":
-        await this._run(el, () => service("wake"));
+        // From the dialog with what was chosen there; "Now" on a device that is waking up has no dialog.
+        await this._run(el, async () => service("wake", this._dialog.open ? this._readWake() : {}));
         return;
       case "wait-now":
         await this._run(el, () => send("wait/skip", { device_id: id }));

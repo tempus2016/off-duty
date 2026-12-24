@@ -178,7 +178,6 @@
     "other": "{n} apparaten weggelaten"
   },
   "Suggest again": "Opnieuw voorstellen",
-  "Wake {name} now?": "{name} nu wekken?",
   "Stop watching {name}?": "{name} niet meer bewaken?",
   "Stop watching": "Niet meer bewaken",
   "Keep editing": "Verder bewerken",
@@ -594,5 +593,21 @@
   "off duty in {n} s": "in rust over {n} s",
   "off duty in {time}": "in rust over {time}",
   "{reason} for {time}": "{reason} sinds {time}",
-  "{rule}, after {time}": "{rule}, na {time}"
+  "{rule}, after {time}": "{rule}, na {time}",
+  "Wake {name}?": "{name} wekken?",
+  "Keep {name} awake": "{name} wakker houden",
+  "Awake until": "Wakker tot",
+  "Until its rule next changes": "Tot de regel weer verandert",
+  "For a while": "Een tijdje",
+  "Until a time": "Tot een tijdstip",
+  "Then it goes off duty again by itself, if its rule still says so.": "Daarna gaat het vanzelf weer in rust, als de regel dat dan nog zegt.",
+  "Then it is off duty again, as it is now.": "Daarna is het weer in rust, zoals nu.",
+  "Choose a time.": "Kies een tijdstip.",
+  "off duty again in {n} s": "weer in rust over {n} s",
+  "off duty again in {time}": "weer in rust over {time}",
+  "Longer": "Langer",
+  "Keep awake longer": "Langer wakker houden",
+  "Wake changed": "Wekken gewijzigd",
+  "Wake ended": "Wekken beëindigd",
+  "Woken by hand until {time}": "Handmatig gewekt tot {time}"
 }

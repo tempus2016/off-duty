@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Verwende entweder until oder until_seen, nicht beides."
     },
+    "minutes_or_until_time": {
+      "message": "Verwende entweder minutes oder until_time, nicht beides."
+    },
     "no_recorder": {
       "message": "Es gibt keinen Verlauf zum Auswerten: Der Recorder läuft nicht."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Wecken",
-      "description": "Bringt Geräte sofort wieder in Dienst und richtet ihre Integration ohne Startverzögerung ein. Gilt, bis sich die Regel des Geräts das nächste Mal ändert.",
+      "description": "Bringt Geräte sofort wieder in Dienst und richtet ihre Integration ohne Startverzögerung ein. Gilt, bis sich die Regel des Geräts das nächste Mal ändert, oder so lange, wie du hier angibst.",
       "fields": {
         "device_id": {
           "name": "Geräte",
           "description": "Überwachte Geräte, die geweckt werden."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "So viele Minuten wach, 1 bis 1440. Danach geht das Gerät von selbst wieder außer Dienst, wenn die Regel das dann noch sagt."
+        },
+        "until_time": {
+          "name": "Bis zu einer Uhrzeit",
+          "description": "Wach, bis die Uhr das nächste Mal diese Zeit zeigt. Danach geht das Gerät von selbst wieder außer Dienst, wenn die Regel das dann noch sagt."
         }
       }
     },

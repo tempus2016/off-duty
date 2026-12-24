@@ -194,7 +194,6 @@
     "other": "{n} устройств пропущено"
   },
   "Suggest again": "Предлагать снова",
-  "Wake {name} now?": "Разбудить {name} сейчас?",
   "Stop watching {name}?": "Прекратить отслеживать {name}?",
   "Stop watching": "Прекратить отслеживать",
   "Keep editing": "Продолжить изменение",
@@ -633,5 +632,21 @@
   "off duty in {n} s": "в покое через {n} с",
   "off duty in {time}": "в покое через {time}",
   "{reason} for {time}": "{reason} уже {time}",
-  "{rule}, after {time}": "{rule}, спустя {time}"
+  "{rule}, after {time}": "{rule}, спустя {time}",
+  "Wake {name}?": "Разбудить {name}?",
+  "Keep {name} awake": "Не усыплять {name}",
+  "Awake until": "Не спит до",
+  "Until its rule next changes": "До следующего изменения правила",
+  "For a while": "На время",
+  "Until a time": "До времени",
+  "Then it goes off duty again by itself, if its rule still says so.": "Потом оно само вернётся в покой, если правило всё ещё так говорит.",
+  "Then it is off duty again, as it is now.": "Потом оно снова будет в покое, как сейчас.",
+  "Choose a time.": "Выберите время.",
+  "off duty again in {n} s": "снова в покое через {n} с",
+  "off duty again in {time}": "снова в покое через {time}",
+  "Longer": "Дольше",
+  "Keep awake longer": "Не усыплять дольше",
+  "Wake changed": "Пробуждение изменено",
+  "Wake ended": "Пробуждение завершено",
+  "Woken by hand until {time}": "Разбужено вручную до {time}"
 }

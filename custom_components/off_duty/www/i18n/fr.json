@@ -178,7 +178,6 @@
     "other": "{n} appareils laissés de côté"
   },
   "Suggest again": "Suggérer à nouveau",
-  "Wake {name} now?": "Réveiller {name} maintenant ?",
   "Stop watching {name}?": "Ne plus surveiller {name} ?",
   "Stop watching": "Ne plus surveiller",
   "Keep editing": "Continuer la modification",
@@ -594,5 +593,21 @@
   "off duty in {n} s": "au repos dans {n} s",
   "off duty in {time}": "au repos dans {time}",
   "{reason} for {time}": "{reason} depuis {time}",
-  "{rule}, after {time}": "{rule}, après {time}"
+  "{rule}, after {time}": "{rule}, après {time}",
+  "Wake {name}?": "Réveiller {name} ?",
+  "Keep {name} awake": "Garder {name} réveillé",
+  "Awake until": "Réveillé jusqu’à",
+  "Until its rule next changes": "Jusqu’au prochain changement de sa règle",
+  "For a while": "Pendant un moment",
+  "Until a time": "Jusqu’à une heure",
+  "Then it goes off duty again by itself, if its rule still says so.": "Ensuite il repasse au repos tout seul, si sa règle le dit encore.",
+  "Then it is off duty again, as it is now.": "Ensuite il est de nouveau au repos, comme maintenant.",
+  "Choose a time.": "Choisissez une heure.",
+  "off duty again in {n} s": "de nouveau au repos dans {n} s",
+  "off duty again in {time}": "de nouveau au repos dans {time}",
+  "Longer": "Plus longtemps",
+  "Keep awake longer": "Garder réveillé plus longtemps",
+  "Wake changed": "Réveil modifié",
+  "Wake ended": "Réveil terminé",
+  "Woken by hand until {time}": "Réveillé à la main jusqu’à {time}"
 }

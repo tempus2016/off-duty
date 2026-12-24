@@ -178,7 +178,6 @@
     "other": "{n} dispositivos deixados de fora"
   },
   "Suggest again": "Sugerir novamente",
-  "Wake {name} now?": "Acordar {name} agora?",
   "Stop watching {name}?": "Parar de monitorar {name}?",
   "Stop watching": "Parar de monitorar",
   "Keep editing": "Continuar editando",
@@ -594,5 +593,21 @@
   "off duty in {n} s": "em repouso em {n} s",
   "off duty in {time}": "em repouso em {time}",
   "{reason} for {time}": "{reason} há {time}",
-  "{rule}, after {time}": "{rule}, após {time}"
+  "{rule}, after {time}": "{rule}, após {time}",
+  "Wake {name}?": "Acordar {name}?",
+  "Keep {name} awake": "Manter {name} acordado",
+  "Awake until": "Acordado até",
+  "Until its rule next changes": "Até a regra mudar de novo",
+  "For a while": "Por um tempo",
+  "Until a time": "Até um horário",
+  "Then it goes off duty again by itself, if its rule still says so.": "Depois ele volta ao repouso sozinho, se a regra ainda disser isso.",
+  "Then it is off duty again, as it is now.": "Depois ele fica em repouso de novo, como agora.",
+  "Choose a time.": "Escolha um horário.",
+  "off duty again in {n} s": "em repouso de novo em {n} s",
+  "off duty again in {time}": "em repouso de novo em {time}",
+  "Longer": "Mais tempo",
+  "Keep awake longer": "Manter acordado por mais tempo",
+  "Wake changed": "Despertar alterado",
+  "Wake ended": "Despertar encerrado",
+  "Woken by hand until {time}": "Acordado manualmente até {time}"
 }

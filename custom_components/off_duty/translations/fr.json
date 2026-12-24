@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Utilisez until ou until_seen, pas les deux."
     },
+    "minutes_or_until_time": {
+      "message": "Utilisez minutes ou until_time, pas les deux."
+    },
     "no_recorder": {
       "message": "Il n’y a pas d’historique à examiner : l’enregistreur ne fonctionne pas."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Réveiller",
-      "description": "Remet des appareils en service et configure leur intégration sans le délai de démarrage. Vaut jusqu’au prochain changement de la règle de l’appareil.",
+      "description": "Remet des appareils en service et configure leur intégration sans le délai de démarrage. Vaut jusqu’au prochain changement de la règle de l’appareil, ou aussi longtemps que vous l’indiquez ici.",
       "fields": {
         "device_id": {
           "name": "Appareils",
           "description": "Appareils surveillés à réveiller."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Réveillé pendant ce nombre de minutes, de 1 à 1440. Ensuite l’appareil repasse au repos tout seul, si sa règle le dit encore."
+        },
+        "until_time": {
+          "name": "Jusqu’à une heure",
+          "description": "Réveillé jusqu’à la prochaine fois que l’horloge affiche cette heure. Ensuite l’appareil repasse au repos tout seul, si sa règle le dit encore."
         }
       }
     },

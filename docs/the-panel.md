@@ -14,7 +14,8 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | --- | --- |
 | **+** | Adds a device, or a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) |
 | **Set off** | Puts a device off duty by hand, on top of its rule |
-| **Wake** | Puts it back on duty and sets its integration up straight away |
+| **Wake** | Puts it back on duty and sets its integration up straight away: until its rule next changes, for some minutes, or until a time. See [Wake for a while](rules.md#wake-for-a-while) |
+| **Longer** | On a device that was woken for a while: changes when it goes off duty again |
 | **Now** | Sets up a device that is waking up without waiting for the rest of the boot delay. On a device that is [waiting before unloading](rules.md#wait-before-unloading): puts it off duty without waiting for the rest |
 | **Turn on** | Switches the plug of a must-stay-on device back on |
 | **Review** | Opens a [suggestion](suggestions.md) in the editor |

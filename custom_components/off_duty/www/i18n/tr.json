@@ -170,7 +170,6 @@
     "other": "{n} cihaz dışarıda bırakıldı"
   },
   "Suggest again": "Yeniden öner",
-  "Wake {name} now?": "{name} şimdi uyandırılsın mı?",
   "Stop watching {name}?": "{name} artık izlenmesin mi?",
   "Stop watching": "İzlemeyi bırak",
   "Keep editing": "Düzenlemeye devam et",
@@ -581,5 +580,21 @@
   "off duty in {n} s": "{n} sn içinde dinlenmede",
   "off duty in {time}": "{time} içinde dinlenmede",
   "{reason} for {time}": "{reason}, {time} oldu",
-  "{rule}, after {time}": "{rule}, {time} sonra"
+  "{rule}, after {time}": "{rule}, {time} sonra",
+  "Wake {name}?": "{name} uyandırılsın mı?",
+  "Keep {name} awake": "{name} uyanık kalsın",
+  "Awake until": "Şu zamana kadar uyanık",
+  "Until its rule next changes": "Kuralı bir daha değişene kadar",
+  "For a while": "Bir süreliğine",
+  "Until a time": "Bir saate kadar",
+  "Then it goes off duty again by itself, if its rule still says so.": "Sonra kuralı hâlâ öyle diyorsa kendiliğinden yeniden dinlenmeye geçer.",
+  "Then it is off duty again, as it is now.": "Sonra şimdiki gibi yeniden dinlenmede olur.",
+  "Choose a time.": "Bir saat seçin.",
+  "off duty again in {n} s": "{n} sn içinde yeniden dinlenmede",
+  "off duty again in {time}": "{time} içinde yeniden dinlenmede",
+  "Longer": "Daha uzun",
+  "Keep awake longer": "Daha uzun uyanık kalsın",
+  "Wake changed": "Uyandırma değişti",
+  "Wake ended": "Uyandırma sona erdi",
+  "Woken by hand until {time}": "Elle uyandırıldı, {time} saatine kadar"
 }

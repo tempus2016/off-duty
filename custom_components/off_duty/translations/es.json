@@ -221,6 +221,9 @@
     "until_or_seen": {
       "message": "Usa until o until_seen, no ambos."
     },
+    "minutes_or_until_time": {
+      "message": "Usa minutes o until_time, no ambos."
+    },
     "no_recorder": {
       "message": "No hay historial que mirar: el grabador no está en marcha."
     },
@@ -265,11 +268,19 @@
     },
     "wake": {
       "name": "Despertar",
-      "description": "Pone dispositivos de nuevo en servicio ahora y configura su integración sin la espera de arranque. Vale hasta que cambie la regla del dispositivo.",
+      "description": "Pone dispositivos de nuevo en servicio ahora y configura su integración sin la espera de arranque. Vale hasta que cambie la regla del dispositivo, o el tiempo que indiques aquí.",
       "fields": {
         "device_id": {
           "name": "Dispositivos",
           "description": "Dispositivos vigilados que se despiertan."
+        },
+        "minutes": {
+          "name": "Minutos",
+          "description": "Despierto durante estos minutos, de 1 a 1440. Después el dispositivo vuelve a descanso por sí solo, si su regla lo sigue diciendo."
+        },
+        "until_time": {
+          "name": "Hasta una hora",
+          "description": "Despierto hasta la próxima vez que el reloj marque esta hora. Después el dispositivo vuelve a descanso por sí solo, si su regla lo sigue diciendo."
         }
       }
     },
