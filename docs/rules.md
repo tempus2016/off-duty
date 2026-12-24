@@ -383,6 +383,23 @@ For each time the rule held, Off Duty adds up how long every entity of the devic
 - Rules **by hand** and **with a switch** cannot be on trial, and neither can a device that must stay on.
 - Under *Settings > Devices & services > Off Duty > Configure*, the field **Try it first, for this many days** does the same. Making the rule real is done in the panel.
 
+## Only mark it
+
+Some devices should stay in Home Assistant while they are off: a sensor whose last value you still want to read, or a device on an integration that is slow or fragile to set up again. Tick **Only mark it**, under *More options* in the editor, and Off Duty keeps the integration loaded. It only says that the device is off on purpose.
+
+- The device goes off duty as with any rule: `binary_sensor.off_duty_<device>` turns on with its reason, the event is sent and the log has its line. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) and your automations read that. The row on the Overview ends with *marked only, integration stays loaded*, and the attribute `note` says the same.
+- The integration is **never unloaded for this device**. If it is really off, its entities read `unavailable` and its integration may retry and write in the log, as it did before Off Duty.
+- Back on duty is at once. There is no boot delay and nothing is tried again, because nothing was unloaded. Off Duty does not raise the [did not come back](alerts-and-notifications.md) alert for it either, and learns no boot delay from it.
+- [Wait before unloading](#wait-before-unloading) still counts before the device is marked.
+- *Set off*, the `off_duty.set` action and [holiday mode](holiday-mode.md) also only mark such a device.
+- With [Try it first](#try-a-rule-first) the trial comes first: nothing is marked until you make the rule real, and then it is marked only.
+- During a [pause](pause.md) the device is on duty, like the others.
+- It works for every rule that is off on purpose, also [by hand, with a switch](#i-decide-by-hand-or-with-an-automation) and [for a label or a room](#a-rule-for-a-label-or-a-room). A device that must stay on has no such setting.
+
+**In an integration with more devices**, one device that is only marked keeps the integration loaded, also when all the others are off duty. Those are then marked too, with the note *Kept loaded for another device: marked only*. This also holds when another device has [Include all devices of this integration](#include-all-devices-of-an-integration) ticked: a device's own rule always counts.
+
+Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only) by themselves, so the setting is not shown for their devices.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -405,6 +422,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
 - [Wait before unloading](#wait-before-unloading) is copied: it is part of when the device is off duty.
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
+- [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have the tick: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -439,7 +457,7 @@ Every condition, and [more than one](#more-than-one-condition). Not these, which
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that box ticked.
 
-The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so is [Try it first](#try-a-rule-first). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
+The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first) and [Only mark it](#only-mark-it). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
 The rule must work for every device it is for. If it reads an entity of one device's own integration, saving is refused and the message names that device. A device that joins later is not asked first: if the rule cannot work for it, the device stays on duty, and the Overview says that the rule of its label or room does not work for it. The same goes for a rule that [follows another device](#when-another-device-is-off-duty), when that device gets the label itself.
 
