@@ -16,6 +16,8 @@ While Off Duty is paused:
 
 A device that is really off cannot start, so its integration shows as failed or retrying during the pause. That is what a pause is for. Off Duty raises no *did not come back* alert for it, makes no tries of its own, and learns nothing about its boot delay from that start.
 
+When you switch such a device on during the pause, its rule ends and Off Duty expects it back as usual. If its integration had stopped trying, Off Duty [tries again](how-it-works.md#if-the-integration-does-not-start) from that moment.
+
 ## When it ends
 
 **Resume** ends it. A pause for an hour or until a time ends by itself.

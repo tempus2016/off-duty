@@ -355,8 +355,33 @@ async def test_a_rule_that_ends_during_a_pause_expects_the_device_back(
     hass.states.async_set("switch.plug", "on")
     await evaluate(hass, od)
     assert not state.paused_off and state.expected_since is not None
-    await _later(hass, freezer, od, 60 + 2 * 60 + 1)
+    # Home Assistant leaves an integration that failed like this alone: Off Duty tries, as after any rule that ends.
+    assert _log(od)[-1] == ("not_started", "Try 3 in 2 min")
+    await _later(hass, freezer, od, 121)
+    assert _log(od)[-1] == ("not_started", "Try 4 in 4 min")
+    assert not state.not_back, "the alert waits for the last try"
+    await _later(hass, freezer, od, 241)
+    await _later(hass, freezer, od, 15)
+    assert ("set_up_failed", "Gave up after 4 tries") in _log(od)
     assert state.not_back and _issues(hass) == [f"not_back_{state.device_id}"]
+
+
+async def test_a_rule_that_ends_during_a_pause_starts_an_integration_that_was_stuck(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    tv, od, state = await _tv(hass, not_back_minutes=2)
+    hass.data[FAIL] = "error"
+    await _pause(hass)
+    assert tv.state is ConfigEntryState.SETUP_ERROR
+    # The plug goes on and the device answers: nobody has to reload its integration by hand.
+    hass.data[FAIL] = False
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    assert tv.state is LOADED and (state.tries, state.try_at) == (0, None)
+    assert _log(od)[-1] == ("set_up", "On try 2")
+    await _later(hass, freezer, od, 600)
+    assert not state.not_back and _issues(hass) == []
+    assert state.starts == []
 
 
 async def test_a_pause_in_the_middle_of_a_boot_delay_learns_nothing(

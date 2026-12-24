@@ -759,6 +759,10 @@ class OffDutyManager:
             # Its rule ended during the pause, so it should be there now.
             state.expected_since = now
             changed = True
+            entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+            if entry is not None and entry.disabled_by is None and entry.state in _STUCK:
+                # Its start for the pause failed in a way Home Assistant leaves alone: Off Duty tries now.
+                state.tries, state.try_at = 1, now
 
         if off != state.off_duty:
             state.off_duty = off
