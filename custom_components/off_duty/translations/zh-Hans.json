@@ -107,7 +107,8 @@
           "not_back_minutes": "没有恢复：多久后提醒",
           "notify": "提醒发送至",
           "notify_repeat": "重复提醒间隔",
-          "show_reason": "在集成名称中显示原因"
+          "show_reason": "在集成名称中显示原因",
+          "group_alerts": "一个原因只发一条警报"
         },
         "data_description": {
           "boot_delay": "设备应恢复后，等待多久再设置其集成。",
@@ -116,7 +117,8 @@
           "not_back_minutes": "设备应恢复后，可以保持不可用多久。0 表示关闭此提醒。",
           "notify": "除“修复”中的问题外，接收这些提醒的手机和其他通知方式。",
           "notify_repeat": "0 表示每条提醒只发送一次。",
-          "show_reason": "集成被卸载期间，原因会显示在 Home Assistant 设置中其名称之后。重新加载之前会恢复原来的名称。"
+          "show_reason": "集成被卸载期间，原因会显示在 Home Assistant 设置中其名称之后。重新加载之前会恢复原来的名称。",
+          "group_alerts": "当某个集线器或集成掉线，或所有设备同时掉线时，只发一条说明原因的警报，而不是为每个必须保持开启的设备各发一条。"
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} 没有动静了",
       "description": "{name} 必须保持开启。它仍显示为可用，但 Home Assistant 已超过 {hours} 小时没有收到它的任何消息。请检查电池和连接。它再次发送消息后，此问题会自动消失。"
+    },
+    "cause_hub": {
+      "title": "{name} 不可用",
+      "description": "{name} 不见了，它后面的设备也跟着掉线。它后面不可用的设备：{count}。必须保持开启的设备（{watched}）：{names}。这一条警报代表所有这些设备。{name} 恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
+    },
+    "cause_integration": {
+      "title": "{name}：设备丢失",
+      "description": "{name} 中所有必须保持开启的设备同时丢失（{watched}）：{names}。这一条警报代表所有这些设备：请检查该集成以及这些设备的共同之处。其中一个恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
+    },
+    "cause_everything": {
+      "title": "所有设备同时丢失",
+      "description": "所有必须保持开启的设备同时丢失（{watched}）：{names}。请检查网络或电源。这一条警报代表所有这些设备。其中一个恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} 没有动静了",
     "quiet": "虽然它显示为可用，但已有 {lasted} 没有收到它的任何消息。",
     "heard_again_title": "{name} 又有消息了",
-    "heard_again": "它又发送了消息。"
+    "heard_again": "它又发送了消息。",
+    "cause_hub_title": "{name} 不可用",
+    "cause_hub": "它后面同样掉线的设备：{count}。必须保持开启：{watched}（{names}）。所有设备共用一条警报。",
+    "cause_integration_title": "{name}：设备丢失",
+    "cause_integration": "它必须保持开启的设备一起丢失：{watched}（{names}）。所有设备共用一条警报。",
+    "cause_everything_title": "所有设备同时丢失",
+    "cause_everything": "请检查网络或电源。必须保持开启且已丢失的设备：{watched}（{names}）。所有设备共用一条警报。",
+    "cause_more": "{names} 等另外 {count} 个",
+    "cause_back": "随它一起丢失的设备已恢复：{count}。",
+    "cause_back_some": "已恢复：{count}。仍然丢失：{watched}（{names}）。它们现在各自收到自己的警报。",
+    "cause_everything_back_title": "设备已重新上线",
+    "cause_some_back_title": "重新上线：{names}",
+    "cause_hub_still": "{name} 本身仍不可用。"
   }
 }

@@ -892,5 +892,47 @@
   "Cannot tell when it was last heard: its Last seen sensor is gone": "Неизвестно, когда оно последний раз выходило на связь: датчик «Последняя активность» пропал",
   "Its Last seen sensor is gone": "Датчик «Последняя активность» пропал",
   "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "Home Assistant получает данные от этого устройства, только когда значение меняется, поэтому Off Duty нужен датчик «Последняя активность», а его нет или он не включён.",
-  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant получает данные от этого устройства, только когда значение меняется, поэтому Off Duty нужен датчик «Последняя активность». В Zigbee2MQTT: включите Last seen в настройках, затем включите этот датчик устройства в Home Assistant."
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant получает данные от этого устройства, только когда значение меняется, поэтому Off Duty нужен датчик «Последняя активность». В Zigbee2MQTT: включите Last seen в настройках, затем включите этот датчик устройства в Home Assistant.",
+  "One alert for one cause": "Одно оповещение на одну причину",
+  "Shared alert ended": "Общее оповещение завершено",
+  "Devices that must stay on and are missing with it: {count}": "Устройства, которые должны оставаться включёнными и пропали вместе с ним: {count}",
+  "No device is missing with it any more": "С ним больше не пропало ни одно устройство",
+  "Everything went missing at once": "Всё пропало одновременно",
+  "It is back": "Вернулся",
+  "Check the network or the power": "Проверьте сеть или питание",
+  "Hide": "Скрыть",
+  "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "Когда отключается хаб или интеграция, или всё сразу, приходит одно оповещение с названием причины, а не по одному на каждое устройство.",
+  "{n} devices have not followed yet": {
+    "one": "{n} устройство ещё не вернулось",
+    "few": "{n} устройства ещё не вернулись",
+    "many": "{n} устройств ещё не вернулись",
+    "other": "{n} устройств ещё не вернулись"
+  },
+  "{n} devices behind it are gone too": {
+    "one": "{n} устройство за ним тоже пропало",
+    "few": "{n} устройства за ним тоже пропали",
+    "many": "{n} устройств за ним тоже пропали",
+    "other": "{n} устройств за ним тоже пропали"
+  },
+  "{n} of them must stay on": {
+    "one": "{n} должно оставаться включённым",
+    "few": "{n} из них должны оставаться включёнными",
+    "many": "{n} из них должны оставаться включёнными",
+    "other": "{n} из них должны оставаться включёнными"
+  },
+  "all {n} of its devices that must stay on": {
+    "one": "{n} устройство, которое должно оставаться включённым",
+    "few": "все {n} устройства, которые должны оставаться включёнными",
+    "many": "все {n} устройств, которые должны оставаться включёнными",
+    "other": "все {n} устройств, которые должны оставаться включёнными"
+  },
+  "{n} devices that must stay on": {
+    "one": "{n} устройство, которое должно оставаться включённым",
+    "few": "{n} устройства, которые должны оставаться включёнными",
+    "many": "{n} устройств, которые должны оставаться включёнными",
+    "other": "{n} устройств, которые должны оставаться включёнными"
+  },
+  "Show {n}": {
+    "other": "Показать {n}"
+  }
 }

@@ -55,6 +55,8 @@ from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
 from .calendars import CalendarEvents
+from .causes import HUB, Cause, Found, Group, hub_gone, is_gone
+from .causes import find as find_causes
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_GONE,
@@ -65,6 +67,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_GROUP_ALERTS,
     CONF_GROUPS,
     CONF_HOST,
     CONF_LABEL,
@@ -215,6 +218,9 @@ class DeviceState:
     # When a wake for a while ends, or None for one that holds until the rule next changes.
     woken_until: datetime | None = None
     missing: bool = False
+    # While it is missing: the key of the cause whose alert stands for it, instead of one of its own. See
+    # causes.py.
+    cause: str | None = None
     unavailable_since: datetime | None = None
     expected_since: datetime | None = None  # back on duty, and not seen since
     not_back: bool = False
@@ -377,6 +383,9 @@ class DeviceState:
                 if self.battery_low or self.quiet or self.quiet_from
                 else {}
             ),
+            # Only while a cause's alert stands for it: a store without it is one from before, or of a device
+            # with an alert of its own.
+            **({"cause": self.cause} if self.cause else {}),
             "rule": self.rule,
             "off_duty": self.off_duty,
             "reason": self.reason,
@@ -431,6 +440,8 @@ class DeviceState:
                 self.last_heard = _parse(care.get("last_heard")) if self.quiet else None
                 self.quiet_from = _parse(care.get("quiet_from"))
             self.missing = bool(saved.get("missing"))
+            cause = saved.get("cause")
+            self.cause = cause if self.missing and isinstance(cause, str) else None
             if saved.get("rule", {}).get(CONF_ENTITY) == self.rule.get(CONF_ENTITY):
                 self.switched_off = bool(saved.get("switched_off"))
                 self.off_since = _parse(saved.get("off_since"))
@@ -536,6 +547,10 @@ class OffDutyManager:
         self.names = EntryNames(hass, self._save_now)
         self.automations = Automations(hass)
         self.alerts = Alerts(hass, self)
+        # The alerts about a cause that are open, by the key of the cause. See causes.py.
+        self.causes: dict[str, Group] = {}
+        # What the causes are in this pass, once somebody asked.
+        self._found: dict[str, Found] | None = None
         self.sun_times = SunTimes(hass)
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
         self._word_calendars: set[str] = set()
@@ -559,6 +574,11 @@ class OffDutyManager:
     @property
     def not_back_minutes(self) -> float:
         return float(self.entry.options.get(CONF_NOT_BACK_MINUTES, DEFAULT_NOT_BACK_MINUTES))
+
+    @property
+    def group_alerts(self) -> bool:
+        """One alert for one cause, unless somebody wants one for every device."""
+        return bool(self.entry.options.get(CONF_GROUP_ALERTS, True))
 
     @property
     def show_reason(self) -> bool:
@@ -606,6 +626,12 @@ class OffDutyManager:
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
         self.automations.restore(stored.get("automations"))
+        # A store from before alerts could be shared has no such key. With sharing turned off, each device
+        # of an open one gets its own alert on the first pass.
+        found = stored.get("causes") if self.group_alerts else None
+        for saved_group in (found if isinstance(found, dict) else {}).values():
+            if group := Group.restored(saved_group):
+                self.causes[group.cause.key] = group
         # Left over from a crash: after a normal stop, every entry has its own name.
         for entry_id in [e for e in self.names.added if e not in unloaded_entries(self.hass)]:
             self.names.restore(entry_id)
@@ -695,6 +721,8 @@ class OffDutyManager:
                 for device_id in self.devices:
                     for kind in (*KINDS, *ATTENTION, WORKED_ON):
                         self.alerts.delete_issue(device_id, kind)
+                for key in self.causes:
+                    self.alerts.delete_issue(key, "cause")
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
 
@@ -853,8 +881,10 @@ class OffDutyManager:
                 changed = True
             self._plan(self._pause_timers, "pause", self.paused_until if self.paused else None, now)
             self.calendars.refresh(self._word_calendars, now)
+            self._found = None
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
+            changed = self._evaluate_causes(now) or changed
             if self._started:
                 changed |= await self._act(now)
                 if not self._stopping:
@@ -1209,6 +1239,8 @@ class OffDutyManager:
             state.unavailable_since = None
             if state.missing:
                 state.missing = False
+                # One whose alert was the one of a cause was never told about by itself: the cause says it is back.
+                state.cause = None
                 self.alerts.end(state, MISSING, back=True)
                 self.log_action(state, "found", "Back online")
                 self.hass.bus.async_fire(
@@ -1218,6 +1250,14 @@ class OffDutyManager:
             return False
         if state.unavailable_since is None:
             state.unavailable_since = now
+        if state.missing and state.cause:
+            if state.cause in self.causes:
+                # The alert about its cause is repeated for all its devices at once.
+                return False
+            # That alert is gone: sharing was turned off. From here on it has its own.
+            state.cause = None
+            self.alerts.start(state, MISSING, now)
+            return True
         if state.missing:
             return self.alerts.repeat(state, MISSING, now)
         if now - state.unavailable_since < timedelta(minutes=self.missing_minutes):
@@ -1228,11 +1268,124 @@ class OffDutyManager:
         if state.switched_off:
             # From here on it is missing: one alert at a time.
             self._end_switched_off(state, back=False)
+        # Looked at before this one counts as missing: a device that has an alert of its own shares none.
+        self._causes_now(now)
         state.missing = True
         self.log_action(state, "missing", f"Unavailable for {self.missing_minutes:g} min")
-        self.alerts.start(state, MISSING, now)
-        self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
+        cause = self._alert_missing(state, now)
+        self.hass.bus.async_fire(
+            EVENT_MISSING,
+            {
+                "device_id": state.device_id,
+                "name": state.name,
+                "missing": True,
+                # What it went missing with, when Home Assistant's own data says so: {"kind", "name"}, or None.
+                "cause": cause.shown if cause else None,
+            },
+        )
         return True
+
+    # ------------------------------------------------------------------ one alert for one cause
+
+    def _causes_now(self, now: datetime) -> dict[str, Found]:
+        """The causes as they are in this pass. Worked out once, and only when a device needs it."""
+        if not self.group_alerts:
+            return {}
+        if self._found is None:
+            self._found = find_causes(self.hass, self.devices, now)
+        return self._found
+
+    def _alert_missing(self, state: DeviceState, now: datetime) -> Cause | None:
+        """Raise the alert for a device that is missing: its own, or the one of the cause it shares.
+
+        The first device of a cause whose time is up sends the one alert, which names every device that is
+        gone with it now. The others join it without a word when their time is up.
+        """
+        found = self._causes_now(now).get(state.device_id)
+        if found is None:
+            self.alerts.start(state, MISSING, now)
+            return None
+        cause = found.cause
+        state.cause = cause.key
+        group = self.causes.get(cause.key)
+        if group is None:
+            group = self.causes[cause.key] = Group(cause, list(found.members), found.behind)
+            self.log_cause(cause, "cause", f"Devices that must stay on and are missing with it: {len(found.members)}")
+            self.alerts.start_cause(group, now)
+            return cause
+        group.over_at = None
+        group.members += [device_id for device_id in found.members if device_id not in group.members]
+        group.behind = found.behind
+        self.alerts.cause_issue(group)
+        return cause
+
+    def cause_members(self, group: Group) -> list[str]:
+        """The devices an alert about a cause stands for now, by name: its own, and those about to join."""
+        key = group.cause.key
+        found = {d for d, f in (self._found or {}).items() if f.cause.key == key}
+        members = [d for d in group.members if d in self.devices and (self.devices[d].cause == key or d in found)]
+        return sorted(members, key=lambda d: (self.devices[d].name.casefold(), d))
+
+    def cause_of(self, state: DeviceState) -> dict[str, str] | None:
+        """The cause whose alert stands for this device, as its sensor shows it."""
+        group = self.causes.get(state.cause or "")
+        return group.cause.shown if group else None
+
+    def _evaluate_causes(self, now: datetime) -> bool:
+        """Repeat or end the alerts about a cause. Returns True when something changed."""
+        if not self.causes or not self._started:
+            return False
+        changed = False
+        for key, group in list(self.causes.items()):
+            cause = group.cause
+            joined = [s for d in group.members if (s := self.devices.get(d)) and s.cause == key]
+            back = [
+                d
+                for d in group.members
+                if (s := self.devices.get(d)) and s.must_stay_on and not s.maintenance and not is_gone(self.hass, d)
+            ]
+            # A hub says so itself. An integration, or everything, is back when one of its devices is.
+            over = not hub_gone(self.hass, cause.id) if cause.kind == HUB else bool(back)
+            if not joined:
+                # Nobody left: they are back, or somebody works on them.
+                self._end_cause(group, back, [], over, now)
+                changed = True
+            elif not over:
+                if group.over_at:
+                    # It went again before its devices were back: the same alert goes on.
+                    group.over_at = None
+                    changed = True
+                found = next((f for f in self._causes_now(now).values() if f.cause.key == key), None)
+                if found and found.behind != group.behind:
+                    group.behind = found.behind
+                    self.alerts.cause_issue(group)
+                    changed = True
+                changed = self.alerts.repeat_cause(group, now) or changed
+            elif group.over_at is None:
+                # Its devices get the usual time to follow.
+                group.over_at = now
+                changed = True
+            elif now - group.over_at >= timedelta(minutes=self.missing_minutes):
+                self._end_cause(group, back, joined, True, now)
+                changed = True
+        return changed
+
+    def _end_cause(self, group: Group, back: list[str], still: list[DeviceState], over: bool, now: datetime) -> None:
+        """End the alert about a cause. A device that is missing all the same is a fault of its own now."""
+        del self.causes[group.cause.key]
+        self.alerts.end_cause(group, back, [s.device_id for s in still], over)
+        self.log_cause(group.cause, "cause_over", "Back online" if over else "No device is missing with it any more")
+        for state in still:
+            state.cause = None
+        if still and self.group_alerts:
+            # They may share another cause by now: a hub that came back and went again.
+            self._found = find_causes(self.hass, self.devices, now, frozenset(s.device_id for s in still))
+        for state in still:
+            self._alert_missing(state, now)
+
+    def log_cause(self, cause: Cause, action: str, reason: str) -> None:
+        """A line about a cause: it has the name of the hub or the integration, and no device."""
+        self._log_raw(None, cause.name or self.entry.title, action, reason)
 
     def _evaluate_battery(self, state: DeviceState, now: datetime) -> bool:
         """Warn when the battery of a must-stay-on device is low. See health.py."""
@@ -2131,6 +2284,8 @@ class OffDutyManager:
                 continue
             if state.missing:
                 state.missing = False
+                # Left out of the alert about a cause as well.
+                state.cause = None
                 self.alerts.end(state, MISSING, back=False)
                 self.hass.bus.async_fire(
                     EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": False}
@@ -2266,6 +2421,9 @@ class OffDutyManager:
             "notify_repeat": self.alerts.repeat_hours,
             "notify_targets": targets(self.hass),
             "show_reason": self.show_reason,
+            "group_alerts": self.group_alerts,
+            # The alerts that stand for several must-stay-on devices, each with the cause they share.
+            "causes": [self._cause_snapshot(group) for group in self.causes.values()],
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
             "suggestions": self.scanner.snapshot(),
@@ -2283,6 +2441,23 @@ class OffDutyManager:
                 "until": next((self.overrides[d]["until"] for d in self.on_holiday), None),
                 "chosen": self.holiday_devices,
             },
+        }
+
+    def _cause_snapshot(self, group: Group) -> dict[str, Any]:
+        members = [self.devices[d] for d in group.members if d in self.devices]
+        since = [s.unavailable_since for s in members if s.unavailable_since and not s.maintenance]
+        return {
+            "key": group.cause.key,
+            "kind": group.cause.kind,
+            # Of a hub or an integration. Empty for "everything".
+            "name": group.cause.name,
+            "since": _iso(min(since)) if since else None,
+            # Of a hub: how many devices behind it are unavailable, watched or not.
+            "behind": group.behind,
+            # Every device the alert named. The panel shows those that still need attention.
+            "devices": [s.device_id for s in members],
+            # The cause is back, and its devices get a while to follow.
+            "back": group.over_at is not None,
         }
 
     def _from(self, source: Source | None) -> dict[str, str] | None:
@@ -2548,6 +2723,7 @@ class OffDutyManager:
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),
+            "causes": {key: group.saved() for key, group in self.causes.items()},
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }

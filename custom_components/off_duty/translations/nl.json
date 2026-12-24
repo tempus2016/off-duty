@@ -107,7 +107,8 @@
           "not_back_minutes": "Niet teruggekomen: melding na",
           "notify": "Meldingen sturen naar",
           "notify_repeat": "Melding herhalen elke",
-          "show_reason": "De reden in de naam van de integratie tonen"
+          "show_reason": "De reden in de naam van de integratie tonen",
+          "group_alerts": "Eén melding voor één oorzaak"
         },
         "data_description": {
           "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat een apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Hoelang een apparaat niet beschikbaar mag blijven nadat het terug had moeten zijn. 0 zet deze melding uit.",
           "notify": "Telefoons en andere ontvangers die deze meldingen krijgen, naast de melding onder Reparaties.",
           "notify_repeat": "0 stuurt elke melding één keer.",
-          "show_reason": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug."
+          "show_reason": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug.",
+          "group_alerts": "Valt een hub of een integratie uit, of alles tegelijk, dan komt er één melding die de oorzaak noemt, niet één voor elk apparaat dat aan moet blijven."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} laat niets meer horen",
       "description": "{name} moet aan blijven. Het wordt nog als beschikbaar getoond, maar Home Assistant heeft al meer dan {hours} uur niets ontvangen. Controleer de batterij en de verbinding. Deze melding verdwijnt vanzelf als het weer iets stuurt."
+    },
+    "cause_hub": {
+      "title": "{name} is niet beschikbaar",
+      "description": "{name} is weg, en de apparaten erachter ook. Niet-beschikbare apparaten erachter: {count}. Apparaten die aan moeten blijven ({watched}): {names}. Deze ene melding staat voor allemaal. Ze verdwijnt vanzelf wanneer {name} terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
+    },
+    "cause_integration": {
+      "title": "{name}: de apparaten ontbreken",
+      "description": "Alle apparaten van {name} die aan moeten blijven, zijn tegelijk verdwenen ({watched}): {names}. Deze ene melding staat voor allemaal: controleer de integratie en wat de apparaten delen. Ze verdwijnt vanzelf wanneer er één terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
+    },
+    "cause_everything": {
+      "title": "Alles is tegelijk verdwenen",
+      "description": "Alle apparaten die aan moeten blijven, zijn tegelijk verdwenen ({watched}): {names}. Controleer het netwerk of de stroom. Deze ene melding staat voor allemaal. Ze verdwijnt vanzelf wanneer er één terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} laat niets meer horen",
     "quiet": "Er is al {lasted} niets van ontvangen, hoewel het als beschikbaar wordt getoond.",
     "heard_again_title": "{name} laat weer van zich horen",
-    "heard_again": "Het heeft weer iets gestuurd."
+    "heard_again": "Het heeft weer iets gestuurd.",
+    "cause_hub_title": "{name} is niet beschikbaar",
+    "cause_hub": "Apparaten erachter die ook weg zijn: {count}. Moeten aan blijven: {watched} ({names}). Eén melding voor allemaal.",
+    "cause_integration_title": "{name}: de apparaten ontbreken",
+    "cause_integration": "De apparaten die aan moeten blijven, zijn samen verdwenen: {watched} ({names}). Eén melding voor allemaal.",
+    "cause_everything_title": "Alles is tegelijk verdwenen",
+    "cause_everything": "Controleer het netwerk of de stroom. Apparaten die aan moeten blijven en ontbreken: {watched} ({names}). Eén melding voor allemaal.",
+    "cause_more": "{names} en nog {count}",
+    "cause_back": "De apparaten die ermee verdwenen waren, zijn terug: {count}.",
+    "cause_back_some": "Terug: {count}. Ontbreken nog: {watched} ({names}). Elk daarvan krijgt nu een eigen melding.",
+    "cause_everything_back_title": "De apparaten zijn weer online",
+    "cause_some_back_title": "Weer online: {names}",
+    "cause_hub_still": "{name} zelf is nog niet beschikbaar."
   }
 }

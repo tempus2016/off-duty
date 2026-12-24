@@ -67,12 +67,15 @@ The last 200 things Off Duty did, each with the reason. **Problems** shows only 
 | Boot delay | 60 s | 0 to 900 s |
 | Alert if it is still unavailable after | 10 min | 0 (off) to 1440 min |
 | Must-stay-on devices: alert after | 5 min | 1 to 1440 min |
+| Must-stay-on devices: one alert for one cause | On | On or off |
 | Where alerts go | Repairs only | Any notifier |
 | Repeat every | 0 (once) | 0 to 168 h |
 | Suggest devices | On | On or off |
 | Show the reason in the integration's name | Off | On or off |
 
 *Save* appears as soon as something changed.
+
+**One alert for one cause** sends one alert that names the hub or the integration when its must-stay-on devices go missing together, not one for each device. [When alerts are grouped, and when not](alerts-and-notifications.md#one-alert-for-one-cause).
 
 **Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
 

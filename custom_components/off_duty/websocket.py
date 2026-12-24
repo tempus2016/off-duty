@@ -43,6 +43,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_GROUP_ALERTS,
     CONF_GROUPS,
     CONF_HOST,
     CONF_JOIN,
@@ -839,6 +840,7 @@ def ws_group_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         vol.Required(CONF_MISSING_MINUTES): _MISSING_MINUTES,
         vol.Optional(CONF_SUGGESTIONS): cv.boolean,
         vol.Optional(CONF_SHOW_REASON): cv.boolean,
+        vol.Optional(CONF_GROUP_ALERTS): cv.boolean,
         # 0 turns this alert off.
         vol.Optional(CONF_NOT_BACK_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
         vol.Optional(CONF_NOTIFY): _NOTIFY,

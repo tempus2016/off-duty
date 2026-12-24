@@ -892,5 +892,47 @@
   "Cannot tell when it was last heard: its Last seen sensor is gone": "Nie wiadomo, kiedy ostatnio się odezwało: brak czujnika „Ostatnio widziane”",
   "Its Last seen sensor is gone": "Brak czujnika „Ostatnio widziane”",
   "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "Home Assistant słyszy to urządzenie tylko wtedy, gdy zmienia się wartość, więc Off Duty potrzebuje czujnika „Ostatnio widziane”, a go nie ma lub nie jest włączony.",
-  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant słyszy to urządzenie tylko wtedy, gdy zmienia się wartość, więc Off Duty potrzebuje czujnika „Ostatnio widziane”. W Zigbee2MQTT: włącz Last seen w ustawieniach, a potem włącz ten czujnik urządzenia w Home Assistant."
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant słyszy to urządzenie tylko wtedy, gdy zmienia się wartość, więc Off Duty potrzebuje czujnika „Ostatnio widziane”. W Zigbee2MQTT: włącz Last seen w ustawieniach, a potem włącz ten czujnik urządzenia w Home Assistant.",
+  "One alert for one cause": "Jeden alert na jedną przyczynę",
+  "Shared alert ended": "Wspólny alert zakończony",
+  "Devices that must stay on and are missing with it: {count}": "Urządzenia, które muszą być włączone i zniknęły razem z nim: {count}",
+  "No device is missing with it any more": "Żadne urządzenie już z nim nie znika",
+  "Everything went missing at once": "Wszystko zniknęło naraz",
+  "It is back": "Wrócił",
+  "Check the network or the power": "Sprawdź sieć lub zasilanie",
+  "Hide": "Ukryj",
+  "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia.",
+  "{n} devices have not followed yet": {
+    "one": "{n} urządzenie jeszcze nie wróciło",
+    "few": "{n} urządzenia jeszcze nie wróciły",
+    "many": "{n} urządzeń jeszcze nie wróciło",
+    "other": "{n} urządzeń jeszcze nie wróciło"
+  },
+  "{n} devices behind it are gone too": {
+    "one": "{n} urządzenie za nim też zniknęło",
+    "few": "{n} urządzenia za nim też zniknęły",
+    "many": "{n} urządzeń za nim też zniknęło",
+    "other": "{n} urządzeń za nim też zniknęło"
+  },
+  "{n} of them must stay on": {
+    "one": "{n} musi być włączone",
+    "few": "{n} z nich muszą być włączone",
+    "many": "{n} z nich musi być włączonych",
+    "other": "{n} z nich musi być włączonych"
+  },
+  "all {n} of its devices that must stay on": {
+    "one": "{n} urządzenie, które musi być włączone",
+    "few": "wszystkie {n} urządzenia, które muszą być włączone",
+    "many": "wszystkie {n} urządzeń, które muszą być włączone",
+    "other": "wszystkie {n} urządzeń, które muszą być włączone"
+  },
+  "{n} devices that must stay on": {
+    "one": "{n} urządzenie, które musi być włączone",
+    "few": "{n} urządzenia, które muszą być włączone",
+    "many": "{n} urządzeń, które muszą być włączone",
+    "other": "{n} urządzeń, które muszą być włączone"
+  },
+  "Show {n}": {
+    "other": "Pokaż {n}"
+  }
 }

@@ -107,7 +107,8 @@
           "not_back_minutes": "N’est pas revenu : alerte après",
           "notify": "Envoyer les alertes à",
           "notify_repeat": "Répéter une alerte toutes les",
-          "show_reason": "Afficher la raison dans le nom de l’intégration"
+          "show_reason": "Afficher la raison dans le nom de l’intégration",
+          "group_alerts": "Une alerte par cause"
         },
         "data_description": {
           "boot_delay": "Temps d’attente entre le retour prévu d’un appareil et la configuration de son intégration.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Durée pendant laquelle un appareil peut rester indisponible après son retour prévu. 0 désactive cette alerte.",
           "notify": "Téléphones et autres destinataires qui reçoivent ces alertes, en plus du signalement dans Corrections.",
           "notify_repeat": "0 envoie chaque alerte une seule fois.",
-          "show_reason": "Tant qu’une intégration est déchargée, la raison figure après son nom dans les paramètres de Home Assistant. Elle retrouve son propre nom avant d’être rechargée."
+          "show_reason": "Tant qu’une intégration est déchargée, la raison figure après son nom dans les paramètres de Home Assistant. Elle retrouve son propre nom avant d’être rechargée.",
+          "group_alerts": "Quand un hub ou une intégration tombe, ou tout en même temps, une seule alerte nomme la cause, au lieu d'une par appareil qui doit rester allumé."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} ne donne plus de nouvelles",
       "description": "{name} doit rester allumé. Il s'affiche encore comme disponible, mais Home Assistant n'a rien reçu de lui depuis plus de {hours} heures. Vérifiez sa batterie et sa connexion. Ce signalement disparaît de lui-même quand il envoie de nouveau quelque chose."
+    },
+    "cause_hub": {
+      "title": "{name} est indisponible",
+      "description": "{name} a disparu, et avec lui les appareils qui en dépendent. Appareils indisponibles derrière lui : {count}. Appareils qui doivent rester allumés ({watched}) : {names}. Cette seule alerte vaut pour tous. Elle disparaît d'elle-même quand {name} revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
+    },
+    "cause_integration": {
+      "title": "{name} : ses appareils sont absents",
+      "description": "Tous les appareils de {name} qui doivent rester allumés ont disparu en même temps ({watched}) : {names}. Cette seule alerte vaut pour tous : vérifiez l'intégration et ce que ses appareils ont en commun. Elle disparaît d'elle-même quand l'un d'eux revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
+    },
+    "cause_everything": {
+      "title": "Tout a disparu en même temps",
+      "description": "Tous les appareils qui doivent rester allumés ont disparu en même temps ({watched}) : {names}. Vérifiez le réseau ou le courant. Cette seule alerte vaut pour tous. Elle disparaît d'elle-même quand l'un d'eux revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} ne donne plus de nouvelles",
     "quiet": "Rien n'a été reçu de lui depuis {lasted}, bien qu'il s'affiche comme disponible.",
     "heard_again_title": "{name} donne de nouveau des nouvelles",
-    "heard_again": "Il a de nouveau envoyé quelque chose."
+    "heard_again": "Il a de nouveau envoyé quelque chose.",
+    "cause_hub_title": "{name} est indisponible",
+    "cause_hub": "Appareils derrière lui qui ont aussi disparu : {count}. Doivent rester allumés : {watched} ({names}). Une alerte pour tous.",
+    "cause_integration_title": "{name} : ses appareils sont absents",
+    "cause_integration": "Ses appareils qui doivent rester allumés ont disparu ensemble : {watched} ({names}). Une alerte pour tous.",
+    "cause_everything_title": "Tout a disparu en même temps",
+    "cause_everything": "Vérifiez le réseau ou le courant. Appareils qui doivent rester allumés et sont absents : {watched} ({names}). Une alerte pour tous.",
+    "cause_more": "{names} et {count} de plus",
+    "cause_back": "Les appareils qui avaient disparu avec sont revenus : {count}.",
+    "cause_back_some": "Revenus : {count}. Encore absents : {watched} ({names}). Chacun reçoit maintenant sa propre alerte.",
+    "cause_everything_back_title": "Les appareils sont de nouveau en ligne",
+    "cause_some_back_title": "De nouveau en ligne : {names}",
+    "cause_hub_still": "{name} lui-même est toujours indisponible."
   }
 }

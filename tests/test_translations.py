@@ -94,7 +94,12 @@ def test_the_panel_knows_every_reason() -> None:
     for name in ("rules.py", "manager.py"):
         tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
-            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in ("log_action", "_log_raw", "_setup"):
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in (
+                "log_action",
+                "log_cause",
+                "_log_raw",
+                "_setup",
+            ):
                 written.update(text for arg in node.args for text in _texts_in(arg))
             elif isinstance(node, ast.Assign) and getattr(
                 node.targets[0], "attr", getattr(node.targets[0], "id", "")

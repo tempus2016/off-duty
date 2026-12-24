@@ -805,5 +805,32 @@
   "Cannot tell when it was last heard: its Last seen sensor is gone": "En son ne zaman duyulduğu bilinemiyor: Son görülme sensörü yok",
   "Its Last seen sensor is gone": "Son görülme sensörü yok",
   "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "Home Assistant bu cihazdan yalnızca bir değer değiştiğinde haber alır, bu yüzden Off Duty Son görülme sensörüne ihtiyaç duyar; o da yok ya da etkin değil.",
-  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant bu cihazdan yalnızca bir değer değiştiğinde haber alır, bu yüzden Off Duty Son görülme sensörüne ihtiyaç duyar. Zigbee2MQTT ile: ayarlarından Last seen seçeneğini açın, sonra bu cihazın o sensörünü Home Assistant içinde etkinleştirin."
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "Home Assistant bu cihazdan yalnızca bir değer değiştiğinde haber alır, bu yüzden Off Duty Son görülme sensörüne ihtiyaç duyar. Zigbee2MQTT ile: ayarlarından Last seen seçeneğini açın, sonra bu cihazın o sensörünü Home Assistant içinde etkinleştirin.",
+  "One alert for one cause": "Bir neden için tek uyarı",
+  "Shared alert ended": "Ortak uyarı bitti",
+  "Devices that must stay on and are missing with it: {count}": "Açık kalması gereken ve onunla birlikte kaybolan cihazlar: {count}",
+  "No device is missing with it any more": "Artık onunla birlikte kayıp cihaz yok",
+  "Everything went missing at once": "Her şey aynı anda kayboldu",
+  "It is back": "Geri geldi",
+  "Check the network or the power": "Ağı ya da elektriği kontrol edin",
+  "Hide": "Gizle",
+  "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
+  "{n} devices have not followed yet": {
+    "other": "{n} cihaz henüz geri gelmedi"
+  },
+  "{n} devices behind it are gone too": {
+    "other": "arkasındaki {n} cihaz da gitti"
+  },
+  "{n} of them must stay on": {
+    "other": "{n} tanesi açık kalmalı"
+  },
+  "all {n} of its devices that must stay on": {
+    "other": "açık kalması gereken {n} cihazının tümü"
+  },
+  "{n} devices that must stay on": {
+    "other": "açık kalması gereken {n} cihaz"
+  },
+  "Show {n}": {
+    "other": "{n} cihazı göster"
+  }
 }

@@ -107,7 +107,8 @@
           "not_back_minutes": "Nicht zurückgekommen: Alarm nach",
           "notify": "Alarme senden an",
           "notify_repeat": "Alarm wiederholen alle",
-          "show_reason": "Den Grund im Namen der Integration zeigen"
+          "show_reason": "Den Grund im Namen der Integration zeigen",
+          "group_alerts": "Ein Alarm für eine Ursache"
         },
         "data_description": {
           "boot_delay": "Wie lange gewartet wird, nachdem ein Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Wie lange ein Gerät nicht verfügbar bleiben darf, nachdem es zurück sein müsste. 0 schaltet diesen Alarm aus.",
           "notify": "Telefone und andere Empfänger, die diese Alarme zusätzlich zur Meldung unter Reparaturen bekommen.",
           "notify_repeat": "0 sendet jeden Alarm einmal.",
-          "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück."
+          "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück.",
+          "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} meldet sich nicht mehr",
       "description": "{name} muss anbleiben. Das Gerät wird noch als verfügbar angezeigt, aber Home Assistant hat seit mehr als {hours} Stunden nichts von ihm empfangen. Prüfe Batterie und Verbindung. Diese Meldung verschwindet von selbst, wenn es wieder etwas sendet."
+    },
+    "cause_hub": {
+      "title": "{name} ist nicht verfügbar",
+      "description": "{name} ist weg, und mit ihm die Geräte dahinter. Nicht verfügbare Geräte dahinter: {count}. Geräte, die an bleiben müssen ({watched}): {names}. Dieser eine Alarm steht für alle. Er verschwindet von selbst, wenn {name} zurück ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
+    },
+    "cause_integration": {
+      "title": "{name}: die Geräte fehlen",
+      "description": "Alle Geräte von {name}, die an bleiben müssen, sind gleichzeitig verschwunden ({watched}): {names}. Dieser eine Alarm steht für alle: Prüfe die Integration und was ihre Geräte gemeinsam haben. Er verschwindet von selbst, wenn eines zurück ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
+    },
+    "cause_everything": {
+      "title": "Alles ist auf einmal verschwunden",
+      "description": "Alle Geräte, die an bleiben müssen, sind gleichzeitig verschwunden ({watched}): {names}. Prüfe das Netzwerk oder den Strom. Dieser eine Alarm steht für alle. Er verschwindet von selbst, wenn eines zurück ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} meldet sich nicht mehr",
     "quiet": "Seit {lasted} wurde nichts von ihm empfangen, obwohl es als verfügbar angezeigt wird.",
     "heard_again_title": "{name} meldet sich wieder",
-    "heard_again": "Es hat wieder etwas gesendet."
+    "heard_again": "Es hat wieder etwas gesendet.",
+    "cause_hub_title": "{name} ist nicht verfügbar",
+    "cause_hub": "Geräte dahinter, die auch weg sind: {count}. Müssen an bleiben: {watched} ({names}). Ein Alarm für alle.",
+    "cause_integration_title": "{name}: die Geräte fehlen",
+    "cause_integration": "Die Geräte, die an bleiben müssen, sind zusammen verschwunden: {watched} ({names}). Ein Alarm für alle.",
+    "cause_everything_title": "Alles ist auf einmal verschwunden",
+    "cause_everything": "Prüfe das Netzwerk oder den Strom. Geräte, die an bleiben müssen und fehlen: {watched} ({names}). Ein Alarm für alle.",
+    "cause_more": "{names} und {count} weitere",
+    "cause_back": "Die Geräte, die damit verschwunden waren, sind zurück: {count}.",
+    "cause_back_some": "Zurück: {count}. Fehlen noch: {watched} ({names}). Jedes davon bekommt jetzt einen eigenen Alarm.",
+    "cause_everything_back_title": "Die Geräte sind wieder online",
+    "cause_some_back_title": "Wieder online: {names}",
+    "cause_hub_still": "{name} selbst ist noch nicht verfügbar."
   }
 }

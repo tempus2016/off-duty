@@ -11,6 +11,8 @@ You get an [alert](alerts-and-notifications.md) when, for 5 minutes:
 
 You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unknown` entity does not count as missing.
 
+When several must-stay-on devices go missing with their hub or their integration, or all of them at once, they share [one alert that names the cause](alerts-and-notifications.md#one-alert-for-one-cause).
+
 A device on a battery can also warn you before it is gone: when its [battery is low, or when it has sent nothing for hours](#low-battery-and-gone-quiet).
 
 ## Its switch

@@ -107,7 +107,8 @@
           "not_back_minutes": "Não voltou: alertar após",
           "notify": "Enviar alertas para",
           "notify_repeat": "Repetir um alerta a cada",
-          "show_reason": "Mostrar o motivo no nome da integração"
+          "show_reason": "Mostrar o motivo no nome da integração",
+          "group_alerts": "Um alerta para cada causa"
         },
         "data_description": {
           "boot_delay": "Quanto esperar, a partir de quando um dispositivo deveria voltar, antes de configurar a integração dele.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Quanto tempo um dispositivo pode continuar indisponível depois de quando deveria voltar. 0 desativa este alerta.",
           "notify": "Telefones e outros destinatários que recebem estes alertas, além do aviso em Reparos.",
           "notify_repeat": "0 envia cada alerta uma vez.",
-          "show_reason": "Enquanto uma integração está descarregada, o motivo aparece depois do nome dela nas configurações do Home Assistant. Ela recupera o próprio nome antes de ser carregada de novo."
+          "show_reason": "Enquanto uma integração está descarregada, o motivo aparece depois do nome dela nas configurações do Home Assistant. Ela recupera o próprio nome antes de ser carregada de novo.",
+          "group_alerts": "Quando um hub ou uma integração cai, ou tudo de uma vez, chega um alerta que diz a causa, e não um para cada dispositivo que deve ficar ligado."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} parou de se comunicar",
       "description": "{name} deve ficar ligado. Ele ainda aparece como disponível, mas o Home Assistant não recebe nada dele há mais de {hours} horas. Verifique a bateria e a conexão. Este aviso some sozinho quando ele enviar algo de novo."
+    },
+    "cause_hub": {
+      "title": "{name} está indisponível",
+      "description": "{name} sumiu, e com ele os dispositivos que dependem dele. Dispositivos indisponíveis atrás dele: {count}. Dispositivos que devem ficar ligados ({watched}): {names}. Este único alerta vale para todos. Ele some sozinho quando {name} voltar. Um dispositivo que ainda estiver ausente {minutes} minutos depois recebe um alerta próprio."
+    },
+    "cause_integration": {
+      "title": "{name}: os dispositivos sumiram",
+      "description": "Todos os dispositivos de {name} que devem ficar ligados sumiram ao mesmo tempo ({watched}): {names}. Este único alerta vale para todos: verifique a integração e o que os dispositivos têm em comum. Ele some sozinho quando um deles voltar. Um dispositivo que ainda estiver ausente {minutes} minutos depois recebe um alerta próprio."
+    },
+    "cause_everything": {
+      "title": "Tudo sumiu de uma vez",
+      "description": "Todos os dispositivos que devem ficar ligados sumiram ao mesmo tempo ({watched}): {names}. Verifique a rede ou a energia. Este único alerta vale para todos. Ele some sozinho quando um deles voltar. Um dispositivo que ainda estiver ausente {minutes} minutos depois recebe um alerta próprio."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} parou de se comunicar",
     "quiet": "Nada foi recebido dele há {lasted}, embora apareça como disponível.",
     "heard_again_title": "{name} voltou a se comunicar",
-    "heard_again": "Ele enviou algo de novo."
+    "heard_again": "Ele enviou algo de novo.",
+    "cause_hub_title": "{name} está indisponível",
+    "cause_hub": "Dispositivos atrás dele que também sumiram: {count}. Devem ficar ligados: {watched} ({names}). Um alerta para todos.",
+    "cause_integration_title": "{name}: os dispositivos sumiram",
+    "cause_integration": "Os dispositivos que devem ficar ligados sumiram juntos: {watched} ({names}). Um alerta para todos.",
+    "cause_everything_title": "Tudo sumiu de uma vez",
+    "cause_everything": "Verifique a rede ou a energia. Dispositivos que devem ficar ligados e estão ausentes: {watched} ({names}). Um alerta para todos.",
+    "cause_more": "{names} e mais {count}",
+    "cause_back": "Os dispositivos que sumiram junto voltaram: {count}.",
+    "cause_back_some": "Voltaram: {count}. Ainda ausentes: {watched} ({names}). Cada um recebe agora o próprio alerta.",
+    "cause_everything_back_title": "Os dispositivos estão online de novo",
+    "cause_some_back_title": "Online de novo: {names}",
+    "cause_hub_still": "{name} ainda está indisponível."
   }
 }

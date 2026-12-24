@@ -47,6 +47,7 @@ Reasons and notes are always in English, so automations can rely on them.
 | `rule` | `must_stay_on` |
 | `unavailable_since` | When it became unavailable |
 | `switched_off` | `true` when the alert is about its switch |
+| `cause` | While the device shares [one alert with others](alerts-and-notifications.md#one-alert-for-one-cause): `kind` (`hub`, `integration` or `everything`) and `name` of the cause. Empty for a device with its own alert |
 | `maintenance` | `true` while [somebody is working on it](must-stay-on.md#working-on-it). The sensor is then `off`, whatever the device does |
 | `maintenance_until` | When that work ends by itself. Empty for work without an end |
 | `battery_low` | `true` while the [low battery warning](must-stay-on.md#low-battery-and-gone-quiet) is on. The sensor itself stays `off` for it |
