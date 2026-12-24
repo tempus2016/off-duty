@@ -1104,5 +1104,24 @@
   "{n} rules that do more than take their device off duty": {
     "other": "{n} 条规则不只是让设备休息"
   },
-  "Where alerts are sent stays as it is.": "提醒的发送位置保持不变。"
+  "Where alerts are sent stays as it is.": "提醒的发送位置保持不变。",
+  "Timeline": "时间线",
+  "The last 7 days": "最近 7 天",
+  "its rule: {rule}": "规则：{rule}",
+  "fault": "故障",
+  "hours of the rule": "规则的时段",
+  "not known": "未知",
+  "No history": "没有历史记录",
+  "Known from {date}": "自 {date} 起有记录",
+  "Shortest periods drawn together": "最短的时段已合并显示",
+  "{name}: off duty for {time}, {periods}": "{name}：休息 {time}，{periods}",
+  "{name}: never off duty": "{name}：从未休息",
+  "{name}: alert for {time}, {periods}": "{name}：警报 {time}，{periods}",
+  "{name}: no alerts": "{name}：没有警报",
+  "{name}: no history": "{name}：没有历史记录",
+  "{said}. Not known: {time}.": "{said}。未知：{time}。",
+  "The recorder is not running, so each bar begins at the last change of its device.": "记录器未运行，因此每个条形都从其设备的最后一次变化开始。",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "other": "Home Assistant 保留 {n} 天的历史记录，因此条形从较晚的时间开始。"
+  }
 }

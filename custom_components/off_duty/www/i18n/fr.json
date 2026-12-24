@@ -1184,5 +1184,25 @@
     "one": "{n} règle fait plus que mettre son appareil au repos",
     "other": "{n} règles font plus que mettre leur appareil au repos"
   },
-  "Where alerts are sent stays as it is.": "La destination des alertes reste telle quelle."
+  "Where alerts are sent stays as it is.": "La destination des alertes reste telle quelle.",
+  "Timeline": "Chronologie",
+  "The last 7 days": "Les 7 derniers jours",
+  "its rule: {rule}": "sa règle : {rule}",
+  "fault": "défaut",
+  "hours of the rule": "heures de la règle",
+  "not known": "inconnu",
+  "No history": "Aucun historique",
+  "Known from {date}": "Connu depuis {date}",
+  "Shortest periods drawn together": "Les périodes les plus courtes sont dessinées ensemble",
+  "{name}: off duty for {time}, {periods}": "{name} : au repos pendant {time}, {periods}",
+  "{name}: never off duty": "{name} : jamais au repos",
+  "{name}: alert for {time}, {periods}": "{name} : alerte pendant {time}, {periods}",
+  "{name}: no alerts": "{name} : aucune alerte",
+  "{name}: no history": "{name} : aucun historique",
+  "{said}. Not known: {time}.": "{said}. Inconnu : {time}.",
+  "The recorder is not running, so each bar begins at the last change of its device.": "L'enregistreur ne tourne pas, donc chaque barre commence au dernier changement de son appareil.",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "one": "Home Assistant garde {n} jour d'historique, donc les barres commencent plus tard.",
+    "other": "Home Assistant garde {n} jours d'historique, donc les barres commencent plus tard."
+  }
 }

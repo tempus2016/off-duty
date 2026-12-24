@@ -1184,5 +1184,25 @@
     "one": "{n} regel doet meer dan het apparaat in rust zetten",
     "other": "{n} regels doen meer dan hun apparaat in rust zetten"
   },
-  "Where alerts are sent stays as it is.": "Waar meldingen naartoe gaan, blijft zoals het is."
+  "Where alerts are sent stays as it is.": "Waar meldingen naartoe gaan, blijft zoals het is.",
+  "Timeline": "Tijdlijn",
+  "The last 7 days": "De laatste 7 dagen",
+  "its rule: {rule}": "regel: {rule}",
+  "fault": "storing",
+  "hours of the rule": "uren van de regel",
+  "not known": "niet bekend",
+  "No history": "Geen geschiedenis",
+  "Known from {date}": "Bekend vanaf {date}",
+  "Shortest periods drawn together": "Kortste periodes samen getekend",
+  "{name}: off duty for {time}, {periods}": "{name}: {time} in rust, {periods}",
+  "{name}: never off duty": "{name}: nooit in rust",
+  "{name}: alert for {time}, {periods}": "{name}: {time} melding, {periods}",
+  "{name}: no alerts": "{name}: geen meldingen",
+  "{name}: no history": "{name}: geen geschiedenis",
+  "{said}. Not known: {time}.": "{said}. Niet bekend: {time}.",
+  "The recorder is not running, so each bar begins at the last change of its device.": "De recorder draait niet, dus elke balk begint bij de laatste verandering van zijn apparaat.",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "one": "Home Assistant bewaart {n} dag geschiedenis, dus de balken beginnen later.",
+    "other": "Home Assistant bewaart {n} dagen geschiedenis, dus de balken beginnen later."
+  }
 }
