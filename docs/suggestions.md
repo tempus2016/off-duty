@@ -69,7 +69,7 @@ A device is suggested when Home Assistant itself says what it is:
 
 Home Assistant has no device class for a freezer, so there the name is all there is to go on. The row says so.
 
-And only when it was **never offline**: no time of 10 minutes or more in which all the entities Off Duty looks at were unavailable, in at least 7 days on record. The row says how many days that is. It is never more than your recorder keeps, which is 10 days unless you changed it, and never more than 14. A device that is offline now and then gets one of the other suggestions, or none.
+And only when it was **never offline**: at least one of its entities was never unavailable for 10 minutes or more, in at least 7 days that this entity is on record. Off Duty looks at up to 3 entities of a device, and a must-stay-on device counts as missing only when all its entities are gone. The row says how many days that is. It is never more than your recorder keeps, which is 10 days unless you changed it, and never more than 14. A device that is offline now and then gets one of the other suggestions, or none.
 
 What is left out:
 

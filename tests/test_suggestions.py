@@ -706,7 +706,8 @@ def test_a_state_the_recorder_deleted_still_counts() -> None:
     now = 30 * DAY
     device = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke")
     assert suggest([device], {}, now, 10) == []
-    seen = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke", seen_since=now - 8 * DAY)
+    since = (("binary_sensor.smoke", now - 8 * DAY),)
+    seen = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke", seen=since)
     assert [(i["kind"], i["days"]) for i in suggest([seen], {}, now, 10)] == [("watch", 8)]
 
 
@@ -723,6 +724,21 @@ def test_one_entity_that_was_always_there_is_enough() -> None:
     }
     device = Candidate("dev", {"binary_sensor.smoke": None, "sensor.signal": None}, frozenset(), True, watch="smoke")
     assert [i["kind"] for i in suggest([device], history, now, 10)] == ["watch"]
+
+
+def test_an_entity_that_is_new_says_nothing_about_last_week() -> None:
+    """The device was gone for an hour yesterday. An entity it got today was not there to see it."""
+    now = 30 * DAY
+    history = {
+        "binary_sensor.smoke": [Change(now - HOUR, "off", None)],
+        "sensor.signal": [
+            Change(now - 9 * DAY, "5", None),
+            Change(now - DAY, "unavailable", "5"),
+            Change(now - DAY + HOUR, "5", "unavailable"),
+        ],
+    }
+    entities = {"binary_sensor.smoke": None, "sensor.signal": None}
+    assert suggest([Candidate("dev", entities, frozenset(), True, watch="smoke")], history, now, 10) == []
 
 
 def test_a_device_that_is_off_at_night_gets_that_suggestion() -> None:

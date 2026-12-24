@@ -182,11 +182,11 @@ class SuggestionScanner:
             entities = self._judged_by(ent_reg, device.id)
             if not entities:
                 continue
-            seen = [
-                state.last_changed_timestamp
+            seen = tuple(
+                (entity_id, state.last_changed_timestamp)
                 for entity_id, gone in entities.items()
                 if gone is None and (state := self.hass.states.get(entity_id))
-            ]
+            )
             found.append(
                 Candidate(
                     device_id=device.id,
@@ -196,7 +196,7 @@ class SuggestionScanner:
                     judge_offline=device.created_at <= now - timedelta(days=OFFLINE_DAYS),
                     watch=watch,
                     only_watch=hub,
-                    seen_since=min(seen, default=None),
+                    seen=seen,
                 )
             )
         return found

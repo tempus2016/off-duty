@@ -364,9 +364,9 @@ class Candidate:
     watch: str | None = None  # why it looks like a device that must stay on: one of WATCH_SIGNALS
     # A device of a hub. Off Duty never unloads a hub, so there is no off-duty rule to suggest for it.
     only_watch: bool = False
-    # Since when an entity has been in the state it is in now, if it is available. The recorder may
-    # have deleted that state by now: a smoke alarm says "clear" for months.
-    seen_since: float | None = None
+    # Entity id -> since when it has been in the state it is in now, for the ones that are available.
+    # The recorder may have deleted that state by now: a smoke alarm says "clear" for months.
+    seen: tuple[tuple[str, float], ...] = ()
 
     def down(self, history: dict[str, list[Change]]) -> list[list[Span]]:
         """When each of its entities was unavailable."""
@@ -487,14 +487,18 @@ def _watch(
     """A device worth watching that was never offline, as far as the record goes."""
     if device.watch is None:
         return None
-    since = device.known_since(history, now)
-    if device.seen_since is not None:
-        since = min(since, device.seen_since)
+    seen = dict(device.seen)
+    since = now
+    # As for a device that must stay on: it is missing only when all of its entities are gone. So one
+    # entity that was always there is enough, but only for as long as that entity itself is on record:
+    # one that was added yesterday says nothing about last week.
+    for entity, gone in zip(device.entities, down, strict=True):
+        if any(d.lasted(now) >= MIN_WATCH_OUTAGE for d in gone):
+            continue
+        starts = [history[entity][0].at] if history.get(entity) else []
+        since = min([since, *starts, *([seen[entity]] if entity in seen else [])])
     known_days = min(days, (now - since) / DAY)
     if known_days < MIN_WATCH_DAYS:
-        return None
-    # As for a device that must stay on: it is missing only when all of its entities are gone.
-    if all(any(d.lasted(now) >= MIN_WATCH_OUTAGE for d in gone) for gone in down):
         return None
     return {"device_id": device.device_id, "kind": "watch", "signal": device.watch, "days": int(known_days)}
 
