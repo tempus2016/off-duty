@@ -603,7 +603,7 @@
   "from room {name}": "z pomieszczenia {name}",
   "{name} (has its own rule)": "{name} (ma własną regułę)",
   "{name} (has the rule of the label {group})": "{name} (ma regułę etykiety {group})",
-  "{name} (must stay on)": "{name} (musi być włączone)",
+  "{name} (must stay on)": "{name} (musi pozostać włączone)",
   "{n} devices": {
     "one": "{n} urządzenie",
     "few": "{n} urządzenia",
@@ -1347,5 +1347,27 @@
     "many": "{n} reguł robi więcej niż przełączenie urządzenia w spoczynek",
     "other": "{n} reguł robi więcej niż przełączenie urządzenia w spoczynek"
   },
-  "Where alerts are sent stays as it is.": "To, dokąd trafiają alerty, pozostaje bez zmian."
+  "Where alerts are sent stays as it is.": "To, dokąd trafiają alerty, pozostaje bez zmian.",
+  "Timeline": "Oś czasu",
+  "The last 7 days": "Ostatnie 7 dni",
+  "its rule: {rule}": "reguła: {rule}",
+  "fault": "usterka",
+  "hours of the rule": "godziny reguły",
+  "not known": "nieznane",
+  "No history": "Brak historii",
+  "Known from {date}": "Znane od {date}",
+  "Shortest periods drawn together": "Najkrótsze okresy narysowane razem",
+  "{name}: off duty for {time}, {periods}": "{name}: w spoczynku przez {time}, {periods}",
+  "{name}: never off duty": "{name}: nigdy w spoczynku",
+  "{name}: alert for {time}, {periods}": "{name}: alert przez {time}, {periods}",
+  "{name}: no alerts": "{name}: brak alertów",
+  "{name}: no history": "{name}: brak historii",
+  "{said}. Not known: {time}.": "{said}. Nieznane: {time}.",
+  "The recorder is not running, so each bar begins at the last change of its device.": "Rejestrator nie działa, więc każdy pasek zaczyna się od ostatniej zmiany swojego urządzenia.",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "one": "Home Assistant przechowuje {n} dzień historii, więc paski zaczynają się później.",
+    "few": "Home Assistant przechowuje {n} dni historii, więc paski zaczynają się później.",
+    "many": "Home Assistant przechowuje {n} dni historii, więc paski zaczynają się później.",
+    "other": "Home Assistant przechowuje {n} dnia historii, więc paski zaczynają się później."
+  }
 }

@@ -1136,5 +1136,25 @@
   "{n} rules that do more than take their device off duty": {
     "other": "{n} kural, cihazını dinlenmeye almaktan fazlasını yapıyor"
   },
-  "Where alerts are sent stays as it is.": "Uyarıların gönderildiği yer olduğu gibi kalır."
+  "Where alerts are sent stays as it is.": "Uyarıların gönderildiği yer olduğu gibi kalır.",
+  "Timeline": "Zaman çizelgesi",
+  "The last 7 days": "Son 7 gün",
+  "its rule: {rule}": "kuralı: {rule}",
+  "fault": "arıza",
+  "hours of the rule": "kuralın saatleri",
+  "not known": "bilinmiyor",
+  "No history": "Geçmiş yok",
+  "Known from {date}": "{date} tarihinden beri biliniyor",
+  "Shortest periods drawn together": "En kısa dönemler birlikte çizildi",
+  "{name}: off duty for {time}, {periods}": "{name}: {time} dinlenmede, {periods}",
+  "{name}: never off duty": "{name}: hiç dinlenmede değildi",
+  "{name}: alert for {time}, {periods}": "{name}: {time} uyarı, {periods}",
+  "{name}: no alerts": "{name}: uyarı yok",
+  "{name}: no history": "{name}: geçmiş yok",
+  "{said}. Not known: {time}.": "{said}. Bilinmiyor: {time}.",
+  "The recorder is not running, so each bar begins at the last change of its device.": "Kaydedici çalışmıyor, bu yüzden her çubuk cihazının son değişikliğinden başlıyor.",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "one": "Home Assistant {n} günlük geçmiş tutuyor, bu yüzden çubuklar daha geç başlıyor.",
+    "other": "Home Assistant {n} günlük geçmiş tutuyor, bu yüzden çubuklar daha geç başlıyor."
+  }
 }

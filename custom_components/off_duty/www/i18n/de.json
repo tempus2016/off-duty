@@ -570,7 +570,7 @@
   "from room {name}": "vom Raum {name}",
   "{name} (has its own rule)": "{name} (hat eine eigene Regel)",
   "{name} (has the rule of the label {group})": "{name} (hat die Regel des Labels {group})",
-  "{name} (must stay on)": "{name} (muss an bleiben)",
+  "{name} (must stay on)": "{name} (muss anbleiben)",
   "{n} devices": {
     "one": "{n} Gerät",
     "other": "{n} Geräte"
@@ -1184,5 +1184,25 @@
     "one": "{n} Regel tut mehr, als ihr Gerät außer Dienst zu nehmen",
     "other": "{n} Regeln tun mehr, als ihr Gerät außer Dienst zu nehmen"
   },
-  "Where alerts are sent stays as it is.": "Wohin Alarme gehen, bleibt wie es ist."
+  "Where alerts are sent stays as it is.": "Wohin Alarme gehen, bleibt wie es ist.",
+  "Timeline": "Zeitachse",
+  "The last 7 days": "Die letzten 7 Tage",
+  "its rule: {rule}": "Regel: {rule}",
+  "fault": "Störung",
+  "hours of the rule": "Stunden der Regel",
+  "not known": "nicht bekannt",
+  "No history": "Kein Verlauf",
+  "Known from {date}": "Bekannt ab {date}",
+  "Shortest periods drawn together": "Kürzeste Zeiträume zusammen gezeichnet",
+  "{name}: off duty for {time}, {periods}": "{name}: {time} außer Dienst, {periods}",
+  "{name}: never off duty": "{name}: nie außer Dienst",
+  "{name}: alert for {time}, {periods}": "{name}: {time} Alarm, {periods}",
+  "{name}: no alerts": "{name}: keine Alarme",
+  "{name}: no history": "{name}: kein Verlauf",
+  "{said}. Not known: {time}.": "{said}. Nicht bekannt: {time}.",
+  "The recorder is not running, so each bar begins at the last change of its device.": "Der Recorder läuft nicht, daher beginnt jeder Balken bei der letzten Änderung seines Geräts.",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "one": "Home Assistant behält {n} Tag Verlauf, daher beginnen die Balken später.",
+    "other": "Home Assistant behält {n} Tage Verlauf, daher beginnen die Balken später."
+  }
 }

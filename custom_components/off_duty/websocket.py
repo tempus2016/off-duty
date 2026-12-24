@@ -481,6 +481,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     for command in (
         ws_subscribe,
         ws_log,
+        ws_timeline,
         ws_device,
         ws_preview,
         ws_rule_set,
@@ -562,6 +563,20 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
     """The action log, newest first."""
     if manager := _require_manager(hass, connection, msg):
         connection.send_result(msg["id"], manager.log[::-1])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/timeline"})
+@websocket_api.async_response
+async def ws_timeline(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The last 7 days of every watched device as bars, with the hours of its rule. See timeline.py."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            answer = await manager.timeline.async_read()
+        except HomeAssistantError as err:
+            connection.send_error(msg["id"], err.translation_key or "failed", str(err))
+            return
+        connection.send_result(msg["id"], answer)
 
 
 @websocket_api.require_admin

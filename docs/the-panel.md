@@ -159,6 +159,36 @@ What you should know:
 - Off Duty keeps the deleted rule in memory for 30 seconds, and not through a restart of Home Assistant. After that, make the rule again.
 - A rule removed in Home Assistant's own settings (*Settings > Devices & services > Off Duty > Configure*) has no undo.
 
+## Timeline
+
+![The Timeline tab](images/timeline.png)
+
+A bar for each watched device over the last 7 days, today included. The days are the days where Home Assistant is, with a line at each midnight; in a week with a clock change one day is an hour wider or narrower.
+
+| Colour | What it means |
+|---|---|
+| Blue | On duty. |
+| Grey | Off duty. For a device that must stay on: somebody was [working on it](must-stay-on.md#working-on-it). |
+| Red | For a device that must stay on: it had an alert. At least 2 pixels wide, so a short one shows. |
+| Empty | Not known. See below. |
+| Striped, in the bar under it | The hours of the rule. |
+
+**The hours of the rule** are drawn for what is known ahead: times, dates and the sun with offsets. When the rule has more than that, such as *between 23:00 and 07:00 and when the plug is off*, the stripes are the hours in which it can hold. A rule with nothing of the kind (a plug, a person, an entity) has its sentence only. So a device with a night rule should be grey where the stripes are, and you see at once on which night it was not.
+
+The name of a device opens its editor. The search field and the lists of rooms and rules are those of the [Overview](#search-and-filter), and what you typed there is still typed here.
+
+**Where it comes from.** Home Assistant's recorder, which keeps what Off Duty's own sensors said: `binary_sensor.off_duty_<device>` and, for a device that must stay on, `binary_sensor.off_duty_<device>_missing`. Nothing is read until you open the tab, and it is read again when you open it again or after 5 minutes.
+
+**Not known** is time Off Duty will not guess about:
+
+- Before the recorder's oldest line of the sensor. The recorder keeps 10 days unless you changed that, and a new device only has history from the day it got its rule. Its row says *Known from* and the day.
+- While Home Assistant was off, and while Off Duty was not running.
+- All of it, when the sensor is disabled: *No history*. A sensor you left out of the recorder is known from its last change, or from the last restart of Home Assistant.
+
+A gap shorter than 2 minutes between two times the sensor said the same is closed: every change of a rule reloads Off Duty for a second. A bar has at most 96 stretches. A device that changed more often than that has its shortest stretches drawn together with the one before, and its row says so; the hours and the number of periods a screen reader reads out are counted before that, so they are exact.
+
+**An alert is not an outage.** The red of a device that must stay on begins when the alert was raised, after the minutes you set, not at the second the device went. The [uptime figures](must-stay-on.md#uptime) count from the first second.
+
 ## Log
 
 ![The Log tab](images/log.png)

@@ -778,6 +778,40 @@ def ahead(
     }
 
 
+def windows(
+    rule: dict,
+    start: datetime,
+    end: datetime,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+) -> tuple[list[tuple[datetime, datetime]], bool] | None:
+    """The hours of a rule between two moments, looking back as well: for the timeline.
+
+    The stretches in which the rule holds going by what is known ahead of it (the clock, the calendar, the
+    sunsets), found the way `ahead` finds them. When the rule holds in them whatever its other conditions
+    do, or has no others, the second answer is False. When it never holds for sure, the stretches are those
+    in which it holds if the others do, and the second answer is True. None when there is nothing to draw:
+    a rule with nothing known ahead, or one whose known part leaves every hour open.
+    """
+    members = conditions(rule)
+    judges = [_judge(condition, zone, sun_events) for condition in members]
+    if not any(judges):
+        return None
+    edges = _edges(members, start, end, zone, sun_events)
+
+    def spans(assume: bool) -> list[tuple[datetime, datetime]]:
+        def holds(at: datetime) -> bool:
+            return combine(rule, [(judge(at) if judge else assume, "") for judge in judges])[0]
+
+        return [(low, high or end) for low, high in _spans(holds, start, edges)]
+
+    sure = spans(False)
+    if sure or all(judges):
+        return sure, False
+    could = spans(True)
+    return None if could == [(start, end)] else (could, True)
+
+
 def all_unavailable(states: list[str | None]) -> bool:
     """True when the device has entities and every one of them is unavailable.
 

@@ -148,7 +148,7 @@ const WATCH = {
   fridge: N("its name says fridge"),
 };
 
-const TABS = { overview: N("Overview"), log: N("Log"), settings: N("Settings") };
+const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 
 // What a rule can look at. Every condition of a rule offers the same.
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
@@ -561,6 +561,10 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
 .tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
 .tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
+/* Four tabs in a long language on a small phone. With large text they take two lines. */
+.tabs { flex-wrap: wrap; }
+@media (max-width: 380px) { .tab { padding: 0 8px; } }
+@media (max-width: 340px) { .tab { padding: 0 4px; } }
 .scroll { flex: 1; overflow: auto; overscroll-behavior: contain; }
 .page { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
 /* Undo: after a rule is deleted. Over the page, at the bottom, in the colours of Home Assistant's own toast: the page's, swapped. */
@@ -649,6 +653,19 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 /* What happens next, in the editor. Its text has room for two lines, so nothing jumps while somebody types. */
 .next { margin-bottom: 12px; font-size: 13px; } .next > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; } .next .lane { margin-bottom: 2px; }
 .next small { display: block; min-height: 2.9em; margin-top: 6px; overflow-wrap: anywhere; } .lane.to i.may { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 2px, transparent 2px 6px); }
+/* The timeline: a bar per device over the last 7 days. An empty bar is time nobody knows about. */
+.tl { padding: 0 16px 8px; font-size: 13px; } .tl .lanes { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.tl .ax { gap: 0; justify-content: flex-start; } .tl .ax span { min-width: 0; overflow: hidden; white-space: nowrap; }
+.tl .who { min-width: 0; } .tl .who button { max-width: 100%; padding: 0; border: 0; background: none; font-weight: 500; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.tl .who button:hover { color: var(--accent); } .tl .who small, .tl .its { display: block; color: var(--muted); overflow-wrap: anywhere; } .tl .its { margin-bottom: 6px; }
+.lane.week { background: none; box-shadow: inset 0 0 0 1px var(--line); } .lane.week i { min-width: 0; }
+.lane.week i.k1, .tlkey i.k1 { background: color-mix(in srgb, var(--accent) 55%, transparent); } .lane.week i.k2, .tlkey i.k2 { background: var(--chip); }
+.lane.week i.k3, .tlkey i.k3 { min-width: 2px; background: var(--bad); z-index: 1; } .lane.week u { z-index: 2; }
+.lane.hrs i, .tlkey i.hrs { background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 6px); }
+.tlkey { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 16px 12px; color: var(--muted); font-size: 12px; } .tlkey span { display: inline-flex; gap: 6px; align-items: center; }
+.tlkey i { flex: none; width: 14px; height: 10px; border-radius: 3px; } .tlkey i.k0 { box-shadow: inset 0 0 0 1px var(--line); }
+.tlnote { margin: 0; padding: 0 16px 12px; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 720px) { .tl .lanes { grid-template-columns: minmax(0, 1fr); } .tl .lanes > span:empty { display: none; } .tl .who { margin-top: 12px; } .tl .who ~ .ax { display: none; } }
 .sure { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; } .sure .chip { display: inline-block; margin-inline-end: 6px; color: var(--primary-text-color); vertical-align: middle; }
 .sure .chip.very { background: color-mix(in srgb, var(--good) 25%, transparent); }
 .spark { position: relative; display: flex; align-items: flex-end; gap: 3px; width: max-content; height: 36px; margin-top: 8px; }
@@ -962,6 +979,11 @@ class OffDutyPanel extends HTMLElement {
     this._data = { groups: [], ...data };
     this._error = "";
     if (this._tab === "log") this._loadLog();
+    if (this._tab === "timeline") {
+      if (this._timelineStill()) return this._drawFinder();
+      // Asked while Off Duty was reloading: this is the update that says it is back.
+      if (!this._tl && !this._tlError) this._loadTimeline();
+    }
     // Settings holds fields somebody may be typing in: only draw them once.
     const history = this._tab === "settings" && this._main.querySelector("#history");
     if (history) {
@@ -978,6 +1000,120 @@ class OffDutyPanel extends HTMLElement {
       this._error = problem(err);
     }
     if (this._tab === "log") this._render();
+  }
+
+  /* ---------------------------------------------------------------- the timeline */
+
+  /** What the bars are drawn for: the devices, their names and their rules. */
+  _timelineOf() {
+    return JSON.stringify((this._data?.devices || []).map((d) => [d.id, d.name, d.rule]));
+  }
+
+  /**
+   * Whether the bars that are shown can stay as they are after an update. They are a week of history, so an
+   * update only changes them when a device or a rule did, and then they are asked for again.
+   */
+  _timelineStill() {
+    if (this._error || !this._tl || !this._main.querySelector(".tl")) return false;
+    if (this._tlOf === this._timelineOf()) return true;
+    this._loadTimeline();
+    return false;
+  }
+
+  /** Only asked for when the tab is opened: it reads a week of history. */
+  async _loadTimeline() {
+    if (this._tlBusy) return;
+    this._tlBusy = true;
+    const of = this._timelineOf();
+    try {
+      this._tl = await this._hass.callWS({ type: "off_duty/timeline" });
+      this._tlOf = of;
+      this._tlAt = Date.now();
+      this._tlError = "";
+    } catch (err) {
+      this._tlBusy = false;
+      // Reloading: the next update asks again.
+      if (err?.code === "not_loaded") return;
+      this._tlError = err?.code === "history_failed" ? N("The history could not be read. The Home Assistant log says why.") : problem(err);
+    }
+    this._tlBusy = false;
+    if (this._tab === "timeline") this._render();
+  }
+
+  /**
+   * A bar for each device over the last 7 days, and the hours of its rule under it. The periods come from
+   * Home Assistant (timeline.py), which knows the days where it is and the hours of the rules: nothing about
+   * time is worked out here but where on the bar a second is.
+   */
+  _timeline() {
+    const tl = this._tl;
+    const failed = this._tlError ? `<div class="card"><div class="lead"><p role="alert">${esc(t(this._tlError))}</p><button class="btn" data-do="timeline-retry">${t("Try again")}</button></div></div>` : "";
+    if (!tl) {
+      return failed || `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`;
+    }
+    const bars = new Map((Array.isArray(tl.devices) ? tl.devices : []).map((bar) => [bar.id, bar]));
+    const isMust = (d) => d.rule.rule === "must_stay_on";
+    // The ones that must stay on come last: their bars say something else.
+    const devices = this._data.devices.filter((d) => bars.has(d.id)).sort((a, b) => isMust(a) - isMust(b) || byName(a, b));
+    if (!devices.length) return `${failed}<div class="card big"><h2>${t("No devices yet")}</h2><button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
+    const find = this._find;
+    const rooms = new Map(devices.map((d) => [this._device(d.id)?.area_id || "-", this._area(d.id) || t("No room")]));
+    const kinds = new Set(devices.flatMap((d) => this._kinds(d)));
+    if (find.room && !rooms.has(find.room)) find.room = "";
+    if (find.rule && !kinds.has(find.rule)) find.rule = "";
+    const words = plain(find.text).split(/\s+/).filter(Boolean);
+    const finding = Boolean(words.length || find.room || find.rule);
+    const shown = finding ? devices.filter((d) => this._found(d, isMust(d) ? "must" : d.off_duty ? "off" : "on", words)) : devices;
+    this._tlSeen = {
+      total: devices.length,
+      shown: shown.length,
+      finding,
+      rooms: [...rooms].sort((a, b) => (a[0] === "-") - (b[0] === "-") || a[1].localeCompare(b[1])),
+      kinds: [...kinds].map((kind) => [kind, this._kindName(kind)]).sort((a, b) => a[1].localeCompare(b[1])),
+    };
+    if (!shown.length) return `${failed}<div class="card big" id="nothing"><p>${t("No device matches.")}</p><button class="btn" data-do="find-clear">${t("Show all devices")}</button></div>`;
+    const days = Array.isArray(tl.days) ? tl.days.filter(Number.isFinite) : [];
+    const [span, now] = [days.at(-1), Math.min(tl.now, days.at(-1))];
+    if (!(span > 0) || !(now >= 0)) return failed;
+    const at = (second) => Math.round((Math.min(Math.max(second, 0), span) / span) * 10000) / 100;
+    const piece = (from, to, kind) => `<i class="${kind}" style="inset-inline-start:${at(from)}%;width:${Math.max(0, Math.round((at(to) - at(from)) * 100) / 100)}%"></i>`;
+    const lines = days.slice(1, -1).map((day) => `<u style="inset-inline-start:${at(day)}%"></u>`).join("");
+    const weekday = new Intl.DateTimeFormat(this._locale(), { weekday: "short", timeZone: this._hass.config?.time_zone });
+    const axis = days.slice(0, -1).map((day, i) => `<span style="flex:${days[i + 1] - day} 1 0">${esc(weekday.format((tl.start + (day + days[i + 1]) / 2) * 1000))}</span>`).join("");
+    const time = (seconds) => this._duration(Math.max(1, Math.round(seconds / 60)));
+    const row = (d) => {
+      const bar = bars.get(d.id);
+      // Only stretches that are stretches: a bar is never drawn from something else.
+      const segs = (Array.isArray(bar.segs) ? bar.segs : []).filter((seg) => Array.isArray(seg) && Number.isFinite(seg[0]) && [0, 1, 2, 3].includes(seg[1]));
+      const drawn = segs.map(([from, kind], i) => (kind ? piece(from, segs[i + 1]?.[0] ?? now, `k${kind}`) : "")).join("");
+      const must = isMust(d);
+      const name = this._name(d.id, d.name);
+      const periods = (n) => tn(n, "{n} period", "{n} periods");
+      let said = !bar.known
+        ? t("{name}: no history", { name })
+        : must
+          ? bar.faults ? t("{name}: alert for {time}, {periods}", { name, time: time(bar.bad), periods: periods(bar.faults) }) : t("{name}: no alerts", { name })
+          : bar.periods ? t("{name}: off duty for {time}, {periods}", { name, time: time(bar.off), periods: periods(bar.periods) }) : t("{name}: never off duty", { name });
+      const unknown = now - (bar.known || 0);
+      if (bar.known && unknown >= 3600) said = t("{said}. Not known: {time}.", { said, time: time(unknown) });
+      // From when the bar says something, when that is not from the start.
+      const first = segs.find(([, kind]) => kind)?.[0];
+      const notes = [!bar.known ? t("No history") : first >= 3600 ? t("Known from {date}", { date: this._dayAt((tl.start + first) * 1000) }) : "", bar.folded ? t("Shortest periods drawn together") : ""].filter(Boolean);
+      const hours = Array.isArray(bar.hours) ? bar.hours.filter((one) => Array.isArray(one) && Number.isFinite(one[0]) && Number.isFinite(one[1])) : null;
+      const rule = must ? "" : `<span class="its">${esc(t("its rule: {rule}", { rule: lower(this._rule(d.rule)) }))}</span>${hours ? `<div class="lane hrs" aria-hidden="true">${hours.map(([from, to]) => piece(from, to, "")).join("")}${lines}</div>` : "<span></span>"}`;
+      return `<span class="who"><button type="button" data-do="edit" data-id="${esc(d.id)}">${esc(must ? t("{name} (must stay on)", { name }) : name)}</button>${notes.map((note) => `<small>${esc(note)}</small>`).join("")}</span>
+        <div class="lane week" role="img" aria-label="${esc(said)}" title="${esc(said)}">${drawn}${lines}</div>${rule}`;
+    };
+    const key = (kind, label) => `<span><i class="${kind}"></i>${esc(label)}</span>`;
+    const legend = `<div class="tlkey">${key("k1", lower(t("On duty")))}${key("k2", lower(t("Off duty")))}${key("k3", t("fault"))}${key("hrs", t("hours of the rule"))}${key("k0", t("not known"))}</div>`;
+    const notes = [
+      tl.recorder === false ? t("The recorder is not running, so each bar begins at the last change of its device.") : "",
+      tl.keep_days < 7 ? tn(tl.keep_days, "Home Assistant keeps {n} day of history, so the bars begin later.", "Home Assistant keeps {n} days of history, so the bars begin later.") : "",
+    ].filter(Boolean);
+    const sub = t("{start} to {end}", { start: this._dayAt(tl.start * 1000, false), end: this._dayAt((tl.start + now) * 1000) });
+    return `${failed}<div class="card"><div class="head"><h2>${t("The last 7 days")}</h2><span class="sub">${esc(sub)}</span></div>
+      <div class="tl"><div class="lanes"><span></span><span class="ax" aria-hidden="true">${axis}</span>${shown.map(row).join("")}</div></div>
+      ${legend}${notes.map((note) => `<p class="tlnote">${esc(note)}</p>`).join("")}</div>`;
   }
 
   /* ---------------------------------------------------------------- texts */
@@ -1393,6 +1529,7 @@ class OffDutyPanel extends HTMLElement {
     this._render();
     this.shadowRoot.querySelector(".scroll").scrollTop = 0;
     if (tab === "log") this._loadLog();
+    if (tab === "timeline") this._loadTimeline();
   }
 
   _leave(tab) {
@@ -1416,12 +1553,13 @@ class OffDutyPanel extends HTMLElement {
     this._findSameNames();
     // Keep the keyboard focus where it was: an update redraws the buttons.
     const active = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
+    this._tlSeen = null;
     this._main.innerHTML = this._error
       ? `<div class="card big"><h2>${t("Can't show Off Duty")}</h2><p>${esc(t(this._error))}</p>
          <p>${t("It may still be starting. If this stays, look at the integrations in Settings.")}</p><button class="btn fill" data-do="retry">${t("Try again")}</button></div>`
       : !this._data
         ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
-        : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
+        : { overview: () => this._overview(), timeline: () => this._timeline(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
     this._focusAgain(active);
     // Nothing to choose from: no overview, or no device on it.
     if (this._picking && !(this._tab === "overview" && !this._error && this._data?.devices.length)) this._pickMode(false, false);
@@ -1480,7 +1618,8 @@ class OffDutyPanel extends HTMLElement {
   _drawFinder() {
     const log = this._tab === "log" && !this._error && Boolean(this._data) && Boolean(this._log?.length) && this._logSeen;
     const seen = this._seen;
-    const shows = Boolean(log) || (this._tab === "overview" && !this._error && Boolean(this._data?.devices.length) && Boolean(seen));
+    const line = this._tab === "timeline" && !this._error && Boolean(this._data) && this._tlSeen;
+    const shows = Boolean(log) || Boolean(line) || (this._tab === "overview" && !this._error && Boolean(this._data?.devices.length) && Boolean(seen));
     this._finder.hidden = !shows;
     if (!shows) return;
     if (!this._finder.firstChild) {
@@ -1503,6 +1642,13 @@ class OffDutyPanel extends HTMLElement {
         `<button class="btn" type="button" data-do="log-csv" data-id="csv" title="${t("Download the lines shown as a CSV file")}" aria-label="${t("Download the lines shown as a CSV file")}" ${log.shown.length ? "" : "disabled"}><ha-icon aria-hidden="true" icon="mdi:download"></ha-icon> CSV</button>`,
       ].join("");
       said = this._logDevice || this._problems ? tn(log.total, "{shown} of {n} line", "{shown} of {n} lines", { shown: formatNumber(log.shown.length) }) : "";
+    } else if (line) {
+      // The same search as the overview, and what is typed there is still typed here.
+      field.placeholder = tn(line.total, "Search {n} device", "Search {n} devices");
+      field.setAttribute("aria-label", t("Search devices"));
+      filter.setAttribute("aria-label", t("Timeline"));
+      html = [line.rooms.length > 1 ? select("room", t("Room"), t("Every room"), line.rooms, this._find.room) : "", line.kinds.length > 1 ? select("rule", t("Rule"), t("Every rule"), line.kinds, this._find.rule) : ""].join("");
+      said = line.finding ? tn(line.total, "{shown} of {n} device", "{shown} of {n} devices", { shown: formatNumber(line.shown) }) : "";
     } else {
       field.placeholder = tn(seen.total, "Search {n} device", "Search {n} devices");
       field.setAttribute("aria-label", t("Search devices"));
@@ -2616,6 +2762,8 @@ class OffDutyPanel extends HTMLElement {
     this._oldUndos();
     this._say();
     this._freshTemplates();
+    // A page that stays open gets its bars again every 5 minutes.
+    if (this._tab === "timeline" && this._tlAt && Date.now() - this._tlAt > 300000 && !this._dialog.open) this._loadTimeline();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
     for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
     for (const el of this._main.querySelectorAll("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
@@ -4359,10 +4507,16 @@ class OffDutyPanel extends HTMLElement {
           // Only the log failed: the updates still come.
           this._render();
           if (this._tab === "log") this._loadLog();
+          if (this._tab === "timeline") this._loadTimeline();
           return;
         }
         clearInterval(this._timer);
         this._start();
+        return;
+      case "timeline-retry":
+        this._tlError = "";
+        this._render();
+        this._loadTimeline();
         return;
       case "find-state":
         this._findBy("state", id || "");

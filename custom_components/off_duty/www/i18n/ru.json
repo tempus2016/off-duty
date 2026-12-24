@@ -603,7 +603,7 @@
   "from room {name}": "от комнаты {name}",
   "{name} (has its own rule)": "{name} (своё правило)",
   "{name} (has the rule of the label {group})": "{name} (правило ярлыка {group})",
-  "{name} (must stay on)": "{name} (должно оставаться включённым)",
+  "{name} (must stay on)": "{name} (должно быть включено)",
   "{n} devices": {
     "one": "{n} устройство",
     "few": "{n} устройства",
@@ -1347,5 +1347,27 @@
     "many": "{n} правил делают больше, чем перевод своего устройства в покой",
     "other": "{n} правил делают больше, чем перевод своего устройства в покой"
   },
-  "Where alerts are sent stays as it is.": "Куда отправляются оповещения, остаётся как есть."
+  "Where alerts are sent stays as it is.": "Куда отправляются оповещения, остаётся как есть.",
+  "Timeline": "Хронология",
+  "The last 7 days": "Последние 7 дней",
+  "its rule: {rule}": "правило: {rule}",
+  "fault": "сбой",
+  "hours of the rule": "часы правила",
+  "not known": "неизвестно",
+  "No history": "Нет истории",
+  "Known from {date}": "Известно с {date}",
+  "Shortest periods drawn together": "Самые короткие периоды показаны вместе",
+  "{name}: off duty for {time}, {periods}": "{name}: в покое {time}, {periods}",
+  "{name}: never off duty": "{name}: ни разу не в покое",
+  "{name}: alert for {time}, {periods}": "{name}: оповещение {time}, {periods}",
+  "{name}: no alerts": "{name}: оповещений нет",
+  "{name}: no history": "{name}: нет истории",
+  "{said}. Not known: {time}.": "{said}. Неизвестно: {time}.",
+  "The recorder is not running, so each bar begins at the last change of its device.": "Регистратор не работает, поэтому каждая полоса начинается с последнего изменения своего устройства.",
+  "Home Assistant keeps {n} days of history, so the bars begin later.": {
+    "one": "Home Assistant хранит {n} день истории, поэтому полосы начинаются позже.",
+    "few": "Home Assistant хранит {n} дня истории, поэтому полосы начинаются позже.",
+    "many": "Home Assistant хранит {n} дней истории, поэтому полосы начинаются позже.",
+    "other": "Home Assistant хранит {n} дня истории, поэтому полосы начинаются позже."
+  }
 }
