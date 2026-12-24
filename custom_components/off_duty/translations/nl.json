@@ -55,6 +55,7 @@
           "end_offset": "Eindigt, minuten na zonsopkomst",
           "below": "Of zolang de zon lager staat dan",
           "whole_integration": "Alle apparaten van deze integratie meenemen",
+          "mark_only": "Alleen markeren",
           "template": "Sjabloon"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Een getal onder nul eindigt voor zonsopkomst. 0 eindigt bij zonsopkomst.",
           "below": "De hoogte van de zon in graden, bijvoorbeeld -6 voor het einde van de schemering. Laat leeg om zonsondergang en zonsopkomst te gebruiken. Laat met een hoogte beide aantallen minuten op 0.",
           "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen.",
+          "mark_only": "De integratie blijft geladen. Off Duty zegt alleen dat het bewust uit is, voor Shepherd en je automatiseringen. Er is geen opstartvertraging en er wordt niets opnieuw geprobeerd.",
           "template": "Voor de sjabloonregel. Het apparaat is in rust zolang het sjabloon waar geeft. Het mag geen entiteit lezen van de integratie die Off Duty zou ontladen, en ook niet elke entiteit in Home Assistant."
         }
       },

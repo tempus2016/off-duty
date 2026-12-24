@@ -729,5 +729,10 @@
   "{n} devices would be off duty now.": {
     "one": "{n} dispositivo estaría ahora en descanso.",
     "other": "{n} dispositivos estarían ahora en descanso."
-  }
+  },
+  "Only mark it": "Solo marcarlo",
+  "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Mantiene la integración cargada. Off Duty solo dice que está apagado a propósito, para Shepherd y tus automatizaciones.",
+  "Marked only, integration stays loaded": "Solo marcado, la integración sigue cargada",
+  "Kept loaded for another device: marked only": "Sigue cargado por otro dispositivo: solo marcado",
+  "{rule}, marked only": "{rule}, solo marcado"
 }

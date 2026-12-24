@@ -698,5 +698,10 @@
   "Until {time}": "至 {time}",
   "{n} devices would be off duty now.": {
     "other": "{n} 个设备现在本应在休息。"
-  }
+  },
+  "Only mark it": "仅标记",
+  "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "保持集成加载。Off Duty 只说明它是有意关闭的，供 Shepherd 和你的自动化使用。",
+  "Marked only, integration stays loaded": "仅标记，集成保持加载",
+  "Kept loaded for another device: marked only": "为另一台设备保持加载：仅标记",
+  "{rule}, marked only": "{rule}，仅标记"
 }

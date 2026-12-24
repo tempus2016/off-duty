@@ -55,6 +55,7 @@
           "end_offset": "Kończy się, minuty po wschodzie słońca",
           "below": "Albo gdy słońce jest poniżej",
           "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji",
+          "mark_only": "Tylko oznacz",
           "template": "Szablon"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Liczba poniżej zera kończy przed wschodem słońca. 0 kończy o wschodzie.",
           "below": "Wysokość słońca w stopniach, na przykład -6 dla końca zmierzchu. Zostaw puste, aby użyć zachodu i wschodu słońca. Przy wysokości zostaw obie liczby minut na 0.",
           "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację.",
+          "mark_only": "Integracja pozostaje wczytana. Off Duty mówi tylko, że urządzenie jest wyłączone celowo, dla Shepherd i twoich automatyzacji. Nie ma opóźnienia startu i nic nie jest ponawiane.",
           "template": "Dla reguły z szablonem. Urządzenie jest w spoczynku, gdy szablon daje prawdę. Nie może odczytywać encji integracji, którą Off Duty by wyładowało, ani każdej encji w Home Assistant."
         }
       },

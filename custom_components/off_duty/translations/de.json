@@ -55,6 +55,7 @@
           "end_offset": "Endet, Minuten nach Sonnenaufgang",
           "below": "Oder solange die Sonne unter diesem Stand steht",
           "whole_integration": "Alle Geräte dieser Integration einbeziehen",
+          "mark_only": "Nur markieren",
           "template": "Template"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Eine Zahl unter null endet vor Sonnenaufgang. 0 endet bei Sonnenaufgang.",
           "below": "Der Sonnenstand in Grad, zum Beispiel -6 für das Ende der Dämmerung. Leer lassen, um Sonnenuntergang und Sonnenaufgang zu verwenden. Mit einem Sonnenstand beide Minutenzahlen auf 0 lassen.",
           "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann.",
+          "mark_only": "Die Integration bleibt geladen. Off Duty sagt nur, dass es absichtlich aus ist, für Shepherd und deine Automationen. Es gibt keine Startverzögerung, und nichts wird erneut versucht.",
           "template": "Für die Template-Regel. Das Gerät ist außer Dienst, solange das Template wahr ergibt. Es darf keine Entität der Integration lesen, die Off Duty entladen würde, und auch nicht jede Entität in Home Assistant."
         }
       },

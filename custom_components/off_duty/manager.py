@@ -52,6 +52,7 @@ from .const import (
     CONF_GROUPS,
     CONF_HOST,
     CONF_LABEL,
+    CONF_MARK_ONLY,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_PERSON,
@@ -246,6 +247,11 @@ class DeviceState:
     @property
     def on_trial(self) -> bool:
         return on_trial(self.rule)
+
+    @property
+    def mark_only(self) -> bool:
+        """Its rule says: only mark it. Its integration is never unloaded for this device."""
+        return bool(self.rule.get(CONF_MARK_ONLY)) and not self.must_stay_on
 
     def saved(self) -> dict[str, Any]:
         """What has to survive Off Duty's own reload and a Home Assistant restart."""
@@ -775,7 +781,7 @@ class OffDutyManager:
             # rule ended by itself and Off Duty will set the integration up: after a wake, or something set by
             # hand that ended, the device may have been on or off for hours.
             state.end_timing()
-            if not off and rule_ended and state.unloaded and self._started:
+            if not off and rule_ended and state.unloaded and self._started and not state.mark_only:
                 state.boot_from = now
             ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and state.paused_off:
@@ -1100,6 +1106,10 @@ class OffDutyManager:
         """Alert when a device that is back on duty is not seen again."""
         if state.expected_since is None:
             return False
+        if state.mark_only and not state.not_back:
+            # Nothing was unloaded for it, so there is nothing to wait for: its own entities say how it is.
+            state.expected_since = None
+            return True
         if (state.waiting_until or state.trial.start) and not state.not_back:
             # Its rule holds again: while that lasts, nobody expects the device back.
             state.expected_since = None
@@ -1172,8 +1182,15 @@ class OffDutyManager:
                     if s.off_duty or not s.rule.get(CONF_WHOLE):
                         s.note = "Shares its integration with other devices: marked only"
             elif all_off and mark_only:
+                seen = any(self._until_seen(s) for s in states)
                 for s in states:
-                    s.note = "Kept loaded so it can be seen again: marked only"
+                    if seen:
+                        s.note = "Kept loaded so it can be seen again: marked only"
+                    else:
+                        s.note = "Kept loaded for another device: marked only"
+            for s in states:
+                if s.off_duty and s.mark_only:
+                    s.note = "Marked only, integration stays loaded"
 
             if want_unloaded:
                 # Off duty again: nothing has to start any more.
@@ -1329,8 +1346,13 @@ class OffDutyManager:
     def _mark_only(self, state: DeviceState) -> bool:
         """Devices that are marked off duty but whose integration must keep running.
 
-        "Until seen again" needs the integration loaded, or the device could never be seen.
+        "Until seen again" needs the integration loaded, or the device could never be seen. A rule with
+        "Only mark it" keeps it loaded whatever puts the device off duty: its rule, something set by hand
+        or a holiday.
         """
+        return state.mark_only or self._until_seen(state)
+
+    def _until_seen(self, state: DeviceState) -> bool:
         override = self.overrides.get(state.device_id)
         return bool(override and override.get("until_seen"))
 
@@ -1768,7 +1790,10 @@ class OffDutyManager:
         `card` is for the overview: the first try failed 3 times in a row, the device has a rule of its own
         (a label or a room has one boot delay for all its devices) and nobody ignored the suggestion.
         """
-        if state.must_stay_on or (found := boot.learned(state.starts, self._delay(state))) is None:
+        if state.must_stay_on or state.mark_only:
+            # Nothing is set up for it, so no boot delay is too short.
+            return None
+        if (found := boot.learned(state.starts, self._delay(state))) is None:
             return None
         hidden = self._boot_hidden(state, found)
         found["ignored"] = hidden

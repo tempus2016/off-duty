@@ -794,5 +794,10 @@
     "few": "{n} устройства сейчас были бы в покое.",
     "many": "{n} устройств сейчас были бы в покое.",
     "other": "{n} устройств сейчас были бы в покое."
-  }
+  },
+  "Only mark it": "Только отмечать",
+  "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Интеграция остаётся загруженной. Off Duty только сообщает, что устройство выключено намеренно, для Shepherd и ваших автоматизаций.",
+  "Marked only, integration stays loaded": "Только отмечено, интеграция остаётся загруженной",
+  "Kept loaded for another device: marked only": "Остаётся загруженным ради другого устройства: только отмечено",
+  "{rule}, marked only": "{rule}, только отмечено"
 }

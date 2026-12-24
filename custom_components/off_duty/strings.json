@@ -55,6 +55,7 @@
           "end_offset": "Ends, minutes after sunrise",
           "below": "Or while the sun is below",
           "whole_integration": "Include all devices of this integration",
+          "mark_only": "Only mark it",
           "template": "Template"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "A number below zero ends before sunrise. 0 ends at sunrise.",
           "below": "The height of the sun in degrees, for example -6 for the end of dusk. Leave empty to use sunset and sunrise. With a height, leave both numbers of minutes at 0.",
           "whole_integration": "Devices without a rule of their own follow this one, so that Off Duty can unload the integration.",
+          "mark_only": "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations. There is no boot delay and nothing is tried again.",
           "template": "For the template rule. The device is off duty while the template gives true. It must not read an entity of the integration Off Duty would unload, nor every entity in Home Assistant."
         }
       },

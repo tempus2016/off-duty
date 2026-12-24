@@ -41,6 +41,7 @@ from .const import (
     CONF_HOST,
     CONF_JOIN,
     CONF_LABEL,
+    CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
@@ -265,6 +266,8 @@ _NOTIFY = vol.All([cv.entity_domain("notify")], vol.Unique())
 
 
 _WHOLE = {vol.Optional(CONF_WHOLE): cv.boolean}
+# Only mark the device off duty, and leave its integration loaded. For every rule but must stay on.
+_MARK = {vol.Optional(CONF_MARK_ONLY): cv.boolean}
 # How long the rule has to hold before the device goes off duty, in minutes. Not for a rule with a switch or by
 # hand: what somebody does on purpose counts at once.
 _WAIT = {vol.Optional(CONF_WAIT): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_WAIT))}
@@ -308,15 +311,20 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     )
 
 
+def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
+    """Only a rule that is mark only has the key."""
+    return rule if rule.get(CONF_MARK_ONLY) else {k: v for k, v in rule.items() if k != CONF_MARK_ONLY}
+
+
 RULE_SCHEMA = vol.All(
     vol.Any(
         *(
-            _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_WAIT, **_TRIAL})
+            _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL})
             for kind, fields in _CONDITIONS.items()
         ),
-        _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE}),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_WAIT, **_TRIAL}),
-        _rule_schema(RULE_MANUAL, _WHOLE),
+        _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK}),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL}),
+        _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK}),
         _rule_schema(
             RULE_MUST_STAY_ON,
             {
@@ -328,6 +336,7 @@ RULE_SCHEMA = vol.All(
     _one_way_for_the_sun,
     _not_too_much,
     _trial_from_now,
+    _marked_or_not,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
@@ -337,12 +346,16 @@ RULE_SCHEMA = vol.All(
 # device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     vol.Any(
-        *(_rule_schema(kind, {**fields, **_SECOND, **_WAIT, **_TRIAL}) for kind, fields in _CONDITIONS.items()),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WAIT, **_TRIAL}),
+        *(
+            _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_WAIT, **_TRIAL})
+            for kind, fields in _CONDITIONS.items()
+        ),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL}),
     ),
     _one_way_for_the_sun,
     _not_too_much,
     _trial_from_now,
+    _marked_or_not,
     stored,
 )
 _GROUP_TARGET = {
@@ -499,9 +512,12 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     A trial is copied as well: on trial is the safe way for a rule to start on another device.
     How often a start that failed is tried again is copied too: it unloads nothing, and it is the same number
     for nearly everybody.
+    "Only mark it" is copied: it unloads nothing. A device that is only marked now stays so, whatever the
+    rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     """
     own = (CONF_BOOT_DELAY, CONF_WHOLE)
-    return {k: v for k, v in rule.items() if k not in own} | {k: v for k, v in old.items() if k in own}
+    kept = {k: v for k, v in old.items() if k in own or (k == CONF_MARK_ONLY and v)}
+    return {k: v for k, v in rule.items() if k not in own} | kept
 
 
 @websocket_api.require_admin

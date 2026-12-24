@@ -15,6 +15,7 @@ from .const import (
     CONF_FOLLOWED,
     CONF_HOST,
     CONF_JOIN,
+    CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_ON_DUTY,
     CONF_PERSON,
@@ -247,7 +248,7 @@ def event_now(events: list[CalendarEvent], now: datetime, word: str | None = Non
 
 
 # What a rule says about its device, not about when it is off duty.
-_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_WAIT, CONF_TRIES, CONF_TRIAL_UNTIL)
+_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_MARK_ONLY, CONF_WAIT, CONF_TRIES, CONF_TRIAL_UNTIL)
 _NOT_OF_A_CONDITION = (CONF_JOIN, CONF_SECOND, CONF_CONDITIONS, *_OF_THE_RULE)
 
 # How many reasons a combined rule gives by name. Of more, the first two and how many more there are.

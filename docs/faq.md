@@ -16,6 +16,10 @@ Its entities read `unavailable`, as they do now when the device is off. Automati
 
 Yes, but they are [marked only](how-it-works.md#marked-only). The integration also runs your other Zigbee devices, so Off Duty leaves it alone. *Must stay on* works fully for them.
 
+## Can I keep an integration loaded and still mark the device off duty?
+
+Yes. Tick [Only mark it](rules.md#only-mark-it) under *More options* in the device's rule. Off Duty then says that the device is off on purpose, for Shepherd and your automations, and leaves its integration alone. Hubs work like this by themselves.
+
 ## Can a device have two rules?
 
 One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both. For anything more complicated, make a template binary sensor and use the rule *When another entity is in a certain state*, or let an automation flip an Off Duty switch.

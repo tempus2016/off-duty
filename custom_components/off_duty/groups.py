@@ -12,7 +12,7 @@ Which rule a device gets:
 3. else the rule of the room it is in.
 
 A rule for a label or a room is never `must_stay_on`, `switch` or `manual`, and never has `whole_integration`:
-those are for one device, chosen on purpose. Off Duty's own device, service devices and disabled devices are
+those are for one device, chosen on purpose. It may have `mark_only`: then its devices are only marked. Off Duty's own device, service devices and disabled devices are
 never members.
 
 Membership follows the device registry. The manager works it out when it starts, and reloads Off Duty when

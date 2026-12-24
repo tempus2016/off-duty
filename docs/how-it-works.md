@@ -71,8 +71,9 @@ Some devices are marked off duty, while their integration is left alone:
 | The integration has several devices | Unloaded only while **all** of them are off duty. Give each one a rule, or tick [*Include all devices of this integration*](rules.md#include-all-devices-of-an-integration) in one of them. Until then they are marked only |
 | The integration is a hub or a core part of Home Assistant | Never unloaded, always marked only |
 | The device is off duty *until it is seen again* | Kept loaded, or it could never be seen |
+| The rule of the device has [*Only mark it*](rules.md#only-mark-it) ticked | Never unloaded for this device, because you asked for that. Other devices of the same integration are then marked only too |
 
-A marked device still has its `binary_sensor`, its reason and its line on the Overview. Only the unloading is left out. The editor says which case applies to a device under **More options**.
+A marked device still has its `binary_sensor`, its reason and its line on the Overview. Only the unloading is left out. The editor says which case applies to a device under **More options**. The attribute `unloaded` of the sensor tells the two apart: it is `false` for a device that is only marked, and `note` says why.
 
 ### Never unloaded
 
