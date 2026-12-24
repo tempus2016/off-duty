@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "添加或更改设备",
-        "description": "选择设备以及它何时被特意关闭。选择已在监视中的设备会替换其规则。",
+        "description": "选择设备以及它何时被特意关闭。选择已在监视中的设备会替换其规则。在这里创建的规则只有一个条件；在 Off Duty 面板中最多可以组合 6 个。",
         "data": {
           "device": "设备",
           "rule": "何时休息"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "此设备必须保持开启，因此永远不会休息。",
       "follow_loop": "此设备正在跟随您要添加的设备，因此两者会互相等待。",
       "follow_none": "没有其他可以跟随的受监视设备。请先添加那台设备。",
+      "several_conditions": "此设备的规则有多个条件。请在 Off Duty 面板中修改：在这里创建的规则只有一个条件。",
       "away_gone": "Home Assistant 中已没有此人员。",
       "away_untracked": "Home Assistant 无法得知此人员在哪里：该人员没有设备追踪器。",
       "away_nobody": "Home Assistant 无法得知任何人在哪里：没有人员拥有设备追踪器。",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host}没有应答",
     "why_template": "其模板为真",
     "why_by_hand": "手动设置",
-    "why_holiday": "度假中"
+    "why_holiday": "度假中",
+    "why_more": "{reason}，另有 {count} 项"
   }
 }

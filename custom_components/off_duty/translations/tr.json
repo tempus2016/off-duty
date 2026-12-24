@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Cihaz ekle veya değiştir",
-        "description": "Cihazı ve ne zaman bilerek kapalı olduğunu seçin. Zaten izlenen bir cihazı seçmek kuralını değiştirir.",
+        "description": "Cihazı ve ne zaman bilerek kapalı olduğunu seçin. Zaten izlenen bir cihazı seçmek kuralını değiştirir. Burada oluşturulan bir kuralın tek koşulu olur; Off Duty panelinde 6 koşula kadar birleştirilebilir.",
         "data": {
           "device": "Cihaz",
           "rule": "Dinlenmede olduğu zaman"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "Bu cihaz açık kalmalı; bu yüzden hiç dinlenmede olmaz.",
       "follow_loop": "Bu cihaz, eklediğiniz cihazı izliyor; ikisi birbirini beklerdi.",
       "follow_none": "İzleyebileceği başka bir izlenen cihaz yok. Önce o cihazı ekleyin.",
+      "several_conditions": "Bu cihazın kuralında birden fazla koşul var. Kuralı Off Duty panelinde değiştirin: burada oluşturulan bir kuralın yalnızca bir koşulu olur.",
       "away_gone": "Bu kişi artık Home Assistant’ta yok.",
       "away_untracked": "Home Assistant bu kişinin nerede olduğunu bilemiyor: kişinin cihaz izleyicisi yok.",
       "away_nobody": "Home Assistant kimsenin nerede olduğunu bilemiyor: hiçbir kişinin cihaz izleyicisi yok.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} yanıt vermiyor",
     "why_template": "şablonu doğru",
     "why_by_hand": "elle ayarlandı",
-    "why_holiday": "tatilde"
+    "why_holiday": "tatilde",
+    "why_more": "{reason} ve {count} tane daha"
   }
 }

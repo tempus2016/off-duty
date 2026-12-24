@@ -18,7 +18,7 @@ Yes, but they are [marked only](how-it-works.md#marked-only). The integration al
 
 ## Can a device have two rules?
 
-One rule, with up to [two conditions](rules.md#two-conditions). For anything more complicated, make a template binary sensor and use the rule *When another entity is in a certain state*, or let an automation flip an Off Duty switch.
+One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both. For anything more complicated, make a template binary sensor and use the rule *When another entity is in a certain state*, or let an automation flip an Off Duty switch.
 
 ## What happens to the history?
 

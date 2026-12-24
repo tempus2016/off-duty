@@ -60,6 +60,11 @@ CONF_TEMPLATE: Final = "template"
 MAX_TEMPLATE_LENGTH: Final = 5000
 CONF_JOIN: Final = "join"
 CONF_SECOND: Final = "second"
+# A rule with more than two conditions, or with groups: its items, each a condition or a group. A group has
+# its own "join" and "conditions", and no group inside it.
+CONF_CONDITIONS: Final = "conditions"
+MAX_CONDITIONS: Final = 6
+MAX_GROUPS: Final = 3
 CONF_TURN_ON: Final = "turn_on"
 # The rule also counts for the devices of the same integration entry that have none of their own.
 CONF_WHOLE: Final = "whole_integration"
@@ -95,6 +100,10 @@ RULE_TEMPLATE: Final = "template"
 RULE_SWITCH: Final = "switch"
 RULE_MANUAL: Final = "manual"
 RULE_MUST_STAY_ON: Final = "must_stay_on"
+# Not a condition: the "rule" of a rule that keeps its conditions under "conditions". One or two conditions
+# without a group are never kept like this, but as ever: the first one as the rule itself, the other as "second".
+# The name is one that Off Duty 0.3.0 and older do not know, so they leave such a device on duty.
+RULE_COMBINED: Final = "combined"
 
 RULES: Final = [
     RULE_PLUG_OFF,

@@ -228,8 +228,6 @@
   "Off Duty creates a switch for your automations to turn on and off.": "Off Duty 会创建一个开关，供您的自动化打开和关闭。",
   "as it is now": "保持现状",
   "not now": "暂不",
-  "Second condition": "第二个条件",
-  "What the second condition looks at": "第二个条件检查什么",
   "Leave empty for the default, {seconds} s": "留空则使用默认值 {seconds} 秒",
   "{name} must be between {min} and {max}.": "{name}：请输入 {min} 到 {max} 之间的值。",
   "Choose the plug that powers this device.": "请选择为此设备供电的插座。",
@@ -276,7 +274,6 @@
   "{n} waking up": {
     "other": "{n} 个正在唤醒"
   },
-  "Add a second condition": "添加第二个条件",
   "And": "并且",
   "Or": "或者",
   "By hand, in this panel": "在此面板中手动设置",
@@ -489,5 +486,25 @@
   "while its template is true": "其模板为真期间",
   "while your template is true": "您的模板为真期间",
   "{entity} has no state to go by now": "{entity} 当前没有可用的状态",
-  "{entity} has no state to go by now, so the last answer stands.": "{entity} 当前没有可用的状态，因此沿用上一次的结果。"
+  "{entity} has no state to go by now, so the last answer stands.": "{entity} 当前没有可用的状态，因此沿用上一次的结果。",
+  "A rule can have {conditions} conditions and {groups} groups at most.": "一条规则最多可以有 {conditions} 个条件和 {groups} 个组。",
+  "Add a condition": "添加条件",
+  "Add a group": "添加组",
+  "Change: {name}": "更改：{name}",
+  "Condition {n} of {count}": "条件 {n}/{count}",
+  "Done": "完成",
+  "Everybody": "所有人",
+  "Group": "组",
+  "How the conditions are joined": "条件之间的关系",
+  "How the conditions of the group are joined": "组内条件之间的关系",
+  "Move the group up": "上移该组",
+  "Move up: {name}": "上移：{name}",
+  "Remove group": "移除该组",
+  "Remove: {name}": "移除：{name}",
+  "Ungroup": "取消分组",
+  "either {conditions}": "（{conditions}）",
+  "{count} more": "另有 {count} 项",
+  "{first}, and {second}": "{first}；并且{second}",
+  "{first}, or {second}": "{first}；或者{second}",
+  "{first}, {second}": "{first}、{second}"
 }

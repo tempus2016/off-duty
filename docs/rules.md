@@ -179,7 +179,7 @@ Off duty once the device has not answered a ping for a number of minutes. Enter 
 
     A device that crashed, lost its Wi-Fi or has a loose cable does not answer either. With this rule alone, Off Duty would unload its integration and hide the fault.
 
-    So add a second condition, joined by **And**: [Its plug is off](#its-plug-is-off). The device is then off duty only when its plug is off *and* it does not answer. With its plug on and no answer, it stays on duty, and Home Assistant shows the fault as it should. See [Two conditions](#two-conditions).
+    So add a second condition, joined by **And**: [Its plug is off](#its-plug-is-off). The device is then off duty only when its plug is off *and* it does not answer. With its plug on and no answer, it stays on duty, and Home Assistant shows the fault as it should. See [More than one condition](#more-than-one-condition).
 
     Alone, the rule suits a device you switch off at the wall, where a fault and "off" look the same to you anyway.
 
@@ -291,14 +291,40 @@ Two ways:
 - **By hand, in this panel.** The device is only off duty when you choose *Set off*, or when an automation uses [`off_duty.set`](actions-and-events.md#off_dutyset).
 - **With a switch for automations.** Off Duty creates `switch.off_duty_<device>`. On means off duty.
 
-## Two conditions
+## More than one condition
 
-Choose **Add a second condition** to combine two conditions:
+A rule can have up to six conditions. Choose **Add a condition** under the rule, pick what it looks at, and choose **Done**. The editor then shows the conditions as a list, with one choice between them:
 
-- **Or**: off duty when either is true. *Its plug is off* or *it is between 1 November and 31 March*.
-- **And**: off duty only when both are true. *Its plug is off* and *nobody is home*.
+- **Or**: off duty when any of them is true. *Its plug is off* or *it is between 1 November and 31 March*.
+- **And**: off duty only when all of them are true. *Its plug is off* and *nobody is home*.
 
-The second condition can be any of the first seven rules. A device set only by hand, or one that must stay on, has no second condition.
+**Change** opens a condition, the cross removes it, and the arrow moves it up. The sentence under the list says the whole rule in words, and what it would do right now.
+
+A condition can be any rule on this page except *I decide, by hand or with an automation*. A device set only by hand, or one that must stay on, has no other conditions.
+
+### Groups
+
+One choice between **And** and **Or** counts for the whole list. To mix the two, choose **Add a group**. A group is a box with conditions of its own and its own choice between **And** and **Or**, and it counts as one condition of the list.
+
+For example, a printer that is off duty when its plug is off, or at night while nobody is home:
+
+1. *Its plug is off*, with the printer's plug.
+2. **Add a group**, and in it *Between two times of day*, 23:00 to 07:00.
+3. **Add a condition** inside the group: *While somebody is away*, everybody. The group says **And**.
+4. Between the plug and the group, choose **Or**.
+
+The editor reads it back as "Off duty when Printer plug is off, or between 23:00 and 07:00 and while nobody is home".
+
+- A rule can have three groups, and six conditions with those in the groups counted. A group cannot hold another group.
+- A new group starts with the choice the list does not have, because a group joined the same way as the list changes nothing.
+- A group with one condition left shows **Ungroup**, which puts that condition in the list. **Remove group** removes the group with its conditions.
+- Conditions that wait, such as *Its plug draws less than* for 5 minutes, each count their own time, also when a rule has two of them.
+
+The reason of a device that is off duty names the conditions that made it so, for example `Its plug is off (switch.printer_plug)`, or `Between 23:00 and 07:00 and everybody is away`. With more than three, it names the first two and then says how many more.
+
+!!! note "Changing a rule under Settings"
+
+    The steps under *Settings > Devices & services > Off Duty > Configure > Add or change a device* make rules with one condition. They do not replace a rule that has more: change that one in the panel.
 
 ## Include all devices of an integration
 

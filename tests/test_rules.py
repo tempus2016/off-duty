@@ -158,7 +158,8 @@ def test_two_conditions() -> None:
     dates = {"rule": "dates", "start": "11-01", "end": "03-31"}
     either = {"rule": "plug_off", "entity": "switch.p", "join": "or", "second": dates}
     both = {**either, "join": "and"}
-    assert conditions(either) == [either, dates]
+    # Each one with only its own settings: the first is not the rule with the second in it.
+    assert conditions(either) == [{"rule": "plug_off", "entity": "switch.p"}, dates]
     assert conditions(dates) == [dates]
     plug, season, no = (True, "Its plug is off (switch.p)"), (True, "Between 11-01 and 03-31"), (False, "")
     assert combine(either, [no, no]) == no

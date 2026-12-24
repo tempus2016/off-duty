@@ -385,7 +385,9 @@ async def test_too_long_or_empty_is_refused(hass: HomeAssistant, hass_ws_client:
     assert (await _call(client, "rule/set", device_id=dev, rule={"rule": "template"}))["error"][
         "code"
     ] == "invalid_format"
-    assert (await _call(client, "device", device_id=dev, templates=[TEXT] * 3))["error"]["code"] == "invalid_format"
+    # As many as a rule can have conditions, and no more.
+    assert (await _call(client, "device", device_id=dev, templates=[TEXT] * 6))["success"]
+    assert (await _call(client, "device", device_id=dev, templates=[TEXT] * 7))["error"]["code"] == "invalid_format"
     assert od.options["devices"] == {}
 
     fits = long[:MAX_TEMPLATE_LENGTH]

@@ -22,7 +22,7 @@
       },
       "add_device": {
         "title": "Add or change a device",
-        "description": "Choose the device and when it is off on purpose. Choosing a device that is already watched replaces its rule.",
+        "description": "Choose the device and when it is off on purpose. Choosing a device that is already watched replaces its rule. A rule made here has one condition; the Off Duty panel can combine up to 6.",
         "data": {
           "device": "Device",
           "rule": "Off duty when"
@@ -116,6 +116,7 @@
       "follow_must_stay_on": "This device must stay on, so it is never off duty.",
       "follow_loop": "This device follows the one you are adding, so the two would wait for each other.",
       "follow_none": "There is no other watched device it could follow. Add that device first.",
+      "several_conditions": "The rule of this device has several conditions. Change it in the Off Duty panel: a rule made here has only one.",
       "away_gone": "This person is not in Home Assistant any more.",
       "away_untracked": "Home Assistant cannot tell where this person is: the person has no device tracker.",
       "away_nobody": "Home Assistant cannot tell where anybody is: no person has a device tracker.",
@@ -323,6 +324,7 @@
     "why_no_answer": "{host} does not answer",
     "why_template": "its template is true",
     "why_by_hand": "set by hand",
-    "why_holiday": "on holiday"
+    "why_holiday": "on holiday",
+    "why_more": "{reason} and {count} more"
   }
 }

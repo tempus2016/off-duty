@@ -72,8 +72,9 @@ Between two times of day, the device is off duty whether it is on or not: switch
 unavailable until the period ends or you choose *Wake*. If it is not back 10 minutes after the period, you
 get the *did not come back* alert.
 
-A rule can have a **second condition**, joined with *Or* (its plug is off **or** it is between 1 Nov
-and 31 Mar) or with *And* (its plug is off **and** nobody is home).
+A rule can have **more conditions**, up to six, joined with *Or* (its plug is off **or** it is between
+1 Nov and 31 Mar) or with *And* (its plug is off **and** nobody is home). Groups mix the two: its plug is
+off, **or** it is night **and** nobody is home.
 
 ## How it keeps things quiet
 
