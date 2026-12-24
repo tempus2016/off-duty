@@ -42,6 +42,7 @@
           "device": "İzlenecek cihaz",
           "person": "Kim dışarıda",
           "word": "Yalnızca şu kelimeyi içeren etkinlikler",
+          "host": "Ağdaki adres",
           "turn_on": "Kapalıysa",
           "start_time": "Başlangıç",
           "end_time": "Bitiş",
@@ -61,6 +62,7 @@
           "device": "Off Duty tarafından izlenen bir cihaz. Bu cihaz, o cihaz dinlenmedeyken dinlenmede olur ve kendi başlatma gecikmesinden sonra onunla birlikte geri gelir.",
           "person": "Herkes için boş bırakın: evde kimse yokken dinlenmede. Bu dakika sayısından kısa süren yokluk sayılmaz.",
           "word": "Takvim kuralı için. Her etkinlik için boş bırakın. Bir kelime yazarsanız yalnızca adında bu kelime geçen etkinlikler sayılır, büyük veya küçük harf fark etmez.",
+          "host": "Ağ kuralı için. Kendi ağınızdan bir adres veya ad, örneğin 192.168.1.40 veya printer.local. Off Duty dakikada bir ping ile sorar ve cihaz bu dakika sayısı boyunca yanıt vermediğinde dinlenmede sayılır. Kilitlenen bir cihaz da yanıt vermez: Off Duty panelinde prizini ek koşul olarak ekleyebilirsiniz.",
           "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
@@ -116,7 +118,9 @@
       "away_untracked": "Home Assistant bu kişinin nerede olduğunu bilemiyor: kişinin cihaz izleyicisi yok.",
       "away_nobody": "Home Assistant kimsenin nerede olduğunu bilemiyor: hiçbir kişinin cihaz izleyicisi yok.",
       "away_own_tracker": "Off Duty tarafından kaldırılacak entegrasyon bu kişinin nerede olduğunu bildiriyor; bu yüzden eve gelen kimse görülmezdi.",
-      "calendar_gone": "Bu takvim Home Assistant'ta yok."
+      "calendar_gone": "Bu takvim Home Assistant'ta yok.",
+      "host_invalid": "Kendi ağınızdan bir adres veya ad girin, örneğin 192.168.1.40 veya printer.local.",
+      "host_outside": "Bu adres kendi ağınızda değil. Off Duty yalnızca evdeki cihazlara sorar."
     }
   },
   "selector": {
@@ -131,6 +135,7 @@
         "follows": "Başka bir cihaz dinlenmedeyken",
         "away": "Biri dışarıdayken",
         "calendar": "Bir takvimin etkinlikleri sırasında",
+        "no_answer": "Ağda yanıt vermiyor",
         "switch": "Off Duty tarafından oluşturulan bir anahtar açıkken",
         "manual": "Elle (off_duty.set eylemi)",
         "must_stay_on": "Açık kalmalı: kaybolduğunda uyar"
@@ -304,6 +309,7 @@
     "why_away": "{person} dışarıda",
     "why_nobody_home": "evde kimse yok",
     "why_calendar": "{calendar} takviminde etkinlik",
+    "why_no_answer": "{host} yanıt vermiyor",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde"
   }

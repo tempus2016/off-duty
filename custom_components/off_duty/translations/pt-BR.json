@@ -42,6 +42,7 @@
           "device": "Dispositivo a seguir",
           "person": "Quem está fora",
           "word": "Somente eventos com a palavra",
+          "host": "Endereço na rede",
           "turn_on": "Se estiver desligado",
           "start_time": "De",
           "end_time": "Até",
@@ -61,6 +62,7 @@
           "device": "Um dispositivo que o Off Duty monitora. Este fica em repouso sempre que o outro estiver, e volta com ele, após o próprio atraso de inicialização.",
           "person": "Deixe vazio para todos: em repouso enquanto não há ninguém em casa. Ficar fora por menos minutos que este número não conta.",
           "word": "Para a regra de calendário. Deixe vazio para todos os eventos. Com uma palavra, só contam os eventos que a têm no nome, com ou sem maiúsculas.",
+          "host": "Para a regra de rede. Um endereço ou um nome da sua rede, por exemplo 192.168.1.40 ou printer.local. O Off Duty consulta uma vez por minuto com um ping, e o dispositivo fica em repouso quando não responde por esse número de minutos. Um dispositivo travado também não responde: no painel do Off Duty você pode adicionar a tomada dele como segunda condição.",
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
           "days": "Os dias em que o período começa.",
@@ -116,7 +118,9 @@
       "away_untracked": "O Home Assistant não consegue saber onde esta pessoa está: ela não tem nenhum rastreador de dispositivo.",
       "away_nobody": "O Home Assistant não consegue saber onde ninguém está: nenhuma pessoa tem um rastreador de dispositivo.",
       "away_own_tracker": "A integração que o Off Duty descarregaria diz onde esta pessoa está, então ninguém seria visto chegando em casa.",
-      "calendar_gone": "Este calendário não está no Home Assistant."
+      "calendar_gone": "Este calendário não está no Home Assistant.",
+      "host_invalid": "Informe um endereço ou um nome da sua rede, por exemplo 192.168.1.40 ou printer.local.",
+      "host_outside": "Este endereço não está na sua rede. O Off Duty só consulta dispositivos de casa."
     }
   },
   "selector": {
@@ -131,6 +135,7 @@
         "follows": "Quando outro dispositivo está em repouso",
         "away": "Enquanto alguém está fora",
         "calendar": "Durante os eventos de um calendário",
+        "no_answer": "Não responde na rede",
         "switch": "Quando um interruptor criado pelo Off Duty está ligado",
         "manual": "Manualmente (a ação off_duty.set)",
         "must_stay_on": "Deve ficar ligado: alertar quando sumir"
@@ -304,6 +309,7 @@
     "why_away": "{person} está fora",
     "why_nobody_home": "não há ninguém em casa",
     "why_calendar": "evento em {calendar}",
+    "why_no_answer": "{host} não responde",
     "why_by_hand": "definido manualmente",
     "why_holiday": "de férias"
   }

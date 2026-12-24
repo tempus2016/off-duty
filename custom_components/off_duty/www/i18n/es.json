@@ -453,5 +453,21 @@
   "during events of {calendar} with “{word}”": "durante los eventos de {calendar} con «{word}»",
   "{day}, all day": "{day}, todo el día",
   "{start} to {end}": "{start} a {end}",
-  "{start} to {end}, all day": "{start} a {end}, todo el día"
+  "{start} to {end}, all day": "{start} a {end}, todo el día",
+  "It does not answer on the network": "No responde en la red",
+  "Its rule does not work: no device with that name was found on the network": "Su regla no funciona: no se encontró en la red ningún dispositivo con ese nombre",
+  "Its rule does not work: that name leads to an address outside your own network": "Su regla no funciona: ese nombre lleva a una dirección fuera de tu propia red",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "Su regla no funciona: Home Assistant no tiene permiso para enviar un ping aquí",
+  "Its rule does not work: the ping could not be sent": "Su regla no funciona: no se pudo enviar el ping",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Introduce una dirección o un nombre de tu propia red, por ejemplo 192.168.1.40 o printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Esa dirección no está en tu propia red. Off Duty solo pregunta a dispositivos de casa.",
+  "{host} does not answer": "{host} no responde",
+  "when {host} does not answer for {minutes} min": "cuando {host} no responde durante {minutes} min",
+  "address": "dirección",
+  "Address or name on your network": "Dirección o nombre en tu red",
+  "Minutes without an answer": "Minutos sin respuesta",
+  "Asked once a minute with a ping. An address of your own network only.": "Se le pregunta una vez por minuto con un ping. Solo una dirección de tu propia red.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Un dispositivo que se ha colgado tampoco responde. Añade «Su enchufe está apagado» como segunda condición con Y, para que un fallo real no quede oculto.",
+  "{host} answers now": "{host} responde ahora",
+  "{host} does not answer now": "{host} no responde ahora"
 }

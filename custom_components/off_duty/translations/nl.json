@@ -42,6 +42,7 @@
           "device": "Apparaat om te volgen",
           "person": "Wie weg is",
           "word": "Alleen afspraken met het woord",
+          "host": "Adres op het netwerk",
           "turn_on": "Als het uit is",
           "start_time": "Van",
           "end_time": "Tot",
@@ -61,6 +62,7 @@
           "device": "Een apparaat dat Off Duty bewaakt. Dit apparaat is in rust zolang het andere dat is, en komt samen met dat apparaat terug, na zijn eigen opstartvertraging.",
           "person": "Laat leeg voor iedereen: in rust zolang er niemand thuis is. Korter weg dan dit aantal minuten telt niet.",
           "word": "Voor de agendaregel. Laat leeg voor elke afspraak. Met een woord tellen alleen afspraken die het in hun naam hebben, met of zonder hoofdletters.",
+          "host": "Voor de netwerkregel. Een adres of een naam van je eigen netwerk, bijvoorbeeld 192.168.1.40 of printer.local. Off Duty vraagt het één keer per minuut met een ping, en het apparaat is in rust zodra het dit aantal minuten niet heeft geantwoord. Een vastgelopen apparaat antwoordt ook niet: in het Off Duty-paneel kun je de stekker als tweede voorwaarde toevoegen.",
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
@@ -116,7 +118,9 @@
       "away_untracked": "Home Assistant kan niet zien waar deze persoon is: de persoon heeft geen apparaattracker.",
       "away_nobody": "Home Assistant kan van niemand zien waar die is: geen enkele persoon heeft een apparaattracker.",
       "away_own_tracker": "De integratie die Off Duty zou ontladen zegt waar deze persoon is. Er zou dan niemand thuis zien komen.",
-      "calendar_gone": "Deze agenda staat niet in Home Assistant."
+      "calendar_gone": "Deze agenda staat niet in Home Assistant.",
+      "host_invalid": "Vul een adres of een naam van je eigen netwerk in, bijvoorbeeld 192.168.1.40 of printer.local.",
+      "host_outside": "Dit adres ligt niet in je eigen netwerk. Off Duty vraagt alleen apparaten thuis."
     }
   },
   "selector": {
@@ -131,6 +135,7 @@
         "follows": "Als een ander apparaat in rust is",
         "away": "Zolang iemand weg is",
         "calendar": "Tijdens afspraken in een agenda",
+        "no_answer": "Het antwoordt niet op het netwerk",
         "switch": "Als een schakelaar die Off Duty maakt aan staat",
         "manual": "Handmatig (de actie off_duty.set)",
         "must_stay_on": "Moet aan blijven: melding als het ontbreekt"
@@ -304,6 +309,7 @@
     "why_away": "{person} is weg",
     "why_nobody_home": "er is niemand thuis",
     "why_calendar": "afspraak in {calendar}",
+    "why_no_answer": "{host} antwoordt niet",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie"
   }

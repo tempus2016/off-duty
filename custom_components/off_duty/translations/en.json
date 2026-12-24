@@ -42,6 +42,7 @@
           "device": "Device to follow",
           "person": "Who is away",
           "word": "Only events with the word",
+          "host": "Address on the network",
           "turn_on": "If it is off",
           "start_time": "From",
           "end_time": "To",
@@ -61,6 +62,7 @@
           "device": "A device Off Duty watches. This one is off duty whenever that one is, and wakes with it, after its own boot delay.",
           "person": "Leave empty for everybody: off duty while nobody is home. Away for less than the number of minutes does not count.",
           "word": "For the calendar rule. Leave empty for every event. With a word, only events that have it in their name count, capitals or not.",
+          "host": "For the network rule. An address or a name of your own network, for example 192.168.1.40 or printer.local. Off Duty asks it once a minute with a ping, and the device is off duty once it has not answered for the number of minutes. A device that crashed does not answer either: in the Off Duty panel you can add its plug as a second condition.",
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
@@ -116,7 +118,9 @@
       "away_untracked": "Home Assistant cannot tell where this person is: the person has no device tracker.",
       "away_nobody": "Home Assistant cannot tell where anybody is: no person has a device tracker.",
       "away_own_tracker": "The integration Off Duty would unload says where this person is, so nobody would be seen to come home.",
-      "calendar_gone": "This calendar is not in Home Assistant."
+      "calendar_gone": "This calendar is not in Home Assistant.",
+      "host_invalid": "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
+      "host_outside": "This address is not in your own network. Off Duty only asks devices at home."
     }
   },
   "selector": {
@@ -131,6 +135,7 @@
         "follows": "When another device is off duty",
         "away": "While somebody is away",
         "calendar": "During events of a calendar",
+        "no_answer": "It does not answer on the network",
         "switch": "When a switch Off Duty creates is on",
         "manual": "By hand (the off_duty.set action)",
         "must_stay_on": "Must stay on: alert when it goes missing"
@@ -304,6 +309,7 @@
     "why_away": "{person} is away",
     "why_nobody_home": "nobody is home",
     "why_calendar": "event in {calendar}",
+    "why_no_answer": "{host} does not answer",
     "why_by_hand": "set by hand",
     "why_holiday": "on holiday"
   }

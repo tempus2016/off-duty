@@ -453,5 +453,21 @@
   "during events of {calendar} with “{word}”": "während der Termine in {calendar} mit „{word}“",
   "{day}, all day": "{day}, ganztägig",
   "{start} to {end}": "{start} bis {end}",
-  "{start} to {end}, all day": "{start} bis {end}, ganztägig"
+  "{start} to {end}, all day": "{start} bis {end}, ganztägig",
+  "It does not answer on the network": "Es antwortet im Netzwerk nicht",
+  "Its rule does not work: no device with that name was found on the network": "Die Regel funktioniert nicht: Im Netzwerk wurde kein Gerät mit diesem Namen gefunden",
+  "Its rule does not work: that name leads to an address outside your own network": "Die Regel funktioniert nicht: Der Name führt zu einer Adresse außerhalb des eigenen Netzwerks",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "Die Regel funktioniert nicht: Home Assistant darf hier keinen Ping senden",
+  "Its rule does not work: the ping could not be sent": "Die Regel funktioniert nicht: Der Ping konnte nicht gesendet werden",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Gib eine Adresse oder einen Namen aus dem eigenen Netzwerk ein, zum Beispiel 192.168.1.40 oder printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Diese Adresse liegt nicht im eigenen Netzwerk. Off Duty fragt nur Geräte zu Hause.",
+  "{host} does not answer": "{host} antwortet nicht",
+  "when {host} does not answer for {minutes} min": "wenn {host} {minutes} min lang nicht antwortet",
+  "address": "Adresse",
+  "Address or name on your network": "Adresse oder Name im eigenen Netzwerk",
+  "Minutes without an answer": "Minuten ohne Antwort",
+  "Asked once a minute with a ping. An address of your own network only.": "Wird einmal pro Minute mit einem Ping gefragt. Nur eine Adresse aus dem eigenen Netzwerk.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Ein abgestürztes Gerät antwortet auch nicht. Füge „Die Steckdose ist aus“ als zweite Bedingung mit Und hinzu, damit ein echter Fehler nicht verborgen bleibt.",
+  "{host} answers now": "{host} antwortet jetzt",
+  "{host} does not answer now": "{host} antwortet jetzt nicht"
 }

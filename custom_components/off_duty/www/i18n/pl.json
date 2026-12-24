@@ -484,5 +484,21 @@
   "during events of {calendar} with “{word}”": "w trakcie wydarzeń z kalendarza {calendar} z „{word}”",
   "{day}, all day": "{day}, cały dzień",
   "{start} to {end}": "{start} do {end}",
-  "{start} to {end}, all day": "{start} do {end}, cały dzień"
+  "{start} to {end}, all day": "{start} do {end}, cały dzień",
+  "It does not answer on the network": "Nie odpowiada w sieci",
+  "Its rule does not work: no device with that name was found on the network": "Reguła nie działa: w sieci nie znaleziono urządzenia o tej nazwie",
+  "Its rule does not work: that name leads to an address outside your own network": "Reguła nie działa: ta nazwa prowadzi do adresu spoza Twojej sieci",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "Reguła nie działa: Home Assistant nie ma tu uprawnień do wysyłania pingów",
+  "Its rule does not work: the ping could not be sent": "Reguła nie działa: nie udało się wysłać pingu",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Wpisz adres lub nazwę z własnej sieci, na przykład 192.168.1.40 albo printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Ten adres nie należy do Twojej sieci. Off Duty odpytuje tylko urządzenia w domu.",
+  "{host} does not answer": "{host} nie odpowiada",
+  "when {host} does not answer for {minutes} min": "gdy {host} nie odpowiada przez {minutes} min",
+  "address": "adres",
+  "Address or name on your network": "Adres lub nazwa w Twojej sieci",
+  "Minutes without an answer": "Minuty bez odpowiedzi",
+  "Asked once a minute with a ping. An address of your own network only.": "Odpytywane raz na minutę pingiem. Tylko adres z własnej sieci.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Zawieszone urządzenie też nie odpowiada. Dodaj „Gniazdko jest wyłączone” jako drugi warunek z I, aby prawdziwa awaria nie została ukryta.",
+  "{host} answers now": "{host} teraz odpowiada",
+  "{host} does not answer now": "{host} teraz nie odpowiada"
 }

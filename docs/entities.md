@@ -19,7 +19,7 @@ Home Assistant names new entities in its own language, so an entity id can end d
 | Attribute | Meaning |
 | --- | --- |
 | `device_id` | The watched device |
-| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `follows`, `away`, `calendar`, `switch` or `manual` |
+| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `follows`, `away`, `calendar`, `no_answer`, `switch` or `manual` |
 | `reason` | Why it is off duty, for example `Its plug is off (switch.printer_plug)`. Empty while it is on duty |
 | `since` | When it last went off or back on duty |
 | `unloaded` | `true` while its integration is unloaded |

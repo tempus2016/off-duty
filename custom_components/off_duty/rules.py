@@ -11,6 +11,7 @@ from .const import (
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_FOLLOWED,
+    CONF_HOST,
     CONF_JOIN,
     CONF_MINUTES,
     CONF_ON_DUTY,
@@ -19,6 +20,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
+    DEFAULT_MINUTES,
     FOLLOW_GONE,
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
@@ -31,6 +33,7 @@ from .const import (
     RULE_FOLLOWS,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
+    RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -135,7 +138,8 @@ def to_float(state: str | None) -> float | None:
 class PowerTrack:
     """When the plug's power first went under the threshold, for the plug_power rule.
 
-    The away rule keeps the moment somebody was first seen to be away in it too.
+    The away rule keeps the moment somebody was first seen to be away in it too, and the no_answer rule
+    the moment its host first did not answer.
     """
 
     below_since: datetime | None = None
@@ -185,6 +189,22 @@ def away_long(people: list[str | None], minutes: float, track: PowerTrack, now: 
         return False
     if track.below_since is None:
         if away is None:
+            return False
+        track.below_since = now
+    return now - track.below_since >= timedelta(minutes=minutes)
+
+
+def silent_long(answers: bool | None, minutes: float, track: PowerTrack, now: datetime) -> bool:
+    """True once a host has not answered for `minutes`. Updates `track`.
+
+    `answers` is what the last ping said, or None while no ping could be sent: then the wait neither
+    starts nor ends. One answer ends it at once.
+    """
+    if answers:
+        track.below_since = None
+        return False
+    if track.below_since is None:
+        if answers is None:
             return False
         track.below_since = now
     return now - track.below_since >= timedelta(minutes=minutes)
@@ -296,6 +316,7 @@ def rule_says_off(
     person_name: str = "",
     events: list[CalendarEvent] | None = None,
     calendar_name: str = "",
+    answers: bool | None = None,
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -305,7 +326,8 @@ def rule_says_off(
     follows is off duty, and that device's name. `people` is for an away rule: the states of the persons it
     waits for, and `person_name` the name of the one person it names. `events` is for a calendar rule with
     a word: the events of its calendar around `now`. Without a word the state of the calendar says enough.
-    `calendar_name` is the name of that calendar.
+    `calendar_name` is the name of that calendar. `answers` is for a no_answer rule: what the last ping to
+    its host said, or None while that is not known.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -369,6 +391,11 @@ def rule_says_off(
         word = rule.get(CONF_WORD)
         if event_now(events or [], now, word) if word else entity_state == "on":
             return True, f"During an event of {calendar_name or rule.get('entity')}"
+        return False, ""
+    if kind == RULE_NO_ANSWER:
+        minutes = float(rule.get(CONF_MINUTES, DEFAULT_MINUTES))
+        if silent_long(answers, minutes, track, now):
+            return True, f"{rule.get(CONF_HOST)} does not answer"
         return False, ""
     if kind == RULE_SWITCH:
         if switch_on:

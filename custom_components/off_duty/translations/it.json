@@ -42,6 +42,7 @@
           "device": "Dispositivo da seguire",
           "person": "Chi è via",
           "word": "Solo eventi con la parola",
+          "host": "Indirizzo in rete",
           "turn_on": "Se è spento",
           "start_time": "Da",
           "end_time": "A",
@@ -61,6 +62,7 @@
           "device": "Un dispositivo che Off Duty sorveglia. Questo è a riposo ogni volta che lo è l’altro, e torna con lui, dopo la propria attesa di avvio.",
           "person": "Lascia vuoto per tutti: a riposo finché non c’è nessuno in casa. Un’assenza più breve di questi minuti non conta.",
           "word": "Per la regola del calendario. Lascia vuoto per tutti gli eventi. Con una parola contano solo gli eventi che la hanno nel nome, con o senza maiuscole.",
+          "host": "Per la regola di rete. Un indirizzo o un nome della tua rete, per esempio 192.168.1.40 o printer.local. Off Duty lo interroga una volta al minuto con un ping, e il dispositivo è a riposo quando non risponde da questo numero di minuti. Nemmeno un dispositivo bloccato risponde: nel pannello di Off Duty puoi aggiungere la sua presa come seconda condizione.",
           "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
@@ -116,7 +118,9 @@
       "away_untracked": "Home Assistant non può dire dov’è questa persona: non ha nessun localizzatore di dispositivo.",
       "away_nobody": "Home Assistant non può dire dov’è nessuno: nessuna persona ha un localizzatore di dispositivo.",
       "away_own_tracker": "L’integrazione che Off Duty scaricherebbe dice dov’è questa persona, quindi non si vedrebbe nessuno tornare a casa.",
-      "calendar_gone": "Questo calendario non è in Home Assistant."
+      "calendar_gone": "Questo calendario non è in Home Assistant.",
+      "host_invalid": "Inserisci un indirizzo o un nome della tua rete, per esempio 192.168.1.40 o printer.local.",
+      "host_outside": "Questo indirizzo non è nella tua rete. Off Duty interroga solo i dispositivi di casa."
     }
   },
   "selector": {
@@ -131,6 +135,7 @@
         "follows": "Quando un altro dispositivo è a riposo",
         "away": "Finché qualcuno è via",
         "calendar": "Durante gli eventi di un calendario",
+        "no_answer": "Non risponde in rete",
         "switch": "Quando un interruttore creato da Off Duty è acceso",
         "manual": "A mano (l’azione off_duty.set)",
         "must_stay_on": "Deve restare acceso: avvisa quando manca"
@@ -304,6 +309,7 @@
     "why_away": "{person} è via",
     "why_nobody_home": "non c’è nessuno in casa",
     "why_calendar": "evento in {calendar}",
+    "why_no_answer": "{host} non risponde",
     "why_by_hand": "impostato a mano",
     "why_holiday": "in vacanza"
   }

@@ -13,6 +13,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
+| [It does not answer on the network](#it-does-not-answer-on-the-network) | A printer with a fixed address, together with its plug |
 | [I decide, by hand or with an automation](#i-decide-by-hand-or-with-an-automation) | Speakers you pack away |
 | [Must stay on](must-stay-on.md) | A freezer. This one is never off duty |
 
@@ -168,6 +169,54 @@ Some calendars fetch their events from the internet only now and then, Google Ca
 ### When the calendar is gone
 
 If you delete or disable the calendar, the rule cannot work. The device then goes **back on duty** and stays there. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another calendar, or another rule. With a second condition joined by **or**, that condition still works on its own.
+
+## It does not answer on the network
+
+Off duty once the device has not answered a ping for a number of minutes. Enter its **address** on your network, such as `192.168.1.40` or `office-printer.local`, and the number of minutes. The default is 2 minutes.
+
+!!! warning "Use it together with a second proof"
+
+    A device that crashed, lost its Wi-Fi or has a loose cable does not answer either. With this rule alone, Off Duty would unload its integration and hide the fault.
+
+    So add a second condition, joined by **And**: [Its plug is off](#its-plug-is-off). The device is then off duty only when its plug is off *and* it does not answer. With its plug on and no answer, it stays on duty, and Home Assistant shows the fault as it should. See [Two conditions](#two-conditions).
+
+    Alone, the rule suits a device you switch off at the wall, where a fault and "off" look the same to you anyway.
+
+How it works:
+
+- Off Duty sends a ping to the address **once a minute**. Devices with the same address share one ping.
+- **One answer ends it at once.** The pings go on while the integration is unloaded: that is how Off Duty sees that the device is back. The integration is set up again after the device's boot delay.
+- A single lost ping changes nothing: the device has to stay silent for the whole number of minutes, from 1 minute to 24 hours. The wait carries on through a restart of Home Assistant.
+- The log and the sensor say *office-printer.local does not answer*.
+- The editor shows under the sentence at the top whether the address answers right now.
+
+Some devices sleep and do not answer a ping while they are in fact on, many phones and battery devices for example. Check in the editor that yours answers while it is on.
+
+### An address of your own network only
+
+Off Duty must not ping the internet every minute, so it only accepts:
+
+- a private address: `10.x.x.x`, `172.16.x.x` to `172.31.x.x`, `192.168.x.x`, and `100.64.x.x` to `100.127.x.x` (used by some VPNs)
+- a link-local address: `169.254.x.x`, or IPv6 `fe80:`
+- a private IPv6 address: `fc00:` to `fdff:`
+- a name without a dot, such as `printer`
+- a name that ends in `.local`, `.lan`, `.home`, `.home.arpa` or `.internal`
+
+Anything else is refused when you save. A name is also looked up before every ping. If it leads to an address outside your own network, no ping is sent.
+
+A fixed address is the most reliable. Give the device one in your router (often called a *DHCP reservation*).
+
+### Names
+
+Many devices are no longer announced on the network once they are off, so their name cannot be looked up. Off Duty remembers the address a name last had, and asks that address while the name is not found.
+
+A name that was **never** found is not counted as "no answer": it may be a typing mistake. The device stays on duty, and the overview shows *Its rule does not work: no device with that name was found on the network*. Correct the name, or enter the address.
+
+### When no ping can be sent
+
+- If Home Assistant itself has no network, or a ping cannot be sent for another reason, **the last answer stands**.
+- If Home Assistant is not allowed to send pings, the device stays **on duty**, and the overview shows *Its rule does not work* with the reason. With a second condition joined by **or**, that condition still works on its own.
+- Some installations do not allow Home Assistant to send pings: a container without the right to do so, for example. Home Assistant OS allows it. Off Duty tries the same two ways as the *Ping (ICMP)* integration of Home Assistant.
 
 ## I decide, by hand or with an automation
 

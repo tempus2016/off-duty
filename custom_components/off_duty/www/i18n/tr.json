@@ -440,5 +440,21 @@
   "during events of {calendar} with “{word}”": "{calendar} takvimindeki “{word}” içeren etkinlikler sırasında",
   "{day}, all day": "{day}, tüm gün",
   "{start} to {end}": "{start} – {end}",
-  "{start} to {end}, all day": "{start} – {end}, tüm gün"
+  "{start} to {end}, all day": "{start} – {end}, tüm gün",
+  "It does not answer on the network": "Ağda yanıt vermiyor",
+  "Its rule does not work: no device with that name was found on the network": "Kuralı çalışmıyor: ağda bu adla bir cihaz bulunamadı",
+  "Its rule does not work: that name leads to an address outside your own network": "Kuralı çalışmıyor: bu ad kendi ağınızın dışındaki bir adrese gidiyor",
+  "Its rule does not work: Home Assistant is not allowed to send a ping here": "Kuralı çalışmıyor: Home Assistant burada ping gönderemiyor",
+  "Its rule does not work: the ping could not be sent": "Kuralı çalışmıyor: ping gönderilemedi",
+  "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.": "Kendi ağınızdan bir adres veya ad girin, örneğin 192.168.1.40 veya printer.local.",
+  "That address is not in your own network. Off Duty only asks devices at home.": "Bu adres kendi ağınızda değil. Off Duty yalnızca evdeki cihazlara sorar.",
+  "{host} does not answer": "{host} yanıt vermiyor",
+  "when {host} does not answer for {minutes} min": "{host} {minutes} dk boyunca yanıt vermediğinde",
+  "address": "adres",
+  "Address or name on your network": "Ağınızdaki adres veya ad",
+  "Minutes without an answer": "Yanıtsız geçen dakika",
+  "Asked once a minute with a ping. An address of your own network only.": "Dakikada bir ping ile sorulur. Yalnızca kendi ağınızdan bir adres.",
+  "A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.": "Kilitlenen bir cihaz da yanıt vermez. Gerçek bir arıza gizlenmesin diye “Prizi kapalı” koşulunu Ve ile ek koşul olarak ekleyin.",
+  "{host} answers now": "{host} şu anda yanıt veriyor",
+  "{host} does not answer now": "{host} şu anda yanıt vermiyor"
 }
