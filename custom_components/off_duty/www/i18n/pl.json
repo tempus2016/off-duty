@@ -934,5 +934,22 @@
   },
   "Show {n}": {
     "other": "Pokaż {n}"
-  }
+  },
+  "Its integration cannot connect since {when}": "Integracja nie może się połączyć od {when}",
+  "Its integration cannot connect, {n} nights in a row from about {time}": {
+    "one": "Integracja nie może się połączyć, {n} noc z rzędu od około {time}",
+    "few": "Integracja nie może się połączyć, {n} noce z rzędu od około {time}",
+    "many": "Integracja nie może się połączyć, {n} nocy z rzędu od około {time}",
+    "other": "Integracja nie może się połączyć, {n} nocy z rzędu od około {time}"
+  },
+  "Its integration cannot connect, {n} days in a row from about {time}": {
+    "one": "Integracja nie może się połączyć, {n} dzień z rzędu od około {time}",
+    "few": "Integracja nie może się połączyć, {n} dni z rzędu od około {time}",
+    "many": "Integracja nie może się połączyć, {n} dni z rzędu od około {time}",
+    "other": "Integracja nie może się połączyć, {n} dnia z rzędu od około {time}"
+  },
+  "Found today, no history needed": "Znalezione dzisiaj, bez historii",
+  "No history needed": "Bez historii",
+  "{start} until now": "{start} do teraz",
+  "Home Assistant kept retrying it:": "Home Assistant ponawiał próby:"
 }

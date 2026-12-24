@@ -855,5 +855,20 @@
   },
   "Show {n}": {
     "other": "Mostra {n}"
-  }
+  },
+  "Its integration cannot connect since {when}": "La sua integrazione non riesce a connettersi da {when}",
+  "Its integration cannot connect, {n} nights in a row from about {time}": {
+    "one": "La sua integrazione non riesce a connettersi, {n} notte di fila dalle {time} circa",
+    "many": "La sua integrazione non riesce a connettersi, {n} notti di fila dalle {time} circa",
+    "other": "La sua integrazione non riesce a connettersi, {n} notti di fila dalle {time} circa"
+  },
+  "Its integration cannot connect, {n} days in a row from about {time}": {
+    "one": "La sua integrazione non riesce a connettersi, {n} giorno di fila dalle {time} circa",
+    "many": "La sua integrazione non riesce a connettersi, {n} giorni di fila dalle {time} circa",
+    "other": "La sua integrazione non riesce a connettersi, {n} giorni di fila dalle {time} circa"
+  },
+  "Found today, no history needed": "Trovato oggi, senza bisogno della cronologia",
+  "No history needed": "Senza bisogno della cronologia",
+  "{start} until now": "{start} fino a ora",
+  "Home Assistant kept retrying it:": "Home Assistant ha continuato a riprovare:"
 }
