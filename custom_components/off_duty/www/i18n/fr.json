@@ -1022,5 +1022,67 @@
   },
   "These are of the whole house, not only of the devices the search shows.": "Ces chiffres concernent toute la maison, pas seulement les appareils affichés par la recherche.",
   "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Tentatives de connexion : une intégration déchargée n'écrit rien, donc personne ne peut le mesurer. Le chiffre est calculé à partir du temps pendant lequel chaque intégration a été déchargée aujourd'hui et de la façon dont Home Assistant réessaie quand une intégration ne peut pas se connecter : après 5, 10, 20 secondes et ainsi de suite, puis toutes les 10 minutes. Une intégration qui reste chargée peut essayer plus ou moins souvent. Il repart de 0 à minuit.",
-  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Déchargées : combien de fois un appareil est passé au repos et son intégration a été déchargée, et combien ont été configurées à nouveau. Compté, comme dans le résumé hebdomadaire. Le journal a une ligne pour chaque déchargement, aussi après un redémarrage, ses chiffres peuvent donc être plus élevés."
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Déchargées : combien de fois un appareil est passé au repos et son intégration a été déchargée, et combien ont été configurées à nouveau. Compté, comme dans le résumé hebdomadaire. Le journal a une ligne pour chaque déchargement, aussi après un redémarrage, ses chiffres peuvent donc être plus élevés.",
+  "Boot delay…": "Délai de démarrage…",
+  "Chosen devices": "Appareils choisis",
+  "Not changed: {names}": "Non modifiés : {names}",
+  "Nothing chosen": "Rien de choisi",
+  "Nothing to change": "Rien à modifier",
+  "Select": "Sélectionner",
+  "Select all": "Tout sélectionner",
+  "Until I wake them": "Jusqu’à ce que je les réveille",
+  "Their rules wait until then": "Leurs règles attendent jusque-là",
+  "Until they are seen again": "Jusqu’à ce qu’ils soient revus",
+  "Their integrations stay loaded, because that is how Off Duty sees them": "Leurs intégrations restent chargées, car c’est ainsi qu’Off Duty les voit",
+  "{name} has no rule, so nothing was changed.": "{name} n’a pas de règle, donc rien n’a été modifié.",
+  "{name} has the rule of a label or a room and none of its own, so nothing was changed.": "{name} a la règle d’une étiquette ou d’une pièce et aucune à lui, donc rien n’a été modifié.",
+  "{name} must stay on, so it has no boot delay. Nothing was changed.": "{name} doit rester allumé, il n’a donc pas de délai de démarrage. Rien n’a été modifié.",
+  "Boot delay of {n} devices": {
+    "one": "Délai de démarrage de {n} appareil",
+    "other": "Délai de démarrage de {n} appareils"
+  },
+  "Set {n} devices off duty": {
+    "one": "Mettre {n} appareil au repos",
+    "other": "Mettre {n} appareils au repos"
+  },
+  "Stop watching {n}": {
+    "one": "Ne plus surveiller",
+    "other": "Ne plus surveiller les {n}"
+  },
+  "Stop watching {n} devices?": {
+    "one": "Ne plus surveiller {n} appareil ?",
+    "other": "Ne plus surveiller {n} appareils ?"
+  },
+  "The boot delay of {n} devices is saved": {
+    "one": "Délai de démarrage de {n} appareil enregistré",
+    "other": "Délai de démarrage de {n} appareils enregistré"
+  },
+  "Their rules are deleted. The devices and their entities stay in Home Assistant.": {
+    "one": "Sa règle est supprimée. L’appareil et ses entités restent dans Home Assistant.",
+    "other": "Leurs règles sont supprimées. Les appareils et leurs entités restent dans Home Assistant."
+  },
+  "{n} chosen": {
+    "one": "{n} choisi",
+    "other": "{n} choisis"
+  },
+  "{n} not shown": {
+    "one": "{n} non affiché",
+    "other": "{n} non affichés"
+  },
+  "{n} devices are not watched any more": {
+    "one": "{n} appareil n’est plus surveillé",
+    "other": "{n} appareils ne sont plus surveillés"
+  },
+  "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{names} suit l’un d’eux. Sa règle ne fonctionnera plus, et il restera en service jusqu’à ce que vous la modifiiez.",
+    "other": "{n} appareils suivent l’un d’eux : {names}. Leurs règles ne fonctionneront plus, et ils resteront en service jusqu’à ce que vous les modifiiez."
+  },
+  "{n} of them are off duty now: their integrations are set up again.": {
+    "one": "{n} d’entre eux est au repos en ce moment : son intégration est de nouveau configurée.",
+    "other": "{n} d’entre eux sont au repos en ce moment : leurs intégrations sont de nouveau configurées."
+  },
+  "{n} of them get the rule of their label or room and stay watched.": {
+    "one": "{n} d’entre eux reçoit la règle de son étiquette ou de sa pièce et reste surveillé.",
+    "other": "{n} d’entre eux reçoivent la règle de leur étiquette ou de leur pièce et restent surveillés."
+  }
 }

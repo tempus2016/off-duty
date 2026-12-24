@@ -1133,5 +1133,91 @@
   },
   "These are of the whole house, not only of the devices the search shows.": "Te liczby dotyczą całego domu, nie tylko urządzeń pokazanych przez wyszukiwanie.",
   "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Próby połączenia: wyładowana integracja niczego nie zapisuje, więc nikt nie może tego zmierzyć. Liczba jest wyliczona z czasu, przez który każda integracja była dziś wyładowana, i z tego, jak Home Assistant ponawia próby, gdy integracja nie może się połączyć: po 5, 10, 20 sekundach i tak dalej, potem co 10 minut. Integracja, która pozostaje załadowana, może próbować częściej lub rzadziej. O północy liczenie zaczyna się od 0.",
-  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Wyładowano: ile razy urządzenie przeszło w spoczynek, a jego integracja została wyładowana, i ile z nich skonfigurowano ponownie. Policzone, tak jak w podsumowaniu tygodnia. Dziennik ma wiersz dla każdego wyładowania, także po ponownym uruchomieniu, więc jego liczby mogą być wyższe."
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Wyładowano: ile razy urządzenie przeszło w spoczynek, a jego integracja została wyładowana, i ile z nich skonfigurowano ponownie. Policzone, tak jak w podsumowaniu tygodnia. Dziennik ma wiersz dla każdego wyładowania, także po ponownym uruchomieniu, więc jego liczby mogą być wyższe.",
+  "Boot delay…": "Opóźnienie startu…",
+  "Chosen devices": "Wybrane urządzenia",
+  "Not changed: {names}": "Bez zmian: {names}",
+  "Nothing chosen": "Nic nie wybrano",
+  "Nothing to change": "Nie ma czego zmieniać",
+  "Select": "Zaznacz",
+  "Select all": "Zaznacz wszystkie",
+  "Until I wake them": "Aż je wybudzę",
+  "Their rules wait until then": "Do tego czasu reguły czekają",
+  "Until they are seen again": "Aż znowu będą widoczne",
+  "Their integrations stay loaded, because that is how Off Duty sees them": "Integracje pozostają załadowane, bo dzięki nim Off Duty widzi urządzenia",
+  "{name} has no rule, so nothing was changed.": "{name} nie ma reguły, więc nic nie zmieniono.",
+  "{name} has the rule of a label or a room and none of its own, so nothing was changed.": "{name} ma regułę etykiety lub pomieszczenia, a nie własną, więc nic nie zmieniono.",
+  "{name} must stay on, so it has no boot delay. Nothing was changed.": "{name} musi pozostać włączone, więc nie ma opóźnienia startu. Nic nie zmieniono.",
+  "Boot delay of {n} devices": {
+    "one": "Opóźnienie startu {n} urządzenia",
+    "few": "Opóźnienie startu {n} urządzeń",
+    "many": "Opóźnienie startu {n} urządzeń",
+    "other": "Opóźnienie startu {n} urządzeń"
+  },
+  "Set {n} devices off duty": {
+    "one": "Ustaw w spoczynek: {n} urządzenie",
+    "few": "Ustaw w spoczynek: {n} urządzenia",
+    "many": "Ustaw w spoczynek: {n} urządzeń",
+    "other": "Ustaw w spoczynek: {n} urządzenia"
+  },
+  "Stop watching {n}": {
+    "one": "Przestań obserwować",
+    "few": "Przestań obserwować {n}",
+    "many": "Przestań obserwować {n}",
+    "other": "Przestań obserwować {n}"
+  },
+  "Stop watching {n} devices?": {
+    "one": "Przestać obserwować {n} urządzenie?",
+    "few": "Przestać obserwować {n} urządzenia?",
+    "many": "Przestać obserwować {n} urządzeń?",
+    "other": "Przestać obserwować {n} urządzenia?"
+  },
+  "The boot delay of {n} devices is saved": {
+    "one": "Zapisano opóźnienie startu {n} urządzenia",
+    "few": "Zapisano opóźnienie startu {n} urządzeń",
+    "many": "Zapisano opóźnienie startu {n} urządzeń",
+    "other": "Zapisano opóźnienie startu {n} urządzeń"
+  },
+  "Their rules are deleted. The devices and their entities stay in Home Assistant.": {
+    "one": "Reguła zostanie usunięta. Urządzenie i jego encje pozostaną w Home Assistant.",
+    "few": "Reguły zostaną usunięte. Urządzenia i ich encje pozostaną w Home Assistant.",
+    "many": "Reguły zostaną usunięte. Urządzenia i ich encje pozostaną w Home Assistant.",
+    "other": "Reguły zostaną usunięte. Urządzenia i ich encje pozostaną w Home Assistant."
+  },
+  "{n} chosen": {
+    "one": "Wybrano {n}",
+    "few": "Wybrano {n}",
+    "many": "Wybrano {n}",
+    "other": "Wybrano {n}"
+  },
+  "{n} not shown": {
+    "one": "{n} niewidoczne",
+    "few": "{n} niewidoczne",
+    "many": "{n} niewidocznych",
+    "other": "{n} niewidoczne"
+  },
+  "{n} devices are not watched any more": {
+    "one": "{n} urządzenie nie jest już obserwowane",
+    "few": "{n} urządzenia nie są już obserwowane",
+    "many": "{n} urządzeń nie jest już obserwowanych",
+    "other": "{n} urządzenia nie są już obserwowane"
+  },
+  "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{n} urządzenie podąża za jednym z nich: {names}. Jego reguła przestanie działać i pozostanie ono w użyciu, dopóki jej nie zmienisz.",
+    "few": "{n} urządzenia podążają za jednym z nich: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz.",
+    "many": "{n} urządzeń podąża za jednym z nich: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz.",
+    "other": "{n} urządzenia podążają za jednym z nich: {names}. Ich reguły przestaną działać i pozostaną one w użyciu, dopóki ich nie zmienisz."
+  },
+  "{n} of them are off duty now: their integrations are set up again.": {
+    "one": "{n} z nich jest teraz w spoczynku: jego integracja zostanie ponownie skonfigurowana.",
+    "few": "{n} z nich są teraz w spoczynku: ich integracje zostaną ponownie skonfigurowane.",
+    "many": "{n} z nich jest teraz w spoczynku: ich integracje zostaną ponownie skonfigurowane.",
+    "other": "{n} z nich są teraz w spoczynku: ich integracje zostaną ponownie skonfigurowane."
+  },
+  "{n} of them get the rule of their label or room and stay watched.": {
+    "one": "{n} z nich dostaje regułę swojej etykiety lub pomieszczenia i pozostaje obserwowane.",
+    "few": "{n} z nich dostają regułę swojej etykiety lub pomieszczenia i pozostają obserwowane.",
+    "many": "{n} z nich dostaje regułę swojej etykiety lub pomieszczenia i pozostaje obserwowanych.",
+    "other": "{n} z nich dostają regułę swojej etykiety lub pomieszczenia i pozostają obserwowane."
+  }
 }

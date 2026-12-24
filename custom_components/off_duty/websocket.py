@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Any, cast
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -121,6 +121,9 @@ from .const import (
     RULE_SWITCH,
     RULE_TEMPLATE,
     RULE_TIMES,
+    SEVERAL_GROUP_RULE,
+    SEVERAL_NO_BOOT_DELAY,
+    SEVERAL_NOT_WATCHED,
     SIGNAL_UPDATE,
     SWITCH_DOMAINS,
     TEMPLATE_ALL_STATES,
@@ -156,7 +159,7 @@ from .rules import (
 )
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
-from .undo import forget, kept, remember_device, remember_group
+from .undo import forget, kept, remember_device, remember_devices, remember_group
 
 
 def _month_day(value: Any) -> str:
@@ -218,6 +221,10 @@ _REFUSED = {
     UNDO_GONE: "That can no longer be undone.",
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
+    # {name} is filled in by the panel, from what is sent along.
+    SEVERAL_NOT_WATCHED: "{name} has no rule, so nothing was changed.",
+    SEVERAL_GROUP_RULE: "{name} has the rule of a label or a room and none of its own, so nothing was changed.",
+    SEVERAL_NO_BOOT_DELAY: "{name} must stay on, so it has no boot delay. Nothing was changed.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -437,6 +444,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_preview,
         ws_rule_set,
         ws_rule_remove,
+        ws_rules_boot_delay,
+        ws_rules_remove,
         ws_wait_skip,
         ws_try_now,
         ws_trial_end,
@@ -712,6 +721,88 @@ def ws_rule_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         connection.send_result(msg["id"], {"undo": key})
 
 
+_SEVERAL = vol.All([str], vol.Length(min=1))
+
+
+@callback
+def _own_rules(
+    hass: HomeAssistant,
+    manager: OffDutyManager,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    boot_delay: bool = False,
+) -> dict[str, dict[str, Any]] | None:
+    """The rule of each chosen device, as the options have it. All of them, or none.
+
+    A device without a rule of its own cannot be changed here: one that is not watched, and one that has the
+    rule of its label or room (that rule is changed for all its devices, where it is). With `boot_delay`, a
+    device that must stay on neither: Off Duty never sets its integration up, so it has none. The first one
+    that fails is named in the error, and None is returned.
+    """
+    watched, every = manager.watched, manager.rules
+    found: dict[str, dict[str, Any]] = {}
+    for device_id in msg[ATTR_DEVICE_ID]:
+        rule = watched.get(device_id)
+        refused = None
+        if rule is None:
+            refused = SEVERAL_GROUP_RULE if device_id in every else SEVERAL_NOT_WATCHED
+        elif boot_delay and rule.get(CONF_RULE) == RULE_MUST_STAY_ON:
+            refused = SEVERAL_NO_BOOT_DELAY
+        if refused:
+            device = dr.async_get(hass).async_get(device_id)
+            names = {"name": device_name(device) if device else device_id}
+            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
+            return None
+        found[device_id] = rule
+    return found
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/rules/boot_delay",
+        vol.Required(ATTR_DEVICE_ID): _SEVERAL,
+        # Without it: the default of the settings again.
+        vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY,
+    }
+)
+@callback
+def ws_rules_boot_delay(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Change the boot delay of several devices, all in one save. Answers with how many rules changed.
+
+    Only that key of each rule changes, and only of the devices that were chosen: a rule that includes the
+    other devices of its integration gets it as its own, and nothing is copied to anybody else.
+    """
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    if (rules := _own_rules(hass, manager, connection, msg, boot_delay=True)) is None:
+        return
+    if CONF_BOOT_DELAY in msg:
+        changed = {device_id: {**rule, CONF_BOOT_DELAY: msg[CONF_BOOT_DELAY]} for device_id, rule in rules.items()}
+    else:
+        changed = {
+            k: {key: value for key, value in rule.items() if key != CONF_BOOT_DELAY} for k, rule in rules.items()
+        }
+    _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **changed}})
+    connection.send_result(msg["id"], {"changed": sum(changed[device_id] != rules[device_id] for device_id in rules)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/rules/remove", vol.Required(ATTR_DEVICE_ID): _SEVERAL}
+)
+@callback
+def ws_rules_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Stop watching several devices, all in one save. The answer has the one key that puts all of them back."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    if (rules := _own_rules(hass, manager, connection, msg)) is None:
+        return
+    key = remember_devices(hass, manager, list(rules))
+    _update_options(hass, manager, {CONF_DEVICES: {k: v for k, v in manager.watched.items() if k not in rules}})
+    connection.send_result(msg["id"], {"undo": key, "removed": len(rules)})
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/wait/skip", vol.Required(ATTR_DEVICE_ID): str})
 @websocket_api.async_response
@@ -884,7 +975,8 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
 
     The rule comes back as the options had it, so it is not checked again as a new rule is: one that could
     not work before the delete shows that again. What is checked is what may have changed since: the device
-    is still there, and nothing else has taken the place of the rule.
+    is still there, and nothing else has taken the place of the rule. Rules that were deleted together come
+    back together, in one save, or not at all.
     """
     # The delete reloads Off Duty, and that may still be going on: an undo right after it waits for it.
     for entry in hass.config_entries.async_entries(DOMAIN):
@@ -899,9 +991,9 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     elif deleted.group is not None:
         if target_of(deleted.group) in map(target_of, manager.groups):
             refused = UNDO_OTHER_RULE
-    elif deleted.device_id in manager.watched:
+    elif any(device_id in manager.watched for device_id in deleted.rules):
         refused = UNDO_OTHER_RULE
-    elif dr.async_get(hass).async_get(cast(str, deleted.device_id)) is None:
+    elif any(dr.async_get(hass).async_get(device_id) is None for device_id in deleted.rules):
         refused = UNDO_DEVICE_GONE
     if deleted is None or refused:
         connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
@@ -918,7 +1010,7 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         groups.insert(deleted.index, deleted.group)
         _update_options(hass, manager, {CONF_GROUPS: groups})
     else:
-        _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, cast(str, deleted.device_id): deleted.rule}})
+        _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **deleted.rules}})
     forget(hass, msg["undo"])
     connection.send_result(msg["id"])
 

@@ -968,5 +968,55 @@
   },
   "These are of the whole house, not only of the devices the search shows.": "这些数字是全屋的，不只是搜索显示的设备。",
   "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "连接尝试：已卸载的集成不会写入任何内容，所以没有人能测量这个数字。它是根据每个集成今天被卸载的时间，以及 Home Assistant 在集成无法连接时的重试方式计算出来的：5 秒、10 秒、20 秒后，依此类推，之后每 10 分钟一次。保持加载的集成尝试的次数可能更多或更少。午夜从 0 重新开始。",
-  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "卸载：设备进入休息且其集成被卸载的次数，以及其中重新设置的次数。这是实际计数，与每周摘要相同。日志为每次卸载都有一行，重启后也是如此，所以日志中的数字可能更高。"
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "卸载：设备进入休息且其集成被卸载的次数，以及其中重新设置的次数。这是实际计数，与每周摘要相同。日志为每次卸载都有一行，重启后也是如此，所以日志中的数字可能更高。",
+  "Boot delay…": "启动延迟…",
+  "Chosen devices": "已选设备",
+  "Not changed: {names}": "未更改：{names}",
+  "Nothing chosen": "未选择任何设备",
+  "Nothing to change": "没有可更改的内容",
+  "Select": "选择",
+  "Select all": "全选",
+  "Until I wake them": "直到我唤醒它们",
+  "Their rules wait until then": "在此之前它们的规则会等待",
+  "Until they are seen again": "直到再次出现",
+  "Their integrations stay loaded, because that is how Off Duty sees them": "它们的集成保持加载，因为 Off Duty 靠它们发现设备",
+  "{name} has no rule, so nothing was changed.": "{name} 没有规则，因此未作任何更改。",
+  "{name} has the rule of a label or a room and none of its own, so nothing was changed.": "{name} 使用的是标签或房间的规则，没有自己的规则，因此未作任何更改。",
+  "{name} must stay on, so it has no boot delay. Nothing was changed.": "{name} 必须保持开启，因此没有启动延迟。未作任何更改。",
+  "Boot delay of {n} devices": {
+    "other": "{n} 个设备的启动延迟"
+  },
+  "Set {n} devices off duty": {
+    "other": "将 {n} 个设备设为休息"
+  },
+  "Stop watching {n}": {
+    "other": "停止监视 {n} 个"
+  },
+  "Stop watching {n} devices?": {
+    "other": "停止监视 {n} 个设备？"
+  },
+  "The boot delay of {n} devices is saved": {
+    "other": "已保存 {n} 个设备的启动延迟"
+  },
+  "Their rules are deleted. The devices and their entities stay in Home Assistant.": {
+    "other": "它们的规则将被删除。设备及其实体会保留在 Home Assistant 中。"
+  },
+  "{n} chosen": {
+    "other": "已选 {n} 个"
+  },
+  "{n} not shown": {
+    "other": "{n} 个未显示"
+  },
+  "{n} devices are not watched any more": {
+    "other": "{n} 个设备不再受监视"
+  },
+  "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "other": "有 {n} 台设备在跟随其中之一：{names}。它们的规则将失效，并在您更改之前一直保持工作。"
+  },
+  "{n} of them are off duty now: their integrations are set up again.": {
+    "other": "其中 {n} 个正在休息：它们的集成会重新设置。"
+  },
+  "{n} of them get the rule of their label or room and stay watched.": {
+    "other": "其中 {n} 个会获得其标签或房间的规则并继续受监视。"
+  }
 }

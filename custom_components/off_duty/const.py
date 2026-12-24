@@ -206,6 +206,11 @@ UNDO_GONE: Final = "undo_gone"
 UNDO_OTHER_RULE: Final = "undo_other_rule"
 UNDO_DEVICE_GONE: Final = "undo_device_gone"
 
+# Why several rules at once are not changed: one of the chosen devices cannot have the change.
+SEVERAL_NOT_WATCHED: Final = "several_not_watched"
+SEVERAL_GROUP_RULE: Final = "several_group_rule"
+SEVERAL_NO_BOOT_DELAY: Final = "several_no_boot_delay"
+
 # Why a follows rule cannot work. Refused when a rule is saved; one that breaks later leaves its device on duty.
 FOLLOW_SELF: Final = "follow_self"
 FOLLOW_GONE: Final = "follow_gone"

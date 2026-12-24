@@ -1022,5 +1022,67 @@
   },
   "These are of the whole house, not only of the devices the search shows.": "Deze cijfers gelden voor het hele huis, niet alleen voor de apparaten die de zoekopdracht toont.",
   "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Verbindingspogingen: een ontladen integratie schrijft niets, dus niemand kan dit meten. Het getal is berekend uit de tijd dat elke integratie vandaag ontladen was en uit hoe Home Assistant het opnieuw probeert als een integratie geen verbinding krijgt: na 5, 10, 20 seconden enzovoort, daarna elke 10 minuten. Een integratie die geladen blijft, kan het vaker of minder vaak proberen. Om middernacht begint het weer bij 0.",
-  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Ontladen: hoe vaak een apparaat in rust ging en zijn integratie werd ontladen, en hoeveel daarvan weer zijn ingesteld. Geteld, zoals in het weekoverzicht. Het logboek heeft een regel voor elke ontlading, ook na een herstart, dus de getallen daar kunnen hoger zijn."
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Ontladen: hoe vaak een apparaat in rust ging en zijn integratie werd ontladen, en hoeveel daarvan weer zijn ingesteld. Geteld, zoals in het weekoverzicht. Het logboek heeft een regel voor elke ontlading, ook na een herstart, dus de getallen daar kunnen hoger zijn.",
+  "Boot delay…": "Opstartvertraging…",
+  "Chosen devices": "Gekozen apparaten",
+  "Not changed: {names}": "Niet gewijzigd: {names}",
+  "Nothing chosen": "Niets gekozen",
+  "Nothing to change": "Niets te wijzigen",
+  "Select": "Selecteren",
+  "Select all": "Alles selecteren",
+  "Until I wake them": "Tot ik ze wek",
+  "Their rules wait until then": "De regels wachten tot dan",
+  "Until they are seen again": "Tot ze weer worden gezien",
+  "Their integrations stay loaded, because that is how Off Duty sees them": "De integraties blijven geladen, want zo ziet Off Duty de apparaten",
+  "{name} has no rule, so nothing was changed.": "{name} heeft geen regel. Er is dus niets gewijzigd.",
+  "{name} has the rule of a label or a room and none of its own, so nothing was changed.": "{name} heeft de regel van een label of kamer en geen eigen regel. Er is dus niets gewijzigd.",
+  "{name} must stay on, so it has no boot delay. Nothing was changed.": "{name} moet aan blijven en heeft dus geen opstartvertraging. Er is niets gewijzigd.",
+  "Boot delay of {n} devices": {
+    "one": "Opstartvertraging van {n} apparaat",
+    "other": "Opstartvertraging van {n} apparaten"
+  },
+  "Set {n} devices off duty": {
+    "one": "{n} apparaat in rust zetten",
+    "other": "{n} apparaten in rust zetten"
+  },
+  "Stop watching {n}": {
+    "one": "Niet meer bewaken",
+    "other": "{n} niet meer bewaken"
+  },
+  "Stop watching {n} devices?": {
+    "one": "{n} apparaat niet meer bewaken?",
+    "other": "{n} apparaten niet meer bewaken?"
+  },
+  "The boot delay of {n} devices is saved": {
+    "one": "Opstartvertraging van {n} apparaat opgeslagen",
+    "other": "Opstartvertraging van {n} apparaten opgeslagen"
+  },
+  "Their rules are deleted. The devices and their entities stay in Home Assistant.": {
+    "one": "De regel wordt verwijderd. Het apparaat en de entiteiten blijven in Home Assistant.",
+    "other": "De regels worden verwijderd. De apparaten en hun entiteiten blijven in Home Assistant."
+  },
+  "{n} chosen": {
+    "one": "{n} gekozen",
+    "other": "{n} gekozen"
+  },
+  "{n} not shown": {
+    "one": "{n} niet getoond",
+    "other": "{n} niet getoond"
+  },
+  "{n} devices are not watched any more": {
+    "one": "{n} apparaat wordt niet meer bewaakt",
+    "other": "{n} apparaten worden niet meer bewaakt"
+  },
+  "{n} devices follow one of them: {names}. Their rules stop working, and they stay on duty until you change them.": {
+    "one": "{names} volgt een van deze apparaten. De regel werkt dan niet meer, en het blijft in dienst tot je die wijzigt.",
+    "other": "{n} apparaten volgen een van deze apparaten: {names}. Hun regels werken dan niet meer, en ze blijven in dienst tot je die wijzigt."
+  },
+  "{n} of them are off duty now: their integrations are set up again.": {
+    "one": "{n} daarvan is nu in rust: de integratie wordt weer ingesteld.",
+    "other": "{n} daarvan zijn nu in rust: hun integraties worden weer ingesteld."
+  },
+  "{n} of them get the rule of their label or room and stay watched.": {
+    "one": "{n} daarvan krijgt de regel van zijn label of kamer en blijft bewaakt.",
+    "other": "{n} daarvan krijgen de regel van hun label of kamer en blijven bewaakt."
+  }
 }
