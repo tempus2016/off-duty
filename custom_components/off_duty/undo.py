@@ -1,0 +1,112 @@
+"""Undo: a rule that was deleted can be put back for a short time, with what Off Duty knew about its devices.
+
+Deleting a rule changes the options, and that reloads Off Duty. The new manager has no state for a device
+without a rule, and writes the store without it: `since`, the waits, the tries, when the rule was last used,
+what was set by hand, a trial, work on a must-stay-on device are all gone a moment after the delete.
+
+So the delete keeps a copy here: the rule as the options had it (every key, also ones this version does not
+know), and for each device that had it what `DeviceState.saved` returned, its override and its switch. The copy
+lives in `hass.data`: not in the manager, which is gone with the reload, and not in the store, so a restart
+of Home Assistant forgets it. After `KEEP` it is dropped.
+
+Putting it back (`off_duty/undo` in websocket.py) hands the states to the manager that is about to stop
+(`OffDutyManager.bring_back`), which writes them to the store with its own. Then the options get the rule
+again, Off Duty reloads, and the next manager carries on from the store as after any reload.
+
+Not brought back, because Off Duty never kept it per rule: the log is as it happened (it shows the
+integration being set up and unloaded again), and an alert that was open is raised again without a new
+notification.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
+from uuid import uuid4
+
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
+
+from .const import CONF_RULE, DOMAIN, RULE_SWITCH
+from .groups import target
+
+if TYPE_CHECKING:
+    from .manager import OffDutyManager
+
+# How long a deleted rule is kept. The panel offers the undo for 10 seconds; the rest is for a slow
+# connection, and for somebody who reaches the button with the keyboard just in time.
+KEEP = timedelta(seconds=30)
+
+
+@dataclass
+class Deleted:
+    """A rule that was deleted, and what Off Duty knew about its devices at that moment."""
+
+    until: datetime
+    # The rule of one device, as the options had it.
+    device_id: str | None = None
+    rule: dict[str, Any] = field(default_factory=dict)
+    # Or the rule of a label or a room, as the options had it, and its place in the list: the first one wins.
+    group: dict[str, Any] | None = None
+    index: int = 0
+    # For each device that had the rule: what its state would have written to the store.
+    states: dict[str, dict[str, Any]] = field(default_factory=dict)
+    overrides: dict[str, dict[str, Any]] = field(default_factory=dict)
+    switches: dict[str, bool] = field(default_factory=dict)
+
+
+@callback
+def _kept(hass: HomeAssistant) -> dict[str, Deleted]:
+    """What can still be put back, by the key the panel got. What is too old is dropped here."""
+    kept: dict[str, Deleted] = hass.data.setdefault(DOMAIN, {}).setdefault("undo", {})
+    now = dt_util.utcnow()
+    for key in [key for key, deleted in kept.items() if deleted.until <= now]:
+        del kept[key]
+    return kept
+
+
+def _remember(hass: HomeAssistant, manager: OffDutyManager, deleted: Deleted, device_ids: list[str]) -> str:
+    for device_id in device_ids:
+        state = manager.devices[device_id]
+        deleted.states[device_id] = state.saved()
+        if device_id in manager.overrides:
+            deleted.overrides[device_id] = dict(manager.overrides[device_id])
+        if state.rule.get(CONF_RULE) == RULE_SWITCH:
+            deleted.switches[device_id] = state.switch_on
+    key = uuid4().hex
+    _kept(hass)[key] = deleted
+    return key
+
+
+@callback
+def remember_device(hass: HomeAssistant, manager: OffDutyManager, device_id: str) -> str | None:
+    """Keep the rule of a device that is about to be deleted. Returns the key to put it back with."""
+    rule = manager.watched.get(device_id)
+    if rule is None:
+        return None
+    deleted = Deleted(dt_util.utcnow() + KEEP, device_id=device_id, rule=rule)
+    return _remember(hass, manager, deleted, [device_id] if device_id in manager.devices else [])
+
+
+@callback
+def remember_group(hass: HomeAssistant, manager: OffDutyManager, wanted: tuple[str, str]) -> str | None:
+    """Keep the rule of a label or a room that is about to be deleted. Returns the key to put it back with."""
+    groups = manager.groups
+    index = next((at for at, group in enumerate(groups) if target(group) == wanted), None)
+    if index is None:
+        return None
+    deleted = Deleted(dt_util.utcnow() + KEEP, group=groups[index], index=index)
+    mine = [k for k, s in manager.devices.items() if s.source and (s.source.kind, s.source.id) == wanted]
+    return _remember(hass, manager, deleted, mine)
+
+
+@callback
+def kept(hass: HomeAssistant, key: str) -> Deleted | None:
+    """The deleted rule this key is for, while it can still be put back."""
+    return _kept(hass).get(key)
+
+
+@callback
+def forget(hass: HomeAssistant, key: str) -> None:
+    _kept(hass).pop(key, None)

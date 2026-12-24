@@ -622,6 +622,8 @@ class OffDutyManager:
         self.unseen_since: dict[str, datetime] = {}
         # And since when each of them is gone: no state, and not in the entity registry.
         self.gone_since: dict[str, datetime] = {}
+        # Of a rule that was deleted and is put back: what the next manager has to find in the store. See undo.py.
+        self._returning: dict[str, dict[str, dict[str, Any]]] = {"states": {}, "overrides": {}, "switches": {}}
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
         )
@@ -3082,10 +3084,21 @@ class OffDutyManager:
         await self._store.async_save(self._data())
 
     @callback
+    def bring_back(
+        self, states: dict[str, dict[str, Any]], overrides: dict[str, dict[str, Any]], switches: dict[str, bool]
+    ) -> None:
+        """Hand over what Off Duty knew about the devices of a deleted rule, just before the rule is put back.
+
+        This manager does not watch them, or watches them by another rule. It only writes these to the store
+        when it stops, and the manager of the reload that follows carries on from there.
+        """
+        self._returning = {"states": states, "overrides": overrides, "switches": switches}
+
+    @callback
     def _data(self) -> dict[str, Any]:
         return {
             "log": self.log,
-            "overrides": self.overrides,
+            "overrides": {**self.overrides, **self._returning["overrides"]},
             "holiday_devices": self.holiday_devices,
             "pause": {"until": _iso(self.paused_until), "since": _iso(self.paused_since)} if self.paused else None,
             "suggestions": self.scanner.saved(),
@@ -3097,8 +3110,11 @@ class OffDutyManager:
             "inputs": {entity_id: _iso(at) for entity_id, at in self.unseen_since.items()},
             "gone": {entity_id: _iso(at) for entity_id, at in self.gone_since.items()},
             "causes": {key: group.saved() for key, group in self.causes.items()},
-            "states": {k: s.saved() for k, s in self.devices.items()},
-            "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
+            "states": {**{k: s.saved() for k, s in self.devices.items()}, **self._returning["states"]},
+            "switches": {
+                **{k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
+                **self._returning["switches"],
+            },
         }
 
 

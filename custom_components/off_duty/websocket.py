@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Any
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -132,6 +132,9 @@ from .const import (
     TEMPLATE_SLOW,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    UNDO_DEVICE_GONE,
+    UNDO_GONE,
+    UNDO_OTHER_RULE,
     WEEKDAYS,
 )
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
@@ -142,6 +145,7 @@ from .manager import OffDutyManager, wake_end
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
 from .templates import Answer, async_check, preview, refused_template
+from .undo import forget, kept, remember_device, remember_group
 
 
 def _month_day(value: Any) -> str:
@@ -200,6 +204,9 @@ _REFUSED = {
     TEMPLATE_SLOW: "Your template takes too long to work out.",
     AUTOMATION_GONE: "{entity} is not in Home Assistant, so Off Duty cannot switch it off.",
     AUTOMATION_DISABLED: "{entity} is disabled in Home Assistant, so there is nothing to switch off.",
+    UNDO_GONE: "That can no longer be undone.",
+    UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
+    UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -428,6 +435,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_groups,
         ws_group_set,
         ws_group_remove,
+        ws_undo,
         ws_settings,
         ws_notify_test,
         ws_summary_send,
@@ -668,11 +676,12 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/rule/remove", vol.Required(ATTR_DEVICE_ID): str})
 @callback
 def ws_rule_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Stop watching a device."""
+    """Stop watching a device. The answer has the key to undo it with, for a short time."""
     if manager := _require_manager(hass, connection, msg):
+        key = remember_device(hass, manager, msg[ATTR_DEVICE_ID])
         devices = {k: v for k, v in manager.watched.items() if k != msg[ATTR_DEVICE_ID]}
         _update_options(hass, manager, {CONF_DEVICES: devices})
-        connection.send_result(msg["id"])
+        connection.send_result(msg["id"], {"undo": key})
 
 
 @websocket_api.require_admin
@@ -829,13 +838,61 @@ async def ws_group_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
 def ws_group_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Delete the rule of a label or a room. Its devices are not watched any more, unless another rule is for them."""
     if manager := _require_manager(hass, connection, msg):
+        undo = remember_group(hass, manager, target_of(msg))
         groups = [group for group in manager.groups if target_of(group) != target_of(msg)]
         # Without one left, the options are as they were before the first one.
         options = {key: value for key, value in manager.entry.options.items() if key != CONF_GROUPS}
         hass.config_entries.async_update_entry(
             manager.entry, options=options | ({CONF_GROUPS: groups} if groups else {})
         )
-        connection.send_result(msg["id"])
+        connection.send_result(msg["id"], {"undo": undo})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/undo", vol.Required("undo"): str})
+@websocket_api.async_response
+async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Put back a rule that was deleted a moment ago, with what Off Duty knew about its devices. See undo.py.
+
+    The rule comes back as the options had it, so it is not checked again as a new rule is: one that could
+    not work before the delete shows that again. What is checked is what may have changed since: the device
+    is still there, and nothing else has taken the place of the rule.
+    """
+    # The delete reloads Off Duty, and that may still be going on: an undo right after it waits for it.
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        async with entry.setup_lock:
+            pass
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    deleted = kept(hass, msg["undo"])
+    refused = None
+    if deleted is None:
+        refused = UNDO_GONE
+    elif deleted.group is not None:
+        if target_of(deleted.group) in map(target_of, manager.groups):
+            refused = UNDO_OTHER_RULE
+    elif deleted.device_id in manager.watched:
+        refused = UNDO_OTHER_RULE
+    elif dr.async_get(hass).async_get(cast(str, deleted.device_id)) is None:
+        refused = UNDO_DEVICE_GONE
+    if deleted is None or refused:
+        connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
+        return
+    # A device of a label or a room that got a rule of its own meanwhile keeps that, and what is known about it.
+    back = [k for k in deleted.states if deleted.group is None or k not in manager.watched]
+    manager.bring_back(
+        {k: deleted.states[k] for k in back},
+        {k: v for k, v in deleted.overrides.items() if k in back},
+        {k: v for k, v in deleted.switches.items() if k in back},
+    )
+    if deleted.group is not None:
+        groups = manager.groups
+        groups.insert(deleted.index, deleted.group)
+        _update_options(hass, manager, {CONF_GROUPS: groups})
+    else:
+        _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, cast(str, deleted.device_id): deleted.rule}})
+    forget(hass, msg["undo"])
+    connection.send_result(msg["id"])
 
 
 @websocket_api.require_admin

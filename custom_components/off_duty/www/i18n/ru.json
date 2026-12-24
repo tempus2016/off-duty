@@ -1054,5 +1054,15 @@
   "Day of the week": "День недели",
   "Time of day": "Время",
   "Send now": "Отправить сейчас",
-  "Sent.": "Отправлено."
+  "Sent.": "Отправлено.",
+  "Undo": "Отменить",
+  "Put back as it was": "Восстановлено как было",
+  "{name} is not watched any more": "{name} больше не отслеживается",
+  "The rule of {name} is deleted": "Правило для {name} удалено",
+  "The rule is deleted": "Правило удалено",
+  "The rule of the label {name} is deleted": "Правило метки {name} удалено",
+  "The rule of the room {name} is deleted": "Правило комнаты {name} удалено",
+  "That can no longer be undone.": "Это уже нельзя отменить.",
+  "There is another rule in its place now, so nothing was changed.": "На его месте теперь другое правило, поэтому ничего не изменено.",
+  "That device is not in Home Assistant any more, so nothing was changed.": "Этого устройства больше нет в Home Assistant, поэтому ничего не изменено."
 }

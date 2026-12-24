@@ -951,5 +951,15 @@
   "Day of the week": "Dag van de week",
   "Time of day": "Tijdstip",
   "Send now": "Nu versturen",
-  "Sent.": "Verstuurd."
+  "Sent.": "Verstuurd.",
+  "Undo": "Ongedaan maken",
+  "Put back as it was": "Teruggezet zoals het was",
+  "{name} is not watched any more": "{name} wordt niet meer bewaakt",
+  "The rule of {name} is deleted": "De regel van {name} is verwijderd",
+  "The rule is deleted": "De regel is verwijderd",
+  "The rule of the label {name} is deleted": "De regel van het label {name} is verwijderd",
+  "The rule of the room {name} is deleted": "De regel van de kamer {name} is verwijderd",
+  "That can no longer be undone.": "Dat kan niet meer ongedaan worden gemaakt.",
+  "There is another rule in its place now, so nothing was changed.": "Er staat nu een andere regel op die plek. Er is dus niets gewijzigd.",
+  "That device is not in Home Assistant any more, so nothing was changed.": "Dat apparaat staat niet meer in Home Assistant. Er is dus niets gewijzigd."
 }

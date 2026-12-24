@@ -55,6 +55,27 @@ The sentence at the top says what the rule does, and what it would do right now.
 
 The editor of a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) is the same, without *Must stay on* and the choices that are for one device. On top it lists the devices that get the rule and the ones that are left out. **Delete rule** stops watching all of them.
 
+### Undo after deleting a rule
+
+After **Stop watching**, **Delete rule** or **Remove**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
+
+**Undo** puts back:
+
+- the rule exactly as it was, with every setting in it, and for a label or a room in its old place in the order;
+- what Off Duty knew about each device that had the rule: since when it is off duty and why, how long its conditions have held, the tries to start its integration, a wake that is going on, what was set by hand or for a holiday, a trial and what it has seen, the measured start times, when the rule was last used, and for a must-stay-on device its uptime figures, an open alert and work that is going on.
+
+So a device that was off duty is off duty again a moment later, with the same *since*.
+
+What you should know:
+
+- Deleting a rule sets an unloaded integration up again **at once**, without the boot delay, and undo unloads it again. The log shows both, as they happened.
+- An alert that was open is shown again, without a second notification.
+- The Off Duty entities of the device are removed with the rule and made again by the undo, with the same entity IDs.
+- Undo is refused, and nothing changes, when the device or the label or room got **another rule** in the meantime, or when the device was removed from Home Assistant. The bar says so.
+- Delete two rules within those seconds and each gets its own bar, up to three.
+- Off Duty keeps the deleted rule in memory for 30 seconds, and not through a restart of Home Assistant. After that, make the rule again.
+- A rule removed in Home Assistant's own settings (*Settings > Devices & services > Off Duty > Configure*) has no undo.
+
 ## Log
 
 ![The Log tab](images/log.png)

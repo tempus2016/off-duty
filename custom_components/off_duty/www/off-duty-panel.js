@@ -50,6 +50,13 @@ const mistake = (message, field) => Object.assign(new Error(message), { field })
 
 const byName = (a, b) => a.name.localeCompare(b.name);
 
+// How long the bar that offers to undo a delete stays. The server keeps the deleted rule a little longer (undo.py).
+const UNDO_MS = 10000;
+// While the pointer or the keyboard focus is on the bar it stays, but not longer than the server keeps the rule.
+const UNDO_HELD_MS = 25000;
+// More deletes than this in those seconds: the oldest bar goes, so that the bars do not cover the page.
+const UNDO_BARS = 3;
+
 // Suggestions shown before "Show all".
 const FEW = 5;
 // How sure a suggestion is, surest first. The panel works it out from the matcher's numbers (_sure).
@@ -394,6 +401,9 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant's own notifications"),
   N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
   N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
+  N("That can no longer be undone."),
+  N("There is another rule in its place now, so nothing was changed."),
+  N("That device is not in Home Assistant any more, so nothing was changed."),
   N("A device cannot follow itself."),
   N("That device is not watched by Off Duty, so there is nothing to follow."),
   N("That device must stay on, so it is never off duty."),
@@ -449,6 +459,11 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
 .scroll { flex: 1; overflow: auto; overscroll-behavior: contain; }
 .page { max-width: 980px; margin: 0 auto; padding: 16px 16px calc(32px + var(--safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+/* Undo: after a rule is deleted. Over the page, at the bottom, in the colours of Home Assistant's own toast: the page's, swapped. */
+.app { position: relative; }
+.undos { position: absolute; z-index: 2; inset-inline: 0; bottom: calc(16px + var(--safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 8px; padding-inline: 16px; pointer-events: none; }
+.undo { display: flex; align-items: center; gap: 16px; width: min(420px, 100%); min-height: 48px; padding-block: 6px; padding-inline: 16px 8px; border-radius: 8px; background: var(--primary-text-color); color: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); pointer-events: auto; }
+.undo span { flex: 1; min-width: 0; padding-block: 4px; overflow-wrap: anywhere; } .undo .btn { flex: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; } .undo .btn:focus-visible { outline-color: currentColor; }
 .card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 16px 12px; }
 .head h2 { margin: 0; font-size: 16px; font-weight: 500; }
@@ -674,6 +689,7 @@ class OffDutyPanel extends HTMLElement {
     this._folds = {}; // sections somebody opened or closed
     this._shown = new Set(); // causes whose devices somebody asked to see
     this._problems = false; // the log shows only what went wrong
+    this._undos = []; // deletes that can still be undone, each with its bar
   }
 
   set hass(hass) {
@@ -739,7 +755,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._unsub) return;
     if (!this._ready) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="app"><header></header><main class="scroll"><div class="page" id="panel" role="tabpanel"></div></main></div><dialog aria-labelledby="title"></dialog>`;
+        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="page" id="panel" role="tabpanel"></div></main></div><dialog aria-labelledby="title"></dialog>`;
       this._main = this.shadowRoot.querySelector("#panel");
       this._dialog = this.shadowRoot.querySelector("dialog");
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
@@ -2010,12 +2026,77 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _tick() {
+    this._oldUndos();
     this._say();
     this._freshTemplates();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
     for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
     for (const el of this._main.querySelectorAll("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
     for (const el of this._main.querySelectorAll("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
+  }
+
+  /* ---------------------------------------------------------------- undo */
+
+  /**
+   * After a rule is deleted: a bar that offers to undo it. `key` is what the server gave for it: it keeps the
+   * rule, and what it knew about its devices, a little longer than the bar stays.
+   *
+   * The bar is outside the page, so the update that follows the delete does not draw over it. It sits in a
+   * live region (a screen reader says it without the focus moving there), and right after the tabs for the
+   * keyboard. A second delete gets a bar of its own under the first: each can be undone by itself.
+   */
+  _offerUndo(key, text) {
+    // An Off Duty from before the undo, until Home Assistant has restarted, gives no key.
+    if (!key) return;
+    const el = document.createElement("div");
+    el.className = "undo";
+    el.innerHTML = `<span>${esc(text)}</span><button class="btn" type="button" data-do="undo" data-id="${esc(key)}">${t("Undo")}</button>`;
+    this.shadowRoot.querySelector(".undos").append(el);
+    this._undos.push({ key, el, at: Date.now(), until: Date.now() + UNDO_MS });
+    for (const old of this._undos.slice(0, -UNDO_BARS)) this._dropUndo(old);
+  }
+
+  _dropUndo(undo) {
+    // The focus does not fall off the page with the bar.
+    if (undo.el.contains(this.shadowRoot.activeElement)) this.shadowRoot.querySelector(`#tab-${this._tab}`)?.focus();
+    undo.el.remove();
+    this._undos = this._undos.filter((other) => other !== undo);
+  }
+
+  /** Every second: the bars whose time is up go. One that somebody points at, or has the focus on, waits. */
+  _oldUndos() {
+    const now = Date.now();
+    for (const undo of [...this._undos]) {
+      const held = undo.key && now < undo.at + UNDO_HELD_MS && ((matchMedia("(hover: hover)").matches && undo.el.matches(":hover")) || undo.el.contains(this.shadowRoot.activeElement));
+      if (now >= undo.until && !held) this._dropUndo(undo);
+    }
+  }
+
+  async _undo(key) {
+    const undo = this._undos.find((other) => other.key === key);
+    if (!undo) return;
+    const button = undo.el.querySelector("button");
+    const focused = this.shadowRoot.activeElement === button;
+    button.disabled = true;
+    const say = (text, ms) => {
+      undo.el.querySelector("span").textContent = text;
+      undo.until = Date.now() + ms;
+    };
+    try {
+      await this._hass.callWS({ type: "off_duty/undo", undo: key });
+      say(t("Put back as it was"), 3000);
+    } catch (err) {
+      // Said in the bar, where somebody is looking. Refused: that is final. No connection: the button stays, for another try.
+      say(t(problem(err)), 6000);
+      if (!err?.code) {
+        undo.until = Math.max(undo.until, undo.at + UNDO_MS);
+        button.disabled = false;
+        return;
+      }
+    }
+    undo.key = null;
+    if (focused) this.shadowRoot.querySelector(`#tab-${this._tab}`)?.focus();
+    button.remove();
   }
 
   /* ---------------------------------------------------------------- dialogs */
@@ -3485,8 +3566,14 @@ class OffDutyPanel extends HTMLElement {
       case "group-ask-remove":
         this._confirmGroupRemove(id);
         return;
-      case "group-remove":
-        await this._run(el, () => send("group/remove", { [id.split(":")[0]]: id.slice(id.indexOf(":") + 1) }));
+      case "group-remove": {
+        const group = this._data.groups.find((g) => `${g.kind}:${g.id}` === id);
+        const text = !group || group.name === null ? t("The rule is deleted") : group.kind === "label" ? t("The rule of the label {name} is deleted", group) : t("The rule of the room {name} is deleted", group);
+        await this._run(el, async () => this._offerUndo((await send("group/remove", { [id.split(":")[0]]: id.slice(id.indexOf(":") + 1) }))?.undo, text));
+        return;
+      }
+      case "undo":
+        await this._undo(id);
         return;
       case "group-save":
         await this._run(el, async () => {
@@ -3646,9 +3733,13 @@ class OffDutyPanel extends HTMLElement {
       case "ask-remove":
         this._confirmRemove(id, el.dataset.name);
         return;
-      case "remove":
-        await this._run(el, () => send("rule/remove", { device_id: id }));
+      case "remove": {
+        const name = this._name(id, device?.name ?? "");
+        // With a label or a room that has a rule, it stays watched: by that rule.
+        const text = this._groupOf(id) ? t("The rule of {name} is deleted", { name }) : t("{name} is not watched any more", { name });
+        await this._run(el, async () => this._offerUndo((await send("rule/remove", { device_id: id }))?.undo, text));
         return;
+      }
     }
   }
 

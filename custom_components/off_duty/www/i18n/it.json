@@ -951,5 +951,15 @@
   "Day of the week": "Giorno della settimana",
   "Time of day": "Ora del giorno",
   "Send now": "Invia ora",
-  "Sent.": "Inviato."
+  "Sent.": "Inviato.",
+  "Undo": "Annulla",
+  "Put back as it was": "Ripristinato com'era",
+  "{name} is not watched any more": "{name} non è più sorvegliato",
+  "The rule of {name} is deleted": "La regola di {name} è stata eliminata",
+  "The rule is deleted": "La regola è stata eliminata",
+  "The rule of the label {name} is deleted": "La regola dell'etichetta {name} è stata eliminata",
+  "The rule of the room {name} is deleted": "La regola della stanza {name} è stata eliminata",
+  "That can no longer be undone.": "Non è più possibile annullarlo.",
+  "There is another rule in its place now, so nothing was changed.": "Ora al suo posto c'è un'altra regola, quindi non è stato cambiato nulla.",
+  "That device is not in Home Assistant any more, so nothing was changed.": "Quel dispositivo non è più in Home Assistant, quindi non è stato cambiato nulla."
 }
