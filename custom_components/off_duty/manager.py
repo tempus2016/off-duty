@@ -1174,6 +1174,8 @@ class OffDutyManager:
             elif not off and not state.woken and would:
                 ended = "Its rule is on trial"
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
+            # For the weekly summary: this is a change. Unloading it again after a restart is not.
+            self.summary.changed(state.device_id, off)
             self.hass.bus.async_fire(
                 EVENT_CHANGED,
                 {"device_id": state.device_id, "name": state.name, "off_duty": off, "reason": reason},

@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import CoreState, HomeAssistant, ServiceCall
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import CLIENT_ID, MockUser, async_fire_time_changed
@@ -310,6 +310,182 @@ async def test_one_summary_in_the_week_the_clocks_change(
     assert times == [_utc("2026-03-22T18:00:00"), _utc("2026-03-29T17:00:00"), _utc("2026-04-05T17:00:00")]
 
 
+async def test_moved_to_later_on_the_day_it_came_sends_no_second_one(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    od, _, _ = await _tv(hass)
+    await _cycle(hass, od)
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    assert len(sent) == 1
+    # Something to tell again, and the summary moved to 5 minutes from now.
+    await _cycle(hass, od)
+    await _to(hass, freezer, _utc("2026-12-27T18:02:00"))
+    hass.config_entries.async_update_entry(od, options={**od.options, "summary_time": "18:05"})
+    await hass.async_block_till_done()
+    assert od.runtime_data.snapshot()["summary_next"] == "2027-01-03T18:05:00+00:00"
+    await _to(hass, freezer, _utc("2026-12-27T18:06:00"))
+    assert len(sent) == 1
+    # Neither does a day and a time shortly after it, also when Off Duty is reloaded after that time.
+    hass.config_entries.async_update_entry(od, options={**od.options, "summary_day": "tue", "summary_time": "08:30"})
+    await hass.async_block_till_done()
+    assert od.runtime_data.snapshot()["summary_next"] == "2027-01-05T08:30:00+00:00"
+    await _to(hass, freezer, _utc("2026-12-29T08:31:00"))
+    assert len(sent) == 1
+    await _to(hass, freezer, _utc("2026-12-31T12:00:00"))
+    hass.config_entries.async_update_entry(od, options={**od.options, "boot_delay": 30})
+    await hass.async_block_till_done()
+    await _to(hass, freezer, dt_util.utcnow() + SETTLE + timedelta(seconds=1))
+    assert len(sent) == 1
+    assert od.runtime_data.snapshot()["summary_next"] == "2027-01-05T08:30:00+00:00"
+    # The week after it comes, with what happened since the last one.
+    await _to(hass, freezer, _utc("2027-01-05T08:30:01"))
+    assert [c["message"] for c in sent][1:] == ["1 unloaded, 1 set up again."]
+    assert od.runtime_data.snapshot()["summary_next"] == "2027-01-12T08:30:00+00:00"
+
+
+async def test_moved_by_some_days_still_gives_one_that_week(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    od, _, _ = await _tv(hass)
+    await _cycle(hass, od)
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    await _cycle(hass, od)
+    # From Sunday to Thursday: 4 days after the last one.
+    hass.config_entries.async_update_entry(od, options={**od.options, "summary_day": "thu"})
+    await hass.async_block_till_done()
+    assert od.runtime_data.snapshot()["summary_next"] == "2026-12-31T18:00:00+00:00"
+    await _to(hass, freezer, _utc("2026-12-31T18:00:01"))
+    assert len(sent) == 2
+
+
+async def test_a_store_without_the_last_summary_loads(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list, hass_storage: dict[str, Any]
+) -> None:
+    """As the first build of the summary wrote it: no `sent`."""
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    od, _, _ = await _tv(hass)
+    await _cycle(hass, od)
+    await hass.config_entries.async_unload(od.entry_id)
+    await hass.async_block_till_done()
+    del hass_storage["off_duty"]["data"]["summary"]["sent"]
+    await hass.config_entries.async_setup(od.entry_id)
+    await hass.async_block_till_done()
+    assert od.runtime_data.summary.sent is None
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    assert [c["message"] for c in sent] == ["1 unloaded, 1 set up again."]
+
+
+# ---------------------------------------------------------------------- what is counted
+
+
+def _logged(od: Any, action: str) -> int:
+    return [line["action"] for line in od.runtime_data.log].count(action)
+
+
+async def test_a_restart_with_a_device_off_duty_counts_nothing(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    od, tv, dev = await _tv(hass)
+    hass.states.async_set("switch.plug", "off")
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    since = od.runtime_data.devices[dev].since
+    for _ in range(3):
+        freezer.tick(timedelta(hours=2))
+        await hass.config_entries.async_unload(od.entry_id)
+        await hass.async_block_till_done()
+        # A restart: Home Assistant sets every integration up itself, and Off Duty unloads this one again.
+        hass.data["off_duty"].pop("unloaded", None)
+        await hass.config_entries.async_setup(tv.entry_id)
+        hass.set_state(CoreState.starting)
+        await hass.config_entries.async_setup(od.entry_id)
+        await hass.async_block_till_done()
+        hass.set_state(CoreState.running)
+        od.runtime_data._started_cb(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        await evaluate(hass, od)
+        assert tv.state is ConfigEntryState.NOT_LOADED
+        assert od.runtime_data.devices[dev].since == since
+    # The log says what was done, as before.
+    assert _logged(od, "unloaded") == 4
+    assert od.runtime_data.summary.gather(dt_util.utcnow())["unloaded"] == 1
+    # And a real change after it counts.
+    hass.states.async_set("switch.plug", "on")
+    await evaluate(hass, od)
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    assert [c["message"] for c in sent] == ["1 unloaded, 1 set up again."]
+
+
+async def test_a_reload_with_a_device_off_duty_counts_nothing(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    od, tv, _ = await _tv(hass)
+    hass.states.async_set("switch.plug", "off")
+    await evaluate(hass, od)
+    for delay in (30, 45):
+        freezer.tick(timedelta(hours=2))
+        hass.config_entries.async_update_entry(od, options={**od.options, "boot_delay": delay})
+        await hass.async_block_till_done()
+        await evaluate(hass, od)
+        assert tv.state is ConfigEntryState.NOT_LOADED
+    # Somebody reloads the integration of the TV by hand, and Off Duty unloads it again.
+    await hass.config_entries.async_setup(tv.entry_id)
+    await hass.async_block_till_done()
+    hass.data["off_duty"].pop("unloaded", None)
+    hass.config_entries.async_update_entry(od, options={**od.options, "boot_delay": 50})
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    assert _logged(od, "unloaded") == 2
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    assert [c["message"] for c in sent] == ["1 unloaded, 0 set up again."]
+
+
+async def test_a_device_whose_integration_stayed_loaded_is_not_counted(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    # The soundbar has no rule, so the integration of the two is never unloaded.
+    tv = await add_fake_entry(hass, ["lounge_tv", "soundbar"])
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): PLUG}, **ON)
+    await _cycle(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+    assert (_logged(od, "off_duty"), _logged(od, "unloaded")) == (1, 0)
+    assert od.runtime_data.summary.stage == {}
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    assert not sent
+
+
+async def test_a_device_that_is_only_marked_is_not_counted(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(_utc("2026-12-23T12:00:00.5"))
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): {**PLUG, "mark_only": True}}, **ON)
+    await _cycle(hass, od)
+    assert tv.state is ConfigEntryState.LOADED
+    assert _logged(od, "off_duty") == 1
+    await _to(hass, freezer, _utc("2026-12-27T18:00:01"))
+    assert not sent
+
+
 # ---------------------------------------------------------------------- what it tells
 
 
@@ -405,10 +581,14 @@ async def test_what_is_kept_for_the_week_stays_small(hass: HomeAssistant, freeze
     for _ in range(24 * 30):
         freezer.tick(timedelta(hours=1))
         now = dt_util.utcnow()
-        for action in ("unloaded", "set_up", "not_back", "missing", "on_duty"):
+        summary.changed("d1", True)
+        for action in ("unloaded", "unloaded", "set_up", "set_up", "not_back", "missing", "on_duty"):
             summary.note("d1", "Device", action, now)
-    assert len(summary.counts) == 7 * 24 + 1
+        summary.changed("d1", False)
+    # 10 days: a summary that was moved may come that long after the last one.
+    assert len(summary.counts) == 10 * 24 + 1
     assert len(summary.events) == 50
+    assert summary.stage == {}
     found = summary.gather(dt_util.utcnow())
     assert (found["unloaded"], found["set_up"]) == (169, 169)
     # One device, two things that happened to it.
