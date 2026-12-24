@@ -421,7 +421,8 @@ async def test_changing_the_rule_removes_the_old_entities(hass: HomeAssistant) -
     assert f"{dev}_off_duty" not in ids
     await _reload(hass, od, devices={})
     left = er.async_entries_for_config_entry(registry, od.entry_id)
-    assert {e.domain for e in left} == {"sensor"}
+    # The two counts, and the switch that pauses Off Duty.
+    assert {e.domain for e in left} == {"sensor", "switch"}
 
 
 async def test_entity_rule_follows_a_state_and_ignores_an_outage(hass: HomeAssistant) -> None:

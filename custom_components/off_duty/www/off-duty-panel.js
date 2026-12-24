@@ -212,6 +212,9 @@ const ACTIONS = {
   trial_on: N("Would have come back"),
   trial_over: N("The trial is over"),
   trial_real: N("Rule made real"),
+  // Of Off Duty itself: all unloading stopped, and started again.
+  paused: N("Paused"),
+  resumed: N("Resumed"),
 };
 
 // What the log shows in red.
@@ -254,6 +257,11 @@ const REASONS = [
   N("Off duty again"),
   N("No longer watched"),
   N("Off Duty was turned off"),
+  N("Off Duty is paused"),
+  N("Until {time}"),
+  N("Until you resume"),
+  N("By hand"),
+  N("The time is up"),
   N("All its devices are off duty"),
   N("Unavailable for {minutes} min"),
   N("Off for {minutes} min ({entity})"),
@@ -460,6 +468,7 @@ dialog form { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
 .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
+.body .also { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
 .acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 .acts .gap { flex: 1; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -1151,14 +1160,17 @@ class OffDutyPanel extends HTMLElement {
     // The ones that are about to go off duty come first.
     // A rule on trial does nothing: its device is on duty, and has its own place with what the rule would have done.
     const trial = rest.filter((d) => d.trial && !d.off_duty && !d.unloaded && !d.tries);
-    const on = rest.filter((d) => !d.trial && !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !(a.waiting_until || a.woken_until) - !(b.waiting_until || b.woken_until));
+    const soon = (d) => d.paused_off || d.waiting_until || d.woken_until;
+    const on = rest.filter((d) => !d.trial && !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !soon(a) - !soon(b));
     const holiday = this._data.holiday.devices.length > 0;
+    const paused = this._data.pause?.on;
     const offRows = off.map((d) => this._offRow(d)).join("");
     const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up"), trial.length && tn(trial.length, "{n} on trial", "{n} on trial")].filter(Boolean).join(" · ");
-    const start = devices.some((d) => !isMust(d)) && !holiday ? `<div class="foot"><button class="btn soft" data-do="holiday">${t("Holiday mode")}</button></div>` : "";
+    const buttons = [!holiday && `<button class="btn soft" data-do="holiday">${t("Holiday mode")}</button>`, !paused && `<button class="btn soft" data-do="pause">${t("Pause")}</button>`].filter(Boolean).join("");
+    const start = devices.some((d) => !isMust(d)) && buttons ? `<div class="foot">${buttons}</div>` : "";
     const left =
       (holiday
-        ? this._fold("off", t("Off duty"), off, offRows, true)
+        ? this._fold("off", t("Off duty"), off, offRows + start, true)
         : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
       this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)) +
       this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking);
@@ -1167,8 +1179,8 @@ class OffDutyPanel extends HTMLElement {
       suggestions +
       this._groupsCard() +
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
-      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some((d) => d.waiting_until || d.woken_until));
-    return `${this._holidayLine()}
+      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
+    return `${this._pauseLine()}${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
   }
@@ -1217,6 +1229,44 @@ class OffDutyPanel extends HTMLElement {
     if (!devices.length) return "";
     return `<div class="banner"><span><b>${until ? t("Holiday mode until {date}", { date: esc(this._date(until)) }) : t("Holiday mode is on")}</b>${tn(devices.length, "{n} device off duty", "{n} devices off duty")}</span>
       <span class="end"><button class="btn" data-do="holiday">${t("Change")}</button><button class="btn" data-do="end-holiday">${t("End now")}</button></span></div>`;
+  }
+
+  /** While Off Duty is paused: until when, and how many devices would be off duty without it. */
+  _pauseLine() {
+    const { on, until, count } = this._data.pause || {};
+    if (!on) return "";
+    const would = count ? tn(count, "{n} device would be off duty now.", "{n} devices would be off duty now.") : t("No device would be off duty now.");
+    return `<div class="banner"><span><b>${until ? t("Off Duty is paused until {time}", { time: esc(this._when(until)) }) : t("Off Duty is paused")}</b>${t("Everything loads as normal.")} ${would}</span>
+      <span class="end"><button class="btn" data-do="resume">${t("Resume")}</button></span></div>`;
+  }
+
+  _askPause() {
+    // The next full hour, as the clock at home shows it now.
+    const hour = `${String((new Date().getHours() + 1) % 24).padStart(2, "0")}:00`;
+    const entity = this._data.pause?.entity;
+    const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="pause" id="p-${value}" value="${value}" ${value === "hour" ? "checked" : ""}>
+      <label for="p-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
+    this._open(`<h2 id="title" tabindex="-1">${t("Pause Off Duty?")}</h2>
+      <div class="body"><p>${t("Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.")}</p>
+        <fieldset aria-label="${t("Paused until")}">
+        ${opt("hour", t("For an hour"))}
+        ${opt("time", t("Until a time"), `<input class="field" type="time" name="pause_time" value="${hour}" aria-label="${t("Paused until")}">`)}
+        ${opt("resume", t("Until I resume"))}</fieldset>
+        ${entity ? `<p class="also">${t("Also as {entity}, for automations.", { entity: `<code>${esc(entity)}</code>` })}</p>` : ""}</div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="pause-now">${t("Pause")}</button></div>`);
+  }
+
+  /** What the pause dialog says: 60 minutes, a time, or nothing for a pause until somebody resumes. */
+  _readPause() {
+    const choice = this._dialog.querySelector("[name=pause]:checked")?.value;
+    if (choice === "hour") return { minutes: 60 };
+    if (choice === "time") {
+      const field = this._dialog.querySelector("[name=pause_time]");
+      if (!field.value) throw mistake(t("Choose a time."), field);
+      return { until_time: field.value };
+    }
+    return {};
   }
 
   _askHoliday() {
@@ -1380,6 +1430,8 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _onRow(d) {
+    // Off Duty is paused, and this one would be off duty: "Paused · would be off duty now · Its plug is off (TV plug)".
+    if (d.paused_off) return this._row(d, [t("Paused"), lower(t("Would be off duty now")), this._reason(d.paused_reason), this._from(d)].filter(Boolean).join(" · "));
     if (d.waiting_until) {
       return this._row(d, this._waiting(this._reason(d.waiting_reason), d.held_since, d.waiting_until), this._button("wait-now", d, t("Now"), t("Off duty now")), "waits");
     }
@@ -2880,6 +2932,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "start-holiday":
         await this._run(el, () => this._hass.callService("off_duty", "start_holiday", this._readHoliday()));
+        return;
+      case "pause":
+        this._askPause();
+        return;
+      case "pause-now":
+        await this._run(el, async () => send("pause", this._readPause()));
+        return;
+      case "resume":
+        await this._run(el, () => send("resume"));
         return;
       case "end-holiday":
         await this._run(el, () => this._hass.callService("off_duty", "end_holiday", {}));

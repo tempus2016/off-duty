@@ -707,5 +707,27 @@
   "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
     "one": "Dit is de regel van de kamer {name}: hij wordt echt voor het {n} apparaat erin.",
     "other": "Dit is de regel van de kamer {name}: hij wordt echt voor alle {n} apparaten erin."
+  },
+  "Also as {entity}, for automations.": "Ook als {entity}, voor automatiseringen.",
+  "By hand": "Handmatig",
+  "Everything loads as normal.": "Alles wordt gewoon geladen.",
+  "For an hour": "Een uur",
+  "No device would be off duty now.": "Geen apparaat zou nu in rust zijn.",
+  "Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.": "Er wordt niets ontladen, en wat nu ontladen is wordt weer ingesteld. ‘Moet aan blijven’ blijft bewaken.",
+  "Off Duty is paused": "Off Duty is gepauzeerd",
+  "Off Duty is paused until {time}": "Off Duty is gepauzeerd tot {time}",
+  "Pause": "Pauzeren",
+  "Pause Off Duty?": "Off Duty pauzeren?",
+  "Paused": "Gepauzeerd",
+  "Paused until": "Gepauzeerd tot",
+  "Resume": "Hervatten",
+  "Resumed": "Hervat",
+  "The time is up": "De tijd is om",
+  "Until I resume": "Tot ik hervat",
+  "Until you resume": "Tot je hervat",
+  "Until {time}": "Tot {time}",
+  "{n} devices would be off duty now.": {
+    "one": "{n} apparaat zou nu in rust zijn.",
+    "other": "{n} apparaten zouden nu in rust zijn."
   }
 }

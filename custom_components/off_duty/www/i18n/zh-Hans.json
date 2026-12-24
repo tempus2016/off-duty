@@ -677,5 +677,26 @@
   },
   "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
     "other": "这是房间 {name} 的规则：它将对其全部 {n} 个设备正式生效。"
+  },
+  "Also as {entity}, for automations.": "也可用 {entity}，供自动化使用。",
+  "By hand": "手动",
+  "Everything loads as normal.": "一切照常加载。",
+  "For an hour": "一小时",
+  "No device would be off duty now.": "现在没有设备本应在休息。",
+  "Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.": "不会卸载任何集成，现在已卸载的会重新设置。“必须保持开启”继续监视。",
+  "Off Duty is paused": "Off Duty 已暂停",
+  "Off Duty is paused until {time}": "Off Duty 已暂停至 {time}",
+  "Pause": "暂停",
+  "Pause Off Duty?": "暂停 Off Duty？",
+  "Paused": "已暂停",
+  "Paused until": "暂停至",
+  "Resume": "恢复",
+  "Resumed": "已恢复",
+  "The time is up": "时间到了",
+  "Until I resume": "直到我恢复",
+  "Until you resume": "直到您恢复",
+  "Until {time}": "至 {time}",
+  "{n} devices would be off duty now.": {
+    "other": "{n} 个设备现在本应在休息。"
   }
 }
