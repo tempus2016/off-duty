@@ -738,7 +738,7 @@ dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400
 .holiday input[disabled] { opacity: .5; }
 /* The first time guide: which step this is, above its title. */
 h2 .step { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
-.guide .holiday label { min-height: 44px; } .guide .holiday small { display: block; }
+.guide .holiday label { min-height: 44px; } .guide .holiday small { display: block; } .guide .holiday + p { margin-top: 12px; }
 .holiday label.long { align-items: start; } .holiday label.long input { margin-top: 2px; }
 .holiday label.long small { display: block; } .holiday label.long small + small { margin-top: 4px; }
 .body .entity { margin-top: 12px; } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }

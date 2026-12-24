@@ -306,6 +306,24 @@ The limits of a file:
 
 An undo of an import does not undo what you did after it: maintenance you started or ended on a must-stay-on device, and a device you set off duty or woke by hand, stay as they are now.
 
+## First time guide
+
+The first time anybody opens Off Duty, a short walk through opens by itself. It has three steps.
+
+1. What Off Duty does, in two sentences.
+2. The devices that go off with a plug, found in your history: up to 3, the surest first. Each says what it goes by, for example *Goes offline when TV plug turns off · 6 of 6 times*. The ones that fit nearly every time are ticked. Tick the ones that are off on purpose and choose **Use these**. With nothing ticked the button says **Next**, and nothing is saved.
+3. What was saved, and where to go from here.
+
+What you should know:
+
+- **Only what you tick is saved.** Each ticked device gets the rule its suggestion comes with: *Its plug is off*, or *Its plug draws little power*. It is the rule you would get from **Review** and **Save** in the overview, with the same checks, and with none of the extra options turned on. All of them are saved in one go.
+- **Only plugs.** A suggestion for a time of day, for a label or for a device to watch is not offered here: those need a look first. The guide says how many more are waiting under **Suggestions** in the overview. See [Suggestions](suggestions.md).
+- **Nothing found yet?** Off Duty first looks through your history 2 minutes after a start. If you are there sooner, the guide looks at once. With nothing to offer it says so, and you can [add a device yourself](quick-start.md).
+- **Skip**, **Done**, the Escape key and a tap next to it all close the guide, and each counts as seen: it does not open by itself again, on any screen or for any user of this Home Assistant.
+- It never opens for somebody who already has a rule. An update of Off Duty does not bring it.
+- To see it again: **Settings**, at the bottom, **First time guide**, **Open**.
+- A rule from the guide is a rule like any other: change it in the editor, or stop watching the device, which can be [undone](#undo-after-deleting-a-rule) for a few seconds.
+
 ## Languages
 
 The panel is in English, Brazilian Portuguese, Dutch, French, German, Italian, Polish, Russian, Simplified Chinese, Spanish and Turkish. It uses the language of your profile. Repairs issues and settings are translated too, and notifications use the language of Home Assistant.

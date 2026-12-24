@@ -2,6 +2,8 @@
 
 This example uses a printer behind a smart plug.
 
+On your first visit a [short guide](the-panel.md#first-time-guide) opens by itself and offers the devices Off Duty found in your history. The steps below make a rule by hand.
+
 1. Open **Off Duty** in the sidebar and choose **+**.
 2. Pick the printer. Devices that Off Duty [suggests](suggestions.md) come first, the others are listed by room.
 3. Leave **Off on purpose** selected and choose **Its plug is off**.
