@@ -1625,13 +1625,15 @@ class OffDutyPanel extends HTMLElement {
   _figures(all, finding) {
     const figures = this._data.figures;
     if (!figures) return "";
-    const ill = all.wrong.filter((d) => d.rule.rule === "must_stay_on").length;
-    const must = ill + all.must.length;
+    const wrong = all.wrong.filter((d) => d.rule.rule === "must_stay_on");
+    const [ill, must] = [wrong.length, wrong.length + all.must.length];
+    // Red when the mark of Needs attention is red for one of them: gone or switched off, not only on its way to an alert.
+    const gone = wrong.some((d) => d.missing || d.switched_off);
     const again = { n: figures.set_up, when: figures.since ? this._when(figures.since) : "" };
     const tiles = [
       [figures.tries, t("failed tries to connect that were not made today (about)")],
       [figures.unloaded, figures.since ? t("unloaded since {when}, {n} set up again", again) : t("unloaded in the last 7 days, {n} set up again", again)],
-      must ? [ill, tn(must, "with a problem, of {n} device that must stay on", "with a problem, of {n} devices that must stay on"), ill ? "bad" : ""] : null,
+      must ? [ill, tn(must, "with a problem, of {n} device that must stay on", "with a problem, of {n} devices that must stay on"), gone ? "bad" : ""] : null,
     ].filter(Boolean);
     const whole = finding ? `<p class="whole">${t("These are of the whole house, not only of the devices the search shows.")}</p>` : "";
     const said = [

@@ -47,7 +47,7 @@ Under the first line of the page are up to three figures. They are of the whole 
 | --- | --- | --- |
 | **Failed tries to connect that were not made today (about)** | How often Home Assistant would have tried to set up the integrations Off Duty kept unloaded today | No: worked out, see below |
 | **Unloaded in the last 7 days, set up again** | How often a device went off duty and its integration was unloaded, and how many of those were set up again after it | Yes: counted |
-| **With a problem, of the devices that must stay on** | How many [must-stay-on](must-stay-on.md) devices are under **Needs attention** now, of all of them. Red when it is not 0. Not there when no device must stay on | Yes: the same devices as in the lists under it |
+| **With a problem, of the devices that must stay on** | How many [must-stay-on](must-stay-on.md) devices are under **Needs attention** now, of all of them. Red when one of them is gone or switched off, as the mark of that list. Not there when no device must stay on | Yes: the same devices as in the lists under it |
 
 **How these are counted** under the figures says the same in short.
 
