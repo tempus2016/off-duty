@@ -280,6 +280,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   with what the rule would have done and *Make it real*.
   *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Working on it* silences one must-stay-on device while you work on it. *Pause* stops all unloading while you are fault finding.
+- **Figures at the top**: about how many failed tries to connect were not made today (worked out from the time integrations were unloaded, not measured), how often devices were unloaded and set up again in the last 7 days, and how many must-stay-on devices have a problem.
 - **Search and filter**: the field above the lists finds devices by name, room, integration, rule or state, and the filters under it
   show one list, one room or one kind of rule. A line says how many devices are shown, such as *9 of 46 devices*.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
