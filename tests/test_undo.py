@@ -11,14 +11,16 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.off_duty.const import UNDO_DEVICE_GONE, UNDO_GONE, UNDO_OTHER_RULE
+from custom_components.off_duty.const import DOMAIN, UNDO_DEVICE_GONE, UNDO_GONE, UNDO_OTHER_RULE
 from custom_components.off_duty.undo import KEEP
 from custom_components.off_duty.websocket import _REFUSED
 
 from .conftest import add_fake_entry, add_off_duty, device_id, evaluate, install_fake
+from .test_stay_on import SENSOR, Freezer
 
 PANEL = (Path(__file__).parents[1] / "custom_components/off_duty/www/off-duty-panel.js").read_text()
 
@@ -64,6 +66,11 @@ async def home(hass: HomeAssistant) -> dict[str, str]:
     for key in ("lounge_tv", "patio_lights", "fountain"):
         await add_fake_entry(hass, [key])
     return {key: device_id(hass, key) for key in ("lounge_tv", "patio_lights", "fountain")}
+
+
+@pytest.fixture
+def cold(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> Freezer:
+    return Freezer(hass, freezer)
 
 
 # ---------------------------------------------------------------------- the rule of a device
@@ -166,6 +173,27 @@ async def test_work_on_a_must_stay_on_device_goes_on(
     after = _known(od, tv)
     assert after["maintenance"] == before["maintenance"]
     assert od.runtime_data.devices[tv].maintenance
+
+
+async def test_an_open_alert_is_back_and_not_sent_again(cold: Freezer, hass_ws_client: Any) -> None:
+    await cold.start()
+    client = await hass_ws_client(cold.hass)
+    cold.hass.states.async_set(SENSOR, "unavailable")
+    await cold.wait(1)
+    await cold.wait(301)
+    assert cold.sent == ["Freezer is missing"]
+    issues = ir.async_get(cold.hass)
+    assert issues.async_get_issue(DOMAIN, f"missing_{cold.dev}")
+    before = cold.od.runtime_data.devices[cold.dev].saved()
+
+    token = await _delete(cold.hass, client, cold.dev)
+    assert issues.async_get_issue(DOMAIN, f"missing_{cold.dev}") is None
+    assert (await _undo(cold.hass, client, token))["success"]
+    await cold.wait(30)
+    state = cold.od.runtime_data.devices[cold.dev]
+    assert state.missing and state.saved()["unavailable_since"] == before["unavailable_since"]
+    assert issues.async_get_issue(DOMAIN, f"missing_{cold.dev}")
+    assert cold.sent == ["Freezer is missing"]
 
 
 async def test_a_device_falls_back_on_its_label_and_gets_its_own_rule_again(
