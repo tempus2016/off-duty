@@ -3279,7 +3279,15 @@ class OffDutyPanel extends HTMLElement {
       // The sentence above says what is wrong.
     }
     const known = (c) => c.rule === "times" || c.rule === "dates" || (c.rule === "sun_down" && c.below === undefined);
-    if (this._nextGone || this._kind() === "must_stay_on" || !(rule ? leaves(rule) : this._leavesNow()).some(known)) {
+    // While the form is not filled in, the kind that is chosen in it says enough.
+    const chosen = () => {
+      const items = this._items.map((item) => (item.conditions ? { ...item, conditions: [...item.conditions] } : item));
+      const [list, index] = this._at.length === 1 ? [items, this._at[0]] : [items[this._at[0]].conditions, this._at[1]];
+      list[index] = { rule: this._formKind() };
+      return items.flatMap((item) => item.conditions || [item]);
+    };
+    const now = rule ? leaves(rule) : this._at ? chosen() : this._leavesNow();
+    if (this._nextGone || this._kind() === "must_stay_on" || !now.some(known)) {
       box.hidden = true;
       box.dataset.key = "";
       clearTimeout(this._nextTimer);
