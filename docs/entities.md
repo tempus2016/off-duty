@@ -14,12 +14,43 @@ All of them belong to one service device named *Off Duty*.
 | `sensor.off_duty_<device>_uptime` | Each must-stay-on device | The percentage of the last 30 days it was [there](must-stay-on.md#uptime). See below |
 | `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
 | `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |
+| `calendar.off_duty` | Off Duty | The [off duty hours and dates that are planned](#the-calendar), of all devices |
 
 The two counts have a `devices` attribute with the names.
 
 `switch.off_duty_paused` has `until`, the moment a pause ends by itself (empty for one that lasts until you resume), and `devices`, how many devices would be off duty now.
 
 Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change. The Wake button and the by-hand switch end in `_wake` and `_manual` in every language.
+
+## The calendar of planned off duty times { #the-calendar }
+
+`calendar.off_duty` shows when your rules will have devices off duty: one event for each device and each stretch. Open **Calendar** in Home Assistant's sidebar and tick *Off Duty*, or put it on a dashboard with the calendar card. Nothing can be added or changed in it: it only shows what the rules say.
+
+| Rule | In the calendar |
+|---|---|
+| *At set hours*, also with weekdays, over midnight, and as the hours the device is in use | An event for each stretch, named after the device |
+| *Between dates* | One all-day event for the season, every year |
+| *While the sun is down*, with or without minutes before or after | An event from each sunset to the next sunrise, for where Home Assistant is |
+| *During events of a calendar* | An event for each event of that calendar that counts, named `<device> · <calendar>`. The name of the event itself is never copied |
+| Hours, dates, sun or calendar **and** something nobody knows ahead, such as a plug | The hours, named `<device> · if its plug is off`, or `· if the rest of its rule holds`. Not a promise |
+| Hours, dates, sun or calendar **or** something nobody knows ahead | The hours that are certain. The description names the rest |
+| Only what nobody knows ahead: a plug, its power, another entity, a person who is away, a host that does not answer, a template, another device, how low the sun stands, a switch, by hand | Nothing |
+
+The description of an event is its rule in a sentence, for example *Off duty between 23:00 and 07:00 on Mon, Tue, Wed, Thu, Fri.* A [wait before unloading](rules.md#wait-before-unloading) is counted: the event starts when the wait is over.
+
+Not in it:
+
+- Devices that must stay on, and rules [on trial](rules.md#try-a-rule-first): those unload nothing.
+- What somebody does by hand: [holiday mode](holiday-mode.md), a [pause](pause.md), a wake, off duty by hand. The calendar shows the plan of the rules, also while one of these overrules it.
+- A calendar that a rule reads and that cannot be read at that moment, or that has more than 500 events in the weeks asked for. Its rule then counts as something nobody knows ahead.
+
+A device with a rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room) has its own events, as any other device.
+
+The state of `calendar.off_duty` is `on` during a planned stretch. Its attributes `message`, `start_time`, `end_time`, `all_day` and `description` are those of the current stretch, or else of the next one. That is worked out when a rule changes, when a stretch ends, and once an hour. With several stretches at once, it is the one that began first.
+
+**Limits.** One question to the calendar covers 100 days at most, and gets 10,000 events at most, the earliest ones. Home Assistant's own calendar asks for a month at a time, which stays far below both. A rule cannot read `calendar.off_duty` itself: Off Duty refuses to save a rule that reads one of its own entities.
+
+For an automation that runs before a device goes off duty, see [Tell me before the printer goes off duty](automation-examples.md#tell-me-before-the-printer-goes-off-duty).
 
 ## The Wake button and the by-hand switch { #wake-button-and-switch }
 

@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "off_duty"
 
-PLATFORMS: Final = ["binary_sensor", "button", "sensor", "switch"]
+PLATFORMS: Final = ["binary_sensor", "button", "calendar", "sensor", "switch"]
 
 PANEL_URL_PATH: Final = "off-duty"
 PANEL_ELEMENT: Final = "off-duty-panel"

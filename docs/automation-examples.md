@@ -281,3 +281,27 @@ actions:
         - switch.off_duty_guest_room_tv_manual
         - switch.off_duty_guest_room_speaker_manual
 ```
+
+## Tell me before the printer goes off duty
+
+[`calendar.off_duty`](entities.md#the-calendar) has the off duty hours that are planned, so Home Assistant's calendar trigger can run something before they start. This sends a message 10 minutes before the printer's hours begin:
+
+```yaml
+triggers:
+  - trigger: calendar
+    entity_id: calendar.off_duty
+    event: start
+    offset: "-00:10:00"
+conditions:
+  - condition: template
+    value_template: "{{ trigger.calendar_event.summary == 'Workshop 3D printer' }}"
+actions:
+  - action: notify.mobile_app_my_phone
+    data:
+      title: Printer goes off duty in 10 minutes
+      message: "{{ trigger.calendar_event.description }}"
+```
+
+The calendar has the events of every device, so the condition picks one by its name. Leave the condition out to hear about all of them. Use `event: end` to run something when the hours are over.
+
+This only works for rules whose hours are known ahead: hours of the day, dates, the sun, and events of a calendar. For a plug there is nothing to announce. Home Assistant's calendar trigger looks for new events every 15 minutes, so a rule you change takes that long to reach the automation.
