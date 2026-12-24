@@ -884,5 +884,31 @@
   "Its rule uses {entity}, unavailable for {time}": "Kuralı {entity} varlığını kullanıyor, {time} süredir kullanım dışı",
   "The rule keeps its last answer": "Kural son yanıtını koruyor",
   "Fix rule": "Kuralı düzelt",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Aşağıda kuralı değiştirip kaydedin. Kural yeniden çalıştığında bu uyarı kalkar."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Aşağıda kuralı değiştirip kaydedin. Kural yeniden çalıştığında bu uyarı kalkar.",
+  "{entity} off": "{entity} kapalı",
+  "{entity} under {watts} W": "{entity} {watts} W altında",
+  "Could not connect": "Bağlanamadı",
+  "{name} offline": "{name} çevrimdışı",
+  "{n} periods": {
+    "other": "{n} dönem"
+  },
+  "Very sure": "Çok emin",
+  "Sure": "Emin",
+  "Fairly sure": "Oldukça emin",
+  "{n} outages without it": {
+    "other": "priz açıkken {n} kesinti"
+  },
+  "no outage without it": "priz açıkken kesinti yok",
+  "Under {watts} W in all {n} outages": {
+    "other": "{n} kesintinin hepsinde {watts} W altında"
+  },
+  "Under {watts} W in {matched} of {total} outages": "{total} kesintinin {matched} tanesinde {watts} W altında",
+  "{n} long outages at other hours": {
+    "other": "başka saatlerde {n} uzun kesinti"
+  },
+  "no long outage at other hours": "başka saatlerde uzun kesinti yok",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Her kesinti prizden {low}–{high} sn sonra başlıyor, priz açıkken hiç kesinti yok",
+  "Every outage starts {seconds} s after the plug, and none without it": "Her kesinti prizden {seconds} sn sonra başlıyor, priz açıkken hiç kesinti yok",
+  "{times}, {low} to {high} s after the plug": "{times}, prizden {low}–{high} sn sonra",
+  "{times}, {seconds} s after the plug": "{times}, prizden {seconds} sn sonra"
 }

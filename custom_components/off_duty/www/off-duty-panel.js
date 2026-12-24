@@ -52,6 +52,8 @@ const byName = (a, b) => a.name.localeCompare(b.name);
 
 // Suggestions shown before "Show all".
 const FEW = 5;
+// How sure a suggestion is, surest first. The panel works it out from the matcher's numbers (_sure).
+const SURE = [N("Very sure"), N("Sure"), N("Fairly sure")];
 
 // Why a device without a rule looks like one that must stay on, strongest first. The backend finds it (suggestions.py).
 const WATCH = {
@@ -495,6 +497,14 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .btn.fill { padding: 0 20px; background: var(--accent); color: var(--text-primary-color, #fff); }
 .learned { margin: 0 0 12px; } p.learned { margin-top: -4px; }
 .seen { margin: -4px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
+/* Show why: the outages of a suggested device against its plug. Time runs the way the text does. */
+.why { padding-block: 0 14px; padding-inline: 64px 16px; font-size: 13px; } .body .why { padding: 0; margin: -4px 0 14px; }
+.lanes { display: grid; gap: 2px; } .lanes > span { overflow-wrap: anywhere; } .lanes .ax { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+.lane { position: relative; height: 14px; margin-bottom: 6px; border-radius: 4px; overflow: hidden; background: var(--chip); }
+.lane i, .lane u { position: absolute; inset-block: 0; } .lane u { border-inline-start: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); }
+.lane i { min-width: 2px; background: var(--muted); } .lane.to i { background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.sure { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; } .sure .chip { display: inline-block; margin-inline-end: 6px; color: var(--primary-text-color); vertical-align: middle; }
+.sure .chip.very { background: color-mix(in srgb, var(--good) 25%, transparent); }
 .spark { position: relative; display: flex; align-items: flex-end; gap: 3px; width: max-content; height: 36px; margin-top: 8px; }
 .spark i { width: 10px; min-height: 2px; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); } .spark i.in { background: color-mix(in srgb, var(--muted) 40%, transparent); }
 .spark u { position: absolute; inset-inline: -4px; border-top: 1px dashed var(--muted); }
@@ -615,6 +625,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page { padding-left: 8px; padding-right: 8px; }
+  .why { padding-inline-start: 16px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
   tr { display: block; padding: 12px 16px; border-top: 1px solid var(--line); }
@@ -1434,7 +1445,82 @@ class OffDutyPanel extends HTMLElement {
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
     // What Off Duty saw itself says so in the row: nobody has to wait for the history.
-    return this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, this._button("edit", d, t("Review")));
+    return this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, this._button("edit", d, t("Review"))) + this._why(d);
+  }
+
+  /**
+   * Show why: the outages of a suggested device as a bar over the days, with the plug's bar above it, and how sure
+   * the match is. Nothing for a suggestion without periods (a label, a device to watch, one from before this chart).
+   */
+  _why(d) {
+    // What Off Duty saw itself has only its own periods, as moments and not in seconds. One period says no more than the row does.
+    const seconds = (moment) => (moment ? Date.parse(moment) / 1000 : null);
+    const seen = d?.kind === "failing" && d.periods?.length > 1 ? d.periods.map(([from, to]) => [seconds(from), seconds(to)]) : null;
+    const chart = d?.chart || (seen ? { start: seen[0][0], end: Date.now() / 1000, down: seen } : null);
+    const { start, end, against } = chart || {};
+    // Only periods that are periods: a bar is never drawn from something else.
+    const real = (spans) => (Array.isArray(spans) ? spans.filter((span) => Array.isArray(span) && Number.isFinite(span[0]) && (span[1] === null || Number.isFinite(span[1]))) : []);
+    const down = real(chart?.down);
+    if (!down.length || !(end > start)) return "";
+    const entity = d.entity ? this._entityName(d.entity) : "";
+    const lanes = [];
+    if (Array.isArray(against)) {
+      const label = { plug: () => t("{entity} off", { entity }), power: () => t("{entity} under {watts} W", { entity, watts: d.watts }), times: () => t("{start} to {end}", { start: this._clock(d.start), end: this._clock(d.end) }) }[d.kind];
+      if (label) lanes.push([label(), real(against), "to"]);
+    }
+    lanes.push([d.kind === "failing" ? t("Could not connect") : t("{name} offline", { name: this._name(d.id, d.name) }), down, ""]);
+    const at = (moment) => Math.round((Math.min(Math.max(moment ?? end, start), end) - start) / (end - start) * 10000) / 100;
+    const days = this._midnights(start, end).map((moment) => `<u style="inset-inline-start:${at(moment)}%"></u>`).join("");
+    const bars = (spans) => spans.map(([from, to]) => `<i style="inset-inline-start:${at(from)}%;width:${Math.max(0, at(to) - at(from))}%"></i>`).join("");
+    const [first, last] = [start, end].map((moment) => this._dayAt(moment * 1000, false));
+    const said = [t("{start} to {end}", { start: first, end: last }), ...lanes.map(([label, spans]) => t("{date}: {what}", { date: label, what: tn(spans.length, "{n} period", "{n} periods") }))].join(". ");
+    const [word, sentence] = this._sure(d);
+    return `<div class="why"><div class="lanes" role="img" aria-label="${esc(said)}"><span class="ax"><span>${esc(first)}</span><span>${esc(last)}</span></span>
+      ${lanes.map(([label, spans, kind]) => `<span>${esc(label)}</span><div class="lane ${kind}">${days}${bars(spans)}</div>`).join("")}</div>
+      ${sentence ? `<p class="sure">${word ? `<span class="chip ${word === SURE[0] ? "very" : ""}">${t(word)}</span>` : ""}${esc(sentence)}</p>` : ""}</div>`;
+  }
+
+  /** Each midnight where Home Assistant is between two moments, in seconds: the lines between the days of a chart. */
+  _midnights(start, end) {
+    const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: this._hass.config?.time_zone });
+    const into = (moment) => clock.format(moment * 1000).split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
+    const found = [];
+    // Never more lines than a chart has days, whatever the numbers are.
+    for (let moment = start + 86400 - into(start); moment < end && found.length < 31; moment += 86400) {
+      // A day with a clock change is an hour longer or shorter.
+      const off = into(moment);
+      moment -= off > 43200 ? off - 86400 : off;
+      found.push(moment);
+    }
+    return found;
+  }
+
+  /**
+   * How sure a suggestion is, as a word and the numbers behind it. The numbers are the matcher's own (suggestions.py):
+   * the share of the plug's switch-offs (or of the outages, or of the days) that fit, and the share of the device's
+   * outages that the plug explains. The word goes by the lower of the two: very sure without a single miss in 5 or
+   * more times, sure from 90%, and fairly sure for the rest, which the matcher only lets through from 75% and 50%.
+   */
+  _sure(d) {
+    if (!["plug", "power", "times"].includes(d.kind) || !(d.matched > 0) || !(d.total >= d.matched)) return ["", ""];
+    const others = d.others || 0;
+    const share = Math.min(d.matched / d.total, d.matched / (d.matched + others));
+    const word = share === 1 && d.matched >= 5 ? SURE[0] : share >= 0.9 ? SURE[1] : SURE[2];
+    const without = others ? tn(others, "{n} outage without it", "{n} outages without it") : t("no outage without it");
+    if (d.kind === "power") {
+      return [word, d.matched === d.total ? tn(d.total, "", "Under {watts} W in all {n} outages", { watts: d.watts }) : t("Under {watts} W in {matched} of {total} outages", d)];
+    }
+    if (d.kind === "times") {
+      const which = { mon: N("{matched} of {total} weekdays"), sat: N("{matched} of {total} weekend days") }[d.weekdays?.[0]] || N("{matched} of {total} days");
+      return [word, [t(which, d), others ? tn(others, "{n} long outage at other hours", "{n} long outages at other hours") : t("no long outage at other hours")].join(" · ")];
+    }
+    if (!(d.low > 0) || !(d.seconds > 0)) return [word, ""];
+    const delay = d.low < d.seconds ? { low: d.low, high: d.seconds } : null;
+    if (share === 1) {
+      return [word, delay ? t("Every outage starts {low} to {high} s after the plug, and none without it", delay) : t("Every outage starts {seconds} s after the plug, and none without it", d)];
+    }
+    const times = t("{matched} of {total} times", d);
+    return [word, [delay ? t("{times}, {low} to {high} s after the plug", { times, ...delay }) : t("{times}, {seconds} s after the plug", { times, seconds: d.seconds }), without].join(" · ")];
   }
 
   /** What to say about a rule that was not used for a long time, with the reason in brackets when Off Duty knows it. */
@@ -3109,7 +3195,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
+      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>

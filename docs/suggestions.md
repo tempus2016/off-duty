@@ -24,6 +24,36 @@ Integrations that are [never unloaded](how-it-works.md#never-unloaded) are only 
 
 Devices that follow another device's rule are not suggested.
 
+## Show why
+
+Under a suggestion that comes from the history is a small chart of what Off Duty saw. The editor shows the same chart.
+
+- The lower bar is the device: each mark is a time it was offline.
+- The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, or the suggested hours. When the marks sit above each other, the suggestion fits.
+- The thin lines are midnights. The chart covers the days that were looked at: at most 14, fewer when your recorder keeps less or the device is newer than that.
+
+*Mostly offline* has one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
+
+Below the chart is how sure the suggestion is, with the numbers it comes from:
+
+*Very sure · Every outage starts 12 to 20 s after the plug, and none without it*
+
+| It says | When |
+| --- | --- |
+| **Very sure** | Not a single miss, in at least 5 times |
+| **Sure** | At least 9 out of 10 fit, or not a single miss in 3 or 4 times |
+| **Fairly sure** | Less than that. A suggestion is only made from 3 out of 4 |
+
+What is counted depends on the suggestion, and the lower of the two shares decides:
+
+- **A plug**: the share of the times the plug turned off that the device went offline within 2 minutes, and the share of the device's outages that began with the plug. Outages shorter than 2 minutes without the plug are not counted: a reload looks like that.
+- **A plug's power**: the share of the outages of 10 minutes or more in which the power was under the suggested number.
+- **A time of day**: the share of the days on which the device was offline at those hours, and the share of its outages of 2 hours or more that were at those hours.
+
+It is a count, not a prediction: *6 of 6 times* over 6 days says less than the same over 14.
+
+The chart shows at most the last 40 periods of each bar. With more than that, it begins later.
+
 ## An integration that cannot connect
 
 When a device is switched off, Home Assistant keeps retrying its integration: the integration page says *Failed to set up, will retry*. That is what Off Duty is there to prevent, and Home Assistant says it at once. So Off Duty does not wait for history here. After 10 minutes of retrying, each device of that integration that has no rule is suggested:

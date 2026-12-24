@@ -913,5 +913,35 @@
   "Its rule uses {entity}, unavailable for {time}": "Sa règle utilise {entity}, indisponible depuis {time}",
   "The rule keeps its last answer": "La règle garde sa dernière réponse",
   "Fix rule": "Corriger la règle",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Modifiez la règle ci-dessous et enregistrez-la. Cet avertissement disparaît quand la règle fonctionne de nouveau."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Modifiez la règle ci-dessous et enregistrez-la. Cet avertissement disparaît quand la règle fonctionne de nouveau.",
+  "{entity} off": "{entity} éteint",
+  "{entity} under {watts} W": "{entity} sous {watts} W",
+  "Could not connect": "Connexion impossible",
+  "{name} offline": "{name} hors ligne",
+  "{n} periods": {
+    "one": "{n} période",
+    "other": "{n} périodes"
+  },
+  "Very sure": "Très sûr",
+  "Sure": "Sûr",
+  "Fairly sure": "Assez sûr",
+  "{n} outages without it": {
+    "one": "{n} panne sans elle",
+    "other": "{n} pannes sans elle"
+  },
+  "no outage without it": "aucune panne sans elle",
+  "Under {watts} W in all {n} outages": {
+    "one": "Sous {watts} W pendant la seule panne",
+    "other": "Sous {watts} W pendant les {n} pannes"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Sous {watts} W pendant {matched} pannes sur {total}",
+  "{n} long outages at other hours": {
+    "one": "{n} longue panne à d’autres heures",
+    "other": "{n} longues pannes à d’autres heures"
+  },
+  "no long outage at other hours": "aucune longue panne à d’autres heures",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Chaque panne commence {low} à {high} s après la prise, et aucune sans elle",
+  "Every outage starts {seconds} s after the plug, and none without it": "Chaque panne commence {seconds} s après la prise, et aucune sans elle",
+  "{times}, {low} to {high} s after the plug": "{times}, {low} à {high} s après la prise",
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s après la prise"
 }

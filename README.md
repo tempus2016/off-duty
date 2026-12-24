@@ -238,6 +238,10 @@ in the panel. A device whose integration cannot connect right now is listed the 
   off)*. *Review* opens the editor, where you stop watching the device or press *Keep it*. Off Duty never removes
   a rule by itself.
 
+A suggestion from the history shows why: a small chart of the device's outages against the plug (or its power,
+or the suggested hours), and how sure it is, with the numbers behind it: *Very sure · Every outage starts 12 to
+20 s after the plug, and none without it*.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Three suggestions: a monitor that is offline every night, a printer that was unavailable all week, and speakers that go offline with their plug" width="420">
 </p>

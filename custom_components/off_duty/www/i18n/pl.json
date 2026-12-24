@@ -1008,5 +1008,43 @@
   "Its rule uses {entity}, unavailable for {time}": "Reguła używa encji {entity}, niedostępnej od {time}",
   "The rule keeps its last answer": "Reguła zachowuje ostatnią odpowiedź",
   "Fix rule": "Napraw regułę",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Zmień regułę poniżej i zapisz ją. To ostrzeżenie zniknie, gdy reguła znów zacznie działać."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Zmień regułę poniżej i zapisz ją. To ostrzeżenie zniknie, gdy reguła znów zacznie działać.",
+  "{entity} off": "{entity} wyłączone",
+  "{entity} under {watts} W": "{entity} poniżej {watts} W",
+  "Could not connect": "Brak połączenia",
+  "{name} offline": "{name} offline",
+  "{n} periods": {
+    "one": "{n} okres",
+    "few": "{n} okresy",
+    "many": "{n} okresów",
+    "other": "{n} okresów"
+  },
+  "Very sure": "Bardzo pewne",
+  "Sure": "Pewne",
+  "Fairly sure": "Dość pewne",
+  "{n} outages without it": {
+    "one": "{n} przerwa bez niego",
+    "few": "{n} przerwy bez niego",
+    "many": "{n} przerw bez niego",
+    "other": "{n} przerw bez niego"
+  },
+  "no outage without it": "żadnej przerwy bez niego",
+  "Under {watts} W in all {n} outages": {
+    "one": "Poniżej {watts} W podczas jedynej przerwy",
+    "few": "Poniżej {watts} W podczas wszystkich {n} przerw",
+    "many": "Poniżej {watts} W podczas wszystkich {n} przerw",
+    "other": "Poniżej {watts} W podczas wszystkich {n} przerw"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Poniżej {watts} W podczas {matched} z {total} przerw",
+  "{n} long outages at other hours": {
+    "one": "{n} długa przerwa o innych porach",
+    "few": "{n} długie przerwy o innych porach",
+    "many": "{n} długich przerw o innych porach",
+    "other": "{n} długich przerw o innych porach"
+  },
+  "no long outage at other hours": "żadnej długiej przerwy o innych porach",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Każda przerwa zaczyna się {low} do {high} s po gniazdku i żadna bez niego",
+  "Every outage starts {seconds} s after the plug, and none without it": "Każda przerwa zaczyna się {seconds} s po gniazdku i żadna bez niego",
+  "{times}, {low} to {high} s after the plug": "{times}, {low} do {high} s po gniazdku",
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s po gniazdku"
 }

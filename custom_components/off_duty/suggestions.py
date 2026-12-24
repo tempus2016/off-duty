@@ -9,7 +9,7 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta, tzinfo
+from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from math import ceil
 from statistics import median
 from typing import Any
@@ -95,6 +95,9 @@ COLD_NAMES = {
 }
 WATCH_SIGNALS = (*WATCH_CLASSES, *COLD_NAMES)
 
+# The chart of a suggestion goes to the panel and into the store: the newest periods of each lane only.
+MAX_CHART_SPANS = 40
+
 _CHUNK = 200
 
 
@@ -136,6 +139,8 @@ class Pair:
     total: int
     seconds: int  # the slowest of the matches
     typical: float
+    low: int = 0  # the fastest of the matches, in seconds
+    others: int = 0  # outages of 2 minutes or more that began without the plug
 
     @property
     def rank(self) -> tuple[float, float]:
@@ -214,7 +219,9 @@ def match_plug(entity: str, offs: list[Span], down: list[Span], now: float) -> P
     others = sum(1 for d in down if d not in explained and d.lasted(now) >= MATCH_SECONDS)
     if len(explained) / (len(explained) + others) < MIN_OUTAGE_SHARE:
         return None
-    return Pair(entity, len(delays), total, max(1, round(max(delays))), median(delays))
+    return Pair(
+        entity, len(delays), total, max(1, round(max(delays))), median(delays), max(1, round(min(delays))), others
+    )
 
 
 def long_outages(down: list[Span], now: float) -> list[Span]:
@@ -268,6 +275,7 @@ class Habit:
     days: list[str] | None  # None is every day
     matched: int
     total: int
+    others: int = 0  # outages of 2 hours or more at other times of day
 
 
 def _minute(at: datetime) -> float:
@@ -333,7 +341,54 @@ def match_times(down: list[Span], now: float, tz: tzinfo, min_days: int = MIN_DA
     matched = sum(d in dates for d in chosen)
     if matched < min_days or matched / len(chosen) < MIN_PLUG_SHARE:
         return None
-    return Habit(_clock(first), _clock(last), days, matched, len(chosen))
+    return Habit(_clock(first), _clock(last), days, matched, len(chosen), others)
+
+
+def habit_spans(habit: Habit, start: float, now: float, tz: tzinfo) -> list[Span]:
+    """The hours of a habit on each of its days between `start` and `now`."""
+    first, last = (time.fromisoformat(clock) for clock in (habit.start, habit.end))
+    day = datetime.fromtimestamp(start, tz).date() - timedelta(days=1)
+    found: list[Span] = []
+    while day <= datetime.fromtimestamp(now, tz).date():
+        if habit.days is None or WEEKDAYS[day.weekday()] in habit.days:
+            begin = datetime.combine(day, first, tz).timestamp()
+            end = datetime.combine(day + timedelta(days=last <= first), last, tz).timestamp()
+            if end > start and begin < now:
+                found.append(Span(begin, end))
+        day += timedelta(days=1)
+    return found
+
+
+def low_power(slots: list[Slot], watts: float) -> list[Span]:
+    """The times a plug drew less than `watts`, from its 5-minute statistics."""
+    found: list[Span] = []
+    for slot in slots:
+        if slot.high >= watts:
+            continue
+        if found and found[-1].end == slot.at:
+            found[-1] = Span(found[-1].start, slot.at + SLOT_SECONDS)
+        else:
+            found.append(Span(slot.at, slot.at + SLOT_SECONDS))
+    return found
+
+
+def chart(start: float, now: float, down: list[Span], against: list[Span] | None = None) -> dict[str, Any]:
+    """What the panel draws to show why: when the device was offline, and the plug's periods to compare with.
+
+    Whole seconds, cut to `start`..`now`, and at most MAX_CHART_SPANS periods per lane. When there are more,
+    the chart begins later, so that it never shows a quiet time that was not quiet.
+    """
+    lanes = [[s for s in spans_ if s.until(now) > start and s.start < now] for spans_ in (down, against or [])]
+    start = max([start, *(lane[-MAX_CHART_SPANS].start for lane in lanes if len(lane) > MAX_CHART_SPANS)])
+    cut = [
+        [
+            [int(max(s.start, start)), None if s.end is None or s.end >= now else int(s.end)]
+            for s in lane
+            if s.until(now) > start
+        ]
+        for lane in lanes
+    ]
+    return {"start": int(start), "end": int(now), "down": cut[0], **({} if against is None else {"against": cut[1]})}
 
 
 def _clock(minute: int) -> str:
@@ -389,6 +444,7 @@ def suggest(
     """The devices worth a suggestion, each with the evidence for it."""
     power = power or {}
     offline_days = min(OFFLINE_DAYS, days)
+    window = now - days * DAY
     offs = {
         plug: spans(history[plug], "off", after="on")
         for plug in {p for c in candidates for p in c.plugs} & set(history)
@@ -400,15 +456,17 @@ def suggest(
             if item := _watch(device, down, history, now, days):
                 found.append(item)
             continue
+        # What is on record of the device. The chart begins there: before it, nothing is known.
+        since = max(window, device.known_since(history, now))
         pairs = [
-            pair
+            (pair, gone)
             for gone in down
             if len(gone) >= MIN_MATCHES
             for plug in device.plugs & set(offs)
             if len(offs[plug]) >= MIN_MATCHES and (pair := match_plug(plug, offs[plug], gone, now))
         ]
         if pairs:
-            best = min(pairs, key=lambda p: (p.rank, p.entity))
+            best, gone = min(pairs, key=lambda p: (p[0].rank, p[0].entity))
             found.append(
                 {
                     "device_id": device.device_id,
@@ -418,17 +476,20 @@ def suggest(
                     "total": best.total,
                     "seconds": best.seconds,
                     "days": days,
+                    "low": best.low,
+                    "others": best.others,
+                    "chart": chart(since, now, gone, offs[best.entity]),
                 }
             )
             continue
         meters = [
-            meter
+            (meter, gone)
             for gone in down
             for entity in device.meters & set(power)
             if (meter := match_power(entity, power[entity], gone, now))
         ]
         if meters:
-            clearest = min(meters, key=lambda m: (m.rank, m.entity))
+            clearest, gone = min(meters, key=lambda m: (m[0].rank, m[0].entity))
             found.append(
                 {
                     "device_id": device.device_id,
@@ -438,13 +499,16 @@ def suggest(
                     "matched": clearest.matched,
                     "total": clearest.total,
                     "days": days,
+                    "chart": chart(since, now, gone, low_power(power[clearest.entity], clearest.watts)),
                 }
             )
             continue
         # One entity that still works means the device is there, here and below.
         habits = [match_times(gone, now, tz) for gone in down]
         if habits and None not in habits:
-            habit = min((h for h in habits if h), key=lambda h: h.matched / h.total)
+            habit, gone = min(
+                ((h, gone) for h, gone in zip(habits, down, strict=True) if h), key=lambda h: h[0].matched / h[0].total
+            )
             found.append(
                 {
                     "device_id": device.device_id,
@@ -455,6 +519,8 @@ def suggest(
                     "matched": habit.matched,
                     "total": habit.total,
                     "days": days,
+                    "others": habit.others,
+                    "chart": chart(since, now, gone, habit_spans(habit, since, now, tz)),
                 }
             )
             continue
@@ -474,11 +540,18 @@ def _offline(
     known_days = min(offline_days, (now - device.known_since(history, now)) / DAY)
     if known_days < min(MIN_KNOWN_DAYS, offline_days):
         return None
-    lost = min((offline_share(gone, now, offline_days) for gone in down), default=0.0) * offline_days
+    least = min(down, key=lambda gone: offline_share(gone, now, offline_days), default=[])
+    lost = offline_share(least, now, offline_days) * offline_days
     share = min(1.0, lost / known_days)
     if share < MIN_OFFLINE_SHARE:
         return None
-    return {"device_id": device.device_id, "kind": "offline", "percent": round(share * 100), "days": round(known_days)}
+    return {
+        "device_id": device.device_id,
+        "kind": "offline",
+        "percent": round(share * 100),
+        "days": round(known_days),
+        "chart": chart(now - known_days * DAY, now, least),
+    }
 
 
 def _watch(

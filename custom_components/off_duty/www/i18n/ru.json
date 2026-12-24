@@ -1008,5 +1008,43 @@
   "Its rule uses {entity}, unavailable for {time}": "Правило использует {entity}, недоступно уже {time}",
   "The rule keeps its last answer": "Правило сохраняет последний ответ",
   "Fix rule": "Исправить правило",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Измените правило ниже и сохраните его. Предупреждение исчезнет, когда правило снова заработает."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Измените правило ниже и сохраните его. Предупреждение исчезнет, когда правило снова заработает.",
+  "{entity} off": "{entity} выключено",
+  "{entity} under {watts} W": "{entity} ниже {watts} Вт",
+  "Could not connect": "Нет подключения",
+  "{name} offline": "{name} не в сети",
+  "{n} periods": {
+    "one": "{n} период",
+    "few": "{n} периода",
+    "many": "{n} периодов",
+    "other": "{n} периодов"
+  },
+  "Very sure": "Очень уверенно",
+  "Sure": "Уверенно",
+  "Fairly sure": "Довольно уверенно",
+  "{n} outages without it": {
+    "one": "{n} сбой без неё",
+    "few": "{n} сбоя без неё",
+    "many": "{n} сбоев без неё",
+    "other": "{n} сбоев без неё"
+  },
+  "no outage without it": "ни одного сбоя без неё",
+  "Under {watts} W in all {n} outages": {
+    "one": "Ниже {watts} Вт во время единственного сбоя",
+    "few": "Ниже {watts} Вт во время всех {n} сбоев",
+    "many": "Ниже {watts} Вт во время всех {n} сбоев",
+    "other": "Ниже {watts} Вт во время всех {n} сбоев"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Ниже {watts} Вт во время {matched} из {total} сбоев",
+  "{n} long outages at other hours": {
+    "one": "{n} долгий сбой в другое время",
+    "few": "{n} долгих сбоя в другое время",
+    "many": "{n} долгих сбоев в другое время",
+    "other": "{n} долгих сбоев в другое время"
+  },
+  "no long outage at other hours": "ни одного долгого сбоя в другое время",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Каждый сбой начинается через {low}–{high} с после розетки, и ни одного без неё",
+  "Every outage starts {seconds} s after the plug, and none without it": "Каждый сбой начинается через {seconds} с после розетки, и ни одного без неё",
+  "{times}, {low} to {high} s after the plug": "{times}, через {low}–{high} с после розетки",
+  "{times}, {seconds} s after the plug": "{times}, через {seconds} с после розетки"
 }

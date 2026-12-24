@@ -156,7 +156,12 @@ class SuggestionScanner:
         # suggested for being offline stays suggested until it is back.
         gone = {c.device_id for c in candidates if None not in c.entities.values()}
         gone -= {item["device_id"] for item in items}
-        items += [item for item in self.items if item["kind"] == "offline" and item["device_id"] in gone]
+        # Without its chart: that one ended at the time of the scan that made it.
+        items += [
+            {k: v for k, v in item.items() if k != "chart"}
+            for item in self.items
+            if item["kind"] == "offline" and item["device_id"] in gone
+        ]
         self.at = now
         self.items = items
         self._changed()

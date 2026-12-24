@@ -867,5 +867,31 @@
   "Its rule uses {entity}, unavailable for {time}": "其规则使用 {entity}，已有 {time} 不可用",
   "The rule keeps its last answer": "规则保留上一次的结果",
   "Fix rule": "修复规则",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "请在下方修改规则并保存。规则恢复正常后，此警告会自动消失。"
+  "Change the rule below and save it. This warning goes away when the rule works again.": "请在下方修改规则并保存。规则恢复正常后，此警告会自动消失。",
+  "{entity} off": "{entity} 关闭",
+  "{entity} under {watts} W": "{entity} 低于 {watts} W",
+  "Could not connect": "无法连接",
+  "{name} offline": "{name} 离线",
+  "{n} periods": {
+    "other": "{n} 个时段"
+  },
+  "Very sure": "非常确定",
+  "Sure": "确定",
+  "Fairly sure": "比较确定",
+  "{n} outages without it": {
+    "other": "{n} 次中断与插座无关"
+  },
+  "no outage without it": "没有与插座无关的中断",
+  "Under {watts} W in all {n} outages": {
+    "other": "全部 {n} 次中断期间均低于 {watts} W"
+  },
+  "Under {watts} W in {matched} of {total} outages": "{total} 次中断中有 {matched} 次低于 {watts} W",
+  "{n} long outages at other hours": {
+    "other": "其他时段有 {n} 次长时间中断"
+  },
+  "no long outage at other hours": "其他时段没有长时间中断",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "每次中断都在插座关闭后 {low} 至 {high} 秒开始，没有与插座无关的中断",
+  "Every outage starts {seconds} s after the plug, and none without it": "每次中断都在插座关闭后 {seconds} 秒开始，没有与插座无关的中断",
+  "{times}, {low} to {high} s after the plug": "{times}，插座关闭后 {low} 至 {high} 秒",
+  "{times}, {seconds} s after the plug": "{times}，插座关闭后 {seconds} 秒"
 }

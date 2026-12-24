@@ -913,5 +913,35 @@
   "Its rule uses {entity}, unavailable for {time}": "De regel gebruikt {entity}, al {time} niet beschikbaar",
   "The rule keeps its last answer": "De regel houdt het laatste antwoord aan",
   "Fix rule": "Regel herstellen",
-  "Change the rule below and save it. This warning goes away when the rule works again.": "Pas de regel hieronder aan en sla hem op. Deze waarschuwing verdwijnt als de regel weer werkt."
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Pas de regel hieronder aan en sla hem op. Deze waarschuwing verdwijnt als de regel weer werkt.",
+  "{entity} off": "{entity} uit",
+  "{entity} under {watts} W": "{entity} onder {watts} W",
+  "Could not connect": "Geen verbinding",
+  "{name} offline": "{name} offline",
+  "{n} periods": {
+    "one": "{n} periode",
+    "other": "{n} periodes"
+  },
+  "Very sure": "Heel zeker",
+  "Sure": "Zeker",
+  "Fairly sure": "Vrij zeker",
+  "{n} outages without it": {
+    "one": "{n} uitval zonder de stekker",
+    "other": "{n} keer uitval zonder de stekker"
+  },
+  "no outage without it": "geen uitval zonder de stekker",
+  "Under {watts} W in all {n} outages": {
+    "one": "Onder {watts} W tijdens de ene uitval",
+    "other": "Onder {watts} W tijdens alle {n} keren uitval"
+  },
+  "Under {watts} W in {matched} of {total} outages": "Onder {watts} W tijdens {matched} van {total} keren uitval",
+  "{n} long outages at other hours": {
+    "one": "{n} lange uitval op andere uren",
+    "other": "{n} keer lange uitval op andere uren"
+  },
+  "no long outage at other hours": "geen lange uitval op andere uren",
+  "Every outage starts {low} to {high} s after the plug, and none without it": "Elke uitval begint {low} tot {high} s na de stekker, en geen enkele zonder",
+  "Every outage starts {seconds} s after the plug, and none without it": "Elke uitval begint {seconds} s na de stekker, en geen enkele zonder",
+  "{times}, {low} to {high} s after the plug": "{times}, {low} tot {high} s na de stekker",
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s na de stekker"
 }
