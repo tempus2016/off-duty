@@ -35,6 +35,10 @@ from .devices import device_entities
 
 _LOGGER = logging.getLogger(__name__)
 
+# The field of automation.turn_off that says whether a run that is going on is stopped. Home Assistant has no
+# name for it that an integration can import in every version.
+STOP_ACTIONS = "stop_actions"
+
 # How long an automation may be without a state before it counts as deleted. A reload of the automations
 # takes each changed one away for a moment.
 GONE_AFTER = timedelta(minutes=2)
@@ -176,17 +180,21 @@ class Automations:
             period = self.periods.setdefault(device_id, {"seen": [], "held": []})
             done: list[str] = []
             for entity_id in [e for e in want if e not in period["seen"]]:
-                period["seen"].append(entity_id)
                 state = self.hass.states.get(entity_id)
-                if state is None:
-                    continue
-                if state.state == STATE_ON:
-                    if await self._call(SERVICE_TURN_OFF, entity_id):
-                        period["held"].append(entity_id)
-                        done.append(entity_id)
-                    else:
-                        lines.append((device_id, NOT_OFF, [entity_id]))
-                elif state.state == STATE_OFF and (self._holders(entity_id) or entity_id in self.pending):
+                is_on = state is not None and state.state == STATE_ON
+                switched = is_on and await self._call(SERVICE_TURN_OFF, entity_id)
+                # Looked at, whatever came of it: only now, so that an error on the way leaves it for the next pass.
+                period["seen"].append(entity_id)
+                if switched:
+                    period["held"].append(entity_id)
+                    done.append(entity_id)
+                elif is_on:
+                    lines.append((device_id, NOT_OFF, [entity_id]))
+                elif (
+                    state is not None
+                    and state.state == STATE_OFF
+                    and (self._holders(entity_id) or entity_id in self.pending)
+                ):
                     # Off because of another device: now it waits for this one as well.
                     self.pending.pop(entity_id, None)
                     period["held"].append(entity_id)
@@ -228,7 +236,7 @@ class Automations:
         data: dict[str, Any] = {ATTR_ENTITY_ID: entity_id}
         if service == SERVICE_TURN_OFF:
             # What is running may finish.
-            data[automation.CONF_STOP_ACTIONS] = False
+            data[STOP_ACTIONS] = False
         try:
             await self.hass.services.async_call(AUTOMATION_DOMAIN, service, data, blocking=True)
         except Exception as err:  # noqa: BLE001 - whatever goes wrong must not stop Off Duty

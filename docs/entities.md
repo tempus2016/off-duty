@@ -32,6 +32,7 @@ Home Assistant names new entities in its own language, so an entity id can end d
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
 | `trial` | `true` while the rule is [on trial](rules.md#try-a-rule-first). The sensor then stays `off` whatever the rule says, and only turns `on` for something set by hand or a holiday |
 | `paused` | `true` while Off Duty is [paused](pause.md) and this device would be off duty without that. The sensor is then `off` |
+| `automations_off` | The entity ids of the [automations Off Duty switched off](rules.md#switch-automations-off-too) for this device, and will switch on again |
 | `from` | Where the rule is from when it is not the device's own: `label:<label id>` or `area:<area id>`. See [a rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room). Empty otherwise |
 
 Reasons and notes are always in English, so automations can rely on them.

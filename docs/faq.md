@@ -10,7 +10,9 @@ Disabling removes its entities from your dashboards and automations. Off Duty un
 
 ## Do my automations break while a device is off duty?
 
-Its entities read `unavailable`, as they do now when the device is off. Automations keep their references to them.
+No. Its entities read `unavailable`, as they do now when the device is off, and automations keep their references to them. An automation that triggers on the device simply does not run.
+
+If an automation should not run at all while the device is off duty, for example one that warns you that the device does not answer, tick it under [While it is off duty, also switch off](rules.md#switch-automations-off-too) in the device's rule. Off Duty switches it off, and on again when the device is back. It only switches on what it switched off itself.
 
 ## Can I use it with Zigbee devices?
 

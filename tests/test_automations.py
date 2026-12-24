@@ -18,7 +18,8 @@ What is tested here:
   switch on again; adding one during the period switches it off.
 - An automation that was deleted is forgotten quietly.
 - A rule on trial, a rule that still waits and a paused Off Duty switch nothing off; a pause switches on again.
-- Switching on that fails is logged once and tried again on every pass.
+- Switching on that fails is logged once and tried again on every pass. One that cannot be switched off is
+  not remembered. An error while switching does not stop the rest of Off Duty.
 - Saving: only automations that exist and are not disabled, 20 at most, not for must stay on, not copied to
   other devices, also for a label; the options flow; what the editor is offered.
 """
@@ -806,3 +807,16 @@ async def test_the_editor_is_offered_every_automation_and_which_ones_use_the_dev
         {"id": DONE, "name": "print_done", "related": True},
         {"id": LIGHTS, "name": "workshop_lights", "related": False},
     ]
+
+
+async def test_an_error_while_switching_does_not_stop_off_duty(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    tv, od, state = await _tv(hass)
+    with patch.object(Automations, "async_sync", side_effect=RuntimeError("boom")):
+        await _plug(hass, od, "off")
+    # The device is off duty and unloaded all the same, and the next pass switches them off.
+    assert state.off_duty and tv.state is NOT_LOADED and "Could not switch automations" in caplog.text
+    assert _are(hass) == ["on", "on", "off"]
+    await evaluate(hass, od)
+    assert _are(hass) == ["off", "off", "off"]

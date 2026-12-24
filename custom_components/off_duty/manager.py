@@ -1383,7 +1383,12 @@ class OffDutyManager:
             for state in self.devices.values()
             if wanted_of(state.rule) and self._holds_automations(state)
         }
-        lines, changed = await self.automations.async_sync(wanted, now)
+        try:
+            lines, changed = await self.automations.async_sync(wanted, now)
+        except Exception:  # noqa: BLE001 - whatever goes wrong here must not stop the rest of Off Duty
+            # What is remembered is kept, and the next pass tries again.
+            _LOGGER.exception("Could not switch automations")
+            return True
         for device_id, what, entities in lines:
             state = self.devices.get(device_id)
             # A device that is not watched any more has no line of its own.
