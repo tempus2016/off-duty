@@ -39,7 +39,18 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from . import boot
-from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, WORKED_ON, Alerts, targets
+from .alerts import (
+    ATTENTION,
+    BATTERY_LOW,
+    KINDS,
+    MISSING,
+    NOT_BACK,
+    QUIET,
+    SWITCHED_OFF,
+    WORKED_ON,
+    Alerts,
+    targets,
+)
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
@@ -47,6 +58,7 @@ from .calendars import CalendarEvents
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_GONE,
+    CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DEVICES,
@@ -61,6 +73,7 @@ from .const import (
     CONF_NOT_BACK_MINUTES,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START_OFFSET,
@@ -73,15 +86,18 @@ from .const import (
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
     DOMAIN,
+    EVENT_BATTERY_LOW,
     EVENT_CHANGED,
     EVENT_MISSING,
     EVENT_NOT_BACK,
+    EVENT_QUIET,
     EVENT_SWITCHED_OFF,
     LOG_SIZE,
     MAINTENANCE_REMIND_HOURS,
     NEVER_UNLOAD,
     ON_FAIL_RELOAD,
     PING_FAILED,
+    QUIET_RESTART_MINUTES,
     RELOAD_EVERY_MINUTES,
     RELOAD_WAIT_SECONDS,
     RULE_AWAY,
@@ -117,6 +133,7 @@ from .devices import (
     siblings,
 )
 from .groups import Source, members, name_of, rule_of, target
+from .health import battery, battery_low, last_heard
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
@@ -228,6 +245,17 @@ class DeviceState:
     maintenance_since: datetime | None = None
     maintenance_until: datetime | None = None
     maintenance_reminded: datetime | None = None
+    # A must-stay-on device that is there, but may not be for long. See health.py. Its battery is low, the
+    # level it last gave (None: only a sensor that says "low"), and when that was last told.
+    battery_low: bool = False
+    battery: float | None = None
+    battery_low_told_at: datetime | None = None
+    # It sent nothing for hours, when it last did, and when that was last told. `quiet_from`: not counted
+    # before this moment, because somebody worked on it until then.
+    quiet: bool = False
+    last_heard: datetime | None = None
+    quiet_told_at: datetime | None = None
+    quiet_from: datetime | None = None
     # How its last starts went, for the boot delay it seems to need. See boot.py.
     starts: list[dict[str, Any]] = field(default_factory=list)
     # The suggested boot delay somebody did not want to hear of again, or 0.
@@ -332,6 +360,23 @@ class DeviceState:
                 if self.maintenance
                 else {}
             ),
+            # Only while a must-stay-on device has a low battery or went quiet: a store without it is one from
+            # before, or of a device that is fine.
+            **(
+                {
+                    "attention": {
+                        "battery_low": self.battery_low,
+                        "battery": self.battery if self.battery_low else None,
+                        "battery_low_told_at": _iso(self.battery_low_told_at),
+                        "quiet": self.quiet,
+                        "last_heard": _iso(self.last_heard) if self.quiet else None,
+                        "quiet_told_at": _iso(self.quiet_told_at),
+                        "quiet_from": _iso(self.quiet_from),
+                    }
+                }
+                if self.battery_low or self.quiet or self.quiet_from
+                else {}
+            ),
             "rule": self.rule,
             "off_duty": self.off_duty,
             "reason": self.reason,
@@ -372,6 +417,19 @@ class DeviceState:
                 self.maintenance_since = since
                 self.maintenance_until = _parse(work.get("until"))
                 self.maintenance_reminded = _parse(work.get("reminded"))
+            # A warning that was told is not told again after a reload or a restart, as long as the rule still
+            # asks for it. A store from before these has no such key.
+            care = saved.get("attention")
+            care = care if isinstance(care, dict) else {}
+            if CONF_BATTERY_BELOW in self.rule and care.get("battery_low"):
+                self.battery_low = True
+                self.battery = to_float(str(care.get("battery"))) if care.get("battery") is not None else None
+                self.battery_low_told_at = _parse(care.get("battery_low_told_at"))
+            if CONF_QUIET_HOURS in self.rule:
+                self.quiet = bool(care.get("quiet"))
+                self.quiet_told_at = _parse(care.get("quiet_told_at")) if self.quiet else None
+                self.last_heard = _parse(care.get("last_heard")) if self.quiet else None
+                self.quiet_from = _parse(care.get("quiet_from"))
             self.missing = bool(saved.get("missing"))
             if saved.get("rule", {}).get(CONF_ENTITY) == self.rule.get(CONF_ENTITY):
                 self.switched_off = bool(saved.get("switched_off"))
@@ -458,6 +516,9 @@ class OffDutyManager:
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
         self._started = False
+        # After a start of Home Assistant: until when what is received says nothing about a quiet device.
+        self._restarted = False
+        self._settled_at: datetime | None = None
         self._stopping = False
         self._rejoining = False
         self._rules: dict[str, dict] = {}
@@ -549,6 +610,7 @@ class OffDutyManager:
         for entry_id in [e for e in self.names.added if e not in unloaded_entries(self.hass)]:
             self.names.restore(entry_id)
         reloading = self.hass.state is CoreState.running
+        self._restarted = not reloading
 
         dev_reg = dr.async_get(self.hass)
         own: dict[str, tuple[dict, Source | None]] = {k: (rule, None) for k, rule in self.watched.items()}
@@ -631,7 +693,7 @@ class OffDutyManager:
                 await self.automations.async_release_all()
                 self.names.restore_all()
                 for device_id in self.devices:
-                    for kind in (*KINDS, WORKED_ON):
+                    for kind in (*KINDS, *ATTENTION, WORKED_ON):
                         self.alerts.delete_issue(device_id, kind)
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
@@ -672,6 +734,8 @@ class OffDutyManager:
     @callback
     def _started_cb(self, _hass: HomeAssistant) -> None:
         self._started = True
+        if self._restarted:
+            self._settled_at = dt_util.utcnow() + timedelta(minutes=QUIET_RESTART_MINUTES)
         self.scanner.async_start()
         self._debouncer.async_schedule_call()
 
@@ -822,6 +886,8 @@ class OffDutyManager:
             else:
                 changed |= self._evaluate_switch(state, now)
                 changed = self._evaluate_missing(state, entity_states, now) or changed
+                changed = self._evaluate_battery(state, now) or changed
+                changed = self._evaluate_quiet(state, entity_states, now) or changed
             return self._note_uptime(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
@@ -1168,6 +1234,117 @@ class OffDutyManager:
         self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
         return True
 
+    def _evaluate_battery(self, state: DeviceState, now: datetime) -> bool:
+        """Warn when the battery of a must-stay-on device is low. See health.py."""
+        below = state.rule.get(CONF_BATTERY_BELOW)
+        if below is None or not self._started:
+            return False
+        read = battery(self.hass, state.device_id)
+        low = battery_low(read, below, state.battery_low)
+        if low is None:
+            # It cannot be told now: the last answer stands.
+            return state.battery_low and self.alerts.repeat_attention(state, BATTERY_LOW, now)
+        if read.level is not None or not low:
+            state.battery = read.level
+        if low and state.battery_low:
+            return self.alerts.repeat_attention(state, BATTERY_LOW, now)
+        if low:
+            state.battery_low = True
+            if read.level is None:
+                self.log_action(state, "battery_low", "Its battery sensor says low")
+            else:
+                self.log_action(state, "battery_low", f"Battery {read.level:g}% (under {below:g}%)")
+            self.alerts.start_attention(state, BATTERY_LOW, now)
+            self._fire_battery(state)
+            return True
+        if state.battery_low:
+            # A device that lost its battery sensor has nothing to say any more, good or bad.
+            self._end_battery(state, back=read.found)
+            if read.level is None:
+                self.log_action(state, "battery_ok", "Its battery is no longer low")
+            else:
+                self.log_action(state, "battery_ok", f"Battery {read.level:g}%")
+            return True
+        return False
+
+    def _end_battery(self, state: DeviceState, back: bool) -> None:
+        state.battery_low = False
+        self.alerts.end_attention(state, BATTERY_LOW, back=back)
+        self._fire_battery(state)
+
+    def _fire_battery(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_BATTERY_LOW,
+            {
+                "device_id": state.device_id,
+                "name": state.name,
+                "battery_low": state.battery_low,
+                "battery": state.battery,
+            },
+        )
+
+    def _evaluate_quiet(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        """Warn when a must-stay-on device sent nothing for hours, although it shows as available. See health.py.
+
+        A device that is unavailable or switched off is not this warning's business: the alert about that
+        says it, and one alert about one device is enough.
+        """
+        hours = state.rule.get(CONF_QUIET_HOURS)
+        if hours is None or not self._started:
+            return False
+        if state.missing or state.switched_off or state.off_since:
+            if state.quiet:
+                self._end_quiet(state, back=False)
+                self.log_action(state, "alert_ended", "Another alert says more")
+                return True
+            return False
+        if all_unavailable(entity_states):
+            return False
+        heard = last_heard(self.hass, state.device_id, now)
+        if heard is None:
+            # Nothing to go by: the last answer stands.
+            return False
+        if state.quiet and self._settled_at and heard <= self._settled_at:
+            # Home Assistant has just started and wrote every state again: that is not the device speaking.
+            return False
+        state.last_heard = heard
+        changed = False
+        if state.quiet_from and heard >= state.quiet_from:
+            state.quiet_from = None
+            changed = True
+        # After work on it the count starts again, as for the other alerts.
+        since = max(heard, state.quiet_from) if state.quiet_from else heard
+        quiet = now - since >= timedelta(hours=hours)
+        if quiet and state.quiet:
+            return self.alerts.repeat_attention(state, QUIET, now)
+        if quiet:
+            state.quiet = True
+            self.log_action(state, "quiet", f"Nothing received for {hours:g} h")
+            self.alerts.start_attention(state, QUIET, now)
+            self._fire_quiet(state)
+            return True
+        if state.quiet:
+            self._end_quiet(state, back=True)
+            self.log_action(state, "heard_again", "It sent something again")
+            return True
+        return changed
+
+    def _end_quiet(self, state: DeviceState, back: bool) -> None:
+        state.quiet = False
+        self.alerts.end_attention(state, QUIET, back=back)
+        self._fire_quiet(state)
+
+    def _fire_quiet(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_QUIET,
+            {
+                "device_id": state.device_id,
+                "name": state.name,
+                "quiet": state.quiet,
+                "last_heard": _iso(state.last_heard),
+            },
+        )
+
     def _note_uptime(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Add the time since the last look to the uptime of a must-stay-on device. See uptime.py.
 
@@ -1222,6 +1399,8 @@ class OffDutyManager:
             state.off_since = now
         if state.unavailable_since:
             state.unavailable_since = now
+        if CONF_QUIET_HOURS in state.rule:
+            state.quiet_from = now
         self.log_action(state, "maintenance_ended", reason)
 
     def _evaluate_switch(self, state: DeviceState, now: datetime) -> bool:
@@ -1949,6 +2128,10 @@ class OffDutyManager:
                 )
             if state.switched_off:
                 self._end_switched_off(state, back=False)
+            if state.battery_low:
+                self._end_battery(state, back=False)
+            if state.quiet:
+                self._end_quiet(state, back=False)
             # Whoever works on it knows more than a count of tries: afterwards everything starts anew.
             state.answered()
             state.maintenance_since = state.maintenance_since or now
@@ -2168,6 +2351,12 @@ class OffDutyManager:
             "paused_reason": state.paused_reason,
             # The automations Off Duty switched off for it, and will switch on again.
             "automations_off": self.automations.held_by(state.device_id),
+            # Of a must-stay-on device that is there: its battery is low (and the level, None when only a sensor
+            # that says "low" tells), or it sent nothing for hours (and when it last did).
+            "battery_low": state.battery_low,
+            "battery": state.battery,
+            "quiet": state.quiet,
+            "last_heard": _iso(state.last_heard),
             # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
             "uptime": state.uptime.figures if state.must_stay_on else None,
         }
@@ -2274,6 +2463,10 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # For the two warnings of a must-stay-on device: its battery now (None: it has no battery sensor),
+            # and when it last sent something (None: that cannot be told).
+            "battery": self._battery_now(device_id),
+            "last_heard": _iso(last_heard(self.hass, device_id, dt_util.utcnow())),
             # Every automation, for "also switch off": the ones that use this device come first in the editor.
             "automations": automation_choices(self.hass, device_id),
             # The panel cannot work these out: it shows when a sun rule with offsets starts and ends.
@@ -2285,6 +2478,10 @@ class OffDutyManager:
                 )
             ),
         }
+
+    def _battery_now(self, device_id: str) -> dict[str, Any] | None:
+        read = battery(self.hass, device_id)
+        return {"level": read.level, "low": read.low} if read.found else None
 
     # ------------------------------------------------------------------ log and storage
 

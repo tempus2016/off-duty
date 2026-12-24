@@ -58,7 +58,9 @@
           "whole_integration": "Alle Geräte dieser Integration einbeziehen",
           "mark_only": "Nur markieren",
           "automations": "Außer Dienst auch ausschalten",
-          "template": "Template"
+          "template": "Template",
+          "battery_below": "Melden, wenn die Batterie unter diesem Wert ist",
+          "quiet_hours": "Melden, wenn so lange nichts empfangen wurde"
         },
         "data_description": {
           "entity": "Die Steckdose oder der Schalter, der das Gerät versorgt. Für die Leistungsregel ihr Leistungssensor. Für die Entitätsregel eine beliebige Entität. Für „Muss anbleiben“ der Schalter, der anbleiben muss, falls es einen gibt.",
@@ -84,7 +86,9 @@
           "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann.",
           "mark_only": "Die Integration bleibt geladen. Off Duty sagt nur, dass es absichtlich aus ist, für Shepherd und deine Automationen. Es gibt keine Startverzögerung, und nichts wird erneut versucht.",
           "automations": "Automationen, die ausgeschaltet werden, solange das Gerät außer Dienst ist. Nur die von Off Duty ausgeschalteten werden wieder eingeschaltet, wenn das Gerät zurück ist.",
-          "template": "Für die Template-Regel. Das Gerät ist außer Dienst, solange das Template wahr ergibt. Es darf keine Entität der Integration lesen, die Off Duty entladen würde, und auch nicht jede Entität in Home Assistant."
+          "template": "Für die Template-Regel. Das Gerät ist außer Dienst, solange das Template wahr ergibt. Es darf keine Entität der Integration lesen, die Off Duty entladen würde, und auch nicht jede Entität in Home Assistant.",
+          "battery_below": "Nutzt den Batteriesensor des Geräts. Die Meldung endet von selbst, wenn die Batterie wieder 5 % darüber liegt. Leer lassen für keine Meldung.",
+          "quiet_hours": "Für ein Gerät, das noch als verfügbar angezeigt wird, aber so viele Stunden nichts gesendet hat, etwa ein Zigbee-Sensor mit leerer Batterie. Nach einem Neustart von Home Assistant beginnt die Zählung neu. Leer lassen für keine Meldung."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "An {name} wird laut Off Duty immer noch gearbeitet",
       "description": "{name} muss anbleiben, wurde aber vor mehr als einem Tag ohne Ende als „in Arbeit“ markiert. In dieser ganzen Zeit sendet Off Duty keinen Alarm dazu und schaltet es nicht ein. Drücke im Off-Duty-Panel auf Fertig, wenn die Arbeit beendet ist. Diese Meldung verschwindet dann von selbst."
+    },
+    "battery_low": {
+      "title": "Batterie von {name} ist schwach",
+      "description": "{name} muss anbleiben, und die Batterie liegt unter {below} %. Tausche oder lade die Batterie. Diese Meldung verschwindet von selbst, wenn die Batterie bei {clear} % oder mehr ist."
+    },
+    "quiet": {
+      "title": "{name} meldet sich nicht mehr",
+      "description": "{name} muss anbleiben. Das Gerät wird noch als verfügbar angezeigt, aber Home Assistant hat seit mehr als {hours} Stunden nichts von ihm empfangen. Prüfe Batterie und Verbindung. Diese Meldung verschwindet von selbst, wenn es wieder etwas sendet."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "im Urlaub",
     "why_more": "{reason} und {count} weitere",
     "worked_on_title": "An {name} wird laut Off Duty immer noch gearbeitet",
-    "worked_on": "Off Duty überwacht es seit {lasted} nicht. Drücke in Off Duty auf Fertig, wenn die Arbeit beendet ist."
+    "worked_on": "Off Duty überwacht es seit {lasted} nicht. Drücke in Off Duty auf Fertig, wenn die Arbeit beendet ist.",
+    "battery_low_title": "Batterie von {name} ist schwach",
+    "battery_low": "Die Batterie ist bei {level} %.",
+    "battery_low_no_level": "Der Batteriesensor meldet eine schwache Batterie.",
+    "battery_ok_title": "{name}: Batterie ist wieder in Ordnung",
+    "battery_ok": "Die Batterie ist nicht mehr schwach.",
+    "quiet_title": "{name} meldet sich nicht mehr",
+    "quiet": "Seit {lasted} wurde nichts von ihm empfangen, obwohl es als verfügbar angezeigt wird.",
+    "heard_again_title": "{name} meldet sich wieder",
+    "heard_again": "Es hat wieder etwas gesendet."
   }
 }

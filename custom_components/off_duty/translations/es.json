@@ -58,7 +58,9 @@
           "whole_integration": "Incluir todos los dispositivos de esta integración",
           "mark_only": "Solo marcarlo",
           "automations": "Mientras está en descanso, apagar también",
-          "template": "Plantilla"
+          "template": "Plantilla",
+          "battery_below": "Avisar cuando la batería esté por debajo de",
+          "quiet_hours": "Avisar cuando no se reciba nada durante"
         },
         "data_description": {
           "entity": "El enchufe o interruptor que alimenta el dispositivo. Para la regla de potencia, su sensor de potencia. Para la regla de entidad, cualquier entidad. Para «Debe seguir encendido», el interruptor que debe seguir encendido, si lo hay.",
@@ -84,7 +86,9 @@
           "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración.",
           "mark_only": "Mantiene la integración cargada. Off Duty solo dice que está apagado a propósito, para Shepherd y tus automatizaciones. No hay retardo de arranque y no se vuelve a intentar nada.",
           "automations": "Automatizaciones que se apagan mientras el dispositivo está en descanso. Solo las que Off Duty apagó se vuelven a encender cuando el dispositivo regresa.",
-          "template": "Para la regla de plantilla. El dispositivo está en descanso mientras la plantilla da verdadero. No debe leer ninguna entidad de la integración que Off Duty descargaría, ni todas las entidades de Home Assistant."
+          "template": "Para la regla de plantilla. El dispositivo está en descanso mientras la plantilla da verdadero. No debe leer ninguna entidad de la integración que Off Duty descargaría, ni todas las entidades de Home Assistant.",
+          "battery_below": "Usa el sensor de batería del dispositivo. El aviso termina solo cuando la batería vuelve a estar un 5 % por encima. Déjalo vacío para no avisar.",
+          "quiet_hours": "Para un dispositivo que sigue apareciendo como disponible pero no ha enviado nada durante estas horas, como un sensor Zigbee con la batería agotada. Tras reiniciar Home Assistant la cuenta empieza de nuevo. Déjalo vacío para no avisar."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} sigue marcado como en trabajos",
       "description": "{name} debe seguir encendido, pero se marcó como en trabajos hace más de un día, sin final. En todo ese tiempo Off Duty no envía avisos sobre él ni lo enciende. Cuando el trabajo esté terminado, pulsa Hecho en el panel de Off Duty. Este aviso desaparece solo entonces."
+    },
+    "battery_low": {
+      "title": "{name} tiene poca batería",
+      "description": "{name} debe seguir encendido y su batería está por debajo del {below} %. Cambia o carga la batería. Este aviso desaparece solo cuando la batería está al {clear} % o más."
+    },
+    "quiet": {
+      "title": "{name} ha dejado de comunicar",
+      "description": "{name} debe seguir encendido. Sigue apareciendo como disponible, pero Home Assistant no ha recibido nada de él desde hace más de {hours} horas. Comprueba su batería y su conexión. Este aviso desaparece solo cuando vuelve a enviar algo."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "de vacaciones",
     "why_more": "{reason} y {count} más",
     "worked_on_title": "{name} sigue marcado como en trabajos",
-    "worked_on": "Off Duty lleva {lasted} sin vigilarlo. Pulsa Hecho en Off Duty cuando el trabajo esté terminado."
+    "worked_on": "Off Duty lleva {lasted} sin vigilarlo. Pulsa Hecho en Off Duty cuando el trabajo esté terminado.",
+    "battery_low_title": "{name} tiene poca batería",
+    "battery_low": "Su batería está al {level} %.",
+    "battery_low_no_level": "Su sensor de batería indica que queda poca.",
+    "battery_ok_title": "{name}: la batería vuelve a estar bien",
+    "battery_ok": "Su batería ya no está baja.",
+    "quiet_title": "{name} ha dejado de comunicar",
+    "quiet": "No se ha recibido nada de él desde hace {lasted}, aunque aparece como disponible.",
+    "heard_again_title": "{name} vuelve a comunicar",
+    "heard_again": "Ha vuelto a enviar algo."
   }
 }

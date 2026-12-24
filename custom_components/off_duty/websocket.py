@@ -33,6 +33,7 @@ from .const import (
     CALENDAR_GONE,
     CONF_AREA,
     CONF_AUTOMATIONS,
+    CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_CONDITIONS,
@@ -55,6 +56,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -82,9 +84,11 @@ from .const import (
     JOIN_OR,
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
+    MAX_BATTERY_BELOW,
     MAX_CONDITIONS,
     MAX_HOST_LENGTH,
     MAX_NO_ANSWER_MINUTES,
+    MAX_QUIET_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -93,6 +97,7 @@ from .const import (
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
+    NO_BATTERY,
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
@@ -127,6 +132,7 @@ from .const import (
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
+from .health import battery
 from .manager import OffDutyManager, wake_end
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
@@ -170,6 +176,7 @@ _REFUSED = {
     AWAY_OWN_TRACKER: "The integration Off Duty would unload says where that person is, "
     "so nobody would be seen to come home.",
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
+    NO_BATTERY: "This device has no battery sensor, so Off Duty cannot watch its battery.",
     HOST_INVALID: "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
     HOST_OUTSIDE: "That address is not in your own network. Off Duty only asks devices at home.",
     # {entity} and {error} are filled in by the panel, from what is sent along.
@@ -358,6 +365,9 @@ RULE_SCHEMA = vol.All(
                 vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
                 vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
                 vol.Optional(CONF_ON_FAIL): vol.In([ON_FAIL_RELOAD, ON_FAIL_ALERT]),
+                # Two warnings about a device that still shows as available. See health.py.
+                vol.Optional(CONF_BATTERY_BELOW): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_BATTERY_BELOW)),
+                vol.Optional(CONF_QUIET_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_QUIET_HOURS)),
             },
         ),
     ),
@@ -605,6 +615,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     for target in rules:
         if (device := dr.async_get(hass).async_get(target)) is None:
             connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
+            return
+        if CONF_BATTERY_BELOW in rule and not battery(hass, target).found:
+            connection.send_error(msg["id"], NO_BATTERY, _REFUSED[NO_BATTERY], NO_BATTERY, DOMAIN)
             return
         if found := _refused(hass, target, rule, checked, unloads):
             refused, about = found

@@ -58,7 +58,9 @@
           "whole_integration": "Includi tutti i dispositivi di questa integrazione",
           "mark_only": "Solo contrassegnarlo",
           "automations": "Mentre è a riposo, spegni anche",
-          "template": "Modello"
+          "template": "Modello",
+          "battery_below": "Avvisa quando la batteria scende sotto",
+          "quiet_hours": "Avvisa quando non arriva nulla per"
         },
         "data_description": {
           "entity": "La presa o l’interruttore che alimenta il dispositivo. Per la regola di potenza, il suo sensore di potenza. Per la regola dell’entità, qualsiasi entità. Per «Deve restare acceso», l’interruttore che deve restare acceso, se c’è.",
@@ -84,7 +86,9 @@
           "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione.",
           "mark_only": "L’integrazione resta caricata. Off Duty dice solo che è spento di proposito, per Shepherd e le tue automazioni. Non c’è ritardo di avvio e nulla viene riprovato.",
           "automations": "Automazioni che vengono spente mentre il dispositivo è a riposo. Solo quelle spente da Off Duty vengono riaccese quando il dispositivo torna.",
-          "template": "Per la regola con modello. Il dispositivo è a riposo mentre il modello dà vero. Non deve leggere un’entità dell’integrazione che Off Duty scaricherebbe, né ogni entità di Home Assistant."
+          "template": "Per la regola con modello. Il dispositivo è a riposo mentre il modello dà vero. Non deve leggere un’entità dell’integrazione che Off Duty scaricherebbe, né ogni entità di Home Assistant.",
+          "battery_below": "Usa il sensore della batteria del dispositivo. L'avviso termina da solo quando la batteria torna 5 % sopra questo valore. Lascia vuoto per nessun avviso.",
+          "quiet_hours": "Per un dispositivo che risulta ancora disponibile ma non ha inviato nulla per queste ore, come un sensore Zigbee con la batteria scarica. Dopo un riavvio di Home Assistant il conteggio riparte. Lascia vuoto per nessun avviso."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} è ancora segnato come in lavorazione",
       "description": "{name} deve restare acceso, ma è stato segnato come in lavorazione più di un giorno fa, senza una fine. In tutto questo tempo Off Duty non invia avvisi su di esso e non lo accende. Quando il lavoro è finito, premi Fatto nel pannello di Off Duty. La segnalazione scompare da sola in quel momento."
+    },
+    "battery_low": {
+      "title": "{name} ha la batteria scarica",
+      "description": "{name} deve restare acceso e la sua batteria è sotto il {below} %. Sostituisci o ricarica la batteria. La segnalazione scompare da sola quando la batteria è al {clear} % o più."
+    },
+    "quiet": {
+      "title": "{name} non si fa più sentire",
+      "description": "{name} deve restare acceso. Risulta ancora disponibile, ma Home Assistant non riceve nulla da più di {hours} ore. Controlla batteria e connessione. La segnalazione scompare da sola quando invia di nuovo qualcosa."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "in vacanza",
     "why_more": "{reason} e altri {count}",
     "worked_on_title": "{name} è ancora segnato come in lavorazione",
-    "worked_on": "Off Duty non lo sorveglia da {lasted}. Premi Fatto in Off Duty quando il lavoro è finito."
+    "worked_on": "Off Duty non lo sorveglia da {lasted}. Premi Fatto in Off Duty quando il lavoro è finito.",
+    "battery_low_title": "{name} ha la batteria scarica",
+    "battery_low": "La batteria è al {level} %.",
+    "battery_low_no_level": "Il sensore della batteria dice che è scarica.",
+    "battery_ok_title": "{name}: la batteria è di nuovo a posto",
+    "battery_ok": "La batteria non è più scarica.",
+    "quiet_title": "{name} non si fa più sentire",
+    "quiet": "Da {lasted} non arriva nulla, anche se risulta disponibile.",
+    "heard_again_title": "{name} si fa di nuovo sentire",
+    "heard_again": "Ha inviato di nuovo qualcosa."
   }
 }

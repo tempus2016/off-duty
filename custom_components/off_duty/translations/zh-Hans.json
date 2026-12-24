@@ -58,7 +58,9 @@
           "whole_integration": "包括此集成的所有设备",
           "mark_only": "仅标记",
           "automations": "休息期间同时关闭",
-          "template": "模板"
+          "template": "模板",
+          "battery_below": "电量低于此值时提醒",
+          "quiet_hours": "这么久没有收到任何消息时提醒"
         },
         "data_description": {
           "entity": "为设备供电的插座或开关。功率规则请选择其功率传感器。实体规则可选择任意实体。“必须保持开启”请选择必须保持打开的开关（如果有）。",
@@ -84,7 +86,9 @@
           "whole_integration": "没有自己规则的设备遵循此规则，以便 Off Duty 可以卸载集成。",
           "mark_only": "保持集成加载。Off Duty 只说明它是有意关闭的，供 Shepherd 和你的自动化使用。 没有启动延迟，也不会重试。",
           "automations": "设备休息期间会被关闭的自动化。设备恢复后，只有 Off Duty 关闭的那些会重新开启。",
-          "template": "用于模板规则。模板结果为真期间，设备处于休息。模板不能读取 Off Duty 将要卸载的集成的实体，也不能读取 Home Assistant 中的所有实体。"
+          "template": "用于模板规则。模板结果为真期间，设备处于休息。模板不能读取 Off Duty 将要卸载的集成的实体，也不能读取 Home Assistant 中的所有实体。",
+          "battery_below": "使用设备的电池传感器。电量回到高于此值 5% 时，提醒会自动结束。留空则不提醒。",
+          "quiet_hours": "适用于仍显示为可用、但这么多小时没有发送任何消息的设备，例如电池耗尽的 Zigbee 传感器。Home Assistant 重启后重新计时。留空则不提醒。"
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "{name} 仍被标记为正在检修",
       "description": "{name} 必须保持开启，但它在一天多以前被标记为正在检修，且没有结束时间。在此期间 Off Duty 不会发送有关它的提醒，也不会打开它。检修结束后，请在 Off Duty 面板中按“完成”。此问题届时会自动消失。"
+    },
+    "battery_low": {
+      "title": "{name} 电量低",
+      "description": "{name} 必须保持开启，而它的电量低于 {below}%。请更换电池或充电。电量达到 {clear}% 或更高后，此问题会自动消失。"
+    },
+    "quiet": {
+      "title": "{name} 没有动静了",
+      "description": "{name} 必须保持开启。它仍显示为可用，但 Home Assistant 已超过 {hours} 小时没有收到它的任何消息。请检查电池和连接。它再次发送消息后，此问题会自动消失。"
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "度假中",
     "why_more": "{reason}，另有 {count} 项",
     "worked_on_title": "{name} 仍被标记为正在检修",
-    "worked_on": "Off Duty 已有 {lasted} 没有监视它。检修结束后，请在 Off Duty 中按“完成”。"
+    "worked_on": "Off Duty 已有 {lasted} 没有监视它。检修结束后，请在 Off Duty 中按“完成”。",
+    "battery_low_title": "{name} 电量低",
+    "battery_low": "它的电量为 {level}%。",
+    "battery_low_no_level": "它的电池传感器显示电量低。",
+    "battery_ok_title": "{name}：电量已恢复正常",
+    "battery_ok": "它的电量不再偏低。",
+    "quiet_title": "{name} 没有动静了",
+    "quiet": "虽然它显示为可用，但已有 {lasted} 没有收到它的任何消息。",
+    "heard_again_title": "{name} 又有消息了",
+    "heard_again": "它又发送了消息。"
   }
 }

@@ -58,7 +58,9 @@
           "whole_integration": "Alle apparaten van deze integratie meenemen",
           "mark_only": "Alleen markeren",
           "automations": "Terwijl het in rust is, ook uitschakelen",
-          "template": "Sjabloon"
+          "template": "Sjabloon",
+          "battery_below": "Melden als de batterij onder deze waarde komt",
+          "quiet_hours": "Melden als er zo lang niets is ontvangen"
         },
         "data_description": {
           "entity": "De stekker of schakelaar die het apparaat van stroom voorziet. Voor de vermogensregel de vermogenssensor. Voor de entiteitsregel een willekeurige entiteit. Voor ‘Moet aan blijven’ de schakelaar die aan moet blijven, als die er is.",
@@ -84,7 +86,9 @@
           "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen.",
           "mark_only": "De integratie blijft geladen. Off Duty zegt alleen dat het bewust uit is, voor Shepherd en je automatiseringen. Er is geen opstartvertraging en er wordt niets opnieuw geprobeerd.",
           "automations": "Automatiseringen die worden uitgeschakeld terwijl het apparaat in rust is. Alleen wat Off Duty heeft uitgeschakeld, wordt weer ingeschakeld als het apparaat terug is.",
-          "template": "Voor de sjabloonregel. Het apparaat is in rust zolang het sjabloon waar geeft. Het mag geen entiteit lezen van de integratie die Off Duty zou ontladen, en ook niet elke entiteit in Home Assistant."
+          "template": "Voor de sjabloonregel. Het apparaat is in rust zolang het sjabloon waar geeft. Het mag geen entiteit lezen van de integratie die Off Duty zou ontladen, en ook niet elke entiteit in Home Assistant.",
+          "battery_below": "Gebruikt de batterijsensor van het apparaat. De melding eindigt vanzelf als de batterij weer 5% hierboven zit. Laat leeg voor geen melding.",
+          "quiet_hours": "Voor een apparaat dat nog als beschikbaar wordt getoond maar zoveel uur niets heeft gestuurd, zoals een Zigbee-sensor met een lege batterij. Na een herstart van Home Assistant begint het tellen opnieuw. Laat leeg voor geen melding."
         }
       },
       "remove_device": {
@@ -238,6 +242,14 @@
     "worked_on": {
       "title": "Aan {name} wordt volgens Off Duty nog steeds gewerkt",
       "description": "{name} moet aan blijven, maar is meer dan een dag geleden zonder einde gemarkeerd als in bewerking. Al die tijd stuurt Off Duty er geen melding over en zet het niet aan. Druk in het Off Duty-paneel op Klaar als het werk af is. Deze melding verdwijnt dan vanzelf."
+    },
+    "battery_low": {
+      "title": "Batterij van {name} is bijna leeg",
+      "description": "{name} moet aan blijven, en de batterij is onder {below}%. Vervang of laad de batterij. Deze melding verdwijnt vanzelf als de batterij op {clear}% of meer staat."
+    },
+    "quiet": {
+      "title": "{name} laat niets meer horen",
+      "description": "{name} moet aan blijven. Het wordt nog als beschikbaar getoond, maar Home Assistant heeft al meer dan {hours} uur niets ontvangen. Controleer de batterij en de verbinding. Deze melding verdwijnt vanzelf als het weer iets stuurt."
     }
   },
   "exceptions": {
@@ -419,6 +431,15 @@
     "why_holiday": "op vakantie",
     "why_more": "{reason} en nog {count}",
     "worked_on_title": "Aan {name} wordt volgens Off Duty nog steeds gewerkt",
-    "worked_on": "Off Duty bewaakt het al {lasted} niet. Druk in Off Duty op Klaar als het werk af is."
+    "worked_on": "Off Duty bewaakt het al {lasted} niet. Druk in Off Duty op Klaar als het werk af is.",
+    "battery_low_title": "Batterij van {name} is bijna leeg",
+    "battery_low": "De batterij staat op {level}%.",
+    "battery_low_no_level": "De batterijsensor zegt dat de batterij bijna leeg is.",
+    "battery_ok_title": "{name}: batterij is weer in orde",
+    "battery_ok": "De batterij is niet meer bijna leeg.",
+    "quiet_title": "{name} laat niets meer horen",
+    "quiet": "Er is al {lasted} niets van ontvangen, hoewel het als beschikbaar wordt getoond.",
+    "heard_again_title": "{name} laat weer van zich horen",
+    "heard_again": "Het heeft weer iets gestuurd."
   }
 }

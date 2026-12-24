@@ -225,6 +225,11 @@ const ACTIONS = {
   maintenance_started: N("Being worked on"),
   maintenance_ended: N("Watched again"),
   maintenance_reminder: N("Still being worked on"),
+  // Of a device that must stay on and is there: two warnings, and their ends.
+  battery_low: N("Battery low"),
+  battery_ok: N("Battery fine again"),
+  quiet: N("Gone quiet"),
+  heard_again: N("Heard again"),
   automations_off: N("Automations switched off"),
   automations_on: N("Automations switched on again"),
   automation_failed: N("Automation not switched"),
@@ -275,6 +280,13 @@ const REASONS = [
   N("Until you resume"),
   N("Until you say it is done"),
   N("Still marked as being worked on"),
+  N("Battery {level}% (under {below}%)"),
+  N("Battery {level}%"),
+  N("Its battery sensor says low"),
+  N("Its battery is no longer low"),
+  N("Nothing received for {hours} h"),
+  N("It sent something again"),
+  N("Another alert says more"),
   N("By hand"),
   N("The time is up"),
   N("All its devices are off duty"),
@@ -341,6 +353,9 @@ const VALUES = {
   total: "\\d+",
   automations: "[a-z0-9_., ]+",
   percent: "\\d+",
+  level: "[\\d.e+-]+",
+  below: "[\\d.e+-]+",
+  hours: "[\\d.e+-]+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
@@ -362,6 +377,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
+  N("This device has no battery sensor, so Off Duty cannot watch its battery."),
   N("{entity} is not in Home Assistant, so Off Duty cannot switch it off."),
   N("{entity} is disabled in Home Assistant, so there is nothing to switch off."),
   N("Label or room not found"),
@@ -1191,7 +1207,8 @@ class OffDutyPanel extends HTMLElement {
     }
     const isMust = (d) => d.rule.rule === "must_stay_on";
     // One that somebody is working on is not watched: whatever its state, it is no problem for now.
-    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since) : d.not_back);
+    // A low battery, or nothing heard for hours, is a warning: the device is there, so the section is orange for it.
+    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since || d.battery_low || d.quiet) : d.not_back);
     const wrong = devices.filter(isWrong);
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
@@ -1491,6 +1508,9 @@ class OffDutyPanel extends HTMLElement {
       return this._row(d, [t("Did not come back"), d.expected_since && t("Expected since {when}", { when: this._when(d.expected_since) })].filter(Boolean).join(" · "), "", "bad");
     }
     const alerted = d.missing || d.switched_off;
+    // "Must stay on · Battery 9% · last heard 14 h ago": it is there, but maybe not for long.
+    const care = [d.battery_low && this._battery(d.battery), d.quiet && d.last_heard && lower(this._heard(d.last_heard))].filter(Boolean);
+    if (care.length && !(d.missing || d.off_since || d.unavailable_since)) return this._row(d, [t("Must stay on"), ...care].join(" · "), this._button("work", d, t("Working on it")));
     const what =
       d.off_since && !d.missing
         ? t("Off since {when}", { when: this._when(d.off_since) })
@@ -1500,7 +1520,18 @@ class OffDutyPanel extends HTMLElement {
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
     const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
-    return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
+    return this._row(d, [t("Must stay on"), what, next, ...care].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
+  }
+
+  /** "Battery 9%", or "Battery low" for a device whose sensor only says that. */
+  _battery(level) {
+    return level === null || level === undefined ? t("Battery low") : t("Battery {n}%", { n: formatNumber(Math.round(level)) });
+  }
+
+  /** "Last heard 14 h ago": to the minute under two hours, then in whole hours. */
+  _heard(iso) {
+    const minutes = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+    return t("Last heard {time} ago", { time: this._duration(minutes < 120 ? minutes : Math.round(minutes / 60) * 60) });
   }
 
   /** "1 min 30 s" would be too much: seconds under a minute, then "12 min" or "2 h 5 min". */
@@ -2023,7 +2054,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** Which switch must stay on as well, and what to do when it is off. */
-  _stayOnFields(id, rule) {
+  _stayOnFields(id, rule, info) {
     // The one switch of the device itself is the likely choice; a child lock or an LED is not.
     const own = Object.values(this._hass.entities || {}).filter((e) => e.device_id === id && !e.entity_category && /^(switch|light)\./.test(e.entity_id));
     const entity = rule.rule === "must_stay_on" ? rule.entity : own.length === 1 ? own[0].entity_id : "";
@@ -2037,7 +2068,27 @@ class OffDutyPanel extends HTMLElement {
         ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
       <div class="set" data-on-fail hidden><div><label for="on_fail"><b>${t("If turning it on fails")}</b></label><small data-on-fail-help></small></div>
         <select class="field" id="on_fail" name="on_fail">
-          ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
+          ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
+      ${this._careFields(rule, info)}`;
+  }
+
+  /**
+   * Two warnings about a device that is there: its battery is low, and it sent nothing for hours. Beside each is
+   * what the device says now, to choose the numbers by.
+   */
+  _careFields(rule, info) {
+    const must = rule.rule === "must_stay_on";
+    const now = info.battery;
+    const level = now && now.level !== null ? t("Now {n}%.", { n: formatNumber(Math.round(now.level)) }) : now?.low ? `${t("Battery low")}.` : "";
+    const heard = info.last_heard ? `${this._heard(info.last_heard)}.` : "";
+    const number = (name, value, max, label) => `<input class="field" name="${name}" type="number" inputmode="numeric" min="1" max="${max}" step="1" value="${esc(value)}" aria-label="${label}">`;
+    const battery = now
+      ? `<div class="set"><div><label for="battery"><b>${t("Alert when its battery is low")}</b></label><small>${t("Uses the battery sensor of the device.")} ${esc(level)} <span data-battery-ends></span></small></div>
+          <span class="unit"><input type="checkbox" id="battery" name="battery" ${must && rule.battery_below ? "checked" : ""}> ${t("under {field} %", { field: number("battery_below", (must && rule.battery_below) || 15, 99, t("The battery limit")) })}</span></div>`
+      : `<div class="set"><div><b>${t("Alert when its battery is low")}</b><small>${t("This device has no battery sensor.")}</small></div></div>`;
+    return `${battery}
+      <div class="set"><div><label for="quiet"><b>${t("Alert when it goes quiet")}</b></label><small>${t("Nothing received for this long, although it shows as available.")} ${esc(heard)}</small></div>
+        <span class="unit"><input type="checkbox" id="quiet" name="quiet" ${must && rule.quiet_hours ? "checked" : ""}> ${number("quiet_hours", (must && rule.quiet_hours) || 6, 168, t("The number of hours"))} ${t("h")}</span></div>`;
   }
 
   /** "If turning it on fails": only for a switch that Off Duty turns on, and no choice when it never reloads its integration. */
@@ -2424,6 +2475,15 @@ class OffDutyPanel extends HTMLElement {
     // Nor is there anything to try out about it.
     find("[data-trial]").hidden = hand || kind === "must_stay_on";
     find("[name=trial_days]").disabled = !find("[name=trial]").checked;
+    // The two warnings of a device that must stay on: a number only counts with its tick.
+    const below = find("[name=battery_below]");
+    if (below) {
+      below.disabled = !find("[name=battery]").checked;
+      const limit = Number(below.value);
+      // Some percent above the limit, so a battery that hovers around it is told once.
+      find("[data-battery-ends]").textContent = below.value !== "" && below.checkValidity() ? t("The alert ends at {n}% or more.", { n: Math.min(limit + 5, 100) }) : "";
+    }
+    find("[name=quiet_hours]").disabled = !find("[name=quiet]").checked;
     const total = this._total();
     const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
     const groups = this._items.filter((item) => item.conditions).length;
@@ -2882,7 +2942,7 @@ class OffDutyPanel extends HTMLElement {
           <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div class="set" data-main data-mode="off" data-trial><div><label for="trial"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="trial" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
-        <div data-mode="on">${this._stayOnFields(id, rule)}</div>
+        <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
         <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
@@ -3024,6 +3084,8 @@ class OffDutyPanel extends HTMLElement {
         if (!field("on_fail").hidden) rule.on_fail = field("on_fail").value;
       }
     }
+    if (kind === "must_stay_on" && field("battery")?.checked) rule.battery_below = this._readNumber("battery_below", t("The battery limit"));
+    if (kind === "must_stay_on" && field("quiet").checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;
     if (kind !== "must_stay_on" && this._autos.size) {
