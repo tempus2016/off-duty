@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Ging in rust",
+      "description": "Wordt geactiveerd wanneer een bewaakt apparaat in rust gaat."
+    },
+    "came_back": {
+      "name": "Kwam weer in dienst",
+      "description": "Wordt geactiveerd wanneer een bewaakt apparaat weer in dienst komt."
+    },
+    "did_not_come_back": {
+      "name": "Kwam niet terug",
+      "description": "Wordt geactiveerd wanneer een apparaat weer in dienst is, maar na de in Off Duty ingestelde tijd nog niet beschikbaar is."
+    },
+    "went_missing": {
+      "name": "Ontbreekt (moet aan blijven)",
+      "description": "Wordt geactiveerd wanneer een apparaat dat aan moet blijven langer dan de in Off Duty ingestelde tijd niet beschikbaar is."
+    },
+    "was_switched_off": {
+      "name": "Werd uitgeschakeld (moet aan blijven)",
+      "description": "Wordt geactiveerd wanneer de schakelaar van een apparaat dat aan moet blijven langer dan de in Off Duty ingestelde tijd uit is."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Is in rust",
+      "description": "Test of een of meer bewaakte apparaten in rust zijn.",
+      "fields": {
+        "behavior": {
+          "name": "Voorwaarde is voldaan als",
+          "description": "Voor een van de apparaten of voor allemaal."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Is in dienst",
+      "description": "Test of een of meer bewaakte apparaten in dienst zijn.",
+      "fields": {
+        "behavior": {
+          "name": "Voorwaarde is voldaan als",
+          "description": "Voor een van de apparaten of voor allemaal."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} ontbreekt",
     "missing": "Het moet aan blijven, maar is al {lasted} niet beschikbaar.",

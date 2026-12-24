@@ -138,7 +138,84 @@ actions:
 
 The work is done: the devices are watched again from now, with the usual time before an alert. Takes `device_id`. It does nothing for a device that is not being worked on.
 
+## Triggers and conditions
+
+Off Duty adds its own triggers and conditions to the automation editor, so you do not have to type an event name. Choose *Add trigger*, then either search for *duty*, or choose *By target* and pick **Off Duty** under *Services*:
+
+![The Off Duty triggers in the Add trigger dialog](images/triggers.png)
+
+| Trigger | In YAML | Fires when |
+| --- | --- | --- |
+| Went off duty | `off_duty.went_off_duty` | A device goes off duty |
+| Came back on duty | `off_duty.came_back` | A device is back on duty. Its integration is set up after the boot delay |
+| Did not come back | `off_duty.did_not_come_back` | A device is on duty again, but is still unavailable after the [time you set](alerts-and-notifications.md) |
+| Went missing (must stay on) | `off_duty.went_missing` | A [must-stay-on](must-stay-on.md) device has been unavailable for longer than allowed |
+| Was switched off (must stay on) | `off_duty.was_switched_off` | The switch of a must-stay-on device has been off for longer than allowed |
+
+Each one fires at the moment the [event](#events) of the same name fires, and for the same reasons. Nothing fires for a device that simply still is off duty when Home Assistant starts or Off Duty is reloaded. A [pause](pause.md) or [holiday mode](holiday-mode.md) fires once for each device it changes.
+
+### Which devices
+
+The target says which devices the trigger is for:
+
+- **One device:** its Off Duty sensor, `binary_sensor.off_duty_<device>`. For the two must-stay-on triggers that is `binary_sensor.off_duty_<device>_missing`.
+- **Every watched device:** the device named **Off Duty**, which all those sensors belong to. Devices you add later are included.
+
+The editor only offers these. Home Assistant lists a trigger for a device when the trigger fits one of the device's own entities, and Off Duty's entities sit on the *Off Duty* device, not on your TV or printer. So when you pick the TV itself in the editor, the Off Duty triggers are not in its list: pick its Off Duty sensor.
+
+In YAML the target may also be the watched device itself, one of its own entities, its area or a label:
+
+```yaml
+triggers:
+  - trigger: off_duty.went_off_duty
+    target:
+      entity_id: binary_sensor.off_duty_workshop_3d_printer
+  - trigger: off_duty.came_back
+    target:
+      area_id: workshop
+```
+
+### What the automation is told
+
+| Variable | Meaning |
+| --- | --- |
+| `trigger.device_id` | The watched device |
+| `trigger.name` | Its name |
+| `trigger.reason` | Why it is off duty, in English, such as `Its plug is off (switch.printer_plug)`. Empty for the other triggers |
+| `trigger.rule` | Its rule, such as `plug_off` or `must_stay_on`. Of a rule with several conditions, the first |
+| `trigger.since` | Since when: off duty or on duty for the first three triggers, unavailable for *Went missing*, the switch off for *Was switched off* |
+| `trigger.entity_id` | The device's Off Duty sensor |
+
+```yaml
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      message: "{{ trigger.name }} went off duty: {{ trigger.reason }}"
+```
+
+### Conditions
+
+| Condition | In YAML | True when |
+| --- | --- | --- |
+| Is off duty | `off_duty.is_off_duty` | The device is off duty |
+| Is on duty | `off_duty.is_on_duty` | The device is on duty. A must-stay-on device always is |
+
+The target is the same as for the triggers. With more than one device, *Condition passes if* says whether one of them is enough (`any`, the default) or all are needed (`all`). A target without a watched device is neither off duty nor on duty: both conditions are false.
+
+```yaml
+conditions:
+  - condition: off_duty.is_off_duty
+    target:
+      entity_id:
+        - binary_sensor.off_duty_living_room_tv
+        - binary_sensor.off_duty_soundbar
+    options:
+      behavior: all
+```
+
 ## Events
+
+The [triggers](#triggers-and-conditions) above are the easy way to use the first four in an automation. The events stay as they are, for automations you already have, for the two warnings, and for the end of an alert (`false`), which has no trigger.
 
 Every event has `device_id` and `name`. While somebody is [working on](must-stay-on.md#working-on-it) a must-stay-on device, no event is fired for it, except the `false` that ends an alert that was open when the work started. A pause that starts or ends fires `off_duty_changed` for each device it puts back on duty or off duty again.
 

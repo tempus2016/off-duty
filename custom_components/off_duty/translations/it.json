@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "È andato a riposo",
+      "description": "Si attiva quando un dispositivo sorvegliato va a riposo."
+    },
+    "came_back": {
+      "name": "È tornato in servizio",
+      "description": "Si attiva quando un dispositivo sorvegliato torna in servizio."
+    },
+    "did_not_come_back": {
+      "name": "Non è tornato",
+      "description": "Si attiva quando un dispositivo è di nuovo in servizio, ma non è ancora disponibile dopo il tempo impostato in Off Duty."
+    },
+    "went_missing": {
+      "name": "Mancante (deve restare acceso)",
+      "description": "Si attiva quando un dispositivo che deve restare acceso non è disponibile da più del tempo impostato in Off Duty."
+    },
+    "was_switched_off": {
+      "name": "È stato spento (deve restare acceso)",
+      "description": "Si attiva quando l’interruttore di un dispositivo che deve restare acceso è spento da più del tempo impostato in Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "È a riposo",
+      "description": "Verifica se uno o più dispositivi sorvegliati sono a riposo.",
+      "fields": {
+        "behavior": {
+          "name": "La condizione è soddisfatta se",
+          "description": "Per uno dei dispositivi o per tutti."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "È in servizio",
+      "description": "Verifica se uno o più dispositivi sorvegliati sono in servizio.",
+      "fields": {
+        "behavior": {
+          "name": "La condizione è soddisfatta se",
+          "description": "Per uno dei dispositivi o per tutti."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} manca",
     "missing": "Deve restare acceso, ma non è disponibile da {lasted}.",

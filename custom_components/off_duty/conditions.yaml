@@ -1,0 +1,26 @@
+# The conditions Off Duty adds to the automation editor. The target is one of Off Duty's own sensors: see trigger.py.
+
+is_off_duty:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+  fields:
+    behavior:
+      required: true
+      default: any
+      selector:
+        automation_behavior:
+          mode: condition
+is_on_duty:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+  fields:
+    behavior:
+      required: true
+      default: any
+      selector:
+        automation_behavior:
+          mode: condition

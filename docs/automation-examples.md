@@ -65,14 +65,17 @@ actions:
 
 ## Flash a light when the freezer drops out
 
-The binary sensor covers both a missing device and one that is switched off:
+With the [trigger](actions-and-events.md#triggers-and-conditions) *Went missing (must stay on)*. In the editor: *Add trigger*, search for *duty*, and choose the freezer's sensor as the target.
 
 ```yaml
 alias: Freezer alarm
 triggers:
-  - trigger: state
-    entity_id: binary_sensor.off_duty_freezer_missing
-    to: "on"
+  - trigger: off_duty.went_missing
+    target:
+      entity_id: binary_sensor.off_duty_freezer_missing
+  - trigger: off_duty.was_switched_off
+    target:
+      entity_id: binary_sensor.off_duty_freezer_missing
 actions:
   - action: light.turn_on
     target:
@@ -81,9 +84,100 @@ actions:
       flash: long
 ```
 
+The same with a state trigger. The binary sensor covers both a missing device and one that is switched off:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.off_duty_freezer_missing
+    to: "on"
+```
+
+Or with the events, which is how it was done before the triggers:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: off_duty_missing
+    event_data:
+      missing: true
+  - trigger: event
+    event_type: off_duty_switched_off
+    event_data:
+      switched_off: true
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.name == 'Freezer' }}"
+```
+
+## Tell me when the printer did not come back
+
+The plug is on again, but the printer's integration does not start. The trigger has the name of the device and its rule:
+
+```yaml
+alias: Printer did not come back
+triggers:
+  - trigger: off_duty.did_not_come_back
+    target:
+      entity_id: binary_sensor.off_duty_workshop_3d_printer
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "{{ trigger.name }} did not come back"
+      message: "It is on duty since {{ as_timestamp(trigger.since) | timestamp_custom('%H:%M') }}, but still unavailable."
+```
+
+For every watched device at once, choose the device **Off Duty** as the target in the editor.
+
+With the event instead:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: off_duty_not_back
+    event_data:
+      not_back: true
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "{{ trigger.event.data.name }} did not come back"
+      message: Still unavailable.
+```
+
+## Turn the amplifier off when the TV goes off duty
+
+A trigger and a condition: only when the games console is off duty too.
+
+```yaml
+alias: Amplifier follows the TV
+triggers:
+  - trigger: off_duty.went_off_duty
+    target:
+      entity_id: binary_sensor.off_duty_living_room_tv
+conditions:
+  - condition: off_duty.is_off_duty
+    target:
+      entity_id: binary_sensor.off_duty_games_console
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.amplifier_plug
+```
+
+With the event instead, the trigger is:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: off_duty_changed
+    event_data:
+      name: Living Room TV
+      off_duty: true
+```
+
 ## Put batteries on the shopping list
 
-A must-stay-on device with [Alert when its battery is low](must-stay-on.md#low-battery-and-gone-quiet) fires an event when the warning starts. The event has the name of the device:
+A must-stay-on device with [Alert when its battery is low](must-stay-on.md#low-battery-and-gone-quiet) fires an event when the warning starts. There is no trigger in the list for the two warnings, so this one uses the event. It has the name of the device:
 
 ```yaml
 alias: Batteries on the shopping list

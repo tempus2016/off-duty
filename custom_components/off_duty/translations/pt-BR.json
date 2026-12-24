@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Entrou em repouso",
+      "description": "Dispara quando um dispositivo monitorado entra em repouso."
+    },
+    "came_back": {
+      "name": "Voltou ao serviço",
+      "description": "Dispara quando um dispositivo monitorado volta ao serviço."
+    },
+    "did_not_come_back": {
+      "name": "Não voltou",
+      "description": "Dispara quando um dispositivo está de volta ao serviço, mas continua indisponível após o tempo definido no Off Duty."
+    },
+    "went_missing": {
+      "name": "Ausente (deve ficar ligado)",
+      "description": "Dispara quando um dispositivo que deve ficar ligado está indisponível há mais tempo que o definido no Off Duty."
+    },
+    "was_switched_off": {
+      "name": "Foi desligado (deve ficar ligado)",
+      "description": "Dispara quando o interruptor de um dispositivo que deve ficar ligado está desligado há mais tempo que o definido no Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Está em repouso",
+      "description": "Testa se um ou mais dispositivos monitorados estão em repouso.",
+      "fields": {
+        "behavior": {
+          "name": "A condição é atendida se",
+          "description": "Para um dos dispositivos ou para todos."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Está em serviço",
+      "description": "Testa se um ou mais dispositivos monitorados estão em serviço.",
+      "fields": {
+        "behavior": {
+          "name": "A condição é atendida se",
+          "description": "Para um dos dispositivos ou para todos."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} está ausente",
     "missing": "Ele deve ficar ligado, mas está indisponível há {lasted}.",

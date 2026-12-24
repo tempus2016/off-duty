@@ -1,0 +1,29 @@
+# The triggers Off Duty adds to the automation editor. The target is one of Off Duty's own sensors: see trigger.py.
+
+went_off_duty:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+came_back:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+did_not_come_back:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+went_missing:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+        device_class: problem
+was_switched_off:
+  target:
+    entity:
+      - integration: off_duty
+        domain: binary_sensor
+        device_class: problem
