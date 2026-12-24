@@ -185,7 +185,8 @@ def fold(found: list[tuple[float, int]], now: float, most: int = MAX_SEGMENTS) -
         lasted = sorted(
             (end - at, index) for index, ((at, kind), end) in enumerate(zip(found, ends, strict=True)) if kind
         )
-        gone = {index for _, index in lasted[: len(found) - most]}
+        # A stretch that goes often takes a second one with it: its neighbours become one. So half at a time.
+        gone = {index for _, index in lasted[: (len(found) - most + 1) // 2]}
         if not gone:
             break
         kinds: list[int] = [kind for _, kind in found]

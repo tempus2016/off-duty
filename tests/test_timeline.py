@@ -191,8 +191,8 @@ def test_too_many_periods_fold_the_shortest_ones() -> None:
     some += [(3 * DAY, "on"), (4 * DAY, "off"), (5 * DAY, "on"), (5 * DAY + 6 * HOUR, "off")]
     sensor = steps(_changes((-DAY, "off"), *some), (START + 5 * DAY + 6 * HOUR, "off"), None, START, NOW)
     found = bar(sensor, None, START, NOW, most=10)
-    assert len(found["segs"]) <= 10
-    assert found["folded"] >= 590
+    assert 5 < len(found["segs"]) <= 10
+    assert found["folded"] >= 295
     # The long ones are still there, and the numbers are those of before the folding.
     assert [3 * DAY, OFF] in found["segs"]
     assert [5 * DAY, OFF] in found["segs"]
@@ -221,7 +221,7 @@ def test_the_cap_holds_for_the_worst_bar() -> None:
     some = [(index * 30, "on" if index % 2 else "off") for index in range(18000)]
     sensor = steps(_changes(*some), (START + some[-1][0], some[-1][1]), None, START, NOW)
     found = bar(sensor, None, START, NOW)
-    assert len(found["segs"]) <= MAX_SEGMENTS
+    assert MAX_SEGMENTS // 2 < len(found["segs"]) <= MAX_SEGMENTS
     assert all(isinstance(at, int) and kind in (UNKNOWN, ON, OFF, BAD) for at, kind in found["segs"])
 
 
