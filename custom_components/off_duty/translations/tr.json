@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Dinlenmeye geçti",
+      "description": "İzlenen bir cihaz dinlenmeye geçtiğinde tetiklenir."
+    },
+    "came_back": {
+      "name": "Göreve döndü",
+      "description": "İzlenen bir cihaz göreve döndüğünde tetiklenir."
+    },
+    "did_not_come_back": {
+      "name": "Geri gelmedi",
+      "description": "Bir cihaz yeniden görevde olduğu hâlde Off Duty’de ayarlanan süreden sonra hâlâ kullanılamıyorsa tetiklenir."
+    },
+    "went_missing": {
+      "name": "Kayıp (açık kalmalı)",
+      "description": "Açık kalması gereken bir cihaz Off Duty’de ayarlanan süreden uzun süre kullanılamadığında tetiklenir."
+    },
+    "was_switched_off": {
+      "name": "Kapatıldı (açık kalmalı)",
+      "description": "Açık kalması gereken bir cihazın anahtarı Off Duty’de ayarlanan süreden uzun süre kapalı kaldığında tetiklenir."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Dinlenmede",
+      "description": "İzlenen bir veya daha fazla cihazın dinlenmede olup olmadığını sınar.",
+      "fields": {
+        "behavior": {
+          "name": "Koşul şu durumda sağlanır",
+          "description": "Cihazlardan biri için veya hepsi için."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Görevde",
+      "description": "İzlenen bir veya daha fazla cihazın görevde olup olmadığını sınar.",
+      "fields": {
+        "behavior": {
+          "name": "Koşul şu durumda sağlanır",
+          "description": "Cihazlardan biri için veya hepsi için."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} kayıp",
     "missing": "Açık kalmalı ama {lasted} süredir kullanım dışı.",

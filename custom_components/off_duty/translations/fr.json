@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Mis au repos",
+      "description": "Se déclenche quand un appareil surveillé passe au repos."
+    },
+    "came_back": {
+      "name": "De retour en service",
+      "description": "Se déclenche quand un appareil surveillé revient en service."
+    },
+    "did_not_come_back": {
+      "name": "N’est pas revenu",
+      "description": "Se déclenche quand un appareil est de nouveau en service, mais reste indisponible après le délai réglé dans Off Duty."
+    },
+    "went_missing": {
+      "name": "Manquant (doit rester allumé)",
+      "description": "Se déclenche quand un appareil qui doit rester allumé est indisponible depuis plus longtemps que le délai réglé dans Off Duty."
+    },
+    "was_switched_off": {
+      "name": "A été éteint (doit rester allumé)",
+      "description": "Se déclenche quand l’interrupteur d’un appareil qui doit rester allumé est éteint depuis plus longtemps que le délai réglé dans Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Est au repos",
+      "description": "Vérifie si un ou plusieurs appareils surveillés sont au repos.",
+      "fields": {
+        "behavior": {
+          "name": "La condition est remplie si",
+          "description": "Pour l’un des appareils ou pour tous."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Est en service",
+      "description": "Vérifie si un ou plusieurs appareils surveillés sont en service.",
+      "fields": {
+        "behavior": {
+          "name": "La condition est remplie si",
+          "description": "Pour l’un des appareils ou pour tous."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} manque",
     "missing": "Il doit rester allumé, mais est indisponible depuis {lasted}.",

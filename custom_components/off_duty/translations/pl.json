@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Przeszło w spoczynek",
+      "description": "Wyzwala, gdy obserwowane urządzenie przechodzi w spoczynek."
+    },
+    "came_back": {
+      "name": "Wróciło do użycia",
+      "description": "Wyzwala, gdy obserwowane urządzenie wraca do użycia."
+    },
+    "did_not_come_back": {
+      "name": "Nie wróciło",
+      "description": "Wyzwala, gdy urządzenie jest znów w użyciu, ale po czasie ustawionym w Off Duty nadal jest niedostępne."
+    },
+    "went_missing": {
+      "name": "Brak urządzenia (musi pozostać włączone)",
+      "description": "Wyzwala, gdy urządzenie, które musi pozostać włączone, jest niedostępne dłużej niż czas ustawiony w Off Duty."
+    },
+    "was_switched_off": {
+      "name": "Zostało wyłączone (musi pozostać włączone)",
+      "description": "Wyzwala, gdy przełącznik urządzenia, które musi pozostać włączone, jest wyłączony dłużej niż czas ustawiony w Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Jest w spoczynku",
+      "description": "Sprawdza, czy jedno lub więcej obserwowanych urządzeń jest w spoczynku.",
+      "fields": {
+        "behavior": {
+          "name": "Warunek jest spełniony, gdy",
+          "description": "Dla jednego z urządzeń albo dla wszystkich."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Jest w użyciu",
+      "description": "Sprawdza, czy jedno lub więcej obserwowanych urządzeń jest w użyciu.",
+      "fields": {
+        "behavior": {
+          "name": "Warunek jest spełniony, gdy",
+          "description": "Dla jednego z urządzeń albo dla wszystkich."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "Brakuje urządzenia {name}",
     "missing": "Musi pozostać włączone, ale jest niedostępne od {lasted}.",

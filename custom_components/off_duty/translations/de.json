@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Ging außer Dienst",
+      "description": "Löst aus, wenn ein überwachtes Gerät außer Dienst geht."
+    },
+    "came_back": {
+      "name": "Kam wieder in Dienst",
+      "description": "Löst aus, wenn ein überwachtes Gerät wieder in Dienst kommt."
+    },
+    "did_not_come_back": {
+      "name": "Kam nicht zurück",
+      "description": "Löst aus, wenn ein Gerät wieder in Dienst ist, aber nach der in Off Duty eingestellten Zeit noch nicht verfügbar ist."
+    },
+    "went_missing": {
+      "name": "Fehlt (muss anbleiben)",
+      "description": "Löst aus, wenn ein Gerät, das anbleiben muss, länger als die in Off Duty eingestellte Zeit nicht verfügbar ist."
+    },
+    "was_switched_off": {
+      "name": "Wurde ausgeschaltet (muss anbleiben)",
+      "description": "Löst aus, wenn der Schalter eines Geräts, das anbleiben muss, länger als die in Off Duty eingestellte Zeit aus ist."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Ist außer Dienst",
+      "description": "Prüft, ob ein oder mehrere überwachte Geräte außer Dienst sind.",
+      "fields": {
+        "behavior": {
+          "name": "Bedingung ist erfüllt, wenn",
+          "description": "Für eines der Geräte oder für alle."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Ist in Dienst",
+      "description": "Prüft, ob ein oder mehrere überwachte Geräte in Dienst sind.",
+      "fields": {
+        "behavior": {
+          "name": "Bedingung ist erfüllt, wenn",
+          "description": "Für eines der Geräte oder für alle."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} fehlt",
     "missing": "Es muss anbleiben, ist aber seit {lasted} nicht verfügbar.",

@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Went off duty",
+      "description": "Triggers when a watched device goes off duty."
+    },
+    "came_back": {
+      "name": "Came back on duty",
+      "description": "Triggers when a watched device comes back on duty."
+    },
+    "did_not_come_back": {
+      "name": "Did not come back",
+      "description": "Triggers when a device is on duty again, but is still unavailable after the time set in Off Duty."
+    },
+    "went_missing": {
+      "name": "Went missing (must stay on)",
+      "description": "Triggers when a device that must stay on has been unavailable for longer than the time set in Off Duty."
+    },
+    "was_switched_off": {
+      "name": "Was switched off (must stay on)",
+      "description": "Triggers when the switch of a device that must stay on has been off for longer than the time set in Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Is off duty",
+      "description": "Tests if one or more watched devices are off duty.",
+      "fields": {
+        "behavior": {
+          "name": "Condition passes if",
+          "description": "For one of the devices, or for all of them."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Is on duty",
+      "description": "Tests if one or more watched devices are on duty.",
+      "fields": {
+        "behavior": {
+          "name": "Condition passes if",
+          "description": "For one of the devices, or for all of them."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "{name} is missing",
     "missing": "It must stay on, but has been unavailable for {lasted}.",

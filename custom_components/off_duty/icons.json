@@ -9,5 +9,30 @@
     "wake": {
       "service": "mdi:alarm"
     }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "trigger": "mdi:power-sleep"
+    },
+    "came_back": {
+      "trigger": "mdi:alarm"
+    },
+    "did_not_come_back": {
+      "trigger": "mdi:alert-circle-outline"
+    },
+    "went_missing": {
+      "trigger": "mdi:lan-disconnect"
+    },
+    "was_switched_off": {
+      "trigger": "mdi:power-plug-off-outline"
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "condition": "mdi:power-sleep"
+    },
+    "is_on_duty": {
+      "condition": "mdi:power"
+    }
   }
 }

@@ -435,6 +435,50 @@
       }
     }
   },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Entró en descanso",
+      "description": "Se activa cuando un dispositivo vigilado entra en descanso."
+    },
+    "came_back": {
+      "name": "Volvió al servicio",
+      "description": "Se activa cuando un dispositivo vigilado vuelve al servicio."
+    },
+    "did_not_come_back": {
+      "name": "No volvió",
+      "description": "Se activa cuando un dispositivo está de nuevo en servicio, pero sigue sin estar disponible tras el tiempo fijado en Off Duty."
+    },
+    "went_missing": {
+      "name": "Falta (debe seguir encendido)",
+      "description": "Se activa cuando un dispositivo que debe seguir encendido lleva sin estar disponible más del tiempo fijado en Off Duty."
+    },
+    "was_switched_off": {
+      "name": "Se apagó (debe seguir encendido)",
+      "description": "Se activa cuando el interruptor de un dispositivo que debe seguir encendido lleva apagado más del tiempo fijado en Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Está en descanso",
+      "description": "Comprueba si uno o varios dispositivos vigilados están en descanso.",
+      "fields": {
+        "behavior": {
+          "name": "La condición se cumple si",
+          "description": "Para uno de los dispositivos o para todos."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Está en servicio",
+      "description": "Comprueba si uno o varios dispositivos vigilados están en servicio.",
+      "fields": {
+        "behavior": {
+          "name": "La condición se cumple si",
+          "description": "Para uno de los dispositivos o para todos."
+        }
+      }
+    }
+  },
   "common": {
     "missing_title": "Falta {name}",
     "missing": "Debe seguir encendido, pero lleva {lasted} sin estar disponible.",
