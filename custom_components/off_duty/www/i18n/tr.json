@@ -1050,5 +1050,91 @@
   "{n} of them get the rule of their label or room and stay watched.": {
     "one": "Bunlardan {n} tanesi etiketinin veya odasının kuralını alır ve izlenmeye devam eder.",
     "other": "Bunlardan {n} tanesi etiketinin veya odasının kuralını alır ve izlenmeye devam eder."
-  }
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "O zamandan beri bir kural veya ayar değiştirildi, bu yüzden hiçbir şey geri alınmadı.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "other": "{n} kuralın tümü ve ayarlar, JSON dosyası olarak."
+  },
+  "Choose something to import.": "İçe aktarılacak bir şey seçin.",
+  "Devices are named, so the file reads well.": "Cihazlar adlarıyla yazılır, böylece dosya kolay okunur.",
+  "Export": "Dışa aktar",
+  "Import": "İçe aktar",
+  "From {file}, exported {date}.": "{file} dosyasından, {date} tarihinde dışa aktarıldı.",
+  "From {file}.": "{file} dosyasından.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant bir şablonu çalıştırır. Ne yaptığını biliyorsanız içe aktarın.",
+  "Import the settings": "Ayarları içe aktar",
+  "Import {n}": "{n} tanesini içe aktar",
+  "Import {n} rules?": {
+    "other": "{n} kural içe aktarılsın mı?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty bunları çalışamayan kurallar olarak gösterir.",
+  "Rules as a file": "Dosya olarak kurallar",
+  "Rules that are not in the file stay as they are.": "Dosyada olmayan kurallar olduğu gibi kalır.",
+  "Settings imported": "Ayarlar içe aktarıldı",
+  "That file could not be read: it is not a file of Off Duty rules.": "Bu dosya okunamadı: bir Off Duty kural dosyası değil.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Bu dosya daha yeni bir Off Duty'den. Önce buradaki Off Duty'yi güncelleyin, sonra içe aktarın.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Bu dosya Off Duty'nin yazdığı gibi değil, bu yüzden hiçbir şeyi kullanılmıyor.",
+  "That file is too big to be a file of Off Duty rules.": "Bu dosya bir Off Duty kural dosyası olmak için çok büyük.",
+  "That is not a file of Off Duty rules.": "Bu bir Off Duty kural dosyası değil.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Dosya artık gösterilenle uyuşmuyor. Hiçbir şey içe aktarılmadı: dosyayı yeniden seçin.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Dosya, kurallarınızın varlıklarını, adreslerini ve şablonlarını içerir: bir yerde paylaşmadan önce okuyun. Uyarıların nereye gittiği dosyada yer almaz.",
+  "The rules of the file": "Dosyadaki kurallar",
+  "The settings too": "Ayarlar da",
+  "This file cannot be imported": "Bu dosya içe aktarılamıyor",
+  "You see what will change before anything is saved.": "Bir şey kaydedilmeden önce neyin değişeceğini görürsünüz.",
+  "device": "cihaz",
+  "label": "etiket",
+  "room": "oda",
+  "it is not a rule Off Duty knows": "Off Duty'nin bildiği bir kural değil",
+  "{names} and {n} more": "{names} ve {n} tane daha",
+  "{names}: left out": "{names}: dışarıda bırakıldı",
+  "{new} new, {replace} replace a rule of today": "{new} yeni, {replace} tanesi bugünkü bir kuralın yerini alır",
+  "{n} rules are the same here already": {
+    "other": "{n} kural burada zaten aynı"
+  },
+  "{n} rules for devices found here": {
+    "other": "Burada bulunan cihazlar için {n} kural"
+  },
+  "{n} rules for devices not found": {
+    "other": "Bulunamayan cihazlar için {n} kural"
+  },
+  "{n} rules for labels and rooms": {
+    "other": "Etiketler ve odalar için {n} kural"
+  },
+  "{n} rules imported": {
+    "other": "{n} kural içe aktarıldı"
+  },
+  "{n} rules that cannot work here": {
+    "other": "Burada çalışamayan {n} kural"
+  },
+  "{n} rules that contain a template: read them": {
+    "other": "{n} kural şablon içeriyor: okuyun"
+  },
+  "{n} rules that read something that is not here": {
+    "other": "Burada olmayan bir şeyi okuyan {n} kural"
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Bu dosyada 2.000’den fazla kural var; bu yüzden hiçbir şeyi kullanılmıyor.",
+  "would switch {entity} on again whenever it is off": "{entity} her kapandığında yeniden açar",
+  "would switch {entity} on again after an outage": "{entity} öğesini bir kesintiden sonra yeniden açar",
+  "would switch off the automations {names} while it is off duty": {
+    "other": "dinlenmedeyken şu otomasyonları kapatır: {names}"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "other": "tüm entegrasyonu, {n} cihazla birlikte kaldırır"
+  },
+  "would unload its integration: today it is only marked": "entegrasyonunu kaldırır: bugün yalnızca işaretleniyor",
+  "changes a rule of a device that must stay on": "açık kalması gereken bir cihazın kuralını değiştirir",
+  "would let Off Duty take it off duty: today it must stay on": "Off Duty’nin onu dinlenmeye almasına izin verir: bugün açık kalmalı",
+  "contains a template": "şablon içeriyor",
+  "reads {entities}, which is not here": "burada olmayan {entities} öğesini okuyor",
+  "on": "açık",
+  "off": "kapalı",
+  "and {n} more like these": {
+    "other": "ve bunlar gibi {n} tane daha"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Sizin için işaretlenmedi. Yalnızca Off Duty’nin bunu yapmasını istiyorsanız işaretleyin.",
+  "{n} rules that do more than take their device off duty": {
+    "other": "{n} kural, cihazını dinlenmeye almaktan fazlasını yapıyor"
+  },
+  "Where alerts are sent stays as it is.": "Uyarıların gönderildiği yer olduğu gibi kalır."
 }

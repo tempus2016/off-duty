@@ -1084,5 +1084,105 @@
   "{n} of them get the rule of their label or room and stay watched.": {
     "one": "{n} di questi riceve la regola della sua etichetta o stanza e resta sorvegliato.",
     "other": "{n} di questi ricevono la regola della loro etichetta o stanza e restano sorvegliati."
-  }
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "Da allora è stata cambiata una regola o un'impostazione, quindi non è stato ripristinato nulla.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "one": "La tua {n} regola e le impostazioni, come file JSON.",
+    "other": "Tutte le {n} regole e le impostazioni, come file JSON."
+  },
+  "Choose something to import.": "Scegli qualcosa da importare.",
+  "Devices are named, so the file reads well.": "I dispositivi sono indicati per nome, così il file si legge bene.",
+  "Export": "Esporta",
+  "Import": "Importa",
+  "From {file}, exported {date}.": "Da {file}, esportato il {date}.",
+  "From {file}.": "Da {file}.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant esegue un modello. Importane uno solo se sai cosa fa.",
+  "Import the settings": "Importa le impostazioni",
+  "Import {n}": "Importa {n}",
+  "Import {n} rules?": {
+    "one": "Importare {n} regola?",
+    "other": "Importare {n} regole?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty le segnalerebbe come regole che non possono funzionare.",
+  "Rules as a file": "Regole come file",
+  "Rules that are not in the file stay as they are.": "Le regole che non sono nel file restano come sono.",
+  "Settings imported": "Impostazioni importate",
+  "That file could not be read: it is not a file of Off Duty rules.": "Impossibile leggere quel file: non è un file di regole di Off Duty.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Quel file proviene da un Off Duty più recente. Aggiorna prima Off Duty qui, poi importalo.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Quel file non è come lo scrive Off Duty, quindi non ne viene usato nulla.",
+  "That file is too big to be a file of Off Duty rules.": "Quel file è troppo grande per essere un file di regole di Off Duty.",
+  "That is not a file of Off Duty rules.": "Non è un file di regole di Off Duty.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Il file non corrisponde più a quanto mostrato. Non è stato importato nulla: scegli di nuovo il file.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Il file riporta le entità, gli indirizzi e i modelli delle tue regole: leggilo prima di pubblicarlo da qualche parte. Dove vanno gli avvisi non è incluso.",
+  "The rules of the file": "Le regole del file",
+  "The settings too": "Anche le impostazioni",
+  "This file cannot be imported": "Questo file non può essere importato",
+  "You see what will change before anything is saved.": "Vedi cosa cambierà prima che venga salvato qualcosa.",
+  "device": "dispositivo",
+  "label": "etichetta",
+  "room": "stanza",
+  "it is not a rule Off Duty knows": "non è una regola che Off Duty conosce",
+  "{names} and {n} more": "{names} e altri {n}",
+  "{names}: left out": "{names}: esclusi",
+  "{new} new, {replace} replace a rule of today": "{new} nuove, {replace} sostituiscono una regola attuale",
+  "{n} rules are the same here already": {
+    "one": "{n} regola è già uguale qui",
+    "other": "{n} regole sono già uguali qui"
+  },
+  "{n} rules for devices found here": {
+    "one": "{n} regola per un dispositivo trovato qui",
+    "other": "{n} regole per dispositivi trovati qui"
+  },
+  "{n} rules for devices not found": {
+    "one": "{n} regola per un dispositivo non trovato",
+    "other": "{n} regole per dispositivi non trovati"
+  },
+  "{n} rules for labels and rooms": {
+    "one": "{n} regola per un'etichetta o una stanza",
+    "other": "{n} regole per etichette e stanze"
+  },
+  "{n} rules imported": {
+    "one": "{n} regola importata",
+    "other": "{n} regole importate"
+  },
+  "{n} rules that cannot work here": {
+    "one": "{n} regola che qui non può funzionare",
+    "other": "{n} regole che qui non possono funzionare"
+  },
+  "{n} rules that contain a template: read them": {
+    "one": "{n} regola contiene un modello: leggila",
+    "other": "{n} regole contengono un modello: leggile"
+  },
+  "{n} rules that read something that is not here": {
+    "one": "{n} regola legge qualcosa che qui non c'è",
+    "other": "{n} regole leggono qualcosa che qui non c'è"
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Quel file ha più di 2.000 regole, quindi non ne viene usato nulla.",
+  "would switch {entity} on again whenever it is off": "riaccenderebbe {entity} ogni volta che è spento",
+  "would switch {entity} on again after an outage": "riaccenderebbe {entity} dopo un’interruzione",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "disattiverebbe l’automazione {names} mentre è a riposo",
+    "other": "disattiverebbe le automazioni {names} mentre è a riposo"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "scaricherebbe l’intera integrazione, con {n} altro dispositivo",
+    "other": "scaricherebbe l’intera integrazione, con altri {n} dispositivi"
+  },
+  "would unload its integration: today it is only marked": "scaricherebbe la sua integrazione: oggi viene solo contrassegnato",
+  "changes a rule of a device that must stay on": "cambia una regola di un dispositivo che deve restare acceso",
+  "would let Off Duty take it off duty: today it must stay on": "permetterebbe a Off Duty di metterlo a riposo: oggi deve restare acceso",
+  "contains a template": "contiene un modello",
+  "reads {entities}, which is not here": "legge {entities}, che qui non c’è",
+  "on": "attivo",
+  "off": "disattivo",
+  "and {n} more like these": {
+    "one": "e {n} altra di questo tipo",
+    "other": "e altre {n} di questo tipo"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Non è selezionato per te. Selezionalo solo se vuoi che Off Duty lo faccia.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} regola fa più che mettere a riposo il suo dispositivo",
+    "other": "{n} regole fanno più che mettere a riposo il loro dispositivo"
+  },
+  "Where alerts are sent stays as it is.": "La destinazione degli avvisi resta com’è."
 }

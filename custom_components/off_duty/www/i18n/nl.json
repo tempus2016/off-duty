@@ -1084,5 +1084,105 @@
   "{n} of them get the rule of their label or room and stay watched.": {
     "one": "{n} daarvan krijgt de regel van zijn label of kamer en blijft bewaakt.",
     "other": "{n} daarvan krijgen de regel van hun label of kamer en blijven bewaakt."
-  }
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "Sindsdien is een regel of een instelling gewijzigd. Er is dus niets teruggezet.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "one": "Je {n} regel en de instellingen, als JSON-bestand.",
+    "other": "Alle {n} regels en de instellingen, als JSON-bestand."
+  },
+  "Choose something to import.": "Kies iets om te importeren.",
+  "Devices are named, so the file reads well.": "Apparaten staan er met hun naam in, zodat het bestand goed leest.",
+  "Export": "Exporteren",
+  "Import": "Importeren",
+  "From {file}, exported {date}.": "Uit {file}, geëxporteerd op {date}.",
+  "From {file}.": "Uit {file}.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant voert een sjabloon uit. Importeer er alleen een als je weet wat het doet.",
+  "Import the settings": "Instellingen importeren",
+  "Import {n}": "{n} importeren",
+  "Import {n} rules?": {
+    "one": "{n} regel importeren?",
+    "other": "{n} regels importeren?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty zou ze aanwijzen als regels die niet kunnen werken.",
+  "Rules as a file": "Regels als bestand",
+  "Rules that are not in the file stay as they are.": "Regels die niet in het bestand staan, blijven zoals ze zijn.",
+  "Settings imported": "Instellingen geïmporteerd",
+  "That file could not be read: it is not a file of Off Duty rules.": "Dat bestand kon niet worden gelezen: het is geen bestand met Off Duty-regels.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Dat bestand komt van een nieuwere Off Duty. Werk Off Duty hier eerst bij en importeer het dan.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Dat bestand is niet zoals Off Duty het schrijft. Er wordt dus niets van gebruikt.",
+  "That file is too big to be a file of Off Duty rules.": "Dat bestand is te groot om een bestand met Off Duty-regels te zijn.",
+  "That is not a file of Off Duty rules.": "Dat is geen bestand met Off Duty-regels.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Het bestand past niet meer bij wat werd getoond. Er is niets geïmporteerd: kies het bestand opnieuw.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Het bestand noemt de entiteiten, adressen en sjablonen van je regels: lees het voordat je het ergens plaatst. Waar meldingen heen gaan staat er niet in.",
+  "The rules of the file": "De regels van het bestand",
+  "The settings too": "Ook de instellingen",
+  "This file cannot be imported": "Dit bestand kan niet worden geïmporteerd",
+  "You see what will change before anything is saved.": "Je ziet wat er verandert voordat er iets wordt opgeslagen.",
+  "device": "apparaat",
+  "label": "label",
+  "room": "kamer",
+  "it is not a rule Off Duty knows": "het is geen regel die Off Duty kent",
+  "{names} and {n} more": "{names} en nog {n}",
+  "{names}: left out": "{names}: weggelaten",
+  "{new} new, {replace} replace a rule of today": "{new} nieuw, {replace} vervangen een regel van nu",
+  "{n} rules are the same here already": {
+    "one": "{n} regel is hier al hetzelfde",
+    "other": "{n} regels zijn hier al hetzelfde"
+  },
+  "{n} rules for devices found here": {
+    "one": "{n} regel voor een apparaat dat hier is gevonden",
+    "other": "{n} regels voor apparaten die hier zijn gevonden"
+  },
+  "{n} rules for devices not found": {
+    "one": "{n} regel voor een apparaat dat niet is gevonden",
+    "other": "{n} regels voor apparaten die niet zijn gevonden"
+  },
+  "{n} rules for labels and rooms": {
+    "one": "{n} regel voor een label of een kamer",
+    "other": "{n} regels voor labels en kamers"
+  },
+  "{n} rules imported": {
+    "one": "{n} regel geïmporteerd",
+    "other": "{n} regels geïmporteerd"
+  },
+  "{n} rules that cannot work here": {
+    "one": "{n} regel die hier niet kan werken",
+    "other": "{n} regels die hier niet kunnen werken"
+  },
+  "{n} rules that contain a template: read them": {
+    "one": "{n} regel bevat een sjabloon: lees hem",
+    "other": "{n} regels bevatten een sjabloon: lees ze"
+  },
+  "{n} rules that read something that is not here": {
+    "one": "{n} regel leest iets dat hier niet bestaat",
+    "other": "{n} regels lezen iets dat hier niet bestaat"
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Dat bestand heeft meer dan 2.000 regels, dus er wordt niets van gebruikt.",
+  "would switch {entity} on again whenever it is off": "zou {entity} telkens weer aanzetten als het uit is",
+  "would switch {entity} on again after an outage": "zou {entity} na een storing weer aanzetten",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "zou de automatisering {names} uitzetten zolang het in rust is",
+    "other": "zou de automatiseringen {names} uitzetten zolang het in rust is"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "zou de hele integratie ontladen, met nog {n} apparaat",
+    "other": "zou de hele integratie ontladen, met nog {n} apparaten"
+  },
+  "would unload its integration: today it is only marked": "zou de integratie ontladen: nu wordt het alleen gemarkeerd",
+  "changes a rule of a device that must stay on": "wijzigt een regel van een apparaat dat aan moet blijven",
+  "would let Off Duty take it off duty: today it must stay on": "zou Off Duty het in rust laten zetten: nu moet het aan blijven",
+  "contains a template": "bevat een sjabloon",
+  "reads {entities}, which is not here": "leest {entities}, dat hier niet bestaat",
+  "on": "aan",
+  "off": "uit",
+  "and {n} more like these": {
+    "one": "en nog {n} zoals deze",
+    "other": "en nog {n} zoals deze"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Niet voor je aangevinkt. Vink het alleen aan als je wilt dat Off Duty dit doet.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} regel doet meer dan het apparaat in rust zetten",
+    "other": "{n} regels doen meer dan hun apparaat in rust zetten"
+  },
+  "Where alerts are sent stays as it is.": "Waar meldingen naartoe gaan, blijft zoals het is."
 }

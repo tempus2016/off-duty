@@ -153,6 +153,7 @@ What you should know:
 - Deleting a rule sets an unloaded integration up again **at once**, without the boot delay, and undo unloads it again. The log shows both, as they happened.
 - An alert that was open is shown again, without a second notification.
 - The Off Duty entities of the device are removed with the rule and made again by the undo, with the same entity IDs.
+- What you did after the delete stays as it is now: a device that got the rule of its label or room in the meantime and that you then set off duty or woke by hand is not put back to how it was before.
 - Undo is refused, and nothing changes, when the device or the label or room got **another rule** in the meantime, or when the device was removed from Home Assistant. The bar says so.
 - Delete two rules within those seconds and each gets its own bar, up to three.
 - Off Duty keeps the deleted rule in memory for 30 seconds, and not through a restart of Home Assistant. After that, make the rule again.
@@ -215,6 +216,65 @@ The names of the columns and the words in `action` do not change with your langu
 **Weekly summary** sends one notification a week, to the places the alerts go to, with what Off Duty did and what needs a look: new suggestions, rules that cannot work or were not used, and devices that did not come back. [What is in it](alerts-and-notifications.md#a-summary-once-a-week).
 
 **Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
+
+### Rules as a file
+
+At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody.
+
+**Export** downloads `off-duty-rules-<date>.json`: every rule and the settings.
+
+| In the file | Not in the file |
+| --- | --- |
+| Every rule of a device, exactly as it is saved | Serial numbers, MAC and IP addresses of a device |
+| Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones) |
+| The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
+| The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
+
+!!! warning "Read the file before you post it"
+    A rule is exported as it is. So the file names the **entities** your rules read (`switch.tv_plug`, `person.anna`, a calendar), the **automations** they switch off, the **address** a *does not answer* rule asks, and the full text of your **templates**. Device names are in it too. Open the file in a text editor and take out what you do not want others to see before you put it on a forum.
+
+**Import** asks for a file and then shows what it would do. Nothing is saved before you press the button in that dialog.
+
+- **Rules for devices found here** are ticked. It says how many are new and how many replace a rule you have now. Only plain rules are here: rules that take their own device off duty and do nothing else.
+- **Rules for labels and rooms** are ticked too, when they are plain in the same way.
+- **Rules that do more than take their device off duty** are not ticked, and each one says what it would do. Tick this only when you want Off Duty to do that:
+    - *would switch … on again whenever it is off* (or *after an outage*): a must-stay-on rule with a switch. The switch is named, with its entity ID.
+    - *would switch off the automation … while it is off duty*: the automations are named. Ones the device's rule switches off already are not counted.
+    - *would unload the whole integration with N more devices*: the rule includes the other devices of the integration.
+    - *would unload its integration: today it is only marked*: the rule you have now only marks the device.
+    - *changes a rule of a device that must stay on*: any change to such a rule is here, also one that looks harmless, such as a rule without the switch that turns the device on again.
+    - *would let Off Duty take it off duty: today it must stay on*.
+- **Rules that read something that is not here** are not ticked: an entity of the rule is not in this Home Assistant. You can import them; Off Duty then [points them out](troubleshooting.md#a-rule-that-cannot-work) as rules that cannot work until the entity is there.
+- **Rules that contain a template** are not ticked. Home Assistant runs a template, so read it (the rules are shown under the ticks) and only import one when you know what it does. A template is not worked out before you import it.
+- **Rules for devices not found**, **rules that cannot work here** and rules that are **the same already** cannot be ticked. They are left out.
+- **The settings too** is not ticked. Under it is each setting the file would change, as it is now and as the file has it, for example *Must-stay-on devices: Alert after: 5 min → 1,440 min*. Settings that are the same already are not listed. Where alerts are sent is never changed by an import.
+
+A rule can be under one tick only, and the tick that asks the most of you wins. So a rule under *do more* also says when it contains a template or reads something that is not here.
+
+The rules you can import are shown under the ticks as text, to read. Characters that cannot be seen but change how a text reads (the ones that turn the direction of writing around, and control characters) are written out there, for example `\u202e`, so a template cannot look different from what Home Assistant would run.
+
+What an import does, and does not do:
+
+- Rules that are **not in the file** stay as they are. An import never deletes a rule.
+- A rule of the file **replaces** the rule the same device, label or room has now.
+- A device is found by its ID (the same Home Assistant, also after a restore), and else by its **name and integration**, when exactly one device here has both. Two devices with the same name are told apart by manufacturer and model. If that still leaves a doubt, the rule is left out: Off Duty does not guess.
+- Every rule is checked as if you had made it in the editor. A rule that reads an entity of the integration it would unload, a calendar or a person that is not here, an automation that is not here, or an address outside your network is left out, with the reason.
+- Everything you ticked is saved **together**, or nothing is. If one rule is refused at that moment (a template that does not work, for example), the dialog says which, and nothing was changed.
+- A bar at the bottom offers **Undo**, as after deleting a rule. It puts the rules and settings back exactly as they were, as long as nothing else was changed in the meantime.
+
+A file must be one that Off Duty wrote: a file with keys it does not know is refused as a whole, and a single rule with a key or a value it does not know is left out. A file from an **older** Off Duty is brought up to date as an update would do it. A file from a **newer** Off Duty is refused: update Off Duty first.
+
+The limits of a file:
+
+| Limit | What happens above it |
+| --- | --- |
+| 1,000,000 characters | The file is refused |
+| 2,000 rules for devices, and 2,000 for labels and rooms | The file is refused |
+| 6 conditions and 3 groups in a rule, 20 automations, 7 weekdays | That rule is left out |
+| Text that cannot be saved again: half of a character (`\ud800`), or a number such as `NaN` or `1e999` | The file is refused |
+
+An undo of an import does not undo what you did after it: maintenance you started or ended on a must-stay-on device, and a device you set off duty or woke by hand, stay as they are now.
 
 ## Languages
 

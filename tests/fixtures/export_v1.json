@@ -1,0 +1,139 @@
+{
+  "format": "off_duty_rules",
+  "format_version": 1,
+  "off_duty": "0.3.0",
+  "options_version": [
+    1,
+    1
+  ],
+  "exported": "2026-12-24T10:00:00+00:00",
+  "rules": [
+    {
+      "device": {
+        "id": "DEV_lounge_tv",
+        "name": "Lounge Tv",
+        "integration": "fake_tv"
+      },
+      "rule": {
+        "rule": "plug_off",
+        "entity": "switch.tv_plug",
+        "boot_delay": 90
+      }
+    },
+    {
+      "device": {
+        "id": "DEV_printer",
+        "name": "Printer",
+        "integration": "fake_tv"
+      },
+      "rule": {
+        "rule": "plug_power",
+        "entity": "sensor.printer_plug_power",
+        "watts": 3.0,
+        "minutes": 2.0,
+        "whole_integration": true
+      }
+    },
+    {
+      "device": {
+        "id": "DEV_heater",
+        "name": "Heater",
+        "integration": "fake_tv"
+      },
+      "rule": {
+        "rule": "dates",
+        "start": "04-01",
+        "end": "09-30"
+      }
+    },
+    {
+      "device": {
+        "id": "DEV_fountain",
+        "name": "Fountain",
+        "integration": "fake_tv"
+      },
+      "rule": {
+        "rule": "combined",
+        "join": "and",
+        "conditions": [
+          {
+            "rule": "times",
+            "start": "23:00",
+            "end": "07:00"
+          },
+          {
+            "rule": "sun_down"
+          },
+          {
+            "join": "or",
+            "conditions": [
+              {
+                "rule": "plug_off",
+                "entity": "switch.tv_plug"
+              },
+              {
+                "rule": "dates",
+                "start": "04-01",
+                "end": "09-30"
+              }
+            ]
+          }
+        ],
+        "wait": 5.0
+      }
+    },
+    {
+      "device": {
+        "id": "DEV_freezer",
+        "name": "Freezer",
+        "integration": "fake_tv"
+      },
+      "rule": {
+        "rule": "must_stay_on",
+        "entity": "switch.freezer_plug",
+        "turn_on": "always"
+      }
+    },
+    {
+      "device": {
+        "id": "DEV_spool",
+        "name": "Spool",
+        "integration": "fake_tv"
+      },
+      "rule": {
+        "rule": "follows",
+        "device": "DEV_lounge_tv",
+        "mark_only": true
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": {
+        "id": "LABEL_seasonal",
+        "name": "Seasonal"
+      },
+      "rule": {
+        "rule": "times",
+        "start": "22:00",
+        "end": "06:00",
+        "days": [
+          "sat",
+          "sun"
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "boot_delay": 45,
+    "missing_minutes": 7.0,
+    "not_back_minutes": 12.0,
+    "notify_repeat": 4.0,
+    "suggestions": false,
+    "show_reason": true,
+    "group_alerts": false,
+    "summary": true,
+    "summary_day": "fri",
+    "summary_time": "07:30"
+  }
+}

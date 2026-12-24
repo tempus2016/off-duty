@@ -135,6 +135,7 @@ from .const import (
     TEMPLATE_SLOW,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    UNDO_CHANGED,
     UNDO_DEVICE_GONE,
     UNDO_GONE,
     UNDO_OTHER_RULE,
@@ -159,7 +160,7 @@ from .rules import (
 )
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
-from .undo import forget, kept, remember_device, remember_devices, remember_group
+from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
 
 
 def _month_day(value: Any) -> str:
@@ -219,6 +220,7 @@ _REFUSED = {
     AUTOMATION_GONE: "{entity} is not in Home Assistant, so Off Duty cannot switch it off.",
     AUTOMATION_DISABLED: "{entity} is disabled in Home Assistant, so there is nothing to switch off.",
     UNDO_GONE: "That can no longer be undone.",
+    UNDO_CHANGED: "A rule or a setting was changed since, so nothing was put back.",
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
     # {name} is filled in by the panel, from what is sent along.
@@ -259,7 +261,8 @@ _CONDITIONS: dict[str, dict] = {
     RULE_TIMES: {
         vol.Required(CONF_START): _clock,
         vol.Required(CONF_END): _clock,
-        vol.Optional(CONF_DAYS): vol.All([vol.In(WEEKDAYS)], vol.Length(min=1), vol.Unique()),
+        # How long a list is comes first everywhere: a list is held against its schema one item at a time.
+        vol.Optional(CONF_DAYS): vol.All(vol.Length(min=1, max=len(WEEKDAYS)), [vol.In(WEEKDAYS)], vol.Unique()),
         # The times say when the device is in use, and it is off duty the rest of the week.
         vol.Optional(CONF_ON_DUTY): cv.boolean,
     },
@@ -294,15 +297,43 @@ _CONDITIONS: dict[str, dict] = {
     RULE_TEMPLATE: {vol.Required(CONF_TEMPLATE): _TEMPLATE},
 }
 _JOIN = vol.In([JOIN_OR, JOIN_AND])
-_CONDITION = vol.Any(*(vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items()))
+
+
+def _of_its_kind(schemas: dict[str, vol.Schema]) -> Any:
+    """Hold a rule or a condition against the schema of its kind, and no other.
+
+    Not `vol.Any`: that tries every schema in turn, so one that fits none costs as many times more.
+    """
+
+    def check(value: Any) -> Any:
+        kind = value.get(CONF_RULE) if isinstance(value, dict) else None
+        schema = schemas.get(kind) if isinstance(kind, str) else None
+        if schema is None:
+            raise vol.Invalid("not a kind of rule")
+        return schema(value)
+
+    return check
+
+
+_CONDITION = _of_its_kind(
+    {kind: vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items()}
+)
 _SECOND = {vol.Inclusive(CONF_JOIN, "second"): _JOIN, vol.Inclusive(CONF_SECOND, "second"): _CONDITION}
 # More than two conditions, or groups: a list of conditions and groups. A group has no group in it.
-_GROUP = vol.Schema(
-    {vol.Required(CONF_JOIN): _JOIN, vol.Required(CONF_CONDITIONS): vol.All([_CONDITION], vol.Length(min=1))}
-)
+# No list is longer than a rule has conditions, and that is checked before its items are: a file that is
+# imported, or anybody who may save a rule, could send a list of any length.
+_FEW = vol.Length(min=1, max=MAX_CONDITIONS)
+_GROUP = vol.Schema({vol.Required(CONF_JOIN): _JOIN, vol.Required(CONF_CONDITIONS): vol.All(_FEW, [_CONDITION])})
+
+
+def _group_or_condition(value: Any) -> Any:
+    """An item of a rule with more than two conditions: a group when it has conditions of its own."""
+    return _GROUP(value) if isinstance(value, dict) and CONF_CONDITIONS in value else _CONDITION(value)
+
+
 _COMBINED = {
     vol.Required(CONF_JOIN): _JOIN,
-    vol.Required(CONF_CONDITIONS): vol.All([vol.Any(_GROUP, _CONDITION)], vol.Length(min=1)),
+    vol.Required(CONF_CONDITIONS): vol.All(_FEW, [_group_or_condition]),
 }
 
 
@@ -326,7 +357,7 @@ _WAIT = {vol.Optional(CONF_WAIT): vol.All(vol.Coerce(float), vol.Range(min=0, ma
 # Automations that are switched off while the device is off duty. Which ones is checked when the rule is saved.
 _AUTOMATIONS = {
     vol.Optional(CONF_AUTOMATIONS): vol.All(
-        [cv.entity_domain(AUTOMATION_DOMAIN)], vol.Length(max=MAX_AUTOMATIONS), vol.Unique()
+        vol.Length(max=MAX_AUTOMATIONS), [cv.entity_domain(AUTOMATION_DOMAIN)], vol.Unique()
     )
 }
 
@@ -336,9 +367,13 @@ def _trial_until(value: Any) -> str:
     found = dt_util.parse_datetime(cv.string(value))
     if found is None or found.tzinfo is None:
         raise vol.Invalid("not a moment in time")
-    if found > dt_util.utcnow() + timedelta(days=MAX_TRIAL_DAYS, hours=1):
-        raise vol.Invalid(f"a trial lasts {MAX_TRIAL_DAYS} days at most")
-    return dt_util.as_utc(found).isoformat()
+    try:
+        if found > dt_util.utcnow() + timedelta(days=MAX_TRIAL_DAYS, hours=1):
+            raise vol.Invalid(f"a trial lasts {MAX_TRIAL_DAYS} days at most")
+        return dt_util.as_utc(found).isoformat()
+    except (OverflowError, ValueError) as err:
+        # The first or the last day there is, in a time zone that puts it beyond that.
+        raise vol.Invalid("not a moment in time") from err
 
 
 # A rule on trial: nothing is unloaded for it, Off Duty only notes what it would have done. The panel asks for
@@ -383,25 +418,29 @@ def _fails_only_when_turned_on(rule: dict[str, Any]) -> dict[str, Any]:
 
 
 RULE_SCHEMA = vol.All(
-    vol.Any(
-        *(
-            _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
-            for kind, fields in _CONDITIONS.items()
-        ),
-        _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS}),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
-        _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS}),
-        _rule_schema(
-            RULE_MUST_STAY_ON,
-            {
-                vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
-                vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
-                vol.Optional(CONF_ON_FAIL): vol.In([ON_FAIL_RELOAD, ON_FAIL_ALERT]),
-                # Two warnings about a device that still shows as available. See health.py.
-                vol.Optional(CONF_BATTERY_BELOW): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_BATTERY_BELOW)),
-                vol.Optional(CONF_QUIET_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_QUIET_HOURS)),
+    _of_its_kind(
+        {
+            **{
+                kind: _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
+                for kind, fields in _CONDITIONS.items()
             },
-        ),
+            RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS}),
+            RULE_COMBINED: _rule_schema(
+                RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+            ),
+            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS}),
+            RULE_MUST_STAY_ON: _rule_schema(
+                RULE_MUST_STAY_ON,
+                {
+                    vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
+                    vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
+                    vol.Optional(CONF_ON_FAIL): vol.In([ON_FAIL_RELOAD, ON_FAIL_ALERT]),
+                    # Two warnings about a device that still shows as available. See health.py.
+                    vol.Optional(CONF_BATTERY_BELOW): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_BATTERY_BELOW)),
+                    vol.Optional(CONF_QUIET_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_QUIET_HOURS)),
+                },
+            ),
+        }
     ),
     _one_way_for_the_sun,
     _not_too_much,
@@ -416,12 +455,14 @@ RULE_SCHEMA = vol.All(
 # it is set up again. Not must stay on, a switch or by hand, and not a whole integration: those are for one
 # device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
-    vol.Any(
-        *(
-            _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
-            for kind, fields in _CONDITIONS.items()
-        ),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
+    _of_its_kind(
+        {
+            **{
+                kind: _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
+                for kind, fields in _CONDITIONS.items()
+            },
+            RULE_COMBINED: _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
+        }
     ),
     _one_way_for_the_sun,
     _not_too_much,
@@ -466,6 +507,11 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_suggestions_reset,
         ws_suggestions_watch,
     ):
+        websocket_api.async_register_command(hass, command)
+    # Here, not at the top: the rules as a file are held against the checks of this module.
+    from .transfer import COMMANDS  # noqa: PLC0415
+
+    for command in COMMANDS:
         websocket_api.async_register_command(hass, command)
 
 
@@ -588,7 +634,9 @@ def _refused(
         refused = None
         about: dict[str, str] = {}
         if condition[CONF_RULE] == RULE_TEMPLATE:
-            if found := refused_template(hass, target, checked[condition[CONF_TEMPLATE]]):
+            # Without an answer the template was not worked out: an import shows it to somebody first.
+            answer = checked.get(condition[CONF_TEMPLATE])
+            if answer is not None and (found := refused_template(hass, target, answer)):
                 refused = found[0]
                 if found[1]:
                     about = {"error" if refused == TEMPLATE_ERROR else "entity": found[1]}
@@ -988,6 +1036,10 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     refused = None
     if deleted is None:
         refused = UNDO_GONE
+    elif deleted.options is not None:
+        # An import: only while the rules and settings are still as it left them.
+        if dict(manager.entry.options) != deleted.after:
+            refused = UNDO_CHANGED
     elif deleted.group is not None:
         if target_of(deleted.group) in map(target_of, manager.groups):
             refused = UNDO_OTHER_RULE
@@ -1002,10 +1054,13 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     back = [k for k in deleted.states if deleted.group is None or k not in manager.watched]
     manager.bring_back(
         {k: deleted.states[k] for k in back},
-        {k: v for k, v in deleted.overrides.items() if k in back},
+        by_hand(deleted, manager, back),
         {k: v for k, v in deleted.switches.items() if k in back},
     )
-    if deleted.group is not None:
+    if deleted.options is not None:
+        # Every rule and setting as before the import, in one save. Rules the import added are gone again.
+        hass.config_entries.async_update_entry(manager.entry, options=deleted.options)
+    elif deleted.group is not None:
         groups = manager.groups
         groups.insert(deleted.index, deleted.group)
         _update_options(hass, manager, {CONF_GROUPS: groups})
@@ -1015,24 +1070,31 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     connection.send_result(msg["id"])
 
 
+# The settings, each with what it may be. A file that is imported is held against the same ones: see transfer.py.
+SETTINGS: dict[str, Any] = {
+    CONF_BOOT_DELAY: _BOOT_DELAY,
+    CONF_MISSING_MINUTES: _MISSING_MINUTES,
+    CONF_SUGGESTIONS: cv.boolean,
+    CONF_SHOW_REASON: cv.boolean,
+    CONF_GROUP_ALERTS: cv.boolean,
+    # 0 turns this alert off.
+    CONF_NOT_BACK_MINUTES: vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
+    CONF_NOTIFY: _NOTIFY,
+    # In hours. 0 sends an alert once.
+    CONF_NOTIFY_REPEAT: vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
+    # The weekly summary: on or off, its weekday and its time of day ("HH:MM"), in local time.
+    CONF_SUMMARY: cv.boolean,
+    CONF_SUMMARY_DAY: vol.In(WEEKDAYS),
+    CONF_SUMMARY_TIME: _clock,
+}
+_ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "off_duty/settings",
-        vol.Required(CONF_BOOT_DELAY): _BOOT_DELAY,
-        vol.Required(CONF_MISSING_MINUTES): _MISSING_MINUTES,
-        vol.Optional(CONF_SUGGESTIONS): cv.boolean,
-        vol.Optional(CONF_SHOW_REASON): cv.boolean,
-        vol.Optional(CONF_GROUP_ALERTS): cv.boolean,
-        # 0 turns this alert off.
-        vol.Optional(CONF_NOT_BACK_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
-        vol.Optional(CONF_NOTIFY): _NOTIFY,
-        # In hours. 0 sends an alert once.
-        vol.Optional(CONF_NOTIFY_REPEAT): vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
-        # The weekly summary: on or off, its weekday and its time of day ("HH:MM"), in local time.
-        vol.Optional(CONF_SUMMARY): cv.boolean,
-        vol.Optional(CONF_SUMMARY_DAY): vol.In(WEEKDAYS),
-        vol.Optional(CONF_SUMMARY_TIME): _clock,
+        **{(vol.Required if key in _ALWAYS_SENT else vol.Optional)(key): value for key, value in SETTINGS.items()},
     }
 )
 @callback
