@@ -173,6 +173,7 @@ from .scanner import SuggestionScanner
 from .summary import Summary
 from .sun import SunTimes
 from .templates import Templates, refused_listens
+from .timeline import Timeline
 from .trial import Trial, on_trial
 from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
@@ -621,6 +622,8 @@ class OffDutyManager:
         self.summary = Summary(hass, self, self._save)
         # Today's count for the figures at the top of the overview. See figures.py.
         self.figures = Figures()
+        # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
+        self.timeline = Timeline(hass, self)
         # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
         self.unseen_since: dict[str, datetime] = {}
         # And since when each of them is gone: no state, and not in the entity registry.
