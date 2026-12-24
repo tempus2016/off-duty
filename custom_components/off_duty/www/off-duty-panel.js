@@ -77,7 +77,10 @@ const MAX_GROUPS = 3;
 // How many times an integration that does not start is set up, the first try included. As in const.py.
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "wait", "tries"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "wait", "tries", "trial_until", "trial_days"];
+// How long a rule is tried out when nobody says, and the longest. As in const.py.
+const DEFAULT_TRIAL_DAYS = 7;
+const MAX_TRIAL_DAYS = 30;
 
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
@@ -204,6 +207,11 @@ const ACTIONS = {
   rule_removed: N("Rule removed"),
   wake_changed: N("Wake changed"),
   wake_ended: N("Wake ended"),
+  // Of a rule on trial: nothing was done.
+  trial_off: N("Would have gone off duty"),
+  trial_on: N("Would have come back"),
+  trial_over: N("The trial is over"),
+  trial_real: N("Rule made real"),
 };
 
 // What the log shows in red.
@@ -237,6 +245,10 @@ const REASONS = [
   N("Woken by hand until {time}"),
   N("Rule no longer applies"),
   N("Its rule no longer works"),
+  N("Its rule is on trial"),
+  N("It was unavailable {percent}% of that time"),
+  N("Nothing is unloaded until you decide"),
+  N("From now on its integration is unloaded"),
   N("Back online"),
   N("Back on duty"),
   N("Off duty again"),
@@ -292,6 +304,7 @@ const VALUES = {
   old: "[\\d.]+",
   new: "[\\d.]+",
   count: "\\d+",
+  percent: "\\d+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
@@ -370,6 +383,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
+.row > .btn.soft { margin-inline-end: 12px; color: var(--accent); }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
 /* The state of a section: a ring is off, half is waking up, filled is on. */
@@ -1135,16 +1149,19 @@ class OffDutyPanel extends HTMLElement {
     // One whose integration did not start is still waking up: Off Duty, or Home Assistant, tries again.
     const waking = rest.filter((d) => !d.off_duty && (d.unloaded || d.tries));
     // The ones that are about to go off duty come first.
-    const on = rest.filter((d) => !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !(a.waiting_until || a.woken_until) - !(b.waiting_until || b.woken_until));
+    // A rule on trial does nothing: its device is on duty, and has its own place with what the rule would have done.
+    const trial = rest.filter((d) => d.trial && !d.off_duty && !d.unloaded && !d.tries);
+    const on = rest.filter((d) => !d.trial && !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !(a.waiting_until || a.woken_until) - !(b.waiting_until || b.woken_until));
     const holiday = this._data.holiday.devices.length > 0;
     const offRows = off.map((d) => this._offRow(d)).join("");
-    const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up")].filter(Boolean).join(" · ");
+    const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up"), trial.length && tn(trial.length, "{n} on trial", "{n} on trial")].filter(Boolean).join(" · ");
     const start = devices.some((d) => !isMust(d)) && !holiday ? `<div class="foot"><button class="btn soft" data-do="holiday">${t("Holiday mode")}</button></div>` : "";
     const left =
       (holiday
         ? this._fold("off", t("Off duty"), off, offRows, true)
         : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
-      this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d));
+      this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)) +
+      this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking);
     const wide = matchMedia("(min-width: 721px)").matches;
     const right =
       suggestions +
@@ -1183,7 +1200,7 @@ class OffDutyPanel extends HTMLElement {
     const row = (g) => {
       const key = `${g.kind}:${g.id}`;
       const title = this._groupTitle(g);
-      const text = [this._rule(g.rule), g.name === null ? "" : tn(g.devices.length, "{n} device", "{n} devices")].filter(Boolean).join(" · ");
+      const text = [this._rule(g.rule), g.name === null ? "" : tn(g.devices.length, "{n} device", "{n} devices"), g.rule.trial_until ? t("on trial") : ""].filter(Boolean).join(" · ");
       const button = g.name === null
         ? `<button class="btn danger" data-do="group-remove" data-id="${esc(key)}" aria-label="${t("Remove")}: ${esc(title)}">${t("Remove")}</button>`
         : `<button class="btn" data-do="group-edit" data-id="${esc(key)}" aria-label="${t("Edit")}: ${esc(title)}">${t("Edit")}</button>`;
@@ -1309,8 +1326,8 @@ class OffDutyPanel extends HTMLElement {
       <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
   }
 
-  _button(what, device, label, full = label) {
-    return `<button class="btn" data-do="${what}" data-id="${esc(device.id)}" aria-label="${full}: ${esc(this._name(device.id, device.name))}">${label}</button>`;
+  _button(what, device, label, full = label, kind = "") {
+    return `<button class="btn ${kind}" data-do="${what}" data-id="${esc(device.id)}" aria-label="${full}: ${esc(this._name(device.id, device.name))}">${label}</button>`;
   }
 
   _offRow(d) {
@@ -1324,6 +1341,42 @@ class OffDutyPanel extends HTMLElement {
   _wakingRow(d) {
     if (d.tries && !d.unloaded) return this._row(d, this._trying(d.tries, d.tries_of, d.try_at), d.try_at ? this._button("try-now", d, t("Now"), t("Try now")) : "", "tries");
     return this._row(d, d.setup_at ? this._countdown(d.setup_at) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
+  }
+
+  /** How long a trial still runs: "4 days left", or the hours on its last day. */
+  _trialLeft(until) {
+    const left = new Date(until) - Date.now();
+    const days = Math.round(left / 864e5);
+    const hours = Math.max(1, Math.ceil(left / 36e5));
+    return days >= 2 ? tn(days, "{n} day left", "{n} days left") : tn(hours, "{n} hour left", "{n} hours left");
+  }
+
+  /**
+   * What a rule on trial would have done so far, in pieces:
+   * "Would have been off duty 6 times, 41 h in all", "every time it was really off", "4 days left".
+   * One time the device was not off is enough to say that the rule does not fit.
+   */
+  _trialSaid({ count, seconds, real, unfit, over, until, since }) {
+    // To the minute for a short while, in whole hours from 10 hours on: "41 h in all".
+    const minutes = Math.max(1, Math.round(seconds / 60));
+    const time = this._duration(minutes < 600 ? minutes : Math.round(minutes / 60) * 60);
+    const done = count ? tn(count, "Would have been off duty once, {time} in all", "Would have been off duty {n} times, {time} in all", { time }) : since ? "" : t("Its rule has not held yet");
+    const seen = unfit
+      ? `${tn(unfit, "once it was not off", "{n} times it was not off")} · ${t("this rule does not fit")}`
+      : real && real === count
+        ? tn(count, "it was really off then", "every time it was really off")
+        : real
+          ? tn(real, "once it was really off", "{n} times it was really off")
+          : "";
+    const said = [done, seen, since ? t("Would be off duty now") : ""].filter(Boolean).map((text, i) => (i ? lower(text) : text));
+    return over ? [t("The trial is over"), ...said.map(lower)] : [...said, this._trialLeft(until)];
+  }
+
+  _trialRow(d) {
+    const text = [...this._trialSaid(d.trial), this._from(d)].filter(Boolean).join(" · ");
+    if (d.trial.over) return this._row(d, text, this._button("trial-ask", d, t("Decide"), t("Decide"), "soft"));
+    if (d.trial.unfit) return this._row(d, text, this._button("edit", d, t("Change rule")));
+    return this._row(d, text, this._button("trial-ask", d, t("Make it real"), t("Make it real"), "soft"));
   }
 
   _onRow(d) {
@@ -1552,6 +1605,28 @@ class OffDutyPanel extends HTMLElement {
       <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p>${warning ? `<p>${esc(warning)}</p>` : ""}${back ? `<p>${esc(back)}</p>` : ""}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">${t("Stop watching")}</button></div>`);
+  }
+
+  /** Make a rule on trial real, or after the trial: decide what happens with it. */
+  _confirmReal(device) {
+    const { trial, from } = device;
+    const name = esc(this._name(device.id, device.name));
+    const group = from && this._data.groups.find((g) => g.kind === from.kind && g.id === from.id);
+    const n = group?.devices.length || 1;
+    const all = !from
+      ? ""
+      : from.kind === "label"
+        ? tn(n, "This is the rule of the label {name}: it becomes real for its {n} device.", "This is the rule of the label {name}: it becomes real for all its {n} devices.", { name: from.name })
+        : tn(n, "This is the rule of the room {name}: it becomes real for its {n} device.", "This is the rule of the room {name}: it becomes real for all its {n} devices.", { name: from.name });
+    const warning = trial.unfit ? t("The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.") : "";
+    const real = (kind) => `<button class="btn ${kind}" type="button" data-do="trial-real" data-id="${esc(device.id)}">${t("Make it real")}</button>`;
+    const change = (kind) => `<button class="btn ${kind}" type="button" data-do="edit" data-id="${esc(device.id)}">${t("Change rule")}</button>`;
+    const stop = from ? "" : `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(device.id)}" data-name="${name}">${t("Stop watching")}</button>`;
+    this._open(`<h2 id="title" tabindex="-1">${trial.over ? t("The trial of {name} is over", { name }) : t("Make the rule of {name} real?", { name })}</h2>
+      <div class="body"><p>${esc(this._trialSaid(trial).join(" · "))}.</p>
+        <p>${trial.over ? t("Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.") : t("From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.")}</p>
+        ${warning ? `<p><b>${warning}</b></p>` : ""}${all ? `<p>${esc(all)}</p>` : ""}</div>
+      <div class="acts">${trial.over ? `${stop}<span class="gap"></span>${trial.unfit ? real("") + change("fill") : change("") + real("fill")}` : `<span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>${real("fill")}`}</div>`);
   }
 
   _confirmLeave(tab) {
@@ -2105,6 +2180,9 @@ class OffDutyPanel extends HTMLElement {
     const hand = first === "manual" || first === "switch";
     // What somebody does on purpose counts at once.
     find("[data-waits]").hidden = hand || kind === "must_stay_on";
+    // Nor is there anything to try out about it.
+    find("[data-trial]").hidden = hand || kind === "must_stay_on";
+    find("[name=trial_days]").disabled = !find("[name=trial]").checked;
     const total = this._total();
     const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
     const groups = this._items.filter((item) => item.conditions).length;
@@ -2217,6 +2295,8 @@ class OffDutyPanel extends HTMLElement {
         now = this._alerts(rule);
       } else {
         text = this._rule(rule, true);
+        // Said first: with this rule nothing is unloaded.
+        if (rule.trial_until || rule.trial_days) text = t("On trial: {rule}", { rule: lower(text) });
         now = this._rightNow(rule, box.dataset.id);
       }
     } catch (err) {
@@ -2512,6 +2592,11 @@ class OffDutyPanel extends HTMLElement {
     this._lists = new Map([["#all-entities", () => this._allEntities(id)]]);
     this._editing = id;
     this._group = group;
+    // A trial that is going on keeps its end when its rule is saved again. One that is over starts again.
+    this._trialUntil = rule.trial_until && new Date(rule.trial_until) > Date.now() ? rule.trial_until : null;
+    const trialDays = this._trialUntil ? Math.min(MAX_TRIAL_DAYS, Math.max(1, Math.ceil((new Date(this._trialUntil) - Date.now()) / 864e5))) : DEFAULT_TRIAL_DAYS;
+    const trialSeen = known?.trial && !own ? `${this._trialSaid(known.trial).join(" · ")}.` : rule.trial_until && !this._trialUntil ? `${t("The trial is over")}.` : "";
+    const trialNote = rule.trial_until && !this._trialUntil ? t("Saving starts a new trial. Without the tick the rule is real.") : "";
     this._items = must ? [{ rule: "plug_off" }] : shape(rule).items;
     // A condition that is added is joined with And until somebody chooses.
     this._join = rule.join === "or" ? "or" : "and";
@@ -2547,6 +2632,8 @@ class OffDutyPanel extends HTMLElement {
         </div>
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
+        <div class="set" data-main data-mode="off" data-trial><div><label for="trial"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
+          <span class="unit"><input type="checkbox" id="trial" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
         <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
@@ -2686,6 +2773,11 @@ class OffDutyPanel extends HTMLElement {
     if (this._canWait(rule) && (field("wait").value !== "" || !field("wait").checkValidity())) {
       const wait = this._readNumber("wait", t("The wait"));
       if (wait) rule.wait = wait;
+    }
+    if (this._canWait(rule) && field("trial").checked) {
+      const days = field("trial_days");
+      if (this._trialUntil && days.value === days.defaultValue) rule.trial_until = this._trialUntil;
+      else rule.trial_days = this._readNumber("trial_days", t("The days of the trial"));
     }
     const message = { rule };
     if (kind !== "must_stay_on" && this._also.size) message.also = [...this._also];
@@ -2829,6 +2921,12 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "try-now":
         await this._run(el, () => send("try/now", { device_id: id }));
+        return;
+      case "trial-ask":
+        this._confirmReal(device);
+        return;
+      case "trial-real":
+        await this._run(el, () => send("trial/end", { device_id: id }));
         return;
       case "wait-now":
         await this._run(el, () => send("wait/skip", { device_id: id }));

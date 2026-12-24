@@ -689,5 +689,86 @@
     "few": "При последних {n} запусках было готово за {seconds} с",
     "many": "При последних {n} запусках было готово за {seconds} с",
     "other": "При последних {n} запусках было готово за {seconds} с"
+  },
+  "Change rule": "Изменить правило",
+  "Decide": "Решить",
+  "Make it real": "Включить по-настоящему",
+  "Make the rule of {name} real?": "Включить правило для {name} по-настоящему?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Отныне Off Duty выгружает интеграцию каждый раз, когда правило действует. На пробе он только записывал в журнал, что сделал бы.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Ничего не выгружается, пока вы не решите. Когда правило включено по-настоящему, Off Duty выгружает интеграцию каждый раз, когда правило действует.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "Устройство ещё работало, когда правило говорило «в покое». Включённое по-настоящему, правило выгрузило бы интеграцию, которая используется.",
+  "From now on its integration is unloaded": "Отныне его интеграция выгружается",
+  "It was unavailable {percent}% of that time": "Было недоступно {percent}% этого времени",
+  "Its rule has not held yet": "Правило ещё ни разу не действовало",
+  "Its rule is on trial": "Правило работает на пробу",
+  "Nothing is unloaded until you decide": "Ничего не выгружается, пока вы не решите",
+  "On trial": "На пробе",
+  "on trial": "на пробе",
+  "On trial: {rule}": "На пробе: {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Только записывать в журнал, что сделало бы правило. Ничего не выгружается.",
+  "Rule made real": "Правило включено по-настоящему",
+  "Saving starts a new trial. Without the tick the rule is real.": "Сохранение начинает новую пробу. Без галочки правило включено по-настоящему.",
+  "The days of the trial": "Число дней пробы",
+  "The trial is over": "Проба закончилась",
+  "The trial of {name} is over": "Проба для {name} закончилась",
+  "Try it first": "Сначала попробовать",
+  "Would be off duty now": "Сейчас было бы в покое",
+  "Would have come back": "Вернулось бы",
+  "Would have gone off duty": "Ушло бы в покой",
+  "this rule does not fit": "это правило не подходит",
+  "for {field} days": "на {field} дн.",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Было бы в покое {n} раз, всего {time}",
+    "few": "Было бы в покое {n} раза, всего {time}",
+    "many": "Было бы в покое {n} раз, всего {time}",
+    "other": "Было бы в покое {n} раз, всего {time}"
+  },
+  "every time it was really off": {
+    "one": "тогда оно было действительно выключено",
+    "few": "каждый раз оно было действительно выключено",
+    "many": "каждый раз оно было действительно выключено",
+    "other": "каждый раз оно было действительно выключено"
+  },
+  "{n} times it was really off": {
+    "one": "{n} раз оно было действительно выключено",
+    "few": "{n} раза оно было действительно выключено",
+    "many": "{n} раз оно было действительно выключено",
+    "other": "{n} раз оно было действительно выключено"
+  },
+  "{n} times it was not off": {
+    "one": "{n} раз оно не было выключено",
+    "few": "{n} раза оно не было выключено",
+    "many": "{n} раз оно не было выключено",
+    "other": "{n} раз оно не было выключено"
+  },
+  "{n} days left": {
+    "one": "остался {n} день",
+    "few": "осталось {n} дня",
+    "many": "осталось {n} дней",
+    "other": "осталось {n} дней"
+  },
+  "{n} hours left": {
+    "one": "остался {n} час",
+    "few": "осталось {n} часа",
+    "many": "осталось {n} часов",
+    "other": "осталось {n} часов"
+  },
+  "{n} on trial": {
+    "one": "{n} на пробе",
+    "few": "{n} на пробе",
+    "many": "{n} на пробе",
+    "other": "{n} на пробе"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "Это правило ярлыка {name}: оно включится по-настоящему для его {n} устройства.",
+    "few": "Это правило ярлыка {name}: оно включится по-настоящему для его {n} устройств.",
+    "many": "Это правило ярлыка {name}: оно включится по-настоящему для его {n} устройств.",
+    "other": "Это правило ярлыка {name}: оно включится по-настоящему для его {n} устройств."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройства.",
+    "few": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройств.",
+    "many": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройств.",
+    "other": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройств."
   }
 }

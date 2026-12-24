@@ -644,5 +644,68 @@
   "The last {n} starts were ready within {seconds} s": {
     "one": "Au dernier démarrage, il était prêt en moins de {seconds} s",
     "other": "Aux {n} derniers démarrages, il était prêt en moins de {seconds} s"
+  },
+  "Change rule": "Modifier la règle",
+  "Decide": "Décider",
+  "Make it real": "Activer pour de bon",
+  "Make the rule of {name} real?": "Activer pour de bon la règle de {name} ?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Désormais, Off Duty décharge l’intégration chaque fois que la règle s’applique. À l’essai, il écrivait seulement dans le journal ce qu’il ferait.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Rien n’est déchargé tant que vous n’avez pas décidé. Une fois la règle activée pour de bon, Off Duty décharge l’intégration chaque fois que la règle s’applique.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "L’appareil était encore allumé alors que la règle disait « au repos ». Activée pour de bon, la règle déchargerait une intégration en cours d’utilisation.",
+  "From now on its integration is unloaded": "Désormais son intégration est déchargée",
+  "It was unavailable {percent}% of that time": "Indisponible pendant {percent} % de ce temps",
+  "Its rule has not held yet": "La règle ne s’est pas encore appliquée",
+  "Its rule is on trial": "La règle est à l’essai",
+  "Nothing is unloaded until you decide": "Rien n’est déchargé tant que vous n’avez pas décidé",
+  "On trial": "À l’essai",
+  "on trial": "à l’essai",
+  "On trial: {rule}": "À l’essai : {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Écrire seulement dans le journal ce que la règle ferait. Rien n’est déchargé.",
+  "Rule made real": "Règle activée pour de bon",
+  "Saving starts a new trial. Without the tick the rule is real.": "Enregistrer lance un nouvel essai. Sans la coche, la règle est activée pour de bon.",
+  "The days of the trial": "Les jours de l’essai",
+  "The trial is over": "L’essai est terminé",
+  "The trial of {name} is over": "L’essai de {name} est terminé",
+  "Try it first": "L’essayer d’abord",
+  "Would be off duty now": "Serait au repos maintenant",
+  "Would have come back": "Serait revenu",
+  "Would have gone off duty": "Serait passé au repos",
+  "this rule does not fit": "cette règle ne convient pas",
+  "for {field} days": "pendant {field} jours",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Aurait été au repos une fois, {time} en tout",
+    "other": "Aurait été au repos {n} fois, {time} en tout"
+  },
+  "every time it was really off": {
+    "one": "il était vraiment éteint à ce moment-là",
+    "other": "il était vraiment éteint à chaque fois"
+  },
+  "{n} times it was really off": {
+    "one": "une fois il était vraiment éteint",
+    "other": "{n} fois il était vraiment éteint"
+  },
+  "{n} times it was not off": {
+    "one": "une fois il n’était pas éteint",
+    "other": "{n} fois il n’était pas éteint"
+  },
+  "{n} days left": {
+    "one": "{n} jour restant",
+    "other": "{n} jours restants"
+  },
+  "{n} hours left": {
+    "one": "{n} heure restante",
+    "other": "{n} heures restantes"
+  },
+  "{n} on trial": {
+    "one": "{n} à l’essai",
+    "other": "{n} à l’essai"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "C’est la règle de l’étiquette {name} : elle est activée pour son {n} appareil.",
+    "other": "C’est la règle de l’étiquette {name} : elle est activée pour ses {n} appareils."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "C’est la règle de la pièce {name} : elle est activée pour son {n} appareil.",
+    "other": "C’est la règle de la pièce {name} : elle est activée pour ses {n} appareils."
   }
 }

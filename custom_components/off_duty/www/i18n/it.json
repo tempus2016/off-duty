@@ -644,5 +644,68 @@
   "The last {n} starts were ready within {seconds} s": {
     "one": "Nell’ultimo avvio era pronto entro {seconds} s",
     "other": "Negli ultimi {n} avvii era pronto entro {seconds} s"
+  },
+  "Change rule": "Cambia regola",
+  "Decide": "Decidi",
+  "Make it real": "Rendila effettiva",
+  "Make the rule of {name} real?": "Rendere effettiva la regola di {name}?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "D’ora in poi Off Duty scarica l’integrazione ogni volta che la regola vale. In prova scriveva solo nel registro che cosa avrebbe fatto.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Non viene scaricato nulla finché non decidi. Quando la regola è effettiva, Off Duty scarica l’integrazione ogni volta che la regola vale.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "Il dispositivo era ancora acceso mentre la regola diceva «a riposo». Resa effettiva, la regola scaricherebbe un’integrazione in uso.",
+  "From now on its integration is unloaded": "D’ora in poi la sua integrazione viene scaricata",
+  "It was unavailable {percent}% of that time": "Non era disponibile per il {percent}% di quel tempo",
+  "Its rule has not held yet": "La regola non è ancora mai valsa",
+  "Its rule is on trial": "La regola è in prova",
+  "Nothing is unloaded until you decide": "Non viene scaricato nulla finché non decidi",
+  "On trial": "In prova",
+  "on trial": "in prova",
+  "On trial: {rule}": "In prova: {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Scrive solo nel registro che cosa farebbe la regola. Non viene scaricato nulla.",
+  "Rule made real": "Regola resa effettiva",
+  "Saving starts a new trial. Without the tick the rule is real.": "Salvando inizia una nuova prova. Senza la spunta la regola è effettiva.",
+  "The days of the trial": "I giorni della prova",
+  "The trial is over": "La prova è finita",
+  "The trial of {name} is over": "La prova di {name} è finita",
+  "Try it first": "Prima provala",
+  "Would be off duty now": "Ora sarebbe a riposo",
+  "Would have come back": "Sarebbe tornato",
+  "Would have gone off duty": "Sarebbe andato a riposo",
+  "this rule does not fit": "questa regola non è adatta",
+  "for {field} days": "per {field} giorni",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Sarebbe stato a riposo una volta, {time} in tutto",
+    "other": "Sarebbe stato a riposo {n} volte, {time} in tutto"
+  },
+  "every time it was really off": {
+    "one": "in quel momento era davvero spento",
+    "other": "ogni volta era davvero spento"
+  },
+  "{n} times it was really off": {
+    "one": "una volta era davvero spento",
+    "other": "{n} volte era davvero spento"
+  },
+  "{n} times it was not off": {
+    "one": "una volta non era spento",
+    "other": "{n} volte non era spento"
+  },
+  "{n} days left": {
+    "one": "manca {n} giorno",
+    "other": "mancano {n} giorni"
+  },
+  "{n} hours left": {
+    "one": "manca {n} ora",
+    "other": "mancano {n} ore"
+  },
+  "{n} on trial": {
+    "one": "{n} in prova",
+    "other": "{n} in prova"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "È la regola dell’etichetta {name}: diventa effettiva per il suo {n} dispositivo.",
+    "other": "È la regola dell’etichetta {name}: diventa effettiva per tutti i suoi {n} dispositivi."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "È la regola della stanza {name}: diventa effettiva per il suo {n} dispositivo.",
+    "other": "È la regola della stanza {name}: diventa effettiva per tutti i suoi {n} dispositivi."
   }
 }

@@ -623,5 +623,59 @@
   "Use {seconds} s": "使用 {seconds} 秒",
   "The last {n} starts were ready within {seconds} s": {
     "other": "最近 {n} 次启动都在 {seconds} 秒内就绪"
+  },
+  "Change rule": "修改规则",
+  "Decide": "决定",
+  "Make it real": "正式启用",
+  "Make the rule of {name} real?": "正式启用 {name} 的规则？",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "从现在起，只要规则成立，Off Duty 就会卸载该集成。试用期间它只在日志中写下会做什么。",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "在你决定之前不会卸载任何东西。规则正式启用后，只要规则成立，Off Duty 就会卸载该集成。",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "规则说“休息中”时，设备仍然开着。正式启用后，这条规则会卸载一个正在使用的集成。",
+  "From now on its integration is unloaded": "从现在起会卸载它的集成",
+  "It was unavailable {percent}% of that time": "这段时间里有 {percent}% 不可用",
+  "Its rule has not held yet": "规则还没有成立过",
+  "Its rule is on trial": "规则在试用中",
+  "Nothing is unloaded until you decide": "在你决定之前不会卸载任何东西",
+  "On trial": "试用中",
+  "on trial": "试用中",
+  "On trial: {rule}": "试用中：{rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "只在日志中写下规则会做什么。不会卸载任何东西。",
+  "Rule made real": "规则已正式启用",
+  "Saving starts a new trial. Without the tick the rule is real.": "保存会开始新的试用。不勾选则规则正式生效。",
+  "The days of the trial": "试用天数",
+  "The trial is over": "试用已结束",
+  "The trial of {name} is over": "{name} 的试用已结束",
+  "Try it first": "先试用",
+  "Would be off duty now": "现在本应在休息",
+  "Would have come back": "本应恢复",
+  "Would have gone off duty": "本应进入休息",
+  "this rule does not fit": "这条规则不合适",
+  "for {field} days": "持续 {field} 天",
+  "Would have been off duty {n} times, {time} in all": {
+    "other": "本应休息 {n} 次，共 {time}"
+  },
+  "every time it was really off": {
+    "other": "每次都确实关着"
+  },
+  "{n} times it was really off": {
+    "other": "{n} 次确实关着"
+  },
+  "{n} times it was not off": {
+    "other": "{n} 次没有关"
+  },
+  "{n} days left": {
+    "other": "还剩 {n} 天"
+  },
+  "{n} hours left": {
+    "other": "还剩 {n} 小时"
+  },
+  "{n} on trial": {
+    "other": "{n} 个试用中"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "other": "这是标签 {name} 的规则：它将对其全部 {n} 个设备正式生效。"
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "other": "这是房间 {name} 的规则：它将对其全部 {n} 个设备正式生效。"
   }
 }
