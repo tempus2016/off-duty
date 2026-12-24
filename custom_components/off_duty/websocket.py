@@ -15,12 +15,16 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
 from .alerts import async_notify, message_text
+from .automations import refused_automation, wanted_of
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_MINUTES,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
     ATTR_UNTIL_TIME,
+    AUTOMATION_DISABLED,
+    AUTOMATION_DOMAIN,
+    AUTOMATION_GONE,
     AWAY_GONE,
     AWAY_NOBODY,
     AWAY_OWN_TRACKER,
@@ -28,6 +32,7 @@ from .const import (
     CALENDAR_DOMAIN,
     CALENDAR_GONE,
     CONF_AREA,
+    CONF_AUTOMATIONS,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_CONDITIONS,
@@ -74,6 +79,7 @@ from .const import (
     HOST_OUTSIDE,
     JOIN_AND,
     JOIN_OR,
+    MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_CONDITIONS,
     MAX_HOST_LENGTH,
@@ -175,6 +181,8 @@ _REFUSED = {
     "on every change in the house. Name the entities it needs instead.",
     TEMPLATE_NOTHING: "Your template reads no entity and no clock, so its answer would never change.",
     TEMPLATE_SLOW: "Your template takes too long to work out.",
+    AUTOMATION_GONE: "{entity} is not in Home Assistant, so Off Duty cannot switch it off.",
+    AUTOMATION_DISABLED: "{entity} is disabled in Home Assistant, so there is nothing to switch off.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -273,6 +281,14 @@ _MARK = {vol.Optional(CONF_MARK_ONLY): cv.boolean}
 _WAIT = {vol.Optional(CONF_WAIT): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_WAIT))}
 
 
+# Automations that are switched off while the device is off duty. Which ones is checked when the rule is saved.
+_AUTOMATIONS = {
+    vol.Optional(CONF_AUTOMATIONS): vol.All(
+        [cv.entity_domain(AUTOMATION_DOMAIN)], vol.Length(max=MAX_AUTOMATIONS), vol.Unique()
+    )
+}
+
+
 def _trial_until(value: Any) -> str:
     """The moment a trial ends, as it is kept. One that has passed is fine: that trial is over, not real."""
     found = dt_util.parse_datetime(cv.string(value))
@@ -312,19 +328,20 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
 
 
 def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
-    """Only a rule that is mark only has the key."""
-    return rule if rule.get(CONF_MARK_ONLY) else {k: v for k, v in rule.items() if k != CONF_MARK_ONLY}
+    """Only a rule that is mark only has the key, and only a rule that names automations has that one."""
+    empty = [key for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS) if not rule.get(key)]
+    return {k: v for k, v in rule.items() if k not in empty}
 
 
 RULE_SCHEMA = vol.All(
     vol.Any(
         *(
-            _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL})
+            _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
             for kind, fields in _CONDITIONS.items()
         ),
-        _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK}),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL}),
-        _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK}),
+        _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS}),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
+        _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS}),
         _rule_schema(
             RULE_MUST_STAY_ON,
             {
@@ -347,10 +364,10 @@ RULE_SCHEMA = vol.All(
 GROUP_RULE_SCHEMA = vol.All(
     vol.Any(
         *(
-            _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_WAIT, **_TRIAL})
+            _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
             for kind, fields in _CONDITIONS.items()
         ),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL}),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
     ),
     _one_way_for_the_sun,
     _not_too_much,
@@ -505,6 +522,18 @@ def _refused(
     return None
 
 
+def _refused_automation(hass: HomeAssistant, rule: dict[str, Any], old: dict[str, Any]) -> tuple[str, str] | None:
+    """Why the rule cannot switch off one of its automations: the key and the automation. Or None.
+
+    Only the ones that are new in the rule are checked. One that was deleted since stays until somebody
+    takes it out: the editor shows it as gone, and a rule with it can still be changed in other ways.
+    """
+    for entity_id in wanted_of(rule):
+        if entity_id not in wanted_of(old) and (refused := refused_automation(hass, entity_id)):
+            return refused, entity_id
+    return None
+
+
 def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     """A rule for another device: when it is off duty is copied, how its integration is handled is its own.
 
@@ -514,8 +543,10 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     for nearly everybody.
     "Only mark it" is copied: it unloads nothing. A device that is only marked now stays so, whatever the
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
+    The automations a rule switches off are never copied: they are about this device, and a copy must not
+    start to switch other things off.
     """
-    own = (CONF_BOOT_DELAY, CONF_WHOLE)
+    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS)
     kept = {k: v for k, v in old.items() if k in own or (k == CONF_MARK_ONLY and v)}
     return {k: v for k, v in rule.items() if k not in own} | kept
 
@@ -549,6 +580,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     for other in msg["also"]:
         if other != device_id:
             rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
+    if found := _refused_automation(hass, rule, manager.watched.get(device_id, {})):
+        connection.send_error(msg["id"], found[0], _REFUSED[found[0]], found[0], DOMAIN, {"entity": found[1]})
+        return
     checked = await _checked(hass, rule)
     for target in rules:
         if (device := dr.async_get(hass).async_get(target)) is None:
@@ -678,6 +712,10 @@ async def ws_group_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Label or room not found")
         return
     rule = msg["rule"]
+    old_group = next((group for group in manager.groups if target_of(group) == (kind, group_id)), {})
+    if found := _refused_automation(hass, rule, old_group):
+        connection.send_error(msg["id"], found[0], _REFUSED[found[0]], found[0], DOMAIN, {"entity": found[1]})
+        return
     groups = with_group(manager.groups, {kind: group_id, **rule})
     found = members(hass, manager.watched, groups)
     mine = [device_id for device_id, (_, source) in found.items() if (source.kind, source.id) == (kind, group_id)]

@@ -56,6 +56,7 @@
           "below": "Albo gdy słońce jest poniżej",
           "whole_integration": "Uwzględnij wszystkie urządzenia tej integracji",
           "mark_only": "Tylko oznacz",
+          "automations": "Gdy jest w spoczynku, wyłącz też",
           "template": "Szablon"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "Wysokość słońca w stopniach, na przykład -6 dla końca zmierzchu. Zostaw puste, aby użyć zachodu i wschodu słońca. Przy wysokości zostaw obie liczby minut na 0.",
           "whole_integration": "Urządzenia bez własnej reguły stosują tę, aby Off Duty mogło wyładować integrację.",
           "mark_only": "Integracja pozostaje wczytana. Off Duty mówi tylko, że urządzenie jest wyłączone celowo, dla Shepherd i twoich automatyzacji. Nie ma opóźnienia startu i nic nie jest ponawiane.",
+          "automations": "Automatyzacje wyłączane, gdy urządzenie jest w spoczynku. Tylko te, które wyłączył Off Duty, są włączane ponownie, gdy urządzenie wraca.",
           "template": "Dla reguły z szablonem. Urządzenie jest w spoczynku, gdy szablon daje prawdę. Nie może odczytywać encji integracji, którą Off Duty by wyładowało, ani każdej encji w Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Szablon odczytuje każdą encję rodzaju {entity}, a integracja, którą Off Duty by wyładowało, ma jedną z nich. Podaj zamiast tego encje, których potrzebuje.",
       "template_all_states": "Szablon odczytuje każdą encję w Home Assistant, więc byłby obliczany ponownie przy każdej zmianie w domu. Podaj zamiast tego encje, których potrzebuje.",
       "template_nothing": "Szablon nie odczytuje żadnej encji ani zegara, więc jego wynik nigdy by się nie zmienił.",
-      "template_slow": "Obliczanie szablonu trwa zbyt długo."
+      "template_slow": "Obliczanie szablonu trwa zbyt długo.",
+      "automation_gone": "Jednej z tych automatyzacji nie ma w Home Assistant, więc Off Duty nie może jej wyłączyć.",
+      "automation_disabled": "Jedna z tych automatyzacji jest wyłączona w Home Assistant, więc nie ma czego wyłączać.",
+      "automations_too_many": "Wybierz najwyżej 20 automatyzacji."
     }
   },
   "selector": {

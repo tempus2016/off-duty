@@ -56,6 +56,7 @@
           "below": "O mientras el sol está por debajo de",
           "whole_integration": "Incluir todos los dispositivos de esta integración",
           "mark_only": "Solo marcarlo",
+          "automations": "Mientras está en descanso, apagar también",
           "template": "Plantilla"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "La altura del sol en grados, por ejemplo -6 para el final del crepúsculo. Déjalo vacío para usar la puesta y la salida del sol. Con una altura, deja los dos números de minutos en 0.",
           "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración.",
           "mark_only": "Mantiene la integración cargada. Off Duty solo dice que está apagado a propósito, para Shepherd y tus automatizaciones. No hay retardo de arranque y no se vuelve a intentar nada.",
+          "automations": "Automatizaciones que se apagan mientras el dispositivo está en descanso. Solo las que Off Duty apagó se vuelven a encender cuando el dispositivo regresa.",
           "template": "Para la regla de plantilla. El dispositivo está en descanso mientras la plantilla da verdadero. No debe leer ninguna entidad de la integración que Off Duty descargaría, ni todas las entidades de Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Tu plantilla lee todas las entidades de tipo {entity}, y la integración que Off Duty descargaría tiene una de ellas. Nombra en su lugar las entidades que necesita.",
       "template_all_states": "Tu plantilla lee todas las entidades de Home Assistant, así que se volvería a calcular con cada cambio en la casa. Nombra en su lugar las entidades que necesita.",
       "template_nothing": "Tu plantilla no lee ninguna entidad ni el reloj, así que su respuesta nunca cambiaría.",
-      "template_slow": "Tu plantilla tarda demasiado en calcularse."
+      "template_slow": "Tu plantilla tarda demasiado en calcularse.",
+      "automation_gone": "Una de estas automatizaciones no está en Home Assistant, así que Off Duty no puede apagarla.",
+      "automation_disabled": "Una de estas automatizaciones está deshabilitada en Home Assistant, así que no hay nada que apagar.",
+      "automations_too_many": "Elige 20 automatizaciones como máximo."
     }
   },
   "selector": {

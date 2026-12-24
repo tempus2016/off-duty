@@ -56,6 +56,7 @@
           "below": "Veya güneş şunun altındayken",
           "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et",
           "mark_only": "Yalnızca işaretle",
+          "automations": "Dinlenmedeyken şunları da kapat",
           "template": "Şablon"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "Güneşin derece cinsinden yüksekliği, örneğin alacakaranlığın sonu için -6. Gün batımı ve gün doğumunu kullanmak için boş bırakın. Bir yükseklik girerseniz iki dakika sayısını da 0 bırakın.",
           "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir.",
           "mark_only": "Entegrasyon yüklü kalır. Off Duty yalnızca bilerek kapalı olduğunu söyler; Shepherd ve otomasyonların için. Başlatma gecikmesi yoktur ve hiçbir şey yeniden denenmez.",
+          "automations": "Cihaz dinlenmedeyken kapatılan otomasyonlar. Cihaz döndüğünde yalnızca Off Duty'nin kapattıkları yeniden açılır.",
           "template": "Şablon kuralı için. Şablon doğru verdiği sürece cihaz dinlenmededir. Off Duty tarafından kaldırılacak entegrasyonun bir varlığını ya da Home Assistant içindeki her varlığı okumamalıdır."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Şablonunuz {entity} türündeki her varlığı okuyor ve Off Duty tarafından kaldırılacak entegrasyonda bunlardan biri var. Bunun yerine gereken varlıkları adlarıyla yazın.",
       "template_all_states": "Şablonunuz Home Assistant içindeki her varlığı okuyor; evdeki her değişiklikte yeniden hesaplanırdı. Bunun yerine gereken varlıkları adlarıyla yazın.",
       "template_nothing": "Şablonunuz hiçbir varlığı ve saati okumuyor; yanıtı bu yüzden hiç değişmezdi.",
-      "template_slow": "Şablonunuzun hesaplanması çok uzun sürüyor."
+      "template_slow": "Şablonunuzun hesaplanması çok uzun sürüyor.",
+      "automation_gone": "Bu otomasyonlardan biri Home Assistant'ta yok, bu yüzden Off Duty onu kapatamaz.",
+      "automation_disabled": "Bu otomasyonlardan biri Home Assistant'ta devre dışı, bu yüzden kapatılacak bir şey yok.",
+      "automations_too_many": "En fazla 20 otomasyon seçin."
     }
   },
   "selector": {

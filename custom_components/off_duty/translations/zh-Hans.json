@@ -56,6 +56,7 @@
           "below": "或者太阳低于",
           "whole_integration": "包括此集成的所有设备",
           "mark_only": "仅标记",
+          "automations": "休息期间同时关闭",
           "template": "模板"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "太阳高度（度），例如 -6 表示黄昏结束。留空则使用日落和日出。填写高度时，请将两个分钟数都保持为 0。",
           "whole_integration": "没有自己规则的设备遵循此规则，以便 Off Duty 可以卸载集成。",
           "mark_only": "保持集成加载。Off Duty 只说明它是有意关闭的，供 Shepherd 和你的自动化使用。 没有启动延迟，也不会重试。",
+          "automations": "设备休息期间会被关闭的自动化。设备恢复后，只有 Off Duty 关闭的那些会重新开启。",
           "template": "用于模板规则。模板结果为真期间，设备处于休息。模板不能读取 Off Duty 将要卸载的集成的实体，也不能读取 Home Assistant 中的所有实体。"
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "您的模板读取了所有 {entity} 类实体，而 Off Duty 将要卸载的集成也有这类实体。请改为写出它需要的实体。",
       "template_all_states": "您的模板读取了 Home Assistant 中的所有实体，家中每次变化都会让它重新计算。请改为写出它需要的实体。",
       "template_nothing": "您的模板既不读取实体也不读取时间，因此结果永远不会改变。",
-      "template_slow": "您的模板计算时间过长。"
+      "template_slow": "您的模板计算时间过长。",
+      "automation_gone": "其中一个自动化不在 Home Assistant 中，因此 Off Duty 无法关闭它。",
+      "automation_disabled": "其中一个自动化已在 Home Assistant 中禁用，因此没有可关闭的内容。",
+      "automations_too_many": "最多选择 20 个自动化。"
     }
   },
   "selector": {

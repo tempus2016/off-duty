@@ -56,6 +56,7 @@
           "below": "Oder solange die Sonne unter diesem Stand steht",
           "whole_integration": "Alle Geräte dieser Integration einbeziehen",
           "mark_only": "Nur markieren",
+          "automations": "Außer Dienst auch ausschalten",
           "template": "Template"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "Der Sonnenstand in Grad, zum Beispiel -6 für das Ende der Dämmerung. Leer lassen, um Sonnenuntergang und Sonnenaufgang zu verwenden. Mit einem Sonnenstand beide Minutenzahlen auf 0 lassen.",
           "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann.",
           "mark_only": "Die Integration bleibt geladen. Off Duty sagt nur, dass es absichtlich aus ist, für Shepherd und deine Automationen. Es gibt keine Startverzögerung, und nichts wird erneut versucht.",
+          "automations": "Automationen, die ausgeschaltet werden, solange das Gerät außer Dienst ist. Nur die von Off Duty ausgeschalteten werden wieder eingeschaltet, wenn das Gerät zurück ist.",
           "template": "Für die Template-Regel. Das Gerät ist außer Dienst, solange das Template wahr ergibt. Es darf keine Entität der Integration lesen, die Off Duty entladen würde, und auch nicht jede Entität in Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Dein Template liest jede Entität der Art {entity}, und die Integration, die Off Duty entladen würde, hat eine davon. Nenne stattdessen die Entitäten, die es braucht.",
       "template_all_states": "Dein Template liest jede Entität in Home Assistant und würde bei jeder Änderung im Haus neu berechnet. Nenne stattdessen die Entitäten, die es braucht.",
       "template_nothing": "Dein Template liest keine Entität und keine Uhr, seine Antwort würde sich also nie ändern.",
-      "template_slow": "Die Berechnung deines Templates dauert zu lange."
+      "template_slow": "Die Berechnung deines Templates dauert zu lange.",
+      "automation_gone": "Eine dieser Automationen gibt es in Home Assistant nicht, also kann Off Duty sie nicht ausschalten.",
+      "automation_disabled": "Eine dieser Automationen ist in Home Assistant deaktiviert, es gibt also nichts auszuschalten.",
+      "automations_too_many": "Wähle höchstens 20 Automationen."
     }
   },
   "selector": {

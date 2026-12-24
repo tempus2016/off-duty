@@ -13,8 +13,11 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from .alerts import targets
+from .automations import refused_automation
 from .const import (
+    AUTOMATION_DOMAIN,
     CALENDAR_DOMAIN,
+    CONF_AUTOMATIONS,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
@@ -54,6 +57,7 @@ from .const import (
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_WATTS,
     DOMAIN,
+    MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_NO_ANSWER_MINUTES,
     MAX_SUN_BELOW,
@@ -298,6 +302,14 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WHOLE] = True
             if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_MARK_ONLY):
                 rule[CONF_MARK_ONLY] = True
+            if self._rule != RULE_MUST_STAY_ON and (wanted := user_input.get(CONF_AUTOMATIONS)):
+                # As the panel: only automations that are there, and not more than a rule may have.
+                if len(wanted) > MAX_AUTOMATIONS:
+                    errors[CONF_AUTOMATIONS] = "automations_too_many"
+                elif refused := next(filter(None, (refused_automation(self.hass, e) for e in wanted)), None):
+                    errors[CONF_AUTOMATIONS] = refused
+                else:
+                    rule[CONF_AUTOMATIONS] = list(dict.fromkeys(wanted))
             if not errors:
                 options = self._options()
                 options[CONF_DEVICES][self._device_id] = rule
@@ -388,6 +400,9 @@ class OffDutyOptionsFlow(OptionsFlow):
             if siblings(self.hass, self._device_id):
                 fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()
             fields[vol.Required(CONF_MARK_ONLY, default=False)] = selector.BooleanSelector()
+            fields[vol.Optional(CONF_AUTOMATIONS)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=AUTOMATION_DOMAIN, multiple=True)
+            )
             if self._rule not in _NO_WAIT:
                 fields.update(_wait_field())
                 fields.update(_trial_field())

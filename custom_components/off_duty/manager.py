@@ -40,8 +40,12 @@ from homeassistant.util.unit_conversion import PowerConverter
 
 from . import boot
 from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, Alerts, targets
+from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
+from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
+from .automations import choices as automation_choices
 from .calendars import CalendarEvents
 from .const import (
+    AUTOMATION_DOMAIN,
     CALENDAR_GONE,
     CONF_BELOW,
     CONF_BOOT_DELAY,
@@ -383,6 +387,7 @@ class OffDutyManager:
         # And for the end of a pause.
         self._pause_timers: dict[str, tuple[datetime, Any]] = {}
         self.names = EntryNames(hass, self._save_now)
+        self.automations = Automations(hass)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
@@ -452,6 +457,8 @@ class OffDutyManager:
         self.scanner.restore(stored.get("suggestions", {}))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
+        # A store from before automations could be switched off has no such key.
+        self.automations.restore(stored.get("automations"))
         # Left over from a crash: after a normal stop, every entry has its own name.
         for entry_id in [e for e in self.names.added if e not in unloaded_entries(self.hass)]:
             self.names.restore(entry_id)
@@ -528,6 +535,8 @@ class OffDutyManager:
                 for entry_id in list(unloaded_entries(self.hass)):
                     await self._setup(entry_id, "Off Duty was turned off", None)
                 unloaded_entries(self.hass).clear()
+                # After their integrations, as when a device comes back.
+                await self.automations.async_release_all()
                 self.names.restore_all()
                 for device_id in self.devices:
                     for kind in KINDS:
@@ -544,6 +553,19 @@ class OffDutyManager:
             return
         self.names.added = dict(stored.get("names", {}))
         self.names.restore_all()
+
+    async def async_restore_automations(self) -> None:
+        """Switch on again the automations an earlier manager switched off, before Off Duty is gone.
+
+        Called when Off Duty is removed, after the integrations it unloaded were set up again. Not when Home
+        Assistant stops: then they stay off, and the next start carries on from the store.
+        """
+        try:
+            stored = await self._store.async_load() or {}
+        except UnsupportedStorageVersionError:
+            return
+        self.automations.restore(stored.get("automations"))
+        await self.automations.async_release_all()
 
     async def async_remove_store(self) -> None:
         await self._store.async_remove()
@@ -567,6 +589,11 @@ class OffDutyManager:
 
     @callback
     def _state_changed(self, event: Event[EventStateChangedData]) -> None:
+        new = event.data["new_state"]
+        if new is not None and new.domain == AUTOMATION_DOMAIN and new.state == "on":
+            # Somebody switched it on: from here it is theirs, whatever happens before the next pass.
+            if self.automations.forget(new.entity_id):
+                self._save()
         if event.data["entity_id"] in self._word_calendars:
             # An event was added, changed or removed, or one began or ended.
             self.calendars.stale(event.data["entity_id"])
@@ -648,6 +675,9 @@ class OffDutyManager:
                     named = [condition[CONF_PERSON]] if condition.get(CONF_PERSON) else []
                     ids.update(named or (person.entity_id for person in away_people(self.hass, condition)))
             ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
+            # To see at once when somebody switches one on that Off Duty switched off.
+            ids.update(wanted_of(state.rule))
+        ids.update(self.automations.remembered)
         return sorted(ids)
 
     # ------------------------------------------------------------------ evaluation
@@ -668,6 +698,10 @@ class OffDutyManager:
                 changed |= await self._act(now)
                 if not self._stopping:
                     await self._show_reasons()
+                    if await self._switch_automations(now):
+                        # Now: an automation that is off stays off through a restart, so what Off Duty
+                        # knows about it must not be lost in one either.
+                        await self._save_now()
             if changed:
                 self._save()
             async_dispatcher_send(self.hass, SIGNAL_UPDATE)
@@ -1338,6 +1372,56 @@ class OffDutyManager:
         if not self._stopping:
             await self.names.async_show(wanted)
 
+    async def _switch_automations(self, now: datetime) -> bool:
+        """Switch off the automations of devices that went off duty, and on again those of devices that are back.
+
+        True when what is remembered changed. Never while Home Assistant starts or stops: an automation
+        keeps its state through a restart, and so does what Off Duty remembers.
+        """
+        wanted = {
+            state.device_id: wanted_of(state.rule)
+            for state in self.devices.values()
+            if wanted_of(state.rule) and self._holds_automations(state)
+        }
+        lines, changed = await self.automations.async_sync(wanted, now)
+        for device_id, what, entities in lines:
+            state = self.devices.get(device_id)
+            # A device that is not watched any more has no line of its own.
+            name = state.name if state else self.entry.title
+            listed, count = ", ".join(entities), len(entities)
+            action = what if what in (AUTOMATIONS_OFF, SWITCHED_ON) else "automation_failed"
+            if what == AUTOMATIONS_OFF:
+                reason = f"{count} switched off: {listed}"
+            elif what == SWITCHED_ON:
+                reason = f"{count} switched on again: {listed}"
+            elif what == NOT_OFF:
+                reason = f"Could not switch off {listed}"
+            else:
+                reason = f"Could not switch on {listed} again"
+            self._log_raw(device_id if state else None, name, action, reason)
+        return changed or bool(lines)
+
+    def _holds_automations(self, state: DeviceState) -> bool:
+        """The device is in an off-duty period, as far as its automations go.
+
+        The period begins when the device goes off duty for real: not on trial, not while it waits, not
+        during a pause. It ends when the device can be used again, because its automations most likely
+        use its entities: for a device whose integration was unloaded that is when the integration runs
+        again, after the boot delay and every try it takes. An integration that does not start keeps them
+        off until it does, or until somebody wakes the device, pauses Off Duty or stops watching it.
+        A device that is only marked is back the moment it is on duty.
+        """
+        if state.must_stay_on or self.paused:
+            return False
+        if state.off_duty:
+            return True
+        if state.device_id not in self.automations.periods or state.woken or state.mark_only:
+            return False
+        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+        if entry is None or entry.disabled_by is not None:
+            return False
+        return entry.state is not ConfigEntryState.LOADED
+
     @callback
     def _setup_due(self, _now: datetime) -> None:
         """A boot delay has run out: evaluate now rather than on the next tick."""
@@ -1684,6 +1768,8 @@ class OffDutyManager:
             "trial": state.on_trial,
             # Off Duty is paused, and without that this device would be off duty now.
             "paused": state.paused_off,
+            # The automations Off Duty switched off for this device, and will switch on again.
+            "automations_off": self.automations.held_by(state.device_id),
         }
 
     def included(self, state: DeviceState) -> list[str]:
@@ -1782,6 +1868,8 @@ class OffDutyManager:
             # Off Duty is paused: without that the device would be off duty now, and why.
             "paused_off": state.paused_off,
             "paused_reason": state.paused_reason,
+            # The automations Off Duty switched off for it, and will switch on again.
+            "automations_off": self.automations.held_by(state.device_id),
         }
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:
@@ -1886,6 +1974,8 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # Every automation, for "also switch off": the ones that use this device come first in the editor.
+            "automations": automation_choices(self.hass, device_id),
             # The panel cannot work these out: it shows when a sun rule with offsets starts and ends.
             "sun": dict(
                 zip(
@@ -1949,6 +2039,7 @@ class OffDutyManager:
             "suggestions": self.scanner.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,
+            "automations": self.automations.saved(),
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
         }

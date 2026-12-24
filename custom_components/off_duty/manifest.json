@@ -2,6 +2,7 @@
   "domain": "off_duty",
   "name": "Off Duty",
   "after_dependencies": [
+    "automation",
     "recorder",
     "sun"
   ],

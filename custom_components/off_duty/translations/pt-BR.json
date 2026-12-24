@@ -56,6 +56,7 @@
           "below": "Ou enquanto o sol está abaixo de",
           "whole_integration": "Incluir todos os dispositivos desta integração",
           "mark_only": "Apenas marcar",
+          "automations": "Enquanto estiver em repouso, desligar também",
           "template": "Modelo"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "A altura do sol em graus, por exemplo -6 para o fim do crepúsculo. Deixe vazio para usar o pôr e o nascer do sol. Com uma altura, deixe os dois números de minutos em 0.",
           "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração.",
           "mark_only": "Mantém a integração carregada. O Off Duty só diz que está desligado de propósito, para o Shepherd e suas automações. Não há atraso de inicialização e nada é tentado de novo.",
+          "automations": "Automações que são desligadas enquanto o dispositivo está em repouso. Só as que o Off Duty desligou são ligadas de novo quando o dispositivo volta.",
           "template": "Para a regra de modelo. O dispositivo fica em repouso enquanto o modelo resulta em verdadeiro. Ele não pode ler uma entidade da integração que o Off Duty descarregaria, nem todas as entidades do Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Seu modelo lê todas as entidades do tipo {entity}, e a integração que o Off Duty descarregaria tem uma delas. Em vez disso, indique as entidades de que ele precisa.",
       "template_all_states": "Seu modelo lê todas as entidades do Home Assistant, então seria recalculado a cada mudança na casa. Em vez disso, indique as entidades de que ele precisa.",
       "template_nothing": "Seu modelo não lê nenhuma entidade nem o relógio, então a resposta nunca mudaria.",
-      "template_slow": "Seu modelo demora demais para ser calculado."
+      "template_slow": "Seu modelo demora demais para ser calculado.",
+      "automation_gone": "Uma destas automações não está no Home Assistant, então o Off Duty não pode desligá-la.",
+      "automation_disabled": "Uma destas automações está desabilitada no Home Assistant, então não há nada para desligar.",
+      "automations_too_many": "Escolha no máximo 20 automações."
     }
   },
   "selector": {
