@@ -61,6 +61,7 @@ Not sure which devices need one? Off Duty looks through your history and [sugges
 | Know what it does to my integrations | [How it works](how-it-works.md) |
 | Choose who gets alerts | [Alerts and notifications](alerts-and-notifications.md) |
 | Rest several devices while I am away | [Holiday mode](holiday-mode.md) |
+| Stop all unloading while I look for a fault | [Pause](pause.md) |
 | Use it in automations and dashboards | [Automation examples](automation-examples.md) |
 | Fix something | [Troubleshooting](troubleshooting.md) |
 

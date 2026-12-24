@@ -468,7 +468,7 @@ dialog form { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
 .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
-.body .also { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
+.body .entity { margin-top: 12px; } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
 .acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 .acts .gap { flex: 1; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -1252,7 +1252,7 @@ class OffDutyPanel extends HTMLElement {
         ${opt("hour", t("For an hour"))}
         ${opt("time", t("Until a time"), `<input class="field" type="time" name="pause_time" value="${hour}" aria-label="${t("Paused until")}">`)}
         ${opt("resume", t("Until I resume"))}</fieldset>
-        ${entity ? `<p class="also">${t("Also as {entity}, for automations.", { entity: `<code>${esc(entity)}</code>` })}</p>` : ""}</div>
+        ${entity ? `<p class="entity">${t("Also as {entity}, for automations.", { entity: `<code>${esc(entity)}</code>` })}</p>` : ""}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" data-do="pause-now">${t("Pause")}</button></div>`);
   }
