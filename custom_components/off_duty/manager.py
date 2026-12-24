@@ -3125,7 +3125,15 @@ class OffDutyManager:
 
         This manager does not watch them, or watches them by another rule. It only writes these to the store
         when it stops, and the manager of the reload that follows carries on from there.
+
+        Work on a device that must stay on now is as it is now, never as the copy has it: it may have been
+        started since, and then somebody has their hands in the device.
         """
+        for device_id, state in self.devices.items():
+            if device_id in states and state.must_stay_on:
+                work = state.saved().get("maintenance")
+                rest = {key: value for key, value in states[device_id].items() if key != "maintenance"}
+                states[device_id] = rest | ({"maintenance": work} if work else {})
         self._returning = {"states": states, "overrides": overrides, "switches": switches}
 
     @callback

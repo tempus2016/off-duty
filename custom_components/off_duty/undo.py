@@ -15,6 +15,11 @@ Putting it back (`off_duty/undo` in websocket.py) hands the states to the manage
 (`OffDutyManager.bring_back`), which writes them to the store with its own. Then the options get the rule
 again, Off Duty reloads, and the next manager carries on from the store as after any reload.
 
+What somebody did in the meantime wins over the copy. Work on a must-stay-on device that was started or
+ended since stays as it is now (`OffDutyManager.bring_back`), and so does what was set by hand since
+(`by_hand`): putting an older state over those would end a maintenance while somebody has their hands in the
+device, and Off Duty would switch it on.
+
 Not brought back, because Off Duty never kept it per rule: the log is as it happened (it shows the
 integration being set up and unloaded again), and an alert that was open is raised again without a new
 notification.
@@ -58,6 +63,8 @@ class Deleted:
     # Or an import: the options as they were before it, and as it left them. See transfer.py.
     options: dict[str, Any] | None = None
     after: dict[str, Any] | None = None
+    # What was set by hand for those devices right after the import: it ends that for a rule of another kind.
+    left: dict[str, dict[str, Any]] | None = None
 
 
 @callback
@@ -121,6 +128,22 @@ def remember_import(hass: HomeAssistant, manager: OffDutyManager, after: dict[st
     """
     deleted = Deleted(dt_util.utcnow() + KEEP, options=dict(manager.entry.options), after=after)
     return _remember(hass, manager, deleted, [device_id for device_id in replaced if device_id in manager.devices])
+
+
+@callback
+def by_hand(deleted: Deleted, manager: OffDutyManager, back: list[str]) -> dict[str, dict[str, Any]]:
+    """What was set by hand before, for the devices where nobody set or ended anything by hand since.
+
+    A device that is still watched (by the imported rule, or by the rule of its label or room) can be set by
+    hand, or woken, after the copy was taken. Then what it has now stays.
+    """
+    then = deleted.overrides if deleted.left is None else deleted.left
+    return {
+        device_id: override
+        for device_id, override in deleted.overrides.items()
+        if device_id in back
+        and (device_id not in manager.devices or manager.overrides.get(device_id) == then.get(device_id))
+    }
 
 
 @callback

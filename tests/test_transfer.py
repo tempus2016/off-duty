@@ -226,7 +226,7 @@ async def test_export_then_import_into_an_empty_off_duty_gives_the_same_options(
 
     looked = await _check(client, text)
     assert _statuses(looked) == ["new"] * 7
-    assert looked["result"]["settings"] == sorted(SETTINGS)
+    assert [change["key"] for change in looked["result"]["settings"]] == sorted(SETTINGS)
     count = Count(hass, od)
     answer = await _apply(hass, client, text, rules=list(range(6)), groups=[0], settings=True)
     assert answer["success"], answer
@@ -563,7 +563,7 @@ async def test_a_file_of_an_older_version_goes_through_the_steps_of_an_update(
 
     looked = await _check(client, file)
     assert _statuses(looked) == ["new", "new", "new"]
-    assert looked["result"]["settings"] == ["boot_delay"]
+    assert looked["result"]["settings"] == [{"key": "boot_delay", "old": 60, "new": 30}]
     assert (await _apply(hass, client, file, rules=[0, 1], groups=[0], settings=True))["success"]
     new = {"rule": "plug_off", "entity": "switch.tv_plug"}
     assert od.options["devices"] == {home["lounge_tv"]: new, home["heater"]: DATES}
@@ -704,8 +704,8 @@ async def test_rules_that_are_not_in_the_file_stay_and_the_others_are_replaced(
     looked = await _check(client, file)
     assert _statuses(looked) == ["replace", "same", "new", "replace", "replace"]
     # A device that must stay on would be taken off duty by the file: said, so that nobody ticks it by accident.
-    assert [item["stay_on"] for item in looked["result"]["items"]] == [False, False, False, True, False]
-    assert looked["result"]["settings"] == ["missing_minutes"]
+    assert [item.get("stay_on") for item in looked["result"]["items"]] == [False, None, False, True, False]
+    assert looked["result"]["settings"] == [{"key": "missing_minutes", "old": 5, "new": 9.0}]
 
     count = Count(hass, od)
     answer = await _apply(hass, client, file, rules=[0, 2], groups=[0])
