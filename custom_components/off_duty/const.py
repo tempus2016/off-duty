@@ -201,6 +201,11 @@ RULES: Final = [
     RULE_MUST_STAY_ON,
 ]
 
+# Why a deleted rule cannot be put back. See undo.py.
+UNDO_GONE: Final = "undo_gone"
+UNDO_OTHER_RULE: Final = "undo_other_rule"
+UNDO_DEVICE_GONE: Final = "undo_device_gone"
+
 # Why a follows rule cannot work. Refused when a rule is saved; one that breaks later leaves its device on duty.
 FOLLOW_SELF: Final = "follow_self"
 FOLLOW_GONE: Final = "follow_gone"

@@ -901,5 +901,15 @@
   "Day of the week": "星期",
   "Time of day": "时间",
   "Send now": "立即发送",
-  "Sent.": "已发送。"
+  "Sent.": "已发送。",
+  "Undo": "撤销",
+  "Put back as it was": "已恢复原样",
+  "{name} is not watched any more": "{name} 不再受监视",
+  "The rule of {name} is deleted": "{name} 的规则已删除",
+  "The rule is deleted": "规则已删除",
+  "The rule of the label {name} is deleted": "标签 {name} 的规则已删除",
+  "The rule of the room {name} is deleted": "房间 {name} 的规则已删除",
+  "That can no longer be undone.": "已无法撤销。",
+  "There is another rule in its place now, so nothing was changed.": "现在已有另一条规则取代了它，因此未作任何更改。",
+  "That device is not in Home Assistant any more, so nothing was changed.": "该设备已不在 Home Assistant 中，因此未作任何更改。"
 }
