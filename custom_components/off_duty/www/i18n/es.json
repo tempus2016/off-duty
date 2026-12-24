@@ -734,5 +734,27 @@
   "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Mantiene la integración cargada. Off Duty solo dice que está apagado a propósito, para Shepherd y tus automatizaciones.",
   "Marked only, integration stays loaded": "Solo marcado, la integración sigue cargada",
   "Kept loaded for another device: marked only": "Sigue cargado por otro dispositivo: solo marcado",
-  "{rule}, marked only": "{rule}, solo marcado"
+  "{rule}, marked only": "{rule}, solo marcado",
+  "Automations switched off": "Automatizaciones apagadas",
+  "Automations switched on again": "Automatizaciones encendidas de nuevo",
+  "Automation not switched": "Automatización no cambiada",
+  "{count} switched off: {automations}": "{count} apagadas: {automations}",
+  "{count} switched on again: {automations}": "{count} encendidas de nuevo: {automations}",
+  "Could not switch off {entity}": "No se pudo apagar {entity}",
+  "Could not switch on {entity} again": "No se pudo volver a encender {entity}",
+  "{entity} is not in Home Assistant, so Off Duty cannot switch it off.": "{entity} no está en Home Assistant, así que Off Duty no puede apagarla.",
+  "{entity} is disabled in Home Assistant, so there is nothing to switch off.": "{entity} está deshabilitada en Home Assistant, así que no hay nada que apagar.",
+  "{n} automations switched off": {
+    "one": "{n} automatización apagada",
+    "other": "{n} automatizaciones apagadas"
+  },
+  "Not in Home Assistant any more": "Ya no está en Home Assistant",
+  "{entity} · switched off by Off Duty": "{entity} · apagada por Off Duty",
+  "No automation matches.": "Ninguna automatización coincide.",
+  "Show all automations": "Mostrar todas las automatizaciones",
+  "While it is off duty, also switch off": "Mientras está en descanso, apagar también",
+  "Search automations…": "Buscar automatizaciones…",
+  "Search automations": "Buscar automatizaciones",
+  "Only the ones Off Duty switched off are switched on again.": "Solo las que Off Duty apagó se vuelven a encender.",
+  "Choose {n} automations at most.": "Elige {n} automatizaciones como máximo."
 }

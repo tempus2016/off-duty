@@ -734,5 +734,27 @@
   "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "L’integrazione resta caricata. Off Duty dice solo che è spento di proposito, per Shepherd e le tue automazioni.",
   "Marked only, integration stays loaded": "Solo contrassegnato, l’integrazione resta caricata",
   "Kept loaded for another device: marked only": "Resta caricato per un altro dispositivo: solo contrassegnato",
-  "{rule}, marked only": "{rule}, solo contrassegnato"
+  "{rule}, marked only": "{rule}, solo contrassegnato",
+  "Automations switched off": "Automazioni spente",
+  "Automations switched on again": "Automazioni riaccese",
+  "Automation not switched": "Automazione non commutata",
+  "{count} switched off: {automations}": "{count} spente: {automations}",
+  "{count} switched on again: {automations}": "{count} riaccese: {automations}",
+  "Could not switch off {entity}": "Impossibile spegnere {entity}",
+  "Could not switch on {entity} again": "Impossibile riaccendere {entity}",
+  "{entity} is not in Home Assistant, so Off Duty cannot switch it off.": "{entity} non è in Home Assistant, quindi Off Duty non può spegnerla.",
+  "{entity} is disabled in Home Assistant, so there is nothing to switch off.": "{entity} è disabilitata in Home Assistant, quindi non c’è nulla da spegnere.",
+  "{n} automations switched off": {
+    "one": "{n} automazione spenta",
+    "other": "{n} automazioni spente"
+  },
+  "Not in Home Assistant any more": "Non è più in Home Assistant",
+  "{entity} · switched off by Off Duty": "{entity} · spenta da Off Duty",
+  "No automation matches.": "Nessuna automazione corrisponde.",
+  "Show all automations": "Mostra tutte le automazioni",
+  "While it is off duty, also switch off": "Mentre è a riposo, spegni anche",
+  "Search automations…": "Cerca automazioni…",
+  "Search automations": "Cerca automazioni",
+  "Only the ones Off Duty switched off are switched on again.": "Solo quelle spente da Off Duty vengono riaccese.",
+  "Choose {n} automations at most.": "Scegli al massimo {n} automazioni."
 }

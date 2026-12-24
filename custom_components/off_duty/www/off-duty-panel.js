@@ -77,7 +77,8 @@ const MAX_GROUPS = 3;
 // How many times an integration that does not start is set up, the first try included. As in const.py.
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days"];
+const MAX_AUTOMATIONS = 20;
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -218,10 +219,13 @@ const ACTIONS = {
   // Of Off Duty itself: all unloading stopped, and started again.
   paused: N("Paused"),
   resumed: N("Resumed"),
+  automations_off: N("Automations switched off"),
+  automations_on: N("Automations switched on again"),
+  automation_failed: N("Automation not switched"),
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed"]);
+const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed", "automation_failed"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -288,6 +292,10 @@ const REASONS = [
   N("Kept loaded so it can be seen again: marked only"),
   N("Kept loaded for another device: marked only"),
   N(MARKED_ONLY),
+  N("{count} switched off: {automations}"),
+  N("{count} switched on again: {automations}"),
+  N("Could not switch off {entity}"),
+  N("Could not switch on {entity} again"),
   N("It got the label {label}"),
   N("It lost the label {label}"),
   N("It is in the room {room}"),
@@ -317,6 +325,7 @@ const VALUES = {
   old: "[\\d.]+",
   new: "[\\d.]+",
   count: "\\d+",
+  automations: "[a-z0-9_., ]+",
   percent: "\\d+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
@@ -339,6 +348,8 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
+  N("{entity} is not in Home Assistant, so Off Duty cannot switch it off."),
+  N("{entity} is disabled in Home Assistant, so there is nothing to switch off."),
   N("Label or room not found"),
   HOST_INVALID,
   HOST_OUTSIDE,
@@ -450,7 +461,9 @@ tr.bad td:nth-child(n+3) { color: var(--bad); }
 .unsaved [role=status] { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
 .group { margin: 12px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 .holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.others label { min-height: 44px; }
+.others label, .autolist label { min-height: 44px; }
+.autos { padding-block: 12px; border-top: 1px solid var(--line); } .autos > b { display: block; font-weight: 500; margin-bottom: 4px; overflow-wrap: anywhere; }
+.autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist label:first-child { border-top: 0; } .autolist .btn { margin-top: 4px; }
 .holiday b { display: block; font-weight: 500; }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 /* The field goes below its label when large text leaves the label no room. */
@@ -957,6 +970,7 @@ class OffDutyPanel extends HTMLElement {
       if (values === undefined && !pattern.test(text)) continue;
       const shown = { ...values };
       if (shown.entity) shown.entity = this._entityName(shown.entity);
+      if (shown.automations) shown.automations = shown.automations.split(", ").map((id) => this._entityName(id)).join(", ");
       if (shown.date) shown.date = this._date(shown.date);
       if (/^\d\d:\d\d$/.test(shown.time || "")) shown.time = this._clock(shown.time);
       for (const key of ["watts", "minutes", "degrees"]) if (shown[key]) shown[key] = Number(shown[key]);
@@ -1391,7 +1405,9 @@ class OffDutyPanel extends HTMLElement {
     const note = d.unloaded ? "" : d.note === MARKED_ONLY ? lower(t("Marked only, integration stays loaded")) : this._reason(d.note);
     // Off duty on the last answer of a rule that cannot be worked out now.
     const broken = d.problem && !d.by_hand ? t(BROKEN[d.problem] || d.problem) : "";
-    return this._row(d, [this._reason(d.reason), since, note, broken, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
+    // The automations of its rule that Off Duty switched off, and will switch on again.
+    const autos = d.automations_off?.length ? tn(d.automations_off.length, "{n} automation switched off", "{n} automations switched off") : "";
+    return this._row(d, [this._reason(d.reason), since, note, autos, broken, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
   }
 
   _wakingRow(d) {
@@ -1824,6 +1840,44 @@ class OffDutyPanel extends HTMLElement {
       this._also[target.checked ? "add" : "delete"](target.value);
       fold.querySelector(".count").textContent = this._also.size || "";
     });
+  }
+
+  /**
+   * The automations a rule can switch off. The ticked ones first, then the ones that use this device; the
+   * rest of a long list only when somebody asks for it, and then with a search field.
+   */
+  _listAutos(query = "") {
+    const box = this._dialog.querySelector(".autolist");
+    if (!box) return;
+    const known = new Map(this._autoChoices.map((a) => [a.id, a]));
+    const held = new Set(this._data.devices.find((d) => d.id === this._editing)?.automations_off || []);
+    // One that was deleted, or got another entity id, stays in the rule until somebody takes it out.
+    const chosen = [...this._autos].map((id) => known.get(id) || { id, name: id, gone: true });
+    const rest = this._autoChoices.filter((a) => !this._autos.has(a.id)).map((a) => ({ ...a, room: "", sub: a.id }));
+    const related = rest.filter((a) => a.related);
+    const all = this._autosAll || !(chosen.length + related.length);
+    const { shown, more } = all ? this._matching(rest, query) : { shown: related, more: "" };
+    const hidden = rest.length - related.length;
+    const sub = (a) => (a.gone ? t("Not in Home Assistant any more") : held.has(a.id) ? t("{entity} · switched off by Off Duty", { entity: a.id }) : a.id);
+    box.innerHTML =
+      [...chosen, ...shown]
+        .map((a) => `<label><input type="checkbox" name="automation" value="${esc(a.id)}" ${this._autos.has(a.id) ? "checked" : ""}><span><b>${esc(a.name)}</b><small>${esc(sub(a))}</small></span></label>`)
+        .join("") +
+      more +
+      (all && !shown.length && query ? `<p>${t("No automation matches.")}</p>` : "") +
+      (!all && hidden ? `<button class="btn soft" type="button" data-do="autos-all">${t("Show all automations")}</button>` : "");
+    this._dialog.querySelector(".autos .search").hidden = !all || this._autoChoices.length < 8;
+  }
+
+  _bindAutos() {
+    const fold = this._dialog.querySelector(".autos");
+    if (!fold) return;
+    const search = fold.querySelector(".search");
+    search.addEventListener("input", () => this._listAutos(search.value));
+    fold.querySelector(".autolist").addEventListener("change", ({ target }) => {
+      if (target.name === "automation") this._autos[target.checked ? "add" : "delete"](target.value);
+    });
+    this._listAutos();
   }
 
   /** Entities for a rule, the ones in the device's own room first. */
@@ -2659,6 +2713,9 @@ class OffDutyPanel extends HTMLElement {
     const trialDays = this._trialUntil ? Math.min(MAX_TRIAL_DAYS, Math.max(1, Math.ceil((new Date(this._trialUntil) - Date.now()) / 864e5))) : DEFAULT_TRIAL_DAYS;
     const trialSeen = known?.trial && !own ? `${this._trialSaid(known.trial).join(" · ")}.` : rule.trial_until && !this._trialUntil ? `${t("The trial is over")}.` : "";
     const trialNote = rule.trial_until && !this._trialUntil ? t("Saving starts a new trial. Without the tick the rule is real.") : "";
+    this._autoChoices = info.automations || [];
+    this._autos = new Set(rule.automations || []);
+    this._autosAll = false;
     this._items = must ? [{ rule: "plug_off" }] : shape(rule).items;
     // A condition that is added is joined with And until somebody chooses.
     this._join = rule.join === "or" ? "or" : "and";
@@ -2697,11 +2754,14 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="trial"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="trial" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
             <input type="checkbox" name="mark_only" ${rule.mark_only ? "checked" : ""}></label>`}
+          ${this._autoChoices.length || this._autos.size ? `<div class="autos" data-mode="off" role="group" aria-labelledby="autos-title"><b id="autos-title">${t("While it is off duty, also switch off")}</b>
+            <input class="field search" type="search" hidden placeholder="${t("Search automations…")}" aria-label="${t("Search automations")}" autocomplete="off" autocorrect="off" spellcheck="false">
+            <div class="holiday autolist"></div><small>${t("Only the ones Off Duty switched off are switched on again.")}</small></div>` : ""}
           <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
@@ -2717,6 +2777,7 @@ class OffDutyPanel extends HTMLElement {
         <span class="gap"></span><button class="btn fill" type="button" data-do="${group ? "group-save" : "save"}" data-id="${esc(group ? group.key : id)}">${t("Save")}</button></div>`, "full");
     if (group) this._also = new Set();
     else this._bindOthers(id);
+    this._bindAutos();
     this._showMembers();
     const form = this._dialog.querySelector("form");
     form.addEventListener("input", () => this._refresh());
@@ -2832,6 +2893,10 @@ class OffDutyPanel extends HTMLElement {
     }
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;
+    if (kind !== "must_stay_on" && this._autos.size) {
+      if (this._autos.size > MAX_AUTOMATIONS) throw mistake(t("Choose {n} automations at most.", { n: MAX_AUTOMATIONS }), this._dialog.querySelector("[name=automation]"));
+      rule.automations = [...this._autos];
+    }
     // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
@@ -3011,6 +3076,14 @@ class OffDutyPanel extends HTMLElement {
       case "set-now":
         await this._run(el, () => service("set", this._readUntil()));
         return;
+      case "autos-all": {
+        // The rest of the list, with a field to search it. The button is gone, so the focus goes there.
+        this._autosAll = true;
+        this._listAutos();
+        const search = this._dialog.querySelector(".autos .search");
+        (search.hidden ? this._dialog.querySelector(".autolist input") : search)?.focus();
+        return;
+      }
       case "use-boot": {
         // Only fills the field: nothing changes until somebody saves.
         const field = this._dialog.querySelector("[name=boot_delay]");
