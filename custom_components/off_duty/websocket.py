@@ -65,6 +65,9 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
+    CONF_SUMMARY,
+    CONF_SUMMARY_DAY,
+    CONF_SUMMARY_TIME,
     CONF_TEMPLATE,
     CONF_TRIAL_DAYS,
     CONF_TRIAL_UNTIL,
@@ -427,6 +430,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_group_remove,
         ws_settings,
         ws_notify_test,
+        ws_summary_send,
         ws_suggestions_scan,
         ws_suggestions_ignore,
         ws_suggestions_keep,
@@ -848,6 +852,10 @@ def ws_group_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         vol.Optional(CONF_NOTIFY): _NOTIFY,
         # In hours. 0 sends an alert once.
         vol.Optional(CONF_NOTIFY_REPEAT): vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
+        # The weekly summary: on or off, its weekday and its time of day ("HH:MM"), in local time.
+        vol.Optional(CONF_SUMMARY): cv.boolean,
+        vol.Optional(CONF_SUMMARY_DAY): vol.In(WEEKDAYS),
+        vol.Optional(CONF_SUMMARY_TIME): _clock,
     }
 )
 @callback
@@ -871,6 +879,20 @@ async def ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveCo
             connection.send_error(msg["id"], "notify_failed", f"{target}: {err}")
             return
     connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/summary/send"})
+@websocket_api.async_response
+async def ws_summary_send(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Send the weekly summary as it would be now, to the saved places. The week's own summary still comes."""
+    if manager := _require_manager(hass, connection, msg):
+        if not manager.alerts.notify:
+            connection.send_error(msg["id"], "no_targets", "Choose where to send alerts first.")
+        elif failed := await manager.summary.async_send_now():
+            connection.send_error(msg["id"], "notify_failed", failed[0])
+        else:
+            connection.send_result(msg["id"])
 
 
 @websocket_api.require_admin

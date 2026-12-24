@@ -108,7 +108,10 @@
           "notify": "Envoyer les alertes à",
           "notify_repeat": "Répéter une alerte toutes les",
           "show_reason": "Afficher la raison dans le nom de l’intégration",
-          "group_alerts": "Une alerte par cause"
+          "group_alerts": "Une alerte par cause",
+          "summary": "Résumé hebdomadaire",
+          "summary_day": "Résumé hebdomadaire : jour",
+          "summary_time": "Résumé hebdomadaire : heure"
         },
         "data_description": {
           "boot_delay": "Temps d’attente entre le retour prévu d’un appareil et la configuration de son intégration.",
@@ -118,7 +121,8 @@
           "notify": "Téléphones et autres destinataires qui reçoivent ces alertes, en plus du signalement dans Corrections.",
           "notify_repeat": "0 envoie chaque alerte une seule fois.",
           "show_reason": "Tant qu’une intégration est déchargée, la raison figure après son nom dans les paramètres de Home Assistant. Elle retrouve son propre nom avant d’être rechargée.",
-          "group_alerts": "Quand un hub ou une intégration tombe, ou tout en même temps, une seule alerte nomme la cause, au lieu d'une par appareil qui doit rester allumé."
+          "group_alerts": "Quand un hub ou une intégration tombe, ou tout en même temps, une seule alerte nomme la cause, au lieu d'une par appareil qui doit rester allumé.",
+          "summary": "Une notification par semaine avec les nouvelles suggestions, les règles qui ont mal tourné et les appareils qui ne sont pas revenus. Aux mêmes destinataires que les alertes. Une semaine sans rien n’envoie rien."
         }
       }
     },
@@ -482,6 +486,27 @@
     "cause_back_some": "Revenus : {count}. Encore absents : {watched} ({names}). Chacun reçoit maintenant sa propre alerte.",
     "cause_everything_back_title": "Les appareils sont de nouveau en ligne",
     "cause_some_back_title": "De nouveau en ligne : {names}",
-    "cause_hub_still": "{name} lui-même est toujours indisponible."
+    "cause_hub_still": "{name} lui-même est toujours indisponible.",
+    "summary_title": "Off Duty, cette semaine",
+    "summary_done": "{unloaded} déchargés, {set_up} reconfigurés.",
+    "summary_not_back": "{name} n’est pas revenu {day}.",
+    "summary_missing": "{name} a manqué {day}.",
+    "summary_switched_off": "{name} était éteint {day}.",
+    "summary_more": "Et {count} de plus.",
+    "summary_broken": "Règles qui ne peuvent pas fonctionner : {names}.",
+    "summary_suggestions_one": "1 nouvelle suggestion.",
+    "summary_suggestions": "{count} nouvelles suggestions.",
+    "summary_unused_one": "1 règle non utilisée depuis {days} jours.",
+    "summary_unused": "{count} règles non utilisées depuis {days} jours.",
+    "summary_trials_one": "1 essai est terminé.",
+    "summary_trials": "{count} essais sont terminés.",
+    "summary_nothing": "Rien à signaler cette semaine.",
+    "summary_on_mon": "lundi",
+    "summary_on_tue": "mardi",
+    "summary_on_wed": "mercredi",
+    "summary_on_thu": "jeudi",
+    "summary_on_fri": "vendredi",
+    "summary_on_sat": "samedi",
+    "summary_on_sun": "dimanche"
   }
 }

@@ -169,6 +169,7 @@ from .rules import (
     wait_of,
 )
 from .scanner import SuggestionScanner
+from .summary import Summary
 from .sun import SunTimes
 from .templates import Templates, refused_listens
 from .trial import Trial, on_trial
@@ -615,6 +616,8 @@ class OffDutyManager:
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         # The integrations that cannot connect right now, for devices without a rule. See failing.py.
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
+        # One notification a week about the week. See summary.py.
+        self.summary = Summary(hass, self, self._save)
         # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
         self.unseen_since: dict[str, datetime] = {}
         # And since when each of them is gone: no state, and not in the entity registry.
@@ -688,6 +691,8 @@ class OffDutyManager:
         self.scanner.restore(stored.get("suggestions", {}))
         # A store from before failing integrations were suggested has no such key.
         self.failing.restore(stored.get("failing"))
+        # A store from before the weekly summary has no such key.
+        self.summary.restore(stored.get("summary"))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
@@ -787,6 +792,7 @@ class OffDutyManager:
         self._debouncer.async_cancel()
         self.scanner.async_stop()
         self.failing.async_stop()
+        self.summary.async_stop()
         self.pings.stop()
         self.templates.stop()
         async with self._lock:
@@ -852,6 +858,7 @@ class OffDutyManager:
         self.scanner.async_start()
         # Every integration had its first try by now.
         self.failing.async_look()
+        self.summary.async_start()
         self._debouncer.async_schedule_call()
 
     @callback
@@ -2704,6 +2711,11 @@ class OffDutyManager:
             "notify_targets": targets(self.hass),
             "show_reason": self.show_reason,
             "group_alerts": self.group_alerts,
+            # The weekly summary: on or off, its weekday and time of day (local), and when the next one is.
+            "summary": self.summary.enabled,
+            "summary_day": self.summary.day,
+            "summary_time": self.summary.time,
+            "summary_next": _iso(self.summary.due_at),
             # The alerts that stand for several must-stay-on devices, each with the cause they share.
             "causes": [self._cause_snapshot(group) for group in self.causes.values()],
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
@@ -3024,9 +3036,11 @@ class OffDutyManager:
         self._log_raw(state.device_id, state.name, action, reason)
 
     def _log_raw(self, device_id: str | None, name: str, action: str, reason: str) -> None:
+        now = dt_util.utcnow()
+        self.summary.note(device_id, name, action, now)
         self.log.append(
             {
-                "at": dt_util.utcnow().isoformat(),
+                "at": now.isoformat(),
                 "device_id": device_id,
                 "name": name,
                 "action": action,
@@ -3034,6 +3048,10 @@ class OffDutyManager:
             }
         )
         del self.log[:-LOG_SIZE]
+
+    def log_summary(self, action: str, reason: str) -> None:
+        """A line about the weekly summary, which is about no device."""
+        self._log_raw(None, self.entry.title, action, reason)
 
     def _log_updates(self) -> None:
         """One line for each update of the stored data or the rules that an update of Off Duty brought."""
@@ -3070,6 +3088,7 @@ class OffDutyManager:
             "pause": {"until": _iso(self.paused_until), "since": _iso(self.paused_since)} if self.paused else None,
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),
+            "summary": self.summary.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),

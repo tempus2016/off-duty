@@ -108,7 +108,10 @@
           "notify": "Wysyłaj alerty do",
           "notify_repeat": "Powtarzaj alert co",
           "show_reason": "Pokazuj powód w nazwie integracji",
-          "group_alerts": "Jeden alert na jedną przyczynę"
+          "group_alerts": "Jeden alert na jedną przyczynę",
+          "summary": "Podsumowanie tygodnia",
+          "summary_day": "Podsumowanie tygodnia: dzień",
+          "summary_time": "Podsumowanie tygodnia: godzina"
         },
         "data_description": {
           "boot_delay": "Ile czekać od chwili, gdy urządzenie powinno wrócić, do skonfigurowania jego integracji.",
@@ -118,7 +121,8 @@
           "notify": "Telefony i inni odbiorcy, którzy dostają te alerty oprócz zgłoszenia w Problemach.",
           "notify_repeat": "0 wysyła każdy alert raz.",
           "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę.",
-          "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone."
+          "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone.",
+          "summary": "Jedno powiadomienie w tygodniu z nowymi sugestiami, regułami, przy których coś poszło nie tak, i urządzeniami, które nie wróciły. Do tych samych odbiorców co alerty. Tydzień, w którym nic się nie działo, niczego nie wysyła."
         }
       }
     },
@@ -482,6 +486,27 @@
     "cause_back_some": "Wróciły: {count}. Nadal brakuje: {watched} ({names}). Każde z nich dostaje teraz własny alert.",
     "cause_everything_back_title": "Urządzenia są znowu online",
     "cause_some_back_title": "Znowu online: {names}",
-    "cause_hub_still": "{name} nadal jest niedostępny."
+    "cause_hub_still": "{name} nadal jest niedostępny.",
+    "summary_title": "Off Duty, ten tydzień",
+    "summary_done": "Wyładowano: {unloaded}, skonfigurowano ponownie: {set_up}.",
+    "summary_not_back": "Urządzenie {name} nie wróciło {day}.",
+    "summary_missing": "Urządzenia {name} brakowało {day}.",
+    "summary_switched_off": "Urządzenie {name} było wyłączone {day}.",
+    "summary_more": "I jeszcze {count}.",
+    "summary_broken": "Reguły, które nie mogą działać: {names}.",
+    "summary_suggestions_one": "1 nowa sugestia.",
+    "summary_suggestions": "Nowe sugestie: {count}.",
+    "summary_unused_one": "1 reguła nieużywana od {days} dni.",
+    "summary_unused": "Reguły nieużywane od {days} dni: {count}.",
+    "summary_trials_one": "1 próba się skończyła.",
+    "summary_trials": "Zakończone próby: {count}.",
+    "summary_nothing": "W tym tygodniu nie ma nic do zgłoszenia.",
+    "summary_on_mon": "w poniedziałek",
+    "summary_on_tue": "we wtorek",
+    "summary_on_wed": "w środę",
+    "summary_on_thu": "w czwartek",
+    "summary_on_fri": "w piątek",
+    "summary_on_sat": "w sobotę",
+    "summary_on_sun": "w niedzielę"
   }
 }

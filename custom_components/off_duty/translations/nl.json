@@ -108,7 +108,10 @@
           "notify": "Meldingen sturen naar",
           "notify_repeat": "Melding herhalen elke",
           "show_reason": "De reden in de naam van de integratie tonen",
-          "group_alerts": "Eén melding voor één oorzaak"
+          "group_alerts": "Eén melding voor één oorzaak",
+          "summary": "Weekoverzicht",
+          "summary_day": "Weekoverzicht: dag",
+          "summary_time": "Weekoverzicht: tijd"
         },
         "data_description": {
           "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat een apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
@@ -118,7 +121,8 @@
           "notify": "Telefoons en andere ontvangers die deze meldingen krijgen, naast de melding onder Reparaties.",
           "notify_repeat": "0 stuurt elke melding één keer.",
           "show_reason": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug.",
-          "group_alerts": "Valt een hub of een integratie uit, of alles tegelijk, dan komt er één melding die de oorzaak noemt, niet één voor elk apparaat dat aan moet blijven."
+          "group_alerts": "Valt een hub of een integratie uit, of alles tegelijk, dan komt er één melding die de oorzaak noemt, niet één voor elk apparaat dat aan moet blijven.",
+          "summary": "Eén melding per week met nieuwe suggesties, regels waarbij iets misging en apparaten die niet terugkwamen. Naar dezelfde plekken als de meldingen. Een week waarin niets gebeurde, stuurt niets."
         }
       }
     },
@@ -482,6 +486,27 @@
     "cause_back_some": "Terug: {count}. Ontbreken nog: {watched} ({names}). Elk daarvan krijgt nu een eigen melding.",
     "cause_everything_back_title": "De apparaten zijn weer online",
     "cause_some_back_title": "Weer online: {names}",
-    "cause_hub_still": "{name} zelf is nog niet beschikbaar."
+    "cause_hub_still": "{name} zelf is nog niet beschikbaar.",
+    "summary_title": "Off Duty, deze week",
+    "summary_done": "{unloaded} ontladen, {set_up} opnieuw ingesteld.",
+    "summary_not_back": "{name} is {day} niet teruggekomen.",
+    "summary_missing": "{name} ontbrak {day}.",
+    "summary_switched_off": "{name} was {day} uitgeschakeld.",
+    "summary_more": "En nog {count}.",
+    "summary_broken": "Regels die niet kunnen werken: {names}.",
+    "summary_suggestions_one": "1 nieuwe suggestie.",
+    "summary_suggestions": "{count} nieuwe suggesties.",
+    "summary_unused_one": "1 regel al {days} dagen niet gebruikt.",
+    "summary_unused": "{count} regels al {days} dagen niet gebruikt.",
+    "summary_trials_one": "1 proef is voorbij.",
+    "summary_trials": "{count} proeven zijn voorbij.",
+    "summary_nothing": "Deze week niets te melden.",
+    "summary_on_mon": "op maandag",
+    "summary_on_tue": "op dinsdag",
+    "summary_on_wed": "op woensdag",
+    "summary_on_thu": "op donderdag",
+    "summary_on_fri": "op vrijdag",
+    "summary_on_sat": "op zaterdag",
+    "summary_on_sun": "op zondag"
   }
 }
