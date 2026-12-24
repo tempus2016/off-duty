@@ -238,6 +238,9 @@ async def test_v0_3_0_data_carries_on_where_it_was(
     assert _missing(now["states"], old["states"]) == []
     assert now["log"][: len(old["log"])] == old["log"]
     assert {line["action"] for line in now["log"][len(old["log"]) :]} <= {"unloaded"}
+    # The ignored devices are kept sorted, and one of their ids is new in every run: their order says nothing.
+    for data in (now, old):
+        data["suggestions"] = {**data["suggestions"], "ignored": sorted(data["suggestions"]["ignored"])}
     for key in ("overrides", "holiday_devices", "suggestions", "switches", "names"):
         assert _missing(now[key], old[key]) == [], key
 
