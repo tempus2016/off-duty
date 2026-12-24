@@ -859,12 +859,10 @@
   "Its integration cannot connect since {when}": "Son intégration n'arrive pas à se connecter depuis {when}",
   "Its integration cannot connect, {n} nights in a row from about {time}": {
     "one": "Son intégration n'arrive pas à se connecter, {n} nuit de suite à partir de {time} environ",
-    "many": "Son intégration n'arrive pas à se connecter, {n} nuits de suite à partir de {time} environ",
     "other": "Son intégration n'arrive pas à se connecter, {n} nuits de suite à partir de {time} environ"
   },
   "Its integration cannot connect, {n} days in a row from about {time}": {
     "one": "Son intégration n'arrive pas à se connecter, {n} jour de suite à partir de {time} environ",
-    "many": "Son intégration n'arrive pas à se connecter, {n} jours de suite à partir de {time} environ",
     "other": "Son intégration n'arrive pas à se connecter, {n} jours de suite à partir de {time} environ"
   },
   "Found today, no history needed": "Trouvé aujourd'hui, sans historique",
