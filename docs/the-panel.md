@@ -90,7 +90,35 @@ What you should know:
 
 ![The Log tab](images/log.png)
 
-The last 200 things Off Duty did, each with the reason. **Problems** shows only what went wrong.
+The last 500 things Off Duty did, each with the reason. On a busy system that is a day or two.
+
+Above the list:
+
+- **All** and **Problems**: every line, or only what went wrong. Each has the number of lines.
+- **Every device**: choose one device to see only its lines. The list has every device the log has a line about, also one you deleted since, and *Off Duty* for the lines about Off Duty itself. It is not shown while the log is about one device only.
+- **CSV**: downloads the lines you see, with the filters applied, as a file for a spreadsheet.
+
+While a filter is on, a line says how many lines are shown, and **Show all lines** takes the filters off.
+
+### The CSV file
+
+The file is named `off-duty-log-` plus the date, for example `off-duty-log-2026-06-01.csv`. It is made in your browser from the lines on the page. Excel, LibreOffice and Numbers open it as it is (UTF-8, with a comma between the fields).
+
+| Column | What it has |
+| --- | --- |
+| `time` | The moment with its offset from UTC, for programs: `2026-06-01T14:10:03+01:00` |
+| `local_time` | The same moment on your clock, for a spreadsheet: `2026-06-01 14:10:03` |
+| `device` | The name on the page |
+| `device_id` | The device's id in Home Assistant. Empty for a line about no device |
+| `action` | What happened, as a fixed word that is the same in every language: `unloaded`, `set_up`, `not_back` |
+| `what` | The same in the words of the page, in your language |
+| `why` | The reason, as on the page |
+| `problem` | `yes` for a line that is red on the page, otherwise `no` |
+
+The names of the columns and the words in `action` do not change with your language. The clock is the one the panel uses: the time zone of your browser, or the one of Home Assistant when your profile says so.
+
+- A name or reason that starts with `=`, `+`, `-` or `@` gets a `'` in front in the file. A spreadsheet would otherwise read it as a formula.
+- In the Home Assistant app on a phone the download may not start: that depends on the app. Open Home Assistant in a browser to download the file.
 
 ## Settings
 
