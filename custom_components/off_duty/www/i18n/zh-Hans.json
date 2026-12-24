@@ -828,5 +828,20 @@
   "Found today, no history needed": "今天发现，无需历史记录",
   "No history needed": "无需历史记录",
   "{start} until now": "{start} 至今",
-  "Home Assistant kept retrying it:": "Home Assistant 一直在重试："
+  "Home Assistant kept retrying it:": "Home Assistant 一直在重试：",
+  "smoke sensor": "烟雾传感器",
+  "carbon monoxide sensor": "一氧化碳传感器",
+  "gas sensor": "燃气传感器",
+  "leak sensor": "漏水传感器",
+  "its name says freezer": "名称表明是冰柜",
+  "its name says fridge": "名称表明是冰箱",
+  "Watch it": "监视",
+  "Watch both": "监视这两个",
+  "Watch all {n}": "监视全部 {n} 个",
+  "Never offline in the {n} days on record": {
+    "other": "有记录的 {n} 天内从未离线"
+  },
+  "Watching {n} devices. You get an alert when one goes missing.": {
+    "other": "正在监视 {n} 个设备。有设备失联时会提醒你。"
+  }
 }

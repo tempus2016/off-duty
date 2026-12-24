@@ -50,7 +50,58 @@ TIMES_SPREAD = 20  # minutes to either side
 TIMES_STEP = 5  # minutes the suggested times are rounded up to
 DAY_MINUTES = 1440
 
+# A device to watch: one that was never gone this long, in at least this many days on record.
+MIN_WATCH_DAYS = 7
+MIN_WATCH_OUTAGE = 600
+
+# What makes a device one to watch, strongest first. The first four are the device classes Home Assistant
+# has for binary sensors that warn about danger to people or the house. `safety`, `problem` and `tamper`
+# are left out: integrations use those for anything, and most contact sensors have a tamper switch.
+WATCH_CLASSES = ("smoke", "carbon_monoxide", "gas", "moisture")
+# Home Assistant has no device class for a freezer, so here the name has to say it. Only for a device
+# that measures a temperature, and only these words, in the languages Off Duty is translated to.
+COLD_NAMES = {
+    "freezer": (
+        "freezer",
+        "gefrier",
+        "tiefkühl",
+        "congelador",
+        "congélateur",
+        "congelateur",
+        "congelatore",
+        "vriezer",
+        "diepvries",
+        "zamrażark",
+        "морозил",
+        "dondurucu",
+        "冰柜",
+        "冷冻",
+    ),
+    "fridge": (
+        "fridge",
+        "refrigerator",
+        "kühlschrank",
+        "nevera",
+        "frigorífico",
+        "frigo",
+        "réfrigérateur",
+        "koelkast",
+        "lodówk",
+        "geladeira",
+        "холодильник",
+        "buzdolab",
+        "冰箱",
+    ),
+}
+WATCH_SIGNALS = (*WATCH_CLASSES, *COLD_NAMES)
+
 _CHUNK = 200
+
+
+def cold_name(names: Iterable[str]) -> str | None:
+    """`freezer` or `fridge` when one of the names says so. A fridge freezer is a freezer."""
+    text = " ".join(names).casefold()
+    return next((kind for kind, words in COLD_NAMES.items() if any(word in text for word in words)), None)
 
 
 @dataclass(frozen=True)
@@ -310,6 +361,12 @@ class Candidate:
     plugs: frozenset[str]  # the plugs that could power it
     judge_offline: bool
     meters: frozenset[str] = frozenset()  # the power sensors that could measure it
+    watch: str | None = None  # why it looks like a device that must stay on: one of WATCH_SIGNALS
+    # A device of a hub. Off Duty never unloads a hub, so there is no off-duty rule to suggest for it.
+    only_watch: bool = False
+    # Since when an entity has been in the state it is in now, if it is available. The recorder may
+    # have deleted that state by now: a smoke alarm says "clear" for months.
+    seen_since: float | None = None
 
     def down(self, history: dict[str, list[Change]]) -> list[list[Span]]:
         """When each of its entities was unavailable."""
@@ -339,6 +396,10 @@ def suggest(
     found: list[dict[str, Any]] = []
     for device in candidates:
         down = device.down(history)
+        if device.only_watch:
+            if item := _watch(device, down, history, now, days):
+                found.append(item)
+            continue
         pairs = [
             pair
             for gone in down
@@ -397,24 +458,45 @@ def suggest(
                 }
             )
             continue
-        if not device.judge_offline:
-            continue
-        # Only the days on record count: the recorder may have deleted what came before a restart.
-        known_days = min(offline_days, (now - device.known_since(history, now)) / DAY)
-        if known_days < min(MIN_KNOWN_DAYS, offline_days):
-            continue
-        lost = min((offline_share(gone, now, offline_days) for gone in down), default=0.0) * offline_days
-        share = min(1.0, lost / known_days)
-        if share >= MIN_OFFLINE_SHARE:
-            found.append(
-                {
-                    "device_id": device.device_id,
-                    "kind": "offline",
-                    "percent": round(share * 100),
-                    "days": round(known_days),
-                }
-            )
+        if device.judge_offline and (item := _offline(device, down, history, now, offline_days)):
+            found.append(item)
+        # Last: a device that is sometimes offline is one for the kinds above, not one that must stay on.
+        elif item := _watch(device, down, history, now, days):
+            found.append(item)
     return found
+
+
+def _offline(
+    device: Candidate, down: list[list[Span]], history: dict[str, list[Change]], now: float, offline_days: int
+) -> dict[str, Any] | None:
+    """A device that was unavailable for most of the last days."""
+    # Only the days on record count: the recorder may have deleted what came before a restart.
+    known_days = min(offline_days, (now - device.known_since(history, now)) / DAY)
+    if known_days < min(MIN_KNOWN_DAYS, offline_days):
+        return None
+    lost = min((offline_share(gone, now, offline_days) for gone in down), default=0.0) * offline_days
+    share = min(1.0, lost / known_days)
+    if share < MIN_OFFLINE_SHARE:
+        return None
+    return {"device_id": device.device_id, "kind": "offline", "percent": round(share * 100), "days": round(known_days)}
+
+
+def _watch(
+    device: Candidate, down: list[list[Span]], history: dict[str, list[Change]], now: float, days: int
+) -> dict[str, Any] | None:
+    """A device worth watching that was never offline, as far as the record goes."""
+    if device.watch is None:
+        return None
+    since = device.known_since(history, now)
+    if device.seen_since is not None:
+        since = min(since, device.seen_since)
+    known_days = min(days, (now - since) / DAY)
+    if known_days < MIN_WATCH_DAYS:
+        return None
+    # As for a device that must stay on: it is missing only when all of its entities are gone.
+    if all(any(d.lasted(now) >= MIN_WATCH_OUTAGE for d in gone) for gone in down):
+        return None
+    return {"device_id": device.device_id, "kind": "watch", "signal": device.watch, "days": int(known_days)}
 
 
 def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) -> dict[str, list[Change]]:

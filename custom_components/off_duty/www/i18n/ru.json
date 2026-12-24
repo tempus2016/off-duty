@@ -951,5 +951,26 @@
   "Found today, no history needed": "Найдено сегодня, история не нужна",
   "No history needed": "История не нужна",
   "{start} until now": "{start} до сих пор",
-  "Home Assistant kept retrying it:": "Home Assistant продолжал попытки:"
+  "Home Assistant kept retrying it:": "Home Assistant продолжал попытки:",
+  "smoke sensor": "датчик дыма",
+  "carbon monoxide sensor": "датчик угарного газа",
+  "gas sensor": "датчик газа",
+  "leak sensor": "датчик протечки",
+  "its name says freezer": "судя по названию, морозильник",
+  "its name says fridge": "судя по названию, холодильник",
+  "Watch it": "Отслеживать",
+  "Watch both": "Отслеживать оба",
+  "Watch all {n}": "Отслеживать все {n}",
+  "Never offline in the {n} days on record": {
+    "one": "Ни разу не уходило из сети за {n} записанный день",
+    "few": "Ни разу не уходило из сети за {n} записанных дня",
+    "many": "Ни разу не уходило из сети за {n} записанных дней",
+    "other": "Ни разу не уходило из сети за {n} записанных дней"
+  },
+  "Watching {n} devices. You get an alert when one goes missing.": {
+    "one": "Отслеживается. Вы получите оповещение, если оно пропадёт.",
+    "few": "Отслеживаются {n} устройства. Вы получите оповещение, если одно из них пропадёт.",
+    "many": "Отслеживаются {n} устройств. Вы получите оповещение, если одно из них пропадёт.",
+    "other": "Отслеживаются {n} устройства. Вы получите оповещение, если одно из них пропадёт."
+  }
 }

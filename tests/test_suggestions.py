@@ -27,6 +27,7 @@ from custom_components.off_duty.suggestions import (
     Change,
     Slot,
     Span,
+    cold_name,
     match_plug,
     match_power,
     match_times,
@@ -657,3 +658,345 @@ def test_times_are_suggested_only_when_the_whole_device_is_gone() -> None:
     }
     partly = Candidate("desk", {"light.desk": None, "sensor.desk": None}, frozenset(), True)
     assert suggest([partly], history, now, 10, tz=ZONE) == []
+
+
+# ---------------------------------------------------------------- devices to watch
+
+DAY = 24 * HOUR
+
+
+def _watched(down: list[Span], known: float = 9, **more: Any) -> list[dict[str, Any]]:
+    """What is suggested for a smoke alarm that is on record for `known` days, with these outages."""
+    now = 30 * DAY
+    changes = [Change(now - known * DAY, "off", None)]
+    for span in down:
+        changes += [
+            Change(span.start, "unavailable", "off"),
+            *([Change(span.end, "off", "unavailable")] if span.end else []),
+        ]
+    since = down[-1].start if down and down[-1].end is None else None
+    device = Candidate("dev", {"binary_sensor.smoke": since}, frozenset(), True, **{"watch": "smoke", **more})
+    return suggest([device], {"binary_sensor.smoke": changes}, now, 10)
+
+
+def test_a_smoke_alarm_that_was_never_offline_is_one_to_watch() -> None:
+    assert _watched([]) == [{"device_id": "dev", "kind": "watch", "signal": "smoke", "days": 9}]
+    # Never more than the days that were read.
+    assert [i["days"] for i in _watched([], known=40)] == [10]
+    # A short outage is a restart or a reload.
+    assert [i["kind"] for i in _watched([Span(25 * DAY, 25 * DAY + 590)])] == ["watch"]
+
+
+def test_a_device_with_an_outage_is_not_one_to_watch() -> None:
+    assert _watched([Span(25 * DAY, 25 * DAY + 600)]) == []
+    assert _watched([Span(30 * DAY - 700, None)]) == []
+
+
+def test_too_few_days_on_record_say_nothing() -> None:
+    assert _watched([], known=6.9) == []
+    assert [i["days"] for i in _watched([], known=7)] == [7]
+
+
+def test_a_device_without_a_reason_is_not_one_to_watch() -> None:
+    assert _watched([], watch=None) == []
+
+
+def test_a_state_the_recorder_deleted_still_counts() -> None:
+    """A smoke alarm says "clear" for months, and the recorder keeps 10 days."""
+    now = 30 * DAY
+    device = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke")
+    assert suggest([device], {}, now, 10) == []
+    seen = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke", seen_since=now - 8 * DAY)
+    assert [(i["kind"], i["days"]) for i in suggest([seen], {}, now, 10)] == [("watch", 8)]
+
+
+def test_one_entity_that_was_always_there_is_enough() -> None:
+    """A device that must stay on is missing only when all of its entities are gone."""
+    now = 30 * DAY
+    history = {
+        "binary_sensor.smoke": [Change(now - 9 * DAY, "off", None)],
+        "sensor.signal": [
+            Change(now - 9 * DAY, "5", None),
+            Change(now - DAY, "unavailable", "5"),
+            Change(now - DAY + HOUR, "5", "unavailable"),
+        ],
+    }
+    device = Candidate("dev", {"binary_sensor.smoke": None, "sensor.signal": None}, frozenset(), True, watch="smoke")
+    assert [i["kind"] for i in suggest([device], history, now, 10)] == ["watch"]
+
+
+def test_a_device_that_is_off_at_night_gets_that_suggestion() -> None:
+    now = _june(20)
+    down = _habit(list(range(8, 20)))
+    changes = [Change(_june(6), "off", None)]
+    for span in down:
+        changes += [Change(span.start, "unavailable", "off"), Change(span.end, "off", "unavailable")]
+    device = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke")
+    assert [i["kind"] for i in suggest([device], {"binary_sensor.smoke": changes}, now, 14, tz=ZONE)] == ["times"]
+    # Of a hub, it gets no suggestion at all: Off Duty never unloads a hub, and it is not always there.
+    hub = Candidate("dev", {"binary_sensor.smoke": None}, frozenset(), True, watch="smoke", only_watch=True)
+    assert suggest([hub], {"binary_sensor.smoke": changes}, now, 14, tz=ZONE) == []
+
+
+@pytest.mark.parametrize(
+    ("names", "expected"),
+    [
+        (["Chest Freezer"], "freezer"),
+        (["Fridge freezer", "Temperature"], "freezer"),
+        (["Garage", "Kühlschrank Temperatur"], "fridge"),
+        (["Gefrierschrank Keller"], "freezer"),
+        (["Congélateur"], "freezer"),
+        (["Frigorifero"], "fridge"),
+        (["Морозильная камера"], "freezer"),
+        (["厨房冰箱"], "fridge"),
+        (["Living room", "Temperature"], None),
+        (["Free zone"], None),
+        ([], None),
+    ],
+)
+def test_only_a_name_tells_a_fridge_or_a_freezer(names: list[str], expected: str | None) -> None:
+    assert cold_name(names) == expected
+
+
+def _add_entity(
+    hass: HomeAssistant, key: str, device_class: str, domain: str = FAKE, kind: str = "binary_sensor", **more: Any
+) -> str:
+    """One more entity on a fake device."""
+    device = dr.async_get(hass).async_get(device_id(hass, key, domain))
+    assert device
+    return (
+        er.async_get(hass)
+        .async_get_or_create(
+            kind,
+            domain,
+            f"{key}_{device_class}",
+            config_entry=hass.config_entries.async_get_entry(device.config_entry_id),
+            device_id=device.id,
+            original_device_class=device_class,
+            **more,
+        )
+        .entity_id
+    )
+
+
+async def _alarm(hass: HomeAssistant, house: House, key: str, device_class: str = "smoke", domain: str = FAKE) -> str:
+    """A sensor that warns about something, and says all is well."""
+    entity_id = _add_entity(hass, key, device_class, domain)
+    await house.set(entity_id, "off")
+    return entity_id
+
+
+@pytest.mark.parametrize("device_class", ["smoke", "carbon_monoxide", "gas", "moisture"])
+async def test_a_safety_sensor_is_suggested_as_must_stay_on(
+    hass: HomeAssistant, house: House, connect: Any, device_class: str
+) -> None:
+    await add_fake_entry(hass, ["hall"])
+    await _alarm(hass, house, "hall", device_class)
+    await house.set("sensor.other", "1", 8 * DAY)
+    await add_off_duty(hass, {})
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 1}
+    [item] = await _items(client)
+    assert (item["kind"], item["signal"], item["days"], item["name"]) == ("watch", device_class, 8, "Hall")
+
+
+@pytest.mark.parametrize(
+    ("device_class", "more"),
+    [
+        ("door", {}),
+        ("safety", {}),
+        ("tamper", {}),
+        ("problem", {}),
+        # A dishwasher that can tell about a leak is not a leak sensor.
+        ("moisture", {"entity_category": er.EntityCategory.DIAGNOSTIC}),
+        ("smoke", {"disabled_by": er.RegistryEntryDisabler.USER}),
+    ],
+)
+async def test_other_sensors_are_not_suggested_as_must_stay_on(
+    hass: HomeAssistant, house: House, device_class: str, more: dict[str, Any]
+) -> None:
+    await add_fake_entry(hass, ["hall"])
+    await house.set(_add_entity(hass, "hall", device_class, **more), "off")
+    await house.set("sensor.other", "1", 8 * DAY)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+
+
+async def test_a_thermometer_named_freezer_is_suggested_and_says_why(hass: HomeAssistant, house: House) -> None:
+    await add_fake_entry(hass, ["chest_freezer", "garage", "bedroom", "fridge_light"])
+    for key in ("chest_freezer", "bedroom"):
+        await house.set(_add_entity(hass, key, "temperature", kind="sensor"), "-18")
+    # Here only the thermometer has the name.
+    await house.set(_add_entity(hass, "garage", "temperature", kind="sensor", original_name="Kühlschrank"), "4")
+    await house.set("sensor.other", "1", 8 * DAY)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    found = {i["name"]: (i["kind"], i["signal"]) for i in od.runtime_data.scanner.snapshot()["items"]}
+    # Not the bedroom, and not the light: without a thermometer a name says too little.
+    assert found == {"Chest Freezer": ("watch", "freezer"), "Garage": ("watch", "fridge")}
+
+
+async def test_must_stay_on_is_not_suggested_after_an_outage_or_too_soon(hass: HomeAssistant, house: House) -> None:
+    await add_fake_entry(hass, ["hall", "landing"])
+    alarms = {key: await _alarm(hass, house, key) for key in ("hall", "landing")}
+    od = await add_off_duty(hass, {})
+    scanner = od.runtime_data.scanner
+    house.freezer.tick(6 * DAY)
+    await scanner.async_scan()
+    assert scanner.snapshot()["items"] == []
+    # The landing was gone for a quarter of an hour: all of it, as a device that must stay on is judged.
+    for entity_id in (alarms["landing"], house.entity("landing")):
+        await house.set(entity_id, "unavailable")
+    house.freezer.tick(900)
+    await house.set(alarms["landing"], "off")
+    await house.set(house.entity("landing"), "42")
+    house.freezer.tick(2 * DAY)
+    await scanner.async_scan()
+    assert [(i["name"], i["days"]) for i in scanner.snapshot()["items"]] == [("Hall", 8)]
+
+
+async def test_a_hubs_smoke_alarm_is_suggested_as_must_stay_on(hass: HomeAssistant, house: House) -> None:
+    """Off Duty never unloads a hub, and watching a device unloads nothing."""
+    install_fake(hass, "mqtt")
+    await add_fake_entry(hass, ["smoke_hall", "bulb"], "mqtt")
+    await _alarm(hass, house, "smoke_hall", domain="mqtt")
+    await house.set("sensor.other", "1", 8 * DAY)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    [item] = od.runtime_data.scanner.snapshot()["items"]
+    assert (item["id"], item["kind"], item["signal"]) == (device_id(hass, "smoke_hall", "mqtt"), "watch", "smoke")
+
+
+async def test_a_hubs_device_that_is_often_offline_gets_no_suggestion(hass: HomeAssistant, house: House) -> None:
+    install_fake(hass, "mqtt")
+    await add_fake_entry(hass, ["smoke_hall"], "mqtt")
+    alarm = await _alarm(hass, house, "smoke_hall", domain="mqtt")
+    sensor = er.async_get(hass).async_get_entity_id("sensor", "mqtt", "smoke_hall_power")
+    assert sensor
+    for _ in range(5):
+        house.freezer.tick(16 * HOUR)
+        for entity_id in (alarm, sensor):
+            await house.set(entity_id, "unavailable")
+        house.freezer.tick(8 * HOUR)
+        await house.set(alarm, "off")
+        await house.set(sensor, "42")
+    house.freezer.tick(3 * DAY)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+
+
+async def test_watch_it_saves_must_stay_on_and_nothing_else(
+    hass: HomeAssistant, house: House, connect: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await add_fake_entry(hass, ["hall", "landing", "cellar", "lounge_tv"])
+    for key in ("hall", "landing", "cellar"):
+        await _alarm(hass, house, key)
+    await house.set("sensor.other", "1", 8 * DAY)
+    tv = device_id(hass, "lounge_tv")
+    od = await add_off_duty(hass, {tv: {"rule": "manual"}})
+    saves: list[dict[str, Any]] = []
+    update = hass.config_entries.async_update_entry
+
+    def saved(entry: Any, **changes: Any) -> bool:
+        if "options" in changes:
+            saves.append(dict(changes["options"]["devices"]))
+        return update(entry, **changes)
+
+    monkeypatch.setattr(hass.config_entries, "async_update_entry", saved)
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 3}
+    hall, landing, cellar = (device_id(hass, key) for key in ("hall", "landing", "cellar"))
+
+    # One that is not suggested is refused, and left out of a list.
+    assert (await _call(client, "suggestions/watch", device_id=[tv, "nothing"]))["error"]["code"] == "not_found"
+    assert not (await _call(client, "suggestions/watch", device_id=[]))["success"]
+    assert (await _call(client, "suggestions/watch", device_id=[hall]))["result"] == {"watched": 1}
+    await hass.async_block_till_done()
+    assert saves == [{tv: {"rule": "manual"}, hall: {"rule": "must_stay_on"}}]
+    assert [i["id"] for i in od.runtime_data.scanner.snapshot()["items"]] == [cellar, landing]
+
+    # Watch both: one save, so Off Duty reloads once.
+    assert (await _call(client, "suggestions/watch", device_id=[landing, cellar, tv, hall]))["result"] == {"watched": 2}
+    await hass.async_block_till_done()
+    assert len(saves) == 2
+    plain = {"rule": "must_stay_on"}
+    assert od.options["devices"] == {tv: {"rule": "manual"}, hall: plain, landing: plain, cellar: plain}
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+    assert od.runtime_data.devices[cellar].rule == plain
+
+
+async def test_must_stay_on_suggestions_can_be_ignored_and_turned_off(
+    hass: HomeAssistant, house: House, connect: Any
+) -> None:
+    await add_fake_entry(hass, ["hall", "landing"])
+    for key in ("hall", "landing"):
+        await _alarm(hass, house, key)
+    await house.set("sensor.other", "1", 8 * DAY)
+    od = await add_off_duty(hass, {})
+    client, hall = await connect(), device_id(hass, "hall")
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 2}
+    assert (await _call(client, "suggestions/ignore", device_id=hall))["success"]
+    assert [i["name"] for i in od.runtime_data.scanner.snapshot()["items"]] == ["Landing"]
+    # An ignored one cannot be watched through a list either.
+    assert (await _call(client, "suggestions/watch", device_id=[hall]))["error"]["code"] == "not_found"
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 1}
+    assert (await _call(client, "suggestions/reset"))["result"] == {"found": 2}
+
+    assert (await _call(client, "settings", boot_delay=60, missing_minutes=5, suggestions=False))["success"]
+    await hass.async_block_till_done()
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+    assert (await _call(client, "suggestions/watch", device_id=[hall]))["error"]["code"] == "not_found"
+    assert od.options["devices"] == {}
+
+
+async def test_devices_to_watch_come_last_and_the_strongest_reason_first(
+    hass: HomeAssistant, house: House, connect: Any
+) -> None:
+    await add_fake_entry(hass, ["lounge_tv"])
+    await add_fake_entry(hass, ["b_leak", "a_leak", "gas", "co", "smoke", "freezer", "both"])
+    await house.nights("input_boolean.plug", "lounge_tv", 4)
+    classes = {"b_leak": "moisture", "a_leak": "moisture", "gas": "gas", "co": "carbon_monoxide", "smoke": "smoke"}
+    for key, device_class in classes.items():
+        await _alarm(hass, house, key, device_class)
+    await house.set(_add_entity(hass, "freezer", "temperature", kind="sensor"), "-18")
+    # A device that warns about two things is listed once, for the stronger one.
+    await _alarm(hass, house, "both", "moisture")
+    await _alarm(hass, house, "both", "smoke")
+    await house.set("sensor.other", "1", 8 * DAY)
+    await add_off_duty(hass, {})
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 8}
+    assert [(i["name"], i["kind"], i.get("signal")) for i in await _items(client)] == [
+        ("Lounge Tv", "plug", None),
+        ("Both", "watch", "smoke"),
+        ("Smoke", "watch", "smoke"),
+        ("Co", "watch", "carbon_monoxide"),
+        ("Gas", "watch", "gas"),
+        ("A Leak", "watch", "moisture"),
+        ("B Leak", "watch", "moisture"),
+        ("Freezer", "watch", "freezer"),
+    ]
+
+
+async def test_another_reason_to_suggest_a_device_goes_before_must_stay_on(
+    hass: HomeAssistant, house: House, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await add_fake_entry(hass, ["lounge_tv", "hall", "landing", "cellar"])
+    for key in ("lounge_tv", "hall", "landing", "cellar"):
+        await _alarm(hass, house, key)
+    await house.nights("input_boolean.plug", "lounge_tv", 4)
+    await house.set("sensor.other", "1", 8 * DAY)
+    od = await add_off_duty(hass, {})
+    scanner = od.runtime_data.scanner
+    await scanner.async_scan()
+    kinds = lambda: {i["name"]: i["kind"] for i in scanner.snapshot()["items"]}  # noqa: E731
+    # The TV goes offline with its plug: that is the rule for it, whatever else it can do.
+    assert kinds() == {"Lounge Tv": "plug", "Hall": "watch", "Landing": "watch", "Cellar": "watch"}
+
+    lr.async_get(hass).async_create("Off Duty")
+    dr.async_get(hass).async_update_device(device_id(hass, "hall"), labels={"off_duty"})
+    failing = {"device_id": device_id(hass, "landing"), "kind": "failing", "since": "x", "found": "x", "periods": []}
+    monkeypatch.setattr(od.runtime_data.failing, "items", lambda: [failing])
+    assert kinds() == {"Hall": "label", "Landing": "failing", "Lounge Tv": "plug", "Cellar": "watch"}

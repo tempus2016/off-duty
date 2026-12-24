@@ -868,5 +868,22 @@
   "Found today, no history needed": "Heute gefunden, kein Verlauf nötig",
   "No history needed": "Kein Verlauf nötig",
   "{start} until now": "{start} bis jetzt",
-  "Home Assistant kept retrying it:": "Home Assistant hat es immer wieder versucht:"
+  "Home Assistant kept retrying it:": "Home Assistant hat es immer wieder versucht:",
+  "smoke sensor": "Rauchmelder",
+  "carbon monoxide sensor": "Kohlenmonoxidmelder",
+  "gas sensor": "Gasmelder",
+  "leak sensor": "Wassermelder",
+  "its name says freezer": "laut Name ein Gefriergerät",
+  "its name says fridge": "laut Name ein Kühlschrank",
+  "Watch it": "Überwachen",
+  "Watch both": "Beide überwachen",
+  "Watch all {n}": "Alle {n} überwachen",
+  "Never offline in the {n} days on record": {
+    "one": "Im aufgezeichneten Tag nie offline",
+    "other": "In den {n} aufgezeichneten Tagen nie offline"
+  },
+  "Watching {n} devices. You get an alert when one goes missing.": {
+    "one": "Wird überwacht. Du bekommst eine Meldung, wenn es fehlt.",
+    "other": "{n} Geräte werden überwacht. Du bekommst eine Meldung, wenn eines fehlt."
+  }
 }

@@ -951,5 +951,26 @@
   "Found today, no history needed": "Znalezione dzisiaj, bez historii",
   "No history needed": "Bez historii",
   "{start} until now": "{start} do teraz",
-  "Home Assistant kept retrying it:": "Home Assistant ponawiał próby:"
+  "Home Assistant kept retrying it:": "Home Assistant ponawiał próby:",
+  "smoke sensor": "czujnik dymu",
+  "carbon monoxide sensor": "czujnik tlenku węgla",
+  "gas sensor": "czujnik gazu",
+  "leak sensor": "czujnik zalania",
+  "its name says freezer": "nazwa wskazuje na zamrażarkę",
+  "its name says fridge": "nazwa wskazuje na lodówkę",
+  "Watch it": "Obserwuj",
+  "Watch both": "Obserwuj oba",
+  "Watch all {n}": "Obserwuj wszystkie {n}",
+  "Never offline in the {n} days on record": {
+    "one": "Ani razu offline w zapisanym dniu",
+    "few": "Ani razu offline w {n} zapisanych dniach",
+    "many": "Ani razu offline w {n} zapisanych dniach",
+    "other": "Ani razu offline w {n} zapisanych dniach"
+  },
+  "Watching {n} devices. You get an alert when one goes missing.": {
+    "one": "Obserwowane. Dostaniesz alert, gdy zniknie.",
+    "few": "Obserwowane: {n} urządzenia. Dostaniesz alert, gdy któreś zniknie.",
+    "many": "Obserwowane: {n} urządzeń. Dostaniesz alert, gdy któreś zniknie.",
+    "other": "Obserwowane: {n} urządzenia. Dostaniesz alert, gdy któreś zniknie."
+  }
 }

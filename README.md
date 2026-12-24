@@ -225,6 +225,10 @@ in the panel. A device whose integration cannot connect right now is listed the 
   *3 nights in a row from about 23:30*. An integration that failed for good, or asks you to sign in, is left out.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
+- **A device that must stay on.** A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge
+  or freezer, that has no rule and was never offline in at least 7 days on record: *Never offline in the 10 days
+  on record · smoke sensor*. *Watch it* gives it the rule *Must stay on*, so you get an alert when it goes missing.
+  Zigbee, Z-Wave and Matter devices are suggested here too.
 - **A device that needs a longer boot delay.** Off Duty times how long each watched device takes to answer after
   its rule ends. When the first try to start its integration failed 3 times in a row, it says so: *Needs longer to
   start: about 95 s, its boot delay is 60 s*. The editor shows the last 8 starts and a button, *Use 120 s*. Off Duty
