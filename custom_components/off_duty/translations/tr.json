@@ -657,7 +657,13 @@
     "asked_working_title": "{name} üzerinde çalışılıyor",
     "asked_working": "Off Duty’de Bitti’ye basana kadar uyarı yok ve açma yok.",
     "asked_handled_title": "{name}: zaten halledildi",
-    "asked_handled": "Bu düğme zaten kullanıldı ya da uyarı sona erdi. Hiçbir şey yapılmadı."
+    "asked_handled": "Bu düğme zaten kullanıldı ya da uyarı sona erdi. Hiçbir şey yapılmadı.",
+    "holiday_started_title": "Tatil modu başladı",
+    "holiday_started_away": "{hours} saattir evde kimse yok. Şu anda dinlenmede olan cihazlar: {count}. Bu yanlışsa Off Duty içinde sonlandırın.",
+    "holiday_started_calendar": "Tatil takviminizdeki bir etkinlik başladı. Şu anda dinlenmede olan cihazlar: {count}. Bu yanlışsa Off Duty içinde sonlandırın.",
+    "holiday_ended_title": "Tatil modu bitti",
+    "holiday_ended_home": "Evde biri var. Uyanan cihazlar: {count}.",
+    "holiday_ended_event": "Tatil takviminizdeki etkinlik bitti. Uyanan cihazlar: {count}."
   },
   "system_health": {
     "info": {

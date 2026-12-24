@@ -283,6 +283,12 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         summary=True,
         summary_day="sun",
         summary_time="18:00",
+        holiday_away=True,
+        holiday_hours=36,
+        holiday_persons=["person.secretperson"],
+        holiday_calendar="calendar.secretname_rota",
+        holiday_word="SECRETNAME trip",
+        holiday_end_home=False,
     )
     await evaluate(hass, od)
     manager = od.runtime_data
@@ -318,6 +324,16 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert "token" not in text
     assert "off_duty_" not in text.replace("unloaded_by_off_duty", "")
     assert set(data["replaced"]) >= {"entity", "host", "label", "area", "notify", "state", "device"}
+    # Holiday mode by itself: what is set, with the calendar and the persons as numbers, and what it remembers.
+    settings = data["settings"]
+    assert (
+        settings["holiday_away"] is True and settings["holiday_hours"] == 36 and settings["holiday_end_home"] is False
+    )
+    assert settings["holiday_calendar"].startswith("calendar.entity_")
+    assert len(settings["holiday_persons"]) == 1 and "entity_" in settings["holiday_persons"][0]
+    assert settings["holiday_word"] == {"length": 15}
+    assert data["holiday"]["by"] is None and data["holiday"]["events_done"] == 0
+    assert {"since", "left", "away_since", "away_done", "event_next_done"} <= set(data["holiday"])
 
     # What is replaced still shows what belongs together.
     by_id = {device["id"]: device for device in data["devices"]}

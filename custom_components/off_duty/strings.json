@@ -657,7 +657,13 @@
     "asked_working_title": "{name} is being worked on",
     "asked_working": "No alerts and no turning on until you press Done in Off Duty.",
     "asked_handled_title": "{name}: already handled",
-    "asked_handled": "This button was used already, or the alert is over. Nothing was done."
+    "asked_handled": "This button was used already, or the alert is over. Nothing was done.",
+    "holiday_started_title": "Holiday mode started",
+    "holiday_started_away": "Everybody has been away for {hours} hours. Devices that are off duty now: {count}. End it in Off Duty if that is wrong.",
+    "holiday_started_calendar": "An event of your holiday calendar began. Devices that are off duty now: {count}. End it in Off Duty if that is wrong.",
+    "holiday_ended_title": "Holiday mode ended",
+    "holiday_ended_home": "Somebody is home. Devices that are waking up: {count}.",
+    "holiday_ended_event": "The event of your holiday calendar is over. Devices that are waking up: {count}."
   },
   "system_health": {
     "info": {

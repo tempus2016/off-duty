@@ -657,7 +657,13 @@
     "asked_working_title": "Urządzenie {name} jest w trakcie prac",
     "asked_working": "Bez alertów i bez włączania, dopóki nie naciśniesz Gotowe w Off Duty.",
     "asked_handled_title": "{name}: już załatwione",
-    "asked_handled": "Ten przycisk został już użyty albo alert się skończył. Nic nie zrobiono."
+    "asked_handled": "Ten przycisk został już użyty albo alert się skończył. Nic nie zrobiono.",
+    "holiday_started_title": "Tryb urlopowy włączony",
+    "holiday_started_away": "Od {hours} godz. nikogo nie ma w domu. Urządzenia, które są teraz w spoczynku: {count}. Zakończ go w Off Duty, jeśli to pomyłka.",
+    "holiday_started_calendar": "Zaczęło się wydarzenie z kalendarza urlopowego. Urządzenia, które są teraz w spoczynku: {count}. Zakończ go w Off Duty, jeśli to pomyłka.",
+    "holiday_ended_title": "Tryb urlopowy zakończony",
+    "holiday_ended_home": "Ktoś jest w domu. Urządzenia, które się budzą: {count}.",
+    "holiday_ended_event": "Wydarzenie z kalendarza urlopowego się skończyło. Urządzenia, które się budzą: {count}."
   },
   "system_health": {
     "info": {

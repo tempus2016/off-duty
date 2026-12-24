@@ -657,7 +657,13 @@
     "asked_working_title": "{name} ist in Arbeit",
     "asked_working": "Keine Alarme und kein Einschalten, bis du in Off Duty auf Fertig drückst.",
     "asked_handled_title": "{name}: schon erledigt",
-    "asked_handled": "Dieser Knopf wurde schon benutzt, oder der Alarm ist vorbei. Es wurde nichts getan."
+    "asked_handled": "Dieser Knopf wurde schon benutzt, oder der Alarm ist vorbei. Es wurde nichts getan.",
+    "holiday_started_title": "Urlaubsmodus gestartet",
+    "holiday_started_away": "Seit {hours} Stunden ist niemand zu Hause. Geräte, die jetzt außer Dienst sind: {count}. Beende ihn in Off Duty, wenn das nicht stimmt.",
+    "holiday_started_calendar": "Ein Termin deines Urlaubskalenders hat begonnen. Geräte, die jetzt außer Dienst sind: {count}. Beende ihn in Off Duty, wenn das nicht stimmt.",
+    "holiday_ended_title": "Urlaubsmodus beendet",
+    "holiday_ended_home": "Jemand ist zu Hause. Geräte, die jetzt aufwachen: {count}.",
+    "holiday_ended_event": "Der Termin deines Urlaubskalenders ist vorbei. Geräte, die jetzt aufwachen: {count}."
   },
   "system_health": {
     "info": {

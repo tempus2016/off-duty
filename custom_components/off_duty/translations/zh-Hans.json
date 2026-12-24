@@ -657,7 +657,13 @@
     "asked_working_title": "{name} 正在检修",
     "asked_working": "在您于 Off Duty 中按“完成”之前，不发警报，也不打开它。",
     "asked_handled_title": "{name}：已处理",
-    "asked_handled": "此按钮已被使用，或警报已结束。未执行任何操作。"
+    "asked_handled": "此按钮已被使用，或警报已结束。未执行任何操作。",
+    "holiday_started_title": "度假模式已开始",
+    "holiday_started_away": "家里已经 {hours} 小时没人了。现在休息中的设备：{count}。如果不对，请在 Off Duty 中结束它。",
+    "holiday_started_calendar": "度假日历中的一个日程开始了。现在休息中的设备：{count}。如果不对，请在 Off Duty 中结束它。",
+    "holiday_ended_title": "度假模式已结束",
+    "holiday_ended_home": "有人到家了。正在唤醒的设备：{count}。",
+    "holiday_ended_event": "度假日历中的日程结束了。正在唤醒的设备：{count}。"
   },
   "system_health": {
     "info": {

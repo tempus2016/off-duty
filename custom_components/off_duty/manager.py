@@ -149,6 +149,7 @@ from .failing import FailingEntries
 from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, last_heard, quiet_problem
+from .holidays import AutoHoliday
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
@@ -640,6 +641,8 @@ class OffDutyManager:
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
         # One notification a week about the week. See summary.py.
         self.summary = Summary(hass, self, self._save)
+        # Holiday mode that starts and ends by itself. See holidays.py.
+        self.holiday = AutoHoliday(hass, self)
         # Today's count for the figures at the top of the overview. See figures.py.
         self.figures = Figures()
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
@@ -725,6 +728,8 @@ class OffDutyManager:
         self.failing.restore(stored.get("failing"))
         # A store from before the weekly summary has no such key.
         self.summary.restore(stored.get("summary"))
+        # A store from before holiday mode could start by itself has no such key.
+        self.holiday.restore(stored.get("holiday_auto"))
         # A store from before the figures has no such key.
         self.figures.restore(stored.get("figures"))
         self.names.added = dict(stored.get("names", {}))
@@ -773,6 +778,9 @@ class OffDutyManager:
             for condition in conditions(rule)
             if condition.get(CONF_RULE) == RULE_CALENDAR and condition.get(CONF_WORD) and condition.get(CONF_ENTITY)
         }
+        if self.holiday.calendar:
+            # Holiday mode by itself knows an event by its start and end, with or without a word.
+            self._word_calendars.add(self.holiday.calendar)
         # The hosts that are asked whether they answer. They are asked whatever their device is: an unloaded
         # integration cannot say that its device is back, the ping can.
         self.pings.start(
@@ -1042,6 +1050,8 @@ class OffDutyManager:
             # To see at once when somebody switches one on that Off Duty switched off.
             ids.update(wanted_of(state.rule))
         ids.update(self.automations.remembered)
+        # Somebody who comes home ends a holiday that started by itself at once, not on the next tick.
+        ids.update(self.holiday.entities())
         return sorted(ids)
 
     # ------------------------------------------------------------------ evaluation
@@ -1057,6 +1067,9 @@ class OffDutyManager:
             self._plan(self._pause_timers, "pause", self.paused_until if self.paused else None, now)
             self.calendars.refresh(self._word_calendars, now)
             self._found = None
+            if self._started and not self._stopping:
+                # Before the devices: a holiday that starts or ends now is done in this pass.
+                changed |= self.holiday.look(now)
             if self._started:
                 # While Home Assistant starts every entity is still to come: what is kept from before stands.
                 read = self._read_entities()
@@ -2527,6 +2540,15 @@ class OffDutyManager:
 
     async def async_start_holiday(self, device_ids: list[str], until: date | None) -> None:
         """Put devices off duty for a while. One that was set by hand already stays as it is."""
+        self.begin_holiday(device_ids, until)
+        # Started or changed by hand: it is not ended by itself. See holidays.py.
+        self.holiday.by_hand(dt_util.utcnow())
+        self._save()
+        await self.async_evaluate()
+
+    @callback
+    def begin_holiday(self, device_ids: list[str], until: date | None) -> None:
+        """Mark these devices as on holiday. The next look at the devices does the rest."""
         self.holiday_devices = list(device_ids)
         for device_id in device_ids:
             old = self.overrides.get(device_id)
@@ -2538,12 +2560,26 @@ class OffDutyManager:
         for device_id in self.on_holiday:
             if device_id not in device_ids:
                 self.overrides.pop(device_id)
-        self._save()
-        await self.async_evaluate()
 
     async def async_end_holiday(self) -> None:
         """Let the rules decide again for every device that is off duty for the holiday."""
+        # Ended by hand: one that started by itself does not start again for the same absence or event.
+        self.holiday.by_hand(dt_util.utcnow())
+        self._save()
         await self.async_clear(self.on_holiday)
+
+    @callback
+    def remember_holiday_devices(self, device_ids: list[str]) -> None:
+        """Which devices the next holiday is for, when it starts by itself. Nothing starts by this."""
+        self.holiday_devices = list(device_ids)
+        self._save()
+
+    @callback
+    def finish_holiday(self) -> None:
+        """Take the holiday off every device. The next look at the devices does the rest."""
+        for device_id in self.on_holiday:
+            self.overrides.pop(device_id)
+            self.devices[device_id].end_wake()
 
     @property
     def on_holiday(self) -> list[str]:
@@ -2900,6 +2936,8 @@ class OffDutyManager:
                 "until": next((self.overrides[d]["until"] for d in self.on_holiday), None),
                 "chosen": self.holiday_devices,
             },
+            # Holiday mode by itself: its settings, and what started the holiday that runs.
+            "holiday_auto": self.holiday.snapshot(),
         }
 
     def _cause_snapshot(self, group: Group) -> dict[str, Any]:
@@ -3227,6 +3265,10 @@ class OffDutyManager:
         )
         del self.log[:-LOG_SIZE]
 
+    def log_holiday(self, action: str, reason: str) -> None:
+        """A line about holiday mode starting or ending by itself, which is about no one device."""
+        self._log_raw(None, self.entry.title, action, reason)
+
     def log_summary(self, action: str, reason: str) -> None:
         """A line about the weekly summary, which is about no device."""
         self._log_raw(None, self.entry.title, action, reason)
@@ -3294,6 +3336,7 @@ class OffDutyManager:
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),
             "summary": self.summary.saved(),
+            "holiday_auto": self.holiday.saved(),
             "figures": self.figures.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,

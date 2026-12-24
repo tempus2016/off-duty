@@ -81,11 +81,13 @@ from .const import (
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
+    CONF_HOLIDAY_AWAY,
+    CONF_HOLIDAY_END_HOME,
+    CONF_HOLIDAY_HOURS,
     CONF_LABEL,
     CONF_MARK_ONLY,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
-    CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_QUIET_HOURS,
     CONF_RULE,
@@ -97,6 +99,7 @@ from .const import (
     CONF_TURN_ON,
     CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
+    DEFAULT_HOLIDAY_HOURS,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_SUMMARY_DAY,
@@ -121,6 +124,7 @@ from .undo import kept, remember_import
 from .websocket import (
     _REFUSED,
     GROUP_RULE_SCHEMA,
+    NOT_IN_A_FILE,
     RULE_SCHEMA,
     SETTINGS,
     _checked,
@@ -207,6 +211,9 @@ _DEFAULTS: dict[str, Any] = {
     CONF_SUMMARY: False,
     CONF_SUMMARY_DAY: DEFAULT_SUMMARY_DAY,
     CONF_SUMMARY_TIME: DEFAULT_SUMMARY_TIME,
+    CONF_HOLIDAY_AWAY: False,
+    CONF_HOLIDAY_HOURS: DEFAULT_HOLIDAY_HOURS,
+    CONF_HOLIDAY_END_HOME: True,
 }
 
 _TEXT = vol.All(str, vol.Length(max=255))
@@ -222,7 +229,7 @@ _DEVICE = vol.Schema(
 _NAMED = vol.Schema({vol.Optional("id"): _TEXT, vol.Optional("name"): _TEXT})
 _VERSION = vol.ExactSequence([vol.All(int, vol.Range(min=1)), vol.All(int, vol.Range(min=1))])
 # The settings a file may carry: all but where alerts are sent.
-_SETTINGS = vol.Schema({vol.Optional(key): value for key, value in SETTINGS.items() if key != CONF_NOTIFY})
+_SETTINGS = vol.Schema({vol.Optional(key): value for key, value in SETTINGS.items() if key not in NOT_IN_A_FILE})
 _FILE = vol.Schema(
     {
         vol.Required("format"): FORMAT,
@@ -290,7 +297,7 @@ async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]
         "exported": dt_util.utcnow().replace(microsecond=0).isoformat(),
         "rules": [{"device": _described(hass, device_id), "rule": rule} for device_id, rule in manager.watched.items()],
         "groups": groups,
-        "settings": {key: options[key] for key in SETTINGS if key in options and key != CONF_NOTIFY},
+        "settings": {key: options[key] for key in SETTINGS if key in options and key not in NOT_IN_A_FILE},
     }
 
 

@@ -657,7 +657,13 @@
     "asked_working_title": "{name} está en trabajos",
     "asked_working": "Sin alertas y sin encenderlo hasta que pulses Hecho en Off Duty.",
     "asked_handled_title": "{name}: ya atendido",
-    "asked_handled": "Este botón ya se ha usado, o la alerta ha terminado. No se ha hecho nada."
+    "asked_handled": "Este botón ya se ha usado, o la alerta ha terminado. No se ha hecho nada.",
+    "holiday_started_title": "Modo vacaciones iniciado",
+    "holiday_started_away": "Hace {hours} horas que no hay nadie en casa. Dispositivos que ahora están en descanso: {count}. Termínalo en Off Duty si no es correcto.",
+    "holiday_started_calendar": "Ha empezado un evento de tu calendario de vacaciones. Dispositivos que ahora están en descanso: {count}. Termínalo en Off Duty si no es correcto.",
+    "holiday_ended_title": "Modo vacaciones terminado",
+    "holiday_ended_home": "Hay alguien en casa. Dispositivos que se están despertando: {count}.",
+    "holiday_ended_event": "El evento de tu calendario de vacaciones ha terminado. Dispositivos que se están despertando: {count}."
   },
   "system_health": {
     "info": {
