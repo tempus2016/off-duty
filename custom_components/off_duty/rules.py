@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta, tzinfo
 
 from .const import (
     CONF_AUTOMATIONS,
@@ -580,6 +580,202 @@ def rule_says_off(
     if kind in (RULE_MANUAL, RULE_MUST_STAY_ON):
         return False, ""
     return False, ""
+
+
+# How far ahead the editor's preview looks. A week has every weekday; only a rule with dates needs the year.
+AHEAD_DAYS = 9
+AHEAD_DAYS_DATES = 372
+
+
+def ahead_days(rule: dict) -> int:
+    """How many days ahead `ahead` looks for this rule."""
+    dated = any(condition.get(CONF_RULE) == RULE_DATES for condition in conditions(rule))
+    return AHEAD_DAYS_DATES if dated else AHEAD_DAYS
+
+
+def _judge(condition: dict, zone: tzinfo, sun_events: tuple[list[datetime], list[datetime]]):
+    """What tells whether a condition holds at a moment to come, or None when nobody can know that.
+
+    The clock, the calendar and the sunsets are known ahead. A plug, an entity, a person, an event, a host,
+    another device and a template are not, and neither is how high the sun stands.
+    """
+    kind = condition.get(CONF_RULE)
+    if kind in (RULE_TIMES, RULE_DATES):
+        # The check the manager makes on every tick, with nothing else to look at.
+        return lambda at: rule_says_off(
+            condition,
+            entity_state=None,
+            sun_state=None,
+            switch_on=False,
+            local=at.astimezone(zone),
+            now=at,
+            track=PowerTrack(),
+        )[0]
+    if kind == RULE_SUN_DOWN and CONF_BELOW not in condition and any(sun_events):
+        windows = sun_windows(*sun_events, condition.get(CONF_START_OFFSET, 0), condition.get(CONF_END_OFFSET, 0))
+        return lambda at: sun_window(windows, at) is not None
+    return None
+
+
+def _edges(
+    members: list[dict],
+    start: datetime,
+    end: datetime,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]],
+) -> list[datetime]:
+    """Every moment between start and end at which a condition that is known ahead may change, oldest first.
+
+    That is each midnight, each time of day a condition names, each start and end of a night, and each
+    moment the clocks change: a time of day that is skipped then begins at the change, and one that comes
+    twice begins twice. Both are what the manager does, which only ever asks what the local time is.
+    """
+    clocks = {time(0)}
+    found: set[datetime] = set()
+    for condition in members:
+        kind = condition.get(CONF_RULE)
+        if kind == RULE_TIMES:
+            clocks |= {parse_clock(condition["start"]), parse_clock(condition["end"])}
+        elif kind == RULE_SUN_DOWN and CONF_BELOW not in condition:
+            offsets = condition.get(CONF_START_OFFSET, 0), condition.get(CONF_END_OFFSET, 0)
+            found.update(at for window in sun_windows(*sun_events, *offsets) for at in window if at is not None)
+    day, last = start.astimezone(zone).date() - timedelta(days=1), end.astimezone(zone).date() + timedelta(days=1)
+    while day <= last:
+        for clock in clocks:
+            naive = datetime.combine(day, clock)
+            found.update(naive.replace(tzinfo=zone, fold=fold).astimezone(UTC) for fold in (0, 1))
+        day += timedelta(days=1)
+    before = start.astimezone(UTC).replace(microsecond=0) - timedelta(days=1)
+    while before < end:
+        after = before + timedelta(days=1)
+        if before.astimezone(zone).utcoffset() != after.astimezone(zone).utcoffset():
+            low, high = before, after
+            while high - low > timedelta(seconds=1):
+                middle = low + timedelta(seconds=int((high - low).total_seconds()) // 2)
+                if middle.astimezone(zone).utcoffset() == low.astimezone(zone).utcoffset():
+                    low = middle
+                else:
+                    high = middle
+            found.add(high)
+        before = after
+    return sorted(at for at in found if start < at < end)
+
+
+type Span = tuple[datetime, datetime | None]
+
+
+def _spans(holds, start: datetime, edges: list[datetime]) -> list[Span]:
+    """The stretches from `start` on in which `holds` is true. One that has not ended at the last edge has no end."""
+    spans: list[Span] = []
+    begun: datetime | None = None
+    for at in [start, *edges]:
+        if holds(at):
+            begun = begun or at
+        elif begun is not None:
+            spans.append((begun, at))
+            begun = None
+    if begun is not None:
+        spans.append((begun, None))
+    return spans
+
+
+def ahead(
+    rule: dict,
+    now: datetime,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+) -> dict | None:
+    """When a device with this rule next goes off duty and comes back, for the preview in the editor.
+
+    `zone` is Home Assistant's time zone, and `sun_events` the sunsets and sunrises from two days before
+    `now` to two days after the last of `ahead_days`. None for a rule without a condition that is known
+    ahead: there is nothing to say about a plug.
+
+    A condition nobody can know ahead is counted both ways. "sure" is when the rule holds whatever those
+    do, and "could" when it holds if they do. So `off_how` is "exact", "sooner" (at `off_at` for sure, and
+    before it if what is in `unknown` holds) or "earliest" (not before `off_at`, and then only if it holds),
+    and `on_how` is "exact", "earliest" or "latest". The rule's wait is counted in `off_at`. `off_now` is
+    for a rule that holds already. Without `off_at` the rule does not hold in the days looked at, and
+    without `on_at` it does not end in them.
+
+    `day` has the stretches of today, from midnight to midnight, for a drawing. `quiet` are the weekdays
+    on which no stretch begins, unless the whole day is one: only for a rule that is all known and has
+    no dates.
+    """
+    members = conditions(rule)
+    judges = [_judge(condition, zone, sun_events) for condition in members]
+    if not any(judges):
+        return None
+    unknown = list(
+        dict.fromkeys(condition.get(CONF_RULE) for condition, judge in zip(members, judges, strict=True) if not judge)
+    )
+
+    def holds(assume: bool):
+        return lambda at: combine(rule, [(judge(at) if judge else assume, "") for judge in judges])[0]
+
+    def spans(start: datetime, end: datetime) -> tuple[list[Span], list[Span]]:
+        edges = _edges(members, start, end, zone, sun_events)
+        sure = _spans(holds(False), start, edges)
+        return sure, _spans(holds(True), start, edges) if unknown else sure
+
+    days = ahead_days(rule)
+    sure, could = spans(now, now + timedelta(days=days))
+    wait = wait_of(rule)
+
+    def first(found: list[Span]) -> Span | None:
+        # A stretch that is over before the wait is, never has the device off duty.
+        return next((span for span in found if span[1] is None or span[1] - span[0] > wait), None)
+
+    off_how = on_how = "exact"
+    picked = first(sure)
+    if picked:
+        if unknown and first(could)[0] < picked[0]:
+            off_how = "sooner"
+        if unknown and picked[1] and holds(True)(picked[1]):
+            on_how = "earliest"
+    elif picked := first(could):
+        off_how, on_how = "earliest", "latest"
+    off_at = picked[0] + wait if picked else None
+    on_at = picked[1] if picked else None
+
+    def local(at: datetime) -> datetime:
+        return at.astimezone(zone)
+
+    today = local(now).date()
+
+    def midnight(day: date) -> datetime:
+        return datetime.combine(day, time(0), tzinfo=zone).astimezone(UTC)
+
+    quiet: list[str] = []
+    if not unknown and days == AHEAD_DAYS:
+        for offset in range(1, 8):
+            day = today + timedelta(days=offset)
+            low, high = midnight(day), midnight(day + timedelta(days=1))
+            begins = any(low <= start < high for start, _ in sure)
+            whole = any(start <= low and (end is None or end >= high) for start, end in sure)
+            if not begins and not whole:
+                quiet.append(WEEKDAYS[day.weekday()])
+    low, high = midnight(today), midnight(today + timedelta(days=1))
+    day_sure, day_could = spans(low, high)
+
+    def closed(found: list[Span]) -> list[list[datetime]]:
+        return [[start, end or high] for start, end in found]
+
+    return {
+        "now": now,
+        "days": days,
+        "unknown": unknown,
+        "off_now": off_at is not None and off_at <= now,
+        "off_at": off_at,
+        "off_days": (local(off_at).date() - today).days if off_at else None,
+        "off_how": off_how,
+        "on_at": on_at,
+        "on_days": (local(on_at).date() - today).days if on_at else None,
+        "on_how": on_how,
+        "wait": wait.total_seconds() / 60,
+        "quiet": quiet if len(quiet) < 7 else [],
+        "day": {"start": low, "end": high, "sure": closed(day_sure), "could": closed(day_could) if unknown else []},
+    }
 
 
 def all_unavailable(states: list[str | None]) -> bool:

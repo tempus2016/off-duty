@@ -55,6 +55,30 @@ The search stays as it is while you open a device, change its rule, or look at t
 
 The sentence at the top says what the rule does, and what it would do right now. It changes while you edit.
 
+### What happens next
+
+A rule with times of day, dates or the sun shows **What happens next** under the sentence: a bar of today from midnight to midnight with the hours the rule holds, and one line such as
+
+*Off duty today at 23:00 · back on duty tomorrow at 07:00 (+ 60 s boot delay) · nothing on Sat, Sun*
+
+It follows what you type, and nothing is saved until you press **Save**.
+
+- The times are in the time zone of Home Assistant, not of the phone or computer you look at it with. Sunset and sunrise come from Home Assistant too.
+- A [wait before unloading](rules.md#wait-before-unloading) is counted in: with a wait of 30 minutes, a window from 23:00 gives *today at 23:30 (after waiting 30 min)*. A window that is shorter than the wait never has the device off duty.
+- The boot delay is named and not added: the rule ends at 07:00, and the integration is set up that many seconds later.
+- *nothing on Sat, Sun* names the days on which no off-duty period begins. A day that is off duty from start to end is not named.
+- On the two nights a year the clocks change, a time that is skipped begins when the clocks jump, and a time that comes twice begins twice.
+- Dates are looked for up to a year ahead, everything else for a week.
+
+Nobody can know ahead when a plug is switched off, somebody leaves, an event starts or a template turns true. A rule that has such a condition next to a time says what it can:
+
+| The rule | It says |
+|---|---|
+| A time **or** a plug | *Off duty today at 23:00, or sooner when its plug is off · back on duty tomorrow at 07:00 at the earliest* |
+| A time **and** a plug | *Off duty today at 23:00 at the earliest, and only when its plug is off · back on duty tomorrow at 07:00 at the latest* |
+
+On the bar, hours in which the rule only holds if such a condition does are striped. A rule without any time, date or sun condition has no preview, and neither has the sun rule with a height: how high the sun will stand is not worked out ahead.
+
 - **Off on purpose** or **Must stay on** decides what kind of device it is. See [Rules](rules.md) and [Must stay on](must-stay-on.md).
 - For a must-stay-on device, **Alert when its battery is low** and **Alert when it goes quiet** are [two warnings](must-stay-on.md#low-battery-and-gone-quiet) about a device that still shows as available. Each shows what the device says now.
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).

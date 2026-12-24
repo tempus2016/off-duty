@@ -159,6 +159,20 @@ const joined = (join, answers) => {
 const followed = (rule) => leaves(rule).filter((condition) => condition?.rule === "follows" && condition.device).map((condition) => condition.device);
 
 // Why a rule that follows another device cannot work. The server says which.
+// What the preview says of a condition nobody can know ahead.
+const NEXT_WHEN = {
+  plug_off: N("when its plug is off"),
+  plug_power: N("when its plug draws little power"),
+  entity: N("when its entity has the chosen state"),
+  away: N("when nobody it waits for is home"),
+  calendar: N("during an event of its calendar"),
+  no_answer: N("when its host does not answer"),
+  follows: N("when the device it follows is off duty"),
+  template: N("when its template is true"),
+  sun_down: N("when the sun is low enough"),
+};
+const NEXT_AGE = 60000;
+
 const BROKEN = {
   follow_gone: N("Its rule does not work: the device it follows is not watched any more"),
   follow_must_stay_on: N("Its rule does not work: the device it follows must stay on"),
@@ -547,6 +561,9 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .lane { position: relative; height: 14px; margin-bottom: 6px; border-radius: 4px; overflow: hidden; background: var(--chip); }
 .lane i, .lane u { position: absolute; inset-block: 0; } .lane u { border-inline-start: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); }
 .lane i { min-width: 2px; background: var(--muted); } .lane.to i { background: color-mix(in srgb, var(--accent) 60%, transparent); }
+/* What happens next, in the editor. Its text has room for two lines, so nothing jumps while somebody types. */
+.next { margin-bottom: 12px; font-size: 13px; } .next > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; } .next .lane { margin-bottom: 2px; }
+.next small { display: block; min-height: 2.9em; margin-top: 6px; overflow-wrap: anywhere; } .lane.to i.may { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 2px, transparent 2px 6px); }
 .sure { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; } .sure .chip { display: inline-block; margin-inline-end: 6px; color: var(--primary-text-color); vertical-align: middle; }
 .sure .chip.very { background: color-mix(in srgb, var(--good) 25%, transparent); }
 .spark { position: relative; display: flex; align-items: flex-end; gap: 3px; width: max-content; height: 36px; margin-top: 8px; }
@@ -3244,6 +3261,114 @@ class OffDutyPanel extends HTMLElement {
       const value = names.length ? t("Listens to: {names}", { names: names.join(", ") + (said.count > names.length ? ", …" : "") }) : "";
       if (el.textContent !== value) el.textContent = value;
     }
+    this._next();
+  }
+
+  /**
+   * What happens next: when a rule with times, dates or the sun has its device off duty, and back.
+   * The server works it out: it has Home Assistant's time zone, the sunsets and the checks the manager makes.
+   * Asked once somebody has stopped typing, and again every minute. Until the fields are right, the old answer stays for a moment.
+   */
+  _next() {
+    const box = this._dialog.querySelector("[data-next]");
+    if (!box) return;
+    let rule = null;
+    try {
+      rule = this._readRule().rule;
+    } catch {
+      // The sentence above says what is wrong.
+    }
+    const known = (c) => c.rule === "times" || c.rule === "dates" || (c.rule === "sun_down" && c.below === undefined);
+    // While the form is not filled in, the kind that is chosen in it says enough.
+    const chosen = () => {
+      const items = this._items.map((item) => (item.conditions ? { ...item, conditions: [...item.conditions] } : item));
+      const [list, index] = this._at.length === 1 ? [items, this._at[0]] : [items[this._at[0]].conditions, this._at[1]];
+      list[index] = { rule: this._formKind() };
+      return items.flatMap((item) => item.conditions || [item]);
+    };
+    const now = rule ? leaves(rule) : this._at ? chosen() : this._leavesNow();
+    if (this._nextGone || this._kind() === "must_stay_on" || !now.some(known)) {
+      box.hidden = true;
+      box.dataset.key = "";
+      clearTimeout(this._nextTimer);
+      return;
+    }
+    // At once, with room for its text: nothing jumps when the answer comes.
+    box.hidden = false;
+    const key = rule ? JSON.stringify(rule) : "-";
+    const old = key === box.dataset.key && rule && Date.now() - this._nextAt > NEXT_AGE;
+    if (key === box.dataset.key && !old) return;
+    box.dataset.key = key;
+    this._nextAt = Date.now();
+    clearTimeout(this._nextTimer);
+    this._nextTimer = setTimeout(() => this._askNext(box, key, rule), old ? 0 : 400);
+  }
+
+  async _askNext(box, key, rule) {
+    const current = () => box.isConnected && box.dataset.key === key;
+    if (!current()) return;
+    let found;
+    if (rule) {
+      try {
+        found = await this._hass.callWS({ type: "off_duty/preview", rule });
+      } catch (err) {
+        // A server from before the preview: do not ask again.
+        if (err?.code === "unknown_command") this._nextGone = true;
+      }
+      if (!current()) return;
+    }
+    // Nothing is known ahead after all (no sunset near the poles), or the server cannot say.
+    if (rule && !found) {
+      box.hidden = true;
+      return;
+    }
+    const lane = box.querySelector(".lane");
+    const said = box.querySelector("small");
+    const [from, to] = rule ? [new Date(found.day?.start).getTime(), new Date(found.day?.end).getTime()] : [];
+    const at = (moment) => Math.round((Math.min(Math.max(new Date(moment).getTime(), from), to) - from) / (to - from) * 10000) / 100;
+    const bar = (kind) => ([start, end]) => (Number.isFinite(at(start)) && Number.isFinite(at(end)) ? `<i class="${kind}" style="inset-inline-start:${at(start)}%;width:${Math.max(0, at(end) - at(start))}%"></i>` : "");
+    const bars = to > from ? [...(found.day.could || []).map(bar("may")), ...(found.day.sure || []).map(bar(""))].join("") : "";
+    const text = rule ? this._nextSaid(rule, found) : t("Fill in the rule to see what happens next.");
+    box.hidden = false;
+    if (lane.dataset.bars !== bars) {
+      lane.dataset.bars = bars;
+      lane.innerHTML = bars;
+    }
+    // Only when it changes: a screen reader reads it out.
+    if (said.textContent !== text) said.textContent = text;
+  }
+
+  /** "Off duty today at 23:00 · back on duty tomorrow at 07:00 (+ 60 s boot delay) · nothing on Sat, Sun" */
+  _nextSaid(rule, found) {
+    const zone = this._hass.config?.time_zone;
+    const when = (moment, days) => {
+      const at = new Date(moment);
+      if (Number.isNaN(at.getTime()) || !Number.isInteger(days)) return "";
+      const time = this._clockAt(at);
+      if (days === 0) return t("today at {time}", { time });
+      if (days === 1) return t("tomorrow at {time}", { time });
+      const day = new Intl.DateTimeFormat(this._locale(), days < 7 ? { weekday: "long", timeZone: zone } : { day: "numeric", month: "short", ...(days > 300 ? { year: "numeric" } : {}), timeZone: zone }).format(at);
+      return t("{day} at {time}", { day, time });
+    };
+    const what = new Intl.ListFormat(this._locale(), { type: "unit" }).format([...new Set((found.unknown || []).map((kind) => t(NEXT_WHEN[kind] || NEXT_WHEN.entity)))]);
+    const off = when(found.off_at, found.off_days);
+    if (!off) return found.days > 31 ? t("With this rule it does not go off duty in the next 12 months.") : t("With this rule it does not go off duty in the next 7 days.");
+    let first;
+    if (found.off_now) first = found.off_how === "earliest" ? t("Off duty {what}", { what }) : t("Off duty from now");
+    else if (found.off_how === "sooner") first = t("Off duty {when}, or sooner {what}", { when: off, what });
+    else if (found.off_how === "earliest") first = t("Off duty {when} at the earliest, and only {what}", { when: off, what });
+    else first = t("Off duty {when}", { when: off });
+    if (!found.off_now && found.wait > 0) first = t("{text} (after waiting {minutes} min)", { text: first, minutes: formatNumber(found.wait) });
+    const on = when(found.on_at, found.on_days);
+    let then = "";
+    if (on) {
+      then = found.on_how === "earliest" ? t("back on duty {when} at the earliest", { when: on }) : found.on_how === "latest" ? t("back on duty {when} at the latest", { when: on }) : t("back on duty {when}", { when: on });
+      // Its integration is set up again that much later. Only marked: nothing is set up.
+      const seconds = rule.boot_delay ?? this._data.boot_delay;
+      if (!rule.mark_only && seconds > 0) then = t("{text} (+ {seconds} s boot delay)", { text: then, seconds: formatNumber(seconds) });
+    } else if (found.off_how === "exact") then = t("it stays off duty");
+    const quiet = this._weekdays(found.quiet || []);
+    return [first, then, quiet && t("nothing on {days}", { days: quiet })].filter(Boolean).join(" · ");
   }
 
   _rightNow(rule, id) {
@@ -3575,6 +3700,9 @@ class OffDutyPanel extends HTMLElement {
       <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
+          <div class="next" data-next hidden><b>${t("What happens next")}</b>
+            <div class="lanes" aria-hidden="true"><div class="lane to"></div><span class="ax">${["00:00", "06:00", "12:00", "18:00", "00:00"].map((time) => `<span>${esc(this._clock(time))}</span>`).join("")}</span></div>
+            <small aria-live="polite"></small></div>
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
             <fieldset data-form></fieldset></div>
           <datalist id="all-entities"></datalist>

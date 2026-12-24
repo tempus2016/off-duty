@@ -143,7 +143,18 @@ from .groups import target as target_of
 from .health import battery, quiet_problem
 from .manager import OffDutyManager, wake_end
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
+from .rules import (
+    UNSEEN,
+    ahead,
+    ahead_days,
+    conditions,
+    followed,
+    parse_clock,
+    parse_month_day,
+    stored,
+    too_much,
+)
+from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
 from .undo import forget, kept, remember_device, remember_group
 
@@ -423,6 +434,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_subscribe,
         ws_log,
         ws_device,
+        ws_preview,
         ws_rule_set,
         ws_rule_remove,
         ws_wait_skip,
@@ -532,6 +544,22 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         # Why Off Duty would not reload the integration of each switch, or "" when it would.
         info["plugs"] = {entity: plug_entry(hass, entity)[1] for entity in msg["plugs"]}
         connection.send_result(msg["id"], info)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/preview", vol.Required("rule"): RULE_SCHEMA})
+@callback
+def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """When a rule that is being edited would next have its device off duty and back. Nothing is saved.
+
+    Worked out here and not in the panel: the server has the time zone, the sunsets and the one set of
+    checks the manager uses. None for a rule nothing is known ahead of.
+    """
+    rule = msg["rule"]
+    now = dt_util.utcnow()
+    sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in conditions(rule))
+    events = sun_events(hass, now, ahead_days(rule) + 2) if sunny else ([], [])
+    connection.send_result(msg["id"], ahead(rule, now, dt_util.get_default_time_zone(), events))
 
 
 async def _checked(hass: HomeAssistant, rule: dict[str, Any]) -> dict[str, tuple[Answer, str]]:

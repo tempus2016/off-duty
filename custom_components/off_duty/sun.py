@@ -13,13 +13,13 @@ type SunEvents = tuple[list[datetime], list[datetime]]
 
 
 @callback
-def sun_events(hass: HomeAssistant, now: datetime) -> SunEvents:
-    """The sunsets and the sunrises from two days before `now` to two days after, in UTC, oldest first.
+def sun_events(hass: HomeAssistant, now: datetime, ahead: int = 2) -> SunEvents:
+    """The sunsets and the sunrises from two days before `now` to `ahead` days after, in UTC, oldest first.
 
     A day on which the sun does not set or does not rise has none, so near the poles a list can be empty.
     """
     today = dt_util.as_local(now).date()
-    days = [today + timedelta(days=offset) for offset in range(-2, 3)]
+    days = [today + timedelta(days=offset) for offset in range(-2, ahead + 1)]
 
     def times(event: str) -> list[datetime]:
         return sorted({at for day in days if (at := get_astral_event_date(hass, event, day)) is not None})
