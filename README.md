@@ -290,6 +290,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   device's integration or only mark the device.
   After you delete a rule, *Undo* at the bottom brings it back for 10 seconds, with what Off Duty knew about its devices.
 - **Rules as a file**: in *Settings*, *Export* saves every rule and the settings as a JSON file, and *Import* loads one again. You see what would change before anything is saved, rules that are not in the file stay, and a rule whose device is not found is left out. The file names your entities and addresses: read it before you post it.
+- **Timeline**: a bar for each device over the last 7 days, blue while it was on duty and grey while it was off duty, with the hours of its rule under it, so you see on which night a rule did not do what you expected. Red is an alert of a device that must stay on. Time nobody knows about, such as before the recorder's oldest line, stays empty.
 - **Log**: the last 500 things Off Duty did, each with the reason. *Problems* shows only what went wrong, the list of devices shows the lines of one device, and *CSV* downloads the lines you see as a file for a spreadsheet.
 - **Settings**: the default boot delay, the alerts and who gets them, the weekly summary, suggestions (on or off, *Look now*,
   and bringing back ignored devices), and the integrations that are never unloaded. One setting, off by

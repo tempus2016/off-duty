@@ -56,8 +56,10 @@ DAYS = 7
 MAX_SEGMENTS = 96
 MAX_HOURS = 48
 CLOSE_SECONDS = 120
-# For this long the database is not read again: opening the tab twice costs one read.
+# For this long the database is not read again, unless a sensor changed: opening the tab twice costs one read.
 CACHE_SECONDS = 90
+# The recorder writes what it has every few seconds. What changed this shortly before a read may not be in it.
+COMMIT_SECONDS = 10
 
 UNKNOWN, ON, OFF, BAD = range(4)
 
@@ -82,7 +84,9 @@ def steps(
     """What a binary sensor said from `start` to `now`: (since, on or off, or None for not known), oldest first.
 
     `changes` is what the recorder has, with the last state from before `start` in front when it still has
-    that. After a time the recorder did not run, nothing is known until the sensor is written again. `current` is the state the sensor has now and since when, or None for a sensor that is not there:
+    that. The recorder only gives changes: a sensor that says the same after a restart as before it has no new
+    line, so what it said before the restart stands after it. Had Off Duty not come back, the sensor would
+    have been written as unavailable. `current` is the state the sensor has now and since when, or None for a sensor that is not there:
     nothing is known of that one. `runs` are the times the recorder ran, or None when that is not known.
     """
     if current is None:
@@ -104,10 +108,7 @@ def steps(
         if any(low <= moment < high for low, high in gaps):
             return None
         found = bisect_right(ats, moment) - 1
-        # What it said before Home Assistant was off says nothing about the time after.
-        if found < 0 or any(ats[found] < high <= moment for _, high in gaps):
-            return None
-        return points[found][1]
+        return points[found][1] if found >= 0 else None
 
     edges = sorted({start, *(m for m in (*ats, *(edge for gap in gaps for edge in gap)) if start < m < now)})
     found: Steps = []
@@ -292,7 +293,7 @@ class Timeline:
         self.hass = hass
         self.manager = manager
         self._lock = asyncio.Lock()
-        self._kept: tuple[float, tuple, dict[str, list[Change]], Runs | None] | None = None
+        self._kept: tuple[float, tuple, dict[str, list[Change]], Runs | None, float] | None = None
         # How often the database was read: for the tests.
         self.reads = 0
 
@@ -328,7 +329,14 @@ class Timeline:
             entities = tuple(sorted(entity_id for device in devices for entity_id, _ in device["sensors"] if entity_id))
             recorder = "recorder" in self.hass.config.components
             kept = self._kept
-            if kept and kept[1] == (start, entities) and 0 <= clock.monotonic() - kept[0] < CACHE_SECONDS:
+            changed = max((current[0] for device in devices for _, current in device["sensors"] if current), default=0)
+            if (
+                kept
+                and kept[1] == (start, entities)
+                and 0 <= clock.monotonic() - kept[0] < CACHE_SECONDS
+                # A sensor changed since: the change before it is only in the database.
+                and changed < kept[4] - COMMIT_SECONDS
+            ):
                 history, runs = kept[2], kept[3]
             elif recorder and entities:
                 from homeassistant.helpers.recorder import get_instance  # noqa: PLC0415
@@ -342,7 +350,7 @@ class Timeline:
                 except Exception as err:
                     _LOGGER.warning("Could not read the history for the timeline: %s", err)
                     raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_failed") from err
-                self._kept = (clock.monotonic(), (start, entities), history, runs)
+                self._kept = (clock.monotonic(), (start, entities), history, runs, now.timestamp())
             else:
                 history, runs = {}, None
             sunny = any(

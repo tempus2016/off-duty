@@ -119,7 +119,9 @@ def test_a_reload_of_a_second_is_closed_and_a_longer_gap_is_not() -> None:
 def test_the_time_home_assistant_was_off_is_not_known() -> None:
     changes = _changes((-DAY, "on"), (DAY + HOUR + 30, "unavailable"), (DAY + HOUR + 40, "on"))
     runs = [(START - 9 * DAY, START + DAY), (START + DAY + HOUR, None)]
-    assert _steps(changes, (START + DAY + HOUR + 40, "on"), runs) == [(0, True), (DAY, None), (DAY + HOUR + 40, True)]
+    assert _steps(changes, (START + DAY + HOUR + 40, "on"), runs) == [(0, True), (DAY, None), (DAY + HOUR, True)]
+    # A sensor that says the same after the restart has no new line in the database: only changes are read.
+    assert _steps(_changes((-DAY, "on")), (START - DAY, "on"), runs) == [(0, True), (DAY, None), (DAY + HOUR, True)]
     # A restart of half a minute: the same before and after, so nothing to see.
     runs = [(START - 9 * DAY, START + DAY + HOUR), (START + DAY + HOUR + 20, None)]
     assert _steps(changes, (START + DAY + HOUR + 40, "on"), runs) == [(0, True)]
@@ -452,15 +454,27 @@ async def test_the_bars_come_from_the_recorder(
     assert (bar_tv["off"], bar_tv["periods"], bar_tv["known"]) == (30 * HOUR, 2, 6 * DAY + 15 * HOUR)
     assert "hours" not in bar_tv
     assert bar_freezer["segs"] == [[0, ON]]
-    # Asked again: the database is not read again, and a change of this moment is there all the same.
+    # Asked again: the database is not read again.
     assert od.runtime_data.timeline.reads == 1
+    assert (await _call(client, "timeline"))["result"]["devices"] == answer["devices"]
+    assert od.runtime_data.timeline.reads == 1
+    # A change of this moment is there, before the recorder has written it.
     await hass.services.async_call(DOMAIN, "set", {"device_id": [tv]}, blocking=True)
     await hass.async_block_till_done()
     freezer.tick(1)
     answer = (await _call(client, "timeline"))["result"]
-    assert od.runtime_data.timeline.reads == 1
     assert answer["devices"][0]["segs"][-1] == [6 * DAY + 15 * HOUR, OFF]
     assert answer["devices"][0]["periods"] == 3
+    # And a change makes the next answer read the database again: the change before it is only in there.
+    assert od.runtime_data.timeline.reads == 2
+    await _by_hand(hass, freezer, "clear", tv, 5)
+    await _by_hand(hass, freezer, "set", tv, 5)
+    freezer.tick(60)
+    answer = (await _call(client, "timeline"))["result"]
+    assert od.runtime_data.timeline.reads == 3
+    assert [kind for _, kind in answer["devices"][0]["segs"][-3:]] == [OFF, ON, OFF]
+    await _call(client, "timeline")
+    assert od.runtime_data.timeline.reads == 3
 
 
 async def test_a_recorder_that_began_in_the_week_leaves_the_days_before_open(
