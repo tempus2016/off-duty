@@ -646,7 +646,8 @@ def test_times_are_suggested_only_when_the_whole_device_is_gone() -> None:
     now = _june(8)
     desk = Candidate("desk", {"light.desk": None}, frozenset(), True)
     [item] = suggest([desk], history, now, 10, tz=ZONE)
-    assert item == {
+    # The chart and what it says have their own tests (test_show_why.py).
+    assert {k: v for k, v in item.items() if k not in ("chart", "others")} == {
         "device_id": "desk",
         "kind": "times",
         "start": "23:00",
