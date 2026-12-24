@@ -201,6 +201,11 @@ remembers your choice for next time. On the day after your last day away, or whe
 now*, the rules decide again. A device you had already set off duty by hand stays that way, and
 must-stay-on devices keep their alerts.
 
+Holiday mode can also start by itself (off until you turn it on): when everybody has been away for
+24 hours, or during the events of a calendar. It ends when the first person is home, or when the
+event is over. You get a notification both times, and a holiday you start yourself is never ended by
+it.
+
 Automations can use `off_duty.start_holiday` (without devices, it takes the ones you chose last) and
 `off_duty.end_holiday`.
 
