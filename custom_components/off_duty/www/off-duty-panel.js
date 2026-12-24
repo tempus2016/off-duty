@@ -2067,7 +2067,7 @@ class OffDutyPanel extends HTMLElement {
   _oldUndos() {
     const now = Date.now();
     for (const undo of [...this._undos]) {
-      const held = undo.key && now < undo.at + UNDO_HELD_MS && (undo.el.matches(":hover") || undo.el.contains(this.shadowRoot.activeElement));
+      const held = undo.key && now < undo.at + UNDO_HELD_MS && ((matchMedia("(hover: hover)").matches && undo.el.matches(":hover")) || undo.el.contains(this.shadowRoot.activeElement));
       if (now >= undo.until && !held) this._dropUndo(undo);
     }
   }

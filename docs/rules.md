@@ -493,7 +493,7 @@ Off Duty follows Home Assistant's device list, with no restart. A device that jo
 
 If you delete the label or the room in Home Assistant, its rule stays, and matches nothing. The card shows *Label was deleted* with **Remove**.
 
-**Delete rule** in the editor of a label or a room stops watching all its devices. A device with a rule of its own keeps it.
+**Delete rule** in the editor of a label or a room stops watching all its devices. A device with a rule of its own keeps it. For 10 seconds you can [undo it](the-panel.md#undo-after-deleting-a-rule): the rule comes back in its place, and its devices carry on as they were.
 
 !!! note "Home Assistant's own settings"
     The steps under *Settings > Devices & services > Off Duty > Configure* do not show or change the rules for labels and rooms. They leave them as they are.
