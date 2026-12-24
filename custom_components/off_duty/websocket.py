@@ -780,13 +780,17 @@ def ws_rules_boot_delay(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if CONF_BOOT_DELAY in msg:
         changed = {device_id: {**rule, CONF_BOOT_DELAY: msg[CONF_BOOT_DELAY]} for device_id, rule in rules.items()}
     else:
-        changed = {k: {key: value for key, value in rule.items() if key != CONF_BOOT_DELAY} for k, rule in rules.items()}
+        changed = {
+            k: {key: value for key, value in rule.items() if key != CONF_BOOT_DELAY} for k, rule in rules.items()
+        }
     _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **changed}})
     connection.send_result(msg["id"], {"changed": sum(changed[device_id] != rules[device_id] for device_id in rules)})
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "off_duty/rules/remove", vol.Required(ATTR_DEVICE_ID): _SEVERAL})
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/rules/remove", vol.Required(ATTR_DEVICE_ID): _SEVERAL}
+)
 @callback
 def ws_rules_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Stop watching several devices, all in one save. The answer has the one key that puts all of them back."""

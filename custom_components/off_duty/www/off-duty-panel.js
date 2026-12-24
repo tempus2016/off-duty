@@ -513,8 +513,10 @@ header { background: var(--app-header-background-color, var(--card-background-co
    with the chosen ones. That bar takes its own room, so it covers no device, and the undo bars stay above it (--chosen). */
 .choose { display: grid; flex: none; place-items: center; align-self: stretch; width: 44px; min-height: 44px; margin-inline-end: -12px; cursor: pointer; }
 .choose input, .every input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.choose input:focus-visible, .every input:focus-visible { outline-offset: 2px; }
 .every { display: flex; align-items: center; gap: 20px; min-height: 44px; padding-inline: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); cursor: pointer; overflow-wrap: anywhere; }
 .chosen { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; width: min(948px, calc(100% - 32px)); margin: 8px auto calc(8px + var(--safe-area-inset-bottom, 0px)); padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
+.body > .set:first-child { padding-top: 0; border-top: 0; }
 .chosen [role=status] { flex: 1 1 100px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 16px 12px; }
@@ -793,7 +795,8 @@ class OffDutyPanel extends HTMLElement {
     if (this._hass) this._start();
     // "/" goes to the search field, as on many pages. Home Assistant has no use for that key.
     this._slash ??= (ev) => {
-      const typing = ev.composedPath()[0]?.matches?.("input, textarea, select, [contenteditable]");
+      // A box to tick is no place to type: the key works from there too.
+      const typing = ev.composedPath()[0]?.matches?.("input:not([type=checkbox]), textarea, select, [contenteditable]");
       if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || typing) return;
       const field = this._finder?.querySelector(".search");
       if (!field || field.hidden || this._finder.hidden || this._dialog.open) return;
@@ -2418,8 +2421,9 @@ class OffDutyPanel extends HTMLElement {
     if (inBar) this._finder.querySelector("[data-do=pick-mode]")?.focus({ preventScroll: true });
   }
 
+  /** The box of a watched device. A suggestion has a row too, but no rule yet: nothing to tick. */
   _pickBox(device) {
-    if (!this._picking) return "";
+    if (!this._picking || device.off_duty === undefined) return "";
     return `<label class="choose"><input type="checkbox" data-do="pick" data-id="${esc(device.id)}" aria-label="${t("Select")}: ${esc(this._name(device.id, device.name))}" ${this._picked.has(device.id) ? "checked" : ""}></label>`;
   }
 
@@ -2500,8 +2504,8 @@ class OffDutyPanel extends HTMLElement {
       // The delay they all have, or an empty field when they differ.
       const delays = new Set(fits.map((d) => d.rule.boot_delay ?? ""));
       this._open(`<h2 id="title" tabindex="-1">${tn(n, "Boot delay of {n} device", "Boot delay of {n} devices")}</h2>
-        <div class="body">${names}<div class="set"><div><label for="boots"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
-          <span class="unit"><input class="field" id="boots" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${delays.size === 1 ? esc([...delays][0]) : ""}" placeholder="${esc(this._data.boot_delay)}"> ${t("s")}</span></div>${out}</div>
+        <div class="body"><div class="set"><div><label for="boots"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
+          <span class="unit"><input class="field" id="boots" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${delays.size === 1 ? esc([...delays][0]) : ""}" placeholder="${esc(this._data.boot_delay)}"> ${t("s")}</span></div>${names}${out}</div>
         ${acts(`<button class="btn fill" type="button" data-do="several-boot-save">${t("Save")}</button>`)}`);
     } else {
       // As for one device: what else changes with it.

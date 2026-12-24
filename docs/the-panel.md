@@ -72,6 +72,31 @@ While you search, a line says how many devices are shown, for example *9 of 46 d
 
 The search stays as it is while you open a device, change its rule, or look at the log. It is gone when the page is loaded again.
 
+### Several devices at once
+
+**Select**, next to the filters, puts a box in front of every device. Tick the devices you mean, and a bar under the page says how many are chosen and what you can do with them:
+
+- **Boot delay…** gives all of them the same boot delay. Leave the field empty to give them the default of the settings again.
+- **Set off duty** puts all of them off duty by hand: until you wake them, until a date, or until they are seen again.
+- **Stop watching** deletes their rules. It asks first, and says how many devices it is about.
+
+Each of these names the devices before anything changes, and saves all of them in one go. A device the change is not for is left as it is, and the question says which and why:
+
+| | Left as it is |
+|---|---|
+| Boot delay | A device that must stay on (it is never set up again by Off Duty, so it has no boot delay), and a device that has its rule from a [label or room](rules.md#a-rule-for-a-label-or-a-room) (change that rule instead) |
+| Set off duty | A device that must stay on, and one that is off duty already |
+| Stop watching | A device that has its rule from a label or room: delete that rule, or take the label off the device |
+
+Good to know:
+
+- **Select all** at the top of each list ticks the devices of that list. While you [search](#search-and-filter), that is only the devices the search shows.
+- With **Shift** held down, a click ticks every box from the last one you ticked to this one. With the keyboard, **Tab** reaches each box and **Space** ticks it.
+- A device you ticked stays ticked when the search hides it. The bar then says so, for example *3 chosen · 1 not shown*, and what you do is for all 3.
+- A tap on the device itself still opens its rule.
+- Stopping to watch several devices sets up the integrations that were unloaded for them, all at once and without the boot delay. There is **one** [Undo](#undo-after-deleting-a-rule) for all of them: it puts every rule back with what Off Duty knew, or none when one of the devices got another rule or was removed in the meantime.
+- **Done** takes the boxes away again. Opening the Log or the Settings does too, and nothing stays ticked.
+
 ## The editor
 
 ![The rule editor](images/editor.png)
