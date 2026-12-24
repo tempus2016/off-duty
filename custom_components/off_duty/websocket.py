@@ -24,6 +24,7 @@ from .const import (
     AWAY_UNTRACKED,
     CALENDAR_DOMAIN,
     CALENDAR_GONE,
+    CONF_AREA,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_CONDITIONS,
@@ -33,8 +34,10 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_GROUPS,
     CONF_HOST,
     CONF_JOIN,
+    CONF_LABEL,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
@@ -102,10 +105,12 @@ from .const import (
     WEEKDAYS,
 )
 from .devices import device_name, refused_away, refused_calendar, refused_entity, refused_follow
+from .groups import choices, members, name_of, with_group
+from .groups import target as target_of
 from .manager import OffDutyManager
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
-from .templates import async_check, preview, refused_template
+from .templates import Answer, async_check, preview, refused_template
 
 
 def _month_day(value: Any) -> str:
@@ -274,6 +279,23 @@ RULE_SCHEMA = vol.All(
     stored,
 )
 
+# A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
+# it is set up again. Not must stay on, a switch or by hand, and not a whole integration: those are for one
+# device, chosen on purpose.
+GROUP_RULE_SCHEMA = vol.All(
+    vol.Any(
+        *(_rule_schema(kind, {**fields, **_SECOND}) for kind, fields in _CONDITIONS.items()),
+        _rule_schema(RULE_COMBINED, _COMBINED),
+    ),
+    _one_way_for_the_sun,
+    _not_too_much,
+    stored,
+)
+_GROUP_TARGET = {
+    vol.Exclusive(CONF_LABEL, "target"): vol.All(cv.string, vol.Length(min=1)),
+    vol.Exclusive(CONF_AREA, "target"): vol.All(cv.string, vol.Length(min=1)),
+}
+
 
 @callback
 def async_register_commands(hass: HomeAssistant) -> None:
@@ -283,6 +305,9 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_device,
         ws_rule_set,
         ws_rule_remove,
+        ws_groups,
+        ws_group_set,
+        ws_group_remove,
         ws_settings,
         ws_notify_test,
         ws_suggestions_scan,
@@ -374,6 +399,40 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         connection.send_result(msg["id"], info)
 
 
+async def _checked(hass: HomeAssistant, rule: dict[str, Any]) -> dict[str, tuple[Answer, str]]:
+    """Each template of a rule, worked out once. What it read is then held against every device that gets the rule."""
+    return {
+        condition[CONF_TEMPLATE]: await async_check(hass, condition[CONF_TEMPLATE])
+        for condition in conditions(rule)
+        if condition[CONF_RULE] == RULE_TEMPLATE
+    }
+
+
+def _refused(
+    hass: HomeAssistant, target: str, rule: dict[str, Any], checked: dict[str, tuple[Answer, str]], unloads: bool = True
+) -> tuple[str, dict[str, str]] | None:
+    """Why this device cannot have this rule: the key, and the entity or the error it is about. Or None."""
+    for condition in conditions(rule):
+        refused = None
+        about: dict[str, str] = {}
+        if condition[CONF_RULE] == RULE_TEMPLATE:
+            if found := refused_template(hass, target, checked[condition[CONF_TEMPLATE]]):
+                refused = found[0]
+                if found[1]:
+                    about = {"error" if refused == TEMPLATE_ERROR else "entity": found[1]}
+        elif condition[CONF_RULE] == RULE_CALENDAR:
+            refused = refused_calendar(hass, target, condition[CONF_ENTITY])
+        elif CONF_ENTITY in condition:
+            refused = refused_entity(hass, target, condition[CONF_ENTITY], unloads)
+        elif condition[CONF_RULE] == RULE_AWAY:
+            refused = refused_away(hass, target, condition)
+        elif condition[CONF_RULE] == RULE_NO_ANSWER:
+            refused = refused_host(condition[CONF_HOST])
+        if refused:
+            return refused, about
+    return None
+
+
 def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     """A rule for another device: when it is off duty is copied, how its integration is handled is its own."""
     own = (CONF_BOOT_DELAY, CONF_WHOLE)
@@ -409,49 +468,31 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     for other in msg["also"]:
         if other != device_id:
             rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
-    # Each template is worked out once. What it read is then held against every device that gets the rule.
-    checked = {
-        condition[CONF_TEMPLATE]: await async_check(hass, condition[CONF_TEMPLATE])
-        for condition in conditions(rule)
-        if condition[CONF_RULE] == RULE_TEMPLATE
-    }
+    checked = await _checked(hass, rule)
     for target in rules:
         if (device := dr.async_get(hass).async_get(target)) is None:
             connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
             return
-        for condition in conditions(rule):
-            refused = None
-            about: dict[str, str] = {}
-            if condition[CONF_RULE] == RULE_TEMPLATE:
-                if found := refused_template(hass, target, checked[condition[CONF_TEMPLATE]]):
-                    refused = found[0]
-                    if found[1]:
-                        about = {"error" if refused == TEMPLATE_ERROR else "entity": found[1]}
-            elif condition[CONF_RULE] == RULE_CALENDAR:
-                refused = refused_calendar(hass, target, condition[CONF_ENTITY])
-            elif CONF_ENTITY in condition:
-                refused = refused_entity(hass, target, condition[CONF_ENTITY], unloads)
-            elif condition[CONF_RULE] == RULE_AWAY:
-                refused = refused_away(hass, target, condition)
-            elif condition[CONF_RULE] == RULE_NO_ANSWER:
-                refused = refused_host(condition[CONF_HOST])
-            if refused:
-                # The editor shows one device: say so when it is another one.
-                names = about | ({"name": device_name(device)} if target != device_id else {})
-                connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names or None)
-                return
+        if found := _refused(hass, target, rule, checked, unloads):
+            refused, about = found
+            # The editor shows one device: say so when it is another one.
+            names = about | ({"name": device_name(device)} if target != device_id else {})
+            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names or None)
+            return
     # With the new rules in place: a device cannot follow itself, one that is never off duty, or one that follows it.
     devices = {**manager.watched, **rules}
     for target, new in rules.items():
         for other in followed(new):
-            if refused := refused_follow(hass, devices, target, other):
+            # A device that has its rule from a label or a room can be followed like any other.
+            if refused := refused_follow(hass, {**manager.rules, **rules}, target, other):
                 names = {"name": device_name(dr.async_get(hass).async_get(target))} if target != device_id else None
                 connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
                 return
     until = msg.get("set")
     unchanged = [target for target, new in rules.items() if manager.watched.get(target) == new]
     for target, new in rules.items():
-        old = manager.watched.get(target)
+        # The rule it has now, which may be the one of its label or room.
+        old = manager.rules.get(target)
         # Set by hand or on holiday: that ends when the device gets another kind of rule, not when a
         # condition is added to the rule it has (which may change the shape the rule is kept in).
         if old is None or _kind(old) != _kind(new):
@@ -472,6 +513,71 @@ def ws_rule_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     if manager := _require_manager(hass, connection, msg):
         devices = {k: v for k, v in manager.watched.items() if k != msg[ATTR_DEVICE_ID]}
         _update_options(hass, manager, {CONF_DEVICES: devices})
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/groups"})
+@callback
+def ws_groups(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Every label and room, with the devices that have its rule or would get it, and the ones left out."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], choices(hass, manager.watched, manager.groups))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/group/set", **_GROUP_TARGET, vol.Required("rule"): GROUP_RULE_SCHEMA}
+)
+@websocket_api.async_response
+async def ws_group_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Give a label or a room a rule, or change the one it has. Every device it is for is checked first."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    kind, group_id = target_of(msg)
+    if not group_id or name_of(hass, kind, group_id) is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Label or room not found")
+        return
+    rule = msg["rule"]
+    groups = with_group(manager.groups, {kind: group_id, **rule})
+    found = members(hass, manager.watched, groups)
+    mine = [device_id for device_id, (_, source) in found.items() if (source.kind, source.id) == (kind, group_id)]
+    rules = {**manager.watched, **{device_id: member for device_id, (member, _) in found.items()}}
+    checked = await _checked(hass, rule)
+    dev_reg = dr.async_get(hass)
+    # Without a device yet, what does not depend on the device is still checked: the host, the template, the
+    # person, and that the device to follow is watched.
+    for device_id in mine or [""]:
+        device = dev_reg.async_get(device_id)
+        names = {"name": device_name(device)} if device else {}
+        if refused := _refused(hass, device_id, rule, checked):
+            connection.send_error(msg["id"], refused[0], _REFUSED[refused[0]], refused[0], DOMAIN, refused[1] | names)
+            return
+        for other in followed(rule):
+            if problem := refused_follow(hass, rules, device_id, other):
+                connection.send_error(msg["id"], problem, _REFUSED[problem], problem, DOMAIN, names or None)
+                return
+    for device_id in mine:
+        old = manager.rules.get(device_id)
+        # As when a device gets another kind of rule of its own: what was set by hand ends.
+        if old is None or _kind(old) != _kind(rule):
+            manager.overrides.pop(device_id, None)
+    _update_options(hass, manager, {CONF_GROUPS: groups})
+    connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/group/remove", **_GROUP_TARGET})
+@callback
+def ws_group_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Delete the rule of a label or a room. Its devices are not watched any more, unless another rule is for them."""
+    if manager := _require_manager(hass, connection, msg):
+        groups = [group for group in manager.groups if target_of(group) != target_of(msg)]
+        # Without one left, the options are as they were before the first one.
+        options = {key: value for key, value in manager.entry.options.items() if key != CONF_GROUPS}
+        hass.config_entries.async_update_entry(
+            manager.entry, options=options | ({CONF_GROUPS: groups} if groups else {})
+        )
         connection.send_result(msg["id"])
 
 

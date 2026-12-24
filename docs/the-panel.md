@@ -12,7 +12,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 
 | Button | What it does |
 | --- | --- |
-| **+** | Adds a device |
+| **+** | Adds a device, or a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) |
 | **Set off** | Puts a device off duty by hand, on top of its rule |
 | **Wake** | Puts it back on duty and sets its integration up straight away |
 | **Now** | Sets up a device that is waking up without waiting for the rest of the boot delay |
@@ -21,6 +21,8 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
 
 Tap a device to open its editor.
+
+Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
 
 ## The editor
 
@@ -32,7 +34,9 @@ The sentence at the top says what the rule does, and what it would do right now.
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
 - **More options** has the device's own boot delay. It also says whether Off Duty can unload its integration or only mark the device.
 - **Use this rule for other devices too** saves the rule for more devices at once. See [Rules](rules.md#one-rule-for-several-devices).
-- **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again.
+- **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again. A device with a label or in a room that has a rule gets that rule instead, and stays watched.
+
+The editor of a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) is the same, without *Must stay on* and the choices that are for one device. On top it lists the devices that get the rule and the ones that are left out. **Delete rule** stops watching all of them.
 
 ## Log
 

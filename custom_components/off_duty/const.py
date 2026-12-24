@@ -26,6 +26,10 @@ CONF_NOTIFY: Final = "notify"
 CONF_NOTIFY_REPEAT: Final = "notify_repeat"
 CONF_SUGGESTIONS: Final = "suggestions"
 CONF_SHOW_REASON: Final = "show_reason"
+# Rules for a label or a room: a list of rules that each also have a "label" or an "area" key. See groups.py.
+CONF_GROUPS: Final = "groups"
+CONF_LABEL: Final = "label"
+CONF_AREA: Final = "area"
 
 # Per-device rule keys
 CONF_RULE: Final = "rule"

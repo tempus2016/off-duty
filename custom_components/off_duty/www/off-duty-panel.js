@@ -125,6 +125,9 @@ Object.assign(BROKEN, {
 
 // Why a calendar rule cannot work.
 BROKEN.calendar_gone = N("Its rule does not work: its calendar is not in Home Assistant any more");
+// Why the rule of a label or a room cannot work for one of its devices.
+BROKEN.own_entity = N("The rule of its label or room does not work for it: it reads an entity of this device's own integration");
+BROKEN.off_duty_entity = N("The rule of its label or room does not work: it reads an entity of Off Duty itself");
 // How far ahead the server reads the events of a calendar for the rule editor. As EDITOR_DAYS in calendars.py.
 const CALENDAR_DAYS = 30;
 
@@ -192,6 +195,9 @@ const ACTIONS = {
   override_ended: N("Set by hand ended"),
   seen_again: N("Seen again"),
   data_updated: N("Stored data updated"),
+  rule_added: N("Rule added"),
+  rule_changed: N("Rule changed"),
+  rule_removed: N("Rule removed"),
 };
 
 // What the log shows in red.
@@ -243,6 +249,12 @@ const REASONS = [
   N("{domain} is never unloaded: marked only"),
   N("Shares its integration with other devices: marked only"),
   N("Kept loaded so it can be seen again: marked only"),
+  N("It got the label {label}"),
+  N("It lost the label {label}"),
+  N("It is in the room {room}"),
+  N("It left the room {room}"),
+  N("It was removed from Home Assistant"),
+  N("It was disabled in Home Assistant"),
   N("From version {old} to {new} · {count} rules kept, a copy of the old file is saved"),
   N("Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved"),
 ];
@@ -252,6 +264,8 @@ const VALUES = {
   device: ".+",
   person: ".+",
   calendar: ".+",
+  label: ".+",
+  room: ".+",
   host: "[a-z0-9.:-]+",
   start: "\\d\\d[-:]\\d\\d",
   end: "\\d\\d[-:]\\d\\d",
@@ -285,6 +299,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
+  N("Label or room not found"),
   HOST_INVALID,
   HOST_OUTSIDE,
   N("There is no history to look at: the recorder is not running."),
@@ -451,6 +466,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .also { padding-inline-start: 16px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .adds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; } .adds small { flex: 1 1 100%; }
 .btn ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; }
+/* The one button with a long text next to another: it takes two lines on a narrow phone. */
+.btn[data-do=group-new] { white-space: normal; padding-block: 6px; }
 /* One condition is being changed: the rest of the editor waits. */
 .sub [data-main] { display: none; }
 .options { border-top: 1px solid var(--line); } .options summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
@@ -613,7 +630,8 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _received(data) {
-    this._data = data;
+    // An Off Duty from before the rules for labels and rooms, until Home Assistant has restarted, sends none.
+    this._data = { groups: [], ...data };
     this._error = "";
     if (this._tab === "log") this._loadLog();
     // Settings holds fields somebody may be typing in: only draw them once.
@@ -1053,7 +1071,7 @@ class OffDutyPanel extends HTMLElement {
   _overview() {
     const devices = [...this._data.devices].sort(byName);
     const suggestions = this._suggestions(this._data.suggestions.items);
-    if (!devices.length) {
+    if (!devices.length && !this._data.groups.length) {
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
         <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
         <button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
@@ -1078,11 +1096,51 @@ class OffDutyPanel extends HTMLElement {
     const wide = matchMedia("(min-width: 721px)").matches;
     const right =
       suggestions +
+      this._groupsCard() +
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide);
     return `${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
+  }
+
+  /* A rule for a label or a room is called a group here, as in groups.py. Its key is "label:<id>" or "area:<id>". */
+
+  _groupTitle({ kind, name }) {
+    if (name === null) return kind === "label" ? t("Label was deleted") : t("Room was deleted");
+    return kind === "label" ? t("Label: {name}", { name }) : t("Room: {name}", { name });
+  }
+
+  /** "from label Seasonal", for a device that has its rule from a label or a room. */
+  _from(device) {
+    if (!device.from) return "";
+    return device.from.kind === "label" ? t("from label {name}", device.from) : t("from room {name}", device.from);
+  }
+
+  /** The label or the room whose rule a device gets when it has none of its own. As members in groups.py. */
+  _groupOf(id) {
+    const device = this._device(id);
+    const groups = this._data.groups.filter((g) => g.name !== null);
+    return groups.find((g) => g.kind === "label" && device?.labels?.includes(g.id)) || groups.find((g) => g.kind === "area" && device?.area_id === g.id);
+  }
+
+  /** The rules for labels and rooms. Only there once there is one: the first is made from the + on top. */
+  _groupsCard() {
+    const groups = this._data.groups;
+    if (!groups.length) return "";
+    const row = (g) => {
+      const key = `${g.kind}:${g.id}`;
+      const title = this._groupTitle(g);
+      const text = [this._rule(g.rule), g.name === null ? "" : tn(g.devices.length, "{n} device", "{n} devices")].filter(Boolean).join(" · ");
+      const button = g.name === null
+        ? `<button class="btn danger" data-do="group-remove" data-id="${esc(key)}" aria-label="${t("Remove")}: ${esc(title)}">${t("Remove")}</button>`
+        : `<button class="btn" data-do="group-edit" data-id="${esc(key)}" aria-label="${t("Edit")}: ${esc(title)}">${t("Edit")}</button>`;
+      return `<div class="row ${g.name === null ? "bad" : ""}"><${g.name === null ? "div" : `button data-do="group-edit" data-id="${esc(key)}"`} class="open">
+        <span class="ico"><ha-icon aria-hidden="true" icon="${g.kind === "label" ? "mdi:label-outline" : "mdi:sofa-outline"}"></ha-icon></span>
+        <span><b>${esc(title)}</b><small>${esc(text)}</small></span></${g.name === null ? "div" : "button"}>${button}</div>`;
+    };
+    return `<section class="card" id="groups"><div class="head"><h2>${t("Rules for labels and rooms")} <span class="count">${groups.length}</span></h2></div>${groups.map(row).join("")}
+      <div class="foot"><button class="btn soft" data-do="group-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Rule for a label or room")}</button></div></section>`;
   }
 
   _holidayLine() {
@@ -1200,7 +1258,7 @@ class OffDutyPanel extends HTMLElement {
     const note = d.unloaded ? "" : this._reason(d.note);
     // Off duty on the last answer of a rule that cannot be worked out now.
     const broken = d.problem && !d.by_hand ? t(BROKEN[d.problem] || d.problem) : "";
-    return this._row(d, [this._reason(d.reason), since, note, broken].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
+    return this._row(d, [this._reason(d.reason), since, note, broken, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
   }
 
   _wakingRow(d) {
@@ -1209,7 +1267,7 @@ class OffDutyPanel extends HTMLElement {
 
   _onRow(d) {
     const text = d.woken ? t("Woken by hand, until its rule next changes") : d.problem ? t(BROKEN[d.problem] || d.problem) : this._rule(d.rule);
-    return this._row(d, text, this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
+    return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
   }
 
   /** A device that is not as it should be, or that will raise an alert if this goes on. */
@@ -1397,8 +1455,10 @@ class OffDutyPanel extends HTMLElement {
     const warning = followers.length
       ? tn(followers.length, "{names} follows this device. Its rule stops working, and it stays on duty until you change it.", "{n} devices follow this one: {names}. Their rules stop working, and they stay on duty until you change them.", { names })
       : "";
+    const group = this._groupOf(id);
+    const back = !group ? "" : group.kind === "label" ? t("It has the label {name}, so it gets the rule of that label and stays watched.", group) : t("It is in the room {name}, so it gets the rule of that room and stays watched.", group);
     this._open(`<h2 id="title" tabindex="-1">${t("Stop watching {name}?", { name: esc(name) })}</h2>
-      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p>${warning ? `<p>${esc(warning)}</p>` : ""}</div>
+      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p>${warning ? `<p>${esc(warning)}</p>` : ""}${back ? `<p>${esc(back)}</p>` : ""}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">${t("Stop watching")}</button></div>`);
   }
@@ -1482,7 +1542,7 @@ class OffDutyPanel extends HTMLElement {
     ];
     this._open(`<h2 id="title" tabindex="-1">${t("Add a device")}</h2>
       <div class="body"><input class="field search" type="search" name="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="list"></div></div>
-      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button></div>`, "tall");
+      <div class="acts"><button class="btn soft" type="button" data-do="group-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Rule for a label or room")}</button><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button></div>`, "tall");
     const search = this._dialog.querySelector(".search");
     search.addEventListener("input", () => this._listDevices(search.value));
     this._listDevices("");
@@ -1848,7 +1908,7 @@ class OffDutyPanel extends HTMLElement {
     const option = (value, label, more = "") => `<option value="${value}" ${value === rule.rule ? "selected" : ""} ${more}>${label}</option>`;
     const fields = this._conditionFields(id, rule, "");
     // By hand is a rule of its own. With a switch it can have one more condition, as ever, and it is never in a group.
-    const byHand = this._at.length === 1 && !this._at[0] && total <= 2 && !this._items.some((item) => item.conditions);
+    const byHand = !this._group && this._at.length === 1 && !this._at[0] && total <= 2 && !this._items.some((item) => item.conditions);
     const place = { n: this._items.slice(0, this._at[0]).reduce((count, item) => count + (item.conditions?.length ?? 1), 0) + (this._at[1] ?? 0) + 1, count: total };
     return `<legend>${total > 1 ? t("Condition {n} of {count}", place) : t("Off duty when")}</legend>
       ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
@@ -2233,10 +2293,66 @@ class OffDutyPanel extends HTMLElement {
       <select class="field" name="${prefix}${name}_month" aria-label="${name === "start" ? t("From month") : t("To month")}">${months.map((m, i) => `<option value="${i + 1}" ${i + 1 === month ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
   }
 
-  async _edit(id) {
+  /** A device that has its rule from a label or a room: change that rule, or give the device one of its own. */
+  _askMember(device) {
+    const key = `${device.from.kind}:${device.from.id}`;
+    const whose = device.from.kind === "label" ? t("This device has the rule of the label {name}.", device.from) : t("This device has the rule of the room {name}.", device.from);
+    this._open(`<h2 id="title" tabindex="-1">${esc(this._name(device.id, device.name))}</h2>
+      <div class="body"><p><b>${esc(whose)}</b> ${esc(this._rule(device.rule))}.</p>
+        <p>${t("Change that rule for all its devices, or give this device a rule of its own. With its own rule it is an exception: it no longer follows the label or the room.")}</p></div>
+      <div class="acts"><button class="btn" type="button" data-do="own-rule" data-id="${esc(device.id)}">${t("Give it its own rule")}</button><span class="gap"></span>
+        <button class="btn fill" type="button" data-do="group-edit" data-id="${esc(key)}">${device.from.kind === "label" ? t("Edit the rule of the label") : t("Edit the rule of the room")}</button></div>`);
+  }
+
+  /** Who gets the rule in the editor, and who is left out. Drawn again when another label or room is chosen. */
+  _showMembers() {
+    const box = this._dialog.querySelector("[data-members]");
+    if (!box) return;
+    const key = this._group.isNew ? this._dialog.querySelector("[name=group_target]").value : this._group.key;
+    const choice = this._groupChoices.find((c) => `${c.kind}:${c.id}` === key);
+    if (!choice) {
+      box.innerHTML = "";
+      return;
+    }
+    const few = (names) => (names.length > 12 ? [...names.slice(0, 12), t("{count} more", { count: names.length - 12 })] : names).join(", ");
+    const why = (d) =>
+      t({ must_stay_on: N("{name} (must stay on)"), own_rule: N("{name} (has its own rule)"), other_group: N("{name} (has the rule of the label {group})") }[d.why], { name: this._name(d.id, d.name), group: d.group });
+    const names = few(choice.devices.map((d) => this._name(d.id, d.name)));
+    const joins = choice.kind === "label" ? t("A device that gets this label later joins on its own.") : t("A device that is moved to this room later joins on its own.");
+    box.innerHTML = `<p><b>${choice.devices.length ? esc(tn(choice.devices.length, "{n} device gets this rule: {names}", "{n} devices get this rule: {names}", { names })) : t("No device gets this rule yet.")}</b> ${joins}</p>
+      ${choice.left_out.length ? `<p>${esc(t("Left out: {names}", { names: few(choice.left_out.map(why)) }))}</p>` : ""}`;
+  }
+
+  _confirmGroupRemove(key) {
+    const group = this._data.groups.find((g) => `${g.kind}:${g.id}` === key);
+    if (!group) return;
+    const title = group.kind === "label" ? t("Delete the rule of the label {name}?", { name: esc(group.name) }) : t("Delete the rule of the room {name}?", { name: esc(group.name) });
+    const count = group.devices.length ? tn(group.devices.length, "{n} device has this rule now.", "{n} devices have this rule now.") : t("No device has this rule now.");
+    this._open(`<h2 id="title" tabindex="-1">${title}</h2>
+      <div class="body"><p>${count} ${t("They are not watched any more: an integration that is unloaded is set up again, and their Off Duty entities are removed. The devices keep their label and their room.")}</p>
+        <p>${t("A device with a rule of its own keeps it.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn danger" type="button" data-do="group-remove" data-id="${esc(key)}">${t("Delete rule")}</button></div>`);
+  }
+
+  /** The editor for the rule of a label or a room: the one with this key, or a new one without a key. */
+  async _editGroup(key) {
+    const found = this._data.groups.find((g) => `${g.kind}:${g.id}` === key);
+    if (key && !found) return;
+    await this._edit(key || "group:new", false, found ? { ...found, key } : { isNew: true, key: "" });
+  }
+
+  /** `own` opens the editor for a device that has its rule from a label or a room. `group` is for the rule of one. */
+  async _edit(id, own = false, group = null) {
+    const member = group ? null : this._data.devices.find((d) => d.id === id);
+    if (member?.from && !own) {
+      this._askMember(member);
+      return;
+    }
     let info;
     try {
-      const saved = this._data.devices.find((d) => d.id === id)?.rule;
+      const saved = group ? group.rule : member?.rule;
+      if (group) this._groupChoices = await this._hass.callWS({ type: "off_duty/groups" });
       const of = (kind, key) => leaves(saved).filter((condition) => condition.rule === kind).map((condition) => condition[key]);
       const [calendars, hosts, templates] = [of("calendar", "entity"), of("no_answer", "host"), of("template", "template")];
       // Without the key when there is none: a server from before the calendar rule refuses it.
@@ -2256,9 +2372,11 @@ class OffDutyPanel extends HTMLElement {
     const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id);
     const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity },
       times: { rule: "times", start: suggestion?.start, end: suggestion?.end, ...(suggestion?.weekdays ? { days: suggestion.weekdays } : {}) } };
-    const rule = known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
+    const rule = group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
-    const about = info.never_unloaded
+    const about = group
+      ? t("One boot delay for all its devices. An integration is unloaded only while all its devices are off duty, and hubs never are.")
+      : info.never_unloaded
       ? t("{integration} is never unloaded, because other things depend on it. Off Duty marks this device off duty and leaves the integration alone.", { integration: info.integration || t("Its integration") })
       : info.devices > 1
         ? tn(info.devices, "", "{integration} has {n} devices under “{title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.", info)
@@ -2268,6 +2386,7 @@ class OffDutyPanel extends HTMLElement {
     const seg = (name, label, items, value) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
     this._lists = new Map([["#all-entities", () => this._allEntities(id)]]);
     this._editing = id;
+    this._group = group;
     this._items = must ? [{ rule: "plug_off" }] : shape(rule).items;
     // A condition that is added is joined with And until somebody chooses.
     this._join = rule.join === "or" ? "or" : "and";
@@ -2275,12 +2394,24 @@ class OffDutyPanel extends HTMLElement {
     this._fresh = false;
     const plus = `<ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon>`;
     const where = [this._area(id), info.integration].filter(Boolean).join(" · ");
+    // A new rule is for a label or a room that has none yet.
+    const free = group?.isNew ? this._groupChoices.filter((c) => !this._data.groups.some((g) => g.kind === c.kind && g.id === c.id)) : [];
+    const pick = (kind, label) => {
+      const options = free.filter((c) => c.kind === kind).sort(byName);
+      return options.length ? `<optgroup label="${label}">${options.map((c) => `<option value="${esc(`${c.kind}:${c.id}`)}">${esc(c.name)}</option>`).join("")}</optgroup>` : "";
+    };
+    const heading = !group ? `${esc(name)}<small>${esc(where)}</small>` : group.isNew ? t("Rule for a label or room") : esc(this._groupTitle(group));
+    const whose = !group
+      ? ""
+      : `${group.isNew ? `<select class="field wide" name="group_target" aria-label="${t("Label or room")}"><option value="">${free.length ? t("Choose a label or a room…") : t("Every label and room has a rule already")}</option>${pick("label", t("Labels"))}${pick("area", t("Rooms"))}</select>
+          <p>${t("Every device with the label, or in the room, gets this rule. Labels and rooms are made in Home Assistant's settings.")}</p>` : ""}<div data-members></div>`;
+    const exception = own && known?.from ? `<p><b>${known.from.kind === "label" ? t("Saving gives this device a rule of its own. It then no longer follows the label {name}.", { name: esc(known.from.name) }) : t("Saving gives this device a rule of its own. It then no longer follows the room {name}.", { name: esc(known.from.name) })}</b></p>` : "";
 
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
-        <h2 id="title" tabindex="-1">${esc(name)}<small>${esc(where)}</small></h2></div>
+        <h2 id="title" tabindex="-1">${heading}</h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}
-        <div data-main>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
+      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
+        <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
             <fieldset data-form></fieldset></div>
@@ -2296,16 +2427,19 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           <p>${esc(about)}</p></details>
-        <details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
           <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
-          <div class="holiday others"></div></details>
+          <div class="holiday others"></div></details>`}
       </div>
-      <div class="acts">${known ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
-        <span class="gap"></span><button class="btn fill" type="button" data-do="save" data-id="${esc(id)}">${t("Save")}</button></div>`, "full");
-    this._bindOthers(id);
+      <div class="acts">${group ? (group.isNew ? "" : `<button class="btn danger" type="button" data-do="group-ask-remove" data-id="${esc(group.key)}">${t("Delete rule")}</button>`) : known && !known.from ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
+        <span class="gap"></span><button class="btn fill" type="button" data-do="${group ? "group-save" : "save"}" data-id="${esc(group ? group.key : id)}">${t("Save")}</button></div>`, "full");
+    if (group) this._also = new Set();
+    else this._bindOthers(id);
+    this._showMembers();
     const form = this._dialog.querySelector("form");
     form.addEventListener("input", () => this._refresh());
+    form.querySelector("[name=group_target]")?.addEventListener("change", () => this._showMembers());
     form.addEventListener("change", (ev) => {
       const between = /^(join|gjoin(\d+))$/.exec(ev.target.name || "");
       if (between) {
@@ -2335,7 +2469,7 @@ class OffDutyPanel extends HTMLElement {
     const rule = { rule: kind };
     if (kind === "plug_off" || kind === "plug_power") {
       rule.entity = value(`${kind}_entity`);
-      if (!rule.entity) throw mistake(kind === "plug_off" ? t("Choose the plug that powers this device.") : t("Choose the sensor that measures its power."), field(`${kind}_entity`));
+      if (!rule.entity) throw mistake(kind === "plug_off" ? (this._group ? t("Choose the plug that powers these devices.") : t("Choose the plug that powers this device.")) : t("Choose the sensor that measures its power."), field(`${kind}_entity`));
     }
     if (kind === "entity") {
       rule.entity = value("entity_entity");
@@ -2467,6 +2601,38 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "edit":
         await this._edit(id);
+        return;
+      case "own-rule":
+        await this._edit(id, true);
+        return;
+      case "group-new":
+        await this._editGroup("");
+        return;
+      case "group-edit":
+        await this._editGroup(id);
+        return;
+      case "group-ask-remove":
+        this._confirmGroupRemove(id);
+        return;
+      case "group-remove":
+        await this._run(el, () => send("group/remove", { [id.split(":")[0]]: id.slice(id.indexOf(":") + 1) }));
+        return;
+      case "group-save":
+        await this._run(el, async () => {
+          const select = this._dialog.querySelector("[name=group_target]");
+          const key = select ? select.value : id;
+          if (!key) throw mistake(t("Choose a label or a room."), select);
+          const { rule } = this._readRule();
+          try {
+            await send("group/set", { [key.split(":")[0]]: key.slice(key.indexOf(":") + 1), rule });
+          } catch (err) {
+            // One of its devices refused the rule: say which. A refused template comes with what it is about.
+            const { name, entity, error } = err?.translation_placeholders || {};
+            if (!name && !entity && !error) throw err;
+            const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+            throw new Error(name ? `${name}: ${text}` : text);
+          }
+        });
         return;
       case "wake":
         this._confirmWake(device);
