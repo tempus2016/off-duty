@@ -143,9 +143,8 @@ class Summary:
 
     def restore(self, saved: Any) -> None:
         """Take what a store has. One from before the summary has nothing."""
-        # A store from before the hours were counted, or from before this was kept: they are counted from now.
-        began = saved.get("began") if isinstance(saved, dict) else None
-        self.began = (dt_util.parse_datetime(began) if isinstance(began, str) else None) or dt_util.utcnow()
+        # A store from before the hours were counted: they are counted from now.
+        self.began = dt_util.utcnow()
         if not isinstance(saved, dict):
             return
         mark = saved.get("mark")
@@ -160,6 +159,12 @@ class Summary:
                 self.counts[int(hour)] = [int(pair[0]), int(pair[1])]
             except (TypeError, ValueError, IndexError, KeyError):
                 continue
+        # A store that counted but did not keep since when: since the oldest hour it has, or from now.
+        began = saved.get("began")
+        if isinstance(began, str) and (at := dt_util.parse_datetime(began)):
+            self.began = at
+        elif self.counts:
+            self.began = dt_util.utc_from_timestamp(min(self.counts) * 3600)
         # A store from before the hours were kept after a summary has none, and nothing from before its summary.
         try:
             hour, pair = saved["told"]

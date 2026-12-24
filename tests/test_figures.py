@@ -218,17 +218,26 @@ async def test_a_store_from_before_the_figures_loads(
     await hass.async_block_till_done()
     stored = hass_storage["off_duty"]["data"]
     assert stored["figures"] == {"day": "2026-12-23", "tries": 0}
-    # As the version before wrote it: no figures, and a summary that does not say since when it counts.
+    # As a version that counted for the summary wrote it: no figures, and not since when it counts. That is
+    # since the oldest hour it has something of, at the latest.
     del stored["figures"], stored["summary"]["told"], stored["summary"]["began"]
+    kept = {key: value for key, value in stored.items() if key != "summary"}
     freezer.tick(timedelta(days=1))
     await hass.config_entries.async_setup(od.entry_id)
     await hass.async_block_till_done()
-    assert _figures(od) == {"tries": 0, "unloaded": 1, "set_up": 1, "since": "2026-12-24T12:00:00.500000+00:00"}
+    assert _figures(od) == {"tries": 0, "unloaded": 1, "set_up": 1, "since": "2026-12-23T12:00:00+00:00"}
     freezer.tick(timedelta(days=5))
-    assert _figures(od) == {"tries": 0, "unloaded": 1, "set_up": 1, "since": "2026-12-24T12:00:00.500000+00:00"}
+    assert _figures(od) == {"tries": 0, "unloaded": 1, "set_up": 1, "since": "2026-12-23T12:00:00+00:00"}
     # After 7 days the count is whole, and what is older than that has left it.
-    freezer.tick(timedelta(days=2))
+    freezer.tick(timedelta(days=1, hours=1))
     assert _figures(od) == {"tries": 0, "unloaded": 0, "set_up": 0, "since": None}
+    # As the last release wrote it: nothing of the summary. Counted from the moment it is read.
+    await hass.config_entries.async_unload(od.entry_id)
+    await hass.async_block_till_done()
+    hass_storage["off_duty"]["data"] = kept
+    await hass.config_entries.async_setup(od.entry_id)
+    await hass.async_block_till_done()
+    assert _figures(od) == {"tries": 0, "unloaded": 0, "set_up": 0, "since": "2026-12-30T13:00:00.500000+00:00"}
 
 
 async def test_the_7_days_go_on_through_a_weekly_summary(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
