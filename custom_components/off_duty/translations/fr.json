@@ -56,6 +56,7 @@
           "below": "Ou tant que le soleil est sous",
           "whole_integration": "Inclure tous les appareils de cette intégration",
           "mark_only": "Seulement le marquer",
+          "automations": "Pendant qu'il est au repos, désactiver aussi",
           "template": "Modèle"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "La hauteur du soleil en degrés, par exemple -6 pour la fin du crépuscule. Laissez vide pour utiliser le coucher et le lever du soleil. Avec une hauteur, laissez les deux nombres de minutes à 0.",
           "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration.",
           "mark_only": "L’intégration reste chargée. Off Duty dit seulement qu’il est éteint volontairement, pour Shepherd et vos automatisations. Il n’y a pas de délai de démarrage et rien n’est réessayé.",
+          "automations": "Automatisations désactivées tant que l'appareil est au repos. Seules celles qu'Off Duty a désactivées sont réactivées au retour de l'appareil.",
           "template": "Pour la règle par modèle. L’appareil est au repos tant que le modèle donne vrai. Il ne doit lire aucune entité de l’intégration qu’Off Duty déchargerait, ni toutes les entités de Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Votre modèle lit toutes les entités de type {entity}, et l’intégration qu’Off Duty déchargerait en possède une. Nommez plutôt les entités dont il a besoin.",
       "template_all_states": "Votre modèle lit toutes les entités de Home Assistant : il serait recalculé à chaque changement dans la maison. Nommez plutôt les entités dont il a besoin.",
       "template_nothing": "Votre modèle ne lit aucune entité ni l’heure : sa réponse ne changerait donc jamais.",
-      "template_slow": "Le calcul de votre modèle prend trop de temps."
+      "template_slow": "Le calcul de votre modèle prend trop de temps.",
+      "automation_gone": "L'une de ces automatisations n'est pas dans Home Assistant, Off Duty ne peut donc pas la désactiver.",
+      "automation_disabled": "L'une de ces automatisations est désactivée dans Home Assistant, il n'y a donc rien à désactiver.",
+      "automations_too_many": "Choisissez 20 automatisations au maximum."
     }
   },
   "selector": {

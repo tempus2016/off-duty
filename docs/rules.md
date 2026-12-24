@@ -400,6 +400,31 @@ Some devices should stay in Home Assistant while they are off: a sensor whose la
 
 Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only) by themselves, so the setting is not shown for their devices.
 
+## Switch automations off too
+
+Some automations make no sense while a device is off: one that tells you a print is done, or one that complains every night that the printer does not answer. Under *More options* in the editor, **While it is off duty, also switch off** lists your automations. Tick the ones to switch off while the device is off duty. Off Duty switches them on again when the device is back.
+
+The list first shows the automations that use the device or one of its entities. **Show all automations** shows the others, with a search field. A rule can have 20 at most.
+
+This is the one place where Off Duty changes something you set up outside it, so it is careful:
+
+- **Only the ones Off Duty switched off are switched on again.** An automation that was off already when the device went off duty is not touched, then or later.
+- **Off Duty remembers which ones it switched off**, through a reload and a restart of Home Assistant. An automation that is off stays off through a restart, so this must not be forgotten either.
+- **A run that is going on may finish.** Off Duty calls `automation.turn_off` with `stop_actions: false`.
+- **What you switch on by hand stays on.** If you switch one of them on while the device is off duty, it is yours again: Off Duty does not switch it off a second time in that period, and does not switch it on later if you switch it off again. The next time the device goes off duty counts anew.
+- **They come back when the device can be used again**, not at the moment its rule ends: after the boot delay, when its integration runs. The automations most likely use the device's entities, which are not there before. If the integration does not start, they stay off until it does, also after the last [try](how-it-works.md#if-the-integration-does-not-start). **Wake** switches them on at once. For a device that is [only marked](#only-mark-it), or [marked only](how-it-works.md#marked-only) because of its integration, they come back the moment it is on duty.
+- **An automation in the rules of two devices** stays off until both devices are back.
+- **Nothing is switched off** by a rule that is [on trial](#try-a-rule-first), while a rule still [waits](#wait-before-unloading), or while Off Duty is [paused](pause.md). A pause also switches on again what was off. *Set off* and [holiday mode](holiday-mode.md) switch them off like the rule does.
+- **When you change things**: taking an automation out of the rule, stopping to watch the device, or changing it to *must stay on* switches on again what Off Duty had switched off for it. Adding one while the device is off duty switches it off at once. Disabling or removing Off Duty switches them all on again. Stopping Home Assistant does not.
+- **An automation you deleted**, or gave another entity id, is forgotten quietly. The editor shows it as *Not in Home Assistant any more* until you take the tick away.
+- **If switching on again fails**, the [log](the-panel.md#log) says *Automation not switched*, and Off Duty tries again every 15 seconds until it works.
+
+While they are off, the device's row on the Overview ends with *2 automations switched off*, the log has *Automations switched off* and later *Automations switched on again* with their names, and the attribute `automations_off` of `binary_sensor.off_duty_<device>` lists them.
+
+For example, a 3D printer on a smart plug with the rule *Its plug is off* and the automation *Printer: tell me when a print is done* ticked. You switch the plug off in the evening: the printer goes off duty, its integration is unloaded and the automation is switched off. *Workshop: lights on at motion* was ticked too, but you had switched it off yourself last week: Off Duty leaves it alone. Next morning the plug goes on, the integration is set up after the boot delay, and the first automation is switched on again. The second one stays off, as you left it.
+
+Saving is refused for an automation that is not in Home Assistant, or that is disabled there. Automations are not for a device that must stay on, and they are [not copied](#one-rule-for-several-devices) to other devices. In a [rule for a label or a room](#a-rule-for-a-label-or-a-room) each device of it holds them off, so they come back when the last one is back. Under *Settings > Devices & services > Off Duty > Configure*, the field **While it is off duty, also switch off** does the same.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -424,6 +449,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have the tick: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
 - With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
@@ -457,7 +483,7 @@ Every condition, and [more than one](#more-than-one-condition). Not these, which
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that box ticked.
 
-The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first) and [Only mark it](#only-mark-it). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
+The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
 The rule must work for every device it is for. If it reads an entity of one device's own integration, saving is refused and the message names that device. A device that joins later is not asked first: if the rule cannot work for it, the device stays on duty, and the Overview says that the rule of its label or room does not work for it. The same goes for a rule that [follows another device](#when-another-device-is-off-duty), when that device gets the label itself.
 

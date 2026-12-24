@@ -56,6 +56,7 @@
           "below": "Of zolang de zon lager staat dan",
           "whole_integration": "Alle apparaten van deze integratie meenemen",
           "mark_only": "Alleen markeren",
+          "automations": "Terwijl het in rust is, ook uitschakelen",
           "template": "Sjabloon"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "De hoogte van de zon in graden, bijvoorbeeld -6 voor het einde van de schemering. Laat leeg om zonsondergang en zonsopkomst te gebruiken. Laat met een hoogte beide aantallen minuten op 0.",
           "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen.",
           "mark_only": "De integratie blijft geladen. Off Duty zegt alleen dat het bewust uit is, voor Shepherd en je automatiseringen. Er is geen opstartvertraging en er wordt niets opnieuw geprobeerd.",
+          "automations": "Automatiseringen die worden uitgeschakeld terwijl het apparaat in rust is. Alleen wat Off Duty heeft uitgeschakeld, wordt weer ingeschakeld als het apparaat terug is.",
           "template": "Voor de sjabloonregel. Het apparaat is in rust zolang het sjabloon waar geeft. Het mag geen entiteit lezen van de integratie die Off Duty zou ontladen, en ook niet elke entiteit in Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Je sjabloon leest elke entiteit van het soort {entity}, en de integratie die Off Duty zou ontladen heeft er een van. Noem in plaats daarvan de entiteiten die het nodig heeft.",
       "template_all_states": "Je sjabloon leest elke entiteit in Home Assistant en zou dus bij elke verandering in huis opnieuw worden berekend. Noem in plaats daarvan de entiteiten die het nodig heeft.",
       "template_nothing": "Je sjabloon leest geen entiteit en geen klok, dus het antwoord zou nooit veranderen.",
-      "template_slow": "Het berekenen van je sjabloon duurt te lang."
+      "template_slow": "Het berekenen van je sjabloon duurt te lang.",
+      "automation_gone": "Een van deze automatiseringen staat niet in Home Assistant, dus Off Duty kan die niet uitschakelen.",
+      "automation_disabled": "Een van deze automatiseringen is uitgeschakeld in Home Assistant, dus er valt niets uit te schakelen.",
+      "automations_too_many": "Kies hooguit 20 automatiseringen."
     }
   },
   "selector": {

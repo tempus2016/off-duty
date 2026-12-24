@@ -183,6 +183,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
         if target is not None and target.disabled_by is None and target.state is ConfigEntryState.NOT_LOADED:
             await hass.config_entries.async_setup(entry_id)
     unloaded_entries(hass).clear()
+    # After the integrations: the automations Off Duty switched off most likely use their entities.
+    await manager.async_restore_automations()
     await manager.async_remove_store()
 
 

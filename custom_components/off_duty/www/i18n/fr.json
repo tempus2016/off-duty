@@ -734,5 +734,27 @@
   "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "L’intégration reste chargée. Off Duty dit seulement qu’il est éteint volontairement, pour Shepherd et vos automatisations.",
   "Marked only, integration stays loaded": "Marqué seulement, l’intégration reste chargée",
   "Kept loaded for another device: marked only": "Reste chargé pour un autre appareil : marqué seulement",
-  "{rule}, marked only": "{rule}, marqué seulement"
+  "{rule}, marked only": "{rule}, marqué seulement",
+  "Automations switched off": "Automatisations désactivées",
+  "Automations switched on again": "Automatisations réactivées",
+  "Automation not switched": "Automatisation non commutée",
+  "{count} switched off: {automations}": "{count} désactivées : {automations}",
+  "{count} switched on again: {automations}": "{count} réactivées : {automations}",
+  "Could not switch off {entity}": "Impossible de désactiver {entity}",
+  "Could not switch on {entity} again": "Impossible de réactiver {entity}",
+  "{entity} is not in Home Assistant, so Off Duty cannot switch it off.": "{entity} n’est pas dans Home Assistant, Off Duty ne peut donc pas la désactiver.",
+  "{entity} is disabled in Home Assistant, so there is nothing to switch off.": "{entity} est désactivée dans Home Assistant, il n’y a donc rien à désactiver.",
+  "{n} automations switched off": {
+    "one": "{n} automatisation désactivée",
+    "other": "{n} automatisations désactivées"
+  },
+  "Not in Home Assistant any more": "N’est plus dans Home Assistant",
+  "{entity} · switched off by Off Duty": "{entity} · désactivée par Off Duty",
+  "No automation matches.": "Aucune automatisation ne correspond.",
+  "Show all automations": "Afficher toutes les automatisations",
+  "While it is off duty, also switch off": "Pendant qu’il est au repos, désactiver aussi",
+  "Search automations…": "Rechercher des automatisations…",
+  "Search automations": "Rechercher des automatisations",
+  "Only the ones Off Duty switched off are switched on again.": "Seules celles qu’Off Duty a désactivées sont réactivées.",
+  "Choose {n} automations at most.": "Choisissez {n} automatisations au maximum."
 }

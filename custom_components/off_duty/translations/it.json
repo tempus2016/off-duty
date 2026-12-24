@@ -56,6 +56,7 @@
           "below": "Oppure mentre il sole è sotto",
           "whole_integration": "Includi tutti i dispositivi di questa integrazione",
           "mark_only": "Solo contrassegnarlo",
+          "automations": "Mentre è a riposo, spegni anche",
           "template": "Modello"
         },
         "data_description": {
@@ -80,6 +81,7 @@
           "below": "L'altezza del sole in gradi, per esempio -6 per la fine del crepuscolo. Lascia vuoto per usare tramonto e alba. Con un'altezza, lascia a 0 entrambi i numeri di minuti.",
           "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione.",
           "mark_only": "L’integrazione resta caricata. Off Duty dice solo che è spento di proposito, per Shepherd e le tue automazioni. Non c’è ritardo di avvio e nulla viene riprovato.",
+          "automations": "Automazioni che vengono spente mentre il dispositivo è a riposo. Solo quelle spente da Off Duty vengono riaccese quando il dispositivo torna.",
           "template": "Per la regola con modello. Il dispositivo è a riposo mentre il modello dà vero. Non deve leggere un’entità dell’integrazione che Off Duty scaricherebbe, né ogni entità di Home Assistant."
         }
       },
@@ -139,7 +141,10 @@
       "template_own_domain": "Il tuo modello legge ogni entità di tipo {entity}, e l’integrazione che Off Duty scaricherebbe ne ha una. Indica invece le entità che gli servono.",
       "template_all_states": "Il tuo modello legge ogni entità di Home Assistant, quindi verrebbe ricalcolato a ogni cambiamento in casa. Indica invece le entità che gli servono.",
       "template_nothing": "Il tuo modello non legge nessuna entità e nessun orologio, quindi la sua risposta non cambierebbe mai.",
-      "template_slow": "Il calcolo del tuo modello richiede troppo tempo."
+      "template_slow": "Il calcolo del tuo modello richiede troppo tempo.",
+      "automation_gone": "Una di queste automazioni non è in Home Assistant, quindi Off Duty non può spegnerla.",
+      "automation_disabled": "Una di queste automazioni è disabilitata in Home Assistant, quindi non c'è nulla da spegnere.",
+      "automations_too_many": "Scegli al massimo 20 automazioni."
     }
   },
   "selector": {

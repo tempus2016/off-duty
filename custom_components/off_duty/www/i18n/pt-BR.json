@@ -734,5 +734,27 @@
   "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Mantém a integração carregada. O Off Duty só diz que está desligado de propósito, para o Shepherd e suas automações.",
   "Marked only, integration stays loaded": "Apenas marcado, a integração continua carregada",
   "Kept loaded for another device: marked only": "Continua carregado por outro dispositivo: apenas marcado",
-  "{rule}, marked only": "{rule}, apenas marcado"
+  "{rule}, marked only": "{rule}, apenas marcado",
+  "Automations switched off": "Automações desligadas",
+  "Automations switched on again": "Automações ligadas de novo",
+  "Automation not switched": "Automação não alterada",
+  "{count} switched off: {automations}": "{count} desligadas: {automations}",
+  "{count} switched on again: {automations}": "{count} ligadas de novo: {automations}",
+  "Could not switch off {entity}": "Não foi possível desligar {entity}",
+  "Could not switch on {entity} again": "Não foi possível ligar {entity} de novo",
+  "{entity} is not in Home Assistant, so Off Duty cannot switch it off.": "{entity} não está no Home Assistant, então o Off Duty não pode desligá-la.",
+  "{entity} is disabled in Home Assistant, so there is nothing to switch off.": "{entity} está desabilitada no Home Assistant, então não há nada para desligar.",
+  "{n} automations switched off": {
+    "one": "{n} automação desligada",
+    "other": "{n} automações desligadas"
+  },
+  "Not in Home Assistant any more": "Não está mais no Home Assistant",
+  "{entity} · switched off by Off Duty": "{entity} · desligada pelo Off Duty",
+  "No automation matches.": "Nenhuma automação corresponde.",
+  "Show all automations": "Mostrar todas as automações",
+  "While it is off duty, also switch off": "Enquanto estiver em repouso, desligar também",
+  "Search automations…": "Buscar automações…",
+  "Search automations": "Buscar automações",
+  "Only the ones Off Duty switched off are switched on again.": "Só as que o Off Duty desligou são ligadas de novo.",
+  "Choose {n} automations at most.": "Escolha no máximo {n} automações."
 }

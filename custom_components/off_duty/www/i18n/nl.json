@@ -734,5 +734,27 @@
   "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "De integratie blijft geladen. Off Duty zegt alleen dat het bewust uit is, voor Shepherd en je automatiseringen.",
   "Marked only, integration stays loaded": "Alleen gemarkeerd, integratie blijft geladen",
   "Kept loaded for another device: marked only": "Blijft geladen voor een ander apparaat: alleen gemarkeerd",
-  "{rule}, marked only": "{rule}, alleen gemarkeerd"
+  "{rule}, marked only": "{rule}, alleen gemarkeerd",
+  "Automations switched off": "Automatiseringen uitgeschakeld",
+  "Automations switched on again": "Automatiseringen weer ingeschakeld",
+  "Automation not switched": "Automatisering niet geschakeld",
+  "{count} switched off: {automations}": "{count} uitgeschakeld: {automations}",
+  "{count} switched on again: {automations}": "{count} weer ingeschakeld: {automations}",
+  "Could not switch off {entity}": "Kon {entity} niet uitschakelen",
+  "Could not switch on {entity} again": "Kon {entity} niet weer inschakelen",
+  "{entity} is not in Home Assistant, so Off Duty cannot switch it off.": "{entity} staat niet in Home Assistant, dus Off Duty kan die niet uitschakelen.",
+  "{entity} is disabled in Home Assistant, so there is nothing to switch off.": "{entity} is uitgeschakeld in Home Assistant, dus er valt niets uit te schakelen.",
+  "{n} automations switched off": {
+    "one": "{n} automatisering uitgeschakeld",
+    "other": "{n} automatiseringen uitgeschakeld"
+  },
+  "Not in Home Assistant any more": "Staat niet meer in Home Assistant",
+  "{entity} · switched off by Off Duty": "{entity} · uitgeschakeld door Off Duty",
+  "No automation matches.": "Geen automatisering komt overeen.",
+  "Show all automations": "Alle automatiseringen tonen",
+  "While it is off duty, also switch off": "Terwijl het in rust is, ook uitschakelen",
+  "Search automations…": "Automatiseringen zoeken…",
+  "Search automations": "Automatiseringen zoeken",
+  "Only the ones Off Duty switched off are switched on again.": "Alleen wat Off Duty heeft uitgeschakeld, wordt weer ingeschakeld.",
+  "Choose {n} automations at most.": "Kies hooguit {n} automatiseringen."
 }

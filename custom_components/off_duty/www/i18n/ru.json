@@ -799,5 +799,29 @@
   "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Интеграция остаётся загруженной. Off Duty только сообщает, что устройство выключено намеренно, для Shepherd и ваших автоматизаций.",
   "Marked only, integration stays loaded": "Только отмечено, интеграция остаётся загруженной",
   "Kept loaded for another device: marked only": "Остаётся загруженным ради другого устройства: только отмечено",
-  "{rule}, marked only": "{rule}, только отмечено"
+  "{rule}, marked only": "{rule}, только отмечено",
+  "Automations switched off": "Автоматизации выключены",
+  "Automations switched on again": "Автоматизации снова включены",
+  "Automation not switched": "Автоматизация не переключена",
+  "{count} switched off: {automations}": "Выключено {count}: {automations}",
+  "{count} switched on again: {automations}": "Снова включено {count}: {automations}",
+  "Could not switch off {entity}": "Не удалось выключить {entity}",
+  "Could not switch on {entity} again": "Не удалось снова включить {entity}",
+  "{entity} is not in Home Assistant, so Off Duty cannot switch it off.": "{entity} нет в Home Assistant, поэтому Off Duty не может её выключить.",
+  "{entity} is disabled in Home Assistant, so there is nothing to switch off.": "{entity} отключена в Home Assistant, поэтому выключать нечего.",
+  "{n} automations switched off": {
+    "one": "{n} автоматизация выключена",
+    "few": "{n} автоматизации выключены",
+    "many": "{n} автоматизаций выключено",
+    "other": "{n} автоматизаций выключено"
+  },
+  "Not in Home Assistant any more": "Больше нет в Home Assistant",
+  "{entity} · switched off by Off Duty": "{entity} · выключена Off Duty",
+  "No automation matches.": "Нет подходящих автоматизаций.",
+  "Show all automations": "Показать все автоматизации",
+  "While it is off duty, also switch off": "Пока устройство в покое, также выключать",
+  "Search automations…": "Поиск автоматизаций…",
+  "Search automations": "Поиск автоматизаций",
+  "Only the ones Off Duty switched off are switched on again.": "Снова включаются только те, что выключил Off Duty.",
+  "Choose {n} automations at most.": "Выберите не более {n} автоматизаций."
 }
