@@ -715,8 +715,8 @@ dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .filecode { max-height: 40dvh; margin: 12px 0 8px; padding: 8px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .holiday input[disabled] { opacity: .5; }
-.holiday small + small { margin-top: 4px; }
 .holiday label.long { align-items: start; } .holiday label.long input { margin-top: 2px; }
+.holiday label.long small { display: block; } .holiday label.long small + small { margin-top: 4px; }
 .body .entity { margin-top: 12px; } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
 .acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 .acts .gap { flex: 1; }
