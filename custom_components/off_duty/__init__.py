@@ -39,6 +39,7 @@ from .const import (
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_panel, async_remove_panel, async_serve_panel
+from .renames import Renames
 from .websocket import async_register_commands
 
 type OffDutyConfigEntry = ConfigEntry[OffDutyManager]
@@ -68,6 +69,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions and commands once; they look up the loaded entry when called."""
     async_register_commands(hass)
     await async_serve_panel(hass)
+    # Once, and not by the manager: that one is gone during every reload of Off Duty.
+    Renames(hass).async_start()
 
     def manager() -> OffDutyManager:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)

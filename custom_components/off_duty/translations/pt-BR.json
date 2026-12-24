@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Tudo sumiu de uma vez",
       "description": "Todos os dispositivos que devem ficar ligados sumiram ao mesmo tempo ({watched}): {names}. Verifique a rede ou a energia. Este único alerta vale para todos. Ele some sozinho quando um deles voltar. Um dispositivo que ainda estiver ausente {minutes} minutos depois recebe um alerta próprio."
+    },
+    "rule_entity_gone": {
+      "title": "A regra de {name} não pode funcionar",
+      "description": "A regra de {name} no Off Duty usa {entity}, que não existe mais, então essa parte da regra nunca pode funcionar. Abra o Off Duty, toque em “Corrigir regra” e escolha outra entidade. Este aviso some sozinho quando a regra voltar a funcionar."
+    },
+    "rule_entity_disabled": {
+      "title": "A regra de {name} não pode funcionar",
+      "description": "A regra de {name} no Off Duty usa {entity}, que está desativada no Home Assistant, então essa parte da regra nunca pode funcionar. Ative a entidade, ou abra o Off Duty, toque em “Corrigir regra” e escolha outra. Este aviso some sozinho quando a regra voltar a funcionar."
+    },
+    "rule_entity_unavailable": {
+      "title": "A regra de {name} talvez não funcione",
+      "description": "A regra de {name} no Off Duty usa {entity}, que está indisponível desde {since}. Até ela responder de novo, a regra mantém a última resposta. Verifique a entidade, ou abra o Off Duty, toque em “Corrigir regra” e escolha outra. Este aviso some sozinho quando a entidade responder de novo."
+    },
+    "rule_broken": {
+      "title": "A regra de {name} não pode funcionar",
+      "description": "A regra de {name} no Off Duty não pode funcionar como está. Abra o Off Duty: em “Requer atenção” está o motivo, e “Corrigir regra” abre a regra. Este aviso some sozinho quando a regra voltar a funcionar."
     }
   },
   "exceptions": {

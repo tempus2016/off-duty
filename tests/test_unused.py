@@ -334,9 +334,12 @@ async def test_no_why_for_a_plug_that_is_not_on(hass: HomeAssistant, freezer: Fr
     # Unavailable keeps the last answer of the rule, and says nothing about the plug.
     await _plug(hass, od, "unavailable")
     assert _shown(od, state.device_id)["plug"] is None
+    # A plug that is gone is a rule that cannot work: that is pointed out, and not this as well.
     hass.states.async_remove("switch.plug")
     await evaluate(hass, od)
-    assert _shown(od, state.device_id)["plug"] is None
+    freezer.tick(timedelta(minutes=5))
+    await evaluate(hass, od)
+    assert _shown(od, state.device_id) is None
 
 
 # ---------------------------------------------------------------------- keep it

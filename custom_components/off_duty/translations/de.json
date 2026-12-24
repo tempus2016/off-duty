@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Alles ist auf einmal verschwunden",
       "description": "Alle Geräte, die an bleiben müssen, sind gleichzeitig verschwunden ({watched}): {names}. Prüfe das Netzwerk oder den Strom. Dieser eine Alarm steht für alle. Er verschwindet von selbst, wenn eines zurück ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
+    },
+    "rule_entity_gone": {
+      "title": "Die Regel von {name} kann nicht funktionieren",
+      "description": "Die Regel von {name} in Off Duty verwendet {entity}. Diese Entität gibt es nicht mehr, daher kann dieser Teil der Regel nie funktionieren. Öffne Off Duty, drücke „Regel korrigieren“ und wähle eine andere Entität. Diese Meldung verschwindet von selbst, wenn die Regel wieder funktioniert."
+    },
+    "rule_entity_disabled": {
+      "title": "Die Regel von {name} kann nicht funktionieren",
+      "description": "Die Regel von {name} in Off Duty verwendet {entity}. Diese Entität ist in Home Assistant deaktiviert, daher kann dieser Teil der Regel nie funktionieren. Aktiviere die Entität, oder öffne Off Duty, drücke „Regel korrigieren“ und wähle eine andere. Diese Meldung verschwindet von selbst, wenn die Regel wieder funktioniert."
+    },
+    "rule_entity_unavailable": {
+      "title": "Die Regel von {name} funktioniert vielleicht nicht",
+      "description": "Die Regel von {name} in Off Duty verwendet {entity}. Diese Entität ist seit {since} nicht verfügbar. Bis sie sich wieder meldet, behält die Regel ihre letzte Antwort. Prüfe die Entität, oder öffne Off Duty, drücke „Regel korrigieren“ und wähle eine andere. Diese Meldung verschwindet von selbst, wenn sich die Entität wieder meldet."
+    },
+    "rule_broken": {
+      "title": "Die Regel von {name} kann nicht funktionieren",
+      "description": "Die Regel von {name} in Off Duty kann so nicht funktionieren. Öffne Off Duty: Unter „Braucht Aufmerksamkeit“ steht der Grund, und „Regel korrigieren“ öffnet die Regel. Diese Meldung verschwindet von selbst, wenn die Regel wieder funktioniert."
     }
   },
   "exceptions": {

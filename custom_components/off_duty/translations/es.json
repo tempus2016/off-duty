@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Todo desapareció a la vez",
       "description": "Todos los dispositivos que deben seguir encendidos desaparecieron a la vez ({watched}): {names}. Revisa la red o la corriente. Esta única alerta vale por todos. Se borra sola cuando uno de ellos vuelve. Un dispositivo que siga faltando {minutes} minutos después recibe su propia alerta."
+    },
+    "rule_entity_gone": {
+      "title": "La regla de {name} no puede funcionar",
+      "description": "La regla de {name} en Off Duty usa {entity}, que ya no existe, así que esa parte de la regla nunca puede funcionar. Abre Off Duty, pulsa «Corregir regla» y elige otra entidad. Este aviso desaparece solo cuando la regla vuelve a funcionar."
+    },
+    "rule_entity_disabled": {
+      "title": "La regla de {name} no puede funcionar",
+      "description": "La regla de {name} en Off Duty usa {entity}, que está deshabilitada en Home Assistant, así que esa parte de la regla nunca puede funcionar. Habilita la entidad, o abre Off Duty, pulsa «Corregir regla» y elige otra. Este aviso desaparece solo cuando la regla vuelve a funcionar."
+    },
+    "rule_entity_unavailable": {
+      "title": "Puede que la regla de {name} no funcione",
+      "description": "La regla de {name} en Off Duty usa {entity}, que no está disponible desde {since}. Hasta que vuelva a informar, la regla mantiene su última respuesta. Comprueba la entidad, o abre Off Duty, pulsa «Corregir regla» y elige otra. Este aviso desaparece solo cuando la entidad vuelve a informar."
+    },
+    "rule_broken": {
+      "title": "La regla de {name} no puede funcionar",
+      "description": "La regla de {name} en Off Duty no puede funcionar tal como está. Abre Off Duty: en «Requiere atención» dice por qué, y «Corregir regla» abre la regla. Este aviso desaparece solo cuando la regla vuelve a funcionar."
     }
   },
   "exceptions": {

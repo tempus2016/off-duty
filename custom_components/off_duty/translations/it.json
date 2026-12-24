@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "È sparito tutto insieme",
       "description": "Tutti i dispositivi che devono restare accesi sono spariti nello stesso momento ({watched}): {names}. Controlla la rete o la corrente. Questo unico avviso vale per tutti. Sparisce da solo quando uno di loro torna. Un dispositivo che manca ancora {minutes} minuti dopo riceve un avviso tutto suo."
+    },
+    "rule_entity_gone": {
+      "title": "La regola di {name} non può funzionare",
+      "description": "La regola di {name} in Off Duty usa {entity}, che non esiste più: quella parte della regola non può mai funzionare. Apri Off Duty, premi «Correggi regola» e scegli un'altra entità. La segnalazione scompare da sola quando la regola funziona di nuovo."
+    },
+    "rule_entity_disabled": {
+      "title": "La regola di {name} non può funzionare",
+      "description": "La regola di {name} in Off Duty usa {entity}, che è disabilitata in Home Assistant: quella parte della regola non può mai funzionare. Abilita l'entità, oppure apri Off Duty, premi «Correggi regola» e scegline un'altra. La segnalazione scompare da sola quando la regola funziona di nuovo."
+    },
+    "rule_entity_unavailable": {
+      "title": "La regola di {name} potrebbe non funzionare",
+      "description": "La regola di {name} in Off Duty usa {entity}, che non è disponibile dal {since}. Finché non risponde di nuovo, la regola mantiene l'ultima risposta. Controlla l'entità, oppure apri Off Duty, premi «Correggi regola» e scegline un'altra. La segnalazione scompare da sola quando l'entità risponde di nuovo."
+    },
+    "rule_broken": {
+      "title": "La regola di {name} non può funzionare",
+      "description": "La regola di {name} in Off Duty non può funzionare così com'è. Apri Off Duty: in «Da controllare» c'è il motivo, e «Correggi regola» apre la regola. La segnalazione scompare da sola quando la regola funziona di nuovo."
     }
   },
   "exceptions": {

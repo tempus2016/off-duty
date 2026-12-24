@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.translation import async_get_translations
+from homeassistant.util import dt as dt_util
 
 from .causes import EVERYTHING, Group
 from .const import (
@@ -22,6 +23,7 @@ from .const import (
     DOMAIN,
     PANEL_URL_PATH,
 )
+from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Problem
 
 if TYPE_CHECKING:
     from .manager import DeviceState, OffDutyManager
@@ -47,6 +49,8 @@ ATTENTION = (BATTERY_LOW, QUIET)
 CAUSE_NAMES = 3
 # Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
 WORKED_ON = "worked_on"
+# The Repairs issues about a rule that cannot work begin with this. See rule_health.py.
+RULE = "rule_"
 
 
 def targets(hass: HomeAssistant) -> list[dict[str, str]]:
@@ -152,7 +156,9 @@ class Alerts:
             self.cause_issue(group)
             ids.add(f"cause_{group.cause.key}")
         for domain, issue_id in list(ir.async_get(self.hass).issues):
-            if domain == DOMAIN and issue_id not in ids:
+            # Those about a rule that cannot work are looked at on the first pass after the start: until
+            # then it is not known, and one that somebody ignored must stay ignored.
+            if domain == DOMAIN and issue_id not in ids and not issue_id.startswith(RULE):
                 ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
     # ------------------------------------------------------------------ alerts
@@ -197,6 +203,39 @@ class Alerts:
             translation_key=WORKED_ON,
             translation_placeholders={"name": state.name},
         )
+
+    # ------------------------------------------------------------------ a rule that cannot work
+
+    @callback
+    def rule_issues(self, wanted: dict[str, tuple[str, Problem]]) -> None:
+        """Make the Repairs issues about rules be these, by issue id: the name of the device or the label, and why.
+
+        One issue stands for one rule and tells its first problem. No notification: see the manager.
+        """
+        for issue_id, (name, problem) in wanted.items():
+            state = self.hass.states.get(problem.entity) if problem.entity else None
+            about = {"name": name}
+            key = "rule_broken"
+            if problem.key in (ENTITY_GONE, ENTITY_DISABLED, ENTITY_UNAVAILABLE) and problem.entity:
+                key = f"rule_{problem.key}"
+                # By its name when it still has one: the id says little.
+                about["entity"] = f"{state.name} ({problem.entity})" if state else problem.entity
+            if key == f"rule_{ENTITY_UNAVAILABLE}":
+                since = dt_util.as_local(problem.since) if problem.since else None
+                about["since"] = since.strftime("%Y-%m-%d %H:%M") if since else "?"
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                is_persistent=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=key,
+                translation_placeholders=about,
+            )
+        for domain, issue_id in list(ir.async_get(self.hass).issues):
+            if domain == DOMAIN and issue_id.startswith(RULE) and issue_id not in wanted:
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
     # ------------------------------------------------------------------ one alert for one cause
 

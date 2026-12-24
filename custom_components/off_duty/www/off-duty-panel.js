@@ -223,6 +223,8 @@ const ACTIONS = {
   rule_added: N("Rule added"),
   rule_changed: N("Rule changed"),
   rule_removed: N("Rule removed"),
+  // An entity a rule uses got another id, and the rule went with it.
+  rule_updated: N("Rule updated"),
   wake_changed: N("Wake changed"),
   wake_ended: N("Wake ended"),
   // Of a rule on trial: nothing was done.
@@ -255,6 +257,8 @@ const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
+  // Before "{entity} is {state}", which would take it for a state.
+  N("{old} is now {new}"),
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
@@ -374,6 +378,8 @@ const VALUES = {
   level: "[\\d.e+-]+",
   below: "[\\d.e+-]+",
   hours: "[\\d.e+-]+",
+  old: "[a-z_]+\\.[a-z0-9_]+",
+  new: "[a-z_]+\\.[a-z0-9_]+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
@@ -479,7 +485,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .cols, .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (min-width: 721px) { .cols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
-.body > .banner { margin-bottom: 8px; }
+.body > .banner { margin-bottom: 8px; } .banner.care { padding-block: 12px; padding-inline-end: 16px; background: color-mix(in srgb, var(--warn) 16%, var(--card-background-color)); }
 .banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
@@ -1032,6 +1038,7 @@ class OffDutyPanel extends HTMLElement {
       if (values === undefined && !pattern.test(text)) continue;
       const shown = { ...values };
       if (shown.entity) shown.entity = this._entityName(shown.entity);
+      if (shown.new) shown.new = this._entityName(shown.new);
       if (shown.automations) shown.automations = shown.automations.split(", ").map((id) => this._entityName(id)).join(", ");
       if (shown.date) shown.date = this._date(shown.date);
       if (/^\d\d:\d\d$/.test(shown.time || "")) shown.time = this._clock(shown.time);
@@ -1237,6 +1244,11 @@ class OffDutyPanel extends HTMLElement {
     // A low battery, or nothing heard for hours, is a warning: the device is there, so the section is orange for it.
     const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since || d.battery_low || d.quiet) : d.not_back);
     const wrong = devices.filter(isWrong);
+    // A rule that cannot work, or reads something that says nothing: a warning of its own, whatever else the
+    // device is doing. Red only when that holds the device off duty.
+    const held = (d) => this._ills(d).some((p) => p.stuck);
+    const sick = devices.filter((d) => this._ills(d).length).sort((a, b) => held(b) - held(a));
+    const attention = [...this._byCause(wrong), ...sick.map((d) => ({ sick: d }))];
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -1267,7 +1279,7 @@ class OffDutyPanel extends HTMLElement {
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
     return `${this._pauseLine()}${this._holidayLine()}
-      ${this._section("wrong", t("Needs attention"), this._byCause(wrong), (item) => (item.cause ? this._causeRow(item) : this._wrongRow(item)), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
   }
 
@@ -1298,15 +1310,19 @@ class OffDutyPanel extends HTMLElement {
     const row = (g) => {
       const key = `${g.kind}:${g.id}`;
       const title = this._groupTitle(g);
-      const text = [this._rule(g.rule), g.name === null ? "" : tn(g.devices.length, "{n} device", "{n} devices"), g.rule.trial_until ? t("on trial") : ""].filter(Boolean).join(" · ");
+      // What its rule reads is gone or says nothing: said here once, not on each of its devices.
+      const sick = g.name !== null && g.health?.length;
+      const text = [sick ? g.health.map((p) => this._ailment(p)).join(" · ") : this._rule(g.rule), g.name === null ? "" : tn(g.devices.length, "{n} device", "{n} devices"), g.rule.trial_until ? t("on trial") : ""].filter(Boolean).join(" · ");
+      const edit = sick ? t("Fix rule") : t("Edit");
       const button = g.name === null
         ? `<button class="btn danger" data-do="group-remove" data-id="${esc(key)}" aria-label="${t("Remove")}: ${esc(title)}">${t("Remove")}</button>`
-        : `<button class="btn" data-do="group-edit" data-id="${esc(key)}" aria-label="${t("Edit")}: ${esc(title)}">${t("Edit")}</button>`;
+        : `<button class="btn" data-do="group-edit" data-id="${esc(key)}" aria-label="${edit}: ${esc(title)}">${edit}</button>`;
       return `<div class="row ${g.name === null ? "bad" : ""}"><${g.name === null ? "div" : `button data-do="group-edit" data-id="${esc(key)}"`} class="open">
         <span class="ico"><ha-icon aria-hidden="true" icon="${g.kind === "label" ? "mdi:label-outline" : "mdi:sofa-outline"}"></ha-icon></span>
         <span><b>${esc(title)}</b><small>${esc(text)}</small></span></${g.name === null ? "div" : "button"}>${button}</div>`;
     };
-    return `<section class="card" id="groups"><div class="head"><h2>${t("Rules for labels and rooms")} <span class="count">${groups.length}</span></h2></div>${groups.map(row).join("")}
+    const mark = groups.some((g) => g.name !== null && g.health?.length) ? MARKS.warn : "";
+    return `<section class="card" id="groups"><div class="head"><h2>${mark}${t("Rules for labels and rooms")} <span class="count">${groups.length}</span></h2></div>${groups.map(row).join("")}
       <div class="foot"><button class="btn soft" data-do="group-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Rule for a label or room")}</button></div></section>`;
   }
 
@@ -1521,11 +1537,9 @@ class OffDutyPanel extends HTMLElement {
     const since = d.since ? t("since {when}", { when: this._when(d.since) }) : "";
     // After the reason and the time, so without its capital.
     const note = d.unloaded ? "" : d.note === MARKED_ONLY ? lower(t("Marked only, integration stays loaded")) : this._reason(d.note);
-    // Off duty on the last answer of a rule that cannot be worked out now.
-    const broken = d.problem && !d.by_hand ? t(BROKEN[d.problem] || d.problem) : "";
     // The automations of its rule that Off Duty switched off, and will switch on again.
     const autos = d.automations_off?.length ? tn(d.automations_off.length, "{n} automation switched off", "{n} automations switched off") : "";
-    return this._row(d, [this._reason(d.reason), since, note, autos, broken, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
+    return this._row(d, [this._reason(d.reason), since, note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
   }
 
   _wakingRow(d) {
@@ -1576,8 +1590,31 @@ class OffDutyPanel extends HTMLElement {
       return this._row(d, this._waiting(this._reason(d.waiting_reason), d.held_since, d.waiting_until), this._button("wait-now", d, t("Now"), t("Off duty now")), "waits");
     }
     if (d.woken && d.woken_until) return this._row(d, this._woken(d.woken_until, this._from(d)), this._button("longer", d, t("Longer"), t("Keep awake longer")), "woken");
-    const text = d.woken ? t("Woken by hand, until its rule next changes") : d.problem ? t(BROKEN[d.problem] || d.problem) : this._rule(d.rule);
-    return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
+    const text = d.woken ? t("Woken by hand, until its rule next changes") : this._rule(d.rule);
+    return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")));
+  }
+
+  /** What is wrong with the rule of a device. Of a rule from a label or a room: only what is about this device, the rest shows on that rule. */
+  _ills(d) {
+    return (d.health || []).filter((p) => !(d.from && p.shared));
+  }
+
+  /** "Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer". By its name while it has one, else by its id. */
+  _ailment(p) {
+    const entity = p.entity ? this._entityName(p.entity) : "";
+    if (p.key === "entity_gone") return t("Its rule uses {entity}, which does not exist any more", { entity });
+    if (p.key === "entity_disabled") return t("Its rule uses {entity}, which is disabled in Home Assistant", { entity });
+    if (p.key !== "entity_unavailable") return t(BROKEN[p.key] || p.key);
+    // To the hour under two days, then in days.
+    const minutes = Math.max(60, Math.round((Date.now() - new Date(p.since)) / 60000));
+    const time = minutes >= 2880 ? tn(Math.round(minutes / 1440), "{n} day", "{n} days") : this._duration(Math.round(minutes / 60) * 60);
+    return [t("Its rule uses {entity}, unavailable for {time}", { entity, time }), lower(t("The rule keeps its last answer"))].join(" · ");
+  }
+
+  /** A device whose rule cannot work: why, and a button that opens the rule. Red when it is off duty by that very part of its rule. */
+  _sickRow(d) {
+    const ills = this._ills(d);
+    return this._row(d, ills.map((p) => this._ailment(p)).join(" · "), this._button("edit", d, t("Fix rule")), ills.some((p) => p.stuck) ? "bad" : "");
   }
 
   /**
@@ -1699,7 +1736,7 @@ class OffDutyPanel extends HTMLElement {
 
   _mustRow(d) {
     const [figure, days] = this._uptime(d);
-    if (!d.maintenance) return this._row(d, d.problem ? t(BROKEN[d.problem] || d.problem) : this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
+    if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
     // "Being worked on · watching starts again at 15:40 · off since 13:38". Without an end it says since when,
     // and turns red once Off Duty has reminded of it.
     const { since, until, reminded } = d.maintenance;
@@ -3023,6 +3060,11 @@ class OffDutyPanel extends HTMLElement {
       ? `<div class="banner" data-main><span><b>${esc(this._unusedSaid(known.unused))}</b>${tn(known.unused.need, "", "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.")}</span>
           <span class="end"><button class="btn soft" type="button" data-do="keep" data-id="${esc(id)}">${t("Keep it")}</button></span></div>`
       : "";
+    // Its rule cannot work: why, at the top, for whoever came here to fix it.
+    const ills = group ? group.health || [] : known && !own ? this._ills(known) : [];
+    const sick = ills.length
+      ? `<div class="banner care" data-main role="alert"><span><b>${esc(ills.map((p) => this._ailment(p)).join(" · "))}</b>${t("Change the rule below and save it. This warning goes away when the rule works again.")}</span></div>`
+      : "";
     const about = group
       ? t("One boot delay for all its devices. An integration is unloaded only while all its devices are off duty, and hubs never are.")
       : info.never_unloaded
@@ -3067,7 +3109,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
+      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>

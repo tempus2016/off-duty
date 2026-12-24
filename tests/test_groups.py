@@ -157,7 +157,7 @@ async def test_a_device_joins_when_it_gets_the_label_and_leaves_when_it_loses_it
     ]
     snapshot = manager.snapshot()
     assert snapshot["groups"] == [
-        {"kind": "label", "id": seasonal, "name": "Seasonal", "rule": PLUG_OFF, "devices": [tv, lights]}
+        {"kind": "label", "id": seasonal, "name": "Seasonal", "rule": PLUG_OFF, "health": [], "devices": [tv, lights]}
     ]
     assert next(d for d in snapshot["devices"] if d["id"] == lights)["from"] == {
         "kind": "label",

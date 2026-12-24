@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Her şey aynı anda kayboldu",
       "description": "Açık kalması gereken tüm cihazlar aynı anda kayboldu ({watched}): {names}. Ağı ya da elektriği kontrol edin. Bu tek uyarı hepsi için geçerli. İçlerinden biri geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
+    },
+    "rule_entity_gone": {
+      "title": "{name} kuralı çalışamaz",
+      "description": "Off Duty'deki {name} kuralı {entity} varlığını kullanıyor, ama bu varlık artık yok; bu yüzden kuralın o kısmı hiçbir zaman çalışamaz. Off Duty'yi açın, “Kuralı düzelt”e basın ve başka bir varlık seçin. Kural yeniden çalıştığında bu bildirim kendiliğinden kalkar."
+    },
+    "rule_entity_disabled": {
+      "title": "{name} kuralı çalışamaz",
+      "description": "Off Duty'deki {name} kuralı {entity} varlığını kullanıyor, ama bu varlık Home Assistant'ta devre dışı; bu yüzden kuralın o kısmı hiçbir zaman çalışamaz. Varlığı etkinleştirin ya da Off Duty'yi açın, “Kuralı düzelt”e basın ve başka birini seçin. Kural yeniden çalıştığında bu bildirim kendiliğinden kalkar."
+    },
+    "rule_entity_unavailable": {
+      "title": "{name} kuralı çalışmıyor olabilir",
+      "description": "Off Duty'deki {name} kuralı {entity} varlığını kullanıyor, ama bu varlık {since} tarihinden beri kullanım dışı. Yeniden bildirim yapana kadar kural son yanıtını korur. Varlığı kontrol edin ya da Off Duty'yi açın, “Kuralı düzelt”e basın ve başka birini seçin. Varlık yeniden bildirim yaptığında bu bildirim kendiliğinden kalkar."
+    },
+    "rule_broken": {
+      "title": "{name} kuralı çalışamaz",
+      "description": "Off Duty'deki {name} kuralı bu haliyle çalışamaz. Off Duty'yi açın: nedeni “İlgi gerekiyor” bölümünde yazar, “Kuralı düzelt” de kuralı açar. Kural yeniden çalıştığında bu bildirim kendiliğinden kalkar."
     }
   },
   "exceptions": {

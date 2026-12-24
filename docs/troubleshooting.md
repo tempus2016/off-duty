@@ -47,6 +47,39 @@ The device is still off duty, so Off Duty unloads it again. Use **Wake** instead
 
 The integration did not let Home Assistant unload it. Home Assistant usually needs a restart before that integration works again. Please report it to the integration's own project, with the error from the log.
 
+## A rule that cannot work
+
+A rule reads a plug, an entity, a person or a calendar. When that is deleted, disabled, or unavailable for a long time, the rule can no longer tell whether the device is off. Off Duty checks this for every rule and says it in two places:
+
+- On the Overview, under **Needs attention**, with the button **Fix rule**.
+- As a **Repairs** issue in Home Assistant's settings, one for each device, or one for the rule of a label or a room. It clears itself when the rule works again. No notification is sent for it.
+
+| What the row says | What it means | What happens to the device |
+|---|---|---|
+| *Its rule uses switch.office_plug, which does not exist any more* | The entity was deleted, and has been gone for 5 minutes. | That condition counts as not true. With one condition the device goes back on duty and its integration is set up again |
+| *Its rule uses Office plug, which is disabled in Home Assistant* | Somebody disabled the entity. | The same, at once |
+| *Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer* | The entity has been unavailable or unknown for more than 24 hours without a break, or its integration is not loaded. | Nothing changes: a device that was off duty stays off duty, and one that was on duty stays on duty |
+| *Its rule does not work: …* | The rule follows a device that is not watched any more, waits for a person or a calendar that is gone, asks a host that was never found, or has a template with an error. | See that rule under [Rules](rules.md) |
+
+The row is **orange** as long as the device is on duty, or off duty for another reason. It is **red** when the device is off duty by the very condition that cannot be worked out: it is then held there by an old answer, and stays unloaded even when you switch it on.
+
+To fix it, press **Fix rule**. The editor opens with the reason at the top. Choose another plug or entity, or remove that condition, and save. If the entity is only unavailable, getting it back online is enough: the warning goes away when it reports a real state. Or press **Wake** on the device if you need it now.
+
+If you only **renamed** the entity, there is nothing to fix: Off Duty [follows a rename](rules.md#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable) by itself. A template is the exception, because an entity ID is plain text in it.
+
+A plug that drops off the Wi-Fi overnight is not pointed out: the limit is 24 hours in a row. Off Duty remembers since when an entity has been unavailable through a restart of Home Assistant.
+
+An entity that is **gone for a moment** is not pointed out either, and changes nothing. Reloading your YAML takes a template switch away for a second, and some integrations delete an entity and make it again. Only when the entity has been gone for **5 minutes** does its condition count as not true. If the device has a boot delay longer than 5 minutes, Off Duty waits that long instead. Until then the rule keeps its last answer.
+
+Two things are never pointed out:
+
+- An entity that says nothing because **Off Duty itself unloaded its integration**. A rule may read an entity of another watched device, and that device may be off duty for weeks. The 24 hours start to count when its integration is set up again.
+- The switch of a device that must stay on while you are [working on it](must-stay-on.md#working-on-it).
+
+A rule that cannot work is not also [suggested as unused](suggestions.md#a-rule-that-is-not-used).
+
+**Changed in this version:** before, a rule whose plug or entity was deleted kept its last answer for ever. A device that was off duty at that moment stayed unloaded until you noticed. It now goes back on duty: 5 minutes after the entity was deleted (or after the boot delay of the device, when that is longer), and at once when the entity was disabled.
+
 ## I cannot save a rule: the entity belongs to the integration that would be unloaded
 
 Once unloaded, that entity could never say that the device is back. Choose the smart plug, or another entity from a different integration.

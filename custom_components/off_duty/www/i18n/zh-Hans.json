@@ -859,5 +859,13 @@
     "other": "如果不再需要该规则，请停止监视此设备。如果保留，Off Duty 会在再有 {n} 天未使用后再次询问。"
   },
   "Keep it": "保留",
-  "Kept. Settings can suggest it again.": "已保留。可在“设置”中重新建议。"
+  "Kept. Settings can suggest it again.": "已保留。可在“设置”中重新建议。",
+  "Rule updated": "规则已更新",
+  "{old} is now {new}": "{old} 现在是 {new}",
+  "Its rule uses {entity}, which does not exist any more": "其规则使用的 {entity} 已不存在",
+  "Its rule uses {entity}, which is disabled in Home Assistant": "其规则使用的 {entity} 已在 Home Assistant 中禁用",
+  "Its rule uses {entity}, unavailable for {time}": "其规则使用 {entity}，已有 {time} 不可用",
+  "The rule keeps its last answer": "规则保留上一次的结果",
+  "Fix rule": "修复规则",
+  "Change the rule below and save it. This warning goes away when the rule works again.": "请在下方修改规则并保存。规则恢复正常后，此警告会自动消失。"
 }

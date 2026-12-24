@@ -142,6 +142,17 @@ class Automations:
         self._failed.discard(entity_id)
         return known
 
+    @callback
+    def rename(self, old: str, new: str) -> bool:
+        """An automation got another id: what is remembered about it moves along. True when something was."""
+        known = old in self.remembered or any(old in period["seen"] for period in self.periods.values())
+        for period in self.periods.values():
+            for key in ("seen", "held"):
+                period[key] = [new if entity == old else entity for entity in period[key]]
+        if old in self.pending:
+            self.pending[new] = self.pending.pop(old)
+        return known
+
     async def async_sync(self, wanted: dict[str, list[str]], now: datetime) -> tuple[list[Line], bool]:
         """Make the automations match the devices that are in an off-duty period now.
 

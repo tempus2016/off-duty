@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Wszystko zniknęło naraz",
       "description": "Wszystkie urządzenia, które muszą być włączone, zniknęły w tej samej chwili ({watched}): {names}. Sprawdź sieć lub zasilanie. Ten jeden alert dotyczy ich wszystkich. Zniknie sam, gdy jedno z nich wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
+    },
+    "rule_entity_gone": {
+      "title": "Reguła dla {name} nie może działać",
+      "description": "Reguła dla {name} w Off Duty używa encji {entity}, która już nie istnieje, więc ta część reguły nigdy nie zadziała. Otwórz Off Duty, naciśnij „Napraw regułę” i wybierz inną encję. Zgłoszenie zniknie samo, gdy reguła znów zacznie działać."
+    },
+    "rule_entity_disabled": {
+      "title": "Reguła dla {name} nie może działać",
+      "description": "Reguła dla {name} w Off Duty używa encji {entity}, która jest wyłączona w Home Assistant, więc ta część reguły nigdy nie zadziała. Włącz encję albo otwórz Off Duty, naciśnij „Napraw regułę” i wybierz inną. Zgłoszenie zniknie samo, gdy reguła znów zacznie działać."
+    },
+    "rule_entity_unavailable": {
+      "title": "Reguła dla {name} może nie działać",
+      "description": "Reguła dla {name} w Off Duty używa encji {entity}, która jest niedostępna od {since}. Dopóki encja znów się nie zgłosi, reguła zachowuje ostatnią odpowiedź. Sprawdź encję albo otwórz Off Duty, naciśnij „Napraw regułę” i wybierz inną. Zgłoszenie zniknie samo, gdy encja znów się zgłosi."
+    },
+    "rule_broken": {
+      "title": "Reguła dla {name} nie może działać",
+      "description": "Reguła dla {name} w Off Duty nie może działać w obecnej postaci. Otwórz Off Duty: w sekcji „Wymaga uwagi” jest powód, a „Napraw regułę” otwiera regułę. Zgłoszenie zniknie samo, gdy reguła znów zacznie działać."
     }
   },
   "exceptions": {
