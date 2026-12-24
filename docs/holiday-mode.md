@@ -49,4 +49,4 @@ A file of [exported rules](the-panel.md#rules-as-a-file) carries the hours and *
 
 ## From an automation
 
-Use [`off_duty.start_holiday` and `off_duty.end_holiday`](actions-and-events.md#off_dutystart_holiday). There is an [example](automation-examples.md#holiday-mode-from-a-helper) too.
+Use [`off_duty.start_holiday` and `off_duty.end_holiday`](actions-and-events.md#off_dutystart_holiday). There is an [example](automation-examples.md#holiday-mode-from-a-helper) too, and a [blueprint](blueprints.md#holiday-mode-when-everybody-is-away) that starts it when everybody is away.

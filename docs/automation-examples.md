@@ -1,6 +1,6 @@
 # Automation examples
 
-Change the entity ids to your own.
+Change the entity ids to your own. For three of the most asked ones there is a [blueprint](blueprints.md): a form to fill in, with no YAML.
 
 ## Hide a tile while the device is off
 

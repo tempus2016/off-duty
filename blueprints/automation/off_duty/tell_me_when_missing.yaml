@@ -1,0 +1,186 @@
+blueprint:
+  name: "Off Duty: tell me when a must stay on device is missing"
+  description: >-
+    Sends a message when a device that must stay on goes missing or is switched off, says it again every
+    few hours while that lasts, and tells you when it is back.
+
+
+    Pick the devices and who to tell. The devices are the *Missing* sensors Off Duty makes for each device
+    with the rule *Must stay on*.
+
+
+    [Read more](https://tempus2016.github.io/off-duty/blueprints/#tell-me-when-a-must-stay-on-device-is-missing)
+  domain: automation
+  author: tempus2016
+  source_url: https://github.com/tempus2016/off-duty/blob/main/blueprints/automation/off_duty/tell_me_when_missing.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    devices:
+      name: Devices
+      description: The Missing sensors of the devices that must stay on.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: off_duty
+              domain: binary_sensor
+              device_class: problem
+    who:
+      name: Who to tell
+      description: Choose at least one way.
+      input:
+        phones:
+          name: Phones
+          description: Phones and tablets with the Home Assistant app, with notifications allowed.
+          default: []
+          selector:
+            device:
+              multiple: true
+              filter:
+                - integration: mobile_app
+        notify_entities:
+          name: Notify entities
+          description: Other ways to send a message, such as a chat or an e-mail integration.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: notify
+        in_home_assistant:
+          name: Show it in Home Assistant
+          description: A notification in the sidebar of Home Assistant.
+          default: false
+          selector:
+            boolean:
+    more:
+      name: More
+      collapsed: true
+      input:
+        again_hours:
+          name: Say it again every
+          description: While the device is still missing. 0 says it once.
+          default: 4
+          selector:
+            number:
+              min: 0
+              max: 24
+              step: 1
+              unit_of_measurement: h
+              mode: box
+        tell_back:
+          name: Tell me when it is back
+          default: true
+          selector:
+            boolean:
+
+# One run for each device, for as long as it is missing.
+mode: parallel
+max: 50
+
+triggers:
+  - trigger: off_duty.went_missing
+    id: missing
+    target:
+      entity_id: !input devices
+  - trigger: off_duty.was_switched_off
+    id: switched_off
+    target:
+      entity_id: !input devices
+
+variables:
+  phones: !input phones
+  notify_entities: !input notify_entities
+  in_home_assistant: !input in_home_assistant
+  again_hours: !input again_hours
+  tell_back: !input tell_back
+  sensor: "{{ trigger.entity_id }}"
+  was_off: "{{ trigger.id == 'switched_off' }}"
+  since: "{{ as_timestamp(trigger.since) | timestamp_custom('%H:%M') if trigger.since else '' }}"
+  over: false
+  back: false
+
+actions:
+  - alias: The sensor turns on a moment after the trigger
+    wait_template: "{{ is_state(sensor, 'on') }}"
+    timeout: "00:01:00"
+  - repeat:
+      sequence:
+        - alias: Is this still going on, and if not, is the device back
+          variables:
+            # Over: the sensor is off, the rule is gone, or the device went from switched off to missing or
+            # the other way, which has a run of its own. An unavailable sensor (Off Duty reloads) is not over.
+            over: >-
+              {{ states(sensor) in ['off', 'unknown']
+                 or (is_state(sensor, 'on') and state_attr(sensor, 'switched_off') != was_off) }}
+            # Off while somebody works on the device is not back.
+            back: "{{ is_state(sensor, 'off') and not state_attr(sensor, 'maintenance') }}"
+        - if:
+            - condition: template
+              value_template: "{{ repeat.first or not over or (back and tell_back) }}"
+          then:
+            - variables:
+                title: >-
+                  {% if over and not repeat.first %}{{ trigger.name }} is back
+                  {% elif was_off %}{{ trigger.name }} is switched off
+                  {% else %}{{ trigger.name }} is missing{% endif %}
+                message: >-
+                  {% if over and not repeat.first %}It is back since {{ now().strftime('%H:%M') }}.
+                  {% elif was_off %}It must stay on. It is off{{ ' since ' ~ since if since }}.
+                  {% else %}It must stay on. It is unavailable{{ ' since ' ~ since if since }}.{% endif %}
+            - alias: Notify entities
+              if:
+                - condition: template
+                  value_template: "{{ notify_entities | length > 0 }}"
+              then:
+                - action: notify.send_message
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ notify_entities }}"
+                  data:
+                    title: "{{ title | trim }}"
+                    message: "{{ message | trim }}"
+            - alias: In Home Assistant
+              if:
+                - condition: template
+                  value_template: "{{ in_home_assistant }}"
+              then:
+                - action: persistent_notification.create
+                  data:
+                    notification_id: "off_duty_blueprint_{{ trigger.device_id }}"
+                    title: "{{ title | trim }}"
+                    message: "{{ message | trim }}"
+            # Last: Home Assistant stops the run at a phone that has no notify action.
+            - alias: Phones
+              repeat:
+                for_each: "{{ phones }}"
+                sequence:
+                  - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                    data:
+                      title: "{{ title | trim }}"
+                      message: "{{ message | trim }}"
+                      data:
+                        tag: "off_duty_blueprint_{{ trigger.device_id }}"
+        - alias: Wait until it is over, or until it is time to say it again
+          if:
+            - condition: template
+              value_template: "{{ not over }}"
+          then:
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ again_hours > 0 }}"
+                  sequence:
+                    - wait_template: >-
+                        {{ states(sensor) in ['off', 'unknown']
+                           or (is_state(sensor, 'on') and state_attr(sensor, 'switched_off') != was_off) }}
+                      timeout:
+                        hours: !input again_hours
+              default:
+                - wait_template: >-
+                    {{ states(sensor) in ['off', 'unknown']
+                       or (is_state(sensor, 'on') and state_attr(sensor, 'switched_off') != was_off) }}
+      until:
+        - condition: template
+          value_template: "{{ over }}"
