@@ -3000,6 +3000,8 @@ class OffDutyPanel extends HTMLElement {
   _guideClosed() {
     this._guide = null;
     this._guideOver = true;
+    // It opened by itself, so there is no button to go back to: the focus goes to the tab of the page behind it.
+    if (!this._opener) this.shadowRoot.querySelector(`#tab-${this._tab}`)?.focus();
     this._guideSeen();
   }
 
