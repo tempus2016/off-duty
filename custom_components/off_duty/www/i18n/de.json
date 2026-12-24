@@ -885,5 +885,25 @@
   "Watching {n} devices. You get an alert when one goes missing.": {
     "one": "Wird überwacht. Du bekommst eine Meldung, wenn es fehlt.",
     "other": "{n} Geräte werden überwacht. Du bekommst eine Meldung, wenn eines fehlt."
-  }
+  },
+  "Its rule was last used {n} days ago": {
+    "one": "Die Regel wurde zuletzt vor {n} Tag gebraucht",
+    "other": "Die Regel wurde zuletzt vor {n} Tagen gebraucht"
+  },
+  "Its rule has not been used in the {n} days it has had it": {
+    "one": "Die Regel wurde in dem {n} Tag, seit es sie gibt, nicht gebraucht",
+    "other": "Die Regel wurde in den {n} Tagen, seit es sie gibt, nicht gebraucht"
+  },
+  "Its rule has not been used in the last {n} days": {
+    "one": "Die Regel wurde am letzten Tag nicht gebraucht",
+    "other": "Die Regel wurde in den letzten {n} Tagen nicht gebraucht"
+  },
+  "{entity} is never off": "{entity} ist nie aus",
+  "{text} ({why})": "{text} ({why})",
+  "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.": {
+    "one": "Wird die Regel nicht mehr gebraucht, überwache das Gerät nicht mehr. Behältst du sie, fragt Off Duty nach {n} weiteren Tag ohne Gebrauch wieder.",
+    "other": "Wird die Regel nicht mehr gebraucht, überwache das Gerät nicht mehr. Behältst du sie, fragt Off Duty nach {n} weiteren Tagen ohne Gebrauch wieder."
+  },
+  "Keep it": "Behalten",
+  "Kept. Settings can suggest it again.": "Behalten. In den Einstellungen kannst du es wieder vorschlagen lassen."
 }

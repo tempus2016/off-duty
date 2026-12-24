@@ -843,5 +843,21 @@
   },
   "Watching {n} devices. You get an alert when one goes missing.": {
     "other": "正在监视 {n} 个设备。有设备失联时会提醒你。"
-  }
+  },
+  "Its rule was last used {n} days ago": {
+    "other": "其规则上次使用是在 {n} 天前"
+  },
+  "Its rule has not been used in the {n} days it has had it": {
+    "other": "其规则设立 {n} 天以来从未使用"
+  },
+  "Its rule has not been used in the last {n} days": {
+    "other": "其规则最近 {n} 天未使用"
+  },
+  "{entity} is never off": "{entity} 从未关闭",
+  "{text} ({why})": "{text}（{why}）",
+  "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.": {
+    "other": "如果不再需要该规则，请停止监视此设备。如果保留，Off Duty 会在再有 {n} 天未使用后再次询问。"
+  },
+  "Keep it": "保留",
+  "Kept. Settings can suggest it again.": "已保留。可在“设置”中重新建议。"
 }

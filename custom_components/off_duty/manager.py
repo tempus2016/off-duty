@@ -38,7 +38,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot
+from . import boot, unused
 from .alerts import (
     ATTENTION,
     BATTERY_LOW,
@@ -279,6 +279,21 @@ class DeviceState:
     paused_reason: str = ""
     # How much of the last 30 days a must-stay-on device was there. See uptime.py.
     uptime: Uptime = field(default_factory=Uptime)
+    # For pointing out a rule nobody needs any more. See unused.py. Since when the device has the rule it has
+    # now, and whether that moment is the real one (False: the rule is older than Off Duty's record of it).
+    rule_since: datetime | None = None
+    rule_since_known: bool = True
+    # When its rule last had it off duty, or None when that never happened on record.
+    used_at: datetime | None = None
+    # When somebody said "keep it" to the suggestion, and what `unused_paused` was then.
+    unused_kept_at: datetime | None = None
+    unused_kept_paused: float = 0.0
+    # The seconds Off Duty was paused since the rule was last used, or since the device has it.
+    unused_paused: float = 0.0
+    # In that time the rule said "off duty" at some moment, though the device did not go off duty by it.
+    unused_held: bool = False
+    # Off duty by its rule right now, not by hand or for a holiday. Never stored.
+    by_rule: bool = False
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -387,6 +402,20 @@ class DeviceState:
             # Only while a cause's alert stands for it: a store without it is one from before, or of a device
             # with an alert of its own.
             **({"cause": self.cause} if self.cause else {}),
+            # Not for a must-stay-on device: its rule is never "used". A store without them is one from before.
+            **(
+                {}
+                if self.must_stay_on
+                else {
+                    "rule_since": _iso(self.rule_since),
+                    "rule_since_known": self.rule_since_known,
+                    "used_at": _iso(self.used_at),
+                    "unused_kept_at": _iso(self.unused_kept_at),
+                    "unused_kept_paused": self.unused_kept_paused,
+                    "unused_paused": self.unused_paused,
+                    "unused_held": self.unused_held,
+                }
+            ),
             "rule": self.rule,
             "off_duty": self.off_duty,
             "reason": self.reason,
@@ -490,6 +519,17 @@ class DeviceState:
                 self.trial = Trial.restored(saved.get("trial"), reloading)
                 # A trial that was made longer goes on.
                 self.trial.over = self.trial.over and trial_is_over(self.rule, dt_util.utcnow())
+            # When the rule was last used is about these conditions too. A trial that was made real starts
+            # counting from there: on trial the rule could not be used.
+            if self.on_trial == on_trial(saved.get("rule") or {}):
+                self.rule_since = _parse(saved.get("rule_since"))
+                # A store from before this was kept has no such moment: the rule is older than what is known.
+                self.rule_since_known = self.rule_since is not None and saved.get("rule_since_known") is not False
+                self.used_at = _parse(saved.get("used_at"))
+                self.unused_kept_at = _parse(saved.get("unused_kept_at"))
+                self.unused_kept_paused = _seconds(saved.get("unused_kept_paused"))
+                self.unused_paused = _seconds(saved.get("unused_paused"))
+                self.unused_held = bool(saved.get("unused_held"))
         if saved.get("rule") == self.rule:
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
@@ -524,6 +564,7 @@ class OffDutyManager:
         # Paused: nothing is unloaded, for whatever reason. With an end (UTC), or until somebody resumes.
         self.paused = False
         self.paused_until: datetime | None = None
+        self.paused_since: datetime | None = None
         self._store = OffDutyStore(hass)
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
@@ -624,6 +665,8 @@ class OffDutyManager:
         pause = stored.get("pause")
         self.paused = isinstance(pause, dict)
         self.paused_until = _parse(pause.get("until")) if self.paused else None
+        # Since when: a pause from before that was kept counts from now.
+        self.paused_since = (_parse(pause.get("since")) or dt_util.utcnow()) if self.paused else None
         self.scanner.restore(stored.get("suggestions", {}))
         # A store from before failing integrations were suggested has no such key.
         self.failing.restore(stored.get("failing"))
@@ -652,6 +695,13 @@ class OffDutyManager:
             state.switch_on = bool(switches.get(device_id, False))
             if device_id in saved:
                 state.restore(saved[device_id], reloading)
+            if state.rule_since is None:
+                # A new rule, or one with other conditions than before, has not gone unused yet. A rule from
+                # before Off Duty kept this (`rule_since_known` is False) counts from now as well, unless the
+                # log still has the last time it was used.
+                state.rule_since = dt_util.utcnow()
+                if not state.rule_since_known:
+                    state.used_at = self._last_use_logged(device_id)
             self.devices[device_id] = state
         self._rules = {device_id: state.rule for device_id, state in self.devices.items()}
         # A device that follows another one comes after it: it needs that one's answer of the same pass.
@@ -930,6 +980,7 @@ class OffDutyManager:
             return self._note_uptime(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
+        rule_off = off
         # The rule itself has just stopped holding: the plug went on, the time is up.
         rule_ended = state.held_since is not None and not off and not state.problem
         # The wait counts what the rule says, also while something set by hand is in charge.
@@ -1044,7 +1095,35 @@ class OffDutyManager:
         elif off and reason != state.reason:
             state.reason = reason
             changed = True
+        changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         return self._evaluate_return(state, entity_states, now) or changed
+
+    def _note_use(self, state: DeviceState, by_rule: bool, rule_off: bool, now: datetime) -> bool:
+        """Keep when the rule of a device last had it off duty. Returns True when that was written.
+
+        `by_rule` is: off duty now, and not by hand or for a holiday. The moment is written when that begins,
+        when it ends (so "last used" is the end of the last time) and once a day in between. See unused.py.
+        """
+        stale = by_rule and (state.used_at is None or now - state.used_at >= unused.NOTE_EVERY)
+        if by_rule != state.by_rule or stale:
+            state.by_rule = by_rule
+            state.used_at = now
+            state.unused_kept_at, state.unused_kept_paused = None, 0.0
+            state.unused_paused, state.unused_held = 0.0, False
+            return True
+        if rule_off and not by_rule and not state.unused_held:
+            # Its rule holds, and something keeps the device on duty: a wait, a wake, a pause, a trial.
+            state.unused_held = True
+            return True
+        return False
+
+    def _last_use_logged(self, device_id: str) -> datetime | None:
+        """When the log last has this device going off duty by its rule, for a rule from before `used_at` was kept."""
+        for line in reversed(self.log):
+            by_hand = str(line.get("reason") or "").startswith(("Set by hand", "On holiday"))
+            if line.get("device_id") == device_id and line.get("action") == "off_duty" and not by_hand:
+                return _parse(line.get("at"))
+        return None
 
     def _rule_verdict(self, state: DeviceState, now: datetime, local: datetime) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
@@ -2252,6 +2331,8 @@ class OffDutyManager:
         The rules are still worked out, and what was set by hand and a holiday are kept: at the end the
         devices they name go off duty again. Devices that must stay on are watched as always.
         """
+        if not self.paused:
+            self.paused_since = dt_util.utcnow()
         self.paused, self.paused_until = True, until
         if until is None:
             reason = "Until you resume"
@@ -2272,7 +2353,12 @@ class OffDutyManager:
         await self.async_evaluate()
 
     def _end_pause(self, reason: str) -> None:
-        self.paused, self.paused_until = False, None
+        # The time of the pause does not count against a rule that was not used: it could not be.
+        now = dt_util.utcnow()
+        for state in self.devices.values():
+            if state.rule_since and not state.must_stay_on:
+                state.unused_paused += unused.pause_part(self.paused_since, state.used_at or state.rule_since, now)
+        self.paused, self.paused_until, self.paused_since = False, None, None
         self._log_raw(None, self.entry.title, "resumed", reason)
 
     @property
@@ -2552,7 +2638,67 @@ class OffDutyManager:
             "last_heard": _iso(state.last_heard),
             # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
             "uptime": state.uptime.figures if state.must_stay_on else None,
+            # Its rule was not used for a long time, and is suggested for a look. None for every other device.
+            "unused": self._unused(state, dt_util.utcnow()),
         }
+
+    def _unused(self, state: DeviceState, now: datetime, kept: bool = False) -> dict[str, Any] | None:
+        """What to say about a rule that was not used for 60 days (a year with dates in it). See unused.py.
+
+        Only for a device with a rule of its own that is on duty and whose rule does not hold right now.
+        With `kept`: also when somebody said "keep it" less than that long ago.
+        """
+        if not self.scanner.enabled or state.source is not None or not unused.judged(state.rule):
+            return None
+        if state.off_duty or state.paused_off or state.held_since is not None or state.rule_since is None:
+            return None
+        need = timedelta(days=unused.days_needed(state.rule))
+        start = state.used_at or state.rule_since
+
+        def rested(since: datetime, paused: float) -> bool:
+            paused += unused.pause_part(self.paused_since if self.paused else None, since, now)
+            return unused.idle(since, now, paused) >= need
+
+        if not rested(start, state.unused_paused):
+            return None
+        at = state.unused_kept_at
+        if at and not kept and not rested(at, state.unused_paused - state.unused_kept_paused):
+            return None
+        plug = unused.only_plug(state.rule)
+        entity = plug.get(CONF_ENTITY) if plug else None
+        return {
+            "days": (now - start).days,
+            # "Last used N days ago", or never on record: then `known` says whether the N days are all the
+            # time it has had the rule (False: the rule is older than what Off Duty has kept).
+            "used": state.used_at is not None,
+            "known": state.rule_since_known,
+            "need": need.days,
+            # Why, when that can be said for sure: a rule that is only "its plug is off", whose plug is on
+            # and was never seen off in that time.
+            "plug": entity if entity and not state.unused_held and _state(self.hass, entity) == "on" else None,
+        }
+
+    @property
+    def unused_kept(self) -> int:
+        """How many rules would be suggested for a look, had somebody not said "keep it"."""
+        now = dt_util.utcnow()
+        return sum(
+            1
+            for s in self.devices.values()
+            if s.unused_kept_at and self._unused(s, now) is None and self._unused(s, now, kept=True)
+        )
+
+    def keep_unused(self, device_id: str) -> None:
+        """Keep the rule of this device: suggest it again only after as many unused days again."""
+        state = self.devices.get(device_id)
+        now = dt_util.utcnow()
+        if state and self._unused(state, now):
+            state.unused_kept_at, state.unused_kept_paused = now, state.unused_paused
+            self._suggestions_changed()
+
+    def forget_unused_kept(self) -> None:
+        for state in self.devices.values():
+            state.unused_kept_at, state.unused_kept_paused = None, 0.0
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:
         """What the last starts of a device say about its boot delay. See boot.py.
@@ -2727,7 +2873,7 @@ class OffDutyManager:
             "log": self.log,
             "overrides": self.overrides,
             "holiday_devices": self.holiday_devices,
-            "pause": {"until": _iso(self.paused_until)} if self.paused else None,
+            "pause": {"until": _iso(self.paused_until), "since": _iso(self.paused_since)} if self.paused else None,
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),
             "names": self.names.added,
@@ -2763,6 +2909,13 @@ def _override_reason(override: dict[str, Any]) -> str:
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _seconds(value: Any) -> float:
+    """A number of seconds out of whatever the store has."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
+        return 0.0
+    return float(value)
 
 
 def _count(value: Any) -> int:

@@ -233,6 +233,10 @@ in the panel. A device whose integration cannot connect right now is listed the 
   its rule ends. When the first try to start its integration failed 3 times in a row, it says so: *Needs longer to
   start: about 95 s, its boot delay is 60 s*. The editor shows the last 8 starts and a button, *Use 120 s*. Off Duty
   never changes a boot delay by itself.
+- **A rule that is not used.** Off Duty keeps when each rule last had its device off duty. After 60 days without
+  use (a year for a rule with dates) it says so: *Its rule was last used 74 days ago (Projector plug is never
+  off)*. *Review* opens the editor, where you stop watching the device or press *Keep it*. Off Duty never removes
+  a rule by itself.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Three suggestions: a monitor that is offline every night, a printer that was unavailable all week, and speakers that go offline with their plug" width="420">
