@@ -16,6 +16,27 @@ While Off Duty is still [trying to start the integration again](how-it-works.md#
 
 *Did not come back* is not raised for a device you woke by hand, because you may know that it is still off. Setting it to `0` turns it off for all devices.
 
+## Solving it from the issue
+
+Four of the issues have buttons, so you can act in **Settings → System → Repairs** without opening Off Duty. Open the issue to see them.
+
+| Issue | Choice | What it does |
+| --- | --- | --- |
+| **Did not come back** | Try again now | Starts the integration of the device once more, now. When the device answers, the issue is gone. When the integration does not start, the issue stays and Off Duty [goes on trying](how-it-works.md#if-the-integration-does-not-start) as after the boot delay |
+| | Change its rule | Gives a link that opens the rule of the device in Off Duty. A longer boot delay helps when the device needs more time to start |
+| | Ignore until it is back | The same as *Ignore* on the issue: it moves to the ignored issues and its notification is [not repeated](#repeating). When the device is back the issue is deleted, so the next time is a new issue |
+| **Is missing**, **Is switched off** | I am working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
+| | Ignore until it is back | As above |
+| **Is still marked as being worked on** | Submit | The work is finished: Off Duty watches the device again from that moment |
+
+The issue of *did not come back* also says since when the device is expected, and the last error of its integration when it did not start.
+
+*Try again now* is refused, with a text that says so, when a restart would take other devices along: the integration runs and has devices without a rule, the device is [only marked](rules.md#only-mark-it), or Off Duty [never unloads](how-it-works.md#marked-only) that integration. Reload it yourself in that case.
+
+When something changed while the dialog was open (the device came back, its rule was removed), the choice does nothing and the dialog says why.
+
+The warnings about a battery, a quiet device, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
+
 ## Two warnings
 
 A must-stay-on device on a battery can stop without ever showing as unavailable. Two settings of its rule warn you before, or when, that happens:

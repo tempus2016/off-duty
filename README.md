@@ -119,6 +119,10 @@ Both times can be changed in the panel's settings, where you also choose who get
 and whether to repeat them until the device is back. Ignoring the issue in *Repairs* stops the
 repeats. You get one more message when the device is back online.
 
+The issues have buttons, so you can act where you see them: *Try again now*, *Change its rule* and
+*Ignore until it is back* on a device that did not come back, and *I am working on it* on a
+must-stay-on device that is missing or switched off.
+
 What can wait comes once a week, if you turn on **Weekly summary** in the settings: one notification
 on the day and at the time you choose, with how often something was unloaded and set up again, the
 devices that did not come back, the rules that cannot work or were not used, and how many suggestions

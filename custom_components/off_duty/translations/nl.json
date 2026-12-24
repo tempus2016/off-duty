@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} ontbreekt",
-      "description": "{name} moet aan blijven, maar is al meer dan {minutes} minuten niet beschikbaar. Controleer de voeding en de verbinding. Deze melding verdwijnt vanzelf als het apparaat terugkomt."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} ontbreekt",
+            "description": "{name} moet aan blijven, maar is al meer dan {minutes} minuten niet beschikbaar. Controleer de voeding en de verbinding.\n\nDeze melding verdwijnt vanzelf als het apparaat terugkomt.\n\nZolang je eraan werkt, stuurt Off Duty er geen melding over en zet het niet aan, tot je in het Off Duty-paneel op Klaar drukt.",
+            "menu_options": {
+              "working": "Ik werk eraan",
+              "ignore": "Negeren tot het terug is"
+            }
+          }
+        },
+        "abort": {
+          "over": "Het alarm over {name} is voorbij. Er is niets meer te doen.",
+          "gone": "Off Duty bewaakt {name} niet meer. Er is niets meer te doen.",
+          "not_running": "Off Duty start opnieuw. Probeer het zo nog eens.",
+          "ignored": "Genegeerd tot {name} terug is. De notificatie erover wordt niet herhaald, en de melding staat bij de genegeerde in Reparaties."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} is uitgeschakeld",
-      "description": "{name} moet aan blijven, maar de schakelaar staat al meer dan {minutes} minuten uit. Deze melding verdwijnt vanzelf als hij wordt aangezet."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} is uitgeschakeld",
+            "description": "{name} moet aan blijven, maar de schakelaar staat al meer dan {minutes} minuten uit.\n\nDeze melding verdwijnt vanzelf als hij wordt aangezet.\n\nZolang je eraan werkt, stuurt Off Duty er geen melding over en zet het niet aan, tot je in het Off Duty-paneel op Klaar drukt.",
+            "menu_options": {
+              "working": "Ik werk eraan",
+              "ignore": "Negeren tot het weer aan is"
+            }
+          }
+        },
+        "abort": {
+          "over": "Het alarm over {name} is voorbij. Er is niets meer te doen.",
+          "gone": "Off Duty bewaakt {name} niet meer. Er is niets meer te doen.",
+          "not_running": "Off Duty start opnieuw. Probeer het zo nog eens.",
+          "ignored": "Genegeerd tot {name} weer aan is. De notificatie erover wordt niet herhaald, en de melding staat bij de genegeerde in Reparaties."
+        }
+      }
     },
     "not_back": {
       "title": "{name} is niet teruggekomen",
-      "description": "{name} is weer in dienst, maar {minutes} minuten na het instellen van de integratie nog niet beschikbaar. Controleer de voeding en de verbinding. Deze melding verdwijnt vanzelf als het apparaat terugkomt."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} is niet teruggekomen",
+            "description": "{name} is sinds {since} weer in dienst, maar {minutes} minuten na het instellen van de integratie nog niet beschikbaar. Controleer de voeding en de verbinding.\n\nDeze melding verdwijnt vanzelf als het apparaat terugkomt.",
+            "menu_options": {
+              "again": "Nu opnieuw proberen",
+              "change_rule": "Regel wijzigen",
+              "ignore": "Negeren tot het terug is"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Geeft de link naar de regel in Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} is niet teruggekomen",
+            "description": "{name} is sinds {since} weer in dienst, maar de integratie is niet gestart. De laatste fout: {error}\n\nDeze melding verdwijnt vanzelf als het apparaat terugkomt.",
+            "menu_options": {
+              "again": "Nu opnieuw proberen",
+              "change_rule": "Regel wijzigen",
+              "ignore": "Negeren tot het terug is"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Geeft de link naar de regel in Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} is terug, of wordt niet meer verwacht. Er is niets meer te doen.",
+          "gone": "Off Duty bewaakt {name} niet meer. Er is niets meer te doen.",
+          "not_running": "Off Duty start opnieuw. Probeer het zo nog eens.",
+          "not_started": "Off Duty heeft het opnieuw geprobeerd, maar de integratie van {name} is niet gestart. Deze melding blijft tot het apparaat terug is.",
+          "no_answer": "De integratie van {name} is gestart, maar het apparaat antwoordt nog niet. Deze melding verdwijnt vanzelf als het antwoordt.",
+          "cannot_start": "Off Duty kan de integratie van {name} niet opnieuw starten: Off Duty ontlaadt haar nooit, ze is uitgeschakeld, of ze draait en heeft andere apparaten. Laad haar opnieuw onder Instellingen > Apparaten & diensten.",
+          "change_rule": "[De regel van {name} in Off Duty openen]({url})\n\nEen langere opstartvertraging helpt als het apparaat meer tijd nodig heeft om te starten. Deze melding blijft tot het apparaat terug is.",
+          "ignored": "Genegeerd tot {name} terug is. De notificatie erover wordt niet herhaald, en de melding staat bij de genegeerde in Reparaties."
+        }
+      }
     },
     "worked_on": {
       "title": "Aan {name} wordt volgens Off Duty nog steeds gewerkt",
-      "description": "{name} moet aan blijven, maar is meer dan een dag geleden zonder einde gemarkeerd als in bewerking. Al die tijd stuurt Off Duty er geen melding over en zet het niet aan. Druk in het Off Duty-paneel op Klaar als het werk af is. Deze melding verdwijnt dan vanzelf."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "Aan {name} wordt volgens Off Duty nog steeds gewerkt",
+            "description": "{name} moet aan blijven, maar is meer dan een dag geleden zonder einde gemarkeerd als in bewerking. Al die tijd stuurt Off Duty er geen melding over en zet het niet aan.\n\nIs het werk af? Ga dan hier verder, of druk in het Off Duty-paneel op Klaar: vanaf dat moment bewaakt Off Duty {name} weer."
+          }
+        },
+        "abort": {
+          "over": "{name} is niet meer gemarkeerd als in bewerking. Er is niets meer te doen.",
+          "gone": "Off Duty bewaakt {name} niet meer. Er is niets meer te doen.",
+          "not_running": "Off Duty start opnieuw. Probeer het zo nog eens."
+        }
+      }
     },
     "battery_low": {
       "title": "Batterij van {name} is bijna leeg",

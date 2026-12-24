@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} manque",
-      "description": "{name} doit rester allumé, mais est indisponible depuis plus de {minutes} minutes. Vérifiez son alimentation et sa connexion. Ce signalement disparaît de lui-même à son retour."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} manque",
+            "description": "{name} doit rester allumé, mais est indisponible depuis plus de {minutes} minutes. Vérifiez son alimentation et sa connexion.\n\nCe signalement disparaît de lui-même à son retour.\n\nPendant que vous y travaillez, Off Duty n’envoie aucune alerte à son sujet et ne le rallume pas, jusqu’à ce que vous appuyiez sur Terminé dans le panneau Off Duty.",
+            "menu_options": {
+              "working": "J’y travaille",
+              "ignore": "Ignorer jusqu’à son retour"
+            }
+          }
+        },
+        "abort": {
+          "over": "L’alerte au sujet de {name} est terminée. Il n’y a plus rien à faire.",
+          "gone": "Off Duty ne surveille plus {name}. Il n’y a plus rien à faire.",
+          "not_running": "Off Duty redémarre. Réessayez dans un instant.",
+          "ignored": "Ignoré jusqu’au retour de {name}. La notification à son sujet n’est pas répétée, et le signalement se trouve avec les signalements ignorés dans Réparations."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} est éteint",
-      "description": "{name} doit rester allumé, mais son interrupteur est éteint depuis plus de {minutes} minutes. Ce signalement disparaît de lui-même quand il est rallumé."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} est éteint",
+            "description": "{name} doit rester allumé, mais son interrupteur est éteint depuis plus de {minutes} minutes.\n\nCe signalement disparaît de lui-même quand il est rallumé.\n\nPendant que vous y travaillez, Off Duty n’envoie aucune alerte à son sujet et ne le rallume pas, jusqu’à ce que vous appuyiez sur Terminé dans le panneau Off Duty.",
+            "menu_options": {
+              "working": "J’y travaille",
+              "ignore": "Ignorer jusqu’à ce qu’il soit rallumé"
+            }
+          }
+        },
+        "abort": {
+          "over": "L’alerte au sujet de {name} est terminée. Il n’y a plus rien à faire.",
+          "gone": "Off Duty ne surveille plus {name}. Il n’y a plus rien à faire.",
+          "not_running": "Off Duty redémarre. Réessayez dans un instant.",
+          "ignored": "Ignoré jusqu’à ce que {name} soit rallumé. La notification à son sujet n’est pas répétée, et le signalement se trouve avec les signalements ignorés dans Réparations."
+        }
+      }
     },
     "not_back": {
       "title": "{name} n’est pas revenu",
-      "description": "{name} est de nouveau en service, mais reste indisponible {minutes} minutes après la configuration de son intégration. Vérifiez son alimentation et sa connexion. Ce signalement disparaît de lui-même à son retour."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} n’est pas revenu",
+            "description": "{name} est de nouveau en service depuis {since}, mais reste indisponible {minutes} minutes après la configuration de son intégration. Vérifiez son alimentation et sa connexion.\n\nCe signalement disparaît de lui-même à son retour.",
+            "menu_options": {
+              "again": "Réessayer maintenant",
+              "change_rule": "Modifier sa règle",
+              "ignore": "Ignorer jusqu’à son retour"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Donne le lien vers sa règle dans Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} n’est pas revenu",
+            "description": "{name} est de nouveau en service depuis {since}, mais son intégration n’a pas démarré. Sa dernière erreur : {error}\n\nCe signalement disparaît de lui-même à son retour.",
+            "menu_options": {
+              "again": "Réessayer maintenant",
+              "change_rule": "Modifier sa règle",
+              "ignore": "Ignorer jusqu’à son retour"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Donne le lien vers sa règle dans Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} est revenu, ou n’est plus attendu. Il n’y a plus rien à faire.",
+          "gone": "Off Duty ne surveille plus {name}. Il n’y a plus rien à faire.",
+          "not_running": "Off Duty redémarre. Réessayez dans un instant.",
+          "not_started": "Off Duty a réessayé, mais l’intégration de {name} n’a pas démarré. Ce signalement reste jusqu’à son retour.",
+          "no_answer": "L’intégration de {name} a démarré, mais l’appareil ne répond pas encore. Ce signalement disparaît de lui-même quand il répond.",
+          "cannot_start": "Off Duty ne peut pas redémarrer l’intégration de {name} : Off Duty ne la décharge jamais, elle est désactivée, ou elle fonctionne et a d’autres appareils. Rechargez-la dans Paramètres > Appareils et services.",
+          "change_rule": "[Ouvrir la règle de {name} dans Off Duty]({url})\n\nUn délai de démarrage plus long aide quand l’appareil a besoin de plus de temps pour démarrer. Ce signalement reste jusqu’à son retour.",
+          "ignored": "Ignoré jusqu’au retour de {name}. La notification à son sujet n’est pas répétée, et le signalement se trouve avec les signalements ignorés dans Réparations."
+        }
+      }
     },
     "worked_on": {
       "title": "{name} est toujours marqué comme en travaux",
-      "description": "{name} doit rester allumé, mais il a été marqué comme en travaux il y a plus d’un jour, sans fin. Pendant tout ce temps, Off Duty n’envoie aucune alerte à son sujet et ne le rallume pas. Quand le travail est fini, appuyez sur Terminé dans le panneau Off Duty. Ce signalement disparaît alors de lui-même."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} est toujours marqué comme en travaux",
+            "description": "{name} doit rester allumé, mais il a été marqué comme en travaux il y a plus d’un jour, sans fin. Pendant tout ce temps, Off Duty n’envoie aucune alerte à son sujet et ne le rallume pas.\n\nLe travail est fini ? Continuez ici, ou appuyez sur Terminé dans le panneau Off Duty : à partir de ce moment, Off Duty surveille de nouveau {name}."
+          }
+        },
+        "abort": {
+          "over": "{name} n’est plus marqué comme en travaux. Il n’y a plus rien à faire.",
+          "gone": "Off Duty ne surveille plus {name}. Il n’y a plus rien à faire.",
+          "not_running": "Off Duty redémarre. Réessayez dans un instant."
+        }
+      }
     },
     "battery_low": {
       "title": "La batterie de {name} est faible",

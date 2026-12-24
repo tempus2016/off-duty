@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} está ausente",
-      "description": "{name} deve ficar ligado, mas está indisponível há mais de {minutes} minutos. Verifique a alimentação e a conexão. Este aviso some sozinho quando ele voltar."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} está ausente",
+            "description": "{name} deve ficar ligado, mas está indisponível há mais de {minutes} minutos. Verifique a alimentação e a conexão.\n\nEste aviso some sozinho quando ele voltar.\n\nEnquanto você mexe nele, o Off Duty não envia alertas sobre ele nem o liga, até você tocar em Pronto no painel do Off Duty.",
+            "menu_options": {
+              "working": "Estou mexendo nele",
+              "ignore": "Ignorar até ele voltar"
+            }
+          }
+        },
+        "abort": {
+          "over": "O alerta sobre {name} acabou. Não há mais nada a fazer.",
+          "gone": "O Off Duty não monitora mais {name}. Não há mais nada a fazer.",
+          "not_running": "O Off Duty está reiniciando. Tente de novo em instantes.",
+          "ignored": "Ignorado até {name} voltar. A notificação sobre ele não é repetida, e o aviso fica com os ignorados em Reparos."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} está desligado",
-      "description": "{name} deve ficar ligado, mas o interruptor está desligado há mais de {minutes} minutos. Este aviso some sozinho quando ele for ligado."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} está desligado",
+            "description": "{name} deve ficar ligado, mas o interruptor está desligado há mais de {minutes} minutos.\n\nEste aviso some sozinho quando ele for ligado.\n\nEnquanto você mexe nele, o Off Duty não envia alertas sobre ele nem o liga, até você tocar em Pronto no painel do Off Duty.",
+            "menu_options": {
+              "working": "Estou mexendo nele",
+              "ignore": "Ignorar até estar ligado de novo"
+            }
+          }
+        },
+        "abort": {
+          "over": "O alerta sobre {name} acabou. Não há mais nada a fazer.",
+          "gone": "O Off Duty não monitora mais {name}. Não há mais nada a fazer.",
+          "not_running": "O Off Duty está reiniciando. Tente de novo em instantes.",
+          "ignored": "Ignorado até {name} estar ligado de novo. A notificação sobre ele não é repetida, e o aviso fica com os ignorados em Reparos."
+        }
+      }
     },
     "not_back": {
       "title": "{name} não voltou",
-      "description": "{name} está de volta ao serviço, mas continua indisponível {minutes} minutos após a configuração da integração. Verifique a alimentação e a conexão. Este aviso some sozinho quando ele voltar."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} não voltou",
+            "description": "{name} está de volta ao serviço desde {since}, mas continua indisponível {minutes} minutos após a configuração da integração. Verifique a alimentação e a conexão.\n\nEste aviso some sozinho quando ele voltar.",
+            "menu_options": {
+              "again": "Tentar de novo agora",
+              "change_rule": "Alterar a regra dele",
+              "ignore": "Ignorar até ele voltar"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Dá o link para a regra dele no Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} não voltou",
+            "description": "{name} está de volta ao serviço desde {since}, mas a integração não iniciou. O último erro dela: {error}\n\nEste aviso some sozinho quando ele voltar.",
+            "menu_options": {
+              "again": "Tentar de novo agora",
+              "change_rule": "Alterar a regra dele",
+              "ignore": "Ignorar até ele voltar"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Dá o link para a regra dele no Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} voltou, ou não é mais esperado. Não há mais nada a fazer.",
+          "gone": "O Off Duty não monitora mais {name}. Não há mais nada a fazer.",
+          "not_running": "O Off Duty está reiniciando. Tente de novo em instantes.",
+          "not_started": "O Off Duty tentou de novo, mas a integração de {name} não iniciou. Este aviso fica até ele voltar.",
+          "no_answer": "A integração de {name} iniciou, mas o dispositivo ainda não responde. Este aviso some sozinho quando ele responder.",
+          "cannot_start": "O Off Duty não pode iniciar de novo a integração de {name}: o Off Duty nunca a descarrega, ela está desativada, ou está em execução e tem outros dispositivos. Recarregue-a em Configurações > Dispositivos e serviços.",
+          "change_rule": "[Abrir a regra de {name} no Off Duty]({url})\n\nUm atraso de inicialização maior ajuda quando o dispositivo precisa de mais tempo para iniciar. Este aviso fica até ele voltar.",
+          "ignored": "Ignorado até {name} voltar. A notificação sobre ele não é repetida, e o aviso fica com os ignorados em Reparos."
+        }
+      }
     },
     "worked_on": {
       "title": "{name} ainda está marcado como em manutenção",
-      "description": "{name} deve ficar ligado, mas foi marcado como em manutenção há mais de um dia, sem fim. Durante todo esse tempo o Off Duty não envia alertas sobre ele nem o liga. Quando o trabalho terminar, toque em Pronto no painel do Off Duty. Este aviso some sozinho então."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} ainda está marcado como em manutenção",
+            "description": "{name} deve ficar ligado, mas foi marcado como em manutenção há mais de um dia, sem fim. Durante todo esse tempo o Off Duty não envia alertas sobre ele nem o liga.\n\nO trabalho terminou? Então continue aqui, ou toque em Pronto no painel do Off Duty: a partir desse momento o Off Duty volta a monitorar {name}."
+          }
+        },
+        "abort": {
+          "over": "{name} não está mais marcado como em manutenção. Não há mais nada a fazer.",
+          "gone": "O Off Duty não monitora mais {name}. Não há mais nada a fazer.",
+          "not_running": "O Off Duty está reiniciando. Tente de novo em instantes."
+        }
+      }
     },
     "battery_low": {
       "title": "{name} está com a bateria fraca",
