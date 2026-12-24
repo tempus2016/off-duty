@@ -20,6 +20,10 @@ Yes, but they are [marked only](how-it-works.md#marked-only). The integration al
 
 One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both. For anything more complicated, make a template binary sensor and use the rule *When another entity is in a certain state*, or let an automation flip an Off Duty switch.
 
+## Can several devices share one rule?
+
+Yes. Give a [label or a room a rule](rules.md#a-rule-for-a-label-or-a-room): every device with the label, or in the room, has it, a new device joins on its own, and you change the rule in one place. To give several devices the same rule once, without a label, tick them under [*Use this rule for other devices too*](rules.md#one-rule-for-several-devices): each then has its own copy.
+
 ## What happens to the history?
 
 Nothing is deleted. The history shows the entities as unavailable while the device is off duty.

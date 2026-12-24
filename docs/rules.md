@@ -342,7 +342,7 @@ Devices from different integrations often follow the same rule, such as everythi
 2. Open **Use this rule for other devices too** at the bottom of the editor.
 3. Tick the other devices, from any integration, and choose **Save**.
 
-Each device gets its own copy. If you change the rule of one device later, the others keep theirs until you save it for them again in the same way.
+Each device gets its own copy. If you change the rule of one device later, the others keep theirs until you save it for them again in the same way. For one rule that you change in one place, and that new devices get by themselves, use [a rule for a label or a room](#a-rule-for-a-label-or-a-room).
 
 - The copies use the same plug or entity. That fits devices that share a plug, or a rule that looks at `person.sam`. For devices with a plug of their own, give each its own rule.
 - The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
@@ -351,6 +351,48 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
 
 If one of the devices cannot use the rule, for example because the entity belongs to its own integration, nothing is saved and the message names the device.
+
+## A rule for a label or a room
+
+Give a label or a room a rule, and every device with that label, or in that room, gets it. A device that gets the label later joins on its own, and so does a device you move to the room. There is one rule to change, and nothing to copy.
+
+1. Give the devices a label in Home Assistant, for example *Seasonal*, or put them in a room.
+2. In the panel, choose **+** and then **Rule for a label or room**.
+3. Choose the label or the room, set the rule and choose **Save**.
+
+The editor lists the devices that get the rule. The Overview then has a card *Rules for labels and rooms*, and each of those devices says where its rule is from, such as *from label Seasonal*. Those devices are watched like any other: each has its `binary_sensor.off_duty_<device>`, and *Set off*, *Wake* and [holiday mode](holiday-mode.md) work for them.
+
+### Which rule a device gets
+
+1. Its own rule, always. So one device of a label can be an exception, or be one that [must stay on](must-stay-on.md).
+2. Otherwise the rule of a label it has. With two such labels: the one whose rule was made first.
+3. Otherwise the rule of the room it is in.
+
+To make an exception, tap the device and choose **Give it its own rule**. *Stop watching* on that device later deletes its own rule, and the device gets the rule of its label or room again. The editor of a label or a room also lists the devices that are left out, and why.
+
+Only devices count: the label of an entity, or of a room, does nothing. Off Duty's own device, services and disabled devices are never included.
+
+### What such a rule can be
+
+Every condition, and [more than one](#more-than-one-condition). Not these, which you choose for one device on purpose:
+
+- **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
+- **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that box ticked.
+
+The **boot delay** under *More options* is one setting for all its devices. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
+
+The rule must work for every device it is for. If it reads an entity of one device's own integration, saving is refused and the message names that device. A device that joins later is not asked first: if the rule cannot work for it, the device stays on duty, and the Overview says that the rule of its label or room does not work for it. The same goes for a rule that [follows another device](#when-another-device-is-off-duty), when that device gets the label itself.
+
+### When devices come and go
+
+Off Duty follows Home Assistant's device list, with no restart. A device that joins gets its entities, and the [log](the-panel.md#log) says *Rule added · It got the label Seasonal*. A device that leaves is not watched any more: its integration is set up again if it was unloaded, and its Off Duty entities are removed.
+
+If you delete the label or the room in Home Assistant, its rule stays, and matches nothing. The card shows *Label was deleted* with **Remove**.
+
+**Delete rule** in the editor of a label or a room stops watching all its devices. A device with a rule of its own keeps it.
+
+!!! note "Home Assistant's own settings"
+    The steps under *Settings > Devices & services > Off Duty > Configure* do not show or change the rules for labels and rooms. They leave them as they are.
 
 ## Set off and Wake
 

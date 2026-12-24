@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState, OperationNotAllowed, UnknownEntry
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, EVENT_HOMEASSISTANT_STOP, UnitOfPower
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
@@ -36,7 +36,9 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_GROUPS,
     CONF_HOST,
+    CONF_LABEL,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_PERSON,
@@ -79,7 +81,17 @@ from .const import (
     TURN_ON_RETRY_SECONDS,
     TURN_ON_WAIT_SECONDS,
 )
-from .devices import away_people, calendar_gone, device_entities, device_name, refused_away, refused_follow, siblings
+from .devices import (
+    away_people,
+    calendar_gone,
+    device_entities,
+    device_name,
+    refused_away,
+    refused_entity,
+    refused_follow,
+    siblings,
+)
+from .groups import Source, members, name_of, rule_of, target
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
@@ -129,6 +141,8 @@ class DeviceState:
     note: str = ""
     # Why its rule cannot work, as a key (FOLLOW_GONE, ...), or empty. Worked out on every pass, never stored.
     problem: str = ""
+    # The label or the room its rule is from, or None for a rule of its own. Worked out at every start.
+    source: Source | None = None
     switch_on: bool = False
     woken: bool = False
     woken_base: bool = False
@@ -253,6 +267,7 @@ class OffDutyManager:
         self._unsubs: list[Any] = []
         self._started = False
         self._stopping = False
+        self._rejoining = False
         self._rules: dict[str, dict] = {}
         self._order: list[str] = []
         self.names = EntryNames(hass, self._save_now)
@@ -287,7 +302,18 @@ class OffDutyManager:
 
     @property
     def watched(self) -> dict[str, dict]:
+        """The devices with a rule of their own, as the options have them."""
         return dict(self.entry.options.get(CONF_DEVICES, {}))
+
+    @property
+    def groups(self) -> list[dict]:
+        """The rules for a label or a room, as the options have them. See groups.py."""
+        return list(self.entry.options.get(CONF_GROUPS, []))
+
+    @property
+    def rules(self) -> dict[str, dict]:
+        """The rule of every watched device, its own or the one of its label or room."""
+        return dict(self._rules)
 
     def follows_a_rule(self, device: dr.DeviceEntry) -> bool:
         """True when the rule of another device of the same integration includes this one."""
@@ -315,10 +341,11 @@ class OffDutyManager:
         reloading = self.hass.state is CoreState.running
 
         dev_reg = dr.async_get(self.hass)
-        for device_id, rule in self.watched.items():
+        own: dict[str, tuple[dict, Source | None]] = {k: (rule, None) for k, rule in self.watched.items()}
+        for device_id, (rule, source) in (own | members(self.hass, self.watched, self.groups)).items():
             device = dev_reg.async_get(device_id)
             name = device_name(device) if device else device_id
-            state = DeviceState(device_id=device_id, name=name, rule=dict(rule))
+            state = DeviceState(device_id=device_id, name=name, rule=dict(rule), source=source)
             state.switch_on = bool(switches.get(device_id, False))
             if device_id in saved:
                 state.restore(saved[device_id], reloading)
@@ -363,6 +390,8 @@ class OffDutyManager:
             self._unsubs.append(async_track_state_change_event(self.hass, tracked, self._state_changed))
         self._unsubs.append(async_at_started(self.hass, self._started_cb))
         self._unsubs.append(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stop_cb))
+        if self.groups:
+            self._unsubs.append(self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._registry_changed))
 
     async def async_stop(self, restore: bool) -> None:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
@@ -429,6 +458,63 @@ class OffDutyManager:
         Or a template gives another answer, or reads other entities than before.
         """
         self._debouncer.async_schedule_call()
+
+    @callback
+    def _registry_changed(self, event: Event[dr.EventDeviceRegistryUpdatedData]) -> None:
+        """A device got or lost a label, moved to another room, or was added, removed or disabled."""
+        if event.data["action"] == "update" and not {"labels", "area_id", "disabled_by"} & set(event.data["changes"]):
+            return
+        if self._rejoining or self._sources() == self._sources(members(self.hass, self.watched, self.groups)):
+            return
+        # Once for all the changes of this moment: a label that is deleted is taken off each of its devices.
+        self._rejoining = True
+        self.hass.async_create_task(self._async_rejoin(), "off_duty label or room changed")
+
+    def _sources(self, found: dict[str, tuple[dict, Source]] | None = None) -> dict[str, Source]:
+        """Which label or room each device has its rule from: as this manager started with, or as found now."""
+        if found is None:
+            return {device_id: state.source for device_id, state in self.devices.items() if state.source}
+        return {device_id: source for device_id, (_, source) in found.items()}
+
+    async def _async_rejoin(self) -> None:
+        """Log who got a rule and who lost one, then start again with the devices of now.
+
+        A reload, as after every change of the options: the entities of a device that joins are made, those of
+        one that left are removed, and its integration is set up again if it was unloaded. What Off Duty knows
+        about the other devices is in the store, so they carry on as they were.
+        """
+        before, now = self._sources(), self._sources(members(self.hass, self.watched, self.groups))
+        dev_reg = dr.async_get(self.hass)
+        for device_id, source in now.items():
+            device = dev_reg.async_get(device_id)
+            if before.get(device_id) == source or device is None:
+                continue
+            if source.kind == CONF_LABEL:
+                reason = f"It got the label {source.name}"
+            else:
+                reason = f"It is in the room {source.name}"
+            action = "rule_changed" if device_id in before else "rule_added"
+            self._log_raw(device_id, device_name(device), action, reason)
+        for device_id, source in before.items():
+            if device_id in now:
+                continue
+            device = dev_reg.async_get(device_id)
+            if device is None:
+                reason = "It was removed from Home Assistant"
+            elif device.disabled_by is not None:
+                reason = "It was disabled in Home Assistant"
+            elif source.kind == CONF_LABEL:
+                reason = f"It lost the label {source.name}"
+            else:
+                reason = f"It left the room {source.name}"
+            self._log_raw(device_id, self.devices[device_id].name, "rule_removed", reason)
+        try:
+            await self.hass.config_entries.async_reload(self.entry.entry_id)
+        except (OperationNotAllowed, UnknownEntry):
+            # Off Duty was disabled or removed meanwhile.
+            return
+        # What was sent during the reload came before Off Duty counted as loaded, so the panel missed it.
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
     def _tracked_entities(self) -> list[str]:
         ent_reg = er.async_get(self.hass)
@@ -547,6 +633,11 @@ class OffDutyManager:
         device on duty: unloaded, that integration could never make it false again.
         """
         state.problem = ""
+        if state.source and (problem := self._member_problem(state)):
+            state.problem = problem
+            for check in state.checks:
+                check.off, check.reason, check.track.below_since = False, "", None
+            return False, ""
         for index, (condition, check) in enumerate(zip(conditions(state.rule), state.checks, strict=True)):
             kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
             followed_off = (False, "")
@@ -630,6 +721,19 @@ class OffDutyManager:
                 template_true=template_true,
             )
         return state.verdict
+
+    def _member_problem(self, state: DeviceState) -> str:
+        """Why the rule of a label or a room cannot work for this device, as a key, or nothing.
+
+        A rule of a device's own is checked when it is saved. This one was saved before the device got the
+        label or moved to the room, so it may read an entity of the very integration Off Duty would unload
+        for it. Such a device stays on duty: unloaded, that entity could never say "back on".
+        """
+        for condition in conditions(state.rule):
+            if entity := condition.get(CONF_ENTITY):
+                if refused := refused_entity(self.hass, state.device_id, entity):
+                    return refused
+        return ""
 
     def _evaluate_missing(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         if not all_unavailable(entity_states):
@@ -1009,6 +1113,8 @@ class OffDutyManager:
             "note": state.note or None,
             "not_back": state.not_back,
             "included_devices": self.included(state),
+            # The label or the room its rule is from ("label:seasonal", "area:guest_room"), or None for its own rule.
+            "from": state.source.key if state.source else None,
         }
 
     def included(self, state: DeviceState) -> list[str]:
@@ -1031,11 +1137,31 @@ class OffDutyManager:
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
             "suggestions": self.scanner.snapshot(),
+            "groups": [self._group_snapshot(group) for group in self.groups],
             "holiday": {
                 "devices": self.on_holiday,
                 "until": next((self.overrides[d]["until"] for d in self.on_holiday), None),
                 "chosen": self.holiday_devices,
             },
+        }
+
+    def _from(self, source: Source | None) -> dict[str, str] | None:
+        """The label or the room a rule is from, with the name it has now."""
+        if source is None:
+            return None
+        name = name_of(self.hass, source.kind, source.id) or source.name
+        return {"kind": source.kind, "id": source.id, "name": name}
+
+    def _group_snapshot(self, group: dict) -> dict[str, Any]:
+        """A rule for a label or a room. Its name is None when the label or the room was deleted."""
+        kind, group_id = target(group)
+        key = f"{kind}:{group_id}"
+        return {
+            "kind": kind,
+            "id": group_id,
+            "name": name_of(self.hass, kind, group_id),
+            "rule": rule_of(group),
+            "devices": [s.device_id for s in self.devices.values() if s.source and s.source.key == key],
         }
 
     def _device_snapshot(self, state: DeviceState) -> dict[str, Any]:
@@ -1055,6 +1181,7 @@ class OffDutyManager:
             "setup_at": _iso(pending),
             "note": state.note,
             "problem": state.problem,
+            "from": self._from(state.source),
             "missing": state.missing,
             "unavailable_since": _iso(state.unavailable_since),
             "switched_off": state.switched_off,
@@ -1145,7 +1272,7 @@ class OffDutyManager:
     def _log_updates(self) -> None:
         """One line for each update of the stored data or the rules that an update of Off Duty brought."""
         done = updates(self.hass)
-        count = len(self.watched)
+        count = len(self.watched) + len(self.groups)
         for update in done:
             old, new = update["old"], update["new"]
             if update["what"] == OPTIONS:

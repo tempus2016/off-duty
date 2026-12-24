@@ -401,6 +401,23 @@ async def test_devices_that_follow_a_rule_are_not_suggested(hass: HomeAssistant,
     assert od.runtime_data.scanner.snapshot()["items"] == []
 
 
+async def test_devices_with_the_rule_of_a_label_are_not_suggested(
+    hass: HomeAssistant, house: House, connect: Any
+) -> None:
+    await add_fake_entry(hass, ["lounge_tv"])
+    await house.nights("input_boolean.plug", "lounge_tv", 4)
+    await house.set("sensor.other", "1", HOUR)
+    label = lr.async_get(hass).async_create("Seasonal").label_id
+    od = await add_off_duty(hass, {}, groups=[{"label": label, "rule": "plug_off", "entity": "switch.unknown"}])
+    client, dev = await connect(), device_id(hass, "lounge_tv")
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 1}
+
+    dr.async_get(hass).async_update_device(dev, labels={label})
+    await hass.async_block_till_done()
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+    assert (await _call(client, "suggestions/scan"))["result"] == {"found": 0}
+
+
 async def test_device_that_is_mostly_offline_is_suggested(hass: HomeAssistant, house: House, connect: Any) -> None:
     await add_fake_entry(hass, ["printer"])
     hass.data[f"{FAKE}_fail"] = True
