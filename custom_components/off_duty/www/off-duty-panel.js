@@ -51,7 +51,8 @@ const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comm
  */
 const ruleText = (item, what) => {
   const lines = (value, indent) =>
-    Object.entries(value).flatMap(([key, v]) => {
+    // What kind of rule it is comes first, whatever order the keys came in.
+    Object.entries(value).sort(([a], [b]) => (b === "rule") - (a === "rule")).flatMap(([key, v]) => {
       if (typeof v === "string" && v.includes("\n")) return [`${indent}${key}: |`, ...v.split("\n").map((line) => `${indent}  ${line}`)];
       if (Array.isArray(v) && v.some((x) => x && typeof x === "object")) return [`${indent}${key}:`, ...v.flatMap((x) => lines(x, `${indent}    `).map((line, i) => (i ? line : `${indent}  - ${line.trimStart()}`)))];
       if (Array.isArray(v)) return [`${indent}${key}: [${v.join(", ")}]`];
