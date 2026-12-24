@@ -413,6 +413,8 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
+/* Two buttons: on a narrow screen they go below the text, not beside it. */
+.row.two { flex-wrap: wrap; justify-content: flex-end; } .row.two > .open { flex: 1 1 220px; } .row.two > .btn { margin-block: 6px; }
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
@@ -1485,7 +1487,7 @@ class OffDutyPanel extends HTMLElement {
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
     const next = alerted ? failed : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
-    return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, alerted ? "bad" : "");
+    return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
   }
 
   _mustRow(d) {

@@ -6,6 +6,7 @@ All of them belong to one service device named *Off Duty*.
 | --- | --- | --- |
 | `binary_sensor.off_duty_<device>` | Each device with an off-duty rule | `on` while it is off on purpose |
 | `binary_sensor.off_duty_<device>_missing` | Each must-stay-on device | `on` while it is missing or switched off |
+| `binary_sensor.off_duty_<device>` | Each must-stay-on device | `on` while [somebody is working on it](must-stay-on.md#working-on-it). See below |
 | `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
 | `switch.off_duty_paused` | Off Duty | `on` while Off Duty is [paused](pause.md). Turning it on pauses until you turn it off |
 | `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
@@ -45,3 +46,21 @@ Reasons and notes are always in English, so automations can rely on them.
 | `rule` | `must_stay_on` |
 | `unavailable_since` | When it became unavailable |
 | `switched_off` | `true` when the alert is about its switch |
+| `maintenance` | `true` while [somebody is working on it](must-stay-on.md#working-on-it). The sensor is then `off`, whatever the device does |
+| `maintenance_until` | When that work ends by itself. Empty for work without an end |
+
+## `binary_sensor.off_duty_<device>` of a must-stay-on device
+
+A must-stay-on device is never off duty, so this sensor is `off`. It turns `on` while somebody is [working on the device](must-stay-on.md#working-on-it): for that time the device is off on purpose. Whatever reads the off-duty sensors, such as a dashboard that hides devices that are off on purpose, then treats it like any other. Nothing is unloaded for it.
+
+| Attribute | Meaning |
+| --- | --- |
+| `device_id` | The watched device |
+| `rule` | `maintenance` |
+| `reason` | `Being worked on` while it is on. Empty otherwise |
+| `since` | When the work started. Empty otherwise |
+| `maintenance_until` | When the work ends by itself. Empty for work without an end |
+| `unloaded` | Always `false` |
+| `included_devices` | Always empty |
+
+When you give the device an off-duty rule later, this sensor stays and becomes the one described above.

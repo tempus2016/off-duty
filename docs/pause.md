@@ -12,7 +12,7 @@ While Off Duty is paused:
 - What is unloaded now is set up again at once, without the boot delay.
 - The Overview says until when, and how many devices would be off duty now. Those devices are in **On duty**, with the reason they would be off duty.
 - The [binary sensor](entities.md) of such a device is `off`, as for any device on duty, so you see its errors. Its `paused` attribute is `true`.
-- [Must-stay-on](must-stay-on.md) devices are watched as always, with their alerts.
+- [Must-stay-on](must-stay-on.md) devices are watched as always, with their alerts. To work on one of them, use [Working on it](must-stay-on.md#working-on-it).
 
 A device that is really off cannot start, so its integration shows as failed or retrying during the pause. That is what a pause is for. Off Duty raises no *did not come back* alert for it, makes no tries of its own, and learns nothing about its boot delay from that start.
 
