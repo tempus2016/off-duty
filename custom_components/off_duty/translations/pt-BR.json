@@ -642,6 +642,21 @@
     "summary_on_thu": "na quinta-feira",
     "summary_on_fri": "na sexta-feira",
     "summary_on_sat": "no sábado",
-    "summary_on_sun": "no domingo"
+    "summary_on_sun": "no domingo",
+    "button_turn_on": "Ligar de novo",
+    "button_on_purpose": "Está desligado de propósito",
+    "button_working": "Estou mexendo nele",
+    "asked_still_off_title": "{name} ainda está desligado",
+    "asked_still_off": "O Off Duty mandou o interruptor ligar, mas ele ainda não informa que está ligado. Você receberá uma mensagem quando estiver.",
+    "asked_refused_title": "{name} não foi ligado",
+    "asked_refused": "O Off Duty já tentou {count} vezes na última hora e não tenta com mais frequência: uma tomada pode se desligar sozinha por segurança.",
+    "asked_on_purpose_title": "{name} está desligado de propósito",
+    "asked_on_purpose": "Sem alertas e sem ligar até ele voltar. Depois o Off Duty volta a monitorá-lo.",
+    "asked_off_duty_title": "{name} está desligado de propósito",
+    "asked_off_duty": "Agora ele está fora de serviço, definido manualmente. Acorde-o no Off Duty quando estiver ligado de novo.",
+    "asked_working_title": "{name} está em manutenção",
+    "asked_working": "Sem alertas e sem ligar até você tocar em Pronto no Off Duty.",
+    "asked_handled_title": "{name}: já resolvido",
+    "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito."
   }
 }

@@ -897,7 +897,7 @@
   "Devices that must stay on and are missing with it: {count}": "Устройства, которые должны оставаться включёнными и пропали вместе с ним: {count}",
   "No device is missing with it any more": "С ним больше не пропало ни одно устройство",
   "Everything went missing at once": "Всё пропало одновременно",
-  "It is back": "Вернулся",
+  "It is back": "Устройство вернулось",
   "Check the network or the power": "Проверьте сеть или питание",
   "Hide": "Скрыть",
   "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "Когда отключается хаб или интеграция, или всё сразу, приходит одно оповещение с названием причины, а не по одному на каждое устройство.",
@@ -1424,5 +1424,11 @@
     "few": "Ещё {n} предложения есть в обзоре, в разделе «Предложения».",
     "many": "Ещё {n} предложений есть в обзоре, в разделе «Предложения».",
     "other": "Ещё {n} предложения есть в обзоре, в разделе «Предложения»."
-  }
+  },
+  "Button on a notification": "Кнопка в уведомлении",
+  "Turn on again": "Включить снова",
+  "Turn on again: not done, {count} tries in the last hour already": "Включить снова: не сделано, уже {count} попытки за последний час",
+  "It is off on purpose": "Выключено намеренно",
+  "Until it is back": "Пока не вернётся",
+  "not watched until it is back": "без наблюдения, пока не вернётся"
 }

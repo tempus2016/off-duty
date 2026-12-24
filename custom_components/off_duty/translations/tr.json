@@ -642,6 +642,21 @@
     "summary_on_thu": "perşembe günü",
     "summary_on_fri": "cuma günü",
     "summary_on_sat": "cumartesi günü",
-    "summary_on_sun": "pazar günü"
+    "summary_on_sun": "pazar günü",
+    "button_turn_on": "Yeniden aç",
+    "button_on_purpose": "Bilerek kapalı",
+    "button_working": "Üzerinde çalışıyorum",
+    "asked_still_off_title": "{name} hâlâ kapalı",
+    "asked_still_off": "Off Duty anahtarına açılmasını söyledi ama anahtar henüz açık olduğunu bildirmiyor. Açıldığında bir mesaj alırsınız.",
+    "asked_refused_title": "{name} açılmadı",
+    "asked_refused": "Off Duty son bir saatte zaten {count} kez denedi ve daha sık denemez: bir priz güvenlik için kendini kapatabilir.",
+    "asked_on_purpose_title": "{name} bilerek kapalı",
+    "asked_on_purpose": "Geri gelene kadar uyarı yok ve açma yok. Sonra Off Duty onu yeniden izler.",
+    "asked_off_duty_title": "{name} bilerek kapalı",
+    "asked_off_duty": "Şimdi görev dışı, elle ayarlandı. Yeniden açıldığında Off Duty’de uyandırın.",
+    "asked_working_title": "{name} üzerinde çalışılıyor",
+    "asked_working": "Off Duty’de Bitti’ye basana kadar uyarı yok ve açma yok.",
+    "asked_handled_title": "{name}: zaten halledildi",
+    "asked_handled": "Bu düğme zaten kullanıldı ya da uyarı sona erdi. Hiçbir şey yapılmadı."
   }
 }

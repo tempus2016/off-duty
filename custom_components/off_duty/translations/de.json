@@ -642,6 +642,21 @@
     "summary_on_thu": "am Donnerstag",
     "summary_on_fri": "am Freitag",
     "summary_on_sat": "am Samstag",
-    "summary_on_sun": "am Sonntag"
+    "summary_on_sun": "am Sonntag",
+    "button_turn_on": "Wieder einschalten",
+    "button_on_purpose": "Es ist absichtlich aus",
+    "button_working": "Ich arbeite daran",
+    "asked_still_off_title": "{name} ist noch aus",
+    "asked_still_off": "Off Duty hat den Schalter angewiesen einzuschalten, aber er meldet noch nicht „an“. Du bekommst eine Nachricht, sobald er an ist.",
+    "asked_refused_title": "{name} wurde nicht eingeschaltet",
+    "asked_refused": "Off Duty hat es in der letzten Stunde schon {count}-mal versucht und versucht es nicht öfter: Eine Steckdose kann sich zur Sicherheit selbst ausschalten.",
+    "asked_on_purpose_title": "{name} ist absichtlich aus",
+    "asked_on_purpose": "Keine Alarme und kein Einschalten, bis es wieder da ist. Danach überwacht Off Duty es wieder.",
+    "asked_off_duty_title": "{name} ist absichtlich aus",
+    "asked_off_duty": "Es ist jetzt außer Dienst, manuell gesetzt. Wecke es in Off Duty, wenn es wieder an ist.",
+    "asked_working_title": "{name} ist in Arbeit",
+    "asked_working": "Keine Alarme und kein Einschalten, bis du in Off Duty auf Fertig drückst.",
+    "asked_handled_title": "{name}: schon erledigt",
+    "asked_handled": "Dieser Knopf wurde schon benutzt, oder der Alarm ist vorbei. Es wurde nichts getan."
   }
 }

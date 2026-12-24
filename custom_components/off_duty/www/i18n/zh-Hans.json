@@ -795,7 +795,7 @@
   "Devices that must stay on and are missing with it: {count}": "必须保持开启且随它一起丢失的设备：{count}",
   "No device is missing with it any more": "已没有设备随它一起丢失",
   "Everything went missing at once": "所有设备同时丢失",
-  "It is back": "已恢复",
+  "It is back": "它已恢复",
   "Check the network or the power": "请检查网络或电源",
   "Hide": "隐藏",
   "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "当某个集线器或集成掉线，或所有设备同时掉线时，只发一条说明原因的警报，而不是每个设备各发一条。",
@@ -1160,5 +1160,11 @@
   },
   "{n} more suggestions are in the overview, under Suggestions.": {
     "other": "概览的“建议”下还有 {n} 条建议。"
-  }
+  },
+  "Button on a notification": "通知上的按钮",
+  "Turn on again": "重新打开",
+  "Turn on again: not done, {count} tries in the last hour already": "重新打开：未执行，过去一小时内已尝试 {count} 次",
+  "It is off on purpose": "它是故意关闭的",
+  "Until it is back": "直到它恢复",
+  "not watched until it is back": "在它恢复之前不监视"
 }

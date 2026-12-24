@@ -642,6 +642,21 @@
     "summary_on_thu": "jeudi",
     "summary_on_fri": "vendredi",
     "summary_on_sat": "samedi",
-    "summary_on_sun": "dimanche"
+    "summary_on_sun": "dimanche",
+    "button_turn_on": "Rallumer",
+    "button_on_purpose": "Il est éteint exprès",
+    "button_working": "J’y travaille",
+    "asked_still_off_title": "{name} est toujours éteint",
+    "asked_still_off": "Off Duty a demandé à son interrupteur de s’allumer, mais il ne se dit pas encore allumé. Vous recevrez un message quand il le sera.",
+    "asked_refused_title": "{name} n’a pas été rallumé",
+    "asked_refused": "Off Duty a déjà essayé {count} fois au cours de la dernière heure et n’essaie pas plus souvent : une prise peut se couper d’elle-même par sécurité.",
+    "asked_on_purpose_title": "{name} est éteint exprès",
+    "asked_on_purpose": "Aucune alerte et aucun rallumage jusqu’à son retour. Ensuite, Off Duty le surveille de nouveau.",
+    "asked_off_duty_title": "{name} est éteint exprès",
+    "asked_off_duty": "Il est maintenant hors service, réglé à la main. Réveillez-le dans Off Duty quand il sera rallumé.",
+    "asked_working_title": "{name} est en travaux",
+    "asked_working": "Aucune alerte et aucun rallumage jusqu’à ce que vous appuyiez sur Terminé dans Off Duty.",
+    "asked_handled_title": "{name} : déjà traité",
+    "asked_handled": "Ce bouton a déjà été utilisé, ou l’alerte est terminée. Rien n’a été fait."
   }
 }

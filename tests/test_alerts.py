@@ -51,6 +51,9 @@ async def test_missing_device_is_told_once_and_again_when_back(
     await evaluate(hass, od)
     assert [c["title"] for c in sent] == ["Freezer is missing"]
     assert sent[0]["message"] == "It must stay on, but has been unavailable for 5 min."
+    # The buttons under it have tests of their own: see test_buttons.py.
+    actions = sent[0]["data"].pop("actions")
+    assert [a["title"] for a in actions] == ["It is off on purpose", "Working on it"]
     assert sent[0]["data"] == {"tag": f"off_duty_{dev}", "url": "/off-duty", "clickAction": "/off-duty"}
     freezer.tick(timedelta(hours=9))
     await evaluate(hass, od)

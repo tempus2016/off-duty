@@ -1247,5 +1247,11 @@
   "{n} more suggestions are in the overview, under Suggestions.": {
     "one": "C’è {n} altro suggerimento nella panoramica, in Suggerimenti.",
     "other": "Ci sono altri {n} suggerimenti nella panoramica, in Suggerimenti."
-  }
+  },
+  "Button on a notification": "Pulsante di una notifica",
+  "Turn on again": "Riaccendi",
+  "Turn on again: not done, {count} tries in the last hour already": "Riaccendi: non fatto, già {count} tentativi nell’ultima ora",
+  "It is off on purpose": "È spento di proposito",
+  "Until it is back": "Finché non torna",
+  "not watched until it is back": "non sorvegliato finché non torna"
 }
