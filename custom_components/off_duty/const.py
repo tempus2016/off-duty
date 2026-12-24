@@ -231,6 +231,8 @@ SERVICE_CLEAR: Final = "clear"
 SERVICE_WAKE: Final = "wake"
 SERVICE_START_HOLIDAY: Final = "start_holiday"
 SERVICE_END_HOLIDAY: Final = "end_holiday"
+SERVICE_PAUSE: Final = "pause"
+SERVICE_RESUME: Final = "resume"
 
 ATTR_DEVICE_ID: Final = "device_id"
 ATTR_UNTIL: Final = "until"

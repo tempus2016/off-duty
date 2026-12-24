@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "En pause"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Arrêter le mode vacances",
       "description": "Laisse à nouveau les règles décider pour les appareils au repos pour les vacances."
+    },
+    "pause": {
+      "name": "Mettre en pause",
+      "description": "Arrête tout déchargement pendant que vous cherchez une panne. Ce qui est déchargé maintenant est configuré à nouveau tout de suite, et rien n’est déchargé jusqu’à la fin de la pause. Les appareils qui doivent rester allumés restent surveillés. Sans minutes ni heure, la pause dure jusqu’à ce que vous repreniez.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "En pause pendant ce nombre de minutes, de 1 à 1440. Ensuite les règles décident à nouveau toutes seules."
+        },
+        "until_time": {
+          "name": "Jusqu’à une heure",
+          "description": "En pause jusqu’à la prochaine fois que l’horloge affiche cette heure. Ensuite les règles décident à nouveau toutes seules."
+        }
+      }
+    },
+    "resume": {
+      "name": "Reprendre",
+      "description": "Met fin à une pause. Les règles, les vacances et ce qui a été réglé à la main décident à nouveau tout de suite."
     }
   },
   "common": {

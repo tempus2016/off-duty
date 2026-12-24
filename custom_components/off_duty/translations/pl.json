@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "Wstrzymano"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Zakończ tryb urlopowy",
       "description": "Pozwala regułom znowu decydować o urządzeniach, które są w spoczynku z powodu urlopu."
+    },
+    "pause": {
+      "name": "Wstrzymaj",
+      "description": "Zatrzymuje wszelkie wyładowywanie na czas szukania usterki. To, co jest teraz wyładowane, zostaje od razu skonfigurowane ponownie, i nic nie jest wyładowywane do końca przerwy. Urządzenia, które muszą pozostać włączone, są nadal pilnowane. Bez minut i godziny przerwa trwa, aż ją zakończysz.",
+      "fields": {
+        "minutes": {
+          "name": "Minuty",
+          "description": "Wstrzymane na tyle minut, od 1 do 1440. Potem reguły same znowu decydują."
+        },
+        "until_time": {
+          "name": "Do godziny",
+          "description": "Wstrzymane, aż zegar następnym razem pokaże tę godzinę. Potem reguły same znowu decydują."
+        }
+      }
+    },
+    "resume": {
+      "name": "Wznów",
+      "description": "Kończy przerwę. Reguły, urlop i to, co ustawiono ręcznie, od razu znowu decydują."
     }
   },
   "common": {

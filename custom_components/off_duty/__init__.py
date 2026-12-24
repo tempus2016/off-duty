@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -25,6 +27,8 @@ from .const import (
     RULE_SWITCH,
     SERVICE_CLEAR,
     SERVICE_END_HOLIDAY,
+    SERVICE_PAUSE,
+    SERVICE_RESUME,
     SERVICE_SET,
     SERVICE_START_HOLIDAY,
     SERVICE_WAKE,
@@ -50,13 +54,12 @@ SET_SCHEMA = vol.Schema(
 )
 HOLIDAY_SCHEMA = vol.Schema({vol.Optional(ATTR_DEVICE_ID): _DEVICES, vol.Optional(ATTR_UNTIL): cv.date})
 DEVICES_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES})
-WAKE_SCHEMA = vol.Schema(
-    {
-        vol.Required(ATTR_DEVICE_ID): _DEVICES,
-        vol.Optional(ATTR_MINUTES): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
-        vol.Optional(ATTR_UNTIL_TIME): cv.time,
-    }
-)
+_FOR_A_WHILE = {
+    vol.Optional(ATTR_MINUTES): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
+    vol.Optional(ATTR_UNTIL_TIME): cv.time,
+}
+WAKE_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES, **_FOR_A_WHILE})
+PAUSE_SCHEMA = vol.Schema(_FOR_A_WHILE)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -92,12 +95,24 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         mgr = manager()
         await mgr.async_clear(watched(mgr, call.data[ATTR_DEVICE_ID]))
 
-    async def handle_wake(call: ServiceCall) -> None:
-        mgr = manager()
+    def end(call: ServiceCall) -> datetime | None:
+        """When a wake or a pause ends: after some minutes, at a time, or not by itself."""
         minutes, at = call.data.get(ATTR_MINUTES), call.data.get(ATTR_UNTIL_TIME)
         if minutes is not None and at is not None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="minutes_or_until_time")
-        await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]), wake_end(dt_util.utcnow(), minutes, at))
+        return wake_end(dt_util.utcnow(), minutes, at)
+
+    async def handle_wake(call: ServiceCall) -> None:
+        mgr = manager()
+        until = end(call)
+        await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]), until)
+
+    async def handle_pause(call: ServiceCall) -> None:
+        mgr = manager()
+        await mgr.async_pause(end(call))
+
+    async def handle_resume(call: ServiceCall) -> None:
+        await manager().async_resume()
 
     async def handle_start_holiday(call: ServiceCall) -> None:
         mgr = manager()
@@ -119,6 +134,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, SERVICE_SET, handle_set, schema=SET_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CLEAR, handle_clear, schema=DEVICES_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_WAKE, handle_wake, schema=WAKE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_PAUSE, handle_pause, schema=PAUSE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_RESUME, handle_resume, schema=vol.Schema({}))
     return True
 
 
@@ -171,7 +188,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
 
 def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager: OffDutyManager) -> None:
     """Remove entities of devices that are no longer watched, or whose rule no longer has them."""
-    keep = {f"{entry.entry_id}_devices_off_duty", f"{entry.entry_id}_devices_missing"}
+    keep = {f"{entry.entry_id}_devices_off_duty", f"{entry.entry_id}_devices_missing", f"{entry.entry_id}_paused"}
     for device_id, state in manager.devices.items():
         keep.add(f"{device_id}_missing" if state.must_stay_on else f"{device_id}_off_duty")
         if state.rule.get(CONF_RULE) == RULE_SWITCH:

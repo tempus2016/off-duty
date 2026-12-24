@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "Gepauzeerd"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Vakantiemodus beëindigen",
       "description": "Laat de regels weer beslissen voor de apparaten die vanwege de vakantie in rust zijn."
+    },
+    "pause": {
+      "name": "Pauzeren",
+      "description": "Stopt al het ontladen terwijl je een storing zoekt. Wat nu ontladen is, wordt meteen weer ingesteld, en er wordt niets ontladen tot de pauze voorbij is. Apparaten die aan moeten blijven worden nog steeds bewaakt. Zonder minuten of tijdstip duurt de pauze tot je hervat.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "Zoveel minuten gepauzeerd, 1 tot 1440. Daarna beslissen de regels vanzelf weer."
+        },
+        "until_time": {
+          "name": "Tot een tijdstip",
+          "description": "Gepauzeerd tot de klok de volgende keer deze tijd aanwijst. Daarna beslissen de regels vanzelf weer."
+        }
+      }
+    },
+    "resume": {
+      "name": "Hervatten",
+      "description": "Beëindigt een pauze. De regels, een vakantie en wat handmatig is ingesteld beslissen meteen weer."
     }
   },
   "common": {

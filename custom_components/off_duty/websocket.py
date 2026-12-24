@@ -17,8 +17,10 @@ from homeassistant.util import dt as dt_util
 from .alerts import async_notify, message_text
 from .const import (
     ATTR_DEVICE_ID,
+    ATTR_MINUTES,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
+    ATTR_UNTIL_TIME,
     AWAY_GONE,
     AWAY_NOBODY,
     AWAY_OWN_TRACKER,
@@ -115,7 +117,7 @@ from .const import (
 from .devices import device_name, refused_away, refused_calendar, refused_entity, refused_follow
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
-from .manager import OffDutyManager
+from .manager import OffDutyManager, wake_end
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, conditions, followed, parse_clock, parse_month_day, stored, too_much
 from .templates import Answer, async_check, preview, refused_template
@@ -360,6 +362,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_wait_skip,
         ws_try_now,
         ws_trial_end,
+        ws_pause,
+        ws_resume,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -594,6 +598,32 @@ async def ws_try_now(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     """Set up the integration of a device that did not start now, not at its next try."""
     if manager := _require_manager(hass, connection, msg):
         await manager.async_try_now([msg[ATTR_DEVICE_ID]])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/pause",
+        vol.Exclusive(ATTR_MINUTES, "end"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
+        vol.Exclusive(ATTR_UNTIL_TIME, "end"): cv.time,
+    }
+)
+@websocket_api.async_response
+async def ws_pause(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Stop all unloading: for some minutes, until a time, or until somebody resumes."""
+    if manager := _require_manager(hass, connection, msg):
+        await manager.async_pause(wake_end(dt_util.utcnow(), msg.get(ATTR_MINUTES), msg.get(ATTR_UNTIL_TIME)))
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/resume"})
+@websocket_api.async_response
+async def ws_resume(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """End a pause."""
+    if manager := _require_manager(hass, connection, msg):
+        await manager.async_resume()
         connection.send_result(msg["id"])
 
 

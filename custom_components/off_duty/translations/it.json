@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "In pausa"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Termina la modalità vacanza",
       "description": "Lascia di nuovo decidere le regole per i dispositivi a riposo per la vacanza."
+    },
+    "pause": {
+      "name": "Metti in pausa",
+      "description": "Ferma ogni scaricamento mentre cerchi un guasto. Ciò che ora è scaricato viene configurato di nuovo subito, e non viene scaricato nulla fino alla fine della pausa. I dispositivi che devono restare accesi restano sorvegliati. Senza minuti né ora, dura finché non riprendi.",
+      "fields": {
+        "minutes": {
+          "name": "Minuti",
+          "description": "In pausa per questi minuti, da 1 a 1440. Poi le regole decidono di nuovo da sole."
+        },
+        "until_time": {
+          "name": "Fino a un’ora",
+          "description": "In pausa fino alla prossima volta che l’orologio segna quest’ora. Poi le regole decidono di nuovo da sole."
+        }
+      }
+    },
+    "resume": {
+      "name": "Riprendi",
+      "description": "Termina una pausa. Le regole, la vacanza e ciò che è stato impostato a mano decidono di nuovo subito."
     }
   },
   "common": {

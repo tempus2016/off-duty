@@ -1,4 +1,4 @@
-"""A switch for each device whose rule is "a switch says so": on means off duty."""
+"""A switch for each device whose rule is "a switch says so": on means off duty. And one that pauses Off Duty."""
 
 from __future__ import annotations
 
@@ -19,8 +19,46 @@ async def async_setup_entry(
 ) -> None:
     manager = entry.runtime_data
     async_add_entities(
-        OffDutySwitch(manager, state) for state in manager.devices.values() if state.rule.get(CONF_RULE) == RULE_SWITCH
+        [
+            PausedSwitch(manager),
+            *(
+                OffDutySwitch(manager, state)
+                for state in manager.devices.values()
+                if state.rule.get(CONF_RULE) == RULE_SWITCH
+            ),
+        ]
     )
+
+
+class PausedSwitch(OffDutyEntity, SwitchEntity):
+    """On while Off Duty is paused: nothing is unloaded. Turning it on pauses until it is turned off."""
+
+    _attr_translation_key = "paused"
+    _attr_icon = "mdi:pause-circle-outline"
+
+    def __init__(self, manager: OffDutyManager) -> None:
+        super().__init__(manager)
+        self._attr_unique_id = f"{manager.entry.entry_id}_paused"
+
+    @property
+    def is_on(self) -> bool:
+        return self.manager.paused
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        until = self.manager.paused_until
+        return {
+            # When the pause ends by itself, or None.
+            "until": until.isoformat() if until else None,
+            # How many devices would be off duty now.
+            "devices": self.manager.paused_count,
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.manager.async_pause()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.manager.async_resume()
 
 
 class OffDutySwitch(OffDutyEntity, SwitchEntity):

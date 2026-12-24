@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "En pausa"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Terminar el modo vacaciones",
       "description": "Deja que las reglas vuelvan a decidir para los dispositivos que están en descanso por las vacaciones."
+    },
+    "pause": {
+      "name": "Pausar",
+      "description": "Detiene todas las descargas mientras buscas una avería. Lo que está descargado ahora se configura de nuevo enseguida, y no se descarga nada hasta que termine la pausa. Los dispositivos que deben seguir encendidos se siguen vigilando. Sin minutos ni hora, dura hasta que la termines.",
+      "fields": {
+        "minutes": {
+          "name": "Minutos",
+          "description": "En pausa durante estos minutos, de 1 a 1440. Después las reglas vuelven a decidir por sí solas."
+        },
+        "until_time": {
+          "name": "Hasta una hora",
+          "description": "En pausa hasta la próxima vez que el reloj marque esta hora. Después las reglas vuelven a decidir por sí solas."
+        }
+      }
+    },
+    "resume": {
+      "name": "Reanudar",
+      "description": "Termina una pausa. Las reglas, las vacaciones y lo que se puso a mano vuelven a decidir enseguida."
     }
   },
   "common": {
