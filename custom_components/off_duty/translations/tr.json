@@ -208,6 +208,9 @@
       },
       "devices_missing": {
         "name": "Kayıp cihazlar"
+      },
+      "uptime": {
+        "name": "{device} çalışma süresi"
       }
     },
     "switch": {

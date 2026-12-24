@@ -208,6 +208,9 @@
       },
       "devices_missing": {
         "name": "Dispositivos ausentes"
+      },
+      "uptime": {
+        "name": "{device} disponibilidade"
       }
     },
     "switch": {

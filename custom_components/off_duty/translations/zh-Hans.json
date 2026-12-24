@@ -208,6 +208,9 @@
       },
       "devices_missing": {
         "name": "失联的设备"
+      },
+      "uptime": {
+        "name": "{device} 在线率"
       }
     },
     "switch": {

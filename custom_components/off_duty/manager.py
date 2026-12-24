@@ -142,6 +142,7 @@ from .templates import Templates, refused_listens
 from .trial import Trial, on_trial
 from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
+from .uptime import Uptime
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -241,6 +242,8 @@ class DeviceState:
     # While Off Duty is paused: the device would be off duty now, and why. It is on duty. Never stored.
     paused_off: bool = False
     paused_reason: str = ""
+    # How much of the last 30 days a must-stay-on device was there. See uptime.py.
+    uptime: Uptime = field(default_factory=Uptime)
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -314,6 +317,8 @@ class DeviceState:
         return {
             # Only for a rule on trial: a store without it is one from before, or of a rule that is real.
             **({"trial": self.trial.saved()} if self.on_trial else {}),
+            # Only for a must-stay-on device: a store without it is one from before, and starts counting now.
+            **({"uptime": self.uptime.saved()} if self.must_stay_on else {}),
             # Only while somebody works on a must-stay-on device: a store without it is one from before, or of
             # a device that is watched.
             **(
@@ -360,6 +365,7 @@ class DeviceState:
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
         """Carry on from what `saved` returned, so a reload is not logged as a change."""
         if self.must_stay_on:
+            self.uptime = Uptime.restored(saved.get("uptime"), reloading, dt_util.utcnow())
             # Somebody may still have their hands in it, whatever Off Duty or Home Assistant did meanwhile.
             work = saved.get("maintenance")
             if isinstance(work, dict) and (since := _parse(work.get("since"))):
@@ -812,9 +818,11 @@ class OffDutyManager:
             self._plan(self._maintenance_timers, state.device_id, state.maintenance_until, now)
             if state.maintenance:
                 # Somebody is working on it: Off Duty only looks, so the overview can say how the device is.
-                return self._watch_quietly(state, entity_states, now) or changed
-            changed |= self._evaluate_switch(state, now)
-            return self._evaluate_missing(state, entity_states, now) or changed
+                changed = self._watch_quietly(state, entity_states, now) or changed
+            else:
+                changed |= self._evaluate_switch(state, now)
+                changed = self._evaluate_missing(state, entity_states, now) or changed
+            return self._note_uptime(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
         # The rule itself has just stopped holding: the plug went on, the time is up.
@@ -1159,6 +1167,17 @@ class OffDutyManager:
         self.alerts.start(state, MISSING, now)
         self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
         return True
+
+    def _note_uptime(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        """Add the time since the last look to the uptime of a must-stay-on device. See uptime.py.
+
+        Down is what would raise an alert: every entity unavailable, or its switch off. Not while Home
+        Assistant starts or stops: then every device is unavailable for a moment, which says nothing.
+        """
+        if not self._started or self._stopping:
+            return False
+        down = all_unavailable(entity_states) or _state(self.hass, state.rule.get(CONF_ENTITY)) == "off"
+        return state.uptime.note(now, down, state.maintenance)
 
     def _watch_quietly(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Note how a device is that somebody is working on. No alert, no event, and nothing is turned on.
@@ -2149,6 +2168,8 @@ class OffDutyManager:
             "paused_reason": state.paused_reason,
             # The automations Off Duty switched off for it, and will switch on again.
             "automations_off": self.automations.held_by(state.device_id),
+            # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
+            "uptime": state.uptime.figures if state.must_stay_on else None,
         }
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:
