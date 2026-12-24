@@ -107,6 +107,19 @@ TURN_ON_WAIT_SECONDS: Final = 10
 TURN_ON_RETRY_SECONDS: Final = 60
 # A plug that keeps switching itself off may do so for safety, so there is an end to it.
 TURN_ON_PER_HOUR: Final = 3
+# What Off Duty does when every try to turn the switch on failed, and the switch never reported on in between
+# (a plug that hangs). Without the key, or with "alert", it only alerts. A plug that goes on and switches itself
+# off again is never reloaded: that would not help, and it may do so for safety.
+CONF_ON_FAIL: Final = "on_fail"
+ON_FAIL_RELOAD: Final = "reload"
+ON_FAIL_ALERT: Final = "alert"
+# How long the reload and the switch get to answer again, before Off Duty stops waiting for them.
+RELOAD_WAIT_SECONDS: Final = 60
+# The integration of one switch is reloaded at most once in this time, whatever happens.
+RELOAD_EVERY_MINUTES: Final = 60
+# Why Off Duty does not reload the integration of a switch.
+NO_RELOAD_HUB: Final = "hub"
+NO_RELOAD_NO_ENTRY: Final = "no_entry"
 # Work on a must-stay-on device that has no end: Off Duty reminds of it after this long, and again every so long.
 MAINTENANCE_REMIND_HOURS: Final = 24
 

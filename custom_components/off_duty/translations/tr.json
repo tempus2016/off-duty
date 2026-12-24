@@ -47,6 +47,7 @@
           "word": "Yalnızca şu kelimeyi içeren etkinlikler",
           "host": "Ağdaki adres",
           "turn_on": "Kapalıysa",
+          "on_fail": "Açılamazsa",
           "start_time": "Başlangıç",
           "end_time": "Bitiş",
           "days": "Günler",
@@ -73,6 +74,7 @@
           "word": "Takvim kuralı için. Her etkinlik için boş bırakın. Bir kelime yazarsanız yalnızca adında bu kelime geçen etkinlikler sayılır, büyük veya küçük harf fark etmez.",
           "host": "Ağ kuralı için. Kendi ağınızdan bir adres veya ad, örneğin 192.168.1.40 veya printer.local. Off Duty dakikada bir ping ile sorar ve cihaz bu dakika sayısı boyunca yanıt vermediğinde dinlenmede sayılır. Kilitlenen bir cihaz da yanıt vermez: Off Duty panelinde prizini ek koşul olarak ekleyebilirsiniz.",
           "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
+          "on_fail": "Takılan bir priz, yeniden yüklemeden sonra çoğu zaman tekrar yanıt verir. Off Duty anahtarın entegrasyonunu bir kez yeniden yükler, bir kez daha dener ve ancak ondan sonra bildirir. Zigbee veya Z-Wave gibi bir hub için asla, açılıp kendini yeniden kapatan bir priz için de asla.",
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
           "on_duty": "Kapalı: iki saat arasında dinlenmede. Açık: seçilen günlerde bu iki saat arasında görevde, haftanın diğer tüm zamanlarında dinlenmede.",
@@ -171,6 +173,12 @@
         "never": "Yalnızca bildir",
         "after_outage": "Kesintiden önce açıksa aç",
         "always": "Her zaman aç"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Hemen bildir",
+        "reload": "Entegrasyonunu yeniden yükle, sonra bildir"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} kapalı",
     "switched_off": "Açık kalmalı ama {lasted} süredir kapalı.",
     "switched_off_tried": "Açık kalmalı ama {lasted} süredir kapalı. Off Duty açmayı denedi ama açık kalmadı.",
+    "switched_off_reloaded": "Açık kalmalı ama {lasted} süredir kapalı. Off Duty açmayı denedi ve anahtarının entegrasyonunu yeniden yükledi ama hâlâ kapalı.",
     "not_back_title": "{name} geri gelmedi",
     "not_back": "{lasted} önce yeniden açılmış olmalıydı ama hâlâ kullanım dışı.",
     "back_title": "{name} yeniden çevrimiçi",

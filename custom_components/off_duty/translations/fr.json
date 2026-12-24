@@ -47,6 +47,7 @@
           "word": "Seulement les événements avec le mot",
           "host": "Adresse sur le réseau",
           "turn_on": "S’il est éteint",
+          "on_fail": "Si l’allumage échoue",
           "start_time": "De",
           "end_time": "À",
           "days": "Le",
@@ -73,6 +74,7 @@
           "word": "Pour la règle de calendrier. Laissez vide pour tous les événements. Avec un mot, seuls comptent les événements qui l'ont dans leur nom, avec ou sans majuscules.",
           "host": "Pour la règle réseau. Une adresse ou un nom de votre réseau, par exemple 192.168.1.40 ou printer.local. Off Duty l’interroge une fois par minute avec un ping, et l’appareil est au repos dès qu’il n’a pas répondu pendant ce nombre de minutes. Un appareil planté ne répond pas non plus : dans le panneau Off Duty, vous pouvez ajouter sa prise comme deuxième condition.",
           "turn_on": "Un appareil qui s’éteint sans cesse est rallumé au plus 3 fois par heure.",
+          "on_fail": "Une prise qui se bloque répond souvent de nouveau après un rechargement. Off Duty recharge une fois l’intégration de l’interrupteur, essaie encore une fois, et n’alerte qu’ensuite. Jamais pour un hub comme Zigbee ou Z-Wave, ni pour une prise qui s’allume puis s’éteint d’elle-même.",
           "end_time": "Une heure antérieure au début tombe le lendemain.",
           "days": "Les jours où la période commence.",
           "on_duty": "Désactivé : au repos entre les deux heures. Activé : en service entre elles les jours choisis, et au repos à tout autre moment de la semaine.",
@@ -171,6 +173,12 @@
         "never": "Me prévenir seulement",
         "after_outage": "Le rallumer s’il était allumé avant une coupure",
         "always": "Toujours le rallumer"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Alerter tout de suite",
+        "reload": "Recharger son intégration, puis alerter"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} est éteint",
     "switched_off": "Il doit rester allumé, mais est éteint depuis {lasted}.",
     "switched_off_tried": "Il doit rester allumé, mais est éteint depuis {lasted}. Off Duty a essayé de le rallumer, mais il n’est pas resté allumé.",
+    "switched_off_reloaded": "Il doit rester allumé, mais est éteint depuis {lasted}. Off Duty a essayé de le rallumer et a rechargé l’intégration de son interrupteur, mais il est toujours éteint.",
     "not_back_title": "{name} n’est pas revenu",
     "not_back": "Il aurait dû être rallumé il y a {lasted}, mais est toujours indisponible.",
     "back_title": "{name} est de nouveau en ligne",

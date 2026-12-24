@@ -191,6 +191,8 @@ class Alerts:
             self._send(state, "missing_title", "missing", minutes)
         elif kind == SWITCHED_OFF:
             key = "switched_off_tried" if state.tried_turning_on else "switched_off"
+            if state.reload_tried:
+                key = "switched_off_reloaded"
             self._send(state, "switched_off_title", key, minutes)
         else:
             self._send(state, "not_back_title", "not_back", minutes)

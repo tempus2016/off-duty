@@ -19,7 +19,6 @@
   "Did not come back": "没有恢复",
   "Switched off": "已关闭",
   "Turned on": "已打开",
-  "Turning on failed": "打开失败",
   "Alert ended": "提醒已结束",
   "Alert not sent": "提醒未发送",
   "Set by hand ended": "手动设置已结束",
@@ -740,5 +739,19 @@
   "Not watched": "不监视",
   "For 30 minutes": "30 分钟",
   "For 2 hours": "2 小时",
-  "Until I say it is done": "直到我说完成"
+  "Until I say it is done": "直到我说完成",
+  "Could not turn it on": "无法打开",
+  "Reloaded its integration": "已重新加载其集成",
+  "Try {count} of {total}": "第 {count} 次尝试，共 {total} 次",
+  "Turning it on failed {count} times": "打开失败 {count} 次",
+  "After the reload": "重新加载之后",
+  "Still off after the reload": "重新加载后仍然关闭",
+  "No answer after the reload": "重新加载后没有响应",
+  "Reloading its integration…": "正在重新加载其集成…",
+  "If turning it on fails": "如果打开失败",
+  "Reload its integration, then alert": "重新加载其集成，然后警报",
+  "Alert at once": "立即警报",
+  "Its integration is a hub: Off Duty does not reload it.": "其集成是网关：Off Duty 不会重新加载它。",
+  "This switch has no integration that Off Duty could reload.": "此开关没有 Off Duty 可以重新加载的集成。",
+  "A plug that hangs often answers again after a reload.": "卡住的插座在重新加载后通常会恢复响应。"
 }

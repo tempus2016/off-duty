@@ -47,6 +47,7 @@
           "word": "Solo eventos con la palabra",
           "host": "Dirección en la red",
           "turn_on": "Si está apagado",
+          "on_fail": "Si no se consigue encenderlo",
           "start_time": "De",
           "end_time": "A",
           "days": "El",
@@ -73,6 +74,7 @@
           "word": "Para la regla de calendario. Déjalo vacío para todos los eventos. Con una palabra, solo cuentan los eventos que la tienen en su nombre, con o sin mayúsculas.",
           "host": "Para la regla de red. Una dirección o un nombre de tu propia red, por ejemplo 192.168.1.40 o printer.local. Off Duty le pregunta una vez por minuto con un ping, y el dispositivo está en descanso cuando no ha respondido durante ese número de minutos. Un dispositivo que se ha colgado tampoco responde: en el panel de Off Duty puedes añadir su enchufe como segunda condición.",
           "turn_on": "Un dispositivo que se apaga una y otra vez se enciende como máximo 3 veces por hora.",
+          "on_fail": "Un enchufe que se cuelga suele responder de nuevo tras una recarga. Off Duty recarga una vez la integración del interruptor, lo intenta una vez más y solo entonces avisa. Nunca con un concentrador como Zigbee o Z-Wave, ni con un enchufe que se enciende y se vuelve a apagar solo.",
           "end_time": "Una hora anterior al inicio cae en el día siguiente.",
           "days": "Los días en los que empieza el periodo.",
           "on_duty": "Desactivado: en descanso entre las dos horas. Activado: en servicio entre ellas los días elegidos, y en descanso en cualquier otro momento de la semana.",
@@ -171,6 +173,12 @@
         "never": "Solo avisarme",
         "after_outage": "Encenderlo si estaba encendido antes de un corte",
         "always": "Encenderlo siempre"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Avisar enseguida",
+        "reload": "Recargar su integración y luego avisar"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} está apagado",
     "switched_off": "Debe seguir encendido, pero lleva {lasted} apagado.",
     "switched_off_tried": "Debe seguir encendido, pero lleva {lasted} apagado. Off Duty ha intentado encenderlo, pero no se ha quedado encendido.",
+    "switched_off_reloaded": "Debe seguir encendido, pero lleva {lasted} apagado. Off Duty ha intentado encenderlo y ha recargado la integración de su interruptor, pero sigue apagado.",
     "not_back_title": "{name} no ha vuelto",
     "not_back": "Debería haber vuelto a encenderse hace {lasted}, pero sigue sin estar disponible.",
     "back_title": "{name} está de nuevo en línea",

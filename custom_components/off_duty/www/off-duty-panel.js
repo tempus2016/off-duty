@@ -200,7 +200,9 @@ const ACTIONS = {
   not_back: N("Did not come back"),
   switched_off: N("Switched off"),
   turned_on: N("Turned on"),
-  turn_on_failed: N("Turning on failed"),
+  turn_on_failed: N("Could not turn it on"),
+  // The integration of its switch, after every try to turn it on failed.
+  plug_reloaded: N("Reloaded its integration"),
   alert_ended: N("Alert ended"),
   notify_failed: N("Alert not sent"),
   override_ended: N("Set by hand ended"),
@@ -281,6 +283,11 @@ const REASONS = [
   N("Still unavailable {minutes} min after it should be back"),
   N("It was off after it had been unavailable"),
   N("It was switched off"),
+  N("Try {count} of {total}"),
+  N("Turning it on failed {count} times"),
+  N("After the reload"),
+  N("Still off after the reload"),
+  N("No answer after the reload"),
   N("Try {count} in {minutes} min"),
   N("On try {count}"),
   N("Gave up after {count} tries"),
@@ -331,6 +338,7 @@ const VALUES = {
   old: "[\\d.]+",
   new: "[\\d.]+",
   count: "\\d+",
+  total: "\\d+",
   automations: "[a-z0-9_., ]+",
   percent: "\\d+",
 };
@@ -1485,7 +1493,7 @@ class OffDutyPanel extends HTMLElement {
           ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) })
           : t("Unavailable");
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
-    const next = alerted ? failed : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
+    const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
     return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
   }
@@ -1973,11 +1981,44 @@ class OffDutyPanel extends HTMLElement {
     const own = Object.values(this._hass.entities || {}).filter((e) => e.device_id === id && !e.entity_category && /^(switch|light)\./.test(e.entity_id));
     const entity = rule.rule === "must_stay_on" ? rule.entity : own.length === 1 ? own[0].entity_id : "";
     const options = this._laterOptions("[name=stay_entity]", id, entity || "", isSwitch, true, t("No switch"));
+    // A rule from before that turns the switch on has never reloaded anything: that stays so until somebody chooses it.
+    const onFail = rule.rule === "must_stay_on" ? rule.on_fail || (rule.turn_on ? "alert" : "reload") : "reload";
     const turnOn = [["", t("If it is off: only tell me")], ["after_outage", t("If it is off: turn it on after an outage")], ["always", t("If it is off: always turn it on")]];
     return `<p>${t("Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.")}</p>
       <div class="more"><select class="field wide" name="stay_entity" aria-label="${t("Its switch")}">${options}</select>
       <select class="field wide" name="turn_on" aria-label="${t("If it is off")}" data-turn-on>
-        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
+        ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
+      <div class="set" data-on-fail hidden><div><label for="on_fail"><b>${t("If turning it on fails")}</b></label><small data-on-fail-help></small></div>
+        <select class="field" id="on_fail" name="on_fail">
+          ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
+  }
+
+  /** "If turning it on fails": only for a switch that Off Duty turns on, and no choice when it never reloads its integration. */
+  _showOnFail() {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const row = find("[data-on-fail]");
+    const entity = find("[name=stay_entity]").value;
+    row.hidden = !entity || !find("[name=turn_on]").value;
+    if (row.hidden) return;
+    // Undefined until the server was asked, null while it is.
+    const why = this._plugs[entity];
+    const never = { hub: N("Its integration is a hub: Off Duty does not reload it."), no_entry: N("This switch has no integration that Off Duty could reload.") }[why];
+    find("[name=on_fail]").hidden = !!never;
+    find("[data-on-fail-help]").textContent = t(never || N("A plug that hangs often answers again after a reload."));
+    if (why === undefined) this._readPlug(find(".say").dataset.id, entity);
+  }
+
+  /** Ask the server whether Off Duty could reload the integration of this switch. */
+  async _readPlug(id, entity) {
+    const dialog = this._dialog;
+    this._plugs[entity] = null;
+    try {
+      Object.assign(this._plugs, (await this._hass.callWS({ type: "off_duty/device", device_id: id, plugs: [entity] })).plugs);
+    } catch (err) {
+      // Not asked again for this switch: the choice stays, and the server never reloads what it must not.
+      return;
+    }
+    if (this._dialog === dialog) this._showOnFail();
   }
 
   /** Ask the server whether the hosts in the editor answer, once somebody has stopped typing. */
@@ -2344,6 +2385,7 @@ class OffDutyPanel extends HTMLElement {
     find("[data-limit]").hidden = hand || (more && groups < MAX_GROUPS);
     this._fillLists();
     find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
+    this._showOnFail();
     this._say();
   }
 
@@ -2715,7 +2757,8 @@ class OffDutyPanel extends HTMLElement {
       const of = (kind, key) => leaves(saved).filter((condition) => condition.rule === kind).map((condition) => condition[key]);
       const [calendars, hosts, templates] = [of("calendar", "entity"), of("no_answer", "host"), of("template", "template")];
       // Without the key when there is none: a server from before the calendar rule refuses it.
-      info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}), ...(templates.length ? { templates: [...new Set(templates)] } : {}) });
+      const plug = saved?.rule === "must_stay_on" && saved.entity;
+      info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(plug ? { plugs: [plug] } : {}), ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}), ...(templates.length ? { templates: [...new Set(templates)] } : {}) });
     } catch (err) {
       this._open(`<h2 id="title" tabindex="-1">${t("Can't open this device")}</h2><div class="body"><p>${esc(t(problem(err)))}</p></div>
         <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
@@ -2724,6 +2767,7 @@ class OffDutyPanel extends HTMLElement {
     this._sun = info.sun;
     this._calendars = { ...info.calendars };
     this._pings = { ...info.pings };
+    this._plugs = { ...info.plugs };
     this._templates = Object.fromEntries(Object.entries(info.templates || {}).map(([text, said]) => [text, { ...said, at: Date.now() }]));
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
@@ -2927,7 +2971,11 @@ class OffDutyPanel extends HTMLElement {
     const rule = kind === "must_stay_on" ? { rule: kind } : toRule(this._join, this._itemsNow());
     if (kind === "must_stay_on" && field("stay_entity").value) {
       rule.entity = field("stay_entity").value;
-      if (field("turn_on").value) rule.turn_on = field("turn_on").value;
+      if (field("turn_on").value) {
+        rule.turn_on = field("turn_on").value;
+        // Not for a switch whose integration is never reloaded: there is nothing to choose.
+        if (!field("on_fail").hidden) rule.on_fail = field("on_fail").value;
+      }
     }
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;

@@ -31,6 +31,14 @@ It needs longer to start than the boot delay plus 10 minutes, or the rule ends b
 
 The integration failed to start 4 times in 7 minutes, with an error that Home Assistant does not try again by itself. Off Duty stops there and leaves it as it is. Open **Settings → Devices & services**, read the error on the integration and reload it there once the device is on. If the device only needs more time, raise *If it does not start* under **More options** in its rule: up to 6 tries, which take 31 minutes.
 
+## The log says "Could not turn it on · Try 3 of 3"
+
+Off Duty asked the switch of a must-stay-on device to turn on 3 times, and the switch never reported *on*. The plug or its integration does not answer. Look at the plug in Home Assistant: can you switch it there? If a reload of its integration helps, choose [Reload its integration, then alert](must-stay-on.md#if-turning-it-on-fails) in the device's rule, and Off Duty does that for you the next time.
+
+## The log says "Reloaded its integration" for an integration I did not expect
+
+Off Duty reloads the integration of the **switch** you chose under *Its switch*, not the one of the device behind it. It does so once, after 3 tries without an answer, and at most once an hour for an integration. Hubs such as Zigbee, Z-Wave and MQTT are never reloaded. To stop it, choose *Alert at once* under [If turning it on fails](must-stay-on.md#if-turning-it-on-fails).
+
 ## I reload the integration and it is unloaded again
 
 The device is still off duty, so Off Duty unloads it again. Use **Wake** instead, or [pause](pause.md) Off Duty while you work on it.

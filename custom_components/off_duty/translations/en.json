@@ -47,6 +47,7 @@
           "word": "Only events with the word",
           "host": "Address on the network",
           "turn_on": "If it is off",
+          "on_fail": "If turning it on fails",
           "start_time": "From",
           "end_time": "To",
           "days": "On",
@@ -73,6 +74,7 @@
           "word": "For the calendar rule. Leave empty for every event. With a word, only events that have it in their name count, capitals or not.",
           "host": "For the network rule. An address or a name of your own network, for example 192.168.1.40 or printer.local. Off Duty asks it once a minute with a ping, and the device is off duty once it has not answered for the number of minutes. A device that crashed does not answer either: in the Off Duty panel you can add its plug as a second condition.",
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
+          "on_fail": "A plug that hangs often answers again after a reload. Off Duty reloads the integration of the switch once, tries one more time, and only then alerts. Never for a hub such as Zigbee or Z-Wave, and never for a plug that goes on and switches itself off again.",
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
           "on_duty": "Off: off duty between the two times. On: on duty between them on the chosen days, and off duty at every other time of the week.",
@@ -171,6 +173,12 @@
         "never": "Only tell me",
         "after_outage": "Turn it on if it was on before an outage",
         "always": "Always turn it on"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Alert at once",
+        "reload": "Reload its integration, then alert"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} is switched off",
     "switched_off": "It must stay on, but has been off for {lasted}.",
     "switched_off_tried": "It must stay on, but has been off for {lasted}. Off Duty tried to turn it on, but it did not stay on.",
+    "switched_off_reloaded": "It must stay on, but has been off for {lasted}. Off Duty tried to turn it on and reloaded the integration of its switch, but it is still off.",
     "not_back_title": "{name} did not come back",
     "not_back": "It should have been on again {lasted} ago, but is still unavailable.",
     "back_title": "{name} is back online",

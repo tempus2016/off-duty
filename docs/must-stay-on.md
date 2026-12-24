@@ -29,6 +29,32 @@ Off Duty waits 10 seconds, turns the switch on, checks that it is on, and tells 
 
 It tries **at most 3 times an hour**. A plug that keeps switching itself off may be doing so for safety. After the third try you get the alert instead.
 
+### If turning it on fails
+
+Turning a plug on can fail in two ways, and they need different answers:
+
+- **The plug does not answer.** Off Duty asks it to turn on, and it never reports *on*: not once in 3 tries. The integration of the plug often hangs then, and a reload brings it back.
+- **The plug goes on and switches itself off again.** It answers, so nothing hangs. It may switch off because of an overload. A reload would not help, and turning it on again and again is not safe. Off Duty never reloads anything for this, and the 3 tries an hour stay 3.
+
+For the first case, choose under **If turning it on fails**:
+
+| Choice | What happens |
+| --- | --- |
+| **Reload its integration, then alert** | After the third try that got no answer, Off Duty reloads the integration of the switch, once. When the switch answers again, it tries one more time. The log says *Reloaded its integration* and, when it worked, *Turned on · After the reload*. You get the alert only if the switch is still off |
+| **Alert at once** | Nothing is reloaded. You get the alert |
+
+The choice shows when you chose to turn the switch on. A new rule starts with *Reload its integration, then alert*. A rule you made before this setting existed reloads nothing until you choose it.
+
+What Off Duty reloads is the integration that the **switch** belongs to, which is not always the integration of the device behind it. The limits:
+
+- One reload for each time the switch is off, and at most one an hour for an integration, also when several of your devices have a plug of that integration.
+- It waits up to 1 minute for the reload and for the switch to answer. The alert does not come in that minute. It comes after it at the latest, and it says that a reload was tried.
+- **Never a hub.** The integration of a Zigbee, Z-Wave, Matter, Hue or MQTT plug is the whole network. Off Duty does not reload that for one plug, and the editor says so in place of the choice. The same for a switch from YAML, which has no integration to reload.
+- Not while you are [working on it](#working-on-it).
+- Everything else of that integration is unavailable for the few seconds of the reload. That is far too short for an alert about another must-stay-on device of the same integration.
+
+A must-stay-on device without a switch, which is only unavailable, is never reloaded: this is about turning a switch on.
+
 !!! note "Check the plug's own setting too"
 
     Many plugs can be told what to do after a power cut. Set that to *on*: it works without Home Assistant. A power cut so short that Home Assistant never saw the plug go unavailable looks the same as somebody switching it off.

@@ -47,6 +47,7 @@
           "word": "Alleen afspraken met het woord",
           "host": "Adres op het netwerk",
           "turn_on": "Als het uit is",
+          "on_fail": "Als aanzetten mislukt",
           "start_time": "Van",
           "end_time": "Tot",
           "days": "Op",
@@ -73,6 +74,7 @@
           "word": "Voor de agendaregel. Laat leeg voor elke afspraak. Met een woord tellen alleen afspraken die het in hun naam hebben, met of zonder hoofdletters.",
           "host": "Voor de netwerkregel. Een adres of een naam van je eigen netwerk, bijvoorbeeld 192.168.1.40 of printer.local. Off Duty vraagt het één keer per minuut met een ping, en het apparaat is in rust zodra het dit aantal minuten niet heeft geantwoord. Een vastgelopen apparaat antwoordt ook niet: in het Off Duty-paneel kun je de stekker als tweede voorwaarde toevoegen.",
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
+          "on_fail": "Een stekker die vastloopt, reageert na opnieuw laden vaak weer. Off Duty laadt de integratie van de schakelaar één keer opnieuw, probeert het nog één keer en meldt pas dan. Nooit bij een hub zoals Zigbee of Z-Wave, en nooit bij een stekker die aangaat en zichzelf weer uitschakelt.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
           "on_duty": "Uit: in rust tussen de twee tijden. Aan: in dienst tussen de twee tijden op de gekozen dagen, en in rust op elk ander moment van de week.",
@@ -171,6 +173,12 @@
         "never": "Alleen melden",
         "after_outage": "Aanzetten als het vóór een storing aan was",
         "always": "Altijd aanzetten"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Meteen melden",
+        "reload": "Integratie opnieuw laden, dan melden"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} is uitgeschakeld",
     "switched_off": "Het moet aan blijven, maar staat al {lasted} uit.",
     "switched_off_tried": "Het moet aan blijven, maar staat al {lasted} uit. Off Duty heeft geprobeerd het aan te zetten, maar het bleef niet aan.",
+    "switched_off_reloaded": "Het moet aan blijven, maar staat al {lasted} uit. Off Duty heeft geprobeerd het aan te zetten en de integratie van de schakelaar opnieuw geladen, maar het staat nog steeds uit.",
     "not_back_title": "{name} is niet teruggekomen",
     "not_back": "Het had {lasted} geleden weer aan moeten zijn, maar is nog niet beschikbaar.",
     "back_title": "{name} is weer online",

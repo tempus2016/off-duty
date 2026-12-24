@@ -47,6 +47,7 @@
           "word": "Solo eventi con la parola",
           "host": "Indirizzo in rete",
           "turn_on": "Se è spento",
+          "on_fail": "Se l’accensione non riesce",
           "start_time": "Da",
           "end_time": "A",
           "days": "Di",
@@ -73,6 +74,7 @@
           "word": "Per la regola del calendario. Lascia vuoto per tutti gli eventi. Con una parola contano solo gli eventi che la hanno nel nome, con o senza maiuscole.",
           "host": "Per la regola di rete. Un indirizzo o un nome della tua rete, per esempio 192.168.1.40 o printer.local. Off Duty lo interroga una volta al minuto con un ping, e il dispositivo è a riposo quando non risponde da questo numero di minuti. Nemmeno un dispositivo bloccato risponde: nel pannello di Off Duty puoi aggiungere la sua presa come seconda condizione.",
           "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
+          "on_fail": "Una presa che si blocca spesso risponde di nuovo dopo un ricaricamento. Off Duty ricarica una volta l’integrazione dell’interruttore, prova ancora una volta e solo allora avvisa. Mai per un hub come Zigbee o Z-Wave, né per una presa che si accende e si spegne di nuovo da sola.",
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
           "on_duty": "Disattivato: a riposo tra i due orari. Attivato: in servizio tra i due orari nei giorni scelti, e a riposo in ogni altro momento della settimana.",
@@ -171,6 +173,12 @@
         "never": "Avvisami soltanto",
         "after_outage": "Riaccendilo se era acceso prima di un’interruzione",
         "always": "Riaccendilo sempre"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Avvisa subito",
+        "reload": "Ricarica la sua integrazione, poi avvisa"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} è spento",
     "switched_off": "Deve restare acceso, ma è spento da {lasted}.",
     "switched_off_tried": "Deve restare acceso, ma è spento da {lasted}. Off Duty ha provato ad accenderlo, ma non è rimasto acceso.",
+    "switched_off_reloaded": "Deve restare acceso, ma è spento da {lasted}. Off Duty ha provato ad accenderlo e ha ricaricato l’integrazione del suo interruttore, ma è ancora spento.",
     "not_back_title": "{name} non è tornato",
     "not_back": "Avrebbe dovuto riaccendersi {lasted} fa, ma non è ancora disponibile.",
     "back_title": "{name} è di nuovo online",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -16,6 +17,8 @@ from .const import (
     DOMAIN,
     FOLLOW_GONE,
     NEVER_UNLOAD,
+    NO_RELOAD_HUB,
+    NO_RELOAD_NO_ENTRY,
     PERSON_DOMAIN,
 )
 from .rules import follow_problem
@@ -37,6 +40,21 @@ def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:
 
 def device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
     return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
+
+
+def plug_entry(hass: HomeAssistant, entity_id: str) -> tuple[ConfigEntry | None, str]:
+    """The config entry Off Duty may reload to make this switch answer again, or why there is none.
+
+    Never a hub: the entry of a Zigbee plug is the whole Zigbee network, and reloading that for one plug
+    is out of proportion. Never Off Duty itself (it is in `NEVER_UNLOAD`). A switch from YAML has no entry.
+    """
+    entity = er.async_get(hass).async_get(entity_id)
+    entry = hass.config_entries.async_get_entry(entity.config_entry_id) if entity and entity.config_entry_id else None
+    if entry is None:
+        return None, NO_RELOAD_NO_ENTRY
+    if entry.domain in NEVER_UNLOAD:
+        return None, NO_RELOAD_HUB
+    return entry, ""
 
 
 def refused_entity(hass: HomeAssistant, device_id: str, entity_id: str, unloads: bool = True) -> str | None:
