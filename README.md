@@ -123,6 +123,10 @@ The issues have buttons, so you can act where you see them: *Try again now*, *Ch
 *Ignore until it is back* on a device that did not come back, and *I am working on it* on a
 must-stay-on device that is missing or switched off.
 
+On a phone with the Home Assistant app the alerts have buttons as well: *Turn on again* (the switch
+of a must-stay-on device, with the same limit of 3 tries an hour), *It is off on purpose* (no alerts
+until it is back) and *Working on it*. A button works once, and never changes a rule.
+
 What can wait comes once a week, if you turn on **Weekly summary** in the settings: one notification
 on the day and at the time you choose, with how often something was unloaded and set up again, the
 devices that did not come back, the rules that cannot work or were not used, and how many suggestions

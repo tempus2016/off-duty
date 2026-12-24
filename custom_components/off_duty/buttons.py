@@ -8,7 +8,8 @@ another integration, an administrator) can fire this one with any text.
 So the text of a button is a ticket: `OFF_DUTY_` and 32 random hex digits, made for one button of one alert
 of one device. It carries no name and no id. What it stands for is kept here, in memory:
 
-- A ticket works once. A second press is answered with "already handled", and nothing is done.
+- A ticket works once. A second press is answered with "already handled", and nothing is done. A third
+  one is not even answered.
 - It ends with its alert: when the device is back, when somebody says they work on it, when the alert is sent
   again (the new notification has new tickets). The manager also looks whether the alert is still open before
   it does anything, so a ticket that was missed here is worth nothing either.
@@ -132,6 +133,9 @@ class Buttons:
         now = dt_util.utcnow()
         fresh = not ticket.spent and ticket.until > now
         ticket.spent = True
+        if not fresh:
+            # Answered once with "already handled", and then no more: nobody gets a stream of those.
+            del self._tickets[text.removeprefix(PREFIX)]
         self.hass.async_create_task(
             manager.alerts.async_pressed(ticket.device_id, ticket.kind, ticket.action, fresh, event.context.user_id),
             "off_duty button",

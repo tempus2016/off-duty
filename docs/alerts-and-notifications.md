@@ -104,9 +104,45 @@ Work without an end is the one thing Off Duty reminds you of: after 24 hours, an
 In **Settings → Where alerts go**, tick the phones and other notifiers that should get a message as well. **Send a test** uses the boxes you ticked, saved or not.
 
 - Tapping the notification on a phone opens Off Duty.
+- On a phone the alerts have [buttons](#buttons-on-a-phone): *Turn on again*, *It is off on purpose*, *Working on it*.
 - A new message about the same device replaces the old one.
 - Devices that went missing with their hub or their integration [share one message](#one-alert-for-one-cause).
 - You get one more message when the device is back.
+
+## Buttons on a phone
+
+An alert that goes to a phone with the Home Assistant app has buttons under it, so you can answer it without opening anything. Only phones get them: a notify group, a mail, a chat and Home Assistant's own notifications get the same text as always, without buttons.
+
+| Alert | Button | What it does |
+| --- | --- | --- |
+| **Is switched off** | Turn on again | Off Duty turns the switch of the device on, now. It is a try like the ones Off Duty [makes by itself](must-stay-on.md#turning-it-on-again), and counts toward the same 3 an hour. The button is only there when the rule names the switch and that switch is off |
+| **Is switched off**, **Is missing** | It is off on purpose | No alerts and no turning on **until the device is back**: its switch is on again and it is available. From then on it is watched as before. Its rule is not changed: it stays a must-stay-on device |
+| | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
+| **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
+
+After a press the notification is replaced, on every phone that got it, by one that says what was done:
+
+- **Turn on again** worked: *is on again*, the same message as when Off Duty turns it on by itself.
+- The switch does not say it is on yet: *is still off*, with the two other buttons. You get *is on again* when it is.
+- Off Duty tried 3 times in the last hour already: *was not turned on*, with the two other buttons. A plug may switch itself off for safety, so the limit holds for the button as well.
+- **It is off on purpose** and **Working on it**: what Off Duty does from now on, and how that ends.
+
+The Log has a line *Button on a notification* with the name of the button, before the lines of what it led to.
+
+Things to know:
+
+- **A button works once.** A second press, on this phone or another one, is answered with *already handled* and does nothing.
+- **A button ends with its alert:** when the device is back, when somebody answered it, or when the alert is [sent again](#repeating) (the new message has new buttons). After 24 hours it ends in any case.
+- **A restart of Home Assistant forgets the buttons.** The ones under a notification from before the restart do nothing, and are not answered. The alert itself goes on, and its next repeat has buttons again. Until then, use the panel or the [Repairs issue](#solving-it-from-the-issue). A reload of Off Duty, which every change of a rule or a setting causes, keeps them.
+- **It is off on purpose** and **Working on it** stop the alerts about a device, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). *Turn on again* works from the lock screen.
+- **Nothing is forgotten for ever.** After *It is off on purpose* and after *Working on it*, Off Duty [reminds you](#while-you-work-on-a-device) after 24 hours, and every 24 hours after that, while the device is still not watched.
+- To end it sooner, press **Done** on the device in Off Duty. For a device that was put off duty, press **Wake**.
+- The alert about [one cause](#one-alert-for-one-cause), the [two warnings](#two-warnings), the reminder and the weekly summary have no buttons.
+- An Android phone shows 3 buttons at most, and there are never more.
+
+??? note "Can somebody else press them?"
+
+    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, and silence an alert that is open. They never change or delete a rule.
 
 ## Repeating
 

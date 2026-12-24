@@ -241,6 +241,9 @@ async def test_turn_on_again_goes_through_off_duty_and_works_once(cold: Freezer)
     assert cold.calls == 1
     assert cold.hass.states.get(PLUG).state == "off"
     assert cold.titles[2:] == ["Freezer: already handled"]
+    # And a third time: not even an answer.
+    await cold.press(found[TURN_ON])
+    assert cold.calls == 1 and len(cold.sent) == 3
     # Beside what else there is about the freezer, not in its place.
     assert cold.sent[-1]["data"]["tag"] == f"off_duty_{cold.dev}_button"
     assert "actions" not in cold.sent[-1]["data"]
