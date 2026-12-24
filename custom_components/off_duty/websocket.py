@@ -452,7 +452,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     unchanged = [target for target, new in rules.items() if manager.watched.get(target) == new]
     for target, new in rules.items():
         old = manager.watched.get(target)
-        if old is None or old.get(CONF_RULE) != new[CONF_RULE]:
+        # Set by hand or on holiday: that ends when the device gets another kind of rule, not when a
+        # condition is added to the rule it has (which may change the shape the rule is kept in).
+        if old is None or _kind(old) != _kind(new):
             manager.overrides.pop(target, None)
         if until is not None and target not in unchanged:
             manager.add_override(target, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
@@ -554,6 +556,11 @@ async def ws_suggestions_reset(
             connection.send_error(msg["id"], err.translation_key or "failed", str(err))
             return
         connection.send_result(msg["id"], {"found": len(manager.scanner.snapshot()["items"])})
+
+
+def _kind(rule: dict) -> str | None:
+    """The kind of the first condition: what the rule is, whatever shape it is kept in."""
+    return next((condition[CONF_RULE] for condition in conditions(rule)), rule.get(CONF_RULE))
 
 
 @callback

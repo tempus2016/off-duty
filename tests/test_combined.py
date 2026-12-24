@@ -437,6 +437,25 @@ async def _watched(hass: HomeAssistant, hass_ws_client: Any, rule: dict | None =
     return od, dev, await hass_ws_client(hass)
 
 
+async def test_a_device_set_by_hand_stays_so_when_a_condition_is_added(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    od, dev, client = await _watched(hass, hass_ws_client, {**PLUG, "join": "or", "second": MODE})
+    await od.runtime_data.async_set([dev], None, False)
+    await hass.async_block_till_done()
+
+    async def save(rule: dict) -> bool:
+        assert (await _call(client, "rule/set", device_id=dev, rule=rule))["success"]
+        await hass.async_block_till_done()
+        return dev in od.runtime_data.overrides
+
+    # A third condition changes the shape the rule is kept in, not what kind of rule it is.
+    assert await save(_combined("or", PLUG, MODE, NIGHT))
+    assert await save({**PLUG, "join": "or", "second": MODE})
+    # Another kind of rule ends it, as ever.
+    assert not await save({"rule": "must_stay_on"})
+
+
 async def test_saving_keeps_the_shape(hass: HomeAssistant, hass_ws_client: Any) -> None:
     od, dev, client = await _watched(hass, hass_ws_client)
 
