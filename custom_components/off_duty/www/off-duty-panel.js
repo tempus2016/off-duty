@@ -1246,7 +1246,8 @@ class OffDutyPanel extends HTMLElement {
     const wrong = devices.filter(isWrong);
     // A rule that cannot work, or reads something that says nothing: a warning of its own, whatever else the
     // device is doing. Red only when that holds the device off duty.
-    const sick = devices.filter((d) => this._ills(d).length);
+    const held = (d) => this._ills(d).some((p) => p.stuck);
+    const sick = devices.filter((d) => this._ills(d).length).sort((a, b) => held(b) - held(a));
     const attention = [...this._byCause(wrong), ...sick.map((d) => ({ sick: d }))];
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
@@ -1278,7 +1279,7 @@ class OffDutyPanel extends HTMLElement {
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
     return `${this._pauseLine()}${this._holidayLine()}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some((d) => this._ills(d).some((p) => p.stuck)) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
   }
 
