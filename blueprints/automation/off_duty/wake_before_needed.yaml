@@ -1,0 +1,120 @@
+blueprint:
+  name: "Off Duty: wake a device before I need it"
+  description: >-
+    Wakes devices that are off duty when something happens: a print is sent, somebody comes home, a button
+    is pressed. It can turn their plug on first and wait until they have started.
+
+
+    A device that is on duty already is left as it is.
+
+
+    [Read more](https://tempus2016.github.io/off-duty/blueprints/#wake-a-device-before-i-need-it)
+  domain: automation
+  author: tempus2016
+  source_url: https://github.com/tempus2016/off-duty/blob/main/blueprints/automation/off_duty/wake_before_needed.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    wake_buttons:
+      name: Devices to wake
+      description: The Wake buttons Off Duty makes for each device with a rule.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: off_duty
+              domain: button
+    when:
+      name: When
+      description: What happens just before you need them.
+      selector:
+        trigger:
+    power:
+      name: Power
+      collapsed: true
+      input:
+        turn_on:
+          name: Turn on first
+          description: The plug or switch that gives the devices power. Leave empty when they have power already.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain:
+                    - switch
+                    - input_boolean
+                    - light
+        start_seconds:
+          name: Then wait
+          description: >-
+            The time the devices need to start. Only used when something is turned on first: a wake skips
+            the boot delay of the rule.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 600
+              step: 1
+              unit_of_measurement: s
+              mode: box
+    more:
+      name: More
+      collapsed: true
+      input:
+        only_if:
+          name: Only if
+          description: Conditions that must all be true.
+          default: []
+          selector:
+            condition:
+        awake_minutes:
+          name: Keep awake for
+          description: After that the rule decides again. 0 keeps the devices awake until their rule next changes.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 1440
+              step: 1
+              unit_of_measurement: min
+              mode: box
+
+# A second trigger while the devices start changes nothing.
+mode: single
+max_exceeded: silent
+
+triggers: !input when
+
+conditions: !input only_if
+
+variables:
+  wake_buttons: !input wake_buttons
+  turn_on: !input turn_on
+  awake_minutes: !input awake_minutes
+
+actions:
+  - alias: Give them power and time to start
+    if:
+      - condition: template
+        value_template: "{{ turn_on | length > 0 }}"
+    then:
+      - action: homeassistant.turn_on
+        target:
+          entity_id: !input turn_on
+      - delay:
+          seconds: !input start_seconds
+  - alias: Wake them, for a while or until their rule next changes
+    if:
+      - condition: template
+        value_template: "{{ awake_minutes > 0 }}"
+    then:
+      - action: off_duty.wake
+        data:
+          # Each Wake button names its device.
+          device_id: "{{ wake_buttons | map('state_attr', 'device_id') | select('string') | list }}"
+          minutes: !input awake_minutes
+    else:
+      - action: button.press
+        target:
+          entity_id: !input wake_buttons

@@ -1,0 +1,84 @@
+blueprint:
+  name: "Off Duty: holiday mode when everybody is away"
+  description: >-
+    Starts holiday mode when everybody has been away for a day, and ends it when the first person is back.
+    Holiday mode is for the devices you chose last time in the Off Duty panel.
+
+
+    Off Duty can do this by itself: *Holiday mode* in the panel, *Start by itself*. Use this blueprint
+    when you want to add something of your own to it. Do not use both.
+
+
+    [Read more](https://tempus2016.github.io/off-duty/blueprints/#holiday-mode-when-everybody-is-away)
+  domain: automation
+  author: tempus2016
+  source_url: https://github.com/tempus2016/off-duty/blob/main/blueprints/automation/off_duty/holiday_when_away.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    people:
+      name: People
+      description: Holiday mode starts when none of them is home. Somebody without a device tracker is left out.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+    away_hours:
+      name: Start after everybody has been away for
+      default: 24
+      selector:
+        number:
+          min: 1
+          max: 168
+          step: 1
+          unit_of_measurement: h
+          mode: box
+    end_when_home:
+      name: End when the first person is home
+      description: The devices wake before you are through the door.
+      default: true
+      selector:
+        boolean:
+
+mode: single
+max_exceeded: silent
+
+trigger_variables:
+  people: !input people
+
+triggers:
+  - trigger: template
+    id: away
+    # Nobody is home, and of at least one person it is known where they are.
+    value_template: >-
+      {{ people | select('is_state', 'home') | list | count == 0
+         and people | reject('is_state', ['unknown', 'unavailable']) | list | count > 0 }}
+    for:
+      hours: !input away_hours
+  - trigger: state
+    id: home
+    entity_id: !input people
+    to: home
+
+variables:
+  people: !input people
+  end_when_home: !input end_when_home
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: away
+        sequence:
+          - action: off_duty.start_holiday
+      - conditions:
+          - condition: trigger
+            id: home
+          - condition: template
+            value_template: "{{ end_when_home }}"
+          - alias: Only the first person who comes home
+            condition: template
+            value_template: "{{ people | select('is_state', 'home') | list | count == 1 }}"
+        sequence:
+          - action: off_duty.end_holiday
