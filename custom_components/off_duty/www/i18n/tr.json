@@ -860,5 +860,21 @@
   },
   "Watching {n} devices. You get an alert when one goes missing.": {
     "other": "{n} cihaz izleniyor. Biri kaybolursa uyarı alırsınız."
-  }
+  },
+  "Its rule was last used {n} days ago": {
+    "other": "Kuralı en son {n} gün önce kullanıldı"
+  },
+  "Its rule has not been used in the {n} days it has had it": {
+    "other": "Kuralı, var olduğu {n} gün boyunca hiç kullanılmadı"
+  },
+  "Its rule has not been used in the last {n} days": {
+    "other": "Kuralı son {n} gündür kullanılmadı"
+  },
+  "{entity} is never off": "{entity} hiç kapalı olmuyor",
+  "{text} ({why})": "{text} ({why})",
+  "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.": {
+    "other": "Kural artık gerekmiyorsa cihazı izlemeyi bırak. Tutarsan Off Duty, kullanılmadan geçen {n} gün sonra yeniden sorar."
+  },
+  "Keep it": "Tut",
+  "Kept. Settings can suggest it again.": "Tutuldu. Ayarlar bölümünden yeniden önerilebilir."
 }

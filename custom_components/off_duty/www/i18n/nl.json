@@ -885,5 +885,25 @@
   "Watching {n} devices. You get an alert when one goes missing.": {
     "one": "Wordt bewaakt. Je krijgt een melding als het ontbreekt.",
     "other": "{n} apparaten worden bewaakt. Je krijgt een melding als er een ontbreekt."
-  }
+  },
+  "Its rule was last used {n} days ago": {
+    "one": "De regel is {n} dag geleden voor het laatst gebruikt",
+    "other": "De regel is {n} dagen geleden voor het laatst gebruikt"
+  },
+  "Its rule has not been used in the {n} days it has had it": {
+    "one": "De regel is niet gebruikt in de {n} dag dat hij bestaat",
+    "other": "De regel is niet gebruikt in de {n} dagen dat hij bestaat"
+  },
+  "Its rule has not been used in the last {n} days": {
+    "one": "De regel is de laatste dag niet gebruikt",
+    "other": "De regel is de laatste {n} dagen niet gebruikt"
+  },
+  "{entity} is never off": "{entity} is nooit uit",
+  "{text} ({why})": "{text} ({why})",
+  "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.": {
+    "one": "Is de regel niet meer nodig, bewaak het apparaat dan niet meer. Houd je hem, dan vraagt Off Duty het opnieuw na nog {n} dag zonder gebruik.",
+    "other": "Is de regel niet meer nodig, bewaak het apparaat dan niet meer. Houd je hem, dan vraagt Off Duty het opnieuw na nog {n} dagen zonder gebruik."
+  },
+  "Keep it": "Houden",
+  "Kept. Settings can suggest it again.": "Gehouden. In Instellingen kun je het opnieuw laten voorstellen."
 }

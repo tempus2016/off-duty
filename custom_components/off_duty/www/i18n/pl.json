@@ -972,5 +972,33 @@
     "few": "Obserwowane: {n} urządzenia. Dostaniesz alert, gdy któreś zniknie.",
     "many": "Obserwowane: {n} urządzeń. Dostaniesz alert, gdy któreś zniknie.",
     "other": "Obserwowane: {n} urządzenia. Dostaniesz alert, gdy któreś zniknie."
-  }
+  },
+  "Its rule was last used {n} days ago": {
+    "one": "Reguła była ostatnio użyta {n} dzień temu",
+    "few": "Reguła była ostatnio użyta {n} dni temu",
+    "many": "Reguła była ostatnio użyta {n} dni temu",
+    "other": "Reguła była ostatnio użyta {n} dni temu"
+  },
+  "Its rule has not been used in the {n} days it has had it": {
+    "one": "Reguła nie była użyta przez {n} dzień, odkąd istnieje",
+    "few": "Reguła nie była użyta przez {n} dni, odkąd istnieje",
+    "many": "Reguła nie była użyta przez {n} dni, odkąd istnieje",
+    "other": "Reguła nie była użyta przez {n} dni, odkąd istnieje"
+  },
+  "Its rule has not been used in the last {n} days": {
+    "one": "Reguła nie była użyta przez ostatni dzień",
+    "few": "Reguła nie była użyta przez ostatnie {n} dni",
+    "many": "Reguła nie była użyta przez ostatnie {n} dni",
+    "other": "Reguła nie była użyta przez ostatnie {n} dni"
+  },
+  "{entity} is never off": "{entity} nigdy nie jest wyłączone",
+  "{text} ({why})": "{text} ({why})",
+  "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.": {
+    "one": "Jeśli reguła nie jest już potrzebna, przestań obserwować urządzenie. Jeśli ją zachowasz, Off Duty zapyta ponownie po kolejnym {n} dniu bez użycia.",
+    "few": "Jeśli reguła nie jest już potrzebna, przestań obserwować urządzenie. Jeśli ją zachowasz, Off Duty zapyta ponownie po kolejnych {n} dniach bez użycia.",
+    "many": "Jeśli reguła nie jest już potrzebna, przestań obserwować urządzenie. Jeśli ją zachowasz, Off Duty zapyta ponownie po kolejnych {n} dniach bez użycia.",
+    "other": "Jeśli reguła nie jest już potrzebna, przestań obserwować urządzenie. Jeśli ją zachowasz, Off Duty zapyta ponownie po kolejnych {n} dniach bez użycia."
+  },
+  "Keep it": "Zachowaj",
+  "Kept. Settings can suggest it again.": "Zachowano. W Ustawieniach możesz przywrócić sugestię."
 }

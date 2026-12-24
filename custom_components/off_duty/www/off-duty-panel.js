@@ -1223,7 +1223,9 @@ class OffDutyPanel extends HTMLElement {
     const devices = [...this._data.devices].sort(byName);
     // With the devices that need a longer boot delay: nobody opens the editor to look for that.
     const slow = devices.filter((d) => d.boot?.card).map((d) => ({ ...d.boot, id: d.id, name: d.name, kind: "boot" }));
-    const suggestions = this._suggestions([...this._data.suggestions.items, ...slow]);
+    // And the rules nobody has needed for a long time. A device has one row: the boot delay goes first.
+    const idle = devices.filter((d) => d.unused && !d.boot?.card).map((d) => ({ ...d.unused, id: d.id, name: d.name, kind: "unused" }));
+    const suggestions = this._suggestions([...this._data.suggestions.items, ...slow, ...idle]);
     if (!devices.length && !this._data.groups.length) {
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
         <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
@@ -1397,7 +1399,9 @@ class OffDutyPanel extends HTMLElement {
   _suggestions(items) {
     // Devices to watch are advice, so they come after what saves noise now, with the strongest reason first.
     const rank = (d) => Object.keys(WATCH).indexOf(d.signal);
-    const sorted = [...items.filter((d) => d.kind !== "watch").sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b))];
+    // A rule to tidy away is the least urgent of all: last.
+    const later = ["watch", "unused"];
+    const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => d.kind === "unused").sort(byName)];
     const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
     // One button for the ones in view, never for ones nobody has seen.
     this._toWatch = shown.filter((d) => d.kind === "watch").map((d) => d.id);
@@ -1416,8 +1420,20 @@ class OffDutyPanel extends HTMLElement {
     return this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, this._button("edit", d, t("Review")));
   }
 
+  /** What to say about a rule that was not used for a long time, with the reason in brackets when Off Duty knows it. */
+  _unusedSaid(d) {
+    const n = d.days;
+    const text = d.used
+      ? tn(n, "Its rule was last used {n} day ago", "Its rule was last used {n} days ago")
+      : d.known
+        ? tn(n, "Its rule has not been used in the {n} day it has had it", "Its rule has not been used in the {n} days it has had it")
+        : tn(n, "Its rule has not been used in the last {n} day", "Its rule has not been used in the last {n} days");
+    return d.plug ? t("{text} ({why})", { text, why: t("{entity} is never off", { entity: this._entityName(d.plug) }) }) : text;
+  }
+
   /** Why a device is suggested, and what that is based on. */
   _evidence(d) {
+    if (d.kind === "unused") return [this._unusedSaid(d), ""];
     if (d.kind === "boot") return [t("Needs longer to start: about {n} s, its boot delay is {seconds} s", { n: d.about, seconds: d.delay }), ""];
     if (d.kind === "failing") {
       // "Found today" for a day after the first time: by then it is no longer news.
@@ -3001,6 +3017,11 @@ class OffDutyPanel extends HTMLElement {
     suggested.watch = { rule: "must_stay_on" };
     const rule = group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
+    // Its rule was suggested for a look: why, and the two ways out. "Stop watching" is at the bottom as always.
+    const idle = known?.unused && !group && !own
+      ? `<div class="banner" data-main><span><b>${esc(this._unusedSaid(known.unused))}</b>${tn(known.unused.need, "", "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.")}</span>
+          <span class="end"><button class="btn soft" type="button" data-do="keep" data-id="${esc(id)}">${t("Keep it")}</button></span></div>`
+      : "";
     const about = group
       ? t("One boot delay for all its devices. An integration is unloaded only while all its devices are off duty, and hubs never are.")
       : info.never_unloaded
@@ -3045,7 +3066,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
+      <div class="body">${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
@@ -3362,6 +3383,12 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, async () => {
           await send("suggestions/ignore", { device_id: id });
           this._toast(t("Ignored. Settings can suggest it again."));
+        });
+        return;
+      case "keep":
+        await this._run(el, async () => {
+          await send("suggestions/keep", { device_id: id });
+          this._toast(t("Kept. Settings can suggest it again."));
         });
         return;
       case "watch":
