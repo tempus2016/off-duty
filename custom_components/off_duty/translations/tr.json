@@ -212,6 +212,11 @@
         "name": "{device} kayıp"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} uyandır"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Dinlenmedeki cihazlar"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} elle dinlenmede"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

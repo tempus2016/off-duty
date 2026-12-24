@@ -212,6 +212,11 @@
         "name": "{device} ontbreekt"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} wekken"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Apparaten in rust"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} handmatig in rust"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

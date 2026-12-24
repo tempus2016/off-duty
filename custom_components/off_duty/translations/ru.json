@@ -212,6 +212,11 @@
         "name": "{device}: пропало"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device}: разбудить"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Устройства в покое"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device}: в покое вручную"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

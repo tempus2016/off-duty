@@ -1,4 +1,4 @@
-"""A switch for each device whose rule is "a switch says so": on means off duty. And one that pauses Off Duty."""
+"""Switches: off duty by hand for each device, the rule "a switch says so", and one that pauses Off Duty."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import slugify
 
 from . import OffDutyConfigEntry
 from .const import CONF_RULE, RULE_SWITCH
@@ -26,6 +27,8 @@ async def async_setup_entry(
                 for state in manager.devices.values()
                 if state.rule.get(CONF_RULE) == RULE_SWITCH
             ),
+            # Not for a device that must stay on: it cannot be set off duty.
+            *(ByHandSwitch(manager, state) for state in manager.devices.values() if not state.must_stay_on),
         ]
     )
 
@@ -82,3 +85,51 @@ class OffDutySwitch(OffDutyEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.manager.async_set_switch(self._state.device_id, False)
+
+
+class ByHandSwitch(OffDutyEntity, SwitchEntity):
+    """On while the device is set off duty by hand: the panel's Set off duty, the action `off_duty.set`.
+
+    Only what was set by hand. A device that is off duty by its rule, or for a holiday, has this switch off:
+    its binary sensor tells that. Turning it off gives the device back to its rule (`off_duty.clear`).
+    """
+
+    _attr_translation_key = "by_hand"
+
+    def __init__(self, manager: OffDutyManager, state: DeviceState) -> None:
+        super().__init__(manager)
+        self._state = state
+        self._attr_unique_id = f"{state.device_id}_manual"
+        self._attr_translation_placeholders = {"device": state.name}
+        # The same id in every language of Home Assistant, so that examples and dashboards can be shared.
+        self.entity_id = f"switch.off_duty_{slugify(state.name)}_manual"
+
+    @property
+    def _override(self) -> dict[str, Any] | None:
+        override = self.manager.overrides.get(self._state.device_id)
+        return override if override and not override.get("holiday") else None
+
+    @property
+    def is_on(self) -> bool:
+        return self._override is not None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        override = self._override or {}
+        return {
+            "device_id": self._state.device_id,
+            # The last day of something set by hand with an end (a date), or None.
+            "until": override.get("until"),
+            # True when it ends by itself once the device is seen again.
+            "until_seen": bool(override.get("until_seen")),
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        # Already set by hand, maybe with an end from the panel or an action: that stays as it is.
+        if self._override is None:
+            await self.manager.async_set([self._state.device_id], None, False)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        # A holiday is not ended from here: it has its own switch in the panel and its own action.
+        if self._override is not None:
+            await self.manager.async_clear([self._state.device_id])
