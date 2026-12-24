@@ -158,11 +158,15 @@ class FailingEntries:
     def async_start(self) -> None:
         """Listen for entries that change. After a reload of Off Duty, also look at what they are now."""
         now = dt_util.utcnow().timestamp()
+        before = {entry_id: [list(p) for p in periods] for entry_id, periods in self.periods.items()}
         for entry_id in [e for e in self.periods if not self._wanted(self.hass.config_entries.async_get_entry(e))]:
             del self.periods[entry_id]
         if not self.manager.scanner.enabled:
             for entry_id in list(self.periods):
                 self._close(entry_id, now)
+        if self.periods != before:
+            self._changed()  # the store still has what was dropped
+        if not self.manager.scanner.enabled:
             return
         self._unsub = async_dispatcher_connect(self.hass, SIGNAL_CONFIG_ENTRY_CHANGED, self._entry_changed)
         if self.hass.is_running:

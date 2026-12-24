@@ -274,7 +274,7 @@ async def test_a_hub_is_not_recorded(hass: HomeAssistant, freezer: FrozenDateTim
 
 
 async def test_only_devices_without_a_rule(
-    hass: HomeAssistant, freezer: FrozenDateTimeFactory, hass_ws_client: Any
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, hass_ws_client: Any, hass_storage: dict[str, Any]
 ) -> None:
     install_fake(hass)
     entry = await add_fake_entry(hass, ["av_receiver", "subwoofer"])
@@ -307,6 +307,8 @@ async def test_only_devices_without_a_rule(
     await hass.async_block_till_done()
     assert _items(od) == []
     assert od.runtime_data.failing.periods == {}
+    await _later(hass, freezer, 5)
+    assert hass_storage[DOMAIN]["data"]["failing"] == {}
 
 
 async def test_ignored_and_suggested_again(
