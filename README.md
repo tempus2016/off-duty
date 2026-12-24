@@ -119,6 +119,11 @@ Both times can be changed in the panel's settings, where you also choose who get
 and whether to repeat them until the device is back. Ignoring the issue in *Repairs* stops the
 repeats. You get one more message when the device is back online.
 
+What can wait comes once a week, if you turn on **Weekly summary** in the settings: one notification
+on the day and at the time you choose, with how often something was unloaded and set up again, the
+devices that did not come back, the rules that cannot work or were not used, and how many suggestions
+are new. A week with nothing in it sends nothing.
+
 ### Turning it on again
 
 A smart plug can come back from a power cut switched off, with the freezer behind it. Choose the
@@ -280,7 +285,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   change it. When the integration has more devices, one box includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, *Only mark it*, which keeps the integration loaded and only says that the device is off on purpose, and *While it is off duty, also switch off*, a list of automations that are switched off with the device and on again when it is back (only the ones Off Duty switched off itself). It also says whether Off Duty can unload the
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
-- **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,
+- **Settings**: the default boot delay, the alerts and who gets them, the weekly summary, suggestions (on or off, *Look now*,
   and bringing back ignored devices), and the integrations that are never unloaded. One setting, off by
   default, shows why an integration is not loaded in its name under *Devices & services*, for example
   *Living room TV (off duty: its plug is off)*. *Save* appears as soon as something changed.
