@@ -281,9 +281,6 @@ async def test_the_fixture_of_the_first_export_still_imports(
         ("this is not JSON", NOT_JSON),
         ("", NOT_JSON),
         ('{"format": "off_duty_rules", ', NOT_JSON),
-        # Nested so deeply that reading it would break: refused, not an error.
-        ("[" * 100_000 + "]" * 100_000, NOT_JSON),
-        ('{"a":' * 100_000 + "1" + "}" * 100_000, NOT_JSON),
         ("[]", NOT_OURS),
         ("12", NOT_OURS),
         ('"off_duty_rules"', NOT_OURS),
@@ -347,6 +344,27 @@ async def test_a_file_that_is_not_one_of_ours_is_refused_whole(
         assert answer["error"]["code"] == why
         assert answer["error"]["message"] == FILE_REFUSED[why]
     assert dict(od.options) == before
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "[" * 100_000 + "]" * 100_000,
+        '{"a":' * 100_000 + "1" + "}" * 100_000,
+        '{"format": "off_duty_rules", "rules":' + "[" * 100_000 + "]" * 100_000 + "}",
+        json.dumps(_file())[:-1] + ', "more":' + '{"a":' * 100_000 + "1" + "}" * 100_000 + "}",
+    ],
+)
+async def test_a_file_that_is_nested_very_deeply_is_refused_and_breaks_nothing(
+    hass: HomeAssistant, hass_ws_client: Any, home: dict[str, str], text: str
+) -> None:
+    """Whether Python can read such a text depends on its version. Read or not, the file is refused."""
+    od = await add_off_duty(hass, {home["lounge_tv"]: PLUG_OFF})
+    client = await hass_ws_client(hass)
+    for answer in (await _check(client, text), await _apply(hass, client, text, rules=[0])):
+        assert answer["error"]["code"] in (NOT_JSON, NOT_OURS, INVALID)
+    assert od.options["devices"] == {home["lounge_tv"]: PLUG_OFF}
+    assert (await _call(client, "export"))["success"]
 
 
 @pytest.mark.parametrize(
