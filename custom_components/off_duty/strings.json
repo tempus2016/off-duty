@@ -107,7 +107,8 @@
           "not_back_minutes": "Did not come back: alert after",
           "notify": "Send alerts to",
           "notify_repeat": "Repeat an alert every",
-          "show_reason": "Show the reason in the integration's name"
+          "show_reason": "Show the reason in the integration's name",
+          "group_alerts": "One alert for one cause"
         },
         "data_description": {
           "boot_delay": "How long to wait after a device should be back before setting up its integration.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "How long a device may stay unavailable after it should be back. 0 turns this alert off.",
           "notify": "Phones and other notifiers that get these alerts, on top of the Repairs issue.",
           "notify_repeat": "0 sends each alert once.",
-          "show_reason": "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again."
+          "show_reason": "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.",
+          "group_alerts": "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices that must stay on."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} has gone quiet",
       "description": "{name} must stay on. It still shows as available, but Home Assistant has received nothing from it for more than {hours} hours. Check its battery and its connection. This clears itself when it sends something again."
+    },
+    "cause_hub": {
+      "title": "{name} is unavailable",
+      "description": "{name} is gone, and the devices behind it went with it. Unavailable devices behind it: {count}. Devices that must stay on ({watched}): {names}. This one alert stands for all of them. It clears itself when {name} is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
+    },
+    "cause_integration": {
+      "title": "{name}: its devices are missing",
+      "description": "Every device of {name} that must stay on went missing at the same time ({watched}): {names}. This one alert stands for all of them: check the integration, and what its devices share. It clears itself when one of them is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
+    },
+    "cause_everything": {
+      "title": "Everything went missing at once",
+      "description": "Every device that must stay on went missing at the same time ({watched}): {names}. Check the network or the power. This one alert stands for all of them. It clears itself when one of them is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} has gone quiet",
     "quiet": "Nothing was received from it for {lasted}, although it shows as available.",
     "heard_again_title": "{name} is heard again",
-    "heard_again": "It has sent something again."
+    "heard_again": "It has sent something again.",
+    "cause_hub_title": "{name} is unavailable",
+    "cause_hub": "Devices behind it that are gone too: {count}. Must stay on: {watched} ({names}). One alert for all of them.",
+    "cause_integration_title": "{name}: its devices are missing",
+    "cause_integration": "Its devices that must stay on went missing together: {watched} ({names}). One alert for all of them.",
+    "cause_everything_title": "Everything went missing at once",
+    "cause_everything": "Check the network or the power. Devices that must stay on and are missing: {watched} ({names}). One alert for all of them.",
+    "cause_more": "{names} and {count} more",
+    "cause_back": "The devices that went missing with it are back: {count}.",
+    "cause_back_some": "Back: {count}. Still missing: {watched} ({names}). Each of these gets its own alert now.",
+    "cause_everything_back_title": "The devices are back online",
+    "cause_some_back_title": "Back online: {names}",
+    "cause_hub_still": "{name} itself is still unavailable."
   }
 }

@@ -27,6 +27,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
+    CONF_GROUP_ALERTS,
     CONF_HOST,
     CONF_MARK_ONLY,
     CONF_MINUTES,
@@ -477,6 +478,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_NOTIFY_REPEAT] = float(user_input[CONF_NOTIFY_REPEAT])
             options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
             options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
+            options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
             return self.async_create_entry(data=options)
         current = self.config_entry.options
         places = [selector.SelectOptionDict(value=t["id"], label=t["name"]) for t in targets(self.hass)]
@@ -506,6 +508,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                 vol.Required(CONF_SUGGESTIONS, default=current.get(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
                 vol.Required(
                     CONF_SHOW_REASON, default=current.get(CONF_SHOW_REASON, False)
+                ): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_GROUP_ALERTS, default=current.get(CONF_GROUP_ALERTS, True)
                 ): selector.BooleanSelector(),
             }
         )

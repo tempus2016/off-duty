@@ -107,7 +107,8 @@
           "not_back_minutes": "Geri gelmedi: uyarı süresi",
           "notify": "Uyarıların gönderileceği yer",
           "notify_repeat": "Uyarıyı yineleme aralığı",
-          "show_reason": "Nedeni entegrasyonun adında göster"
+          "show_reason": "Nedeni entegrasyonun adında göster",
+          "group_alerts": "Bir neden için tek uyarı"
         },
         "data_description": {
           "boot_delay": "Bir cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Dönmesi gereken zamandan sonra bir cihazın ne kadar kullanım dışı kalabileceği. 0 bu uyarıyı kapatır.",
           "notify": "Onarımlar altındaki bildirime ek olarak bu uyarıları alan telefonlar ve diğer alıcılar.",
           "notify_repeat": "0 her uyarıyı bir kez gönderir.",
-          "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır."
+          "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
+          "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} sessizleşti",
       "description": "{name} açık kalmalı. Hâlâ kullanılabilir görünüyor ama Home Assistant {hours} saatten uzun süredir ondan hiçbir şey almadı. Pilini ve bağlantısını kontrol edin. Yeniden bir şey gönderdiğinde bu bildirim kendiliğinden kalkar."
+    },
+    "cause_hub": {
+      "title": "{name} kullanılamıyor",
+      "description": "{name} gitti, arkasındaki cihazlar da onunla birlikte. Arkasındaki kullanılamayan cihazlar: {count}. Açık kalması gereken cihazlar ({watched}): {names}. Bu tek uyarı hepsi için geçerli. {name} geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
+    },
+    "cause_integration": {
+      "title": "{name}: cihazları kayıp",
+      "description": "{name} entegrasyonunun açık kalması gereken tüm cihazları aynı anda kayboldu ({watched}): {names}. Bu tek uyarı hepsi için geçerli: entegrasyonu ve cihazlarının ortak noktasını kontrol edin. İçlerinden biri geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
+    },
+    "cause_everything": {
+      "title": "Her şey aynı anda kayboldu",
+      "description": "Açık kalması gereken tüm cihazlar aynı anda kayboldu ({watched}): {names}. Ağı ya da elektriği kontrol edin. Bu tek uyarı hepsi için geçerli. İçlerinden biri geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} sessizleşti",
     "quiet": "Kullanılabilir görünmesine rağmen {lasted} süredir ondan hiçbir şey alınmadı.",
     "heard_again_title": "{name} yeniden duyuldu",
-    "heard_again": "Yeniden bir şey gönderdi."
+    "heard_again": "Yeniden bir şey gönderdi.",
+    "cause_hub_title": "{name} kullanılamıyor",
+    "cause_hub": "Arkasında olup giden cihazlar: {count}. Açık kalması gerekenler: {watched} ({names}). Hepsi için tek uyarı.",
+    "cause_integration_title": "{name}: cihazları kayıp",
+    "cause_integration": "Açık kalması gereken cihazları birlikte kayboldu: {watched} ({names}). Hepsi için tek uyarı.",
+    "cause_everything_title": "Her şey aynı anda kayboldu",
+    "cause_everything": "Ağı ya da elektriği kontrol edin. Açık kalması gereken ve kayıp olan cihazlar: {watched} ({names}). Hepsi için tek uyarı.",
+    "cause_more": "{names} ve {count} tane daha",
+    "cause_back": "Onunla birlikte kaybolan cihazlar geri geldi: {count}.",
+    "cause_back_some": "Geri gelenler: {count}. Hâlâ kayıp: {watched} ({names}). Her biri artık kendi uyarısını alır.",
+    "cause_everything_back_title": "Cihazlar yeniden çevrimiçi",
+    "cause_some_back_title": "Yeniden çevrimiçi: {names}",
+    "cause_hub_still": "{name} hâlâ kullanılamıyor."
   }
 }

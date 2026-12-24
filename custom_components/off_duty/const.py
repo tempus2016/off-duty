@@ -26,6 +26,13 @@ CONF_NOTIFY: Final = "notify"
 CONF_NOTIFY_REPEAT: Final = "notify_repeat"
 CONF_SUGGESTIONS: Final = "suggestions"
 CONF_SHOW_REASON: Final = "show_reason"
+# One alert for one cause: must-stay-on devices that went missing for the same reason share an alert. On
+# unless the options say otherwise. See causes.py.
+CONF_GROUP_ALERTS: Final = "group_alerts"
+# Devices that went missing within this many seconds of each other went missing together.
+CAUSE_WINDOW_SECONDS: Final = 120
+# "Everything went missing at once" needs at least this many devices, from at least two integrations.
+CAUSE_EVERYTHING_DEVICES: Final = 3
 # Rules for a label or a room: a list of rules that each also have a "label" or an "area" key. See groups.py.
 CONF_GROUPS: Final = "groups"
 CONF_LABEL: Final = "label"

@@ -107,7 +107,8 @@
           "not_back_minutes": "Non è tornato: avvisa dopo",
           "notify": "Invia gli avvisi a",
           "notify_repeat": "Ripeti un avviso ogni",
-          "show_reason": "Mostra il motivo nel nome dell’integrazione"
+          "show_reason": "Mostra il motivo nel nome dell’integrazione",
+          "group_alerts": "Un avviso per ogni causa"
         },
         "data_description": {
           "boot_delay": "Quanto aspettare, da quando un dispositivo dovrebbe essere tornato, prima di configurare la sua integrazione.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Per quanto un dispositivo può restare non disponibile dopo il ritorno previsto. 0 disattiva questo avviso.",
           "notify": "Telefoni e altri destinatari che ricevono questi avvisi, oltre alla segnalazione in Riparazioni.",
           "notify_repeat": "0 invia ogni avviso una volta sola.",
-          "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata."
+          "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata.",
+          "group_alerts": "Quando un hub o un'integrazione cade, o tutto insieme, arriva un solo avviso che nomina la causa, non uno per ogni dispositivo che deve restare acceso."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "{name} non si fa più sentire",
       "description": "{name} deve restare acceso. Risulta ancora disponibile, ma Home Assistant non riceve nulla da più di {hours} ore. Controlla batteria e connessione. La segnalazione scompare da sola quando invia di nuovo qualcosa."
+    },
+    "cause_hub": {
+      "title": "{name} non è disponibile",
+      "description": "{name} è sparito, e con lui i dispositivi che ne dipendono. Dispositivi non disponibili dietro di lui: {count}. Dispositivi che devono restare accesi ({watched}): {names}. Questo unico avviso vale per tutti. Sparisce da solo quando {name} torna. Un dispositivo che manca ancora {minutes} minuti dopo riceve un avviso tutto suo."
+    },
+    "cause_integration": {
+      "title": "{name}: mancano i suoi dispositivi",
+      "description": "Tutti i dispositivi di {name} che devono restare accesi sono spariti nello stesso momento ({watched}): {names}. Questo unico avviso vale per tutti: controlla l'integrazione e ciò che i suoi dispositivi hanno in comune. Sparisce da solo quando uno di loro torna. Un dispositivo che manca ancora {minutes} minuti dopo riceve un avviso tutto suo."
+    },
+    "cause_everything": {
+      "title": "È sparito tutto insieme",
+      "description": "Tutti i dispositivi che devono restare accesi sono spariti nello stesso momento ({watched}): {names}. Controlla la rete o la corrente. Questo unico avviso vale per tutti. Sparisce da solo quando uno di loro torna. Un dispositivo che manca ancora {minutes} minuti dopo riceve un avviso tutto suo."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "{name} non si fa più sentire",
     "quiet": "Da {lasted} non arriva nulla, anche se risulta disponibile.",
     "heard_again_title": "{name} si fa di nuovo sentire",
-    "heard_again": "Ha inviato di nuovo qualcosa."
+    "heard_again": "Ha inviato di nuovo qualcosa.",
+    "cause_hub_title": "{name} non è disponibile",
+    "cause_hub": "Dispositivi dietro di lui spariti anch'essi: {count}. Devono restare accesi: {watched} ({names}). Un avviso per tutti.",
+    "cause_integration_title": "{name}: mancano i suoi dispositivi",
+    "cause_integration": "I suoi dispositivi che devono restare accesi sono spariti insieme: {watched} ({names}). Un avviso per tutti.",
+    "cause_everything_title": "È sparito tutto insieme",
+    "cause_everything": "Controlla la rete o la corrente. Dispositivi che devono restare accesi e mancano: {watched} ({names}). Un avviso per tutti.",
+    "cause_more": "{names} e altri {count}",
+    "cause_back": "I dispositivi spariti insieme sono tornati: {count}.",
+    "cause_back_some": "Tornati: {count}. Mancano ancora: {watched} ({names}). Ognuno riceve ora il proprio avviso.",
+    "cause_everything_back_title": "I dispositivi sono di nuovo online",
+    "cause_some_back_title": "Di nuovo online: {names}",
+    "cause_hub_still": "{name} stesso non è ancora disponibile."
   }
 }

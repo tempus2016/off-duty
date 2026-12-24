@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.translation import async_get_translations
 
+from .causes import EVERYTHING, Group
 from .const import (
     ATTENTION_REPEAT_HOURS,
     BATTERY_CLEAR_MARGIN,
@@ -42,6 +43,8 @@ KINDS = (MISSING, NOT_BACK, SWITCHED_OFF)
 BATTERY_LOW = "battery_low"
 QUIET = "quiet"
 ATTENTION = (BATTERY_LOW, QUIET)
+# How many devices a notification about a cause names. Its Repairs issue names them all.
+CAUSE_NAMES = 3
 # Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
 WORKED_ON = "worked_on"
 
@@ -126,7 +129,13 @@ class Alerts:
     @callback
     def restore_issues(self) -> None:
         """Show the issues of restored devices, and drop those that are out of date."""
-        current = {(s.device_id, kind): s for s in self.manager.devices.values() for kind in KINDS if getattr(s, kind)}
+        # A device whose alert is the one of a cause has no issue of its own.
+        current = {
+            (s.device_id, kind): s
+            for s in self.manager.devices.values()
+            for kind in KINDS
+            if getattr(s, kind) and not (kind == MISSING and s.cause)
+        }
         for (_, kind), state in current.items():
             self.create_issue(state, kind)
         ids = {f"{kind}_{device_id}" for device_id, kind in current}
@@ -139,6 +148,9 @@ class Alerts:
             if state.maintenance_reminded:
                 self._create_worked_on(state)
                 ids.add(f"{WORKED_ON}_{state.device_id}")
+        for group in self.manager.causes.values():
+            self.cause_issue(group)
+            ids.add(f"cause_{group.cause.key}")
         for domain, issue_id in list(ir.async_get(self.hass).issues):
             if domain == DOMAIN and issue_id not in ids:
                 ir.async_delete_issue(self.hass, DOMAIN, issue_id)
@@ -185,6 +197,106 @@ class Alerts:
             translation_key=WORKED_ON,
             translation_placeholders={"name": state.name},
         )
+
+    # ------------------------------------------------------------------ one alert for one cause
+
+    def _names(self, device_ids: list[str]) -> list[str]:
+        devices = self.manager.devices
+        return [devices[d].name for d in device_ids if d in devices]
+
+    @callback
+    def cause_issue(self, group: Group) -> None:
+        """One Repairs issue for the cause, with every device it stands for. Again: it shows who joined."""
+        names = self._names(self.manager.cause_members(group))
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"cause_{group.cause.key}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=f"cause_{group.cause.kind}",
+            translation_placeholders={
+                "name": group.cause.name,
+                "count": str(group.behind),
+                "watched": str(len(names)),
+                "names": ", ".join(names),
+                "minutes": f"{self.manager.missing_minutes:g}",
+            },
+        )
+
+    @callback
+    def start_cause(self, group: Group, now: datetime) -> None:
+        self.cause_issue(group)
+        self._tell_cause(group, now)
+
+    @callback
+    def repeat_cause(self, group: Group, now: datetime) -> bool:
+        """Send the alert about the cause again when it is time: one for all its devices."""
+        if not self.repeat_hours or not self.notify:
+            return False
+        if group.notified_at and now - group.notified_at < timedelta(hours=self.repeat_hours):
+            return False
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, f"cause_{group.cause.key}")
+        if issue is not None and issue.dismissed_version is not None:
+            return False
+        self._tell_cause(group, now)
+        return True
+
+    @callback
+    def _tell_cause(self, group: Group, now: datetime) -> None:
+        if not self.notify:
+            return
+        group.notified_at = now
+        kind = group.cause.kind
+        names = self._names(self.manager.cause_members(group))
+        self._send_cause(group, f"cause_{kind}_title", f"cause_{kind}", names, count=str(group.behind))
+
+    @callback
+    def end_cause(self, group: Group, back: list[str], still: list[str], cause_back: bool) -> None:
+        """The alert about a cause is over. Say so once, with who is back and who is not.
+
+        `still`: the devices that are missing all the same. Each gets an alert of its own after this.
+        """
+        ir.async_delete_issue(self.hass, DOMAIN, f"cause_{group.cause.key}")
+        if not group.notified_at or not (back or cause_back):
+            return
+        if not cause_back:
+            # The devices are back, although the hub is not.
+            self._send_cause(group, "cause_some_back_title", "cause_hub_still", self._names(back))
+        else:
+            title = "cause_everything_back_title" if group.cause.kind == EVERYTHING else "back_title"
+            message = "cause_back_some" if still else "cause_back"
+            self._send_cause(group, title, message, self._names(still), count=str(len(back)))
+
+    @callback
+    def _send_cause(self, group: Group, title: str, message: str, names: list[str], **values: str) -> None:
+        """Send the texts with these keys about a cause, to everybody. At most a few `names` are written out."""
+        for target in self.notify:
+            self.hass.async_create_task(
+                self._send_cause_one(group, target, title, message, names, values), "off_duty notify"
+            )
+
+    async def _send_cause_one(
+        self, group: Group, target: str, title: str, message: str, names: list[str], values: dict[str, str]
+    ) -> None:
+        cause = group.cause
+        try:
+            listed = ", ".join(names[:CAUSE_NAMES])
+            if len(names) > CAUSE_NAMES:
+                more = str(len(names) - CAUSE_NAMES)
+                listed = await message_text(self.hass, "cause_more", names=listed, count=more)
+            about = {"name": cause.name, "names": listed, "watched": str(len(names)), **values}
+            await async_notify(
+                self.hass,
+                target,
+                await message_text(self.hass, title, **about),
+                await message_text(self.hass, message, **about),
+                f"off_duty_cause_{cause.key}",
+            )
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_cause(cause, "notify_failed", f"{target}: {err}")
 
     # ------------------------------------------------------------------ battery and last heard
 

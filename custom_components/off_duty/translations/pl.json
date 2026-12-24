@@ -107,7 +107,8 @@
           "not_back_minutes": "Nie wróciło: alert po",
           "notify": "Wysyłaj alerty do",
           "notify_repeat": "Powtarzaj alert co",
-          "show_reason": "Pokazuj powód w nazwie integracji"
+          "show_reason": "Pokazuj powód w nazwie integracji",
+          "group_alerts": "Jeden alert na jedną przyczynę"
         },
         "data_description": {
           "boot_delay": "Ile czekać od chwili, gdy urządzenie powinno wrócić, do skonfigurowania jego integracji.",
@@ -116,7 +117,8 @@
           "not_back_minutes": "Jak długo urządzenie może pozostać niedostępne po spodziewanym powrocie. 0 wyłącza ten alert.",
           "notify": "Telefony i inni odbiorcy, którzy dostają te alerty oprócz zgłoszenia w Problemach.",
           "notify_repeat": "0 wysyła każdy alert raz.",
-          "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę."
+          "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę.",
+          "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone."
         }
       }
     },
@@ -250,6 +252,18 @@
     "quiet": {
       "title": "Urządzenie {name} zamilkło",
       "description": "Urządzenie {name} musi pozostać włączone. Nadal jest pokazywane jako dostępne, ale Home Assistant nie otrzymał od niego niczego od ponad {hours} godz. Sprawdź baterię i połączenie. Zgłoszenie zniknie samo, gdy urządzenie znów coś wyśle."
+    },
+    "cause_hub": {
+      "title": "{name} jest niedostępny",
+      "description": "{name} zniknął, a razem z nim urządzenia za nim. Niedostępne urządzenia za nim: {count}. Urządzenia, które muszą być włączone ({watched}): {names}. Ten jeden alert dotyczy ich wszystkich. Zniknie sam, gdy {name} wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
+    },
+    "cause_integration": {
+      "title": "{name}: brakuje urządzeń",
+      "description": "Wszystkie urządzenia z {name}, które muszą być włączone, zniknęły w tej samej chwili ({watched}): {names}. Ten jeden alert dotyczy ich wszystkich: sprawdź integrację i to, co łączy jej urządzenia. Zniknie sam, gdy jedno z nich wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
+    },
+    "cause_everything": {
+      "title": "Wszystko zniknęło naraz",
+      "description": "Wszystkie urządzenia, które muszą być włączone, zniknęły w tej samej chwili ({watched}): {names}. Sprawdź sieć lub zasilanie. Ten jeden alert dotyczy ich wszystkich. Zniknie sam, gdy jedno z nich wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
     }
   },
   "exceptions": {
@@ -440,6 +454,18 @@
     "quiet_title": "Urządzenie {name} zamilkło",
     "quiet": "Od {lasted} nic od niego nie przyszło, choć jest pokazywane jako dostępne.",
     "heard_again_title": "Urządzenie {name} znów się odzywa",
-    "heard_again": "Znów coś wysłało."
+    "heard_again": "Znów coś wysłało.",
+    "cause_hub_title": "{name} jest niedostępny",
+    "cause_hub": "Urządzenia za nim, które też zniknęły: {count}. Muszą być włączone: {watched} ({names}). Jeden alert dla wszystkich.",
+    "cause_integration_title": "{name}: brakuje urządzeń",
+    "cause_integration": "Urządzenia, które muszą być włączone, zniknęły razem: {watched} ({names}). Jeden alert dla wszystkich.",
+    "cause_everything_title": "Wszystko zniknęło naraz",
+    "cause_everything": "Sprawdź sieć lub zasilanie. Urządzenia, które muszą być włączone, a ich brakuje: {watched} ({names}). Jeden alert dla wszystkich.",
+    "cause_more": "{names} i jeszcze {count}",
+    "cause_back": "Urządzenia, które wtedy zniknęły, wróciły: {count}.",
+    "cause_back_some": "Wróciły: {count}. Nadal brakuje: {watched} ({names}). Każde z nich dostaje teraz własny alert.",
+    "cause_everything_back_title": "Urządzenia są znowu online",
+    "cause_some_back_title": "Znowu online: {names}",
+    "cause_hub_still": "{name} nadal jest niedostępny."
   }
 }
