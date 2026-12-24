@@ -59,6 +59,7 @@ from .const import (
     CONF_SHOW_REASON,
     CONF_START_OFFSET,
     CONF_TEMPLATE,
+    CONF_TRIAL_UNTIL,
     CONF_TURN_ON,
     CONF_WHOLE,
     CONF_WORD,
@@ -127,6 +128,9 @@ from .rules import (
 from .scanner import SuggestionScanner
 from .sun import SunTimes
 from .templates import Templates, refused_listens
+from .trial import Trial, on_trial
+from .trial import is_over as trial_is_over
+from .trial import until_of as trial_until
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -201,6 +205,8 @@ class DeviceState:
     boot_from: datetime | None = None
     boot_tried: datetime | None = None
     boot_failed: bool = False
+    # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
+    trial: Trial = field(default_factory=Trial)
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -234,9 +240,15 @@ class DeviceState:
             return "Woken by hand"
         return f"Woken by hand until {dt_util.as_local(self.woken_until).strftime('%H:%M')}"
 
+    @property
+    def on_trial(self) -> bool:
+        return on_trial(self.rule)
+
     def saved(self) -> dict[str, Any]:
         """What has to survive Off Duty's own reload and a Home Assistant restart."""
         return {
+            # Only for a rule on trial: a store without it is one from before, or of a rule that is real.
+            **({"trial": self.trial.saved()} if self.on_trial else {}),
             "rule": self.rule,
             "off_duty": self.off_duty,
             "reason": self.reason,
@@ -306,6 +318,11 @@ class DeviceState:
         # How long it has to hold, the boot delay and the like may change meanwhile.
         if parts(saved.get("rule") or {}) == parts(self.rule):
             self.held_since = _parse(saved.get("held_since"))
+            # What a trial has seen is about these conditions: with others it starts again.
+            if self.on_trial and on_trial(saved.get("rule") or {}):
+                self.trial = Trial.restored(saved.get("trial"), reloading)
+                # A trial that was made longer goes on.
+                self.trial.over = self.trial.over and trial_is_over(self.rule, dt_util.utcnow())
         if saved.get("rule") == self.rule:
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
@@ -703,6 +720,16 @@ class OffDutyManager:
                 off, reason = False, ""
         self._plan(self._wait_timers, state.device_id, state.waiting_until, now)
 
+        # A rule on trial does nothing: what it would have done is noted, and the device stays on duty. What
+        # somebody sets by hand, and a holiday, are done for real as for any device: that was asked for now, and
+        # is not what is being tried out.
+        would = False
+        if state.on_trial:
+            would = off and not by_hand
+            changed |= self._try_out(state, would, reason, entity_states, now)
+            if not by_hand:
+                off, reason = False, ""
+
         if off != state.off_duty:
             state.off_duty = off
             state.reason = reason
@@ -719,6 +746,8 @@ class OffDutyManager:
             ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and not state.woken and state.problem:
                 ended = "Its rule no longer works"
+            elif not off and not state.woken and would:
+                ended = "Its rule is on trial"
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
             self.hass.bus.async_fire(
                 EVENT_CHANGED,
@@ -847,6 +876,52 @@ class OffDutyManager:
                 template_true=template_true,
             )
         return state.verdict
+
+    def _try_out(
+        self, state: DeviceState, would: bool, reason: str, entity_states: list[str | None], now: datetime
+    ) -> bool:
+        """Note what a rule on trial would have done. Returns True when a period began or ended.
+
+        `would` is what the rule says after its wait, as for a rule that is real. Whether the device was
+        really off in a period is read from its own entities, which keep working because its integration
+        stays loaded: see trial.py. Nothing can be said while Home Assistant starts, or about a device
+        without entities.
+        """
+        trial = state.trial
+        until = trial_until(state.rule)
+        if until is None or now >= until:
+            if trial.over:
+                return False
+            # Nothing more is noted. The rule still unloads nothing: somebody has to make it real.
+            if trial.start is not None:
+                trial.end(max(trial.start, min(now, until or now)))
+            trial.over = True
+            self.log_action(state, "trial_over", "Nothing is unloaded until you decide")
+            return True
+        # Nor while its integration is still unloaded after something set by hand: then every entity is gone.
+        known = bool(entity_states) and self._started and not state.unloaded
+        gone = all_unavailable(entity_states) if known else None
+        if trial.start is None:
+            if not would:
+                return False
+            trial.begin(now, reason)
+            trial.look(now, gone)
+            self.log_action(state, "trial_off", reason)
+            return True
+        trial.look(now, gone)
+        if would:
+            return False
+        period = trial.end(now)
+        if state.device_id in self.overrides:
+            # Off duty for real from here, by hand or for a holiday: the log has that line.
+            return True
+        share = period["off"] if period else None
+        if share is None:
+            ended = "Rule no longer applies"
+        else:
+            ended = f"It was unavailable {round(share * 100)}% of that time"
+        self.log_action(state, "trial_on", ended)
+        return True
 
     def _plan(
         self, timers: dict[str, tuple[datetime, Any]], device_id: str, until: datetime | None, now: datetime
@@ -987,7 +1062,7 @@ class OffDutyManager:
         """Alert when a device that is back on duty is not seen again."""
         if state.expected_since is None:
             return False
-        if state.waiting_until and not state.not_back:
+        if (state.waiting_until or state.trial.start) and not state.not_back:
             # Its rule holds again: while that lasts, nobody expects the device back.
             state.expected_since = None
             return True
@@ -1438,6 +1513,33 @@ class OffDutyManager:
                 state.try_at = now
         await self.async_evaluate()
 
+    async def async_end_trial(self, device_id: str) -> bool:
+        """Make the rule of this device real: from now on it unloads. False when it has no rule on trial.
+
+        The rule of a label or a room is made real for all its devices. The options change, so Off Duty
+        starts again, and a rule that holds at that moment puts its device off duty at once.
+        """
+        state = self.devices.get(device_id)
+        if state is None or not state.on_trial:
+            return False
+        options = dict(self.entry.options)
+        if state.source is None:
+            mine = [state]
+            rule = {k: v for k, v in self.watched[device_id].items() if k != CONF_TRIAL_UNTIL}
+            options[CONF_DEVICES] = {**self.watched, device_id: rule}
+        else:
+            mine = [s for s in self.devices.values() if s.source and s.source.key == state.source.key]
+            options[CONF_GROUPS] = [
+                {k: v for k, v in group.items() if k != CONF_TRIAL_UNTIL}
+                if "{}:{}".format(*target(group)) == state.source.key
+                else group
+                for group in self.groups
+            ]
+        for member in mine:
+            self.log_action(member, "trial_real", "From now on its integration is unloaded")
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        return True
+
     async def async_set_switch(self, device_id: str, on: bool) -> None:
         state = self.devices.get(device_id)
         if state is None:
@@ -1471,6 +1573,8 @@ class OffDutyManager:
             "included_devices": self.included(state),
             # The label or the room its rule is from ("label:seasonal", "area:guest_room"), or None for its own rule.
             "from": state.source.key if state.source else None,
+            # Its rule is on trial: the device is never off duty by its rule, only by hand or for a holiday.
+            "trial": state.on_trial,
         }
 
     def included(self, state: DeviceState) -> list[str]:
@@ -1556,6 +1660,8 @@ class OffDutyManager:
             "expected_since": _iso(state.expected_since),
             # How its last starts went, and the boot delay they ask for. None before the first one.
             "boot": self._boot(state),
+            # Its rule is on trial: until when, and what it would have done so far. None for a rule that is real.
+            "trial": state.trial.shown(state.rule, dt_util.utcnow()) if state.on_trial else None,
         }
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:

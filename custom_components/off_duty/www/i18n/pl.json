@@ -689,5 +689,86 @@
     "few": "Przy ostatnich {n} startach było gotowe w ciągu {seconds} s",
     "many": "Przy ostatnich {n} startach było gotowe w ciągu {seconds} s",
     "other": "Przy ostatnich {n} startach było gotowe w ciągu {seconds} s"
+  },
+  "Change rule": "Zmień regułę",
+  "Decide": "Zdecyduj",
+  "Make it real": "Włącz na dobre",
+  "Make the rule of {name} real?": "Włączyć na dobre regułę urządzenia {name}?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Od teraz Off Duty wyładowuje integrację zawsze, gdy reguła obowiązuje. Na próbę tylko zapisywał w dzienniku, co by zrobił.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Nic nie jest wyładowywane, dopóki nie zdecydujesz. Gdy reguła działa na dobre, Off Duty wyładowuje integrację zawsze, gdy reguła obowiązuje.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "Urządzenie było nadal włączone, gdy reguła mówiła „w spoczynku”. Włączona na dobre, reguła wyładowałaby integrację, która jest w użyciu.",
+  "From now on its integration is unloaded": "Od teraz jego integracja jest wyładowywana",
+  "It was unavailable {percent}% of that time": "Było niedostępne przez {percent}% tego czasu",
+  "Its rule has not held yet": "Reguła jeszcze ani razu nie obowiązywała",
+  "Its rule is on trial": "Reguła jest na próbę",
+  "Nothing is unloaded until you decide": "Nic nie jest wyładowywane, dopóki nie zdecydujesz",
+  "On trial": "Na próbę",
+  "on trial": "na próbę",
+  "On trial: {rule}": "Na próbę: {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Tylko zapisuje w dzienniku, co reguła by zrobiła. Nic nie jest wyładowywane.",
+  "Rule made real": "Reguła włączona na dobre",
+  "Saving starts a new trial. Without the tick the rule is real.": "Zapisanie rozpoczyna nową próbę. Bez zaznaczenia reguła działa na dobre.",
+  "The days of the trial": "Liczba dni próby",
+  "The trial is over": "Próba się skończyła",
+  "The trial of {name} is over": "Próba urządzenia {name} się skończyła",
+  "Try it first": "Najpierw wypróbuj",
+  "Would be off duty now": "Teraz byłoby w spoczynku",
+  "Would have come back": "Wróciłoby",
+  "Would have gone off duty": "Przeszłoby w spoczynek",
+  "this rule does not fit": "ta reguła nie pasuje",
+  "for {field} days": "przez {field} dni",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Byłoby w spoczynku raz, łącznie {time}",
+    "few": "Byłoby w spoczynku {n} razy, łącznie {time}",
+    "many": "Byłoby w spoczynku {n} razy, łącznie {time}",
+    "other": "Byłoby w spoczynku {n} razy, łącznie {time}"
+  },
+  "every time it was really off": {
+    "one": "wtedy było naprawdę wyłączone",
+    "few": "za każdym razem było naprawdę wyłączone",
+    "many": "za każdym razem było naprawdę wyłączone",
+    "other": "za każdym razem było naprawdę wyłączone"
+  },
+  "{n} times it was really off": {
+    "one": "raz było naprawdę wyłączone",
+    "few": "{n} razy było naprawdę wyłączone",
+    "many": "{n} razy było naprawdę wyłączone",
+    "other": "{n} razy było naprawdę wyłączone"
+  },
+  "{n} times it was not off": {
+    "one": "raz nie było wyłączone",
+    "few": "{n} razy nie było wyłączone",
+    "many": "{n} razy nie było wyłączone",
+    "other": "{n} razy nie było wyłączone"
+  },
+  "{n} days left": {
+    "one": "został {n} dzień",
+    "few": "zostały {n} dni",
+    "many": "zostało {n} dni",
+    "other": "zostało {n} dni"
+  },
+  "{n} hours left": {
+    "one": "została {n} godzina",
+    "few": "zostały {n} godziny",
+    "many": "zostało {n} godzin",
+    "other": "zostało {n} godzin"
+  },
+  "{n} on trial": {
+    "one": "{n} na próbę",
+    "few": "{n} na próbę",
+    "many": "{n} na próbę",
+    "other": "{n} na próbę"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "To reguła etykiety {name}: zacznie działać na dobre dla jej {n} urządzenia.",
+    "few": "To reguła etykiety {name}: zacznie działać na dobre dla jej {n} urządzeń.",
+    "many": "To reguła etykiety {name}: zacznie działać na dobre dla jej {n} urządzeń.",
+    "other": "To reguła etykiety {name}: zacznie działać na dobre dla jej {n} urządzeń."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzenia.",
+    "few": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzeń.",
+    "many": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzeń.",
+    "other": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzeń."
   }
 }

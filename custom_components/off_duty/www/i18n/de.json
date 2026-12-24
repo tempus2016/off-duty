@@ -644,5 +644,68 @@
   "The last {n} starts were ready within {seconds} s": {
     "one": "Beim letzten Start war es innerhalb von {seconds} s bereit",
     "other": "Bei den letzten {n} Starts war es innerhalb von {seconds} s bereit"
+  },
+  "Change rule": "Regel ändern",
+  "Decide": "Entscheiden",
+  "Make it real": "Scharf schalten",
+  "Make the rule of {name} real?": "Regel von {name} scharf schalten?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Ab jetzt entlädt Off Duty die Integration immer, wenn die Regel gilt. Auf Probe hat es nur ins Protokoll geschrieben, was es tun würde.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Bis du entscheidest, wird nichts entladen. Ist die Regel scharf, entlädt Off Duty die Integration immer, wenn die Regel gilt.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "Das Gerät war noch an, während die Regel „außer Dienst“ sagte. Scharf geschaltet würde die Regel eine Integration entladen, die in Gebrauch ist.",
+  "From now on its integration is unloaded": "Ab jetzt wird die Integration entladen",
+  "It was unavailable {percent}% of that time": "In {percent} % dieser Zeit war es nicht verfügbar",
+  "Its rule has not held yet": "Die Regel hat noch nie gegolten",
+  "Its rule is on trial": "Die Regel ist auf Probe",
+  "Nothing is unloaded until you decide": "Bis du entscheidest, wird nichts entladen",
+  "On trial": "Auf Probe",
+  "on trial": "auf Probe",
+  "On trial: {rule}": "Auf Probe: {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Nur ins Protokoll schreiben, was die Regel tun würde. Nichts wird entladen.",
+  "Rule made real": "Regel scharf geschaltet",
+  "Saving starts a new trial. Without the tick the rule is real.": "Speichern startet eine neue Probezeit. Ohne Häkchen ist die Regel scharf.",
+  "The days of the trial": "Die Tage der Probezeit",
+  "The trial is over": "Die Probezeit ist vorbei",
+  "The trial of {name} is over": "Die Probezeit von {name} ist vorbei",
+  "Try it first": "Erst ausprobieren",
+  "Would be off duty now": "Wäre jetzt außer Dienst",
+  "Would have come back": "Wäre zurückgekommen",
+  "Would have gone off duty": "Wäre außer Dienst gegangen",
+  "this rule does not fit": "diese Regel passt nicht",
+  "for {field} days": "{field} Tage lang",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Wäre einmal außer Dienst gewesen, insgesamt {time}",
+    "other": "Wäre {n}-mal außer Dienst gewesen, insgesamt {time}"
+  },
+  "every time it was really off": {
+    "one": "da war es wirklich aus",
+    "other": "jedes Mal war es wirklich aus"
+  },
+  "{n} times it was really off": {
+    "one": "einmal war es wirklich aus",
+    "other": "{n}-mal war es wirklich aus"
+  },
+  "{n} times it was not off": {
+    "one": "einmal war es nicht aus",
+    "other": "{n}-mal war es nicht aus"
+  },
+  "{n} days left": {
+    "one": "noch {n} Tag",
+    "other": "noch {n} Tage"
+  },
+  "{n} hours left": {
+    "one": "noch {n} Stunde",
+    "other": "noch {n} Stunden"
+  },
+  "{n} on trial": {
+    "one": "{n} auf Probe",
+    "other": "{n} auf Probe"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "Das ist die Regel des Labels {name}: Sie wird für sein {n} Gerät scharf.",
+    "other": "Das ist die Regel des Labels {name}: Sie wird für alle seine {n} Geräte scharf."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "Das ist die Regel des Raums {name}: Sie wird für sein {n} Gerät scharf.",
+    "other": "Das ist die Regel des Raums {name}: Sie wird für alle seine {n} Geräte scharf."
   }
 }

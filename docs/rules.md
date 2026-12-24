@@ -342,6 +342,47 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - The count goes on through a restart of Home Assistant: if the rule held before and still holds after it, the time before it counts.
 - A device that [follows another one](#when-another-device-is-off-duty) follows what that device really is. It goes off duty when the other one has finished its wait, and then after its own wait, if it has one.
 
+## Try a rule first
+
+A rule that is wrong unloads an integration you are using. So a new rule can start **on trial**: Off Duty works the rule out as always, but does nothing. It only notes what the rule would have done.
+
+Tick **Try it first** in the editor and say for how many days, from 1 to 30. A week shows both working days and a weekend.
+
+While a rule is on trial:
+
+- **Nothing is unloaded.** The device stays on duty, its integration stays loaded, and its Off Duty sensor stays off, so automations and other tools that read the sensor do nothing either. The sensor has the attribute `trial: true`.
+- The device is under **On trial** on the Overview, not under *On duty*. The row says what was seen so far, for example *Would have been off duty 6 times, 41 h in all · every time it was really off · 4 days left*.
+- The log has a line each time: **Would have gone off duty** with the reason, and **Would have come back**. These lines do not count as unloads in the summary above the log.
+- [Wait before unloading](#wait-before-unloading) and the minutes of a condition count as they would for real.
+
+### Was the device really off?
+
+Because the integration keeps running, the device itself gives the answer. A device that is switched off shows as unavailable. A device that is in use stays available.
+
+For each time the rule held, Off Duty adds up how long every entity of the device was unavailable. The log shows it when the rule stops holding: *It was unavailable 99% of that time*.
+
+- Unavailable for **half of the time or more**: the device was really off.
+- Less than half: the device was **not off**. One such time is enough for *this rule does not fit*, and the button on the row changes from **Make it real** to **Change rule**.
+- Some integrations notice only after a minute or so that a device is gone. With a rule that holds for hours that makes no difference. With one that holds for a minute or two it can.
+- A device without entities, the time Home Assistant was not running, and the time the integration was still unloaded after something you set by hand cannot be judged. Such a time is counted, without a verdict.
+- While the device is off, its integration retries and may log errors, as it did before you had the rule. That stops when the rule is real.
+
+### Make it real
+
+**Make it real** on the row asks once and then removes the trial. From that moment the rule unloads. If the rule holds right then, the device goes off duty at once. Clearing **Try it first** in the editor and saving does the same.
+
+**The trial never becomes real by itself.** When the days are over, the row says *The trial is over* with what was seen, and nothing is unloaded until you decide. **Decide** offers **Make it real**, **Change rule** and **Stop watching**. Nothing more is noted after the end. Saving the rule again with the tick starts a new trial.
+
+### What else to know
+
+- *Set off*, the `off_duty.set` action and [holiday mode](holiday-mode.md) work for real on a device whose rule is on trial: you ask for them yourself, and they are not what is being tried out. While they hold, the trial notes nothing.
+- What was seen is kept through a restart of Home Assistant. It starts again when you change the conditions of the rule, not when you change the days, the wait or the boot delay.
+- A device that [follows](#when-another-device-is-off-duty) one whose rule is on trial stays on duty, because that device is on duty.
+- A device that shares its integration with others keeps that integration loaded while its rule is on trial.
+- A [rule for a label or a room](#a-rule-for-a-label-or-a-room) can be on trial too. Each of its devices has its own row and its own verdict. **Make it real** on one of them makes the rule real for all of them, and says so first.
+- Rules **by hand** and **with a switch** cannot be on trial, and neither can a device that must stay on.
+- Under *Settings > Devices & services > Off Duty > Configure*, the field **Try it first, for this many days** does the same. Making the rule real is done in the panel.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -363,6 +404,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - The copies use the same plug or entity. That fits devices that share a plug, or a rule that looks at `person.sam`. For devices with a plug of their own, give each its own rule.
 - The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
 - [Wait before unloading](#wait-before-unloading) is copied: it is part of when the device is off duty.
+- [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -397,7 +439,7 @@ Every condition, and [more than one](#more-than-one-condition). Not these, which
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that box ticked.
 
-The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices. Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
+The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so is [Try it first](#try-a-rule-first). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
 The rule must work for every device it is for. If it reads an entity of one device's own integration, saving is refused and the message names that device. A device that joins later is not asked first: if the rule cannot work for it, the device stays on duty, and the Overview says that the rule of its label or room does not work for it. The same goes for a rule that [follows another device](#when-another-device-is-off-duty), when that device gets the label itself.
 

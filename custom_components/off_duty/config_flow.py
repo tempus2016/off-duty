@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -9,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 
 from .alerts import targets
 from .const import (
@@ -36,6 +38,8 @@ from .const import (
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_TEMPLATE,
+    CONF_TRIAL_DAYS,
+    CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
     CONF_WAIT,
@@ -54,6 +58,7 @@ from .const import (
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
+    MAX_TRIAL_DAYS,
     MAX_TRIES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
@@ -134,6 +139,14 @@ def _wait_field() -> dict:
     return {
         vol.Optional(CONF_WAIT): selector.NumberSelector(
             selector.NumberSelectorConfig(min=0, max=MAX_WAIT, step=1, unit_of_measurement="min", mode="box")
+        )
+    }
+
+
+def _trial_field() -> dict:
+    return {
+        vol.Optional(CONF_TRIAL_DAYS): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=1, max=MAX_TRIAL_DAYS, step=1, unit_of_measurement="d", mode="box")
         )
     }
 
@@ -276,6 +289,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_TRIES] = int(user_input[CONF_TRIES])
             if self._rule not in _NO_WAIT and user_input.get(CONF_WAIT):
                 rule[CONF_WAIT] = float(user_input[CONF_WAIT])
+            if self._rule not in _NO_WAIT and user_input.get(CONF_TRIAL_DAYS):
+                # On trial: nothing is unloaded for this rule until somebody makes it real in the panel.
+                until = dt_util.utcnow().replace(microsecond=0) + timedelta(days=int(user_input[CONF_TRIAL_DAYS]))
+                rule[CONF_TRIAL_UNTIL] = until.isoformat()
             if user_input.get(CONF_WHOLE):
                 rule[CONF_WHOLE] = True
             if not errors:
@@ -369,6 +386,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                 fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()
             if self._rule not in _NO_WAIT:
                 fields.update(_wait_field())
+                fields.update(_trial_field())
             fields.update(_boot_delay_field())
             fields.update(_tries_field())
         return self.async_show_form(

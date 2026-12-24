@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -53,6 +54,8 @@ from .const import (
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_TEMPLATE,
+    CONF_TRIAL_DAYS,
+    CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
     CONF_WAIT,
@@ -75,6 +78,7 @@ from .const import (
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
+    MAX_TRIAL_DAYS,
     MAX_TRIES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
@@ -264,6 +268,33 @@ _WHOLE = {vol.Optional(CONF_WHOLE): cv.boolean}
 _WAIT = {vol.Optional(CONF_WAIT): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_WAIT))}
 
 
+def _trial_until(value: Any) -> str:
+    """The moment a trial ends, as it is kept. One that has passed is fine: that trial is over, not real."""
+    found = dt_util.parse_datetime(cv.string(value))
+    if found is None or found.tzinfo is None:
+        raise vol.Invalid("not a moment in time")
+    if found > dt_util.utcnow() + timedelta(days=MAX_TRIAL_DAYS, hours=1):
+        raise vol.Invalid(f"a trial lasts {MAX_TRIAL_DAYS} days at most")
+    return dt_util.as_utc(found).isoformat()
+
+
+# A rule on trial: nothing is unloaded for it, Off Duty only notes what it would have done. The panel asks for
+# so many days from now (`trial_days`), or sends the end of a trial that is going on back as it is. Not for a
+# rule with a switch or by hand: there is nothing to try out about what somebody does on purpose.
+_TRIAL = {
+    vol.Optional(CONF_TRIAL_UNTIL): _trial_until,
+    vol.Optional(CONF_TRIAL_DAYS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_TRIAL_DAYS)),
+}
+
+
+def _trial_from_now(rule: dict[str, Any]) -> dict[str, Any]:
+    """Only the end of the trial is kept: so many days from the moment the rule is saved."""
+    if CONF_TRIAL_DAYS not in rule:
+        return rule
+    until = dt_util.utcnow().replace(microsecond=0) + timedelta(days=rule[CONF_TRIAL_DAYS])
+    return {k: v for k, v in rule.items() if k != CONF_TRIAL_DAYS} | {CONF_TRIAL_UNTIL: until.isoformat()}
+
+
 def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     return vol.Schema(
         {
@@ -277,9 +308,12 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
 
 RULE_SCHEMA = vol.All(
     vol.Any(
-        *(_rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_WAIT}) for kind, fields in _CONDITIONS.items()),
+        *(
+            _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_WAIT, **_TRIAL})
+            for kind, fields in _CONDITIONS.items()
+        ),
         _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE}),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_WAIT}),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WHOLE, **_WAIT, **_TRIAL}),
         _rule_schema(RULE_MANUAL, _WHOLE),
         _rule_schema(
             RULE_MUST_STAY_ON,
@@ -291,6 +325,7 @@ RULE_SCHEMA = vol.All(
     ),
     _one_way_for_the_sun,
     _not_too_much,
+    _trial_from_now,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
@@ -300,11 +335,12 @@ RULE_SCHEMA = vol.All(
 # device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     vol.Any(
-        *(_rule_schema(kind, {**fields, **_SECOND, **_WAIT}) for kind, fields in _CONDITIONS.items()),
-        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WAIT}),
+        *(_rule_schema(kind, {**fields, **_SECOND, **_WAIT, **_TRIAL}) for kind, fields in _CONDITIONS.items()),
+        _rule_schema(RULE_COMBINED, {**_COMBINED, **_WAIT, **_TRIAL}),
     ),
     _one_way_for_the_sun,
     _not_too_much,
+    _trial_from_now,
     stored,
 )
 _GROUP_TARGET = {
@@ -323,6 +359,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_rule_remove,
         ws_wait_skip,
         ws_try_now,
+        ws_trial_end,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -455,6 +492,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     """A rule for another device: when it is off duty is copied, how its integration is handled is its own.
 
     How long the rule has to hold first is part of when, so it is copied: a longer wait unloads nothing more.
+    A trial is copied as well: on trial is the safe way for a rule to start on another device.
     How often a start that failed is tried again is copied too: it unloads nothing, and it is the same number
     for nearly everybody.
     """
@@ -556,6 +594,18 @@ async def ws_try_now(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     """Set up the integration of a device that did not start now, not at its next try."""
     if manager := _require_manager(hass, connection, msg):
         await manager.async_try_now([msg[ATTR_DEVICE_ID]])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/trial/end", vol.Required(ATTR_DEVICE_ID): str})
+@websocket_api.async_response
+async def ws_trial_end(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Make the rule of a device real. For a device of a label or a room: the rule of that label or room."""
+    if manager := _require_manager(hass, connection, msg):
+        if not await manager.async_end_trial(msg[ATTR_DEVICE_ID]):
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule on trial")
+            return
         connection.send_result(msg["id"])
 
 

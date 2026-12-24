@@ -27,6 +27,7 @@ Home Assistant names new entities in its own language, so an entity id can end d
 | `not_back` | `true` while the *did not come back* alert is active |
 | `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
+| `trial` | `true` while the rule is [on trial](rules.md#try-a-rule-first). The sensor then stays `off` whatever the rule says, and only turns `on` for something set by hand or a holiday |
 | `from` | Where the rule is from when it is not the device's own: `label:<label id>` or `area:<area id>`. See [a rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room). Empty otherwise |
 
 Reasons and notes are always in English, so automations can rely on them.

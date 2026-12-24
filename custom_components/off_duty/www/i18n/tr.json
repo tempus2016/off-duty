@@ -628,5 +628,68 @@
   "Use {seconds} s": "{seconds} sn kullan",
   "The last {n} starts were ready within {seconds} s": {
     "other": "Son {n} başlatmada {seconds} sn içinde hazırdı"
+  },
+  "Change rule": "Kuralı değiştir",
+  "Decide": "Karar ver",
+  "Make it real": "Gerçek yap",
+  "Make the rule of {name} real?": "{name} kuralı gerçek yapılsın mı?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Bundan sonra Off Duty, kural geçerli olduğunda entegrasyonu kaldırır. Denemede yalnızca ne yapacağını günlüğe yazıyordu.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Siz karar verene kadar hiçbir şey kaldırılmaz. Kural gerçek olduğunda Off Duty, kural geçerli olduğunda entegrasyonu kaldırır.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "Kural “dinlenmede” derken cihaz hâlâ açıktı. Gerçek yapılırsa kural, kullanımda olan bir entegrasyonu kaldırır.",
+  "From now on its integration is unloaded": "Bundan sonra entegrasyonu kaldırılır",
+  "It was unavailable {percent}% of that time": "Bu sürenin %{percent} kadarında kullanılamıyordu",
+  "Its rule has not held yet": "Kural henüz hiç geçerli olmadı",
+  "Its rule is on trial": "Kural denemede",
+  "Nothing is unloaded until you decide": "Siz karar verene kadar hiçbir şey kaldırılmaz",
+  "On trial": "Denemede",
+  "on trial": "denemede",
+  "On trial: {rule}": "Denemede: {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Kuralın ne yapacağını yalnızca günlüğe yazar. Hiçbir şey kaldırılmaz.",
+  "Rule made real": "Kural gerçek yapıldı",
+  "Saving starts a new trial. Without the tick the rule is real.": "Kaydetmek yeni bir deneme başlatır. İşaret olmadan kural gerçektir.",
+  "The days of the trial": "Deneme günleri",
+  "The trial is over": "Deneme bitti",
+  "The trial of {name} is over": "{name} denemesi bitti",
+  "Try it first": "Önce dene",
+  "Would be off duty now": "Şu anda dinlenmede olurdu",
+  "Would have come back": "Geri dönerdi",
+  "Would have gone off duty": "Dinlenmeye geçerdi",
+  "this rule does not fit": "bu kural uymuyor",
+  "for {field} days": "{field} gün boyunca",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Bir kez dinlenmede olurdu, toplam {time}",
+    "other": "{n} kez dinlenmede olurdu, toplam {time}"
+  },
+  "every time it was really off": {
+    "one": "o sırada gerçekten kapalıydı",
+    "other": "her seferinde gerçekten kapalıydı"
+  },
+  "{n} times it was really off": {
+    "one": "bir kez gerçekten kapalıydı",
+    "other": "{n} kez gerçekten kapalıydı"
+  },
+  "{n} times it was not off": {
+    "one": "bir kez kapalı değildi",
+    "other": "{n} kez kapalı değildi"
+  },
+  "{n} days left": {
+    "one": "{n} gün kaldı",
+    "other": "{n} gün kaldı"
+  },
+  "{n} hours left": {
+    "one": "{n} saat kaldı",
+    "other": "{n} saat kaldı"
+  },
+  "{n} on trial": {
+    "one": "{n} denemede",
+    "other": "{n} denemede"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "Bu, {name} etiketinin kuralı: {n} cihazı için gerçek olur.",
+    "other": "Bu, {name} etiketinin kuralı: {n} cihazının tümü için gerçek olur."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "Bu, {name} odasının kuralı: {n} cihazı için gerçek olur.",
+    "other": "Bu, {name} odasının kuralı: {n} cihazının tümü için gerçek olur."
   }
 }

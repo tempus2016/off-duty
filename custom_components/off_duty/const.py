@@ -46,6 +46,12 @@ CONF_TRIES: Final = "tries"
 DEFAULT_TRIES: Final = 4
 MAX_TRIES: Final = 6
 TRY_WAIT_SECONDS: Final = 60
+# A rule on trial: until when. While the key is there nothing is unloaded for the rule, also after that moment:
+# somebody has to make the rule real. `trial_days` is only how the panel asks for a trial of so many days.
+CONF_TRIAL_UNTIL: Final = "trial_until"
+CONF_TRIAL_DAYS: Final = "trial_days"
+DEFAULT_TRIAL_DAYS: Final = 7
+MAX_TRIAL_DAYS: Final = 30
 CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_DAYS: Final = "days"

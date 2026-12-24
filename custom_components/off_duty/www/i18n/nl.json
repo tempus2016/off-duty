@@ -644,5 +644,68 @@
   "The last {n} starts were ready within {seconds} s": {
     "one": "Bij de laatste start was het binnen {seconds} s klaar",
     "other": "Bij de laatste {n} starts was het binnen {seconds} s klaar"
+  },
+  "Change rule": "Regel wijzigen",
+  "Decide": "Beslissen",
+  "Make it real": "Echt maken",
+  "Make the rule of {name} real?": "De regel van {name} echt maken?",
+  "From now on Off Duty unloads the integration whenever the rule holds. On trial it only wrote in the log what it would do.": "Vanaf nu ontlaadt Off Duty de integratie telkens als de regel geldt. Op proef schreef het alleen in het logboek wat het zou doen.",
+  "Nothing is unloaded until you decide. Once the rule is real, Off Duty unloads the integration whenever the rule holds.": "Er wordt niets ontladen tot je beslist. Is de regel echt, dan ontlaadt Off Duty de integratie telkens als de regel geldt.",
+  "The device was still on while the rule said off duty. Made real, the rule would unload an integration that is in use.": "Het apparaat stond nog aan terwijl de regel ‘in rust’ zei. Echt gemaakt zou de regel een integratie ontladen die in gebruik is.",
+  "From now on its integration is unloaded": "Vanaf nu wordt de integratie ontladen",
+  "It was unavailable {percent}% of that time": "Het was {percent}% van die tijd niet beschikbaar",
+  "Its rule has not held yet": "De regel heeft nog niet gegolden",
+  "Its rule is on trial": "De regel is op proef",
+  "Nothing is unloaded until you decide": "Er wordt niets ontladen tot je beslist",
+  "On trial": "Op proef",
+  "on trial": "op proef",
+  "On trial: {rule}": "Op proef: {rule}",
+  "Only write in the log what the rule would do. Nothing is unloaded.": "Alleen in het logboek schrijven wat de regel zou doen. Er wordt niets ontladen.",
+  "Rule made real": "Regel echt gemaakt",
+  "Saving starts a new trial. Without the tick the rule is real.": "Opslaan start een nieuwe proef. Zonder vinkje is de regel echt.",
+  "The days of the trial": "De dagen van de proef",
+  "The trial is over": "De proef is voorbij",
+  "The trial of {name} is over": "De proef van {name} is voorbij",
+  "Try it first": "Eerst uitproberen",
+  "Would be off duty now": "Zou nu in rust zijn",
+  "Would have come back": "Zou zijn teruggekomen",
+  "Would have gone off duty": "Zou in rust zijn gegaan",
+  "this rule does not fit": "deze regel past niet",
+  "for {field} days": "{field} dagen lang",
+  "Would have been off duty {n} times, {time} in all": {
+    "one": "Zou één keer in rust zijn geweest, {time} in totaal",
+    "other": "Zou {n} keer in rust zijn geweest, {time} in totaal"
+  },
+  "every time it was really off": {
+    "one": "toen was het echt uit",
+    "other": "elke keer was het echt uit"
+  },
+  "{n} times it was really off": {
+    "one": "één keer was het echt uit",
+    "other": "{n} keer was het echt uit"
+  },
+  "{n} times it was not off": {
+    "one": "één keer was het niet uit",
+    "other": "{n} keer was het niet uit"
+  },
+  "{n} days left": {
+    "one": "nog {n} dag",
+    "other": "nog {n} dagen"
+  },
+  "{n} hours left": {
+    "one": "nog {n} uur",
+    "other": "nog {n} uur"
+  },
+  "{n} on trial": {
+    "one": "{n} op proef",
+    "other": "{n} op proef"
+  },
+  "This is the rule of the label {name}: it becomes real for all its {n} devices.": {
+    "one": "Dit is de regel van het label {name}: hij wordt echt voor het {n} apparaat ervan.",
+    "other": "Dit is de regel van het label {name}: hij wordt echt voor alle {n} apparaten ervan."
+  },
+  "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
+    "one": "Dit is de regel van de kamer {name}: hij wordt echt voor het {n} apparaat erin.",
+    "other": "Dit is de regel van de kamer {name}: hij wordt echt voor alle {n} apparaten erin."
   }
 }
