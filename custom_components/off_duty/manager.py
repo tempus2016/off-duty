@@ -136,6 +136,7 @@ from .devices import (
     siblings,
 )
 from .failing import FailingEntries
+from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, last_heard, quiet_problem
 from .migrate import OPTIONS, OffDutyStore, updates
@@ -558,7 +559,7 @@ class DeviceState:
 
 
 def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
-    """Entries Off Duty has unloaded: entry_id -> {"setup_at": datetime | None}.
+    """Entries Off Duty has unloaded: entry_id -> {"setup_at": datetime | None, "since": datetime}.
 
     Kept in hass.data so it survives Off Duty's own reload (after an options change), when the
     entries it unloaded must stay unloaded.
@@ -618,6 +619,8 @@ class OffDutyManager:
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
         # One notification a week about the week. See summary.py.
         self.summary = Summary(hass, self, self._save)
+        # Today's count for the figures at the top of the overview. See figures.py.
+        self.figures = Figures()
         # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
         self.unseen_since: dict[str, datetime] = {}
         # And since when each of them is gone: no state, and not in the entity registry.
@@ -695,6 +698,8 @@ class OffDutyManager:
         self.failing.restore(stored.get("failing"))
         # A store from before the weekly summary has no such key.
         self.summary.restore(stored.get("summary"))
+        # A store from before the figures has no such key.
+        self.figures.restore(stored.get("figures"))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
@@ -801,6 +806,7 @@ class OffDutyManager:
             if restore:
                 for entry_id in list(unloaded_entries(self.hass)):
                     await self._setup(entry_id, "Off Duty was turned off", None)
+                    self._runs_again(entry_id)
                 unloaded_entries(self.hass).clear()
                 # After their integrations, as when a device comes back.
                 await self.automations.async_release_all()
@@ -845,6 +851,9 @@ class OffDutyManager:
         """Every integration is set up at the next start, with its own name."""
         self._stopping = True
         self.names.restore_all()
+        # For the figures: what is unloaded ends here. The time Home Assistant is down is not counted.
+        for entry_id in list(unloaded_entries(self.hass)):
+            self._runs_again(entry_id, keep=True)
         # An entity that was gone for a moment only begins again after the start: it may be one whose
         # integration is slow then, and the time Home Assistant is down says nothing.
         now = dt_util.utcnow()
@@ -2100,7 +2109,7 @@ class OffDutyManager:
                     unloaded[entry_id]["setup_at"] = None
                 if entry.state in _ACTIVE and entry.disabled_by is None:
                     if await self._unload(entry, states):
-                        unloaded[entry_id] = {"setup_at": None}
+                        unloaded[entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
                         changed = True
             elif entry_id in unloaded:
                 pending = unloaded[entry_id].get("setup_at")
@@ -2113,7 +2122,7 @@ class OffDutyManager:
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
                     started = await self._start(entry_id)
-                    unloaded.pop(entry_id, None)
+                    self._runs_again(entry_id)
                     for s in states:
                         if started and s.boot_from:
                             s.boot_tried, s.boot_failed = dt_util.utcnow(), entry.state is not ConfigEntryState.LOADED
@@ -2142,7 +2151,7 @@ class OffDutyManager:
         # Entries unloaded for devices that are no longer watched (or no longer on that entry).
         for entry_id in [e for e in unloaded if e not in by_entry]:
             await self._setup(entry_id, "No longer watched", None)
-            unloaded.pop(entry_id, None)
+            self._runs_again(entry_id)
             changed = True
 
         for state in self.devices.values():
@@ -2298,6 +2307,17 @@ class OffDutyManager:
     def _setup_due(self, _now: datetime) -> None:
         """A boot delay has run out: evaluate now rather than on the next tick."""
         self._debouncer.async_schedule_call()
+
+    def _runs_again(self, entry_id: str, keep: bool = False) -> None:
+        """An entry Off Duty unloaded is not unloaded any more, or (`keep`) Home Assistant stops while it is.
+
+        The one place that takes an entry out of the unloaded ones while Off Duty runs: the figures count
+        the time it was in there.
+        """
+        unloaded = unloaded_entries(self.hass)
+        info = unloaded.get(entry_id) if keep else unloaded.pop(entry_id, None)
+        if info and info.get("since"):
+            self.figures.ended(info.pop("since"), dt_util.utcnow())
 
     def _mark_only(self, state: DeviceState) -> bool:
         """Devices that are marked off duty but whose integration must keep running.
@@ -2724,6 +2744,7 @@ class OffDutyManager:
             "causes": [self._cause_snapshot(group) for group in self.causes.values()],
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
+            "figures": self._figures(),
             "log_size": LOG_SIZE,
             "suggestions": self.scanner.snapshot(),
             "groups": [self._group_snapshot(group) for group in self.groups],
@@ -2961,6 +2982,18 @@ class OffDutyManager:
             state.verdict[0] or (state.woken_until is not None and state.device_id in self.overrides)
         )
 
+    def _figures(self) -> dict[str, Any]:
+        """The figures at the top of the overview that the lists of devices do not give.
+
+        `tries` is an estimate, see figures.py. The rest is counted: how often in the last 7 days a device
+        went off duty and its integration was unloaded, and how many of those were set up again. That is
+        the count of the weekly summary, so the two say the same. `since` is there while that count is
+        younger than 7 days.
+        """
+        now = dt_util.utcnow()
+        going_on = [info.get("since") for info in unloaded_entries(self.hass).values()]
+        return {"tries": self.figures.today(going_on, now), **self.summary.week(now)}
+
     def _week(self) -> dict[str, Any]:
         """What was done in the last 7 days, or since the oldest line of a full log."""
         start = (dt_util.utcnow() - timedelta(days=7)).isoformat()
@@ -3105,6 +3138,7 @@ class OffDutyManager:
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),
             "summary": self.summary.saved(),
+            "figures": self.figures.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),

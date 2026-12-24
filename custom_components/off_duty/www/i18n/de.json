@@ -1010,5 +1010,17 @@
   "when its host does not answer": "wenn sein Host nicht antwortet",
   "when the device it follows is off duty": "wenn das Gerät, dem es folgt, außer Dienst ist",
   "when its template is true": "wenn sein Template wahr ist",
-  "when the sun is low enough": "wenn die Sonne tief genug steht"
+  "when the sun is low enough": "wenn die Sonne tief genug steht",
+  "Figures": "Zahlen",
+  "How these are counted": "So wird gezählt",
+  "failed tries to connect that were not made today (about)": "fehlgeschlagene Verbindungsversuche, die heute nicht gemacht wurden (ungefähr)",
+  "unloaded in the last 7 days, {n} set up again": "in den letzten 7 Tagen entladen, {n} wieder eingerichtet",
+  "unloaded since {when}, {n} set up again": "seit {when} entladen, {n} wieder eingerichtet",
+  "with a problem, of {n} devices that must stay on": {
+    "one": "mit einem Problem, von {n} Gerät, das an bleiben muss",
+    "other": "mit einem Problem, von {n} Geräten, die an bleiben müssen"
+  },
+  "These are of the whole house, not only of the devices the search shows.": "Diese Zahlen gelten für das ganze Haus, nicht nur für die Geräte, die die Suche zeigt.",
+  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Verbindungsversuche: Eine entladene Integration schreibt nichts, also kann das niemand messen. Die Zahl wird berechnet: aus der Zeit, die jede Integration heute entladen war, und daraus, wie Home Assistant es erneut versucht, wenn eine Integration keine Verbindung bekommt: nach 5, 10, 20 Sekunden und so weiter, dann alle 10 Minuten. Eine Integration, die geladen bleibt, kann es öfter oder seltener versuchen. Um Mitternacht beginnt die Zahl wieder bei 0.",
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Entladen: wie oft ein Gerät außer Dienst ging und seine Integration entladen wurde, und wie viele davon wieder eingerichtet wurden. Gezählt, wie in der Wochenübersicht. Das Protokoll hat eine Zeile für jedes Entladen, auch nach einem Neustart, daher können seine Zahlen höher sein."
 }

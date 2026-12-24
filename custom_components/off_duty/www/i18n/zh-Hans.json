@@ -957,5 +957,16 @@
   "when its host does not answer": "其主机没有应答时",
   "when the device it follows is off duty": "它跟随的设备休息时",
   "when its template is true": "其模板为真时",
-  "when the sun is low enough": "太阳足够低时"
+  "when the sun is low enough": "太阳足够低时",
+  "Figures": "数字",
+  "How these are counted": "这些数字如何计算",
+  "failed tries to connect that were not made today (about)": "今天没有发生的失败连接尝试（约数）",
+  "unloaded in the last 7 days, {n} set up again": "最近 7 天卸载次数，重新设置 {n} 次",
+  "unloaded since {when}, {n} set up again": "自 {when} 起卸载次数，重新设置 {n} 次",
+  "with a problem, of {n} devices that must stay on": {
+    "other": "有问题，共 {n} 个必须保持开启的设备"
+  },
+  "These are of the whole house, not only of the devices the search shows.": "这些数字是全屋的，不只是搜索显示的设备。",
+  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "连接尝试：已卸载的集成不会写入任何内容，所以没有人能测量这个数字。它是根据每个集成今天被卸载的时间，以及 Home Assistant 在集成无法连接时的重试方式计算出来的：5 秒、10 秒、20 秒后，依此类推，之后每 10 分钟一次。保持加载的集成尝试的次数可能更多或更少。午夜从 0 重新开始。",
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "卸载：设备进入休息且其集成被卸载的次数，以及其中重新设置的次数。这是实际计数，与每周摘要相同。日志为每次卸载都有一行，重启后也是如此，所以日志中的数字可能更高。"
 }

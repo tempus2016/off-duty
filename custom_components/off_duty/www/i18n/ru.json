@@ -1119,5 +1119,19 @@
   "when its host does not answer": "когда его хост не отвечает",
   "when the device it follows is off duty": "когда устройство, за которым оно следует, в покое",
   "when its template is true": "когда его шаблон истинен",
-  "when the sun is low enough": "когда солнце достаточно низко"
+  "when the sun is low enough": "когда солнце достаточно низко",
+  "Figures": "Цифры",
+  "How these are counted": "Как это считается",
+  "failed tries to connect that were not made today (about)": "неудачных попыток подключения, которых сегодня не было (примерно)",
+  "unloaded in the last 7 days, {n} set up again": "выгружено за последние 7 дней, снова настроено: {n}",
+  "unloaded since {when}, {n} set up again": "выгружено с {when}, снова настроено: {n}",
+  "with a problem, of {n} devices that must stay on": {
+    "one": "с проблемой, из {n} устройства, которое должно оставаться включённым",
+    "few": "с проблемой, из {n} устройств, которые должны оставаться включёнными",
+    "many": "с проблемой, из {n} устройств, которые должны оставаться включёнными",
+    "other": "с проблемой, из {n} устройств, которые должны оставаться включёнными"
+  },
+  "These are of the whole house, not only of the devices the search shows.": "Эти цифры относятся ко всему дому, а не только к устройствам, которые показывает поиск.",
+  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Попытки подключения: выгруженная интеграция ничего не пишет, поэтому измерить это нельзя. Число рассчитано по времени, в течение которого каждая интеграция была сегодня выгружена, и по тому, как Home Assistant повторяет попытки, когда интеграция не может подключиться: через 5, 10, 20 секунд и так далее, затем каждые 10 минут. Интеграция, которая остаётся загруженной, может пытаться чаще или реже. В полночь счёт начинается с 0.",
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Выгружено: сколько раз устройство уходило в покой и его интеграция выгружалась, и сколько из них было снова настроено. Подсчитано, как в сводке за неделю. В журнале есть строка для каждой выгрузки, в том числе после перезапуска, поэтому его числа могут быть больше."
 }
