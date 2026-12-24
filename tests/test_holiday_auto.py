@@ -854,21 +854,25 @@ async def test_a_file_of_rules_carries_no_names_of_this_house(hass: HomeAssistan
     client = await hass_ws_client(hass)
     file = (await _call(client, "export"))["result"]
     settings = file["settings"]
-    assert settings["holiday_away"] is True and settings["holiday_hours"] == 36
-    assert not {"holiday_calendar", "holiday_persons", "holiday_word", "notify"} & set(settings)
+    assert settings["holiday_hours"] == 36
+    assert not {"holiday_away", "holiday_calendar", "holiday_persons", "holiday_word", "notify"} & set(settings)
     assert house.od.options["holiday_calendar"] == ROTA
-    # What a file would change is shown before anything is saved: turning this on unloads a house.
-    wanted = {**file, "settings": {"holiday_away": True, "holiday_hours": 48, "holiday_end_home": False}}
+    # What a file would change is shown before anything is saved.
+    wanted = {**file, "settings": {"holiday_hours": 48, "holiday_end_home": False}}
     hass.config_entries.async_update_entry(house.od, options={"devices": house.od.options["devices"]})
     await hass.async_block_till_done()
     shown = (await _call(client, "import/check", text=json.dumps(wanted)))["result"]["settings"]
     assert shown == [
-        {"key": "holiday_away", "old": False, "new": True},
         {"key": "holiday_end_home", "old": True, "new": False},
         {"key": "holiday_hours", "old": 24, "new": 48},
     ]
-    # And a file that names a calendar or persons is not one Off Duty wrote.
-    for key, value in (("holiday_calendar", ROTA), ("holiday_persons", ["person.alex"]), ("holiday_word", "x")):
+    # And a file that turns it on, or names a calendar or persons, is not one Off Duty wrote: turning it on unloads a house.
+    for key, value in (
+        ("holiday_away", True),
+        ("holiday_calendar", ROTA),
+        ("holiday_persons", ["person.alex"]),
+        ("holiday_word", "x"),
+    ):
         answer = await _call(client, "import/check", text=json.dumps({**file, "settings": {key: value}}))
         assert not answer["success"], key
 

@@ -45,7 +45,7 @@ A house that unloads its devices by itself must not surprise you. So:
 
 Home Assistant only knows where a person is from that person's device tracker. A phone that is left at home, or one with an empty battery that last reported *away*, gives the wrong answer here as it does anywhere else.
 
-A file of [exported rules](the-panel.md#rules-as-a-file) carries whether this is on, the hours and *End when the first person is home*, but never the calendar or the persons: those are of your house.
+A file of [exported rules](the-panel.md#rules-as-a-file) carries the hours and *End when the first person is home*, but never whether this is on, the calendar or the persons: those are of your house, and a file from somebody else must not be able to unload it.
 
 ## From an automation
 

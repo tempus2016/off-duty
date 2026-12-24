@@ -1132,7 +1132,8 @@ SETTINGS: dict[str, Any] = {
 }
 _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
-NOT_IN_A_FILE = (CONF_NOTIFY, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_WORD)
+# A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
+NOT_IN_A_FILE = (CONF_NOTIFY, CONF_HOLIDAY_AWAY, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_WORD)
 
 
 @websocket_api.require_admin

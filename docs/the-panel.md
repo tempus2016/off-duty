@@ -280,7 +280,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 - **Rules that read something that is not here** are not ticked: an entity of the rule is not in this Home Assistant. You can import them; Off Duty then [points them out](troubleshooting.md#a-rule-that-cannot-work) as rules that cannot work until the entity is there.
 - **Rules that contain a template** are not ticked. Home Assistant runs a template, so read it (the rules are shown under the ticks) and only import one when you know what it does. A template is not worked out before you import it.
 - **Rules for devices not found**, **rules that cannot work here** and rules that are **the same already** cannot be ticked. They are left out.
-- **The settings too** is not ticked. Under it is each setting the file would change, as it is now and as the file has it, for example *Must-stay-on devices: Alert after: 5 min → 1,440 min*. Settings that are the same already are not listed. Where alerts are sent is never changed by an import, and neither are the calendar and the persons of [holiday mode by itself](holiday-mode.md#start-by-itself).
+- **The settings too** is not ticked. Under it is each setting the file would change, as it is now and as the file has it, for example *Must-stay-on devices: Alert after: 5 min → 1,440 min*. Settings that are the same already are not listed. Where alerts are sent is never changed by an import, and neither is [holiday mode by itself](holiday-mode.md#start-by-itself): a file never turns it on, and never carries its calendar or persons.
 
 A rule can be under one tick only, and the tick that asks the most of you wins. So a rule under *do more* also says when it contains a template or reads something that is not here.
 
