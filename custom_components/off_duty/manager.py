@@ -8,7 +8,13 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState, OperationNotAllowed, UnknownEntry
+from homeassistant.config_entries import (
+    SOURCE_REAUTH,
+    ConfigEntry,
+    ConfigEntryState,
+    OperationNotAllowed,
+    UnknownEntry,
+)
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, EVENT_HOMEASSISTANT_STOP, UnitOfPower
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
@@ -107,6 +113,8 @@ from .rules import (
     parts,
     rule_says_off,
     to_float,
+    tries_of,
+    try_wait,
     wait_of,
 )
 from .scanner import SuggestionScanner
@@ -117,6 +125,12 @@ _LOGGER = logging.getLogger(__name__)
 
 # States in which an entry is running or trying to run, so unloading it changes something.
 _ACTIVE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_ERROR)
+# After a start that failed. In these states Home Assistant tries again by itself, after 5 s, 10 s, 20 s and so
+# on up to every 10 minutes, for as long as it takes. Off Duty leaves that alone: a try of its own would only
+# start that row of waits from the beginning.
+_RETRIED = (ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_IN_PROGRESS)
+# And in these nothing happens any more until somebody reloads the entry. These are the ones Off Duty tries again.
+_STUCK = (ConfigEntryState.SETUP_ERROR, ConfigEntryState.NOT_LOADED)
 
 
 @dataclass
@@ -160,6 +174,11 @@ class DeviceState:
     expected_since: datetime | None = None  # back on duty, and not seen since
     not_back: bool = False
     notified_at: datetime | None = None
+    # While its integration did not start after the boot delay: how many tries there have been, and when the
+    # next one is. Without a next one, Home Assistant is trying again by itself. The same for every device of
+    # one integration.
+    tries: int = 0
+    try_at: datetime | None = None
     # The switch of a must-stay-on device.
     switched_off: bool = False
     off_since: datetime | None = None
@@ -215,6 +234,8 @@ class DeviceState:
             "expected_since": _iso(self.expected_since),
             "not_back": self.not_back,
             "notified_at": _iso(self.notified_at),
+            "tries": self.tries,
+            "try_at": _iso(self.try_at),
             "switched_off": self.switched_off,
             "off_since": _iso(self.off_since),
             "switch_gone": self.switch_gone,
@@ -242,6 +263,9 @@ class DeviceState:
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
         self.since = _parse(saved.get("since"))
+        # The tries go on whatever changed in the rule: its integration is still not running.
+        self.tries = _count(saved.get("tries"))
+        self.try_at = _parse(saved.get("try_at")) if self.tries else None
         # Each condition carries on from what the same condition last said, wherever it is in the rule now: a
         # condition that was added, moved or taken away leaves the waits of the others as they were. The
         # stored answers are in the order of the conditions of the stored rule.
@@ -301,6 +325,8 @@ class OffDutyManager:
         self._wait_timers: dict[str, tuple[datetime, Any]] = {}
         # The same for each device that was woken for a while.
         self._wake_timers: dict[str, tuple[datetime, Any]] = {}
+        # And for each integration that did not start: when its next try is.
+        self._try_timers: dict[str, tuple[datetime, Any]] = {}
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
@@ -429,7 +455,7 @@ class OffDutyManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        for timers in (self._wait_timers, self._wake_timers):
+        for timers in (self._wait_timers, self._wake_timers, self._try_timers):
             for _, cancel in timers.values():
                 cancel()
             timers.clear()
@@ -805,7 +831,7 @@ class OffDutyManager:
 
     @callback
     def _wait_due(self, _now: datetime) -> None:
-        """A rule has held long enough, or the time of a wake is up."""
+        """A rule has held long enough, the time of a wake is up, or the next try of an integration is due."""
         self._debouncer.async_schedule_call()
 
     def _member_problem(self, state: DeviceState) -> str:
@@ -944,6 +970,9 @@ class OffDutyManager:
             return True
         if state.not_back:
             return self.alerts.repeat(state, NOT_BACK, now)
+        if state.try_at:
+            # Off Duty will try to start its integration again: the alert comes after the last try.
+            return False
         wait = timedelta(seconds=self._delay(state), minutes=self.not_back_minutes)
         if now - state.expected_since < wait:
             return False
@@ -1000,6 +1029,8 @@ class OffDutyManager:
                     s.note = "Kept loaded so it can be seen again: marked only"
 
             if want_unloaded:
+                # Off duty again: nothing has to start any more.
+                changed |= self._end_tries(states)
                 if entry_id in unloaded:
                     unloaded[entry_id]["setup_at"] = None
                 if entry.state in _ACTIVE and entry.disabled_by is None:
@@ -1013,9 +1044,18 @@ class OffDutyManager:
                     unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
-                    await self._setup(entry_id, "Back on duty", states)
+                    started = await self._start(entry_id)
                     unloaded.pop(entry_id, None)
+                    if started:
+                        self._tried(entry, states, 1, now)
                     changed = True
+            elif any(s.tries for s in states):
+                changed |= await self._try_again(entry, states, now)
+
+        for entry_id, states in by_entry.items():
+            self._plan(self._try_timers, entry_id, next((s.try_at for s in states if s.try_at), None), now)
+        for entry_id in [e for e in self._try_timers if e not in by_entry]:
+            self._try_timers.pop(entry_id)[1]()
 
         # Entries unloaded for devices that are no longer watched (or no longer on that entry).
         for entry_id in [e for e in unloaded if e not in by_entry]:
@@ -1095,17 +1135,107 @@ class OffDutyManager:
             self.log_action(s, "unloaded" if ok else "unload_failed", reason)
         return bool(ok)
 
-    async def _setup(self, entry_id: str, reason: str, states: list[DeviceState] | None) -> None:
+    async def _start(self, entry_id: str) -> bool:
+        """Set an entry up. True when that was tried, however it went: the state of the entry says how."""
         # First: some integrations name their devices after it.
         self.names.restore(entry_id)
         entry = self.hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.disabled_by is not None or entry.state is not ConfigEntryState.NOT_LOADED:
-            return
+            return False
         try:
-            ok = await self.hass.config_entries.async_setup(entry_id)
+            await self.hass.config_entries.async_setup(entry_id)
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("Could not set up %s (%s): %s", entry.title, entry.domain, err)
-            ok = False
+        return True
+
+    def _tried(self, entry: ConfigEntry, states: list[DeviceState], done: int, now: datetime) -> None:
+        """Log how try number `done` to start an integration went, and plan the next one if there is one.
+
+        Only a start that ended in a state Home Assistant leaves alone is tried again: after 1 minute, then
+        after 2, then after 4. An integration that asks to sign in again is not: every try would be one
+        more login with a password that is wrong.
+        """
+        if entry.state is ConfigEntryState.LOADED:
+            reason = "Back on duty" if done == 1 else f"On try {done}"
+            for s in states:
+                self.log_action(s, "set_up", reason)
+            self._end_tries(states)
+            return
+        if entry.state in _RETRIED:
+            for s in states:
+                s.tries, s.try_at = done, None
+                self.log_action(s, "not_started", "Home Assistant tries again by itself")
+            return
+        reason = ""
+        if entry.state not in _STUCK or done >= max(tries_of(s.rule) for s in states):
+            reason = "Back on duty" if done == 1 else f"Gave up after {done} tries"
+        elif self._asks_to_sign_in(entry):
+            reason = "It asks to sign in again"
+        if reason:
+            for s in states:
+                self.log_action(s, "set_up_failed", reason)
+            self._end_tries(states)
+            return
+        wait = try_wait(done)
+        reason = f"Try {done + 1} in {wait.total_seconds() / 60:g} min"
+        for s in states:
+            s.tries, s.try_at = done, now + wait
+            self.log_action(s, "not_started", reason)
+
+    async def _try_again(self, entry: ConfigEntry, states: list[DeviceState], now: datetime) -> bool:
+        """Follow an integration that did not start, and set it up again when its next try is due."""
+        done = max(s.tries for s in states)
+        try_at = next((s.try_at for s in states if s.try_at), None)
+        if entry.state is ConfigEntryState.LOADED:
+            # Somebody reloaded it, or Home Assistant did.
+            reason = "It started without another try" if try_at else "Home Assistant tried again"
+            for s in states:
+                self.log_action(s, "set_up", reason)
+            return self._end_tries(states)
+        if entry.disabled_by is not None or entry.state not in (*_RETRIED, *_STUCK):
+            return self._end_tries(states)
+        if entry.state in _RETRIED:
+            if try_at is None and all(s.tries == done for s in states):
+                return False
+            for s in states:
+                s.tries, s.try_at = done, None
+            return True
+        if try_at is None or self._asks_to_sign_in(entry):
+            # What Home Assistant tried by itself ended in an error it does not try again. Or the integration
+            # has asked to sign in again since the last try: then there is no next one.
+            self._tried(entry, states, done, now)
+            return True
+        if now < try_at:
+            if all((s.tries, s.try_at) == (done, try_at) for s in states):
+                return False
+            for s in states:
+                s.tries, s.try_at = done, try_at
+            return True
+        if entry.state is ConfigEntryState.SETUP_ERROR:
+            try:
+                # Nothing of it runs: this only makes it an entry that can be set up.
+                await self.hass.config_entries.async_unload(entry.entry_id)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Could not set up %s (%s) again: %s", entry.title, entry.domain, err)
+        await self._start(entry.entry_id)
+        self._tried(entry, states, done + 1, now)
+        return True
+
+    def _asks_to_sign_in(self, entry: ConfigEntry) -> bool:
+        return any(entry.async_get_active_flows(self.hass, {SOURCE_REAUTH}))
+
+    def _end_tries(self, states: list[DeviceState]) -> bool:
+        """No more tries for these devices. True when there were any."""
+        ended = any(s.tries or s.try_at for s in states)
+        for s in states:
+            s.tries, s.try_at = 0, None
+        return ended
+
+    async def _setup(self, entry_id: str, reason: str, states: list[DeviceState] | None) -> None:
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if not await self._start(entry_id):
+            return
+        ok = entry.state is ConfigEntryState.LOADED
         targets = states or [s for s in self.devices.values() if s.entry_id == entry_id]
         if not targets:
             self._log_raw(None, entry.title, "set_up" if ok else "set_up_failed", reason)
@@ -1194,6 +1324,15 @@ class OffDutyManager:
             if state is not None and state.waiting_until:
                 # As if the rule had held all that time. A rule that stops holding starts the count again.
                 state.held_since = now - wait_of(state.rule)
+        await self.async_evaluate()
+
+    async def async_try_now(self, device_ids: list[str]) -> None:
+        """Try at once to start the integration of devices that did not start, without waiting for the next try."""
+        now = dt_util.utcnow()
+        entries = {s.entry_id for d in device_ids if (s := self.devices.get(d)) is not None and s.try_at}
+        for state in self.devices.values():
+            if state.try_at and state.entry_id in entries:
+                state.try_at = now
         await self.async_evaluate()
 
     async def async_set_switch(self, device_id: str, on: bool) -> None:
@@ -1298,6 +1437,11 @@ class OffDutyManager:
             "waiting_reason": state.waiting_reason,
             "unloaded": state.unloaded,
             "setup_at": _iso(pending),
+            # Its integration did not start: the tries so far, of how many, and when the next one is. Without a
+            # next one Home Assistant is trying again by itself.
+            "tries": state.tries,
+            "tries_of": self._tries_of(state) if state.tries else None,
+            "try_at": _iso(state.try_at),
             "note": state.note,
             "problem": state.problem,
             "from": self._from(state.source),
@@ -1308,6 +1452,11 @@ class OffDutyManager:
             "not_back": state.not_back,
             "expected_since": _iso(state.expected_since),
         }
+
+    def _tries_of(self, state: DeviceState) -> int:
+        """How many tries the integration of this device gets: the most that one of its devices asks for."""
+        same = [s for s in self.devices.values() if s.entry_id == state.entry_id and not s.must_stay_on]
+        return max(tries_of(s.rule) for s in [state, *same])
 
     def _held_awake(self, state: DeviceState) -> bool:
         """Woken, and its rule, a holiday or something set by hand would have it off duty."""
@@ -1458,6 +1607,13 @@ def _override_reason(override: dict[str, Any]) -> str:
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _count(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
 
 
 def _parse(value: str | None) -> datetime | None:

@@ -21,11 +21,13 @@ from .const import (
     CONF_RULE,
     CONF_SECOND,
     CONF_START_OFFSET,
+    CONF_TRIES,
     CONF_WAIT,
     CONF_WHOLE,
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_MINUTES,
+    DEFAULT_TRIES,
     FOLLOW_GONE,
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
@@ -34,6 +36,7 @@ from .const import (
     JOIN_OR,
     MAX_CONDITIONS,
     MAX_GROUPS,
+    MAX_TRIES,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_COMBINED,
@@ -50,6 +53,7 @@ from .const import (
     RULE_TEMPLATE,
     RULE_TIMES,
     STATE_HOME,
+    TRY_WAIT_SECONDS,
     WEEKDAYS,
 )
 
@@ -242,7 +246,7 @@ def event_now(events: list[CalendarEvent], now: datetime, word: str | None = Non
 
 
 # What a rule says about its device, not about when it is off duty.
-_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_WAIT)
+_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_WAIT, CONF_TRIES)
 _NOT_OF_A_CONDITION = (CONF_JOIN, CONF_SECOND, CONF_CONDITIONS, *_OF_THE_RULE)
 
 # How many reasons a combined rule gives by name. Of more, the first two and how many more there are.
@@ -377,6 +381,19 @@ def holding(rule: dict, offs: list[bool]) -> list[dict]:
     if join == JOIN_AND and len(found) < len(groups):
         return []
     return [condition for group in found for condition in group]
+
+
+def tries_of(rule: dict) -> int:
+    """How many times an integration that does not start is set up, the first try included."""
+    try:
+        return min(MAX_TRIES, max(1, int(rule.get(CONF_TRIES, DEFAULT_TRIES))))
+    except (TypeError, ValueError):
+        return DEFAULT_TRIES
+
+
+def try_wait(done: int) -> timedelta:
+    """How long to wait after try number `done` failed: 1 minute, then 2, then 4, and so on."""
+    return timedelta(seconds=TRY_WAIT_SECONDS * 2 ** (max(1, done) - 1))
 
 
 def wait_of(rule: dict) -> timedelta:

@@ -10,6 +10,8 @@
 
 Each one raises an issue in **Settings → System → Repairs**. The issue clears itself when the problem is solved.
 
+While Off Duty is still [trying to start the integration again](how-it-works.md#if-the-integration-does-not-start), *did not come back* waits: it comes after the last try, and not before the 10 minutes are over. With the 4 tries a device has by default, the last one is 7 minutes after the first.
+
 *Did not come back* is not raised for a device you woke by hand, because you may know that it is still off. Setting it to `0` turns it off for all devices.
 
 ## Who gets them

@@ -74,7 +74,10 @@ const CONDITIONS = {
 // A rule with more than two conditions, or with groups, is kept as { rule: "combined", join, conditions }. As in const.py.
 const MAX_CONDITIONS = 6;
 const MAX_GROUPS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "wait"];
+// How many times an integration that does not start is set up, the first try included. As in const.py.
+const DEFAULT_TRIES = 4;
+const MAX_TRIES = 6;
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "wait", "tries"];
 
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
@@ -184,6 +187,7 @@ const ACTIONS = {
   unload_failed: N("Unload failed"),
   set_up: N("Set up again"),
   set_up_failed: N("Set-up failed"),
+  not_started: N("Did not start"),
   missing: N("Missing"),
   found: N("Back online"),
   not_back: N("Did not come back"),
@@ -244,6 +248,13 @@ const REASONS = [
   N("Still unavailable {minutes} min after it should be back"),
   N("It was off after it had been unavailable"),
   N("It was switched off"),
+  N("Try {count} in {minutes} min"),
+  N("On try {count}"),
+  N("Gave up after {count} tries"),
+  N("It asks to sign in again"),
+  N("Home Assistant tries again by itself"),
+  N("Home Assistant tried again"),
+  N("It started without another try"),
   N("Integration unloaded"),
   N("Setting up again at {time}"),
   N("Device not found"),
@@ -1009,6 +1020,21 @@ class OffDutyPanel extends HTMLElement {
     return left < 120 ? t("Setting up in {n} s", { n: left }) : t("Setting up in {n} min", { n: Math.round(left / 60) });
   }
 
+  /** A device whose integration did not start: "Did not start · try 3 of 4 in 2 min". Without a next try, Home Assistant is trying. */
+  _trying(done, total, iso) {
+    const left = iso ? this._seconds(iso) : 0;
+    const values = { next: Number(done) + 1, total: Number(total), n: left < 120 ? left : Math.round(left / 60) };
+    const next = !iso ? t("Home Assistant is trying again") : !left ? t("try {next} of {total} now", values) : left < 120 ? t("try {next} of {total} in {n} s", values) : t("try {next} of {total} in {n} min", values);
+    return `${t("Did not start")} · ${next}`;
+  }
+
+  /** What the editor says under "If it does not start": the waits between that many tries, 1 minute and then twice as long each time. */
+  _triesText(tries) {
+    const waits = Array.from({ length: Math.max(0, tries - 1) }, (_, i) => formatNumber(2 ** i));
+    if (!waits.length) return t("Does not try again. Alerts as the settings say.");
+    return t("Waits {minutes} min between tries. Alerts only after the last one.", { minutes: new Intl.ListFormat(this._locale(), { type: "conjunction" }).format(waits) });
+  }
+
   /** A device whose rule holds, but not long enough yet: "Its plug is off for 1 min · off duty in 2 min". */
   _waiting(reason, since, until) {
     const held = since ? Math.floor(Math.max(0, Date.now() - new Date(since)) / 60000) : 0;
@@ -1100,9 +1126,10 @@ class OffDutyPanel extends HTMLElement {
     const must = devices.filter((d) => isMust(d) && !isWrong(d));
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
     const off = rest.filter((d) => d.off_duty);
-    const waking = rest.filter((d) => !d.off_duty && d.unloaded);
+    // One whose integration did not start is still waking up: Off Duty, or Home Assistant, tries again.
+    const waking = rest.filter((d) => !d.off_duty && (d.unloaded || d.tries));
     // The ones that are about to go off duty come first.
-    const on = rest.filter((d) => !d.off_duty && !d.unloaded).sort((a, b) => !(a.waiting_until || a.woken_until) - !(b.waiting_until || b.woken_until));
+    const on = rest.filter((d) => !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !(a.waiting_until || a.woken_until) - !(b.waiting_until || b.woken_until));
     const holiday = this._data.holiday.devices.length > 0;
     const offRows = off.map((d) => this._offRow(d)).join("");
     const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up")].filter(Boolean).join(" · ");
@@ -1272,7 +1299,7 @@ class OffDutyPanel extends HTMLElement {
   _row(device, text, button = "", kind = "") {
     return `<div class="row ${kind}"><button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label) {
@@ -1288,6 +1315,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _wakingRow(d) {
+    if (d.tries && !d.unloaded) return this._row(d, this._trying(d.tries, d.tries_of, d.try_at), d.try_at ? this._button("try-now", d, t("Now"), t("Try now")) : "", "tries");
     return this._row(d, d.setup_at ? this._countdown(d.setup_at) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
   }
 
@@ -1448,6 +1476,7 @@ class OffDutyPanel extends HTMLElement {
     this._freshTemplates();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
     for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
+    for (const el of this._main.querySelectorAll("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
     for (const el of this._main.querySelectorAll("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
   }
 
@@ -2034,6 +2063,8 @@ class OffDutyPanel extends HTMLElement {
     const kind = this._kind();
     for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
     for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
+    const tries = Number(find("[name=tries]").value || DEFAULT_TRIES);
+    find("[data-tries]").textContent = this._triesText(Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES ? tries : DEFAULT_TRIES);
     for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
     if (this._at) {
       const height = find("[name=sun_height]").checked;
@@ -2482,11 +2513,13 @@ class OffDutyPanel extends HTMLElement {
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && !rule.wait ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
+          <div class="set" data-mode="off"><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
+            <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
           <p>${esc(about)}</p></details>
         ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
@@ -2611,6 +2644,7 @@ class OffDutyPanel extends HTMLElement {
       if (field("turn_on").value) rule.turn_on = field("turn_on").value;
     }
     if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
+    if (kind !== "must_stay_on" && (field("tries").value !== "" || !field("tries").checkValidity())) rule.tries = this._readNumber("tries", t("The number of tries"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.
     if (this._canWait(rule) && (field("wait").value !== "" || !field("wait").checkValidity())) {
@@ -2756,6 +2790,9 @@ class OffDutyPanel extends HTMLElement {
       case "wake-now":
         // From the dialog with what was chosen there; "Now" on a device that is waking up has no dialog.
         await this._run(el, async () => service("wake", this._dialog.open ? this._readWake() : {}));
+        return;
+      case "try-now":
+        await this._run(el, () => send("try/now", { device_id: id }));
         return;
       case "wait-now":
         await this._run(el, () => send("wait/skip", { device_id: id }));

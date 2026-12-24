@@ -181,7 +181,7 @@ off in the panel's settings.
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
-  change it. When the integration has more devices, one box includes them all. *More options* has the device's own boot delay and how long the rule has to hold before anything is unloaded, and says whether Off Duty can unload the
+  change it. When the integration has more devices, one box includes them all. *More options* has the device's own boot delay, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, and says whether Off Duty can unload the
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,

@@ -40,6 +40,12 @@ CONF_MINUTES: Final = "minutes"
 # How long a rule has to hold before its device goes off duty, in minutes. Without it: at once.
 CONF_WAIT: Final = "wait"
 MAX_WAIT: Final = 120
+# How many times Off Duty tries to set up an integration that does not start, the first try included. 1: no more
+# tries. Before the second try it waits a minute, and before each next one twice as long as before.
+CONF_TRIES: Final = "tries"
+DEFAULT_TRIES: Final = 4
+MAX_TRIES: Final = 6
+TRY_WAIT_SECONDS: Final = 60
 CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_DAYS: Final = "days"

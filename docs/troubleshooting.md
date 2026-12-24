@@ -15,12 +15,17 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 ## The device stays unavailable although it is on
 
 - The Overview shows it as waking up: the boot delay is still running. Choose **Wake** to skip it.
+- The Overview shows it as waking up with *Did not start*: its integration failed to start after the boot delay, and Off Duty or Home Assistant is [trying again](how-it-works.md#if-the-integration-does-not-start). **Now** makes the next try at once. If that happens every day, give the device a longer boot delay.
 - It is still off duty: the reason says which rule or setting holds it. The [time of day](rules.md#between-two-times-of-day), date and sun rules do not look at whether the device is on.
 - It is on duty: reload its integration in **Settings → Devices & services** and read the error there.
 
 ## "Did not come back", but the device is fine
 
 It needs longer to start than the boot delay plus 10 minutes, or the rule ends before the device is really on. Give the device a longer boot delay, or change the times. You can also raise the 10 minutes in the settings.
+
+## The log says "Gave up after 4 tries"
+
+The integration failed to start 4 times in 7 minutes, with an error that Home Assistant does not try again by itself. Off Duty stops there and leaves it as it is. Open **Settings → Devices & services**, read the error on the integration and reload it there once the device is on. If the device only needs more time, raise *If it does not start* under **More options** in its rule: up to 6 tries, which take 31 minutes.
 
 ## I reload the integration and it is unloaded again
 
