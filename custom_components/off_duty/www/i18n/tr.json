@@ -768,5 +768,14 @@
   "Alert at once": "Hemen bildir",
   "Its integration is a hub: Off Duty does not reload it.": "Entegrasyonu bir hub: Off Duty onu yeniden yüklemez.",
   "This switch has no integration that Off Duty could reload.": "Bu anahtarın Off Duty’nin yeniden yükleyebileceği bir entegrasyonu yok.",
-  "A plug that hangs often answers again after a reload.": "Takılan bir priz, yeniden yüklemeden sonra çoğu zaman tekrar yanıt verir."
+  "A plug that hangs often answers again after a reload.": "Takılan bir priz, yeniden yüklemeden sonra çoğu zaman tekrar yanıt verir.",
+  "{n} days": {
+    "other": "{n} gün"
+  },
+  "No data yet": "Henüz veri yok",
+  "No data": "veri yok",
+  "No outage": "kesinti yok",
+  "Down for {time}": "{time} kesinti",
+  "{date}: {what}": "{date}: {what}",
+  "Uptime": "Çalışma süresi"
 }

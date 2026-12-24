@@ -32,7 +32,9 @@ def cold(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> Freezer:
     return Freezer(hass, freezer)
 
 
-def _watch(uptime: Uptime, start: datetime, seconds: int, down: bool = False, work: bool = False, step: int = 15) -> datetime:
+def _watch(
+    uptime: Uptime, start: datetime, seconds: int, down: bool = False, work: bool = False, step: int = 15
+) -> datetime:
     """Look every `step` seconds for `seconds`, seeing the same thing each time. Returns the last moment."""
     at = start
     uptime.note(at, down, work)
@@ -225,7 +227,14 @@ async def test_a_short_outage_before_a_restart_is_counted_when_it_goes_on(london
         {},
         7,
         {"days": None},
-        {"days": {"2026-06-09": [10, 5], "nonsense": [1, 2, 3, 4], "2026-06-08": "abcd", "2026-06-07": [1, None, 2, 3]}},
+        {
+            "days": {
+                "2026-06-09": [10, 5],
+                "nonsense": [1, 2, 3, 4],
+                "2026-06-08": "abcd",
+                "2026-06-07": [1, None, 2, 3],
+            }
+        },
         {"days": {}, "at": 5, "outage": "long"},
     ],
 )
@@ -333,7 +342,9 @@ async def test_the_state_is_not_written_on_every_look(cold: Freezer) -> None:
     await cold.plug("off")
     await cold.wait(1)
     written: list[str] = []
-    cold.hass.bus.async_listen("state_changed", lambda e: written.append(e.data["entity_id"]) if e.data["entity_id"] == UPTIME else None)
+    cold.hass.bus.async_listen(
+        "state_changed", lambda e: written.append(e.data["entity_id"]) if e.data["entity_id"] == UPTIME else None
+    )
     for _ in range(20):
         await cold.wait(15)
     await cold.hass.async_block_till_done()

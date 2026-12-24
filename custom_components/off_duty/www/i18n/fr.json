@@ -785,5 +785,15 @@
   "Alert at once": "Alerter tout de suite",
   "Its integration is a hub: Off Duty does not reload it.": "Son intégration est un hub : Off Duty ne la recharge pas.",
   "This switch has no integration that Off Duty could reload.": "Cet interrupteur n’a pas d’intégration qu’Off Duty pourrait recharger.",
-  "A plug that hangs often answers again after a reload.": "Une prise qui se bloque répond souvent de nouveau après un rechargement."
+  "A plug that hangs often answers again after a reload.": "Une prise qui se bloque répond souvent de nouveau après un rechargement.",
+  "{n} days": {
+    "one": "{n} jour",
+    "other": "{n} jours"
+  },
+  "No data yet": "Pas encore de données",
+  "No data": "pas de données",
+  "No outage": "aucune panne",
+  "Down for {time}": "en panne pendant {time}",
+  "{date}: {what}": "{date} : {what}",
+  "Uptime": "Disponibilité"
 }

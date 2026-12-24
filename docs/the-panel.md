@@ -30,6 +30,8 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 
 Tap a device to open its editor.
 
+A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the percentage of the last 30 days it was there, and a bar for each of those days. Red is a day with an outage.
+
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
 
 ## The editor

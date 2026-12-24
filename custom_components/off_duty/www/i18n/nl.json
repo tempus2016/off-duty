@@ -785,5 +785,15 @@
   "Alert at once": "Meteen melden",
   "Its integration is a hub: Off Duty does not reload it.": "De integratie is een hub: Off Duty laadt die niet opnieuw.",
   "This switch has no integration that Off Duty could reload.": "Deze schakelaar heeft geen integratie die Off Duty opnieuw kan laden.",
-  "A plug that hangs often answers again after a reload.": "Een stekker die vastloopt, reageert na opnieuw laden vaak weer."
+  "A plug that hangs often answers again after a reload.": "Een stekker die vastloopt, reageert na opnieuw laden vaak weer.",
+  "{n} days": {
+    "one": "{n} dag",
+    "other": "{n} dagen"
+  },
+  "No data yet": "Nog geen gegevens",
+  "No data": "geen gegevens",
+  "No outage": "geen uitval",
+  "Down for {time}": "{time} uitgevallen",
+  "{date}: {what}": "{date}: {what}",
+  "Uptime": "Beschikbaarheid"
 }

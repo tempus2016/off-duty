@@ -140,7 +140,11 @@ class Uptime:
         shown: list[list[int] | None] = []
         for back in range(KEEP_DAYS - 1, -1, -1):
             tally = self.days.get((today - timedelta(days=back)).isoformat())
-            shown.append([round(tally[_DOWN]), round(tally[_KNOWN]), int(tally[_OUTAGES]), round(tally[_WORK])] if tally else None)
+            shown.append(
+                [round(tally[_DOWN]), round(tally[_KNOWN]), int(tally[_OUTAGES]), round(tally[_WORK])]
+                if tally
+                else None
+            )
         self._shown_at = now
         self.figures = {
             "percent": percent(month[_KNOWN], month[_DOWN]),
@@ -188,7 +192,12 @@ class Uptime:
             except (TypeError, ValueError):
                 continue
             if len(numbers) == 4:
-                uptime.days[day] = [numbers[_KNOWN], min(numbers[_DOWN], numbers[_KNOWN]), int(numbers[_OUTAGES]), numbers[_WORK]]
+                uptime.days[day] = [
+                    numbers[_KNOWN],
+                    min(numbers[_DOWN], numbers[_KNOWN]),
+                    int(numbers[_OUTAGES]),
+                    numbers[_WORK],
+                ]
         uptime.down, uptime.work = bool(saved.get("down")), bool(saved.get("work"))
         try:
             uptime.outage = max(0.0, float(saved.get("outage") or 0))

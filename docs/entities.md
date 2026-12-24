@@ -9,10 +9,11 @@ All of them belong to one service device named *Off Duty*.
 | `binary_sensor.off_duty_<device>` | Each must-stay-on device | `on` while [somebody is working on it](must-stay-on.md#working-on-it). See below |
 | `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
 | `switch.off_duty_paused` | Off Duty | `on` while Off Duty is [paused](pause.md). Turning it on pauses until you turn it off |
+| `sensor.off_duty_<device>_uptime` | Each must-stay-on device | The percentage of the last 30 days it was [there](must-stay-on.md#uptime). See below |
 | `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
 | `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |
 
-Both sensors have a `devices` attribute with the names.
+The two counts have a `devices` attribute with the names.
 
 `switch.off_duty_paused` has `until`, the moment a pause ends by itself (empty for one that lasts until you resume), and `devices`, how many devices would be off duty now.
 
@@ -48,6 +49,22 @@ Reasons and notes are always in English, so automations can rely on them.
 | `switched_off` | `true` when the alert is about its switch |
 | `maintenance` | `true` while [somebody is working on it](must-stay-on.md#working-on-it). The sensor is then `off`, whatever the device does |
 | `maintenance_until` | When that work ends by itself. Empty for work without an end |
+
+## Attributes of `sensor.off_duty_<device>_uptime` { #uptime-sensor }
+
+The state is a percentage with 2 decimals, over the last 30 days or the days there are numbers for. It is `unknown` until one hour is known. [What counts](must-stay-on.md#uptime) is on the must-stay-on page.
+
+| Attribute | Meaning |
+| --- | --- |
+| `device_id` | The watched device |
+| `days_7` | The same percentage over the last 7 days |
+| `outages_30` | How many outages of a minute or longer in the last 30 days |
+| `outages_7` | The same for the last 7 days |
+| `downtime_30` | Seconds down in the last 30 days, short outages included |
+| `maintenance_30` | Seconds somebody was [working on it](must-stay-on.md#working-on-it) in the last 30 days. Not in the percentage |
+| `since` | The first day there are numbers for, as a date |
+
+While the device is down the sensor changes about once a minute, not on every look.
 
 ## `binary_sensor.off_duty_<device>` of a must-stay-on device
 

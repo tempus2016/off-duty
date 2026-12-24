@@ -420,9 +420,14 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
+.row > .btn, .side > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
 /* Two buttons: on a narrow screen they go below the text, not beside it. */
 .row.two { flex-wrap: wrap; justify-content: flex-end; } .row.two > .open { flex: 1 1 220px; } .row.two > .btn { margin-block: 6px; }
+/* Uptime of a must-stay-on device: the figure beside the row, and a bar for each of the last 30 days under its text.
+   The figure and the button stay together: on a narrow screen both go below the text. */
+.side { display: flex; flex: none; align-items: center; max-width: 100%; } .side > .btn { margin-block: 6px; }
+.pct { flex: none; margin-inline: 4px 12px; text-align: end; font-variant-numeric: tabular-nums; } .row .pct small { color: var(--muted); white-space: nowrap; }
+.days { display: flex; gap: 2px; max-width: 208px; margin-top: 4px; } .days i { flex: 1 1 5px; height: 14px; border-radius: 1px; background: var(--good); } .days i.b { background: var(--bad); } .days i.n { background: var(--line); }
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
@@ -1407,10 +1412,10 @@ class OffDutyPanel extends HTMLElement {
     return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${mark}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
   }
 
-  _row(device, text, button = "", kind = "") {
+  _row(device, text, button = "", kind = "", under = "") {
     return `<div class="row ${kind}"><button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${under}</span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label, kind = "") {
@@ -1498,8 +1503,50 @@ class OffDutyPanel extends HTMLElement {
     return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
   }
 
+  /** "1 min 30 s" would be too much: seconds under a minute, then "12 min" or "2 h 5 min". */
+  _downFor(seconds) {
+    return seconds < 60 ? `${formatNumber(seconds)} ${t("s")}` : this._duration(Math.round(seconds / 60));
+  }
+
+  /**
+   * The uptime of a must-stay-on device: the figure for beside its row ("99.98%" over "30 days") and a bar for
+   * each of the last 30 days for under its text. Red is a day with an outage, grey a day nothing is known about.
+   */
+  _uptime(d) {
+    const up = d.uptime;
+    if (!up?.days) return ["", ""];
+    const [year, month, day] = up.today.split("-").map(Number);
+    const date = new Intl.DateTimeFormat(this._locale(), { day: "numeric", month: "short", timeZone: "UTC" });
+    const bad = [];
+    const bars = up.days.map((tally, index) => {
+      const when = date.format(Date.UTC(year, month - 1, day - (up.days.length - 1 - index)));
+      const [down, known, outages, work] = tally || [0, 0, 0, 0];
+      // A minute down in all is an outage too, wherever it began.
+      const kind = !known ? "n" : outages || down >= 60 ? "b" : "";
+      const what = !known ? (work ? t("Being worked on") : t("No data")) : down ? t("Down for {time}", { time: this._downFor(down) }) : t("No outage");
+      const title = t("{date}: {what}", { date: when, what });
+      if (kind === "b") bad.push(title);
+      return `<i class="${kind}" title="${esc(title)}"></i>`;
+    });
+    // "30 days", or fewer while Off Duty has not counted that long.
+    const counted = up.since ? Math.min(up.days.length, Math.round((Date.UTC(year, month - 1, day) - Date.parse(`${up.since}T00:00Z`)) / 864e5) + 1) : 0;
+    const span = tn(counted, "{n} day", "{n} days");
+    const figure = up.percent === null || up.percent === undefined ? "–" : new Intl.NumberFormat(this._locale(), { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(up.percent / 100);
+    const label = t("{date}: {what}", { date: span, what: bad.length ? bad.join(", ") : t("No outage") });
+    return [
+      `<span class="pct" title="${t("Uptime")}"><b>${esc(figure)}</b><small>${counted ? esc(span) : t("No data yet")}</small></span>`,
+      `<span class="days" role="img" aria-label="${esc(label)}">${bars.join("")}</span>`,
+    ];
+  }
+
+  /** The uptime figure and the button of a row, as one piece. */
+  _beside(figure, button) {
+    return figure ? `<span class="side">${figure}${button}</span>` : button;
+  }
+
   _mustRow(d) {
-    if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._button("work", d, t("Working on it")));
+    const [figure, days] = this._uptime(d);
+    if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
     // "Being worked on · watching starts again at 15:40 · off since 13:38". Without an end it says since when,
     // and turns red once Off Duty has reminded of it.
     const { since, until, reminded } = d.maintenance;
@@ -1507,7 +1554,7 @@ class OffDutyPanel extends HTMLElement {
     const text = until
       ? [t("Being worked on"), t("watching starts again at {time}", { time: this._when(until) })]
       : [t("Being worked on since {when}", { when: this._when(since) }), t("not watched until you say it is done")];
-    return this._row(d, [...text, how && lower(how)].filter(Boolean).join(" · "), this._button("work-done", d, t("Done"), t("Work is done")), reminded ? "bad" : "");
+    return this._row(d, [...text, how && lower(how)].filter(Boolean).join(" · "), this._beside(figure, this._button("work-done", d, t("Done"), t("Work is done"))), `${reminded ? "bad" : ""} ${figure ? "two" : ""}`, days);
   }
 
   /** "Working on Freezer?": for how long there are no alerts, and nothing is turned on. */

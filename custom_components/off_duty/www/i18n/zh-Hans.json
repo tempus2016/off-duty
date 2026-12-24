@@ -753,5 +753,14 @@
   "Alert at once": "立即警报",
   "Its integration is a hub: Off Duty does not reload it.": "其集成是网关：Off Duty 不会重新加载它。",
   "This switch has no integration that Off Duty could reload.": "此开关没有 Off Duty 可以重新加载的集成。",
-  "A plug that hangs often answers again after a reload.": "卡住的插座在重新加载后通常会恢复响应。"
+  "A plug that hangs often answers again after a reload.": "卡住的插座在重新加载后通常会恢复响应。",
+  "{n} days": {
+    "other": "{n} 天"
+  },
+  "No data yet": "暂无数据",
+  "No data": "无数据",
+  "No outage": "无中断",
+  "Down for {time}": "中断 {time}",
+  "{date}: {what}": "{date}：{what}",
+  "Uptime": "在线率"
 }
