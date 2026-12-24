@@ -223,6 +223,10 @@
     "not_back": {
       "title": "{name} geri gelmedi",
       "description": "{name} yeniden görevde ama entegrasyonu kurulduktan {minutes} dakika sonra hâlâ kullanım dışı. Gücünü ve bağlantısını kontrol edin. Cihaz geri geldiğinde bu bildirim kendiliğinden kalkar."
+    },
+    "worked_on": {
+      "title": "{name} hâlâ üzerinde çalışılıyor olarak işaretli",
+      "description": "{name} açık kalmalı ama bir günden uzun süre önce, bitiş zamanı olmadan, üzerinde çalışılıyor olarak işaretlendi. Bu süre boyunca Off Duty onunla ilgili uyarı göndermez ve onu açmaz. Çalışma bitince Off Duty panelinde Bitti’ye basın. Bu bildirim o zaman kendiliğinden kalkar."
     }
   },
   "exceptions": {
@@ -249,6 +253,9 @@
     },
     "stored_data_newer": {
       "message": "Off Duty'nin kayıtlı verileri, bu sürümün okuyabildiğinden ({known}) daha yeni bir sürümden ({found}) geliyor. Hiçbir şey değiştirilmedi. Off Duty'yi yeniden güncelleyin veya güncellemeden önceki yedeği geri yükleyin."
+    },
+    "not_must_stay_on": {
+      "message": "Bu cihazlarda Açık kalmalı kuralı yok: {devices}."
     }
   },
   "services": {
@@ -333,6 +340,34 @@
     "resume": {
       "name": "Sürdür",
       "description": "Duraklatmayı bitirir. Kurallar, tatil ve elle ayarlananlar hemen yeniden karar verir."
+    },
+    "start_maintenance": {
+      "name": "Bir cihaz üzerinde çalışmaya başla",
+      "description": "Off Duty’ye açık kalması gereken cihazlar üzerinde çalıştığınızı bildirir. Bu sürede uyarı gelmez ve cihaz yeniden açılmaz. Dakika veya saat verilmezse siz bitirene kadar sürer.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Açık kalması gereken ve üzerinde çalıştığınız cihazlar."
+        },
+        "minutes": {
+          "name": "Dakika",
+          "description": "Bu kadar dakika izlenmez, 1 ile 1440 arası. Sonra izleme kendiliğinden yeniden başlar."
+        },
+        "until_time": {
+          "name": "Bir saate kadar",
+          "description": "Saat bir sonraki kez bu zamanı gösterene kadar izlenmez. Sonra izleme kendiliğinden yeniden başlar."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Çalışma bitti",
+      "description": "Açık kalması gereken cihazlardaki çalışmayı bitirir. Şu andan itibaren yeniden izlenirler.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Açık kalması gereken ve işi biten cihazlar."
+        }
+      }
     }
   },
   "common": {
@@ -370,6 +405,8 @@
     "why_template": "şablonu doğru",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde",
-    "why_more": "{reason} ve {count} tane daha"
+    "why_more": "{reason} ve {count} tane daha",
+    "worked_on_title": "{name} hâlâ üzerinde çalışılıyor olarak işaretli",
+    "worked_on": "Off Duty onu {lasted} süredir izlemiyor. Çalışma bitince Off Duty’de Bitti’ye basın."
   }
 }

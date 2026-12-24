@@ -136,6 +136,15 @@ alert instead. A power cut so short that Home Assistant never saw the plug go un
 same as somebody switching it off. If your plug has its own setting for what to do after a power
 cut, set that to *on* as well: it works without Home Assistant.
 
+### Working on it
+
+Before you defrost the freezer or move the router, choose **Working on it** on its row: for 30
+minutes, for 2 hours, or until you say it is done. For that time there is no alert and Off Duty does
+not turn the plug on again, because your hands may be in it. At the end, or when you choose *Done*,
+watching starts fresh: the device gets the usual 5 minutes, and a plug that is still off is turned
+on if its rule says so. Work without an end is not forgotten: after 24 hours, and every day after
+that, Off Duty reminds you with a Repairs issue and a notification.
+
 ## Holiday mode
 
 *Holiday mode* on the Overview puts the devices you tick off duty until the day you are back, and
@@ -198,7 +207,7 @@ off in the panel's settings.
   suggested, what must stay on and what is on duty. Devices whose rule is on trial have their own list,
   with what the rule would have done and *Make it real*.
   *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
-  top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Pause* stops all unloading while you are fault finding.
+  top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Working on it* silences one must-stay-on device while you work on it. *Pause* stops all unloading while you are fault finding.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
   change it. When the integration has more devices, one box includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, *Only mark it*, which keeps the integration loaded and only says that the device is off on purpose, and *While it is off duty, also switch off*, a list of automations that are switched off with the device and on again when it is back (only the ones Off Duty switched off itself). It also says whether Off Duty can unload the
@@ -219,13 +228,15 @@ off in the panel's settings.
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
   `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
   card's visibility condition to hide tiles while the device is off.
-- `binary_sensor.off_duty_<device>_missing` for each must-stay-on device.
+- `binary_sensor.off_duty_<device>_missing` for each must-stay-on device, and
+  `binary_sensor.off_duty_<device>`, which is on while somebody is working on it.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.
 - Events `off_duty_changed`, `off_duty_missing`, `off_duty_switched_off` and `off_duty_not_back`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
-  `off_duty.end_holiday`, `off_duty.pause` and `off_duty.resume`.
+  `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance` and
+  `off_duty.end_maintenance`.
 
 ## Languages
 

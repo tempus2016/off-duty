@@ -223,6 +223,10 @@
     "not_back": {
       "title": "{name} 没有恢复",
       "description": "{name} 已恢复工作，但在设置其集成 {minutes} 分钟后仍不可用。请检查电源和连接。设备恢复后，此问题会自动消失。"
+    },
+    "worked_on": {
+      "title": "{name} 仍被标记为正在检修",
+      "description": "{name} 必须保持开启，但它在一天多以前被标记为正在检修，且没有结束时间。在此期间 Off Duty 不会发送有关它的提醒，也不会打开它。检修结束后，请在 Off Duty 面板中按“完成”。此问题届时会自动消失。"
     }
   },
   "exceptions": {
@@ -249,6 +253,9 @@
     },
     "stored_data_newer": {
       "message": "Off Duty 存储的数据来自更新的版本（{found}），此版本只能读取到 {known}。未做任何更改。请再次更新 Off Duty，或恢复更新前的备份。"
+    },
+    "not_must_stay_on": {
+      "message": "这些设备没有“必须保持开启”规则：{devices}。"
     }
   },
   "services": {
@@ -333,6 +340,34 @@
     "resume": {
       "name": "恢复",
       "description": "结束暂停。规则、度假和手动设置立即重新决定。"
+    },
+    "start_maintenance": {
+      "name": "开始检修设备",
+      "description": "告诉 Off Duty 您正在检修必须保持开启的设备。在此期间不会提醒，也不会重新打开。不填分钟或时间则持续到您结束为止。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "您正在检修的必须保持开启的设备。"
+        },
+        "minutes": {
+          "name": "分钟",
+          "description": "在这么多分钟内不监视，1 到 1440。之后会自动重新开始监视。"
+        },
+        "until_time": {
+          "name": "直到某个时间",
+          "description": "不监视，直到时钟下一次显示这个时间。之后会自动重新开始监视。"
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "检修完成",
+      "description": "结束对必须保持开启的设备的检修。从现在起重新监视它们。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "已检修完成的必须保持开启的设备。"
+        }
+      }
     }
   },
   "common": {
@@ -370,6 +405,8 @@
     "why_template": "其模板为真",
     "why_by_hand": "手动设置",
     "why_holiday": "度假中",
-    "why_more": "{reason}，另有 {count} 项"
+    "why_more": "{reason}，另有 {count} 项",
+    "worked_on_title": "{name} 仍被标记为正在检修",
+    "worked_on": "Off Duty 已有 {lasted} 没有监视它。检修结束后，请在 Off Duty 中按“完成”。"
   }
 }

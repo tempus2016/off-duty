@@ -37,6 +37,37 @@ It tries **at most 3 times an hour**. A plug that keeps switching itself off may
 
 When the switch is off, the Overview shows the device under **Needs attention**, with a **Turn on** button.
 
+## Working on it
+
+When you defrost the freezer or move the router, you switch it off yourself. Say so first, and Off Duty leaves the device alone while you work:
+
+1. On the Overview, find the device under **Must stay on**, or under **Needs attention** if it is off already.
+2. Choose **Working on it**.
+3. Choose **For 30 minutes**, **For 2 hours** or **Until I say it is done**, then **Start**.
+
+While you work:
+
+- There is no alert, no Repairs issue, no notification and no [event](actions-and-events.md#events) about the device. An alert that is open is cleared.
+- **Off Duty does not turn its switch on again**, whatever you chose under *If it is off*. Your hands may be in it.
+- The device stays under **Must stay on**, as *Being worked on · watching starts again at 15:40*. The row also says whether it is off or unavailable.
+- Its [sensor](entities.md) `binary_sensor.off_duty_<device>` is `on`, with the reason `Being worked on`.
+
+Watching starts again at the end of the time, or when you choose **Done**. It starts fresh from that moment:
+
+- A device that is still off or unavailable gets the usual 5 minutes before the alert.
+- If its switch is off and you chose *Always turn it on*, Off Duty turns it on after 10 seconds. That try counts toward the 3 an hour.
+- With *Turn it on after an outage*, a switch you switched off during the work stays off, and you get the alert after the 5 minutes.
+
+The longest time is 24 hours. Work goes on through a restart of Home Assistant, and an end that passed while Home Assistant was down takes effect when it starts.
+
+!!! warning "Until I say it is done has no end"
+
+    A freezer that is forgotten in this state is not watched at all. So Off Duty reminds you after 24 hours, and every 24 hours after that: a Repairs issue, and a notification to [where your alerts go](alerts-and-notifications.md#who-gets-them). The row in the Overview turns red. Choose a time when you can.
+
+[Pause](pause.md) is for something else: it stops unloading, and must-stay-on devices are watched as always. *Working on it* is the way to silence one of them.
+
+Automations can use [`off_duty.start_maintenance`](actions-and-events.md#off_dutystart_maintenance) and `off_duty.end_maintenance`.
+
 ## Holiday mode
 
 Must-stay-on devices cannot be chosen for [holiday mode](holiday-mode.md), and keep their alerts while you are away.

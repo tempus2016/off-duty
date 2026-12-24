@@ -27,10 +27,12 @@ from .const import (
     RULE_SWITCH,
     SERVICE_CLEAR,
     SERVICE_END_HOLIDAY,
+    SERVICE_END_MAINTENANCE,
     SERVICE_PAUSE,
     SERVICE_RESUME,
     SERVICE_SET,
     SERVICE_START_HOLIDAY,
+    SERVICE_START_MAINTENANCE,
     SERVICE_WAKE,
     SIGNAL_UPDATE,
 )
@@ -114,6 +116,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def handle_resume(call: ServiceCall) -> None:
         await manager().async_resume()
 
+    def must_stay_on(mgr: OffDutyManager, device_ids: list[str]) -> list[str]:
+        others = [mgr.devices[d].name for d in watched(mgr, device_ids) if not mgr.devices[d].must_stay_on]
+        if others:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="not_must_stay_on",
+                translation_placeholders={"devices": ", ".join(others)},
+            )
+        return device_ids
+
+    async def handle_start_maintenance(call: ServiceCall) -> None:
+        mgr = manager()
+        until = end(call)
+        await mgr.async_start_maintenance(must_stay_on(mgr, call.data[ATTR_DEVICE_ID]), until)
+
+    async def handle_end_maintenance(call: ServiceCall) -> None:
+        mgr = manager()
+        await mgr.async_end_maintenance(must_stay_on(mgr, call.data[ATTR_DEVICE_ID]))
+
     async def handle_start_holiday(call: ServiceCall) -> None:
         mgr = manager()
         if ATTR_DEVICE_ID in call.data:
@@ -136,6 +157,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, SERVICE_WAKE, handle_wake, schema=WAKE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_PAUSE, handle_pause, schema=PAUSE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_RESUME, handle_resume, schema=vol.Schema({}))
+    hass.services.async_register(DOMAIN, SERVICE_START_MAINTENANCE, handle_start_maintenance, schema=WAKE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_END_MAINTENANCE, handle_end_maintenance, schema=DEVICES_SCHEMA)
     return True
 
 
@@ -192,7 +215,9 @@ def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager
     """Remove entities of devices that are no longer watched, or whose rule no longer has them."""
     keep = {f"{entry.entry_id}_devices_off_duty", f"{entry.entry_id}_devices_missing", f"{entry.entry_id}_paused"}
     for device_id, state in manager.devices.items():
-        keep.add(f"{device_id}_missing" if state.must_stay_on else f"{device_id}_off_duty")
+        keep.add(f"{device_id}_off_duty")
+        if state.must_stay_on:
+            keep.add(f"{device_id}_missing")
         if state.rule.get(CONF_RULE) == RULE_SWITCH:
             keep.add(f"{device_id}_off_duty_switch")
     registry = er.async_get(hass)

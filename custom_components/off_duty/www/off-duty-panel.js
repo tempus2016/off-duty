@@ -219,13 +219,17 @@ const ACTIONS = {
   // Of Off Duty itself: all unloading stopped, and started again.
   paused: N("Paused"),
   resumed: N("Resumed"),
+  // Of a device that must stay on: somebody works on it, so it is not watched for a while.
+  maintenance_started: N("Being worked on"),
+  maintenance_ended: N("Watched again"),
+  maintenance_reminder: N("Still being worked on"),
   automations_off: N("Automations switched off"),
   automations_on: N("Automations switched on again"),
   automation_failed: N("Automation not switched"),
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed", "automation_failed"]);
+const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed", "automation_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -267,6 +271,8 @@ const REASONS = [
   N("Off Duty is paused"),
   N("Until {time}"),
   N("Until you resume"),
+  N("Until you say it is done"),
+  N("Still marked as being worked on"),
   N("By hand"),
   N("The time is up"),
   N("All its devices are off duty"),
@@ -407,6 +413,8 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .row > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
+/* Two buttons: on a narrow screen they go below the text, not beside it. */
+.row.two { flex-wrap: wrap; justify-content: flex-end; } .row.two > .open { flex: 1 1 220px; } .row.two > .btn { margin-block: 6px; }
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
 .count { color: var(--muted); font-weight: 400; }
@@ -1169,9 +1177,11 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
     }
     const isMust = (d) => d.rule.rule === "must_stay_on";
-    const isWrong = (d) => (isMust(d) ? d.missing || d.off_since || d.unavailable_since : d.not_back);
+    // One that somebody is working on is not watched: whatever its state, it is no problem for now.
+    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since) : d.not_back);
     const wrong = devices.filter(isWrong);
-    const must = devices.filter((d) => isMust(d) && !isWrong(d));
+    // The ones that are worked on come first: they are not watched, which nobody should forget.
+    const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
     const off = rest.filter((d) => d.off_duty);
     // One whose integration did not start is still waking up: Off Duty, or Home Assistant, tries again.
@@ -1197,7 +1207,7 @@ class OffDutyPanel extends HTMLElement {
     const right =
       suggestions +
       this._groupsCard() +
-      this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
+      this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
     return `${this._pauseLine()}${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
@@ -1384,9 +1394,9 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** A section that opens and closes. It stays the way somebody left it. */
-  _fold(id, title, devices, rows, open) {
+  _fold(id, title, devices, rows, open, mark = MARKS[id] || "") {
     if (!devices.length) return "";
-    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${MARKS[id] || ""}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
+    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${mark}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
   }
 
   _row(device, text, button = "", kind = "") {
@@ -1477,11 +1487,39 @@ class OffDutyPanel extends HTMLElement {
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
     const next = alerted ? failed : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
-    return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), turnOn, alerted ? "bad" : "");
+    return this._row(d, [t("Must stay on"), what, next].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
   }
 
   _mustRow(d) {
-    return this._row(d, this._alerts(d.rule));
+    if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._button("work", d, t("Working on it")));
+    // "Being worked on · watching starts again at 15:40 · off since 13:38". Without an end it says since when,
+    // and turns red once Off Duty has reminded of it.
+    const { since, until, reminded } = d.maintenance;
+    const how = d.off_since ? t("Off since {when}", { when: this._when(d.off_since) }) : d.unavailable_since ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) }) : "";
+    const text = until
+      ? [t("Being worked on"), t("watching starts again at {time}", { time: this._when(until) })]
+      : [t("Being worked on since {when}", { when: this._when(since) }), t("not watched until you say it is done")];
+    return this._row(d, [...text, how && lower(how)].filter(Boolean).join(" · "), this._button("work-done", d, t("Done"), t("Work is done")), reminded ? "bad" : "");
+  }
+
+  /** "Working on Freezer?": for how long there are no alerts, and nothing is turned on. */
+  _askWork(device) {
+    const opt = (value, label) => `<div class="opt"><input type="radio" name="work" id="k-${value}" value="${value}" ${value === "120" ? "checked" : ""}>
+      <label for="k-${value}">${label}</label></div>`;
+    this._open(`<h2 id="title" tabindex="-1">${t("Working on {name}?", { name: esc(this._name(device.id, device.name)) })}</h2>
+      <div class="body"><p>${t("No alerts and no turning on again while you work.")}</p>
+        <fieldset aria-label="${t("Not watched")}">
+        ${opt("30", t("For 30 minutes"))}
+        ${opt("120", t("For 2 hours"))}
+        ${opt("done", t("Until I say it is done"))}</fieldset></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="work-now" data-id="${esc(device.id)}">${t("Start")}</button></div>`);
+  }
+
+  /** What the dialog says: the minutes, or nothing for work that lasts until somebody says it is done. */
+  _readWork() {
+    const minutes = Number(this._dialog.querySelector("[name=work]:checked")?.value);
+    return minutes ? { minutes } : {};
   }
 
   _alerts({ entity, turn_on }) {
@@ -2957,6 +2995,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "turn-on":
         await this._run(el, () => this._hass.callService("homeassistant", "turn_on", { entity_id: device.rule.entity }));
+        return;
+      case "work":
+        this._askWork(device);
+        return;
+      case "work-now":
+        await this._run(el, () => send("maintenance/start", { device_id: id, ...this._readWork() }));
+        return;
+      case "work-done":
+        await this._run(el, () => send("maintenance/end", { device_id: id }));
         return;
       case "close":
         this._dialog.close();

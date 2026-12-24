@@ -223,6 +223,10 @@
     "not_back": {
       "title": "{name} ist nicht zurückgekommen",
       "description": "{name} ist wieder im Dienst, aber {minutes} Minuten nach dem Einrichten der Integration noch nicht verfügbar. Prüfe Stromversorgung und Verbindung. Diese Meldung verschwindet von selbst, wenn das Gerät zurückkommt."
+    },
+    "worked_on": {
+      "title": "An {name} wird laut Off Duty immer noch gearbeitet",
+      "description": "{name} muss anbleiben, wurde aber vor mehr als einem Tag ohne Ende als „in Arbeit“ markiert. In dieser ganzen Zeit sendet Off Duty keinen Alarm dazu und schaltet es nicht ein. Drücke im Off-Duty-Panel auf Fertig, wenn die Arbeit beendet ist. Diese Meldung verschwindet dann von selbst."
     }
   },
   "exceptions": {
@@ -249,6 +253,9 @@
     },
     "stored_data_newer": {
       "message": "Die gespeicherten Daten von Off Duty stammen aus einer neueren Version ({found}), als diese lesen kann ({known}). Es wurde nichts geändert. Aktualisiere Off Duty wieder oder stelle die Sicherung von vor dem Update wieder her."
+    },
+    "not_must_stay_on": {
+      "message": "Diese Geräte haben nicht die Regel „Muss anbleiben“: {devices}."
     }
   },
   "services": {
@@ -333,6 +340,34 @@
     "resume": {
       "name": "Fortsetzen",
       "description": "Beendet eine Pause. Die Regeln, ein Urlaub und was manuell gesetzt wurde, entscheiden sofort wieder."
+    },
+    "start_maintenance": {
+      "name": "Arbeit an einem Gerät beginnen",
+      "description": "Sagt Off Duty, dass du an Geräten arbeitest, die anbleiben müssen. In dieser Zeit gibt es keinen Alarm und kein Wiedereinschalten. Ohne Minuten oder Uhrzeit gilt es, bis du es beendest.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Geräte, die anbleiben müssen und an denen du arbeitest."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "So viele Minuten nicht überwacht, 1 bis 1440. Danach beginnt die Überwachung von selbst wieder."
+        },
+        "until_time": {
+          "name": "Bis zu einer Uhrzeit",
+          "description": "Nicht überwacht, bis die Uhr das nächste Mal diese Zeit zeigt. Danach beginnt die Überwachung von selbst wieder."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Arbeit ist fertig",
+      "description": "Beendet die Arbeit an Geräten, die anbleiben müssen. Sie werden ab jetzt wieder überwacht.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Geräte, die anbleiben müssen und fertig sind."
+        }
+      }
     }
   },
   "common": {
@@ -370,6 +405,8 @@
     "why_template": "sein Template ist wahr",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub",
-    "why_more": "{reason} und {count} weitere"
+    "why_more": "{reason} und {count} weitere",
+    "worked_on_title": "An {name} wird laut Off Duty immer noch gearbeitet",
+    "worked_on": "Off Duty überwacht es seit {lasted} nicht. Drücke in Off Duty auf Fertig, wenn die Arbeit beendet ist."
   }
 }

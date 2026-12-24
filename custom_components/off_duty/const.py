@@ -107,6 +107,8 @@ TURN_ON_WAIT_SECONDS: Final = 10
 TURN_ON_RETRY_SECONDS: Final = 60
 # A plug that keeps switching itself off may do so for safety, so there is an end to it.
 TURN_ON_PER_HOUR: Final = 3
+# Work on a must-stay-on device that has no end: Off Duty reminds of it after this long, and again every so long.
+MAINTENANCE_REMIND_HOURS: Final = 24
 
 # As in Home Assistant's own time condition. Without the "days" key a rule counts every day.
 WEEKDAYS: Final = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -242,6 +244,8 @@ SERVICE_START_HOLIDAY: Final = "start_holiday"
 SERVICE_END_HOLIDAY: Final = "end_holiday"
 SERVICE_PAUSE: Final = "pause"
 SERVICE_RESUME: Final = "resume"
+SERVICE_START_MAINTENANCE: Final = "start_maintenance"
+SERVICE_END_MAINTENANCE: Final = "end_maintenance"
 
 ATTR_DEVICE_ID: Final = "device_id"
 ATTR_UNTIL: Final = "until"

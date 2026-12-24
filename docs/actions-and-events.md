@@ -107,9 +107,40 @@ actions:
 
 Ends a pause. The rules, a holiday and what was set by hand decide again at once. It has no fields, and does nothing when Off Duty is not paused.
 
+### `off_duty.start_maintenance`
+
+Says that somebody is [working on](must-stay-on.md#working-on-it) devices that must stay on: no alerts, and Off Duty does not turn them on again.
+
+| Field | Needed | Meaning |
+| --- | --- | --- |
+| `device_id` | Yes | One or more must-stay-on devices. Any other device gives an error |
+| `minutes` | No | Not watched for this many minutes, 1 to 1440 |
+| `until_time` | No | Not watched until the clock next shows this time, such as `"16:30"`. A time that has passed today means tomorrow |
+
+Use `minutes` or `until_time`, not both. With neither, it lasts until `off_duty.end_maintenance`, and Off Duty reminds you every 24 hours.
+
+Calling the action again for a device that is being worked on moves the end.
+
+Stop the freezer alerts for an hour when the defrost button is pressed:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: input_button.defrost_freezer
+actions:
+  - action: off_duty.start_maintenance
+    data:
+      device_id: "{{ device_id('sensor.freezer_temperature') }}"
+      minutes: 60
+```
+
+### `off_duty.end_maintenance`
+
+The work is done: the devices are watched again from now, with the usual time before an alert. Takes `device_id`. It does nothing for a device that is not being worked on.
+
 ## Events
 
-Every event has `device_id` and `name`. A pause that starts or ends fires `off_duty_changed` for each device it puts back on duty or off duty again.
+Every event has `device_id` and `name`. While somebody is [working on](must-stay-on.md#working-on-it) a must-stay-on device, no event is fired for it, except the `false` that ends an alert that was open when the work started. A pause that starts or ends fires `off_duty_changed` for each device it puts back on duty or off duty again.
 
 | Event | Extra data | Fired when |
 | --- | --- | --- |

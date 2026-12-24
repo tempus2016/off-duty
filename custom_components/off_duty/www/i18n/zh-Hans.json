@@ -724,5 +724,21 @@
   "Search automations…": "搜索自动化…",
   "Search automations": "搜索自动化",
   "Only the ones Off Duty switched off are switched on again.": "只有 Off Duty 关闭的那些会重新开启。",
-  "Choose {n} automations at most.": "最多选择 {n} 个自动化。"
+  "Choose {n} automations at most.": "最多选择 {n} 个自动化。",
+  "Being worked on": "正在检修",
+  "Watched again": "重新监视",
+  "Still being worked on": "仍在检修",
+  "Until you say it is done": "直到您说完成",
+  "Still marked as being worked on": "仍被标记为正在检修",
+  "Working on it": "我在检修",
+  "watching starts again at {time}": "{time} 重新开始监视",
+  "Being worked on since {when}": "自 {when} 起正在检修",
+  "not watched until you say it is done": "在您说完成之前不监视",
+  "Work is done": "检修完成",
+  "Working on {name}?": "检修 {name}？",
+  "No alerts and no turning on again while you work.": "检修期间不提醒，也不会重新打开。",
+  "Not watched": "不监视",
+  "For 30 minutes": "30 分钟",
+  "For 2 hours": "2 小时",
+  "Until I say it is done": "直到我说完成"
 }

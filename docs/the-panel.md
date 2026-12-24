@@ -21,6 +21,8 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Change rule** | On a device on trial whose rule does not fit: opens the editor |
 | **Decide** | On a device whose trial is over: make the rule real, change it, or stop watching |
 | **Turn on** | Switches the plug of a must-stay-on device back on |
+| **Working on it** | On a must-stay-on device: [no alerts and no turning on again](must-stay-on.md#working-on-it) for 30 minutes, 2 hours, or until you say it is done |
+| **Done** | On a device that is being worked on: watching starts again from now |
 | **Review** | Opens a [suggestion](suggestions.md) in the editor |
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |

@@ -14,6 +14,12 @@ While Off Duty is still [trying to start the integration again](how-it-works.md#
 
 *Did not come back* is not raised for a device you woke by hand, because you may know that it is still off. Setting it to `0` turns it off for all devices.
 
+## While you work on a device
+
+A must-stay-on device you marked with [Working on it](must-stay-on.md#working-on-it) raises no alert until the work is done, and an alert that is open is cleared. The time before an alert starts fresh at the end.
+
+Work without an end is the one thing Off Duty reminds you of: after 24 hours, and every 24 hours after that, there is a Repairs issue *is still marked as being worked on* and a notification.
+
 ## Who gets them
 
 ![The Settings tab: boot delay, alert times, where alerts go, and suggestions](images/settings.png)
