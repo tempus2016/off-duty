@@ -7,8 +7,8 @@ only reads them from `custom_sentences/` in the user's configuration folder (see
 assistant with a language model gets the same three intents as tools, from `llm.py`.
 
 Assist only acts on what the user exposed to it, and so does this: a device can be asked about or woken
-when its Off Duty sensor, or one of its own entities, is exposed to the assistant that asks. Nothing here
-changes a rule, a setting or holiday mode: only the same wake as the button in the panel.
+when one of the entities Off Duty made for it, or one of its own, is exposed to the assistant that asks.
+Nothing here changes a rule, a setting or holiday mode: only the same wake as the button in the panel.
 """
 
 from __future__ import annotations
@@ -72,22 +72,32 @@ def _words(text: str) -> list[str]:
 
 
 @callback
+def entities_of(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
+    """The entities that stand for a watched device: its own, and the ones Off Duty made for it.
+
+    Off Duty's entities sit on its own device: the watched device is in their unique id (sensor, Missing
+    sensor, uptime, Wake button, by-hand switch).
+    """
+    registry = er.async_get(hass)
+    mine = [
+        entity
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if entity.unique_id.startswith(f"{device_id}_")
+    ]
+    return [e for e in (*device_entities(registry, device_id), *mine) if e.disabled_by is None]
+
+
+@callback
 def reachable(hass: HomeAssistant, assistant: str | None, device_id: str) -> bool:
     """Whether this assistant may ask about the device and wake it: one of its entities is exposed to it.
 
-    The device's Off Duty sensors count, and so do its own entities: what Assist may switch, it may ask
+    The entities Off Duty made for the device count, and so do its own: what Assist may switch, it may ask
     about. Without an assistant nobody asked by voice (an intent script, the intent API): all devices.
     """
     if not assistant:
         return True
-    registry = er.async_get(hass)
-    own = [
-        registry.async_get_entity_id("binary_sensor", DOMAIN, f"{device_id}_{what}") for what in ("off_duty", "missing")
-    ]
-    entities = [e for e in own if e] + [
-        e.entity_id for e in device_entities(registry, device_id) if e.disabled_by is None
-    ]
-    return any(async_should_expose(hass, assistant, entity_id) for entity_id in entities)
+    return any(async_should_expose(hass, assistant, entry.entity_id) for entry in entities_of(hass, device_id))
 
 
 @dataclass
@@ -107,12 +117,12 @@ def find(
 ) -> Found:
     """The watched devices that `name` means, of those the assistant may reach.
 
-    First a whole name: the device's name, an alias of one of its entities or of its Off Duty sensor, or
+    First a whole name: the device's name, an alias of one of its entities or of one Off Duty made for it, or
     its room and its name ("office printer"). Then a part of it: every word that was said is in the
     device's name or its room, and at least one in the name ("the printer" for "Workshop 3D printer").
     A leading word that no name has ("the", "my") is left out. More than one device: all of them.
     """
-    devices, areas, entities = dr.async_get(hass), ar.async_get(hass), er.async_get(hass)
+    devices, areas = dr.async_get(hass), ar.async_get(hass)
     wanted_areas = {a.id for a in intent.find_areas(area, areas)} if area else None
     asked = _words(name)
     known: list[tuple[DeviceState, list[str], list[list[str]], list[list[str]]]] = []
@@ -124,11 +134,8 @@ def find(
             continue
         room = areas.async_get_area(device.area_id) if device.area_id else None
         rooms = [_words(text) for text in ([room.name, *room.aliases] if room else [])]
-        own = [
-            entities.async_get_entity_id("binary_sensor", DOMAIN, f"{device_id}_{w}") for w in ("off_duty", "missing")
-        ]
-        entries = [*device_entities(entities, device_id), *(entities.async_get(e) for e in own if e)]
-        aliases = [_words(alias) for entry in entries if entry for alias in er.async_get_entity_aliases(hass, entry)]
+        entries = entities_of(hass, device_id)
+        aliases = [_words(alias) for entry in entries for alias in er.async_get_entity_aliases(hass, entry)]
         known.append((state, _words(device_name(device)), rooms, aliases))
 
     def whole(said: list[str]) -> list[DeviceState]:

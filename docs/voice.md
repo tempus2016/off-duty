@@ -28,7 +28,7 @@ Say the name of the device as Off Duty lists it, or:
 
 - **a part of the name**, when only one device has it: *the printer* for *Workshop 3D printer*,
 - **the room and the name**: *the office printer* for the device *Printer* in the room *Office*,
-- **an alias**: one you gave to an entity of the device, or to its Off Duty sensor (`binary_sensor.off_duty_<device>`), under *Settings → Voice assistants → Expose* or in the entity's own settings.
+- **an alias**: one you gave to an entity of the device, or to an entity Off Duty made for it such as `binary_sensor.off_duty_<device>`, under *Settings → Voice assistants → Expose* or in the entity's own settings.
 
 When a name fits more than one device, Assist names them and does nothing: *That can be more than one device: Office printer, Workshop 3D printer. Say the whole name.* It never guesses.
 
@@ -36,10 +36,12 @@ When a name fits more than one device, Assist names them and does nothing: *That
 
 Assist only acts on what you exposed to it, and Off Duty keeps to that. A device can be asked about and woken by voice when **one** of these is exposed to Assist:
 
-- its Off Duty sensor, `binary_sensor.off_duty_<device>` (for a must-stay-on device `binary_sensor.off_duty_<device>_missing`), or
+- an entity Off Duty made for it: its sensor `binary_sensor.off_duty_<device>` (for a must-stay-on device `binary_sensor.off_duty_<device>_missing`), its [Wake button or its by-hand switch](entities.md#wake-button-and-switch), or
 - one of the device's own entities, such as the light or the sensor of the printer.
 
-So a device whose entities Assist may use already needs nothing more. For another device, go to *Settings → Voice assistants → Expose*, press *Expose entities* and choose its Off Duty sensor.
+Home Assistant exposes new switches by itself, unless you turned that off. The by-hand switch `switch.off_duty_<device>_manual` is one, so most devices with an off-duty rule can be asked about straight away. A must-stay-on device has no switch: expose its *Missing* sensor, or one of its own entities.
+
+To change it, go to *Settings → Voice assistants → Expose*. A device of which nothing is exposed there cannot be reached by voice.
 
 A device that is not exposed is answered like one that does not exist: *Off Duty watches no device called dishwasher that I may use.* *What is off duty?* leaves it out.
 
