@@ -1978,7 +1978,7 @@ class OffDutyPanel extends HTMLElement {
 
   _section(id, title, devices, row, more = "", count = devices.length, mark = MARKS[id] || "") {
     if (!devices.length) return "";
-    return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${this._everyBox(title)}${devices.map(row).join("")}${more}</section>`;
+    return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${id === "suggestions" ? "" : this._everyBox(title)}${devices.map(row).join("")}${more}</section>`;
   }
 
   /** A device that was woken for a while: "Woken by hand · off duty again in 24 min". */
