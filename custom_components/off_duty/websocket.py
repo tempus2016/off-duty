@@ -53,6 +53,7 @@ from .const import (
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_TEMPLATE,
+    CONF_TRIES,
     CONF_TURN_ON,
     CONF_WAIT,
     CONF_WATTS,
@@ -74,6 +75,7 @@ from .const import (
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
+    MAX_TRIES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
@@ -184,6 +186,8 @@ def _one_way_for_the_sun(rule: dict[str, Any]) -> dict[str, Any]:
 
 
 _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
+# How many times an integration that does not start is set up, the first try included.
+_TRIES = vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_TRIES))
 _MISSING_MINUTES = vol.All(vol.Coerce(float), vol.Range(min=1, max=1440))
 
 
@@ -261,7 +265,14 @@ _WAIT = {vol.Optional(CONF_WAIT): vol.All(vol.Coerce(float), vol.Range(min=0, ma
 
 
 def _rule_schema(kind: str, fields: dict) -> vol.Schema:
-    return vol.Schema({vol.Required(CONF_RULE): kind, vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY, **fields})
+    return vol.Schema(
+        {
+            vol.Required(CONF_RULE): kind,
+            vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY,
+            vol.Optional(CONF_TRIES): _TRIES,
+            **fields,
+        }
+    )
 
 
 RULE_SCHEMA = vol.All(
@@ -311,6 +322,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_rule_set,
         ws_rule_remove,
         ws_wait_skip,
+        ws_try_now,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -443,6 +455,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     """A rule for another device: when it is off duty is copied, how its integration is handled is its own.
 
     How long the rule has to hold first is part of when, so it is copied: a longer wait unloads nothing more.
+    How often a start that failed is tried again is copied too: it unloads nothing, and it is the same number
+    for nearly everybody.
     """
     own = (CONF_BOOT_DELAY, CONF_WHOLE)
     return {k: v for k, v in rule.items() if k not in own} | {k: v for k, v in old.items() if k in own}
@@ -532,6 +546,16 @@ async def ws_wait_skip(hass: HomeAssistant, connection: websocket_api.ActiveConn
     """Off duty now, for a device whose rule holds but has not held long enough yet."""
     if manager := _require_manager(hass, connection, msg):
         await manager.async_skip_wait([msg[ATTR_DEVICE_ID]])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/try/now", vol.Required(ATTR_DEVICE_ID): str})
+@websocket_api.async_response
+async def ws_try_now(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Set up the integration of a device that did not start now, not at its next try."""
+    if manager := _require_manager(hass, connection, msg):
+        await manager.async_try_now([msg[ATTR_DEVICE_ID]])
         connection.send_result(msg["id"])
 
 

@@ -9,7 +9,7 @@ from homeassistant import config_entries
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry, ConfigFlow
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import (
@@ -41,6 +41,10 @@ def frontend_is_loaded(hass: HomeAssistant) -> None:
 class FakeFlow(ConfigFlow):
     VERSION = 1
 
+    async def async_step_reauth(self, entry_data: dict[str, Any]) -> Any:
+        """Ask to sign in again, as an integration does whose password is refused."""
+        return self.async_show_form(step_id="reauth")
+
 
 @pytest.fixture(autouse=True)
 def drop_fake_handlers() -> Any:
@@ -63,7 +67,12 @@ class FakeSensor(SensorEntity):
 
 def install_fake(hass: HomeAssistant, domain: str = FAKE) -> None:
     async def setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-        if hass.data.get(f"{domain}_fail"):
+        # True: Home Assistant tries again by itself. "error" and "auth": it does not.
+        if (fail := hass.data.get(f"{domain}_fail")) == "auth":
+            raise ConfigEntryAuthFailed("wrong password")
+        if fail == "error":
+            raise ConfigEntryError("device said no")
+        if fail:
             raise ConfigEntryNotReady("device is off")
         await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
         return True

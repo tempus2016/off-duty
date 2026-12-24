@@ -36,6 +36,7 @@ from .const import (
     CONF_STATE,
     CONF_SUGGESTIONS,
     CONF_TEMPLATE,
+    CONF_TRIES,
     CONF_TURN_ON,
     CONF_WAIT,
     CONF_WATTS,
@@ -53,6 +54,7 @@ from .const import (
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
+    MAX_TRIES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
@@ -116,6 +118,14 @@ def _boot_delay_field() -> dict:
     return {
         vol.Optional(CONF_BOOT_DELAY): selector.NumberSelector(
             selector.NumberSelectorConfig(min=0, max=900, step=5, unit_of_measurement="s", mode="box")
+        )
+    }
+
+
+def _tries_field() -> dict:
+    return {
+        vol.Optional(CONF_TRIES): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=1, max=MAX_TRIES, step=1, mode="box")
         )
     }
 
@@ -262,6 +272,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[CONF_BELOW] = float(user_input[CONF_BELOW])
             if user_input.get(CONF_BOOT_DELAY) is not None:
                 rule[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
+            if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_TRIES) is not None:
+                rule[CONF_TRIES] = int(user_input[CONF_TRIES])
             if self._rule not in _NO_WAIT and user_input.get(CONF_WAIT):
                 rule[CONF_WAIT] = float(user_input[CONF_WAIT])
             if user_input.get(CONF_WHOLE):
@@ -358,6 +370,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             if self._rule not in _NO_WAIT:
                 fields.update(_wait_field())
             fields.update(_boot_delay_field())
+            fields.update(_tries_field())
         return self.async_show_form(
             step_id="rule",
             data_schema=vol.Schema(fields),
