@@ -55,6 +55,7 @@
           "end_offset": "Termina, minutos depois do nascer do sol",
           "below": "Ou enquanto o sol está abaixo de",
           "whole_integration": "Incluir todos os dispositivos desta integração",
+          "mark_only": "Apenas marcar",
           "template": "Modelo"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Um número abaixo de zero termina antes do nascer do sol. 0 termina no nascer do sol.",
           "below": "A altura do sol em graus, por exemplo -6 para o fim do crepúsculo. Deixe vazio para usar o pôr e o nascer do sol. Com uma altura, deixe os dois números de minutos em 0.",
           "whole_integration": "Os dispositivos sem regra própria seguem esta, para que o Off Duty possa descarregar a integração.",
+          "mark_only": "Mantém a integração carregada. O Off Duty só diz que está desligado de propósito, para o Shepherd e suas automações. Não há atraso de inicialização e nada é tentado de novo.",
           "template": "Para a regra de modelo. O dispositivo fica em repouso enquanto o modelo resulta em verdadeiro. Ele não pode ler uma entidade da integração que o Off Duty descarregaria, nem todas as entidades do Home Assistant."
         }
       },

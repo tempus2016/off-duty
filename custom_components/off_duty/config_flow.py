@@ -24,6 +24,7 @@ from .const import (
     CONF_ENTITY,
     CONF_FOLLOWED,
     CONF_HOST,
+    CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
@@ -295,6 +296,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_TRIAL_UNTIL] = until.isoformat()
             if user_input.get(CONF_WHOLE):
                 rule[CONF_WHOLE] = True
+            if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_MARK_ONLY):
+                rule[CONF_MARK_ONLY] = True
             if not errors:
                 options = self._options()
                 options[CONF_DEVICES][self._device_id] = rule
@@ -384,6 +387,7 @@ class OffDutyOptionsFlow(OptionsFlow):
         if self._rule != RULE_MUST_STAY_ON:
             if siblings(self.hass, self._device_id):
                 fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()
+            fields[vol.Required(CONF_MARK_ONLY, default=False)] = selector.BooleanSelector()
             if self._rule not in _NO_WAIT:
                 fields.update(_wait_field())
                 fields.update(_trial_field())

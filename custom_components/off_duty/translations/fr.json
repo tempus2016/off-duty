@@ -55,6 +55,7 @@
           "end_offset": "Finit, minutes après le lever du soleil",
           "below": "Ou tant que le soleil est sous",
           "whole_integration": "Inclure tous les appareils de cette intégration",
+          "mark_only": "Seulement le marquer",
           "template": "Modèle"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Un nombre inférieur à zéro finit avant le lever du soleil. 0 finit au lever du soleil.",
           "below": "La hauteur du soleil en degrés, par exemple -6 pour la fin du crépuscule. Laissez vide pour utiliser le coucher et le lever du soleil. Avec une hauteur, laissez les deux nombres de minutes à 0.",
           "whole_integration": "Les appareils sans règle propre suivent celle-ci, pour qu’Off Duty puisse décharger l’intégration.",
+          "mark_only": "L’intégration reste chargée. Off Duty dit seulement qu’il est éteint volontairement, pour Shepherd et vos automatisations. Il n’y a pas de délai de démarrage et rien n’est réessayé.",
           "template": "Pour la règle par modèle. L’appareil est au repos tant que le modèle donne vrai. Il ne doit lire aucune entité de l’intégration qu’Off Duty déchargerait, ni toutes les entités de Home Assistant."
         }
       },

@@ -55,6 +55,7 @@
           "end_offset": "Bitiş, gün doğumundan sonraki dakika",
           "below": "Veya güneş şunun altındayken",
           "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et",
+          "mark_only": "Yalnızca işaretle",
           "template": "Şablon"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Sıfırın altındaki bir sayı gün doğumundan önce bitirir. 0, gün doğumunda bitirir.",
           "below": "Güneşin derece cinsinden yüksekliği, örneğin alacakaranlığın sonu için -6. Gün batımı ve gün doğumunu kullanmak için boş bırakın. Bir yükseklik girerseniz iki dakika sayısını da 0 bırakın.",
           "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir.",
+          "mark_only": "Entegrasyon yüklü kalır. Off Duty yalnızca bilerek kapalı olduğunu söyler; Shepherd ve otomasyonların için. Başlatma gecikmesi yoktur ve hiçbir şey yeniden denenmez.",
           "template": "Şablon kuralı için. Şablon doğru verdiği sürece cihaz dinlenmededir. Off Duty tarafından kaldırılacak entegrasyonun bir varlığını ya da Home Assistant içindeki her varlığı okumamalıdır."
         }
       },

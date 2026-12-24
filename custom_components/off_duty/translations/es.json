@@ -55,6 +55,7 @@
           "end_offset": "Termina, minutos después de la salida del sol",
           "below": "O mientras el sol está por debajo de",
           "whole_integration": "Incluir todos los dispositivos de esta integración",
+          "mark_only": "Solo marcarlo",
           "template": "Plantilla"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Un número menor que cero termina antes de la salida del sol. 0 termina con la salida del sol.",
           "below": "La altura del sol en grados, por ejemplo -6 para el final del crepúsculo. Déjalo vacío para usar la puesta y la salida del sol. Con una altura, deja los dos números de minutos en 0.",
           "whole_integration": "Los dispositivos sin regla propia siguen esta, para que Off Duty pueda descargar la integración.",
+          "mark_only": "Mantiene la integración cargada. Off Duty solo dice que está apagado a propósito, para Shepherd y tus automatizaciones. No hay retardo de arranque y no se vuelve a intentar nada.",
           "template": "Para la regla de plantilla. El dispositivo está en descanso mientras la plantilla da verdadero. No debe leer ninguna entidad de la integración que Off Duty descargaría, ni todas las entidades de Home Assistant."
         }
       },

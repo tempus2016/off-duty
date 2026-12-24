@@ -729,5 +729,10 @@
   "{n} devices would be off duty now.": {
     "one": "{n} apparaat zou nu in rust zijn.",
     "other": "{n} apparaten zouden nu in rust zijn."
-  }
+  },
+  "Only mark it": "Alleen markeren",
+  "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "De integratie blijft geladen. Off Duty zegt alleen dat het bewust uit is, voor Shepherd en je automatiseringen.",
+  "Marked only, integration stays loaded": "Alleen gemarkeerd, integratie blijft geladen",
+  "Kept loaded for another device: marked only": "Blijft geladen voor een ander apparaat: alleen gemarkeerd",
+  "{rule}, marked only": "{rule}, alleen gemarkeerd"
 }

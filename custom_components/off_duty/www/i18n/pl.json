@@ -794,5 +794,10 @@
     "few": "{n} urządzenia byłyby teraz w spoczynku.",
     "many": "{n} urządzeń byłoby teraz w spoczynku.",
     "other": "{n} urządzeń byłoby teraz w spoczynku."
-  }
+  },
+  "Only mark it": "Tylko oznacz",
+  "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Integracja pozostaje wczytana. Off Duty mówi tylko, że urządzenie jest wyłączone celowo, dla Shepherd i twoich automatyzacji.",
+  "Marked only, integration stays loaded": "Tylko oznaczone, integracja pozostaje wczytana",
+  "Kept loaded for another device: marked only": "Pozostaje wczytane dla innego urządzenia: tylko oznaczone",
+  "{rule}, marked only": "{rule}, tylko oznaczone"
 }

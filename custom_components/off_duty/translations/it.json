@@ -55,6 +55,7 @@
           "end_offset": "Finisce, minuti dopo l'alba",
           "below": "Oppure mentre il sole è sotto",
           "whole_integration": "Includi tutti i dispositivi di questa integrazione",
+          "mark_only": "Solo contrassegnarlo",
           "template": "Modello"
         },
         "data_description": {
@@ -78,6 +79,7 @@
           "end_offset": "Un numero sotto zero finisce prima dell'alba. 0 finisce all'alba.",
           "below": "L'altezza del sole in gradi, per esempio -6 per la fine del crepuscolo. Lascia vuoto per usare tramonto e alba. Con un'altezza, lascia a 0 entrambi i numeri di minuti.",
           "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione.",
+          "mark_only": "L’integrazione resta caricata. Off Duty dice solo che è spento di proposito, per Shepherd e le tue automazioni. Non c’è ritardo di avvio e nulla viene riprovato.",
           "template": "Per la regola con modello. Il dispositivo è a riposo mentre il modello dà vero. Non deve leggere un’entità dell’integrazione che Off Duty scaricherebbe, né ogni entità di Home Assistant."
         }
       },

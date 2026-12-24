@@ -77,7 +77,7 @@ const MAX_GROUPS = 3;
 // How many times an integration that does not start is set up, the first try included. As in const.py.
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "wait", "tries", "trial_until", "trial_days"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -183,6 +183,9 @@ const TEMPLATE_AGE = 10000;
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
+// The note of a device whose rule says "Only mark it", as manager.py writes it.
+const MARKED_ONLY = "Marked only, integration stays loaded";
+
 const ACTIONS = {
   off_duty: N("Off duty"),
   on_duty: N("Back on duty"),
@@ -283,6 +286,8 @@ const REASONS = [
   N("{domain} is never unloaded: marked only"),
   N("Shares its integration with other devices: marked only"),
   N("Kept loaded so it can be seen again: marked only"),
+  N("Kept loaded for another device: marked only"),
+  N(MARKED_ONLY),
   N("It got the label {label}"),
   N("It lost the label {label}"),
   N("It is in the room {room}"),
@@ -1382,7 +1387,8 @@ class OffDutyPanel extends HTMLElement {
 
   _offRow(d) {
     const since = d.since ? t("since {when}", { when: this._when(d.since) }) : "";
-    const note = d.unloaded ? "" : this._reason(d.note);
+    // After the reason and the time, so without its capital.
+    const note = d.unloaded ? "" : d.note === MARKED_ONLY ? lower(t("Marked only, integration stays loaded")) : this._reason(d.note);
     // Off duty on the last answer of a rule that cannot be worked out now.
     const broken = d.problem && !d.by_hand ? t(BROKEN[d.problem] || d.problem) : "";
     return this._row(d, [this._reason(d.reason), since, note, broken, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
@@ -2197,6 +2203,9 @@ class OffDutyPanel extends HTMLElement {
     const kind = this._kind();
     for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
     for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
+    // Only marked: nothing is set up again, so there is no boot delay and no next try.
+    const marked = kind !== "must_stay_on" && !!find("[name=mark_only]")?.checked;
+    for (const el of this._dialog.querySelectorAll("[data-unloads]")) el.hidden = marked || (el.dataset.mode !== undefined && el.hidden);
     const tries = Number(find("[name=tries]").value || DEFAULT_TRIES);
     find("[data-tries]").textContent = this._triesText(Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES ? tries : DEFAULT_TRIES);
     // A boot delay that covers the longest start needs no suggestion: the box goes as soon as the field says so.
@@ -2348,6 +2357,7 @@ class OffDutyPanel extends HTMLElement {
       } else {
         text = this._rule(rule, true);
         // Said first: with this rule nothing is unloaded.
+        if (rule.mark_only) text = t("{rule}, marked only", { rule: text });
         if (rule.trial_until || rule.trial_days) text = t("On trial: {rule}", { rule: lower(text) });
         now = this._rightNow(rule, box.dataset.id);
       }
@@ -2687,15 +2697,17 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="trial"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="trial" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
-          <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
+          ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
+            <input type="checkbox" name="mark_only" ${rule.mark_only ? "checked" : ""}></label>`}
+          <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
-          ${group ? "" : this._learned(known)}
-          <div class="set" data-mode="off"><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
+          ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
+          <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
-          <p>${esc(about)}</p></details>
+          <p data-unloads>${esc(about)}</p></details>
         ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
           <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -2818,8 +2830,12 @@ class OffDutyPanel extends HTMLElement {
       rule.entity = field("stay_entity").value;
       if (field("turn_on").value) rule.turn_on = field("turn_on").value;
     }
-    if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
-    if (kind !== "must_stay_on" && (field("tries").value !== "" || !field("tries").checkValidity())) rule.tries = this._readNumber("tries", t("The number of tries"));
+    const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
+    if (marked) rule.mark_only = true;
+    // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
+    const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
+    if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
+    if (kind !== "must_stay_on" && typed("tries")) rule.tries = this._readNumber("tries", t("The number of tries"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.
     if (this._canWait(rule) && (field("wait").value !== "" || !field("wait").checkValidity())) {

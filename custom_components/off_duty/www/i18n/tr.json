@@ -712,5 +712,10 @@
   "Until {time}": "Bitiş: {time}",
   "{n} devices would be off duty now.": {
     "other": "{n} cihaz şu anda dinlenmede olurdu."
-  }
+  },
+  "Only mark it": "Yalnızca işaretle",
+  "Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.": "Entegrasyon yüklü kalır. Off Duty yalnızca bilerek kapalı olduğunu söyler; Shepherd ve otomasyonların için.",
+  "Marked only, integration stays loaded": "Yalnızca işaretlendi, entegrasyon yüklü kalıyor",
+  "Kept loaded for another device: marked only": "Başka bir cihaz için yüklü kalıyor: yalnızca işaretlendi",
+  "{rule}, marked only": "{rule}, yalnızca işaretlendi"
 }
