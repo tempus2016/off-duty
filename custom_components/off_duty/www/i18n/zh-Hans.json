@@ -790,5 +790,32 @@
   "Cannot tell when it was last heard: its Last seen sensor is gone": "无法得知它最后一次发消息的时间：它的“上次活动”传感器不见了",
   "Its Last seen sensor is gone": "它的“上次活动”传感器不见了",
   "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled.": "只有数值变化时 Home Assistant 才会收到此设备的消息，因此 Off Duty 需要它的“上次活动”传感器，而该传感器不存在或未启用。",
-  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "只有数值变化时 Home Assistant 才会收到此设备的消息，因此 Off Duty 需要它的“上次活动”传感器。使用 Zigbee2MQTT 时：在其设置中打开 Last seen，然后在 Home Assistant 中启用此设备的该传感器。"
+  "Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor. With Zigbee2MQTT: turn on Last seen in its settings, then enable that sensor of this device in Home Assistant.": "只有数值变化时 Home Assistant 才会收到此设备的消息，因此 Off Duty 需要它的“上次活动”传感器。使用 Zigbee2MQTT 时：在其设置中打开 Last seen，然后在 Home Assistant 中启用此设备的该传感器。",
+  "One alert for one cause": "一个原因只发一条警报",
+  "Shared alert ended": "共用警报已结束",
+  "Devices that must stay on and are missing with it: {count}": "必须保持开启且随它一起丢失的设备：{count}",
+  "No device is missing with it any more": "已没有设备随它一起丢失",
+  "Everything went missing at once": "所有设备同时丢失",
+  "It is back": "已恢复",
+  "Check the network or the power": "请检查网络或电源",
+  "Hide": "隐藏",
+  "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.": "当某个集线器或集成掉线，或所有设备同时掉线时，只发一条说明原因的警报，而不是每个设备各发一条。",
+  "{n} devices have not followed yet": {
+    "other": "{n} 个设备尚未恢复"
+  },
+  "{n} devices behind it are gone too": {
+    "other": "它后面的 {n} 个设备也掉线了"
+  },
+  "{n} of them must stay on": {
+    "other": "其中 {n} 个必须保持开启"
+  },
+  "all {n} of its devices that must stay on": {
+    "other": "它全部 {n} 个必须保持开启的设备"
+  },
+  "{n} devices that must stay on": {
+    "other": "{n} 个必须保持开启的设备"
+  },
+  "Show {n}": {
+    "other": "显示 {n} 个"
+  }
 }

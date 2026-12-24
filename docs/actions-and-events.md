@@ -145,7 +145,7 @@ Every event has `device_id` and `name`. While somebody is [working on](must-stay
 | Event | Extra data | Fired when |
 | --- | --- | --- |
 | `off_duty_changed` | `off_duty`, `reason` | A device goes off duty, or back on duty |
-| `off_duty_missing` | `missing` | A must-stay-on device goes missing (`true`) or is back (`false`) |
+| `off_duty_missing` | `missing`, `cause` | A must-stay-on device goes missing (`true`) or is back (`false`). It fires for each device, also when they [share one alert](alerts-and-notifications.md#one-alert-for-one-cause). `cause` is only there with `true`: empty for a device with its own alert, otherwise `kind` (`hub`, `integration` or `everything`) and `name` (of the hub or the integration; empty for `everything`) |
 | `off_duty_switched_off` | `switched_off` | The alert about a must-stay-on device's switch starts (`true`) or ends (`false`) |
 | `off_duty_not_back` | `not_back` | A device did not come back (`true`), or that ended (`false`) |
 | `off_duty_battery_low` | `battery_low`, `battery` | The [battery of a must-stay-on device](must-stay-on.md#low-battery-and-gone-quiet) is low (`true`), or fine again (`false`). `battery` is the percentage, or empty when its sensor only says *low* |

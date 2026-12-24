@@ -29,6 +29,47 @@ They are calmer than the alerts above. The device is listed under **Needs attent
 
 [How they work](must-stay-on.md#low-battery-and-gone-quiet), and what a restart of Home Assistant does to *gone quiet*, is on the must-stay-on page.
 
+## One alert for one cause
+
+When a Zigbee hub dies, every device behind it goes missing. Off Duty then sends **one** alert that names the hub, not one for each of its devices. It does so only when Home Assistant's own data shows the cause. There are three such cases:
+
+| Cause | When devices share its alert | The alert |
+| --- | --- | --- |
+| **A hub** | Home Assistant lists the device as connected through another device (*Connected via* on its device page): a Zigbee2MQTT bridge, a Hue bridge, a ZHA coordinator, a Bluetooth proxy. That hub is gone: its integration is not running, or every entity of it is `unavailable` (a *connected* sensor that says *disconnected* counts too) | *Hallway hub is unavailable*, with how many devices behind it are gone, and which of them must stay on |
+| **An integration** | Every must-stay-on device of one integration entry went missing within 2 minutes of each other, and there are at least 2 | *Shelly: its devices are missing* |
+| **Everything** | Every must-stay-on device went missing within 2 minutes, at least 3 of them, from at least 2 integrations, and no single hub or integration explains them all | *Everything went missing at once*: check the network or the power |
+
+Nothing else is grouped. Off Duty does not guess which device hangs on which router or which fuse: Home Assistant does not know that.
+
+- **Some devices of an integration are missing, others are fine:** each one gets its own alert.
+- **Devices that went missing more than 2 minutes apart**, without a hub that is gone: each one gets its own alert.
+- **A hub with one must-stay-on device behind it:** the alert still names the hub, because that is where to look.
+- **A device whose switch is off, or that you are [working on](must-stay-on.md#working-on-it):** left out. The switch has its own alert.
+- **A device that already had its own alert** before the cause appeared keeps that alert.
+- **The [two warnings](#two-warnings)** about a battery or a quiet device are never grouped.
+
+### What you get
+
+- **One notification** that names the cause and up to 3 of the devices (*and 5 more* after that), and **one Repairs issue** that lists them all.
+- It is sent when the first device has been missing for the 5 minutes. Devices of the same cause whose 5 minutes are not over yet are named in it already. They join without a second message when their time is up; the Repairs issue then lists them as well.
+- **Repeat every** repeats it as one message. *Ignore* on its Repairs issue stops the repeats.
+- On the Overview, **Needs attention** shows one row for the cause. **Show 3** opens the devices below it, each with its own buttons. The number beside *Needs attention* still counts devices.
+- The Log has a line for the cause, *One alert for one cause*, and the usual line for each device.
+
+Each device is still missing for itself everywhere else: its `binary_sensor.off_duty_<device>_missing` is `on`, its [event](actions-and-events.md#events) `off_duty_missing` fires (with the cause in it), its [uptime](must-stay-on.md#uptime) counts the outage, and a plug is [turned on again](must-stay-on.md#turning-it-on-again) as always.
+
+### When it is over
+
+- **A hub is back** when it is available again. **An integration**, or **everything**, is back when the first of its devices is.
+- From that moment the devices get the usual 5 minutes to follow. Then you get one message: *is back online*, with how many devices are back.
+- **A device that is still missing then gets its own alert**, at that moment. It is a fault of its own now, so it is not hidden. That message names it as still missing.
+- When all devices are back sooner, the message comes at once.
+- A hub that goes again within those 5 minutes continues the same alert, without a new message.
+
+### Turning it off
+
+Untick **One alert for one cause** in **Settings → Must-stay-on devices** to get an alert for every device, as before. If an alert about a cause is open at that moment, each of its devices gets its own.
+
 ## While you work on a device
 
 A must-stay-on device you marked with [Working on it](must-stay-on.md#working-on-it) raises no alert and no warning until the work is done, and one that is open is cleared. The time before an alert starts fresh at the end.
@@ -43,6 +84,7 @@ In **Settings → Where alerts go**, tick the phones and other notifiers that sh
 
 - Tapping the notification on a phone opens Off Duty.
 - A new message about the same device replaces the old one.
+- Devices that went missing with their hub or their integration [share one message](#one-alert-for-one-cause).
 - You get one more message when the device is back.
 
 ## Repeating

@@ -1310,7 +1310,7 @@ class OffDutyManager:
         group = self.causes.get(cause.key)
         if group is None:
             group = self.causes[cause.key] = Group(cause, list(found.members), found.behind)
-            self.log_cause(cause, "cause", f"One alert for the devices that are missing with it: {len(found.members)}")
+            self.log_cause(cause, "cause", f"Devices that must stay on and are missing with it: {len(found.members)}")
             self.alerts.start_cause(group, now)
             return cause
         group.over_at = None

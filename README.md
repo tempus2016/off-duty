@@ -160,6 +160,17 @@ seen* sensor for the second one, because Home Assistant only hears an MQTT senso
 changes. After a restart of Home Assistant the hours start again, so that warning can come late,
 never early.
 
+### One alert for one cause
+
+When a Zigbee hub dies, you get one alert that names the hub (*Hallway hub is unavailable: 18 devices
+behind it are gone, 3 of them must stay on*), not one for each device behind it. The same when every
+must-stay-on device of one integration goes missing within 2 minutes, and when all of them do
+(*Everything went missing at once: check the network or the power*). Only causes that Home Assistant
+itself knows are used: the *connected via* link of a device, and the integration it belongs to. One
+notification, one Repairs issue, one row under *Needs attention* that opens to show the devices. Each
+device still has its own sensor and event. When the hub is back the devices get 5 minutes to follow,
+and one that is still missing then gets its own alert. You can turn it off in Settings.
+
 ### Uptime
 
 Each must-stay-on device has its uptime on its row: the percentage of the last 30 days it was
@@ -255,14 +266,16 @@ off in the panel's settings.
   card's visibility condition to hide tiles while the device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device, and
   `binary_sensor.off_duty_<device>`, which is on while somebody is working on it. The first has the
-  attributes `battery_low`, `battery`, `quiet` and `last_heard` for the two warnings.
+  attributes `battery_low`, `battery`, `quiet` and `last_heard` for the two warnings, and `cause`
+  while it shares one alert with other devices.
 - `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
   it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
   `since`.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.
-- Events `off_duty_changed`, `off_duty_missing`, `off_duty_switched_off` and `off_duty_not_back`.
+- Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
+  together), `off_duty_switched_off` and `off_duty_not_back`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
   `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance` and
   `off_duty.end_maintenance`.

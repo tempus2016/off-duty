@@ -224,6 +224,9 @@ const ACTIONS = {
   paused: N("Paused"),
   resumed: N("Resumed"),
   // Of a device that must stay on: somebody works on it, so it is not watched for a while.
+  // Of a hub, an integration or everything: one alert stands for all the devices that went missing with it.
+  cause: N("One alert for one cause"),
+  cause_over: N("Shared alert ended"),
   maintenance_started: N("Being worked on"),
   maintenance_ended: N("Watched again"),
   maintenance_reminder: N("Still being worked on"),
@@ -238,7 +241,7 @@ const ACTIONS = {
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "turn_on_failed", "notify_failed", "automation_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "turn_on_failed", "notify_failed", "automation_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -294,6 +297,8 @@ const REASONS = [
   N("The time is up"),
   N("All its devices are off duty"),
   N("Unavailable for {minutes} min"),
+  N("Devices that must stay on and are missing with it: {count}"),
+  N("No device is missing with it any more"),
   N("Off for {minutes} min ({entity})"),
   N("Still unavailable {minutes} min after it should be back"),
   N("It was off after it had been unavailable"),
@@ -442,7 +447,10 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .row > .btn, .side > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
 /* Two buttons: on a narrow screen they go below the text, not beside it. */
-.row.two { flex-wrap: wrap; justify-content: flex-end; } .row.two > .open { flex: 1 1 220px; } .row.two > .btn { margin-block: 6px; }
+.row.two { flex-wrap: wrap; justify-content: flex-end; } .row.two > .open, .row.two > .what { flex: 1 1 220px; } .row.two > .btn { margin-block: 6px; }
+/* A cause that several devices share: not a device, so nothing to open. Its devices are below it, set in. */
+.what { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; } .what > span:last-child { min-width: 0; }
+.behind { margin-inline-start: 16px; border-inline-start: 2px solid var(--bad); }
 /* Uptime of a must-stay-on device: the figure beside the row, and a bar for each of the last 30 days under its text.
    The figure and the button stay together: on a narrow screen both go below the text. */
 .side { display: flex; flex: none; align-items: center; max-width: 100%; } .side > .btn { margin-block: 6px; }
@@ -631,6 +639,7 @@ class OffDutyPanel extends HTMLElement {
     this._log = null;
     this._error = "";
     this._folds = {}; // sections somebody opened or closed
+    this._shown = new Set(); // causes whose devices somebody asked to see
     this._problems = false; // the log shows only what went wrong
   }
 
@@ -1244,7 +1253,7 @@ class OffDutyPanel extends HTMLElement {
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
     return `${this._pauseLine()}${this._holidayLine()}
-      ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), this._byCause(wrong), (item) => (item.cause ? this._causeRow(item) : this._wrongRow(item)), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
   }
 
@@ -1506,8 +1515,51 @@ class OffDutyPanel extends HTMLElement {
     return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
   }
 
-  /** A device that is not as it should be, or that will raise an alert if this goes on. */
-  _wrongRow(d) {
+  /**
+   * The devices that need attention, with those that share a cause as one item, where the first of them was.
+   * The section still counts devices: each of them is missing.
+   */
+  _byCause(wrong) {
+    const causes = this._data.causes || [];
+    const items = [];
+    const made = new Map();
+    for (const d of wrong) {
+      const cause = !d.not_back && (d.missing || d.unavailable_since) && causes.find((c) => c.devices.includes(d.id));
+      if (!cause) items.push(d);
+      else if (made.has(cause.key)) made.get(cause.key).members.push(d);
+      else {
+        made.set(cause.key, { cause, members: [d] });
+        items.push(made.get(cause.key));
+      }
+    }
+    // A cause comes first: it says the most.
+    return [...items.filter((item) => item.cause), ...items.filter((item) => !item.cause)];
+  }
+
+  /** "Hallway hub · Unavailable since 02:14 · 18 devices behind it are gone too", and a button that shows its devices. */
+  _causeRow({ cause, members }) {
+    const n = members.length;
+    const open = this._shown.has(cause.key);
+    const name = cause.kind === "everything" ? t("Everything went missing at once") : cause.name;
+    const since = cause.since ? t("Unavailable since {when}", { when: this._when(cause.since) }) : t("Unavailable");
+    const text = cause.back
+      ? [t("It is back"), tn(n, "{n} device has not followed yet", "{n} devices have not followed yet")]
+      : cause.kind === "hub"
+        ? [since, tn(cause.behind, "{n} device behind it is gone too", "{n} devices behind it are gone too"), tn(n, "{n} must stay on", "{n} of them must stay on")]
+        : cause.kind === "integration"
+          ? [since, tn(n, "{n} device that must stay on", "all {n} of its devices that must stay on")]
+          : [t("Check the network or the power"), lower(since), tn(n, "{n} device that must stay on", "{n} devices that must stay on")];
+    const icon = { hub: "mdi:router-wireless", integration: "mdi:puzzle-outline", everything: "mdi:lan-disconnect" }[cause.kind];
+    const label = open ? t("Hide") : tn(n, "Show {n}", "Show {n}");
+    const list = `cause-${esc(cause.key)}`;
+    return `<div class="row bad two"><div class="what"><span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span>
+      <span><b>${esc(name)}</b><small>${esc(text.join(" · "))}</small></span></div>
+      <button class="btn" data-do="cause-show" data-id="${esc(cause.key)}" aria-expanded="${open}" aria-controls="${list}" aria-label="${label}: ${esc(name)}">${label}</button></div>
+      <div class="behind" id="${list}" role="group" aria-label="${esc(name)}" ${open ? "" : "hidden"}>${members.map((d) => this._wrongRow(d, true)).join("")}</div>`;
+  }
+
+  /** A device that is not as it should be, or that will raise an alert if this goes on. `shared`: the alert of its cause stands for it. */
+  _wrongRow(d, shared = false) {
     if (d.not_back) {
       return this._row(d, [t("Did not come back"), d.expected_since && t("Expected since {when}", { when: this._when(d.expected_since) })].filter(Boolean).join(" · "), "", "bad");
     }
@@ -1522,7 +1574,7 @@ class OffDutyPanel extends HTMLElement {
           ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) })
           : t("Unavailable");
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
-    const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
+    const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : shared ? "" : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
     return this._row(d, [t("Must stay on"), what, next, ...care].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted ? "bad" : ""} ${turnOn ? "two" : ""}`);
   }
@@ -1657,6 +1709,7 @@ class OffDutyPanel extends HTMLElement {
 
   _settings() {
     const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, show_reason, suggestions } = this._data;
+    const group_alerts = this._data.group_alerts ?? true;
     const known = new Set(notify_targets.map((place) => place.id));
     const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: t("{name} (not found)", { name: id }) }))];
     const card = (title, rows) => `<section class="card"><div class="head"><h2>${title}</h2></div>${rows}</section>`;
@@ -1668,7 +1721,9 @@ class OffDutyPanel extends HTMLElement {
         number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
       ${card(t("While a device is off duty"), `<label class="set" for="reason"><span><b>${t("Show the reason in the integration's name")}</b><small>${t("While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.")}</small></span>
         <input id="reason" name="show_reason" type="checkbox" ${show_reason ? "checked" : ""}></label>`)}
-      ${card(t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`))}
+      ${card(t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`) +
+        `<label class="set" for="group"><span><b>${t("One alert for one cause")}</b><small>${t("When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.")}</small></span>
+        <input id="group" name="group_alerts" type="checkbox" ${group_alerts ? "checked" : ""}></label>`)}
       ${card(t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
         ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
@@ -1692,12 +1747,13 @@ class OffDutyPanel extends HTMLElement {
       notify_repeat: number("notify_repeat"),
       suggestions: form.suggestions.checked,
       show_reason: form.show_reason.checked,
+      group_alerts: form.group_alerts.checked,
     };
   }
 
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
-    const saved = { ...this._data, suggestions: this._data.suggestions.enabled };
+    const saved = { group_alerts: true, ...this._data, suggestions: this._data.suggestions.enabled };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
     const bar = this._main.querySelector(".unsaved");
@@ -3165,6 +3221,10 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "work":
         this._askWork(device);
+        return;
+      case "cause-show":
+        if (!this._shown.delete(id)) this._shown.add(id);
+        this._render();
         return;
       case "work-now":
         await this._run(el, () => send("maintenance/start", { device_id: id, ...this._readWork() }));

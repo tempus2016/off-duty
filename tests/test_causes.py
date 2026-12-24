@@ -9,6 +9,7 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
 
@@ -394,6 +395,111 @@ async def test_a_hub_that_says_it_is_disconnected_is_gone(hass: HomeAssistant) -
     hass.states.async_set("sensor.hallway_hub", "unavailable")
     assert hub_gone(hass, hub)
     assert not hub_gone(hass, "no such device")
+    # Its sensor that says whether it is connected stays available, to say no.
+    connected = er.async_get(hass).async_get_or_create(
+        "binary_sensor", HUB_DOMAIN, "connected", device_id=hub, original_device_class="connectivity"
+    )
+    hass.states.async_set(connected.entity_id, "on")
+    assert not hub_gone(hass, hub)
+    hass.states.async_set(connected.entity_id, "off")
+    assert hub_gone(hass, hub)
+    hass.states.async_set("sensor.hallway_hub", "42")
+    assert not hub_gone(hass, hub)
+
+
+async def test_a_hub_whose_integration_is_not_running_is_gone(hass: HomeAssistant) -> None:
+    hub, _ = await _zigbee(hass, ["freezer"])
+    entry = hass.config_entries.async_get_entry(dr.async_get(hass).async_get(hub).config_entry_id)
+    await hass.config_entries.async_unload(entry.entry_id)
+    assert hub_gone(hass, hub)
+
+
+async def test_a_hub_that_must_stay_on_itself_is_part_of_its_own_alert(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    install_fake(hass)
+    install_fake(hass, HUB_DOMAIN)
+    await add_fake_entry(hass, ["hallway_hub"], HUB_DOMAIN)
+    hub = device_id(hass, "hallway_hub", HUB_DOMAIN)
+    await add_fake_entry(hass, ["freezer"])
+    dr.async_get(hass).async_update_device(device_id(hass, "freezer"), via_device_id=hub)
+    od = await add_off_duty(hass, {hub: MUST, device_id(hass, "freezer"): MUST}, notify=[PHONE])
+    _gone(hass, "hallway_hub", "freezer")
+    await evaluate(hass, od)
+    await _wait(hass, od, freezer, 5)
+    assert [c["title"] for c in sent] == ["Hallway Hub is unavailable"]
+    assert "gone too: 1. Must stay on: 2 (Freezer, Hallway Hub)" in sent[0]["message"]
+    assert _issues(hass) == [f"cause_hub_{hub}"] and len(_missing(hass)) == 2
+    _back(hass, "hallway_hub", "freezer")
+    await evaluate(hass, od)
+    assert [c["title"] for c in sent][1:] == ["Hallway Hub is back online"]
+
+
+async def test_a_device_that_already_had_its_alert_keeps_it(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    hub, od = await _zigbee(hass, ["freezer", "leak"])
+    _gone(hass, "freezer")
+    await evaluate(hass, od)
+    await _wait(hass, od, freezer, 60)
+    assert [c["title"] for c in sent] == ["Freezer is missing"]
+    _gone(hass, "hallway_hub", "leak")
+    await evaluate(hass, od)
+    await _wait(hass, od, freezer, 5)
+    assert [c["title"] for c in sent][1:] == ["Hallway Hub is unavailable"]
+    assert "Must stay on: 1 (Leak)" in sent[1]["message"]
+    assert _issues(hass) == sorted([f"cause_hub_{hub}", f"missing_{device_id(hass, 'freezer')}"])
+
+
+async def test_the_devices_are_back_but_the_hub_is_not(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    _, od = await _zigbee(hass, ["freezer", "leak"])
+    _gone(hass, "hallway_hub", "freezer", "leak")
+    await evaluate(hass, od)
+    await _wait(hass, od, freezer, 5)
+    _back(hass, "freezer", "leak")
+    await evaluate(hass, od)
+    assert [c["title"] for c in sent][1:] == ["Back online: Freezer, Leak"]
+    assert sent[1]["message"] == "Hallway Hub itself is still unavailable."
+    assert _issues(hass) == []
+
+
+async def test_a_device_with_its_switch_off_is_left_out(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, sent: list
+) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["freezer", "leak"])
+    hass.states.async_set("switch.plug", "on")
+    rules = {device_id(hass, "freezer"): {**MUST, "entity": "switch.plug"}, device_id(hass, "leak"): MUST}
+    od = await add_off_duty(hass, rules, notify=[PHONE])
+    await evaluate(hass, od)
+    hass.states.async_set("switch.plug", "off")
+    _gone(hass, "freezer", "leak")
+    await evaluate(hass, od)
+    await _wait(hass, od, freezer, 5)
+    await evaluate(hass, od)
+    assert sorted(c["title"] for c in sent) == ["Freezer is switched off", "Leak is missing"]
+
+
+async def test_the_setting_is_saved_from_the_panel_and_the_options(hass: HomeAssistant, hass_ws_client: Any) -> None:
+    _, od = await _shelly(hass, ["freezer"])
+    assert od.runtime_data.group_alerts
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "off_duty/settings", "boot_delay": 60, "missing_minutes": 5, "group_alerts": False}
+    )
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert od.options["group_alerts"] is False and not od.runtime_data.group_alerts
+    result = await hass.config_entries.options.async_init(od.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "defaults"})
+    defaults = {"boot_delay": 60, "missing_minutes": 5, "not_back_minutes": 10, "notify": [], "notify_repeat": 0}
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {**defaults, "suggestions": True, "show_reason": False, "group_alerts": True}
+    )
+    await hass.async_block_till_done()
+    assert od.options["group_alerts"] is True
 
 
 # ---------------------------------------------------------------------- everything
