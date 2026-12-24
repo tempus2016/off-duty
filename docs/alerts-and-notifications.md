@@ -8,6 +8,8 @@
 | **Is switched off** | The switch of a must-stay-on device has been off | 5 minutes |
 | **Did not come back** | A device should be on duty again, but is still unavailable after its integration was set up | 10 minutes after the boot delay |
 
+When Off Duty [turns the switch on again](must-stay-on.md#turning-it-on-again) and that fails, the message of *is switched off* says what was tried: that it was turned on and did not stay on, or that the [integration of the switch was reloaded](must-stay-on.md#if-turning-it-on-fails) and it is still off. While that reload runs, which is a minute at most, the alert waits for it.
+
 Each one raises an issue in **Settings → System → Repairs**. The issue clears itself when the problem is solved.
 
 While Off Duty is still [trying to start the integration again](how-it-works.md#if-the-integration-does-not-start), *did not come back* waits: it comes after the last try, and not before the 10 minutes are over. With the 4 tries a device has by default, the last one is 7 minutes after the first.

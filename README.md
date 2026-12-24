@@ -132,7 +132,10 @@ switch of a must-stay-on device, and what to do when it is off:
 
 Off Duty waits 10 seconds, turns it on, checks that it is on and tells your phone. It tries at most
 3 times an hour: a plug that keeps switching itself off may do so for safety, and then you get the
-alert instead. A power cut so short that Home Assistant never saw the plug go unavailable looks the
+alert instead. A plug that does not answer at all is another matter: its integration may hang. With
+*Reload its integration, then alert*, Off Duty reloads the integration of the switch once after the
+third try, tries one more time, and alerts only if the switch is still off. Hubs such as Zigbee and
+MQTT are never reloaded. A power cut so short that Home Assistant never saw the plug go unavailable looks the
 same as somebody switching it off. If your plug has its own setting for what to do after a power
 cut, set that to *on* as well: it works without Home Assistant.
 
