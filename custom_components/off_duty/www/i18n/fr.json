@@ -1204,5 +1204,48 @@
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "one": "Home Assistant garde {n} jour d'historique, donc les barres commencent plus tard.",
     "other": "Home Assistant garde {n} jours d'historique, donc les barres commencent plus tard."
+  },
+  "Step {n} of {total}": "Étape {n} sur {total}",
+  "Skip": "Passer",
+  "Next": "Suivant",
+  "Open": "Ouvrir",
+  "First time guide": "Guide de démarrage",
+  "Show it again": "L’afficher à nouveau",
+  "A short walk through, with the devices Off Duty found in your history.": "Une courte visite, avec les appareils qu’Off Duty a trouvés dans votre historique.",
+  "Devices you switch off on purpose stop showing as failed": "Les appareils que vous éteignez volontairement n’apparaissent plus en échec",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Une télé sur une prise connectée, une imprimante que vous n’allumez que pour imprimer : tant qu’elles sont éteintes, Home Assistant affiche leur intégration en échec et continue d’essayer de se connecter.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty décharge l’intégration tant que l’appareil est éteint volontairement, et la configure à nouveau quand l’appareil est de retour. Rien n’est déchargé avant qu’un appareil ait une règle.",
+  "Looking through your history…": "Recherche dans votre historique…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty cherche les appareils qui passent hors ligne quand une prise s’éteint.",
+  "No device that goes off with a plug yet": "Aucun appareil qui s’éteint avec une prise pour l’instant",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty cherche dans votre historique une fois par jour. Ce qu’il trouve apparaît sous Suggestions dans l’aperçu. Vous pouvez ajouter un appareil vous-même à tout moment.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "Les suggestions sont désactivées dans les paramètres. Vous pouvez ajouter un appareil vous-même à tout moment.",
+  "That is all": "C’est tout",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "L’aperçu montre ce qui est au repos et ce qui est à vérifier. Avec « Ajouter un appareil », tout autre appareil reçoit une règle.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Une règle supprimée peut être rétablie pendant quelques secondes. Ce guide se trouve dans les paramètres si vous voulez le revoir.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} n’est plus suggéré avec une règle, donc rien n’a été enregistré.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "Trouvé dans votre historique du dernier jour. Cochez ceux qui sont éteints volontairement, et ils n’apparaîtront plus en échec.",
+    "other": "Trouvé dans votre historique des {n} derniers jours. Cochez ceux qui sont éteints volontairement, et ils n’apparaîtront plus en échec."
+  },
+  "These {n} go off with a plug": {
+    "one": "Celui-ci s’éteint avec une prise",
+    "other": "Ces {n} s’éteignent avec une prise"
+  },
+  "Use these {n}": {
+    "one": "Utiliser celui-ci",
+    "other": "Utiliser ces {n}"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Quand sa prise est éteinte, il est au repos, pas en échec. Off Duty configure à nouveau son intégration quand la prise est rallumée.",
+    "other": "Quand leur prise est éteinte, ils sont au repos, pas en échec. Off Duty configure à nouveau leur intégration quand la prise est rallumée."
+  },
+  "{n} devices have a rule now": {
+    "one": "{n} appareil a maintenant une règle",
+    "other": "{n} appareils ont maintenant une règle"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "{n} autre suggestion se trouve dans l’aperçu, sous Suggestions.",
+    "other": "{n} autres suggestions se trouvent dans l’aperçu, sous Suggestions."
   }
 }

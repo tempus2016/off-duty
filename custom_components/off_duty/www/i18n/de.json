@@ -1204,5 +1204,48 @@
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "one": "Home Assistant behält {n} Tag Verlauf, daher beginnen die Balken später.",
     "other": "Home Assistant behält {n} Tage Verlauf, daher beginnen die Balken später."
+  },
+  "Step {n} of {total}": "Schritt {n} von {total}",
+  "Skip": "Überspringen",
+  "Next": "Weiter",
+  "Open": "Öffnen",
+  "First time guide": "Einführung",
+  "Show it again": "Noch einmal zeigen",
+  "A short walk through, with the devices Off Duty found in your history.": "Ein kurzer Rundgang, mit den Geräten, die Off Duty in deinem Verlauf gefunden hat.",
+  "Devices you switch off on purpose stop showing as failed": "Geräte, die du absichtlich ausschaltest, erscheinen nicht mehr als fehlgeschlagen",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "Ein Fernseher an einer smarten Steckdose, ein Drucker, den du nur zum Drucken einschaltest: Solange sie aus sind, zeigt Home Assistant ihre Integration als fehlgeschlagen und versucht immer wieder, sich zu verbinden.",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "Off Duty entlädt die Integration, solange das Gerät absichtlich aus ist, und richtet sie wieder ein, wenn das Gerät zurück ist. Nichts wird entladen, bevor ein Gerät eine Regel hat.",
+  "Looking through your history…": "Dein Verlauf wird durchsucht…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty sucht nach Geräten, die offline gehen, wenn eine Steckdose ausgeht.",
+  "No device that goes off with a plug yet": "Noch kein Gerät, das mit einer Steckdose ausgeht",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty durchsucht deinen Verlauf einmal am Tag. Was es findet, steht in der Übersicht unter Vorschläge. Du kannst jederzeit selbst ein Gerät hinzufügen.",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "Vorschläge sind in den Einstellungen ausgeschaltet. Du kannst jederzeit selbst ein Gerät hinzufügen.",
+  "That is all": "Das ist alles",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "Die Übersicht zeigt, was außer Dienst ist und was Aufmerksamkeit braucht. Mit „Gerät hinzufügen“ bekommt jedes andere Gerät eine Regel.",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "Eine gelöschte Regel lässt sich ein paar Sekunden lang wiederherstellen. Diese Einführung findest du in den Einstellungen, wenn du sie noch einmal sehen willst.",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} wird nicht mehr mit einer Regel vorgeschlagen. Es wurde also nichts gespeichert.",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "one": "In deinem Verlauf des letzten Tages gefunden. Hake die an, die absichtlich aus sind, dann erscheinen sie nicht mehr als fehlgeschlagen.",
+    "other": "In deinem Verlauf der letzten {n} Tage gefunden. Hake die an, die absichtlich aus sind, dann erscheinen sie nicht mehr als fehlgeschlagen."
+  },
+  "These {n} go off with a plug": {
+    "one": "Dieses geht mit einer Steckdose aus",
+    "other": "Diese {n} gehen mit einer Steckdose aus"
+  },
+  "Use these {n}": {
+    "one": "Dieses verwenden",
+    "other": "Diese {n} verwenden"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "one": "Ist seine Steckdose aus, ist es außer Dienst, nicht fehlgeschlagen. Off Duty richtet seine Integration wieder ein, wenn die Steckdose wieder an ist.",
+    "other": "Ist ihre Steckdose aus, sind sie außer Dienst, nicht fehlgeschlagen. Off Duty richtet ihre Integration wieder ein, wenn die Steckdose wieder an ist."
+  },
+  "{n} devices have a rule now": {
+    "one": "{n} Gerät hat jetzt eine Regel",
+    "other": "{n} Geräte haben jetzt eine Regel"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "one": "{n} weiterer Vorschlag steht in der Übersicht unter Vorschläge.",
+    "other": "{n} weitere Vorschläge stehen in der Übersicht unter Vorschläge."
   }
 }

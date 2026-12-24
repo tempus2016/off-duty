@@ -275,6 +275,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 
 **Off Duty** in the sidebar, for administrators:
 
+- **First time guide**: on your first visit a short walk through opens by itself, with up to 3 devices that go off with a plug, found in your history. Tick the ones that are off on purpose and they get their rule in one go. It never opens for somebody who already has a rule, and *Settings* opens it again.
 - **Overview**: what needs attention, what is off duty and why, what is waking up, which devices are
   suggested, what must stay on and what is on duty. Devices whose rule is on trial have their own list,
   with what the rule would have done and *Make it real*.

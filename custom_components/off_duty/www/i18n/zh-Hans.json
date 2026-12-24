@@ -1123,5 +1123,42 @@
   "The recorder is not running, so each bar begins at the last change of its device.": "记录器未运行，因此每个条形都从其设备的最后一次变化开始。",
   "Home Assistant keeps {n} days of history, so the bars begin later.": {
     "other": "Home Assistant 保留 {n} 天的历史记录，因此条形从较晚的时间开始。"
+  },
+  "Step {n} of {total}": "第 {n} 步，共 {total} 步",
+  "Skip": "跳过",
+  "Next": "下一步",
+  "Open": "打开",
+  "First time guide": "入门引导",
+  "Show it again": "再次显示",
+  "A short walk through, with the devices Off Duty found in your history.": "简短的引导，包含 Off Duty 在您的历史中找到的设备。",
+  "Devices you switch off on purpose stop showing as failed": "您特意关闭的设备不再显示为失败",
+  "A TV on a smart plug, a printer you only turn on to print: while they are off, Home Assistant shows their integration as failed and keeps trying to connect.": "接在智能插座上的电视、只在打印时才开的打印机：它们关闭期间，Home Assistant 会把它们的集成显示为失败，并不断尝试连接。",
+  "Off Duty unloads the integration while the device is off on purpose, and sets it up again when the device is back. Nothing is unloaded before a device has a rule.": "设备被特意关闭期间，Off Duty 会卸载其集成，并在设备恢复后重新设置。设备有规则之前，不会卸载任何东西。",
+  "Looking through your history…": "正在查找您的历史…",
+  "Off Duty looks for devices that go offline when a plug turns off.": "Off Duty 正在查找插座关闭时离线的设备。",
+  "No device that goes off with a plug yet": "还没有随插座关闭的设备",
+  "Off Duty looks through your history once a day. What it finds shows under Suggestions in the overview. You can add a device yourself at any time.": "Off Duty 每天查找一次您的历史。找到的内容会显示在概览的“建议”下。您可以随时自己添加设备。",
+  "Suggestions are turned off in Settings. You can add a device yourself at any time.": "建议已在“设置”中关闭。您可以随时自己添加设备。",
+  "That is all": "就这些",
+  "The overview shows what is off duty and what needs attention. With Add a device, any other device gets a rule.": "概览显示哪些设备在休息中、哪些需要注意。通过“添加设备”，可以为其他任何设备设置规则。",
+  "A rule you delete can be put back for a few seconds. This guide is in Settings if you want it again.": "删除的规则可在几秒内恢复。如需再次查看本引导，可在“设置”中找到。",
+  "{name} is not suggested with a rule any more, so nothing was saved.": "{name} 已不再作为带规则的建议，因此未保存任何内容。",
+  "Found in your history of the last {n} days. Tick the ones that are off on purpose, and they stop showing as failed.": {
+    "other": "在您最近 {n} 天的历史中找到。勾选特意关闭的设备，它们就不再显示为失败。"
+  },
+  "These {n} go off with a plug": {
+    "other": "这 {n} 个设备随插座关闭"
+  },
+  "Use these {n}": {
+    "other": "使用这 {n} 个"
+  },
+  "When their plug is off, they are off duty, not failed. Off Duty sets their integration up again when the plug is back on.": {
+    "other": "插座关闭时，它们是休息中，而不是失败。插座重新打开后，Off Duty 会重新设置它们的集成。"
+  },
+  "{n} devices have a rule now": {
+    "other": "{n} 个设备现在有规则了"
+  },
+  "{n} more suggestions are in the overview, under Suggestions.": {
+    "other": "概览的“建议”下还有 {n} 条建议。"
   }
 }
