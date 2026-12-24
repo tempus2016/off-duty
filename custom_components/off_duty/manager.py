@@ -59,6 +59,7 @@ from .const import (
     CONF_MARK_ONLY,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
+    CONF_ON_FAIL,
     CONF_PERSON,
     CONF_RULE,
     CONF_SHOW_REASON,
@@ -79,7 +80,10 @@ from .const import (
     LOG_SIZE,
     MAINTENANCE_REMIND_HOURS,
     NEVER_UNLOAD,
+    ON_FAIL_RELOAD,
     PING_FAILED,
+    RELOAD_EVERY_MINUTES,
+    RELOAD_WAIT_SECONDS,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_ENTITY,
@@ -106,6 +110,7 @@ from .devices import (
     calendar_gone,
     device_entities,
     device_name,
+    plug_entry,
     refused_away,
     refused_entity,
     refused_follow,
@@ -139,6 +144,11 @@ from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
 
 _LOGGER = logging.getLogger(__name__)
+
+# Where the reload of a switch's integration is. See `DeviceState.reload_step`.
+_RELOADING = "reloading"
+_WAITING = "waiting"
+_TRIED = "tried"
 
 # States in which an entry is running or trying to run, so unloading it changes something.
 _ACTIVE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_ERROR)
@@ -202,6 +212,16 @@ class DeviceState:
     switch_gone: bool = False  # it was unavailable when last looked at
     was_on: bool = False  # on when last seen, and nobody has switched it off since
     turn_ons: list[datetime] = field(default_factory=list)  # when Off Duty tried, in the last hour
+    # How many of those tries the switch did not answer: it has not reported on since. A plug that goes on
+    # and switches itself off again starts at 0 each time, so this never counts it.
+    turn_on_fails: int = 0
+    # The integration of the switch was reloaded since the switch was last on, and when Off Duty last did so.
+    reload_tried: bool = False
+    reloaded_at: datetime | None = None
+    # Where that reload is: being done, done and waiting for the switch to answer, or the one try after it
+    # was made. Never stored: after a reload of Off Duty or a restart there is no last try, only the alert.
+    reload_step: str = ""
+    fail_told: bool = False  # the log has the line about the last try that failed. Never stored.
     # Somebody is working on a must-stay-on device: no alerts, and Off Duty does not turn it on. Since when,
     # until when (None: until somebody says it is done), and when Off Duty last reminded of one without an end.
     maintenance_since: datetime | None = None
@@ -235,6 +255,20 @@ class DeviceState:
     def tried_turning_on(self) -> bool:
         """Off Duty tried to turn the switch on since it went off."""
         return bool(self.turn_ons and self.off_since and self.turn_ons[-1] >= self.off_since)
+
+    @property
+    def reloading(self) -> bool:
+        """The integration of its switch is being reloaded, or the switch has not answered yet after it."""
+        return self.reload_step in (_RELOADING, _WAITING)
+
+    def seen_on(self) -> None:
+        """The switch reports on: whatever was tried, it is over."""
+        self.was_on, self.switch_gone, self.off_since = True, False, None
+        self.answered()
+
+    def answered(self) -> None:
+        """The switch reported on since the last try, so it does not hang."""
+        self.turn_on_fails, self.reload_tried, self.reload_step, self.fail_told = 0, False, "", False
 
     @property
     def must_stay_on(self) -> bool:
@@ -316,6 +350,9 @@ class DeviceState:
             "switch_gone": self.switch_gone,
             "was_on": self.was_on,
             "turn_ons": [_iso(at) for at in self.turn_ons],
+            "turn_on_fails": self.turn_on_fails,
+            "reload_tried": self.reload_tried,
+            "reloaded_at": _iso(self.reloaded_at),
             "starts": self.starts,
             "boot_ignored": self.boot_ignored,
         }
@@ -335,6 +372,10 @@ class DeviceState:
                 self.off_since = _parse(saved.get("off_since"))
                 self.was_on = bool(saved.get("was_on"))
                 self.turn_ons = [at for text in saved.get("turn_ons", []) if (at := _parse(text))]
+                # A store from before Off Duty could reload has none of these.
+                self.turn_on_fails = _count(saved.get("turn_on_fails"))
+                self.reload_tried = bool(saved.get("reload_tried"))
+                self.reloaded_at = _parse(saved.get("reloaded_at"))
                 # A power cut takes Home Assistant down as well: what was on before should be on after it.
                 self.switch_gone = bool(saved.get("switch_gone")) or not reloading
             self.notified_at = _parse(saved.get("notified_at")) if self.missing or self.switched_off else None
@@ -639,6 +680,11 @@ class OffDutyManager:
             # Somebody switched it on: from here it is theirs, whatever happens before the next pass.
             if self.automations.forget(new.entity_id):
                 self._save()
+        if new is not None and new.state == "on":
+            # Noted here and now: a plug that goes on and off again at once may be off when Off Duty next looks.
+            for state in self.devices.values():
+                if state.must_stay_on and state.rule.get(CONF_ENTITY) == new.entity_id and state.turn_on_fails:
+                    state.turn_on_fails = 0
         if event.data["entity_id"] in self._word_calendars:
             # An event was added, changed or removed, or one began or ended.
             self.calendars.stale(event.data["entity_id"])
@@ -1125,7 +1171,7 @@ class OffDutyManager:
         if entity and self._started:
             value = _state(self.hass, entity)
             if value == "on":
-                state.was_on, state.switch_gone, state.off_since = True, False, None
+                state.seen_on()
             elif value == "off":
                 if state.off_since is None:
                     state.off_since = now
@@ -1169,8 +1215,12 @@ class OffDutyManager:
         if value == "on":
             # Long after the last try, it was somebody else.
             by_us = state.tried_turning_on and now - state.turn_ons[-1] < timedelta(seconds=2 * TURN_ON_RETRY_SECONDS)
+            # Or it came back on from the reload alone.
+            by_us = by_us or state.reloading
             if by_us:
                 why = "It was off after it had been unavailable" if state.was_on else "It was switched off"
+                if state.reload_step:
+                    why = "After the reload"
                 self.log_action(state, "turned_on", why)
                 self.alerts.turned_on(state)
             if state.switched_off:
@@ -1178,7 +1228,7 @@ class OffDutyManager:
             if state.off_since and state.unavailable_since and not state.missing:
                 # What is behind the switch has only just got its power back.
                 state.unavailable_since = now
-            state.was_on, state.switch_gone, state.off_since = True, False, None
+            state.seen_on()
         elif value == "off":
             if state.off_since is None:
                 state.off_since = now
@@ -1187,29 +1237,60 @@ class OffDutyManager:
                     state.was_on = False
             state.switch_gone = False
             self._turn_on(state, entity, now)
-            if state.switched_off:
-                self.alerts.repeat(state, SWITCHED_OFF, now)
-            elif not state.missing and now - state.off_since >= timedelta(minutes=self.missing_minutes):
-                state.switched_off = True
-                self.log_action(state, "switched_off", f"Off for {self.missing_minutes:g} min ({entity})")
-                self.alerts.start(state, SWITCHED_OFF, now)
-                self._fire_switched_off(state)
+            self._alert_when_off(state, entity, now)
         else:
             state.switch_gone = True
-            if not state.switched_off:
+            self._reload_took_too_long(state, now)
+            if state.reload_tried and state.off_since:
+                # It was off, Off Duty reloaded its integration, and now it does not answer at all: the
+                # alert about the switch still comes, at its usual time.
+                self._alert_when_off(state, entity, now)
+            elif not state.switched_off:
                 state.off_since = None
         return state.saved() != before
+
+    def _alert_when_off(self, state: DeviceState, entity: str, now: datetime) -> None:
+        if state.switched_off:
+            self.alerts.repeat(state, SWITCHED_OFF, now)
+        elif state.reloading:
+            # Not in the middle of it: the alert says how it ended. It waits a minute at most.
+            return
+        elif not state.missing and now - state.off_since >= timedelta(minutes=self.missing_minutes):
+            state.switched_off = True
+            self.log_action(state, "switched_off", f"Off for {self.missing_minutes:g} min ({entity})")
+            self.alerts.start(state, SWITCHED_OFF, now)
+            self._fire_switched_off(state)
 
     def _turn_on(self, state: DeviceState, entity: str, now: datetime) -> None:
         wanted = state.rule.get(CONF_TURN_ON)
         if wanted != TURN_ON_ALWAYS and not (wanted == TURN_ON_AFTER_OUTAGE and state.was_on):
             return
         state.turn_ons = [at for at in state.turn_ons if now - at < timedelta(hours=1)]
+        if state.reload_step == _WAITING:
+            # The reload is done and the switch answers again: one more try, and only this one. The switch
+            # never reported on in all the tries before, so this is not a plug that keeps switching itself off.
+            state.reload_step = _TRIED
+            self._try_turn_on(state, entity, now)
+            return
+        self._reload_took_too_long(state, now)
+        waited = not state.turn_ons or now - state.turn_ons[-1] >= timedelta(seconds=TURN_ON_RETRY_SECONDS)
+        if state.reload_step == _TRIED and waited:
+            state.reload_step = ""
+            self.log_action(state, "turn_on_failed", "Still off after the reload")
+        if waited and state.turn_on_fails >= TURN_ON_PER_HOUR and not state.reload_step:
+            # Before anything else is tried: it did not answer three times, so one more try says nothing new.
+            self._tries_failed(state, entity, now)
+            if state.reload_step:
+                return
         if len(state.turn_ons) >= TURN_ON_PER_HOUR or now - state.off_since < timedelta(seconds=TURN_ON_WAIT_SECONDS):
             return
-        if state.turn_ons and now - state.turn_ons[-1] < timedelta(seconds=TURN_ON_RETRY_SECONDS):
+        if not waited:
             return
+        self._try_turn_on(state, entity, now)
+
+    def _try_turn_on(self, state: DeviceState, entity: str, now: datetime) -> None:
         state.turn_ons.append(now)
+        state.turn_on_fails += 1
         # Not awaited: a plug that does not answer must not hold up the other devices.
         self.hass.async_create_task(self._call_turn_on(state, entity), "off_duty turn on")
 
@@ -1221,6 +1302,49 @@ class OffDutyManager:
         except Exception as err:  # noqa: BLE001 - whatever its integration raises must not stop Off Duty
             _LOGGER.warning("Could not turn on %s: %s", entity, err)
             self.log_action(state, "turn_on_failed", str(err))
+
+    def _tries_failed(self, state: DeviceState, entity: str, now: datetime) -> None:
+        """Every try was made and the switch never reported on: it hangs. Reload its integration when asked to.
+
+        Once for each time the switch is off, and once an hour for an integration, whatever happens.
+        """
+        if not state.fail_told:
+            state.fail_told = True
+            self.log_action(state, "turn_on_failed", f"Try {TURN_ON_PER_HOUR} of {TURN_ON_PER_HOUR}")
+        if state.rule.get(CONF_ON_FAIL) != ON_FAIL_RELOAD or state.reload_tried:
+            return
+        entry, _ = plug_entry(self.hass, entity)
+        if entry is None or entry.state is not ConfigEntryState.LOADED:
+            return
+        recently = timedelta(minutes=RELOAD_EVERY_MINUTES)
+        for other in self.devices.values():
+            if not other.reloaded_at or now - other.reloaded_at >= recently:
+                continue
+            if plug_entry(self.hass, other.rule.get(CONF_ENTITY) or "")[0] is entry:
+                return
+        state.reload_tried, state.reloaded_at, state.reload_step = True, now, _RELOADING
+        self.log_action(state, "plug_reloaded", f"Turning it on failed {TURN_ON_PER_HOUR} times")
+        # Not awaited: an integration that hangs must not hold up the other devices.
+        self.hass.async_create_task(self._reload_plug(state, entry), "off_duty reload plug")
+
+    async def _reload_plug(self, state: DeviceState, entry: ConfigEntry) -> None:
+        try:
+            await self.hass.config_entries.async_reload(entry.entry_id)
+        except Exception as err:  # noqa: BLE001 - whatever its integration raises must not stop Off Duty
+            _LOGGER.warning("Could not reload %s: %s", entry.title, err)
+        if state.reload_step != _RELOADING or self.devices.get(state.device_id) is not state:
+            # It took too long, the switch came on meanwhile, or Off Duty was reloaded itself.
+            return
+        state.reload_step = _WAITING
+        await self.async_evaluate()
+
+    def _reload_took_too_long(self, state: DeviceState, now: datetime) -> None:
+        if not state.reloading or not state.reloaded_at:
+            return
+        if now - state.reloaded_at < timedelta(seconds=RELOAD_WAIT_SECONDS):
+            return
+        state.reload_step = ""
+        self.log_action(state, "turn_on_failed", "No answer after the reload")
 
     def _end_switched_off(self, state: DeviceState, back: bool) -> None:
         state.switched_off = False
@@ -1806,6 +1930,8 @@ class OffDutyManager:
                 )
             if state.switched_off:
                 self._end_switched_off(state, back=False)
+            # Whoever works on it knows more than a count of tries: afterwards everything starts anew.
+            state.answered()
             state.maintenance_since = state.maintenance_since or now
             state.maintenance_until = until
             state.maintenance_reminded = None
@@ -1999,6 +2125,8 @@ class OffDutyManager:
             "unavailable_since": _iso(state.unavailable_since),
             "switched_off": state.switched_off,
             "off_since": _iso(state.off_since),
+            # The integration of its switch is being reloaded, because turning the switch on failed.
+            "reloading": state.reloading,
             "not_back": state.not_back,
             "expected_since": _iso(state.expected_since),
             # Somebody is working on it: since when, until when (None: until done), and whether Off Duty has

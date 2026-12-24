@@ -47,6 +47,7 @@
           "word": "Nur Termine mit dem Wort",
           "host": "Adresse im Netzwerk",
           "turn_on": "Wenn es aus ist",
+          "on_fail": "Wenn das Einschalten scheitert",
           "start_time": "Von",
           "end_time": "Bis",
           "days": "Am",
@@ -73,6 +74,7 @@
           "word": "Für die Kalenderregel. Leer lassen für jeden Termin. Mit einem Wort zählen nur Termine, die es im Namen haben, egal ob groß oder klein geschrieben.",
           "host": "Für die Netzwerkregel. Eine Adresse oder ein Name aus dem eigenen Netzwerk, zum Beispiel 192.168.1.40 oder printer.local. Off Duty fragt einmal pro Minute mit einem Ping, und das Gerät ist außer Dienst, sobald es die Zahl der Minuten lang nicht geantwortet hat. Ein abgestürztes Gerät antwortet auch nicht: Im Off-Duty-Panel lässt sich seine Steckdose als zweite Bedingung hinzufügen.",
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
+          "on_fail": "Eine Steckdose, die hängt, antwortet nach einem Neuladen oft wieder. Off Duty lädt die Integration des Schalters einmal neu, versucht es noch einmal und meldet erst dann. Nie bei einem Hub wie Zigbee oder Z-Wave und nie bei einer Steckdose, die angeht und sich selbst wieder ausschaltet.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
           "on_duty": "Aus: außer Dienst zwischen den beiden Uhrzeiten. An: an den gewählten Tagen zwischen ihnen im Dienst und zu jeder anderen Zeit der Woche außer Dienst.",
@@ -171,6 +173,12 @@
         "never": "Nur melden",
         "after_outage": "Einschalten, wenn es vor einem Ausfall an war",
         "always": "Immer einschalten"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Sofort melden",
+        "reload": "Integration neu laden, dann melden"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} ist ausgeschaltet",
     "switched_off": "Es muss anbleiben, ist aber seit {lasted} aus.",
     "switched_off_tried": "Es muss anbleiben, ist aber seit {lasted} aus. Off Duty hat versucht, es einzuschalten, aber es blieb nicht an.",
+    "switched_off_reloaded": "Es muss anbleiben, ist aber seit {lasted} aus. Off Duty hat versucht, es einzuschalten, und die Integration seines Schalters neu geladen, aber es ist immer noch aus.",
     "not_back_title": "{name} ist nicht zurückgekommen",
     "not_back": "Es hätte vor {lasted} wieder an sein müssen, ist aber noch nicht verfügbar.",
     "back_title": "{name} ist wieder online",

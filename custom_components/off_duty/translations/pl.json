@@ -47,6 +47,7 @@
           "word": "Tylko wydarzenia ze słowem",
           "host": "Adres w sieci",
           "turn_on": "Jeśli jest wyłączone",
+          "on_fail": "Jeśli włączenie się nie uda",
           "start_time": "Od",
           "end_time": "Do",
           "days": "W dni",
@@ -73,6 +74,7 @@
           "word": "Dla reguły kalendarza. Zostaw puste, aby liczyło się każde wydarzenie. Ze słowem liczą się tylko wydarzenia, które mają je w nazwie, bez względu na wielkość liter.",
           "host": "Dla reguły sieciowej. Adres lub nazwa z własnej sieci, na przykład 192.168.1.40 albo printer.local. Off Duty odpytuje raz na minutę pingiem, a urządzenie jest w spoczynku, gdy nie odpowiada przez podaną liczbę minut. Zawieszone urządzenie też nie odpowiada: w panelu Off Duty można dodać jego gniazdko jako drugi warunek.",
           "turn_on": "Urządzenie, które ciągle się wyłącza, jest włączane najwyżej 3 razy na godzinę.",
+          "on_fail": "Gniazdko, które się zawiesiło, często odpowiada znowu po ponownym wczytaniu. Off Duty raz wczytuje ponownie integrację przełącznika, próbuje jeszcze raz i dopiero wtedy powiadamia. Nigdy w przypadku huba, takiego jak Zigbee lub Z-Wave, ani gniazdka, które włącza się i samo znowu wyłącza.",
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
           "days": "Dni, w których okres się zaczyna.",
           "on_duty": "Wyłączone: w spoczynku między dwiema godzinami. Włączone: w użyciu między nimi w wybrane dni, a w spoczynku w każdym innym czasie tygodnia.",
@@ -171,6 +173,12 @@
         "never": "Tylko powiadom",
         "after_outage": "Włącz, jeśli było włączone przed awarią",
         "always": "Zawsze włącz"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Powiadom od razu",
+        "reload": "Wczytaj ponownie integrację, potem powiadom"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "Urządzenie {name} jest wyłączone",
     "switched_off": "Musi pozostać włączone, ale jest wyłączone od {lasted}.",
     "switched_off_tried": "Musi pozostać włączone, ale jest wyłączone od {lasted}. Off Duty próbowało je włączyć, ale nie pozostało włączone.",
+    "switched_off_reloaded": "Musi pozostać włączone, ale jest wyłączone od {lasted}. Off Duty próbowało je włączyć i wczytało ponownie integrację jego przełącznika, ale nadal jest wyłączone.",
     "not_back_title": "Urządzenie {name} nie wróciło",
     "not_back": "Powinno być znowu włączone {lasted} temu, ale nadal jest niedostępne.",
     "back_title": "Urządzenie {name} jest znowu online",

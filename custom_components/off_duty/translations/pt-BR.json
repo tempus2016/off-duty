@@ -47,6 +47,7 @@
           "word": "Somente eventos com a palavra",
           "host": "Endereço na rede",
           "turn_on": "Se estiver desligado",
+          "on_fail": "Se não for possível ligar",
           "start_time": "De",
           "end_time": "Até",
           "days": "Em",
@@ -73,6 +74,7 @@
           "word": "Para a regra de calendário. Deixe vazio para todos os eventos. Com uma palavra, só contam os eventos que a têm no nome, com ou sem maiúsculas.",
           "host": "Para a regra de rede. Um endereço ou um nome da sua rede, por exemplo 192.168.1.40 ou printer.local. O Off Duty consulta uma vez por minuto com um ping, e o dispositivo fica em repouso quando não responde por esse número de minutos. Um dispositivo travado também não responde: no painel do Off Duty você pode adicionar a tomada dele como segunda condição.",
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
+          "on_fail": "Uma tomada que trava costuma responder de novo depois de recarregar. O Off Duty recarrega a integração do interruptor uma vez, tenta mais uma vez e só então avisa. Nunca para um hub como Zigbee ou Z-Wave, nem para uma tomada que liga e se desliga sozinha de novo.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
           "days": "Os dias em que o período começa.",
           "on_duty": "Desativado: em repouso entre os dois horários. Ativado: em serviço entre eles nos dias escolhidos, e em repouso em qualquer outro momento da semana.",
@@ -171,6 +173,12 @@
         "never": "Apenas me avisar",
         "after_outage": "Ligar se estava ligado antes de uma queda",
         "always": "Sempre ligar"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Avisar na hora",
+        "reload": "Recarregar a integração e depois avisar"
       }
     },
     "days": {
@@ -376,6 +384,7 @@
     "switched_off_title": "{name} está desligado",
     "switched_off": "Ele deve ficar ligado, mas está desligado há {lasted}.",
     "switched_off_tried": "Ele deve ficar ligado, mas está desligado há {lasted}. O Off Duty tentou ligá-lo, mas ele não ficou ligado.",
+    "switched_off_reloaded": "Ele deve ficar ligado, mas está desligado há {lasted}. O Off Duty tentou ligá-lo e recarregou a integração do interruptor, mas ele continua desligado.",
     "not_back_title": "{name} não voltou",
     "not_back": "Ele deveria ter voltado há {lasted}, mas continua indisponível.",
     "back_title": "{name} está online novamente",

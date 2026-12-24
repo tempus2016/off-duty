@@ -34,6 +34,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_ON_DUTY,
+    CONF_ON_FAIL,
     CONF_PERSON,
     CONF_RULE,
     CONF_SHOW_REASON,
@@ -68,6 +69,8 @@ from .const import (
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
+    ON_FAIL_ALERT,
+    ON_FAIL_RELOAD,
     PERSON_DOMAIN,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -226,6 +229,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_ENTITY] = refused
                 if user_input[CONF_TURN_ON] != "never":
                     rule[CONF_TURN_ON] = user_input[CONF_TURN_ON]
+                    if user_input.get(CONF_ON_FAIL) == ON_FAIL_RELOAD:
+                        rule[CONF_ON_FAIL] = ON_FAIL_RELOAD
             if self._rule == RULE_ENTITY:
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
@@ -327,6 +332,12 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_TURN_ON, default="never")] = selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=["never", TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS], translation_key="turn_on", mode="list"
+                )
+            )
+            # A reload is something new on somebody's system: here it is chosen, never the default.
+            fields[vol.Required(CONF_ON_FAIL, default=ON_FAIL_ALERT)] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[ON_FAIL_ALERT, ON_FAIL_RELOAD], translation_key="on_fail", mode="list"
                 )
             )
         elif self._rule == RULE_PLUG_POWER:

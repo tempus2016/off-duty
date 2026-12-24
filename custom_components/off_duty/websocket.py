@@ -53,6 +53,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_ON_DUTY,
+    CONF_ON_FAIL,
     CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
@@ -92,6 +93,8 @@ from .const import (
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
+    ON_FAIL_ALERT,
+    ON_FAIL_RELOAD,
     PERSON_DOMAIN,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -121,7 +124,7 @@ from .const import (
     TURN_ON_ALWAYS,
     WEEKDAYS,
 )
-from .devices import device_name, refused_away, refused_calendar, refused_entity, refused_follow
+from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
 from .manager import OffDutyManager, wake_end
@@ -333,6 +336,13 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in rule.items() if k not in empty}
 
 
+def _fails_only_when_turned_on(rule: dict[str, Any]) -> dict[str, Any]:
+    """What to do when turning on fails is only kept by a rule that turns something on."""
+    if CONF_ON_FAIL in rule and not (rule.get(CONF_ENTITY) and rule.get(CONF_TURN_ON)):
+        return {k: v for k, v in rule.items() if k != CONF_ON_FAIL}
+    return rule
+
+
 RULE_SCHEMA = vol.All(
     vol.Any(
         *(
@@ -347,6 +357,7 @@ RULE_SCHEMA = vol.All(
             {
                 vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
                 vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
+                vol.Optional(CONF_ON_FAIL): vol.In([ON_FAIL_RELOAD, ON_FAIL_ALERT]),
             },
         ),
     ),
@@ -354,6 +365,7 @@ RULE_SCHEMA = vol.All(
     _not_too_much,
     _trial_from_now,
     _marked_or_not,
+    _fails_only_when_turned_on,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
@@ -468,6 +480,8 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
         ),
         # The hosts the editor shows whether they answer.
         vol.Optional("hosts", default=[]): vol.All([_HOST], vol.Length(max=MAX_CONDITIONS)),
+        # The switches the editor says of whether Off Duty could reload their integration.
+        vol.Optional("plugs", default=[]): vol.All([cv.entity_domain(SWITCH_DOMAINS)], vol.Length(max=MAX_CONDITIONS)),
         # The templates the editor shows the answer of, while somebody types them.
         vol.Optional("templates", default=[]): vol.All([_TEMPLATE], vol.Length(max=MAX_CONDITIONS)),
     }
@@ -487,6 +501,8 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         info["templates"] = {
             text: preview(hass, msg[ATTR_DEVICE_ID], await async_check(hass, text)) for text in msg["templates"]
         }
+        # Why Off Duty would not reload the integration of each switch, or "" when it would.
+        info["plugs"] = {entity: plug_entry(hass, entity)[1] for entity in msg["plugs"]}
         connection.send_result(msg["id"], info)
 
 
