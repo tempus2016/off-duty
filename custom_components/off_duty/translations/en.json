@@ -212,6 +212,11 @@
         "name": "{device} missing"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} wake"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Devices off duty"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} off duty by hand"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

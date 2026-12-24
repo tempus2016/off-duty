@@ -212,6 +212,11 @@
         "name": "{device} ausente"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} acordar"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Dispositivos em repouso"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} em repouso manualmente"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

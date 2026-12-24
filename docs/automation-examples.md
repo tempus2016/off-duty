@@ -151,3 +151,39 @@ actions:
 ```
 
 The wait gives the TV time to start, because *Wake* skips the boot delay.
+
+## Wake the printer before a print
+
+`button.off_duty_<device>_wake` does the same as the action, without a device id. Pressing it while the printer is on duty does nothing, so there is no need to check first:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: input_button.start_print
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.printer_plug
+  - delay: "00:01:00"
+  - action: button.press
+    target:
+      entity_id: button.off_duty_workshop_3d_printer_wake
+```
+
+With the rule *Its plug is off* the printer comes back by itself once the plug is on, after its boot delay. The button is for when you do not want to wait for that, or when the rule is another one, such as hours of the day.
+
+## Guest room off duty with one switch
+
+`switch.off_duty_<device>_manual` sets a device off duty by hand, on top of its rule. Follow a helper with it:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: input_boolean.guests_staying
+actions:
+  - action: "switch.turn_{{ 'off' if trigger.to_state.state == 'on' else 'on' }}"
+    target:
+      entity_id:
+        - switch.off_duty_guest_room_tv_manual
+        - switch.off_duty_guest_room_speaker_manual
+```

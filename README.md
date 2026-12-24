@@ -316,6 +316,9 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
   `since`.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
+- `button.off_duty_<device>_wake` and `switch.off_duty_<device>_manual` for each device with an
+  off-duty rule: press the button to wake it, turn the switch on to set it off duty by hand. For a
+  dashboard, or an automation that wakes the printer before a print.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing

@@ -212,6 +212,11 @@
         "name": "{device} mancante"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} sveglia"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Dispositivi a riposo"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} a riposo a mano"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

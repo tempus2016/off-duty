@@ -222,6 +222,8 @@ def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager
         if state.must_stay_on:
             keep.add(f"{device_id}_missing")
             keep.add(f"{device_id}_uptime")
+        else:
+            keep.update((f"{device_id}_wake", f"{device_id}_manual"))
         if state.rule.get(CONF_RULE) == RULE_SWITCH:
             keep.add(f"{device_id}_off_duty_switch")
     registry = er.async_get(hass)

@@ -7,6 +7,8 @@ All of them belong to one service device named *Off Duty*.
 | `binary_sensor.off_duty_<device>` | Each device with an off-duty rule | `on` while it is off on purpose |
 | `binary_sensor.off_duty_<device>_missing` | Each must-stay-on device | `on` while it is missing or switched off |
 | `binary_sensor.off_duty_<device>` | Each must-stay-on device | `on` while [somebody is working on it](must-stay-on.md#working-on-it). See below |
+| `button.off_duty_<device>_wake` | Each device with an off-duty rule | Press it to [wake the device](#wake-button-and-switch) |
+| `switch.off_duty_<device>_manual` | Each device with an off-duty rule | `on` while the device is [set off duty by hand](#wake-button-and-switch). Turn it on to set it off duty, off to give it back to its rule |
 | `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
 | `switch.off_duty_paused` | Off Duty | `on` while Off Duty is [paused](pause.md). Turning it on pauses until you turn it off |
 | `sensor.off_duty_<device>_uptime` | Each must-stay-on device | The percentage of the last 30 days it was [there](must-stay-on.md#uptime). See below |
@@ -17,7 +19,62 @@ The two counts have a `devices` attribute with the names.
 
 `switch.off_duty_paused` has `until`, the moment a pause ends by itself (empty for one that lasts until you resume), and `devices`, how many devices would be off duty now.
 
-Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change.
+Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change. The Wake button and the by-hand switch end in `_wake` and `_manual` in every language.
+
+## The Wake button and the by-hand switch { #wake-button-and-switch }
+
+Every device with an off-duty rule has both, so that you can put them on a dashboard or use them in an automation without knowing the device id. A must-stay-on device has neither: it is never off duty. They belong to Off Duty, not to the device's integration, so they keep working while that integration is unloaded.
+
+**`button.off_duty_<device>_wake`** does what *Wake* in the panel and the action [`off_duty.wake`](actions-and-events.md#off_dutywake) do: the device is back on duty at once, without the boot delay, until its rule next changes. It also ends what was set by hand, and takes the device out of a holiday. A press while the device is on duty does nothing and is no error, so an automation can press it without asking first. For a wake that ends by itself, use the action with `minutes` or `until_time`.
+
+**`switch.off_duty_<device>_manual`** is the panel's *Set off duty*:
+
+| You do | The same as | What happens |
+| --- | --- | --- |
+| Turn it on | [`off_duty.set`](actions-and-events.md#off_dutyset) without an end | The device is off duty at once, whatever its rule says, until you turn the switch off or wake the device |
+| Turn it off | [`off_duty.clear`](actions-and-events.md#off_dutyclear) | The rule decides again. If it says on duty, the integration is set up after the boot delay |
+
+The switch only tells what was set by hand. While the device is off duty by its rule, or for a [holiday](holiday-mode.md), the switch is `off`: `binary_sensor.off_duty_<device>` tells whether the device is off duty, and its `reason` tells why. So turning the switch off never wakes a device whose rule says off duty, and never ends a holiday. Turned on during a holiday, the device stays off duty after the holiday ends.
+
+It stays `on` while a [wake for a while](rules.md#wake-for-a-while) pauses what was set by hand: at the end of that wake the device is off duty again.
+
+| Attribute | Entity | Meaning |
+| --- | --- | --- |
+| `device_id` | Both | The watched device |
+| `until` | Switch | The last day, when it was set by hand with an end in the panel or with `off_duty.set`. Empty otherwise. Turning the switch on again keeps it |
+| `until_seen` | Switch | `true` when it was set by hand until the device is seen again |
+
+A button for a dashboard, shown only while the printer is off duty:
+
+```yaml
+type: button
+entity: button.off_duty_workshop_3d_printer_wake
+name: Wake the printer
+icon: mdi:printer-3d
+tap_action:
+  action: perform-action
+  perform_action: button.press
+  target:
+    entity_id: button.off_duty_workshop_3d_printer_wake
+visibility:
+  - condition: state
+    entity: binary_sensor.off_duty_workshop_3d_printer
+    state: "on"
+```
+
+And a tile with a toggle, to set the guest room TV off duty while nobody stays over:
+
+```yaml
+type: tile
+entity: switch.off_duty_guest_room_tv_manual
+name: Guest room TV off duty
+features:
+  - type: toggle
+```
+
+Both are enabled for every device with a rule. If that is more than you want, disable the ones you do not use in Home Assistant's entity settings: the panel and the actions do not need them.
+
+A rule cannot use these entities as its plug or in a template, as it cannot use any entity of Off Duty.
 
 ## Attributes of `binary_sensor.off_duty_<device>`
 

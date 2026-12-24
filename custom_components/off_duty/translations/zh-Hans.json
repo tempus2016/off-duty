@@ -212,6 +212,11 @@
         "name": "{device} 失联"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} 唤醒"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "休息中的设备"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} 手动休息"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },

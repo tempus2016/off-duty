@@ -212,6 +212,11 @@
         "name": "{device} – brak"
       }
     },
+    "button": {
+      "wake": {
+        "name": "{device} – wybudź"
+      }
+    },
     "sensor": {
       "devices_off_duty": {
         "name": "Urządzenia w spoczynku"
@@ -224,6 +229,9 @@
       }
     },
     "switch": {
+      "by_hand": {
+        "name": "{device} – ręcznie w spoczynku"
+      },
       "off_duty_switch": {
         "name": "{device}"
       },
