@@ -228,14 +228,17 @@ def _apart(minute: float, other: float) -> float:
     return (minute - other + DAY_MINUTES / 2) % DAY_MINUTES - DAY_MINUTES / 2
 
 
-def match_times(down: list[Span], now: float, tz: tzinfo) -> Habit | None:
-    """Check whether a device goes offline, and comes back, at about the same time on most days."""
+def match_times(down: list[Span], now: float, tz: tzinfo, min_days: int = MIN_DAYS) -> Habit | None:
+    """Check whether a device goes offline, and comes back, at about the same time on most days.
+
+    `min_days` is how many days have to agree. Less than the usual number only for what Off Duty saw itself.
+    """
     long = [
         (datetime.fromtimestamp(d.start, tz), datetime.fromtimestamp(d.end, tz))
         for d in down
         if d.end is not None and MIN_TIMES_OUTAGE <= d.end - d.start <= MAX_TIMES_OUTAGE
     ]
-    if len(long) < MIN_DAYS:
+    if len(long) < min_days:
         return None
 
     def like(middle: tuple[datetime, datetime]) -> list[tuple[datetime, datetime]]:
@@ -277,7 +280,7 @@ def match_times(down: list[Span], now: float, tz: tzinfo) -> Habit | None:
     else:
         chosen, days = weekend, WEEKDAYS[5:]
     matched = sum(d in dates for d in chosen)
-    if matched < MIN_DAYS or matched / len(chosen) < MIN_PLUG_SHARE:
+    if matched < min_days or matched / len(chosen) < MIN_PLUG_SHARE:
         return None
     return Habit(_clock(first), _clock(last), days, matched, len(chosen))
 

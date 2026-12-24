@@ -248,8 +248,13 @@ class SuggestionScanner:
             for device in dr.async_entries_for_label(dev_reg, SUGGESTION_LABEL):
                 if self._open(device):
                     items[device.id] = {"device_id": device.id, "kind": "label"}
+            # What Off Duty sees now goes before "mostly offline", which has no rule to offer either. A plug,
+            # its power or a time of day from the history goes before it: that comes with a rule that fits.
+            failing = {item["device_id"]: item for item in self.manager.failing.items()}
+            items |= failing
             for item in self.items:
-                items[item["device_id"]] = item
+                if item["kind"] != "offline" or item["device_id"] not in failing:
+                    items[item["device_id"]] = item
             items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
         return {
             "enabled": self.enabled,

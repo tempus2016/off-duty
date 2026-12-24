@@ -817,5 +817,16 @@
   },
   "Show {n}": {
     "other": "显示 {n} 个"
-  }
+  },
+  "Its integration cannot connect since {when}": "其集成自 {when} 起无法连接",
+  "Its integration cannot connect, {n} nights in a row from about {time}": {
+    "other": "其集成无法连接，已连续 {n} 晚，约从 {time} 开始"
+  },
+  "Its integration cannot connect, {n} days in a row from about {time}": {
+    "other": "其集成无法连接，已连续 {n} 天，约从 {time} 开始"
+  },
+  "Found today, no history needed": "今天发现，无需历史记录",
+  "No history needed": "无需历史记录",
+  "{start} until now": "{start} 至今",
+  "Home Assistant kept retrying it:": "Home Assistant 一直在重试："
 }

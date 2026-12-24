@@ -855,5 +855,18 @@
   },
   "Show {n}": {
     "other": "Toon {n}"
-  }
+  },
+  "Its integration cannot connect since {when}": "De integratie kan sinds {when} geen verbinding maken",
+  "Its integration cannot connect, {n} nights in a row from about {time}": {
+    "one": "De integratie kan geen verbinding maken, {n} nacht op rij vanaf ongeveer {time}",
+    "other": "De integratie kan geen verbinding maken, {n} nachten op rij vanaf ongeveer {time}"
+  },
+  "Its integration cannot connect, {n} days in a row from about {time}": {
+    "one": "De integratie kan geen verbinding maken, {n} dag op rij vanaf ongeveer {time}",
+    "other": "De integratie kan geen verbinding maken, {n} dagen op rij vanaf ongeveer {time}"
+  },
+  "Found today, no history needed": "Vandaag gevonden, geen geschiedenis nodig",
+  "No history needed": "Geen geschiedenis nodig",
+  "{start} until now": "{start} tot nu",
+  "Home Assistant kept retrying it:": "Home Assistant bleef het opnieuw proberen:"
 }

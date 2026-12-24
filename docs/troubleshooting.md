@@ -55,6 +55,7 @@ Once unloaded, that entity could never say that the device is back. Choose the s
 
 - Off Duty first looks 2 minutes after a start, then once a day. **Settings → Look now** does it straight away.
 - Most suggestions need at least 3 outages in your history. See [Suggestions](suggestions.md).
+- A device whose integration cannot connect is suggested after 10 minutes of retrying, without history. Not when the integration says *Failed to set up* without *will retry*, and not for integrations that are never unloaded.
 - The recorder must be running, and must record the device and its plug.
 
 ## Notifications do not arrive

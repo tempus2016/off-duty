@@ -135,6 +135,7 @@ from .devices import (
     refused_follow,
     siblings,
 )
+from .failing import FailingEntries
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, last_heard, quiet_problem
 from .migrate import OPTIONS, OffDutyStore, updates
@@ -557,6 +558,8 @@ class OffDutyManager:
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
         self.templates = Templates(hass, self._calendar_changed)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
+        # The integrations that cannot connect right now, for devices without a rule. See failing.py.
+        self.failing = FailingEntries(hass, self, self._suggestions_changed)
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
         )
@@ -622,6 +625,8 @@ class OffDutyManager:
         self.paused = isinstance(pause, dict)
         self.paused_until = _parse(pause.get("until")) if self.paused else None
         self.scanner.restore(stored.get("suggestions", {}))
+        # A store from before failing integrations were suggested has no such key.
+        self.failing.restore(stored.get("failing"))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
@@ -690,6 +695,7 @@ class OffDutyManager:
         self._unsubs.append(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stop_cb))
         if self.groups:
             self._unsubs.append(self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._registry_changed))
+        self.failing.async_start()
 
     async def async_stop(self, restore: bool) -> None:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
@@ -708,6 +714,7 @@ class OffDutyManager:
             timers.clear()
         self._debouncer.async_cancel()
         self.scanner.async_stop()
+        self.failing.async_stop()
         self.pings.stop()
         self.templates.stop()
         async with self._lock:
@@ -765,6 +772,8 @@ class OffDutyManager:
         if self._restarted:
             self._settled_at = dt_util.utcnow() + timedelta(minutes=QUIET_RESTART_MINUTES)
         self.scanner.async_start()
+        # Every integration had its first try by now.
+        self.failing.async_look()
         self._debouncer.async_schedule_call()
 
     @callback
@@ -2720,6 +2729,7 @@ class OffDutyManager:
             "holiday_devices": self.holiday_devices,
             "pause": {"until": _iso(self.paused_until)} if self.paused else None,
             "suggestions": self.scanner.saved(),
+            "failing": self.failing.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),

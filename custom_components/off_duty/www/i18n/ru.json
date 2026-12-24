@@ -934,5 +934,22 @@
   },
   "Show {n}": {
     "other": "Показать {n}"
-  }
+  },
+  "Its integration cannot connect since {when}": "Интеграция не может подключиться с {when}",
+  "Its integration cannot connect, {n} nights in a row from about {time}": {
+    "one": "Интеграция не может подключиться, {n} ночь подряд примерно с {time}",
+    "few": "Интеграция не может подключиться, {n} ночи подряд примерно с {time}",
+    "many": "Интеграция не может подключиться, {n} ночей подряд примерно с {time}",
+    "other": "Интеграция не может подключиться, {n} ночи подряд примерно с {time}"
+  },
+  "Its integration cannot connect, {n} days in a row from about {time}": {
+    "one": "Интеграция не может подключиться, {n} день подряд примерно с {time}",
+    "few": "Интеграция не может подключиться, {n} дня подряд примерно с {time}",
+    "many": "Интеграция не может подключиться, {n} дней подряд примерно с {time}",
+    "other": "Интеграция не может подключиться, {n} дня подряд примерно с {time}"
+  },
+  "Found today, no history needed": "Найдено сегодня, история не нужна",
+  "No history needed": "История не нужна",
+  "{start} until now": "{start} до сих пор",
+  "Home Assistant kept retrying it:": "Home Assistant продолжал попытки:"
 }

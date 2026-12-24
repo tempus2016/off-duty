@@ -204,7 +204,7 @@ Automations can use `switch.off_duty_paused`, or `off_duty.pause` (with `minutes
 ## Suggestions
 
 Off Duty looks through your history once a day for devices that seem to need a rule, and lists them
-in the panel:
+in the panel. A device whose integration cannot connect right now is listed the same day:
 
 - **A plug that powers a device.** When a device goes offline within 2 minutes of the same plug
   turning off, at least 3 times and at least 3 out of 4 times, Off Duty suggests that plug and shows
@@ -219,6 +219,10 @@ in the panel:
   only at the weekend. It is always a suggestion, so a fault that comes back every day is not hidden.
 - **A device that is mostly offline**: unavailable for at least half of the last 7 days, or of the days on record if
   there are only 3 to 6.
+- **A device whose integration cannot connect.** When Home Assistant has kept retrying an integration for
+  10 minutes, its devices without a rule are suggested at once, with no history needed: *Its integration cannot
+  connect since 23:31*. Off Duty keeps its own record of these periods for 14 days, so after a few days it says
+  *3 nights in a row from about 23:30*. An integration that failed for good, or asks you to sign in, is left out.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
 - **A device that needs a longer boot delay.** Off Duty times how long each watched device takes to answer after

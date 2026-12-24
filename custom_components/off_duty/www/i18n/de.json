@@ -855,5 +855,18 @@
   },
   "Show {n}": {
     "other": "{n} anzeigen"
-  }
+  },
+  "Its integration cannot connect since {when}": "Die Integration kann seit {when} keine Verbindung herstellen",
+  "Its integration cannot connect, {n} nights in a row from about {time}": {
+    "one": "Die Integration kann keine Verbindung herstellen, {n} Nacht in Folge ab etwa {time}",
+    "other": "Die Integration kann keine Verbindung herstellen, {n} Nächte in Folge ab etwa {time}"
+  },
+  "Its integration cannot connect, {n} days in a row from about {time}": {
+    "one": "Die Integration kann keine Verbindung herstellen, {n} Tag in Folge ab etwa {time}",
+    "other": "Die Integration kann keine Verbindung herstellen, {n} Tage in Folge ab etwa {time}"
+  },
+  "Found today, no history needed": "Heute gefunden, kein Verlauf nötig",
+  "No history needed": "Kein Verlauf nötig",
+  "{start} until now": "{start} bis jetzt",
+  "Home Assistant kept retrying it:": "Home Assistant hat es immer wieder versucht:"
 }

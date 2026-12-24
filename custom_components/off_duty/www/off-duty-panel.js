@@ -477,6 +477,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .btn.fill { padding: 0 20px; background: var(--accent); color: var(--text-primary-color, #fff); }
 .learned { margin: 0 0 12px; } p.learned { margin-top: -4px; }
+.seen { margin: -4px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .spark { position: relative; display: flex; align-items: flex-end; gap: 3px; width: max-content; height: 36px; margin-top: 8px; }
 .spark i { width: 10px; min-height: 2px; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); } .spark i.in { background: color-mix(in srgb, var(--muted) 40%, transparent); }
 .spark u { position: absolute; inset-inline: -4px; border-top: 1px dashed var(--muted); }
@@ -1391,12 +1392,27 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _suggestionRow(d) {
-    return this._row(d, this._evidence(d)[0], this._button("edit", d, t("Review")));
+    const [text, more] = this._evidence(d);
+    // What Off Duty saw itself says so in the row: nobody has to wait for the history.
+    return this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, this._button("edit", d, t("Review")));
   }
 
   /** Why a device is suggested, and what that is based on. */
   _evidence(d) {
     if (d.kind === "boot") return [t("Needs longer to start: about {n} s, its boot delay is {seconds} s", { n: d.about, seconds: d.delay }), ""];
+    if (d.kind === "failing") {
+      // "Found today" for a day after the first time: by then it is no longer news.
+      const found = Date.now() - new Date(d.found) < 864e5 ? t("Found today, no history needed") : t("No history needed");
+      if (!d.about) return [t("Its integration cannot connect since {when}", { when: this._when(d.since) }), found];
+      const hour = Number(d.about.split(":")[0]);
+      const time = this._clock(d.about);
+      return [
+        hour >= 18 || hour < 6
+          ? tn(d.nights, "", "Its integration cannot connect, {n} nights in a row from about {time}", { time })
+          : tn(d.nights, "", "Its integration cannot connect, {n} days in a row from about {time}", { time }),
+        found,
+      ];
+    }
     const n = d.days;
     const retrying = d.retrying ? t("Its integration keeps retrying") : "";
     if (d.kind === "plug" || d.kind === "power") {
@@ -1422,6 +1438,17 @@ class OffDutyPanel extends HTMLElement {
       ];
     }
     return [t("Has the Off Duty label"), retrying];
+  }
+
+  /** The last times the integration of a suggested device could not connect, newest first. */
+  _failingSeen(d) {
+    if (d?.kind !== "failing") return "";
+    const lines = d.periods.slice(-5).reverse().map(([start, end]) => {
+      if (!end) return t("{start} until now", { start: this._dayAt(start) });
+      const sameDay = this._dayAt(start, false) === this._dayAt(end, false);
+      return t("{start} to {end}", { start: this._dayAt(start), end: sameDay ? this._clockAt(new Date(end)) : this._dayAt(end) });
+    });
+    return `<p class="seen"><small>${t("Home Assistant kept retrying it:")}${lines.map((line) => `<br>${esc(line)}`).join("")}</small></p>`;
   }
 
   _section(id, title, devices, row, more = "", count = devices.length, mark = MARKS[id] || "") {
@@ -2948,6 +2975,8 @@ class OffDutyPanel extends HTMLElement {
     const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id);
     const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity },
       times: { rule: "times", start: suggestion?.start, end: suggestion?.end, ...(suggestion?.weekdays ? { days: suggestion.weekdays } : {}) } };
+    // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
+    if (suggestion?.kind === "failing" && suggestion.start) suggested.failing = suggested.times;
     const rule = group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     const about = group
@@ -2994,7 +3023,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
+      <div class="body">${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
