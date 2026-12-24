@@ -1,33 +1,497 @@
-"""Diagnostics: the watched devices, their state and the action log."""
+"""Diagnostics: what somebody needs to find a fault, without what is private.
+
+The download is made to be posted in an issue report. So it has no names (of devices, rooms, labels,
+people, calendars), no entity ids, no addresses, no template text and nothing Off Duty wrote in words.
+Entity ids and the like are replaced by a number that is the same all through the file (`entity_3`), so
+it still shows which rules read the same thing. Device ids and config entry ids are the random ones Home
+Assistant made: they say nothing about the house and stay.
+
+Every value is let through by name (`_PLAIN`, `_SETTINGS`): a key this file does not know is left out,
+with only its name listed. A new rule key is private until somebody says here that it is not.
+
+Everything comes from memory. Nothing is read from the recorder or from disk.
+"""
 
 from __future__ import annotations
 
+import hashlib
+import ipaddress
+import re
+from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import HANDLERS, ConfigEntryState
+from homeassistant.core import HomeAssistant, split_entity_id, valid_entity_id
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import async_get_loaded_integration
+from homeassistant.util import dt as dt_util
 
 from . import OffDutyConfigEntry
-from .manager import unloaded_entries
+from .const import (
+    CONF_AREA,
+    CONF_AUTOMATIONS,
+    CONF_BATTERY_BELOW,
+    CONF_BELOW,
+    CONF_BOOT_DELAY,
+    CONF_CONDITIONS,
+    CONF_DAYS,
+    CONF_DEVICES,
+    CONF_END,
+    CONF_END_OFFSET,
+    CONF_ENTITY,
+    CONF_FOLLOWED,
+    CONF_GROUP_ALERTS,
+    CONF_GROUPS,
+    CONF_HOST,
+    CONF_JOIN,
+    CONF_LABEL,
+    CONF_MARK_ONLY,
+    CONF_MINUTES,
+    CONF_MISSING_MINUTES,
+    CONF_NOT_BACK_MINUTES,
+    CONF_NOTIFY,
+    CONF_NOTIFY_REPEAT,
+    CONF_ON_DUTY,
+    CONF_ON_FAIL,
+    CONF_PERSON,
+    CONF_QUIET_HOURS,
+    CONF_RULE,
+    CONF_SECOND,
+    CONF_SHOW_REASON,
+    CONF_START,
+    CONF_START_OFFSET,
+    CONF_STATE,
+    CONF_SUGGESTIONS,
+    CONF_SUMMARY,
+    CONF_SUMMARY_DAY,
+    CONF_SUMMARY_TIME,
+    CONF_TEMPLATE,
+    CONF_TRIAL_DAYS,
+    CONF_TRIAL_UNTIL,
+    CONF_TRIES,
+    CONF_TURN_ON,
+    CONF_WAIT,
+    CONF_WATTS,
+    CONF_WHOLE,
+    CONF_WORD,
+    DOMAIN,
+    LOG_SIZE,
+    NEVER_UNLOAD,
+    STORAGE_MINOR_VERSION,
+    STORAGE_VERSION,
+)
+from .devices import device_entities
+from .manager import DeviceState, OffDutyManager, unloaded_entries
+from .system_health import counts, last_error
+
+# How many lines of the log go in the download, each as a moment, a device id and a code.
+LOG_LINES = 100
+
+# Rule keys whose value is a number, yes or no, a time of day, a date or one word out of a fixed list.
+_PLAIN = {
+    CONF_RULE,
+    CONF_WATTS,
+    CONF_MINUTES,
+    CONF_WAIT,
+    CONF_TRIES,
+    CONF_TRIAL_UNTIL,
+    CONF_TRIAL_DAYS,
+    CONF_START,
+    CONF_END,
+    CONF_DAYS,
+    CONF_ON_DUTY,
+    CONF_START_OFFSET,
+    CONF_END_OFFSET,
+    CONF_BELOW,
+    CONF_JOIN,
+    CONF_TURN_ON,
+    CONF_WHOLE,
+    CONF_MARK_ONLY,
+    CONF_ON_FAIL,
+    CONF_BATTERY_BELOW,
+    CONF_QUIET_HOURS,
+    CONF_BOOT_DELAY,
+}
+# Settings of the same kind.
+_SETTINGS = {
+    CONF_BOOT_DELAY,
+    CONF_MISSING_MINUTES,
+    CONF_NOT_BACK_MINUTES,
+    CONF_NOTIFY_REPEAT,
+    CONF_SUGGESTIONS,
+    CONF_SHOW_REASON,
+    CONF_GROUP_ALERTS,
+    CONF_SUMMARY,
+    CONF_SUMMARY_DAY,
+    CONF_SUMMARY_TIME,
+}
+# The states an entity rule may wait for that say nothing about the house. Any other is replaced.
+_STATES = {"on", "off", "home", "not_home", "open", "closed", "locked", "unlocked", "idle", "playing", "paused"}
+_STATES |= {"unavailable", "unknown", "standby", "true", "false", "above_horizon", "below_horizon"}
+
+# What a plain text may look like: a time, a date, a moment, a number or one of Off Duty's own words.
+_WORD = re.compile(r"[a-z0-9_:+.\-T]{1,40}")
+# The ids Home Assistant makes itself, for devices and config entries.
+_ID = re.compile(r"[0-9A-Za-z]{20,40}")
+
+
+class Aliases:
+    """Gives every private value a number, the same one each time it comes by."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
+        self._known: dict[str, dict[str, str]] = {}
+
+    def of(self, kind: str, value: Any) -> str:
+        known = self._known.setdefault(kind, {})
+        return known.setdefault(str(value), f"{kind}_{len(known) + 1}")
+
+    def entity(self, value: Any) -> str:
+        """An entity id keeps the kind of entity it is, when that is one Home Assistant knows."""
+        alias = self.of("entity", value)
+        if isinstance(value, str) and valid_entity_id(value):
+            domain = split_entity_id(value)[0]
+            if domain in self._hass.config.components:
+                return f"{domain}.{alias}"
+        return alias
+
+    def id(self, value: Any) -> str:
+        """An id Home Assistant made stays. Anything else under that name does not."""
+        if isinstance(value, str) and _ID.fullmatch(value):
+            return value
+        return self.of("device", value)
+
+    def counts(self) -> dict[str, int]:
+        return {kind: len(known) for kind, known in sorted(self._known.items())}
+
+
+def _plain(value: Any) -> Any:
+    """A value that cannot be a name: a number, yes or no, or a short word of Off Duty's own."""
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str) and (not value or _WORD.fullmatch(value)):
+        return value
+    if isinstance(value, list):
+        return [_plain(item) for item in value[:10]]
+    return f"({type(value).__name__})"
+
+
+def _text(value: Any, digest: bool = False) -> dict[str, Any]:
+    """Of a text somebody wrote: only how long it is, and for a template a mark to compare two with."""
+    text = str(value)
+    about: dict[str, Any] = {"length": len(text)}
+    if digest:
+        about["hash"] = hashlib.sha256(text.encode()).hexdigest()[:12]
+    return about
+
+
+def _host(value: Any, alias: Aliases) -> dict[str, Any]:
+    text = str(value)
+    return {"host": alias.of("host", text), "is": "address" if _is_address(text) else "name"}
+
+
+def _is_address(text: str) -> bool:
+    try:
+        ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return True
+
+
+def redacted_rule(rule: Any, alias: Aliases) -> Any:
+    """A rule, or one condition of it, with its shape and its numbers, and nothing that names something."""
+    if not isinstance(rule, dict):
+        return f"({type(rule).__name__})"
+    out: dict[str, Any] = {}
+    left_out: list[str] = []
+    for key, value in rule.items():
+        if key in _PLAIN:
+            out[key] = _plain(value)
+        elif key in (CONF_ENTITY, CONF_PERSON):
+            out[key] = alias.entity(value)
+        elif key == CONF_AUTOMATIONS:
+            out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)
+        elif key == CONF_FOLLOWED:
+            out[key] = alias.id(value)
+        elif key == CONF_STATE:
+            out[key] = value if isinstance(value, str) and value in _STATES else alias.of("state", value)
+        elif key == CONF_HOST:
+            out[key] = _host(value, alias)
+        elif key == CONF_TEMPLATE:
+            out[key] = _text(value, digest=True)
+        elif key == CONF_WORD:
+            out[key] = _text(value)
+        elif key in (CONF_LABEL, CONF_AREA):
+            out[key] = alias.of(key, value)
+        elif key == CONF_SECOND:
+            out[key] = redacted_rule(value, alias)
+        elif key == CONF_CONDITIONS:
+            out[key] = [redacted_rule(item, alias) for item in value] if isinstance(value, list) else None
+        else:
+            left_out.append(alias.of("key", key) if not _WORD.fullmatch(str(key)) else str(key))
+    if left_out:
+        out["left_out"] = sorted(left_out)
+    return out
+
+
+def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
+    out: dict[str, Any] = {key: _plain(options[key]) for key in sorted(_SETTINGS) if key in options}
+    notify = options.get(CONF_NOTIFY)
+    targets = notify if isinstance(notify, list) else []
+    # Where the alerts go to: how many places, and how many of them are phones (those get buttons).
+    out[CONF_NOTIFY] = {
+        "count": len(targets),
+        "phones": sum(str(target).startswith("notify.mobile_app_") for target in targets),
+        "targets": [alias.of("notify", target) for target in targets[:20]],
+    }
+    known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS}
+    other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
+    if other:
+        out["left_out"] = other
+    return out
+
+
+def _iso(at: Any) -> str | None:
+    return at.isoformat() if isinstance(at, datetime) else None
+
+
+def _timers(timers: dict[str, tuple[datetime, Any]], alias: Aliases) -> list[dict[str, Any]]:
+    return [{"id": alias.id(key), "at": _iso(at)} for key, (at, _cancel) in list(timers.items())[:50]]
+
+
+def _entry_of(hass: HomeAssistant, state: DeviceState) -> dict[str, Any] | None:
+    """The integration of a device: which one, and how it is doing. Never its title or its data."""
+    entry = hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+    if entry is None:
+        return None
+    waiting = unloaded_entries(hass).get(entry.entry_id)
+    return {
+        "entry_id": entry.entry_id,
+        "domain": entry.domain,
+        "state": entry.state.value,
+        "disabled": entry.disabled_by is not None,
+        "hub": entry.domain in NEVER_UNLOAD,
+        "unloaded_by_off_duty": waiting is not None,
+        "setup_at": _iso(waiting.get("setup_at")) if waiting else None,
+    }
+
+
+def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registry: dr.DeviceRegistry) -> dict[str, Any]:
+    hass = manager.hass
+    device = registry.async_get(state.device_id)
+    entities = device_entities(er.async_get(hass), state.device_id) if device else []
+    override = manager.overrides.get(state.device_id)
+    about: dict[str, Any] = {
+        "id": alias.id(state.device_id),
+        "in_registry": device is not None,
+        "entities": len(entities),
+        "entities_without_state": sum(hass.states.get(e.entity_id) is None for e in entities),
+        "integration": _entry_of(hass, state),
+        "rule": redacted_rule(state.rule, alias),
+        "rule_from": {"kind": state.source.kind, "id": alias.of(state.source.kind, state.source.id)}
+        if state.source
+        else None,
+        "off_duty": state.off_duty,
+        "by_rule": state.by_rule,
+        "since": _iso(state.since),
+        "unloaded": state.unloaded,
+        "by_hand": {
+            "until": _plain(override.get("until")),
+            "until_seen": bool(override.get("until_seen")),
+            "holiday": bool(override.get("holiday")),
+        }
+        if isinstance(override, dict)
+        else None,
+        # What each condition of the rule last said, in the order of the rule.
+        "checks": [{"off": check.off, "below_since": _iso(check.track.below_since)} for check in state.checks],
+        "held_since": _iso(state.held_since),
+        "waiting_until": _iso(state.waiting_until),
+        "woken": state.woken,
+        "woken_until": _iso(state.woken_until),
+        "paused_off": state.paused_off,
+        "on_trial": state.on_trial,
+        "mark_only": state.mark_only,
+        "not_back": state.not_back,
+        "expected_since": _iso(state.expected_since),
+        "tries": state.tries,
+        "try_at": _iso(state.try_at),
+        "notified_at": _iso(state.notified_at),
+        "problem": _plain(state.problem),
+        "health": [
+            {
+                "key": _plain(problem.key),
+                "index": problem.index,
+                "entity": alias.entity(problem.entity) if problem.entity else None,
+                "since": _iso(problem.since),
+                "stuck": problem.stuck,
+            }
+            for problem in state.health[:10]
+        ],
+        "starts": [
+            {key: _plain(start.get(key)) for key in ("at", "seconds", "measured")}
+            for start in state.starts
+            if isinstance(start, dict)
+        ],
+        "boot_ignored": state.boot_ignored,
+        "rule_since": _iso(state.rule_since),
+        "used_at": _iso(state.used_at),
+        "included_devices": len(manager.included(state)),
+        "automations_off": len(manager.automations.held_by(state.device_id)),
+    }
+    if state.must_stay_on:
+        about["must_stay_on"] = {
+            "missing": state.missing,
+            "unavailable_since": _iso(state.unavailable_since),
+            "cause": _plain(state.cause.split("_")[0]) if state.cause else None,
+            "switched_off": state.switched_off,
+            "off_since": _iso(state.off_since),
+            "switch_gone": state.switch_gone,
+            "was_on": state.was_on,
+            "turn_ons": [_iso(at) for at in state.turn_ons[-5:]],
+            "turn_on_fails": state.turn_on_fails,
+            "reload_tried": state.reload_tried,
+            "reloaded_at": _iso(state.reloaded_at),
+            "reload_step": _plain(state.reload_step),
+            "maintenance": {
+                "since": _iso(state.maintenance_since),
+                "until": _iso(state.maintenance_until),
+                "until_back": state.maintenance_until_back,
+            }
+            if state.maintenance
+            else None,
+            "battery_low": state.battery_low,
+            "battery": state.battery,
+            "quiet": state.quiet,
+            "last_heard": _iso(state.last_heard),
+        }
+    return about
+
+
+def _log(manager: OffDutyManager, alias: Aliases) -> list[dict[str, Any]]:
+    """The last lines of the log: when, which device, and the code of what happened. Not the words."""
+    lines = [line for line in manager.log[-LOG_LINES:] if isinstance(line, dict)]
+    return [
+        {
+            "at": _plain(line.get("at")),
+            "device_id": alias.id(line["device_id"]) if line.get("device_id") else None,
+            "action": _plain(line.get("action")),
+        }
+        for line in lines
+    ]
+
+
+def _by(items: list[Any], what: Callable[[Any], Any]) -> dict[str, int]:
+    found: dict[str, int] = {}
+    for item in items:
+        key = str(_plain(what(item)))
+        found[key] = found.get(key, 0) + 1
+    return dict(sorted(found.items()))
+
+
+def _versions(hass: HomeAssistant, entry: OffDutyConfigEntry) -> dict[str, Any]:
+    flow = HANDLERS.get(DOMAIN)
+    try:
+        version = str(async_get_loaded_integration(hass, DOMAIN).version)
+    except Exception:  # noqa: BLE001 - only a version: the rest of the download matters more
+        version = None
+    return {
+        "off_duty": version,
+        # What this Off Duty writes, and what the rules and settings were last written as. See migrate.py.
+        "store": f"{STORAGE_VERSION}.{STORAGE_MINOR_VERSION}",
+        "options": f"{entry.version}.{entry.minor_version}",
+        "options_known": f"{flow.VERSION}.{flow.MINOR_VERSION}" if flow else None,
+    }
+
+
+def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
+    hass = manager.hass
+    now = dt_util.utcnow()
+    registry = dr.async_get(hass)
+    scanner = manager.scanner
+    states = list(manager.devices.values())
+    return {
+        "counts": counts(manager, now),
+        "last_error": last_error(manager.log),
+        "devices": [_device(manager, state, alias, registry) for state in states],
+        "rule_kinds": _by(states, lambda s: s.rule.get(CONF_RULE)),
+        "integrations": _by(states, lambda s: (_entry_of(hass, s) or {}).get("domain")),
+        "pause": {
+            "on": manager.paused,
+            "since": _iso(manager.paused_since),
+            "until": _iso(manager.paused_until),
+        },
+        "holiday": {
+            "devices": len(manager.on_holiday),
+            "chosen": len(manager.holiday_devices) if manager.holiday_devices is not None else None,
+        },
+        "unloaded": [
+            {
+                "entry_id": alias.id(entry_id),
+                "domain": target.domain if (target := hass.config_entries.async_get_entry(entry_id)) else None,
+                "state": target.state.value if target else None,
+                "since": _iso(about.get("since")),
+                "setup_at": _iso(about.get("setup_at")),
+            }
+            for entry_id, about in unloaded_entries(hass).items()
+        ],
+        "causes": [
+            {
+                "kind": _plain(group.cause.kind),
+                "devices": len(group.members),
+                "behind": group.behind,
+                "notified_at": _iso(group.notified_at),
+                "over_at": _iso(group.over_at),
+            }
+            for group in manager.causes.values()
+        ],
+        "suggestions": {
+            "on": scanner.enabled,
+            "at": _iso(scanner.at),
+            "took": scanner.took,
+            "found": _by(scanner.items, lambda item: item.get("kind") if isinstance(item, dict) else None),
+            "ignored": len(scanner.ignored),
+            "failing_integrations": len(manager.failing.periods),
+        },
+        "summary": {"on": manager.summary.enabled, "next": _iso(manager.summary.due_at)},
+        "timers": {
+            "wait": _timers(manager._wait_timers, alias),  # noqa: SLF001
+            "wake": _timers(manager._wake_timers, alias),  # noqa: SLF001
+            "try": _timers(manager._try_timers, alias),  # noqa: SLF001
+            "pause": _timers(manager._pause_timers, alias),  # noqa: SLF001
+            "maintenance": _timers(manager._maintenance_timers, alias),  # noqa: SLF001
+        },
+        # The entities the rules read that say nothing, or are gone, and since when. See rule_health.py.
+        "unseen_since": {alias.entity(entity): _iso(at) for entity, at in list(manager.unseen_since.items())[:50]},
+        "gone_since": {alias.entity(entity): _iso(at) for entity, at in list(manager.gone_since.items())[:50]},
+        "guide_seen": manager.guide_seen,
+        "log_lines": len(manager.log),
+        "log_size": LOG_SIZE,
+        "log": _log(manager, alias),
+    }
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: OffDutyConfigEntry) -> dict[str, Any]:
-    manager = entry.runtime_data
-    return {
-        "options": dict(entry.options),
-        "devices": {
-            device_id: {
-                **manager.attributes(state),
-                "name": state.name,
-                "off_duty": state.off_duty,
-                "missing": state.missing,
-                "entry_id": state.entry_id,
-            }
-            for device_id, state in manager.devices.items()
-        },
-        "overrides": manager.overrides,
-        "unloaded": {
-            k: {"setup_at": v["setup_at"].isoformat() if v.get("setup_at") else None}
-            for k, v in unloaded_entries(hass).items()
-        },
-        "log": manager.log[-50:],
+    alias = Aliases(hass)
+    options = dict(entry.options)
+    rules = options.get(CONF_DEVICES)
+    groups = options.get(CONF_GROUPS)
+    data: dict[str, Any] = {
+        "versions": _versions(hass, entry),
+        "state": entry.state.value,
+        "settings": _settings(options, alias),
+        # The rules as they are saved. A device that is watched has the same rule again under "devices",
+        # with what Off Duty knows about it.
+        "rules": len(rules) if isinstance(rules, dict) else 0,
+        "group_rules": [redacted_rule(group, alias) for group in groups] if isinstance(groups, list) else [],
     }
+    manager = getattr(entry, "runtime_data", None)
+    if entry.state is ConfigEntryState.LOADED and manager is not None:
+        data.update(_running(manager, alias))
+    elif isinstance(rules, dict):
+        # Off Duty is not running: only the rules, as they are saved.
+        data["saved_rules"] = [{"id": alias.id(key), "rule": redacted_rule(rule, alias)} for key, rule in rules.items()]
+    # How many different entities, hosts and so on were replaced by a number.
+    data["replaced"] = alias.counts()
+    return data

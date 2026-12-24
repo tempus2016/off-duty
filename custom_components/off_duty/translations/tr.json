@@ -658,5 +658,16 @@
     "asked_working": "Off Duty’de Bitti’ye basana kadar uyarı yok ve açma yok.",
     "asked_handled_title": "{name}: zaten halledildi",
     "asked_handled": "Bu düğme zaten kullanıldı ya da uyarı sona erdi. Hiçbir şey yapılmadı."
+  },
+  "system_health": {
+    "info": {
+      "watched": "İzlenen cihazlar",
+      "off_duty": "Şu anda dinlenmede",
+      "must_stay_on": "Açık kalmalı",
+      "last_scan": "Son öneri araması",
+      "last_error": "Son hata",
+      "turned_on": "Bu hafta yeniden açılanlar",
+      "status": "Durum"
+    }
   }
 }

@@ -658,5 +658,16 @@
     "asked_working": "Keine Alarme und kein Einschalten, bis du in Off Duty auf Fertig drückst.",
     "asked_handled_title": "{name}: schon erledigt",
     "asked_handled": "Dieser Knopf wurde schon benutzt, oder der Alarm ist vorbei. Es wurde nichts getan."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Beobachtete Geräte",
+      "off_duty": "Jetzt außer Dienst",
+      "must_stay_on": "Muss anbleiben",
+      "last_scan": "Letzte Suche nach Vorschlägen",
+      "last_error": "Letzter Fehler",
+      "turned_on": "Diese Woche wieder eingeschaltet",
+      "status": "Status"
+    }
   }
 }

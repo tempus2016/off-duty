@@ -658,5 +658,16 @@
     "asked_working": "Sem alertas e sem ligar até você tocar em Pronto no Off Duty.",
     "asked_handled_title": "{name}: já resolvido",
     "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Dispositivos observados",
+      "off_duty": "Em repouso agora",
+      "must_stay_on": "Deve ficar ligado",
+      "last_scan": "Última busca por sugestões",
+      "last_error": "Último erro",
+      "turned_on": "Ligados de novo nesta semana",
+      "status": "Estado"
+    }
   }
 }

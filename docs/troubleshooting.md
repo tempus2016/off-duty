@@ -107,6 +107,59 @@ An older Off Duty cannot always read what a newer one wrote. When it cannot, it 
 
 The copies are in the `.storage` folder of Home Assistant's configuration, and their names start with `off_duty.backup_`. They are removed when you remove Off Duty.
 
+## A quick look: system information
+
+**Settings → System → Repairs → ⋮ → System information** has a block **Off Duty** with a few figures:
+
+| Line | What it says |
+|---|---|
+| Devices watched | How many devices have a rule, their own or the one of a label or a room. |
+| Off duty now | How many are off duty, and for how many of them the integration is unloaded. |
+| Must stay on | How many, and whether any of them needs attention: missing, switched off, a low battery or quiet. |
+| Last look for suggestions | When Off Duty last went through the history, how long that took and how many suggestions it found. |
+| Last error | When something last went wrong, and what kind of thing: an integration that did not start or could not be unloaded, a device that did not come back or went missing, a switch that could not be turned on, a notification that could not be sent. It is the last such line of the [log](the-panel.md). *None* when the log has no such line. |
+| Turned on again this week | How often Off Duty turned the switch of a must-stay-on device on again in the last 7 days. |
+
+**Manage** opens the panel. When Off Duty is not running, the block has one line, *Status*, that says so.
+
+The block names no device: the page has a **Copy** button, and what it copies often ends up in an issue report. The texts behind the labels are in English for the same reason.
+
+## What to send with an issue report
+
+Two things help most:
+
+1. **The diagnostics.** **Settings → Devices & services → Off Duty → ⋮ → Download diagnostics** saves a file. Attach it to the issue.
+2. **What you saw**, and when: the device, what it did, what you expected. The time matters, because the file has the log with times.
+
+The file is made to be posted in public. It has:
+
+- the version of Off Duty, and the versions its rules and its stored data are kept under;
+- the settings: boot delay, the minutes before a device counts as missing or not back, whether suggestions, the weekly summary and the reason in the name are on, and how many places alerts go to;
+- the counts of the system information block, and the last error;
+- every watched device: the shape of its rule (which kinds of conditions, joined how, with their numbers, times and dates), whether it is off duty and since when, what each condition last said, waits, tries, wakes, trials, by hand or holiday, and for a must-stay-on device its switch, battery and maintenance;
+- of the integration of each device: which integration it is and whether it is loaded;
+- what is wrong with a rule, as Off Duty sees it;
+- the last look for suggestions: when, how long, how many of each kind;
+- the timers that are running, the pause and holiday mode;
+- the last 100 lines of the log: the time, the device and the kind of line.
+
+It leaves out, or replaces:
+
+| What | What the file has instead |
+|---|---|
+| Names of devices, rooms, labels and integrations | Nothing. A device is its id, a random text Home Assistant made. |
+| Entity ids: plugs, sensors, people, calendars, automations | A number, the same one everywhere in the file: `switch.entity_3`. So it still shows that two rules read the same plug. |
+| The address or name of a *no answer* rule | `host_1`, and whether it is an address or a name. |
+| The text of a template | How long it is, and a mark that only shows whether two templates are the same. |
+| The word of a calendar rule | How long it is. |
+| A state an entity rule waits for | Kept for plain ones such as `on`, `off` and `home`. Any other is `state_1`. |
+| Where alerts go to | How many places, and how many are phones. |
+| The reasons and names in the log | Nothing: only the kind of each line. |
+
+Anything the file's maker does not know, such as a key somebody wrote into a rule by hand, is left out with only its name listed.
+
+Home Assistant adds a few things of its own to every diagnostics file: its version and kind of installation, the list of your custom integrations with their versions, and the **Repairs issues of Off Duty that are open**. Those issues carry the name of the device they are about. Off Duty cannot change that part. So read the file before you post it, and take a name out of `issues` if you want to.
+
 ## Still stuck
 
-[Open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) and add the diagnostics: **Settings → Devices & services → Off Duty → ⋮ → Download diagnostics**. The file has your rules, the names of the watched devices and the last 50 log lines. Read it before you post it.
+[Open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) and add the diagnostics, as described in [What to send with an issue report](#what-to-send-with-an-issue-report).
