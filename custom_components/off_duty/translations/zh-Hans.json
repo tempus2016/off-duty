@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "所有设备同时丢失",
       "description": "所有必须保持开启的设备同时丢失（{watched}）：{names}。请检查网络或电源。这一条警报代表所有这些设备。其中一个恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
+    },
+    "rule_entity_gone": {
+      "title": "{name} 的规则无法生效",
+      "description": "Off Duty 中 {name} 的规则使用了 {entity}，但该实体已不存在，因此规则的这一部分永远无法生效。请打开 Off Duty，点击“修复规则”并选择其他实体。规则恢复正常后，此问题会自动消失。"
+    },
+    "rule_entity_disabled": {
+      "title": "{name} 的规则无法生效",
+      "description": "Off Duty 中 {name} 的规则使用了 {entity}，但该实体已在 Home Assistant 中禁用，因此规则的这一部分永远无法生效。请启用该实体，或打开 Off Duty，点击“修复规则”并选择其他实体。规则恢复正常后，此问题会自动消失。"
+    },
+    "rule_entity_unavailable": {
+      "title": "{name} 的规则可能无法生效",
+      "description": "Off Duty 中 {name} 的规则使用了 {entity}，该实体自 {since} 起一直不可用。在它再次上报之前，规则保留上一次的结果。请检查该实体，或打开 Off Duty，点击“修复规则”并选择其他实体。实体再次上报后，此问题会自动消失。"
+    },
+    "rule_broken": {
+      "title": "{name} 的规则无法生效",
+      "description": "Off Duty 中 {name} 的规则目前无法生效。请打开 Off Duty：“需要注意”中会说明原因，“修复规则”可打开该规则。规则恢复正常后，此问题会自动消失。"
     }
   },
   "exceptions": {

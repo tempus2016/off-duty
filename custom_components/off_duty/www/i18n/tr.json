@@ -876,5 +876,13 @@
     "other": "Kural artık gerekmiyorsa cihazı izlemeyi bırak. Tutarsan Off Duty, kullanılmadan geçen {n} gün sonra yeniden sorar."
   },
   "Keep it": "Tut",
-  "Kept. Settings can suggest it again.": "Tutuldu. Ayarlar bölümünden yeniden önerilebilir."
+  "Kept. Settings can suggest it again.": "Tutuldu. Ayarlar bölümünden yeniden önerilebilir.",
+  "Rule updated": "Kural güncellendi",
+  "{old} is now {new}": "{old} artık {new}",
+  "Its rule uses {entity}, which does not exist any more": "Kuralı artık var olmayan {entity} varlığını kullanıyor",
+  "Its rule uses {entity}, which is disabled in Home Assistant": "Kuralı Home Assistant'ta devre dışı olan {entity} varlığını kullanıyor",
+  "Its rule uses {entity}, unavailable for {time}": "Kuralı {entity} varlığını kullanıyor, {time} süredir kullanım dışı",
+  "The rule keeps its last answer": "Kural son yanıtını koruyor",
+  "Fix rule": "Kuralı düzelt",
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Aşağıda kuralı değiştirip kaydedin. Kural yeniden çalıştığında bu uyarı kalkar."
 }

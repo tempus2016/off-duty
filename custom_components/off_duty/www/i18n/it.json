@@ -905,5 +905,13 @@
     "other": "Se la regola non serve più, smetti di sorvegliare il dispositivo. Se la tieni, Off Duty lo chiede di nuovo dopo altri {n} giorni senza uso."
   },
   "Keep it": "Tienila",
-  "Kept. Settings can suggest it again.": "Tenuta. Nelle Impostazioni puoi farlo suggerire di nuovo."
+  "Kept. Settings can suggest it again.": "Tenuta. Nelle Impostazioni puoi farlo suggerire di nuovo.",
+  "Rule updated": "Regola aggiornata",
+  "{old} is now {new}": "{old} ora è {new}",
+  "Its rule uses {entity}, which does not exist any more": "La sua regola usa {entity}, che non esiste più",
+  "Its rule uses {entity}, which is disabled in Home Assistant": "La sua regola usa {entity}, che è disabilitata in Home Assistant",
+  "Its rule uses {entity}, unavailable for {time}": "La sua regola usa {entity}, non disponibile da {time}",
+  "The rule keeps its last answer": "La regola mantiene l'ultima risposta",
+  "Fix rule": "Correggi regola",
+  "Change the rule below and save it. This warning goes away when the rule works again.": "Modifica la regola qui sotto e salvala. L'avviso scompare quando la regola funziona di nuovo."
 }

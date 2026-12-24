@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Alles is tegelijk verdwenen",
       "description": "Alle apparaten die aan moeten blijven, zijn tegelijk verdwenen ({watched}): {names}. Controleer het netwerk of de stroom. Deze ene melding staat voor allemaal. Ze verdwijnt vanzelf wanneer er één terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
+    },
+    "rule_entity_gone": {
+      "title": "De regel van {name} kan niet werken",
+      "description": "De regel van {name} in Off Duty gebruikt {entity}, die niet meer bestaat. Dat deel van de regel kan dus nooit werken. Open Off Duty, druk op 'Regel herstellen' en kies een andere entiteit. Deze melding verdwijnt vanzelf als de regel weer werkt."
+    },
+    "rule_entity_disabled": {
+      "title": "De regel van {name} kan niet werken",
+      "description": "De regel van {name} in Off Duty gebruikt {entity}, die in Home Assistant is uitgeschakeld. Dat deel van de regel kan dus nooit werken. Schakel de entiteit in, of open Off Duty, druk op 'Regel herstellen' en kies een andere. Deze melding verdwijnt vanzelf als de regel weer werkt."
+    },
+    "rule_entity_unavailable": {
+      "title": "De regel van {name} werkt misschien niet",
+      "description": "De regel van {name} in Off Duty gebruikt {entity}, die sinds {since} niet beschikbaar is. Tot die weer iets meldt, houdt de regel het laatste antwoord aan. Controleer de entiteit, of open Off Duty, druk op 'Regel herstellen' en kies een andere. Deze melding verdwijnt vanzelf als de entiteit weer iets meldt."
+    },
+    "rule_broken": {
+      "title": "De regel van {name} kan niet werken",
+      "description": "De regel van {name} in Off Duty kan zo niet werken. Open Off Duty: onder 'Vraagt aandacht' staat waarom, en 'Regel herstellen' opent de regel. Deze melding verdwijnt vanzelf als de regel weer werkt."
     }
   },
   "exceptions": {

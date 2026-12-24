@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Everything went missing at once",
       "description": "Every device that must stay on went missing at the same time ({watched}): {names}. Check the network or the power. This one alert stands for all of them. It clears itself when one of them is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
+    },
+    "rule_entity_gone": {
+      "title": "The rule of {name} cannot work",
+      "description": "The rule of {name} in Off Duty uses {entity}, which does not exist any more, so that part of the rule can never work. Open Off Duty, press Fix rule and choose another entity. This clears itself when the rule works again."
+    },
+    "rule_entity_disabled": {
+      "title": "The rule of {name} cannot work",
+      "description": "The rule of {name} in Off Duty uses {entity}, which is disabled in Home Assistant, so that part of the rule can never work. Enable the entity, or open Off Duty, press Fix rule and choose another one. This clears itself when the rule works again."
+    },
+    "rule_entity_unavailable": {
+      "title": "The rule of {name} may not work",
+      "description": "The rule of {name} in Off Duty uses {entity}, which has been unavailable since {since}. Until it reports again, the rule keeps its last answer. Check the entity, or open Off Duty, press Fix rule and choose another one. This clears itself when the entity reports again."
+    },
+    "rule_broken": {
+      "title": "The rule of {name} cannot work",
+      "description": "The rule of {name} in Off Duty cannot work as it is. Open Off Duty: it says why under Needs attention, and Fix rule opens the rule. This clears itself when the rule works again."
     }
   },
   "exceptions": {

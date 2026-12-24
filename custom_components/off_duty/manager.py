@@ -141,6 +141,15 @@ from .health import battery, battery_low, last_heard, quiet_problem
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
+from .rule_health import (
+    NEVER_AGAIN,
+    NO_CONDITION,
+    Problem,
+    entity_problem,
+    inputs,
+    note_unseen,
+    renamed,
+)
 from .rules import (
     UNSEEN,
     PowerTrack,
@@ -206,6 +215,9 @@ class DeviceState:
     note: str = ""
     # Why its rule cannot work, as a key (FOLLOW_GONE, ...), or empty. Worked out on every pass, never stored.
     problem: str = ""
+    # Everything that is wrong with its rule or with what the rule reads. See rule_health.py. Worked out on
+    # every pass once Home Assistant has started, never stored.
+    health: list[Problem] = field(default_factory=list)
     # The label or the room its rule is from, or None for a rule of its own. Worked out at every start.
     source: Source | None = None
     switch_on: bool = False
@@ -601,6 +613,8 @@ class OffDutyManager:
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         # The integrations that cannot connect right now, for devices without a rule. See failing.py.
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
+        # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
+        self.unseen_since: dict[str, datetime] = {}
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
         )
@@ -674,6 +688,13 @@ class OffDutyManager:
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
         self.automations.restore(stored.get("automations"))
+        # A store from before the rules were checked has no such key.
+        seen = stored.get("inputs")
+        self.unseen_since = {
+            str(entity_id): at
+            for entity_id, text in (seen if isinstance(seen, dict) else {}).items()
+            if isinstance(text, str) and (at := _parse(text))
+        }
         # A store from before alerts could be shared has no such key. With sharing turned off, each device
         # of an open one gets its own alert on the first pass.
         found = stored.get("causes") if self.group_alerts else None
@@ -745,6 +766,7 @@ class OffDutyManager:
         self._unsubs.append(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stop_cb))
         if self.groups:
             self._unsubs.append(self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._registry_changed))
+        self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._entity_changed))
         self.failing.async_start()
 
     async def async_stop(self, restore: bool) -> None:
@@ -780,6 +802,7 @@ class OffDutyManager:
                         self.alerts.delete_issue(device_id, kind)
                 for key in self.causes:
                     self.alerts.delete_issue(key, "cause")
+                self.alerts.rule_issues({})
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
 
@@ -866,6 +889,57 @@ class OffDutyManager:
         self._rejoining = True
         self.hass.async_create_task(self._async_rejoin(), "off_duty label or room changed")
 
+    @callback
+    def _entity_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """An entity was removed, disabled or enabled, or got another id.
+
+        Another id: the rules that use the old one are rewritten to the new one, as Home Assistant does for
+        its own helpers. That is the change somebody would make by hand anyway, and without it the rule
+        would read an entity that does not exist.
+        """
+        old = event.data.get("old_entity_id")
+        if event.data["action"] == "update" and old and old != event.data["entity_id"]:
+            self._follow_rename(old, event.data["entity_id"])
+        elif event.data["entity_id"] in self._read_entities():
+            # A rule reads it: look now, not on the next tick.
+            self._debouncer.async_schedule_call()
+
+    def _follow_rename(self, old: str, new: str) -> None:
+        """Rewrite every rule that keeps the entity id `old` to `new`, in one change of the options.
+
+        Rewritten: `entity` and `person` of each condition of each rule (of a device, a label or a room, and
+        the switch of a must-stay-on device), and the list `automations`. Not the text of a template. What
+        Off Duty remembers about the entity (since when it is unavailable, an automation it switched off)
+        moves with it. The options change, so Off Duty starts again; the rules in memory are rewritten as
+        well, so that the waits and answers that are saved on the way carry on.
+        """
+        if old in self.unseen_since:
+            self.unseen_since[new] = self.unseen_since.pop(old)
+            self._save()
+        if self.automations.rename(old, new):
+            self._save()
+        watched = {device_id: renamed(rule, old, new) for device_id, rule in self.watched.items()}
+        groups = [renamed(group, old, new) for group in self.groups]
+        if watched == self.watched and groups == self.groups:
+            return
+        reason = f"{old} is now {new}"
+        for device_id, rule in watched.items():
+            if rule != self.watched[device_id]:
+                state = self.devices.get(device_id)
+                self._log_raw(device_id, state.name if state else device_id, "rule_updated", reason)
+        for before, group in zip(self.groups, groups, strict=True):
+            if group != before:
+                kind, group_id = target(group)
+                self._log_raw(None, name_of(self.hass, kind, group_id) or group_id, "rule_updated", reason)
+        _LOGGER.info("Rule updated: %s is now %s", old, new)
+        for device_id, state in self.devices.items():
+            state.rule = renamed(state.rule, old, new)
+            self._rules[device_id] = state.rule
+        options = {**self.entry.options, CONF_DEVICES: watched}
+        if groups:
+            options[CONF_GROUPS] = groups
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+
     def _sources(self, found: dict[str, tuple[dict, Source]] | None = None) -> dict[str, Source]:
         """Which label or room each device has its rule from: as this manager started with, or as found now."""
         if found is None:
@@ -941,10 +1015,14 @@ class OffDutyManager:
             self._plan(self._pause_timers, "pause", self.paused_until if self.paused else None, now)
             self.calendars.refresh(self._word_calendars, now)
             self._found = None
+            if self._started:
+                # While Home Assistant starts every entity is still to come: what is kept from before stands.
+                changed |= note_unseen(self.hass, self._read_entities(), self.unseen_since, now)
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
             changed = self._evaluate_causes(now) or changed
             if self._started:
+                self._rule_issues()
                 changed |= await self._act(now)
                 if not self._stopping:
                     await self._show_reasons()
@@ -977,6 +1055,7 @@ class OffDutyManager:
                 changed = self._evaluate_missing(state, entity_states, now) or changed
                 changed = self._evaluate_battery(state, now) or changed
                 changed = self._evaluate_quiet(state, entity_states, now) or changed
+            state.health = self._switch_health(state, now)
             return self._note_uptime(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
@@ -1096,7 +1175,60 @@ class OffDutyManager:
             state.reason = reason
             changed = True
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
+        if state.health and state.off_duty and not by_hand:
+            # Off duty by a condition that cannot be worked out now: it is held there by an old answer.
+            held = holding(state.rule, [check.off for check in state.checks])
+            found = conditions(state.rule)
+            state.health = [
+                Problem(p.key, p.index, p.entity, p.since, p.index != NO_CONDITION and found[p.index] in held)
+                for p in state.health
+            ]
         return self._evaluate_return(state, entity_states, now) or changed
+
+    def _read_entities(self) -> set[str]:
+        """Every entity a rule reads: by its id, or in a template."""
+        found = {entity for rule in self._rules.values() for _, entity in inputs(rule)}
+        for device_id, rule in self._rules.items():
+            for index, condition in enumerate(conditions(rule)):
+                if condition.get(CONF_RULE) == RULE_TEMPLATE and (said := self.templates.answer(device_id, index)):
+                    found |= said.listens.entities
+        return found
+
+    def _switch_health(self, state: DeviceState, now: datetime) -> list[Problem]:
+        """What is wrong with the rule of a must-stay-on device: its switch, or its Last seen sensor."""
+        found: list[Problem] = []
+        if not self._started:
+            return found
+        for index, entity in inputs(state.rule):
+            if wrong := entity_problem(self.hass, entity, self.unseen_since, now):
+                found.append(Problem(wrong[0], index, entity, wrong[1]))
+        if state.problem:
+            found.append(Problem(state.problem))
+        return found
+
+    def group_health(self, key: str) -> list[Problem]:
+        """What is wrong with what the rule of a label or a room reads. The same for each of its devices."""
+        for state in self.devices.values():
+            if state.source and state.source.key == key:
+                if found := [problem for problem in state.health if problem.shared]:
+                    return found
+        return []
+
+    def _rule_issues(self) -> None:
+        """One Repairs issue for each device whose rule cannot work, and one for the rule of a label or a room.
+
+        Nobody opens the panel to look for this. A warning, without a notification: nothing is on fire, and
+        the device is left on duty or as it was. It clears itself when the rule works again.
+        """
+        wanted: dict[str, tuple[str, Problem]] = {}
+        for state in self.devices.values():
+            for problem in state.health:
+                if state.source and problem.shared:
+                    name = name_of(self.hass, state.source.kind, state.source.id) or state.source.name
+                    wanted.setdefault(f"rule_{state.source.kind}_{state.source.id}", (name, problem))
+                else:
+                    wanted.setdefault(f"rule_{state.device_id}", (state.name, problem))
+        self.alerts.rule_issues(wanted)
 
     def _note_use(self, state: DeviceState, by_rule: bool, rule_off: bool, now: datetime) -> bool:
         """Keep when the rule of a device last had it off duty. Returns True when that was written.
@@ -1154,8 +1286,14 @@ class OffDutyManager:
         device on duty: unloaded, that integration could never make it false again.
         """
         state.problem = ""
-        if state.source and (problem := self._member_problem(state)):
-            state.problem = problem
+        state.health = []
+
+        def broken(key: str, index: int, entity: str = "", since: datetime | None = None) -> None:
+            state.health.append(Problem(key, index, entity, since))
+
+        if state.source and (found := self._member_problem(state)):
+            state.problem = found[0]
+            broken(*found)
             for check in state.checks:
                 check.off, check.reason, check.track.below_since = False, "", None
             return False, ""
@@ -1166,6 +1304,7 @@ class OffDutyManager:
                 target = condition.get(CONF_FOLLOWED, "")
                 if problem := refused_follow(self.hass, self._rules, state.device_id, target):
                     state.problem = state.problem or problem
+                    broken(problem, index)
                 else:
                     # During a pause: what the other device would be, so that this rule holds on as well.
                     other = self.devices[target]
@@ -1175,6 +1314,7 @@ class OffDutyManager:
                 if problem := refused_away(self.hass, state.device_id, condition):
                     if self._started:
                         state.problem = state.problem or problem
+                        broken(problem, index, condition.get(CONF_PERSON, ""))
                         check.off, check.reason, check.track.below_since = False, "", None
                     continue
                 people = away_people(self.hass, condition)
@@ -1182,14 +1322,38 @@ class OffDutyManager:
                 # While Home Assistant starts, its integration may not have made it yet.
                 if self._started:
                     state.problem = state.problem or CALENDAR_GONE
+                    broken(CALENDAR_GONE, index, entity or "")
                     check.off, check.reason = False, ""
                 continue
+            # The entity this condition reads, when it reads one. While Home Assistant starts nothing is
+            # judged: an entity may not have been made yet.
+            reads = {
+                RULE_PLUG_OFF: entity,
+                RULE_PLUG_POWER: entity,
+                RULE_ENTITY: entity,
+                RULE_CALENDAR: entity,
+                RULE_AWAY: condition.get(CONF_PERSON),
+                RULE_SUN_DOWN: SUN_ENTITY,
+            }.get(kind)
+            wrong = entity_problem(self.hass, reads, self.unseen_since, now) if reads and self._started else None
+            if wrong:
+                broken(wrong[0], index, reads, wrong[1])
+                if wrong[0] in NEVER_AGAIN:
+                    # It was deleted or disabled, so it will never say anything again. The last answer must
+                    # not stand for ever: a device whose plug was thrown away would stay unloaded for good.
+                    # The condition counts as not true, as for a calendar that is gone.
+                    state.problem = state.problem or wrong[0]
+                    check.off, check.reason, check.track.below_since = False, "", None
+                    continue
             answers: bool | None = None
             if kind == RULE_NO_ANSWER:
                 if (answer := self.pings.answer(condition.get(CONF_HOST, ""))) is None:
                     continue
                 if answer.answers is None:
                     state.problem = state.problem or answer.problem
+                    # Not one that passes by itself: Home Assistant without a network for a moment.
+                    if answer.problem and answer.problem != PING_FAILED:
+                        broken(answer.problem, index)
                     # Home Assistant without a network, just after a start for example, says nothing: the
                     # stored answer stands. A name nobody has, or no permission, will not get better by itself.
                     if answer.problem != PING_FAILED:
@@ -1202,10 +1366,19 @@ class OffDutyManager:
                     continue
                 if refused := refused_listens(self.hass, state.device_id, said.listens):
                     state.problem = state.problem or refused[0]
+                    broken(refused[0], index, refused[1] if "." in refused[1] else "")
                     check.off, check.reason = False, ""
                     continue
+                if self._started:
+                    # What the template reads is not rewritten when an entity gets another id, and nothing
+                    # changes in what the template does. It is only said.
+                    for read in sorted(said.listens.entities):
+                        if found := entity_problem(self.hass, read, self.unseen_since, now):
+                            broken(found[0], index, read, found[1])
                 if said.true is None:
                     state.problem = state.problem or TEMPLATE_ERROR
+                    if not any(p.index == index for p in state.health):
+                        broken(TEMPLATE_ERROR, index)
                     continue
                 if said.unseen(self.hass):
                     continue
@@ -1309,18 +1482,18 @@ class OffDutyManager:
         """A rule has held long enough, the time of a wake is up, or the next try of an integration is due."""
         self._debouncer.async_schedule_call()
 
-    def _member_problem(self, state: DeviceState) -> str:
-        """Why the rule of a label or a room cannot work for this device, as a key, or nothing.
+    def _member_problem(self, state: DeviceState) -> tuple[str, int, str] | None:
+        """Why the rule of a label or a room cannot work for this device: a key, which condition and its entity.
 
         A rule of a device's own is checked when it is saved. This one was saved before the device got the
         label or moved to the room, so it may read an entity of the very integration Off Duty would unload
         for it. Such a device stays on duty: unloaded, that entity could never say "back on".
         """
-        for condition in conditions(state.rule):
+        for index, condition in enumerate(conditions(state.rule)):
             if entity := condition.get(CONF_ENTITY):
                 if refused := refused_entity(self.hass, state.device_id, entity):
-                    return refused
-        return ""
+                    return refused, index, entity
+        return None
 
     def _evaluate_missing(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         if not all_unavailable(entity_states):
@@ -2571,6 +2744,8 @@ class OffDutyManager:
             "id": group_id,
             "name": name_of(self.hass, kind, group_id),
             "rule": rule_of(group),
+            # What is wrong with what the rule reads. Shown here once, not on each of its devices.
+            "health": [problem.shown() for problem in self.group_health(key)],
             "devices": [s.device_id for s in self.devices.values() if s.source and s.source.key == key],
         }
 
@@ -2601,6 +2776,8 @@ class OffDutyManager:
             "try_at": _iso(state.try_at),
             "note": state.note,
             "problem": state.problem,
+            # Everything that is wrong with its rule: which condition, which entity, since when. See rule_health.py.
+            "health": [problem.shown() for problem in state.health],
             "from": self._from(state.source),
             "missing": state.missing,
             "unavailable_since": _iso(state.unavailable_since),
@@ -2651,6 +2828,9 @@ class OffDutyManager:
         if not self.scanner.enabled or state.source is not None or not unused.judged(state.rule):
             return None
         if state.off_duty or state.paused_off or state.held_since is not None or state.rule_since is None:
+            return None
+        if state.health:
+            # A rule that cannot work is not used, and is pointed out as broken: once is enough.
             return None
         need = timedelta(days=unused.days_needed(state.rule))
         start = state.used_at or state.rule_since
@@ -2879,6 +3059,7 @@ class OffDutyManager:
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),
+            "inputs": {entity_id: _iso(at) for entity_id, at in self.unseen_since.items()},
             "causes": {key: group.saved() for key, group in self.causes.items()},
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},

@@ -264,6 +264,22 @@
     "cause_everything": {
       "title": "Tout a disparu en même temps",
       "description": "Tous les appareils qui doivent rester allumés ont disparu en même temps ({watched}) : {names}. Vérifiez le réseau ou le courant. Cette seule alerte vaut pour tous. Elle disparaît d'elle-même quand l'un d'eux revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
+    },
+    "rule_entity_gone": {
+      "title": "La règle de {name} ne peut pas fonctionner",
+      "description": "La règle de {name} dans Off Duty utilise {entity}, qui n'existe plus : cette partie de la règle ne peut donc jamais fonctionner. Ouvrez Off Duty, appuyez sur « Corriger la règle » et choisissez une autre entité. Ce signalement disparaît de lui-même quand la règle fonctionne de nouveau."
+    },
+    "rule_entity_disabled": {
+      "title": "La règle de {name} ne peut pas fonctionner",
+      "description": "La règle de {name} dans Off Duty utilise {entity}, qui est désactivée dans Home Assistant : cette partie de la règle ne peut donc jamais fonctionner. Activez l'entité, ou ouvrez Off Duty, appuyez sur « Corriger la règle » et choisissez-en une autre. Ce signalement disparaît de lui-même quand la règle fonctionne de nouveau."
+    },
+    "rule_entity_unavailable": {
+      "title": "La règle de {name} ne fonctionne peut-être pas",
+      "description": "La règle de {name} dans Off Duty utilise {entity}, qui est indisponible depuis {since}. Tant qu'elle ne répond pas, la règle garde sa dernière réponse. Vérifiez l'entité, ou ouvrez Off Duty, appuyez sur « Corriger la règle » et choisissez-en une autre. Ce signalement disparaît de lui-même quand l'entité répond de nouveau."
+    },
+    "rule_broken": {
+      "title": "La règle de {name} ne peut pas fonctionner",
+      "description": "La règle de {name} dans Off Duty ne peut pas fonctionner telle quelle. Ouvrez Off Duty : « À vérifier » indique pourquoi, et « Corriger la règle » ouvre la règle. Ce signalement disparaît de lui-même quand la règle fonctionne de nouveau."
     }
   },
   "exceptions": {
