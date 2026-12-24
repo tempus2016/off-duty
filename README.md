@@ -247,6 +247,20 @@ Nothing changes until you save a rule. *Review* opens the editor with the rule f
 history (10 days unless you changed it), and nothing leaves Home Assistant. You can turn suggestions
 off in the panel's settings.
 
+## Rules that stop working
+
+A rule reads a plug or an entity, and those get renamed, deleted or left unplugged. Off Duty checks every rule:
+
+- **Renamed.** When you give the entity another entity ID, the rule follows it at once, and the log says
+  *Rule updated · switch.office_plug is now switch.printer_plug*. Templates are the exception.
+- **Deleted or disabled.** That condition counts as not true, so the device goes back on duty instead of
+  staying unloaded for ever on an old answer.
+- **Unavailable for more than 24 hours.** The rule keeps its last answer, and Off Duty says for how long.
+
+The device is listed under *Needs attention* with the reason and a button, *Fix rule*: *Its rule uses Garden
+plug, unavailable for 9 days · the rule keeps its last answer*. There is a Repairs issue too, which clears
+itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/troubleshooting/#a-rule-that-cannot-work).
+
 ## The panel
 
 **Off Duty** in the sidebar, for administrators:

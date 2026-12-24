@@ -33,6 +33,8 @@ Tap a device to open its editor.
 
 A must-stay-on device with a [low battery, or one that has sent nothing for hours](must-stay-on.md#low-battery-and-gone-quiet), is listed under **Needs attention** in orange: it is still there. Red is for a device that is gone.
 
+A device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work) is listed there too, in orange, with the reason and the button **Fix rule**: *Office printer · Its rule uses switch.office_plug, which does not exist any more*, or *Garden fountain · Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer*. **Fix rule** opens the editor with the reason at the top. The row is red when the device is off duty by that very part of its rule, so on an answer that cannot change. The device also stays in its own list, where its buttons are. For the rule of a label or a room the reason is on the card **Rules for labels and rooms**, once, and not on each of its devices.
+
 A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the percentage of the last 30 days it was there, and a bar for each of those days. Red is a day with an outage.
 
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.

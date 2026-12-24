@@ -107,6 +107,8 @@ For a rule that was never used it says *Its rule has not been used in the 74 day
 
 Off Duty never removes a rule by itself. What counts and what does not:
 
+- A [rule that cannot work](troubleshooting.md#a-rule-that-cannot-work), because its plug was deleted for example, is pointed out as that, and not here as well.
+
 - Only the rule counts. Off duty because you set it by hand, or for a [holiday](holiday-mode.md), is not a use.
 - The time Off Duty was [paused](pause.md) does not count: the rule could not be used then.
 - A rule with [dates](rules.md#between-two-dates-every-year) in it is for a season, so it gets a full year instead of 60 days.

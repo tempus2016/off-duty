@@ -85,7 +85,9 @@ Zigbee2MQTT devices come in through `mqtt`, so they are marked only.
 
 ## When something is unavailable
 
-A plug that is `unavailable` says nothing about the device behind it. While the plug, the entity or the sun in a rule has no usable state, Off Duty keeps the last answer.
+A plug that is `unavailable` says nothing about the device behind it. While the plug, the entity or the sun in a rule has no usable state, Off Duty keeps the last answer. After 24 hours of that it warns you, see [A rule that cannot work](troubleshooting.md#a-rule-that-cannot-work).
+
+An entity that was **deleted or disabled** is different: it will never report again. Its condition counts as not true, so the device goes back on duty. Off Duty decides this only once Home Assistant has finished starting, because until then an entity may simply not have been made yet.
 
 ## Restarts
 

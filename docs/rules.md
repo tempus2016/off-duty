@@ -116,7 +116,7 @@ Add the other device to Off Duty first if it is not in the list.
 
 ### When the other device is gone
 
-If you stop watching the other device, remove it from Home Assistant or change it to *Must stay on*, the rule has nothing to follow. The device then goes **back on duty** and stays there, and its integration is set up again. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another device to follow, or another rule.
+If you stop watching the other device, remove it from Home Assistant or change it to *Must stay on*, the rule has nothing to follow. The device then goes **back on duty** and stays there, and its integration is set up again. The overview lists the device under **Needs attention** with *Its rule does not work* and the reason, and the log says *Its rule no longer works*. Open the device and choose another device to follow, or another rule.
 
 *Stop watching* warns you when other devices follow the one you are about to remove. With a second condition joined by **or**, that condition still works on its own.
 
@@ -141,7 +141,7 @@ A person needs a **device tracker**, such as the Home Assistant app on a phone. 
 
 ### When the person is gone
 
-If you delete the person, or remove their last device tracker, the rule cannot work. The device then goes **back on duty** and stays there. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another person, or another rule. With a second condition joined by **or**, that condition still works on its own.
+If you delete the person, or remove their last device tracker, the rule cannot work. The device then goes **back on duty** and stays there. The overview lists the device under **Needs attention** with *Its rule does not work* and the reason, and the log says *Its rule no longer works*. Open the device and choose another person, or another rule. With a second condition joined by **or**, that condition still works on its own.
 
 ## During events of a calendar
 
@@ -169,7 +169,7 @@ Some calendars fetch their events from the internet only now and then, Google Ca
 
 ### When the calendar is gone
 
-If you delete or disable the calendar, the rule cannot work. The device then goes **back on duty** and stays there. The overview shows *Its rule does not work* under the device, and the log says *Its rule no longer works*. Open the device and choose another calendar, or another rule. With a second condition joined by **or**, that condition still works on its own.
+If you delete or disable the calendar, the rule cannot work. The device then goes **back on duty** and stays there. The overview lists the device under **Needs attention** with *Its rule does not work* and the reason, and the log says *Its rule no longer works*. Open the device and choose another calendar, or another rule. With a second condition joined by **or**, that condition still works on its own.
 
 ## It does not answer on the network
 
@@ -525,6 +525,18 @@ With the last two, the device goes off duty again by itself, if its rule still s
 - Waking one device of an integration that several devices share sets up the integration for all of them. At the end it is unloaded again, if all its devices are off duty.
 
 *Until it is seen again* keeps the integration loaded, because that is how Off Duty sees the device return. It may therefore show as failed in the meantime.
+
+## When an entity of a rule is renamed, deleted or unavailable
+
+A rule remembers the plug, the entity, the person or the calendar it reads by its entity ID.
+
+**Renamed.** When you give such an entity another entity ID in Home Assistant, Off Duty changes the rule to the new ID at once, as Home Assistant does for its own helpers. Nothing happens to the device: its waits and its state carry on. The log gets a line *Rule updated · switch.office_plug is now switch.printer_plug*. This covers every place a rule keeps an entity ID: the plug or entity of each condition, the person of *While somebody is away*, the calendar, the switch of a device that must stay on, the rules of labels and rooms, and the list of [automations to switch off](#switch-automations-off-too). The text of a [template](#while-a-template-is-true) is not changed: correct that yourself. A rename while Off Duty is not running (disabled, or Home Assistant is restarting) is not seen, and the old ID then counts as deleted.
+
+**Deleted or disabled.** The entity will never report again. That condition then counts as **not true**, so the device goes back on duty instead of staying unloaded on an answer that can never change. In a rule with more conditions the others go on deciding: joined by **and** the rule no longer holds, joined by **or** the other conditions still work on their own.
+
+**Unavailable.** The last answer stands, as described under [How it works](how-it-works.md#when-something-is-unavailable). After **24 hours** without a break Off Duty points the rule out, because by then the last answer may be far from the truth.
+
+In all three cases the overview lists the device under **Needs attention**, and there is a Repairs issue. See [A rule that cannot work](troubleshooting.md#a-rule-that-cannot-work).
 
 ## Entities you cannot choose
 
