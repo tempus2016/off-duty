@@ -223,6 +223,10 @@
     "not_back": {
       "title": "{name} no ha vuelto",
       "description": "{name} está de nuevo en servicio, pero sigue sin estar disponible {minutes} minutos después de configurar su integración. Comprueba su alimentación y su conexión. Este aviso desaparece solo cuando vuelve."
+    },
+    "worked_on": {
+      "title": "{name} sigue marcado como en trabajos",
+      "description": "{name} debe seguir encendido, pero se marcó como en trabajos hace más de un día, sin final. En todo ese tiempo Off Duty no envía avisos sobre él ni lo enciende. Cuando el trabajo esté terminado, pulsa Hecho en el panel de Off Duty. Este aviso desaparece solo entonces."
     }
   },
   "exceptions": {
@@ -249,6 +253,9 @@
     },
     "stored_data_newer": {
       "message": "Los datos guardados de Off Duty son de una versión más nueva ({found}) de la que esta puede leer ({known}). No se ha cambiado nada. Actualiza Off Duty de nuevo o restaura la copia de seguridad anterior a la actualización."
+    },
+    "not_must_stay_on": {
+      "message": "Estos dispositivos no tienen la regla Debe seguir encendido: {devices}."
     }
   },
   "services": {
@@ -333,6 +340,34 @@
     "resume": {
       "name": "Reanudar",
       "description": "Termina una pausa. Las reglas, las vacaciones y lo que se puso a mano vuelven a decidir enseguida."
+    },
+    "start_maintenance": {
+      "name": "Empezar a trabajar en un dispositivo",
+      "description": "Indica a Off Duty que estás trabajando en dispositivos que deben seguir encendidos. Durante ese tiempo no hay avisos ni se vuelven a encender. Sin minutos ni hora, dura hasta que lo termines.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos que deben seguir encendidos y en los que trabajas."
+        },
+        "minutes": {
+          "name": "Minutos",
+          "description": "Sin vigilar durante estos minutos, de 1 a 1440. Después la vigilancia vuelve a empezar sola."
+        },
+        "until_time": {
+          "name": "Hasta una hora",
+          "description": "Sin vigilar hasta la próxima vez que el reloj marque esta hora. Después la vigilancia vuelve a empezar sola."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Trabajo terminado",
+      "description": "Termina el trabajo en dispositivos que deben seguir encendidos. Se vuelven a vigilar desde ahora.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos que deben seguir encendidos y ya están listos."
+        }
+      }
     }
   },
   "common": {
@@ -370,6 +405,8 @@
     "why_template": "su plantilla es verdadera",
     "why_by_hand": "puesto a mano",
     "why_holiday": "de vacaciones",
-    "why_more": "{reason} y {count} más"
+    "why_more": "{reason} y {count} más",
+    "worked_on_title": "{name} sigue marcado como en trabajos",
+    "worked_on": "Off Duty lleva {lasted} sin vigilarlo. Pulsa Hecho en Off Duty cuando el trabajo esté terminado."
   }
 }

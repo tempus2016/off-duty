@@ -823,5 +823,21 @@
   "Search automations…": "Поиск автоматизаций…",
   "Search automations": "Поиск автоматизаций",
   "Only the ones Off Duty switched off are switched on again.": "Снова включаются только те, что выключил Off Duty.",
-  "Choose {n} automations at most.": "Выберите не более {n} автоматизаций."
+  "Choose {n} automations at most.": "Выберите не более {n} автоматизаций.",
+  "Being worked on": "Идут работы",
+  "Watched again": "Снова под наблюдением",
+  "Still being worked on": "Работы всё ещё идут",
+  "Until you say it is done": "Пока вы не скажете, что готово",
+  "Still marked as being worked on": "Всё ещё отмечено, что идут работы",
+  "Working on it": "Я с ним работаю",
+  "watching starts again at {time}": "наблюдение начнётся снова в {time}",
+  "Being worked on since {when}": "Работы идут с {when}",
+  "not watched until you say it is done": "без наблюдения, пока вы не скажете, что готово",
+  "Work is done": "Работа закончена",
+  "Working on {name}?": "Работа с {name}?",
+  "No alerts and no turning on again while you work.": "Без оповещений и без повторного включения, пока вы работаете.",
+  "Not watched": "Без наблюдения",
+  "For 30 minutes": "На 30 минут",
+  "For 2 hours": "На 2 часа",
+  "Until I say it is done": "Пока я не скажу, что готово"
 }

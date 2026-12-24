@@ -823,5 +823,21 @@
   "Search automations…": "Szukaj automatyzacji…",
   "Search automations": "Szukaj automatyzacji",
   "Only the ones Off Duty switched off are switched on again.": "Tylko te, które wyłączył Off Duty, są włączane ponownie.",
-  "Choose {n} automations at most.": "Wybierz najwyżej {n} automatyzacji."
+  "Choose {n} automations at most.": "Wybierz najwyżej {n} automatyzacji.",
+  "Being worked on": "W trakcie prac",
+  "Watched again": "Znowu obserwowane",
+  "Still being worked on": "Nadal w trakcie prac",
+  "Until you say it is done": "Dopóki nie powiesz, że gotowe",
+  "Still marked as being worked on": "Nadal oznaczone jako w trakcie prac",
+  "Working on it": "Pracuję przy nim",
+  "watching starts again at {time}": "obserwacja zacznie się znowu o {time}",
+  "Being worked on since {when}": "W trakcie prac od {when}",
+  "not watched until you say it is done": "bez obserwacji, dopóki nie powiesz, że gotowe",
+  "Work is done": "Praca zakończona",
+  "Working on {name}?": "Pracujesz przy {name}?",
+  "No alerts and no turning on again while you work.": "Bez alertów i bez ponownego włączania, gdy pracujesz.",
+  "Not watched": "Bez obserwacji",
+  "For 30 minutes": "Na 30 minut",
+  "For 2 hours": "Na 2 godziny",
+  "Until I say it is done": "Dopóki nie powiem, że gotowe"
 }

@@ -223,6 +223,10 @@
     "not_back": {
       "title": "{name} n’est pas revenu",
       "description": "{name} est de nouveau en service, mais reste indisponible {minutes} minutes après la configuration de son intégration. Vérifiez son alimentation et sa connexion. Ce signalement disparaît de lui-même à son retour."
+    },
+    "worked_on": {
+      "title": "{name} est toujours marqué comme en travaux",
+      "description": "{name} doit rester allumé, mais il a été marqué comme en travaux il y a plus d’un jour, sans fin. Pendant tout ce temps, Off Duty n’envoie aucune alerte à son sujet et ne le rallume pas. Quand le travail est fini, appuyez sur Terminé dans le panneau Off Duty. Ce signalement disparaît alors de lui-même."
     }
   },
   "exceptions": {
@@ -249,6 +253,9 @@
     },
     "stored_data_newer": {
       "message": "Les données enregistrées d'Off Duty viennent d'une version plus récente ({found}) que celle que cette version peut lire ({known}). Rien n'a été modifié. Mettez de nouveau Off Duty à jour, ou restaurez la sauvegarde d'avant la mise à jour."
+    },
+    "not_must_stay_on": {
+      "message": "Ces appareils n’ont pas la règle Doit rester allumé : {devices}."
     }
   },
   "services": {
@@ -333,6 +340,34 @@
     "resume": {
       "name": "Reprendre",
       "description": "Met fin à une pause. Les règles, les vacances et ce qui a été réglé à la main décident à nouveau tout de suite."
+    },
+    "start_maintenance": {
+      "name": "Commencer à travailler sur un appareil",
+      "description": "Indique à Off Duty que vous travaillez sur des appareils qui doivent rester allumés. Pendant ce temps, aucune alerte et aucun rallumage. Sans minutes ni heure, cela dure jusqu’à ce que vous y mettiez fin.",
+      "fields": {
+        "device_id": {
+          "name": "Appareils",
+          "description": "Appareils qui doivent rester allumés et sur lesquels vous travaillez."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Non surveillé pendant ce nombre de minutes, de 1 à 1440. Ensuite la surveillance reprend toute seule."
+        },
+        "until_time": {
+          "name": "Jusqu’à une heure",
+          "description": "Non surveillé jusqu’à la prochaine fois que l’horloge affiche cette heure. Ensuite la surveillance reprend toute seule."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Travail terminé",
+      "description": "Met fin au travail sur des appareils qui doivent rester allumés. Ils sont de nouveau surveillés à partir de maintenant.",
+      "fields": {
+        "device_id": {
+          "name": "Appareils",
+          "description": "Appareils qui doivent rester allumés et qui sont terminés."
+        }
+      }
     }
   },
   "common": {
@@ -370,6 +405,8 @@
     "why_template": "son modèle est vrai",
     "why_by_hand": "réglé à la main",
     "why_holiday": "en vacances",
-    "why_more": "{reason} et {count} de plus"
+    "why_more": "{reason} et {count} de plus",
+    "worked_on_title": "{name} est toujours marqué comme en travaux",
+    "worked_on": "Off Duty ne le surveille pas depuis {lasted}. Appuyez sur Terminé dans Off Duty quand le travail est fini."
   }
 }

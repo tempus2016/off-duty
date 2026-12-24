@@ -394,6 +394,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_trial_end,
         ws_pause,
         ws_resume,
+        ws_maintenance_start,
+        ws_maintenance_end,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -674,6 +676,42 @@ async def ws_resume(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     """End a pause."""
     if manager := _require_manager(hass, connection, msg):
         await manager.async_resume()
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/maintenance/start",
+        vol.Required(ATTR_DEVICE_ID): str,
+        vol.Exclusive(ATTR_MINUTES, "end"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
+        vol.Exclusive(ATTR_UNTIL_TIME, "end"): cv.time,
+    }
+)
+@websocket_api.async_response
+async def ws_maintenance_start(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Somebody works on a must-stay-on device: no alerts and no turning on, for a while or until done."""
+    if manager := _require_manager(hass, connection, msg):
+        state = manager.devices.get(msg[ATTR_DEVICE_ID])
+        if state is None or not state.must_stay_on:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device is not one that must stay on")
+            return
+        until = wake_end(dt_util.utcnow(), msg.get(ATTR_MINUTES), msg.get(ATTR_UNTIL_TIME))
+        await manager.async_start_maintenance([state.device_id], until)
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/maintenance/end", vol.Required(ATTR_DEVICE_ID): str})
+@websocket_api.async_response
+async def ws_maintenance_end(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The work on a must-stay-on device is done: it is watched again from now."""
+    if manager := _require_manager(hass, connection, msg):
+        await manager.async_end_maintenance([msg[ATTR_DEVICE_ID]])
         connection.send_result(msg["id"])
 
 

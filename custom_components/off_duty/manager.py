@@ -39,7 +39,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from . import boot
-from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, Alerts, targets
+from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, WORKED_ON, Alerts, targets
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
@@ -77,6 +77,7 @@ from .const import (
     EVENT_NOT_BACK,
     EVENT_SWITCHED_OFF,
     LOG_SIZE,
+    MAINTENANCE_REMIND_HOURS,
     NEVER_UNLOAD,
     PING_FAILED,
     RULE_AWAY,
@@ -201,6 +202,11 @@ class DeviceState:
     switch_gone: bool = False  # it was unavailable when last looked at
     was_on: bool = False  # on when last seen, and nobody has switched it off since
     turn_ons: list[datetime] = field(default_factory=list)  # when Off Duty tried, in the last hour
+    # Somebody is working on a must-stay-on device: no alerts, and Off Duty does not turn it on. Since when,
+    # until when (None: until somebody says it is done), and when Off Duty last reminded of one without an end.
+    maintenance_since: datetime | None = None
+    maintenance_until: datetime | None = None
+    maintenance_reminded: datetime | None = None
     # How its last starts went, for the boot delay it seems to need. See boot.py.
     starts: list[dict[str, Any]] = field(default_factory=list)
     # The suggested boot delay somebody did not want to hear of again, or 0.
@@ -234,6 +240,18 @@ class DeviceState:
     def must_stay_on(self) -> bool:
         return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
 
+    @property
+    def maintenance(self) -> bool:
+        """Somebody is working on it: a must-stay-on device that is not watched for now."""
+        return self.maintenance_since is not None
+
+    @property
+    def maintenance_reason(self) -> str:
+        """What the log says about how long it is worked on."""
+        if self.maintenance_until is None:
+            return "Until you say it is done"
+        return f"Until {dt_util.as_local(self.maintenance_until).strftime('%H:%M')}"
+
     def end_timing(self) -> None:
         self.boot_from, self.boot_tried, self.boot_failed = None, None, False
 
@@ -262,6 +280,19 @@ class DeviceState:
         return {
             # Only for a rule on trial: a store without it is one from before, or of a rule that is real.
             **({"trial": self.trial.saved()} if self.on_trial else {}),
+            # Only while somebody works on a must-stay-on device: a store without it is one from before, or of
+            # a device that is watched.
+            **(
+                {
+                    "maintenance": {
+                        "since": _iso(self.maintenance_since),
+                        "until": _iso(self.maintenance_until),
+                        "reminded": _iso(self.maintenance_reminded),
+                    }
+                }
+                if self.maintenance
+                else {}
+            ),
             "rule": self.rule,
             "off_duty": self.off_duty,
             "reason": self.reason,
@@ -292,6 +323,12 @@ class DeviceState:
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
         """Carry on from what `saved` returned, so a reload is not logged as a change."""
         if self.must_stay_on:
+            # Somebody may still have their hands in it, whatever Off Duty or Home Assistant did meanwhile.
+            work = saved.get("maintenance")
+            if isinstance(work, dict) and (since := _parse(work.get("since"))):
+                self.maintenance_since = since
+                self.maintenance_until = _parse(work.get("until"))
+                self.maintenance_reminded = _parse(work.get("reminded"))
             self.missing = bool(saved.get("missing"))
             if saved.get("rule", {}).get(CONF_ENTITY) == self.rule.get(CONF_ENTITY):
                 self.switched_off = bool(saved.get("switched_off"))
@@ -386,6 +423,8 @@ class OffDutyManager:
         self._try_timers: dict[str, tuple[datetime, Any]] = {}
         # And for the end of a pause.
         self._pause_timers: dict[str, tuple[datetime, Any]] = {}
+        # And for each must-stay-on device somebody is working on for a while.
+        self._maintenance_timers: dict[str, tuple[datetime, Any]] = {}
         self.names = EntryNames(hass, self._save_now)
         self.automations = Automations(hass)
         self.alerts = Alerts(hass, self)
@@ -522,7 +561,13 @@ class OffDutyManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        for timers in (self._wait_timers, self._wake_timers, self._try_timers, self._pause_timers):
+        for timers in (
+            self._wait_timers,
+            self._wake_timers,
+            self._try_timers,
+            self._pause_timers,
+            self._maintenance_timers,
+        ):
             for _, cancel in timers.values():
                 cancel()
             timers.clear()
@@ -539,7 +584,7 @@ class OffDutyManager:
                 await self.automations.async_release_all()
                 self.names.restore_all()
                 for device_id in self.devices:
-                    for kind in KINDS:
+                    for kind in (*KINDS, WORKED_ON):
                         self.alerts.delete_issue(device_id, kind)
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
@@ -715,7 +760,14 @@ class OffDutyManager:
         entity_states = [_state(self.hass, e.entity_id) for e in entities]
 
         if state.must_stay_on:
-            changed = self._evaluate_switch(state, now)
+            if state.maintenance_until and now >= state.maintenance_until:
+                self._end_maintenance(state, "The time is up", now)
+                changed = True
+            self._plan(self._maintenance_timers, state.device_id, state.maintenance_until, now)
+            if state.maintenance:
+                # Somebody is working on it: Off Duty only looks, so the overview can say how the device is.
+                return self._watch_quietly(state, entity_states, now) or changed
+            changed |= self._evaluate_switch(state, now)
             return self._evaluate_missing(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
@@ -1061,6 +1113,51 @@ class OffDutyManager:
         self.alerts.start(state, MISSING, now)
         self.hass.bus.async_fire(EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": True})
         return True
+
+    def _watch_quietly(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        """Note how a device is that somebody is working on. No alert, no event, and nothing is turned on.
+
+        Only one thing is said: work without an end that goes on for a day, and again every day after it,
+        so that nobody forgets a freezer for ever.
+        """
+        before = state.saved()
+        entity = state.rule.get(CONF_ENTITY)
+        if entity and self._started:
+            value = _state(self.hass, entity)
+            if value == "on":
+                state.was_on, state.switch_gone, state.off_since = True, False, None
+            elif value == "off":
+                if state.off_since is None:
+                    state.off_since = now
+                    if not state.switch_gone:
+                        # It was there all the time, so somebody switched it off.
+                        state.was_on = False
+                state.switch_gone = False
+            else:
+                state.switch_gone = True
+                state.off_since = None
+        if not all_unavailable(entity_states):
+            state.unavailable_since = None
+        elif state.unavailable_since is None:
+            state.unavailable_since = now
+        if state.maintenance_until is None:
+            last = state.maintenance_reminded or state.maintenance_since
+            if last and now - last >= timedelta(hours=MAINTENANCE_REMIND_HOURS):
+                state.maintenance_reminded = now
+                self.log_action(state, "maintenance_reminder", "Still marked as being worked on")
+                self.alerts.still_worked_on(state, now)
+        return state.saved() != before
+
+    def _end_maintenance(self, state: DeviceState, reason: str, now: datetime) -> None:
+        """Watch the device again, from this moment: it gets the usual time before an alert."""
+        state.maintenance_since = state.maintenance_until = state.maintenance_reminded = None
+        self.alerts.delete_issue(state.device_id, WORKED_ON)
+        if state.off_since:
+            # Also for turning it on again: a usual try, after the usual wait.
+            state.off_since = now
+        if state.unavailable_since:
+            state.unavailable_since = now
+        self.log_action(state, "maintenance_ended", reason)
 
     def _evaluate_switch(self, state: DeviceState, now: datetime) -> bool:
         """Alert when the switch of a must-stay-on device is off, and turn it on when that was asked for."""
@@ -1690,6 +1787,44 @@ class OffDutyManager:
         """How many devices would be off duty now, were it not for the pause."""
         return sum(1 for s in self.devices.values() if s.paused_off)
 
+    async def async_start_maintenance(self, device_ids: list[str], until: datetime | None = None) -> None:
+        """Somebody works on these must-stay-on devices: no alerts and no turning on, until a moment or until done.
+
+        An alert that is open is ended, without the message that the device is back. Called again for a
+        device that is worked on already, it moves the end.
+        """
+        now = dt_util.utcnow()
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            if state is None or not state.must_stay_on:
+                continue
+            if state.missing:
+                state.missing = False
+                self.alerts.end(state, MISSING, back=False)
+                self.hass.bus.async_fire(
+                    EVENT_MISSING, {"device_id": state.device_id, "name": state.name, "missing": False}
+                )
+            if state.switched_off:
+                self._end_switched_off(state, back=False)
+            state.maintenance_since = state.maintenance_since or now
+            state.maintenance_until = until
+            state.maintenance_reminded = None
+            self.alerts.delete_issue(state.device_id, WORKED_ON)
+            self.log_action(state, "maintenance_started", state.maintenance_reason)
+        # Has to outlive a restart, also when nothing else changed.
+        self._save()
+        await self.async_evaluate()
+
+    async def async_end_maintenance(self, device_ids: list[str]) -> None:
+        """The work is done: these devices are watched again, from now."""
+        now = dt_util.utcnow()
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            if state is not None and state.maintenance:
+                self._end_maintenance(state, "By hand", now)
+        self._save()
+        await self.async_evaluate()
+
     async def async_skip_wait(self, device_ids: list[str]) -> None:
         """Off duty now, for devices whose rule holds but has not held long enough yet."""
         now = dt_util.utcnow()
@@ -1866,6 +2001,17 @@ class OffDutyManager:
             "off_since": _iso(state.off_since),
             "not_back": state.not_back,
             "expected_since": _iso(state.expected_since),
+            # Somebody is working on it: since when, until when (None: until done), and whether Off Duty has
+            # reminded of it. None for a device that is watched.
+            "maintenance": (
+                {
+                    "since": _iso(state.maintenance_since),
+                    "until": _iso(state.maintenance_until),
+                    "reminded": state.maintenance_reminded is not None,
+                }
+                if state.maintenance
+                else None
+            ),
             # How its last starts went, and the boot delay they ask for. None before the first one.
             "boot": self._boot(state),
             # Its rule is on trial: until when, and what it would have done so far. None for a rule that is real.

@@ -223,6 +223,10 @@
     "not_back": {
       "title": "{name} is niet teruggekomen",
       "description": "{name} is weer in dienst, maar {minutes} minuten na het instellen van de integratie nog niet beschikbaar. Controleer de voeding en de verbinding. Deze melding verdwijnt vanzelf als het apparaat terugkomt."
+    },
+    "worked_on": {
+      "title": "Aan {name} wordt volgens Off Duty nog steeds gewerkt",
+      "description": "{name} moet aan blijven, maar is meer dan een dag geleden zonder einde gemarkeerd als in bewerking. Al die tijd stuurt Off Duty er geen melding over en zet het niet aan. Druk in het Off Duty-paneel op Klaar als het werk af is. Deze melding verdwijnt dan vanzelf."
     }
   },
   "exceptions": {
@@ -249,6 +253,9 @@
     },
     "stored_data_newer": {
       "message": "De opgeslagen gegevens van Off Duty komen van een nieuwere versie ({found}) dan deze kan lezen ({known}). Er is niets gewijzigd. Werk Off Duty opnieuw bij of zet de back-up van vóór de update terug."
+    },
+    "not_must_stay_on": {
+      "message": "Deze apparaten hebben niet de regel Moet aan blijven: {devices}."
     }
   },
   "services": {
@@ -333,6 +340,34 @@
     "resume": {
       "name": "Hervatten",
       "description": "Beëindigt een pauze. De regels, een vakantie en wat handmatig is ingesteld beslissen meteen weer."
+    },
+    "start_maintenance": {
+      "name": "Beginnen met werken aan een apparaat",
+      "description": "Vertelt Off Duty dat je werkt aan apparaten die aan moeten blijven. In die tijd komen er geen meldingen en wordt er niets opnieuw aangezet. Zonder minuten of tijdstip duurt het tot je het beëindigt.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Apparaten die aan moeten blijven en waaraan je werkt."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Zoveel minuten niet bewaakt, 1 tot 1440. Daarna begint het bewaken vanzelf weer."
+        },
+        "until_time": {
+          "name": "Tot een tijdstip",
+          "description": "Niet bewaakt tot de klok de volgende keer deze tijd aanwijst. Daarna begint het bewaken vanzelf weer."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Werk is klaar",
+      "description": "Beëindigt het werk aan apparaten die aan moeten blijven. Ze worden vanaf nu weer bewaakt.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Apparaten die aan moeten blijven en klaar zijn."
+        }
+      }
     }
   },
   "common": {
@@ -370,6 +405,8 @@
     "why_template": "het sjabloon is waar",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie",
-    "why_more": "{reason} en nog {count}"
+    "why_more": "{reason} en nog {count}",
+    "worked_on_title": "Aan {name} wordt volgens Off Duty nog steeds gewerkt",
+    "worked_on": "Off Duty bewaakt het al {lasted} niet. Druk in Off Duty op Klaar als het werk af is."
   }
 }

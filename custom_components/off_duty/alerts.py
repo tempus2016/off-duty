@@ -28,6 +28,8 @@ MISSING = "missing"
 NOT_BACK = "not_back"
 SWITCHED_OFF = "switched_off"
 KINDS = (MISSING, NOT_BACK, SWITCHED_OFF)
+# Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
+WORKED_ON = "worked_on"
 
 
 def targets(hass: HomeAssistant) -> list[dict[str, str]]:
@@ -114,6 +116,10 @@ class Alerts:
         for (_, kind), state in current.items():
             self.create_issue(state, kind)
         ids = {f"{kind}_{device_id}" for device_id, kind in current}
+        for state in self.manager.devices.values():
+            if state.maintenance_reminded:
+                self._create_worked_on(state)
+                ids.add(f"{WORKED_ON}_{state.device_id}")
         for domain, issue_id in list(ir.async_get(self.hass).issues):
             if domain == DOMAIN and issue_id not in ids:
                 ir.async_delete_issue(self.hass, DOMAIN, issue_id)
@@ -140,6 +146,26 @@ class Alerts:
     def turned_on(self, state: DeviceState) -> None:
         """Tell that Off Duty switched the device on again."""
         self._send(state, "on_again_title", "turned_on_after_outage" if state.was_on else "turned_on")
+
+    @callback
+    def still_worked_on(self, state: DeviceState, now: datetime) -> None:
+        """Remind that nobody said the work on this device is done: it is not watched all that time."""
+        self._create_worked_on(state)
+        since = state.maintenance_since
+        self._send(state, "worked_on_title", "worked_on", round((now - since).total_seconds() / 60) if since else 0)
+
+    @callback
+    def _create_worked_on(self, state: DeviceState) -> None:
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"{WORKED_ON}_{state.device_id}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=WORKED_ON,
+            translation_placeholders={"name": state.name},
+        )
 
     @callback
     def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:

@@ -417,8 +417,12 @@ async def test_changing_the_rule_removes_the_old_entities(hass: HomeAssistant) -
     registry = er.async_get(hass)
     await _reload(hass, od, devices={dev: {"rule": "must_stay_on"}})
     ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, od.entry_id)}
-    assert f"{dev}_missing" in ids
-    assert f"{dev}_off_duty" not in ids
+    # Its off-duty sensor stays: for a must-stay-on device it says that somebody is working on it.
+    assert {f"{dev}_missing", f"{dev}_off_duty"} <= ids
+    assert hass.states.get("binary_sensor.off_duty_lounge_tv").attributes["rule"] == "maintenance"
+    await _reload(hass, od, devices={dev: {"rule": "manual"}})
+    ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, od.entry_id)}
+    assert f"{dev}_missing" not in ids and f"{dev}_off_duty" in ids
     await _reload(hass, od, devices={})
     left = er.async_entries_for_config_entry(registry, od.entry_id)
     # The two counts, and the switch that pauses Off Duty.

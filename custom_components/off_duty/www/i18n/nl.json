@@ -756,5 +756,21 @@
   "Search automations…": "Automatiseringen zoeken…",
   "Search automations": "Automatiseringen zoeken",
   "Only the ones Off Duty switched off are switched on again.": "Alleen wat Off Duty heeft uitgeschakeld, wordt weer ingeschakeld.",
-  "Choose {n} automations at most.": "Kies hooguit {n} automatiseringen."
+  "Choose {n} automations at most.": "Kies hooguit {n} automatiseringen.",
+  "Being worked on": "In bewerking",
+  "Watched again": "Weer bewaakt",
+  "Still being worked on": "Nog steeds in bewerking",
+  "Until you say it is done": "Tot je zegt dat het klaar is",
+  "Still marked as being worked on": "Nog steeds gemarkeerd als in bewerking",
+  "Working on it": "Ik werk eraan",
+  "watching starts again at {time}": "bewaken begint weer om {time}",
+  "Being worked on since {when}": "In bewerking sinds {when}",
+  "not watched until you say it is done": "niet bewaakt tot je zegt dat het klaar is",
+  "Work is done": "Werk is klaar",
+  "Working on {name}?": "Aan {name} werken?",
+  "No alerts and no turning on again while you work.": "Geen meldingen en niet opnieuw aanzetten terwijl je werkt.",
+  "Not watched": "Niet bewaakt",
+  "For 30 minutes": "30 minuten",
+  "For 2 hours": "2 uur",
+  "Until I say it is done": "Tot ik zeg dat het klaar is"
 }
