@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "Duraklatıldı"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Tatil modunu bitir",
       "description": "Tatil nedeniyle dinlenmede olan cihazlar için yeniden kuralların karar vermesini sağlar."
+    },
+    "pause": {
+      "name": "Duraklat",
+      "description": "Arıza ararken tüm kaldırmaları durdurur. Şu anda kaldırılmış olanlar hemen yeniden kurulur ve duraklatma bitene kadar hiçbir şey kaldırılmaz. Açık kalması gereken cihazlar izlenmeye devam eder. Dakika veya saat verilmezse siz sürdürene kadar geçerlidir.",
+      "fields": {
+        "minutes": {
+          "name": "Dakika",
+          "description": "Bu kadar dakika duraklatılır, 1 ile 1440 arası. Sonra kurallar kendiliğinden yeniden karar verir."
+        },
+        "until_time": {
+          "name": "Bir saate kadar",
+          "description": "Saat bir sonraki kez bu zamanı gösterene kadar duraklatılır. Sonra kurallar kendiliğinden yeniden karar verir."
+        }
+      }
+    },
+    "resume": {
+      "name": "Sürdür",
+      "description": "Duraklatmayı bitirir. Kurallar, tatil ve elle ayarlananlar hemen yeniden karar verir."
     }
   },
   "common": {

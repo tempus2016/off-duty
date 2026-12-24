@@ -146,6 +146,16 @@ must-stay-on devices keep their alerts.
 Automations can use `off_duty.start_holiday` (without devices, it takes the ones you chose last) and
 `off_duty.end_holiday`.
 
+## Pause
+
+*Pause* on the Overview stops all unloading while you are fault finding: for an hour, until a time,
+or until you choose *Resume*. What is unloaded is set up again at once, and nothing gets unloaded for
+any reason. Must-stay-on devices are watched as always. At the end the rules, a holiday and what you
+set by hand decide again.
+
+Automations can use `switch.off_duty_paused`, or `off_duty.pause` (with `minutes` or `until_time`) and
+`off_duty.resume`.
+
 ## Suggestions
 
 Off Duty looks through your history once a day for devices that seem to need a rule, and lists them
@@ -188,7 +198,7 @@ off in the panel's settings.
   suggested, what must stay on and what is on duty. Devices whose rule is on trial have their own list,
   with what the rule would have done and *Make it real*.
   *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
-  top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
+  top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Pause* stops all unloading while you are fault finding.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
   change it. When the integration has more devices, one box includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, and says whether Off Duty can unload the
@@ -212,9 +222,10 @@ off in the panel's settings.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
+- `switch.off_duty_paused`: on while Off Duty is paused.
 - Events `off_duty_changed`, `off_duty_missing`, `off_duty_switched_off` and `off_duty_not_back`.
-- Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday` and
-  `off_duty.end_holiday`.
+- Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
+  `off_duty.end_holiday`, `off_duty.pause` and `off_duty.resume`.
 
 ## Languages
 

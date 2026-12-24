@@ -691,5 +691,26 @@
   "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
     "one": "Bu, {name} odasının kuralı: {n} cihazı için gerçek olur.",
     "other": "Bu, {name} odasının kuralı: {n} cihazının tümü için gerçek olur."
+  },
+  "Also as {entity}, for automations.": "Otomasyonlar için {entity} olarak da var.",
+  "By hand": "Elle",
+  "Everything loads as normal.": "Her şey normal şekilde yüklenir.",
+  "For an hour": "Bir saatliğine",
+  "No device would be off duty now.": "Şu anda hiçbir cihaz dinlenmede olmazdı.",
+  "Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.": "Hiçbir şey kaldırılmaz ve şu anda kaldırılmış olanlar yeniden kurulur. “Açık kalmalı” izlemeye devam eder.",
+  "Off Duty is paused": "Off Duty duraklatıldı",
+  "Off Duty is paused until {time}": "Off Duty şu zamana kadar duraklatıldı: {time}",
+  "Pause": "Duraklat",
+  "Pause Off Duty?": "Off Duty duraklatılsın mı?",
+  "Paused": "Duraklatıldı",
+  "Paused until": "Şu zamana kadar duraklatılır",
+  "Resume": "Sürdür",
+  "Resumed": "Sürdürüldü",
+  "The time is up": "Süre doldu",
+  "Until I resume": "Ben sürdürene kadar",
+  "Until you resume": "Siz sürdürene kadar",
+  "Until {time}": "Bitiş: {time}",
+  "{n} devices would be off duty now.": {
+    "other": "{n} cihaz şu anda dinlenmede olurdu."
   }
 }

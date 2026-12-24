@@ -207,6 +207,9 @@ class DeviceState:
     boot_failed: bool = False
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
     trial: Trial = field(default_factory=Trial)
+    # While Off Duty is paused: the device would be off duty now, and why. It is on duty. Never stored.
+    paused_off: bool = False
+    paused_reason: str = ""
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -354,6 +357,9 @@ class OffDutyManager:
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
+        # Paused: nothing is unloaded, for whatever reason. With an end (UTC), or until somebody resumes.
+        self.paused = False
+        self.paused_until: datetime | None = None
         self._store = OffDutyStore(hass)
         self._lock = asyncio.Lock()
         self._unsubs: list[Any] = []
@@ -368,6 +374,8 @@ class OffDutyManager:
         self._wake_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each integration that did not start: when its next try is.
         self._try_timers: dict[str, tuple[datetime, Any]] = {}
+        # And for the end of a pause.
+        self._pause_timers: dict[str, tuple[datetime, Any]] = {}
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
@@ -430,6 +438,11 @@ class OffDutyManager:
         switches = dict(stored.get("switches", {}))
         saved = dict(stored.get("states", {}))
         self.holiday_devices = stored.get("holiday_devices")
+        # A store from before the pause has no such key. An end that passed while Home Assistant was down
+        # takes effect on the first pass.
+        pause = stored.get("pause")
+        self.paused = isinstance(pause, dict)
+        self.paused_until = _parse(pause.get("until")) if self.paused else None
         self.scanner.restore(stored.get("suggestions", {}))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
@@ -496,7 +509,7 @@ class OffDutyManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        for timers in (self._wait_timers, self._wake_timers, self._try_timers):
+        for timers in (self._wait_timers, self._wake_timers, self._try_timers, self._pause_timers):
             for _, cancel in timers.values():
                 cancel()
             timers.clear()
@@ -638,6 +651,10 @@ class OffDutyManager:
             now = dt_util.utcnow()
             local = dt_util.as_local(now)
             changed = False
+            if self.paused and self.paused_until and now >= self.paused_until:
+                self._end_pause("The time is up")
+                changed = True
+            self._plan(self._pause_timers, "pause", self.paused_until if self.paused else None, now)
             self.calendars.refresh(self._word_calendars, now)
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
@@ -730,6 +747,23 @@ class OffDutyManager:
             if not by_hand:
                 off, reason = False, ""
 
+        # While Off Duty is paused nothing is unloaded: a device that would be off duty is on duty in every
+        # way, and what says so (its rule, something set by hand, a holiday) is kept for when the pause ends.
+        # A device that is only marked has nothing to pause: it stays as it is.
+        was_paused_off = state.paused_off
+        state.paused_off, state.paused_reason = False, ""
+        if self.paused and off and self._entry_for(state)[0] is not None:
+            state.paused_off, state.paused_reason = True, reason
+            off, reason = False, ""
+        if was_paused_off and not state.paused_off and not off and not state.woken:
+            # Its rule ended during the pause, so it should be there now.
+            state.expected_since = now
+            changed = True
+            entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+            if entry is not None and entry.disabled_by is None and entry.state in _STUCK:
+                # Its start for the pause failed in a way Home Assistant leaves alone: Off Duty tries now.
+                state.tries, state.try_at = 1, now
+
         if off != state.off_duty:
             state.off_duty = off
             state.reason = reason
@@ -744,7 +778,9 @@ class OffDutyManager:
             if not off and rule_ended and state.unloaded and self._started:
                 state.boot_from = now
             ended = state.woken_reason if state.woken else "Rule no longer applies"
-            if not off and not state.woken and state.problem:
+            if not off and state.paused_off:
+                ended = "Off Duty is paused"
+            elif not off and not state.woken and state.problem:
                 ended = "Its rule no longer works"
             elif not off and not state.woken and would:
                 ended = "Its rule is on trial"
@@ -801,7 +837,9 @@ class OffDutyManager:
                 if problem := refused_follow(self.hass, self._rules, state.device_id, target):
                     state.problem = state.problem or problem
                 else:
-                    followed_off = (self.devices[target].off_duty, self.devices[target].name)
+                    # During a pause: what the other device would be, so that this rule holds on as well.
+                    other = self.devices[target]
+                    followed_off = (other.off_duty or other.paused_off, other.name)
             people: list[State] = []
             if kind == RULE_AWAY:
                 if problem := refused_away(self.hass, state.device_id, condition):
@@ -1067,12 +1105,14 @@ class OffDutyManager:
             state.expected_since = None
             return True
         seen = not all_unavailable(entity_states)
-        if seen or state.off_duty or state.woken or not self.not_back_minutes:
+        # During a pause a device that would be off duty is loaded, and nobody expects it to answer.
+        if seen or state.off_duty or state.paused_off or state.woken or not self.not_back_minutes:
             state.expected_since = None
             if state.not_back:
                 state.not_back = False
                 self.alerts.end(state, NOT_BACK, back=seen)
-                self.log_action(state, "found" if seen else "alert_ended", "Back online" if seen else "Off duty again")
+                ended = "Off Duty is paused" if state.paused_off else "Off duty again"
+                self.log_action(state, "found" if seen else "alert_ended", "Back online" if seen else ended)
                 self._fire_not_back(state)
             return True
         if state.not_back:
@@ -1146,6 +1186,9 @@ class OffDutyManager:
                         changed = True
             elif entry_id in unloaded:
                 pending = unloaded[entry_id].get("setup_at")
+                if self.paused and (pending is None or pending > now):
+                    # Somebody is fault finding and wants it loaded now, not after the boot delay.
+                    pending = unloaded[entry_id]["setup_at"] = now
                 if pending is None:
                     delay = max(self._delay(s) for s in states)
                     unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
@@ -1159,7 +1202,15 @@ class OffDutyManager:
                         else:
                             # Somebody else set it up meanwhile: when the device was ready is not known.
                             s.end_timing()
-                    if started:
+                    if started and any(s.paused_off for s in states):
+                        # Set up for the pause, while its device is as off as before. A start that fails is
+                        # what to expect: no tries of Off Duty's own, and nothing is learned from it.
+                        ok = entry.state is ConfigEntryState.LOADED
+                        for s in states:
+                            s.end_timing()
+                            self.log_action(s, "set_up" if ok else "not_started", "Off Duty is paused")
+                        self._end_tries(states)
+                    elif started:
                         self._tried(entry, states, 1, now)
                     changed = True
             elif any(s.tries for s in states):
@@ -1494,6 +1545,40 @@ class OffDutyManager:
         self._save()
         await self.async_evaluate()
 
+    async def async_pause(self, until: datetime | None = None) -> None:
+        """Stop all unloading, until a moment or until somebody resumes. What is unloaded is set up at once.
+
+        The rules are still worked out, and what was set by hand and a holiday are kept: at the end the
+        devices they name go off duty again. Devices that must stay on are watched as always.
+        """
+        self.paused, self.paused_until = True, until
+        if until is None:
+            reason = "Until you resume"
+        else:
+            reason = f"Until {dt_util.as_local(until).strftime('%H:%M')}"
+        self._log_raw(None, self.entry.title, "paused", reason)
+        for state in self.devices.values():
+            # A start in the middle of its boot delay is cut short: that says nothing about the device.
+            state.end_timing()
+        self._save()
+        await self.async_evaluate()
+
+    async def async_resume(self) -> None:
+        """End a pause: the rules, what was set by hand and a holiday are in charge again, at once."""
+        if self.paused:
+            self._end_pause("By hand")
+            self._save()
+        await self.async_evaluate()
+
+    def _end_pause(self, reason: str) -> None:
+        self.paused, self.paused_until = False, None
+        self._log_raw(None, self.entry.title, "resumed", reason)
+
+    @property
+    def paused_count(self) -> int:
+        """How many devices would be off duty now, were it not for the pause."""
+        return sum(1 for s in self.devices.values() if s.paused_off)
+
     async def async_skip_wait(self, device_ids: list[str]) -> None:
         """Off duty now, for devices whose rule holds but has not held long enough yet."""
         now = dt_util.utcnow()
@@ -1575,6 +1660,8 @@ class OffDutyManager:
             "from": state.source.key if state.source else None,
             # Its rule is on trial: the device is never off duty by its rule, only by hand or for a holiday.
             "trial": state.on_trial,
+            # Off Duty is paused, and without that this device would be off duty now.
+            "paused": state.paused_off,
         }
 
     def included(self, state: DeviceState) -> list[str]:
@@ -1598,6 +1685,14 @@ class OffDutyManager:
             "week": self._week(),
             "suggestions": self.scanner.snapshot(),
             "groups": [self._group_snapshot(group) for group in self.groups],
+            "pause": {
+                "on": self.paused,
+                "until": _iso(self.paused_until),
+                "count": self.paused_count,
+                "entity": er.async_get(self.hass).async_get_entity_id(
+                    "switch", DOMAIN, f"{self.entry.entry_id}_paused"
+                ),
+            },
             "holiday": {
                 "devices": self.on_holiday,
                 "until": next((self.overrides[d]["until"] for d in self.on_holiday), None),
@@ -1662,6 +1757,9 @@ class OffDutyManager:
             "boot": self._boot(state),
             # Its rule is on trial: until when, and what it would have done so far. None for a rule that is real.
             "trial": state.trial.shown(state.rule, dt_util.utcnow()) if state.on_trial else None,
+            # Off Duty is paused: without that the device would be off duty now, and why.
+            "paused_off": state.paused_off,
+            "paused_reason": state.paused_reason,
         }
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:
@@ -1822,6 +1920,7 @@ class OffDutyManager:
             "log": self.log,
             "overrides": self.overrides,
             "holiday_devices": self.holiday_devices,
+            "pause": {"until": _iso(self.paused_until)} if self.paused else None,
             "suggestions": self.scanner.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,

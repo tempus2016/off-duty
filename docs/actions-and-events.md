@@ -77,9 +77,39 @@ Must-stay-on devices are left out. If no devices are left, you get an error.
 
 Ends holiday mode. It has no fields.
 
+### `off_duty.pause`
+
+[Pauses](pause.md) Off Duty: nothing is unloaded, and what is unloaded now is set up again at once.
+
+| Field | Needed | Meaning |
+| --- | --- | --- |
+| `minutes` | No | Paused for this many minutes, 1 to 1440 |
+| `until_time` | No | Paused until the clock next shows this time, such as `"16:30"`. A time that has passed today means tomorrow |
+
+Use `minutes` or `until_time`, not both. With neither, the pause lasts until `off_duty.resume`, or until `switch.off_duty_paused` is turned off.
+
+Calling the action again while Off Duty is paused moves the end.
+
+Pause for two hours when you start working on the network:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: input_boolean.network_maintenance
+    to: "on"
+actions:
+  - action: off_duty.pause
+    data:
+      minutes: 120
+```
+
+### `off_duty.resume`
+
+Ends a pause. The rules, a holiday and what was set by hand decide again at once. It has no fields, and does nothing when Off Duty is not paused.
+
 ## Events
 
-Every event has `device_id` and `name`.
+Every event has `device_id` and `name`. A pause that starts or ends fires `off_duty_changed` for each device it puts back on duty or off duty again.
 
 | Event | Extra data | Fired when |
 | --- | --- | --- |

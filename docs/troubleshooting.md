@@ -2,6 +2,10 @@
 
 Start with the **Log** tab in the panel. Every line has a reason, and **Problems** shows only what went wrong.
 
+## I am fault finding and want everything loaded
+
+Choose **Pause** on the Overview. Nothing is unloaded until the pause ends, and what is unloaded now is set up again at once. See [Pause](pause.md).
+
 ## The device is off duty, but its integration still shows as failed
 
 It is probably [marked only](how-it-works.md#marked-only). Open the device and look under **More options**, or read the `note` attribute of its binary sensor:
@@ -29,7 +33,7 @@ The integration failed to start 4 times in 7 minutes, with an error that Home As
 
 ## I reload the integration and it is unloaded again
 
-The device is still off duty, so Off Duty unloads it again. Use **Wake** instead.
+The device is still off duty, so Off Duty unloads it again. Use **Wake** instead, or [pause](pause.md) Off Duty while you work on it.
 
 ## "Unload failed" in the log
 

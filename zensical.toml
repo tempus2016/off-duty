@@ -21,6 +21,7 @@ nav = [
     { "Must stay on" = "must-stay-on.md" },
     { "Alerts and notifications" = "alerts-and-notifications.md" },
     { "Holiday mode" = "holiday-mode.md" },
+    { "Pause" = "pause.md" },
     { "Suggestions" = "suggestions.md" },
   ] },
   { "Home Assistant" = [

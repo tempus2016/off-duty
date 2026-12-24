@@ -7,10 +7,13 @@ All of them belong to one service device named *Off Duty*.
 | `binary_sensor.off_duty_<device>` | Each device with an off-duty rule | `on` while it is off on purpose |
 | `binary_sensor.off_duty_<device>_missing` | Each must-stay-on device | `on` while it is missing or switched off |
 | `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
+| `switch.off_duty_paused` | Off Duty | `on` while Off Duty is [paused](pause.md). Turning it on pauses until you turn it off |
 | `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
 | `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |
 
 Both sensors have a `devices` attribute with the names.
+
+`switch.off_duty_paused` has `until`, the moment a pause ends by itself (empty for one that lasts until you resume), and `devices`, how many devices would be off duty now.
 
 Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change.
 
@@ -28,6 +31,7 @@ Home Assistant names new entities in its own language, so an entity id can end d
 | `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
 | `trial` | `true` while the rule is [on trial](rules.md#try-a-rule-first). The sensor then stays `off` whatever the rule says, and only turns `on` for something set by hand or a holiday |
+| `paused` | `true` while Off Duty is [paused](pause.md) and this device would be off duty without that. The sensor is then `off` |
 | `from` | Where the rule is from when it is not the device's own: `label:<label id>` or `area:<area id>`. See [a rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room). Empty otherwise |
 
 Reasons and notes are always in English, so automations can rely on them.

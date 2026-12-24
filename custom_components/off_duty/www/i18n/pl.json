@@ -770,5 +770,29 @@
     "few": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzeń.",
     "many": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzeń.",
     "other": "To reguła pomieszczenia {name}: zacznie działać na dobre dla jego {n} urządzeń."
+  },
+  "Also as {entity}, for automations.": "Także jako {entity}, do automatyzacji.",
+  "By hand": "Ręcznie",
+  "Everything loads as normal.": "Wszystko ładuje się normalnie.",
+  "For an hour": "Na godzinę",
+  "No device would be off duty now.": "Żadne urządzenie nie byłoby teraz w spoczynku.",
+  "Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.": "Nic nie jest wyładowywane, a to, co jest teraz wyładowane, zostaje skonfigurowane ponownie. „Musi pozostać włączone” pilnuje dalej.",
+  "Off Duty is paused": "Off Duty jest wstrzymane",
+  "Off Duty is paused until {time}": "Off Duty jest wstrzymane do {time}",
+  "Pause": "Wstrzymaj",
+  "Pause Off Duty?": "Wstrzymać Off Duty?",
+  "Paused": "Wstrzymano",
+  "Paused until": "Wstrzymane do",
+  "Resume": "Wznów",
+  "Resumed": "Wznowiono",
+  "The time is up": "Czas minął",
+  "Until I resume": "Dopóki nie wznowię",
+  "Until you resume": "Dopóki nie wznowisz",
+  "Until {time}": "Do {time}",
+  "{n} devices would be off duty now.": {
+    "one": "{n} urządzenie byłoby teraz w spoczynku.",
+    "few": "{n} urządzenia byłyby teraz w spoczynku.",
+    "many": "{n} urządzeń byłoby teraz w spoczynku.",
+    "other": "{n} urządzeń byłoby teraz w spoczynku."
   }
 }

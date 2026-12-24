@@ -88,7 +88,7 @@ A plug that is `unavailable` says nothing about the device behind it. While the 
 
 ## Restarts
 
-Rules, the log, holiday mode and anything set by hand survive a restart. Home Assistant sets up every integration when it starts. Off Duty unloads the ones that are off duty once the start has finished, so a few errors in the log during the start are normal.
+Rules, the log, holiday mode, a [pause](pause.md) and anything set by hand survive a restart. Home Assistant sets up every integration when it starts. Off Duty unloads the ones that are off duty once the start has finished, so a few errors in the log during the start are normal.
 
 ## Privacy
 

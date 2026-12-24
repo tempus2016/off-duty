@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "Pausiert"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "Urlaubsmodus beenden",
       "description": "Lässt für die Geräte, die wegen des Urlaubs außer Dienst sind, wieder die Regeln entscheiden."
+    },
+    "pause": {
+      "name": "Pausieren",
+      "description": "Stoppt alles Entladen, solange du einen Fehler suchst. Was jetzt entladen ist, wird sofort wieder eingerichtet, und nichts wird entladen, bis die Pause endet. Geräte, die anbleiben müssen, werden weiter überwacht. Ohne Minuten oder Uhrzeit gilt die Pause, bis du sie beendest.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "So viele Minuten pausiert, 1 bis 1440. Danach entscheiden die Regeln von selbst wieder."
+        },
+        "until_time": {
+          "name": "Bis zu einer Uhrzeit",
+          "description": "Pausiert, bis die Uhr das nächste Mal diese Zeit zeigt. Danach entscheiden die Regeln von selbst wieder."
+        }
+      }
+    },
+    "resume": {
+      "name": "Fortsetzen",
+      "description": "Beendet eine Pause. Die Regeln, ein Urlaub und was manuell gesetzt wurde, entscheiden sofort wieder."
     }
   },
   "common": {

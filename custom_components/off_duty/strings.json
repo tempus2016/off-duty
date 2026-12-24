@@ -198,6 +198,9 @@
     "switch": {
       "off_duty_switch": {
         "name": "{device}"
+      },
+      "paused": {
+        "name": "Paused"
       }
     }
   },
@@ -305,6 +308,24 @@
     "end_holiday": {
       "name": "End holiday mode",
       "description": "Lets the rules decide again for the devices that are off duty for the holiday."
+    },
+    "pause": {
+      "name": "Pause",
+      "description": "Stops all unloading while you are fault finding. What is unloaded now is set up again at once, and nothing gets unloaded until the pause ends. Devices that must stay on are still watched. Without minutes or a time, it holds until you resume.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "Paused for this many minutes, 1 to 1440. Then the rules decide again by themselves."
+        },
+        "until_time": {
+          "name": "Until a time",
+          "description": "Paused until the clock next shows this time. Then the rules decide again by themselves."
+        }
+      }
+    },
+    "resume": {
+      "name": "Resume",
+      "description": "Ends a pause. The rules, a holiday and what was set by hand decide again at once."
     }
   },
   "common": {

@@ -770,5 +770,29 @@
     "few": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройств.",
     "many": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройств.",
     "other": "Это правило комнаты {name}: оно включится по-настоящему для её {n} устройств."
+  },
+  "Also as {entity}, for automations.": "Также как {entity}, для автоматизаций.",
+  "By hand": "Вручную",
+  "Everything loads as normal.": "Всё загружается как обычно.",
+  "For an hour": "На час",
+  "No device would be off duty now.": "Сейчас ни одно устройство не было бы в покое.",
+  "Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.": "Ничего не выгружается, а то, что сейчас выгружено, настраивается снова. «Должно быть включено» продолжает наблюдать.",
+  "Off Duty is paused": "Off Duty на паузе",
+  "Off Duty is paused until {time}": "Off Duty на паузе до {time}",
+  "Pause": "Приостановить",
+  "Pause Off Duty?": "Приостановить Off Duty?",
+  "Paused": "Пауза",
+  "Paused until": "Пауза до",
+  "Resume": "Возобновить",
+  "Resumed": "Возобновлено",
+  "The time is up": "Время вышло",
+  "Until I resume": "Пока я не возобновлю",
+  "Until you resume": "Пока вы не возобновите",
+  "Until {time}": "До {time}",
+  "{n} devices would be off duty now.": {
+    "one": "{n} устройство сейчас было бы в покое.",
+    "few": "{n} устройства сейчас были бы в покое.",
+    "many": "{n} устройств сейчас были бы в покое.",
+    "other": "{n} устройств сейчас были бы в покое."
   }
 }

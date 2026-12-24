@@ -707,5 +707,27 @@
   "This is the rule of the room {name}: it becomes real for all its {n} devices.": {
     "one": "Es la regla de la habitación {name}: se aplica de verdad a su {n} dispositivo.",
     "other": "Es la regla de la habitación {name}: se aplica de verdad a sus {n} dispositivos."
+  },
+  "Also as {entity}, for automations.": "También como {entity}, para automatizaciones.",
+  "By hand": "A mano",
+  "Everything loads as normal.": "Todo se carga con normalidad.",
+  "For an hour": "Durante una hora",
+  "No device would be off duty now.": "Ningún dispositivo estaría ahora en descanso.",
+  "Nothing gets unloaded, and what is unloaded now is set up again. Must stay on keeps watching.": "No se descarga nada, y lo que está descargado ahora se configura de nuevo. «Debe seguir encendido» sigue vigilando.",
+  "Off Duty is paused": "Off Duty está en pausa",
+  "Off Duty is paused until {time}": "Off Duty está en pausa hasta las {time}",
+  "Pause": "Pausar",
+  "Pause Off Duty?": "¿Pausar Off Duty?",
+  "Paused": "En pausa",
+  "Paused until": "En pausa hasta",
+  "Resume": "Reanudar",
+  "Resumed": "Reanudado",
+  "The time is up": "Se acabó el tiempo",
+  "Until I resume": "Hasta que yo reanude",
+  "Until you resume": "Hasta que reanudes",
+  "Until {time}": "Hasta las {time}",
+  "{n} devices would be off duty now.": {
+    "one": "{n} dispositivo estaría ahora en descanso.",
+    "other": "{n} dispositivos estarían ahora en descanso."
   }
 }

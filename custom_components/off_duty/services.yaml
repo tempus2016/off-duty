@@ -46,3 +46,16 @@ start_holiday:
       selector:
         date:
 end_holiday:
+pause:
+  fields:
+    minutes:
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+    until_time:
+      selector:
+        time:
+resume:
