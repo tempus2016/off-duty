@@ -1453,20 +1453,25 @@ class OffDutyPanel extends HTMLElement {
    * the match is. Nothing for a suggestion without periods (a label, a device to watch, one from before this chart).
    */
   _why(d) {
-    // What Off Duty saw itself has only its own periods. One period says no more than the row does.
-    const chart = d?.chart || (d?.kind === "failing" && d.periods?.length > 1 ? { start: d.periods[0][0], end: Math.floor(Date.now() / 1000), down: d.periods } : null);
-    const { start, end, down, against } = chart || {};
-    if (!Array.isArray(down) || !(end > start)) return "";
+    // What Off Duty saw itself has only its own periods, as moments and not in seconds. One period says no more than the row does.
+    const seconds = (moment) => (moment ? Date.parse(moment) / 1000 : null);
+    const seen = d?.kind === "failing" && d.periods?.length > 1 ? d.periods.map(([from, to]) => [seconds(from), seconds(to)]) : null;
+    const chart = d?.chart || (seen ? { start: seen[0][0], end: Date.now() / 1000, down: seen } : null);
+    const { start, end, against } = chart || {};
+    // Only periods that are periods: a bar is never drawn from something else.
+    const real = (spans) => (Array.isArray(spans) ? spans.filter((span) => Array.isArray(span) && Number.isFinite(span[0]) && (span[1] === null || Number.isFinite(span[1]))) : []);
+    const down = real(chart?.down);
+    if (!down.length || !(end > start)) return "";
     const entity = d.entity ? this._entityName(d.entity) : "";
     const lanes = [];
     if (Array.isArray(against)) {
-      const label = { plug: t("{entity} off", { entity }), power: t("{entity} under {watts} W", { entity, watts: d.watts }), times: t("{start} to {end}", { start: this._clock(d.start), end: this._clock(d.end) }) }[d.kind];
-      if (label) lanes.push([label, against, "to"]);
+      const label = { plug: () => t("{entity} off", { entity }), power: () => t("{entity} under {watts} W", { entity, watts: d.watts }), times: () => t("{start} to {end}", { start: this._clock(d.start), end: this._clock(d.end) }) }[d.kind];
+      if (label) lanes.push([label(), real(against), "to"]);
     }
     lanes.push([d.kind === "failing" ? t("Could not connect") : t("{name} offline", { name: this._name(d.id, d.name) }), down, ""]);
     const at = (moment) => Math.round((Math.min(Math.max(moment ?? end, start), end) - start) / (end - start) * 10000) / 100;
     const days = this._midnights(start, end).map((moment) => `<u style="inset-inline-start:${at(moment)}%"></u>`).join("");
-    const bars = (spans) => spans.filter((span) => Array.isArray(span)).map(([from, to]) => `<i style="inset-inline-start:${at(from)}%;width:${Math.max(0, at(to) - at(from))}%"></i>`).join("");
+    const bars = (spans) => spans.map(([from, to]) => `<i style="inset-inline-start:${at(from)}%;width:${Math.max(0, at(to) - at(from))}%"></i>`).join("");
     const [first, last] = [start, end].map((moment) => this._dayAt(moment * 1000, false));
     const said = [t("{start} to {end}", { start: first, end: last }), ...lanes.map(([label, spans]) => t("{date}: {what}", { date: label, what: tn(spans.length, "{n} period", "{n} periods") }))].join(". ");
     const [word, sentence] = this._sure(d);
