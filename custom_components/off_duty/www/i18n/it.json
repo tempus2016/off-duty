@@ -1010,5 +1010,17 @@
   "when its host does not answer": "quando il suo host non risponde",
   "when the device it follows is off duty": "quando il dispositivo che segue è a riposo",
   "when its template is true": "quando il suo modello è vero",
-  "when the sun is low enough": "quando il sole è abbastanza basso"
+  "when the sun is low enough": "quando il sole è abbastanza basso",
+  "Figures": "Cifre",
+  "How these are counted": "Come vengono contate",
+  "failed tries to connect that were not made today (about)": "tentativi di connessione falliti che oggi non sono stati fatti (circa)",
+  "unloaded in the last 7 days, {n} set up again": "scaricate negli ultimi 7 giorni, {n} configurate di nuovo",
+  "unloaded since {when}, {n} set up again": "scaricate da {when}, {n} configurate di nuovo",
+  "with a problem, of {n} devices that must stay on": {
+    "one": "con un problema, su {n} dispositivo che deve restare acceso",
+    "other": "con un problema, su {n} dispositivi che devono restare accesi"
+  },
+  "These are of the whole house, not only of the devices the search shows.": "Queste cifre riguardano tutta la casa, non solo i dispositivi mostrati dalla ricerca.",
+  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Tentativi di connessione: un'integrazione scaricata non scrive nulla, quindi nessuno può misurarlo. La cifra è calcolata dal tempo in cui ogni integrazione è rimasta scaricata oggi e da come Home Assistant riprova quando un'integrazione non riesce a connettersi: dopo 5, 10, 20 secondi e così via, poi ogni 10 minuti. Un'integrazione che resta caricata può provare più o meno spesso. Riparte da 0 a mezzanotte.",
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Scaricate: quante volte un dispositivo è andato a riposo e la sua integrazione è stata scaricata, e quante di queste sono state configurate di nuovo. Contato, come nel riepilogo settimanale. Il registro ha una riga per ogni scaricamento, anche dopo un riavvio, quindi i suoi numeri possono essere più alti."
 }

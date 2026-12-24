@@ -509,6 +509,16 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .lead { padding: 16px; }
 .lead h2 { margin: 0 0 4px; font-size: 20px; font-weight: 400; text-wrap: balance; }
 .lead p { margin: 0; max-width: 70ch; color: var(--muted); overflow-wrap: anywhere; }
+/* The figures at the top: numbers side by side, under each other when there is no room. Each has a line at its end and
+   under it, and the ones at the edge are cut off: so the lines are right however the numbers wrap. */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--line); overflow: hidden; }
+.card > .stats:first-child { border-top: 0; }
+.stats > div { min-width: 0; margin: 0; margin-inline-end: -1px; margin-bottom: -1px; padding: 14px 16px; border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stats b { display: block; font-size: 26px; font-weight: 400; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .stats b.bad { color: var(--bad); }
+.stats small { display: block; overflow-wrap: anywhere; }
+.whole { margin: 0; padding: 10px 16px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+/* As More options in the editor, but quieter: it explains, it sets nothing. */
+.counted { border-top: 1px solid var(--line); } .counted summary { display: flex; align-items: center; min-height: 44px; padding-inline: 16px; color: var(--muted); } .counted p { margin: 0; padding: 0 16px 12px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 /* A device: tap it to change its rule, and one button for what it needs now. */
 .row { display: flex; align-items: center; border-top: 1px solid var(--line); }
 .open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
@@ -1583,12 +1593,15 @@ class OffDutyPanel extends HTMLElement {
     const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up"), trial.length && tn(trial.length, "{n} on trial", "{n} on trial")].filter(Boolean).join(" · ");
     const buttons = [!holiday && `<button class="btn soft" data-do="holiday">${t("Holiday mode")}</button>`, !paused && `<button class="btn soft" data-do="pause">${t("Pause")}</button>`].filter(Boolean).join("");
     const start = devices.some((d) => !isMust(d)) && buttons ? `<div class="foot">${buttons}</div>` : "";
+    // The figures are under the first line of the page. Where that line is not there, they have a card of their own.
+    const figures = this._figures(all, finding);
+    const alone = figures && `<section class="card">${figures}</section>`;
     const left =
       (holiday
-        ? this._fold("off", t("Off duty"), off, offRows + start, true)
+        ? alone + this._fold("off", t("Off duty"), off, offRows + start, true)
         : finding && !off.length
-          ? ""
-          : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
+          ? alone
+          : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${figures}${offRows}${start}</section>`) +
       this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)) +
       this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking);
     const wide = matchMedia("(min-width: 721px)").matches;
@@ -1600,6 +1613,35 @@ class OffDutyPanel extends HTMLElement {
     return `${this._pauseLine()}${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
+  }
+
+  /**
+   * The figures at the top. They are of the whole house, also while the search shows a part of it: `all` has
+   * every device. The first one is worked out by Off Duty and is no measurement, so it says "about" and how.
+   * The last one counts the same devices as the lists under it: the ones that must stay on under Needs
+   * attention, of those and the ones under Must stay on. An Off Duty from before the figures, until Home
+   * Assistant has restarted, sends none.
+   */
+  _figures(all, finding) {
+    const figures = this._data.figures;
+    if (!figures) return "";
+    const wrong = all.wrong.filter((d) => d.rule.rule === "must_stay_on");
+    const [ill, must] = [wrong.length, wrong.length + all.must.length];
+    // Red when the mark of Needs attention is red for one of them: gone or switched off, not only on its way to an alert.
+    const gone = wrong.some((d) => d.missing || d.switched_off);
+    const again = { n: figures.set_up, when: figures.since ? this._when(figures.since) : "" };
+    const tiles = [
+      [figures.tries, t("failed tries to connect that were not made today (about)")],
+      [figures.unloaded, figures.since ? t("unloaded since {when}, {n} set up again", again) : t("unloaded in the last 7 days, {n} set up again", again)],
+      must ? [ill, tn(must, "with a problem, of {n} device that must stay on", "with a problem, of {n} devices that must stay on"), gone ? "bad" : ""] : null,
+    ].filter(Boolean);
+    const whole = finding ? `<p class="whole">${t("These are of the whole house, not only of the devices the search shows.")}</p>` : "";
+    const said = [
+      t("Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight."),
+      t("Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher."),
+    ];
+    return `<div class="stats" role="group" aria-label="${t("Figures")}">${tiles.map(([n, text, kind = ""]) => `<div><b class="${kind}">${esc(formatNumber(Number(n) || 0))}</b><small>${esc(text)}</small></div>`).join("")}</div>${whole}
+      <details class="counted" data-fold="figures" ${this._folds.figures ? "open" : ""}><summary>${t("How these are counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}</details>`;
   }
 
   /* A rule for a label or a room is called a group here, as in groups.py. Its key is "label:<id>" or "area:<id>". */

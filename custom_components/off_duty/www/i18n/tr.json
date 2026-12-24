@@ -977,5 +977,16 @@
   "when its host does not answer": "ana makinesi yanıt vermediğinde",
   "when the device it follows is off duty": "izlediği cihaz dinlenmedeyken",
   "when its template is true": "şablonu doğruyken",
-  "when the sun is low enough": "güneş yeterince alçaktayken"
+  "when the sun is low enough": "güneş yeterince alçaktayken",
+  "Figures": "Rakamlar",
+  "How these are counted": "Bunlar nasıl sayılır",
+  "failed tries to connect that were not made today (about)": "bugün yapılmayan başarısız bağlantı denemesi (yaklaşık)",
+  "unloaded in the last 7 days, {n} set up again": "son 7 günde kaldırıldı, {n} yeniden kuruldu",
+  "unloaded since {when}, {n} set up again": "{when} tarihinden beri kaldırıldı, {n} yeniden kuruldu",
+  "with a problem, of {n} devices that must stay on": {
+    "other": "sorunlu, açık kalması gereken {n} cihazdan"
+  },
+  "These are of the whole house, not only of the devices the search shows.": "Bu rakamlar yalnızca aramanın gösterdiği cihazlara değil, tüm eve aittir.",
+  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Bağlantı denemeleri: kaldırılmış bir entegrasyon hiçbir şey yazmaz, bu yüzden bunu kimse ölçemez. Sayı, her entegrasyonun bugün kaldırılmış kaldığı süreden ve bir entegrasyon bağlanamadığında Home Assistant'ın nasıl yeniden denediğinden hesaplanır: 5, 10, 20 saniye sonra ve böyle devam ederek, ardından her 10 dakikada bir. Yüklü kalan bir entegrasyon daha sık veya daha seyrek deneyebilir. Gece yarısı 0'dan başlar.",
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Kaldırıldı: bir cihazın kaç kez dinlenmeye geçtiği ve entegrasyonunun kaldırıldığı, bunlardan kaçının yeniden kurulduğu. Haftalık özetteki gibi sayılır. Günlükte her kaldırma için, yeniden başlatmadan sonra da, bir satır vardır; bu yüzden oradaki sayılar daha yüksek olabilir."
 }

@@ -39,13 +39,36 @@ A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the
 
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
 
+### Figures at the top
+
+Under the first line of the page are up to three figures. They are of the whole house, also while you search, and a line says so then. In [holiday mode](holiday-mode.md) they have a card of their own above **Off duty**. Home Assistant sends the page again every 15 seconds, so they follow what happens, and the day turns without loading the page again.
+
+| Figure | What it is | Measured? |
+| --- | --- | --- |
+| **Failed tries to connect that were not made today (about)** | How often Home Assistant would have tried to set up the integrations Off Duty kept unloaded today | No: worked out, see below |
+| **Unloaded in the last 7 days, set up again** | How often a device went off duty and its integration was unloaded, and how many of those were set up again after it | Yes: counted |
+| **With a problem, of the devices that must stay on** | How many [must-stay-on](must-stay-on.md) devices are under **Needs attention** now, of all of them. Red when one of them is gone or switched off, as the mark of that list. Not there when no device must stay on | Yes: the same devices as in the lists under it |
+
+**How these are counted** under the figures says the same in short.
+
+**The tries are an estimate, and nothing more.** An integration that is unloaded does nothing and writes nothing, so nobody can count the errors it would have made. Two things are known. Off Duty knows from when to when it kept each integration unloaded. And Home Assistant, when an integration cannot connect at setup, tries again after 5 seconds, then 10, 20, 40, 80, 160 and 320 seconds, and from then on every 10 minutes. The figure is the number of such tries that fit in each time an integration was unloaded, counting only the part that is in today. One hour unloaded is 11 tries, a whole day is 149.
+
+So it is not the number of lines kept out of the log: Home Assistant writes these tries at the level *info*, which the log does not show unless you ask for it. What an integration writes by itself while its device is off differs from one to the next, and is not counted here. And an integration that stays loaded and asks its device by itself, every 30 seconds for example, tries more often than that, while one that only listens tries less. Read it as "about this many times something would have knocked on a door nobody opens".
+
+- Today is the day in Home Assistant's time zone. The figure starts at 0 at midnight; an integration that is unloaded through midnight goes on from 0.
+- It counts for each integration, not for each device: three devices on one integration are one.
+- Only what Off Duty really unloaded counts. Not a device that is only marked, on trial, or held by a pause.
+- A reload of Off Duty and a restart of Home Assistant keep the figure. The time Home Assistant is down is not counted. After a crash, the time that was going on is lost: the figure is then too low, never too high.
+
+**The 7 days are counted.** A device that goes off duty and is unloaded counts once, and once more when it is set up again. Unloading it again after a restart of Home Assistant is no change, and does not count. These are the numbers of the [weekly summary](alerts-and-notifications.md#a-summary-once-a-week). The first line of the [Log](#log) can say more: it counts the lines of the log, which has one for every unloading. In the first week after an update to this version the figure says *unloaded since* and the day the count began.
+
 ### Search and filter
 
 Above the lists is a search field. Type a part of a name, a room, an integration, a rule (*plug*, *sun*, the name of the plug a rule reads) or a state (*off duty*, *must stay on*). Capitals and accents do not matter, and every word you type must be found, in any order: *office printer* finds the printer in the office. The key **/** puts the cursor in the field, and **Escape** empties it.
 
 Under the field are the filters. The buttons show one list at a time: *Needs attention*, *Off duty*, *Waking up*, *On trial*, *On duty* or *Must stay on*. Each has the number of devices the search leaves in it. The two lists next to them narrow it to one room, or to rules of one kind. A filter is only there when the house has something to choose from: with all devices in one room there is no list of rooms. The search and the filters work together.
 
-While you search, a line says how many devices are shown, for example *9 of 46 devices*, and every number in the headings counts only those. Lists that are closed are opened, so nothing that was found is hidden. Suggestions and the rules for labels and rooms are left out until you are done. **Show all devices** clears the search and the filters.
+While you search, a line says how many devices are shown, for example *9 of 46 devices*, and every number in the headings counts only those. Lists that are closed are opened, so nothing that was found is hidden. Suggestions and the rules for labels and rooms are left out until you are done. The [figures at the top](#figures-at-the-top) stay those of the whole house, and say so. **Show all devices** clears the search and the filters.
 
 The search stays as it is while you open a device, change its rule, or look at the log. It is gone when the page is loaded again.
 

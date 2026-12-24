@@ -1010,5 +1010,17 @@
   "when its host does not answer": "als de host niet antwoordt",
   "when the device it follows is off duty": "als het apparaat dat het volgt in rust is",
   "when its template is true": "als het sjabloon waar is",
-  "when the sun is low enough": "als de zon laag genoeg staat"
+  "when the sun is low enough": "als de zon laag genoeg staat",
+  "Figures": "Cijfers",
+  "How these are counted": "Zo wordt dit geteld",
+  "failed tries to connect that were not made today (about)": "mislukte verbindingspogingen die vandaag niet zijn gedaan (ongeveer)",
+  "unloaded in the last 7 days, {n} set up again": "ontladen in de laatste 7 dagen, {n} weer ingesteld",
+  "unloaded since {when}, {n} set up again": "ontladen sinds {when}, {n} weer ingesteld",
+  "with a problem, of {n} devices that must stay on": {
+    "one": "met een probleem, van {n} apparaat dat aan moet blijven",
+    "other": "met een probleem, van {n} apparaten die aan moeten blijven"
+  },
+  "These are of the whole house, not only of the devices the search shows.": "Deze cijfers gelden voor het hele huis, niet alleen voor de apparaten die de zoekopdracht toont.",
+  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Verbindingspogingen: een ontladen integratie schrijft niets, dus niemand kan dit meten. Het getal is berekend uit de tijd dat elke integratie vandaag ontladen was en uit hoe Home Assistant het opnieuw probeert als een integratie geen verbinding krijgt: na 5, 10, 20 seconden enzovoort, daarna elke 10 minuten. Een integratie die geladen blijft, kan het vaker of minder vaak proberen. Om middernacht begint het weer bij 0.",
+  "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Ontladen: hoe vaak een apparaat in rust ging en zijn integratie werd ontladen, en hoeveel daarvan weer zijn ingesteld. Geteld, zoals in het weekoverzicht. Het logboek heeft een regel voor elke ontlading, ook na een herstart, dus de getallen daar kunnen hoger zijn."
 }

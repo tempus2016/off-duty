@@ -111,6 +111,11 @@ class Summary:
         # For each hour (hours since 1970) with something in it: how many devices went off duty and were
         # unloaded, how many of those were set up again.
         self.counts: dict[int, list[int]] = {}
+        # They are kept after a summary, because the figures on the overview show the last 7 days of them
+        # (`week`). So a summary remembers what it told of the hour it was sent in: the hour, and its numbers then.
+        self.told: tuple[int, list[int]] | None = None
+        # Since when the hours are counted. None until a store was read.
+        self.began: datetime | None = None
         # The devices that did not come back or went missing: {"at", "id", "name", "action"}.
         self.events: list[dict[str, Any]] = []
         # The devices whose suggestion the last summary counted.
@@ -138,6 +143,8 @@ class Summary:
 
     def restore(self, saved: Any) -> None:
         """Take what a store has. One from before the summary has nothing."""
+        # A store from before the hours were counted: they are counted from now.
+        self.began = dt_util.utcnow()
         if not isinstance(saved, dict):
             return
         mark = saved.get("mark")
@@ -152,6 +159,18 @@ class Summary:
                 self.counts[int(hour)] = [int(pair[0]), int(pair[1])]
             except (TypeError, ValueError, IndexError, KeyError):
                 continue
+        # A store that counted but did not keep since when: since the oldest hour it has, or from now.
+        began = saved.get("began")
+        if isinstance(began, str) and (at := dt_util.parse_datetime(began)):
+            self.began = at
+        elif self.counts:
+            self.began = dt_util.utc_from_timestamp(min(self.counts) * 3600)
+        # A store from before the hours were kept after a summary has none, and nothing from before its summary.
+        try:
+            hour, pair = saved["told"]
+            self.told = (int(hour), [int(pair[0]), int(pair[1])])
+        except (TypeError, ValueError, IndexError, KeyError):
+            self.told = None
         events = saved.get("events")
         self.events = [
             dict(event)
@@ -174,6 +193,8 @@ class Summary:
             "plan": self.plan,
             "sent": self.sent.isoformat() if self.sent else None,
             "counts": {str(hour): pair for hour, pair in self.counts.items()},
+            "told": list(self.told) if self.told else None,
+            "began": self.began.isoformat() if self.began else None,
             "events": self.events,
             "seen": self.seen,
             "stage": self.stage,
@@ -195,6 +216,20 @@ class Summary:
         self.counts.setdefault(hour, [0, 0])[int(set_up)] += 1
         oldest = int((now - KEPT).timestamp() // 3600)
         self.counts = {at: pair for at, pair in self.counts.items() if at >= oldest}
+
+    def week(self, now: datetime) -> dict[str, Any]:
+        """How often in the last 7 days a device went off duty and was unloaded, and was set up again after it.
+
+        For the figures on the overview. To the hour: the oldest hour counts in full. `since` is the moment
+        the count began when that is less than 7 days ago, and None when the 7 days are whole.
+        """
+        oldest = int((now - WEEK).timestamp() // 3600)
+        pairs = [pair for hour, pair in self.counts.items() if hour >= oldest]
+        return {
+            "unloaded": sum(pair[0] for pair in pairs),
+            "set_up": sum(pair[1] for pair in pairs),
+            "since": self.began.isoformat() if self.began and self.began > now - WEEK else None,
+        }
 
     def note(self, device_id: str | None, name: str, action: str, now: datetime) -> None:
         """A line was written in the log. Keep what a summary tells.
@@ -257,7 +292,8 @@ class Summary:
         self._cancel = None
         found = self.gather(now)
         self.mark = self.sent = now
-        self.counts.clear()
+        hour = int(now.timestamp() // 3600)
+        self.told = (hour, list(self.counts.get(hour, [0, 0])))
         self.events.clear()
         self.seen = found["suggested"]
         self._save()
@@ -275,9 +311,12 @@ class Summary:
         After a summary that was moved a few days it is the time since the last one, which may be up to 10 days.
         """
         manager = self.manager
-        since = self.sent if self.sent and now - KEPT <= self.sent < now - WEEK else now - WEEK
+        since = self.sent if self.sent and now - KEPT <= self.sent else now - WEEK
         oldest = int(since.timestamp() // 3600)
         pairs = [pair for hour, pair in self.counts.items() if hour >= oldest]
+        if since is self.sent and self.told and self.told[0] == oldest:
+            # The hour the last summary was sent in: what that one told of it is not told again.
+            pairs.append([-count for count in self.told[1]])
         start = since.isoformat()
         # A device that did the same thing more often is told once, with the last time.
         events: dict[tuple[str, str], dict[str, Any]] = {}
