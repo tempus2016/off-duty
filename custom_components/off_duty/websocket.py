@@ -430,6 +430,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_suggestions_scan,
         ws_suggestions_ignore,
         ws_suggestions_reset,
+        ws_suggestions_watch,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -917,6 +918,30 @@ async def ws_suggestions_reset(
             connection.send_error(msg["id"], err.translation_key or "failed", str(err))
             return
         connection.send_result(msg["id"], {"found": len(manager.scanner.snapshot()["items"])})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/suggestions/watch",
+        vol.Required(ATTR_DEVICE_ID): vol.All([str], vol.Length(min=1)),
+    }
+)
+@callback
+def ws_suggestions_watch(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Give suggested devices the rule "must stay on", all in one save. Answers with how many got it.
+
+    Only devices that are suggested for it right now. The rule is the plain one: no switch to turn on
+    again, no battery or quiet warning. Those are for somebody to choose in the editor.
+    """
+    if manager := _require_manager(hass, connection, msg):
+        chosen = manager.scanner.to_watch(msg[ATTR_DEVICE_ID])
+        if not chosen:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "None of these devices is suggested")
+            return
+        rules = {device_id: {CONF_RULE: RULE_MUST_STAY_ON} for device_id in chosen}
+        _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **rules}})
+        connection.send_result(msg["id"], {"watched": len(chosen)})
 
 
 def _kind(rule: dict) -> str | None:

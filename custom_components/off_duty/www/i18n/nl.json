@@ -868,5 +868,22 @@
   "Found today, no history needed": "Vandaag gevonden, geen geschiedenis nodig",
   "No history needed": "Geen geschiedenis nodig",
   "{start} until now": "{start} tot nu",
-  "Home Assistant kept retrying it:": "Home Assistant bleef het opnieuw proberen:"
+  "Home Assistant kept retrying it:": "Home Assistant bleef het opnieuw proberen:",
+  "smoke sensor": "rookmelder",
+  "carbon monoxide sensor": "koolmonoxidemelder",
+  "gas sensor": "gasmelder",
+  "leak sensor": "lekkagesensor",
+  "its name says freezer": "volgens de naam een vriezer",
+  "its name says fridge": "volgens de naam een koelkast",
+  "Watch it": "Bewaken",
+  "Watch both": "Beide bewaken",
+  "Watch all {n}": "Alle {n} bewaken",
+  "Never offline in the {n} days on record": {
+    "one": "Nooit offline in de vastgelegde dag",
+    "other": "Nooit offline in de {n} vastgelegde dagen"
+  },
+  "Watching {n} devices. You get an alert when one goes missing.": {
+    "one": "Wordt bewaakt. Je krijgt een melding als het ontbreekt.",
+    "other": "{n} apparaten worden bewaakt. Je krijgt een melding als er een ontbreekt."
+  }
 }

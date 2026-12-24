@@ -2,7 +2,7 @@
 
 For devices that should never be off: a freezer plug, a leak sensor, a router. A must-stay-on device is never off duty and its integration is never unloaded.
 
-Open the device in the panel and choose **Must stay on**.
+Open the device in the panel and choose **Must stay on**. Smoke, gas and leak sensors, and fridges and freezers, that were never offline are [suggested](suggestions.md#a-device-that-must-stay-on) in the Overview: **Watch it** gives them this rule.
 
 You get an [alert](alerts-and-notifications.md) when, for 5 minutes:
 

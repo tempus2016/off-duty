@@ -24,7 +24,10 @@ from .suggestions import (
     HISTORY_DAYS,
     MIN_MATCHES,
     OFFLINE_DAYS,
+    WATCH_CLASSES,
+    WATCH_SIGNALS,
     Candidate,
+    cold_name,
     long_outages,
     read_history,
     read_power,
@@ -168,11 +171,22 @@ class SuggestionScanner:
             if not self._open(device) or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
                 continue
             entry = self.hass.config_entries.async_get_entry(device.config_entry_id)
-            if entry is None or entry.domain in NEVER_UNLOAD or entry.state not in _JUDGED_STATES:
+            if entry is None or entry.state not in _JUDGED_STATES:
+                continue
+            # Off Duty never unloads a hub, so its devices get no off-duty rule suggested. Watching one
+            # unloads nothing: a Zigbee smoke alarm is as good a device to watch as any other.
+            hub = entry.domain in NEVER_UNLOAD
+            watch = self._watch(ent_reg, device)
+            if hub and watch is None:
                 continue
             entities = self._judged_by(ent_reg, device.id)
             if not entities:
                 continue
+            seen = tuple(
+                (entity_id, state.last_changed_timestamp)
+                for entity_id, gone in entities.items()
+                if gone is None and (state := self.hass.states.get(entity_id))
+            )
             found.append(
                 Candidate(
                     device_id=device.id,
@@ -180,9 +194,36 @@ class SuggestionScanner:
                     plugs=self._usable(device.id, plugs),
                     meters=self._usable(device.id, meters),
                     judge_offline=device.created_at <= now - timedelta(days=OFFLINE_DAYS),
+                    watch=watch,
+                    only_watch=hub,
+                    seen=seen,
                 )
             )
         return found
+
+    def _watch(self, ent_reg: er.EntityRegistry, device: dr.DeviceEntry) -> str | None:
+        """Why somebody would want to know when this device goes missing, going by what Home Assistant knows.
+
+        A sensor for smoke, carbon monoxide, gas or a leak, by its device class. Or a thermometer whose
+        name says fridge or freezer: Home Assistant has no device class for those.
+        """
+        entities = [e for e in device_entities(ent_reg, device.id) if e.disabled_by is None]
+        # Not the diagnostic ones: a dishwasher that can tell about a leak is not a leak sensor.
+        classes = {
+            e.device_class or e.original_device_class
+            for e in entities
+            if e.domain == "binary_sensor" and e.entity_category is None
+        }
+        if found := next((signal for signal in WATCH_CLASSES if signal in classes), None):
+            return found
+        thermometers = [
+            e
+            for e in entities
+            if e.domain == "sensor" and (e.device_class or e.original_device_class) == SensorDeviceClass.TEMPERATURE
+        ]
+        if not thermometers:
+            return None
+        return cold_name([device_name(device), *(e.name or e.original_name or "" for e in thermometers)])
 
     def _usable(self, device_id: str, sources: dict[str, str | None]) -> frozenset[str]:
         """The entities that keep working while the device's integration is unloaded."""
@@ -253,9 +294,16 @@ class SuggestionScanner:
             failing = {item["device_id"]: item for item in self.manager.failing.items()}
             items |= failing
             for item in self.items:
+                # A device to watch is never one that is off on purpose: the label and a failing integration say it is.
+                if item["kind"] == "watch" and item["device_id"] in items:
+                    continue
                 if item["kind"] != "offline" or item["device_id"] not in failing:
                     items[item["device_id"]] = item
             items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
+            # Advice comes after what saves noise now, strongest first. The panel shows a few at a time.
+            watch = [v for v in items.values() if v["kind"] == "watch"]
+            watch.sort(key=lambda v: (WATCH_SIGNALS.index(v["signal"]), device_name(dev_reg.async_get(v["device_id"]))))
+            items = {k: v for k, v in items.items() if v["kind"] != "watch"} | {v["device_id"]: v for v in watch}
         return {
             "enabled": self.enabled,
             "at": self.at.isoformat() if self.at else None,
@@ -282,6 +330,11 @@ class SuggestionScanner:
     def async_ignore(self, device_id: str) -> None:
         self.ignored.add(device_id)
         self._changed()
+
+    def to_watch(self, device_ids: list[str]) -> list[str]:
+        """The ones among these devices that are suggested as devices that must stay on, right now."""
+        offered = {item["id"] for item in self.snapshot()["items"] if item["kind"] == "watch"}
+        return [device_id for device_id in dict.fromkeys(device_ids) if device_id in offered]
 
     @callback
     def async_forget_ignored(self) -> None:

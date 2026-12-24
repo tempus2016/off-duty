@@ -868,5 +868,22 @@
   "Found today, no history needed": "Encontrado hoy, sin necesidad de historial",
   "No history needed": "Sin necesidad de historial",
   "{start} until now": "{start} hasta ahora",
-  "Home Assistant kept retrying it:": "Home Assistant siguió reintentándolo:"
+  "Home Assistant kept retrying it:": "Home Assistant siguió reintentándolo:",
+  "smoke sensor": "sensor de humo",
+  "carbon monoxide sensor": "sensor de monóxido de carbono",
+  "gas sensor": "sensor de gas",
+  "leak sensor": "sensor de fugas de agua",
+  "its name says freezer": "su nombre dice congelador",
+  "its name says fridge": "su nombre dice nevera",
+  "Watch it": "Vigilar",
+  "Watch both": "Vigilar ambos",
+  "Watch all {n}": "Vigilar los {n}",
+  "Never offline in the {n} days on record": {
+    "one": "Nunca sin conexión en el día registrado",
+    "other": "Nunca sin conexión en los {n} días registrados"
+  },
+  "Watching {n} devices. You get an alert when one goes missing.": {
+    "one": "Vigilado. Recibirás una alerta cuando falte.",
+    "other": "{n} dispositivos vigilados. Recibirás una alerta cuando falte alguno."
+  }
 }

@@ -53,6 +53,16 @@ const byName = (a, b) => a.name.localeCompare(b.name);
 // Suggestions shown before "Show all".
 const FEW = 5;
 
+// Why a device without a rule looks like one that must stay on, strongest first. The backend finds it (suggestions.py).
+const WATCH = {
+  smoke: N("smoke sensor"),
+  carbon_monoxide: N("carbon monoxide sensor"),
+  gas: N("gas sensor"),
+  moisture: N("leak sensor"),
+  freezer: N("its name says freezer"),
+  fridge: N("its name says fridge"),
+};
+
 const TABS = { overview: N("Overview"), log: N("Log"), settings: N("Settings") };
 
 // What a rule can look at. Every condition of a rule offers the same.
@@ -1385,14 +1395,23 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _suggestions(items) {
-    const sorted = [...items].sort(byName);
+    // Devices to watch are advice, so they come after what saves noise now, with the strongest reason first.
+    const rank = (d) => Object.keys(WATCH).indexOf(d.signal);
+    const sorted = [...items.filter((d) => d.kind !== "watch").sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b))];
     const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
-    const more = sorted.length > shown.length ? `<div class="foot"><button class="btn" data-do="all-suggestions">${t("Show all {n}", { n: sorted.length })}</button></div>` : "";
-    return this._section("suggestions", t("Suggestions"), shown, (d) => this._suggestionRow(d), more, sorted.length);
+    // One button for the ones in view, never for ones nobody has seen.
+    this._toWatch = shown.filter((d) => d.kind === "watch").map((d) => d.id);
+    const n = this._toWatch.length;
+    const buttons = [
+      sorted.length > shown.length && `<button class="btn" data-do="all-suggestions">${t("Show all {n}", { n: sorted.length })}</button>`,
+      n > 1 && `<button class="btn soft" data-do="watch-all">${n === 2 ? t("Watch both") : t("Watch all {n}", { n })}</button>`,
+    ].filter(Boolean).join("");
+    return this._section("suggestions", t("Suggestions"), shown, (d) => this._suggestionRow(d), buttons ? `<div class="foot">${buttons}</div>` : "", sorted.length);
   }
 
   _suggestionRow(d) {
     const [text, more] = this._evidence(d);
+    if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
     // What Off Duty saw itself says so in the row: nobody has to wait for the history.
     return this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, this._button("edit", d, t("Review")));
   }
@@ -1414,6 +1433,8 @@ class OffDutyPanel extends HTMLElement {
       ];
     }
     const n = d.days;
+    // "30 days" would be a guess: the recorder keeps 10 unless somebody changed that.
+    if (d.kind === "watch") return [[tn(n, "Never offline in the day on record", "Never offline in the {n} days on record"), t(WATCH[d.signal] || "")].filter(Boolean).join(" · "), ""];
     const retrying = d.retrying ? t("Its integration keeps retrying") : "";
     if (d.kind === "plug" || d.kind === "power") {
       const entity = this._entityName(d.entity);
@@ -2977,6 +2998,7 @@ class OffDutyPanel extends HTMLElement {
       times: { rule: "times", start: suggestion?.start, end: suggestion?.end, ...(suggestion?.weekdays ? { days: suggestion.weekdays } : {}) } };
     // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
     if (suggestion?.kind === "failing" && suggestion.start) suggested.failing = suggested.times;
+    suggested.watch = { rule: "must_stay_on" };
     const rule = group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     const about = group
@@ -3340,6 +3362,13 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, async () => {
           await send("suggestions/ignore", { device_id: id });
           this._toast(t("Ignored. Settings can suggest it again."));
+        });
+        return;
+      case "watch":
+      case "watch-all":
+        await this._run(el, async () => {
+          const { watched } = await send("suggestions/watch", { device_id: id ? [id] : this._toWatch });
+          this._toast(tn(watched, "Watching it. You get an alert when it goes missing.", "Watching {n} devices. You get an alert when one goes missing."));
         });
         return;
       case "look":

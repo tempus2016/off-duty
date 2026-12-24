@@ -16,10 +16,11 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **Mostly offline** | Unavailable for at least half of the last 7 days, or of the days on record if there are only 3 to 6 |
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
+| **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
 
 Power suggestions leave out sensors that measure more than 20 W while the device is off, such as a meter for the whole house.
 
-Integrations that are [never unloaded](how-it-works.md#never-unloaded) are only suggested by label.
+Integrations that are [never unloaded](how-it-works.md#never-unloaded) are only suggested by label, and as [devices that must stay on](#a-device-that-must-stay-on).
 
 Devices that follow another device's rule are not suggested.
 
@@ -45,6 +46,41 @@ What is left out:
 - Integrations that are [never unloaded](how-it-works.md#never-unloaded), integrations you disabled, and devices that have a rule or follow one.
 
 When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power or a time of day from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline* and before the label.
+
+## A device that must stay on
+
+The other suggestions are for devices that are off on purpose. This one is for the opposite: a device you would want to know about when it goes missing, and that has no rule yet.
+
+*Smoke alarm hall · Never offline in the 10 days on record · smoke sensor*
+
+**Watch it** gives the device the rule [Must stay on](must-stay-on.md) straight away. With two or more in the list, **Watch both** or **Watch all 4** at the foot does the same for the ones you can see, in one go. Tap the row itself to open the editor first: there you can choose a switch to turn on again, a battery warning, or **Ignore**.
+
+The rule that is saved is the plain one: an alert when the device goes missing. Off Duty does not choose a switch, and turns on no battery or quiet warning for you.
+
+A device is suggested when Home Assistant itself says what it is:
+
+| The row says | What Off Duty looks at |
+| --- | --- |
+| *smoke sensor* | A binary sensor with the device class `smoke` |
+| *carbon monoxide sensor* | Device class `carbon_monoxide` |
+| *gas sensor* | Device class `gas` |
+| *leak sensor* | Device class `moisture` |
+| *its name says freezer*, *its name says fridge* | The device has a temperature sensor, and the name of the device or of that sensor has the word freezer or fridge in it, in one of the languages Off Duty is translated to |
+
+Home Assistant has no device class for a freezer, so there the name is all there is to go on. The row says so.
+
+And only when it was **never offline**: at least one of its entities was never unavailable for 10 minutes or more, in at least 7 days that this entity is on record. Off Duty looks at up to 3 entities of a device, and a must-stay-on device counts as missing only when all its entities are gone. The row says how many days that is. It is never more than your recorder keeps, which is 10 days unless you changed it, and never more than 14. A device that is offline now and then gets one of the other suggestions, or none.
+
+What is left out:
+
+- Sensors with the device classes `safety`, `problem` and `tamper`. Integrations use those for many things, and most door sensors have a tamper switch.
+- Diagnostic sensors: a dishwasher that can report a leak is not a leak sensor.
+- Sirens, alarm panels, locks and valves. You can give those the rule yourself.
+- A recorder that keeps less than 7 days.
+
+Zigbee, Z-Wave and Matter devices are suggested here like any other. Their integrations are never unloaded, but watching a device unloads nothing.
+
+At most 5 suggestions are shown until you press **Show all**. Devices that must stay on come last, with smoke sensors first and the ones known only by their name last.
 
 ## A longer boot delay
 
