@@ -73,8 +73,11 @@ const SETTING_NAMES = {
   summary_day: [N("Weekly summary"), N("Day of the week")],
   summary_time: [N("Weekly summary"), N("Time of day")],
   suggestions: [N("Suggest devices")],
+  holiday_away: [N("Holiday mode"), N("Start by itself"), N("When everybody has been away for")],
+  holiday_hours: [N("Holiday mode"), N("When everybody has been away for")],
+  holiday_end_home: [N("Holiday mode"), N("End when the first person is home")],
 };
-const SETTING_UNITS = { boot_delay: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h") };
+const SETTING_UNITS = { boot_delay: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), holiday_hours: N("h") };
 
 /**
  * A rule of a file that is imported, as text to read before it is saved: every key it has, one on a line.
@@ -339,6 +342,9 @@ const ACTIONS = {
   // Of Off Duty itself: all unloading stopped, and started again.
   paused: N("Paused"),
   resumed: N("Resumed"),
+  // Of holiday mode that started or ended by itself.
+  holiday_started: N("Holiday mode started"),
+  holiday_ended: N("Holiday mode ended"),
   // Of a device that must stay on: somebody works on it, so it is not watched for a while.
   // Of a hub, an integration or everything: one alert stands for all the devices that went missing with it.
   cause: N("One alert for one cause"),
@@ -387,6 +393,11 @@ const REASONS = [
   N("Set by hand until seen again"),
   N("On holiday"),
   N("On holiday until {date}"),
+  N("Everybody away for {hours} h"),
+  N("Everybody is still away"),
+  N("An event of the calendar began"),
+  N("Somebody is home"),
+  N("The event of the calendar is over"),
   N("Woken by hand"),
   N("Woken by hand until {time}"),
   N("Rule no longer applies"),
@@ -529,6 +540,8 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
+  N("That is Off Duty's own calendar: it shows what Off Duty does."),
+  N("One of those persons is not in Home Assistant any more."),
   N("This device has no battery sensor, so Off Duty cannot watch its battery."),
   N("Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled."),
   N("{entity} is not in Home Assistant, so Off Duty cannot switch it off."),
@@ -756,6 +769,11 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; border-top: 1px solid var(--line); }
 .opt input[type=radio] { grid-area: 1 / 1; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+/* Holiday mode by itself: each way to start is a tick box, with its fields under it when it is ticked. */
+.byitself { margin-top: 16px; } .byitself > p { margin: 12px 0 0; } .byitself h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; }
+.byitself .opt > input[type=checkbox] { grid-area: 1 / 1; align-self: start; width: 20px; height: 20px; margin: 12px 0 0; accent-color: var(--accent); }
+.byitself .opt > label small { color: var(--muted); font-size: 13px; }
+.byitself .who { display: flex; flex-wrap: wrap; gap: 0 16px; flex-basis: 100%; } .byitself .who .tick { min-width: 0; } .byitself .tick input { flex: none; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; font-weight: 500; }
 .opt .more { padding: 0 0 12px; } .opt small { display: block; font-weight: 400; } .opt .more small { flex-basis: 100%; }
@@ -1966,7 +1984,10 @@ class OffDutyPanel extends HTMLElement {
   _holidayLine() {
     const { devices, until } = this._data.holiday;
     if (!devices.length) return "";
-    return `<div class="banner"><span><b>${until ? t("Holiday mode until {date}", { date: esc(this._date(until)) }) : t("Holiday mode is on")}</b>${tn(devices.length, "{n} device off duty", "{n} devices off duty")}</span>
+    // Started by itself: said so, with why. The name of a calendar event is nobody's business.
+    const { by, since, calendar } = this._data.holiday_auto || {};
+    const why = by === "away" && since ? t("Started by itself: everybody away since {time}", { time: esc(this._when(since)) }) : by === "calendar" ? t("Started by itself: an event of {calendar}", { calendar: esc(this._entityName(calendar)) }) : "";
+    return `<div class="banner"><span><b>${until ? t("Holiday mode until {date}", { date: esc(this._date(until)) }) : t("Holiday mode is on")}</b>${why ? `${why} · ` : ""}${tn(devices.length, "{n} device off duty", "{n} devices off duty")}</span>
       <span class="end"><button class="btn" data-do="holiday">${t("Change")}</button><button class="btn" data-do="end-holiday">${t("End now")}</button></span></div>`;
   }
 
@@ -2018,8 +2039,10 @@ class OffDutyPanel extends HTMLElement {
       <div class="body"><div class="set"><div><label for="last"><b>${t("Last day away")}</b></label><small>${t("Leave empty to end it yourself.")}</small></div>
           <input class="field" id="last" name="last" type="date" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div>
         <div class="holiday"><label><input type="checkbox" id="everything"><b>${t("All devices")}</b></label>
-          ${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div></div>
+          ${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
+        ${this._byItself()}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        ${devices.length ? "" : `<button class="btn" type="button" data-do="save-holiday">${t("Save")}</button>`}
         <button class="btn fill" type="button" data-do="start-holiday">${devices.length ? t("Save") : t("Start")}</button></div>`);
     const boxes = [...this._dialog.querySelectorAll("[name=away]")];
     const everything = this._dialog.querySelector("#everything");
@@ -2040,6 +2063,93 @@ class OffDutyPanel extends HTMLElement {
     });
     this._dialog.querySelector(".body").addEventListener("input", (ev) => ev.target !== everything && count());
     count();
+    const word = this._dialog.querySelector("[name=auto_word]");
+    const only = this._dialog.querySelector("[name=auto_only]");
+    const able = () => (word.disabled = !only.checked);
+    only.addEventListener("change", () => {
+      able();
+      if (only.checked) word.focus();
+    });
+    able();
+  }
+
+  /**
+   * Holiday mode by itself: the ways it can start, and how it ends. Saved with the devices above, which are
+   * the ones such a holiday is for.
+   */
+  _byItself() {
+    const auto = this._data.holiday_auto || {};
+    const chosen = new Set(auto.persons || []);
+    // Somebody without a device tracker is never located. One that was chosen before stays in the list, to take away.
+    const people = this._people().filter((p) => p.tracked || chosen.has(p.id));
+    for (const id of chosen) if (!people.some((p) => p.id === id)) people.push({ id, name: id });
+    const who = people.length
+      ? `<small>${t("Who has to be away")}</small><span class="who" role="group" aria-label="${t("Who has to be away")}">${people.map((p) => `<label class="tick"><input type="checkbox" name="auto_person" value="${esc(p.id)}" ${!chosen.size || chosen.has(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}</span>`
+      : `<small>${t("Home Assistant cannot tell where anybody is: no person has a device tracker.")}</small>`;
+    const calendars = Object.values(this._hass.states)
+      .filter((s) => s.entity_id.startsWith("calendar.") && (s.entity_id === auto.calendar || this._hass.entities?.[s.entity_id]?.platform !== "off_duty"))
+      .map((s) => ({ id: s.entity_id, name: this._entityName(s.entity_id) }))
+      .sort(byName);
+    if (auto.calendar && !calendars.some((c) => c.id === auto.calendar)) calendars.push({ id: auto.calendar, name: auto.calendar });
+    const option = (c) => `<option value="${esc(c.id)}" ${c.id === auto.calendar ? "selected" : ""}>${esc(c.name)}</option>`;
+    return `<div class="byitself"><h3>${t("Start by itself")}</h3>
+      <div class="opt"><input type="checkbox" id="auto-away" name="auto_away" ${auto.away ? "checked" : ""}><label for="auto-away">${t("When everybody has been away for")}</label>
+        <div class="more"><span class="unit"><input class="field" type="number" inputmode="decimal" name="auto_hours" min="1" max="720" step="any" required value="${esc(auto.hours ?? 24)}" aria-label="${t("Hours")}"> ${t("h")}</span>${who}</div></div>
+      <div class="opt"><input type="checkbox" id="auto-calendar" name="auto_calendar" ${auto.calendar ? "checked" : ""}><label for="auto-calendar">${t("During events of a calendar")}</label>
+        <div class="more"><select class="field wide" name="auto_calendar_entity" aria-label="${t("Calendar")}"><option value="">${calendars.length ? t("Choose a calendar…") : t("Home Assistant has no calendar")}</option>${calendars.map(option).join("")}</select>
+          <span class="unit line"><label class="tick"><input type="checkbox" name="auto_only" ${auto.word ? "checked" : ""}> ${t("Only events with the word")}</label>
+            <input class="field" name="auto_word" maxlength="100" value="${esc(auto.word || "")}" aria-label="${t("Word in the name of the event")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
+          <small>${t("It ends when the event is over.")}</small></div></div>
+      <div class="opt"><input type="checkbox" id="auto-home" name="auto_end_home" ${(auto.end_home ?? true) ? "checked" : ""}><label for="auto-home">${t("End when the first person is home")}<small>${t("Only a holiday that started by itself. The devices start to wake as soon as somebody is seen at home.")}</small></label></div>
+      <p>${t("You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.")}</p></div>`;
+  }
+
+  /** What the dialog says about holiday mode by itself, as the settings to save. */
+  _readByItself() {
+    const find = (name) => this._dialog.querySelector(`[name=${name}]`);
+    const away = find("auto_away").checked;
+    const hours = find("auto_hours");
+    if (away && !hours.checkValidity()) throw mistake(t("Enter 1 to 720 hours."), hours);
+    const boxes = [...this._dialog.querySelectorAll("[name=auto_person]")];
+    const ticked = boxes.filter((box) => box.checked).map((box) => box.value);
+    if (away && boxes.length && !ticked.length) throw mistake(t("Choose at least one person."), boxes[0]);
+    const calendar = find("auto_calendar").checked ? find("auto_calendar_entity").value : "";
+    if (find("auto_calendar").checked && !calendar) throw mistake(t("Choose the calendar."), find("auto_calendar_entity"));
+    const word = calendar && find("auto_only").checked ? find("auto_word").value.trim() : "";
+    if (calendar && find("auto_only").checked && !word) throw mistake(t("Enter the word, or take the tick away."), find("auto_word"));
+    return {
+      holiday_away: away,
+      // A number that cannot be read while this way is off is not saved: the one from before stays.
+      ...(hours.checkValidity() ? { holiday_hours: Number(hours.value) } : {}),
+      // Everybody ticked means everybody, also a person who is added later.
+      holiday_persons: ticked.length === boxes.length ? [] : ticked,
+      holiday_calendar: calendar,
+      holiday_word: word,
+      holiday_end_home: find("auto_end_home").checked,
+    };
+  }
+
+  /**
+   * Save what the holiday dialog says. `start`: start the holiday now, or change the one that runs. Without it
+   * only the choice of devices and holiday mode by itself are saved, and nothing starts.
+   */
+  async _saveHoliday(start) {
+    const holiday = this._readHoliday();
+    const settings = this._readByItself();
+    const { devices, until } = this._data.holiday;
+    const auto = this._data.holiday_auto || {};
+    const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+    // A holiday that runs is only started again when its devices or its last day changed: one that started
+    // by itself would become a holiday by hand, which is not what saving a setting asks for.
+    const running = devices.length > 0;
+    const again = running && !(same(devices, holiday.device_id) && (until || "") === (holiday.until || ""));
+    if (start ? !running || again : false) await this._hass.callService("off_duty", "start_holiday", holiday);
+    const before = { holiday_away: Boolean(auto.away), holiday_hours: auto.hours ?? 24, holiday_calendar: auto.calendar || "", holiday_word: auto.word || "", holiday_end_home: auto.end_home ?? true };
+    const changed = Object.keys(before).some((key) => key in settings && settings[key] !== before[key]) || !same(auto.persons || [], settings.holiday_persons);
+    if (!changed && (start || running)) return;
+    // The devices are the ones a holiday is for when it starts by itself. Of a holiday that runs they are known.
+    const chosen = start || running ? {} : { holiday_devices: holiday.device_id };
+    await this._hass.callWS({ type: "off_duty/settings", boot_delay: this._data.boot_delay, missing_minutes: this._data.missing_minutes, ...settings, ...chosen });
   }
 
   _readHoliday() {
@@ -4840,7 +4950,10 @@ class OffDutyPanel extends HTMLElement {
         this._askHoliday();
         return;
       case "start-holiday":
-        await this._run(el, () => this._hass.callService("off_duty", "start_holiday", this._readHoliday()));
+        await this._run(el, () => this._saveHoliday(true));
+        return;
+      case "save-holiday":
+        await this._run(el, () => this._saveHoliday(false));
         return;
       case "pause":
         this._askPause();

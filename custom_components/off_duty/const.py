@@ -36,6 +36,23 @@ CONF_SUMMARY_DAY: Final = "summary_day"
 CONF_SUMMARY_TIME: Final = "summary_time"
 DEFAULT_SUMMARY_DAY: Final = "sun"
 DEFAULT_SUMMARY_TIME: Final = "18:00"
+# Holiday mode by itself. All off without the keys. See holidays.py.
+# Start it once everybody has been away for some hours: on or off, the hours, and the persons that count
+# (person entity ids; none means everybody Home Assistant can locate).
+CONF_HOLIDAY_AWAY: Final = "holiday_away"
+CONF_HOLIDAY_HOURS: Final = "holiday_hours"
+CONF_HOLIDAY_PERSONS: Final = "holiday_persons"
+DEFAULT_HOLIDAY_HOURS: Final = 24
+MIN_HOLIDAY_HOURS: Final = 1
+MAX_HOLIDAY_HOURS: Final = 720
+MAX_HOLIDAY_PERSONS: Final = 50
+# How many devices can be named for a holiday in one message.
+MAX_HOLIDAY_DEVICES: Final = 5000
+# Start it during the events of a calendar (an entity id; empty means off), or only the events with a word.
+CONF_HOLIDAY_CALENDAR: Final = "holiday_calendar"
+CONF_HOLIDAY_WORD: Final = "holiday_word"
+# End a holiday that started by itself when the first person is home. On unless the options say otherwise.
+CONF_HOLIDAY_END_HOME: Final = "holiday_end_home"
 # Devices that went missing within this many seconds of each other went missing together.
 CAUSE_WINDOW_SECONDS: Final = 120
 # "Everything went missing at once" needs at least this many devices, from at least two integrations.

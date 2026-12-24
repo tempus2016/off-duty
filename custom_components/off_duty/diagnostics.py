@@ -44,6 +44,12 @@ from .const import (
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
+    CONF_HOLIDAY_AWAY,
+    CONF_HOLIDAY_CALENDAR,
+    CONF_HOLIDAY_END_HOME,
+    CONF_HOLIDAY_HOURS,
+    CONF_HOLIDAY_PERSONS,
+    CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_JOIN,
     CONF_LABEL,
@@ -126,6 +132,9 @@ _SETTINGS = {
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
     CONF_SUMMARY_TIME,
+    CONF_HOLIDAY_AWAY,
+    CONF_HOLIDAY_HOURS,
+    CONF_HOLIDAY_END_HOME,
 }
 # The states an entity rule may wait for that say nothing about the house. Any other is replaced.
 _STATES = {"on", "off", "home", "not_home", "open", "closed", "locked", "unlocked", "idle", "playing", "paused"}
@@ -246,7 +255,19 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         "phones": sum(str(target).startswith("notify.mobile_app_") for target in targets),
         "targets": [alias.of("notify", target) for target in targets[:20]],
     }
+    # Holiday mode by itself: which calendar and which persons, each as a number, and whether there is a word.
+    if CONF_HOLIDAY_CALENDAR in options:
+        calendar = options[CONF_HOLIDAY_CALENDAR]
+        out[CONF_HOLIDAY_CALENDAR] = alias.entity(calendar) if calendar else None
+    if CONF_HOLIDAY_PERSONS in options:
+        persons = options[CONF_HOLIDAY_PERSONS]
+        out[CONF_HOLIDAY_PERSONS] = (
+            [alias.entity(person) for person in persons[:50]] if isinstance(persons, list) else None
+        )
+    if CONF_HOLIDAY_WORD in options:
+        out[CONF_HOLIDAY_WORD] = _text(options[CONF_HOLIDAY_WORD])
     known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS}
+    known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD}
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:
         out["left_out"] = other
@@ -411,6 +432,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
     registry = dr.async_get(hass)
     scanner = manager.scanner
     states = list(manager.devices.values())
+    holiday = manager.holiday
     return {
         "counts": counts(manager, now),
         "last_error": last_error(manager.log),
@@ -425,6 +447,15 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
         "holiday": {
             "devices": len(manager.on_holiday),
             "chosen": len(manager.holiday_devices) if manager.holiday_devices is not None else None,
+            # Started by itself ("away", "calendar") or not, and what holiday mode by itself remembers.
+            "by": _plain(holiday.by),
+            "since": _iso(holiday.since),
+            "left": holiday.left,
+            "away_since": _iso(holiday.away_since),
+            "away_done": holiday.away_done,
+            "away_who": len(holiday.away_who) if holiday.away_who is not None else None,
+            "events_done": len(holiday.events_done),
+            "event_next_done": holiday.event_next_done,
         },
         "unloaded": [
             {

@@ -657,7 +657,13 @@
     "asked_working_title": "{name} está em manutenção",
     "asked_working": "Sem alertas e sem ligar até você tocar em Pronto no Off Duty.",
     "asked_handled_title": "{name}: já resolvido",
-    "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito."
+    "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito.",
+    "holiday_started_title": "Modo férias iniciado",
+    "holiday_started_away": "Não há ninguém em casa há {hours} h. Dispositivos em repouso por causa das férias: {count}. Encerre-o no Off Duty se isso não estiver certo.",
+    "holiday_started_calendar": "Um evento do seu calendário de férias começou. Dispositivos em repouso por causa das férias: {count}. Encerre-o no Off Duty se isso não estiver certo.",
+    "holiday_ended_title": "Modo férias encerrado",
+    "holiday_ended_home": "Alguém está em casa. Dispositivos que não estão mais de férias: {count}. As regras deles voltam a decidir.",
+    "holiday_ended_event": "O evento do seu calendário de férias terminou. Dispositivos que não estão mais de férias: {count}. As regras deles voltam a decidir."
   },
   "system_health": {
     "info": {

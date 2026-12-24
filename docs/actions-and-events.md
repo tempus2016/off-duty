@@ -73,9 +73,11 @@ Starts [holiday mode](holiday-mode.md).
 
 Must-stay-on devices are left out. If no devices are left, you get an error.
 
+A holiday started or changed with this action counts as started by hand: holiday mode [by itself](holiday-mode.md#start-by-itself) never ends it.
+
 ### `off_duty.end_holiday`
 
-Ends holiday mode. It has no fields.
+Ends holiday mode. It has no fields. A holiday that started by itself and is ended with this does not start again for the same absence or the same calendar event.
 
 ### `off_duty.pause`
 

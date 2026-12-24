@@ -17,6 +17,36 @@ The devices are off duty whatever their rule says. On the day after your last da
 
 Holiday mode does not switch anything off. It tells Off Duty that these devices are off on purpose.
 
+## Start by itself
+
+Holiday mode can start without you. It is off until you turn it on: open **Holiday mode** on the Overview, tick what you want under **Start by itself**, and choose **Save** (that saves, and starts nothing now) or **Start**.
+
+- **When everybody has been away for** some hours, 24 unless you change it (1 to 720). Under it you choose **who has to be away**: everybody Home Assistant can locate, or only the persons you tick. A house sitter you do not tick does not count.
+- **During events of a calendar**: it starts when an event begins and ends when the event is over. With **Only events with the word**, only events with that word in their name count, for example *holiday*.
+- **End when the first person is home**: a holiday that started by itself ends as soon as one of those persons is home, also when the calendar event is still going on. The devices are then set up after their boot delay, as always.
+
+The devices are the ones you ticked in the same dialog. Must-stay-on devices are never part of it.
+
+While such a holiday runs, the Overview says *Started by itself*, with since when everybody is away or the name of the calendar. **End now** ends it.
+
+### What it never does
+
+A house that unloads its devices by itself must not surprise you. So:
+
+- **You are told.** When holiday mode starts or ends by itself, a notification goes to [where alerts go](alerts-and-notifications.md), and the Log has a line with the reason. Without a place for alerts there is only the line in the Log.
+- **A holiday you start, or change, is yours.** It is never ended by this, whoever comes home and whatever the calendar says.
+- **Ended is ended.** When you end a holiday that started by itself, it does not start again while the same people are still away, or during the same calendar event. The next one can start after somebody was home, or with the next event.
+- **Coming home during an event** ends the holiday, and that event does not start it again when you leave once more.
+- **Unknown is not away.** A person whose phone cannot be located could be at home: that starts nothing and ends nothing, and the hours go on counting from when everybody was last seen to leave. Nothing starts while Home Assistant is starting. The hours are kept through a restart.
+- **A calendar that cannot be read** starts nothing. A holiday that runs goes on until the calendar can be read again, or until somebody is home, or until you end it.
+- **Somebody at home when the event begins** is not "coming home": the holiday starts, and it ends when everybody has left and the first one is back, or when the event is over.
+- When the event is over and everybody has been away for the set hours all the same, the holiday goes on, now for that reason.
+- While Off Duty is [paused](pause.md), no holiday starts.
+
+Home Assistant only knows where a person is from that person's device tracker. A phone that is left at home, or one with an empty battery that last reported *away*, gives the wrong answer here as it does anywhere else.
+
+A file of [exported rules](the-panel.md#rules-as-a-file) carries the hours and *End when the first person is home*, but never whether this is on, the calendar or the persons: those are of your house, and a file from somebody else must not be able to unload it.
+
 ## From an automation
 
 Use [`off_duty.start_holiday` and `off_duty.end_holiday`](actions-and-events.md#off_dutystart_holiday). There is an [example](automation-examples.md#holiday-mode-from-a-helper) too.

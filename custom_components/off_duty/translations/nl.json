@@ -657,7 +657,13 @@
     "asked_working_title": "{name} is in bewerking",
     "asked_working": "Geen meldingen en niet aanzetten tot je in Off Duty op Klaar drukt.",
     "asked_handled_title": "{name}: al afgehandeld",
-    "asked_handled": "Deze knop is al gebruikt, of de melding is voorbij. Er is niets gedaan."
+    "asked_handled": "Deze knop is al gebruikt, of de melding is voorbij. Er is niets gedaan.",
+    "holiday_started_title": "Vakantiemodus gestart",
+    "holiday_started_away": "Er is al {hours} uur niemand thuis. Apparaten die voor de vakantie in rust zijn: {count}. Beëindig hem in Off Duty als dat niet klopt.",
+    "holiday_started_calendar": "Een afspraak in je vakantieagenda is begonnen. Apparaten die voor de vakantie in rust zijn: {count}. Beëindig hem in Off Duty als dat niet klopt.",
+    "holiday_ended_title": "Vakantiemodus beëindigd",
+    "holiday_ended_home": "Er is iemand thuis. Apparaten die niet meer op vakantie zijn: {count}. Hun regels beslissen weer.",
+    "holiday_ended_event": "De afspraak in je vakantieagenda is voorbij. Apparaten die niet meer op vakantie zijn: {count}. Hun regels beslissen weer."
   },
   "system_health": {
     "info": {

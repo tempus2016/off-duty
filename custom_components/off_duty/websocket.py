@@ -45,6 +45,12 @@ from .const import (
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
+    CONF_HOLIDAY_AWAY,
+    CONF_HOLIDAY_CALENDAR,
+    CONF_HOLIDAY_END_HOME,
+    CONF_HOLIDAY_HOURS,
+    CONF_HOLIDAY_PERSONS,
+    CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_JOIN,
     CONF_LABEL,
@@ -91,6 +97,9 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
     MAX_CONDITIONS,
+    MAX_HOLIDAY_DEVICES,
+    MAX_HOLIDAY_HOURS,
+    MAX_HOLIDAY_PERSONS,
     MAX_HOST_LENGTH,
     MAX_NO_ANSWER_MINUTES,
     MAX_QUIET_HOURS,
@@ -101,6 +110,7 @@ from .const import (
     MAX_TRIES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
+    MIN_HOLIDAY_HOURS,
     MIN_SUN_BELOW,
     NO_BATTERY,
     NO_LAST_SEEN,
@@ -147,6 +157,7 @@ from .devices import device_name, plug_entry, refused_away, refused_calendar, re
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
 from .health import battery, quiet_problem
+from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
 from .manager import OffDutyManager, wake_end
 from .pings import clean_host, refused_host
 from .rules import (
@@ -202,6 +213,9 @@ _REFUSED = {
     AWAY_OWN_TRACKER: "The integration Off Duty would unload says where that person is, "
     "so nobody would be seen to come home.",
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
+    HOLIDAY_CALENDAR_GONE: "That calendar is not in Home Assistant.",
+    HOLIDAY_CALENDAR_OWN: "That is Off Duty's own calendar: it shows what Off Duty does.",
+    HOLIDAY_PERSON_GONE: "One of those persons is not in Home Assistant any more.",
     NO_BATTERY: "This device has no battery sensor, so Off Duty cannot watch its battery.",
     NO_LAST_SEEN: "Home Assistant only hears from this device when a value changes, "
     "so Off Duty needs its Last seen sensor, and that is not there or not enabled.",
@@ -1106,8 +1120,20 @@ SETTINGS: dict[str, Any] = {
     CONF_SUMMARY: cv.boolean,
     CONF_SUMMARY_DAY: vol.In(WEEKDAYS),
     CONF_SUMMARY_TIME: _clock,
+    # Holiday mode by itself: after everybody has been away for some hours (the persons that count; none means
+    # everybody), during the events of a calendar ("" is off) with a word or any, and whether the first
+    # person at home ends it. See holidays.py.
+    CONF_HOLIDAY_AWAY: cv.boolean,
+    CONF_HOLIDAY_HOURS: vol.All(vol.Coerce(float), vol.Range(min=MIN_HOLIDAY_HOURS, max=MAX_HOLIDAY_HOURS)),
+    CONF_HOLIDAY_PERSONS: vol.All(vol.Length(max=MAX_HOLIDAY_PERSONS), [cv.entity_domain(PERSON_DOMAIN)], vol.Unique()),
+    CONF_HOLIDAY_CALENDAR: vol.Any("", cv.entity_domain(CALENDAR_DOMAIN)),
+    CONF_HOLIDAY_WORD: vol.All(cv.string, vol.Length(max=MAX_WORD_LENGTH)),
+    CONF_HOLIDAY_END_HOME: cv.boolean,
 }
 _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
+# The settings a file of rules never carries: they name things of this house. See transfer.py.
+# A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
+NOT_IN_A_FILE = (CONF_NOTIFY, CONF_HOLIDAY_AWAY, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_WORD)
 
 
 @websocket_api.require_admin
@@ -1115,13 +1141,24 @@ _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
     {
         vol.Required("type"): "off_duty/settings",
         **{(vol.Required if key in _ALWAYS_SENT else vol.Optional)(key): value for key, value in SETTINGS.items()},
+        vol.Optional("holiday_devices"): vol.All(vol.Length(max=MAX_HOLIDAY_DEVICES), [str]),
     }
 )
 @callback
 def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Change the defaults."""
+    """Change the defaults.
+
+    With `holiday_devices`: also which devices a holiday is for, for one that starts by itself. Kept as the
+    last choice, as when a holiday is started; nothing is started by this.
+    """
     if manager := _require_manager(hass, connection, msg):
-        _update_options(hass, manager, {k: v for k, v in msg.items() if k not in ("id", "type")})
+        if refused := refused_holiday(hass, msg):
+            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
+            return
+        if (chosen := msg.get("holiday_devices")) is not None:
+            devices = manager.devices
+            manager.remember_holiday_devices([d for d in chosen if d in devices and not devices[d].must_stay_on])
+        _update_options(hass, manager, {k: v for k, v in msg.items() if k not in ("id", "type", "holiday_devices")})
         connection.send_result(msg["id"])
 
 

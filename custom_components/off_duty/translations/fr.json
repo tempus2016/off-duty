@@ -657,7 +657,13 @@
     "asked_working_title": "{name} est en travaux",
     "asked_working": "Aucune alerte et aucun rallumage jusqu’à ce que vous appuyiez sur Terminé dans Off Duty.",
     "asked_handled_title": "{name} : déjà traité",
-    "asked_handled": "Ce bouton a déjà été utilisé, ou l’alerte est terminée. Rien n’a été fait."
+    "asked_handled": "Ce bouton a déjà été utilisé, ou l’alerte est terminée. Rien n’a été fait.",
+    "holiday_started_title": "Mode vacances démarré",
+    "holiday_started_away": "Il n’y a personne à la maison depuis {hours} h. Appareils au repos pour les vacances : {count}. Arrêtez-le dans Off Duty si ce n’est pas voulu.",
+    "holiday_started_calendar": "Un événement de votre calendrier de vacances a commencé. Appareils au repos pour les vacances : {count}. Arrêtez-le dans Off Duty si ce n’est pas voulu.",
+    "holiday_ended_title": "Mode vacances terminé",
+    "holiday_ended_home": "Quelqu’un est à la maison. Appareils qui ne sont plus en vacances : {count}. Leurs règles décident à nouveau.",
+    "holiday_ended_event": "L’événement de votre calendrier de vacances est terminé. Appareils qui ne sont plus en vacances : {count}. Leurs règles décident à nouveau."
   },
   "system_health": {
     "info": {
