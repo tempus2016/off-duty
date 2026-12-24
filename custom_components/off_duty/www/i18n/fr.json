@@ -627,5 +627,22 @@
   "It asks to sign in again": "Il demande de se reconnecter",
   "Home Assistant tries again by itself": "Home Assistant réessaie de lui-même",
   "Home Assistant tried again": "Home Assistant a réessayé",
-  "It started without another try": "Il a démarré sans nouvel essai"
+  "It started without another try": "Il a démarré sans nouvel essai",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "Met plus de temps à démarrer : environ {n} s, son délai de démarrage est de {seconds} s",
+  "It needs about {n} s": "Il lui faut environ {n} s",
+  "{low} to {high} s": "de {low} à {high} s",
+  "Measured on the last {n} starts: {range}.": {
+    "one": "Mesuré au dernier démarrage : {range}.",
+    "other": "Mesuré sur les {n} derniers démarrages : {range}."
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "one": "Mesuré sur {measured} du dernier démarrage : {range}.",
+    "other": "Mesuré sur {measured} des {n} derniers démarrages : {range}."
+  },
+  "With {seconds} s the first try often fails.": "Avec {seconds} s, le premier essai échoue souvent.",
+  "Use {seconds} s": "Utiliser {seconds} s",
+  "The last {n} starts were ready within {seconds} s": {
+    "one": "Au dernier démarrage, il était prêt en moins de {seconds} s",
+    "other": "Aux {n} derniers démarrages, il était prêt en moins de {seconds} s"
+  }
 }

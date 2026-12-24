@@ -614,5 +614,19 @@
   "It asks to sign in again": "Yeniden oturum açmanızı istiyor",
   "Home Assistant tries again by itself": "Home Assistant kendiliğinden yeniden dener",
   "Home Assistant tried again": "Home Assistant yeniden denedi",
-  "It started without another try": "Başka deneme olmadan başladı"
+  "It started without another try": "Başka deneme olmadan başladı",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "Başlaması daha uzun sürüyor: yaklaşık {n} sn, başlatma gecikmesi {seconds} sn",
+  "It needs about {n} s": "Yaklaşık {n} sn gerekiyor",
+  "{low} to {high} s": "{low} ile {high} sn arası",
+  "Measured on the last {n} starts: {range}.": {
+    "other": "Son {n} başlatmada ölçüldü: {range}."
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "other": "Son {n} başlatmanın {measured} tanesinde ölçüldü: {range}."
+  },
+  "With {seconds} s the first try often fails.": "{seconds} sn ile ilk deneme çoğu zaman başarısız oluyor.",
+  "Use {seconds} s": "{seconds} sn kullan",
+  "The last {n} starts were ready within {seconds} s": {
+    "other": "Son {n} başlatmada {seconds} sn içinde hazırdı"
+  }
 }

@@ -666,5 +666,28 @@
   "It asks to sign in again": "Wymaga ponownego zalogowania",
   "Home Assistant tries again by itself": "Home Assistant sam próbuje ponownie",
   "Home Assistant tried again": "Home Assistant spróbował ponownie",
-  "It started without another try": "Uruchomiło się bez kolejnej próby"
+  "It started without another try": "Uruchomiło się bez kolejnej próby",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "Potrzebuje więcej czasu na start: około {n} s, opóźnienie startu to {seconds} s",
+  "It needs about {n} s": "Potrzebuje około {n} s",
+  "{low} to {high} s": "od {low} do {high} s",
+  "Measured on the last {n} starts: {range}.": {
+    "one": "Zmierzono przy ostatnim starcie: {range}.",
+    "few": "Zmierzono przy ostatnich {n} startach: {range}.",
+    "many": "Zmierzono przy ostatnich {n} startach: {range}.",
+    "other": "Zmierzono przy ostatnich {n} startach: {range}."
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "one": "Zmierzono przy {measured} z ostatniego startu: {range}.",
+    "few": "Zmierzono przy {measured} z ostatnich {n} startów: {range}.",
+    "many": "Zmierzono przy {measured} z ostatnich {n} startów: {range}.",
+    "other": "Zmierzono przy {measured} z ostatnich {n} startów: {range}."
+  },
+  "With {seconds} s the first try often fails.": "Przy {seconds} s pierwsza próba często się nie udaje.",
+  "Use {seconds} s": "Użyj {seconds} s",
+  "The last {n} starts were ready within {seconds} s": {
+    "one": "Przy ostatnim starcie było gotowe w ciągu {seconds} s",
+    "few": "Przy ostatnich {n} startach było gotowe w ciągu {seconds} s",
+    "many": "Przy ostatnich {n} startach było gotowe w ciągu {seconds} s",
+    "other": "Przy ostatnich {n} startach było gotowe w ciągu {seconds} s"
+  }
 }

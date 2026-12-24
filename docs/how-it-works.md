@@ -34,6 +34,33 @@ The number of tries is under **More options** in the editor, as *If it does not 
 - An integration that asks you to sign in again is not tried again: every try would be one more login with a password that is refused.
 - The tries carry on after a restart of Home Assistant.
 
+### How long a device needs
+
+Off Duty times every start: from the moment the rule ends, which is the moment the boot delay starts, to the moment the device answers. It has answered when its integration is loaded and one of its entities is available again. Diagnostic entities, such as an uptime, only count when the device has no others. The last 8 starts of each device are kept.
+
+- **The first try worked.** The device was ready within the boot delay. How long it really took is not known, so this is no measurement.
+- **The first try failed, or the integration started before the device answered.** The time until the device answered is a measurement. Home Assistant and Off Duty try again at set moments, so it can be a little more than the device needed.
+
+When at least 3 of those starts took longer than the boot delay, the editor shows what the device needs under **More options**, with a longer delay to use:
+
+![Under the boot delay of 60 s: It needs about 95 s, measured on the last 8 starts, with a button Use 120 s](images/boot-delay.png)
+
+The bars are the starts, and the dashed line is the boot delay of now. **Use 120 s** fills in the field: **nothing changes until you save.** The value is what the device usually needs plus a quarter, and never less than its longest start. It is rounded up to 10 seconds, or to 30 seconds above 2 minutes. Off Duty never changes a boot delay by itself.
+
+When the first try failed 3 times in a row, the device also shows up under [Suggestions](suggestions.md#a-longer-boot-delay) in the Overview.
+
+Without a suggestion, one line under the field says how the last starts went: *The last 8 starts were ready within 60 s*. A shorter delay is never suggested: when every first try works, nothing says how much less would also do.
+
+These starts are not timed, because they say nothing about how long the device needs:
+
+- **Wake**, and something set by hand or a holiday that ends: the device may have been on or off for hours.
+- A start that was going on while Home Assistant restarted or Off Duty reloaded, for example because you saved a rule.
+- A device that went off duty again before it answered.
+- A start that took longer than 15 minutes, ended in the [did not come back](alerts-and-notifications.md) alert, or that Off Duty gave up on: somebody switched the device on later.
+- A device that is [marked only](#marked-only): its integration was never unloaded.
+
+A rule that ends before the device has power, such as a time rule with a timer plug that switches a minute later, counts that minute too. That is right: the boot delay has to cover it.
+
 ## Marked only
 
 Some devices are marked off duty, while their integration is left alone:

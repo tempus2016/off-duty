@@ -254,7 +254,8 @@ class SuggestionScanner:
         return {
             "enabled": self.enabled,
             "at": self.at.isoformat() if self.at else None,
-            "ignored": len(self.ignored),
+            # With the devices whose suggested boot delay was ignored: "Suggest again" brings those back too.
+            "ignored": len(self.ignored) + self.manager.boot_ignored,
             "items": [self._describe(item) for item in items.values()],
         }
 
@@ -280,4 +281,5 @@ class SuggestionScanner:
     @callback
     def async_forget_ignored(self) -> None:
         self.ignored.clear()
+        self.manager.forget_boot_ignored()
         self._changed()
