@@ -568,5 +568,13 @@
   "{n} devices have this rule now.": {
     "other": "目前有 {n} 个设备使用此规则。"
   },
-  "Choose the plug that powers these devices.": "请选择为这些设备供电的插座。"
+  "Choose the plug that powers these devices.": "请选择为这些设备供电的插座。",
+  "Wait before unloading": "卸载前等待",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "规则须先持续成立这么久。插座短暂掉线不会改变任何状态。",
+  "The wait": "等待时间",
+  "Off duty now": "立即休息",
+  "off duty in {n} s": "{n} 秒后休息",
+  "off duty in {time}": "{time}后休息",
+  "{reason} for {time}": "{reason}，已持续 {time}",
+  "{rule}, after {time}": "{rule}，持续 {time}后"
 }

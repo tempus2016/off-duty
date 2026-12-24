@@ -21,6 +21,7 @@ from .const import (
     CONF_RULE,
     CONF_SECOND,
     CONF_START_OFFSET,
+    CONF_WAIT,
     CONF_WHOLE,
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
@@ -241,7 +242,7 @@ def event_now(events: list[CalendarEvent], now: datetime, word: str | None = Non
 
 
 # What a rule says about its device, not about when it is off duty.
-_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE)
+_OF_THE_RULE = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_WAIT)
 _NOT_OF_A_CONDITION = (CONF_JOIN, CONF_SECOND, CONF_CONDITIONS, *_OF_THE_RULE)
 
 # How many reasons a combined rule gives by name. Of more, the first two and how many more there are.
@@ -376,6 +377,19 @@ def holding(rule: dict, offs: list[bool]) -> list[dict]:
     if join == JOIN_AND and len(found) < len(groups):
         return []
     return [condition for group in found for condition in group]
+
+
+def wait_of(rule: dict) -> timedelta:
+    """How long the rule has to hold before its device goes off duty.
+
+    Nothing for a rule that has a switch or is set by hand: what somebody does on purpose counts at once.
+    """
+    if rule.get(CONF_RULE) in (RULE_SWITCH, RULE_MANUAL, RULE_MUST_STAY_ON):
+        return timedelta()
+    try:
+        return timedelta(minutes=max(0.0, float(rule.get(CONF_WAIT) or 0)))
+    except (TypeError, ValueError):
+        return timedelta()
 
 
 def followed(rule: dict) -> list[str]:

@@ -625,5 +625,13 @@
     "many": "{n} устройств сейчас имеют это правило.",
     "other": "{n} устройств сейчас имеют это правило."
   },
-  "Choose the plug that powers these devices.": "Выберите розетку, которая питает эти устройства."
+  "Choose the plug that powers these devices.": "Выберите розетку, которая питает эти устройства.",
+  "Wait before unloading": "Ждать перед выгрузкой",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "Столько правило должно сначала действовать. Розетка, пропавшая на мгновение, ничего не меняет.",
+  "The wait": "Ожидание",
+  "Off duty now": "В покой сейчас",
+  "off duty in {n} s": "в покое через {n} с",
+  "off duty in {time}": "в покое через {time}",
+  "{reason} for {time}": "{reason} уже {time}",
+  "{rule}, after {time}": "{rule}, спустя {time}"
 }

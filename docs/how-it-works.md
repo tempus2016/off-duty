@@ -10,6 +10,8 @@ While it is unloaded:
 - the entities stay where they are, and read `unavailable`;
 - nothing is disabled, removed or renamed, so dashboards and automations keep their entities.
 
+A rule can [wait before unloading](rules.md#wait-before-unloading): it then has to hold for a number of minutes first, so a plug that drops out for a moment changes nothing.
+
 ## Coming back
 
 When the rule no longer applies, Off Duty waits for the **boot delay** and then sets the integration up. The delay gives the device time to start and join the network. It is 60 seconds by default, and each device can have its own under **More options** in the editor. The highest value is 900 seconds.

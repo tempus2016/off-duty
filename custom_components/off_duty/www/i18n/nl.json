@@ -586,5 +586,13 @@
     "one": "{n} apparaat heeft deze regel nu.",
     "other": "{n} apparaten hebben deze regel nu."
   },
-  "Choose the plug that powers these devices.": "Kies de stekker die deze apparaten van stroom voorziet."
+  "Choose the plug that powers these devices.": "Kies de stekker die deze apparaten van stroom voorziet.",
+  "Wait before unloading": "Wachten voor het ontladen",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "Zo lang moet de regel eerst gelden. Een stekker die even wegvalt, verandert niets.",
+  "The wait": "De wachttijd",
+  "Off duty now": "Nu in rust",
+  "off duty in {n} s": "in rust over {n} s",
+  "off duty in {time}": "in rust over {time}",
+  "{reason} for {time}": "{reason} sinds {time}",
+  "{rule}, after {time}": "{rule}, na {time}"
 }

@@ -586,5 +586,13 @@
     "one": "{n} Gerät hat diese Regel im Moment.",
     "other": "{n} Geräte haben diese Regel im Moment."
   },
-  "Choose the plug that powers these devices.": "Wähle die Steckdose, die diese Geräte versorgt."
+  "Choose the plug that powers these devices.": "Wähle die Steckdose, die diese Geräte versorgt.",
+  "Wait before unloading": "Warten vor dem Entladen",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "So lange muss die Regel zuerst gelten. Eine Steckdose, die kurz ausfällt, ändert nichts.",
+  "The wait": "Die Wartezeit",
+  "Off duty now": "Jetzt außer Dienst",
+  "off duty in {n} s": "außer Dienst in {n} s",
+  "off duty in {time}": "außer Dienst in {time}",
+  "{reason} for {time}": "{reason} seit {time}",
+  "{rule}, after {time}": "{rule}, nach {time}"
 }

@@ -625,5 +625,13 @@
     "many": "{n} urządzeń ma teraz tę regułę.",
     "other": "{n} urządzeń ma teraz tę regułę."
   },
-  "Choose the plug that powers these devices.": "Wybierz gniazdko, które zasila te urządzenia."
+  "Choose the plug that powers these devices.": "Wybierz gniazdko, które zasila te urządzenia.",
+  "Wait before unloading": "Czekaj przed wyładowaniem",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "Tyle reguła musi najpierw obowiązywać. Gniazdko, które zniknie na chwilę, niczego nie zmienia.",
+  "The wait": "Czas oczekiwania",
+  "Off duty now": "W spoczynku teraz",
+  "off duty in {n} s": "w spoczynku za {n} s",
+  "off duty in {time}": "w spoczynku za {time}",
+  "{reason} for {time}": "{reason} od {time}",
+  "{rule}, after {time}": "{rule}, po {time}"
 }
