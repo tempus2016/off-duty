@@ -29,6 +29,13 @@ CONF_SHOW_REASON: Final = "show_reason"
 # One alert for one cause: must-stay-on devices that went missing for the same reason share an alert. On
 # unless the options say otherwise. See causes.py.
 CONF_GROUP_ALERTS: Final = "group_alerts"
+# Once a week, one notification about the week, to the places the alerts go to. Off without the key. The
+# weekday is one of WEEKDAYS, the time of day "HH:MM", both in local time. See summary.py.
+CONF_SUMMARY: Final = "summary"
+CONF_SUMMARY_DAY: Final = "summary_day"
+CONF_SUMMARY_TIME: Final = "summary_time"
+DEFAULT_SUMMARY_DAY: Final = "sun"
+DEFAULT_SUMMARY_TIME: Final = "18:00"
 # Devices that went missing within this many seconds of each other went missing together.
 CAUSE_WINDOW_SECONDS: Final = 120
 # "Everything went missing at once" needs at least this many devices, from at least two integrations.

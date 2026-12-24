@@ -45,6 +45,9 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
+    CONF_SUMMARY,
+    CONF_SUMMARY_DAY,
+    CONF_SUMMARY_TIME,
     CONF_TEMPLATE,
     CONF_TRIAL_DAYS,
     CONF_TRIAL_UNTIL,
@@ -59,6 +62,8 @@ from .const import (
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
+    DEFAULT_SUMMARY_DAY,
+    DEFAULT_SUMMARY_TIME,
     DEFAULT_WATTS,
     DOMAIN,
     MAX_AUTOMATIONS,
@@ -479,6 +484,9 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
             options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
+            options[CONF_SUMMARY] = user_input[CONF_SUMMARY]
+            options[CONF_SUMMARY_DAY] = user_input[CONF_SUMMARY_DAY]
+            options[CONF_SUMMARY_TIME] = str(user_input[CONF_SUMMARY_TIME])[:5]
             return self.async_create_entry(data=options)
         current = self.config_entry.options
         places = [selector.SelectOptionDict(value=t["id"], label=t["name"]) for t in targets(self.hass)]
@@ -512,6 +520,15 @@ class OffDutyOptionsFlow(OptionsFlow):
                 vol.Required(
                     CONF_GROUP_ALERTS, default=current.get(CONF_GROUP_ALERTS, True)
                 ): selector.BooleanSelector(),
+                vol.Required(CONF_SUMMARY, default=current.get(CONF_SUMMARY, False)): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_SUMMARY_DAY, default=current.get(CONF_SUMMARY_DAY, DEFAULT_SUMMARY_DAY)
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=WEEKDAYS, translation_key="days", mode="dropdown")
+                ),
+                vol.Required(
+                    CONF_SUMMARY_TIME, default=f"{current.get(CONF_SUMMARY_TIME, DEFAULT_SUMMARY_TIME)}:00"
+                ): selector.TimeSelector(),
             }
         )
         return self.async_show_form(step_id="defaults", data_schema=schema)

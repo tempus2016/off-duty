@@ -943,5 +943,13 @@
   "Every outage starts {low} to {high} s after the plug, and none without it": "Cada falha começa de {low} a {high} s depois da tomada, e nenhuma sem ela",
   "Every outage starts {seconds} s after the plug, and none without it": "Cada falha começa {seconds} s depois da tomada, e nenhuma sem ela",
   "{times}, {low} to {high} s after the plug": "{times}, de {low} a {high} s depois da tomada",
-  "{times}, {seconds} s after the plug": "{times}, {seconds} s depois da tomada"
+  "{times}, {seconds} s after the plug": "{times}, {seconds} s depois da tomada",
+  "Weekly summary": "Resumo semanal",
+  "To the same phones as the alerts.": "Para os mesmos celulares dos alertas.",
+  "Nobody gets it yet. Choose a place under Where alerts go.": "Ninguém o recebe ainda. Escolha um destino em “Para onde vão os alertas”.",
+  "The next one comes {when}. A week with nothing to tell sends none.": "O próximo chega {when}. Uma semana sem nada a relatar não envia nenhum.",
+  "Day of the week": "Dia da semana",
+  "Time of day": "Horário",
+  "Send now": "Enviar agora",
+  "Sent.": "Enviado."
 }

@@ -93,6 +93,32 @@ In **Settings → Where alerts go**, tick the phones and other notifiers that sh
 
 The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
 
+## A summary once a week
+
+Alerts are for what cannot wait. The rest can come once a week, in one message: turn on **Weekly summary** in **Settings**, and choose the day and the time. It is off until you do. It goes to the places you ticked under *Where alerts go*, so with nothing ticked there nobody gets it.
+
+> **Off Duty, this week**
+> 41 unloaded, 39 set up again.
+> Workshop 3D printer did not come back on Tuesday.
+> 2 new suggestions. 1 rule not used for 60 days.
+
+What is in it, each line only when there is something to say:
+
+- How often a device went off duty and was unloaded, and how often one was set up again, in the last 7 days. What Off Duty unloads again after a restart of Home Assistant is not counted: nothing changed for that device.
+- Each device that **did not come back**, and each must-stay-on device that was **missing** or **switched off**, with the day. A device that did it more than once is named once, with the last day. Three are named, then *And 4 more*.
+- The [rules that cannot work](troubleshooting.md#a-rule-that-cannot-work) right now, by the name of the device.
+- How many [suggestions](suggestions.md) are new since the last summary, how many rules were [not used for 60 days](suggestions.md#a-rule-that-is-not-used), and how many [trials](rules.md#try-a-rule-first) are over and wait for your decision.
+
+A few things to know:
+
+- **A week with nothing in it sends nothing.** No message means there was nothing to tell, so the summary never becomes one more thing to swipe away.
+- The day and the time are local time. In the week the clocks change you still get one summary, at the time you chose.
+- If Home Assistant was off at that time, the summary comes once, two minutes after the next start. It then covers the last 7 days.
+- Turning it on, or moving it to another day or time, never sends one at once: the first comes at the next such time.
+- You never get two close together. The next summary is the first chosen time that is at least 3 days after the last one, so moving it to later on the day it came, or to the day after, gives the next one a week later. It then covers the time since the last one.
+- **Send now** sends the summary as it would be at this moment, to the saved places, and says *Nothing to report this week* when that is so. The week's own summary still comes.
+- Tapping it on a phone opens Off Duty. It is in the language of Home Assistant.
+
 ## In automations
 
 Each alert also fires an [event](actions-and-events.md#events), so you can add a siren or a light.

@@ -910,5 +910,13 @@
   "Every outage starts {low} to {high} s after the plug, and none without it": "Her kesinti prizden {low}–{high} sn sonra başlıyor, priz açıkken hiç kesinti yok",
   "Every outage starts {seconds} s after the plug, and none without it": "Her kesinti prizden {seconds} sn sonra başlıyor, priz açıkken hiç kesinti yok",
   "{times}, {low} to {high} s after the plug": "{times}, prizden {low}–{high} sn sonra",
-  "{times}, {seconds} s after the plug": "{times}, prizden {seconds} sn sonra"
+  "{times}, {seconds} s after the plug": "{times}, prizden {seconds} sn sonra",
+  "Weekly summary": "Haftalık özet",
+  "To the same phones as the alerts.": "Uyarılarla aynı telefonlara.",
+  "Nobody gets it yet. Choose a place under Where alerts go.": "Henüz kimse almıyor. “Uyarılar nereye gider” bölümünden bir yer seçin.",
+  "The next one comes {when}. A week with nothing to tell sends none.": "Sıradaki {when} gelir. Anlatacak bir şey olmayan haftada gönderilmez.",
+  "Day of the week": "Haftanın günü",
+  "Time of day": "Saat",
+  "Send now": "Şimdi gönder",
+  "Sent.": "Gönderildi."
 }

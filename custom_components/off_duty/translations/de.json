@@ -108,7 +108,10 @@
           "notify": "Alarme senden an",
           "notify_repeat": "Alarm wiederholen alle",
           "show_reason": "Den Grund im Namen der Integration zeigen",
-          "group_alerts": "Ein Alarm für eine Ursache"
+          "group_alerts": "Ein Alarm für eine Ursache",
+          "summary": "Wochenübersicht",
+          "summary_day": "Wochenübersicht: Tag",
+          "summary_time": "Wochenübersicht: Uhrzeit"
         },
         "data_description": {
           "boot_delay": "Wie lange gewartet wird, nachdem ein Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
@@ -118,7 +121,8 @@
           "notify": "Telefone und andere Empfänger, die diese Alarme zusätzlich zur Meldung unter Reparaturen bekommen.",
           "notify_repeat": "0 sendet jeden Alarm einmal.",
           "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück.",
-          "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss."
+          "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss.",
+          "summary": "Eine Benachrichtigung pro Woche mit neuen Vorschlägen, Regeln, bei denen etwas schiefging, und Geräten, die nicht zurückgekommen sind. An dieselben Empfänger wie die Alarme. Eine Woche, in der nichts war, sendet nichts."
         }
       }
     },
@@ -482,6 +486,27 @@
     "cause_back_some": "Zurück: {count}. Fehlen noch: {watched} ({names}). Jedes davon bekommt jetzt einen eigenen Alarm.",
     "cause_everything_back_title": "Die Geräte sind wieder online",
     "cause_some_back_title": "Wieder online: {names}",
-    "cause_hub_still": "{name} selbst ist noch nicht verfügbar."
+    "cause_hub_still": "{name} selbst ist noch nicht verfügbar.",
+    "summary_title": "Off Duty, diese Woche",
+    "summary_done": "{unloaded} entladen, {set_up} wieder eingerichtet.",
+    "summary_not_back": "{name} ist {day} nicht zurückgekommen.",
+    "summary_missing": "{name} hat {day} gefehlt.",
+    "summary_switched_off": "{name} war {day} ausgeschaltet.",
+    "summary_more": "Und {count} weitere.",
+    "summary_broken": "Regeln, die nicht funktionieren können: {names}.",
+    "summary_suggestions_one": "1 neuer Vorschlag.",
+    "summary_suggestions": "{count} neue Vorschläge.",
+    "summary_unused_one": "1 Regel seit {days} Tagen nicht benutzt.",
+    "summary_unused": "{count} Regeln seit {days} Tagen nicht benutzt.",
+    "summary_trials_one": "1 Probelauf ist vorbei.",
+    "summary_trials": "{count} Probeläufe sind vorbei.",
+    "summary_nothing": "Diese Woche gibt es nichts zu berichten.",
+    "summary_on_mon": "am Montag",
+    "summary_on_tue": "am Dienstag",
+    "summary_on_wed": "am Mittwoch",
+    "summary_on_thu": "am Donnerstag",
+    "summary_on_fri": "am Freitag",
+    "summary_on_sat": "am Samstag",
+    "summary_on_sun": "am Sonntag"
   }
 }

@@ -108,7 +108,10 @@
           "notify": "Uyarıların gönderileceği yer",
           "notify_repeat": "Uyarıyı yineleme aralığı",
           "show_reason": "Nedeni entegrasyonun adında göster",
-          "group_alerts": "Bir neden için tek uyarı"
+          "group_alerts": "Bir neden için tek uyarı",
+          "summary": "Haftalık özet",
+          "summary_day": "Haftalık özet: gün",
+          "summary_time": "Haftalık özet: saat"
         },
         "data_description": {
           "boot_delay": "Bir cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
@@ -118,7 +121,8 @@
           "notify": "Onarımlar altındaki bildirime ek olarak bu uyarıları alan telefonlar ve diğer alıcılar.",
           "notify_repeat": "0 her uyarıyı bir kez gönderir.",
           "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
-          "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir."
+          "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
+          "summary": "Haftada bir bildirim: yeni öneriler, ters giden kurallar ve geri gelmeyen cihazlar. Uyarıların gittiği yerlere gönderilir. Hiçbir şey olmayan haftada bir şey gönderilmez."
         }
       }
     },
@@ -482,6 +486,27 @@
     "cause_back_some": "Geri gelenler: {count}. Hâlâ kayıp: {watched} ({names}). Her biri artık kendi uyarısını alır.",
     "cause_everything_back_title": "Cihazlar yeniden çevrimiçi",
     "cause_some_back_title": "Yeniden çevrimiçi: {names}",
-    "cause_hub_still": "{name} hâlâ kullanılamıyor."
+    "cause_hub_still": "{name} hâlâ kullanılamıyor.",
+    "summary_title": "Off Duty, bu hafta",
+    "summary_done": "{unloaded} kaldırıldı, {set_up} yeniden kuruldu.",
+    "summary_not_back": "{name} {day} geri gelmedi.",
+    "summary_missing": "{name} {day} kayıptı.",
+    "summary_switched_off": "{name} {day} kapalıydı.",
+    "summary_more": "Ve {count} tane daha.",
+    "summary_broken": "Çalışamayan kurallar: {names}.",
+    "summary_suggestions_one": "1 yeni öneri.",
+    "summary_suggestions": "{count} yeni öneri.",
+    "summary_unused_one": "1 kural {days} gündür kullanılmadı.",
+    "summary_unused": "{count} kural {days} gündür kullanılmadı.",
+    "summary_trials_one": "1 deneme bitti.",
+    "summary_trials": "{count} deneme bitti.",
+    "summary_nothing": "Bu hafta bildirilecek bir şey yok.",
+    "summary_on_mon": "pazartesi günü",
+    "summary_on_tue": "salı günü",
+    "summary_on_wed": "çarşamba günü",
+    "summary_on_thu": "perşembe günü",
+    "summary_on_fri": "cuma günü",
+    "summary_on_sat": "cumartesi günü",
+    "summary_on_sun": "pazar günü"
   }
 }
