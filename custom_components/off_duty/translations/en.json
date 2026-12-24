@@ -243,19 +243,102 @@
   "issues": {
     "missing": {
       "title": "{name} is missing",
-      "description": "{name} must stay on, but it has been unavailable for more than {minutes} minutes. Check its power and connection. This clears itself when it comes back."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} is missing",
+            "description": "{name} must stay on, but it has been unavailable for more than {minutes} minutes. Check its power and connection.\n\nThis clears itself when it comes back.\n\nWhile you work on it, Off Duty sends no alert about it and does not turn it on, until you press Done in the Off Duty panel.",
+            "menu_options": {
+              "working": "I am working on it",
+              "ignore": "Ignore until it is back"
+            }
+          }
+        },
+        "abort": {
+          "over": "The alert about {name} is over. There is nothing left to do.",
+          "gone": "Off Duty does not watch {name} any more. There is nothing left to do.",
+          "not_running": "Off Duty is starting again. Try this in a moment.",
+          "ignored": "Ignored until {name} is back. The notification about it is not repeated, and the issue is with the ignored ones in Repairs."
+        }
+      }
     },
     "switched_off": {
       "title": "{name} is switched off",
-      "description": "{name} must stay on, but its switch has been off for more than {minutes} minutes. This clears itself when it is switched on."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} is switched off",
+            "description": "{name} must stay on, but its switch has been off for more than {minutes} minutes.\n\nThis clears itself when it is switched on.\n\nWhile you work on it, Off Duty sends no alert about it and does not turn it on, until you press Done in the Off Duty panel.",
+            "menu_options": {
+              "working": "I am working on it",
+              "ignore": "Ignore until it is on again"
+            }
+          }
+        },
+        "abort": {
+          "over": "The alert about {name} is over. There is nothing left to do.",
+          "gone": "Off Duty does not watch {name} any more. There is nothing left to do.",
+          "not_running": "Off Duty is starting again. Try this in a moment.",
+          "ignored": "Ignored until {name} is on again. The notification about it is not repeated, and the issue is with the ignored ones in Repairs."
+        }
+      }
     },
     "not_back": {
       "title": "{name} did not come back",
-      "description": "{name} is on duty again, but it is still unavailable {minutes} minutes after its integration was set up. Check its power and connection. This clears itself when it comes back."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} did not come back",
+            "description": "{name} has been on duty again since {since}, but it is still unavailable {minutes} minutes after its integration was set up. Check its power and connection.\n\nThis clears itself when it comes back.",
+            "menu_options": {
+              "again": "Try again now",
+              "change_rule": "Change its rule",
+              "ignore": "Ignore until it is back"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Gives the link to its rule in Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} did not come back",
+            "description": "{name} has been on duty again since {since}, but its integration has not started. Its last error: {error}\n\nThis clears itself when it comes back.",
+            "menu_options": {
+              "again": "Try again now",
+              "change_rule": "Change its rule",
+              "ignore": "Ignore until it is back"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Gives the link to its rule in Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} is back, or is not expected any more. There is nothing left to do.",
+          "gone": "Off Duty does not watch {name} any more. There is nothing left to do.",
+          "not_running": "Off Duty is starting again. Try this in a moment.",
+          "not_started": "Off Duty tried again, but the integration of {name} did not start. This issue stays until it is back.",
+          "no_answer": "The integration of {name} has started, but the device does not answer yet. This issue clears itself when it does.",
+          "cannot_start": "Off Duty cannot start the integration of {name} again: Off Duty never unloads it, it is disabled, or it is running and has other devices. Reload it under Settings > Devices & services.",
+          "change_rule": "[Open the rule of {name} in Off Duty]({url})\n\nA longer boot delay helps when the device needs more time to start. This issue stays until it is back.",
+          "ignored": "Ignored until {name} is back. The notification about it is not repeated, and the issue is with the ignored ones in Repairs."
+        }
+      }
     },
     "worked_on": {
       "title": "{name} is still marked as being worked on",
-      "description": "{name} must stay on, but it was marked as being worked on more than a day ago, without an end. All that time Off Duty sends no alert about it and does not turn it on. When the work is finished, press Done in the Off Duty panel. This clears itself then."
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} is still marked as being worked on",
+            "description": "{name} must stay on, but it was marked as being worked on more than a day ago, without an end. All that time Off Duty sends no alert about it and does not turn it on.\n\nIs the work finished? Then continue here, or press Done in the Off Duty panel: Off Duty watches {name} again from that moment."
+          }
+        },
+        "abort": {
+          "over": "{name} is not marked as being worked on any more. There is nothing left to do.",
+          "gone": "Off Duty does not watch {name} any more. There is nothing left to do.",
+          "not_running": "Off Duty is starting again. Try this in a moment."
+        }
+      }
     },
     "battery_low": {
       "title": "{name} has a low battery",

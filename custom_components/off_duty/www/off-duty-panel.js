@@ -986,6 +986,16 @@ class OffDutyPanel extends HTMLElement {
     this._timer = setInterval(() => this._tick(), 1000);
   }
 
+  /** "/off-duty?edit=<device id>" opens the rule of that device, once: the link in a Repairs issue leads here. */
+  _openAsked() {
+    const asked = new URLSearchParams(window.location.search).get("edit");
+    if (!asked || this._dialog.open) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("edit");
+    window.history.replaceState(window.history.state, "", url);
+    if (this._data.devices.some((d) => d.id === asked)) this._edit(asked);
+  }
+
   _received(data) {
     // An Off Duty from before the rules for labels and rooms, until Home Assistant has restarted, sends none.
     this._data = { groups: [], ...data };
@@ -993,6 +1003,7 @@ class OffDutyPanel extends HTMLElement {
     // Said while Off Duty was reloading: said again now that it is back.
     if (this._seenLater) this._guideSeen();
     this._guideIfNew();
+    this._openAsked();
     if (this._tab === "log") this._loadLog();
     if (this._tab === "timeline") {
       if (this._timelineStill()) return this._drawFinder();

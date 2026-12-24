@@ -119,11 +119,13 @@ class Alerts:
             self.hass,
             DOMAIN,
             f"{kind}_{state.device_id}",
-            is_fixable=False,
+            # With buttons: see repairs.py. The id stays as it was, so one that somebody ignored stays ignored.
+            is_fixable=True,
             is_persistent=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key=kind,
             translation_placeholders={"name": state.name, "minutes": f"{minutes:g}"},
+            data={"device_id": state.device_id},
         )
 
     @callback
@@ -197,11 +199,12 @@ class Alerts:
             self.hass,
             DOMAIN,
             f"{WORKED_ON}_{state.device_id}",
-            is_fixable=False,
+            is_fixable=True,
             is_persistent=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key=WORKED_ON,
             translation_placeholders={"name": state.name},
+            data={"device_id": state.device_id},
         )
 
     # ------------------------------------------------------------------ a rule that cannot work
