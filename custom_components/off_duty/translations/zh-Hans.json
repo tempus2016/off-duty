@@ -51,7 +51,8 @@
           "start_offset": "开始：日落后的分钟数",
           "end_offset": "结束：日出后的分钟数",
           "below": "或者太阳低于",
-          "whole_integration": "包括此集成的所有设备"
+          "whole_integration": "包括此集成的所有设备",
+          "template": "模板"
         },
         "data_description": {
           "entity": "为设备供电的插座或开关。功率规则请选择其功率传感器。实体规则可选择任意实体。“必须保持开启”请选择必须保持打开的开关（如果有）。",
@@ -70,7 +71,8 @@
           "start_offset": "小于零的数表示在日落前开始。0 表示在日落时开始。",
           "end_offset": "小于零的数表示在日出前结束。0 表示在日出时结束。",
           "below": "太阳高度（度），例如 -6 表示黄昏结束。留空则使用日落和日出。填写高度时，请将两个分钟数都保持为 0。",
-          "whole_integration": "没有自己规则的设备遵循此规则，以便 Off Duty 可以卸载集成。"
+          "whole_integration": "没有自己规则的设备遵循此规则，以便 Off Duty 可以卸载集成。",
+          "template": "用于模板规则。模板结果为真期间，设备处于休息。模板不能读取 Off Duty 将要卸载的集成的实体，也不能读取 Home Assistant 中的所有实体。"
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "Off Duty 将要卸载的集成负责报告此人员的位置，因此将无法看到有人回家。",
       "calendar_gone": "Home Assistant 中没有此日历。",
       "host_invalid": "请输入您自己网络中的地址或名称，例如 192.168.1.40 或 printer.local。",
-      "host_outside": "此地址不在您自己的网络中。Off Duty 只询问家里的设备。"
+      "host_outside": "此地址不在您自己的网络中。Off Duty 只询问家里的设备。",
+      "template_long": "请输入不超过 5000 个字符的模板。",
+      "template_error": "您的模板无法工作：{error}",
+      "template_own_entity": "您的模板读取了 {entity}，它属于 Off Duty 将要卸载的集成，因此设备将永远无法恢复。",
+      "template_off_duty_entity": "您的模板读取了 {entity}，它属于 Off Duty 自身，因此规则可能会一直等待自己。",
+      "template_own_domain": "您的模板读取了所有 {entity} 类实体，而 Off Duty 将要卸载的集成也有这类实体。请改为写出它需要的实体。",
+      "template_all_states": "您的模板读取了 Home Assistant 中的所有实体，家中每次变化都会让它重新计算。请改为写出它需要的实体。",
+      "template_nothing": "您的模板既不读取实体也不读取时间，因此结果永远不会改变。",
+      "template_slow": "您的模板计算时间过长。"
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "有人不在家时",
         "calendar": "在日历的日程期间",
         "no_answer": "在网络上没有应答",
+        "template": "模板为真期间",
         "switch": "当 Off Duty 创建的开关打开时",
         "manual": "手动（off_duty.set 动作）",
         "must_stay_on": "必须保持开启：失联时提醒"
@@ -310,6 +321,7 @@
     "why_nobody_home": "家里没人",
     "why_calendar": "{calendar} 中的日程",
     "why_no_answer": "{host}没有应答",
+    "why_template": "其模板为真",
     "why_by_hand": "手动设置",
     "why_holiday": "度假中"
   }

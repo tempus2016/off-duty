@@ -51,7 +51,8 @@
           "start_offset": "Beginnt, Minuten nach Sonnenuntergang",
           "end_offset": "Endet, Minuten nach Sonnenaufgang",
           "below": "Oder solange die Sonne unter diesem Stand steht",
-          "whole_integration": "Alle Geräte dieser Integration einbeziehen"
+          "whole_integration": "Alle Geräte dieser Integration einbeziehen",
+          "template": "Template"
         },
         "data_description": {
           "entity": "Die Steckdose oder der Schalter, der das Gerät versorgt. Für die Leistungsregel ihr Leistungssensor. Für die Entitätsregel eine beliebige Entität. Für „Muss anbleiben“ der Schalter, der anbleiben muss, falls es einen gibt.",
@@ -70,7 +71,8 @@
           "start_offset": "Eine Zahl unter null beginnt vor Sonnenuntergang. 0 beginnt bei Sonnenuntergang.",
           "end_offset": "Eine Zahl unter null endet vor Sonnenaufgang. 0 endet bei Sonnenaufgang.",
           "below": "Der Sonnenstand in Grad, zum Beispiel -6 für das Ende der Dämmerung. Leer lassen, um Sonnenuntergang und Sonnenaufgang zu verwenden. Mit einem Sonnenstand beide Minutenzahlen auf 0 lassen.",
-          "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann."
+          "whole_integration": "Geräte ohne eigene Regel folgen dieser, damit Off Duty die Integration entladen kann.",
+          "template": "Für die Template-Regel. Das Gerät ist außer Dienst, solange das Template wahr ergibt. Es darf keine Entität der Integration lesen, die Off Duty entladen würde, und auch nicht jede Entität in Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "Die Integration, die Off Duty entladen würde, sagt, wo diese Person ist. Es würde also niemand gesehen, der nach Hause kommt.",
       "calendar_gone": "Dieser Kalender ist nicht in Home Assistant vorhanden.",
       "host_invalid": "Gib eine Adresse oder einen Namen aus dem eigenen Netzwerk ein, zum Beispiel 192.168.1.40 oder printer.local.",
-      "host_outside": "Diese Adresse liegt nicht im eigenen Netzwerk. Off Duty fragt nur Geräte zu Hause."
+      "host_outside": "Diese Adresse liegt nicht im eigenen Netzwerk. Off Duty fragt nur Geräte zu Hause.",
+      "template_long": "Gib ein Template mit höchstens 5.000 Zeichen ein.",
+      "template_error": "Dein Template funktioniert nicht: {error}",
+      "template_own_entity": "Dein Template liest {entity}. Das gehört zu der Integration, die Off Duty entladen würde. Das Gerät könnte so nie zurückkommen.",
+      "template_off_duty_entity": "Dein Template liest {entity}. Das gehört zu Off Duty selbst. Die Regel könnte so auf sich selbst warten.",
+      "template_own_domain": "Dein Template liest jede Entität der Art {entity}, und die Integration, die Off Duty entladen würde, hat eine davon. Nenne stattdessen die Entitäten, die es braucht.",
+      "template_all_states": "Dein Template liest jede Entität in Home Assistant und würde bei jeder Änderung im Haus neu berechnet. Nenne stattdessen die Entitäten, die es braucht.",
+      "template_nothing": "Dein Template liest keine Entität und keine Uhr, seine Antwort würde sich also nie ändern.",
+      "template_slow": "Die Berechnung deines Templates dauert zu lange."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Solange jemand weg ist",
         "calendar": "Während der Termine eines Kalenders",
         "no_answer": "Es antwortet im Netzwerk nicht",
+        "template": "Solange ein Template wahr ist",
         "switch": "Wenn ein von Off Duty erstellter Schalter an ist",
         "manual": "Manuell (die Aktion off_duty.set)",
         "must_stay_on": "Muss anbleiben: Alarm, wenn es fehlt"
@@ -310,6 +321,7 @@
     "why_nobody_home": "niemand ist zu Hause",
     "why_calendar": "Termin in {calendar}",
     "why_no_answer": "{host} antwortet nicht",
+    "why_template": "sein Template ist wahr",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub"
   }

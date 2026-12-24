@@ -38,6 +38,7 @@ from .const import (
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
+    RULE_TEMPLATE,
     RULE_TIMES,
     STATE_HOME,
     WEEKDAYS,
@@ -317,6 +318,7 @@ def rule_says_off(
     events: list[CalendarEvent] | None = None,
     calendar_name: str = "",
     answers: bool | None = None,
+    template_true: bool = False,
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -327,7 +329,8 @@ def rule_says_off(
     waits for, and `person_name` the name of the one person it names. `events` is for a calendar rule with
     a word: the events of its calendar around `now`. Without a word the state of the calendar says enough.
     `calendar_name` is the name of that calendar. `answers` is for a no_answer rule: what the last ping to
-    its host said, or None while that is not known.
+    its host said, or None while that is not known. `template_true` is for a template rule: whether its
+    template gives true. The template itself is too long for a reason, and may say more than a log should.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -396,6 +399,10 @@ def rule_says_off(
         minutes = float(rule.get(CONF_MINUTES, DEFAULT_MINUTES))
         if silent_long(answers, minutes, track, now):
             return True, f"{rule.get(CONF_HOST)} does not answer"
+        return False, ""
+    if kind == RULE_TEMPLATE:
+        if template_true:
+            return True, "Its template is true"
         return False, ""
     if kind == RULE_SWITCH:
         if switch_on:

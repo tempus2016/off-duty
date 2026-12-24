@@ -51,7 +51,8 @@
           "start_offset": "Başlangıç, gün batımından sonraki dakika",
           "end_offset": "Bitiş, gün doğumundan sonraki dakika",
           "below": "Veya güneş şunun altındayken",
-          "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et"
+          "whole_integration": "Bu entegrasyonun tüm cihazlarını dahil et",
+          "template": "Şablon"
         },
         "data_description": {
           "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
@@ -70,7 +71,8 @@
           "start_offset": "Sıfırın altındaki bir sayı gün batımından önce başlatır. 0, gün batımında başlatır.",
           "end_offset": "Sıfırın altındaki bir sayı gün doğumundan önce bitirir. 0, gün doğumunda bitirir.",
           "below": "Güneşin derece cinsinden yüksekliği, örneğin alacakaranlığın sonu için -6. Gün batımı ve gün doğumunu kullanmak için boş bırakın. Bir yükseklik girerseniz iki dakika sayısını da 0 bırakın.",
-          "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir."
+          "whole_integration": "Kendi kuralı olmayan cihazlar bunu izler, böylece Off Duty entegrasyonu kaldırabilir.",
+          "template": "Şablon kuralı için. Şablon doğru verdiği sürece cihaz dinlenmededir. Off Duty tarafından kaldırılacak entegrasyonun bir varlığını ya da Home Assistant içindeki her varlığı okumamalıdır."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "Off Duty tarafından kaldırılacak entegrasyon bu kişinin nerede olduğunu bildiriyor; bu yüzden eve gelen kimse görülmezdi.",
       "calendar_gone": "Bu takvim Home Assistant'ta yok.",
       "host_invalid": "Kendi ağınızdan bir adres veya ad girin, örneğin 192.168.1.40 veya printer.local.",
-      "host_outside": "Bu adres kendi ağınızda değil. Off Duty yalnızca evdeki cihazlara sorar."
+      "host_outside": "Bu adres kendi ağınızda değil. Off Duty yalnızca evdeki cihazlara sorar.",
+      "template_long": "En fazla 5.000 karakterlik bir şablon girin.",
+      "template_error": "Şablonunuz çalışmıyor: {error}",
+      "template_own_entity": "Şablonunuz {entity} varlığını okuyor; bu, Off Duty tarafından kaldırılacak entegrasyona ait, cihaz bu yüzden hiç geri gelemezdi.",
+      "template_off_duty_entity": "Şablonunuz {entity} varlığını okuyor; bu Off Duty uygulamasının kendisine ait, kural kendi kendini bekleyebilirdi.",
+      "template_own_domain": "Şablonunuz {entity} türündeki her varlığı okuyor ve Off Duty tarafından kaldırılacak entegrasyonda bunlardan biri var. Bunun yerine gereken varlıkları adlarıyla yazın.",
+      "template_all_states": "Şablonunuz Home Assistant içindeki her varlığı okuyor; evdeki her değişiklikte yeniden hesaplanırdı. Bunun yerine gereken varlıkları adlarıyla yazın.",
+      "template_nothing": "Şablonunuz hiçbir varlığı ve saati okumuyor; yanıtı bu yüzden hiç değişmezdi.",
+      "template_slow": "Şablonunuzun hesaplanması çok uzun sürüyor."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Biri dışarıdayken",
         "calendar": "Bir takvimin etkinlikleri sırasında",
         "no_answer": "Ağda yanıt vermiyor",
+        "template": "Bir şablon doğruyken",
         "switch": "Off Duty tarafından oluşturulan bir anahtar açıkken",
         "manual": "Elle (off_duty.set eylemi)",
         "must_stay_on": "Açık kalmalı: kaybolduğunda uyar"
@@ -310,6 +321,7 @@
     "why_nobody_home": "evde kimse yok",
     "why_calendar": "{calendar} takviminde etkinlik",
     "why_no_answer": "{host} yanıt vermiyor",
+    "why_template": "şablonu doğru",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde"
   }

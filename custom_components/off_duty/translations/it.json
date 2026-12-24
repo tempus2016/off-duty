@@ -51,7 +51,8 @@
           "start_offset": "Inizia, minuti dopo il tramonto",
           "end_offset": "Finisce, minuti dopo l'alba",
           "below": "Oppure mentre il sole è sotto",
-          "whole_integration": "Includi tutti i dispositivi di questa integrazione"
+          "whole_integration": "Includi tutti i dispositivi di questa integrazione",
+          "template": "Modello"
         },
         "data_description": {
           "entity": "La presa o l’interruttore che alimenta il dispositivo. Per la regola di potenza, il suo sensore di potenza. Per la regola dell’entità, qualsiasi entità. Per «Deve restare acceso», l’interruttore che deve restare acceso, se c’è.",
@@ -70,7 +71,8 @@
           "start_offset": "Un numero sotto zero inizia prima del tramonto. 0 inizia al tramonto.",
           "end_offset": "Un numero sotto zero finisce prima dell'alba. 0 finisce all'alba.",
           "below": "L'altezza del sole in gradi, per esempio -6 per la fine del crepuscolo. Lascia vuoto per usare tramonto e alba. Con un'altezza, lascia a 0 entrambi i numeri di minuti.",
-          "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione."
+          "whole_integration": "I dispositivi senza una propria regola seguono questa, così Off Duty può scaricare l’integrazione.",
+          "template": "Per la regola con modello. Il dispositivo è a riposo mentre il modello dà vero. Non deve leggere un’entità dell’integrazione che Off Duty scaricherebbe, né ogni entità di Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "L’integrazione che Off Duty scaricherebbe dice dov’è questa persona, quindi non si vedrebbe nessuno tornare a casa.",
       "calendar_gone": "Questo calendario non è in Home Assistant.",
       "host_invalid": "Inserisci un indirizzo o un nome della tua rete, per esempio 192.168.1.40 o printer.local.",
-      "host_outside": "Questo indirizzo non è nella tua rete. Off Duty interroga solo i dispositivi di casa."
+      "host_outside": "Questo indirizzo non è nella tua rete. Off Duty interroga solo i dispositivi di casa.",
+      "template_long": "Inserisci un modello di al massimo 5.000 caratteri.",
+      "template_error": "Il tuo modello non funziona: {error}",
+      "template_own_entity": "Il tuo modello legge {entity}, che appartiene all’integrazione che Off Duty scaricherebbe, quindi il dispositivo non potrebbe mai tornare.",
+      "template_off_duty_entity": "Il tuo modello legge {entity}, che è di Off Duty stesso, quindi la regola potrebbe finire per aspettare sé stessa.",
+      "template_own_domain": "Il tuo modello legge ogni entità di tipo {entity}, e l’integrazione che Off Duty scaricherebbe ne ha una. Indica invece le entità che gli servono.",
+      "template_all_states": "Il tuo modello legge ogni entità di Home Assistant, quindi verrebbe ricalcolato a ogni cambiamento in casa. Indica invece le entità che gli servono.",
+      "template_nothing": "Il tuo modello non legge nessuna entità e nessun orologio, quindi la sua risposta non cambierebbe mai.",
+      "template_slow": "Il calcolo del tuo modello richiede troppo tempo."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Finché qualcuno è via",
         "calendar": "Durante gli eventi di un calendario",
         "no_answer": "Non risponde in rete",
+        "template": "Mentre un modello è vero",
         "switch": "Quando un interruttore creato da Off Duty è acceso",
         "manual": "A mano (l’azione off_duty.set)",
         "must_stay_on": "Deve restare acceso: avvisa quando manca"
@@ -310,6 +321,7 @@
     "why_nobody_home": "non c’è nessuno in casa",
     "why_calendar": "evento in {calendar}",
     "why_no_answer": "{host} non risponde",
+    "why_template": "il suo modello è vero",
     "why_by_hand": "impostato a mano",
     "why_holiday": "in vacanza"
   }

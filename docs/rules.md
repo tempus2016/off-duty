@@ -14,6 +14,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
 | [It does not answer on the network](#it-does-not-answer-on-the-network) | A printer with a fixed address, together with its plug |
+| [While a template is true](#while-a-template-is-true) | A garden fountain while the house is in away mode and it freezes outside |
 | [I decide, by hand or with an automation](#i-decide-by-hand-or-with-an-automation) | Speakers you pack away |
 | [Must stay on](must-stay-on.md) | A freezer. This one is never off duty |
 
@@ -217,6 +218,71 @@ A name that was **never** found is not counted as "no answer": it may be a typin
 - If Home Assistant itself has no network, or a ping cannot be sent for another reason, **the last answer stands**.
 - If Home Assistant is not allowed to send pings, the device stays **on duty**, and the overview shows *Its rule does not work* with the reason. With a second condition joined by **or**, that condition still works on its own.
 - Some installations do not allow Home Assistant to send pings: a container without the right to do so, for example. Home Assistant OS allows it. Off Duty tries the same two ways as the *Ping (ICMP)* integration of Home Assistant.
+
+## While a template is true
+
+For the cases no other rule can say. You write one [template](https://www.home-assistant.io/docs/configuration/templating/) of Home Assistant, and the device is off duty while it gives `true`.
+
+Try the template in **Developer tools → Template** first. Then paste it into the field. The sentence at the top of the editor shows what it gives right now and how many entities it listens to, while you type.
+
+!!! warning "A template can hide a real fault"
+
+    Off Duty cannot tell what your template means. If it is true while the device is in fact broken, Off Duty unloads the integration and you see no error.
+
+    So write a template that is true only when the device is **off on purpose**: a mode you set, a plug that is off, a time when nobody uses it. Do not write one that is true whenever the device does not respond.
+
+Some examples:
+
+```jinja
+{{ is_state('input_select.house_mode', 'Away')
+   and states('sensor.outside_temperature') | float(0) < 2 }}
+```
+
+Off duty while the house is in away mode and it is colder than 2 °C outside.
+
+```jinja
+{{ is_state('switch.workshop_power', 'off')
+   or is_state('input_boolean.workshop_closed', 'on') }}
+```
+
+Off duty while the power of the workshop is off, or the workshop is closed.
+
+```jinja
+{{ now().month in [12, 1, 2] and is_state('binary_sensor.workday', 'off') }}
+```
+
+Off duty on the days of December, January and February that are not workdays.
+
+How it works:
+
+- Home Assistant works the template out again **when an entity it reads changes**, and once a minute if it uses `now()`. Off Duty acts on the new answer straight away. The integration is set up again after the device's boot delay.
+- The answer counts as true for `true`, `on`, `yes`, `1` and any other number than 0. Everything else is false, as everywhere in Home Assistant. If your template gives another text, the editor says so.
+- The log and the sensor say *Its template is true*. The template itself is not shown there.
+- A template can have 5,000 characters at most.
+
+### When the template has no answer
+
+Off Duty only acts on an answer it can trust:
+
+- While an entity the template names is *Unavailable*, *Unknown* or not in Home Assistant, **the last answer stands**. With `float(0)`, a thermometer that is unavailable would read as 0 °C, and that is not a reason to unload anything. A new rule starts on duty.
+- While the template has **an error**, the last answer stands as well, and the overview shows *Its rule does not work: its template has an error*. A name the template does not know is an error too: a typing mistake does not count as false.
+- A template that never gave an answer leaves the device **on duty**.
+
+### What a template may not read
+
+As in every rule, the template must not depend on what its own rule takes away. Off Duty refuses to save a template that reads:
+
+- **an entity of the integration Off Duty would unload**, of this device or of another device of the same integration. Once unloaded, the entity is unavailable, and the template could never say "back on".
+- **an entity of Off Duty itself**, because the rule could end up waiting for itself.
+- **every entity in Home Assistant** (`states` without a domain). Such a template is worked out again on every change in the house.
+- **every entity of one kind** (`states.sensor`) when the integration Off Duty would unload has an entity of that kind. `states.light` is fine for a device that has no lights. Home Assistant works such a template out at most once a second.
+- **nothing at all**, such as `{{ true }}`: its answer would never change. Use [by hand](#i-decide-by-hand-or-with-an-automation) for that.
+
+A template that takes more than a second to work out is refused as well.
+
+A template can choose what it reads while it runs, with `expand`, `area_entities` or an `if`. So Off Duty looks again each time the template is worked out. If it has come to read one of the things above, the device goes **back on duty** and stays there, and the overview says why under the device.
+
+With *[One rule for several devices](#one-rule-for-several-devices)*, the template is checked for each of those devices.
 
 ## I decide, by hand or with an automation
 

@@ -35,6 +35,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
+    CONF_TEMPLATE,
     CONF_TURN_ON,
     CONF_WATTS,
     CONF_WHOLE,
@@ -50,6 +51,7 @@ from .const import (
     MAX_NO_ANSWER_MINUTES,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
+    MAX_TEMPLATE_LENGTH,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
     PERSON_DOMAIN,
@@ -63,6 +65,7 @@ from .const import (
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
+    RULE_TEMPLATE,
     RULE_TIMES,
     RULES,
     SWITCH_DOMAINS,
@@ -73,6 +76,7 @@ from .const import (
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, parse_clock, parse_month_day
+from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
 # The rule keeps these as start and end. The form needs its own names: their labels are about dates.
@@ -158,6 +162,8 @@ class OffDutyOptionsFlow(OptionsFlow):
         """The rule's own settings. Rules without settings still ask for the boot delay."""
         assert self._device_id and self._rule
         errors: dict[str, str] = {}
+        # What an error text about a template names.
+        about = {"error": "", "entity": ""}
         if user_input is not None:
             rule: dict[str, Any] = {CONF_RULE: self._rule}
             if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_CALENDAR):
@@ -194,6 +200,15 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
                 if refused := refused_host(rule[CONF_HOST]):
                     errors[CONF_HOST] = refused
+            if self._rule == RULE_TEMPLATE:
+                rule[CONF_TEMPLATE] = user_input[CONF_TEMPLATE].strip()
+                if not 0 < len(rule[CONF_TEMPLATE]) <= MAX_TEMPLATE_LENGTH:
+                    errors[CONF_TEMPLATE] = "template_long"
+                elif refused := refused_template(
+                    self.hass, self._device_id, await async_check(self.hass, rule[CONF_TEMPLATE])
+                ):
+                    errors[CONF_TEMPLATE] = refused[0]
+                    about["error"] = about["entity"] = refused[1]
             if self._rule == RULE_PLUG_POWER:
                 rule[CONF_WATTS] = float(user_input[CONF_WATTS])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
@@ -288,6 +303,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                     min=1, max=MAX_NO_ANSWER_MINUTES, step=1, unit_of_measurement="min", mode="box"
                 )
             )
+        elif self._rule == RULE_TEMPLATE:
+            # With what was typed: a refused template is there to put right, not to type again.
+            typed = {"suggested_value": (user_input or {}).get(CONF_TEMPLATE)}
+            fields[vol.Required(CONF_TEMPLATE, description=typed)] = selector.TemplateSelector()
         elif self._rule == RULE_TIMES:
             fields[vol.Required(CONF_ON_DUTY, default=False)] = selector.BooleanSelector()
             fields[vol.Required(TIME_FIELDS[CONF_START], default="23:00:00")] = selector.TimeSelector()
@@ -318,7 +337,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             step_id="rule",
             data_schema=vol.Schema(fields),
             errors=errors,
-            description_placeholders={"device": self._device_name(self._device_id)},
+            description_placeholders={"device": self._device_name(self._device_id), **about},
         )
 
     async def async_step_remove_device(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

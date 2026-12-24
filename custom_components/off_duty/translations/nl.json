@@ -51,7 +51,8 @@
           "start_offset": "Begint, minuten na zonsondergang",
           "end_offset": "Eindigt, minuten na zonsopkomst",
           "below": "Of zolang de zon lager staat dan",
-          "whole_integration": "Alle apparaten van deze integratie meenemen"
+          "whole_integration": "Alle apparaten van deze integratie meenemen",
+          "template": "Sjabloon"
         },
         "data_description": {
           "entity": "De stekker of schakelaar die het apparaat van stroom voorziet. Voor de vermogensregel de vermogenssensor. Voor de entiteitsregel een willekeurige entiteit. Voor ‘Moet aan blijven’ de schakelaar die aan moet blijven, als die er is.",
@@ -70,7 +71,8 @@
           "start_offset": "Een getal onder nul begint voor zonsondergang. 0 begint bij zonsondergang.",
           "end_offset": "Een getal onder nul eindigt voor zonsopkomst. 0 eindigt bij zonsopkomst.",
           "below": "De hoogte van de zon in graden, bijvoorbeeld -6 voor het einde van de schemering. Laat leeg om zonsondergang en zonsopkomst te gebruiken. Laat met een hoogte beide aantallen minuten op 0.",
-          "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen."
+          "whole_integration": "Apparaten zonder eigen regel volgen deze, zodat Off Duty de integratie kan ontladen.",
+          "template": "Voor de sjabloonregel. Het apparaat is in rust zolang het sjabloon waar geeft. Het mag geen entiteit lezen van de integratie die Off Duty zou ontladen, en ook niet elke entiteit in Home Assistant."
         }
       },
       "remove_device": {
@@ -120,7 +122,15 @@
       "away_own_tracker": "De integratie die Off Duty zou ontladen zegt waar deze persoon is. Er zou dan niemand thuis zien komen.",
       "calendar_gone": "Deze agenda staat niet in Home Assistant.",
       "host_invalid": "Vul een adres of een naam van je eigen netwerk in, bijvoorbeeld 192.168.1.40 of printer.local.",
-      "host_outside": "Dit adres ligt niet in je eigen netwerk. Off Duty vraagt alleen apparaten thuis."
+      "host_outside": "Dit adres ligt niet in je eigen netwerk. Off Duty vraagt alleen apparaten thuis.",
+      "template_long": "Voer een sjabloon in van hoogstens 5.000 tekens.",
+      "template_error": "Je sjabloon werkt niet: {error}",
+      "template_own_entity": "Je sjabloon leest {entity}. Dat hoort bij de integratie die Off Duty zou ontladen. Het apparaat zou dan nooit terug kunnen komen.",
+      "template_off_duty_entity": "Je sjabloon leest {entity}. Dat is van Off Duty zelf. De regel zou dan op zichzelf kunnen wachten.",
+      "template_own_domain": "Je sjabloon leest elke entiteit van het soort {entity}, en de integratie die Off Duty zou ontladen heeft er een van. Noem in plaats daarvan de entiteiten die het nodig heeft.",
+      "template_all_states": "Je sjabloon leest elke entiteit in Home Assistant en zou dus bij elke verandering in huis opnieuw worden berekend. Noem in plaats daarvan de entiteiten die het nodig heeft.",
+      "template_nothing": "Je sjabloon leest geen entiteit en geen klok, dus het antwoord zou nooit veranderen.",
+      "template_slow": "Het berekenen van je sjabloon duurt te lang."
     }
   },
   "selector": {
@@ -136,6 +146,7 @@
         "away": "Zolang iemand weg is",
         "calendar": "Tijdens afspraken in een agenda",
         "no_answer": "Het antwoordt niet op het netwerk",
+        "template": "Zolang een sjabloon waar is",
         "switch": "Als een schakelaar die Off Duty maakt aan staat",
         "manual": "Handmatig (de actie off_duty.set)",
         "must_stay_on": "Moet aan blijven: melding als het ontbreekt"
@@ -310,6 +321,7 @@
     "why_nobody_home": "er is niemand thuis",
     "why_calendar": "afspraak in {calendar}",
     "why_no_answer": "{host} antwoordt niet",
+    "why_template": "het sjabloon is waar",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie"
   }

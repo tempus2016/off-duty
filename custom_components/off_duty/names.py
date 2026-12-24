@@ -38,6 +38,7 @@ from .const import (
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
+    RULE_TEMPLATE,
     RULE_TIMES,
 )
 from .devices import device_name
@@ -49,6 +50,8 @@ _TEXTS = {
     RULE_DATES: "why_between",
     RULE_SUN_DOWN: "why_sun_down",
     RULE_SWITCH: "why_switch",
+    # Not the template itself: a name is no place for it.
+    RULE_TEMPLATE: "why_template",
 }
 
 
