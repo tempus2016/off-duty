@@ -46,6 +46,37 @@ const problem = (err) => err?.message || N("Lost the connection to Home Assistan
 const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH", system: undefined };
 
 /**
+ * Characters that are not seen but change how a text reads: the ones that turn the direction of writing
+ * around, the ones without a width, and control characters. A tab and the end of a line are seen.
+ */
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb\u{e0000}-\u{e007f}]/gu;
+
+/**
+ * A text of a file that is imported, with those characters written out as what they are ("\u202e"). So that
+ * a template cannot read differently from what Home Assistant would run.
+ */
+const visible = (text) =>
+  String(text ?? "").replace(HIDDEN, (c) => {
+    const code = c.codePointAt(0).toString(16);
+    return code.length > 4 ? `\\u{${code}}` : `\\u${code.padStart(4, "0")}`;
+  });
+
+/** The settings a file of rules can change, as the Settings tab names them, and what their numbers count. */
+const SETTING_NAMES = {
+  boot_delay: [N("Boot delay")],
+  not_back_minutes: [N("Alert if it is still unavailable after")],
+  show_reason: [N("Show the reason in the integration's name")],
+  missing_minutes: [N("Must-stay-on devices"), N("Alert after")],
+  group_alerts: [N("One alert for one cause")],
+  notify_repeat: [N("Where alerts go"), N("Repeat every")],
+  summary: [N("Weekly summary")],
+  summary_day: [N("Weekly summary"), N("Day of the week")],
+  summary_time: [N("Weekly summary"), N("Time of day")],
+  suggestions: [N("Suggest devices")],
+};
+const SETTING_UNITS = { boot_delay: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h") };
+
+/**
  * A rule of a file that is imported, as text to read before it is saved: every key it has, one on a line.
  * A template is shown as it was written, line by line.
  */
@@ -59,7 +90,7 @@ const ruleText = (item, what) => {
       if (v && typeof v === "object") return [`${indent}${key}:`, ...lines(v, `${indent}  `)];
       return [`${indent}${key}: ${v}`];
     });
-  return [`- ${what}: ${item.name}`, ...lines(item.rule, "  ")].join("\n");
+  return visible([`- ${what}: ${item.name}`, ...lines(item.rule, "  ")].join("\n"));
 };
 
 /** A mistake in a form, and the field to put right. */
@@ -472,6 +503,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That is not a file of Off Duty rules."),
   N("That file is from a newer Off Duty. Update Off Duty here first, then import it."),
   N("That file is not as Off Duty writes it, so nothing of it is used."),
+  N("That file has more than 2,000 rules, so nothing of it is used."),
   N("The file does not fit what was shown any more. Nothing was imported: choose the file again."),
   N("Choose something to import."),
   N("There is another rule in its place now, so nothing was changed."),
@@ -683,6 +715,8 @@ dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .filecode { max-height: 40dvh; margin: 12px 0 8px; padding: 8px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .holiday input[disabled] { opacity: .5; }
+.holiday small + small { margin-top: 4px; }
+.holiday label.long { align-items: start; } .holiday label.long input { margin-top: 2px; }
 .body .entity { margin-top: 12px; } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
 .acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 .acts .gap { flex: 1; }
@@ -2384,22 +2418,58 @@ class OffDutyPanel extends HTMLElement {
     this._askImport();
   }
 
-  /** Which tick of the import dialog a rule of the file is under. */
+  /**
+   * Which tick of the import dialog a rule of the file is under. One that would switch something, or change
+   * what guards a device that must stay on, comes before every other kind: it is never ticked by itself.
+   */
   _importPart(item) {
     if (item.status === "same") return "same";
     if (item.status === "refused") return "refused";
     if (item.status !== "new" && item.status !== "replace") return "notfound";
+    if (item.acts?.length || item.stay_on) return "acts";
     if (item.template) return "template";
-    if (item.stay_on) return "stayon";
-    if (item.missing.length) return "missing";
+    if (item.missing?.length) return "missing";
     return item.kind === "device" ? "found" : "groups";
+  }
+
+  /** An entity by its name here and its id: the name alone could be the name of something else. */
+  _entityBoth(id) {
+    const name = this._entityName(id);
+    return name === id ? id : `${name} (${id})`;
+  }
+
+  /** Everything somebody has to know about a rule of the file before ticking it: each as a part of a sentence. */
+  _importNotes(item) {
+    const notes = [];
+    for (const act of item.acts || []) {
+      if (act.what === "turn_on") notes.push(t(act.when === "always" ? N("would switch {entity} on again whenever it is off") : N("would switch {entity} on again after an outage"), { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "automations") notes.push(tn(act.entities.length, "would switch off the automation {names} while it is off duty", "would switch off the automations {names} while it is off duty", { names: act.entities.map((id) => this._entityBoth(id)).join(", ") }));
+      else if (act.what === "whole_integration") notes.push(tn(act.count, "would unload the whole integration with {n} more device", "would unload the whole integration with {n} more devices"));
+      else if (act.what === "unloads") notes.push(t("would unload its integration: today it is only marked"));
+      else if (act.what === "stay_on" && !item.stay_on) notes.push(t("changes a rule of a device that must stay on"));
+    }
+    if (item.stay_on) notes.push(t("would let Off Duty take it off duty: today it must stay on"));
+    if (item.template) notes.push(t("contains a template"));
+    if (item.missing?.length) notes.push(t("reads {entities}, which is not here", { entities: item.missing.join(", ") }));
+    return notes;
   }
 
   /** Why a rule of the file cannot be imported, as the server said it. */
   _importWhy(item) {
     if (item.problem === "invalid") return t("it is not a rule Off Duty knows");
     const { entity, error } = item.about || {};
-    return t(item.message, { error, name: item.about?.name || item.name, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+    return t(item.message, { error: visible(error), name: visible(item.about?.name || item.name), entity: entity?.includes(".") ? this._entityName(entity) : entity });
+  }
+
+  /** A setting of the file as a line to read: its name, what it is today and what the file would make it. */
+  _importSetting({ key, old, new: wanted }) {
+    const value = (v) => {
+      if (typeof v === "boolean") return v ? t("on") : t("off");
+      if (typeof v === "number") return SETTING_UNITS[key] ? `${formatNumber(v)} ${t(SETTING_UNITS[key])}` : formatNumber(v);
+      if (key === "summary_day" && WEEKDAYS.includes(v)) return new Intl.DateTimeFormat(this._locale(), { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(v)));
+      return visible(v ?? "");
+    };
+    return `${(SETTING_NAMES[key] || [key]).map((part) => t(part)).join(": ")}: ${value(old)} → ${value(wanted)}`;
   }
 
   _askImport() {
@@ -2409,25 +2479,34 @@ class OffDutyPanel extends HTMLElement {
     const of = (part) => parts[part] || [];
     // A long list of names would push the buttons off the page.
     const some = (texts, most = 6) => (texts.length > most ? t("{names} and {n} more", { names: texts.slice(0, most - 1).join(", "), n: texts.length - most + 1 }) : texts.join(", "));
-    const names = (part) => some(of(part).map((item) => item.name));
+    // A name may be one of the file.
+    const called = (item) => visible(item.name);
+    const names = (part) => some(of(part).map(called));
+    // With everything else there is to know about each: a rule with a template may read something that is not here as well.
+    const noted = (part, most) => some(of(part).map((item) => { const notes = this._importNotes(item).slice(1); return notes.length ? `${called(item)} (${notes.join("; ")})` : called(item); }), most);
     const row = (part, ticked, title, help, off = false) =>
-      of(part).length ? `<label><input type="checkbox" name="part" value="${part}" ${ticked ? "checked" : ""} ${off ? "disabled" : ""}><span><b>${esc(title)}</b><small>${esc(help)}</small></span></label>` : "";
+      of(part).length ? `<label class="${Array.isArray(help) ? "long" : ""}"><input type="checkbox" name="part" value="${part}" ${ticked ? "checked" : ""} ${off ? "disabled" : ""}><span><b>${esc(title)}</b>${[help].flat().map((line) => `<small>${esc(line)}</small>`).join("")}</span></label>` : "";
     const news = (part) => t("{new} new, {replace} replace a rule of today", { new: of(part).filter((i) => i.status === "new").length, replace: of(part).filter((i) => i.status === "replace").length });
     const when = Number.isNaN(Date.parse(exported)) ? "" : this._date(new Date(exported).toISOString().slice(0, 10));
     const wanted = items.filter((item) => item.status === "new" || item.status === "replace");
     const n = (part) => of(part).length;
+    // Each rule that does more, with all of what it would do. Not more lines than somebody reads.
+    const most = 12;
+    const acts = of("acts").slice(0, n("acts") > most ? most - 1 : most).map((item) => `${called(item)}: ${this._importNotes(item).join("; ")}`);
+    if (n("acts") > acts.length) acts.push(tn(n("acts") - acts.length, "and {n} more like these", "and {n} more like these"));
+    acts.push(t("Not ticked for you. Tick it only when you want Off Duty to do this."));
     this._open(`<h2 id="title" tabindex="-1">${tn(items.length, "Import {n} rule?", "Import {n} rules?")}</h2>
       <div class="body"><p>${esc(when ? t("From {file}, exported {date}.", { file: name, date: when }) : t("From {file}.", { file: name }))} ${t("Rules that are not in the file stay as they are.")}</p>
         <div class="holiday">
           ${row("found", true, tn(n("found"), "{n} rule for a device found here", "{n} rules for devices found here"), news("found"))}
           ${row("groups", true, tn(n("groups"), "{n} rule for a label or a room", "{n} rules for labels and rooms"), `${names("groups")}: ${news("groups")}`)}
-          ${row("missing", false, tn(n("missing"), "{n} rule that reads something that is not here", "{n} rules that read something that is not here"), `${some(of("missing").map((item) => `${item.name} (${item.missing.join(", ")})`), 3)}. ${t("Off Duty would point them out as rules that cannot work.")}`)}
-          ${row("template", false, tn(n("template"), "{n} rule that contains a template: read it", "{n} rules that contain a template: read them"), `${names("template")}. ${t("Home Assistant runs a template. Import one only when you know what it does.")}`)}
-          ${row("stayon", false, tn(n("stayon"), "{n} rule for a device that must stay on today", "{n} rules for devices that must stay on today"), `${names("stayon")}. ${t("The file would let Off Duty take them off duty.")}`)}
+          ${row("acts", false, tn(n("acts"), "{n} rule that does more than take its device off duty", "{n} rules that do more than take their device off duty"), acts)}
+          ${row("missing", false, tn(n("missing"), "{n} rule that reads something that is not here", "{n} rules that read something that is not here"), `${some(of("missing").map((item) => `${called(item)} (${item.missing.join(", ")})`), 3)}. ${t("Off Duty would point them out as rules that cannot work.")}`)}
+          ${row("template", false, tn(n("template"), "{n} rule that contains a template: read it", "{n} rules that contain a template: read them"), `${noted("template")}. ${t("Home Assistant runs a template. Import one only when you know what it does.")}`)}
           ${row("notfound", false, tn(n("notfound"), "{n} rule for a device not found", "{n} rules for devices not found"), t("{names}: left out", { names: names("notfound") }), true)}
-          ${row("refused", false, tn(n("refused"), "{n} rule that cannot work here", "{n} rules that cannot work here"), t("{names}: left out", { names: some(of("refused").map((item) => `${item.name} (${this._importWhy(item)})`), 3) }), true)}
+          ${row("refused", false, tn(n("refused"), "{n} rule that cannot work here", "{n} rules that cannot work here"), t("{names}: left out", { names: some(of("refused").map((item) => `${called(item)} (${this._importWhy(item)})`), 3) }), true)}
           ${row("same", false, tn(n("same"), "{n} rule is the same here already", "{n} rules are the same here already"), names("same"), true)}
-          ${settings.length ? `<label><input type="checkbox" name="settings"><span><b>${t("The settings too")}</b><small>${t("Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.")}</small></span></label>` : ""}
+          ${settings.length ? `<label class="long"><input type="checkbox" name="settings"><span><b>${t("The settings too")}</b>${settings.map((change) => `<small>${esc(this._importSetting(change))}</small>`).join("")}<small>${t("Where alerts are sent stays as it is.")}</small></span></label>` : ""}
         </div>
         ${wanted.length ? `<pre class="filecode" tabindex="0" aria-label="${t("The rules of the file")}">${esc(wanted.map((item) => ruleText(item, item.kind === "device" ? t("device") : item.kind === "label" ? t("label") : t("room"))).join("\n"))}</pre>` : ""}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>

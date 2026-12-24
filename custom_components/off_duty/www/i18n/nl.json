@@ -1090,7 +1090,6 @@
     "one": "Je {n} regel en de instellingen, als JSON-bestand.",
     "other": "Alle {n} regels en de instellingen, als JSON-bestand."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Opstartvertragingen, meldingen, weekoverzicht en suggesties zoals in het bestand. Waar meldingen heen gaan blijft zoals het is.",
   "Choose something to import.": "Kies iets om te importeren.",
   "Devices are named, so the file reads well.": "Apparaten staan er met hun naam in, zodat het bestand goed leest.",
   "Export": "Exporteren",
@@ -1115,7 +1114,6 @@
   "That is not a file of Off Duty rules.": "Dat is geen bestand met Off Duty-regels.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Het bestand past niet meer bij wat werd getoond. Er is niets geïmporteerd: kies het bestand opnieuw.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Het bestand noemt de entiteiten, adressen en sjablonen van je regels: lees het voordat je het ergens plaatst. Waar meldingen heen gaan staat er niet in.",
-  "The file would let Off Duty take them off duty.": "Met het bestand zou Off Duty ze in rust mogen zetten.",
   "The rules of the file": "De regels van het bestand",
   "The settings too": "Ook de instellingen",
   "This file cannot be imported": "Dit bestand kan niet worden geïmporteerd",
@@ -1139,10 +1137,6 @@
     "one": "{n} regel voor een apparaat dat niet is gevonden",
     "other": "{n} regels voor apparaten die niet zijn gevonden"
   },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} regel voor een apparaat dat nu aan moet blijven",
-    "other": "{n} regels voor apparaten die nu aan moeten blijven"
-  },
   "{n} rules for labels and rooms": {
     "one": "{n} regel voor een label of een kamer",
     "other": "{n} regels voor labels en kamers"
@@ -1162,5 +1156,33 @@
   "{n} rules that read something that is not here": {
     "one": "{n} regel leest iets dat hier niet bestaat",
     "other": "{n} regels lezen iets dat hier niet bestaat"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Dat bestand heeft meer dan 2.000 regels, dus er wordt niets van gebruikt.",
+  "would switch {entity} on again whenever it is off": "zou {entity} telkens weer aanzetten als het uit is",
+  "would switch {entity} on again after an outage": "zou {entity} na een storing weer aanzetten",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "zou de automatisering {names} uitzetten zolang het in rust is",
+    "other": "zou de automatiseringen {names} uitzetten zolang het in rust is"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "zou de hele integratie ontladen, met nog {n} apparaat",
+    "other": "zou de hele integratie ontladen, met nog {n} apparaten"
+  },
+  "would unload its integration: today it is only marked": "zou de integratie ontladen: nu wordt het alleen gemarkeerd",
+  "changes a rule of a device that must stay on": "wijzigt een regel van een apparaat dat aan moet blijven",
+  "would let Off Duty take it off duty: today it must stay on": "zou Off Duty het in rust laten zetten: nu moet het aan blijven",
+  "contains a template": "bevat een sjabloon",
+  "reads {entities}, which is not here": "leest {entities}, dat hier niet bestaat",
+  "on": "aan",
+  "off": "uit",
+  "and {n} more like these": {
+    "one": "en nog {n} zoals deze",
+    "other": "en nog {n} zoals deze"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Niet voor je aangevinkt. Vink het alleen aan als je wilt dat Off Duty dit doet.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} regel doet meer dan het apparaat in rust zetten",
+    "other": "{n} regels doen meer dan hun apparaat in rust zetten"
+  },
+  "Where alerts are sent stays as it is.": "Waar meldingen naartoe gaan, blijft zoals het is."
 }

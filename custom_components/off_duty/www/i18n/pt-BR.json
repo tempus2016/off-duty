@@ -1090,7 +1090,6 @@
     "one": "Sua {n} regra e as configurações, como arquivo JSON.",
     "other": "Todas as {n} regras e as configurações, como arquivo JSON."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Atrasos de inicialização, alertas, resumo semanal e sugestões como no arquivo. Para onde vão os alertas fica como está.",
   "Choose something to import.": "Escolha algo para importar.",
   "Devices are named, so the file reads well.": "Os dispositivos aparecem pelo nome, então o arquivo é fácil de ler.",
   "Export": "Exportar",
@@ -1115,7 +1114,6 @@
   "That is not a file of Off Duty rules.": "Isso não é um arquivo de regras do Off Duty.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "O arquivo não corresponde mais ao que foi mostrado. Nada foi importado: escolha o arquivo de novo.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "O arquivo cita as entidades, endereços e modelos das suas regras: leia antes de publicar em qualquer lugar. Para onde vão os alertas fica de fora.",
-  "The file would let Off Duty take them off duty.": "O arquivo deixaria o Off Duty colocá-los em repouso.",
   "The rules of the file": "As regras do arquivo",
   "The settings too": "As configurações também",
   "This file cannot be imported": "Este arquivo não pode ser importado",
@@ -1139,10 +1137,6 @@
     "one": "{n} regra para um dispositivo não encontrado",
     "other": "{n} regras para dispositivos não encontrados"
   },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} regra para um dispositivo que hoje deve ficar ligado",
-    "other": "{n} regras para dispositivos que hoje devem ficar ligados"
-  },
   "{n} rules for labels and rooms": {
     "one": "{n} regra para uma etiqueta ou um cômodo",
     "other": "{n} regras para etiquetas e cômodos"
@@ -1162,5 +1156,33 @@
   "{n} rules that read something that is not here": {
     "one": "{n} regra lê algo que não existe aqui",
     "other": "{n} regras leem algo que não existe aqui"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Esse arquivo tem mais de 2.000 regras, então nada dele é usado.",
+  "would switch {entity} on again whenever it is off": "ligaria {entity} de novo sempre que estiver desligado",
+  "would switch {entity} on again after an outage": "ligaria {entity} de novo após uma queda",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "desligaria a automação {names} enquanto estiver em repouso",
+    "other": "desligaria as automações {names} enquanto estiver em repouso"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "descarregaria a integração inteira, com mais {n} dispositivo",
+    "other": "descarregaria a integração inteira, com mais {n} dispositivos"
+  },
+  "would unload its integration: today it is only marked": "descarregaria a integração dele: hoje ele é apenas marcado",
+  "changes a rule of a device that must stay on": "altera uma regra de um dispositivo que deve ficar ligado",
+  "would let Off Duty take it off duty: today it must stay on": "permitiria ao Off Duty colocá-lo em repouso: hoje ele deve ficar ligado",
+  "contains a template": "contém um modelo",
+  "reads {entities}, which is not here": "lê {entities}, que não existe aqui",
+  "on": "ativado",
+  "off": "desativado",
+  "and {n} more like these": {
+    "one": "e mais {n} como estas",
+    "other": "e mais {n} como estas"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Não vem marcado. Marque só se você quiser que o Off Duty faça isso.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} regra faz mais do que colocar o dispositivo em repouso",
+    "other": "{n} regras fazem mais do que colocar o dispositivo em repouso"
+  },
+  "Where alerts are sent stays as it is.": "Para onde os alertas vão continua como está."
 }

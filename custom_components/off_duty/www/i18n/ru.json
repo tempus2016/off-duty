@@ -1227,7 +1227,6 @@
     "many": "Все {n} правил и настройки в файле JSON.",
     "other": "Все {n} правил и настройки в файле JSON."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Задержки запуска, оповещения, сводка за неделю и предложения как в файле. Куда приходят оповещения, остаётся как есть.",
   "Choose something to import.": "Выберите, что импортировать.",
   "Devices are named, so the file reads well.": "Устройства указаны по именам, поэтому файл легко читать.",
   "Export": "Экспорт",
@@ -1254,7 +1253,6 @@
   "That is not a file of Off Duty rules.": "Это не файл правил Off Duty.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Файл больше не соответствует показанному. Ничего не импортировано: выберите файл снова.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "В файле названы объекты, адреса и шаблоны ваших правил: прочитайте его, прежде чем где-либо публиковать. Куда приходят оповещения, в нём не указано.",
-  "The file would let Off Duty take them off duty.": "Файл позволит Off Duty переводить их в покой.",
   "The rules of the file": "Правила из файла",
   "The settings too": "Настройки тоже",
   "This file cannot be imported": "Этот файл нельзя импортировать",
@@ -1283,12 +1281,6 @@
     "few": "{n} правила для ненайденных устройств",
     "many": "{n} правил для ненайденных устройств",
     "other": "{n} правил для ненайденных устройств"
-  },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} правило для устройства, которое сейчас должно быть включено",
-    "few": "{n} правила для устройств, которые сейчас должны быть включены",
-    "many": "{n} правил для устройств, которые сейчас должны быть включены",
-    "other": "{n} правил для устройств, которые сейчас должны быть включены"
   },
   "{n} rules for labels and rooms": {
     "one": "{n} правило для метки или комнаты",
@@ -1319,5 +1311,41 @@
     "few": "{n} правила читают то, чего здесь нет",
     "many": "{n} правил читают то, чего здесь нет",
     "other": "{n} правил читают то, чего здесь нет"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "В этом файле больше 2000 правил, поэтому из него ничего не используется.",
+  "would switch {entity} on again whenever it is off": "снова включало бы {entity} всякий раз, когда оно выключено",
+  "would switch {entity} on again after an outage": "снова включало бы {entity} после сбоя",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "выключало бы автоматизацию {names}, пока устройство в покое",
+    "few": "выключало бы автоматизации {names}, пока устройство в покое",
+    "many": "выключало бы автоматизации {names}, пока устройство в покое",
+    "other": "выключало бы автоматизации {names}, пока устройство в покое"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "выгружало бы всю интеграцию, ещё с {n} устройством",
+    "few": "выгружало бы всю интеграцию, ещё с {n} устройствами",
+    "many": "выгружало бы всю интеграцию, ещё с {n} устройствами",
+    "other": "выгружало бы всю интеграцию, ещё с {n} устройствами"
+  },
+  "would unload its integration: today it is only marked": "выгружало бы его интеграцию: сегодня оно только отмечается",
+  "changes a rule of a device that must stay on": "меняет правило устройства, которое должно быть включено",
+  "would let Off Duty take it off duty: today it must stay on": "позволило бы Off Duty перевести его в покой: сегодня оно должно быть включено",
+  "contains a template": "содержит шаблон",
+  "reads {entities}, which is not here": "читает {entities}, чего здесь нет",
+  "on": "включено",
+  "off": "выключено",
+  "and {n} more like these": {
+    "one": "и ещё {n} такое",
+    "few": "и ещё {n} таких",
+    "many": "и ещё {n} таких",
+    "other": "и ещё {n} таких"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Не отмечено за вас. Отметьте, только если хотите, чтобы Off Duty это делал.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} правило делает больше, чем перевод своего устройства в покой",
+    "few": "{n} правила делают больше, чем перевод своего устройства в покой",
+    "many": "{n} правил делают больше, чем перевод своего устройства в покой",
+    "other": "{n} правил делают больше, чем перевод своего устройства в покой"
+  },
+  "Where alerts are sent stays as it is.": "Куда отправляются оповещения, остаётся как есть."
 }

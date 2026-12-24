@@ -1090,7 +1090,6 @@
     "one": "Deine {n} Regel und die Einstellungen als JSON-Datei.",
     "other": "Alle {n} Regeln und die Einstellungen als JSON-Datei."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Startverzögerungen, Alarme, Wochenübersicht und Vorschläge wie in der Datei. Wohin Alarme gehen, bleibt wie es ist.",
   "Choose something to import.": "Wähle etwas zum Importieren.",
   "Devices are named, so the file reads well.": "Geräte stehen mit ihrem Namen darin, so liest sich die Datei gut.",
   "Export": "Exportieren",
@@ -1115,7 +1114,6 @@
   "That is not a file of Off Duty rules.": "Das ist keine Datei mit Off-Duty-Regeln.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Die Datei passt nicht mehr zu dem, was angezeigt wurde. Es wurde nichts importiert: Wähle die Datei erneut.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Die Datei nennt die Entitäten, Adressen und Templates deiner Regeln: Lies sie, bevor du sie irgendwo veröffentlichst. Wohin Alarme gehen, steht nicht darin.",
-  "The file would let Off Duty take them off duty.": "Mit der Datei dürfte Off Duty sie außer Dienst nehmen.",
   "The rules of the file": "Die Regeln der Datei",
   "The settings too": "Auch die Einstellungen",
   "This file cannot be imported": "Diese Datei kann nicht importiert werden",
@@ -1139,10 +1137,6 @@
     "one": "{n} Regel für ein nicht gefundenes Gerät",
     "other": "{n} Regeln für nicht gefundene Geräte"
   },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} Regel für ein Gerät, das heute anbleiben muss",
-    "other": "{n} Regeln für Geräte, die heute anbleiben müssen"
-  },
   "{n} rules for labels and rooms": {
     "one": "{n} Regel für ein Label oder einen Raum",
     "other": "{n} Regeln für Labels und Räume"
@@ -1162,5 +1156,33 @@
   "{n} rules that read something that is not here": {
     "one": "{n} Regel liest etwas, das es hier nicht gibt",
     "other": "{n} Regeln lesen etwas, das es hier nicht gibt"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Diese Datei hat mehr als 2.000 Regeln. Es wird also nichts davon verwendet.",
+  "would switch {entity} on again whenever it is off": "würde {entity} immer wieder einschalten, sobald es aus ist",
+  "would switch {entity} on again after an outage": "würde {entity} nach einem Ausfall wieder einschalten",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "würde die Automation {names} ausschalten, solange es außer Dienst ist",
+    "other": "würde die Automationen {names} ausschalten, solange es außer Dienst ist"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "würde die ganze Integration mit {n} weiteren Gerät entladen",
+    "other": "würde die ganze Integration mit {n} weiteren Geräten entladen"
+  },
+  "would unload its integration: today it is only marked": "würde seine Integration entladen: Heute wird es nur markiert",
+  "changes a rule of a device that must stay on": "ändert eine Regel eines Geräts, das anbleiben muss",
+  "would let Off Duty take it off duty: today it must stay on": "würde Off Duty erlauben, es außer Dienst zu nehmen: Heute muss es anbleiben",
+  "contains a template": "enthält ein Template",
+  "reads {entities}, which is not here": "liest {entities}, das es hier nicht gibt",
+  "on": "an",
+  "off": "aus",
+  "and {n} more like these": {
+    "one": "und {n} weitere dieser Art",
+    "other": "und {n} weitere dieser Art"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Nicht für dich angekreuzt. Kreuze es nur an, wenn Off Duty das tun soll.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} Regel tut mehr, als ihr Gerät außer Dienst zu nehmen",
+    "other": "{n} Regeln tun mehr, als ihr Gerät außer Dienst zu nehmen"
+  },
+  "Where alerts are sent stays as it is.": "Wohin Alarme gehen, bleibt wie es ist."
 }

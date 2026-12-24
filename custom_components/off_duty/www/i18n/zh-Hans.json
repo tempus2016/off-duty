@@ -1023,7 +1023,6 @@
   "All {n} rules and the settings, as a JSON file.": {
     "other": "全部 {n} 条规则和设置，保存为 JSON 文件。"
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "启动延迟、提醒、每周摘要和建议按文件设置。提醒发送到哪里保持不变。",
   "Choose something to import.": "请选择要导入的内容。",
   "Devices are named, so the file reads well.": "设备以名称列出，文件便于阅读。",
   "Export": "导出",
@@ -1047,7 +1046,6 @@
   "That is not a file of Off Duty rules.": "这不是 Off Duty 规则文件。",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "文件与刚才显示的内容不再一致。未导入任何内容：请重新选择文件。",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "文件中写有规则用到的实体、地址和模板：发布到任何地方之前请先阅读。提醒发送到哪里不包含在内。",
-  "The file would let Off Duty take them off duty.": "该文件会让 Off Duty 将它们设为休息。",
   "The rules of the file": "文件中的规则",
   "The settings too": "同时导入设置",
   "This file cannot be imported": "无法导入此文件",
@@ -1068,9 +1066,6 @@
   "{n} rules for devices not found": {
     "other": "{n} 条规则的设备未找到"
   },
-  "{n} rules for devices that must stay on today": {
-    "other": "{n} 条规则的设备目前必须保持开启"
-  },
   "{n} rules for labels and rooms": {
     "other": "{n} 条用于标签和房间的规则"
   },
@@ -1085,5 +1080,29 @@
   },
   "{n} rules that read something that is not here": {
     "other": "{n} 条规则读取了此处不存在的内容"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "该文件包含超过 2,000 条规则，因此不会使用其中任何内容。",
+  "would switch {entity} on again whenever it is off": "会在 {entity} 关闭时总是将其重新打开",
+  "would switch {entity} on again after an outage": "会在断电后将 {entity} 重新打开",
+  "would switch off the automations {names} while it is off duty": {
+    "other": "会在其休息期间关闭这些自动化：{names}"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "other": "会卸载整个集成，其中还有 {n} 个设备"
+  },
+  "would unload its integration: today it is only marked": "会卸载其集成：目前仅作标记",
+  "changes a rule of a device that must stay on": "会更改必须保持开启的设备的规则",
+  "would let Off Duty take it off duty: today it must stay on": "会允许 Off Duty 让它休息：目前它必须保持开启",
+  "contains a template": "包含模板",
+  "reads {entities}, which is not here": "读取此处不存在的 {entities}",
+  "on": "开",
+  "off": "关",
+  "and {n} more like these": {
+    "other": "以及另外 {n} 条类似规则"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "不会替你勾选。只有在希望 Off Duty 这样做时才勾选。",
+  "{n} rules that do more than take their device off duty": {
+    "other": "{n} 条规则不只是让设备休息"
+  },
+  "Where alerts are sent stays as it is.": "提醒的发送位置保持不变。"
 }

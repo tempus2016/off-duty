@@ -1090,7 +1090,6 @@
     "one": "Tu {n} regla y la configuración, como archivo JSON.",
     "other": "Las {n} reglas y la configuración, como archivo JSON."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Esperas de arranque, alertas, resumen semanal y sugerencias como en el archivo. A dónde van las alertas queda como está.",
   "Choose something to import.": "Elige algo que importar.",
   "Devices are named, so the file reads well.": "Los dispositivos aparecen con su nombre, así el archivo se lee bien.",
   "Export": "Exportar",
@@ -1115,7 +1114,6 @@
   "That is not a file of Off Duty rules.": "Eso no es un archivo de reglas de Off Duty.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "El archivo ya no coincide con lo que se mostró. No se importó nada: elige el archivo otra vez.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "El archivo nombra las entidades, direcciones y plantillas de tus reglas: léelo antes de publicarlo en cualquier sitio. A dónde van las alertas no se incluye.",
-  "The file would let Off Duty take them off duty.": "El archivo permitiría a Off Duty ponerlos en descanso.",
   "The rules of the file": "Las reglas del archivo",
   "The settings too": "También la configuración",
   "This file cannot be imported": "Este archivo no se puede importar",
@@ -1139,10 +1137,6 @@
     "one": "{n} regla para un dispositivo no encontrado",
     "other": "{n} reglas para dispositivos no encontrados"
   },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} regla para un dispositivo que hoy debe seguir encendido",
-    "other": "{n} reglas para dispositivos que hoy deben seguir encendidos"
-  },
   "{n} rules for labels and rooms": {
     "one": "{n} regla para una etiqueta o una habitación",
     "other": "{n} reglas para etiquetas y habitaciones"
@@ -1162,5 +1156,33 @@
   "{n} rules that read something that is not here": {
     "one": "{n} regla lee algo que no está aquí",
     "other": "{n} reglas leen algo que no está aquí"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Ese archivo tiene más de 2.000 reglas, así que no se usa nada de él.",
+  "would switch {entity} on again whenever it is off": "volvería a encender {entity} siempre que esté apagado",
+  "would switch {entity} on again after an outage": "volvería a encender {entity} tras un corte",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "desactivaría la automatización {names} mientras esté en descanso",
+    "other": "desactivaría las automatizaciones {names} mientras esté en descanso"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "descargaría toda la integración, con {n} dispositivo más",
+    "other": "descargaría toda la integración, con {n} dispositivos más"
+  },
+  "would unload its integration: today it is only marked": "descargaría su integración: hoy solo se marca",
+  "changes a rule of a device that must stay on": "cambia una regla de un dispositivo que debe seguir encendido",
+  "would let Off Duty take it off duty: today it must stay on": "permitiría a Off Duty ponerlo en descanso: hoy debe seguir encendido",
+  "contains a template": "contiene una plantilla",
+  "reads {entities}, which is not here": "lee {entities}, que no está aquí",
+  "on": "activado",
+  "off": "desactivado",
+  "and {n} more like these": {
+    "one": "y {n} más como estas",
+    "other": "y {n} más como estas"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "No se marca por ti. Márcalo solo si quieres que Off Duty haga esto.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} regla hace más que poner su dispositivo en descanso",
+    "other": "{n} reglas hacen más que poner su dispositivo en descanso"
+  },
+  "Where alerts are sent stays as it is.": "A dónde se envían las alertas se queda como está."
 }

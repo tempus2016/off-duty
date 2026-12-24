@@ -1090,7 +1090,6 @@
     "one": "Votre {n} règle et les paramètres, dans un fichier JSON.",
     "other": "Les {n} règles et les paramètres, dans un fichier JSON."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Délais de démarrage, alertes, résumé hebdomadaire et suggestions comme dans le fichier. La destination des alertes ne change pas.",
   "Choose something to import.": "Choisissez quelque chose à importer.",
   "Devices are named, so the file reads well.": "Les appareils y figurent par leur nom, le fichier est donc facile à lire.",
   "Export": "Exporter",
@@ -1115,7 +1114,6 @@
   "That is not a file of Off Duty rules.": "Ce n’est pas un fichier de règles Off Duty.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Le fichier ne correspond plus à ce qui a été affiché. Rien n’a été importé : choisissez à nouveau le fichier.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Le fichier cite les entités, adresses et modèles de vos règles : lisez-le avant de le publier où que ce soit. La destination des alertes n’y figure pas.",
-  "The file would let Off Duty take them off duty.": "Le fichier permettrait à Off Duty de les mettre au repos.",
   "The rules of the file": "Les règles du fichier",
   "The settings too": "Les paramètres aussi",
   "This file cannot be imported": "Ce fichier ne peut pas être importé",
@@ -1139,10 +1137,6 @@
     "one": "{n} règle pour un appareil introuvable",
     "other": "{n} règles pour des appareils introuvables"
   },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} règle pour un appareil qui doit rester allumé aujourd’hui",
-    "other": "{n} règles pour des appareils qui doivent rester allumés aujourd’hui"
-  },
   "{n} rules for labels and rooms": {
     "one": "{n} règle pour une étiquette ou une pièce",
     "other": "{n} règles pour des étiquettes et des pièces"
@@ -1162,5 +1156,33 @@
   "{n} rules that read something that is not here": {
     "one": "{n} règle lit quelque chose qui n’existe pas ici",
     "other": "{n} règles lisent quelque chose qui n’existe pas ici"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Ce fichier contient plus de 2 000 règles : rien n’en est utilisé.",
+  "would switch {entity} on again whenever it is off": "rallumerait {entity} chaque fois qu’il est éteint",
+  "would switch {entity} on again after an outage": "rallumerait {entity} après une coupure",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "désactiverait l’automatisation {names} pendant qu’il est au repos",
+    "other": "désactiverait les automatisations {names} pendant qu’il est au repos"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "déchargerait toute l’intégration, avec {n} autre appareil",
+    "other": "déchargerait toute l’intégration, avec {n} autres appareils"
+  },
+  "would unload its integration: today it is only marked": "déchargerait son intégration : aujourd’hui, il est seulement marqué",
+  "changes a rule of a device that must stay on": "modifie une règle d’un appareil qui doit rester allumé",
+  "would let Off Duty take it off duty: today it must stay on": "permettrait à Off Duty de le mettre au repos : aujourd’hui, il doit rester allumé",
+  "contains a template": "contient un modèle",
+  "reads {entities}, which is not here": "lit {entities}, qui n’existe pas ici",
+  "on": "activé",
+  "off": "désactivé",
+  "and {n} more like these": {
+    "one": "et {n} autre de ce genre",
+    "other": "et {n} autres de ce genre"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Non coché pour vous. Ne le cochez que si vous voulez qu’Off Duty fasse cela.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} règle fait plus que mettre son appareil au repos",
+    "other": "{n} règles font plus que mettre leur appareil au repos"
+  },
+  "Where alerts are sent stays as it is.": "La destination des alertes reste telle quelle."
 }

@@ -1227,7 +1227,6 @@
     "many": "Wszystkie {n} reguł i ustawienia jako plik JSON.",
     "other": "Wszystkie {n} reguł i ustawienia jako plik JSON."
   },
-  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Opóźnienia startu, alerty, podsumowanie tygodnia i sugestie jak w pliku. To, dokąd trafiają alerty, zostaje bez zmian.",
   "Choose something to import.": "Wybierz coś do zaimportowania.",
   "Devices are named, so the file reads well.": "Urządzenia są podane z nazwy, więc plik dobrze się czyta.",
   "Export": "Eksportuj",
@@ -1254,7 +1253,6 @@
   "That is not a file of Off Duty rules.": "To nie jest plik reguł Off Duty.",
   "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Plik nie pasuje już do tego, co pokazano. Niczego nie zaimportowano: wybierz plik ponownie.",
   "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Plik zawiera encje, adresy i szablony Twoich reguł: przeczytaj go, zanim gdziekolwiek go opublikujesz. Tego, dokąd trafiają alerty, w nim nie ma.",
-  "The file would let Off Duty take them off duty.": "Plik pozwoliłby Off Duty przełączyć je w spoczynek.",
   "The rules of the file": "Reguły z pliku",
   "The settings too": "Także ustawienia",
   "This file cannot be imported": "Tego pliku nie można zaimportować",
@@ -1283,12 +1281,6 @@
     "few": "{n} reguły dla nieznalezionych urządzeń",
     "many": "{n} reguł dla nieznalezionych urządzeń",
     "other": "{n} reguł dla nieznalezionych urządzeń"
-  },
-  "{n} rules for devices that must stay on today": {
-    "one": "{n} reguła dla urządzenia, które dziś musi pozostać włączone",
-    "few": "{n} reguły dla urządzeń, które dziś muszą pozostać włączone",
-    "many": "{n} reguł dla urządzeń, które dziś muszą pozostać włączone",
-    "other": "{n} reguł dla urządzeń, które dziś muszą pozostać włączone"
   },
   "{n} rules for labels and rooms": {
     "one": "{n} reguła dla etykiety lub pomieszczenia",
@@ -1319,5 +1311,41 @@
     "few": "{n} reguły odczytują coś, czego tu nie ma",
     "many": "{n} reguł odczytuje coś, czego tu nie ma",
     "other": "{n} reguł odczytuje coś, czego tu nie ma"
-  }
+  },
+  "That file has more than 2,000 rules, so nothing of it is used.": "Ten plik ma ponad 2000 reguł, więc nic z niego nie zostanie użyte.",
+  "would switch {entity} on again whenever it is off": "włączałaby {entity} ponownie zawsze, gdy jest wyłączone",
+  "would switch {entity} on again after an outage": "włączałaby {entity} ponownie po awarii",
+  "would switch off the automations {names} while it is off duty": {
+    "one": "wyłączałaby automatyzację {names}, gdy urządzenie jest w spoczynku",
+    "few": "wyłączałaby automatyzacje {names}, gdy urządzenie jest w spoczynku",
+    "many": "wyłączałaby automatyzacje {names}, gdy urządzenie jest w spoczynku",
+    "other": "wyłączałaby automatyzacje {names}, gdy urządzenie jest w spoczynku"
+  },
+  "would unload the whole integration with {n} more devices": {
+    "one": "wyładowałaby całą integrację z jeszcze {n} urządzeniem",
+    "few": "wyładowałaby całą integrację z jeszcze {n} urządzeniami",
+    "many": "wyładowałaby całą integrację z jeszcze {n} urządzeniami",
+    "other": "wyładowałaby całą integrację z jeszcze {n} urządzeniami"
+  },
+  "would unload its integration: today it is only marked": "wyładowałaby jego integrację: dziś jest tylko oznaczane",
+  "changes a rule of a device that must stay on": "zmienia regułę urządzenia, które musi pozostać włączone",
+  "would let Off Duty take it off duty: today it must stay on": "pozwoliłaby Off Duty przełączyć je w spoczynek: dziś musi pozostać włączone",
+  "contains a template": "zawiera szablon",
+  "reads {entities}, which is not here": "odczytuje {entities}, czego tutaj nie ma",
+  "on": "włączone",
+  "off": "wyłączone",
+  "and {n} more like these": {
+    "one": "i jeszcze {n} taka",
+    "few": "i jeszcze {n} takie",
+    "many": "i jeszcze {n} takich",
+    "other": "i jeszcze {n} takich"
+  },
+  "Not ticked for you. Tick it only when you want Off Duty to do this.": "Nie jest zaznaczone za ciebie. Zaznacz tylko wtedy, gdy chcesz, żeby Off Duty to robiło.",
+  "{n} rules that do more than take their device off duty": {
+    "one": "{n} reguła robi więcej niż przełączenie urządzenia w spoczynek",
+    "few": "{n} reguły robią więcej niż przełączenie urządzenia w spoczynek",
+    "many": "{n} reguł robi więcej niż przełączenie urządzenia w spoczynek",
+    "other": "{n} reguł robi więcej niż przełączenie urządzenia w spoczynek"
+  },
+  "Where alerts are sent stays as it is.": "To, dokąd trafiają alerty, pozostaje bez zmian."
 }
