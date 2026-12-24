@@ -146,7 +146,9 @@ from .rule_health import (
     NO_CONDITION,
     Problem,
     entity_problem,
+    gone_wait,
     inputs,
+    note_gone,
     note_unseen,
     renamed,
 )
@@ -615,6 +617,8 @@ class OffDutyManager:
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
         # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
         self.unseen_since: dict[str, datetime] = {}
+        # And since when each of them is gone: no state, and not in the entity registry.
+        self.gone_since: dict[str, datetime] = {}
         self._debouncer = Debouncer(
             hass, _LOGGER, cooldown=1.0, immediate=True, function=self.async_evaluate, background=True
         )
@@ -689,12 +693,8 @@ class OffDutyManager:
         # A store from before automations could be switched off has no such key.
         self.automations.restore(stored.get("automations"))
         # A store from before the rules were checked has no such key.
-        seen = stored.get("inputs")
-        self.unseen_since = {
-            str(entity_id): at
-            for entity_id, text in (seen if isinstance(seen, dict) else {}).items()
-            if isinstance(text, str) and (at := _parse(text))
-        }
+        self.unseen_since = _moments(stored.get("inputs"))
+        self.gone_since = _moments(stored.get("gone"))
         # A store from before alerts could be shared has no such key. With sharing turned off, each device
         # of an open one gets its own alert on the first pass.
         found = stored.get("causes") if self.group_alerts else None
@@ -837,6 +837,11 @@ class OffDutyManager:
         """Every integration is set up at the next start, with its own name."""
         self._stopping = True
         self.names.restore_all()
+        # An entity that was gone for a moment only begins again after the start: it may be one whose
+        # integration is slow then, and the time Home Assistant is down says nothing.
+        now = dt_util.utcnow()
+        longest = max((gone_wait(self._delay(state)) for state in self.devices.values()), default=timedelta(0))
+        self.gone_since = {entity: at for entity, at in self.gone_since.items() if now - at >= longest}
         self._save()
 
     @callback
@@ -891,54 +896,46 @@ class OffDutyManager:
 
     @callback
     def _entity_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        """An entity was removed, disabled or enabled, or got another id.
+        """An entity a rule reads was removed, disabled or enabled: look now, not on the next tick.
 
-        Another id: the rules that use the old one are rewritten to the new one, as Home Assistant does for
-        its own helpers. That is the change somebody would make by hand anyway, and without it the rule
-        would read an entity that does not exist.
+        One that got another id is followed in renames.py, which listens for as long as Home Assistant
+        runs: this manager is gone during every reload of Off Duty.
         """
-        old = event.data.get("old_entity_id")
-        if event.data["action"] == "update" and old and old != event.data["entity_id"]:
-            self._follow_rename(old, event.data["entity_id"])
-        elif event.data["entity_id"] in self._read_entities():
-            # A rule reads it: look now, not on the next tick.
-            self._debouncer.async_schedule_call()
+        if event.data.get("old_entity_id") in (None, event.data["entity_id"]):
+            if event.data["entity_id"] in self._read_entities():
+                self._debouncer.async_schedule_call()
 
-    def _follow_rename(self, old: str, new: str) -> None:
-        """Rewrite every rule that keeps the entity id `old` to `new`, in one change of the options.
+    @callback
+    def entity_renamed(self, old: str, new: str) -> None:
+        """An entity got another id: what is in memory about it moves along, at once.
 
-        Rewritten: `entity` and `person` of each condition of each rule (of a device, a label or a room, and
-        the switch of a must-stay-on device), and the list `automations`. Not the text of a template. What
-        Off Duty remembers about the entity (since when it is unavailable, an automation it switched off)
-        moves with it. The options change, so Off Duty starts again; the rules in memory are rewritten as
-        well, so that the waits and answers that are saved on the way carry on.
+        Since when it is unavailable or gone, an automation Off Duty switched off, and the rules as this
+        manager holds them, so that the waits and answers that are saved on the way to the reload carry on.
+        The options are rewritten a moment later, for all the renames of that moment at once: see renames.py.
         """
-        if old in self.unseen_since:
-            self.unseen_since[new] = self.unseen_since.pop(old)
-            self._save()
-        if self.automations.rename(old, new):
-            self._save()
-        watched = {device_id: renamed(rule, old, new) for device_id, rule in self.watched.items()}
-        groups = [renamed(group, old, new) for group in self.groups]
-        if watched == self.watched and groups == self.groups:
-            return
-        reason = f"{old} is now {new}"
-        for device_id, rule in watched.items():
-            if rule != self.watched[device_id]:
-                state = self.devices.get(device_id)
-                self._log_raw(device_id, state.name if state else device_id, "rule_updated", reason)
-        for before, group in zip(self.groups, groups, strict=True):
-            if group != before:
-                kind, group_id = target(group)
-                self._log_raw(None, name_of(self.hass, kind, group_id) or group_id, "rule_updated", reason)
-        _LOGGER.info("Rule updated: %s is now %s", old, new)
+        moved = self.automations.rename(old, new)
+        for since in (self.unseen_since, self.gone_since):
+            if old in since:
+                since[new] = since.pop(old)
+                moved = True
         for device_id, state in self.devices.items():
-            state.rule = renamed(state.rule, old, new)
-            self._rules[device_id] = state.rule
-        options = {**self.entry.options, CONF_DEVICES: watched}
-        if groups:
-            options[CONF_GROUPS] = groups
-        self.hass.config_entries.async_update_entry(self.entry, options=options)
+            rule = renamed(state.rule, old, new)
+            if rule != state.rule:
+                state.rule = self._rules[device_id] = rule
+                moved = True
+        if moved:
+            self._save()
+
+    @callback
+    def log_rename(self, old: str, new: str, device_ids: list[str], groups: list[dict]) -> None:
+        """Write in the log that the rules of these devices, labels and rooms now read `new`."""
+        reason = f"{old} is now {new}"
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            self._log_raw(device_id, state.name if state else device_id, "rule_updated", reason)
+        for group in groups:
+            kind, group_id = target(group)
+            self._log_raw(None, name_of(self.hass, kind, group_id) or group_id, "rule_updated", reason)
 
     def _sources(self, found: dict[str, tuple[dict, Source]] | None = None) -> dict[str, Source]:
         """Which label or room each device has its rule from: as this manager started with, or as found now."""
@@ -1017,7 +1014,10 @@ class OffDutyManager:
             self._found = None
             if self._started:
                 # While Home Assistant starts every entity is still to come: what is kept from before stands.
-                changed |= note_unseen(self.hass, self._read_entities(), self.unseen_since, now)
+                read = self._read_entities()
+                # An entity of an integration Off Duty keeps unloaded says nothing on purpose.
+                changed |= note_unseen(self.hass, read, self.unseen_since, now, unloaded_entries(self.hass))
+                changed |= note_gone(self.hass, read, self.gone_since, now)
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
             changed = self._evaluate_causes(now) or changed
@@ -1055,7 +1055,8 @@ class OffDutyManager:
                 changed = self._evaluate_missing(state, entity_states, now) or changed
                 changed = self._evaluate_battery(state, now) or changed
                 changed = self._evaluate_quiet(state, entity_states, now) or changed
-            state.health = self._switch_health(state, now)
+            # While somebody works on it, its switch may be pulled out as well: nothing is pointed out.
+            state.health = [] if state.maintenance else self._switch_health(state, now)
             return self._note_uptime(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
@@ -1200,11 +1201,23 @@ class OffDutyManager:
         if not self._started:
             return found
         for index, entity in inputs(state.rule):
-            if wrong := entity_problem(self.hass, entity, self.unseen_since, now):
+            if wrong := self._entity_problem(state, entity, now):
                 found.append(Problem(wrong[0], index, entity, wrong[1]))
         if state.problem:
             found.append(Problem(state.problem))
         return found
+
+    def _entity_problem(self, state: DeviceState, entity: str, now: datetime) -> tuple[str, datetime | None] | None:
+        """What is wrong with an entity the rule of this device reads. See rule_health.py."""
+        return entity_problem(
+            self.hass,
+            entity,
+            self.unseen_since,
+            now,
+            gone=self.gone_since,
+            wait=gone_wait(self._delay(state)),
+            resting=unloaded_entries(self.hass),
+        )
 
     def group_health(self, key: str) -> list[Problem]:
         """What is wrong with what the rule of a label or a room reads. The same for each of its devices."""
@@ -1335,13 +1348,14 @@ class OffDutyManager:
                 RULE_AWAY: condition.get(CONF_PERSON),
                 RULE_SUN_DOWN: SUN_ENTITY,
             }.get(kind)
-            wrong = entity_problem(self.hass, reads, self.unseen_since, now) if reads and self._started else None
+            wrong = self._entity_problem(state, reads, now) if reads and self._started else None
             if wrong:
                 broken(wrong[0], index, reads, wrong[1])
                 if wrong[0] in NEVER_AGAIN:
                     # It was deleted or disabled, so it will never say anything again. The last answer must
                     # not stand for ever: a device whose plug was thrown away would stay unloaded for good.
-                    # The condition counts as not true, as for a calendar that is gone.
+                    # The condition counts as not true, as for a calendar that is gone. Gone only counts
+                    # once it has lasted (`gone_wait`): until then the last answer stands, as for unavailable.
                     state.problem = state.problem or wrong[0]
                     check.off, check.reason, check.track.below_since = False, "", None
                     continue
@@ -1373,7 +1387,7 @@ class OffDutyManager:
                     # What the template reads is not rewritten when an entity gets another id, and nothing
                     # changes in what the template does. It is only said.
                     for read in sorted(said.listens.entities):
-                        if found := entity_problem(self.hass, read, self.unseen_since, now):
+                        if found := self._entity_problem(state, read, now):
                             broken(found[0], index, read, found[1])
                 if said.true is None:
                     state.problem = state.problem or TEMPLATE_ERROR
@@ -3060,6 +3074,7 @@ class OffDutyManager:
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),
             "inputs": {entity_id: _iso(at) for entity_id, at in self.unseen_since.items()},
+            "gone": {entity_id: _iso(at) for entity_id, at in self.gone_since.items()},
             "causes": {key: group.saved() for key, group in self.causes.items()},
             "states": {k: s.saved() for k, s in self.devices.items()},
             "switches": {k: s.switch_on for k, s in self.devices.items() if s.rule.get(CONF_RULE) == RULE_SWITCH},
@@ -3108,6 +3123,15 @@ def _count(value: Any) -> int:
 
 def _parse(value: str | None) -> datetime | None:
     return dt_util.parse_datetime(value) if value else None
+
+
+def _moments(saved: Any) -> dict[str, datetime]:
+    """Since when, for each entity, as the store has it. Anything that is not what Off Duty wrote is left out."""
+    return {
+        str(entity_id): at
+        for entity_id, text in (saved if isinstance(saved, dict) else {}).items()
+        if isinstance(text, str) and (at := _parse(text))
+    }
 
 
 def _watts(hass: HomeAssistant, entity_id: str | None) -> str | None:

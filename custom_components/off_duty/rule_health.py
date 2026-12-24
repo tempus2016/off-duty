@@ -7,18 +7,25 @@ place: the overview (Needs attention) and a Repairs issue.
 
 What an entity of a rule can be:
 
-- **Gone**: it has no state and is not in the entity registry. It will never answer again.
+- **Gone**: it has no state and is not in the entity registry. It will never answer again. Only said once
+  that has lasted a while (`gone_wait`): an entity without a registry entry (a template switch in YAML, the
+  sun, an old-style group) loses its state for a moment when its YAML is reloaded, and MQTT discovery
+  deletes an entity and makes it again.
 - **Disabled**: somebody disabled it in Home Assistant. It will not answer until somebody enables it.
 - **Unavailable for long**: it is there, but has been unavailable or unknown for 24 hours without a break.
   One that has no state because its integration is not loaded counts as this, not as gone. Shorter than
-  24 hours is not pointed out: a plug that drops off the Wi-Fi overnight is no fault of the rule.
+  24 hours is not pointed out: a plug that drops off the Wi-Fi overnight is no fault of the rule. An entity
+  of an integration that Off Duty itself keeps unloaded is not counted at all: that it says nothing is what
+  Off Duty wanted. Its count begins when the integration is set up again.
 
 What that does to the rule is decided in the manager, not here. In short: a condition whose entity is gone
-or disabled counts as not true, so its device is not kept unloaded by an answer that can never change. One
-whose entity is only unavailable keeps its last answer, as it always did.
+(for long enough) or disabled counts as not true, so its device is not kept unloaded by an answer that can
+never change. One whose entity is only unavailable, or gone for a moment, keeps its last answer, as it
+always did.
 
 Since when an entity is unavailable is kept in the store (`inputs`), because Home Assistant forgets it in a
-restart: every state is written again then.
+restart: every state is written again then. Since when one is gone is kept there too (`gone`), because every
+change of the options starts Off Duty again.
 
 When somebody gives an entity another id, the rules that use it are rewritten to the new id (`renamed`):
 that is what Home Assistant does for its own helpers. Only the places where a rule keeps an entity id are
@@ -28,6 +35,7 @@ never touched.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -66,6 +74,10 @@ NEVER_AGAIN = (ENTITY_GONE, ENTITY_DISABLED)
 
 # How long an entity has to be unavailable without a break before its rule is pointed out.
 LONG = timedelta(hours=24)
+
+# How long an entity has to be gone before its condition counts as not true and its rule is pointed out. Not
+# shorter than the boot delay of the device: see `gone_wait`.
+GONE_WAIT = timedelta(minutes=5)
 
 # The condition a problem is about when it is about no condition: the switch of a must-stay-on device, or
 # the device itself.
@@ -132,25 +144,63 @@ def inputs(rule: dict) -> list[tuple[int, str]]:
     return found
 
 
-def is_unseen(hass: HomeAssistant, entity_id: str) -> bool:
-    """True for an entity that is there but says nothing: unavailable, unknown, or its integration is not loaded."""
+def gone_wait(boot_delay: float) -> timedelta:
+    """How long an entity has to be gone before a device with this boot delay (seconds) acts on it.
+
+    Five minutes, or the boot delay when that is longer: going back on duty sets the integration up after
+    the boot delay, and an entity that is back before then must not have cost anything.
+    """
+    return max(GONE_WAIT, timedelta(seconds=boot_delay))
+
+
+def is_gone(hass: HomeAssistant, entity_id: str) -> bool:
+    """True for an entity that has no state and is not in the entity registry."""
+    return hass.states.get(entity_id) is None and er.async_get(hass).async_get(entity_id) is None
+
+
+def is_unseen(hass: HomeAssistant, entity_id: str, resting: Collection[str] = ()) -> bool:
+    """True for an entity that is there but says nothing: unavailable, unknown, or its integration is not loaded.
+
+    `resting` are the config entries Off Duty keeps unloaded: their entities say nothing on purpose.
+    """
+    entity = er.async_get(hass).async_get(entity_id)
+    if entity is not None and entity.config_entry_id in resting:
+        return False
     state = hass.states.get(entity_id)
     if state is not None:
         return state.state in UNSEEN
-    entity = er.async_get(hass).async_get(entity_id)
     return entity is not None and entity.disabled_by is None
 
 
-def note_unseen(hass: HomeAssistant, entity_ids: set[str], since: dict[str, datetime], now: datetime) -> bool:
+def note_unseen(
+    hass: HomeAssistant,
+    entity_ids: set[str],
+    since: dict[str, datetime],
+    now: datetime,
+    resting: Collection[str] = (),
+) -> bool:
     """Keep since when each of these entities says nothing. Returns True when `since` changed.
 
-    An entity that reports a real state, is gone, or is not read by any rule any more is dropped.
+    An entity that reports a real state, is gone, belongs to an integration Off Duty keeps unloaded, or is
+    not read by any rule any more is dropped.
     """
+    return _note(since, entity_ids, now, lambda entity_id: is_unseen(hass, entity_id, resting))
+
+
+def note_gone(hass: HomeAssistant, entity_ids: set[str], since: dict[str, datetime], now: datetime) -> bool:
+    """Keep since when each of these entities is gone. Returns True when `since` changed.
+
+    An entity that is there again, or is not read by any rule any more, is dropped.
+    """
+    return _note(since, entity_ids, now, lambda entity_id: is_gone(hass, entity_id))
+
+
+def _note(since: dict[str, datetime], entity_ids: set[str], now: datetime, counts: Any) -> bool:
     before = dict(since)
     for entity_id in [e for e in since if e not in entity_ids]:
         del since[entity_id]
     for entity_id in entity_ids:
-        if is_unseen(hass, entity_id):
+        if counts(entity_id):
             since.setdefault(entity_id, now)
         else:
             since.pop(entity_id, None)
@@ -158,17 +208,33 @@ def note_unseen(hass: HomeAssistant, entity_ids: set[str], since: dict[str, date
 
 
 def entity_problem(
-    hass: HomeAssistant, entity_id: str, since: dict[str, datetime], now: datetime
+    hass: HomeAssistant,
+    entity_id: str,
+    since: dict[str, datetime],
+    now: datetime,
+    *,
+    gone: dict[str, datetime],
+    wait: timedelta = GONE_WAIT,
+    resting: Collection[str] = (),
 ) -> tuple[str, datetime | None] | None:
-    """What is wrong with an entity a rule reads, as a key and since when, or None when nothing is."""
+    """What is wrong with an entity a rule reads, as a key and since when, or None when nothing is.
+
+    `since` and `gone` say since when each entity is unavailable or gone, `wait` how long gone has to last
+    before it counts, and `resting` which config entries Off Duty keeps unloaded.
+    """
     state = hass.states.get(entity_id)
     if state is not None and state.state not in UNSEEN:
         return None
     entity = er.async_get(hass).async_get(entity_id)
     if state is None and entity is None:
-        return ENTITY_GONE, None
+        # Gone, but perhaps only for a moment: its YAML is being reloaded, or it is deleted and made again.
+        began = gone.get(entity_id)
+        return (ENTITY_GONE, None) if began is not None and now - began >= wait else None
     if entity is not None and entity.disabled_by is not None:
+        # Somebody did that on purpose, and it does not come and go: said at once.
         return ENTITY_DISABLED, None
+    if entity is not None and entity.config_entry_id in resting:
+        return None
     began = since.get(entity_id)
     if began is not None and now - began >= LONG:
         return ENTITY_UNAVAILABLE, began
