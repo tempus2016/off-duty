@@ -287,7 +287,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   change it. When the integration has more devices, one box includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, *Only mark it*, which keeps the integration loaded and only says that the device is off on purpose, and *While it is off duty, also switch off*, a list of automations that are switched off with the device and on again when it is back (only the ones Off Duty switched off itself). It also says whether Off Duty can unload the
   device's integration or only mark the device.
   After you delete a rule, *Undo* at the bottom brings it back for 10 seconds, with what Off Duty knew about its devices.
-- **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
+- **Log**: the last 500 things Off Duty did, each with the reason. *Problems* shows only what went wrong, the list of devices shows the lines of one device, and *CSV* downloads the lines you see as a file for a spreadsheet.
 - **Settings**: the default boot delay, the alerts and who gets them, the weekly summary, suggestions (on or off, *Look now*,
   and bringing back ignored devices), and the integrations that are never unloaded. One setting, off by
   default, shows why an integration is not loaded in its name under *Devices & services*, for example

@@ -148,7 +148,6 @@
   "Alerts when unavailable or off for {time}, and turns it on after an outage": "Melding bij {time} niet beschikbaar of uit, en zet het na een storing aan",
   "Alerts when unavailable or off for {time}": "Melding bij {time} niet beschikbaar of uit",
   "What Off Duty did": "Wat Off Duty heeft gedaan",
-  "The last 200 lines are kept": "De laatste 200 regels worden bewaard",
   "Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.": "Nog niets. Elke keer dat een apparaat in rust gaat of terugkomt, staat het hier met de reden.",
   "When": "Wanneer",
   "Device": "Apparaat",
@@ -974,5 +973,15 @@
   "Every rule": "Alle regels",
   "Room": "Kamer",
   "Rule": "Regel",
-  "Show all devices": "Alle apparaten tonen"
+  "Show all devices": "Alle apparaten tonen",
+  "Every device": "Alle apparaten",
+  "Download the lines shown as a CSV file": "De getoonde regels downloaden als CSV-bestand",
+  "{shown} of {n} lines": {
+    "one": "{shown} van {n} regel",
+    "other": "{shown} van {n} regels"
+  },
+  "Show all lines": "Alle regels tonen",
+  "No problems for this device.": "Geen problemen met dit apparaat.",
+  "The last {n} lines are kept": "De laatste {n} regels worden bewaard",
+  "{name} (deleted)": "{name} (verwijderd)"
 }

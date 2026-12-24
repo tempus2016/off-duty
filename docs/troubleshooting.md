@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with the **Log** tab in the panel. Every line has a reason, and **Problems** shows only what went wrong.
+Start with the **Log** tab in the panel. Every line has a reason, and **Problems** shows only what went wrong. Choose a device above the list to see only its lines, and use **CSV** to [download them](the-panel.md#the-csv-file), for example to add to an issue.
 
 ## I am fault finding and want everything loaded
 

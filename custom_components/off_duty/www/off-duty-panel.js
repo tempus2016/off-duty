@@ -49,6 +49,24 @@ const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comm
 const mistake = (message, field) => Object.assign(new Error(message), { field });
 
 const byName = (a, b) => a.name.localeCompare(b.name);
+/** One field of a CSV file. A text that a spreadsheet would read as a formula gets a ' in front: device names are typed by people. */
+const csvField = (value) => {
+  const text = String(value ?? "");
+  return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+};
+/** A CSV file as Excel and LibreOffice open it without questions: a mark that says UTF-8, and CR LF after each line. */
+const csvFile = (rows) => `\ufeff${rows.map((row) => row.map(csvField).join(",")).join("\r\n")}\r\n`;
+/** A moment on the clock of a time zone (the browser's without one): "2026-06-01T14:10:03+01:00" for programs, "2026-06-01 14:10:03" for spreadsheets. */
+const stamp = (iso, timeZone) => {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return { iso: String(iso ?? ""), local: "" };
+  const clock = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  const p = Object.fromEntries(clock.formatToParts(at).map((part) => [part.type, part.value]));
+  const local = `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+  const ahead = Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(at.getTime() / 1000) * 1000) / 60000);
+  const two = (n) => String(n).padStart(2, "0");
+  return { iso: `${local.replace(" ", "T")}${ahead < 0 ? "-" : "+"}${two(Math.floor(Math.abs(ahead) / 60))}:${two(Math.abs(ahead) % 60)}`, local };
+};
 // Letters that are no letter with an accent to a computer, but are to somebody who types without them.
 const UNMARKED = { ł: "l", ø: "o", đ: "d", ð: "d", þ: "th", ß: "ss", æ: "ae", œ: "oe", ı: "i" };
 /** A text as the search compares it: no capitals, no accents, and wide or narrow letters as plain ones. Other scripts keep their marks. */
@@ -514,6 +532,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
 .finder .search { margin: 0; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select { flex: 0 1 auto; min-height: 44px; border-radius: 22px; min-width: 0; }
+.finder .filter .btn { margin-inline-start: auto; border: 0; background: none; color: var(--accent); } .finder .filter .btn[disabled] { cursor: default; }
 @media (max-width: 720px) { .finder .filter button { padding: 0 12px; } .finder select { flex: 1 1 130px; } }
 .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-inline-start: 4px; color: var(--muted); } .shown span { overflow-wrap: anywhere; }
 .filter { display: flex; gap: 8px; } .filter button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
@@ -699,6 +718,7 @@ class OffDutyPanel extends HTMLElement {
     this._folds = {}; // sections somebody opened or closed
     this._shown = new Set(); // causes whose devices somebody asked to see
     this._problems = false; // the log shows only what went wrong
+    this._logDevice = ""; // the log shows only the lines of this device (a `logKey`)
     this._undos = []; // deletes that can still be undone, each with its bar
     this._find = { text: "", state: "", room: "", rule: "" }; // what the overview is narrowed to; kept until the page is loaded again
   }
@@ -731,7 +751,7 @@ class OffDutyPanel extends HTMLElement {
       const typing = ev.composedPath()[0]?.matches?.("input, textarea, select, [contenteditable]");
       if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || typing) return;
       const field = this._finder?.querySelector(".search");
-      if (!field || this._finder.hidden || this._dialog.open) return;
+      if (!field || field.hidden || this._finder.hidden || this._dialog.open) return;
       ev.preventDefault();
       field.focus();
       field.select();
@@ -783,7 +803,7 @@ class OffDutyPanel extends HTMLElement {
       this._dialog = this.shadowRoot.querySelector("dialog");
       this._finder = this.shadowRoot.querySelector(".finder");
       this._finder.addEventListener("input", (ev) => ev.target.matches(".search") && this._typed(ev.target.value));
-      this._finder.addEventListener("change", (ev) => ev.target.matches("select") && this._findBy(ev.target.name, ev.target.value));
+      this._finder.addEventListener("change", (ev) => ev.target.matches("select") && (ev.target.name === "device" ? this._logBy(ev.target.value) : this._findBy(ev.target.name, ev.target.value)));
       // Escape empties the search field. Not while a word is being put together, where it belongs to the keyboard.
       this._finder.addEventListener("keydown", (ev) => {
         if (ev.key !== "Escape" || ev.isComposing || !ev.target.matches(".search") || !this._find.text) return;
@@ -1336,8 +1356,9 @@ class OffDutyPanel extends HTMLElement {
    * drawn again when they changed, so an open list of rooms stays open.
    */
   _drawFinder() {
+    const log = this._tab === "log" && !this._error && Boolean(this._data) && Boolean(this._log?.length) && this._logSeen;
     const seen = this._seen;
-    const shows = this._tab === "overview" && !this._error && Boolean(this._data?.devices.length) && Boolean(seen);
+    const shows = Boolean(log) || (this._tab === "overview" && !this._error && Boolean(this._data?.devices.length) && Boolean(seen));
     this._finder.hidden = !shows;
     if (!shows) return;
     if (!this._finder.firstChild) {
@@ -1346,18 +1367,34 @@ class OffDutyPanel extends HTMLElement {
       this._finder.querySelector(".search").value = this._find.text;
     }
     const [field, filter, shown] = this._finder.children;
-    field.placeholder = tn(seen.total, "Search {n} device", "Search {n} devices");
-    field.setAttribute("aria-label", t("Search devices"));
-    filter.setAttribute("aria-label", t("State"));
-    const chip = (id, label, n) => `<button type="button" data-do="find-state" data-id="${id}" aria-pressed="${id === this._find.state}">${label} <span class="count">${formatNumber(n)}</span></button>`;
+    // The log has no search field: its lines are found by device and by what went wrong.
+    field.hidden = Boolean(log);
+    const chip = (act, id, label, n, pressed) => `<button type="button" data-do="${act}" data-id="${id}" aria-pressed="${pressed}">${label} <span class="count">${formatNumber(n)}</span></button>`;
     const option = (value, label, chosen) => `<option value="${esc(value)}" ${value === chosen ? "selected" : ""}>${esc(label)}</option>`;
-    const select = (name, label, every, options) => `<select class="field" name="${name}" aria-label="${label}">${option("", every, this._find[name])}${options.map(([value, text]) => option(value, text, this._find[name])).join("")}</select>`;
-    // Only what there is to choose from in this house.
-    const html = [
-      seen.lists.length > 1 ? chip("", t("All"), seen.all) + seen.lists.map(([id, n]) => chip(id, t(LISTS[id]), n)).join("") : "",
-      seen.rooms.length > 1 ? select("room", t("Room"), t("Every room"), seen.rooms) : "",
-      seen.kinds.length > 1 ? select("rule", t("Rule"), t("Every rule"), seen.kinds) : "",
-    ].join("");
+    const select = (name, label, every, options, chosen) => `<select class="field" name="${name}" aria-label="${label}">${option("", every, chosen)}${options.map(([value, text]) => option(value, text, chosen)).join("")}</select>`;
+    let html, said;
+    if (log) {
+      filter.setAttribute("aria-label", t("Log"));
+      html = [
+        chip("filter", false, t("All"), log.of, !this._problems) + chip("filter", true, t("Problems"), log.problems, this._problems),
+        log.devices.length > 1 ? select("device", t("Device"), t("Every device"), log.devices, this._logDevice) : "",
+        `<button class="btn" type="button" data-do="log-csv" data-id="csv" title="${t("Download the lines shown as a CSV file")}" aria-label="${t("Download the lines shown as a CSV file")}" ${log.shown.length ? "" : "disabled"}><ha-icon aria-hidden="true" icon="mdi:download"></ha-icon> CSV</button>`,
+      ].join("");
+      said = this._logDevice || this._problems ? tn(log.total, "{shown} of {n} line", "{shown} of {n} lines", { shown: formatNumber(log.shown.length) }) : "";
+    } else {
+      field.placeholder = tn(seen.total, "Search {n} device", "Search {n} devices");
+      field.setAttribute("aria-label", t("Search devices"));
+      filter.setAttribute("aria-label", t("State"));
+      const state = (id, label, n) => chip("find-state", id, label, n, id === this._find.state);
+      // Only what there is to choose from in this house.
+      html = [
+        seen.lists.length > 1 ? state("", t("All"), seen.all) + seen.lists.map(([id, n]) => state(id, t(LISTS[id]), n)).join("") : "",
+        seen.rooms.length > 1 ? select("room", t("Room"), t("Every room"), seen.rooms, this._find.room) : "",
+        seen.kinds.length > 1 ? select("rule", t("Rule"), t("Every rule"), seen.kinds, this._find.rule) : "",
+      ].join("");
+      // "12 of 87 devices": the lists below count what is shown.
+      said = this._finding() ? tn(seen.total, "{shown} of {n} device", "{shown} of {n} devices", { shown: formatNumber(seen.shown) }) : "";
+    }
     if (html !== this._filters) {
       const active = filter.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
       this._filters = html;
@@ -1365,15 +1402,80 @@ class OffDutyPanel extends HTMLElement {
       filter.hidden = !html;
       if (active) filter.querySelector(active.name ? `[name="${active.name}"]` : `[data-id="${active.dataset.id}"]`)?.focus({ preventScroll: true });
     }
-    // "12 of 87 devices": the lists below count what is shown.
-    const said = this._finding() ? tn(seen.total, "{shown} of {n} device", "{shown} of {n} devices", { shown: formatNumber(seen.shown) }) : "";
     shown.hidden = !said;
     if (shown.firstChild.textContent !== said) shown.firstChild.textContent = said;
-    shown.lastChild.textContent = t("Show all devices");
+    shown.lastChild.textContent = log ? t("Show all lines") : t("Show all devices");
+  }
+
+  /* ---------------------------------------------------------------- the log: by device, and as a file */
+
+  _logBy(device) {
+    this._logDevice = device;
+    this._render();
+  }
+
+  /**
+   * The lines of the log as they are shown: all of them, and what the filters leave. The list of devices comes
+   * from the lines, so a device that is deleted can be chosen for as long as the log has a line about it.
+   */
+  _logLines() {
+    // "Off duty" and "Unloaded" come together: one line says it all.
+    const lines = this._log.filter((l, i, log) => {
+      const next = log[i - 1];
+      return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
+    });
+    // A line about no device (Off Duty itself, a label, the integration of a shared alert) goes by its name, and
+    // with the device of that name when there is one.
+    const owner = new Map();
+    for (const l of lines) if (l.device_id) owner.set(l.name, owner.has(l.name) && owner.get(l.name) !== l.device_id ? "" : l.device_id);
+    const logKey = (l) => l.device_id || owner.get(l.name) || `name:${l.name}`;
+    // Newest first: a device that got another name is listed by the name it has now.
+    const devices = new Map();
+    // One that is deleted says so: a new device with the same name has lines of its own.
+    const named = (l) => (l.device_id && this._hass.devices && !this._device(l.device_id) ? t("{name} (deleted)", { name: this._name(l.device_id, l.name) }) : this._name(l.device_id, l.name));
+    for (const l of [...lines.filter((l) => l.device_id), ...lines]) if (!devices.has(logKey(l))) devices.set(logKey(l), named(l));
+    // A device whose last line left the log is no filter any more.
+    if (this._logDevice && !devices.has(this._logDevice)) this._logDevice = "";
+    const of = lines.filter((l) => !this._logDevice || logKey(l) === this._logDevice);
+    const problems = of.filter((l) => PROBLEMS.has(l.action));
+    return { total: lines.length, of: of.length, problems: problems.length, shown: this._problems ? problems : of, devices: [...devices].sort((a, b) => a[1].localeCompare(b[1])) };
+  }
+
+  /**
+   * The lines shown, as the text of a CSV file. The headings and `action` are the same in every language, for
+   * programs; `what` and `why` are the words of the page.
+   */
+  _logCsv() {
+    const zone = this._hass.locale?.time_zone === "server" ? this._hass.config?.time_zone : undefined;
+    const rows = this._logSeen.shown.map((l) => {
+      const at = stamp(l.at, zone);
+      return [at.iso, at.local, this._name(l.device_id, l.name), l.device_id, l.action, t(ACTIONS[l.action] || l.action), this._reason(l.reason), PROBLEMS.has(l.action) ? "yes" : "no"];
+    });
+    return { name: `off-duty-log-${stamp(new Date(), zone).local.slice(0, 10)}.csv`, text: csvFile([["time", "local_time", "device", "device_id", "action", "what", "why", "problem"], ...rows]) };
+  }
+
+  /** Made here, in the browser: the file has what the page shows, and nothing is asked of Home Assistant. */
+  _downloadLog() {
+    if (!this._logSeen?.shown.length) return;
+    const { name, text } = this._logCsv();
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: name, hidden: true });
+    this.shadowRoot.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
   _clearFind() {
     clearTimeout(this._typing);
+    if (this._tab === "log") {
+      this._logDevice = "";
+      this._problems = false;
+      this._render();
+      // The button that was pressed is gone with what it cleared.
+      (this._finder.querySelector("select") || this._finder.querySelector("[data-do=filter]"))?.focus({ preventScroll: true });
+      return;
+    }
     this._find = { text: "", state: "", room: "", rule: "" };
     const field = this._finder.querySelector(".search");
     if (field) field.value = "";
@@ -2053,6 +2155,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _logTable() {
+    this._logSeen = null;
     if (!this._log) return `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`;
     const { week } = this._data;
     const counts = week.cut_at
@@ -2060,6 +2163,9 @@ class OffDutyPanel extends HTMLElement {
       : t("In the last 7 days: {unloaded} unloaded, {set_up} set up again, {failed} failed.", week);
     const head = `<div class="head"><h2>${t("What Off Duty did")}</h2><span class="sub">${counts}</span></div>`;
     if (!this._log.length) return `<div class="card">${head}<div class="empty">${t("Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.")}</div></div>`;
+    // The filters are above the page, where an update does not draw them again.
+    const seen = (this._logSeen = this._logLines());
+    if (!seen.shown.length) return `<div class="card">${head}<div class="empty">${this._logDevice ? t("No problems for this device.") : t("No problems.")}</div></div>`;
     const time = this._format({ hour: "2-digit", minute: "2-digit" });
     let last = "";
     // Phones show a heading for each day and only the time in each line.
@@ -2069,21 +2175,11 @@ class OffDutyPanel extends HTMLElement {
       last = day;
       return `<tr class="day"><th colspan="4" scope="rowgroup">${esc(day)}</th></tr>`;
     };
-    const filter = `<div class="filter" role="group" aria-label="${t("Log")}">${[[false, t("All")], [true, t("Problems")]]
-      .map(([only, label]) => `<button data-do="filter" data-id="${only}" aria-pressed="${only === this._problems}">${label}</button>`)
-      .join("")}</div>`;
-    if (this._problems && !this._log.some((l) => PROBLEMS.has(l.action))) return `${filter}<div class="card">${head}<div class="empty">${t("No problems.")}</div></div>`;
-    return `${filter}<div class="card">${head}<table>
+    return `<div class="card">${head}<table>
       <thead><tr><th>${t("When")}</th><th>${t("Device")}</th><th>${t("Action")}</th><th>${t("Why")}</th></tr></thead>
-      <tbody>${this._log
-        .filter((l, i, log) => {
-          // "Off duty" and "Unloaded" come together: one line says it all.
-          const next = log[i - 1];
-          return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
-        })
-        .filter((l) => !this._problems || PROBLEMS.has(l.action))
+      <tbody>${seen.shown
         .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(this._name(l.device_id, l.name))}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
-        .join("")}</tbody></table><div class="foot"><span class="sub">${t("The last 200 lines are kept")}</span></div></div>`;
+        .join("")}</tbody></table><div class="foot"><span class="sub">${t("The last {n} lines are kept", { n: formatNumber(this._data.log_size ?? 200) })}</span></div></div>`;
   }
 
   _settings() {
@@ -3703,6 +3799,9 @@ class OffDutyPanel extends HTMLElement {
       case "filter":
         this._problems = id === "true";
         this._render();
+        return;
+      case "log-csv":
+        this._downloadLog();
         return;
       case "turn-on":
         await this._run(el, () => this._hass.callService("homeassistant", "turn_on", { entity_id: device.rule.entity }));

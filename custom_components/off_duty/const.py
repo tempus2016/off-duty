@@ -256,7 +256,8 @@ STATE_HOME: Final = "home"
 # How often every rule is evaluated, on top of evaluating on each state change.
 TICK_SECONDS: Final = 15
 
-LOG_SIZE: Final = 200
+# Lines the log keeps. Each is about 200 bytes in the store, so the whole log stays near 100 kB.
+LOG_SIZE: Final = 500
 
 # A device with this label (named "Off Duty") is suggested whatever its history says.
 SUGGESTION_LABEL: Final = DOMAIN
