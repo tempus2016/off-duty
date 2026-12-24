@@ -22,6 +22,16 @@ Integrations that are [never unloaded](how-it-works.md#never-unloaded) are only 
 
 Devices that follow another device's rule are not suggested.
 
+## A longer boot delay
+
+A device that has a rule can be suggested too. Off Duty [times how long each device takes to answer](how-it-works.md#how-long-a-device-needs) after its rule ends. When the first try to start its integration failed 3 times in a row, because the device needed longer than its boot delay, it shows up here:
+
+*Office printer · Needs longer to start: about 95 s, its boot delay is 60 s*
+
+**Review** opens the editor at **More options**, where **Use 120 s** fills in the boot delay. Nothing changes until you save. **Ignore**, next to it, takes the suggestion out of the Overview until the device needs even longer. It stays in the editor.
+
+This needs no history: Off Duty measures it itself. Devices that have their rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room) are not listed here, because that rule has one boot delay for all its devices. Their editor shows the measurement when you give them a rule of their own.
+
 ## Many devices at once
 
 Create a label named **Off Duty** and give it to devices from the device list. They all show up as suggestions, so you can give each one a rule.
@@ -30,9 +40,9 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored.
+- **Suggest again** brings back the devices you ignored, and the boot delays you ignored.
 
 ## How far back
 

@@ -15,7 +15,13 @@ from homeassistant.config_entries import (
     OperationNotAllowed,
     UnknownEntry,
 )
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, EVENT_HOMEASSISTANT_STOP, UnitOfPower
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_UNIT_OF_MEASUREMENT,
+    EVENT_HOMEASSISTANT_STOP,
+    STATE_UNAVAILABLE,
+    UnitOfPower,
+)
 from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -32,6 +38,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
+from . import boot
 from .alerts import KINDS, MISSING, NOT_BACK, SWITCHED_OFF, Alerts, targets
 from .calendars import CalendarEvents
 from .const import (
@@ -185,6 +192,15 @@ class DeviceState:
     switch_gone: bool = False  # it was unavailable when last looked at
     was_on: bool = False  # on when last seen, and nobody has switched it off since
     turn_ons: list[datetime] = field(default_factory=list)  # when Off Duty tried, in the last hour
+    # How its last starts went, for the boot delay it seems to need. See boot.py.
+    starts: list[dict[str, Any]] = field(default_factory=list)
+    # The suggested boot delay somebody did not want to hear of again, or 0.
+    boot_ignored: int = 0
+    # A start that is being timed: when its rule ended, when the first try to set its integration up was made,
+    # and whether that try failed. Never stored: a reload or a restart in between says nothing about the device.
+    boot_from: datetime | None = None
+    boot_tried: datetime | None = None
+    boot_failed: bool = False
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
     def __post_init__(self) -> None:
@@ -203,6 +219,9 @@ class DeviceState:
     @property
     def must_stay_on(self) -> bool:
         return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
+
+    def end_timing(self) -> None:
+        self.boot_from, self.boot_tried, self.boot_failed = None, None, False
 
     def end_wake(self) -> None:
         self.woken = False
@@ -241,6 +260,8 @@ class DeviceState:
             "switch_gone": self.switch_gone,
             "was_on": self.was_on,
             "turn_ons": [_iso(at) for at in self.turn_ons],
+            "starts": self.starts,
+            "boot_ignored": self.boot_ignored,
         }
 
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
@@ -262,6 +283,9 @@ class DeviceState:
             return
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
+        # What was measured is about the device, whatever its rule is now.
+        self.starts = boot.kept(saved.get("starts"))
+        self.boot_ignored = _count(saved.get("boot_ignored"))
         self.since = _parse(saved.get("since"))
         # The tries go on whatever changed in the rule: its integration is still not running.
         self.tries = _count(saved.get("tries"))
@@ -621,6 +645,8 @@ class OffDutyManager:
             return self._evaluate_missing(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
+        # The rule itself has just stopped holding: the plug went on, the time is up.
+        rule_ended = state.held_since is not None and not off and not state.problem
         # The wait counts what the rule says, also while something set by hand is in charge.
         held_since = (state.held_since or now) if off else None
         if held_since != state.held_since:
@@ -684,6 +710,12 @@ class OffDutyManager:
             # Somebody who wakes a device by hand may know that it is still off.
             if not off and not state.woken:
                 state.expected_since = now
+            # From here the boot delay counts, and so does the time the device takes to answer. Only when the
+            # rule ended by itself and Off Duty will set the integration up: after a wake, or something set by
+            # hand that ended, the device may have been on or off for hours.
+            state.end_timing()
+            if not off and rule_ended and state.unloaded and self._started:
+                state.boot_from = now
             ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and not state.woken and state.problem:
                 ended = "Its rule no longer works"
@@ -1046,6 +1078,12 @@ class OffDutyManager:
                 elif now >= pending:
                     started = await self._start(entry_id)
                     unloaded.pop(entry_id, None)
+                    for s in states:
+                        if started and s.boot_from:
+                            s.boot_tried, s.boot_failed = dt_util.utcnow(), entry.state is not ConfigEntryState.LOADED
+                        else:
+                            # Somebody else set it up meanwhile: when the device was ready is not known.
+                            s.end_timing()
                     if started:
                         self._tried(entry, states, 1, now)
                     changed = True
@@ -1064,6 +1102,7 @@ class OffDutyManager:
             changed = True
 
         for state in self.devices.values():
+            changed |= self._time_start(state)
             state.unloaded = state.entry_id in unloaded
             if state.unloaded:
                 setup_at = unloaded[state.entry_id].get("setup_at")
@@ -1072,6 +1111,70 @@ class OffDutyManager:
                 else:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
+
+    def _time_start(self, state: DeviceState) -> bool:
+        """Note how long the device took to answer after its rule ended. True when a start was noted.
+
+        It has answered when its integration is loaded and one of its entities is available. The first try
+        worked and the device was there: it was ready in time, and how long it really took is not known. The
+        first try failed, or the integration started without the device: the time to the first entity that
+        is available is what the device needed, or a little more.
+
+        Not noted: a start that is off duty again before it answered, one that ended in the "not back" alert
+        or took longer than the longest boot delay (somebody switched the device on later), one that Off
+        Duty gave up on, and one whose integration somebody disabled.
+        """
+        if state.boot_from is None:
+            return False
+        now = dt_util.utcnow()
+        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+        if state.off_duty or state.not_back or entry is None or entry.disabled_by is not None:
+            state.end_timing()
+            return False
+        if state.boot_tried is None:
+            # Still waiting for the boot delay.
+            return False
+        too_long = (now - state.boot_from).total_seconds() > boot.LONGEST + boot.GRACE
+        if entry.state is not ConfigEntryState.LOADED:
+            if too_long or (entry.state not in _RETRIED and not state.tries):
+                # No more tries: whenever it starts now, somebody did that by hand.
+                state.end_timing()
+            return False
+        answered = self._answered(state)
+        if answered is None:
+            if too_long:
+                state.end_timing()
+            return False
+        tried = (state.boot_tried - state.boot_from).total_seconds()
+        if not state.boot_failed and answered <= state.boot_tried + timedelta(seconds=boot.GRACE):
+            # The wait was the boot delay, give or take the moment Off Duty looked.
+            delay = self._delay(state)
+            noted = boot.start(now, delay if abs(tried - delay) < 3 else tried, False)
+        else:
+            seconds = (max(answered, state.boot_tried) - state.boot_from).total_seconds()
+            if seconds > boot.LONGEST:
+                state.end_timing()
+                return False
+            noted = boot.start(now, seconds, True)
+        state.starts = [*state.starts, noted][-boot.KEEP :]
+        state.end_timing()
+        return True
+
+    def _answered(self, state: DeviceState) -> datetime | None:
+        """Since when the device answers: the first of its entities that is available. None while none is.
+
+        Entities somebody disabled say nothing, and diagnostic ones often have a state without the device
+        (the time of the last restart, a firmware version). A device with only such entities is judged by
+        them, and one without entities by its integration alone.
+        """
+        ent_reg = er.async_get(self.hass)
+        entities = [e for e in device_entities(ent_reg, state.device_id) if e.disabled_by is None]
+        entities = [e for e in entities if e.entity_category is None] or entities
+        if not entities:
+            return dt_util.utcnow()
+        found = [self.hass.states.get(e.entity_id) for e in entities]
+        since = [s.last_changed for s in found if s is not None and s.state != STATE_UNAVAILABLE]
+        return min(since) if since else None
 
     async def _show_reasons(self) -> None:
         """Put the reason behind the names of the entries that are unloaded, if that was asked for."""
@@ -1451,7 +1554,45 @@ class OffDutyManager:
             "off_since": _iso(state.off_since),
             "not_back": state.not_back,
             "expected_since": _iso(state.expected_since),
+            # How its last starts went, and the boot delay they ask for. None before the first one.
+            "boot": self._boot(state),
         }
+
+    def _boot(self, state: DeviceState) -> dict[str, Any] | None:
+        """What the last starts of a device say about its boot delay. See boot.py.
+
+        `card` is for the overview: the first try failed 3 times in a row, the device has a rule of its own
+        (a label or a room has one boot delay for all its devices) and nobody ignored the suggestion.
+        """
+        if state.must_stay_on or (found := boot.learned(state.starts, self._delay(state))) is None:
+            return None
+        hidden = self._boot_hidden(state, found)
+        found["ignored"] = hidden
+        found["card"] = found["failing"] and state.source is None and not hidden and self.scanner.enabled
+        return found
+
+    def _boot_hidden(self, state: DeviceState, found: dict[str, Any] | None = None) -> bool:
+        """Somebody ignored the boot delay that is suggested for this device. A longer one is suggested again."""
+        if found is None:
+            found = boot.learned(state.starts, self._delay(state)) or {}
+        return bool(found.get("suggest")) and state.boot_ignored >= found["suggest"]
+
+    @property
+    def boot_ignored(self) -> int:
+        """How many devices have a suggested boot delay that somebody ignored."""
+        return sum(1 for s in self.devices.values() if not s.must_stay_on and self._boot_hidden(s))
+
+    def ignore_boot(self, device_id: str) -> None:
+        """Do not show the suggested boot delay of this device in the overview again."""
+        state = self.devices.get(device_id)
+        found = boot.learned(state.starts, self._delay(state)) if state and not state.must_stay_on else None
+        if found and found["suggest"]:
+            state.boot_ignored = found["suggest"]
+            self._suggestions_changed()
+
+    def forget_boot_ignored(self) -> None:
+        for state in self.devices.values():
+            state.boot_ignored = 0
 
     def _tries_of(self, state: DeviceState) -> int:
         """How many tries the integration of this device gets: the most that one of its devices asks for."""

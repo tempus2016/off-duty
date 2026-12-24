@@ -627,5 +627,22 @@
   "It asks to sign in again": "Het vraagt om opnieuw aan te melden",
   "Home Assistant tries again by itself": "Home Assistant probeert het zelf opnieuw",
   "Home Assistant tried again": "Home Assistant heeft het opnieuw geprobeerd",
-  "It started without another try": "Het is zonder nieuwe poging gestart"
+  "It started without another try": "Het is zonder nieuwe poging gestart",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "Heeft langer nodig om op te starten: ongeveer {n} s, de opstartvertraging is {seconds} s",
+  "It needs about {n} s": "Het heeft ongeveer {n} s nodig",
+  "{low} to {high} s": "{low} tot {high} s",
+  "Measured on the last {n} starts: {range}.": {
+    "one": "Gemeten bij de laatste start: {range}.",
+    "other": "Gemeten bij de laatste {n} starts: {range}."
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "one": "Gemeten bij {measured} van de laatste start: {range}.",
+    "other": "Gemeten bij {measured} van de laatste {n} starts: {range}."
+  },
+  "With {seconds} s the first try often fails.": "Met {seconds} s mislukt de eerste poging vaak.",
+  "Use {seconds} s": "{seconds} s gebruiken",
+  "The last {n} starts were ready within {seconds} s": {
+    "one": "Bij de laatste start was het binnen {seconds} s klaar",
+    "other": "Bij de laatste {n} starts was het binnen {seconds} s klaar"
+  }
 }

@@ -33,7 +33,7 @@ The sentence at the top says what the rule does, and what it would do right now.
 
 - **Off on purpose** or **Must stay on** decides what kind of device it is. See [Rules](rules.md) and [Must stay on](must-stay-on.md).
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
-- **More options** has the device's own boot delay, and [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). It also says whether Off Duty can unload its integration or only mark the device.
+- **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). It also says whether Off Duty can unload its integration or only mark the device.
 - **Use this rule for other devices too** saves the rule for more devices at once. See [Rules](rules.md#one-rule-for-several-devices).
 - **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again. A device with a label or in a room that has a rule gets that rule instead, and stays watched.
 

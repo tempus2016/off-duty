@@ -609,5 +609,19 @@
   "It asks to sign in again": "需要重新登录",
   "Home Assistant tries again by itself": "Home Assistant 会自行重试",
   "Home Assistant tried again": "Home Assistant 已重试",
-  "It started without another try": "无需再次尝试即已启动"
+  "It started without another try": "无需再次尝试即已启动",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "启动需要更长时间：约 {n} 秒，启动延迟为 {seconds} 秒",
+  "It needs about {n} s": "大约需要 {n} 秒",
+  "{low} to {high} s": "{low} 到 {high} 秒",
+  "Measured on the last {n} starts: {range}.": {
+    "other": "最近 {n} 次启动的测量结果：{range}。"
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "other": "最近 {n} 次启动中有 {measured} 次的测量结果：{range}。"
+  },
+  "With {seconds} s the first try often fails.": "设为 {seconds} 秒时，第一次尝试经常失败。",
+  "Use {seconds} s": "使用 {seconds} 秒",
+  "The last {n} starts were ready within {seconds} s": {
+    "other": "最近 {n} 次启动都在 {seconds} 秒内就绪"
+  }
 }

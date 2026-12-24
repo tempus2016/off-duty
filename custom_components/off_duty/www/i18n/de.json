@@ -627,5 +627,22 @@
   "It asks to sign in again": "Es verlangt eine erneute Anmeldung",
   "Home Assistant tries again by itself": "Home Assistant versucht es von selbst erneut",
   "Home Assistant tried again": "Home Assistant hat es erneut versucht",
-  "It started without another try": "Es ist ohne weiteren Versuch gestartet"
+  "It started without another try": "Es ist ohne weiteren Versuch gestartet",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "Braucht länger zum Starten: etwa {n} s, die Startverzögerung ist {seconds} s",
+  "It needs about {n} s": "Es braucht etwa {n} s",
+  "{low} to {high} s": "{low} bis {high} s",
+  "Measured on the last {n} starts: {range}.": {
+    "one": "Beim letzten Start gemessen: {range}.",
+    "other": "Bei den letzten {n} Starts gemessen: {range}."
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "one": "Bei {measured} des letzten Starts gemessen: {range}.",
+    "other": "Bei {measured} der letzten {n} Starts gemessen: {range}."
+  },
+  "With {seconds} s the first try often fails.": "Mit {seconds} s scheitert der erste Versuch oft.",
+  "Use {seconds} s": "{seconds} s verwenden",
+  "The last {n} starts were ready within {seconds} s": {
+    "one": "Beim letzten Start war es innerhalb von {seconds} s bereit",
+    "other": "Bei den letzten {n} Starts war es innerhalb von {seconds} s bereit"
+  }
 }

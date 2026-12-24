@@ -684,9 +684,12 @@ async def ws_suggestions_scan(
 )
 @callback
 def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Never suggest this device again."""
+    """Never suggest this device again. For a device with a rule: not the boot delay that is suggested for it now."""
     if manager := _require_manager(hass, connection, msg):
-        manager.scanner.async_ignore(msg[ATTR_DEVICE_ID])
+        if msg[ATTR_DEVICE_ID] in manager.devices:
+            manager.ignore_boot(msg[ATTR_DEVICE_ID])
+        else:
+            manager.scanner.async_ignore(msg[ATTR_DEVICE_ID])
         connection.send_result(msg["id"])
 
 

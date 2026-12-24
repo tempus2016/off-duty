@@ -21,7 +21,7 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 
 ## "Did not come back", but the device is fine
 
-It needs longer to start than the boot delay plus 10 minutes, or the rule ends before the device is really on. Give the device a longer boot delay, or change the times. You can also raise the 10 minutes in the settings.
+It needs longer to start than the boot delay plus 10 minutes, or the rule ends before the device is really on. Give the device a longer boot delay, or change the times. Under **More options**, the editor says [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts. You can also raise the 10 minutes in the settings.
 
 ## The log says "Gave up after 4 tries"
 

@@ -666,5 +666,28 @@
   "It asks to sign in again": "Требуется войти заново",
   "Home Assistant tries again by itself": "Home Assistant сам пробует снова",
   "Home Assistant tried again": "Home Assistant попробовал снова",
-  "It started without another try": "Запустилось без новой попытки"
+  "It started without another try": "Запустилось без новой попытки",
+  "Needs longer to start: about {n} s, its boot delay is {seconds} s": "Запускается дольше: около {n} с, задержка запуска — {seconds} с",
+  "It needs about {n} s": "Нужно около {n} с",
+  "{low} to {high} s": "от {low} до {high} с",
+  "Measured on the last {n} starts: {range}.": {
+    "one": "Измерено при последнем запуске: {range}.",
+    "few": "Измерено при последних {n} запусках: {range}.",
+    "many": "Измерено при последних {n} запусках: {range}.",
+    "other": "Измерено при последних {n} запусках: {range}."
+  },
+  "Measured on {measured} of the last {n} starts: {range}.": {
+    "one": "Измерено при {measured} из последнего запуска: {range}.",
+    "few": "Измерено при {measured} из последних {n} запусков: {range}.",
+    "many": "Измерено при {measured} из последних {n} запусков: {range}.",
+    "other": "Измерено при {measured} из последних {n} запусков: {range}."
+  },
+  "With {seconds} s the first try often fails.": "При {seconds} с первая попытка часто не удаётся.",
+  "Use {seconds} s": "Задать {seconds} с",
+  "The last {n} starts were ready within {seconds} s": {
+    "one": "При последнем запуске было готово за {seconds} с",
+    "few": "При последних {n} запусках было готово за {seconds} с",
+    "many": "При последних {n} запусках было готово за {seconds} с",
+    "other": "При последних {n} запусках было готово за {seconds} с"
+  }
 }

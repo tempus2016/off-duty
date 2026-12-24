@@ -389,6 +389,10 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .filter [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); color: var(--accent); }
 .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .btn.fill { padding: 0 20px; background: var(--accent); color: var(--text-primary-color, #fff); }
+.learned { margin: 0 0 12px; } p.learned { margin-top: -4px; }
+.spark { position: relative; display: flex; align-items: flex-end; gap: 3px; width: max-content; height: 36px; margin-top: 8px; }
+.spark i { width: 10px; min-height: 2px; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); } .spark i.in { background: color-mix(in srgb, var(--muted) 40%, transparent); }
+.spark u { position: absolute; inset-inline: -4px; border-top: 1px dashed var(--muted); }
 .btn.soft { padding: 0 20px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .btn.danger { color: var(--bad); }
 .btn[disabled] { opacity: .5; cursor: default; }
@@ -1114,7 +1118,9 @@ class OffDutyPanel extends HTMLElement {
 
   _overview() {
     const devices = [...this._data.devices].sort(byName);
-    const suggestions = this._suggestions(this._data.suggestions.items);
+    // With the devices that need a longer boot delay: nobody opens the editor to look for that.
+    const slow = devices.filter((d) => d.boot?.card).map((d) => ({ ...d.boot, id: d.id, name: d.name, kind: "boot" }));
+    const suggestions = this._suggestions([...this._data.suggestions.items, ...slow]);
     if (!devices.length && !this._data.groups.length) {
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
         <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
@@ -1251,6 +1257,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** Why a device is suggested, and what that is based on. */
   _evidence(d) {
+    if (d.kind === "boot") return [t("Needs longer to start: about {n} s, its boot delay is {seconds} s", { n: d.about, seconds: d.delay }), ""];
     const n = d.days;
     const retrying = d.retrying ? t("Its integration keeps retrying") : "";
     if (d.kind === "plug" || d.kind === "power") {
@@ -2065,6 +2072,14 @@ class OffDutyPanel extends HTMLElement {
     for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
     const tries = Number(find("[name=tries]").value || DEFAULT_TRIES);
     find("[data-tries]").textContent = this._triesText(Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES ? tries : DEFAULT_TRIES);
+    // A boot delay that covers the longest start needs no suggestion: the box goes as soon as the field says so.
+    const box = find("[data-learned=box]");
+    if (box && kind !== "must_stay_on") {
+      const typed = find("[name=boot_delay]").value;
+      const covered = (typed === "" ? this._data.boot_delay : Number(typed)) >= Number(box.dataset.high);
+      box.hidden = covered;
+      find("[data-learned=quiet]").hidden = !covered;
+    }
     for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
     if (this._at) {
       const height = find("[name=sun_height]").checked;
@@ -2432,6 +2447,26 @@ class OffDutyPanel extends HTMLElement {
     await this._edit(key || "group:new", false, found ? { ...found, key } : { isNew: true, key: "" });
   }
 
+  /**
+   * What the last starts of a device say about its boot delay: a box with a longer one to use, or one quiet line.
+   * Both are made, and `_refresh` shows the one that fits the delay in the field. Nothing before the first start.
+   */
+  _learned(device) {
+    const boot = device?.boot;
+    if (!boot) return "";
+    const n = boot.starts.length;
+    const quiet = `<p class="learned" data-mode="off" data-learned="quiet"><small>${tn(n, "The last start was ready within {seconds} s", "The last {n} starts were ready within {seconds} s", { seconds: boot.within })}</small></p>`;
+    if (!boot.suggest) return quiet;
+    const measured = boot.starts.filter((start) => start.measured).length;
+    const range = boot.low === boot.high ? `${boot.high} ${t("s")}` : t("{low} to {high} s", boot);
+    const scale = 36 / Math.max(boot.within, boot.delay, 1);
+    const bars = boot.starts.map((start) => `<i ${start.measured ? "" : 'class="in"'} style="height:${Math.round(start.seconds * scale)}px" title="${start.measured ? "" : "≤ "}${start.seconds} ${t("s")}"></i>`).join("");
+    return `<div class="banner learned" data-mode="off" data-learned="box" data-high="${boot.high}"><span><b>${t("It needs about {n} s", { n: boot.about })}</b>${
+      measured === n ? tn(n, "Measured on the last start: {range}.", "Measured on the last {n} starts: {range}.", { range }) : tn(n, "Measured on {measured} of the last start: {range}.", "Measured on {measured} of the last {n} starts: {range}.", { measured, range })
+    } ${t("With {seconds} s the first try often fails.", { seconds: boot.delay })}<span class="spark" aria-hidden="true">${bars}<u style="bottom:${Math.round(boot.delay * scale)}px"></u></span></span>
+      <span class="end">${boot.card ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(device.id)}">${t("Ignore")}</button>` : ""}<button class="btn soft" type="button" data-do="use-boot" data-seconds="${boot.suggest}">${t("Use {seconds} s", { seconds: boot.suggest })}</button></span></div>${quiet}`;
+  }
+
   /** `own` opens the editor for a device that has its rule from a label or a room. `group` is for the rule of one. */
   async _edit(id, own = false, group = null) {
     const member = group ? null : this._data.devices.find((d) => d.id === id);
@@ -2513,11 +2548,12 @@ class OffDutyPanel extends HTMLElement {
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
+          ${group ? "" : this._learned(known)}
           <div class="set" data-mode="off"><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
           <p>${esc(about)}</p></details>
@@ -2800,6 +2836,14 @@ class OffDutyPanel extends HTMLElement {
       case "set-now":
         await this._run(el, () => service("set", this._readUntil()));
         return;
+      case "use-boot": {
+        // Only fills the field: nothing changes until somebody saves.
+        const field = this._dialog.querySelector("[name=boot_delay]");
+        field.value = el.dataset.seconds;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.focus();
+        return;
+      }
       case "save":
         await this._run(el, async () => {
           try {

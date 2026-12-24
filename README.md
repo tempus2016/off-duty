@@ -161,6 +161,10 @@ in the panel:
   there are only 3 to 6.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
+- **A device that needs a longer boot delay.** Off Duty times how long each watched device takes to answer after
+  its rule ends. When the first try to start its integration failed 3 times in a row, it says so: *Needs longer to
+  start: about 95 s, its boot delay is 60 s*. The editor shows the last 8 starts and a button, *Use 120 s*. Off Duty
+  never changes a boot delay by itself.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/suggestions.png" alt="Three suggestions: a monitor that is offline every night, a printer that was unavailable all week, and speakers that go offline with their plug" width="420">
@@ -181,7 +185,7 @@ off in the panel's settings.
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
-  change it. When the integration has more devices, one box includes them all. *More options* has the device's own boot delay, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, and says whether Off Duty can unload the
+  change it. When the integration has more devices, one box includes them all. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, and says whether Off Duty can unload the
   device's integration or only mark the device.
 - **Log**: the last 200 things Off Duty did, each with the reason. *Problems* shows only what went wrong.
 - **Settings**: the default boot delay, the alerts and who gets them, suggestions (on or off, *Look now*,
