@@ -1219,5 +1219,105 @@
     "few": "{n} z nich dostają regułę swojej etykiety lub pomieszczenia i pozostają obserwowane.",
     "many": "{n} z nich dostaje regułę swojej etykiety lub pomieszczenia i pozostaje obserwowanych.",
     "other": "{n} z nich dostają regułę swojej etykiety lub pomieszczenia i pozostają obserwowane."
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "Od tego czasu zmieniono regułę lub ustawienie, więc niczego nie przywrócono.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "one": "Twoja {n} reguła i ustawienia jako plik JSON.",
+    "few": "Wszystkie {n} reguły i ustawienia jako plik JSON.",
+    "many": "Wszystkie {n} reguł i ustawienia jako plik JSON.",
+    "other": "Wszystkie {n} reguł i ustawienia jako plik JSON."
+  },
+  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Opóźnienia startu, alerty, podsumowanie tygodnia i sugestie jak w pliku. To, dokąd trafiają alerty, zostaje bez zmian.",
+  "Choose something to import.": "Wybierz coś do zaimportowania.",
+  "Devices are named, so the file reads well.": "Urządzenia są podane z nazwy, więc plik dobrze się czyta.",
+  "Export": "Eksportuj",
+  "Import": "Importuj",
+  "From {file}, exported {date}.": "Z pliku {file}, wyeksportowano {date}.",
+  "From {file}.": "Z pliku {file}.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant wykonuje szablon. Importuj go tylko wtedy, gdy wiesz, co robi.",
+  "Import the settings": "Importuj ustawienia",
+  "Import {n}": "Importuj {n}",
+  "Import {n} rules?": {
+    "one": "Zaimportować {n} regułę?",
+    "few": "Zaimportować {n} reguły?",
+    "many": "Zaimportować {n} reguł?",
+    "other": "Zaimportować {n} reguł?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty wskazałby je jako reguły, które nie mogą działać.",
+  "Rules as a file": "Reguły jako plik",
+  "Rules that are not in the file stay as they are.": "Reguły, których nie ma w pliku, zostają bez zmian.",
+  "Settings imported": "Zaimportowano ustawienia",
+  "That file could not be read: it is not a file of Off Duty rules.": "Nie udało się odczytać tego pliku: to nie jest plik reguł Off Duty.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Ten plik pochodzi z nowszego Off Duty. Najpierw zaktualizuj Off Duty tutaj, potem go zaimportuj.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Ten plik nie jest taki, jaki zapisuje Off Duty, więc nic z niego nie zostanie użyte.",
+  "That file is too big to be a file of Off Duty rules.": "Ten plik jest za duży jak na plik reguł Off Duty.",
+  "That is not a file of Off Duty rules.": "To nie jest plik reguł Off Duty.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Plik nie pasuje już do tego, co pokazano. Niczego nie zaimportowano: wybierz plik ponownie.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Plik zawiera encje, adresy i szablony Twoich reguł: przeczytaj go, zanim gdziekolwiek go opublikujesz. Tego, dokąd trafiają alerty, w nim nie ma.",
+  "The file would let Off Duty take them off duty.": "Plik pozwoliłby Off Duty przełączyć je w spoczynek.",
+  "The rules of the file": "Reguły z pliku",
+  "The settings too": "Także ustawienia",
+  "This file cannot be imported": "Tego pliku nie można zaimportować",
+  "You see what will change before anything is saved.": "Zobaczysz, co się zmieni, zanim cokolwiek zostanie zapisane.",
+  "device": "urządzenie",
+  "label": "etykieta",
+  "room": "pomieszczenie",
+  "it is not a rule Off Duty knows": "to nie jest reguła znana Off Duty",
+  "{names} and {n} more": "{names} i jeszcze {n}",
+  "{names}: left out": "{names}: pominięto",
+  "{new} new, {replace} replace a rule of today": "{new} nowych, {replace} zastępuje obecną regułę",
+  "{n} rules are the same here already": {
+    "one": "{n} reguła jest tu już taka sama",
+    "few": "{n} reguły są tu już takie same",
+    "many": "{n} reguł jest tu już takich samych",
+    "other": "{n} reguł jest tu już takich samych"
+  },
+  "{n} rules for devices found here": {
+    "one": "{n} reguła dla urządzenia znalezionego tutaj",
+    "few": "{n} reguły dla urządzeń znalezionych tutaj",
+    "many": "{n} reguł dla urządzeń znalezionych tutaj",
+    "other": "{n} reguł dla urządzeń znalezionych tutaj"
+  },
+  "{n} rules for devices not found": {
+    "one": "{n} reguła dla nieznalezionego urządzenia",
+    "few": "{n} reguły dla nieznalezionych urządzeń",
+    "many": "{n} reguł dla nieznalezionych urządzeń",
+    "other": "{n} reguł dla nieznalezionych urządzeń"
+  },
+  "{n} rules for devices that must stay on today": {
+    "one": "{n} reguła dla urządzenia, które dziś musi pozostać włączone",
+    "few": "{n} reguły dla urządzeń, które dziś muszą pozostać włączone",
+    "many": "{n} reguł dla urządzeń, które dziś muszą pozostać włączone",
+    "other": "{n} reguł dla urządzeń, które dziś muszą pozostać włączone"
+  },
+  "{n} rules for labels and rooms": {
+    "one": "{n} reguła dla etykiety lub pomieszczenia",
+    "few": "{n} reguły dla etykiet i pomieszczeń",
+    "many": "{n} reguł dla etykiet i pomieszczeń",
+    "other": "{n} reguł dla etykiet i pomieszczeń"
+  },
+  "{n} rules imported": {
+    "one": "Zaimportowano {n} regułę",
+    "few": "Zaimportowano {n} reguły",
+    "many": "Zaimportowano {n} reguł",
+    "other": "Zaimportowano {n} reguł"
+  },
+  "{n} rules that cannot work here": {
+    "one": "{n} reguła, która nie może tu działać",
+    "few": "{n} reguły, które nie mogą tu działać",
+    "many": "{n} reguł, które nie mogą tu działać",
+    "other": "{n} reguł, które nie mogą tu działać"
+  },
+  "{n} rules that contain a template: read them": {
+    "one": "{n} reguła zawiera szablon: przeczytaj ją",
+    "few": "{n} reguły zawierają szablon: przeczytaj je",
+    "many": "{n} reguł zawiera szablon: przeczytaj je",
+    "other": "{n} reguł zawiera szablon: przeczytaj je"
+  },
+  "{n} rules that read something that is not here": {
+    "one": "{n} reguła odczytuje coś, czego tu nie ma",
+    "few": "{n} reguły odczytują coś, czego tu nie ma",
+    "many": "{n} reguł odczytuje coś, czego tu nie ma",
+    "other": "{n} reguł odczytuje coś, czego tu nie ma"
   }
 }

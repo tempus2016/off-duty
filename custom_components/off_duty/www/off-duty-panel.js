@@ -45,6 +45,22 @@ const problem = (err) => err?.message || N("Lost the connection to Home Assistan
 /** The number formats of a user's profile, each as a language that writes numbers like that. */
 const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH", system: undefined };
 
+/**
+ * A rule of a file that is imported, as text to read before it is saved: every key it has, one on a line.
+ * A template is shown as it was written, line by line.
+ */
+const ruleText = (item, what) => {
+  const lines = (value, indent) =>
+    Object.entries(value).flatMap(([key, v]) => {
+      if (typeof v === "string" && v.includes("\n")) return [`${indent}${key}: |`, ...v.split("\n").map((line) => `${indent}  ${line}`)];
+      if (Array.isArray(v) && v.some((x) => x && typeof x === "object")) return [`${indent}${key}:`, ...v.flatMap((x) => lines(x, `${indent}    `).map((line, i) => (i ? line : `${indent}  - ${line.trimStart()}`)))];
+      if (Array.isArray(v)) return [`${indent}${key}: [${v.join(", ")}]`];
+      if (v && typeof v === "object") return [`${indent}${key}:`, ...lines(v, `${indent}  `)];
+      return [`${indent}${key}: ${v}`];
+    });
+  return [`- ${what}: ${item.name}`, ...lines(item.rule, "  ")].join("\n");
+};
+
 /** A mistake in a form, and the field to put right. */
 const mistake = (message, field) => Object.assign(new Error(message), { field });
 
@@ -129,6 +145,8 @@ const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
+// The longest file of rules that is imported, in characters. The server refuses a longer one as well.
+const MAX_IMPORT = 1000000;
 
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
@@ -447,6 +465,14 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("{name} has the rule of a label or a room and none of its own, so nothing was changed."),
   N("{name} must stay on, so it has no boot delay. Nothing was changed."),
   N("That can no longer be undone."),
+  N("A rule or a setting was changed since, so nothing was put back."),
+  N("That file is too big to be a file of Off Duty rules."),
+  N("That file could not be read: it is not a file of Off Duty rules."),
+  N("That is not a file of Off Duty rules."),
+  N("That file is from a newer Off Duty. Update Off Duty here first, then import it."),
+  N("That file is not as Off Duty writes it, so nothing of it is used."),
+  N("The file does not fit what was shown any more. Nothing was imported: choose the file again."),
+  N("Choose something to import."),
   N("There is another rule in its place now, so nothing was changed."),
   N("That device is not in Home Assistant any more, so nothing was changed."),
   N("A device cannot follow itself."),
@@ -654,6 +680,8 @@ dialog form { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
 .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
+.filecode { max-height: 40dvh; margin: 12px 0 8px; padding: 8px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.holiday input[disabled] { opacity: .5; }
 .body .entity { margin-top: 12px; } .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--primary-text-color); }
 .acts { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 .acts .gap { flex: 1; }
@@ -846,7 +874,10 @@ class OffDutyPanel extends HTMLElement {
     if (this._unsub) return;
     if (!this._ready) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main><div class="chosen" role="group" hidden></div></div><dialog aria-labelledby="title"></dialog>`;
+        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main><div class="chosen" role="group" hidden></div></div><dialog aria-labelledby="title"></dialog><input class="upload" type="file" accept=".json,application/json" hidden>`;
+      // Outside the page: the page is drawn again while somebody is still choosing a file.
+      this._upload = this.shadowRoot.querySelector(".upload");
+      this._upload.addEventListener("change", () => this._chosenFile());
       this._main = this.shadowRoot.querySelector("#panel");
       this._bar = this.shadowRoot.querySelector(".chosen");
       // The undo bars stay above the bar of the chosen devices, however many lines that takes.
@@ -1516,12 +1547,7 @@ class OffDutyPanel extends HTMLElement {
   _downloadLog() {
     if (!this._logSeen?.shown.length) return;
     const { name, text } = this._logCsv();
-    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-    const link = Object.assign(document.createElement("a"), { href: url, download: name, hidden: true });
-    this.shadowRoot.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    this._saveFile(name, text, "text/csv;charset=utf-8");
   }
 
   _clearFind() {
@@ -2300,9 +2326,131 @@ class OffDutyPanel extends HTMLElement {
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
+      ${card(t("Rules as a file"), this._fileRows())}
       ${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
+  }
+
+  /** Export and import: every rule and the settings as one file. */
+  _fileRows() {
+    const rules = this._data.devices.filter((d) => !d.from).length + (this._data.groups?.length || 0);
+    const icon = (name) => `<ha-icon aria-hidden="true" icon="mdi:${name}"></ha-icon>`;
+    return `<div class="set"><div><b>${t("Export")}</b><small>${tn(rules, "Your {n} rule and the settings, as a JSON file.", "All {n} rules and the settings, as a JSON file.")} ${t("Devices are named, so the file reads well.")}</small>
+        <small>${t("The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.")}</small></div>
+        <button class="btn soft" type="button" data-do="export">${icon("download")} ${t("Export")}</button></div>
+      <div class="set"><div><b>${t("Import")}</b><small>${t("You see what will change before anything is saved.")}</small></div>
+        <button class="btn soft" type="button" data-do="import">${icon("upload")} ${t("Import")}</button></div>`;
+  }
+
+  /** Give somebody a file that is made here, in the browser. */
+  _saveFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: name, hidden: true });
+    this.shadowRoot.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  async _export() {
+    const file = await this._hass.callWS({ type: "off_duty/export" });
+    const zone = this._hass.locale?.time_zone === "server" ? this._hass.config?.time_zone : undefined;
+    this._saveFile(`off-duty-rules-${stamp(new Date(), zone).local.slice(0, 10)}.json`, `${JSON.stringify(file, null, 2)}\n`, "application/json");
+  }
+
+  /**
+   * A file was chosen. It is read here and sent as the text it is: the server decides what it is worth, and
+   * says what importing it would do. Nothing is saved before somebody has seen that.
+   */
+  async _chosenFile() {
+    const file = this._upload.files[0];
+    // So that the same file can be chosen again.
+    this._upload.value = "";
+    if (!file) return;
+    try {
+      // A character is at most three bytes: a file larger than this is too long whatever is in it.
+      const text = file.size > MAX_IMPORT * 3 ? null : await file.text();
+      if (text === null || text.length > MAX_IMPORT) throw new Error("That file is too big to be a file of Off Duty rules.");
+      const found = await this._hass.callWS({ type: "off_duty/import/check", text });
+      this._import = { name: file.name, text, ...found };
+    } catch (err) {
+      this._open(`<h2 id="title" tabindex="-1">${t("This file cannot be imported")}</h2>
+        <div class="body"><p><b>${esc(file.name)}</b></p><p role="alert">${esc(t(problem(err)))}</p></div>
+        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
+      return;
+    }
+    this._askImport();
+  }
+
+  /** Which tick of the import dialog a rule of the file is under. */
+  _importPart(item) {
+    if (item.status === "same") return "same";
+    if (item.status === "refused") return "refused";
+    if (item.status !== "new" && item.status !== "replace") return "notfound";
+    if (item.template) return "template";
+    if (item.stay_on) return "stayon";
+    if (item.missing.length) return "missing";
+    return item.kind === "device" ? "found" : "groups";
+  }
+
+  /** Why a rule of the file cannot be imported, as the server said it. */
+  _importWhy(item) {
+    if (item.problem === "invalid") return t("it is not a rule Off Duty knows");
+    const { entity, error } = item.about || {};
+    return t(item.message, { error, name: item.about?.name || item.name, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+  }
+
+  _askImport() {
+    const { name, exported, items, settings } = this._import;
+    const parts = {};
+    for (const item of items) (parts[this._importPart(item)] ||= []).push(item);
+    const of = (part) => parts[part] || [];
+    // A long list of names would push the buttons off the page.
+    const some = (texts, most = 6) => (texts.length > most ? t("{names} and {n} more", { names: texts.slice(0, most - 1).join(", "), n: texts.length - most + 1 }) : texts.join(", "));
+    const names = (part) => some(of(part).map((item) => item.name));
+    const row = (part, ticked, title, help, off = false) =>
+      of(part).length ? `<label><input type="checkbox" name="part" value="${part}" ${ticked ? "checked" : ""} ${off ? "disabled" : ""}><span><b>${esc(title)}</b><small>${esc(help)}</small></span></label>` : "";
+    const news = (part) => t("{new} new, {replace} replace a rule of today", { new: of(part).filter((i) => i.status === "new").length, replace: of(part).filter((i) => i.status === "replace").length });
+    const when = Number.isNaN(Date.parse(exported)) ? "" : this._date(new Date(exported).toISOString().slice(0, 10));
+    const wanted = items.filter((item) => item.status === "new" || item.status === "replace");
+    const n = (part) => of(part).length;
+    this._open(`<h2 id="title" tabindex="-1">${tn(items.length, "Import {n} rule?", "Import {n} rules?")}</h2>
+      <div class="body"><p>${esc(when ? t("From {file}, exported {date}.", { file: name, date: when }) : t("From {file}.", { file: name }))} ${t("Rules that are not in the file stay as they are.")}</p>
+        <div class="holiday">
+          ${row("found", true, tn(n("found"), "{n} rule for a device found here", "{n} rules for devices found here"), news("found"))}
+          ${row("groups", true, tn(n("groups"), "{n} rule for a label or a room", "{n} rules for labels and rooms"), `${names("groups")}: ${news("groups")}`)}
+          ${row("missing", false, tn(n("missing"), "{n} rule that reads something that is not here", "{n} rules that read something that is not here"), `${some(of("missing").map((item) => `${item.name} (${item.missing.join(", ")})`), 3)}. ${t("Off Duty would point them out as rules that cannot work.")}`)}
+          ${row("template", false, tn(n("template"), "{n} rule that contains a template: read it", "{n} rules that contain a template: read them"), `${names("template")}. ${t("Home Assistant runs a template. Import one only when you know what it does.")}`)}
+          ${row("stayon", false, tn(n("stayon"), "{n} rule for a device that must stay on today", "{n} rules for devices that must stay on today"), `${names("stayon")}. ${t("The file would let Off Duty take them off duty.")}`)}
+          ${row("notfound", false, tn(n("notfound"), "{n} rule for a device not found", "{n} rules for devices not found"), t("{names}: left out", { names: names("notfound") }), true)}
+          ${row("refused", false, tn(n("refused"), "{n} rule that cannot work here", "{n} rules that cannot work here"), t("{names}: left out", { names: some(of("refused").map((item) => `${item.name} (${this._importWhy(item)})`), 3) }), true)}
+          ${row("same", false, tn(n("same"), "{n} rule is the same here already", "{n} rules are the same here already"), names("same"), true)}
+          ${settings.length ? `<label><input type="checkbox" name="settings"><span><b>${t("The settings too")}</b><small>${t("Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.")}</small></span></label>` : ""}
+        </div>
+        ${wanted.length ? `<pre class="filecode" tabindex="0" aria-label="${t("The rules of the file")}">${esc(wanted.map((item) => ruleText(item, item.kind === "device" ? t("device") : item.kind === "label" ? t("label") : t("room"))).join("\n"))}</pre>` : ""}</div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="import-now"></button></div>`);
+    const count = () => {
+      const chosen = this._readImport();
+      const button = this._dialog.querySelector("[data-do=import-now]");
+      const rules = chosen.rules.length + chosen.groups.length;
+      button.textContent = rules || !chosen.settings ? t("Import {n}", { n: rules }) : t("Import the settings");
+      button.disabled = !rules && !chosen.settings;
+    };
+    this._dialog.querySelector(".body").addEventListener("change", count);
+    count();
+  }
+
+  /** What is ticked in the import dialog: the rules by their place in the file, and whether the settings too. */
+  _readImport() {
+    const ticked = new Set([...this._dialog.querySelectorAll("[name=part]:checked:not([disabled])")].map((box) => box.value));
+    const chosen = this._import.items.filter((item) => ticked.has(this._importPart(item)));
+    return {
+      rules: chosen.filter((item) => item.kind === "device").map((item) => item.index),
+      groups: chosen.filter((item) => item.kind !== "device").map((item) => item.index),
+      settings: Boolean(this._dialog.querySelector("[name=settings]")?.checked),
+    };
   }
 
   /** The weekly summary: on or off, its day and time. */
@@ -4194,6 +4342,32 @@ class OffDutyPanel extends HTMLElement {
       }
       case "undo":
         await this._undo(id);
+        return;
+      case "export":
+        await this._run(el, () => this._export());
+        // The button was off for a moment, and lost the focus with that.
+        el.focus();
+        return;
+      case "import":
+        this._upload.click();
+        return;
+      case "import-now":
+        await this._run(el, async () => {
+          const chosen = this._readImport();
+          const rules = chosen.rules.length + chosen.groups.length;
+          let done;
+          try {
+            done = await send("import/apply", { text: this._import.text, ...chosen });
+          } catch (err) {
+            // Nothing was imported: say which rule stopped it. A refused template comes with what it is about.
+            const { name, entity, error } = err?.translation_placeholders || {};
+            if (!name && !entity && !error) throw err;
+            const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+            throw new Error(name ? `${name}: ${text}` : text);
+          }
+          this._import = null;
+          this._offerUndo(done.undo, rules ? tn(rules, "{n} rule imported", "{n} rules imported") : t("Settings imported"));
+        });
         return;
       case "pick-mode":
         this._pickMode(!this._picking);

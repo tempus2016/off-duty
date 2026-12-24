@@ -1084,5 +1084,83 @@
   "{n} of them get the rule of their label or room and stay watched.": {
     "one": "{n} daarvan krijgt de regel van zijn label of kamer en blijft bewaakt.",
     "other": "{n} daarvan krijgen de regel van hun label of kamer en blijven bewaakt."
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "Sindsdien is een regel of een instelling gewijzigd. Er is dus niets teruggezet.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "one": "Je {n} regel en de instellingen, als JSON-bestand.",
+    "other": "Alle {n} regels en de instellingen, als JSON-bestand."
+  },
+  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Opstartvertragingen, meldingen, weekoverzicht en suggesties zoals in het bestand. Waar meldingen heen gaan blijft zoals het is.",
+  "Choose something to import.": "Kies iets om te importeren.",
+  "Devices are named, so the file reads well.": "Apparaten staan er met hun naam in, zodat het bestand goed leest.",
+  "Export": "Exporteren",
+  "Import": "Importeren",
+  "From {file}, exported {date}.": "Uit {file}, geëxporteerd op {date}.",
+  "From {file}.": "Uit {file}.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant voert een sjabloon uit. Importeer er alleen een als je weet wat het doet.",
+  "Import the settings": "Instellingen importeren",
+  "Import {n}": "{n} importeren",
+  "Import {n} rules?": {
+    "one": "{n} regel importeren?",
+    "other": "{n} regels importeren?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty zou ze aanwijzen als regels die niet kunnen werken.",
+  "Rules as a file": "Regels als bestand",
+  "Rules that are not in the file stay as they are.": "Regels die niet in het bestand staan, blijven zoals ze zijn.",
+  "Settings imported": "Instellingen geïmporteerd",
+  "That file could not be read: it is not a file of Off Duty rules.": "Dat bestand kon niet worden gelezen: het is geen bestand met Off Duty-regels.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Dat bestand komt van een nieuwere Off Duty. Werk Off Duty hier eerst bij en importeer het dan.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Dat bestand is niet zoals Off Duty het schrijft. Er wordt dus niets van gebruikt.",
+  "That file is too big to be a file of Off Duty rules.": "Dat bestand is te groot om een bestand met Off Duty-regels te zijn.",
+  "That is not a file of Off Duty rules.": "Dat is geen bestand met Off Duty-regels.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Het bestand past niet meer bij wat werd getoond. Er is niets geïmporteerd: kies het bestand opnieuw.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Het bestand noemt de entiteiten, adressen en sjablonen van je regels: lees het voordat je het ergens plaatst. Waar meldingen heen gaan staat er niet in.",
+  "The file would let Off Duty take them off duty.": "Met het bestand zou Off Duty ze in rust mogen zetten.",
+  "The rules of the file": "De regels van het bestand",
+  "The settings too": "Ook de instellingen",
+  "This file cannot be imported": "Dit bestand kan niet worden geïmporteerd",
+  "You see what will change before anything is saved.": "Je ziet wat er verandert voordat er iets wordt opgeslagen.",
+  "device": "apparaat",
+  "label": "label",
+  "room": "kamer",
+  "it is not a rule Off Duty knows": "het is geen regel die Off Duty kent",
+  "{names} and {n} more": "{names} en nog {n}",
+  "{names}: left out": "{names}: weggelaten",
+  "{new} new, {replace} replace a rule of today": "{new} nieuw, {replace} vervangen een regel van nu",
+  "{n} rules are the same here already": {
+    "one": "{n} regel is hier al hetzelfde",
+    "other": "{n} regels zijn hier al hetzelfde"
+  },
+  "{n} rules for devices found here": {
+    "one": "{n} regel voor een apparaat dat hier is gevonden",
+    "other": "{n} regels voor apparaten die hier zijn gevonden"
+  },
+  "{n} rules for devices not found": {
+    "one": "{n} regel voor een apparaat dat niet is gevonden",
+    "other": "{n} regels voor apparaten die niet zijn gevonden"
+  },
+  "{n} rules for devices that must stay on today": {
+    "one": "{n} regel voor een apparaat dat nu aan moet blijven",
+    "other": "{n} regels voor apparaten die nu aan moeten blijven"
+  },
+  "{n} rules for labels and rooms": {
+    "one": "{n} regel voor een label of een kamer",
+    "other": "{n} regels voor labels en kamers"
+  },
+  "{n} rules imported": {
+    "one": "{n} regel geïmporteerd",
+    "other": "{n} regels geïmporteerd"
+  },
+  "{n} rules that cannot work here": {
+    "one": "{n} regel die hier niet kan werken",
+    "other": "{n} regels die hier niet kunnen werken"
+  },
+  "{n} rules that contain a template: read them": {
+    "one": "{n} regel bevat een sjabloon: lees hem",
+    "other": "{n} regels bevatten een sjabloon: lees ze"
+  },
+  "{n} rules that read something that is not here": {
+    "one": "{n} regel leest iets dat hier niet bestaat",
+    "other": "{n} regels lezen iets dat hier niet bestaat"
   }
 }

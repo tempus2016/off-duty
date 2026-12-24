@@ -1084,5 +1084,83 @@
   "{n} of them get the rule of their label or room and stay watched.": {
     "one": "{n} davon bekommt die Regel seines Labels oder Raums und bleibt überwacht.",
     "other": "{n} davon bekommen die Regel ihres Labels oder Raums und bleiben überwacht."
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "Seitdem wurde eine Regel oder eine Einstellung geändert. Es wurde also nichts wiederhergestellt.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "one": "Deine {n} Regel und die Einstellungen als JSON-Datei.",
+    "other": "Alle {n} Regeln und die Einstellungen als JSON-Datei."
+  },
+  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Startverzögerungen, Alarme, Wochenübersicht und Vorschläge wie in der Datei. Wohin Alarme gehen, bleibt wie es ist.",
+  "Choose something to import.": "Wähle etwas zum Importieren.",
+  "Devices are named, so the file reads well.": "Geräte stehen mit ihrem Namen darin, so liest sich die Datei gut.",
+  "Export": "Exportieren",
+  "Import": "Importieren",
+  "From {file}, exported {date}.": "Aus {file}, exportiert am {date}.",
+  "From {file}.": "Aus {file}.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant führt ein Template aus. Importiere eines nur, wenn du weißt, was es tut.",
+  "Import the settings": "Einstellungen importieren",
+  "Import {n}": "{n} importieren",
+  "Import {n} rules?": {
+    "one": "{n} Regel importieren?",
+    "other": "{n} Regeln importieren?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty würde sie als Regeln anzeigen, die nicht funktionieren können.",
+  "Rules as a file": "Regeln als Datei",
+  "Rules that are not in the file stay as they are.": "Regeln, die nicht in der Datei stehen, bleiben wie sie sind.",
+  "Settings imported": "Einstellungen importiert",
+  "That file could not be read: it is not a file of Off Duty rules.": "Diese Datei konnte nicht gelesen werden: Sie ist keine Datei mit Off-Duty-Regeln.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Diese Datei stammt von einem neueren Off Duty. Aktualisiere Off Duty hier zuerst und importiere sie dann.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Diese Datei ist nicht so, wie Off Duty sie schreibt. Es wird also nichts davon verwendet.",
+  "That file is too big to be a file of Off Duty rules.": "Diese Datei ist zu groß für eine Datei mit Off-Duty-Regeln.",
+  "That is not a file of Off Duty rules.": "Das ist keine Datei mit Off-Duty-Regeln.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Die Datei passt nicht mehr zu dem, was angezeigt wurde. Es wurde nichts importiert: Wähle die Datei erneut.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "Die Datei nennt die Entitäten, Adressen und Templates deiner Regeln: Lies sie, bevor du sie irgendwo veröffentlichst. Wohin Alarme gehen, steht nicht darin.",
+  "The file would let Off Duty take them off duty.": "Mit der Datei dürfte Off Duty sie außer Dienst nehmen.",
+  "The rules of the file": "Die Regeln der Datei",
+  "The settings too": "Auch die Einstellungen",
+  "This file cannot be imported": "Diese Datei kann nicht importiert werden",
+  "You see what will change before anything is saved.": "Du siehst, was sich ändert, bevor etwas gespeichert wird.",
+  "device": "Gerät",
+  "label": "Label",
+  "room": "Raum",
+  "it is not a rule Off Duty knows": "das ist keine Regel, die Off Duty kennt",
+  "{names} and {n} more": "{names} und {n} weitere",
+  "{names}: left out": "{names}: ausgelassen",
+  "{new} new, {replace} replace a rule of today": "{new} neu, {replace} ersetzen eine heutige Regel",
+  "{n} rules are the same here already": {
+    "one": "{n} Regel ist hier schon gleich",
+    "other": "{n} Regeln sind hier schon gleich"
+  },
+  "{n} rules for devices found here": {
+    "one": "{n} Regel für ein hier gefundenes Gerät",
+    "other": "{n} Regeln für hier gefundene Geräte"
+  },
+  "{n} rules for devices not found": {
+    "one": "{n} Regel für ein nicht gefundenes Gerät",
+    "other": "{n} Regeln für nicht gefundene Geräte"
+  },
+  "{n} rules for devices that must stay on today": {
+    "one": "{n} Regel für ein Gerät, das heute anbleiben muss",
+    "other": "{n} Regeln für Geräte, die heute anbleiben müssen"
+  },
+  "{n} rules for labels and rooms": {
+    "one": "{n} Regel für ein Label oder einen Raum",
+    "other": "{n} Regeln für Labels und Räume"
+  },
+  "{n} rules imported": {
+    "one": "{n} Regel importiert",
+    "other": "{n} Regeln importiert"
+  },
+  "{n} rules that cannot work here": {
+    "one": "{n} Regel, die hier nicht funktionieren kann",
+    "other": "{n} Regeln, die hier nicht funktionieren können"
+  },
+  "{n} rules that contain a template: read them": {
+    "one": "{n} Regel enthält ein Template: lies es",
+    "other": "{n} Regeln enthalten ein Template: lies sie"
+  },
+  "{n} rules that read something that is not here": {
+    "one": "{n} Regel liest etwas, das es hier nicht gibt",
+    "other": "{n} Regeln lesen etwas, das es hier nicht gibt"
   }
 }

@@ -216,6 +216,44 @@ The names of the columns and the words in `action` do not change with your langu
 
 **Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
 
+### Rules as a file
+
+At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody.
+
+**Export** downloads `off-duty-rules-<date>.json`: every rule and the settings.
+
+| In the file | Not in the file |
+| --- | --- |
+| Every rule of a device, exactly as it is saved | Serial numbers, MAC and IP addresses of a device |
+| Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones) |
+| The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
+| The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
+
+!!! warning "Read the file before you post it"
+    A rule is exported as it is. So the file names the **entities** your rules read (`switch.tv_plug`, `person.anna`, a calendar), the **automations** they switch off, the **address** a *does not answer* rule asks, and the full text of your **templates**. Device names are in it too. Open the file in a text editor and take out what you do not want others to see before you put it on a forum.
+
+**Import** asks for a file and then shows what it would do. Nothing is saved before you press the button in that dialog.
+
+- **Rules for devices found here** are ticked. It says how many are new and how many replace a rule you have now.
+- **Rules for labels and rooms** are ticked too.
+- **Rules that read something that is not here** are not ticked: an entity of the rule is not in this Home Assistant. You can import them; Off Duty then [points them out](troubleshooting.md#a-rule-that-cannot-work) as rules that cannot work until the entity is there.
+- **Rules that contain a template** are not ticked. Home Assistant runs a template, so read it (the rules are shown under the ticks) and only import one when you know what it does. A template is not worked out before you import it.
+- **Rules for devices that must stay on today** are not ticked: the file would let Off Duty take such a device off duty.
+- **Rules for devices not found**, **rules that cannot work here** and rules that are **the same already** cannot be ticked. They are left out.
+- **The settings too** is not ticked. Where alerts are sent is never changed by an import.
+
+What an import does, and does not do:
+
+- Rules that are **not in the file** stay as they are. An import never deletes a rule.
+- A rule of the file **replaces** the rule the same device, label or room has now.
+- A device is found by its ID (the same Home Assistant, also after a restore), and else by its **name and integration**, when exactly one device here has both. Two devices with the same name are told apart by manufacturer and model. If that still leaves a doubt, the rule is left out: Off Duty does not guess.
+- Every rule is checked as if you had made it in the editor. A rule that reads an entity of the integration it would unload, a calendar or a person that is not here, an automation that is not here, or an address outside your network is left out, with the reason.
+- Everything you ticked is saved **together**, or nothing is. If one rule is refused at that moment (a template that does not work, for example), the dialog says which, and nothing was changed.
+- A bar at the bottom offers **Undo**, as after deleting a rule. It puts the rules and settings back exactly as they were, as long as nothing else was changed in the meantime.
+
+A file must be one that Off Duty wrote: a file with keys it does not know is refused as a whole, and a single rule with a key or a value it does not know is left out. A file from an **older** Off Duty is brought up to date as an update would do it. A file from a **newer** Off Duty is refused: update Off Duty first. The largest file is 1,000,000 characters, which is far more than a thousand rules.
+
 ## Languages
 
 The panel is in English, Brazilian Portuguese, Dutch, French, German, Italian, Polish, Russian, Simplified Chinese, Spanish and Turkish. It uses the language of your profile. Repairs issues and settings are translated too, and notifications use the language of Home Assistant.

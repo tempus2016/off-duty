@@ -1219,5 +1219,105 @@
     "few": "{n} из них получат правило своего ярлыка или комнаты и останутся под наблюдением.",
     "many": "{n} из них получат правило своего ярлыка или комнаты и останутся под наблюдением.",
     "other": "{n} из них получат правило своего ярлыка или комнаты и останутся под наблюдением."
+  },
+  "A rule or a setting was changed since, so nothing was put back.": "С тех пор изменено правило или настройка, поэтому ничего не восстановлено.",
+  "All {n} rules and the settings, as a JSON file.": {
+    "one": "Ваше {n} правило и настройки в файле JSON.",
+    "few": "Все {n} правила и настройки в файле JSON.",
+    "many": "Все {n} правил и настройки в файле JSON.",
+    "other": "Все {n} правил и настройки в файле JSON."
+  },
+  "Boot delays, alerts, the weekly summary and suggestions as in the file. Where alerts are sent stays as it is.": "Задержки запуска, оповещения, сводка за неделю и предложения как в файле. Куда приходят оповещения, остаётся как есть.",
+  "Choose something to import.": "Выберите, что импортировать.",
+  "Devices are named, so the file reads well.": "Устройства указаны по именам, поэтому файл легко читать.",
+  "Export": "Экспорт",
+  "Import": "Импорт",
+  "From {file}, exported {date}.": "Из {file}, экспортировано {date}.",
+  "From {file}.": "Из {file}.",
+  "Home Assistant runs a template. Import one only when you know what it does.": "Home Assistant выполняет шаблон. Импортируйте его, только если знаете, что он делает.",
+  "Import the settings": "Импортировать настройки",
+  "Import {n}": "Импортировать {n}",
+  "Import {n} rules?": {
+    "one": "Импортировать {n} правило?",
+    "few": "Импортировать {n} правила?",
+    "many": "Импортировать {n} правил?",
+    "other": "Импортировать {n} правил?"
+  },
+  "Off Duty would point them out as rules that cannot work.": "Off Duty отметит их как правила, которые не могут работать.",
+  "Rules as a file": "Правила в файле",
+  "Rules that are not in the file stay as they are.": "Правила, которых нет в файле, остаются как есть.",
+  "Settings imported": "Настройки импортированы",
+  "That file could not be read: it is not a file of Off Duty rules.": "Этот файл не удалось прочитать: это не файл правил Off Duty.",
+  "That file is from a newer Off Duty. Update Off Duty here first, then import it.": "Этот файл создан более новой версией Off Duty. Сначала обновите Off Duty здесь, затем импортируйте.",
+  "That file is not as Off Duty writes it, so nothing of it is used.": "Этот файл не такой, каким его пишет Off Duty, поэтому из него ничего не используется.",
+  "That file is too big to be a file of Off Duty rules.": "Этот файл слишком велик для файла правил Off Duty.",
+  "That is not a file of Off Duty rules.": "Это не файл правил Off Duty.",
+  "The file does not fit what was shown any more. Nothing was imported: choose the file again.": "Файл больше не соответствует показанному. Ничего не импортировано: выберите файл снова.",
+  "The file names the entities, addresses and templates of your rules: read it before you post it anywhere. Where alerts are sent is left out.": "В файле названы объекты, адреса и шаблоны ваших правил: прочитайте его, прежде чем где-либо публиковать. Куда приходят оповещения, в нём не указано.",
+  "The file would let Off Duty take them off duty.": "Файл позволит Off Duty переводить их в покой.",
+  "The rules of the file": "Правила из файла",
+  "The settings too": "Настройки тоже",
+  "This file cannot be imported": "Этот файл нельзя импортировать",
+  "You see what will change before anything is saved.": "Вы увидите, что изменится, прежде чем что-либо будет сохранено.",
+  "device": "устройство",
+  "label": "метка",
+  "room": "комната",
+  "it is not a rule Off Duty knows": "это не правило, известное Off Duty",
+  "{names} and {n} more": "{names} и ещё {n}",
+  "{names}: left out": "{names}: пропущено",
+  "{new} new, {replace} replace a rule of today": "новых: {new}, заменяют нынешнее правило: {replace}",
+  "{n} rules are the same here already": {
+    "one": "{n} правило здесь уже такое же",
+    "few": "{n} правила здесь уже такие же",
+    "many": "{n} правил здесь уже такие же",
+    "other": "{n} правил здесь уже такие же"
+  },
+  "{n} rules for devices found here": {
+    "one": "{n} правило для устройства, найденного здесь",
+    "few": "{n} правила для устройств, найденных здесь",
+    "many": "{n} правил для устройств, найденных здесь",
+    "other": "{n} правил для устройств, найденных здесь"
+  },
+  "{n} rules for devices not found": {
+    "one": "{n} правило для ненайденного устройства",
+    "few": "{n} правила для ненайденных устройств",
+    "many": "{n} правил для ненайденных устройств",
+    "other": "{n} правил для ненайденных устройств"
+  },
+  "{n} rules for devices that must stay on today": {
+    "one": "{n} правило для устройства, которое сейчас должно быть включено",
+    "few": "{n} правила для устройств, которые сейчас должны быть включены",
+    "many": "{n} правил для устройств, которые сейчас должны быть включены",
+    "other": "{n} правил для устройств, которые сейчас должны быть включены"
+  },
+  "{n} rules for labels and rooms": {
+    "one": "{n} правило для метки или комнаты",
+    "few": "{n} правила для меток и комнат",
+    "many": "{n} правил для меток и комнат",
+    "other": "{n} правил для меток и комнат"
+  },
+  "{n} rules imported": {
+    "one": "Импортировано {n} правило",
+    "few": "Импортировано {n} правила",
+    "many": "Импортировано {n} правил",
+    "other": "Импортировано {n} правил"
+  },
+  "{n} rules that cannot work here": {
+    "one": "{n} правило, которое не может здесь работать",
+    "few": "{n} правила, которые не могут здесь работать",
+    "many": "{n} правил, которые не могут здесь работать",
+    "other": "{n} правил, которые не могут здесь работать"
+  },
+  "{n} rules that contain a template: read them": {
+    "one": "{n} правило содержит шаблон: прочитайте его",
+    "few": "{n} правила содержат шаблон: прочитайте их",
+    "many": "{n} правил содержат шаблон: прочитайте их",
+    "other": "{n} правил содержат шаблон: прочитайте их"
+  },
+  "{n} rules that read something that is not here": {
+    "one": "{n} правило читает то, чего здесь нет",
+    "few": "{n} правила читают то, чего здесь нет",
+    "many": "{n} правил читают то, чего здесь нет",
+    "other": "{n} правил читают то, чего здесь нет"
   }
 }
