@@ -982,5 +982,6 @@
   },
   "Show all lines": "Alle regels tonen",
   "No problems for this device.": "Geen problemen met dit apparaat.",
-  "The last {n} lines are kept": "De laatste {n} regels worden bewaard"
+  "The last {n} lines are kept": "De laatste {n} regels worden bewaard",
+  "{name} (deleted)": "{name} (verwijderd)"
 }

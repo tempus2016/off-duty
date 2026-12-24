@@ -1091,5 +1091,6 @@
   },
   "Show all lines": "Показать все строки",
   "No problems for this device.": "У этого устройства проблем нет.",
-  "The last {n} lines are kept": "Хранятся последние {n} строк"
+  "The last {n} lines are kept": "Хранятся последние {n} строк",
+  "{name} (deleted)": "{name} (удалено)"
 }

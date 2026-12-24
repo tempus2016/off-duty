@@ -949,5 +949,6 @@
   },
   "Show all lines": "Tüm satırları göster",
   "No problems for this device.": "Bu cihazda sorun yok.",
-  "The last {n} lines are kept": "Son {n} satır saklanır"
+  "The last {n} lines are kept": "Son {n} satır saklanır",
+  "{name} (deleted)": "{name} (silindi)"
 }

@@ -929,5 +929,6 @@
   },
   "Show all lines": "显示全部记录",
   "No problems for this device.": "此设备没有问题。",
-  "The last {n} lines are kept": "保留最近 {n} 条"
+  "The last {n} lines are kept": "保留最近 {n} 条",
+  "{name} (deleted)": "{name}（已删除）"
 }

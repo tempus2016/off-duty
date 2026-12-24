@@ -982,5 +982,6 @@
   },
   "Show all lines": "Afficher toutes les lignes",
   "No problems for this device.": "Aucun problème pour cet appareil.",
-  "The last {n} lines are kept": "Les {n} dernières lignes sont conservées"
+  "The last {n} lines are kept": "Les {n} dernières lignes sont conservées",
+  "{name} (deleted)": "{name} (supprimé)"
 }

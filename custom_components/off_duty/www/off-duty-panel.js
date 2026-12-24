@@ -49,8 +49,6 @@ const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comm
 const mistake = (message, field) => Object.assign(new Error(message), { field });
 
 const byName = (a, b) => a.name.localeCompare(b.name);
-/** What the log's list of devices tells its lines apart by. A line about no device (Off Duty itself, a label, a shared alert) goes by its name. */
-const logKey = (line) => line.device_id || `name:${line.name}`;
 /** One field of a CSV file. A text that a spreadsheet would read as a formula gets a ' in front: device names are typed by people. */
 const csvField = (value) => {
   const text = String(value ?? "");
@@ -1426,9 +1424,16 @@ class OffDutyPanel extends HTMLElement {
       const next = log[i - 1];
       return !(l.action === "off_duty" && next?.action === "unloaded" && next.device_id === l.device_id && new Date(next.at) - new Date(l.at) < 5000);
     });
+    // A line about no device (Off Duty itself, a label, the integration of a shared alert) goes by its name, and
+    // with the device of that name when there is one.
+    const owner = new Map();
+    for (const l of lines) if (l.device_id) owner.set(l.name, owner.has(l.name) && owner.get(l.name) !== l.device_id ? "" : l.device_id);
+    const logKey = (l) => l.device_id || owner.get(l.name) || `name:${l.name}`;
     // Newest first: a device that got another name is listed by the name it has now.
     const devices = new Map();
-    for (const l of lines) if (!devices.has(logKey(l))) devices.set(logKey(l), this._name(l.device_id, l.name));
+    // One that is deleted says so: a new device with the same name has lines of its own.
+    const named = (l) => (l.device_id && this._hass.devices && !this._device(l.device_id) ? t("{name} (deleted)", { name: this._name(l.device_id, l.name) }) : this._name(l.device_id, l.name));
+    for (const l of [...lines.filter((l) => l.device_id), ...lines]) if (!devices.has(logKey(l))) devices.set(logKey(l), named(l));
     // A device whose last line left the log is no filter any more.
     if (this._logDevice && !devices.has(this._logDevice)) this._logDevice = "";
     const of = lines.filter((l) => !this._logDevice || logKey(l) === this._logDevice);

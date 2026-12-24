@@ -1091,5 +1091,6 @@
   },
   "Show all lines": "Pokaż wszystkie wiersze",
   "No problems for this device.": "Brak problemów z tym urządzeniem.",
-  "The last {n} lines are kept": "Przechowywanych jest ostatnich {n} wierszy"
+  "The last {n} lines are kept": "Przechowywanych jest ostatnich {n} wierszy",
+  "{name} (deleted)": "{name} (usunięte)"
 }
