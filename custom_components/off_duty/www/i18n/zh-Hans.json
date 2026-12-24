@@ -911,5 +911,16 @@
   "The rule of the room {name} is deleted": "房间 {name} 的规则已删除",
   "That can no longer be undone.": "已无法撤销。",
   "There is another rule in its place now, so nothing was changed.": "现在已有另一条规则取代了它，因此未作任何更改。",
-  "That device is not in Home Assistant any more, so nothing was changed.": "该设备已不在 Home Assistant 中，因此未作任何更改。"
+  "That device is not in Home Assistant any more, so nothing was changed.": "该设备已不在 Home Assistant 中，因此未作任何更改。",
+  "Search {n} devices": {
+    "other": "搜索 {n} 个设备"
+  },
+  "{shown} of {n} devices": {
+    "other": "{n} 个设备中的 {shown} 个"
+  },
+  "Every room": "所有房间",
+  "Every rule": "所有规则",
+  "Room": "房间",
+  "Rule": "规则",
+  "Show all devices": "显示全部设备"
 }

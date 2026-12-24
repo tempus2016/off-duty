@@ -49,6 +49,12 @@ const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comm
 const mistake = (message, field) => Object.assign(new Error(message), { field });
 
 const byName = (a, b) => a.name.localeCompare(b.name);
+// Letters that are no letter with an accent to a computer, but are to somebody who types without them.
+const UNMARKED = { ł: "l", ø: "o", đ: "d", ð: "d", þ: "th", ß: "ss", æ: "ae", œ: "oe", ı: "i" };
+/** A text as the search compares it: no capitals, no accents, and wide or narrow letters as plain ones. Other scripts keep their marks. */
+const plain = (text) => String(text).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[łøđðþßæœı]/g, (letter) => UNMARKED[letter]);
+// The lists of the overview, in the order of the page: what the search can show only one of.
+const LISTS = { wrong: N("Needs attention"), off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), on: N("On duty"), must: N("Must stay on") };
 
 // How long the bar that offers to undo a delete stays. The server keeps the deleted rule a little longer (undo.py).
 const UNDO_MS = 10000;
@@ -506,6 +512,10 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+.finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
+.finder .search { margin: 0; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select { flex: 0 1 auto; min-height: 44px; border-radius: 22px; min-width: 0; }
+@media (max-width: 720px) { .finder .filter button { padding: 0 12px; } .finder select { flex: 1 1 130px; } }
+.shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-inline-start: 4px; color: var(--muted); } .shown span { overflow-wrap: anywhere; }
 .filter { display: flex; gap: 8px; } .filter button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
 .filter [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); color: var(--accent); }
 .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
@@ -643,7 +653,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
 @media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
 @media (max-width: 720px) {
-  .page { padding-left: 8px; padding-right: 8px; }
+  .page, .finder { padding-left: 8px; padding-right: 8px; }
   .why { padding-inline-start: 16px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
@@ -671,7 +681,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   .top h2, .top small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* Not every language is translated: English in a right-to-left page keeps its own order. */
-:is(h1, h2, h3, b, small, p, th, td, .sub, .empty, .say span, .banner span):dir(rtl) { unicode-bidi: plaintext; text-align: right; }
+:is(h1, h2, h3, b, small, p, th, td, .sub, .empty, .say span, .banner span, .shown span):dir(rtl) { unicode-bidi: plaintext; text-align: right; }
 .big :is(h2, p):dir(rtl) { text-align: center; }
 /* On a phone, what happened and why are one line of text. */
 @media (max-width: 720px) { tr:dir(rtl) { direction: ltr; text-align: right; } td:first-child:dir(rtl) { float: left; margin: 0 12px 0 0; } }
@@ -690,6 +700,7 @@ class OffDutyPanel extends HTMLElement {
     this._shown = new Set(); // causes whose devices somebody asked to see
     this._problems = false; // the log shows only what went wrong
     this._undos = []; // deletes that can still be undone, each with its bar
+    this._find = { text: "", state: "", room: "", rule: "" }; // what the overview is narrowed to; kept until the page is loaded again
   }
 
   set hass(hass) {
@@ -715,9 +726,21 @@ class OffDutyPanel extends HTMLElement {
 
   connectedCallback() {
     if (this._hass) this._start();
+    // "/" goes to the search field, as on many pages. Home Assistant has no use for that key.
+    this._slash ??= (ev) => {
+      const typing = ev.composedPath()[0]?.matches?.("input, textarea, select, [contenteditable]");
+      if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || typing) return;
+      const field = this._finder?.querySelector(".search");
+      if (!field || this._finder.hidden || this._dialog.open) return;
+      ev.preventDefault();
+      field.focus();
+      field.select();
+    };
+    window.addEventListener("keydown", this._slash);
   }
 
   disconnectedCallback() {
+    window.removeEventListener("keydown", this._slash);
     clearInterval(this._timer);
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
@@ -755,9 +778,19 @@ class OffDutyPanel extends HTMLElement {
     if (this._unsub) return;
     if (!this._ready) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="page" id="panel" role="tabpanel"></div></main></div><dialog aria-labelledby="title"></dialog>`;
+        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main></div><dialog aria-labelledby="title"></dialog>`;
       this._main = this.shadowRoot.querySelector("#panel");
       this._dialog = this.shadowRoot.querySelector("dialog");
+      this._finder = this.shadowRoot.querySelector(".finder");
+      this._finder.addEventListener("input", (ev) => ev.target.matches(".search") && this._typed(ev.target.value));
+      this._finder.addEventListener("change", (ev) => ev.target.matches("select") && this._findBy(ev.target.name, ev.target.value));
+      // Escape empties the search field. Not while a word is being put together, where it belongs to the keyboard.
+      this._finder.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Escape" || ev.isComposing || !ev.target.matches(".search") || !this._find.text) return;
+        ev.preventDefault();
+        ev.target.value = "";
+        this._findBy("text", "");
+      });
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       this.shadowRoot.addEventListener("submit", (ev) => ev.preventDefault());
       this.shadowRoot.addEventListener("keydown", (ev) => {
@@ -1251,6 +1284,102 @@ class OffDutyPanel extends HTMLElement {
         ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
         : { overview: () => this._overview(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
     this._focusAgain(active);
+    this._drawFinder();
+  }
+
+  /* ---------------------------------------------------------------- search and filter */
+
+  /** Whether the overview is narrowed to some of the devices. */
+  _finding() {
+    return Object.values(this._find).some((value) => value.trim());
+  }
+
+  _findBy(what, value) {
+    clearTimeout(this._typing);
+    this._find[what] = value;
+    this._render();
+  }
+
+  /** A letter in the search field. A long list is drawn again when the typing stops for a moment, so no letter has to wait for it. */
+  _typed(text) {
+    clearTimeout(this._typing);
+    if (this._data.devices.length <= 60) return this._findBy("text", text);
+    this._typing = setTimeout(() => this._findBy("text", text), 150);
+  }
+
+  /** The words of the rule select: every kind of condition a rule can have. */
+  _kindName(kind) {
+    const other = { must_stay_on: N("Must stay on"), manual: N("By hand, in this panel"), switch: N("With a switch for automations") };
+    return t(other[kind] || CONDITIONS[kind] || kind);
+  }
+
+  _kinds(device) {
+    return leaves(device.rule).map((condition) => condition.rule);
+  }
+
+  /** Whether a device is one the search asks for. `list` is the list it is in: "must stay on" finds those too. */
+  _found(device, list, words) {
+    const { room, rule } = this._find;
+    if (room && (this._device(device.id)?.area_id || "-") !== room) return false;
+    if (rule && !this._kinds(device).includes(rule)) return false;
+    if (!words.length) return true;
+    // What somebody sees of it, in their language, and where it is.
+    const said = device.rule.rule === "must_stay_on" ? "" : this._rule(device.rule);
+    const reason = device.off_duty && device.reason ? this._reason(device.reason) : "";
+    const text = plain([this._name(device.id, device.name), this._area(device.id), device.integration, said, reason, this._from(device), t(LISTS[list])].filter(Boolean).join("\n"));
+    return words.every((word) => text.includes(word));
+  }
+
+  /**
+   * The search field and the filters above the overview. They are outside the page, which is drawn again with
+   * every update: the field keeps its focus, its caret and a word that is half typed. The filters are only
+   * drawn again when they changed, so an open list of rooms stays open.
+   */
+  _drawFinder() {
+    const seen = this._seen;
+    const shows = this._tab === "overview" && !this._error && Boolean(this._data?.devices.length) && Boolean(seen);
+    this._finder.hidden = !shows;
+    if (!shows) return;
+    if (!this._finder.firstChild) {
+      this._finder.innerHTML = `<input class="field search" type="search" name="find" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="filter" role="group"></div><div class="shown" hidden><span role="status"></span><button class="btn" type="button" data-do="find-clear"></button></div>`;
+      this._finder.querySelector(".search").value = this._find.text;
+    }
+    const [field, filter, shown] = this._finder.children;
+    field.placeholder = tn(seen.total, "Search {n} device", "Search {n} devices");
+    field.setAttribute("aria-label", t("Search devices"));
+    filter.setAttribute("aria-label", t("State"));
+    const chip = (id, label, n) => `<button type="button" data-do="find-state" data-id="${id}" aria-pressed="${id === this._find.state}">${label} <span class="count">${formatNumber(n)}</span></button>`;
+    const option = (value, label, chosen) => `<option value="${esc(value)}" ${value === chosen ? "selected" : ""}>${esc(label)}</option>`;
+    const select = (name, label, every, options) => `<select class="field" name="${name}" aria-label="${label}">${option("", every, this._find[name])}${options.map(([value, text]) => option(value, text, this._find[name])).join("")}</select>`;
+    // Only what there is to choose from in this house.
+    const html = [
+      seen.lists.length > 1 ? chip("", t("All"), seen.all) + seen.lists.map(([id, n]) => chip(id, t(LISTS[id]), n)).join("") : "",
+      seen.rooms.length > 1 ? select("room", t("Room"), t("Every room"), seen.rooms) : "",
+      seen.kinds.length > 1 ? select("rule", t("Rule"), t("Every rule"), seen.kinds) : "",
+    ].join("");
+    if (html !== this._filters) {
+      const active = filter.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
+      this._filters = html;
+      filter.innerHTML = html;
+      filter.hidden = !html;
+      if (active) filter.querySelector(active.name ? `[name="${active.name}"]` : `[data-id="${active.dataset.id}"]`)?.focus({ preventScroll: true });
+    }
+    // "12 of 87 devices": the lists below count what is shown.
+    const said = this._finding() ? tn(seen.total, "{shown} of {n} device", "{shown} of {n} devices", { shown: formatNumber(seen.shown) }) : "";
+    shown.hidden = !said;
+    if (shown.firstChild.textContent !== said) shown.firstChild.textContent = said;
+    shown.lastChild.textContent = t("Show all devices");
+  }
+
+  _clearFind() {
+    clearTimeout(this._typing);
+    this._find = { text: "", state: "", room: "", rule: "" };
+    const field = this._finder.querySelector(".search");
+    if (field) field.value = "";
+    this._render();
+    // The button that was pressed is gone with what it cleared.
+    field?.focus({ preventScroll: true });
   }
 
   /** Focus the button that took the place of one that was drawn again. */
@@ -1281,7 +1410,6 @@ class OffDutyPanel extends HTMLElement {
     // device is doing. Red only when that holds the device off duty.
     const held = (d) => this._ills(d).some((p) => p.stuck);
     const sick = devices.filter((d) => this._ills(d).length).sort((a, b) => held(b) - held(a));
-    const attention = [...this._byCause(wrong), ...sick.map((d) => ({ sick: d }))];
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -1292,7 +1420,44 @@ class OffDutyPanel extends HTMLElement {
     // A rule on trial does nothing: its device is on duty, and has its own place with what the rule would have done.
     const trial = rest.filter((d) => d.trial && !d.off_duty && !d.unloaded && !d.tries);
     const soon = (d) => d.paused_off || d.waiting_until || d.woken_until;
-    const on = rest.filter((d) => !d.trial && !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !soon(a) - !soon(b));
+    const onAll = rest.filter((d) => !d.trial && !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !soon(a) - !soon(b));
+    return this._narrowed(devices, { wrong, sick, must, off, waking, trial, on: onAll }, suggestions, held, soon);
+  }
+
+  /**
+   * The overview from its lists, narrowed to what the search asks for. From here on every number counts the
+   * devices that are shown: the line under the search field says how many of all that is.
+   */
+  _narrowed(devices, all, suggestions, held, soon) {
+    const find = this._find;
+    const rooms = new Map(devices.map((d) => [this._device(d.id)?.area_id || "-", this._area(d.id) || t("No room")]));
+    const kinds = new Set(devices.flatMap((d) => this._kinds(d)));
+    // A room or a kind of rule that is gone from the house is no filter any more.
+    if (find.room && !rooms.has(find.room)) find.room = "";
+    if (find.rule && !kinds.has(find.rule)) find.rule = "";
+    if (find.state && !(all[find.state]?.length || (find.state === "wrong" && all.sick.length))) find.state = "";
+    const finding = this._finding();
+    const words = plain(find.text).split(/\s+/).filter(Boolean);
+    const fits = Object.fromEntries(Object.entries(all).map(([id, list]) => [id, finding ? list.filter((d) => this._found(d, id === "sick" ? "wrong" : id, words)) : list]));
+    const some = (id) => (!find.state || find.state === id ? fits[id] : []);
+    const [wrong, sick, must, off, waking, trial, on] = [some("wrong"), find.state && find.state !== "wrong" ? [] : fits.sick, some("must"), some("off"), some("waking"), some("trial"), some("on")];
+    const count = (lists) => new Set(lists.flat().map((d) => d.id)).size;
+    this._seen = {
+      total: devices.length,
+      shown: count([wrong, sick, must, off, waking, trial, on]),
+      all: count(Object.values(fits)),
+      // A list the house has nothing in is no filter. The numbers are what the search leaves of each.
+      lists: Object.keys(LISTS).filter((id) => all[id].length || (id === "wrong" && all.sick.length)).map((id) => [id, fits[id].length + (id === "wrong" ? fits.sick.length : 0)]),
+      rooms: [...rooms].sort((a, b) => (a[0] === "-") - (b[0] === "-") || a[1].localeCompare(b[1])),
+      kinds: [...kinds].map((kind) => [kind, this._kindName(kind)]).sort((a, b) => a[1].localeCompare(b[1])),
+    };
+    if (finding && !this._seen.shown) {
+      return `${this._pauseLine()}${this._holidayLine()}<div class="card big" id="nothing"><p>${t("No device matches.")}</p><button class="btn" data-do="find-clear">${t("Show all devices")}</button></div>`;
+    }
+    // A cause says how many devices it has in all, also when the search shows only some of them.
+    const whole = new Map(this._byCause(all.wrong).filter((item) => item.cause).map((item) => [item.cause.key, item.members.length]));
+    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.map((d) => ({ sick: d }))];
+    const isMust = (d) => d.rule.rule === "must_stay_on";
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
     const offRows = off.map((d) => this._offRow(d)).join("");
@@ -1302,13 +1467,15 @@ class OffDutyPanel extends HTMLElement {
     const left =
       (holiday
         ? this._fold("off", t("Off duty"), off, offRows + start, true)
-        : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
+        : finding && !off.length
+          ? ""
+          : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${offRows}${start}</section>`) +
       this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)) +
       this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking);
     const wide = matchMedia("(min-width: 721px)").matches;
+    // Suggestions and the rules of labels and rooms are no devices of the list: not while somebody looks for one.
     const right =
-      suggestions +
-      this._groupsCard() +
+      (finding ? "" : suggestions + this._groupsCard()) +
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
       this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
     return `${this._pauseLine()}${this._holidayLine()}
@@ -1628,6 +1795,8 @@ class OffDutyPanel extends HTMLElement {
   /** A section that opens and closes. It stays the way somebody left it. */
   _fold(id, title, devices, rows, open, mark = MARKS[id] || "") {
     if (!devices.length) return "";
+    // What was looked for is not hidden in a closed list. How somebody left the lists before stays as it was.
+    if (this._finding()) [id, open] = [`find-${id}`, true];
     return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${mark}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${rows}</details>`;
   }
 
@@ -1747,8 +1916,8 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** "Hallway hub · Unavailable since 02:14 · 18 devices behind it are gone too", and a button that shows its devices. */
-  _causeRow({ cause, members }) {
-    const n = members.length;
+  _causeRow({ cause, members, total = members.length }) {
+    const n = total;
     const open = this._shown.has(cause.key);
     const name = cause.kind === "everything" ? t("Everything went missing at once") : cause.name;
     const since = cause.since ? t("Unavailable since {when}", { when: this._when(cause.since) }) : t("Unavailable");
@@ -1760,7 +1929,7 @@ class OffDutyPanel extends HTMLElement {
           ? [since, tn(n, "{n} device that must stay on", "all {n} of its devices that must stay on")]
           : [t("Check the network or the power"), lower(since), tn(n, "{n} device that must stay on", "{n} devices that must stay on")];
     const icon = { hub: "mdi:router-wireless", integration: "mdi:puzzle-outline", everything: "mdi:lan-disconnect" }[cause.kind];
-    const label = open ? t("Hide") : tn(n, "Show {n}", "Show {n}");
+    const label = open ? t("Hide") : tn(members.length, "Show {n}", "Show {n}");
     const list = `cause-${esc(cause.key)}`;
     return `<div class="row bad two"><div class="what"><span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span>
       <span><b>${esc(name)}</b><small>${esc(text.join(" · "))}</small></span></div>
@@ -3524,6 +3693,12 @@ class OffDutyPanel extends HTMLElement {
         }
         clearInterval(this._timer);
         this._start();
+        return;
+      case "find-state":
+        this._findBy("state", id || "");
+        return;
+      case "find-clear":
+        this._clearFind();
         return;
       case "filter":
         this._problems = id === "true";

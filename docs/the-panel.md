@@ -39,6 +39,16 @@ A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the
 
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
 
+### Search and filter
+
+Above the lists is a search field. Type a part of a name, a room, an integration, a rule (*plug*, *sun*, the name of the plug a rule reads) or a state (*off duty*, *must stay on*). Capitals and accents do not matter, and every word you type must be found, in any order: *office printer* finds the printer in the office. The key **/** puts the cursor in the field, and **Escape** empties it.
+
+Under the field are the filters. The buttons show one list at a time: *Needs attention*, *Off duty*, *Waking up*, *On trial*, *On duty* or *Must stay on*. Each has the number of devices the search leaves in it. The two lists next to them narrow it to one room, or to rules of one kind. A filter is only there when the house has something to choose from: with all devices in one room there is no list of rooms. The search and the filters work together.
+
+While you search, a line says how many devices are shown, for example *9 of 46 devices*, and every number in the headings counts only those. Lists that are closed are opened, so nothing that was found is hidden. Suggestions and the rules for labels and rooms are left out until you are done. **Show all devices** clears the search and the filters.
+
+The search stays as it is while you open a device, change its rule, or look at the log. It is gone when the page is loaded again.
+
 ## The editor
 
 ![The rule editor](images/editor.png)

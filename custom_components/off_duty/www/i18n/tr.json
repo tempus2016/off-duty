@@ -928,5 +928,18 @@
   "The rule of the room {name} is deleted": "{name} odasının kuralı silindi",
   "That can no longer be undone.": "Bu artık geri alınamaz.",
   "There is another rule in its place now, so nothing was changed.": "Yerinde artık başka bir kural var, bu yüzden hiçbir şey değiştirilmedi.",
-  "That device is not in Home Assistant any more, so nothing was changed.": "Bu cihaz artık Home Assistant'ta yok, bu yüzden hiçbir şey değiştirilmedi."
+  "That device is not in Home Assistant any more, so nothing was changed.": "Bu cihaz artık Home Assistant'ta yok, bu yüzden hiçbir şey değiştirilmedi.",
+  "Search {n} devices": {
+    "one": "{n} cihazda ara",
+    "other": "{n} cihazda ara"
+  },
+  "{shown} of {n} devices": {
+    "one": "{n} cihazdan {shown}",
+    "other": "{n} cihazdan {shown}"
+  },
+  "Every room": "Tüm odalar",
+  "Every rule": "Tüm kurallar",
+  "Room": "Oda",
+  "Rule": "Kural",
+  "Show all devices": "Tüm cihazları göster"
 }
