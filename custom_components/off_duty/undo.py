@@ -1,5 +1,7 @@
 """Undo: a rule that was deleted can be put back for a short time, with what Off Duty knew about its devices.
 
+The rules of several devices that were deleted in one go are one thing to put back: all of them, or none.
+
 Deleting a rule changes the options, and that reloads Off Duty. The new manager has no state for a device
 without a rule, and writes the store without it: `since`, the waits, the tries, when the rule was last used,
 what was set by hand, a trial, work on a must-stay-on device are all gone a moment after the delete.
@@ -44,9 +46,8 @@ class Deleted:
     """A rule that was deleted, and what Off Duty knew about its devices at that moment."""
 
     until: datetime
-    # The rule of one device, as the options had it.
-    device_id: str | None = None
-    rule: dict[str, Any] = field(default_factory=dict)
+    # The rules of devices that were deleted in one go, as the options had them: one, or several chosen together.
+    rules: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Or the rule of a label or a room, as the options had it, and its place in the list: the first one wins.
     group: dict[str, Any] | None = None
     index: int = 0
@@ -82,11 +83,18 @@ def _remember(hass: HomeAssistant, manager: OffDutyManager, deleted: Deleted, de
 @callback
 def remember_device(hass: HomeAssistant, manager: OffDutyManager, device_id: str) -> str | None:
     """Keep the rule of a device that is about to be deleted. Returns the key to put it back with."""
-    rule = manager.watched.get(device_id)
-    if rule is None:
+    return remember_devices(hass, manager, [device_id])
+
+
+@callback
+def remember_devices(hass: HomeAssistant, manager: OffDutyManager, device_ids: list[str]) -> str | None:
+    """Keep the rules of devices that are about to be deleted together. Returns the one key to put them back with."""
+    watched = manager.watched
+    rules = {device_id: watched[device_id] for device_id in device_ids if device_id in watched}
+    if not rules:
         return None
-    deleted = Deleted(dt_util.utcnow() + KEEP, device_id=device_id, rule=rule)
-    return _remember(hass, manager, deleted, [device_id] if device_id in manager.devices else [])
+    deleted = Deleted(dt_util.utcnow() + KEEP, rules=rules)
+    return _remember(hass, manager, deleted, [device_id for device_id in rules if device_id in manager.devices])
 
 
 @callback
