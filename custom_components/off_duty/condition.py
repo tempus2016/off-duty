@@ -48,7 +48,10 @@ class _Duty(Condition):
     def _async_check(self, **kwargs: Any) -> bool:
         if (manager := running(self._hass)) is None:
             return False
-        found = [manager.devices[d].off_duty is self.off for d in in_target(self._hass, self._target, manager.devices)]
+        found = [
+            manager.devices[d].off_duty is self.off
+            for d in in_target(self._hass, self._target, manager.devices, ("off_duty", "missing"))
+        ]
         return bool(found) and (all(found) if self._all else any(found))
 
 

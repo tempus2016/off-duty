@@ -38,10 +38,15 @@ def running(hass: HomeAssistant) -> OffDutyManager | None:
 
 
 @callback
-def in_target(hass: HomeAssistant, target: dict[str, Any] | None, device_ids: Iterable[str]) -> set[str]:
+def in_target(
+    hass: HomeAssistant, target: dict[str, Any] | None, device_ids: Iterable[str], sensors: Iterable[str]
+) -> set[str]:
     """Those of the watched devices that a target means.
 
     Read each time, not once: a device that is watched later, or moved to the room, is in it from then on.
+    Of Off Duty's own entities only these binary sensors name their device ("off_duty", "missing"): the ones
+    the editor offers. So leaving a device's sensor out of the target leaves the device out, whatever
+    other entities Off Duty has for it.
     """
     if not target:
         return set()
@@ -58,7 +63,7 @@ def in_target(hass: HomeAssistant, target: dict[str, Any] | None, device_ids: It
             own.add(entity.unique_id)
         elif entity.device_id:
             devices.add(entity.device_id)
-    return {d for d in device_ids if d in devices or any(u.startswith(f"{d}_") for u in own)}
+    return {d for d in device_ids if d in devices or any(f"{d}_{sensor}" in own for sensor in sensors)}
 
 
 class _EventTrigger(Trigger):
@@ -69,7 +74,7 @@ class _EventTrigger(Trigger):
     value: bool = True  # what that key holds when this happens. The other one is another trigger, or none
     words: str  # for the description of the run, after the name of the device
     since: str = "since"  # the moment in the device's state that this is about
-    sensor: str = "off_duty"
+    sensor: str = "off_duty"  # which of the device's two binary sensors this is about: the target, and `entity_id`
 
     @classmethod
     async def async_validate_config(cls, hass: HomeAssistant, config: ConfigType) -> ConfigType:
@@ -92,7 +97,7 @@ class _EventTrigger(Trigger):
             # Anybody can fire an event with this name: only a watched device counts.
             if (state := manager.devices.get(device_id)) is None:
                 return
-            if not in_target(hass, self._target, [device_id]):
+            if not in_target(hass, self._target, [device_id], [self.sensor]):
                 return
             since = getattr(state, self.since)
             run_action(

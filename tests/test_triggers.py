@@ -254,7 +254,7 @@ async def test_the_off_duty_device_means_every_watched_device(hass: HomeAssistan
     ]
 
 
-@pytest.mark.parametrize("how", ["device", "entity", "area", "label", "label_on_sensor", "other_off_duty_entity"])
+@pytest.mark.parametrize("how", ["device", "entity", "area", "label", "label_on_sensor"])
 async def test_in_yaml_the_watched_device_itself_can_be_the_target(hass: HomeAssistant, how: str) -> None:
     _tv, od, ids = await _house(hass)
     devices, entities = dr.async_get(hass), er.async_get(hass)
@@ -270,12 +270,10 @@ async def test_in_yaml_the_watched_device_itself_can_be_the_target(hass: HomeAss
         label = lr.async_get(hass).async_create("Screens")
         devices.async_update_device(ids["tv"], labels={label.label_id})
         target = {"label_id": label.label_id}
-    elif how == "label_on_sensor":
+    else:
         label = lr.async_get(hass).async_create("Screens")
         entities.async_update_entity(TV, labels={label.label_id})
         target = {"label_id": label.label_id}
-    else:
-        target = {"entity_id": "button.off_duty_lounge_tv_wake"}
     await hass.async_block_till_done()
     await evaluate(hass, od)
     told = await _automations(hass, {"trigger": "off_duty.went_off_duty", "target": target})
@@ -284,6 +282,26 @@ async def test_in_yaml_the_watched_device_itself_can_be_the_target(hass: HomeAss
     assert told == []
     await _plug(hass, od, "off")
     assert _kinds(told) == [("off_duty.went_off_duty", "Lounge Tv")]
+
+
+async def test_only_the_sensor_of_a_device_names_it(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Not its wake button or its switch, and each trigger its own one of the two sensors.
+
+    So a device whose sensor is left out of a target is out of it, whatever else Off Duty has for it.
+    """
+    _tv, od, _ids = await _house(hass)
+    told = await _automations(
+        hass,
+        _on("went_off_duty", entity_id=["button.off_duty_lounge_tv_wake", "switch.off_duty_lounge_tv_manual"]),
+        _on("went_missing", entity_id=["binary_sensor.off_duty_freezer", "sensor.off_duty_freezer_uptime"]),
+    )
+    await _plug(hass, od, "off")
+    assert await hass.config_entries.async_unload(hass.config_entries.async_entries("fake_freezer")[0].entry_id)
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=6))
+    await evaluate(hass, od)
+    assert hass.states.get(TV).state == "on" and hass.states.get(FREEZER).state == "on"
+    assert told == []
 
 
 async def test_a_target_that_is_left_out_of_it(hass: HomeAssistant) -> None:

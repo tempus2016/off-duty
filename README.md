@@ -321,6 +321,9 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   dashboard, or an automation that wakes the printer before a print.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.
+- Triggers in the automation editor: *Went off duty*, *Came back on duty*, *Did not come back*,
+  *Went missing* and *Was switched off*, for one device or for all of them, and the conditions
+  *Is off duty* and *Is on duty*. No event names to type.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
   together), `off_duty_switched_off` and `off_duty_not_back`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
