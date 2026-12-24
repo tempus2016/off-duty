@@ -37,6 +37,9 @@ CONF_ENTITY: Final = "entity"
 CONF_STATE: Final = "state"
 CONF_WATTS: Final = "watts"
 CONF_MINUTES: Final = "minutes"
+# How long a rule has to hold before its device goes off duty, in minutes. Without it: at once.
+CONF_WAIT: Final = "wait"
+MAX_WAIT: Final = 120
 CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_DAYS: Final = "days"

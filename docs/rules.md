@@ -326,6 +326,22 @@ The reason of a device that is off duty names the conditions that made it so, fo
 
     The steps under *Settings > Devices & services > Off Duty > Configure > Add or change a device* make rules with one condition. They do not replace a rule that has more: change that one in the panel.
 
+## Wait before unloading
+
+A plug that drops off the network for a moment, or a breaker that trips and is put back, looks like "off" for a few seconds. Without a wait, Off Duty unloads the integration and sets it up again a minute later.
+
+**Wait before unloading**, under *More options* in the editor, is a number of minutes the rule must hold first. Empty or 0 means at once, as before. The highest value is 120 minutes.
+
+- The whole rule counts, after all its conditions are put together. If it stops holding in between, the count starts again.
+- While it counts, the device is **on duty** in every way: its integration is loaded and its Off Duty sensor is off. The Overview shows it at the top of *On duty*, with what the rule says and how long is left. Nothing is written in the log for a wait that did not finish. If the device is really off, its integration retries for as long as the wait lasts, so keep the wait short: a few minutes is enough for a plug that drops out.
+- **Now** on that row ends the wait: the device goes off duty at once.
+- Conditions with minutes of their own (plug power, away, no answer) wait their own time first, and then this one.
+- Going **back on duty is not delayed**. That is what the boot delay is for.
+- A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
+- *Set off*, the `off_duty.set` action and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.
+- The count goes on through a restart of Home Assistant: if the rule held before and still holds after it, the time before it counts.
+- A device that [follows another one](#when-another-device-is-off-duty) follows what that device really is. It goes off duty when the other one has finished its wait, and then after its own wait, if it has one.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -346,6 +362,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 
 - The copies use the same plug or entity. That fits devices that share a plug, or a rule that looks at `person.sam`. For devices with a plug of their own, give each its own rule.
 - The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
+- [Wait before unloading](#wait-before-unloading) is copied: it is part of when the device is off duty.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
 - With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
@@ -379,7 +396,7 @@ Every condition, and [more than one](#more-than-one-condition). Not these, which
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that box ticked.
 
-The **boot delay** under *More options* is one setting for all its devices. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
+The **boot delay** and [Wait before unloading](#wait-before-unloading) under *More options* are one setting for all its devices. Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
 The rule must work for every device it is for. If it reads an entity of one device's own integration, saving is refused and the message names that device. A device that joins later is not asked first: if the rule cannot work for it, the device stays on duty, and the Overview says that the rule of its label or room does not work for it. The same goes for a rule that [follows another device](#when-another-device-is-off-duty), when that device gets the label itself.
 

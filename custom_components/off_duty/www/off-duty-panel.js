@@ -74,7 +74,7 @@ const CONDITIONS = {
 // A rule with more than two conditions, or with groups, is kept as { rule: "combined", join, conditions }. As in const.py.
 const MAX_CONDITIONS = 6;
 const MAX_GROUPS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "wait"];
 
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
@@ -796,6 +796,12 @@ class OffDutyPanel extends HTMLElement {
 
   /** The rule as a sentence: "Off duty when TV plug is off and between 1 Nov and 31 Mar, every year". */
   _rule(rule, mine = false) {
+    const said = this._ruleSaid(rule, mine);
+    // Its on duty hours are said the other way round, and "after 3 min" would read as part of those.
+    return rule.wait && !this._onDutyHours(rule) ? t("{rule}, after {time}", { rule: said, time: this._duration(rule.wait) }) : said;
+  }
+
+  _ruleSaid(rule, mine) {
     if (this._onDutyHours(rule)) {
       const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
       return times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
@@ -999,6 +1005,14 @@ class OffDutyPanel extends HTMLElement {
     return left < 120 ? t("Setting up in {n} s", { n: left }) : t("Setting up in {n} min", { n: Math.round(left / 60) });
   }
 
+  /** A device whose rule holds, but not long enough yet: "Its plug is off for 1 min · off duty in 2 min". */
+  _waiting(reason, since, until) {
+    const held = since ? Math.floor(Math.max(0, Date.now() - new Date(since)) / 60000) : 0;
+    const left = this._seconds(until);
+    const next = !left ? t("Off duty now") : left < 120 ? t("off duty in {n} s", { n: left }) : t("off duty in {time}", { time: this._duration(Math.round(left / 60)) });
+    return `${held ? t("{reason} for {time}", { reason, time: this._duration(held) }) : reason} · ${next}`;
+  }
+
   /* ---------------------------------------------------------------- drawing */
 
   _renderHeader() {
@@ -1083,7 +1097,8 @@ class OffDutyPanel extends HTMLElement {
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
     const off = rest.filter((d) => d.off_duty);
     const waking = rest.filter((d) => !d.off_duty && d.unloaded);
-    const on = rest.filter((d) => !d.off_duty && !d.unloaded);
+    // The ones that are about to go off duty come first.
+    const on = rest.filter((d) => !d.off_duty && !d.unloaded).sort((a, b) => !a.waiting_until - !b.waiting_until);
     const holiday = this._data.holiday.devices.length > 0;
     const offRows = off.map((d) => this._offRow(d)).join("");
     const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up")].filter(Boolean).join(" · ");
@@ -1098,7 +1113,7 @@ class OffDutyPanel extends HTMLElement {
       suggestions +
       this._groupsCard() +
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide) +
-      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide);
+      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some((d) => d.waiting_until));
     return `${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), wrong, (d) => this._wrongRow(d), "", wrong.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
@@ -1246,7 +1261,7 @@ class OffDutyPanel extends HTMLElement {
   _row(device, text, button = "", kind = "") {
     return `<div class="row ${kind}"><button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""}>${esc(text)}</small></span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label) {
@@ -1266,6 +1281,9 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _onRow(d) {
+    if (d.waiting_until) {
+      return this._row(d, this._waiting(this._reason(d.waiting_reason), d.held_since, d.waiting_until), this._button("wait-now", d, t("Now"), t("Off duty now")), "waits");
+    }
     const text = d.woken ? t("Woken by hand, until its rule next changes") : d.problem ? t(BROKEN[d.problem] || d.problem) : this._rule(d.rule);
     return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")), d.problem && !d.woken ? "bad" : "");
   }
@@ -1417,6 +1435,7 @@ class OffDutyPanel extends HTMLElement {
     this._say();
     this._freshTemplates();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
+    for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
   }
 
   /* ---------------------------------------------------------------- dialogs */
@@ -2002,6 +2021,8 @@ class OffDutyPanel extends HTMLElement {
     // By hand has no other condition; with a switch there can be one more, as ever. Otherwise up to the limits.
     const first = this._at?.length === 1 && !this._at[0] ? this._formKind() : this._items[0].rule;
     const hand = first === "manual" || first === "switch";
+    // What somebody does on purpose counts at once.
+    find("[data-waits]").hidden = hand || kind === "must_stay_on";
     const total = this._total();
     const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
     const groups = this._items.filter((item) => item.conditions).length;
@@ -2147,7 +2168,9 @@ class OffDutyPanel extends HTMLElement {
     };
     const { off, wait } = together(join, items.map((item) => (item.conditions ? together(item.join, item.conditions.map(holds)) : holds(item))));
     const hours = this._onDutyHours(rule) && t("Off duty the rest: {hours} of the 168 hours in a week.", { hours: formatNumber(this._hoursOff(rule)) });
-    const result = wait ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
+    // The rule's own wait, unless the device is off duty already: then nothing waits.
+    const first = off && !wait && rule.wait && !this._data.devices.find((d) => d.id === id)?.off_duty;
+    const result = wait || first ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait || rule.wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
     return [hours, ...new Set(facts), result].filter(Boolean).join(" ");
   }
 
@@ -2423,7 +2446,9 @@ class OffDutyPanel extends HTMLElement {
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div data-mode="on">${this._stayOnFields(id, rule)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && !rule.wait ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
+            <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           <div class="set" data-mode="off"><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           <p>${esc(about)}</p></details>
@@ -2536,6 +2561,10 @@ class OffDutyPanel extends HTMLElement {
     return rule;
   }
 
+  _canWait(rule) {
+    return !["must_stay_on", "switch", "manual"].includes(rule.rule);
+  }
+
   _readRule() {
     const field = (name) => this._dialog.querySelector(`[name=${name}]`);
     const kind = this._kind();
@@ -2547,6 +2576,11 @@ class OffDutyPanel extends HTMLElement {
     }
     if (kind !== "must_stay_on" && (field("boot_delay").value !== "" || !field("boot_delay").checkValidity())) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
+    // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.
+    if (this._canWait(rule) && (field("wait").value !== "" || !field("wait").checkValidity())) {
+      const wait = this._readNumber("wait", t("The wait"));
+      if (wait) rule.wait = wait;
+    }
     const message = { rule };
     if (kind !== "must_stay_on" && this._also.size) message.also = [...this._also];
     if (rule.rule === "manual" && field("until").value) message.set = this._readUntil();
@@ -2682,6 +2716,9 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "wake-now":
         await this._run(el, () => service("wake"));
+        return;
+      case "wait-now":
+        await this._run(el, () => send("wait/skip", { device_id: id }));
         return;
       case "set-now":
         await this._run(el, () => service("set", this._readUntil()));

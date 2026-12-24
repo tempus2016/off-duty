@@ -37,6 +37,7 @@ from .const import (
     CONF_SUGGESTIONS,
     CONF_TEMPLATE,
     CONF_TURN_ON,
+    CONF_WAIT,
     CONF_WATTS,
     CONF_WHOLE,
     CONF_WORD,
@@ -52,6 +53,7 @@ from .const import (
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
+    MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
     PERSON_DOMAIN,
@@ -60,11 +62,13 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
+    RULE_SWITCH,
     RULE_TEMPLATE,
     RULE_TIMES,
     RULES,
@@ -114,6 +118,18 @@ def _boot_delay_field() -> dict:
             selector.NumberSelectorConfig(min=0, max=900, step=5, unit_of_measurement="s", mode="box")
         )
     }
+
+
+def _wait_field() -> dict:
+    return {
+        vol.Optional(CONF_WAIT): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=0, max=MAX_WAIT, step=1, unit_of_measurement="min", mode="box")
+        )
+    }
+
+
+# What somebody does on purpose counts at once: these rules have no wait.
+_NO_WAIT = (RULE_MUST_STAY_ON, RULE_SWITCH, RULE_MANUAL)
 
 
 class OffDutyOptionsFlow(OptionsFlow):
@@ -246,6 +262,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[CONF_BELOW] = float(user_input[CONF_BELOW])
             if user_input.get(CONF_BOOT_DELAY) is not None:
                 rule[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
+            if self._rule not in _NO_WAIT and user_input.get(CONF_WAIT):
+                rule[CONF_WAIT] = float(user_input[CONF_WAIT])
             if user_input.get(CONF_WHOLE):
                 rule[CONF_WHOLE] = True
             if not errors:
@@ -337,6 +355,8 @@ class OffDutyOptionsFlow(OptionsFlow):
         if self._rule != RULE_MUST_STAY_ON:
             if siblings(self.hass, self._device_id):
                 fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()
+            if self._rule not in _NO_WAIT:
+                fields.update(_wait_field())
             fields.update(_boot_delay_field())
         return self.async_show_form(
             step_id="rule",

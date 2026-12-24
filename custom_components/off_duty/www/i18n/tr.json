@@ -573,5 +573,13 @@
     "one": "Şu anda {n} cihazda bu kural var.",
     "other": "Şu anda {n} cihazda bu kural var."
   },
-  "Choose the plug that powers these devices.": "Bu cihazlara güç veren prizi seçin."
+  "Choose the plug that powers these devices.": "Bu cihazlara güç veren prizi seçin.",
+  "Wait before unloading": "Kaldırmadan önce bekle",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "Kural önce bu kadar süre geçerli olmalı. Bir anlığına düşen priz hiçbir şeyi değiştirmez.",
+  "The wait": "Bekleme süresi",
+  "Off duty now": "Şimdi dinlenmede",
+  "off duty in {n} s": "{n} sn içinde dinlenmede",
+  "off duty in {time}": "{time} içinde dinlenmede",
+  "{reason} for {time}": "{reason}, {time} oldu",
+  "{rule}, after {time}": "{rule}, {time} sonra"
 }

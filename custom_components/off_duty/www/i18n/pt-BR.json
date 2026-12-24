@@ -586,5 +586,13 @@
     "one": "{n} dispositivo tem esta regra agora.",
     "other": "{n} dispositivos têm esta regra agora."
   },
-  "Choose the plug that powers these devices.": "Escolha a tomada que alimenta estes dispositivos."
+  "Choose the plug that powers these devices.": "Escolha a tomada que alimenta estes dispositivos.",
+  "Wait before unloading": "Esperar antes de descarregar",
+  "The rule has to hold this long first. A plug that drops out for a moment changes nothing.": "A regra precisa valer por esse tempo antes. Uma tomada que cai por um instante não muda nada.",
+  "The wait": "A espera",
+  "Off duty now": "Em repouso agora",
+  "off duty in {n} s": "em repouso em {n} s",
+  "off duty in {time}": "em repouso em {time}",
+  "{reason} for {time}": "{reason} há {time}",
+  "{rule}, after {time}": "{rule}, após {time}"
 }

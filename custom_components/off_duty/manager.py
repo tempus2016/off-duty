@@ -104,8 +104,10 @@ from .rules import (
     conditions,
     follow_order,
     holding,
+    parts,
     rule_says_off,
     to_float,
+    wait_of,
 )
 from .scanner import SuggestionScanner
 from .sun import SunTimes
@@ -144,6 +146,11 @@ class DeviceState:
     # The label or the room its rule is from, or None for a rule of its own. Worked out at every start.
     source: Source | None = None
     switch_on: bool = False
+    # Since when the rule has said "off duty" without a break, whatever was set by hand. For the rule's wait.
+    held_since: datetime | None = None
+    # While the rule holds but not long enough yet: when the device goes off duty, and why. Never stored.
+    waiting_until: datetime | None = None
+    waiting_reason: str = ""
     woken: bool = False
     woken_base: bool = False
     missing: bool = False
@@ -186,6 +193,7 @@ class DeviceState:
             "checks": [
                 {"off": c.off, "reason": c.reason, "below_since": _iso(c.track.below_since)} for c in self.checks
             ],
+            "held_since": _iso(self.held_since),
             "woken": self.woken,
             "woken_base": self.woken_base,
             "missing": self.missing,
@@ -232,6 +240,10 @@ class DeviceState:
             check.off = bool(old.get("off"))
             check.reason = old.get("reason") or ""
             check.track.below_since = _parse(old.get("below_since"))
+        # The wait of the rule goes on through a reload and a restart, as long as the rule says the same things.
+        # How long it has to hold, the boot delay and the like may change meanwhile.
+        if parts(saved.get("rule") or {}) == parts(self.rule):
+            self.held_since = _parse(saved.get("held_since"))
         if saved.get("rule") == self.rule:
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
@@ -270,6 +282,8 @@ class OffDutyManager:
         self._rejoining = False
         self._rules: dict[str, dict] = {}
         self._order: list[str] = []
+        # For each device that waits for its rule to hold long enough: until when, and how to cancel the timer.
+        self._wait_timers: dict[str, tuple[datetime, Any]] = {}
         self.names = EntryNames(hass, self._save_now)
         self.alerts = Alerts(hass, self)
         self.sun_times = SunTimes(hass)
@@ -398,6 +412,9 @@ class OffDutyManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        for _, cancel in self._wait_timers.values():
+            cancel()
+        self._wait_timers.clear()
         self._debouncer.async_cancel()
         self.scanner.async_stop()
         self.pings.stop()
@@ -560,6 +577,12 @@ class OffDutyManager:
             return self._evaluate_missing(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
+        # The wait counts what the rule says, also while something set by hand is in charge.
+        held_since = (state.held_since or now) if off else None
+        if held_since != state.held_since:
+            state.held_since = held_since
+            changed = True
+        waits = True
 
         override = self.overrides.get(state.device_id)
         if override:
@@ -575,6 +598,8 @@ class OffDutyManager:
             else:
                 off = True
                 reason = _override_reason(override)
+                # Set by hand, or on holiday: at once.
+                waits = False
 
         if state.woken:
             if off != state.woken_base:
@@ -582,6 +607,17 @@ class OffDutyManager:
                 state.woken = False
             else:
                 off, reason = False, ""
+
+        # A rule may have to hold for some minutes first, so that a plug that drops out for a moment unloads
+        # nothing. Until then the device is on duty in every way. One that is off duty already stays so, and one
+        # whose integration is still unloaded goes off duty again at once: there is nothing to unload.
+        state.waiting_until, state.waiting_reason = None, ""
+        if off and waits and not state.off_duty and not state.unloaded and state.held_since:
+            until = state.held_since + wait_of(state.rule)
+            if now < until:
+                state.waiting_until, state.waiting_reason = until, reason
+                off, reason = False, ""
+        self._plan_wait(state, now)
 
         if off != state.off_duty:
             state.off_duty = off
@@ -722,6 +758,23 @@ class OffDutyManager:
             )
         return state.verdict
 
+    def _plan_wait(self, state: DeviceState, now: datetime) -> None:
+        """Evaluate again at the moment the wait of this device ends, not up to a tick later."""
+        planned = self._wait_timers.get(state.device_id)
+        if planned and planned[0] == state.waiting_until:
+            return
+        if planned:
+            self._wait_timers.pop(state.device_id)[1]()
+        if state.waiting_until:
+            delay = (state.waiting_until - now).total_seconds() + 0.1
+            cancel = async_call_later(self.hass, delay, self._wait_due)
+            self._wait_timers[state.device_id] = (state.waiting_until, cancel)
+
+    @callback
+    def _wait_due(self, _now: datetime) -> None:
+        """A rule has held long enough."""
+        self._debouncer.async_schedule_call()
+
     def _member_problem(self, state: DeviceState) -> str:
         """Why the rule of a label or a room cannot work for this device, as a key, or nothing.
 
@@ -843,6 +896,10 @@ class OffDutyManager:
         """Alert when a device that is back on duty is not seen again."""
         if state.expected_since is None:
             return False
+        if state.waiting_until and not state.not_back:
+            # Its rule holds again: while that lasts, nobody expects the device back.
+            state.expected_since = None
+            return True
         seen = not all_unavailable(entity_states)
         if seen or state.off_duty or state.woken or not self.not_back_minutes:
             state.expected_since = None
@@ -1084,6 +1141,16 @@ class OffDutyManager:
                 unloaded[state.entry_id]["setup_at"] = now
         await self.async_evaluate()
 
+    async def async_skip_wait(self, device_ids: list[str]) -> None:
+        """Off duty now, for devices whose rule holds but has not held long enough yet."""
+        now = dt_util.utcnow()
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            if state is not None and state.waiting_until:
+                # As if the rule had held all that time. A rule that stops holding starts the count again.
+                state.held_since = now - wait_of(state.rule)
+        await self.async_evaluate()
+
     async def async_set_switch(self, device_id: str, on: bool) -> None:
         state = self.devices.get(device_id)
         if state is None:
@@ -1177,6 +1244,10 @@ class OffDutyManager:
             "woken": state.woken and state.verdict[0],
             "reason": state.reason,
             "since": _iso(state.since),
+            # Its rule holds, but not long enough yet: since when, until when, and what the rule says.
+            "held_since": _iso(state.held_since) if state.waiting_until else None,
+            "waiting_until": _iso(state.waiting_until),
+            "waiting_reason": state.waiting_reason,
             "unloaded": state.unloaded,
             "setup_at": _iso(pending),
             "note": state.note,
