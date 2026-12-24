@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
@@ -58,6 +59,8 @@ class SuggestionScanner:
         self.manager = manager
         self.at: datetime | None = None
         self.items: list[dict[str, Any]] = []
+        # How long the last look took, in seconds. None for one from before this was kept.
+        self.took: float | None = None
         self.ignored: set[str] = set()
         self._changed = changed
         self._cancel_timer: CALLBACK_TYPE | None = None
@@ -72,12 +75,16 @@ class SuggestionScanner:
     def restore(self, saved: dict[str, Any]) -> None:
         self.at = dt_util.parse_datetime(saved["at"]) if saved.get("at") else None
         self.items = list(saved.get("items", []))
+        took = saved.get("took")
+        self.took = float(took) if isinstance(took, (int, float)) and not isinstance(took, bool) else None
         self.ignored = set(saved.get("ignored", []))
 
     def saved(self) -> dict[str, Any]:
         return {
             "at": self.at.isoformat() if self.at else None,
             "items": self.items,
+            # Only once a look was timed: a store without it is one from before.
+            **({"took": self.took} if self.took is not None else {}),
             "ignored": sorted(self.ignored),
         }
 
@@ -127,6 +134,7 @@ class SuggestionScanner:
         recorder = get_instance(self.hass)
         days = max(1, min(HISTORY_DAYS, recorder.keep_days))
         now = dt_util.utcnow()
+        began = time.monotonic()
         candidates = self._candidates(now)
         entities = sorted({e for c in candidates for e in c.entities})
         plugs = sorted({p for c in candidates for p in c.plugs})
@@ -164,6 +172,7 @@ class SuggestionScanner:
             if item["kind"] == "offline" and item["device_id"] in gone
         ]
         self.at = now
+        self.took = round(time.monotonic() - began, 2)
         self.items = items
         self._changed()
 

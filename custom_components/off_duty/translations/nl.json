@@ -658,5 +658,16 @@
     "asked_working": "Geen meldingen en niet aanzetten tot je in Off Duty op Klaar drukt.",
     "asked_handled_title": "{name}: al afgehandeld",
     "asked_handled": "Deze knop is al gebruikt, of de melding is voorbij. Er is niets gedaan."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Bewaakte apparaten",
+      "off_duty": "Nu in rust",
+      "must_stay_on": "Moet aan blijven",
+      "last_scan": "Laatste zoektocht naar suggesties",
+      "last_error": "Laatste fout",
+      "turned_on": "Deze week weer ingeschakeld",
+      "status": "Status"
+    }
   }
 }

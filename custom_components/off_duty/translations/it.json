@@ -658,5 +658,16 @@
     "asked_working": "Nessun avviso e nessuna accensione finché non premi Fatto in Off Duty.",
     "asked_handled_title": "{name}: già gestito",
     "asked_handled": "Questo pulsante è già stato usato, oppure l’avviso è terminato. Non è stato fatto nulla."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Dispositivi osservati",
+      "off_duty": "A riposo ora",
+      "must_stay_on": "Deve restare acceso",
+      "last_scan": "Ultima ricerca di suggerimenti",
+      "last_error": "Ultimo errore",
+      "turned_on": "Riaccesi questa settimana",
+      "status": "Stato"
+    }
   }
 }

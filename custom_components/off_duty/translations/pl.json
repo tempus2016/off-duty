@@ -658,5 +658,16 @@
     "asked_working": "Bez alertów i bez włączania, dopóki nie naciśniesz Gotowe w Off Duty.",
     "asked_handled_title": "{name}: już załatwione",
     "asked_handled": "Ten przycisk został już użyty albo alert się skończył. Nic nie zrobiono."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Obserwowane urządzenia",
+      "off_duty": "Teraz w spoczynku",
+      "must_stay_on": "Musi pozostać włączone",
+      "last_scan": "Ostatnie szukanie sugestii",
+      "last_error": "Ostatni błąd",
+      "turned_on": "Włączone ponownie w tym tygodniu",
+      "status": "Stan"
+    }
   }
 }

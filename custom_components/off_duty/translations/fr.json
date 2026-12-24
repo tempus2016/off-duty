@@ -658,5 +658,16 @@
     "asked_working": "Aucune alerte et aucun rallumage jusqu’à ce que vous appuyiez sur Terminé dans Off Duty.",
     "asked_handled_title": "{name} : déjà traité",
     "asked_handled": "Ce bouton a déjà été utilisé, ou l’alerte est terminée. Rien n’a été fait."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Appareils surveillés",
+      "off_duty": "Au repos maintenant",
+      "must_stay_on": "Doit rester allumé",
+      "last_scan": "Dernière recherche de suggestions",
+      "last_error": "Dernière erreur",
+      "turned_on": "Rallumés cette semaine",
+      "status": "État"
+    }
   }
 }

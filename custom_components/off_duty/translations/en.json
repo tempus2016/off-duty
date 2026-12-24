@@ -658,5 +658,16 @@
     "asked_working": "No alerts and no turning on until you press Done in Off Duty.",
     "asked_handled_title": "{name}: already handled",
     "asked_handled": "This button was used already, or the alert is over. Nothing was done."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Devices watched",
+      "off_duty": "Off duty now",
+      "must_stay_on": "Must stay on",
+      "last_scan": "Last look for suggestions",
+      "last_error": "Last error",
+      "turned_on": "Turned on again this week",
+      "status": "Status"
+    }
   }
 }
