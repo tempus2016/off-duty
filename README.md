@@ -251,10 +251,11 @@ off in the panel's settings.
 
 A rule reads a plug or an entity, and those get renamed, deleted or left unplugged. Off Duty checks every rule:
 
-- **Renamed.** When you give the entity another entity ID, the rule follows it at once, and the log says
+- **Renamed.** When you give the entity another entity ID, the rule follows it, and the log says
   *Rule updated · switch.office_plug is now switch.printer_plug*. Templates are the exception.
 - **Deleted or disabled.** That condition counts as not true, so the device goes back on duty instead of
-  staying unloaded for ever on an old answer.
+  staying unloaded for ever on an old answer. A deleted entity counts after 5 minutes, so one that is gone
+  for a moment changes nothing.
 - **Unavailable for more than 24 hours.** The rule keeps its last answer, and Off Duty says for how long.
 
 The device is listed under *Needs attention* with the reason and a button, *Fix rule*: *Its rule uses Garden
