@@ -5,6 +5,10 @@ of user ids) may look: the overview, the timeline and the log, and nothing that 
 else gets nothing. Every command that changes something keeps `websocket_api.require_admin`; only the few
 commands that are for looking use `require_read`. A test goes through every command Off Duty registers and
 fails for one that is in neither list, so a new command is for administrators until somebody says otherwise.
+
+The actions and the switches are another door: anybody who is logged in can use them, unless an administrator
+chose otherwise (the option `admins_control`). Then `async_check_control` turns other users away, for all of
+them but waking a device: a wall tablet with the dashboard card keeps that.
 """
 
 from __future__ import annotations
@@ -16,9 +20,11 @@ from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Context, HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
 
 from .const import (
+    CONF_ADMINS_CONTROL,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -231,6 +237,25 @@ def readers(hass: HomeAssistant) -> list[str]:
         found = entry.options.get(CONF_READERS)
         return [user for user in found if isinstance(user, str)] if isinstance(found, list) else []
     return []
+
+
+@callback
+def admins_control(hass: HomeAssistant) -> bool:
+    """Whether only administrators may use the actions and switches. Everybody may, until one chose otherwise."""
+    return any(entry.options.get(CONF_ADMINS_CONTROL, False) for entry in hass.config_entries.async_entries(DOMAIN))
+
+
+async def async_check_control(hass: HomeAssistant, context: Context | None) -> None:
+    """Refuse an action or a switch to a user who is no administrator, when only those may use them.
+
+    An automation that runs by itself has no user and is never refused. A script that somebody starts runs
+    as that user. A user who is not known any more is no administrator.
+    """
+    if not admins_control(hass) or context is None or context.user_id is None:
+        return
+    user = await hass.auth.async_get_user(context.user_id)
+    if user is None or not user.is_admin:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="admins_only")
 
 
 @callback

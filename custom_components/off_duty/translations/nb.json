@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Ingen enheter er valgt for en ferie ennå. Velg dem en gang under Feriemodus i Off Duty-panelet."
+    },
+    "admins_only": {
+      "message": "Bare administratorer kan gjøre dette. En administrator kan tillate det for alle i Off Duty-panelet."
     }
   },
   "services": {

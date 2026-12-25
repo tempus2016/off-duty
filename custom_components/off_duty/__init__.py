@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 
 import voluptuous as vol
@@ -17,7 +18,7 @@ from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from .access import async_any_reader, async_clean_readers
+from .access import async_any_reader, async_check_control, async_clean_readers
 from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
@@ -160,15 +161,27 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def handle_end_holiday(call: ServiceCall) -> None:
         await manager().async_end_holiday()
 
-    hass.services.async_register(DOMAIN, SERVICE_START_HOLIDAY, handle_start_holiday, schema=HOLIDAY_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_END_HOLIDAY, handle_end_holiday, schema=vol.Schema({}))
-    hass.services.async_register(DOMAIN, SERVICE_SET, handle_set, schema=SET_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_CLEAR, handle_clear, schema=DEVICES_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_WAKE, handle_wake, schema=WAKE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_PAUSE, handle_pause, schema=PAUSE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_RESUME, handle_resume, schema=vol.Schema({}))
-    hass.services.async_register(DOMAIN, SERVICE_START_MAINTENANCE, handle_start_maintenance, schema=WAKE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_END_MAINTENANCE, handle_end_maintenance, schema=DEVICES_SCHEMA)
+    def controls(handler: Callable[[ServiceCall], Awaitable[None]]) -> Callable[[ServiceCall], Awaitable[None]]:
+        """For an action that can be for administrators only: all but waking a device. See access.py."""
+
+        async def checked(call: ServiceCall) -> None:
+            await async_check_control(hass, call.context)
+            await handler(call)
+
+        return checked
+
+    for service, handler, schema in (
+        (SERVICE_START_HOLIDAY, controls(handle_start_holiday), HOLIDAY_SCHEMA),
+        (SERVICE_END_HOLIDAY, controls(handle_end_holiday), vol.Schema({})),
+        (SERVICE_SET, controls(handle_set), SET_SCHEMA),
+        (SERVICE_CLEAR, controls(handle_clear), DEVICES_SCHEMA),
+        (SERVICE_WAKE, handle_wake, WAKE_SCHEMA),
+        (SERVICE_PAUSE, controls(handle_pause), PAUSE_SCHEMA),
+        (SERVICE_RESUME, controls(handle_resume), vol.Schema({})),
+        (SERVICE_START_MAINTENANCE, controls(handle_start_maintenance), WAKE_SCHEMA),
+        (SERVICE_END_MAINTENANCE, controls(handle_end_maintenance), DEVICES_SCHEMA),
+    ):
+        hass.services.async_register(DOMAIN, service, handler, schema=schema)
     return True
 
 

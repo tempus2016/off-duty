@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Non sono ancora stati scelti dispositivi per la vacanza. Sceglili una volta in Modalità vacanza nel pannello Off Duty."
+    },
+    "admins_only": {
+      "message": "Solo gli amministratori possono farlo. Un amministratore può consentirlo a tutti nel pannello Off Duty."
     }
   },
   "services": {

@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Pro dovolenou zatím nejsou vybraná žádná zařízení. Vyberte je jednou v části Režim dovolené v panelu Off Duty."
+    },
+    "admins_only": {
+      "message": "Toto smí jen správce. Správce to může v panelu Off Duty povolit všem."
     }
   },
   "services": {

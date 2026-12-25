@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Er zijn nog geen apparaten gekozen voor een vakantie. Kies ze één keer onder Vakantiemodus in het Off Duty-paneel."
+    },
+    "admins_only": {
+      "message": "Dit mogen alleen beheerders. Een beheerder kan het in het Off Duty-paneel voor iedereen toestaan."
     }
   },
   "services": {

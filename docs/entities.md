@@ -127,8 +127,9 @@ A rule cannot use these entities as its plug or in a template, as it cannot use 
 | `until` | The last day of the holiday. Empty for one that lasts until somebody ends it |
 | `by` | `away` or `calendar` for a holiday that started by itself. Empty for one started by hand |
 | `chosen` | How many devices turning the switch on would put off duty: the last choice. `0` before the first one |
+| `admins_only` | `true` when only administrators may turn it on or off: see [Who may control it](the-panel.md#who-may-control-it) |
 
-Everybody who can control this switch can start and end a holiday. See [who can use the card](dashboard-card.md#who-can-use-it).
+Everybody who can control this switch can start and end a holiday, unless you leave that to administrators. See [who can use the card](dashboard-card.md#who-can-use-it).
 
 ## Attributes of `binary_sensor.off_duty_<device>`
 

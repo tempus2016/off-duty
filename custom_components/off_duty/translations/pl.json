@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Nie wybrano jeszcze urządzeń na urlop. Wybierz je raz w sekcji Tryb urlopowy w panelu Off Duty."
+    },
+    "admins_only": {
+      "message": "Mogą to robić tylko administratorzy. Administrator może zezwolić na to wszystkim w panelu Off Duty."
     }
   },
   "services": {

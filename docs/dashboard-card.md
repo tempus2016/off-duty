@@ -77,7 +77,7 @@ So on a shared dashboard, everybody who sees the card can:
 - **wake a device**, which sets its integration up again,
 - **start and end holiday mode**, for the devices that were last chosen for a holiday in the panel.
 
-Nobody can change a rule from the card, choose other devices for a holiday, or switch anything off. If that is still too much for a dashboard, set `show_wake: false` and `show_holiday: false` on its card.
+Nobody can change a rule from the card, choose other devices for a holiday, or switch anything off. If that is still too much for a dashboard, set `show_wake: false` and `show_holiday: false` on its card. That only hides them there. To leave the holiday switch and the other controls to administrators everywhere, use [Who may control it](the-panel.md#who-may-control-it): the card then shows the switch to other users, but they cannot press it.
 
 Home Assistant's own rules apply too: a user who may not control an entity cannot press its button from the card, and an entity you hide or disable is left out. Hide a device's Wake button under **Settings → Devices & services → Entities** and its row has no button, for every card.
 

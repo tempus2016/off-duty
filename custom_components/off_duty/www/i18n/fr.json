@@ -1368,5 +1368,9 @@
   "Offline whenever {device} is off duty": "Hors ligne chaque fois que {device} est au repos",
   "Kept loaded because a rule reads it: marked only": "Reste chargé car une règle le lit : marqué seulement",
   "would end its trial: today it unloads nothing": "mettrait fin à son essai : aujourd’hui, rien n’est déchargé",
-  "Devices behind the same plug are counted once in the total.": "Les appareils derrière la même prise comptent une seule fois dans le total."
+  "Devices behind the same plug are counted once in the total.": "Les appareils derrière la même prise comptent une seule fois dans le total.",
+  "Who may control it": "Qui peut contrôler Off Duty",
+  "Administrators only": "Administrateurs seulement",
+  "Actions and switches": "Actions et interrupteurs",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "La pause, le mode vacances, le travail sur un appareil et la mise au repos d’un appareil, avec les actions et les interrupteurs d’Off Duty. Tout le monde peut réveiller un appareil, et les automatisations continuent de fonctionner."
 }

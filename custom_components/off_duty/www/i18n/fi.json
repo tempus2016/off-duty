@@ -1368,5 +1368,9 @@
   "Offline whenever {device} is off duty": "Offline aina, kun {device} on levossa",
   "Kept loaded because a rule reads it: marked only": "Pidetään ladattuna, koska sääntö lukee sitä: vain merkitty",
   "would end its trial: today it unloads nothing": "päättäisi sen kokeilun: nyt mitään ei pureta",
-  "Devices behind the same plug are counted once in the total.": "Saman pistorasian takana olevat laitteet lasketaan summaan kerran."
+  "Devices behind the same plug are counted once in the total.": "Saman pistorasian takana olevat laitteet lasketaan summaan kerran.",
+  "Who may control it": "Kuka saa ohjata Off Dutya",
+  "Administrators only": "Vain järjestelmänvalvojat",
+  "Actions and switches": "Toiminnot ja kytkimet",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Tauko, lomatila, laitteen työstäminen ja laitteen asettaminen lepoon Off Dutyn toiminnoilla ja kytkimillä. Kaikki voivat herättää laitteen, ja automaatiot toimivat edelleen."
 }

@@ -1278,5 +1278,9 @@
   "Kept loaded because a rule reads it: marked only": "因有规则读取它而保持加载：仅标记",
   "would end its trial: today it unloads nothing": "会结束其试用：目前不会卸载任何内容",
   "Devices behind the same plug are counted once in the total.": "同一插座上的设备在总计中只计算一次。",
-  "Once a day, look through the history for devices that seem to need a rule.": "每天一次，在历史中查找似乎需要规则的设备。"
+  "Once a day, look through the history for devices that seem to need a rule.": "每天一次，在历史中查找似乎需要规则的设备。",
+  "Who may control it": "谁可以控制 Off Duty",
+  "Administrators only": "仅限管理员",
+  "Actions and switches": "动作和开关",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "使用 Off Duty 的动作和开关进行暂停、度假模式、设备检修以及将设备设为休息。所有人都可以唤醒设备，自动化照常运行。"
 }

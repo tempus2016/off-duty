@@ -1314,5 +1314,9 @@
   "Kept loaded because a rule reads it: marked only": "Bir kural onu okuduğu için yüklü kalıyor: yalnızca işaretlendi",
   "would end its trial: today it unloads nothing": "denemesini bitirir: bugün hiçbir şeyi kaldırmıyor",
   "Devices behind the same plug are counted once in the total.": "Aynı prizdeki cihazlar toplamda bir kez sayılır.",
-  "Once a day, look through the history for devices that seem to need a rule.": "Günde bir kez, geçmişte bir kurala ihtiyacı var gibi görünen cihazları arar."
+  "Once a day, look through the history for devices that seem to need a rule.": "Günde bir kez, geçmişte bir kurala ihtiyacı var gibi görünen cihazları arar.",
+  "Who may control it": "Off Duty’yi kim denetleyebilir",
+  "Administrators only": "Yalnızca yöneticiler",
+  "Actions and switches": "Eylemler ve anahtarlar",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Off Duty’nin eylemleri ve anahtarlarıyla duraklatma, tatil modu, cihaz üzerinde çalışma ve bir cihazı dinlenmeye alma. Herkes bir cihazı uyandırabilir ve otomasyonlar çalışmaya devam eder."
 }

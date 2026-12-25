@@ -737,6 +737,7 @@ ONLY_FOR_ADMINS = {
         "summary_next",
         "never_unload",
         "readers",
+        "admins_control",
     },  # fmt: skip
     "holiday_auto": {"away", "hours", "persons", "word", "end_home"},
 }

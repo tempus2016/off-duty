@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import slugify
 
 from . import OffDutyConfigEntry
+from .access import admins_control, async_check_control
 from .const import CONF_RULE, DOMAIN, RULE_SWITCH
 from .entity import OffDutyEntity
 from .manager import DeviceState, OffDutyManager
@@ -62,9 +63,11 @@ class PausedSwitch(OffDutyEntity, SwitchEntity):
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         await self.manager.async_pause()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         await self.manager.async_resume()
 
 
@@ -103,9 +106,12 @@ class HolidaySwitch(OffDutyEntity, SwitchEntity):
             "by": self.manager.holiday.by if on_holiday else None,
             # How many devices turning this on would put off duty: the last choice. 0 before the first one.
             "chosen": len(self.manager.holiday_choice),
+            # Whether only administrators may turn it on or off: the dashboard card shows that.
+            "admins_only": admins_control(self.hass),
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         # One that runs stays as it is, with its devices and its end.
         if self.manager.on_holiday:
             return
@@ -114,6 +120,7 @@ class HolidaySwitch(OffDutyEntity, SwitchEntity):
         await self.manager.async_start_holiday(devices, None)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         if self.manager.on_holiday:
             await self.manager.async_end_holiday()
 
@@ -135,9 +142,11 @@ class OffDutySwitch(OffDutyEntity, SwitchEntity):
         return self._state.switch_on
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         await self.manager.async_set_switch(self._state.device_id, True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         await self.manager.async_set_switch(self._state.device_id, False)
 
 
@@ -181,11 +190,13 @@ class ByHandSwitch(OffDutyEntity, SwitchEntity):
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         # Already set by hand, maybe with an end from the panel or an action: that stays as it is.
         if self._override is None:
             await self.manager.async_set([self._state.device_id], None, False)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
         # A holiday is not ended from here: it has its own switch in the panel and its own action.
         if self._override is not None:
             await self.manager.async_clear([self._state.device_id])

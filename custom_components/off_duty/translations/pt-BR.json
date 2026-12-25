@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Ainda não há dispositivos escolhidos para as férias. Escolha-os uma vez em Modo férias, no painel do Off Duty."
+    },
+    "admins_only": {
+      "message": "Somente administradores podem fazer isso. Um administrador pode permitir a todos no painel do Off Duty."
     }
   },
   "services": {

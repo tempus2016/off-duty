@@ -1368,5 +1368,9 @@
   "Offline whenever {device} is off duty": "Mindig offline, amikor {device} pihenőben van",
   "Kept loaded because a rule reads it: marked only": "Betöltve marad, mert egy szabály olvassa: csak megjelölve",
   "would end its trial: today it unloads nothing": "véget vetne a próbájának: ma semmit sem állít le",
-  "Devices behind the same plug are counted once in the total.": "Az ugyanazon konnektor mögötti eszközök egyszer számítanak az összegben."
+  "Devices behind the same plug are counted once in the total.": "Az ugyanazon konnektor mögötti eszközök egyszer számítanak az összegben.",
+  "Who may control it": "Ki vezérelheti az Off Dutyt",
+  "Administrators only": "Csak adminisztrátorok",
+  "Actions and switches": "Műveletek és kapcsolók",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Szünet, nyaralás mód, munka egy eszközön és eszköz pihenőbe küldése az Off Duty műveleteivel és kapcsolóival. Eszközt bárki felébreszthet, és az automatizmusok tovább működnek."
 }

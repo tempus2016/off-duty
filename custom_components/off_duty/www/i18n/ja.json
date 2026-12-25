@@ -1278,5 +1278,9 @@
   "Kept loaded because a rule reads it: marked only": "ルールが読み取るためロードしたまま: マークのみ",
   "would end its trial: today it unloads nothing": "試用を終了します: 現在は何もアンロードしません",
   "Devices behind the same plug are counted once in the total.": "同じプラグにつながるデバイスは、合計では一度だけ数えます。",
-  "Once a day, look through the history for devices that seem to need a rule.": "1 日 1 回、履歴からルールが必要そうなデバイスを探します。"
+  "Once a day, look through the history for devices that seem to need a rule.": "1 日 1 回、履歴からルールが必要そうなデバイスを探します。",
+  "Who may control it": "Off Duty を操作できる人",
+  "Administrators only": "管理者のみ",
+  "Actions and switches": "アクションとスイッチ",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Off Duty のアクションとスイッチによる一時停止、休暇モード、デバイスの作業、デバイスの休止。デバイスを起こすことは誰でもでき、オートメーションはそのまま動きます。"
 }

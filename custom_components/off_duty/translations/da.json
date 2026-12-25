@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Der er endnu ikke valgt enheder til en ferie. Vælg dem en gang under Ferietilstand i Off Duty-panelet."
+    },
+    "admins_only": {
+      "message": "Det må kun administratorer. En administrator kan tillade det for alle i Off Duty-panelet."
     }
   },
   "services": {

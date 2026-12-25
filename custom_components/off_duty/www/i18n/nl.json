@@ -1368,5 +1368,9 @@
   "Kept loaded because a rule reads it: marked only": "Blijft geladen omdat een regel het uitleest: alleen gemarkeerd",
   "would end its trial: today it unloads nothing": "zou de proef beëindigen: nu wordt er niets ontladen",
   "Devices behind the same plug are counted once in the total.": "Apparaten achter dezelfde stekker tellen één keer mee in het totaal.",
-  "Once a day, look through the history for devices that seem to need a rule.": "Eén keer per dag in de geschiedenis zoeken naar apparaten die een regel nodig lijken te hebben."
+  "Once a day, look through the history for devices that seem to need a rule.": "Eén keer per dag in de geschiedenis zoeken naar apparaten die een regel nodig lijken te hebben.",
+  "Who may control it": "Wie Off Duty mag bedienen",
+  "Administrators only": "Alleen beheerders",
+  "Actions and switches": "Acties en schakelaars",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pauzeren, vakantiemodus, werken aan een apparaat en een apparaat in rust zetten, met de acties en schakelaars van Off Duty. Iedereen kan een apparaat wekken, en automatiseringen blijven werken."
 }

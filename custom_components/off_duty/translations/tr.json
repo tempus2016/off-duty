@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Tatil için henüz cihaz seçilmedi. Off Duty panelinde Tatil modu altında bir kez seçin."
+    },
+    "admins_only": {
+      "message": "Bunu yalnızca yöneticiler yapabilir. Bir yönetici, Off Duty panelinde buna herkes için izin verebilir."
     }
   },
   "services": {
