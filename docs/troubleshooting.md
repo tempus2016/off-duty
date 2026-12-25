@@ -97,7 +97,11 @@ Use **Send a test** in the settings. The log has a line *Alert not sent* with th
 
 ## Off Duty is not in the sidebar
 
-Only administrators see it. If you are one, check that the integration is loaded in **Settings → Devices & services**, and reload the page.
+Only administrators see it, unless an administrator lets other users look ([Who sees the panel](the-panel.md#who-sees-the-panel)). If you are an administrator, check that the integration is loaded in **Settings → Devices & services**, and reload the page.
+
+## Off Duty says I have no access
+
+You are no administrator, and no administrator chose you under **Settings → Who sees the panel**. The entry is in your sidebar because somebody else was chosen: Home Assistant cannot show a sidebar entry to some users only. [Who sees the panel](the-panel.md#who-sees-the-panel).
 
 ## Off Duty does not start after I went back to an older version
 

@@ -40,4 +40,4 @@ Yes. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the he
 
 ## Can other users see the panel?
 
-Only administrators. Everybody can use the [entities](entities.md) on a dashboard.
+Only administrators, until one of them chooses users who may look: **Settings → Who sees the panel**. Those users see the overview, the timeline and the log, and can change nothing. [Who sees the panel](the-panel.md#who-sees-the-panel) has the details, and what it does to the sidebar. Everybody can use the [entities](entities.md) and the [dashboard card](dashboard-card.md) on a dashboard.
