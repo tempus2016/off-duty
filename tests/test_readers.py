@@ -260,8 +260,8 @@ async def test_what_a_reader_is_sent(hass: HomeAssistant, hass_ws_client: Any) -
         assert key not in seen, key
     assert seen["guide"] is False
     assert seen["suggestions"] == {"enabled": False, "at": None, "ignored": 0, "items": []}
-    assert set(seen["holiday_auto"]) == {"by", "since"}
-    text = json.dumps(seen)
+    assert seen["holiday_auto"] == {"by": None, "since": None, "calendar": "calendar.private"}
+    text = json.dumps(seen).replace("calendar.private", "")
     assert "private" not in text and reader.id not in text
     # The device is there as the overview shows it, with its rule but for the text of the templates.
     (device,) = seen["devices"]

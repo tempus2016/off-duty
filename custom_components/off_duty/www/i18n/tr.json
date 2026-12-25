@@ -1268,5 +1268,20 @@
   "Wake button": "Uyandırma düğmesi",
   "Holiday switch": "Tatil anahtarı",
   "Text when nothing is off duty": "Dinlenmede olan yokken gösterilecek metin",
-  "Hide the card when it has nothing to show": "Gösterecek bir şey yokken kartı gizle"
+  "Hide the card when it has nothing to show": "Gösterecek bir şey yokken kartı gizle",
+  "Administrator": "Yönetici",
+  "User": "Kullanıcı",
+  "Everything": "Her şey",
+  "Can look": "Bakabilir",
+  "Not shown": "Gösterilmez",
+  "Read only": "Salt okunur",
+  "No name": "Adsız",
+  "Who sees the panel": "Paneli kim görür",
+  "What {name} sees": "{name} ne görür",
+  "You have no access to Off Duty": "Off Duty'ye erişiminiz yok",
+  "An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.": "Bir yönetici bakmanıza izin verebilir: Off Duty'de, Ayarlar altında, Paneli kim görür bölümünde.",
+  "An administrator has not added a device yet.": "Bir yönetici henüz cihaz eklemedi.",
+  "Somebody who can look sees the overview, the timeline and the log, and can change nothing.": "Bakabilen kişi genel bakışı, zaman çizelgesini ve günlüğü görür, hiçbir şeyi değiştiremez.",
+  "There is nobody else. Add a user in Home Assistant's settings, under People.": "Başka kimse yok. Home Assistant ayarlarında, Kişiler altında bir kullanıcı ekleyin.",
+  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Herhangi biri bakabildiği sürece Off Duty her kullanıcının kenar çubuğunda yer alır. İçindekileri yalnızca burada seçilenler görür: diğer herkes erişimi olmadığını okur."
 }

@@ -98,7 +98,7 @@ def for_reader(snapshot: dict[str, Any]) -> dict[str, Any]:
     """What the panel shows, for somebody who may only look.
 
     Without the settings, where alerts go, who else may look, the suggestions (those are things to decide)
-    and the first time guide. Of holiday mode by itself only what started the holiday that runs.
+    and the first time guide. Of holiday mode by itself only what started the holiday that runs, and its calendar.
     """
     out = {key: snapshot[key] for key in _FOR_READERS if key in snapshot}
     # A longer boot delay and a rule nobody needs are suggestions too.
@@ -108,7 +108,8 @@ def for_reader(snapshot: dict[str, Any]) -> dict[str, Any]:
     ]
     out["groups"] = [{**group, "rule": _without_templates(group["rule"])} for group in out["groups"]]
     auto = snapshot["holiday_auto"]
-    out["holiday_auto"] = {"by": auto["by"], "since": auto["since"]}
+    # The calendar is named in the line about a holiday that an event started. The word it looks for is not.
+    out["holiday_auto"] = {key: auto.get(key) for key in ("by", "since", "calendar")}
     out["suggestions"] = {"enabled": False, "at": None, "ignored": 0, "items": []}
     out["guide"] = False
     out["role"] = READER

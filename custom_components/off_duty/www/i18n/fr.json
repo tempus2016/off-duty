@@ -1322,5 +1322,20 @@
   "Wake button": "Bouton de réveil",
   "Holiday switch": "Interrupteur des vacances",
   "Text when nothing is off duty": "Texte quand rien n'est au repos",
-  "Hide the card when it has nothing to show": "Masquer la carte quand elle n'a rien à afficher"
+  "Hide the card when it has nothing to show": "Masquer la carte quand elle n'a rien à afficher",
+  "Administrator": "Administrateur",
+  "User": "Utilisateur",
+  "Everything": "Tout",
+  "Can look": "Peut regarder",
+  "Not shown": "Non affiché",
+  "Read only": "Lecture seule",
+  "No name": "Sans nom",
+  "Who sees the panel": "Qui voit le panneau",
+  "What {name} sees": "Ce que voit {name}",
+  "You have no access to Off Duty": "Vous n'avez pas accès à Off Duty",
+  "An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.": "Un administrateur peut vous laisser regarder : dans Off Duty, sous Paramètres, à Qui voit le panneau.",
+  "An administrator has not added a device yet.": "Aucun administrateur n'a encore ajouté d'appareil.",
+  "Somebody who can look sees the overview, the timeline and the log, and can change nothing.": "Une personne qui peut regarder voit l'aperçu, la chronologie et le journal, et ne peut rien modifier.",
+  "There is nobody else. Add a user in Home Assistant's settings, under People.": "Il n'y a personne d'autre. Ajoutez un utilisateur dans les paramètres de Home Assistant, sous Personnes.",
+  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Tant que quelqu'un peut regarder, Off Duty est dans la barre latérale de chaque utilisateur. Seules les personnes choisies ici voient ce qu'il contient : les autres lisent qu'elles n'ont pas accès."
 }
