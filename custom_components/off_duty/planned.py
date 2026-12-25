@@ -26,7 +26,6 @@ from .const import (
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_FOLLOWED,
-    CONF_HOST,
     CONF_MINUTES,
     CONF_ON_DUTY,
     CONF_PERSON,
@@ -140,7 +139,8 @@ def _words(condition: dict, names: dict[str, str]) -> str:
         who = condition.get(CONF_PERSON)
         return f"{(names.get(who) or who) + ' is away' if who else 'nobody is home'} for {minutes:g} min"
     if kind == RULE_NO_ANSWER:
-        return f"{condition.get(CONF_HOST)} does not answer"
+        # Never its address: every user can read this calendar.
+        return "its address does not answer"
     if kind == RULE_TEMPLATE:
         return "its template is true"
     return "its rule says so"

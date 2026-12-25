@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from typing import Any
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -365,7 +366,9 @@ async def test_the_panel_gets_the_month_from_the_plug_and_the_hours_off_duty(
     shown = energy.snapshot()
     assert (shown["month"], shown["price"], shown["currency"]) == ("2026-12", 0.25, hass.config.currency)
     # 11.5 W less for 30 hours.
-    assert shown["devices"] == [{"id": tv, "kwh": 0.345, "hours": 30.0, "watts": 11.5, "low": 12.0, "off": 0.5}]
+    assert shown["devices"] == [
+        {"id": tv, "kwh": 0.345, "hours": 30.0, "watts": 11.5, "low": 12.0, "off": 0.5, "counted": True}
+    ]
     assert (shown["kwh"], shown["none"]) == (0.345, [])
     # Off Duty's sensor is there since the 4th: before that day nothing was counted, and the panel says so.
     assert shown["since"] == energy.began == "2026-12-04"
@@ -389,7 +392,7 @@ async def test_the_panel_gets_the_month_from_the_plug_and_the_hours_off_duty(
     assert (again.reads, again.snapshot()["devices"]) == (0, shown["devices"])
     # Diagnostics: the figures, no names.
     told = (await async_get_config_entry_diagnostics(hass, od))["energy"]
-    assert told["devices"] == [{"kwh": 0.345, "hours": 30.0, "watts": 11.5, "low": 12.0, "off": 0.5}]
+    assert told["devices"] == [{"kwh": 0.345, "hours": 30.0, "watts": 11.5, "low": 12.0, "off": 0.5, "counted": True}]
     assert (told["kwh"], told["none"], told["kept_days"], told["price"], told["began"]) == (
         0.345,
         {},
@@ -614,3 +617,26 @@ def test_the_panel_has_words_for_every_reason_to_have_no_figure() -> None:
         assert f'{why}: N("' in panel, why
     # It never says that Off Duty saved the energy.
     assert "Off Duty saved" not in panel
+
+
+async def test_two_devices_behind_one_plug_are_counted_once(
+    recorder: Recorder, hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    od, tv, _ = await _house(hass, freezer, energy_price=0.25)
+    energy = od.runtime_data.energy
+    month = dt_util.now().strftime("%Y-%m")
+    days = {"tv": 138.0, "amp": 207.0, "printer": 50.0}
+    energy.records = {name: {"low": 12.0, "off": 0.5, "days": {f"{month}-05": [DAY, wh]}} for name, wh in days.items()}
+    metered = [
+        {"id": "tv", "meter": "sensor.plug"},
+        {"id": "amp", "meter": "sensor.plug"},
+        {"id": "printer", "meter": "sensor.other"},
+    ]
+    with patch.object(energy, "_devices", return_value=(metered, {})):
+        shown = energy.snapshot()
+    assert {device["id"]: device["counted"] for device in shown["devices"]} == {
+        "tv": False,
+        "amp": True,
+        "printer": True,
+    }
+    assert shown["kwh"] == 0.257

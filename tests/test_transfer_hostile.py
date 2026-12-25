@@ -10,12 +10,14 @@ import asyncio
 import json
 import logging
 import time
+from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.off_duty import transfer
@@ -148,7 +150,7 @@ def test_what_a_rule_may_have_is_counted_before_a_schema_sees_it() -> None:
     deep: Any = {}
     for _ in range(50_000):
         deep = {"second": deep}
-    assert transfer._too_long(deep) is None
+    assert "conditions" in transfer._too_long(deep)
 
 
 @pytest.mark.parametrize(
@@ -385,10 +387,27 @@ async def test_a_rule_of_its_own_in_the_place_of_the_one_of_a_label_that_only_ma
     assert looked["result"]["items"][0]["acts"] == [{"what": "unloads"}]
 
 
+@pytest.mark.parametrize("group", [False, True])
+async def test_a_rule_that_ends_a_trial_is_not_ticked(
+    hass: HomeAssistant, hass_ws_client: Any, home: dict[str, str], group: bool
+) -> None:
+    """On trial it unloads nothing. The same rule from a file is real."""
+    tried = {**TIMES, "trial_until": (dt_util.utcnow() + timedelta(days=3)).isoformat()}
+    if group:
+        await add_off_duty(hass, {}, groups=[{"label": home["label"], **tried}])
+        file = _file(groups=[{"label": {"name": "Seasonal"}, "rule": TIMES}])
+    else:
+        await add_off_duty(hass, {home["lounge_tv"]: tried})
+        file = _file([(_named("Lounge Tv"), TIMES)])
+    looked = await _check(await hass_ws_client(hass), file)
+    assert _statuses(looked) == ["replace"]
+    assert looked["result"]["items"][0]["acts"] == [{"what": "trial"}]
+
+
 def test_the_panel_ticks_nothing_that_switches_something() -> None:
     from .test_transfer import PANEL
 
-    for what in ("turn_on", "automations", "whole_integration", "unloads", "stay_on"):
+    for what in ("turn_on", "automations", "whole_integration", "unloads", "trial", "stay_on"):
         assert f'"{what}"' in PANEL or f"{what}:" in PANEL, what
     assert 'row("acts", false' in PANEL
     assert f'N("{FILE_REFUSED[TOO_MANY]}")' in PANEL

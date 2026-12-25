@@ -160,7 +160,7 @@
   "Send a test": "Send en test",
   "h": "t",
   "Suggest devices": "Foreslå enheder",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Se én gang om dagen historikken igennem efter enheder, der ser ud til at mangle en regel. Intet forlader Home Assistant.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Se én gang om dagen historikken igennem efter enheder, der ser ud til at mangle en regel.",
   "Never unloaded": "Afindlæses aldrig",
   "Looking…": "Søger…",
   "Last looked {when}: {n} suggestions": {
@@ -1365,5 +1365,8 @@
   "Usually offline while the sun is down": "Normalt offline, mens solen er nede",
   "{matched} of {total} nights": "{matched} af {total} nætter",
   "Offline whenever {entity} is {state}": "Offline, når {entity} er {state}",
-  "Offline whenever {device} is off duty": "Offline, når {device} er i hvile"
+  "Offline whenever {device} is off duty": "Offline, når {device} er i hvile",
+  "Kept loaded because a rule reads it: marked only": "Holdes indlæst, fordi en regel læser den: kun markeret",
+  "would end its trial: today it unloads nothing": "ville afslutte dens prøve: i dag afindlæser den intet",
+  "Devices behind the same plug are counted once in the total.": "Enheder bag samme stik tælles én gang i summen."
 }

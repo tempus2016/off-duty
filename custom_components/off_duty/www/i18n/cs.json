@@ -172,7 +172,7 @@
   "Send a test": "Odeslat test",
   "h": "h",
   "Suggest devices": "Navrhovat zařízení",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Jednou denně projít historii a hledat zařízení, která zřejmě potřebují pravidlo. Nic neopouští Home Assistant.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Jednou denně projít historii a hledat zařízení, která zřejmě potřebují pravidlo.",
   "Never unloaded": "Nikdy se neuvolňuje",
   "Looking…": "Hledání…",
   "Last looked {when}: {n} suggestions": {
@@ -1548,5 +1548,8 @@
   "Usually offline while the sun is down": "Obvykle offline, když je slunce pod obzorem",
   "{matched} of {total} nights": "{matched} z {total} nocí",
   "Offline whenever {entity} is {state}": "Offline vždy, když {entity} má stav {state}",
-  "Offline whenever {device} is off duty": "Offline, kdykoli je {device} v klidu"
+  "Offline whenever {device} is off duty": "Offline, kdykoli je {device} v klidu",
+  "Kept loaded because a rule reads it: marked only": "Zůstává načtené, protože z něj čte pravidlo: pouze označeno",
+  "would end its trial: today it unloads nothing": "ukončilo by jeho zkoušku: dnes nic neuvolňuje",
+  "Devices behind the same plug are counted once in the total.": "Zařízení za stejnou zásuvkou se v součtu počítají jednou."
 }

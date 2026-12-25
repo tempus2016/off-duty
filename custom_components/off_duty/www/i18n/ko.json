@@ -154,7 +154,6 @@
   "Send a test": "테스트 보내기",
   "h": "시간",
   "Suggest devices": "기기 제안",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "하루에 한 번 기록에서 규칙이 필요해 보이는 기기를 찾습니다. 어떤 것도 Home Assistant 밖으로 나가지 않습니다.",
   "Never unloaded": "언로드하지 않음",
   "Looking…": "찾는 중…",
   "Last looked {when}: {n} suggestions": {
@@ -1275,5 +1274,9 @@
   "Usually offline while the sun is down": "보통 해가 져 있는 동안 오프라인",
   "{matched} of {total} nights": "{total}밤 중 {matched}밤",
   "Offline whenever {entity} is {state}": "{entity}이(가) {state}일 때마다 오프라인",
-  "Offline whenever {device} is off duty": "{device}이(가) 휴식 중일 때마다 오프라인"
+  "Offline whenever {device} is off duty": "{device}이(가) 휴식 중일 때마다 오프라인",
+  "Kept loaded because a rule reads it: marked only": "규칙이 읽고 있어 로드 유지: 표시만 함",
+  "would end its trial: today it unloads nothing": "시험을 끝냅니다: 지금은 아무것도 언로드하지 않습니다",
+  "Devices behind the same plug are counted once in the total.": "같은 플러그에 연결된 기기는 합계에 한 번만 계산됩니다.",
+  "Once a day, look through the history for devices that seem to need a rule.": "하루에 한 번 기록에서 규칙이 필요해 보이는 기기를 찾습니다."
 }

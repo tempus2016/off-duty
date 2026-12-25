@@ -172,7 +172,6 @@
   "Send a test": "Wyślij test",
   "h": "h",
   "Suggest devices": "Sugeruj urządzenia",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Raz dziennie szukaj w historii urządzeń, które chyba potrzebują reguły. Nic nie opuszcza Home Assistant.",
   "Never unloaded": "Nigdy niewyładowywane",
   "Looking…": "Szukanie…",
   "Last looked {when}: {n} suggestions": {
@@ -1551,5 +1550,9 @@
   "Usually offline while the sun is down": "Zwykle offline, gdy słońce jest za horyzontem",
   "{matched} of {total} nights": "{matched} z {total} nocy",
   "Offline whenever {entity} is {state}": "Offline zawsze, gdy {entity} ma stan {state}",
-  "Offline whenever {device} is off duty": "Offline zawsze, gdy {device} jest w spoczynku"
+  "Offline whenever {device} is off duty": "Offline zawsze, gdy {device} jest w spoczynku",
+  "Kept loaded because a rule reads it: marked only": "Pozostaje wczytane, bo odczytuje je reguła: tylko oznaczone",
+  "would end its trial: today it unloads nothing": "zakończyłaby jego próbę: dziś niczego nie wyładowuje",
+  "Devices behind the same plug are counted once in the total.": "Urządzenia za tym samym gniazdkiem liczą się w sumie raz.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Raz dziennie szukaj w historii urządzeń, które chyba potrzebują reguły."
 }

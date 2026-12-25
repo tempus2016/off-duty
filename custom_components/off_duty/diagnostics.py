@@ -449,7 +449,8 @@ def _energy(manager: OffDutyManager) -> dict[str, Any]:
         "month": _plain(shown["month"]),
         "kwh": shown["kwh"],
         "devices": [
-            {key: device[key] for key in ("kwh", "hours", "watts", "low", "off")} for device in shown["devices"][:200]
+            {key: device[key] for key in ("kwh", "hours", "watts", "low", "off", "counted")}
+            for device in shown["devices"][:200]
         ],
         "none": _by(shown["none"], lambda item: item["why"]),
         "kept_days": sum(len(record.get("days", {})) for record in energy.records.values()),

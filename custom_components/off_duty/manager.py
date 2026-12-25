@@ -148,6 +148,7 @@ from .devices import (
     telling_entities,
 )
 from .energy import Energy
+from .entries import async_in_time, busy_entries
 from .failing import FailingEntries
 from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
@@ -176,6 +177,7 @@ from .rules import (
     combine,
     conditions,
     follow_order,
+    followed,
     holding,
     parts,
     rule_says_off,
@@ -609,6 +611,8 @@ class OffDutyManager:
         self.paused_since: datetime | None = None
         self._store = OffDutyStore(hass)
         self._lock = asyncio.Lock()
+        # Off Duty is being reloaded, turned off or deleted: this manager does nothing any more.
+        self._closed = False
         self._unsubs: list[Any] = []
         self._started = False
         # After a start of Home Assistant: until when what is received says nothing about a quiet device.
@@ -826,20 +830,8 @@ class OffDutyManager:
 
     async def async_stop(self, restore: bool) -> None:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
-        for unsub in self._unsubs:
-            unsub()
-        self._unsubs.clear()
-        for timers in (
-            self._wait_timers,
-            self._wake_timers,
-            self._try_timers,
-            self._pause_timers,
-            self._maintenance_timers,
-        ):
-            for _, cancel in timers.values():
-                cancel()
-            timers.clear()
-        self._debouncer.async_cancel()
+        self._closed = True
+        self._cancel_timers()
         self.scanner.async_stop()
         self.failing.async_stop()
         self.summary.async_stop()
@@ -847,6 +839,8 @@ class OffDutyManager:
         self.pings.stop()
         self.templates.stop()
         async with self._lock:
+            # A pass that was still going on may have planned another one.
+            self._cancel_timers()
             if restore:
                 for entry_id in list(unloaded_entries(self.hass)):
                     await self._setup(entry_id, "Off Duty was turned off", None)
@@ -863,6 +857,23 @@ class OffDutyManager:
                 self.alerts.rule_issues({})
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
+
+    @callback
+    def _cancel_timers(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        for timers in (
+            self._wait_timers,
+            self._wake_timers,
+            self._try_timers,
+            self._pause_timers,
+            self._maintenance_timers,
+        ):
+            for _, cancel in timers.values():
+                cancel()
+            timers.clear()
+        self._debouncer.async_cancel()
 
     async def async_restore_names(self) -> None:
         """Undo what an earlier manager did to the names, before Off Duty is gone."""
@@ -1068,6 +1079,9 @@ class OffDutyManager:
 
     async def async_evaluate(self) -> None:
         async with self._lock:
+            if self._closed:
+                # It waited for the pass in which Off Duty was stopped. The next manager looks, if there is one.
+                return
             now = dt_util.utcnow()
             local = dt_util.as_local(now)
             changed = False
@@ -1261,11 +1275,15 @@ class OffDutyManager:
 
     def _read_entities(self) -> set[str]:
         """Every entity a rule reads: by its id, or in a template."""
-        found = {entity for rule in self._rules.values() for _, entity in inputs(rule)}
-        for device_id, rule in self._rules.items():
-            for index, condition in enumerate(conditions(rule)):
-                if condition.get(CONF_RULE) == RULE_TEMPLATE and (said := self.templates.answer(device_id, index)):
-                    found |= said.listens.entities
+        return {entity for device_id in self._rules for entity in self._read_by(device_id)}
+
+    def _read_by(self, device_id: str) -> set[str]:
+        """The entities the rule of this device reads."""
+        rule = self._rules[device_id]
+        found = {entity for _, entity in inputs(rule)}
+        for index, condition in enumerate(conditions(rule)):
+            if condition.get(CONF_RULE) == RULE_TEMPLATE and (said := self.templates.answer(device_id, index)):
+                found |= said.listens.entities
         return found
 
     def _switch_health(self, state: DeviceState, now: datetime) -> list[Problem]:
@@ -1583,6 +1601,10 @@ class OffDutyManager:
         return None
 
     def _evaluate_missing(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        if not self._started and not state.missing and all_unavailable(entity_states):
+            # Its integration may still have to start: the time counts from when Home Assistant has.
+            state.unavailable_since = now
+            return False
         if not all_unavailable(entity_states):
             state.unavailable_since = None
             if state.missing:
@@ -2147,13 +2169,18 @@ class OffDutyManager:
                 for d in devices_of_entry
             )
             mark_only = any(self._mark_only(s) for s in states)
-            want_unloaded = all_off and not mark_only
+            # Unloaded, it could never be set up again.
+            needed = all_off and not mark_only and self._needs_itself(entry_id, states)
+            want_unloaded = all_off and not mark_only and not needed
 
             if len(devices_of_entry) > 1 and not all_off:
                 for s in states:
                     # On duty, a rule that includes the others says nothing yet about unloading.
                     if s.off_duty or not s.rule.get(CONF_WHOLE):
                         s.note = "Shares its integration with other devices: marked only"
+            elif needed:
+                for s in states:
+                    s.note = "Kept loaded because a rule reads it: marked only"
             elif all_off and mark_only:
                 seen = any(self._until_seen(s) for s in states)
                 for s in states:
@@ -2165,6 +2192,9 @@ class OffDutyManager:
                 if s.off_duty and s.mark_only:
                     s.note = "Marked only, integration stays loaded"
 
+            if entry_id in busy_entries(self.hass):
+                # It is still starting or stopping: what has to happen to it is decided when that is over.
+                continue
             if want_unloaded:
                 # Off duty again: nothing has to start any more.
                 changed |= self._end_tries(states)
@@ -2179,8 +2209,14 @@ class OffDutyManager:
                 if self.paused and (pending is None or pending > now):
                     # Somebody is fault finding and wants it loaded now, not after the boot delay.
                     pending = unloaded[entry_id]["setup_at"] = now
+                delay = max(self._delay(s) for s in states)
+                if pending and pending - now > timedelta(seconds=delay):
+                    # The clock was set back, or the boot delay is shorter now: count again.
+                    pending = None
                 if pending is None:
-                    delay = max(self._delay(s) for s in states)
+                    if any(s.woken for s in states):
+                        # Woken while it was being unloaded: a wake skips the boot delay.
+                        delay = 0
                     unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
@@ -2227,6 +2263,33 @@ class OffDutyManager:
                 else:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
+
+    def _needs_itself(self, entry_id: str, states: list[DeviceState]) -> bool:
+        """True when what would bring this entry back can only be seen while it is loaded.
+
+        A PC that is off duty while its plug draws little, and that plug follows the PC: with the plug's
+        integration unloaded nobody sees the power come back, so both would stay unloaded for good. Found by
+        going from the devices of this entry to what their rules read, on to the devices those rules follow, and
+        to the devices of any other integration Off Duty may unload that is read on the way.
+        """
+        ent_reg = er.async_get(self.hass)
+        todo, seen = [s.device_id for s in states], set()
+        while todo:
+            device_id = todo.pop()
+            if device_id in seen or device_id not in self.devices:
+                continue
+            seen.add(device_id)
+            todo.extend(followed(self._rules[device_id]))
+            for entity_id in self._read_by(device_id):
+                entity = ent_reg.async_get(entity_id)
+                if entity is None or entity.config_entry_id is None:
+                    continue
+                if entity.config_entry_id == entry_id:
+                    return True
+                others = [s for s in self.devices.values() if s.entry_id == entity.config_entry_id]
+                if not any(s.must_stay_on or s.mark_only for s in others):
+                    todo.extend(s.device_id for s in others)
+        return False
 
     def _time_start(self, state: DeviceState) -> bool:
         """Note how long the device took to answer after its rule ended. True when a start was noted.
@@ -2363,7 +2426,8 @@ class OffDutyManager:
         entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
         if entry is None or entry.disabled_by is not None:
             return False
-        return entry.state is not ConfigEntryState.LOADED
+        # One that refused to unload stays as it is until Home Assistant restarts: nothing to wait for.
+        return entry.state not in (ConfigEntryState.LOADED, ConfigEntryState.FAILED_UNLOAD)
 
     @callback
     def _setup_due(self, _now: datetime) -> None:
@@ -2413,12 +2477,26 @@ class OffDutyManager:
 
     async def _unload(self, entry: ConfigEntry, states: list[DeviceState]) -> bool:
         reason = states[0].reason if len(states) == 1 else "All its devices are off duty"
+
+        @callback
+        def late() -> None:
+            """It took too long, but it is unloaded now."""
+            own = self.hass.config_entries.async_get_entry(self.entry.entry_id)
+            if own is not None and own.disabled_by is None:
+                unloaded_entries(self.hass)[entry.entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
+            elif entry.state is ConfigEntryState.NOT_LOADED and entry.disabled_by is None:
+                # Off Duty was turned off or deleted meanwhile: nobody else would set it up again.
+                self.hass.async_create_task(self.hass.config_entries.async_setup(entry.entry_id), "off_duty set up")
+
         try:
-            ok = await self.hass.config_entries.async_unload(entry.entry_id)
+            unload = self.hass.config_entries.async_unload(entry.entry_id)
+            ok = await async_in_time(self.hass, entry.entry_id, unload, late)
         except Exception as err:  # noqa: BLE001 - any failure is logged and left alone
             _LOGGER.warning("Could not unload %s (%s): %s", entry.title, entry.domain, err)
             for s in states:
                 self.log_action(s, "unload_failed", str(err))
+            return False
+        if ok is None:
             return False
         for s in states:
             self.log_action(s, "unloaded" if ok else "unload_failed", reason)
@@ -2432,7 +2510,7 @@ class OffDutyManager:
         if entry is None or entry.disabled_by is not None or entry.state is not ConfigEntryState.NOT_LOADED:
             return False
         try:
-            await self.hass.config_entries.async_setup(entry_id)
+            await async_in_time(self.hass, entry_id, self.hass.config_entries.async_setup(entry_id))
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("Could not set up %s (%s): %s", entry.title, entry.domain, err)
         return True
@@ -2503,7 +2581,7 @@ class OffDutyManager:
         if entry.state is ConfigEntryState.SETUP_ERROR:
             try:
                 # Nothing of it runs: this only makes it an entry that can be set up.
-                await self.hass.config_entries.async_unload(entry.entry_id)
+                await async_in_time(self.hass, entry.entry_id, self.hass.config_entries.async_unload(entry.entry_id))
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Could not set up %s (%s) again: %s", entry.title, entry.domain, err)
         await self._start(entry.entry_id)
@@ -2772,13 +2850,17 @@ class OffDutyManager:
             entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
             if entry is None or entry.disabled_by is not None or state.entry_id in unloaded_entries(self.hass):
                 return "cannot_start"
+            if self._closed or state.entry_id in busy_entries(self.hass):
+                return "cannot_start"
             states = [s for s in self.devices.values() if s.entry_id == entry.entry_id and not s.must_stay_on]
             if entry.state is ConfigEntryState.LOADED and not self._may_restart(entry.entry_id, states):
                 return "cannot_start"
             if entry.state is not ConfigEntryState.NOT_LOADED:
                 try:
                     # Also ends the wait for Home Assistant's own next try.
-                    await self.hass.config_entries.async_unload(entry.entry_id)
+                    await async_in_time(
+                        self.hass, entry.entry_id, self.hass.config_entries.async_unload(entry.entry_id)
+                    )
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Could not set up %s (%s) again: %s", entry.title, entry.domain, err)
             if not await self._start(entry.entry_id):
@@ -3342,6 +3424,9 @@ class OffDutyManager:
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
     def _save(self) -> None:
+        if self._closed:
+            # What it knew was written when it stopped. Written again, it would undo what came after.
+            return
         self._store.async_delay_save(self._data, 2)
 
     async def _save_now(self) -> None:

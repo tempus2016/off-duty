@@ -310,7 +310,7 @@ def test_the_words_of_every_kind_of_condition() -> None:
         ({"rule": "plug_power", "entity": "sensor.p", "watts": 3, "minutes": 2}, "its plug draws under 3 W (sensor.p)"),
         ({"rule": "entity", "entity": "input_boolean.away", "state": "on"}, "input_boolean.away is on"),
         ({"rule": "away"}, "nobody is home for 5 min"),
-        ({"rule": "no_answer", "host": "tv.local"}, "tv.local does not answer"),
+        ({"rule": "no_answer", "host": "tv.local"}, "its address does not answer"),
         ({"rule": "template", "template": "{{ secret }}"}, "its template is true"),
         ({"rule": "follows", "device": "other"}, "Printer is off duty"),
         ({"rule": "follows", "device": "gone"}, "the device it follows is off duty"),

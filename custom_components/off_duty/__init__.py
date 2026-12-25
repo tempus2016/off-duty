@@ -11,6 +11,7 @@ from homeassistant.core import Event, HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
@@ -39,6 +40,7 @@ from .const import (
     SERVICE_WAKE,
     SIGNAL_UPDATE,
 )
+from .entries import async_in_time
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_card, async_add_panel, async_remove_card, async_remove_panel, async_serve_panel
@@ -230,11 +232,14 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     for entry_id in list(unloaded_entries(hass)):
         target = hass.config_entries.async_get_entry(entry_id)
         if target is not None and target.disabled_by is None and target.state is ConfigEntryState.NOT_LOADED:
-            await hass.config_entries.async_setup(entry_id)
+            await async_in_time(hass, entry_id, hass.config_entries.async_setup(entry_id))
     unloaded_entries(hass).clear()
     # After the integrations: the automations Off Duty switched off most likely use their entities.
     await manager.async_restore_automations()
     await manager.async_remove_store()
+    issues = ir.async_get(hass).issues
+    for issue_id in [issue_id for domain, issue_id in issues if domain == DOMAIN]:
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
 
 
 def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager: OffDutyManager) -> None:

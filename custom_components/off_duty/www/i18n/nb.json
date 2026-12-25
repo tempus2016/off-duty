@@ -160,7 +160,6 @@
   "Send a test": "Send en test",
   "h": "t",
   "Suggest devices": "Foreslå enheter",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Se gjennom historikken én gang om dagen etter enheter som ser ut til å trenge en regel. Ingenting forlater Home Assistant.",
   "Never unloaded": "Lastes aldri ut",
   "Looking…": "Leter…",
   "Last looked {when}: {n} suggestions": {
@@ -1365,5 +1364,9 @@
   "Usually offline while the sun is down": "Vanligvis offline mens solen er nede",
   "{matched} of {total} nights": "{matched} av {total} netter",
   "Offline whenever {entity} is {state}": "Offline hver gang {entity} er {state}",
-  "Offline whenever {device} is off duty": "Offline når {device} er i hvile"
+  "Offline whenever {device} is off duty": "Offline når {device} er i hvile",
+  "Kept loaded because a rule reads it: marked only": "Holdes lastet fordi en regel leser den: bare markert",
+  "would end its trial: today it unloads nothing": "ville avslutte prøven: i dag laster den ikke ut noe",
+  "Devices behind the same plug are counted once in the total.": "Enheter bak samme støpsel telles én gang i summen.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Se gjennom historikken én gang om dagen etter enheter som ser ut til å trenge en regel."
 }

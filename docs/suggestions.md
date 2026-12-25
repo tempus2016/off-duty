@@ -220,7 +220,7 @@ Off Duty never removes a rule by itself. What counts and what does not:
 - Never pointed out: a device that must stay on, a rule you work by hand or with an automation ([*I decide*](rules.md#i-decide-by-hand-or-with-an-automation)), a rule [on trial](rules.md#try-a-rule-first), and a device that has its rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room).
 - A device that is off duty right now, or whose rule holds right now, is not listed.
 
-This needs no history either. Off Duty started keeping these times with the version that brought this suggestion. For rules you already had, it reads the last use from its own log where that still has it, and otherwise counts from the day of the update: nothing is pointed out before 60 days after it. Such a rule reads *Its rule has not been used in the last 74 days*.
+This needs no history either. Off Duty keeps these times since version 1.0.0. For rules you already had, it reads the last use from its own log where that still has it, and otherwise counts from the day of the update: nothing is pointed out before 60 days after it. Such a rule reads *Its rule has not been used in the last 74 days*.
 
 ## Many devices at once
 
@@ -240,4 +240,4 @@ The daily look goes back 14 days, or as far as your recorder keeps history. That
 
 An [integration that cannot connect](#an-integration-that-cannot-connect), a [longer boot delay](#a-longer-boot-delay) and a [rule that is not used](#a-rule-that-is-not-used) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first and the last 8 starts of the second.
 
-Nothing leaves Home Assistant.
+Nothing is sent to the internet. The only thing that leaves Home Assistant is a ping to a device on your own network, before the [network rule](#a-device-that-is-offline-now-and-then) is suggested for it.

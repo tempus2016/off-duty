@@ -60,7 +60,7 @@ So it is not the number of lines kept out of the log: Home Assistant writes thes
 - Only what Off Duty really unloaded counts. Not a device that is only marked, on trial, or held by a pause.
 - A reload of Off Duty and a restart of Home Assistant keep the figure. The time Home Assistant is down is not counted. After a crash, the time that was going on is lost: the figure is then too low, never too high.
 
-**The 7 days are counted.** A device that goes off duty and is unloaded counts once, and once more when it is set up again. Unloading it again after a restart of Home Assistant is no change, and does not count. These are the numbers of the [weekly summary](alerts-and-notifications.md#a-summary-once-a-week). The first line of the [Log](#log) can say more: it counts the lines of the log, which has one for every unloading. In the first week after an update to this version the figure says *unloaded since* and the day the count began.
+**The 7 days are counted.** A device that goes off duty and is unloaded counts once, and once more when it is set up again. Unloading it again after a restart of Home Assistant is no change, and does not count. These are the numbers of the [weekly summary](alerts-and-notifications.md#a-summary-once-a-week). The first line of the [Log](#log) can say more: it counts the lines of the log, which has one for every unloading. In the first week after the update to 1.0.0 the figure says *unloaded since* and the day the count began.
 
 ### Saved this month
 
@@ -94,6 +94,8 @@ Each row shows the watts and the hours the figure is made of, so you can judge i
 - there is less than 2 hours of on-duty power or less than half an hour of off-duty power in the statistics. A device that was off the whole 14 days keeps the power that was measured the last time it was on;
 - the plug measures more than 20 W while the device is off duty: that meter measures more than this device, the whole house for example;
 - the device draws as much while it is off duty as while it is on.
+
+**Devices behind the same plug** each show the figure of that plug. In the total it counts once.
 
 A device whose rule has no plug in it, such as a rule with times only, is not on the card: nothing measures it.
 
@@ -322,6 +324,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
     - *would switch off the automation … while it is off duty*: the automations are named. Ones the device's rule switches off already are not counted.
     - *would unload the whole integration with N more devices*: the rule includes the other devices of the integration.
     - *would unload its integration: today it is only marked*: the rule you have now only marks the device.
+    - *would end its trial: today it unloads nothing*: the rule you have now is only [being tried](rules.md#try-a-rule-first).
     - *changes a rule of a device that must stay on*: any change to such a rule is here, also one that looks harmless, such as a rule without the switch that turns the device on again.
     - *would let Off Duty take it off duty: today it must stay on*.
 - **Rules that read something that is not here** are not ticked: an entity of the rule is not in this Home Assistant. You can import them; Off Duty then [points them out](troubleshooting.md#a-rule-that-cannot-work) as rules that cannot work until the entity is there.
@@ -375,7 +378,7 @@ Choose *Can look* for a user and press *Save*.
 - Three things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, and the address a rule asks for an answer. The overview then says *during events of Shift rota* and *when its address does not answer for 3 min*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. Every other line reads as it does for you.
 
-**What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Energy that was not used* shows the money too when you gave the price of a kWh, so they can work out that price.
+**What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Saved this month* shows the money too when you gave the price of a kWh, so they can work out that price.
 
 Home Assistant itself checks this, not the page: every panel command that changes something is refused for a user who is no administrator, whatever sends it. The [actions](actions-and-events.md) are not part of that: as with most integrations, any user who is logged in can call `off_duty.wake`, `off_duty.pause` and the others, for example with a button on a dashboard. That was so before and does not change with who can look. The same goes for the [entities](entities.md): every user can see them, and the `reason` of an off duty sensor names the address of a rule while that rule holds.
 

@@ -2,7 +2,7 @@
 
 ## Does Off Duty switch my devices off?
 
-No. It never switches anything off. The only thing it switches *on* is the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that.
+No. It never switches a device off. It only switches *on* the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that. When you tick automations in a rule, it switches those off while the device is off duty, and on again afterwards.
 
 ## Why not disable the integration instead?
 
@@ -24,7 +24,7 @@ Yes. Tick [Only mark it](rules.md#only-mark-it) under *More options* in the devi
 
 ## Can a device have two rules?
 
-One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both. For anything more complicated, make a template binary sensor and use the rule *When another entity is in a certain state*, or let an automation flip an Off Duty switch.
+One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both. For anything more complicated, use the rule [*While a template is true*](rules.md#while-a-template-is-true), or let an automation flip an Off Duty switch.
 
 ## Can several devices share one rule?
 
@@ -36,7 +36,7 @@ Nothing is deleted. The history shows the entities as unavailable while the devi
 
 ## Does it work with Shepherd?
 
-Yes. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee, Matter, Z-Wave, Wi-Fi and Bluetooth devices. From its next release it leaves out devices that are off duty: no problem, no alert and no outage in their history. Nothing needs setting up.
+Yes. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee, Matter, Z-Wave, Wi-Fi and Bluetooth devices. Since its version 4.0.0 it leaves out devices that are off duty: no problem, no alert and no outage in their history. Nothing needs setting up.
 
 ## Can other users see the panel?
 

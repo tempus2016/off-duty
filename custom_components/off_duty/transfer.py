@@ -96,6 +96,7 @@ from .const import (
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
     CONF_SUMMARY_TIME,
+    CONF_TRIAL_UNTIL,
     CONF_TURN_ON,
     CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
@@ -107,6 +108,8 @@ from .const import (
     DOMAIN,
     FOLLOW_GONE,
     MAX_AUTOMATIONS,
+    MAX_CONDITIONS,
+    MAX_GROUPS,
     NO_BATTERY,
     RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
@@ -152,6 +155,8 @@ MAX_RULES = 2000
 # A rule with a longer one is left out before it is held against a schema, which looks at every item.
 MAX_KEYS = 30
 MAX_ITEMS = MAX_AUTOMATIONS
+# The dictionaries in a rule: itself, its conditions and its groups.
+MAX_PARTS = 1 + MAX_CONDITIONS + MAX_GROUPS
 # The longest text of the file that the answer repeats: a name of something that was not found, and why a
 # rule is not one.
 MAX_NAME = 80
@@ -196,6 +201,8 @@ ACT_AUTOMATIONS = "automations"
 ACT_WHOLE = "whole_integration"
 # Today the device, label or room is only marked off duty. With this rule its integration is unloaded.
 ACT_UNLOADS = "unloads"
+# The rule is only tried today, and the one of the file is not.
+ACT_TRIAL = "trial"
 # It changes the rule of a device that must stay on, in any way.
 ACT_STAY_ON = "stay_on"
 
@@ -554,10 +561,13 @@ def _too_long(rule: Any) -> str | None:
     A schema looks at every item of a list and every key of a dictionary before it says no, so a rule with a
     list of a hundred thousand conditions would keep Home Assistant busy for a long time.
     """
-    todo = [rule]
+    todo, count = [rule], 0
     while todo:
         item = todo.pop()
         if isinstance(item, dict):
+            count += 1
+            if count > MAX_PARTS:
+                return "a rule has no more than six conditions"
             if len(item) > MAX_KEYS:
                 return "a rule has no dictionary this long"
             todo.extend(value for value in item.values() if isinstance(value, dict | list))
@@ -581,6 +591,8 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
         found.append({"what": ACT_WHOLE, "count": count})
     if old.get(CONF_MARK_ONLY) and not rule.get(CONF_MARK_ONLY) and not stays_on:
         found.append({"what": ACT_UNLOADS})
+    if old.get(CONF_TRIAL_UNTIL) and not rule.get(CONF_TRIAL_UNTIL) and not stays_on:
+        found.append({"what": ACT_TRIAL})
     if old.get(CONF_RULE) == RULE_MUST_STAY_ON and old != rule:
         found.append({"what": ACT_STAY_ON})
     return found

@@ -11,6 +11,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
@@ -413,7 +414,8 @@ async def test_one_suggestion_when_the_history_found_the_device_too(
         assert [item["kind"] for item in _items(od)] == [kind]
     # The label alone says less than the integration that fails.
     scanner.items = []
-    dr.async_get(hass).async_update_device(dev, labels={"off_duty"})
+    label = lr.async_get(hass).async_create("Off Duty")
+    dr.async_get(hass).async_update_device(dev, labels={label.label_id})
     assert [item["kind"] for item in _items(od)] == ["failing"]
 
 

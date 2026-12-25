@@ -54,6 +54,14 @@ async def async_setup_entry(
     async_add_entities([OffDutyCalendar(entry.runtime_data)])
 
 
+def _can_be_shown(stretch: Stretch) -> bool:
+    """False for one that ends as the clock goes back: from 01:30 to 01:00, half an hour later.
+
+    Home Assistant compares what the clock says and refuses such an event, and with it the whole calendar.
+    """
+    return stretch.all_day or stretch.end.replace(tzinfo=None) > stretch.start.replace(tzinfo=None)
+
+
 def _as_event(stretch: Stretch) -> CalendarEvent:
     return CalendarEvent(
         start=stretch.start,
@@ -66,7 +74,7 @@ def _as_event(stretch: Stretch) -> CalendarEvent:
 
 def _as_events(*args) -> list[CalendarEvent]:
     """In the executor: a month of 200 devices is thousands of events, each checked by Home Assistant."""
-    return [_as_event(stretch) for stretch in stretches(*args)]
+    return [_as_event(stretch) for stretch in stretches(*args) if _can_be_shown(stretch)]
 
 
 class OffDutyCalendar(OffDutyEntity, CalendarEntity):
@@ -126,15 +134,16 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
             if not found:
                 # A season that begins later this year.
                 found = await self._async_stretches(now, now + PAD_DATES, only_dates=True)
-            first = next((stretch for stretch in found if stretch.high > now), None)
+            first = next((stretch for stretch in found if stretch.high > now and _can_be_shown(stretch)), None)
+            event = _as_event(first) if first else None
         except Exception:  # noqa: BLE001 - never without a next try
             _LOGGER.exception("Could not work out the next off duty time")
-            first = None
+            first = event = None
         finally:
             self._working = False
         if self._gone:
             return
-        self._event = _as_event(first) if first else None
+        self._event = event
         self.async_write_ha_state()
         again = now + REFRESH
         if first and now < first.high < again:

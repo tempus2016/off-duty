@@ -160,7 +160,7 @@
   "Send a test": "Teszt küldése",
   "h": "ó",
   "Suggest devices": "Eszközök javaslása",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Naponta egyszer átnézi az előzményeket olyan eszközök után, amelyeknek szabály kellhet. Semmi sem hagyja el a Home Assistantot.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Naponta egyszer átnézi az előzményeket olyan eszközök után, amelyeknek szabály kellhet.",
   "Never unloaded": "Soha nincs leállítva",
   "Looking…": "Keresés…",
   "Last looked {when}: {n} suggestions": {
@@ -1365,5 +1365,8 @@
   "Usually offline while the sun is down": "Általában offline, amíg a nap lent van",
   "{matched} of {total} nights": "{total} éjszakából {matched}",
   "Offline whenever {entity} is {state}": "Mindig offline, amikor {entity} állapota {state}",
-  "Offline whenever {device} is off duty": "Mindig offline, amikor {device} pihenőben van"
+  "Offline whenever {device} is off duty": "Mindig offline, amikor {device} pihenőben van",
+  "Kept loaded because a rule reads it: marked only": "Betöltve marad, mert egy szabály olvassa: csak megjelölve",
+  "would end its trial: today it unloads nothing": "véget vetne a próbájának: ma semmit sem állít le",
+  "Devices behind the same plug are counted once in the total.": "Az ugyanazon konnektor mögötti eszközök egyszer számítanak az összegben."
 }

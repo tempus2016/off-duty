@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import patch
@@ -206,6 +207,25 @@ def test_power_that_drops_with_the_device_is_matched() -> None:
 def test_power_that_says_too_little_is_not_matched(standby: float, running: float) -> None:
     _, down = _nights(4)
     assert match_power("sensor.a", _power(down, NOW, standby, running), down, NOW) is None
+
+
+def test_a_meter_that_counts_both_ways_is_not_matched() -> None:
+    """A battery that gives power at night: its readings are below zero, and no rule can wait for that."""
+    _, down = _nights(4)
+    for standby, running in ((-400, 0), (-400, 300), (-5, -2)):
+        assert match_power("sensor.a", _power(down, NOW, standby, running), down, NOW) is None
+    # A plug that is a little off at zero is a plug.
+    meter = match_power("sensor.a", _power(down, NOW, -0.4), down, NOW)
+    assert meter and meter.watts >= 1 and meter.left == 0
+
+
+def test_a_house_with_many_devices_that_come_and_go_is_matched_in_time() -> None:
+    down = [Span(at * 1000.0, at * 1000.0 + 400) for at in range(400)]
+    offs = [Span(d.start - 5, d.end) for d in down]
+    began = time.perf_counter()
+    for _ in range(500):
+        assert match_plug("switch.a", offs, down, 400_000)
+    assert time.perf_counter() - began < 5
 
 
 def test_power_needs_enough_outages_that_agree() -> None:
