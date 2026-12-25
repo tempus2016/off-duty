@@ -1522,5 +1522,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Більше нікого немає. Додайте користувача в налаштуваннях Home Assistant, у розділі Люди.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Поки хтось може переглядати, Off Duty є в бічній панелі кожного користувача. Лише вибрані тут бачать, що в ньому: усі інші читають, що не мають доступу.",
   "Its address does not answer": "Його адреса не відповідає",
-  "when its address does not answer for {minutes} min": "коли його адреса не відповідає {minutes} хв"
+  "when its address does not answer for {minutes} min": "коли його адреса не відповідає {minutes} хв",
+  "Missing when all of these are unavailable: {list}": "Відсутній, коли всі ці недоступні: {list}",
+  "Not counted, because something else added them to this device: {list}": "Не враховуються, бо їх додало до цього пристрою щось інше: {list}"
 }

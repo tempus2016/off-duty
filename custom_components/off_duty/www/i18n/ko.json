@@ -1249,5 +1249,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "다른 사람이 없습니다. Home Assistant 설정의 구성원에서 사용자를 추가하세요.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "누군가 볼 수 있는 동안에는 Off Duty가 모든 사용자의 사이드바에 표시됩니다. 여기서 선택한 사람만 내용을 볼 수 있고, 나머지는 접근 권한이 없다는 안내를 보게 됩니다.",
   "Its address does not answer": "주소가 응답하지 않음",
-  "when its address does not answer for {minutes} min": "주소가 {minutes}분 동안 응답하지 않을 때"
+  "when its address does not answer for {minutes} min": "주소가 {minutes}분 동안 응답하지 않을 때",
+  "Missing when all of these are unavailable: {list}": "다음이 모두 사용할 수 없을 때 누락으로 봅니다: {list}",
+  "Not counted, because something else added them to this device: {list}": "다음은 세지 않습니다. 다른 것이 이 기기에 추가했기 때문입니다: {list}"
 }

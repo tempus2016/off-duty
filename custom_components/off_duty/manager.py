@@ -3245,7 +3245,13 @@ class OffDutyManager:
         """Whether Off Duty could unload this device's integration, for the rule editor."""
         name, entry = self.integration(device_id)
         count = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry.entry_id)) if entry else 0
+        judged = sorted(e.entity_id for e in telling_entities(self.hass, device_id))
+        every = (e for e in device_entities(er.async_get(self.hass), device_id) if e.disabled_by is None)
         return {
+            # The entities that tell whether the device is there, and those in use that do not count because
+            # something else added them to it. The editor shows both, so nobody has to guess what is judged.
+            "judged": judged,
+            "not_judged": sorted(e.entity_id for e in every if e.entity_id not in judged),
             "integration": name,
             "title": self.names.original(entry) if entry else "",
             "devices": count,

@@ -382,3 +382,29 @@ async def test_suggestions_judge_the_device_by_its_own_entities(hass: HomeAssist
     assert scanner._judged_by(helped.dev) == {helped.own: None}
     await helped.set(helped.own, "unavailable")
     assert scanner._judged_by(helped.dev)[helped.own] is not None
+
+
+# ---------------------------------------------------------------------- what somebody can see of it
+
+
+async def test_the_editor_is_told_which_entities_are_judged(hass: HomeAssistant, zigbee: Zigbee) -> None:
+    await zigbee.discover()
+    await zigbee.watch()
+    info = zigbee.od.runtime_data.device_info(zigbee.dev)
+    assert info["judged"] == [OF_ZIGBEE]
+    # Only the ones in use: a disabled entity is no news to anybody.
+    assert info["not_judged"] == [
+        OF_TRACKER,
+        "button.sim_leak_bathroom_battery_replaced",
+        "button.sim_leak_bathroom_reconfigure",
+        "sensor.sim_leak_bathroom_battery_last_replaced",
+    ]
+    assert zigbee.od.runtime_data.device_info("no such device")["judged"] == []
+
+
+async def test_the_download_counts_the_judged_entities(hass: HomeAssistant, helped: Helped) -> None:
+    from custom_components.off_duty.diagnostics import async_get_config_entry_diagnostics
+
+    await helped.start({"rule": "must_stay_on"})
+    found = (await async_get_config_entry_diagnostics(hass, helped.od))["devices"][0]
+    assert (found["entities"], found["entities_judged"]) == (2, 1)

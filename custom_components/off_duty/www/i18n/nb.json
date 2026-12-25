@@ -1339,5 +1339,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Det finnes ingen andre. Legg til en bruker i innstillingene til Home Assistant, under Personer.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Så lenge noen kan se, står Off Duty i sidepanelet hos alle brukere. Bare de som er valgt her, ser hva som er i det: alle andre leser at de ikke har tilgang.",
   "Its address does not answer": "Adressen svarer ikke",
-  "when its address does not answer for {minutes} min": "når adressen ikke svarer på {minutes} min"
+  "when its address does not answer for {minutes} min": "når adressen ikke svarer på {minutes} min",
+  "Missing when all of these are unavailable: {list}": "Mangler når alle disse er utilgjengelige: {list}",
+  "Not counted, because something else added them to this device: {list}": "Teller ikke, fordi noe annet har lagt dem til denne enheten: {list}"
 }
