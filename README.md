@@ -319,6 +319,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   default, shows why an integration is not loaded in its name under *Devices & services*, for example
   *Living room TV (off duty: its plug is off)*. *Save* appears as soon as something changed.
 - **Who sees the panel**: in *Settings*, an administrator can let other users look: they see the overview, the timeline and the log, read only, and Home Assistant refuses every panel command that would change something. While somebody can look, Off Duty is in the sidebar of every user (Home Assistant cannot show it to some only); the ones who were not chosen read that they have no access. See the [documentation](https://tempus2016.github.io/off-duty/the-panel/#who-sees-the-panel).
+- **Who may control it**: by default every user can use Off Duty's actions and switches, as with most integrations. *Administrators only* leaves pause, holiday mode, maintenance and setting a device off duty to administrators. Everybody can still wake a device, and automations keep working. See the [documentation](https://tempus2016.github.io/off-duty/the-panel/#who-may-control-it).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">

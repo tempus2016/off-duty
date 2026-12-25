@@ -33,6 +33,7 @@ from .const import (
     AWAY_UNTRACKED,
     CALENDAR_DOMAIN,
     CALENDAR_GONE,
+    CONF_ADMINS_CONTROL,
     CONF_ALERT_BUTTONS,
     CONF_AREA,
     CONF_AUTOMATIONS,
@@ -1160,11 +1161,14 @@ SETTINGS: dict[str, Any] = {
     CONF_ENERGY_PRICE: vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_ENERGY_PRICE)),
     # The users who may look at the panel without being an administrator, by user id. See access.py.
     CONF_READERS: vol.All(vol.Length(max=MAX_READERS), [vol.All(str, vol.Length(min=1, max=64))], vol.Unique()),
+    # Whether only administrators may use the actions and switches, except to wake a device. See access.py.
+    CONF_ADMINS_CONTROL: cv.boolean,
 }
 _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
 # A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
-# And the price of a kWh is the one of this house, as are its users: a file never says who may look.
+# And the price of a kWh is the one of this house, as are its users: a file never says who may look,
+# or who may control Off Duty.
 NOT_IN_A_FILE = (
     CONF_NOTIFY,
     CONF_HOLIDAY_AWAY,
@@ -1173,6 +1177,7 @@ NOT_IN_A_FILE = (
     CONF_HOLIDAY_WORD,
     CONF_ENERGY_PRICE,
     CONF_READERS,
+    CONF_ADMINS_CONTROL,
 )
 
 

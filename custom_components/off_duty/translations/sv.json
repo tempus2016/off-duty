@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Inga enheter är valda för en semester ännu. Välj dem en gång under Semesterläge i Off Duty-panelen."
+    },
+    "admins_only": {
+      "message": "Endast administratörer får göra detta. En administratör kan tillåta det för alla i Off Duty-panelen."
     }
   },
   "services": {

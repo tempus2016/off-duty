@@ -1368,5 +1368,9 @@
   "Kept loaded because a rule reads it: marked only": "Hålls laddad eftersom en regel läser den: endast markerad",
   "would end its trial: today it unloads nothing": "skulle avsluta dess prov: i dag laddas inget ur",
   "Devices behind the same plug are counted once in the total.": "Enheter bakom samma kontakt räknas en gång i summan.",
-  "Once a day, look through the history for devices that seem to need a rule.": "Sök en gång om dagen i historiken efter enheter som verkar behöva en regel."
+  "Once a day, look through the history for devices that seem to need a rule.": "Sök en gång om dagen i historiken efter enheter som verkar behöva en regel.",
+  "Who may control it": "Vem som får styra Off Duty",
+  "Administrators only": "Endast administratörer",
+  "Actions and switches": "Åtgärder och brytare",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Paus, semesterläge, arbete med en enhet och att sätta en enhet i vila med Off Dutys åtgärder och brytare. Alla kan väcka en enhet, och automatiseringar fungerar som vanligt."
 }

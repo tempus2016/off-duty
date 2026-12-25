@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "休暇用のデバイスがまだ選ばれていません。Off Duty パネルの休暇モードで一度選んでください。"
+    },
+    "admins_only": {
+      "message": "この操作は管理者だけができます。管理者は Off Duty パネルで全員に許可できます。"
     }
   },
   "services": {

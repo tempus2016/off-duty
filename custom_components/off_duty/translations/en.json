@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "No devices are chosen for a holiday yet. Choose them once under Holiday mode in the Off Duty panel."
+    },
+    "admins_only": {
+      "message": "Only an administrator can do this. An administrator can allow it for everybody in the Off Duty panel."
     }
   },
   "services": {

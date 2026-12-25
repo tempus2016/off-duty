@@ -1278,5 +1278,9 @@
   "Kept loaded because a rule reads it: marked only": "규칙이 읽고 있어 로드 유지: 표시만 함",
   "would end its trial: today it unloads nothing": "시험을 끝냅니다: 지금은 아무것도 언로드하지 않습니다",
   "Devices behind the same plug are counted once in the total.": "같은 플러그에 연결된 기기는 합계에 한 번만 계산됩니다.",
-  "Once a day, look through the history for devices that seem to need a rule.": "하루에 한 번 기록에서 규칙이 필요해 보이는 기기를 찾습니다."
+  "Once a day, look through the history for devices that seem to need a rule.": "하루에 한 번 기록에서 규칙이 필요해 보이는 기기를 찾습니다.",
+  "Who may control it": "Off Duty를 제어할 수 있는 사람",
+  "Administrators only": "관리자만",
+  "Actions and switches": "동작 및 스위치",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Off Duty의 동작과 스위치로 하는 일시 중지, 휴가 모드, 기기 작업, 기기를 휴식으로 설정하기. 기기 깨우기는 누구나 할 수 있고 자동화는 계속 작동합니다."
 }

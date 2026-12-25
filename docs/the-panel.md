@@ -287,6 +287,7 @@ The names of the columns and the words in `action` do not change with your langu
 | Show the reason in the integration's name | Off | On or off |
 | Energy that was not used: price of a kWh | 0 (no money shown) | 0 to 1000, in the currency of Home Assistant |
 | Who sees the panel | Administrators only | For each other user: *Not shown* or *Can look* |
+| Who may control it | Everybody | *Everybody* or *Administrators only* |
 
 *Save* appears as soon as something changed.
 
@@ -380,7 +381,7 @@ Choose *Can look* for a user and press *Save*.
 
 **What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Saved this month* shows the money too when you gave the price of a kWh, so they can work out that price.
 
-Home Assistant itself checks this, not the page: every panel command that changes something is refused for a user who is no administrator, whatever sends it. The [actions](actions-and-events.md) are not part of that: as with most integrations, any user who is logged in can call `off_duty.wake`, `off_duty.pause` and the others, for example with a button on a dashboard. That was so before and does not change with who can look. The same goes for the [entities](entities.md): every user can see them, and the `reason` of an off duty sensor names the address of a rule while that rule holds.
+Home Assistant itself checks this, not the page: every panel command that changes something is refused for a user who is no administrator, whatever sends it. The [actions](actions-and-events.md) are not part of that: as with most integrations, any user who is logged in can call `off_duty.wake`, `off_duty.pause` and the others, for example with a button on a dashboard, until you change [who may control it](#who-may-control-it). The same goes for the [entities](entities.md): every user can see them, and the `reason` of an off duty sensor names the address of a rule while that rule holds.
 
 !!! warning "The sidebar entry is then there for every user"
     Home Assistant shows a sidebar entry to administrators only, or to everybody: it cannot show one to some users. So while at least one user *can look*, **Off Duty is in the sidebar of every user**. Only the ones you chose see what is in it. Everybody else gets one line, *You have no access to Off Duty*, and nothing about your devices. Set everybody back to *Not shown* and the entry is for administrators only again. The same happens by itself when the last user who could look is deleted or made inactive.
@@ -392,6 +393,24 @@ Home Assistant itself checks this, not the page: every panel command that change
 **Waking a device** is not part of this. Somebody who should be able to wake a device, and nothing more, gets the [dashboard card](dashboard-card.md) or a [Wake button](entities.md#wake-button-and-switch) on a dashboard.
 
 Who may look is kept in this Home Assistant only. It is never written to a file of rules, and the diagnostics download only says how many users were chosen.
+
+## Who may control it { #who-may-control-it }
+
+Only administrators can change rules and settings. The [actions](actions-and-events.md) and [switches](entities.md) of Off Duty are for everybody who is logged in, as with most integrations. In **Settings**, the card **Who may control it** changes that:
+
+| | Everybody (the default) | Administrators only |
+| --- | --- | --- |
+| Pause and resume, start and end a holiday, start and end work on a must-stay-on device, set a device off duty by hand and clear that | Every user | Administrators |
+| All switches of Off Duty: paused, holiday, by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
+| Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user |
+
+Somebody who is refused reads that only an administrator can do this, and nothing changes. On the dashboard card the holiday switch cannot be pressed by them, and says *Administrators only*.
+
+**Automations keep working**, also when something another user did set them off. A **script** is different: Home Assistant runs it as the user who started it, so a script with `off_duty.pause` in it is refused when an ordinary user starts it from a dashboard. To let everybody do that one thing, have the button change a helper, and an automation react to the helper.
+
+The [buttons on phone alerts](alerts-and-notifications.md) are not part of this: whoever gets the alert can use them. You choose which phones get alerts, and can turn the buttons off.
+
+This setting is never written to a file of rules, so importing a file cannot change it.
 
 ## First time guide
 

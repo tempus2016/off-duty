@@ -1368,5 +1368,9 @@
   "Kept loaded because a rule reads it: marked only": "Fica carregada porque uma regra a lê: apenas marcado",
   "would end its trial: today it unloads nothing": "terminaria a sua experiência: hoje nada é descarregado",
   "Devices behind the same plug are counted once in the total.": "Os dispositivos na mesma tomada contam uma só vez no total.",
-  "Once a day, look through the history for devices that seem to need a rule.": "Uma vez por dia, procurar no histórico dispositivos que parecem precisar de uma regra."
+  "Once a day, look through the history for devices that seem to need a rule.": "Uma vez por dia, procurar no histórico dispositivos que parecem precisar de uma regra.",
+  "Who may control it": "Quem pode controlar o Off Duty",
+  "Administrators only": "Só administradores",
+  "Actions and switches": "Ações e interruptores",
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pausa, modo de férias, trabalho num dispositivo e pôr um dispositivo em repouso, com as ações e os interruptores do Off Duty. Todos podem acordar um dispositivo e as automatizações continuam a funcionar."
 }

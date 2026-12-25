@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Für den Urlaub sind noch keine Geräte gewählt. Wähle sie einmal unter Urlaubsmodus im Off-Duty-Panel."
+    },
+    "admins_only": {
+      "message": "Das dürfen nur Administratoren. Ein Administrator kann es im Off-Duty-Panel für alle erlauben."
     }
   },
   "services": {

@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Aucun appareil n'est encore choisi pour les vacances. Choisissez-les une fois sous Mode vacances dans le panneau Off Duty."
+    },
+    "admins_only": {
+      "message": "Seuls les administrateurs peuvent faire cela. Un administrateur peut l’autoriser pour tout le monde dans le panneau Off Duty."
     }
   },
   "services": {

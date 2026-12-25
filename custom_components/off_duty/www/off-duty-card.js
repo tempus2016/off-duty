@@ -539,13 +539,17 @@ class OffDutyCard extends HTMLElement {
 
   _holidayRow(state) {
     const on = state.state === "on";
-    const { devices = [], until, chosen = 0 } = state.attributes;
+    const { devices = [], until, chosen = 0, admins_only: admins } = state.attributes;
+    // Home Assistant would refuse it: said here before somebody tries.
+    const refused = admins && !this._hass.user?.is_admin;
     const text = on
       ? [tn(devices.length, "{n} device off duty", "{n} devices off duty"), until ? lower(t("Until {time}", { time: this._date(until) })) : ""].filter(Boolean).join(" · ")
-      : chosen
-        ? t("Off until you end it")
-        : t("Choose its devices in the Off Duty panel first");
-    const stuck = (!on && !chosen) || this._busy.has(state.entity_id);
+      : refused
+        ? t("Administrators only")
+        : chosen
+          ? t("Off until you end it")
+          : t("Choose its devices in the Off Duty panel first");
+    const stuck = refused || (!on && !chosen) || this._busy.has(state.entity_id);
     return `<div class="set"><div><b>${esc(t("Holiday mode"))}</b><small>${esc(text)}</small></div><button class="toggle" type="button" role="switch" aria-checked="${on}" aria-label="${esc(t("Holiday mode"))}" data-key="holiday" data-holiday="${esc(state.entity_id)}" ${stuck ? "disabled" : ""}></button></div>`;
   }
 

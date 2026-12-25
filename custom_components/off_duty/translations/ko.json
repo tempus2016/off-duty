@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "휴가에 쓸 기기를 아직 선택하지 않았습니다. Off Duty 패널의 휴가 모드에서 한 번 선택하세요."
+    },
+    "admins_only": {
+      "message": "관리자만 할 수 있습니다. 관리자는 Off Duty 패널에서 모두에게 허용할 수 있습니다."
     }
   },
   "services": {

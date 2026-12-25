@@ -47,6 +47,8 @@ CONF_ENERGY_PRICE: Final = "energy_price"
 MAX_ENERGY_PRICE: Final = 1000
 # The users who are not administrators and may look at the panel, by user id. They can change nothing. See access.py.
 CONF_READERS: Final = "readers"
+# Whether the actions and switches are for administrators only. See access.py.
+CONF_ADMINS_CONTROL: Final = "admins_control"
 MAX_READERS: Final = 100
 CONF_HOLIDAY_PERSONS: Final = "holiday_persons"
 DEFAULT_HOLIDAY_HOURS: Final = 24

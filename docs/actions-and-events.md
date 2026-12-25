@@ -10,6 +10,8 @@ device_id: "{{ device_id('media_player.guest_room_tv') }}"
 
 ## Actions
 
+Every user who is logged in can use these, unless an administrator chose *Administrators only* under [Who may control it](the-panel.md#who-may-control-it). Then other users can only use `off_duty.wake`.
+
 ### `off_duty.set`
 
 Puts devices off duty by hand, on top of their rule.

@@ -2844,6 +2844,8 @@ class OffDutyPanel extends HTMLElement {
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._data.role ? card(t("Who sees the panel"), this._who()) : ""}
+      ${this._data.admins_control === undefined ? "" : card(t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")}</small></div>
+        <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>`)}
       ${card(t("Rules as a file"), this._fileRows())}
       ${card(t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
@@ -3101,6 +3103,7 @@ class OffDutyPanel extends HTMLElement {
       group_alerts: form.group_alerts.checked,
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
+      ...(form.admins_control ? { admins_control: form.admins_control.value === "admins" } : {}),
       summary: form.summary.checked,
       summary_day: form.summary_day.value,
       summary_time: form.summary_time.value,

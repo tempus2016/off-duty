@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Még nincsenek eszközök kiválasztva a nyaraláshoz. Válassza ki őket egyszer az Off Duty panelen, a Nyaralás mód alatt."
+    },
+    "admins_only": {
+      "message": "Ezt csak adminisztrátor teheti meg. Egy adminisztrátor mindenkinek engedélyezheti az Off Duty panelen."
     }
   },
   "services": {

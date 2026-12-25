@@ -412,6 +412,9 @@
     },
     "no_holiday_choice": {
       "message": "Lomaa varten ei ole vielä valittu laitteita. Valitse ne kerran Off Duty -paneelin kohdassa Lomatila."
+    },
+    "admins_only": {
+      "message": "Vain järjestelmänvalvoja saa tehdä tämän. Järjestelmänvalvoja voi sallia sen kaikille Off Duty -paneelissa."
     }
   },
   "services": {
