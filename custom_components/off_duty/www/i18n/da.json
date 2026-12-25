@@ -1361,5 +1361,7 @@
   "Another integration knows whether it is on": "En anden integration ved, om den er tændt",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Vælg en entitet, der virker, mens denne enhed er slukket, ikke en af dens egne.",
   "Use": "Brug",
-  "Use: {name}": "Brug: {name}"
+  "Use: {name}": "Brug: {name}",
+  "Usually offline while the sun is down": "Normalt offline, mens solen er nede",
+  "{matched} of {total} nights": "{matched} af {total} nætter"
 }

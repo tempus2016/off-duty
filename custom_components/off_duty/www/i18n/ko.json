@@ -1271,5 +1271,7 @@
   "Another integration knows whether it is on": "다른 통합구성요소가 켜져 있는지 알고 있습니다",
   "Choose an entity that keeps working while this device is off, not one of its own.": "이 기기가 꺼져 있어도 계속 작동하는 엔티티를 선택하세요. 기기 자체의 엔티티는 안 됩니다.",
   "Use": "사용",
-  "Use: {name}": "사용: {name}"
+  "Use: {name}": "사용: {name}",
+  "Usually offline while the sun is down": "보통 해가 져 있는 동안 오프라인",
+  "{matched} of {total} nights": "{total}밤 중 {matched}밤"
 }

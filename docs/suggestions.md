@@ -14,6 +14,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **A plug that is always on, but draws next to nothing** | The device is offline each time the plug's power is low, at least 3 times. The suggested rule has a fitting number of watts |
 | **Off at about the same time every day** | It goes offline and comes back at about the same times (within 20 minutes) on at least 3 out of 4 days, and at least 4 times. Weekdays and weekends are told apart |
 | **Mostly offline** | Unavailable for at least half of the last 7 days, or of the days on record if there are only 3 to 6 |
+| **Offline while the sun is down** | It goes offline around sunset and comes back around sunrise on at least 3 out of 4 nights, and at least 4 times. [Sun or clock](#sun-or-clock) |
 | **Offline now and then** | It was offline for 10 minutes or more on at least 3 different days, no plug or time of day explains it, and a ping can tell whether it is there. [What counts](#a-device-that-is-offline-now-and-then) |
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
@@ -36,7 +37,7 @@ Devices that follow another device's rule are not suggested.
 Under a suggestion that comes from the history is a small chart of what Off Duty saw. The editor shows the same chart.
 
 - The lower bar is the device: each mark is a time it was offline.
-- The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, or the suggested hours. When the marks sit above each other, the suggestion fits.
+- The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, the suggested hours, or the time the sun was down. When the marks sit above each other, the suggestion fits.
 - The thin lines are midnights. The chart covers the days that were looked at: at most 14, fewer when your recorder keeps less or the device is newer than that.
 
 *Mostly offline* and *offline now and then* have one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
@@ -55,7 +56,7 @@ What is counted depends on the suggestion, and the lower of the two shares decid
 
 - **A plug**: the share of the times the plug turned off that the device went offline within 2 minutes, and the share of the device's outages that began with the plug. Outages shorter than 2 minutes without the plug are not counted: a reload looks like that.
 - **A plug's power**: the share of the outages of 10 minutes or more in which the power was under the suggested number.
-- **A time of day**: the share of the days on which the device was offline at those hours, and the share of its outages of 2 hours or more that were at those hours.
+- **A time of day, or the sun**: the share of the days (or nights) on which the device was offline at those hours, and the share of its outages of 2 hours or more that were at those hours.
 
 It is a count, not a prediction: *6 of 6 times* over 6 days says less than the same over 14.
 
@@ -84,6 +85,18 @@ What is left out:
 
 *Mostly offline* gets the same rule filled in when the address is known. That suggestion is made without a ping.
 
+## Sun or clock
+
+A solar inverter switches itself off when the light goes. Fixed times would fit it for a week or two and then drift out, so Off Duty suggests [While the sun is down](rules.md#while-the-sun-is-down) for a device that follows the sun:
+
+*Roof inverter · Usually offline while the sun is down*
+
+- The outages begin and end within 90 minutes of sunset and sunrise, and differ by no more than 30 minutes from one night to the next.
+- The rule gets the minutes before or after sunset and sunrise that fit, on the late side: unloading a device that is still in use is worse than doing it late.
+- It has to be seen on a workday and in a weekend.
+
+Around midsummer and midwinter the sun hardly moves in two weeks, and a clock can look the same. Times that are the same to a few minutes every day are taken for a clock, and you get **Between two times of day**. Check which of the two it is before you save.
+
 ## An integration that cannot connect
 
 When a device is switched off, Home Assistant keeps retrying its integration: the integration page says *Failed to set up, will retry*. That is what Off Duty is there to prevent, and Home Assistant says it at once. So Off Duty does not wait for history here. After 10 minutes of retrying, each device of that integration that has no rule is suggested:
@@ -105,7 +118,7 @@ What is left out:
 - An integration that asks you to sign in again.
 - Integrations that are [never unloaded](how-it-works.md#never-unloaded), integrations you disabled, and devices that have a rule or follow one.
 
-When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power or a time of day from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline*, *offline now and then* and the label.
+When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power, a time of day or the sun from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline*, *offline now and then* and the label.
 
 ## A device that must stay on
 

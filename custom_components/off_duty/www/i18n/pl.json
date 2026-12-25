@@ -1547,5 +1547,7 @@
   "Another integration knows whether it is on": "Inna integracja wie, czy jest włączone",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Wybierz encję, która działa, gdy to urządzenie jest wyłączone, a nie jedną z jego własnych.",
   "Use": "Użyj",
-  "Use: {name}": "Użyj: {name}"
+  "Use: {name}": "Użyj: {name}",
+  "Usually offline while the sun is down": "Zwykle offline, gdy słońce jest za horyzontem",
+  "{matched} of {total} nights": "{matched} z {total} nocy"
 }

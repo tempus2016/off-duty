@@ -1361,5 +1361,7 @@
   "Another integration knows whether it is on": "Een andere integratie weet of het aan is",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Kies een entiteit die blijft werken terwijl dit apparaat uit is, niet een van zichzelf.",
   "Use": "Gebruiken",
-  "Use: {name}": "Gebruiken: {name}"
+  "Use: {name}": "Gebruiken: {name}",
+  "Usually offline while the sun is down": "Meestal offline terwijl de zon onder is",
+  "{matched} of {total} nights": "{matched} van {total} nachten"
 }

@@ -22,7 +22,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.recorder import get_instance
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL
+from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL, SUN_ENTITY
 from .devices import device_entities, device_name, is_own_entity, telling_entities
 from .hosts import find_host
 from .suggestions import (
@@ -39,6 +39,7 @@ from .suggestions import (
     rule_for,
     suggest,
 )
+from .sun import sun_events
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
@@ -153,6 +154,8 @@ class SuggestionScanner:
         start = (now - timedelta(days=days)).timestamp()
 
         tz = dt_util.get_default_time_zone()
+        # Without the sun of Home Assistant there is no rule to suggest.
+        sun = sun_events(self.hass, now, back=days + 1) if self.hass.states.get(SUN_ENTITY) else ([], [])
 
         def look() -> list[dict[str, Any]]:
             history = read_history(self.hass, entities, plugs, start)
@@ -164,7 +167,7 @@ class SuggestionScanner:
                 for meter in c.meters
             }
             power = read_power(self.hass, sorted(meters), start) if meters else {}
-            return suggest(candidates, history, now.timestamp(), days, power, tz)
+            return suggest(candidates, history, now.timestamp(), days, power, tz, sun)
 
         try:
             items = await recorder.async_add_executor_job(look)

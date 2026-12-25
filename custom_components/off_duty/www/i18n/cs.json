@@ -1544,5 +1544,7 @@
   "Another integration knows whether it is on": "Jiná integrace ví, zda je zapnuté",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Zvolte entitu, která funguje, i když je toto zařízení vypnuté, ne jeho vlastní.",
   "Use": "Použít",
-  "Use: {name}": "Použít: {name}"
+  "Use: {name}": "Použít: {name}",
+  "Usually offline while the sun is down": "Obvykle offline, když je slunce pod obzorem",
+  "{matched} of {total} nights": "{matched} z {total} nocí"
 }
