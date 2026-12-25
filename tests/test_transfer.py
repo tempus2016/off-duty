@@ -152,10 +152,11 @@ async def test_export_has_the_rules_and_only_what_finds_a_device_again(
     answer = await _call(client, "export")
     assert answer["success"]
     file = answer["result"]
+    manifest = json.loads((Path(transfer.__file__).parent / "manifest.json").read_text())
     assert file == {
         "format": "off_duty_rules",
         "format_version": 1,
-        "off_duty": "0.3.0",
+        "off_duty": manifest["version"],
         "options_version": [1, 1],
         "exported": "2031-12-24T10:00:00+00:00",
         "rules": [
