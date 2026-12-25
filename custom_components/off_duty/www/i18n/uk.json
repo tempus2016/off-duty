@@ -1524,5 +1524,7 @@
   "Its address does not answer": "Його адреса не відповідає",
   "when its address does not answer for {minutes} min": "коли його адреса не відповідає {minutes} хв",
   "Missing when all of these are unavailable: {list}": "Відсутній, коли всі ці недоступні: {list}",
-  "Not counted, because something else added them to this device: {list}": "Не враховуються, бо їх додало до цього пристрою щось інше: {list}"
+  "Not counted, because something else added them to this device: {list}": "Не враховуються, бо їх додало до цього пристрою щось інше: {list}",
+  "Buttons on phone alerts": "Кнопки в сповіщеннях на телефоні",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Знову увімкнути пристрій або зазначити, що його вимкнено навмисно, просто зі сповіщення. На Android до версії 12 це працює й на заблокованому телефоні."
 }

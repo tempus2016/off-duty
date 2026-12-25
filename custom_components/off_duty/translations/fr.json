@@ -109,6 +109,7 @@
           "notify_repeat": "Répéter une alerte toutes les",
           "show_reason": "Afficher la raison dans le nom de l’intégration",
           "group_alerts": "Une alerte par cause",
+          "alert_buttons": "Boutons sur les alertes du téléphone",
           "summary": "Résumé hebdomadaire",
           "summary_day": "Résumé hebdomadaire : jour",
           "summary_time": "Résumé hebdomadaire : heure"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 envoie chaque alerte une seule fois.",
           "show_reason": "Tant qu’une intégration est déchargée, la raison figure après son nom dans les paramètres de Home Assistant. Elle retrouve son propre nom avant d’être rechargée.",
           "group_alerts": "Quand un hub ou une intégration tombe, ou tout en même temps, une seule alerte nomme la cause, au lieu d'une par appareil qui doit rester allumé.",
+          "alert_buttons": "Rallumer l'appareil, ou dire qu'il est éteint exprès, directement depuis la notification. Sur Android avant la version 12, ils marchent aussi quand le téléphone est verrouillé.",
           "summary": "Une notification par semaine avec les nouvelles suggestions, les règles qui ont mal tourné et les appareils qui ne sont pas revenus. Aux mêmes destinataires que les alertes. Une semaine sans rien n’envoie rien."
         }
       }

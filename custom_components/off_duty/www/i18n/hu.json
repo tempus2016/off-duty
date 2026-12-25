@@ -1341,5 +1341,7 @@
   "Its address does not answer": "A címe nem válaszol",
   "when its address does not answer for {minutes} min": "ha a címe {minutes} percig nem válaszol",
   "Missing when all of these are unavailable: {list}": "Hiányzik, ha ezek mind nem érhetők el: {list}",
-  "Not counted, because something else added them to this device: {list}": "Nem számítanak, mert valami más adta őket ehhez az eszközhöz: {list}"
+  "Not counted, because something else added them to this device: {list}": "Nem számítanak, mert valami más adta őket ehhez az eszközhöz: {list}",
+  "Buttons on phone alerts": "Gombok a telefonos riasztásokon",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik."
 }

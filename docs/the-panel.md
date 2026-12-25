@@ -278,6 +278,7 @@ The names of the columns and the words in `action` do not change with your langu
 | Must-stay-on devices: alert after | 5 min | 1 to 1440 min |
 | Must-stay-on devices: one alert for one cause | On | On or off |
 | Where alerts go | Repairs only | Any notifier |
+| Buttons on phone alerts | On | On or off |
 | Repeat every | 0 (once) | 0 to 168 h |
 | Weekly summary | Off | On or off, a day of the week and a time |
 | Suggest devices | On | On or off |

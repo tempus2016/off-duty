@@ -109,6 +109,7 @@
           "notify_repeat": "Repeat an alert every",
           "show_reason": "Show the reason in the integration's name",
           "group_alerts": "One alert for one cause",
+          "alert_buttons": "Buttons on phone alerts",
           "summary": "Weekly summary",
           "summary_day": "Weekly summary: day",
           "summary_time": "Weekly summary: time"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 sends each alert once.",
           "show_reason": "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.",
           "group_alerts": "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices that must stay on.",
+          "alert_buttons": "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.",
           "summary": "One notification a week with new suggestions, rules that went wrong and devices that did not come back. To the same places as the alerts. A week with nothing in it sends nothing."
         }
       }

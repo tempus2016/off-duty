@@ -109,6 +109,7 @@
           "notify_repeat": "Gentag en alarm hver",
           "show_reason": "Vis årsagen i integrationens navn",
           "group_alerts": "Én alarm for én årsag",
+          "alert_buttons": "Knapper på alarmer på telefonen",
           "summary": "Ugentlig oversigt",
           "summary_day": "Ugentlig oversigt: dag",
           "summary_time": "Ugentlig oversigt: tidspunkt"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 sender hver alarm en gang.",
           "show_reason": "Mens en integration er afindlæst, står årsagen efter dens navn i Home Assistants indstillinger. Den får sit eget navn tilbage, før den indlæses igen.",
           "group_alerts": "Når en hub eller en integration går ned, eller alt på en gang, sendes en alarm, der nævner årsagen, ikke en for hver af dens enheder, der skal være tændt.",
+          "alert_buttons": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon.",
           "summary": "En notifikation om ugen med nye forslag, regler, der gik galt, og enheder, der ikke kom tilbage. Til de samme steder som alarmerne. En uge uden noget sender ingenting."
         }
       }

@@ -109,6 +109,7 @@
           "notify_repeat": "Repetir um alerta a cada",
           "show_reason": "Mostrar o motivo no nome da integração",
           "group_alerts": "Um alerta para cada causa",
+          "alert_buttons": "Botões nos alertas do celular",
           "summary": "Resumo semanal",
           "summary_day": "Resumo semanal: dia",
           "summary_time": "Resumo semanal: horário"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 envia cada alerta uma vez.",
           "show_reason": "Enquanto uma integração está descarregada, o motivo aparece depois do nome dela nas configurações do Home Assistant. Ela recupera o próprio nome antes de ser carregada de novo.",
           "group_alerts": "Quando um hub ou uma integração cai, ou tudo de uma vez, chega um alerta que diz a causa, e não um para cada dispositivo que deve ficar ligado.",
+          "alert_buttons": "Ligar o dispositivo de novo, ou dizer que está desligado de propósito, direto da notificação. No Android anterior ao 12, também funcionam com o celular bloqueado.",
           "summary": "Uma notificação por semana com as novas sugestões, as regras que deram errado e os dispositivos que não voltaram. Para os mesmos destinos dos alertas. Uma semana sem nada não envia nada."
         }
       }

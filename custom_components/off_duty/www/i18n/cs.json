@@ -1521,5 +1521,7 @@
   "Its address does not answer": "Jeho adresa neodpovídá",
   "when its address does not answer for {minutes} min": "když jeho adresa neodpovídá {minutes} min",
   "Missing when all of these are unavailable: {list}": "Chybí, když jsou všechny tyto nedostupné: {list}",
-  "Not counted, because something else added them to this device: {list}": "Nepočítají se, protože je k tomuto zařízení přidalo něco jiného: {list}"
+  "Not counted, because something else added them to this device: {list}": "Nepočítají se, protože je k tomuto zařízení přidalo něco jiného: {list}",
+  "Buttons on phone alerts": "Tlačítka u upozornění v telefonu",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Znovu zapnout zařízení nebo říct, že je vypnuté schválně, přímo z oznámení. Na Androidu starším než 12 to funguje i na zamčeném telefonu."
 }

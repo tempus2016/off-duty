@@ -1251,5 +1251,7 @@
   "Its address does not answer": "주소가 응답하지 않음",
   "when its address does not answer for {minutes} min": "주소가 {minutes}분 동안 응답하지 않을 때",
   "Missing when all of these are unavailable: {list}": "다음이 모두 사용할 수 없을 때 누락으로 봅니다: {list}",
-  "Not counted, because something else added them to this device: {list}": "다음은 세지 않습니다. 다른 것이 이 기기에 추가했기 때문입니다: {list}"
+  "Not counted, because something else added them to this device: {list}": "다음은 세지 않습니다. 다른 것이 이 기기에 추가했기 때문입니다: {list}",
+  "Buttons on phone alerts": "휴대전화 알림의 버튼",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "알림에서 바로 기기를 다시 켜거나 일부러 꺼 둔 것이라고 알릴 수 있습니다. Android 12 이전 버전에서는 잠긴 휴대전화에서도 작동합니다."
 }

@@ -1287,5 +1287,7 @@
   "Its address does not answer": "Adresi yanıt vermiyor",
   "when its address does not answer for {minutes} min": "adresi {minutes} dk boyunca yanıt vermediğinde",
   "Missing when all of these are unavailable: {list}": "Bunların hepsi kullanılamaz olduğunda kayıp sayılır: {list}",
-  "Not counted, because something else added them to this device: {list}": "Sayılmaz, çünkü bunları bu cihaza başka bir şey ekledi: {list}"
+  "Not counted, because something else added them to this device: {list}": "Sayılmaz, çünkü bunları bu cihaza başka bir şey ekledi: {list}",
+  "Buttons on phone alerts": "Telefon uyarılarında düğmeler",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır."
 }

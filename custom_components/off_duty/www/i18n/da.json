@@ -1341,5 +1341,7 @@
   "Its address does not answer": "Dens adresse svarer ikke",
   "when its address does not answer for {minutes} min": "når dens adresse ikke svarer i {minutes} min",
   "Missing when all of these are unavailable: {list}": "Mangler, når alle disse er utilgængelige: {list}",
-  "Not counted, because something else added them to this device: {list}": "Tæller ikke med, fordi noget andet har føjet dem til denne enhed: {list}"
+  "Not counted, because something else added them to this device: {list}": "Tæller ikke med, fordi noget andet har føjet dem til denne enhed: {list}",
+  "Buttons on phone alerts": "Knapper på alarmer på telefonen",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon."
 }

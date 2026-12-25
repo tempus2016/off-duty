@@ -730,6 +730,7 @@ ONLY_FOR_ADMINS = {
         "notify_targets",
         "show_reason",
         "group_alerts",
+        "alert_buttons",
         "summary",
         "summary_day",
         "summary_time",

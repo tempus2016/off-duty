@@ -72,6 +72,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_ALERT_BUTTONS,
     CONF_AREA,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -207,6 +208,7 @@ _DEFAULTS: dict[str, Any] = {
     CONF_SUGGESTIONS: True,
     CONF_SHOW_REASON: False,
     CONF_GROUP_ALERTS: True,
+    CONF_ALERT_BUTTONS: True,
     CONF_SUMMARY: False,
     CONF_SUMMARY_DAY: DEFAULT_SUMMARY_DAY,
     CONF_SUMMARY_TIME: DEFAULT_SUMMARY_TIME,

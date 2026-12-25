@@ -109,6 +109,7 @@
           "notify_repeat": "Toista hälytys aina, kun on kulunut",
           "show_reason": "Näytä syy integraation nimessä",
           "group_alerts": "Yksi hälytys yhdestä syystä",
+          "alert_buttons": "Painikkeet puhelimen hälytyksissä",
           "summary": "Viikkoyhteenveto",
           "summary_day": "Viikkoyhteenveto: päivä",
           "summary_time": "Viikkoyhteenveto: kellonaika"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 lähettää jokaisen hälytyksen kerran.",
           "show_reason": "Kun integraation lataus on purettu, syy näkyy sen nimen perässä Home Assistantin asetuksissa. Se saa oman nimensä takaisin ennen kuin se ladataan uudelleen.",
           "group_alerts": "Kun keskitin tai integraatio kaatuu tai kaikki katoaa kerralla, lähetetään yksi hälytys, joka nimeää syyn, eikä yhtä jokaisesta sen päällä pidettävästä laitteesta.",
+          "alert_buttons": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa.",
           "summary": "Yksi ilmoitus viikossa: uudet ehdotukset, pieleen menneet säännöt ja laitteet, jotka eivät palanneet. Samoihin paikkoihin kuin hälytykset. Tyhjältä viikolta ei lähetetä mitään."
         }
       }

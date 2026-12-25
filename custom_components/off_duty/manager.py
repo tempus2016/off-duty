@@ -2934,6 +2934,7 @@ class OffDutyManager:
             "notify_targets": targets(self.hass),
             "show_reason": self.show_reason,
             "group_alerts": self.group_alerts,
+            "alert_buttons": self.alerts.with_buttons,
             # The weekly summary: on or off, its weekday and time of day (local), and when the next one is.
             "summary": self.summary.enabled,
             "summary_day": self.summary.day,

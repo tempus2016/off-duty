@@ -1341,5 +1341,7 @@
   "Its address does not answer": "Sen osoite ei vastaa",
   "when its address does not answer for {minutes} min": "kun sen osoite ei vastaa {minutes} minuuttiin",
   "Missing when all of these are unavailable: {list}": "Puuttuu, kun mikään näistä ei ole käytettävissä: {list}",
-  "Not counted, because something else added them to this device: {list}": "Näitä ei lasketa, koska jokin muu lisäsi ne tähän laitteeseen: {list}"
+  "Not counted, because something else added them to this device: {list}": "Näitä ei lasketa, koska jokin muu lisäsi ne tähän laitteeseen: {list}",
+  "Buttons on phone alerts": "Painikkeet puhelimen hälytyksissä",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa."
 }

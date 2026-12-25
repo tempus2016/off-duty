@@ -17,6 +17,7 @@ from .automations import refused_automation
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_DOMAIN,
+    CONF_ALERT_BUTTONS,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -484,6 +485,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
             options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
+            options[CONF_ALERT_BUTTONS] = user_input[CONF_ALERT_BUTTONS]
             options[CONF_SUMMARY] = user_input[CONF_SUMMARY]
             options[CONF_SUMMARY_DAY] = user_input[CONF_SUMMARY_DAY]
             options[CONF_SUMMARY_TIME] = str(user_input[CONF_SUMMARY_TIME])[:5]
@@ -513,6 +515,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                 vol.Required(CONF_NOTIFY_REPEAT, default=current.get(CONF_NOTIFY_REPEAT, 0)): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=168, step=1, unit_of_measurement="h", mode="box")
                 ),
+                vol.Required(
+                    CONF_ALERT_BUTTONS, default=current.get(CONF_ALERT_BUTTONS, True)
+                ): selector.BooleanSelector(),
                 vol.Required(CONF_SUGGESTIONS, default=current.get(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
                 vol.Required(
                     CONF_SHOW_REASON, default=current.get(CONF_SHOW_REASON, False)

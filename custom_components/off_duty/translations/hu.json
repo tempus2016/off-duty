@@ -109,6 +109,7 @@
           "notify_repeat": "Riasztás ismétlése ennyi időnként",
           "show_reason": "Az ok megjelenítése az integráció nevében",
           "group_alerts": "Egy riasztás egy okra",
+          "alert_buttons": "Gombok a telefonos riasztásokon",
           "summary": "Heti összefoglaló",
           "summary_day": "Heti összefoglaló: nap",
           "summary_time": "Heti összefoglaló: időpont"
@@ -122,6 +123,7 @@
           "notify_repeat": "A 0 minden riasztást egyszer küld el.",
           "show_reason": "Amíg egy integráció le van állítva, az ok a neve mögött áll a Home Assistant beállításaiban. Az újbóli betöltés előtt visszakapja a saját nevét.",
           "group_alerts": "Ha egy hub vagy egy integráció leáll, vagy minden egyszerre, egyetlen riasztás megy, amely megnevezi az okot, nem pedig egy-egy minden olyan eszközéről, amelynek bekapcsolva kell maradnia.",
+          "alert_buttons": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik.",
           "summary": "Hetente egy értesítés az új javaslatokról, a hibásan működő szabályokról és a vissza nem tért eszközökről. Ugyanoda megy, ahová a riasztások. Ha a héten nincs semmi, nem megy semmi."
         }
       }
