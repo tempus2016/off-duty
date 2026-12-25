@@ -1339,5 +1339,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Muita ei ole. Lisää käyttäjä Home Assistantin asetuksissa kohdassa Henkilöt.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Niin kauan kuin joku saa katsoa, Off Duty on jokaisen käyttäjän sivupalkissa. Vain tässä valitut näkevät sen sisällön: kaikki muut lukevat, ettei heillä ole pääsyä.",
   "Its address does not answer": "Sen osoite ei vastaa",
-  "when its address does not answer for {minutes} min": "kun sen osoite ei vastaa {minutes} minuuttiin"
+  "when its address does not answer for {minutes} min": "kun sen osoite ei vastaa {minutes} minuuttiin",
+  "Missing when all of these are unavailable: {list}": "Puuttuu, kun mikään näistä ei ole käytettävissä: {list}",
+  "Not counted, because something else added them to this device: {list}": "Näitä ei lasketa, koska jokin muu lisäsi ne tähän laitteeseen: {list}"
 }

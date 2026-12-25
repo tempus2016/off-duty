@@ -90,7 +90,7 @@ from .const import (
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
-from .devices import device_entities
+from .devices import device_entities, telling_entities
 from .manager import DeviceState, OffDutyManager, unloaded_entries
 from .system_health import counts, last_error
 
@@ -318,6 +318,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "in_registry": device is not None,
         "entities": len(entities),
         "entities_without_state": sum(hass.states.get(e.entity_id) is None for e in entities),
+        # How many of them tell whether the device is there: fewer when something else added entities to it.
+        "entities_judged": len(telling_entities(hass, state.device_id)) if device else 0,
         "integration": _entry_of(hass, state),
         "rule": redacted_rule(state.rule, alias),
         "rule_from": {"kind": state.source.kind, "id": alias.of(state.source.kind, state.source.id)}

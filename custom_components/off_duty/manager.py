@@ -145,6 +145,7 @@ from .devices import (
     refused_entity,
     refused_follow,
     siblings,
+    telling_entities,
 )
 from .energy import Energy
 from .failing import FailingEntries
@@ -1103,10 +1104,9 @@ class OffDutyManager:
     def _evaluate_device(self, state: DeviceState, now: datetime, local: datetime) -> bool:
         """Work out whether the device is off duty now. Returns True when something changed."""
         changed = False
-        ent_reg = er.async_get(self.hass)
-        # An entity somebody disabled has no state, which says nothing about the device.
-        entities = [e for e in device_entities(ent_reg, state.device_id) if e.disabled_by is None]
-        entity_states = [_state(self.hass, e.entity_id) for e in entities]
+        # Only the entities that tell whether the device is there: one somebody disabled has no state, and one
+        # that another tool added to the device stays available when the device is dead.
+        entity_states = [_state(self.hass, e.entity_id) for e in telling_entities(self.hass, state.device_id)]
 
         if state.must_stay_on:
             if state.maintenance_until and now >= state.maintenance_until:
@@ -2282,8 +2282,7 @@ class OffDutyManager:
         (the time of the last restart, a firmware version). A device with only such entities is judged by
         them, and one without entities by its integration alone.
         """
-        ent_reg = er.async_get(self.hass)
-        entities = [e for e in device_entities(ent_reg, state.device_id) if e.disabled_by is None]
+        entities = telling_entities(self.hass, state.device_id)
         entities = [e for e in entities if e.entity_category is None] or entities
         if not entities:
             return dt_util.utcnow()
@@ -3246,7 +3245,13 @@ class OffDutyManager:
         """Whether Off Duty could unload this device's integration, for the rule editor."""
         name, entry = self.integration(device_id)
         count = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry.entry_id)) if entry else 0
+        judged = sorted(e.entity_id for e in telling_entities(self.hass, device_id))
+        every = (e for e in device_entities(er.async_get(self.hass), device_id) if e.disabled_by is None)
         return {
+            # The entities that tell whether the device is there, and those in use that do not count because
+            # something else added them to it. The editor shows both, so nobody has to guess what is judged.
+            "judged": judged,
+            "not_judged": sorted(e.entity_id for e in every if e.entity_id not in judged),
             "integration": name,
             "title": self.names.original(entry) if entry else "",
             "devices": count,

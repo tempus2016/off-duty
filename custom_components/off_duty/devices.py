@@ -16,6 +16,8 @@ from .const import (
     CONF_PERSON,
     DOMAIN,
     FOLLOW_GONE,
+    MQTT_DESCRIBES,
+    MQTT_DOMAIN,
     NEVER_UNLOAD,
     NO_RELOAD_HUB,
     NO_RELOAD_NO_ENTRY,
@@ -40,6 +42,61 @@ def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:
 
 def device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
     return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
+
+
+def telling_entities(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
+    """The entities that tell whether the device is there. THE list for "is it gone" and "is it back".
+
+    Not every entity on a device comes from the device. A helper, or another integration, can be linked
+    to it, and over MQTT a second tool can add entities to a device of Zigbee2MQTT. Those stay available
+    when the device is dead, so they would vouch for it for ever. Left out, in this order:
+
+    - entities somebody disabled (they have no state), and Off Duty's own;
+    - entities of another config entry than the device's;
+    - for MQTT, entities of a source that only names the device, when another source describes it.
+
+    Each step is skipped when it would leave nothing: a device is then judged by what it has. So the list
+    only ever gets shorter than "all of them", which is towards the alert for a device that must stay on,
+    and towards not seeing a device that is off duty.
+    """
+    entities = [e for e in device_entities(er.async_get(hass), device_id) if e.disabled_by is None]
+    device = dr.async_get(hass).async_get(device_id)
+    if device is None:
+        return entities
+    # One without a config entry: nothing says whose it is, so it stays in.
+    entities = [e for e in entities if e.config_entry_id in (None, device.config_entry_id)] or entities
+    return _of_describing_sources(hass, entities)
+
+
+def _of_describing_sources(hass: HomeAssistant, entities: list[er.RegistryEntry]) -> list[er.RegistryEntry]:
+    """Leave out the MQTT entities of a source that only refers to the device.
+
+    Every MQTT entity has the same platform and config entry, whoever announced it. What differs is the
+    discovery message: the tool the device comes from describes it (manufacturer, model, the hub it is
+    connected through), and a tool that adds entities to it gives only the identifiers and maybe the name.
+    A source is the `origin` name of the message; details given in one message count for the whole source.
+    When no source describes the device, or every one does, nothing can be told and all entities stay.
+
+    Home Assistant keeps the messages for its MQTT debug page and offers no other way to read them. An
+    entity it has no message for (from YAML, or not announced since the start) stays in, and so does
+    everything when what it keeps ever looks different: that is how it was before this was looked at.
+    """
+    try:
+        known = hass.data[MQTT_DOMAIN].debug_info_entities
+        sources: dict[str, bool] = {}
+        source_of: dict[str, str] = {}
+        for entity in entities:
+            if entity.platform != MQTT_DOMAIN or entity.entity_id not in known:
+                continue
+            payload = known[entity.entity_id]["discovery_data"]["discovery_payload"]
+            source = str((payload.get("origin") or {}).get("name") or "")
+            source_of[entity.entity_id] = source
+            sources[source] = sources.get(source, False) or bool(MQTT_DESCRIBES & set(payload.get("device") or {}))
+    except (KeyError, AttributeError, TypeError):
+        return entities
+    if not any(sources.values()):
+        return entities
+    return [e for e in entities if sources.get(source_of.get(e.entity_id, ""), True)] or entities
 
 
 def plug_entry(hass: HomeAssistant, entity_id: str) -> tuple[ConfigEntry | None, str]:

@@ -1519,5 +1519,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Nikdo další tu není. Přidejte uživatele v nastavení Home Assistant, v části Osoby.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Dokud se může někdo dívat, je Off Duty v postranním panelu každého uživatele. Jen zde vybraní vidí, co v něm je: všichni ostatní si přečtou, že nemají přístup.",
   "Its address does not answer": "Jeho adresa neodpovídá",
-  "when its address does not answer for {minutes} min": "když jeho adresa neodpovídá {minutes} min"
+  "when its address does not answer for {minutes} min": "když jeho adresa neodpovídá {minutes} min",
+  "Missing when all of these are unavailable: {list}": "Chybí, když jsou všechny tyto nedostupné: {list}",
+  "Not counted, because something else added them to this device: {list}": "Nepočítají se, protože je k tomuto zařízení přidalo něco jiného: {list}"
 }

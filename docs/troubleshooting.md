@@ -23,6 +23,17 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 - It is still off duty: the reason says which rule or setting holds it. The [time of day](rules.md#between-two-times-of-day), date and sun rules do not look at whether the device is on.
 - It is on duty: reload its integration in **Settings → Devices & services** and read the error there.
 
+## A must-stay-on device is dead, but there is no alert
+
+Open the device in the panel. Under **Must stay on** the editor says *Missing when all of these are unavailable*, with the entities. The alert comes when every one of them has been `unavailable` for 5 minutes.
+
+- **One of them still has a state.** Look at where that entity comes from. An entity that another tool or integration added should be under *Not counted*: see [which entities decide](must-stay-on.md#which-entities-decide) for how Off Duty tells them apart, and what it cannot tell.
+- **All of them still have a state.** Home Assistant has not noticed that the device is gone. With Zigbee2MQTT, turn on **Availability** in its settings. For a device that stops sending while it shows as available, use [gone quiet](must-stay-on.md#gone-quiet).
+
+## A must-stay-on device is missing since the update, but it was never reported before
+
+In versions newer than 0.3.0, entities that something else added to a device [do not count](must-stay-on.md#which-entities-decide). A device whose own entities were unavailable all along, while an add-on's entities on it were fine, is reported now. The alert is right: look at the device.
+
 ## "Did not come back", but the device is fine
 
 It needs longer to start than the boot delay plus 10 minutes, or the rule ends before the device is really on. Give the device a longer boot delay, or change the times. Under **More options**, the editor says [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts. You can also raise the 10 minutes in the settings.

@@ -1522,5 +1522,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Больше никого нет. Добавьте пользователя в настройках Home Assistant, в разделе Люди.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Пока кто-нибудь может смотреть, Off Duty есть в боковой панели у каждого пользователя. Только выбранные здесь видят, что в нём: все остальные читают, что у них нет доступа.",
   "Its address does not answer": "Его адрес не отвечает",
-  "when its address does not answer for {minutes} min": "когда его адрес не отвечает в течение {minutes} мин"
+  "when its address does not answer for {minutes} min": "когда его адрес не отвечает в течение {minutes} мин",
+  "Missing when all of these are unavailable: {list}": "Отсутствует, когда все эти недоступны: {list}",
+  "Not counted, because something else added them to this device: {list}": "Не учитываются, потому что их добавило к этому устройству что-то другое: {list}"
 }

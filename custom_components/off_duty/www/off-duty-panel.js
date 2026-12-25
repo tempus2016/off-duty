@@ -634,6 +634,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .stats > div { min-width: 0; margin: 0; margin-inline-end: -1px; margin-bottom: -1px; padding: 14px 16px; border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .stats b { display: block; font-size: 26px; font-weight: 400; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .stats b.bad { color: var(--bad); }
 .stats small { display: block; overflow-wrap: anywhere; }
+.judged { overflow-wrap: anywhere; }
 .whole { margin: 0; padding: 10px 16px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 /* As More options in the editor, but quieter: it explains, it sets nothing. */
 .nrg { display: grid; grid-template-columns: minmax(90px, 220px) minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; padding: 4px 16px 16px; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -3801,6 +3802,7 @@ class OffDutyPanel extends HTMLElement {
     const onFail = rule.rule === "must_stay_on" ? rule.on_fail || (rule.turn_on ? "alert" : "reload") : "reload";
     const turnOn = [["", t("If it is off: only tell me")], ["after_outage", t("If it is off: turn it on after an outage")], ["always", t("If it is off: always turn it on")]];
     return `<p>${t("Never off duty. Raises a Repairs issue when it goes missing, or when the switch you choose here is off.")}</p>
+      ${this._judgedText(info)}
       <div class="more"><select class="field wide" name="stay_entity" aria-label="${t("Its switch")}">${options}</select>
       <select class="field wide" name="turn_on" aria-label="${t("If it is off")}" data-turn-on>
         ${turnOn.map(([value, label]) => `<option value="${value}" ${(rule.turn_on || "") === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
@@ -3808,6 +3810,17 @@ class OffDutyPanel extends HTMLElement {
         <select class="field" id="on_fail" name="on_fail">
           ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
       ${this._careFields(rule, info)}`;
+  }
+
+  /**
+   * Which entities decide that the device is missing, and which do not count: a second tool or a helper can add
+   * entities to a device, and those stay available when the device itself is dead.
+   */
+  _judgedText(info) {
+    if (!info.judged?.length) return "";
+    const names = (ids) => ids.slice(0, 6).map((id) => this._entityName(id)).join(", ") + (ids.length > 6 ? ", …" : "");
+    const left = info.not_judged?.length ? `<p class="judged">${esc(t("Not counted, because something else added them to this device: {list}", { list: names(info.not_judged) }))}</p>` : "";
+    return `<p class="judged">${esc(t("Missing when all of these are unavailable: {list}", { list: names(info.judged) }))}</p>${left}`;
   }
 
   /**

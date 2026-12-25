@@ -189,7 +189,7 @@ and one that is still missing then gets its own alert. You can turn it off in Se
 Each must-stay-on device has its uptime on its row: the percentage of the last 30 days it was
 there, and a bar for each day, red for a day with an outage. `sensor.off_duty_<device>_uptime` has
 the same figure, with the last 7 days and the number of outages as attributes. Down is what raises
-the alert: every entity unavailable, or its switch off. Time you were working on it is left out,
+the alert: every entity that comes from the device unavailable, or its switch off. Time you were working on it is left out,
 and so is time Home Assistant was not running. Off Duty counts from the day it first watches the device, so the
 first figures are over fewer days. Devices that are off on purpose have no uptime: their time off is
 not downtime.

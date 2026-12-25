@@ -1249,5 +1249,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "没有其他人。请在 Home Assistant 设置的“人员”中添加用户。",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "只要有人可以查看，Off Duty 就会出现在每个用户的侧边栏中。只有在此处选中的人能看到其中内容：其他人只会看到无权访问的提示。",
   "Its address does not answer": "其地址没有应答",
-  "when its address does not answer for {minutes} min": "其地址持续 {minutes} 分钟没有应答时"
+  "when its address does not answer for {minutes} min": "其地址持续 {minutes} 分钟没有应答时",
+  "Missing when all of these are unavailable: {list}": "以下全部不可用时视为缺失：{list}",
+  "Not counted, because something else added them to this device: {list}": "以下不计入，因为它们是由其他来源添加到此设备的：{list}"
 }

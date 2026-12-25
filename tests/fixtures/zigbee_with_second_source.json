@@ -1,0 +1,263 @@
+{
+  "about": "What a Zigbee2MQTT device looks like in Home Assistant when a second tool adds entities to it over MQTT discovery. Recorded on a test system with a simulated Zigbee2MQTT and the Shepherd app (invented device). The two entries that are disabled by default were written after their entity registry rows.",
+  "discovery": [
+    {
+      "topic": "homeassistant/binary_sensor/z2m_tracker/0xf00dcafe0000000d_attention/config",
+      "payload": {
+        "availability_topic": "z2m_tracker/status",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "name": "Sim Leak Bathroom"
+        },
+        "origin": {
+          "sw_version": "4.0.0",
+          "name": "Shepherd"
+        },
+        "unique_id": "z2m_tracker_0xf00dcafe0000000d_attention",
+        "device_class": "problem",
+        "state_topic": "z2m_tracker/0xf00dcafe0000000d",
+        "value_template": "{{ 'ON' if value_json.attention else 'OFF' }}",
+        "json_attributes_topic": "z2m_tracker/0xf00dcafe0000000d",
+        "json_attributes_template": "{{ {'issues': value_json.issues} | tojson }}",
+        "name": "Needs attention"
+      }
+    },
+    {
+      "topic": "homeassistant/button/z2m_tracker/0xf00dcafe0000000d_reconfigure/config",
+      "payload": {
+        "availability_topic": "z2m_tracker/status",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "name": "Sim Leak Bathroom"
+        },
+        "origin": {
+          "sw_version": "4.0.0",
+          "name": "Shepherd"
+        },
+        "unique_id": "z2m_tracker_0xf00dcafe0000000d_reconfigure",
+        "icon": "mdi:refresh",
+        "entity_category": "config",
+        "command_topic": "z2m_tracker/0xf00dcafe0000000d/reconfigure",
+        "payload_press": "PRESS",
+        "name": "Reconfigure"
+      }
+    },
+    {
+      "topic": "homeassistant/button/z2m_tracker/0xf00dcafe0000000d_battery_replaced/config",
+      "payload": {
+        "availability_topic": "z2m_tracker/status",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "name": "Sim Leak Bathroom"
+        },
+        "origin": {
+          "sw_version": "4.0.0",
+          "name": "Shepherd"
+        },
+        "unique_id": "z2m_tracker_0xf00dcafe0000000d_battery_replaced",
+        "icon": "mdi:battery-sync",
+        "entity_category": "config",
+        "command_topic": "z2m_tracker/0xf00dcafe0000000d/battery_replaced",
+        "payload_press": "PRESS",
+        "name": "Battery replaced"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/z2m_tracker/0xf00dcafe0000000d_battery_last_replaced/config",
+      "payload": {
+        "availability_topic": "z2m_tracker/status",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "name": "Sim Leak Bathroom"
+        },
+        "origin": {
+          "sw_version": "4.0.0",
+          "name": "Shepherd"
+        },
+        "unique_id": "z2m_tracker_0xf00dcafe0000000d_battery_last_replaced",
+        "icon": "mdi:battery-clock-outline",
+        "device_class": "date",
+        "entity_category": "diagnostic",
+        "state_topic": "z2m_tracker/0xf00dcafe0000000d",
+        "value_template": "{{ value_json.battery_replaced }}",
+        "name": "Battery last replaced"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/0xf00dcafe0000000d/battery/config",
+      "payload": {
+        "state_topic": "zigbee2mqtt/Sim Leak Bathroom",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "model": "Water leak sensor",
+          "model_id": "SS-LEAK-01",
+          "manufacturer": "SimSense",
+          "via_device": "zigbee2mqtt_bridge_0xf00dcafe00000000",
+          "name": "Sim Leak Bathroom"
+        },
+        "availability": [
+          {
+            "topic": "zigbee2mqtt/bridge/state",
+            "value_template": "{{ value_json.state }}"
+          },
+          {
+            "topic": "zigbee2mqtt/Sim Leak Bathroom/availability",
+            "value_template": "{{ value_json.state }}"
+          }
+        ],
+        "availability_mode": "all",
+        "origin": {
+          "name": "Zigbee2MQTT (simulated)"
+        },
+        "unique_id": "0xf00dcafe0000000d_battery_zigbee2mqtt",
+        "object_id": "sim_leak_bathroom_battery",
+        "device_class": "battery",
+        "entity_category": "diagnostic",
+        "state_class": "measurement",
+        "unit_of_measurement": "%",
+        "value_template": "{{ value_json.battery }}",
+        "default_entity_id": "sensor.sim_leak_bathroom_battery",
+        "name": "Battery"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/0xf00dcafe0000000d/linkquality/config",
+      "payload": {
+        "state_topic": "zigbee2mqtt/Sim Leak Bathroom",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "model": "Water leak sensor",
+          "model_id": "SS-LEAK-01",
+          "manufacturer": "SimSense",
+          "via_device": "zigbee2mqtt_bridge_0xf00dcafe00000000",
+          "name": "Sim Leak Bathroom"
+        },
+        "availability": [
+          {
+            "topic": "zigbee2mqtt/bridge/state",
+            "value_template": "{{ value_json.state }}"
+          },
+          {
+            "topic": "zigbee2mqtt/Sim Leak Bathroom/availability",
+            "value_template": "{{ value_json.state }}"
+          }
+        ],
+        "availability_mode": "all",
+        "origin": {
+          "name": "Zigbee2MQTT (simulated)"
+        },
+        "unique_id": "0xf00dcafe0000000d_linkquality_zigbee2mqtt",
+        "object_id": "sim_leak_bathroom_linkquality",
+        "entity_category": "diagnostic",
+        "enabled_by_default": false,
+        "state_class": "measurement",
+        "unit_of_measurement": "lqi",
+        "value_template": "{{ value_json.linkquality }}",
+        "default_entity_id": "sensor.sim_leak_bathroom_linkquality",
+        "name": "Linkquality"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/z2m_tracker/0xf00dcafe0000000d_lqi_24h/config",
+      "payload": {
+        "availability_topic": "z2m_tracker/status",
+        "device": {
+          "identifiers": [
+            "zigbee2mqtt_0xf00dcafe0000000d"
+          ],
+          "name": "Sim Leak Bathroom"
+        },
+        "origin": {
+          "sw_version": "4.0.0",
+          "name": "Shepherd"
+        },
+        "unique_id": "z2m_tracker_0xf00dcafe0000000d_lqi_24h",
+        "icon": "mdi:signal",
+        "state_class": "measurement",
+        "entity_category": "diagnostic",
+        "enabled_by_default": false,
+        "state_topic": "z2m_tracker/0xf00dcafe0000000d",
+        "value_template": "{{ value_json.lqi_24h }}",
+        "name": "Signal (24 h avg)"
+      }
+    }
+  ],
+  "states": [
+    {
+      "topic": "z2m_tracker/status",
+      "payload": "online"
+    },
+    {
+      "topic": "z2m_tracker/0xf00dcafe0000000d",
+      "payload": "{\"attention\":false,\"frozen\":false,\"issues\":[],\"lqi_24h\":94.8,\"uptime_30d\":99.97,\"battery_days\":null,\"parent\":\"Sim Plug Kitchen\",\"battery_replaced\":\"2026-12-24\",\"battery_type\":null}"
+    },
+    {
+      "topic": "zigbee2mqtt/bridge/state",
+      "payload": "{\"state\": \"online\"}"
+    },
+    {
+      "topic": "zigbee2mqtt/Sim Leak Bathroom/availability",
+      "payload": "{\"state\":\"online\"}"
+    },
+    {
+      "topic": "zigbee2mqtt/Sim Leak Bathroom",
+      "payload": "{\"water_leak\": false, \"linkquality\": 92, \"battery\": 55, \"last_seen\": \"2026-12-21T08:51:47.917Z\"}"
+    }
+  ],
+  "registry": [
+    [
+      "z2m_tracker_0xf00dcafe0000000d_attention",
+      "binary_sensor",
+      null,
+      null
+    ],
+    [
+      "z2m_tracker_0xf00dcafe0000000d_reconfigure",
+      "button",
+      "config",
+      null
+    ],
+    [
+      "z2m_tracker_0xf00dcafe0000000d_battery_replaced",
+      "button",
+      "config",
+      null
+    ],
+    [
+      "z2m_tracker_0xf00dcafe0000000d_battery_last_replaced",
+      "sensor",
+      "diagnostic",
+      null
+    ],
+    [
+      "z2m_tracker_0xf00dcafe0000000d_lqi_24h",
+      "sensor",
+      "diagnostic",
+      "integration"
+    ],
+    [
+      "0xf00dcafe0000000d_battery_zigbee2mqtt",
+      "sensor",
+      "diagnostic",
+      null
+    ],
+    [
+      "0xf00dcafe0000000d_linkquality_zigbee2mqtt",
+      "sensor",
+      "diagnostic",
+      "integration"
+    ]
+  ]
+}

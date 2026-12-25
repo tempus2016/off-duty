@@ -1339,5 +1339,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Non c'è nessun altro. Aggiungi un utente nelle impostazioni di Home Assistant, in Persone.",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Finché qualcuno può guardare, Off Duty è nella barra laterale di ogni utente. Solo chi è scelto qui vede cosa contiene: tutti gli altri leggono che non hanno accesso.",
   "Its address does not answer": "Il suo indirizzo non risponde",
-  "when its address does not answer for {minutes} min": "quando il suo indirizzo non risponde per {minutes} min"
+  "when its address does not answer for {minutes} min": "quando il suo indirizzo non risponde per {minutes} min",
+  "Missing when all of these are unavailable: {list}": "Mancante quando tutte queste non sono disponibili: {list}",
+  "Not counted, because something else added them to this device: {list}": "Non contano, perché qualcos'altro le ha aggiunte a questo dispositivo: {list}"
 }

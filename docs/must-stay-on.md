@@ -6,7 +6,7 @@ Open the device in the panel and choose **Must stay on**. Smoke, gas and leak se
 
 You get an [alert](alerts-and-notifications.md) when, for 5 minutes:
 
-- every entity of the device is `unavailable`, or
+- every entity that [comes from the device](#which-entities-decide) is `unavailable`, or
 - its switch is `off`, if you chose one under **Its switch**.
 
 You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unknown` entity does not count as missing.
@@ -14,6 +14,27 @@ You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unkno
 When several must-stay-on devices go missing with their hub or their integration, or all of them at once, they share [one alert that names the cause](alerts-and-notifications.md#one-alert-for-one-cause).
 
 A device on a battery can also warn you before it is gone: when its [battery is low, or when it has sent nothing for hours](#low-battery-and-gone-quiet).
+
+## Which entities decide
+
+Not every entity on a device page comes from the device. A helper can be linked to a device, another integration can add its own entities to it, and over MQTT a second tool can add entities to a device of Zigbee2MQTT. Such entities stay available when the device itself is dead. If they counted, the device would never be missing.
+
+So Off Duty judges a device by the entities that come from it. Left out are:
+
+- **Entities you disabled**, and Off Duty's own.
+- **Entities of another integration** than the one the device belongs to: a helper with the device chosen in its settings, a template, a battery or power add-on, a ping.
+- **With MQTT, entities of a tool that only names the device.** All MQTT entities belong to the one MQTT integration, so Off Duty reads how each was announced. The tool the device comes from describes it: manufacturer, model, the hub it is connected through. A tool that adds entities to it gives only its identifiers and perhaps its name. When one source describes the device and another only names it, the second one does not count. Zigbee2MQTT describes its devices, so the entities of Zigbee2MQTT decide, and not those an add-on puts on the same device.
+
+When a step would leave nothing, it is skipped: a device that only has a helper's entity is judged by that. And when two MQTT sources both describe the device, or none does, all their entities count, as all entities did up to version 0.3.0.
+
+The editor shows the result. Under **Must stay on** it says *Missing when all of these are unavailable* with the entities, and *Not counted, because something else added them to this device* with the ones that are left out. Each list shows up to 6.
+
+The same entities decide everything else that asks whether a device is there: its [uptime](#uptime), *seen again* and *did not come back* for a device that is off duty, how long it needs to start, and the [suggestions](suggestions.md).
+
+!!! note "If you write a tool that adds MQTT entities to somebody else's device"
+    Give only `identifiers` (or `connections`) and, if you like, `name` in the `device` part of your discovery messages, and set `origin`. Then your entities do not vouch for a device that is not yours. Any of `manufacturer`, `model`, `model_id`, `sw_version`, `hw_version`, `serial_number`, `via_device`, `configuration_url` or `suggested_area` says that you describe the device.
+
+With Zigbee2MQTT, an entity only goes `unavailable` for a dead device when **Availability** is turned on in the settings of Zigbee2MQTT. Without it, only a stopped Zigbee2MQTT makes its devices missing; use [gone quiet](#gone-quiet) for a single device.
 
 ## Its switch
 
@@ -166,7 +187,7 @@ The same figure is the sensor [`sensor.off_duty_<device>_uptime`](entities.md#up
 
 What counts as **down** is what raises the alert, but from the first second and not after the 5 minutes:
 
-- every entity of the device is `unavailable`, or
+- every entity that [comes from the device](#which-entities-decide) is `unavailable`, or
 - its switch is `off`, if the rule has one.
 
 What does not count:

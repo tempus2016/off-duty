@@ -179,6 +179,23 @@ NO_LAST_SEEN: Final = "no_last_seen"
 # Integrations that write a state only when it changed, so a device that sends the same value again is not
 # heard. Checked on Home Assistant 2026.12 for MQTT, which is how Zigbee2MQTT devices get there.
 CHANGES_ONLY: Final = frozenset({"mqtt"})
+# Which entities tell whether a device is there (`devices.telling_entities`). An MQTT discovery message that
+# gives one of these about the device describes it; one that gives only identifiers, connections or a name
+# refers to a device some other tool described. Checked on Home Assistant 2026.10 and 2026.12.
+MQTT_DOMAIN: Final = "mqtt"
+MQTT_DESCRIBES: Final = frozenset(
+    {
+        "manufacturer",
+        "model",
+        "model_id",
+        "hw_version",
+        "sw_version",
+        "serial_number",
+        "via_device",
+        "configuration_url",
+        "suggested_area",
+    }
+)
 # Work on a must-stay-on device that has no end: Off Duty reminds of it after this long, and again every so long.
 MAINTENANCE_REMIND_HOURS: Final = 24
 

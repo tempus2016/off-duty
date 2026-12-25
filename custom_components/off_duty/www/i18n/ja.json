@@ -1249,5 +1249,7 @@
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "ほかに誰もいません。Home Assistant の設定の人からユーザーを追加してください。",
   "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "誰かが閲覧可である間、Off Duty はすべてのユーザーのサイドバーに表示されます。中身を見られるのはここで選んだ人だけで、ほかの人にはアクセス権がないと表示されます。",
   "Its address does not answer": "アドレスが応答しません",
-  "when its address does not answer for {minutes} min": "アドレスが {minutes} 分間応答しないとき"
+  "when its address does not answer for {minutes} min": "アドレスが {minutes} 分間応答しないとき",
+  "Missing when all of these are unavailable: {list}": "次のすべてが利用不可のとき、行方不明とします: {list}",
+  "Not counted, because something else added them to this device: {list}": "次は数えません。別のものがこのデバイスに追加したためです: {list}"
 }
