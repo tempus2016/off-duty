@@ -76,7 +76,19 @@ The panel's texts are written in English in `off-duty-panel.js`, and the English
 
 When you add, change or remove a text, do the same in every language. `tests/test_translations.py`
 fails when a language misses a text or has one too many, or when placeholders differ. A new language
-needs a file in both folders and its code in `LANGUAGES` in the panel.
+needs a file in both folders, named after its code in Home Assistant, and that code in `LANGUAGES`
+in the panel and in the dashboard card.
+
+Off Duty has 20 languages besides English. Native speakers have not checked them, so a correction
+is as welcome as a new language. For either one:
+
+- Use the words Home Assistant itself has in that language for integration, device, entity,
+  automation, label, area and Repairs. Its own translations show them.
+- Choose one phrase for *off duty*, *on duty*, *must stay on*, *wake*, *boot delay* and *holiday
+  mode* and use it in every text. A short word list, written before the first text, keeps a
+  language the same from the panel to the notifications.
+- Never translate the name Off Duty, and keep every `{placeholder}`.
+- Keep texts short: a button has to fit a phone that is 320 pixels wide.
 
 ## Trying it in Home Assistant
 

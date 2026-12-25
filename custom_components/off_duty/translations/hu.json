@@ -1,0 +1,708 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Az Off Duty gondoskodik róla, hogy a Home Assistant ne tekintse hibásnak a szándékosan kikapcsolt eszközöket. A hozzáadás után nyissa meg az Off Dutyt az oldalsávban, és adja hozzá az eszközöket és a szabályaikat."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Az Off Duty már be van állítva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Eszköz hozzáadása vagy módosítása",
+          "remove_device": "Eszközök figyelésének leállítása",
+          "defaults": "Alapértékek"
+        }
+      },
+      "add_device": {
+        "title": "Eszköz hozzáadása vagy módosítása",
+        "description": "Válassza ki az eszközt, és azt, hogy mikor van szándékosan kikapcsolva. Ha már figyelt eszközt választ, a szabálya lecserélődik. Az itt készített szabálynak egy feltétele van; az Off Duty panelen legfeljebb 6 kombinálható.",
+        "data": {
+          "device": "Eszköz",
+          "rule": "Pihenőben, amikor"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "A szabály beállításai. Hagyja üresen az indulási késleltetést az alapérték használatához.",
+        "data": {
+          "entity": "Konnektor vagy entitás",
+          "watts": "Ez alatt",
+          "minutes": "Ennyi ideig",
+          "start": "Ettől (HH-NN)",
+          "end": "Eddig (HH-NN)",
+          "boot_delay": "Indulási késleltetés",
+          "tries": "Ha nem indul el, ennyiszer próbálja",
+          "wait": "Várakozás leállítás előtt",
+          "trial_days": "Először próba, ennyi napig",
+          "state": "Állapota",
+          "device": "Követendő eszköz",
+          "person": "Ki van távol",
+          "word": "Csak az ezt a szót tartalmazó események",
+          "host": "Cím a hálózaton",
+          "turn_on": "Ha ki van kapcsolva",
+          "on_fail": "Ha a bekapcsolás nem sikerül",
+          "start_time": "Ettől",
+          "end_time": "Eddig",
+          "days": "Napok",
+          "on_duty": "Ezek az üzemben töltött órái",
+          "start_offset": "Kezdés, perccel napnyugta után",
+          "end_offset": "Befejezés, perccel napkelte után",
+          "below": "Vagy amíg a nap ez alatt van",
+          "whole_integration": "Az integráció minden eszközének bevonása",
+          "mark_only": "Csak megjelölés",
+          "automations": "Pihenő alatt ezeket is kapcsolja ki",
+          "template": "Sablon",
+          "battery_below": "Riasztás, ha az akkumulátor ez alatt van",
+          "quiet_hours": "Riasztás, ha ennyi ideig semmi sem érkezik"
+        },
+        "data_description": {
+          "entity": "Az eszközt tápláló konnektor vagy kapcsoló. A teljesítményszabálynál a teljesítményérzékelője. Az entitásszabálynál bármely entitás. A bekapcsolva kell maradnia szabálynál az a kapcsoló, amelynek bekapcsolva kell maradnia, ha van ilyen.",
+          "start": "Minden évben ettől a naptól, például 11-01.",
+          "end": "Eddig a napig, ezt is beleértve, például 03-31. Az időszak átnyúlhat az újéven.",
+          "boot_delay": "Mennyi időt várjon azután, hogy az eszköznek vissza kellett volna térnie, mielőtt beállítja az integrációját.",
+          "tries": "Hányszor állítsa be az Off Duty az integrációt, ha nem indul el, az első kísérletet is beleszámítva. A második kísérlet előtt 1 percet vár, aztán 2-t, aztán 4-et. A riasztás csak az utolsó után érkezik. Üresen hagyva 4; az 1 azt jelenti, hogy nincs több kísérlet.",
+          "wait": "A szabálynak előbb ennyi ideig teljesülnie kell. Egy pillanatra kieső konnektor semmit sem változtat. Üresen hagyva nincs várakozás.",
+          "trial_days": "Üresen hagyva a szabály azonnal éles. Napok megadásával a szabály próbán van: az Off Duty csak a naplóba írja, mit tenne a szabály, és semmi sem áll le, amíg nem élesíti a szabályt az Off Duty panelen.",
+          "state": "Az az állapot, amely pihenőt jelent, például off vagy not_home.",
+          "device": "Egy eszköz, amelyet az Off Duty figyel. Ez az eszköz pihenőben van, valahányszor az is, és vele együtt ébred, a saját indulási késleltetése után.",
+          "person": "Üresen hagyva mindenki: pihenőben, amíg senki sincs otthon. A megadott percnél rövidebb távollét nem számít.",
+          "word": "A naptárszabályhoz. Üresen hagyva minden esemény számít. Szó megadásával csak azok az események számítanak, amelyek nevében szerepel, kis- és nagybetűtől függetlenül.",
+          "host": "A hálózati szabályhoz. Egy cím vagy név a saját hálózatán, például 192.168.1.40 vagy printer.local. Az Off Duty percenként egyszer megpingeli, és az eszköz pihenőben van, ha a megadott percig nem válaszolt. Egy lefagyott eszköz sem válaszol: az Off Duty panelen hozzáadhatja a konnektorát második feltételként.",
+          "turn_on": "A magát folyton kikapcsoló eszköz óránként legfeljebb 3-szor lesz bekapcsolva.",
+          "on_fail": "Egy lefagyott konnektor újratöltés után gyakran ismét válaszol. Az Off Duty egyszer újratölti a kapcsoló integrációját, még egyszer próbálkozik, és csak utána riaszt. Soha nem teszi hubnál, például Zigbee vagy Z-Wave esetén, és olyan konnektornál sem, amely bekapcsol, majd újra kikapcsolja magát.",
+          "end_time": "A kezdés előtti időpont a következő napra esik.",
+          "days": "Azok a napok, amelyeken az időszak kezdődik.",
+          "on_duty": "Ki: pihenőben a két időpont között. Be: a kiválasztott napokon a kettő között üzemben, a hét minden más idejében pihenőben.",
+          "start_offset": "A nulla alatti szám napnyugta előtt kezd. A 0 napnyugtakor kezd.",
+          "end_offset": "A nulla alatti szám napkelte előtt fejez be. A 0 napkeltekor fejez be.",
+          "below": "A nap magassága fokban, például -6 a szürkület végéhez. Üresen hagyva a napnyugta és a napkelte számít. Magasság megadásakor mindkét percérték maradjon 0.",
+          "whole_integration": "A saját szabály nélküli eszközök ezt követik, hogy az Off Duty leállíthassa az integrációt.",
+          "mark_only": "Az integráció betöltve marad. Az Off Duty csak jelzi, hogy szándékosan van kikapcsolva, a Shepherd és az automatizmusai számára. Nincs indulási késleltetés, és nincs újrapróbálkozás.",
+          "automations": "Automatizmusok, amelyek ki vannak kapcsolva, amíg az eszköz pihenőben van. Csak azok kapcsolódnak vissza, amelyeket az Off Duty kapcsolt ki, amikor az eszköz visszatér.",
+          "template": "A sablonszabályhoz. Az eszköz pihenőben van, amíg a sablon igazat ad. Nem olvashatja annak az integrációnak az entitását, amelyet az Off Duty leállítana, és a Home Assistant összes entitását sem.",
+          "battery_below": "Az eszköz akkumulátorérzékelőjét használja. A riasztás magától véget ér, amikor az akkumulátor ismét 5%-kal e fölött van. Üresen hagyva nincs riasztás.",
+          "quiet_hours": "Olyan eszközhöz, amely még elérhetőnek látszik, de ennyi órája semmit sem küldött, például egy lemerült elemű Zigbee-érzékelő. A Home Assistant újraindítása után a számlálás újrakezdődik. Üresen hagyva nincs riasztás."
+        }
+      },
+      "remove_device": {
+        "title": "Eszközök figyelésének leállítása",
+        "description": "Az Off Duty által ezekhez az eszközökhöz leállított integrációk újra be lesznek állítva.",
+        "data": {
+          "devices": "Eszközök"
+        }
+      },
+      "defaults": {
+        "title": "Alapértékek",
+        "data": {
+          "boot_delay": "Indulási késleltetés",
+          "missing_minutes": "Bekapcsolva kell maradnia: riasztás ennyi idő után",
+          "suggestions": "Eszközök javaslása",
+          "not_back_minutes": "Nem tért vissza: riasztás ennyi idő után",
+          "notify": "Riasztások küldése ide",
+          "notify_repeat": "Riasztás ismétlése ennyi időnként",
+          "show_reason": "Az ok megjelenítése az integráció nevében",
+          "group_alerts": "Egy riasztás egy okra",
+          "summary": "Heti összefoglaló",
+          "summary_day": "Heti összefoglaló: nap",
+          "summary_time": "Heti összefoglaló: időpont"
+        },
+        "data_description": {
+          "boot_delay": "Mennyi időt várjon azután, hogy egy eszköznek vissza kellett volna térnie, mielőtt beállítja az integrációját.",
+          "missing_minutes": "Mennyi ideig lehet nem elérhető vagy kikapcsolt egy olyan eszköz, amelynek bekapcsolva kell maradnia, mielőtt az Off Duty problémát jelez a Javításokban.",
+          "suggestions": "Naponta egyszer átnézi az előzményeket olyan eszközök után, amelyeknek szabály kellene.",
+          "not_back_minutes": "Mennyi ideig maradhat nem elérhető egy eszköz azután, hogy vissza kellett volna térnie. A 0 kikapcsolja ezt a riasztást.",
+          "notify": "Telefonok és más értesítők, amelyek megkapják ezeket a riasztásokat a Javítások problémáján felül.",
+          "notify_repeat": "A 0 minden riasztást egyszer küld el.",
+          "show_reason": "Amíg egy integráció le van állítva, az ok a neve mögött áll a Home Assistant beállításaiban. Az újbóli betöltés előtt visszakapja a saját nevét.",
+          "group_alerts": "Ha egy hub vagy egy integráció leáll, vagy minden egyszerre, egyetlen riasztás megy, amely megnevezi az okot, nem pedig egy-egy minden olyan eszközéről, amelynek bekapcsolva kell maradnia.",
+          "summary": "Hetente egy értesítés az új javaslatokról, a hibásan működő szabályokról és a vissza nem tért eszközökről. Ugyanoda megy, ahová a riasztások. Ha a héten nincs semmi, nem megy semmi."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Használja a HH-NN formát, például 03-31.",
+      "own_entity": "Ez ahhoz az integrációhoz tartozik, amelyet az Off Duty leállítana, így soha nem tudná visszahozni az eszközt. Válassza az eszközt tápláló konnektort.",
+      "off_duty_entity": "Ez az Off Duty saját entitása, így a szabály önmagára várhatna.",
+      "state": "Adjon meg az unavailable és az unknown állapottól eltérő állapotot.",
+      "no_days": "Válasszon legalább egy napot.",
+      "sun_mix": "A perceket vagy a nap magasságát használja, ne mindkettőt.",
+      "follow_self": "Egy eszköz nem követheti önmagát.",
+      "follow_gone": "Ezt az eszközt az Off Duty nem figyeli, így nincs mit követni.",
+      "follow_must_stay_on": "Ennek az eszköznek bekapcsolva kell maradnia, így soha nincs pihenőben.",
+      "follow_loop": "Ez az eszköz azt követi, amelyet éppen hozzáad, így a kettő egymásra várna.",
+      "follow_none": "Nincs más figyelt eszköz, amelyet követhetne. Előbb azt az eszközt adja hozzá.",
+      "several_conditions": "Ennek az eszköznek a szabálya több feltételből áll. Az Off Duty panelen módosítsa: az itt készített szabálynak csak egy van.",
+      "away_gone": "Ez a személy már nincs meg a Home Assistantban.",
+      "away_untracked": "A Home Assistant nem tudja megmondani, hol van ez a személy: nincs eszközkövetője.",
+      "away_nobody": "A Home Assistant senkiről sem tudja megmondani, hol van: egy személynek sincs eszközkövetője.",
+      "away_own_tracker": "Az az integráció mondja meg, hol van ez a személy, amelyet az Off Duty leállítana, így senkit sem látna hazaérni.",
+      "calendar_gone": "Ez a naptár nincs meg a Home Assistantban.",
+      "host_invalid": "Adjon meg egy címet vagy nevet a saját hálózatából, például 192.168.1.40 vagy printer.local.",
+      "host_outside": "Ez a cím nincs a saját hálózatán. Az Off Duty csak otthoni eszközöket kérdez.",
+      "template_long": "Legfeljebb 5000 karakteres sablont adjon meg.",
+      "template_error": "A sablonja nem működik: {error}",
+      "template_own_entity": "A sablonja ezt olvassa: {entity}. Ez ahhoz az integrációhoz tartozik, amelyet az Off Duty leállítana, így soha nem hozhatná vissza az eszközt.",
+      "template_off_duty_entity": "A sablonja ezt olvassa: {entity}. Ez az Off Duty sajátja, így a szabály önmagára várhatna.",
+      "template_own_domain": "A sablonja minden {entity} típusú entitást olvas, és az integrációnak, amelyet az Off Duty leállítana, van ilyenje. Inkább nevezze meg a szükséges entitásokat.",
+      "template_all_states": "A sablonja a Home Assistant minden entitását olvassa, így a ház minden változásakor újraszámolódna. Inkább nevezze meg a szükséges entitásokat.",
+      "template_nothing": "A sablonja nem olvas sem entitást, sem órát, így a válasza soha nem változna.",
+      "template_slow": "A sablonja kiszámítása túl sokáig tart.",
+      "automation_gone": "Ezen automatizmusok egyike nincs meg a Home Assistantban, így az Off Duty nem tudja kikapcsolni.",
+      "automation_disabled": "Ezen automatizmusok egyike le van tiltva a Home Assistantban, így nincs mit kikapcsolni.",
+      "automations_too_many": "Legfeljebb 20 automatizmust válasszon."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "A konnektora ki van kapcsolva",
+        "plug_power": "A konnektora adott wattnál kevesebbet vesz fel",
+        "times": "Két időpont között",
+        "dates": "Két dátum között, minden évben",
+        "sun_down": "Amíg a nap lement",
+        "entity": "Ha egy másik entitás adott állapotban van",
+        "follows": "Amikor egy másik eszköz pihenőben van",
+        "away": "Amíg valaki távol van",
+        "calendar": "Egy naptár eseményei alatt",
+        "no_answer": "Nem válaszol a hálózaton",
+        "template": "Amíg egy sablon igaz",
+        "switch": "Ha az Off Duty által létrehozott kapcsoló be van kapcsolva",
+        "manual": "Kézzel (az off_duty.set művelet)",
+        "must_stay_on": "Bekapcsolva kell maradnia: riasztás, ha eltűnik"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Csak szóljon",
+        "after_outage": "Bekapcsolás, ha kimaradás előtt be volt kapcsolva",
+        "always": "Mindig kapcsolja be"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Azonnali riasztás",
+        "reload": "Az integráció újratöltése, majd riasztás"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Hétfő",
+        "tue": "Kedd",
+        "wed": "Szerda",
+        "thu": "Csütörtök",
+        "fri": "Péntek",
+        "sat": "Szombat",
+        "sun": "Vasárnap"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} hiányzik"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "{device} ébresztés"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Pihenőben lévő eszközök"
+      },
+      "devices_missing": {
+        "name": "Hiányzó eszközök"
+      },
+      "uptime": {
+        "name": "{device} rendelkezésre állás"
+      }
+    },
+    "switch": {
+      "by_hand": {
+        "name": "{device} kézzel pihenőben"
+      },
+      "off_duty_switch": {
+        "name": "{device}"
+      },
+      "paused": {
+        "name": "Szünetel"
+      },
+      "holiday": {
+        "name": "Nyaralás mód"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} hiányzik",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} hiányzik",
+            "description": "{name} eszköznek bekapcsolva kell maradnia, de több mint {minutes} perce nem elérhető. Ellenőrizze a tápellátását és a kapcsolatát.\n\nEz magától megszűnik, amikor visszatér.\n\nAmíg dolgozik rajta, az Off Duty nem küld róla riasztást, és nem kapcsolja be, amíg meg nem nyomja a Kész gombot az Off Duty panelen.",
+            "menu_options": {
+              "working": "Dolgozom rajta",
+              "ignore": "Figyelmen kívül hagyás, amíg vissza nem tér"
+            }
+          }
+        },
+        "abort": {
+          "over": "A(z) {name} riasztása véget ért. Nincs több teendő.",
+          "gone": "Az Off Duty már nem figyeli ezt: {name}. Nincs több teendő.",
+          "not_running": "Az Off Duty újraindul. Próbálja meg egy pillanat múlva.",
+          "ignored": "Figyelmen kívül hagyva, amíg {name} vissza nem tér. A róla szóló értesítés nem ismétlődik, a probléma pedig a Javításokban a figyelmen kívül hagyottak között van."
+        }
+      }
+    },
+    "switched_off": {
+      "title": "{name} ki van kapcsolva",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} ki van kapcsolva",
+            "description": "{name} eszköznek bekapcsolva kell maradnia, de a kapcsolója több mint {minutes} perce ki van kapcsolva.\n\nEz magától megszűnik, amikor bekapcsolják.\n\nAmíg dolgozik rajta, az Off Duty nem küld róla riasztást, és nem kapcsolja be, amíg meg nem nyomja a Kész gombot az Off Duty panelen.",
+            "menu_options": {
+              "working": "Dolgozom rajta",
+              "ignore": "Figyelmen kívül hagyás, amíg újra be nem kapcsol"
+            }
+          }
+        },
+        "abort": {
+          "over": "A(z) {name} riasztása véget ért. Nincs több teendő.",
+          "gone": "Az Off Duty már nem figyeli ezt: {name}. Nincs több teendő.",
+          "not_running": "Az Off Duty újraindul. Próbálja meg egy pillanat múlva.",
+          "ignored": "Figyelmen kívül hagyva, amíg {name} újra be nem kapcsol. A róla szóló értesítés nem ismétlődik, a probléma pedig a Javításokban a figyelmen kívül hagyottak között van."
+        }
+      }
+    },
+    "not_back": {
+      "title": "{name} nem tért vissza",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} nem tért vissza",
+            "description": "{name} {since} óta újra üzemben van, de {minutes} perccel az integrációja beállítása után még mindig nem elérhető. Ellenőrizze a tápellátását és a kapcsolatát.\n\nEz magától megszűnik, amikor visszatér.",
+            "menu_options": {
+              "again": "Próbálja újra most",
+              "change_rule": "Szabály módosítása",
+              "ignore": "Figyelmen kívül hagyás, amíg vissza nem tér"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Megadja a szabályára mutató hivatkozást az Off Dutyban."
+            }
+          },
+          "not_started": {
+            "title": "{name} nem tért vissza",
+            "description": "{name} {since} óta újra üzemben van, de az integrációja nem indult el. Az utolsó hiba: {error}\n\nEz magától megszűnik, amikor visszatér.",
+            "menu_options": {
+              "again": "Próbálja újra most",
+              "change_rule": "Szabály módosítása",
+              "ignore": "Figyelmen kívül hagyás, amíg vissza nem tér"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Megadja a szabályára mutató hivatkozást az Off Dutyban."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} visszatért, vagy már nem várjuk. Nincs több teendő.",
+          "gone": "Az Off Duty már nem figyeli ezt: {name}. Nincs több teendő.",
+          "not_running": "Az Off Duty újraindul. Próbálja meg egy pillanat múlva.",
+          "not_started": "Az Off Duty újra próbálkozott, de {name} integrációja nem indult el. Ez a probléma megmarad, amíg vissza nem tér.",
+          "no_answer": "{name} integrációja elindult, de az eszköz még nem válaszol. Ez a probléma magától megszűnik, amikor válaszol.",
+          "cannot_start": "Az Off Duty nem tudja újraindítani {name} integrációját: az Off Duty soha nem állítja le, le van tiltva, vagy fut és más eszközei is vannak. Töltse újra a Beállítások > Eszközök és szolgáltatások alatt.",
+          "change_rule": "[{name} szabályának megnyitása az Off Dutyban]({url})\n\nA hosszabb indulási késleltetés segít, ha az eszköznek több idő kell az induláshoz. Ez a probléma megmarad, amíg vissza nem tér.",
+          "ignored": "Figyelmen kívül hagyva, amíg {name} vissza nem tér. A róla szóló értesítés nem ismétlődik, a probléma pedig a Javításokban a figyelmen kívül hagyottak között van."
+        }
+      }
+    },
+    "worked_on": {
+      "title": "{name} még mindig munka alatt állóként van megjelölve",
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} még mindig munka alatt állóként van megjelölve",
+            "description": "{name} eszköznek bekapcsolva kell maradnia, de több mint egy napja munka alatt állóként jelölték meg, befejezés nélkül. Ez idő alatt az Off Duty nem küld róla riasztást, és nem kapcsolja be.\n\nKész a munka? Akkor folytassa itt, vagy nyomja meg a Kész gombot az Off Duty panelen: attól a pillanattól az Off Duty újra figyeli ezt: {name}."
+          }
+        },
+        "abort": {
+          "over": "{name} már nincs munka alatt állóként megjelölve. Nincs több teendő.",
+          "gone": "Az Off Duty már nem figyeli ezt: {name}. Nincs több teendő.",
+          "not_running": "Az Off Duty újraindul. Próbálja meg egy pillanat múlva."
+        }
+      }
+    },
+    "battery_low": {
+      "title": "{name} akkumulátora merül",
+      "description": "{name} eszköznek bekapcsolva kell maradnia, és az akkumulátora {below}% alatt van. Cserélje vagy töltse fel az akkumulátort. Ez magától megszűnik, amikor az akkumulátor legalább {clear}%."
+    },
+    "quiet": {
+      "title": "{name} elhallgatott",
+      "description": "{name} eszköznek bekapcsolva kell maradnia. Még elérhetőnek látszik, de a Home Assistant több mint {hours} órája semmit sem kapott tőle. Ellenőrizze az akkumulátorát és a kapcsolatát. Ez magától megszűnik, amikor újra küld valamit."
+    },
+    "cause_hub": {
+      "title": "{name} nem elérhető",
+      "description": "{name} eltűnt, és vele együtt a mögötte lévő eszközök is. Nem elérhető eszközök mögötte: {count}. Eszközök, amelyeknek bekapcsolva kell maradniuk ({watched}): {names}. Ez az egy riasztás mindegyikre vonatkozik. Magától megszűnik, amikor {name} visszatér. Az az eszköz, amely {minutes} perccel ezután is hiányzik, saját riasztást kap."
+    },
+    "cause_integration": {
+      "title": "{name}: az eszközei hiányoznak",
+      "description": "{name} minden olyan eszköze, amelynek bekapcsolva kell maradnia, egyszerre tűnt el ({watched}): {names}. Ez az egy riasztás mindegyikre vonatkozik: ellenőrizze az integrációt, és azt, ami az eszközeiben közös. Magától megszűnik, amikor az egyikük visszatér. Az az eszköz, amely {minutes} perccel ezután is hiányzik, saját riasztást kap."
+    },
+    "cause_everything": {
+      "title": "Minden egyszerre tűnt el",
+      "description": "Minden eszköz, amelynek bekapcsolva kell maradnia, egyszerre tűnt el ({watched}): {names}. Ellenőrizze a hálózatot vagy az áramellátást. Ez az egy riasztás mindegyikre vonatkozik. Magától megszűnik, amikor az egyikük visszatér. Az az eszköz, amely {minutes} perccel ezután is hiányzik, saját riasztást kap."
+    },
+    "rule_entity_gone": {
+      "title": "{name} szabálya nem működhet",
+      "description": "{name} szabálya az Off Dutyban ezt használja: {entity}, amely már nem létezik, így a szabály ezen része soha nem működhet. Nyissa meg az Off Dutyt, nyomja meg a Szabály javítása gombot, és válasszon másik entitást. Ez magától megszűnik, amikor a szabály újra működik."
+    },
+    "rule_entity_disabled": {
+      "title": "{name} szabálya nem működhet",
+      "description": "{name} szabálya az Off Dutyban ezt használja: {entity}, amely le van tiltva a Home Assistantban, így a szabály ezen része soha nem működhet. Engedélyezze az entitást, vagy nyissa meg az Off Dutyt, nyomja meg a Szabály javítása gombot, és válasszon másikat. Ez magától megszűnik, amikor a szabály újra működik."
+    },
+    "rule_entity_unavailable": {
+      "title": "{name} szabálya lehet, hogy nem működik",
+      "description": "{name} szabálya az Off Dutyban ezt használja: {entity}, amely {since} óta nem elérhető. Amíg újra nem jelentkezik, a szabály megtartja az utolsó válaszát. Ellenőrizze az entitást, vagy nyissa meg az Off Dutyt, nyomja meg a Szabály javítása gombot, és válasszon másikat. Ez magától megszűnik, amikor az entitás újra jelentkezik."
+    },
+    "rule_broken": {
+      "title": "{name} szabálya nem működhet",
+      "description": "{name} szabálya az Off Dutyban a jelenlegi formájában nem működhet. Nyissa meg az Off Dutyt: az okát a Figyelmet igényel alatt találja, a Szabály javítása pedig megnyitja a szabályt. Ez magától megszűnik, amikor a szabály újra működik."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Az Off Duty nincs beállítva."
+    },
+    "not_watched": {
+      "message": "Az Off Duty nem figyeli ezeket az eszközöket: {devices}. Előbb adja hozzá őket az Off Duty panelen."
+    },
+    "until_or_seen": {
+      "message": "Vagy az until, vagy az until_seen mezőt használja, ne mindkettőt."
+    },
+    "minutes_or_until_time": {
+      "message": "Vagy a minutes, vagy az until_time mezőt használja, ne mindkettőt."
+    },
+    "no_recorder": {
+      "message": "Nincs előzmény, amit meg lehetne nézni: a rögzítő nem fut."
+    },
+    "history_failed": {
+      "message": "Az előzményeket nem sikerült beolvasni. Az okot a Home Assistant naplója mutatja."
+    },
+    "no_holiday_devices": {
+      "message": "Válasszon legalább egy figyelt eszközt a nyaraláshoz. Olyan eszköz nem választható, amelynek bekapcsolva kell maradnia."
+    },
+    "stored_data_newer": {
+      "message": "Az Off Duty tárolt adatai újabb verzióból származnak ({found}), mint amit ez olvasni tud ({known}). Semmi sem változott. Frissítse újra az Off Dutyt, vagy állítsa vissza a frissítés előtti biztonsági mentést."
+    },
+    "not_must_stay_on": {
+      "message": "Ezeknek az eszközöknek nincs Bekapcsolva kell maradnia szabálya: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Még nincsenek eszközök kiválasztva a nyaraláshoz. Válassza ki őket egyszer az Off Duty panelen, a Nyaralás mód alatt."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Pihenőbe küldés",
+      "description": "Kézzel pihenőbe teszi az eszközöket, a szabályukon felül.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "A pihenőbe teendő figyelt eszközök."
+        },
+        "until": {
+          "name": "Eddig",
+          "description": "Pihenőben eddig a napig, ezt is beleértve. Üresen hagyva addig marad, amíg nem törlik."
+        },
+        "until_seen": {
+          "name": "Amíg újra nem látható",
+          "description": "Pihenőben, amíg az eszköz újra nem jelentkezik. Az integrációja tovább fut, hogy látható legyen."
+        }
+      }
+    },
+    "clear": {
+      "name": "Pihenő törlése",
+      "description": "Eltávolítja a kézi pihenőt és az ébresztést, így újra az eszköz szabálya dönt.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "A figyelt eszközök, amelyeknél törölni kell."
+        }
+      }
+    },
+    "wake": {
+      "name": "Ébresztés",
+      "description": "Most újra üzembe állítja az eszközöket, és indulási késleltetés nélkül beállítja az integrációjukat. Addig érvényes, amíg az eszköz szabálya legközelebb nem változik, vagy ameddig itt megadja.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "Az ébresztendő figyelt eszközök."
+        },
+        "minutes": {
+          "name": "Perc",
+          "description": "Ennyi percig ébren, 1 és 1440 között. Utána az eszköz magától újra pihenőbe megy, ha a szabálya még mindig azt mondja."
+        },
+        "until_time": {
+          "name": "Egy időpontig",
+          "description": "Ébren, amíg az óra legközelebb ezt az időt nem mutatja. Utána az eszköz magától újra pihenőbe megy, ha a szabálya még mindig azt mondja."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Nyaralás mód indítása",
+      "description": "Több eszközt pihenőbe tesz, amíg távol van.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "A pihenőbe teendő figyelt eszközök. Üresen hagyva a legutóbb kiválasztottak."
+        },
+        "until": {
+          "name": "A távollét utolsó napja",
+          "description": "Pihenőben eddig a napig, ezt is beleértve. Üresen hagyva addig marad, amíg a nyaralás véget nem ér."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Nyaralás mód befejezése",
+      "description": "Újra a szabályok döntenek azokról az eszközökről, amelyek a nyaralás miatt vannak pihenőben."
+    },
+    "pause": {
+      "name": "Szünet",
+      "description": "Minden leállítást megállít, amíg hibát keres. Ami most le van állítva, azonnal újra be lesz állítva, és semmi sem áll le a szünet végéig. A bekapcsolva tartandó eszközök figyelése folytatódik. Perc vagy időpont nélkül addig tart, amíg nem folytatja.",
+      "fields": {
+        "minutes": {
+          "name": "Perc",
+          "description": "Szünetel ennyi percig, 1 és 1440 között. Utána a szabályok maguktól újra döntenek."
+        },
+        "until_time": {
+          "name": "Egy időpontig",
+          "description": "Szünetel, amíg az óra legközelebb ezt az időt nem mutatja. Utána a szabályok maguktól újra döntenek."
+        }
+      }
+    },
+    "resume": {
+      "name": "Folytatás",
+      "description": "Befejezi a szünetet. A szabályok, a nyaralás és a kézi beállítások azonnal újra döntenek."
+    },
+    "start_maintenance": {
+      "name": "Munka megkezdése egy eszközön",
+      "description": "Jelzi az Off Dutynak, hogy olyan eszközökön dolgozik, amelyeknek bekapcsolva kell maradniuk. Ez idő alatt nincs riasztás és nincs újbóli bekapcsolás. Perc vagy időpont nélkül addig tart, amíg be nem fejezi.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "Bekapcsolva tartandó eszközök, amelyeken dolgozik."
+        },
+        "minutes": {
+          "name": "Perc",
+          "description": "Nincs figyelve ennyi percig, 1 és 1440 között. Utána a figyelés magától újraindul."
+        },
+        "until_time": {
+          "name": "Egy időpontig",
+          "description": "Nincs figyelve, amíg az óra legközelebb ezt az időt nem mutatja. Utána a figyelés magától újraindul."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "A munka kész",
+      "description": "Befejezi a munkát azokon az eszközökön, amelyeknek bekapcsolva kell maradniuk. Mostantól újra figyelve vannak.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "Bekapcsolva tartandó eszközök, amelyek elkészültek."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Pihenőbe ment",
+      "description": "Akkor aktiválódik, amikor egy figyelt eszköz pihenőbe megy."
+    },
+    "came_back": {
+      "name": "Visszatért üzembe",
+      "description": "Akkor aktiválódik, amikor egy figyelt eszköz visszatér üzembe."
+    },
+    "did_not_come_back": {
+      "name": "Nem jött vissza",
+      "description": "Akkor aktiválódik, amikor egy eszköz újra üzemben van, de az Off Dutyban beállított idő után még mindig nem elérhető."
+    },
+    "went_missing": {
+      "name": "Eltűnt (bekapcsolva kell maradnia)",
+      "description": "Akkor aktiválódik, amikor egy bekapcsolva tartandó eszköz az Off Dutyban beállított időnél tovább nem elérhető."
+    },
+    "was_switched_off": {
+      "name": "Kikapcsolták (bekapcsolva kell maradnia)",
+      "description": "Akkor aktiválódik, amikor egy bekapcsolva tartandó eszköz kapcsolója az Off Dutyban beállított időnél tovább ki van kapcsolva."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Pihenőben van",
+      "description": "Azt vizsgálja, hogy egy vagy több figyelt eszköz pihenőben van-e.",
+      "fields": {
+        "behavior": {
+          "name": "A feltétel teljesül, ha",
+          "description": "Az eszközök egyikére vagy mindegyikére."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Üzemben van",
+      "description": "Azt vizsgálja, hogy egy vagy több figyelt eszköz üzemben van-e.",
+      "fields": {
+        "behavior": {
+          "name": "A feltétel teljesül, ha",
+          "description": "Az eszközök egyikére vagy mindegyikére."
+        }
+      }
+    }
+  },
+  "common": {
+    "missing_title": "{name} hiányzik",
+    "missing": "Bekapcsolva kell maradnia, de {lasted} óta nem elérhető.",
+    "switched_off_title": "{name} ki van kapcsolva",
+    "switched_off": "Bekapcsolva kell maradnia, de {lasted} óta ki van kapcsolva.",
+    "switched_off_tried": "Bekapcsolva kell maradnia, de {lasted} óta ki van kapcsolva. Az Off Duty megpróbálta bekapcsolni, de nem maradt bekapcsolva.",
+    "switched_off_reloaded": "Bekapcsolva kell maradnia, de {lasted} óta ki van kapcsolva. Az Off Duty megpróbálta bekapcsolni, és újratöltötte a kapcsolója integrációját, de még mindig ki van kapcsolva.",
+    "not_back_title": "{name} nem tért vissza",
+    "not_back": "Már {lasted} óta újra bekapcsolva kellene lennie, de még mindig nem elérhető.",
+    "back_title": "{name} újra online",
+    "back": "Újra elérhető.",
+    "on_again_title": "{name} újra be van kapcsolva",
+    "on_again": "Újra bekapcsolták.",
+    "turned_on": "Ki volt kapcsolva, ezért az Off Duty bekapcsolta.",
+    "turned_on_after_outage": "Ki volt kapcsolva, miután nem volt elérhető, ezért az Off Duty bekapcsolta.",
+    "minutes": "{count} perc",
+    "hours": "{count} óra",
+    "test_title": "Off Duty teszt",
+    "test": "Így fognak kinézni az Off Duty riasztásai.",
+    "why_off_duty": "pihenőben",
+    "why_plug_off": "a konnektora ki van kapcsolva",
+    "why_plug_power": "a konnektora kevés áramot vesz fel",
+    "why_between": "{start} és {end} között",
+    "why_outside": "{start} és {end} közötti időn kívül",
+    "why_sun_down": "a nap lement",
+    "why_sun_below": "a nap {degrees}° alatt van",
+    "why_sun_offset": "napnyugta és napkelte között",
+    "why_switch": "az Off Duty kapcsolója be van kapcsolva",
+    "why_follows": "követi ezt: {device}",
+    "why_away": "{person} távol van",
+    "why_nobody_home": "senki sincs otthon",
+    "why_calendar": "esemény itt: {calendar}",
+    "why_no_answer": "{host} nem válaszol",
+    "why_template": "a sablonja igaz",
+    "why_by_hand": "kézzel beállítva",
+    "why_holiday": "nyaraláson",
+    "why_more": "{reason} és még {count}",
+    "worked_on_title": "{name} még mindig munka alatt állóként van megjelölve",
+    "worked_on": "Az Off Duty {lasted} óta nem figyeli. Nyomja meg a Kész gombot az Off Dutyban, ha a munka kész.",
+    "battery_low_title": "{name} akkumulátora merül",
+    "battery_low": "Az akkumulátora {level}%-on áll.",
+    "battery_low_no_level": "Az akkumulátorérzékelője szerint az akkumulátor merül.",
+    "battery_ok_title": "{name}: az akkumulátor újra rendben",
+    "battery_ok": "Az akkumulátora már nem merül.",
+    "quiet_title": "{name} elhallgatott",
+    "quiet": "{lasted} óta semmi sem érkezett tőle, pedig elérhetőnek látszik.",
+    "heard_again_title": "{name} újra hallat magáról",
+    "heard_again": "Újra küldött valamit.",
+    "cause_hub_title": "{name} nem elérhető",
+    "cause_hub": "Mögötte lévő eszközök, amelyek szintén eltűntek: {count}. Bekapcsolva kell maradnia: {watched} ({names}). Egy riasztás mindegyikre.",
+    "cause_integration_title": "{name}: az eszközei hiányoznak",
+    "cause_integration": "A bekapcsolva tartandó eszközei együtt tűntek el: {watched} ({names}). Egy riasztás mindegyikre.",
+    "cause_everything_title": "Minden egyszerre tűnt el",
+    "cause_everything": "Ellenőrizze a hálózatot vagy az áramellátást. Bekapcsolva tartandó, hiányzó eszközök: {watched} ({names}). Egy riasztás mindegyikre.",
+    "cause_more": "{names} és még {count}",
+    "cause_back": "A vele együtt eltűnt eszközök visszatértek: {count}.",
+    "cause_back_some": "Visszatért: {count}. Még hiányzik: {watched} ({names}). Ezek mostantól saját riasztást kapnak.",
+    "cause_everything_back_title": "Az eszközök újra online",
+    "cause_some_back_title": "Újra online: {names}",
+    "cause_hub_still": "Maga {name} még mindig nem elérhető.",
+    "summary_title": "Off Duty, ezen a héten",
+    "summary_done": "{unloaded} leállítva, {set_up} újra beállítva.",
+    "summary_not_back": "{name} nem tért vissza {day}.",
+    "summary_missing": "{name} hiányzott {day}.",
+    "summary_switched_off": "{name} ki volt kapcsolva {day}.",
+    "summary_more": "És még {count}.",
+    "summary_broken": "Szabályok, amelyek nem működhetnek: {names}.",
+    "summary_suggestions_one": "1 új javaslat.",
+    "summary_suggestions": "{count} új javaslat.",
+    "summary_unused_one": "1 szabály {days} napja nem volt használva.",
+    "summary_unused": "{count} szabály {days} napja nem volt használva.",
+    "summary_trials_one": "1 próba véget ért.",
+    "summary_trials": "{count} próba véget ért.",
+    "summary_nothing": "Ezen a héten nincs mit jelenteni.",
+    "summary_on_mon": "hétfőn",
+    "summary_on_tue": "kedden",
+    "summary_on_wed": "szerdán",
+    "summary_on_thu": "csütörtökön",
+    "summary_on_fri": "pénteken",
+    "summary_on_sat": "szombaton",
+    "summary_on_sun": "vasárnap",
+    "button_turn_on": "Újbóli bekapcsolás",
+    "button_on_purpose": "Szándékosan van kikapcsolva",
+    "button_working": "Dolgozom rajta",
+    "asked_still_off_title": "{name} még mindig ki van kapcsolva",
+    "asked_still_off": "Az Off Duty utasította a kapcsolóját a bekapcsolásra, de az még nem jelzi, hogy be van kapcsolva. Üzenetet kap, amikor igen.",
+    "asked_refused_title": "{name} nem lett bekapcsolva",
+    "asked_refused": "Az Off Duty az elmúlt órában már {count} alkalommal próbálkozott, és ennél gyakrabban nem próbálkozik: egy konnektor biztonsági okból kikapcsolhatja magát.",
+    "asked_on_purpose_title": "{name} szándékosan van kikapcsolva",
+    "asked_on_purpose": "Nincs riasztás és nincs bekapcsolás, amíg vissza nem tér. Utána az Off Duty újra figyeli.",
+    "asked_off_duty_title": "{name} szándékosan van kikapcsolva",
+    "asked_off_duty": "Most pihenőben van, kézzel beállítva. Ébressze fel az Off Dutyban, amikor újra be van kapcsolva.",
+    "asked_working_title": "{name}: munka folyik rajta",
+    "asked_working": "Nincs riasztás és nincs bekapcsolás, amíg meg nem nyomja a Kész gombot az Off Dutyban.",
+    "asked_handled_title": "{name}: már kezelve",
+    "asked_handled": "Ezt a gombot már használták, vagy a riasztás véget ért. Nem történt semmi.",
+    "holiday_started_title": "A nyaralás mód elindult",
+    "holiday_started_away": "Mindenki {hours} órája távol van. A nyaralás miatt pihenőben lévő eszközök: {count}. Ha ez téves, fejezze be az Off Dutyban.",
+    "holiday_started_calendar": "Elkezdődött egy esemény a nyaralási naptárában. A nyaralás miatt pihenőben lévő eszközök: {count}. Ha ez téves, fejezze be az Off Dutyban.",
+    "holiday_ended_title": "A nyaralás mód véget ért",
+    "holiday_ended_home": "Valaki otthon van. Eszközök, amelyek már nincsenek nyaraláson: {count}. Újra a szabályaik döntenek.",
+    "holiday_ended_event": "A nyaralási naptárában lévő esemény véget ért. Eszközök, amelyek már nincsenek nyaraláson: {count}. Újra a szabályaik döntenek.",
+    "voice_off_because": "Igen. {name} pihenőben van {since}, mert {reason}.",
+    "voice_off_reason": "Igen. {name} pihenőben van {since} ({reason}).",
+    "voice_off": "Igen. {name} pihenőben van {since}.",
+    "voice_on": "Nem. {name} üzemben van.",
+    "voice_on_paused": "Nem. {name} üzemben van, mert az Off Duty szünetel.",
+    "voice_on_not_back": "Nem. {name} üzemben van, de nem tért vissza.",
+    "voice_stay_fine": "{name} eszköznek bekapcsolva kell maradnia, és megvan.",
+    "voice_stay_missing": "{name} eszköznek bekapcsolva kell maradnia, de hiányzik {since}.",
+    "voice_stay_worked_on": "{name} eszköznek bekapcsolva kell maradnia. Valaki dolgozik rajta.",
+    "voice_since_today": "{time} óta",
+    "voice_since_yesterday": "tegnap {time} óta",
+    "voice_since_days": "{count} napja",
+    "voice_wake": "{name} ébresztése folyamatban.",
+    "voice_wake_on": "{name} már üzemben van.",
+    "voice_wake_stay": "{name} eszköznek bekapcsolva kell maradnia, így nincs mit ébreszteni.",
+    "voice_wake_plug": "A konnektora még ki van kapcsolva, így nem tud elindulni. Előbb kapcsolja be a konnektort.",
+    "voice_unknown": "Az Off Duty nem figyel olyan {name} nevű eszközt, amelyet használhatok.",
+    "voice_ambiguous": "Ez több eszköz is lehet: {names}. Mondja a teljes nevet.",
+    "voice_none": "Semmi sincs pihenőben.",
+    "voice_one": "{names} pihenőben van.",
+    "voice_many": "{count} eszköz van pihenőben: {names}.",
+    "voice_many_more": "{count} eszköz van pihenőben: {names} és még {more}.",
+    "voice_not_running": "Az Off Duty nem fut."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Figyelt eszközök",
+      "off_duty": "Most pihenőben",
+      "must_stay_on": "Bekapcsolva kell maradnia",
+      "last_scan": "Javaslatok utolsó keresése",
+      "last_error": "Utolsó hiba",
+      "turned_on": "Újra bekapcsolva ezen a héten",
+      "status": "Állapot"
+    }
+  }
+}

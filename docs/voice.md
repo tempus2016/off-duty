@@ -66,7 +66,7 @@ To take voice away again, delete your copy and reload.
 
 ### Other languages
 
-The sentences are in **English** only. The answers are in all the languages Off Duty has: English, Chinese (simplified), Dutch, French, German, Italian, Polish, Portuguese (Brazil), Russian, Spanish and Turkish. To ask in your own language, copy the file to `custom_sentences/<language>/off_duty.yaml`, change `language:` and write the sentences as you would say them. Keep the names of the intents and `{off_duty_name:name}`, which stands for the name of the device:
+The sentences are in **English** only. The answers are in all the [languages Off Duty has](the-panel.md#languages). To ask in your own language, copy the file to `custom_sentences/<language>/off_duty.yaml`, change `language:` and write the sentences as you would say them. Keep the names of the intents and `{off_duty_name:name}`, which stands for the name of the device:
 
 ```yaml
 language: "de"

@@ -409,6 +409,19 @@ What you should know:
 
 ## Languages
 
-The panel is in English, Brazilian Portuguese, Dutch, French, German, Italian, Polish, Russian, Simplified Chinese, Spanish and Turkish. It uses the language of your profile. Repairs issues and settings are translated too, and notifications use the language of Home Assistant.
+The panel is in 21 languages: English, Brazilian Portuguese, Czech, Danish, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Korean, Norwegian Bokmål, Polish, Portuguese, Russian, Simplified Chinese, Spanish, Swedish, Turkish and Ukrainian. It uses the language of your profile. Norwegian Nynorsk gets the Bokmål texts, and any other language gets English. Dates, times and numbers follow your profile in every language. The [dashboard card](dashboard-card.md), the Repairs issues and the settings are translated too, and notifications use the language of Home Assistant.
 
-Native speakers have not checked the translations yet. [Corrections are welcome](https://github.com/tempus2016/off-duty/issues/new/choose).
+Blueprints, the events in Off Duty's calendar, the [voice sentences](voice.md#other-languages) and this site are in English only.
+
+### Help with a translation
+
+**Native speakers have not checked the translations.** They were written with care and with the words Home Assistant itself uses in each language, but a native speaker will find sentences that read stiff or wrong. Corrections are welcome, one word or a whole language:
+
+- The quick way: [open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) that says the language, the text as it reads now and how it should read.
+- Or change the files in a pull request. A language has two, named after its code in Home Assistant (`sv`, `ja`, `pt-BR`):
+    - `custom_components/off_duty/www/i18n/<language>.json`: the panel and the dashboard card. The English text is the key. A text with a number has the plural forms of the language (`one`, `few`, `many`, `other`).
+    - `custom_components/off_duty/translations/<language>.json`: the settings, the names of entities, Repairs issues, actions, notifications and the answers to Assist.
+- Keep every `{placeholder}` as it is, and do not translate the name Off Duty. The tests fail when a text or a placeholder is missing.
+- Use one phrase for *off duty* and one for *on duty* everywhere in a language, and Home Assistant's own words for integration, device, entity, automation, label and Repairs. Write them down first, as a short word list, and the rest follows from it. A change to one of these words belongs in every text that has it.
+
+[Contributing](https://github.com/tempus2016/off-duty/blob/main/CONTRIBUTING.md#texts-and-translations) has the rules for texts in the code.

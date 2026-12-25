@@ -1,0 +1,708 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty estää Home Assistantia pitämästä tarkoituksella sammuttamiasi laitteita rikkinäisinä. Avaa sen jälkeen Off Duty sivupalkista ja lisää laitteet ja niiden säännöt."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty on jo määritetty."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Lisää laite tai muuta sitä",
+          "remove_device": "Lopeta laitteiden valvonta",
+          "defaults": "Oletukset"
+        }
+      },
+      "add_device": {
+        "title": "Lisää laite tai muuta sitä",
+        "description": "Valitse laite ja se, milloin se on tarkoituksella pois päältä. Jos valitset jo valvotun laitteen, sen sääntö korvataan. Täällä tehdyssä säännössä on yksi ehto; Off Duty -paneelissa voi yhdistää enintään 6.",
+        "data": {
+          "device": "Laite",
+          "rule": "Levossa, kun"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Tämän säännön asetukset. Jätä käynnistysviive tyhjäksi, jos haluat käyttää oletusta.",
+        "data": {
+          "entity": "Pistorasia tai entiteetti",
+          "watts": "Alle",
+          "minutes": "Kesto",
+          "start": "Alkaa (KK-PP)",
+          "end": "Päättyy (KK-PP)",
+          "boot_delay": "Käynnistysviive",
+          "tries": "Jos se ei käynnisty, yritä näin monta kertaa",
+          "wait": "Odota ennen latauksen purkua",
+          "trial_days": "Kokeile ensin näin monta päivää",
+          "state": "Tila",
+          "device": "Seurattava laite",
+          "person": "Kuka on poissa",
+          "word": "Vain tapahtumat, joissa on sana",
+          "host": "Osoite verkossa",
+          "turn_on": "Jos se on pois päältä",
+          "on_fail": "Jos päälle kytkeminen epäonnistuu",
+          "start_time": "Alkaa",
+          "end_time": "Päättyy",
+          "days": "Päivät",
+          "on_duty": "Nämä ovat sen käytössäolotunnit",
+          "start_offset": "Alkaa, minuuttia auringonlaskun jälkeen",
+          "end_offset": "Päättyy, minuuttia auringonnousun jälkeen",
+          "below": "Tai kun aurinko on alempana kuin",
+          "whole_integration": "Ota mukaan kaikki tämän integraation laitteet",
+          "mark_only": "Vain merkitse",
+          "automations": "Kytke levon ajaksi pois myös",
+          "template": "Malli",
+          "battery_below": "Hälytä, kun akku on alle",
+          "quiet_hours": "Hälytä, kun mitään ei ole vastaanotettu"
+        },
+        "data_description": {
+          "entity": "Pistorasia tai kytkin, joka antaa laitteelle virran. Tehosäännössä sen tehoanturi. Entiteettisäännössä mikä tahansa entiteetti. Pidettävä päällä -säännössä kytkin, jonka on pysyttävä päällä, jos sellainen on.",
+          "start": "Joka vuosi tästä päivästä alkaen, esimerkiksi 11-01.",
+          "end": "Tähän päivään asti, se mukaan lukien, esimerkiksi 03-31. Jakso voi jatkua vuodenvaihteen yli.",
+          "boot_delay": "Kuinka kauan odotetaan sen jälkeen, kun laitteen pitäisi olla palannut, ennen kuin sen integraatio otetaan käyttöön.",
+          "tries": "Kuinka monta kertaa Off Duty yrittää ottaa integraation käyttöön, kun se ei käynnisty, ensimmäinen yritys mukaan lukien. Ennen toista yritystä odotetaan 1 minuutti, sitten 2, sitten 4. Hälytys tulee vasta viimeisen jälkeen. Tyhjä tarkoittaa 4; 1 tarkoittaa, ettei yritetä uudelleen.",
+          "wait": "Säännön on ensin oltava voimassa näin kauan. Hetkeksi katoava pistorasia ei muuta mitään. Jätä tyhjäksi, jos odotusta ei tarvita.",
+          "trial_days": "Jätä tyhjäksi, niin sääntö on heti voimassa. Päivien määrällä sääntö on kokeilussa: Off Duty kirjoittaa lokiin vain, mitä sääntö tekisi, eikä minkään latausta pureta, ennen kuin otat säännön käyttöön Off Duty -paneelissa.",
+          "state": "Tila, joka tarkoittaa lepoa, esimerkiksi off tai not_home.",
+          "device": "Laite, jota Off Duty valvoo. Tämä laite on levossa aina, kun se toinen on, ja herää sen mukana oman käynnistysviiveensä jälkeen.",
+          "person": "Jätä tyhjäksi, jos tarkoitat kaikkia: levossa, kun kukaan ei ole kotona. Minuuttimäärää lyhyempää poissaoloa ei lasketa.",
+          "word": "Kalenterisääntöä varten. Jätä tyhjäksi, jos kaikki tapahtumat kelpaavat. Sanalla lasketaan vain tapahtumat, joiden nimessä se on, kirjainkoosta riippumatta.",
+          "host": "Verkkosääntöä varten. Oman verkkosi osoite tai nimi, esimerkiksi 192.168.1.40 tai printer.local. Off Duty kysyy sitä pingillä kerran minuutissa, ja laite on levossa, kun se ei ole vastannut minuuttimäärään. Kaatunut laite ei myöskään vastaa: Off Duty -paneelissa voit lisätä sen pistorasian toiseksi ehdoksi.",
+          "turn_on": "Laite, joka sammuttaa itsensä jatkuvasti, kytketään päälle enintään 3 kertaa tunnissa.",
+          "on_fail": "Jumiutunut pistorasia vastaa usein taas uudelleenlatauksen jälkeen. Off Duty lataa kytkimen integraation kerran uudelleen, yrittää vielä kerran ja hälyttää vasta sitten. Ei koskaan keskittimelle, kuten Zigbee tai Z-Wave, eikä pistorasialle, joka menee päälle ja sammuttaa itsensä uudelleen.",
+          "end_time": "Alkua aikaisempi kellonaika tarkoittaa seuraavaa päivää.",
+          "days": "Päivät, joina jakso alkaa.",
+          "on_duty": "Pois: levossa kahden kellonajan välillä. Päällä: käytössä niiden välillä valittuina päivinä ja levossa kaikkina muina viikon aikoina.",
+          "start_offset": "Nollaa pienempi luku alkaa ennen auringonlaskua. 0 alkaa auringonlaskusta.",
+          "end_offset": "Nollaa pienempi luku päättyy ennen auringonnousua. 0 päättyy auringonnousuun.",
+          "below": "Auringon korkeus asteina, esimerkiksi -6 hämärän loppuun. Jätä tyhjäksi, jos haluat käyttää auringonlaskua ja -nousua. Korkeuden kanssa jätä molemmat minuuttimäärät nollaksi.",
+          "whole_integration": "Laitteet, joilla ei ole omaa sääntöä, seuraavat tätä, jotta Off Duty voi purkaa integraation latauksen.",
+          "mark_only": "Pidä integraatio ladattuna. Off Duty vain kertoo, että laite on tarkoituksella pois päältä, Shepherdille ja automaatioillesi. Käynnistysviivettä ei ole, eikä mitään yritetä uudelleen.",
+          "automations": "Automaatiot, jotka kytketään pois, kun laite on levossa. Vain Off Dutyn pois kytkemät kytketään takaisin päälle, kun laite on palannut.",
+          "template": "Mallisääntöä varten. Laite on levossa, kun malli antaa arvon tosi. Malli ei saa lukea sen integraation entiteettiä, jonka latauksen Off Duty purkaisi, eikä kaikkia Home Assistantin entiteettejä.",
+          "battery_below": "Käyttää laitteen akkuanturia. Hälytys päättyy itsestään, kun akku on taas 5 % tämän yläpuolella. Jätä tyhjäksi, jos et halua hälytystä.",
+          "quiet_hours": "Laitteelle, joka näkyy yhä saatavilla olevana mutta ei ole lähettänyt mitään näin moneen tuntiin, kuten Zigbee-anturi, jonka paristo on tyhjä. Home Assistantin uudelleenkäynnistyksen jälkeen laskenta alkaa alusta. Jätä tyhjäksi, jos et halua hälytystä."
+        }
+      },
+      "remove_device": {
+        "title": "Lopeta laitteiden valvonta",
+        "description": "Integraatiot, joiden latauksen Off Duty purki näiden laitteiden vuoksi, otetaan taas käyttöön.",
+        "data": {
+          "devices": "Laitteet"
+        }
+      },
+      "defaults": {
+        "title": "Oletukset",
+        "data": {
+          "boot_delay": "Käynnistysviive",
+          "missing_minutes": "Pidettävä päällä: hälytä, kun on kulunut",
+          "suggestions": "Ehdota laitteita",
+          "not_back_minutes": "Ei palannut: hälytä, kun on kulunut",
+          "notify": "Lähetä hälytykset",
+          "notify_repeat": "Toista hälytys aina, kun on kulunut",
+          "show_reason": "Näytä syy integraation nimessä",
+          "group_alerts": "Yksi hälytys yhdestä syystä",
+          "summary": "Viikkoyhteenveto",
+          "summary_day": "Viikkoyhteenveto: päivä",
+          "summary_time": "Viikkoyhteenveto: kellonaika"
+        },
+        "data_description": {
+          "boot_delay": "Kuinka kauan odotetaan sen jälkeen, kun laitteen pitäisi olla palannut, ennen kuin sen integraatio otetaan käyttöön.",
+          "missing_minutes": "Kuinka kauan päällä pidettävä laite saa olla poissa tai sammutettuna, ennen kuin Off Duty luo ongelman Korjauksiin.",
+          "suggestions": "Kerran päivässä: etsi historiasta laitteita, jotka näyttävät tarvitsevan säännön.",
+          "not_back_minutes": "Kuinka kauan laite saa olla poissa sen jälkeen, kun sen pitäisi olla palannut. 0 poistaa tämän hälytyksen käytöstä.",
+          "notify": "Puhelimet ja muut ilmoituspalvelut, jotka saavat nämä hälytykset Korjausten ongelman lisäksi.",
+          "notify_repeat": "0 lähettää jokaisen hälytyksen kerran.",
+          "show_reason": "Kun integraation lataus on purettu, syy näkyy sen nimen perässä Home Assistantin asetuksissa. Se saa oman nimensä takaisin ennen kuin se ladataan uudelleen.",
+          "group_alerts": "Kun keskitin tai integraatio kaatuu tai kaikki katoaa kerralla, lähetetään yksi hälytys, joka nimeää syyn, eikä yhtä jokaisesta sen päällä pidettävästä laitteesta.",
+          "summary": "Yksi ilmoitus viikossa: uudet ehdotukset, pieleen menneet säännöt ja laitteet, jotka eivät palanneet. Samoihin paikkoihin kuin hälytykset. Tyhjältä viikolta ei lähetetä mitään."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Käytä muotoa KK-PP, esimerkiksi 03-31.",
+      "own_entity": "Tämä kuuluu integraatioon, jonka latauksen Off Duty purkaisi, joten se ei voisi koskaan tuoda laitetta takaisin. Valitse pistorasia, joka antaa laitteelle virran.",
+      "off_duty_entity": "Tämä on Off Dutyn oma entiteetti, joten sääntö voisi jäädä odottamaan itseään.",
+      "state": "Anna jokin muu tila kuin unavailable tai unknown.",
+      "no_days": "Valitse vähintään yksi päivä.",
+      "sun_mix": "Käytä minuutteja tai auringon korkeutta, älä molempia.",
+      "follow_self": "Laite ei voi seurata itseään.",
+      "follow_gone": "Off Duty ei valvo tätä laitetta, joten seurattavaa ei ole.",
+      "follow_must_stay_on": "Tämä laite on pidettävä päällä, joten se ei ole koskaan levossa.",
+      "follow_loop": "Tämä laite seuraa laitetta, jota olet lisäämässä, joten ne odottaisivat toisiaan.",
+      "follow_none": "Muuta valvottua laitetta, jota se voisi seurata, ei ole. Lisää se laite ensin.",
+      "several_conditions": "Tämän laitteen säännössä on useita ehtoja. Muuta sitä Off Duty -paneelissa: täällä tehdyssä säännössä on vain yksi.",
+      "away_gone": "Tätä henkilöä ei enää ole Home Assistantissa.",
+      "away_untracked": "Home Assistant ei pysty kertomaan, missä tämä henkilö on: henkilöllä ei ole laiteseurantaa.",
+      "away_nobody": "Home Assistant ei voi tietää, missä kukaan on: yhdelläkään henkilöllä ei ole laiteseurantaa.",
+      "away_own_tracker": "Integraatio, jonka latauksen Off Duty purkaisi, kertoo tämän henkilön sijainnin, joten kenenkään ei nähtäisi tulevan kotiin.",
+      "calendar_gone": "Tätä kalenteria ei ole Home Assistantissa.",
+      "host_invalid": "Anna oman verkkosi osoite tai nimi, esimerkiksi 192.168.1.40 tai printer.local.",
+      "host_outside": "Tämä osoite ei ole omassa verkossasi. Off Duty kysyy vain kotona olevilta laitteilta.",
+      "template_long": "Anna enintään 5 000 merkin malli.",
+      "template_error": "Mallisi ei toimi: {error}",
+      "template_own_entity": "Mallisi lukee entiteettiä {entity}, joka kuuluu integraatioon, jonka latauksen Off Duty purkaisi, joten se ei voisi koskaan tuoda laitetta takaisin.",
+      "template_off_duty_entity": "Mallisi lukee entiteettiä {entity}, joka on Off Dutyn oma, joten sääntö voisi jäädä odottamaan itseään.",
+      "template_own_domain": "Mallisi lukee kaikkia tyypin {entity} entiteettejä, ja integraatiolla, jonka latauksen Off Duty purkaisi, on sellainen. Nimeä sen sijaan tarvittavat entiteetit.",
+      "template_all_states": "Mallisi lukee kaikkia Home Assistantin entiteettejä, joten se laskettaisiin uudelleen jokaisesta talon muutoksesta. Nimeä sen sijaan tarvittavat entiteetit.",
+      "template_nothing": "Mallisi ei lue yhtään entiteettiä eikä kelloa, joten sen vastaus ei koskaan muuttuisi.",
+      "template_slow": "Mallisi laskeminen kestää liian kauan.",
+      "automation_gone": "Yhtä näistä automaatioista ei ole Home Assistantissa, joten Off Duty ei voi kytkeä sitä pois.",
+      "automation_disabled": "Yksi näistä automaatioista on poistettu käytöstä Home Assistantissa, joten pois kytkettävää ei ole.",
+      "automations_too_many": "Valitse enintään 20 automaatiota."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Sen pistorasia on pois päältä",
+        "plug_power": "Sen pistorasia kuluttaa alle tietyn wattimäärän",
+        "times": "Kahden kellonajan välillä",
+        "dates": "Kahden päivämäärän välillä, joka vuosi",
+        "sun_down": "Kun aurinko on laskenut",
+        "entity": "Kun toisella entiteetillä on tietty tila",
+        "follows": "Kun toinen laite on levossa",
+        "away": "Kun joku on poissa",
+        "calendar": "Kalenterin tapahtumien aikana",
+        "no_answer": "Se ei vastaa verkossa",
+        "template": "Kun malli on tosi",
+        "switch": "Kun Off Dutyn luoma kytkin on päällä",
+        "manual": "Käsin (toiminto off_duty.set)",
+        "must_stay_on": "Pidettävä päällä: hälytä, kun se katoaa"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Kerro vain minulle",
+        "after_outage": "Kytke päälle, jos se oli päällä ennen katkosta",
+        "always": "Kytke aina päälle"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Hälytä heti",
+        "reload": "Lataa sen integraatio uudelleen ja hälytä sitten"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Maanantai",
+        "tue": "Tiistai",
+        "wed": "Keskiviikko",
+        "thu": "Torstai",
+        "fri": "Perjantai",
+        "sat": "Lauantai",
+        "sun": "Sunnuntai"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} kateissa"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "{device} herätys"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Laitteita levossa"
+      },
+      "devices_missing": {
+        "name": "Laitteita kateissa"
+      },
+      "uptime": {
+        "name": "{device} käytettävyys"
+      }
+    },
+    "switch": {
+      "by_hand": {
+        "name": "{device} levossa käsin"
+      },
+      "off_duty_switch": {
+        "name": "{device}"
+      },
+      "paused": {
+        "name": "Tauolla"
+      },
+      "holiday": {
+        "name": "Lomatila"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} on kateissa",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} on kateissa",
+            "description": "{name} on pidettävä päällä, mutta se on ollut poissa yli {minutes} minuuttia. Tarkista sen virta ja yhteys.\n\nTämä poistuu itsestään, kun laite palaa.\n\nKun työstät sitä, Off Duty ei lähetä siitä hälytystä eikä kytke sitä päälle, ennen kuin painat Off Duty -paneelissa Valmis.",
+            "menu_options": {
+              "working": "Työstän sitä",
+              "ignore": "Ohita, kunnes se on palannut"
+            }
+          }
+        },
+        "abort": {
+          "over": "Hälytys laitteesta {name} on ohi. Mitään ei tarvitse enää tehdä.",
+          "gone": "Off Duty ei enää valvo laitetta {name}. Mitään ei tarvitse enää tehdä.",
+          "not_running": "Off Duty käynnistyy uudelleen. Yritä hetken kuluttua.",
+          "ignored": "Ohitetaan, kunnes {name} on palannut. Ilmoitusta siitä ei toisteta, ja ongelma on Korjauksissa ohitettujen joukossa."
+        }
+      }
+    },
+    "switched_off": {
+      "title": "{name} on sammutettu",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} on sammutettu",
+            "description": "{name} on pidettävä päällä, mutta sen kytkin on ollut pois päältä yli {minutes} minuuttia.\n\nTämä poistuu itsestään, kun se kytketään päälle.\n\nKun työstät sitä, Off Duty ei lähetä siitä hälytystä eikä kytke sitä päälle, ennen kuin painat Off Duty -paneelissa Valmis.",
+            "menu_options": {
+              "working": "Työstän sitä",
+              "ignore": "Ohita, kunnes se on taas päällä"
+            }
+          }
+        },
+        "abort": {
+          "over": "Hälytys laitteesta {name} on ohi. Mitään ei tarvitse enää tehdä.",
+          "gone": "Off Duty ei enää valvo laitetta {name}. Mitään ei tarvitse enää tehdä.",
+          "not_running": "Off Duty käynnistyy uudelleen. Yritä hetken kuluttua.",
+          "ignored": "Ohitetaan, kunnes {name} on taas päällä. Ilmoitusta siitä ei toisteta, ja ongelma on Korjauksissa ohitettujen joukossa."
+        }
+      }
+    },
+    "not_back": {
+      "title": "{name} ei palannut",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} ei palannut",
+            "description": "{name} on ollut taas käytössä {since} alkaen, mutta se on yhä poissa {minutes} minuuttia sen jälkeen, kun sen integraatio otettiin käyttöön. Tarkista sen virta ja yhteys.\n\nTämä poistuu itsestään, kun laite palaa.",
+            "menu_options": {
+              "again": "Yritä nyt uudelleen",
+              "change_rule": "Muuta sen sääntöä",
+              "ignore": "Ohita, kunnes se on palannut"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Antaa linkin sen sääntöön Off Dutyssa."
+            }
+          },
+          "not_started": {
+            "title": "{name} ei palannut",
+            "description": "{name} on ollut taas käytössä {since} alkaen, mutta sen integraatio ei ole käynnistynyt. Viimeisin virhe: {error}\n\nTämä poistuu itsestään, kun laite palaa.",
+            "menu_options": {
+              "again": "Yritä nyt uudelleen",
+              "change_rule": "Muuta sen sääntöä",
+              "ignore": "Ohita, kunnes se on palannut"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Antaa linkin sen sääntöön Off Dutyssa."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} on palannut, tai sitä ei enää odoteta. Mitään ei tarvitse enää tehdä.",
+          "gone": "Off Duty ei enää valvo laitetta {name}. Mitään ei tarvitse enää tehdä.",
+          "not_running": "Off Duty käynnistyy uudelleen. Yritä hetken kuluttua.",
+          "not_started": "Off Duty yritti uudelleen, mutta laitteen {name} integraatio ei käynnistynyt. Tämä ongelma pysyy, kunnes laite on palannut.",
+          "no_answer": "Laitteen {name} integraatio on käynnistynyt, mutta laite ei vielä vastaa. Tämä ongelma poistuu itsestään, kun se vastaa.",
+          "cannot_start": "Off Duty ei voi käynnistää laitteen {name} integraatiota uudelleen: Off Duty ei koskaan pura sen latausta, se on poistettu käytöstä, tai se on käynnissä ja sillä on muita laitteita. Lataa se uudelleen kohdassa Asetukset > Laitteet ja palvelut.",
+          "change_rule": "[Avaa laitteen {name} sääntö Off Dutyssa]({url})\n\nPidempi käynnistysviive auttaa, kun laite tarvitsee enemmän aikaa käynnistyäkseen. Tämä ongelma pysyy, kunnes laite on palannut.",
+          "ignored": "Ohitetaan, kunnes {name} on palannut. Ilmoitusta siitä ei toisteta, ja ongelma on Korjauksissa ohitettujen joukossa."
+        }
+      }
+    },
+    "worked_on": {
+      "title": "{name} on yhä merkitty työn alla olevaksi",
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} on yhä merkitty työn alla olevaksi",
+            "description": "{name} on pidettävä päällä, mutta se merkittiin työn alla olevaksi yli vuorokausi sitten ilman päättymisaikaa. Koko sinä aikana Off Duty ei lähetä siitä hälytystä eikä kytke sitä päälle.\n\nOnko työ valmis? Jatka silloin tästä tai paina Off Duty -paneelissa Valmis: siitä hetkestä Off Duty valvoo laitetta {name} taas."
+          }
+        },
+        "abort": {
+          "over": "{name} ei ole enää merkitty työn alla olevaksi. Mitään ei tarvitse enää tehdä.",
+          "gone": "Off Duty ei enää valvo laitetta {name}. Mitään ei tarvitse enää tehdä.",
+          "not_running": "Off Duty käynnistyy uudelleen. Yritä hetken kuluttua."
+        }
+      }
+    },
+    "battery_low": {
+      "title": "Laitteen {name} akku on vähissä",
+      "description": "{name} on pidettävä päällä, ja sen akku on alle {below} %. Vaihda tai lataa akku. Tämä poistuu itsestään, kun akku on vähintään {clear} %."
+    },
+    "quiet": {
+      "title": "{name} on hiljentynyt",
+      "description": "{name} on pidettävä päällä. Se näkyy yhä saatavilla olevana, mutta Home Assistant ei ole vastaanottanut siltä mitään yli {hours} tuntiin. Tarkista sen akku ja yhteys. Tämä poistuu itsestään, kun se lähettää taas jotain."
+    },
+    "cause_hub": {
+      "title": "{name} ei ole saatavilla",
+      "description": "{name} on poissa, ja sen takana olevat laitteet katosivat sen mukana. Poissa olevia laitteita sen takana: {count}. Päällä pidettävät laitteet ({watched}): {names}. Tämä yksi hälytys koskee niitä kaikkia. Se poistuu itsestään, kun {name} on palannut. Laite, joka on yhä kateissa {minutes} minuuttia sen jälkeen, saa oman hälytyksen."
+    },
+    "cause_integration": {
+      "title": "{name}: sen laitteet ovat kateissa",
+      "description": "Kaikki integraation {name} päällä pidettävät laitteet katosivat samaan aikaan ({watched}): {names}. Tämä yksi hälytys koskee niitä kaikkia: tarkista integraatio ja se, mikä sen laitteille on yhteistä. Se poistuu itsestään, kun yksi niistä on palannut. Laite, joka on yhä kateissa {minutes} minuuttia sen jälkeen, saa oman hälytyksen."
+    },
+    "cause_everything": {
+      "title": "Kaikki katosi kerralla",
+      "description": "Kaikki päällä pidettävät laitteet katosivat samaan aikaan ({watched}): {names}. Tarkista verkko tai virta. Tämä yksi hälytys koskee niitä kaikkia. Se poistuu itsestään, kun yksi niistä on palannut. Laite, joka on yhä kateissa {minutes} minuuttia sen jälkeen, saa oman hälytyksen."
+    },
+    "rule_entity_gone": {
+      "title": "Laitteen {name} sääntö ei voi toimia",
+      "description": "Laitteen {name} sääntö Off Dutyssa käyttää entiteettiä {entity}, jota ei enää ole, joten se osa säännöstä ei voi koskaan toimia. Avaa Off Duty, paina Korjaa sääntö ja valitse toinen entiteetti. Tämä poistuu itsestään, kun sääntö toimii taas."
+    },
+    "rule_entity_disabled": {
+      "title": "Laitteen {name} sääntö ei voi toimia",
+      "description": "Laitteen {name} sääntö Off Dutyssa käyttää entiteettiä {entity}, joka on poistettu käytöstä Home Assistantissa, joten se osa säännöstä ei voi koskaan toimia. Ota entiteetti käyttöön tai avaa Off Duty, paina Korjaa sääntö ja valitse toinen. Tämä poistuu itsestään, kun sääntö toimii taas."
+    },
+    "rule_entity_unavailable": {
+      "title": "Laitteen {name} sääntö ei ehkä toimi",
+      "description": "Laitteen {name} sääntö Off Dutyssa käyttää entiteettiä {entity}, joka ei ole ollut saatavilla {since} alkaen. Kunnes se raportoi taas, sääntö pitää viimeisimmän vastauksensa. Tarkista entiteetti tai avaa Off Duty, paina Korjaa sääntö ja valitse toinen. Tämä poistuu itsestään, kun entiteetti raportoi taas."
+    },
+    "rule_broken": {
+      "title": "Laitteen {name} sääntö ei voi toimia",
+      "description": "Laitteen {name} sääntö Off Dutyssa ei voi toimia sellaisenaan. Avaa Off Duty: syy kerrotaan kohdassa Vaatii huomiota, ja Korjaa sääntö avaa säännön. Tämä poistuu itsestään, kun sääntö toimii taas."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Dutya ei ole määritetty."
+    },
+    "not_watched": {
+      "message": "Off Duty ei valvo näitä laitteita: {devices}. Lisää ne ensin Off Duty -paneelissa."
+    },
+    "until_or_seen": {
+      "message": "Käytä joko until tai until_seen, älä molempia."
+    },
+    "minutes_or_until_time": {
+      "message": "Käytä joko minutes tai until_time, älä molempia."
+    },
+    "no_recorder": {
+      "message": "Historiaa ei ole: tallennin ei ole käynnissä."
+    },
+    "history_failed": {
+      "message": "Historiaa ei voitu lukea. Syy näkyy Home Assistantin lokissa."
+    },
+    "no_holiday_devices": {
+      "message": "Valitse lomaa varten vähintään yksi valvottu laite. Päällä pidettäviä laitteita ei voi valita."
+    },
+    "stored_data_newer": {
+      "message": "Off Dutyn tallennetut tiedot ovat uudemmasta versiosta ({found}) kuin tämä osaa lukea ({known}). Mitään ei muutettu. Päivitä Off Duty uudelleen tai palauta päivitystä edeltävä varmuuskopio."
+    },
+    "not_must_stay_on": {
+      "message": "Näillä laitteilla ei ole sääntöä Pidettävä päällä: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Lomaa varten ei ole vielä valittu laitteita. Valitse ne kerran Off Duty -paneelin kohdassa Lomatila."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Aseta lepoon",
+      "description": "Vie laitteet lepoon käsin niiden säännön lisäksi.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, jotka viedään lepoon."
+        },
+        "until": {
+          "name": "Asti",
+          "description": "Levossa tähän päivään asti, se mukaan lukien. Jätä tyhjäksi, jos lepo pidetään voimassa, kunnes se poistetaan."
+        },
+        "until_seen": {
+          "name": "Kunnes nähdään taas",
+          "description": "Levossa, kunnes laite raportoi taas. Sen integraatio pysyy käynnissä, jotta laite voidaan nähdä."
+        }
+      }
+    },
+    "clear": {
+      "name": "Poista lepo",
+      "description": "Poistaa käsin asetetun levon ja herätyksen, jolloin laitteen sääntö päättää taas.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, joiden lepo poistetaan."
+        }
+      }
+    },
+    "wake": {
+      "name": "Herätä",
+      "description": "Palauttaa laitteet käyttöön nyt ja ottaa niiden integraation käyttöön ilman käynnistysviivettä. On voimassa, kunnes laitteen sääntö seuraavan kerran muuttuu, tai niin kauan kuin tässä määrität.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, jotka herätetään."
+        },
+        "minutes": {
+          "name": "Minuuttia",
+          "description": "Hereillä näin monta minuuttia, 1–1440. Sitten laite menee itsestään taas lepoon, jos sen sääntö yhä niin sanoo."
+        },
+        "until_time": {
+          "name": "Kellonaikaan asti",
+          "description": "Hereillä, kunnes kello seuraavan kerran näyttää tätä aikaa. Sitten laite menee itsestään taas lepoon, jos sen sääntö yhä niin sanoo."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Aloita lomatila",
+      "description": "Vie useita laitteita lepoon, kun olet poissa.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, jotka viedään lepoon. Jätä tyhjäksi, jos haluat käyttää viimeksi valittuja."
+        },
+        "until": {
+          "name": "Viimeinen päivä poissa",
+          "description": "Levossa tähän päivään asti, se mukaan lukien. Jätä tyhjäksi, jos lepo pidetään voimassa, kunnes loma lopetetaan."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Lopeta lomatila",
+      "description": "Antaa sääntöjen päättää taas niistä laitteista, jotka ovat levossa loman vuoksi."
+    },
+    "pause": {
+      "name": "Tauko",
+      "description": "Pysäyttää kaiken latauksen purkamisen vianetsinnän ajaksi. Se, minkä lataus on nyt purettu, otetaan heti käyttöön, eikä minkään latausta pureta ennen tauon päättymistä. Päällä pidettäviä laitteita valvotaan edelleen. Ilman minuutteja tai kellonaikaa tauko kestää, kunnes jatkat.",
+      "fields": {
+        "minutes": {
+          "name": "Minuuttia",
+          "description": "Tauolla näin monta minuuttia, 1–1440. Sitten säännöt päättävät taas itsestään."
+        },
+        "until_time": {
+          "name": "Kellonaikaan asti",
+          "description": "Tauolla, kunnes kello seuraavan kerran näyttää tätä aikaa. Sitten säännöt päättävät taas itsestään."
+        }
+      }
+    },
+    "resume": {
+      "name": "Jatka",
+      "description": "Päättää tauon. Säännöt, loma ja käsin asetetut päättävät taas heti."
+    },
+    "start_maintenance": {
+      "name": "Aloita laitteen työstäminen",
+      "description": "Kertoo Off Dutylle, että työstät päällä pidettäviä laitteita. Sinä aikana ei hälytyksiä eikä takaisin päälle kytkemistä. Ilman minuutteja tai kellonaikaa se kestää, kunnes lopetat sen.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Päällä pidettävät laitteet, joita työstät."
+        },
+        "minutes": {
+          "name": "Minuuttia",
+          "description": "Ei valvota näin moneen minuuttiin, 1–1440. Sitten valvonta alkaa taas itsestään."
+        },
+        "until_time": {
+          "name": "Kellonaikaan asti",
+          "description": "Ei valvota, ennen kuin kello seuraavan kerran näyttää tätä aikaa. Sitten valvonta alkaa taas itsestään."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Työ on valmis",
+      "description": "Päättää päällä pidettävien laitteiden työstämisen. Niitä valvotaan taas tästä hetkestä.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Päällä pidettävät laitteet, jotka ovat valmiita."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Meni lepoon",
+      "description": "Laukeaa, kun valvottu laite menee lepoon."
+    },
+    "came_back": {
+      "name": "Palasi käyttöön",
+      "description": "Laukeaa, kun valvottu laite palaa käyttöön."
+    },
+    "did_not_come_back": {
+      "name": "Ei palannut",
+      "description": "Laukeaa, kun laite on taas käytössä mutta on yhä poissa Off Dutyssa asetetun ajan jälkeen."
+    },
+    "went_missing": {
+      "name": "Katosi (pidettävä päällä)",
+      "description": "Laukeaa, kun päällä pidettävä laite on ollut poissa pidempään kuin Off Dutyssa asetetun ajan."
+    },
+    "was_switched_off": {
+      "name": "Sammutettiin (pidettävä päällä)",
+      "description": "Laukeaa, kun päällä pidettävän laitteen kytkin on ollut pois päältä pidempään kuin Off Dutyssa asetetun ajan."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "On levossa",
+      "description": "Testaa, onko yksi tai useampi valvottu laite levossa.",
+      "fields": {
+        "behavior": {
+          "name": "Ehto täyttyy, jos",
+          "description": "Yhden laitteen osalta tai kaikkien."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "On käytössä",
+      "description": "Testaa, onko yksi tai useampi valvottu laite käytössä.",
+      "fields": {
+        "behavior": {
+          "name": "Ehto täyttyy, jos",
+          "description": "Yhden laitteen osalta tai kaikkien."
+        }
+      }
+    }
+  },
+  "common": {
+    "missing_title": "{name} on kateissa",
+    "missing": "Se on pidettävä päällä, mutta se on ollut poissa {lasted}.",
+    "switched_off_title": "{name} on sammutettu",
+    "switched_off": "Se on pidettävä päällä, mutta se on ollut pois päältä {lasted}.",
+    "switched_off_tried": "Se on pidettävä päällä, mutta se on ollut pois päältä {lasted}. Off Duty yritti kytkeä sen päälle, mutta se ei pysynyt päällä.",
+    "switched_off_reloaded": "Se on pidettävä päällä, mutta se on ollut pois päältä {lasted}. Off Duty yritti kytkeä sen päälle ja latasi sen kytkimen integraation uudelleen, mutta se on yhä pois päältä.",
+    "not_back_title": "{name} ei palannut",
+    "not_back": "Sen olisi pitänyt olla taas päällä {lasted} sitten, mutta se on yhä poissa.",
+    "back_title": "{name} on taas verkossa",
+    "back": "Se on taas saatavilla.",
+    "on_again_title": "{name} on taas päällä",
+    "on_again": "Se kytkettiin taas päälle.",
+    "turned_on": "Se oli sammutettu, joten Off Duty kytki sen päälle.",
+    "turned_on_after_outage": "Se oli pois päältä oltuaan poissa, joten Off Duty kytki sen päälle.",
+    "minutes": "{count} min",
+    "hours": "{count} tuntia",
+    "test_title": "Off Duty -testi",
+    "test": "Off Dutyn hälytykset näyttävät tältä.",
+    "why_off_duty": "levossa",
+    "why_plug_off": "sen pistorasia on pois päältä",
+    "why_plug_power": "sen pistorasia kuluttaa vähän tehoa",
+    "why_between": "välillä {start}–{end}",
+    "why_outside": "välin {start}–{end} ulkopuolella",
+    "why_sun_down": "aurinko on laskenut",
+    "why_sun_below": "aurinko on alempana kuin {degrees}°",
+    "why_sun_offset": "auringonlaskun ja auringonnousun välillä",
+    "why_switch": "sen Off Duty -kytkin on päällä",
+    "why_follows": "seuraa laitetta {device}",
+    "why_away": "{person} on poissa",
+    "why_nobody_home": "kukaan ei ole kotona",
+    "why_calendar": "tapahtuma kalenterissa {calendar}",
+    "why_no_answer": "{host} ei vastaa",
+    "why_template": "sen malli on tosi",
+    "why_by_hand": "asetettu käsin",
+    "why_holiday": "lomalla",
+    "why_more": "{reason} ja {count} muuta",
+    "worked_on_title": "{name} on yhä merkitty työn alla olevaksi",
+    "worked_on": "Off Duty ei ole valvonut sitä {lasted}. Paina Off Dutyssa Valmis, kun työ on tehty.",
+    "battery_low_title": "Laitteen {name} akku on vähissä",
+    "battery_low": "Sen akku on {level} %.",
+    "battery_low_no_level": "Sen akkuanturi kertoo, että akku on vähissä.",
+    "battery_ok_title": "{name}: akku on taas kunnossa",
+    "battery_ok": "Sen akku ei ole enää vähissä.",
+    "quiet_title": "{name} on hiljentynyt",
+    "quiet": "Siltä ei ole vastaanotettu mitään {lasted}, vaikka se näkyy saatavilla olevana.",
+    "heard_again_title": "{name} kuuluu taas",
+    "heard_again": "Se on taas lähettänyt jotain.",
+    "cause_hub_title": "{name} ei ole saatavilla",
+    "cause_hub": "Sen takana olevia laitteita, jotka ovat myös poissa: {count}. Pidettävä päällä: {watched} ({names}). Yksi hälytys kaikista.",
+    "cause_integration_title": "{name}: sen laitteet ovat kateissa",
+    "cause_integration": "Sen päällä pidettävät laitteet katosivat yhdessä: {watched} ({names}). Yksi hälytys kaikista.",
+    "cause_everything_title": "Kaikki katosi kerralla",
+    "cause_everything": "Tarkista verkko tai virta. Päällä pidettävät laitteet, jotka ovat kateissa: {watched} ({names}). Yksi hälytys kaikista.",
+    "cause_more": "{names} ja {count} muuta",
+    "cause_back": "Sen mukana kadonneet laitteet ovat palanneet: {count}.",
+    "cause_back_some": "Palannut: {count}. Yhä kateissa: {watched} ({names}). Jokainen näistä saa nyt oman hälytyksen.",
+    "cause_everything_back_title": "Laitteet ovat taas verkossa",
+    "cause_some_back_title": "Taas verkossa: {names}",
+    "cause_hub_still": "{name} itse ei ole vieläkään saatavilla.",
+    "summary_title": "Off Duty, tämä viikko",
+    "summary_done": "Lataus purettu {unloaded} kertaa, otettu uudelleen käyttöön {set_up} kertaa.",
+    "summary_not_back": "{name} ei palannut {day}.",
+    "summary_missing": "{name} oli kateissa {day}.",
+    "summary_switched_off": "{name} oli sammutettuna {day}.",
+    "summary_more": "Ja {count} muuta.",
+    "summary_broken": "Säännöt, jotka eivät voi toimia: {names}.",
+    "summary_suggestions_one": "1 uusi ehdotus.",
+    "summary_suggestions": "{count} uutta ehdotusta.",
+    "summary_unused_one": "1 sääntöä ei ole käytetty {days} päivään.",
+    "summary_unused": "{count} sääntöä ei ole käytetty {days} päivään.",
+    "summary_trials_one": "1 kokeilu on päättynyt.",
+    "summary_trials": "{count} kokeilua on päättynyt.",
+    "summary_nothing": "Ei raportoitavaa tällä viikolla.",
+    "summary_on_mon": "maanantaina",
+    "summary_on_tue": "tiistaina",
+    "summary_on_wed": "keskiviikkona",
+    "summary_on_thu": "torstaina",
+    "summary_on_fri": "perjantaina",
+    "summary_on_sat": "lauantaina",
+    "summary_on_sun": "sunnuntaina",
+    "button_turn_on": "Kytke takaisin päälle",
+    "button_on_purpose": "Se on tarkoituksella pois päältä",
+    "button_working": "Työstän sitä",
+    "asked_still_off_title": "{name} on yhä pois päältä",
+    "asked_still_off": "Off Duty käski sen kytkimen päälle, mutta se ei vielä ilmoita olevansa päällä. Saat viestin, kun se on.",
+    "asked_refused_title": "Laitetta {name} ei kytketty päälle",
+    "asked_refused": "Off Duty on yrittänyt jo {count} kertaa viimeisen tunnin aikana eikä yritä useammin: pistorasia voi sammuttaa itsensä turvallisuussyistä.",
+    "asked_on_purpose_title": "{name} on tarkoituksella pois päältä",
+    "asked_on_purpose": "Ei hälytyksiä eikä päälle kytkemistä, ennen kuin se on palannut. Sitten Off Duty valvoo sitä taas.",
+    "asked_off_duty_title": "{name} on tarkoituksella pois päältä",
+    "asked_off_duty": "Se on nyt levossa, asetettu käsin. Herätä se Off Dutyssa, kun se on taas päällä.",
+    "asked_working_title": "Laitetta {name} työstetään",
+    "asked_working": "Ei hälytyksiä eikä päälle kytkemistä, ennen kuin painat Off Dutyssa Valmis.",
+    "asked_handled_title": "{name}: jo käsitelty",
+    "asked_handled": "Tätä painiketta on jo käytetty, tai hälytys on ohi. Mitään ei tehty.",
+    "holiday_started_title": "Lomatila alkoi",
+    "holiday_started_away": "Kaikki ovat olleet poissa {hours} h. Loman vuoksi levossa olevia laitteita: {count}. Lopeta se Off Dutyssa, jos tämä on väärin.",
+    "holiday_started_calendar": "Lomakalenterisi tapahtuma alkoi. Loman vuoksi levossa olevia laitteita: {count}. Lopeta se Off Dutyssa, jos tämä on väärin.",
+    "holiday_ended_title": "Lomatila päättyi",
+    "holiday_ended_home": "Joku on kotona. Laitteita, jotka eivät enää ole lomalla: {count}. Niiden säännöt päättävät taas.",
+    "holiday_ended_event": "Lomakalenterisi tapahtuma on ohi. Laitteita, jotka eivät enää ole lomalla: {count}. Niiden säännöt päättävät taas.",
+    "voice_off_because": "Kyllä. {name} on levossa {since}, koska {reason}.",
+    "voice_off_reason": "Kyllä. {name} on levossa {since} ({reason}).",
+    "voice_off": "Kyllä. {name} on levossa {since}.",
+    "voice_on": "Ei. {name} on käytössä.",
+    "voice_on_paused": "Ei. {name} on käytössä, koska Off Duty on tauolla.",
+    "voice_on_not_back": "Ei. {name} on käytössä, mutta se ei palannut.",
+    "voice_stay_fine": "{name} on pidettävä päällä, ja se on paikalla.",
+    "voice_stay_missing": "{name} on pidettävä päällä, mutta se on kateissa {since}.",
+    "voice_stay_worked_on": "{name} on pidettävä päällä. Joku työstää sitä.",
+    "voice_since_today": "kello {time} alkaen",
+    "voice_since_yesterday": "eilisestä kello {time} alkaen",
+    "voice_since_days": "jo {count} päivää",
+    "voice_wake": "Herätetään {name}.",
+    "voice_wake_on": "{name} on jo käytössä.",
+    "voice_wake_stay": "{name} on pidettävä päällä, joten herätettävää ei ole.",
+    "voice_wake_plug": "Sen pistorasia on yhä pois päältä, joten se ei voi käynnistyä. Kytke pistorasia ensin päälle.",
+    "voice_unknown": "Off Duty ei valvo laitetta nimeltä {name}, jota saisin käyttää.",
+    "voice_ambiguous": "Se voi olla useampi kuin yksi laite: {names}. Sano koko nimi.",
+    "voice_none": "Mikään ei ole levossa.",
+    "voice_one": "{names} on levossa.",
+    "voice_many": "{count} laitetta on levossa: {names}.",
+    "voice_many_more": "{count} laitetta on levossa: {names} ja {more} muuta.",
+    "voice_not_running": "Off Duty ei ole käynnissä."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Valvottuja laitteita",
+      "off_duty": "Levossa nyt",
+      "must_stay_on": "Pidettävä päällä",
+      "last_scan": "Viimeisin ehdotusten haku",
+      "last_error": "Viimeisin virhe",
+      "turned_on": "Kytketty takaisin päälle tällä viikolla",
+      "status": "Tila"
+    }
+  }
+}

@@ -1,0 +1,708 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty는 일부러 꺼 둔 기기를 Home Assistant가 고장으로 취급하지 않게 합니다. 추가한 뒤 사이드바에서 Off Duty를 열어 기기와 규칙을 추가하세요."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty는 이미 설정되어 있습니다."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "기기 추가 또는 변경",
+          "remove_device": "기기 감시 중지",
+          "defaults": "기본값"
+        }
+      },
+      "add_device": {
+        "title": "기기 추가 또는 변경",
+        "description": "기기와 일부러 꺼 두는 때를 선택하세요. 이미 감시 중인 기기를 선택하면 그 규칙이 대체됩니다. 여기서 만든 규칙은 조건이 하나입니다. Off Duty 패널에서는 6개까지 조합할 수 있습니다.",
+        "data": {
+          "device": "기기",
+          "rule": "휴식 조건"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "이 규칙의 설정입니다. 기본값을 쓰려면 부팅 지연을 비워 두세요.",
+        "data": {
+          "entity": "플러그 또는 엔티티",
+          "watts": "다음 값 미만",
+          "minutes": "지속 시간",
+          "start": "시작 (MM-DD)",
+          "end": "종료 (MM-DD)",
+          "boot_delay": "부팅 지연",
+          "tries": "시작되지 않으면 시도할 횟수",
+          "wait": "언로드 전 대기",
+          "trial_days": "먼저 시험해 볼 일수",
+          "state": "상태",
+          "device": "따를 기기",
+          "person": "외출한 사람",
+          "word": "다음 단어가 있는 일정만",
+          "host": "네트워크 주소",
+          "turn_on": "꺼져 있으면",
+          "on_fail": "켜기에 실패하면",
+          "start_time": "시작",
+          "end_time": "종료",
+          "days": "요일",
+          "on_duty": "이것은 작동하는 시간대임",
+          "start_offset": "시작, 일몰 후 몇 분",
+          "end_offset": "종료, 일출 후 몇 분",
+          "below": "또는 해가 다음 고도보다 낮은 동안",
+          "whole_integration": "이 통합구성요소의 모든 기기 포함",
+          "mark_only": "표시만 하기",
+          "automations": "휴식 중에는 다음도 끄기",
+          "template": "템플릿",
+          "battery_below": "배터리가 다음 값 미만이면 경고",
+          "quiet_hours": "다음 시간 동안 아무것도 수신하지 못하면 경고"
+        },
+        "data_description": {
+          "entity": "기기에 전원을 공급하는 플러그 또는 스위치입니다. 전력 규칙에서는 그 전력 센서, 엔티티 규칙에서는 아무 엔티티나 됩니다. 항상 켜짐에서는 켜져 있어야 하는 스위치입니다(있는 경우).",
+          "start": "매년 이 날짜부터. 예: 11-01.",
+          "end": "이 날짜까지(당일 포함). 예: 03-31. 기간이 해를 넘어가도 됩니다.",
+          "boot_delay": "기기가 돌아와야 할 때부터 통합구성요소를 설정하기까지 기다리는 시간입니다.",
+          "tries": "통합구성요소가 시작되지 않을 때 Off Duty가 설정을 시도하는 횟수입니다(첫 시도 포함). 두 번째 시도 전에 1분, 그다음 2분, 4분을 기다립니다. 경고는 마지막 시도 뒤에만 옵니다. 비워 두면 4번이고, 1이면 다시 시도하지 않습니다.",
+          "wait": "규칙이 먼저 이 시간 동안 유지되어야 합니다. 플러그가 잠깐 끊기는 것으로는 아무것도 바뀌지 않습니다. 비워 두면 기다리지 않습니다.",
+          "trial_days": "비워 두면 규칙이 바로 실제로 적용됩니다. 일수를 넣으면 규칙이 시험 중이 됩니다. Off Duty는 규칙이 했을 일을 로그에만 기록하고, Off Duty 패널에서 실제 적용하기 전에는 아무것도 언로드하지 않습니다.",
+          "state": "휴식을 뜻하는 상태입니다. 예: off, not_home.",
+          "device": "Off Duty가 감시하는 기기입니다. 그 기기가 휴식 중이면 이 기기도 휴식 중이 되고, 자신의 부팅 지연 뒤에 함께 깨어납니다.",
+          "person": "비워 두면 모두: 아무도 집에 없는 동안 휴식 중입니다. 지정한 분보다 짧은 외출은 세지 않습니다.",
+          "word": "캘린더 규칙용입니다. 비워 두면 모든 일정이 해당됩니다. 단어를 넣으면 이름에 그 단어가 있는 일정만 셉니다(대소문자 구분 없음).",
+          "host": "네트워크 규칙용입니다. 내 네트워크의 주소나 이름입니다. 예: 192.168.1.40, printer.local. Off Duty가 1분에 한 번 ping으로 확인하고, 지정한 분 동안 응답이 없으면 기기는 휴식 중이 됩니다. 멈춘 기기도 응답하지 않습니다. Off Duty 패널에서 그 플러그를 두 번째 조건으로 추가할 수 있습니다.",
+          "turn_on": "계속 스스로 꺼지는 기기는 한 시간에 최대 3번만 켭니다.",
+          "on_fail": "멈춘 플러그는 새로고침하면 다시 응답하는 경우가 많습니다. Off Duty는 스위치의 통합구성요소를 한 번 새로고침하고 한 번 더 시도한 뒤에야 경고합니다. Zigbee나 Z-Wave 같은 허브, 그리고 켜졌다가 스스로 다시 꺼지는 플러그에는 하지 않습니다.",
+          "end_time": "시작보다 이른 시각은 다음 날입니다.",
+          "days": "기간이 시작되는 요일입니다.",
+          "on_duty": "끔: 두 시각 사이에 휴식 중. 켬: 선택한 요일의 두 시각 사이에 작동 중이고, 주중 그 밖의 모든 시간에는 휴식 중.",
+          "start_offset": "0보다 작은 수는 일몰 전에 시작합니다. 0은 일몰에 시작합니다.",
+          "end_offset": "0보다 작은 수는 일출 전에 끝납니다. 0은 일출에 끝납니다.",
+          "below": "해의 고도(도)입니다. 예: 박명이 끝나는 -6. 비워 두면 일몰과 일출을 씁니다. 고도를 쓸 때는 두 분 값을 모두 0으로 두세요.",
+          "whole_integration": "자체 규칙이 없는 기기는 이 규칙을 따르므로 Off Duty가 통합구성요소를 언로드할 수 있습니다.",
+          "mark_only": "통합구성요소를 로드된 채로 둡니다. Off Duty는 일부러 꺼 둔 것임을 Shepherd와 자동화에 알리기만 합니다. 부팅 지연이 없고 다시 시도하지도 않습니다.",
+          "automations": "기기가 휴식 중인 동안 꺼 둘 자동화입니다. 기기가 돌아오면 Off Duty가 끈 것만 다시 켭니다.",
+          "template": "템플릿 규칙용입니다. 템플릿이 true를 주는 동안 기기는 휴식 중입니다. Off Duty가 언로드할 통합구성요소의 엔티티나 Home Assistant의 모든 엔티티를 읽으면 안 됩니다.",
+          "battery_below": "기기의 배터리 센서를 사용합니다. 배터리가 이 값보다 5% 위로 돌아오면 경고가 저절로 끝납니다. 비워 두면 경고하지 않습니다.",
+          "quiet_hours": "여전히 사용 가능으로 표시되지만 이 시간 동안 아무것도 보내지 않은 기기용입니다. 예: 배터리가 다 된 Zigbee 센서. Home Assistant를 다시 시작하면 처음부터 다시 셉니다. 비워 두면 경고하지 않습니다."
+        }
+      },
+      "remove_device": {
+        "title": "기기 감시 중지",
+        "description": "이 기기들 때문에 Off Duty가 언로드한 통합구성요소는 다시 설정됩니다.",
+        "data": {
+          "devices": "기기"
+        }
+      },
+      "defaults": {
+        "title": "기본값",
+        "data": {
+          "boot_delay": "부팅 지연",
+          "missing_minutes": "항상 켜짐: 경고까지 걸리는 시간",
+          "suggestions": "기기 제안",
+          "not_back_minutes": "돌아오지 않음: 경고까지 걸리는 시간",
+          "notify": "경고를 보낼 곳",
+          "notify_repeat": "경고 반복 간격",
+          "show_reason": "통합구성요소 이름에 이유 표시",
+          "group_alerts": "원인 하나에 경고 하나",
+          "summary": "주간 요약",
+          "summary_day": "주간 요약: 요일",
+          "summary_time": "주간 요약: 시각"
+        },
+        "data_description": {
+          "boot_delay": "기기가 돌아와야 할 때부터 통합구성요소를 설정하기까지 기다리는 시간입니다.",
+          "missing_minutes": "항상 켜져 있어야 하는 기기가 사용할 수 없거나 꺼진 상태로 있어도 되는 시간입니다. 이 시간이 지나면 Off Duty가 수리에 문제를 등록합니다.",
+          "suggestions": "하루에 한 번, 규칙이 필요해 보이는 기기를 기록에서 찾습니다.",
+          "not_back_minutes": "기기가 돌아와야 할 때 이후로 사용할 수 없는 상태로 있어도 되는 시간입니다. 0이면 이 경고를 끕니다.",
+          "notify": "수리의 문제와 별도로 이 경고를 받을 휴대전화와 그 밖의 알림 대상입니다.",
+          "notify_repeat": "0이면 각 경고를 한 번만 보냅니다.",
+          "show_reason": "통합구성요소가 언로드된 동안 Home Assistant 설정에서 이름 뒤에 이유가 붙습니다. 다시 로드되기 전에 원래 이름으로 돌아갑니다.",
+          "group_alerts": "허브나 통합구성요소가 내려가거나 모든 것이 한꺼번에 내려가면, 항상 켜져 있어야 하는 기기마다 하나씩이 아니라 원인을 알려 주는 경고 하나만 보냅니다.",
+          "summary": "새 제안, 잘못된 규칙, 돌아오지 않은 기기를 일주일에 한 번 알림으로 보냅니다. 경고와 같은 곳으로 보냅니다. 아무 일도 없던 주에는 보내지 않습니다."
+        }
+      }
+    },
+    "error": {
+      "month_day": "MM-DD 형식으로 입력하세요. 예: 03-31.",
+      "own_entity": "이것은 Off Duty가 언로드할 통합구성요소에 속하므로 기기를 다시 돌아오게 할 수 없습니다. 기기에 전원을 공급하는 플러그를 선택하세요.",
+      "off_duty_entity": "이것은 Off Duty 자체의 엔티티이므로 규칙이 자기 자신을 기다리게 될 수 있습니다.",
+      "state": "unavailable이나 unknown이 아닌 상태를 입력하세요.",
+      "no_days": "요일을 하나 이상 선택하세요.",
+      "sun_mix": "분이나 해의 고도 중 하나만 사용하세요.",
+      "follow_self": "기기는 자기 자신을 따를 수 없습니다.",
+      "follow_gone": "이 기기는 Off Duty가 감시하지 않으므로 따를 대상이 없습니다.",
+      "follow_must_stay_on": "이 기기는 항상 켜져 있어야 하므로 휴식 중이 되는 일이 없습니다.",
+      "follow_loop": "이 기기는 지금 추가하는 기기를 따르므로 둘이 서로를 기다리게 됩니다.",
+      "follow_none": "따를 수 있는 다른 감시 중인 기기가 없습니다. 그 기기를 먼저 추가하세요.",
+      "several_conditions": "이 기기의 규칙에는 조건이 여러 개 있습니다. Off Duty 패널에서 바꾸세요. 여기서 만든 규칙은 조건이 하나뿐입니다.",
+      "away_gone": "이 사람은 더 이상 Home Assistant에 없습니다.",
+      "away_untracked": "Home Assistant가 이 사람의 위치를 알 수 없습니다. 이 사람에게 추적 기기가 없습니다.",
+      "away_nobody": "Home Assistant가 누구의 위치도 알 수 없습니다. 기기 추적기가 있는 사람이 없습니다.",
+      "away_own_tracker": "Off Duty가 언로드할 통합구성요소가 이 사람의 위치를 알려 주므로, 누구도 집에 온 것으로 확인되지 않게 됩니다.",
+      "calendar_gone": "이 캘린더는 Home Assistant에 없습니다.",
+      "host_invalid": "내 네트워크의 주소나 이름을 입력하세요. 예: 192.168.1.40 또는 printer.local",
+      "host_outside": "이 주소는 내 네트워크에 있지 않습니다. Off Duty는 집에 있는 기기에만 확인합니다.",
+      "template_long": "템플릿은 5,000자 이내로 입력하세요.",
+      "template_error": "템플릿이 작동하지 않습니다: {error}",
+      "template_own_entity": "템플릿이 읽는 {entity}은(는) Off Duty가 언로드할 통합구성요소에 속하므로 기기를 다시 불러올 수 없습니다.",
+      "template_off_duty_entity": "템플릿이 읽는 {entity}은(는) Off Duty 자체의 것이므로 규칙이 자기 자신을 기다리게 될 수 있습니다.",
+      "template_own_domain": "템플릿이 {entity} 종류의 엔티티를 모두 읽는데, Off Duty가 언로드할 통합구성요소에도 그것이 있습니다. 필요한 엔티티를 직접 지정하세요.",
+      "template_all_states": "템플릿이 Home Assistant의 모든 엔티티를 읽으므로 집 안의 모든 변화마다 다시 계산됩니다. 필요한 엔티티를 직접 지정하세요.",
+      "template_nothing": "템플릿이 엔티티도 시계도 읽지 않으므로 결과가 바뀌지 않습니다.",
+      "template_slow": "템플릿 계산에 시간이 너무 오래 걸립니다.",
+      "automation_gone": "이 자동화 중 하나가 Home Assistant에 없어서 Off Duty가 끌 수 없습니다.",
+      "automation_disabled": "이 자동화 중 하나가 Home Assistant에서 비활성화되어 있어서 끌 것이 없습니다.",
+      "automations_too_many": "자동화는 20개까지 선택하세요."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "플러그가 꺼져 있음",
+        "plug_power": "플러그의 소비 전력이 지정한 와트 미만임",
+        "times": "하루 중 두 시각 사이",
+        "dates": "매년 두 날짜 사이",
+        "sun_down": "해가 져 있는 동안",
+        "entity": "다른 엔티티가 특정 상태일 때",
+        "follows": "다른 기기가 휴식 중일 때",
+        "away": "누군가 외출한 동안",
+        "calendar": "캘린더의 일정 동안",
+        "no_answer": "네트워크에서 응답하지 않음",
+        "template": "템플릿이 참인 동안",
+        "switch": "Off Duty가 만드는 스위치가 켜져 있을 때",
+        "manual": "수동 (off_duty.set 동작)",
+        "must_stay_on": "항상 켜짐: 사라지면 경고"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "알려 주기만 함",
+        "after_outage": "중단 전에 켜져 있었다면 켜기",
+        "always": "항상 켜기"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "바로 경고",
+        "reload": "통합구성요소를 새로고침한 다음 경고"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "월요일",
+        "tue": "화요일",
+        "wed": "수요일",
+        "thu": "목요일",
+        "fri": "금요일",
+        "sat": "토요일",
+        "sun": "일요일"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} 사라짐"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "{device} 깨우기"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "휴식 중인 기기"
+      },
+      "devices_missing": {
+        "name": "사라진 기기"
+      },
+      "uptime": {
+        "name": "{device} 가동률"
+      }
+    },
+    "switch": {
+      "by_hand": {
+        "name": "{device} 수동 휴식"
+      },
+      "off_duty_switch": {
+        "name": "{device}"
+      },
+      "paused": {
+        "name": "일시 중지됨"
+      },
+      "holiday": {
+        "name": "휴가 모드"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name}이(가) 사라졌습니다",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}이(가) 사라졌습니다",
+            "description": "{name}은(는) 항상 켜져 있어야 하는데 {minutes}분 넘게 사용할 수 없는 상태입니다. 전원과 연결을 확인하세요.\n\n돌아오면 저절로 사라집니다.\n\n작업하는 동안에는 Off Duty 패널에서 완료를 누를 때까지 Off Duty가 이 기기에 대한 경고를 보내지 않고 켜지도 않습니다.",
+            "menu_options": {
+              "working": "작업 중입니다",
+              "ignore": "돌아올 때까지 무시"
+            }
+          }
+        },
+        "abort": {
+          "over": "{name}에 대한 경고가 끝났습니다. 더 할 일이 없습니다.",
+          "gone": "Off Duty가 더 이상 {name}을(를) 감시하지 않습니다. 더 할 일이 없습니다.",
+          "not_running": "Off Duty가 다시 시작되는 중입니다. 잠시 후 다시 해 보세요.",
+          "ignored": "{name}이(가) 돌아올 때까지 무시합니다. 알림은 반복되지 않고, 문제는 수리의 무시된 항목에 있습니다."
+        }
+      }
+    },
+    "switched_off": {
+      "title": "{name}이(가) 꺼져 있습니다",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}이(가) 꺼져 있습니다",
+            "description": "{name}은(는) 항상 켜져 있어야 하는데 스위치가 {minutes}분 넘게 꺼져 있습니다.\n\n켜지면 저절로 사라집니다.\n\n작업하는 동안에는 Off Duty 패널에서 완료를 누를 때까지 Off Duty가 이 기기에 대한 경고를 보내지 않고 켜지도 않습니다.",
+            "menu_options": {
+              "working": "작업 중입니다",
+              "ignore": "다시 켜질 때까지 무시"
+            }
+          }
+        },
+        "abort": {
+          "over": "{name}에 대한 경고가 끝났습니다. 더 할 일이 없습니다.",
+          "gone": "Off Duty가 더 이상 {name}을(를) 감시하지 않습니다. 더 할 일이 없습니다.",
+          "not_running": "Off Duty가 다시 시작되는 중입니다. 잠시 후 다시 해 보세요.",
+          "ignored": "{name}이(가) 다시 켜질 때까지 무시합니다. 알림은 반복되지 않고, 문제는 수리의 무시된 항목에 있습니다."
+        }
+      }
+    },
+    "not_back": {
+      "title": "{name}이(가) 돌아오지 않았습니다",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}이(가) 돌아오지 않았습니다",
+            "description": "{name}은(는) {since}부터 다시 작동 중이지만, 통합구성요소를 설정하고 {minutes}분이 지나도 여전히 사용할 수 없습니다. 전원과 연결을 확인하세요.\n\n돌아오면 저절로 사라집니다.",
+            "menu_options": {
+              "again": "지금 다시 시도",
+              "change_rule": "규칙 바꾸기",
+              "ignore": "돌아올 때까지 무시"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Off Duty에 있는 규칙으로 가는 링크를 보여 줍니다."
+            }
+          },
+          "not_started": {
+            "title": "{name}이(가) 돌아오지 않았습니다",
+            "description": "{name}은(는) {since}부터 다시 작동 중이지만 통합구성요소가 시작되지 않았습니다. 마지막 오류: {error}\n\n돌아오면 저절로 사라집니다.",
+            "menu_options": {
+              "again": "지금 다시 시도",
+              "change_rule": "규칙 바꾸기",
+              "ignore": "돌아올 때까지 무시"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Off Duty에 있는 규칙으로 가는 링크를 보여 줍니다."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name}이(가) 돌아왔거나 더 이상 돌아올 예정이 아닙니다. 더 할 일이 없습니다.",
+          "gone": "Off Duty가 더 이상 {name}을(를) 감시하지 않습니다. 더 할 일이 없습니다.",
+          "not_running": "Off Duty가 다시 시작되는 중입니다. 잠시 후 다시 해 보세요.",
+          "not_started": "Off Duty가 다시 시도했지만 {name}의 통합구성요소가 시작되지 않았습니다. 돌아올 때까지 이 문제는 남아 있습니다.",
+          "no_answer": "{name}의 통합구성요소는 시작되었지만 기기가 아직 응답하지 않습니다. 응답하면 이 문제는 저절로 사라집니다.",
+          "cannot_start": "Off Duty가 {name}의 통합구성요소를 다시 시작할 수 없습니다. Off Duty가 언로드하지 않는 통합구성요소이거나, 비활성화되어 있거나, 실행 중이면서 다른 기기가 있습니다. 설정 > 기기 및 서비스에서 새로고침하세요.",
+          "change_rule": "[Off Duty에서 {name}의 규칙 열기]({url})\n\n기기가 시작하는 데 시간이 더 필요하면 부팅 지연을 늘리는 것이 도움이 됩니다. 돌아올 때까지 이 문제는 남아 있습니다.",
+          "ignored": "{name}이(가) 돌아올 때까지 무시합니다. 알림은 반복되지 않고, 문제는 수리의 무시된 항목에 있습니다."
+        }
+      }
+    },
+    "worked_on": {
+      "title": "{name}이(가) 아직 작업 중으로 표시되어 있습니다",
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name}이(가) 아직 작업 중으로 표시되어 있습니다",
+            "description": "{name}은(는) 항상 켜져 있어야 하는데, 하루도 더 전에 종료 시점 없이 작업 중으로 표시되었습니다. 그동안 Off Duty는 이 기기에 대한 경고를 보내지 않고 켜지도 않습니다.\n\n작업이 끝났나요? 그렇다면 여기서 계속하거나 Off Duty 패널에서 완료를 누르세요. 그 순간부터 Off Duty가 {name}을(를) 다시 감시합니다."
+          }
+        },
+        "abort": {
+          "over": "{name}은(는) 더 이상 작업 중으로 표시되어 있지 않습니다. 더 할 일이 없습니다.",
+          "gone": "Off Duty가 더 이상 {name}을(를) 감시하지 않습니다. 더 할 일이 없습니다.",
+          "not_running": "Off Duty가 다시 시작되는 중입니다. 잠시 후 다시 해 보세요."
+        }
+      }
+    },
+    "battery_low": {
+      "title": "{name}의 배터리가 부족합니다",
+      "description": "{name}은(는) 항상 켜져 있어야 하는데 배터리가 {below}% 미만입니다. 배터리를 교체하거나 충전하세요. 배터리가 {clear}% 이상이 되면 저절로 사라집니다."
+    },
+    "quiet": {
+      "title": "{name}에서 소식이 없습니다",
+      "description": "{name}은(는) 항상 켜져 있어야 합니다. 여전히 사용 가능으로 표시되지만 Home Assistant가 {hours}시간 넘게 아무것도 받지 못했습니다. 배터리와 연결을 확인하세요. 다시 무언가를 보내면 저절로 사라집니다."
+    },
+    "cause_hub": {
+      "title": "{name}을(를) 사용할 수 없습니다",
+      "description": "{name}이(가) 사라졌고 그 뒤에 있는 기기도 함께 사라졌습니다. 그 뒤의 사용할 수 없는 기기: {count}개. 항상 켜져 있어야 하는 기기({watched}개): {names}. 이 경고 하나가 모두를 대신합니다. {name}이(가) 돌아오면 저절로 사라집니다. 그 뒤 {minutes}분이 지나도 여전히 없는 기기는 따로 경고를 받습니다."
+    },
+    "cause_integration": {
+      "title": "{name}: 기기들이 사라졌습니다",
+      "description": "{name}의 항상 켜져 있어야 하는 기기가 모두 동시에 사라졌습니다({watched}개): {names}. 이 경고 하나가 모두를 대신합니다. 통합구성요소와 기기들의 공통점을 확인하세요. 그중 하나가 돌아오면 저절로 사라집니다. 그 뒤 {minutes}분이 지나도 여전히 없는 기기는 따로 경고를 받습니다."
+    },
+    "cause_everything": {
+      "title": "모든 것이 한꺼번에 사라짐",
+      "description": "항상 켜져 있어야 하는 기기가 모두 동시에 사라졌습니다({watched}개): {names}. 네트워크나 전원을 확인하세요. 이 경고 하나가 모두를 대신합니다. 그중 하나가 돌아오면 저절로 사라집니다. 그 뒤 {minutes}분이 지나도 여전히 없는 기기는 따로 경고를 받습니다."
+    },
+    "rule_entity_gone": {
+      "title": "{name}의 규칙이 작동할 수 없습니다",
+      "description": "Off Duty에 있는 {name}의 규칙이 {entity}을(를) 사용하는데, 이것이 더 이상 없어서 규칙의 그 부분은 작동할 수 없습니다. Off Duty를 열고 규칙 고치기를 눌러 다른 엔티티를 선택하세요. 규칙이 다시 작동하면 저절로 사라집니다."
+    },
+    "rule_entity_disabled": {
+      "title": "{name}의 규칙이 작동할 수 없습니다",
+      "description": "Off Duty에 있는 {name}의 규칙이 {entity}을(를) 사용하는데, 이것이 Home Assistant에서 비활성화되어 있어서 규칙의 그 부분은 작동할 수 없습니다. 엔티티를 활성화하거나, Off Duty를 열고 규칙 고치기를 눌러 다른 것을 선택하세요. 규칙이 다시 작동하면 저절로 사라집니다."
+    },
+    "rule_entity_unavailable": {
+      "title": "{name}의 규칙이 작동하지 않을 수 있습니다",
+      "description": "Off Duty에 있는 {name}의 규칙이 {entity}을(를) 사용하는데, 이것이 {since}부터 사용할 수 없는 상태입니다. 다시 보고할 때까지 규칙은 마지막 답을 유지합니다. 엔티티를 확인하거나, Off Duty를 열고 규칙 고치기를 눌러 다른 것을 선택하세요. 엔티티가 다시 보고하면 저절로 사라집니다."
+    },
+    "rule_broken": {
+      "title": "{name}의 규칙이 작동할 수 없습니다",
+      "description": "Off Duty에 있는 {name}의 규칙은 지금 상태로는 작동할 수 없습니다. Off Duty를 열면 확인 필요 아래에 이유가 나오고, 규칙 고치기로 규칙이 열립니다. 규칙이 다시 작동하면 저절로 사라집니다."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty가 설정되어 있지 않습니다."
+    },
+    "not_watched": {
+      "message": "Off Duty가 다음 기기를 감시하지 않습니다: {devices}. 먼저 Off Duty 패널에서 추가하세요."
+    },
+    "until_or_seen": {
+      "message": "until과 until_seen 중 하나만 사용하세요."
+    },
+    "minutes_or_until_time": {
+      "message": "minutes와 until_time 중 하나만 사용하세요."
+    },
+    "no_recorder": {
+      "message": "살펴볼 기록이 없습니다. 레코더가 실행되고 있지 않습니다."
+    },
+    "history_failed": {
+      "message": "기록을 읽을 수 없습니다. 이유는 Home Assistant 로그에 있습니다."
+    },
+    "no_holiday_devices": {
+      "message": "휴가에 쓸 감시 중인 기기를 하나 이상 선택하세요. 항상 켜져 있어야 하는 기기는 선택할 수 없습니다."
+    },
+    "stored_data_newer": {
+      "message": "Off Duty의 저장된 데이터가 이 버전이 읽을 수 있는 것({known})보다 새로운 버전({found})의 것입니다. 아무것도 바꾸지 않았습니다. Off Duty를 다시 업데이트하거나 업데이트 전의 백업을 복원하세요."
+    },
+    "not_must_stay_on": {
+      "message": "다음 기기에는 항상 켜짐 규칙이 없습니다: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "휴가에 쓸 기기를 아직 선택하지 않았습니다. Off Duty 패널의 휴가 모드에서 한 번 선택하세요."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "휴식으로 설정",
+      "description": "규칙과 별도로 기기를 수동으로 휴식으로 전환합니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "휴식으로 전환할 감시 중인 기기입니다."
+        },
+        "until": {
+          "name": "종료일",
+          "description": "이 날짜까지(당일 포함) 휴식합니다. 비워 두면 해제할 때까지 유지합니다."
+        },
+        "until_seen": {
+          "name": "다시 보일 때까지",
+          "description": "기기가 다시 보고할 때까지 휴식합니다. 기기를 볼 수 있도록 통합구성요소는 계속 실행됩니다."
+        }
+      }
+    },
+    "clear": {
+      "name": "휴식 해제",
+      "description": "수동 휴식과 깨우기를 없애서 기기의 규칙이 다시 결정하게 합니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "해제할 감시 중인 기기입니다."
+        }
+      }
+    },
+    "wake": {
+      "name": "깨우기",
+      "description": "기기를 지금 다시 작동시키고 부팅 지연 없이 통합구성요소를 설정합니다. 기기의 규칙이 다음에 바뀔 때까지, 또는 여기서 지정한 시간 동안 유지됩니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "깨울 감시 중인 기기입니다."
+        },
+        "minutes": {
+          "name": "분",
+          "description": "이 분 동안 깨어 있습니다(1~1440). 그 뒤 규칙이 여전히 그렇게 판단하면 기기는 저절로 다시 휴식합니다."
+        },
+        "until_time": {
+          "name": "특정 시각까지",
+          "description": "시계가 다음에 이 시각이 될 때까지 깨어 있습니다. 그 뒤 규칙이 여전히 그렇게 판단하면 기기는 저절로 다시 휴식합니다."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "휴가 모드 시작",
+      "description": "외출해 있는 동안 여러 기기를 휴식으로 전환합니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "휴식으로 전환할 감시 중인 기기입니다. 비워 두면 지난번에 선택한 기기를 씁니다."
+        },
+        "until": {
+          "name": "집을 비우는 마지막 날",
+          "description": "이 날짜까지(당일 포함) 휴식합니다. 비워 두면 휴가를 종료할 때까지 유지합니다."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "휴가 모드 종료",
+      "description": "휴가 때문에 휴식 중인 기기에 대해 규칙이 다시 결정하게 합니다."
+    },
+    "pause": {
+      "name": "일시 중지",
+      "description": "고장을 찾는 동안 모든 언로드를 멈춥니다. 지금 언로드된 것은 바로 다시 설정되고, 일시 중지가 끝날 때까지 아무것도 언로드되지 않습니다. 항상 켜져 있어야 하는 기기는 계속 감시합니다. 분이나 시각을 주지 않으면 재개할 때까지 유지됩니다.",
+      "fields": {
+        "minutes": {
+          "name": "분",
+          "description": "이 분 동안 일시 중지합니다(1~1440). 그 뒤 규칙이 저절로 다시 결정합니다."
+        },
+        "until_time": {
+          "name": "특정 시각까지",
+          "description": "시계가 다음에 이 시각이 될 때까지 일시 중지합니다. 그 뒤 규칙이 저절로 다시 결정합니다."
+        }
+      }
+    },
+    "resume": {
+      "name": "재개",
+      "description": "일시 중지를 끝냅니다. 규칙, 휴가, 수동 설정이 바로 다시 결정합니다."
+    },
+    "start_maintenance": {
+      "name": "기기 작업 시작",
+      "description": "항상 켜져 있어야 하는 기기를 작업 중이라고 Off Duty에 알립니다. 그동안에는 경고도, 다시 켜기도 없습니다. 분이나 시각을 주지 않으면 끝낼 때까지 계속됩니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "작업할 항상 켜짐 기기입니다."
+        },
+        "minutes": {
+          "name": "분",
+          "description": "이 분 동안 감시하지 않습니다(1~1440). 그 뒤 감시가 저절로 다시 시작됩니다."
+        },
+        "until_time": {
+          "name": "특정 시각까지",
+          "description": "시계가 다음에 이 시각이 될 때까지 감시하지 않습니다. 그 뒤 감시가 저절로 다시 시작됩니다."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "작업 완료",
+      "description": "항상 켜져 있어야 하는 기기의 작업을 끝냅니다. 지금부터 다시 감시합니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "작업이 끝난 항상 켜짐 기기입니다."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "name": "휴식으로 전환됨",
+      "description": "감시 중인 기기가 휴식으로 전환되면 트리거됩니다."
+    },
+    "came_back": {
+      "name": "다시 작동함",
+      "description": "감시 중인 기기가 다시 작동하면 트리거됩니다."
+    },
+    "did_not_come_back": {
+      "name": "돌아오지 않음",
+      "description": "기기가 다시 작동 중인데 Off Duty에 설정한 시간이 지나도 여전히 사용할 수 없으면 트리거됩니다."
+    },
+    "went_missing": {
+      "name": "사라짐 (항상 켜짐)",
+      "description": "항상 켜져 있어야 하는 기기가 Off Duty에 설정한 시간보다 오래 사용할 수 없으면 트리거됩니다."
+    },
+    "was_switched_off": {
+      "name": "꺼짐 (항상 켜짐)",
+      "description": "항상 켜져 있어야 하는 기기의 스위치가 Off Duty에 설정한 시간보다 오래 꺼져 있으면 트리거됩니다."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "휴식 중임",
+      "description": "감시 중인 기기 하나 이상이 휴식 중인지 검사합니다.",
+      "fields": {
+        "behavior": {
+          "name": "조건 충족 기준",
+          "description": "기기 중 하나 또는 전부."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "작동 중임",
+      "description": "감시 중인 기기 하나 이상이 작동 중인지 검사합니다.",
+      "fields": {
+        "behavior": {
+          "name": "조건 충족 기준",
+          "description": "기기 중 하나 또는 전부."
+        }
+      }
+    }
+  },
+  "common": {
+    "missing_title": "{name}이(가) 사라졌습니다",
+    "missing": "항상 켜져 있어야 하는데 {lasted} 동안 사용할 수 없는 상태입니다.",
+    "switched_off_title": "{name}이(가) 꺼져 있습니다",
+    "switched_off": "항상 켜져 있어야 하는데 {lasted} 동안 꺼져 있습니다.",
+    "switched_off_tried": "항상 켜져 있어야 하는데 {lasted} 동안 꺼져 있습니다. Off Duty가 켜려고 했지만 켜진 상태로 유지되지 않았습니다.",
+    "switched_off_reloaded": "항상 켜져 있어야 하는데 {lasted} 동안 꺼져 있습니다. Off Duty가 켜려고 하고 스위치의 통합구성요소도 새로고침했지만 여전히 꺼져 있습니다.",
+    "not_back_title": "{name}이(가) 돌아오지 않았습니다",
+    "not_back": "{lasted} 전에 다시 켜져 있어야 했는데 여전히 사용할 수 없습니다.",
+    "back_title": "{name}이(가) 다시 온라인입니다",
+    "back": "다시 사용할 수 있습니다.",
+    "on_again_title": "{name}이(가) 다시 켜졌습니다",
+    "on_again": "다시 켜졌습니다.",
+    "turned_on": "꺼져 있어서 Off Duty가 켰습니다.",
+    "turned_on_after_outage": "사용할 수 없는 상태가 지난 뒤 꺼져 있어서 Off Duty가 켰습니다.",
+    "minutes": "{count}분",
+    "hours": "{count}시간",
+    "test_title": "Off Duty 테스트",
+    "test": "Off Duty의 경고는 이렇게 보입니다.",
+    "why_off_duty": "휴식 중",
+    "why_plug_off": "플러그가 꺼져 있음",
+    "why_plug_power": "플러그의 소비 전력이 낮음",
+    "why_between": "{start}~{end} 사이",
+    "why_outside": "{start}~{end} 이외",
+    "why_sun_down": "해가 져 있음",
+    "why_sun_below": "해가 {degrees}°보다 낮음",
+    "why_sun_offset": "일몰과 일출 사이",
+    "why_switch": "Off Duty 스위치가 켜져 있음",
+    "why_follows": "{device}을(를) 따름",
+    "why_away": "{person}이(가) 외출 중",
+    "why_nobody_home": "아무도 집에 없음",
+    "why_calendar": "{calendar}의 일정",
+    "why_no_answer": "{host}이(가) 응답하지 않음",
+    "why_template": "템플릿이 참임",
+    "why_by_hand": "수동으로 설정함",
+    "why_holiday": "휴가 중",
+    "why_more": "{reason} 외 {count}개",
+    "worked_on_title": "{name}이(가) 아직 작업 중으로 표시되어 있습니다",
+    "worked_on": "Off Duty가 {lasted} 동안 이 기기를 감시하지 않았습니다. 작업이 끝나면 Off Duty에서 완료를 누르세요.",
+    "battery_low_title": "{name}의 배터리가 부족합니다",
+    "battery_low": "배터리가 {level}%입니다.",
+    "battery_low_no_level": "배터리 센서가 배터리 부족을 알립니다.",
+    "battery_ok_title": "{name}: 배터리가 다시 정상입니다",
+    "battery_ok": "배터리가 더 이상 부족하지 않습니다.",
+    "quiet_title": "{name}에서 소식이 없습니다",
+    "quiet": "사용 가능으로 표시되지만 {lasted} 동안 아무것도 받지 못했습니다.",
+    "heard_again_title": "{name}에서 다시 소식이 왔습니다",
+    "heard_again": "다시 무언가를 보냈습니다.",
+    "cause_hub_title": "{name}을(를) 사용할 수 없습니다",
+    "cause_hub": "그 뒤에서 함께 사라진 기기: {count}개. 항상 켜짐: {watched}개 ({names}). 모두를 묶은 경고 하나입니다.",
+    "cause_integration_title": "{name}: 기기들이 사라졌습니다",
+    "cause_integration": "항상 켜져 있어야 하는 기기가 함께 사라졌습니다: {watched}개 ({names}). 모두를 묶은 경고 하나입니다.",
+    "cause_everything_title": "모든 것이 한꺼번에 사라짐",
+    "cause_everything": "네트워크나 전원을 확인하세요. 항상 켜져 있어야 하는데 사라진 기기: {watched}개 ({names}). 모두를 묶은 경고 하나입니다.",
+    "cause_more": "{names} 외 {count}개",
+    "cause_back": "함께 사라졌던 기기가 돌아왔습니다: {count}개.",
+    "cause_back_some": "돌아옴: {count}개. 아직 없음: {watched}개 ({names}). 이제 이 기기들은 각각 따로 경고를 받습니다.",
+    "cause_everything_back_title": "기기들이 다시 온라인입니다",
+    "cause_some_back_title": "다시 온라인: {names}",
+    "cause_hub_still": "{name} 자체는 여전히 사용할 수 없습니다.",
+    "summary_title": "Off Duty, 이번 주",
+    "summary_done": "언로드 {unloaded}번, 다시 설정 {set_up}번.",
+    "summary_not_back": "{name}이(가) {day} 돌아오지 않았습니다.",
+    "summary_missing": "{name}이(가) {day} 사라졌습니다.",
+    "summary_switched_off": "{name}이(가) {day} 꺼져 있었습니다.",
+    "summary_more": "그 밖에 {count}개.",
+    "summary_broken": "작동할 수 없는 규칙: {names}.",
+    "summary_suggestions_one": "새 제안 1개.",
+    "summary_suggestions": "새 제안 {count}개.",
+    "summary_unused_one": "{days}일 동안 쓰이지 않은 규칙 1개.",
+    "summary_unused": "{days}일 동안 쓰이지 않은 규칙 {count}개.",
+    "summary_trials_one": "시험 1개가 끝났습니다.",
+    "summary_trials": "시험 {count}개가 끝났습니다.",
+    "summary_nothing": "이번 주에는 알릴 것이 없습니다.",
+    "summary_on_mon": "월요일에",
+    "summary_on_tue": "화요일에",
+    "summary_on_wed": "수요일에",
+    "summary_on_thu": "목요일에",
+    "summary_on_fri": "금요일에",
+    "summary_on_sat": "토요일에",
+    "summary_on_sun": "일요일에",
+    "button_turn_on": "다시 켜기",
+    "button_on_purpose": "일부러 꺼 둔 것임",
+    "button_working": "작업하기",
+    "asked_still_off_title": "{name}이(가) 아직 꺼져 있습니다",
+    "asked_still_off": "Off Duty가 스위치에 켜라고 했지만 아직 켜졌다는 보고가 없습니다. 켜지면 메시지를 보내 드립니다.",
+    "asked_refused_title": "{name}을(를) 켜지 않았습니다",
+    "asked_refused": "Off Duty가 지난 1시간 동안 이미 {count}번 시도했고 더 자주 시도하지는 않습니다. 플러그가 안전을 위해 스스로 꺼질 수 있기 때문입니다.",
+    "asked_on_purpose_title": "{name}은(는) 일부러 꺼 둔 것입니다",
+    "asked_on_purpose": "돌아올 때까지 경고도 켜기도 없습니다. 돌아오면 Off Duty가 다시 감시합니다.",
+    "asked_off_duty_title": "{name}은(는) 일부러 꺼 둔 것입니다",
+    "asked_off_duty": "수동 설정으로 지금 휴식 중입니다. 다시 켜지면 Off Duty에서 깨우세요.",
+    "asked_working_title": "{name}은(는) 작업 중입니다",
+    "asked_working": "Off Duty에서 완료를 누를 때까지 경고도 켜기도 없습니다.",
+    "asked_handled_title": "{name}: 이미 처리됨",
+    "asked_handled": "이 버튼은 이미 사용되었거나 경고가 끝났습니다. 아무것도 하지 않았습니다.",
+    "holiday_started_title": "휴가 모드가 시작되었습니다",
+    "holiday_started_away": "모두 {hours}시간 동안 외출 중입니다. 휴가로 휴식 중인 기기: {count}개. 잘못된 것이면 Off Duty에서 종료하세요.",
+    "holiday_started_calendar": "휴가 캘린더의 일정이 시작되었습니다. 휴가로 휴식 중인 기기: {count}개. 잘못된 것이면 Off Duty에서 종료하세요.",
+    "holiday_ended_title": "휴가 모드가 종료되었습니다",
+    "holiday_ended_home": "누군가 집에 있습니다. 휴가에서 벗어난 기기: {count}개. 규칙이 다시 결정합니다.",
+    "holiday_ended_event": "휴가 캘린더의 일정이 끝났습니다. 휴가에서 벗어난 기기: {count}개. 규칙이 다시 결정합니다.",
+    "voice_off_because": "네. {name}은(는) {since} 휴식 중입니다. 이유: {reason}.",
+    "voice_off_reason": "네. {name}은(는) {since} 휴식 중입니다 ({reason}).",
+    "voice_off": "네. {name}은(는) {since} 휴식 중입니다.",
+    "voice_on": "아니요. {name}은(는) 작동 중입니다.",
+    "voice_on_paused": "아니요. Off Duty가 일시 중지되어 있어서 {name}은(는) 작동 중입니다.",
+    "voice_on_not_back": "아니요. {name}은(는) 작동 중이지만 돌아오지 않았습니다.",
+    "voice_stay_fine": "{name}은(는) 항상 켜져 있어야 하고, 정상적으로 있습니다.",
+    "voice_stay_missing": "{name}은(는) 항상 켜져 있어야 하는데 {since} 사라진 상태입니다.",
+    "voice_stay_worked_on": "{name}은(는) 항상 켜져 있어야 합니다. 누군가 작업 중입니다.",
+    "voice_since_today": "{time}부터",
+    "voice_since_yesterday": "어제 {time}부터",
+    "voice_since_days": "{count}일 전부터",
+    "voice_wake": "{name}을(를) 깨웁니다.",
+    "voice_wake_on": "{name}은(는) 이미 작동 중입니다.",
+    "voice_wake_stay": "{name}은(는) 항상 켜져 있어야 하므로 깨울 것이 없습니다.",
+    "voice_wake_plug": "플러그가 아직 꺼져 있어서 시작할 수 없습니다. 먼저 플러그를 켜세요.",
+    "voice_unknown": "Off Duty가 감시하는 기기 중에 제가 쓸 수 있는 {name}(이)라는 기기가 없습니다.",
+    "voice_ambiguous": "여러 기기가 해당될 수 있습니다: {names}. 전체 이름을 말해 주세요.",
+    "voice_none": "휴식 중인 것이 없습니다.",
+    "voice_one": "{names}이(가) 휴식 중입니다.",
+    "voice_many": "기기 {count}개가 휴식 중입니다: {names}.",
+    "voice_many_more": "기기 {count}개가 휴식 중입니다: {names} 외 {more}개.",
+    "voice_not_running": "Off Duty가 실행되고 있지 않습니다."
+  },
+  "system_health": {
+    "info": {
+      "watched": "감시 중인 기기",
+      "off_duty": "지금 휴식 중",
+      "must_stay_on": "항상 켜짐",
+      "last_scan": "마지막 제안 검색",
+      "last_error": "마지막 오류",
+      "turned_on": "이번 주에 다시 켠 횟수",
+      "status": "상태"
+    }
+  }
+}

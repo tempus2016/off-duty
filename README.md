@@ -362,15 +362,20 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 
 ## Languages
 
-The panel, the settings, the Repairs issues and the notifications are in English, Brazilian
-Portuguese, Dutch, French, German, Italian, Polish, Russian, Simplified Chinese, Spanish and Turkish.
+The panel, the dashboard card, the settings, the Repairs issues and the notifications are in 21
+languages: English, Brazilian Portuguese, Czech, Danish, Dutch, Finnish, French, German, Hungarian,
+Italian, Japanese, Korean, Norwegian Bokmål, Polish, Portuguese, Russian, Simplified Chinese,
+Spanish, Swedish, Turkish and Ukrainian. Norwegian Nynorsk gets the Bokmål texts.
 The panel uses the language of your profile; notifications use the language of Home Assistant.
 Reasons in attributes and events stay in English, so automations can rely on them.
 
 Home Assistant names new entities in its own language, so an entity id such as
 `binary_sensor.off_duty_freezer_missing` can end differently on yours. Existing ids do not change.
 
-The translations have not been checked by native speakers yet. Corrections are welcome.
+The translations have not been checked by native speakers. A word that reads wrong in your
+language is a fault like any other: open an issue or a pull request.
+[Help with a translation](https://tempus2016.github.io/off-duty/the-panel/#help-with-a-translation)
+says which files to change.
 
 ## With Shepherd
 
