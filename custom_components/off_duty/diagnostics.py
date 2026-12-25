@@ -40,6 +40,7 @@ from .const import (
     CONF_DEVICES,
     CONF_END,
     CONF_END_OFFSET,
+    CONF_ENERGY_PRICE,
     CONF_ENTITY,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
@@ -266,7 +267,10 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         )
     if CONF_HOLIDAY_WORD in options:
         out[CONF_HOLIDAY_WORD] = _text(options[CONF_HOLIDAY_WORD])
-    known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS}
+    # Whether somebody gave a price for a kWh, not the price.
+    if CONF_ENERGY_PRICE in options:
+        out[CONF_ENERGY_PRICE] = bool(options[CONF_ENERGY_PRICE])
+    known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE}
     known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD}
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:
@@ -426,6 +430,24 @@ def _versions(hass: HomeAssistant, entry: OffDutyConfigEntry) -> dict[str, Any]:
     }
 
 
+def _energy(manager: OffDutyManager) -> dict[str, Any]:
+    """The energy that was not used this month, see energy.py: only figures, and why devices have none."""
+    energy = manager.energy
+    shown = energy.snapshot()
+    return {
+        "at": _iso(energy.at),
+        "began": _plain(energy.began),
+        "month": _plain(shown["month"]),
+        "kwh": shown["kwh"],
+        "devices": [
+            {key: device[key] for key in ("kwh", "hours", "watts", "low", "off")} for device in shown["devices"][:200]
+        ],
+        "none": _by(shown["none"], lambda item: item["why"]),
+        "kept_days": sum(len(record.get("days", {})) for record in energy.records.values()),
+        "price": shown["price"] is not None,
+    }
+
+
 def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
     hass = manager.hass
     now = dt_util.utcnow()
@@ -486,6 +508,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "failing_integrations": len(manager.failing.periods),
         },
         "summary": {"on": manager.summary.enabled, "next": _iso(manager.summary.due_at)},
+        "energy": _energy(manager),
         "timers": {
             "wait": _timers(manager._wait_timers, alias),  # noqa: SLF001
             "wake": _timers(manager._wake_timers, alias),  # noqa: SLF001

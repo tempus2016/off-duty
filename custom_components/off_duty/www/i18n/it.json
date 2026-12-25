@@ -1276,5 +1276,30 @@
   "The event of the calendar is over": "L’evento del calendario è finito",
   "When everybody has been away for": "Quando tutti sono via da",
   "Who has to be away": "Chi deve essere via",
-  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Vieni avvisato quando inizia e quando finisce, dove arrivano gli avvisi. Una vacanza che avvii tu non viene mai terminata da questo."
+  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Vieni avvisato quando inizia e quando finisce, dove arrivano gli avvisi. Una vacanza che avvii tu non viene mai terminata da questo.",
+  "Saved this month": "Risparmiato questo mese",
+  "Energy that was not used": "Energia non consumata",
+  "Price of a kWh": "Prezzo di un kWh",
+  "For the money next to the kWh in the overview. 0 shows no money.": "Per l'importo accanto ai kWh nella panoramica. 0 non mostra alcun importo.",
+  "{kwh} kWh": "{kwh} kWh",
+  "{name}: {why}": "{name}: {why}",
+  "about {watts} W less while off, for {hours} h": "circa {watts} W in meno da spento, per {hours} h",
+  "About {kwh} kWh not used": "Circa {kwh} kWh non consumati",
+  "About {kwh} kWh not used, about {money}": "Circa {kwh} kWh non consumati, circa {money}",
+  "the least each device draws while on × the hours it was off": "il minimo che ogni dispositivo assorbe da acceso × le ore in cui era spento",
+  "Counted since {date}": "Contato dal {date}",
+  "How this is counted": "Come viene contato",
+  "Off Duty switches nothing off: a plug does, or you do. So Off Duty did not save this. It is what these devices did not use while they were off duty, and it is worked out, not measured.": "Off Duty non spegne nulla: lo fa una presa, o lo fai tu. Quindi non è Off Duty ad aver risparmiato questo. È ciò che questi dispositivi non hanno consumato mentre erano a riposo, ed è calcolato, non misurato.",
+  "For a device behind a plug that measures power: the power while the device was on duty in the last 14 days, less the power while it was off duty. That times the hours it was off duty this month. Of the power while on duty the low end is taken (only 1 in 5 of the measurements is lower): a printer would not have printed all those hours, it would have stood idle. A device that goes to sleep by itself would have used less than this.": "Per un dispositivo dietro una presa che misura la potenza: la potenza mentre il dispositivo era in servizio negli ultimi 14 giorni, meno la potenza mentre era a riposo. Questo per le ore in cui è stato a riposo questo mese. Della potenza in servizio si prende la parte bassa (solo 1 misura su 5 è più bassa): una stampante non avrebbe stampato per tutte quelle ore, sarebbe rimasta inattiva. Un dispositivo che va in standby da solo avrebbe consumato meno di così.",
+  "The money is the kWh times the price of a kWh in Settings.": "L'importo è i kWh per il prezzo di un kWh nelle Impostazioni.",
+  "Give the price of a kWh in Settings to see about how much money that is.": "Indica il prezzo di un kWh nelle Impostazioni per vedere circa quanto denaro è.",
+  "its plug does not measure power": "la sua presa non misura la potenza",
+  "its plug has more than one power sensor": "la sua presa ha più di un sensore di potenza",
+  "not enough is measured yet, on duty and off duty": "non è ancora stato misurato abbastanza, in servizio e a riposo",
+  "its meter measures more than this device": "il suo misuratore misura più di questo dispositivo",
+  "it draws as much while it is off duty": "assorbe altrettanto mentre è a riposo",
+  "{n} devices with a plug have no figure:": {
+    "one": "{n} dispositivo con una presa non ha un valore:",
+    "other": "{n} dispositivi con una presa non hanno un valore:"
+  }
 }

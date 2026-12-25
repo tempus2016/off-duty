@@ -41,6 +41,9 @@ DEFAULT_SUMMARY_TIME: Final = "18:00"
 # (person entity ids; none means everybody Home Assistant can locate).
 CONF_HOLIDAY_AWAY: Final = "holiday_away"
 CONF_HOLIDAY_HOURS: Final = "holiday_hours"
+# What a kWh costs, in the currency of Home Assistant. Not there or 0: no money is shown. See energy.py.
+CONF_ENERGY_PRICE: Final = "energy_price"
+MAX_ENERGY_PRICE: Final = 1000
 CONF_HOLIDAY_PERSONS: Final = "holiday_persons"
 DEFAULT_HOLIDAY_HOURS: Final = 24
 MIN_HOLIDAY_HOURS: Final = 1

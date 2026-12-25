@@ -622,6 +622,10 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .stats small { display: block; overflow-wrap: anywhere; }
 .whole { margin: 0; padding: 10px 16px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 /* As More options in the editor, but quieter: it explains, it sets nothing. */
+.nrg { display: grid; grid-template-columns: minmax(90px, 220px) minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; padding: 4px 16px 16px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.nrg .who { min-width: 0; overflow-wrap: anywhere; } .nrg .who b { display: block; font-weight: 500; } .nrg .who small { display: block; } .nrg .lane { margin: 0; } .nrg .lane i { inset-inline-start: 0; } .nrg .kwh { white-space: nowrap; text-align: end; }
+#energy .foot { justify-content: flex-start; flex-wrap: wrap; } #energy .foot .btn { order: 1; } .counted ul { margin: 0; padding: 0 16px 12px 36px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .nrg { grid-template-columns: minmax(0, 1fr) auto; } .nrg .who { grid-column: 1 / -1; margin-bottom: -6px; } }
 .counted { border-top: 1px solid var(--line); } .counted summary { display: flex; align-items: center; min-height: 44px; padding-inline: 16px; color: var(--muted); } .counted p { margin: 0; padding: 0 16px 12px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 /* A device: tap it to change its rule, and one button for what it needs now. */
 .row { display: flex; align-items: center; border-top: 1px solid var(--line); }
@@ -1903,7 +1907,9 @@ class OffDutyPanel extends HTMLElement {
     const right =
       (finding ? "" : suggestions + this._groupsCard()) +
       this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
-      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon));
+      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon)) +
+      // Of the whole house, as the suggestions: not while somebody looks for one device.
+      (finding ? "" : this._energy());
     return `${this._pauseLine()}${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
@@ -1936,6 +1942,72 @@ class OffDutyPanel extends HTMLElement {
     ];
     return `<div class="stats" role="group" aria-label="${t("Figures")}">${tiles.map(([n, text, kind = ""]) => `<div><b class="${kind}">${esc(formatNumber(Number(n) || 0))}</b><small>${esc(text)}</small></div>`).join("")}</div>${whole}
       <details class="counted" data-fold="figures" ${this._folds.figures ? "open" : ""}><summary>${t("How these are counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}</details>`;
+  }
+
+  /** A number with at most this many decimals, the way the user writes them. */
+  _number(value, digits) {
+    const format = this._hass.locale?.number_format;
+    if (format === "none") return String(Number(Number(value).toFixed(digits)));
+    return new Intl.NumberFormat(format in NUMBER_FORMATS ? NUMBER_FORMATS[format] : this._locale(), { maximumFractionDigits: digits }).format(value);
+  }
+
+  /** An amount of money in the currency of Home Assistant. A currency the browser does not know is written behind it. */
+  _money(amount, currency) {
+    const format = this._hass.locale?.number_format;
+    try {
+      return new Intl.NumberFormat(format in NUMBER_FORMATS ? NUMBER_FORMATS[format] : this._locale(), { style: "currency", currency }).format(amount);
+    } catch {
+      return `${this._number(amount, 2)} ${currency || ""}`.trim();
+    }
+  }
+
+  /**
+   * About how much energy the devices did not use while they were off duty this month. Every number in it is
+   * an estimate from the plug's own measurements (energy.py), so it says "about", shows the watts and the hours
+   * it is made of, and says how it is counted. Off Duty switches nothing off: the card never says it saved this.
+   * Only devices behind a plug that measures have a figure; the others with a plug say why not. Not there at
+   * all when no device has a figure, or with an Off Duty from before it.
+   */
+  _energy() {
+    const energy = this._data.energy;
+    if (!energy?.devices?.length) return "";
+    const names = new Map(this._data.devices.map((d) => [d.id, this._name(d.id, d.name)]));
+    const kwh = (value) => this._number(value, value < 0.1 ? 3 : value < 10 ? 2 : 1);
+    const devices = energy.devices.filter((d) => names.has(d.id)).sort((a, b) => b.kwh - a.kwh || names.get(a.id).localeCompare(names.get(b.id)));
+    if (!devices.length) return "";
+    const most = Math.max(...devices.map((d) => d.kwh)) || 1;
+    // The overview is long already: the five that count most, and the others behind a button.
+    const rows = (this._allEnergy ? devices : devices.slice(0, 5))
+      .map((d) => `<span class="who"><b>${esc(names.get(d.id))}</b><small>${esc(t("about {watts} W less while off, for {hours} h", { watts: this._number(d.watts, 1), hours: this._number(d.hours, d.hours < 10 ? 1 : 0) }))}</small></span>
+        <div class="lane to" aria-hidden="true"><i style="width:${Math.max(1, Math.round((d.kwh / most) * 100))}%"></i></div><span class="kwh">${esc(t("{kwh} kWh", { kwh: kwh(d.kwh) }))}</span>`)
+      .join("");
+    const total = devices.reduce((sum, d) => sum + d.kwh, 0);
+    const sum = energy.price
+      ? t("About {kwh} kWh not used, about {money}", { kwh: kwh(total), money: this._money(total * energy.price, energy.currency) })
+      : t("About {kwh} kWh not used", { kwh: kwh(total) });
+    const since = energy.since ? t("Counted since {date}", { date: this._format({ day: "numeric", month: "long" }).format(new Date(`${energy.since}T12:00:00`)) }) : "";
+    const WHY = {
+      no_meter: N("its plug does not measure power"),
+      many_meters: N("its plug has more than one power sensor"),
+      little: N("not enough is measured yet, on duty and off duty"),
+      shared: N("its meter measures more than this device"),
+      no_less: N("it draws as much while it is off duty"),
+    };
+    const none = (energy.none || []).filter((d) => names.has(d.id) && WHY[d.why]).sort((a, b) => names.get(a.id).localeCompare(names.get(b.id)));
+    const said = [
+      t("Off Duty switches nothing off: a plug does, or you do. So Off Duty did not save this. It is what these devices did not use while they were off duty, and it is worked out, not measured."),
+      t("For a device behind a plug that measures power: the power while the device was on duty in the last 14 days, less the power while it was off duty. That times the hours it was off duty this month. Of the power while on duty the low end is taken (only 1 in 5 of the measurements is lower): a printer would not have printed all those hours, it would have stood idle. A device that goes to sleep by itself would have used less than this."),
+      energy.price
+        ? t("The money is the kWh times the price of a kWh in Settings.")
+        : t("Give the price of a kWh in Settings to see about how much money that is."),
+    ];
+    const without = none.length
+      ? `<p>${esc(tn(none.length, "{n} device with a plug has no figure:", "{n} devices with a plug have no figure:"))}</p><ul>${none.map((d) => `<li>${esc(t("{name}: {why}", { name: names.get(d.id), why: t(WHY[d.why]) }))}</li>`).join("")}</ul>`
+      : "";
+    return `<section class="card" id="energy"><div class="head"><h2>${t("Saved this month")}</h2></div>
+      <div class="nrg">${rows}</div>
+      <div class="foot">${devices.length > 5 && !this._allEnergy ? `<button class="btn" data-do="all-energy">${t("Show all {n}", { n: devices.length })}</button>` : ""}<span class="sub">${esc([sum, t("the least each device draws while on × the hours it was off"), since].filter(Boolean).join(" · "))}</span></div>
+      <details class="counted" data-fold="energy" ${this._folds.energy ? "open" : ""}><summary>${t("How this is counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}${without}</details></section>`;
   }
 
   /* A rule for a label or a room is called a group here, as in groups.py. Its key is "label:<id>" or "area:<id>". */
@@ -2649,6 +2721,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
+      ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${card(t("Rules as a file"), this._fileRows())}
@@ -2862,12 +2935,14 @@ class OffDutyPanel extends HTMLElement {
       summary: form.summary.checked,
       summary_day: form.summary_day.value,
       summary_time: form.summary_time.value,
+      // Not with an Off Duty from before it, until Home Assistant has restarted.
+      ...(form.energy_price ? { energy_price: number("energy_price") } : {}),
     };
   }
 
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
-    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", ...this._data, suggestions: this._data.suggestions.enabled };
+    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, ...this._data, suggestions: this._data.suggestions.enabled };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
     const bar = this._main.querySelector(".unsaved");
@@ -4969,6 +5044,10 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "test-notify":
         await this._testNotify(el);
+        return;
+      case "all-energy":
+        this._allEnergy = true;
+        this._render();
         return;
       case "all-suggestions":
         this._allSuggestions = true;

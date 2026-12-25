@@ -1189,5 +1189,29 @@
   "The event of the calendar is over": "日历中的日程已结束",
   "When everybody has been away for": "所有人离开达到",
   "Who has to be away": "谁需要不在家",
-  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "开始和结束时都会通知您，发送到提醒所去的地方。您自己开始的假期绝不会被它结束。"
+  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "开始和结束时都会通知您，发送到提醒所去的地方。您自己开始的假期绝不会被它结束。",
+  "Saved this month": "本月节省",
+  "Energy that was not used": "未使用的电量",
+  "Price of a kWh": "每 kWh 的价格",
+  "For the money next to the kWh in the overview. 0 shows no money.": "用于概览中 kWh 旁边的金额。0 表示不显示金额。",
+  "{kwh} kWh": "{kwh} kWh",
+  "{name}: {why}": "{name}：{why}",
+  "about {watts} W less while off, for {hours} h": "关闭时约少 {watts} W，共 {hours} 小时",
+  "About {kwh} kWh not used": "约 {kwh} kWh 未使用",
+  "About {kwh} kWh not used, about {money}": "约 {kwh} kWh 未使用，约 {money}",
+  "the least each device draws while on × the hours it was off": "每个设备开启时的最低功率 × 关闭的小时数",
+  "Counted since {date}": "自 {date} 起统计",
+  "How this is counted": "如何计算",
+  "Off Duty switches nothing off: a plug does, or you do. So Off Duty did not save this. It is what these devices did not use while they were off duty, and it is worked out, not measured.": "Off Duty 不会关闭任何东西：关闭的是插座，或者是你。所以这不是 Off Duty 节省的。这是这些设备在休息期间没有用掉的电量，是推算出来的，不是测量出来的。",
+  "For a device behind a plug that measures power: the power while the device was on duty in the last 14 days, less the power while it was off duty. That times the hours it was off duty this month. Of the power while on duty the low end is taken (only 1 in 5 of the measurements is lower): a printer would not have printed all those hours, it would have stood idle. A device that goes to sleep by itself would have used less than this.": "对于接在可测量功率的插座上的设备：取设备最近 14 天工作期间的功率，减去休息期间的功率，再乘以本月休息的小时数。工作期间的功率取低端值（只有五分之一的测量值比它低）：打印机不会在这些时间里一直打印，而是会闲置。会自动休眠的设备实际用电会比这更少。",
+  "The money is the kWh times the price of a kWh in Settings.": "金额是 kWh 乘以设置中每 kWh 的价格。",
+  "Give the price of a kWh in Settings to see about how much money that is.": "在设置中填写每 kWh 的价格，即可看到大约是多少钱。",
+  "its plug does not measure power": "它的插座不测量功率",
+  "its plug has more than one power sensor": "它的插座有不止一个功率传感器",
+  "not enough is measured yet, on duty and off duty": "工作和休息期间的测量数据还不够",
+  "its meter measures more than this device": "它的电表测量的不只是这个设备",
+  "it draws as much while it is off duty": "它在休息期间用电一样多",
+  "{n} devices with a plug have no figure:": {
+    "other": "{n} 个带插座的设备没有数值："
+  }
 }

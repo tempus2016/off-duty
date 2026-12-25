@@ -1222,5 +1222,30 @@
   "The event of the calendar is over": "Takvimdeki etkinlik bitti",
   "When everybody has been away for": "Herkes şu kadar süredir dışarıdaysa",
   "Who has to be away": "Kimlerin dışarıda olması gerekir",
-  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Başladığında ve bittiğinde, uyarıların gittiği yerden haber alırsınız. Kendi başlattığınız tatil bununla asla sonlandırılmaz."
+  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Başladığında ve bittiğinde, uyarıların gittiği yerden haber alırsınız. Kendi başlattığınız tatil bununla asla sonlandırılmaz.",
+  "Saved this month": "Bu ay tasarruf edilen",
+  "Energy that was not used": "Kullanılmayan enerji",
+  "Price of a kWh": "Bir kWh fiyatı",
+  "For the money next to the kWh in the overview. 0 shows no money.": "Genel bakışta kWh'nin yanındaki tutar için. 0 tutar göstermez.",
+  "{kwh} kWh": "{kwh} kWh",
+  "{name}: {why}": "{name}: {why}",
+  "about {watts} W less while off, for {hours} h": "kapalıyken yaklaşık {watts} W daha az, {hours} sa boyunca",
+  "About {kwh} kWh not used": "Yaklaşık {kwh} kWh kullanılmadı",
+  "About {kwh} kWh not used, about {money}": "Yaklaşık {kwh} kWh kullanılmadı, yaklaşık {money}",
+  "the least each device draws while on × the hours it was off": "her cihazın açıkken çektiği en az güç × kapalı olduğu saatler",
+  "Counted since {date}": "{date} tarihinden beri sayılıyor",
+  "How this is counted": "Bu nasıl sayılır",
+  "Off Duty switches nothing off: a plug does, or you do. So Off Duty did not save this. It is what these devices did not use while they were off duty, and it is worked out, not measured.": "Off Duty hiçbir şeyi kapatmaz: bunu bir priz ya da siz yaparsınız. Yani bunu Off Duty tasarruf etmedi. Bu, cihazların dinlenmedeyken kullanmadığı enerjidir ve ölçülmemiş, hesaplanmıştır.",
+  "For a device behind a plug that measures power: the power while the device was on duty in the last 14 days, less the power while it was off duty. That times the hours it was off duty this month. Of the power while on duty the low end is taken (only 1 in 5 of the measurements is lower): a printer would not have printed all those hours, it would have stood idle. A device that goes to sleep by itself would have used less than this.": "Güç ölçen bir prizin arkasındaki cihaz için: cihaz son 14 günde görevdeyken çekilen güç, eksi dinlenmedeyken çekilen güç. Bu, bu ay dinlenmede olduğu saatlerle çarpılır. Görevdeki gücün alt ucu alınır (ölçümlerin yalnızca 5'te 1'i daha düşüktür): bir yazıcı o saatlerin hepsinde yazdırmazdı, boşta beklerdi. Kendiliğinden uykuya geçen bir cihaz bundan daha az kullanırdı.",
+  "The money is the kWh times the price of a kWh in Settings.": "Tutar, kWh ile Ayarlar'daki bir kWh fiyatının çarpımıdır.",
+  "Give the price of a kWh in Settings to see about how much money that is.": "Bunun yaklaşık ne kadar para ettiğini görmek için Ayarlar'da bir kWh fiyatını girin.",
+  "its plug does not measure power": "prizi güç ölçmüyor",
+  "its plug has more than one power sensor": "prizinde birden fazla güç sensörü var",
+  "not enough is measured yet, on duty and off duty": "henüz yeterince ölçülmedi, görevde ve dinlenmede",
+  "its meter measures more than this device": "sayacı bu cihazdan fazlasını ölçüyor",
+  "it draws as much while it is off duty": "dinlenmedeyken de aynı kadar çekiyor",
+  "{n} devices with a plug have no figure:": {
+    "one": "Prizi olan {n} cihazın değeri yok:",
+    "other": "Prizi olan {n} cihazın değeri yok:"
+  }
 }
