@@ -14,7 +14,14 @@ const esc = (value) =>
  * Texts are written here in English. i18n/<language>.json has the translation of each one, under the
  * English text: the same files as the panel's, so a text they share is translated once.
  */
-const LANGUAGES = ["de", "es", "fr", "it", "nl", "pl", "pt-BR", "ru", "tr", "zh-Hans"];
+const LANGUAGES = [
+  "cs", "da", "de", "es", "fi", "fr", "hu", "it", "ja", "ko",
+  "nb", "nl", "pl", "pt", "pt-BR", "ru", "sv", "tr", "uk", "zh-Hans",
+];
+/** Nynorsk and plain Norwegian read the Bokmål texts. */
+const SAME_AS = { nn: "nb", no: "nb" };
+/** In Portugal 0 takes the plural, in Brazil the singular: without a country the browser counts as Brazil does. */
+const PLURALS = { pt: "pt-PT" };
 let texts = Object.create(null);
 let plurals = new Intl.PluralRules("en");
 let formatNumber = String;
@@ -44,7 +51,8 @@ const lower = (text) => text.charAt(0).toLocaleLowerCase(plurals.resolvedOptions
 const translationFor = (code) => {
   if (/^zh-(hant|tw|hk|mo)/i.test(code)) return undefined;
   const base = (other) => other.split("-")[0];
-  return LANGUAGES.find((other) => other === code) || LANGUAGES.find((other) => base(other) === base(code));
+  const wanted = SAME_AS[base(code)] || code;
+  return LANGUAGES.find((other) => other === wanted) || LANGUAGES.find((other) => base(other) === base(wanted));
 };
 
 /** What the card picker says about this card. In English until a card has been shown. */
@@ -74,7 +82,7 @@ const useLanguage = async (code) => {
     if (code !== loading) return;
   }
   texts = Object.assign(Object.create(null), found);
-  plurals = new Intl.PluralRules(name || "en");
+  plurals = new Intl.PluralRules(PLURALS[name] || name || "en");
   const numbers = new Intl.NumberFormat(code);
   formatNumber = (value) => numbers.format(value);
   language = code;

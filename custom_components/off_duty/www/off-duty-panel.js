@@ -7,7 +7,14 @@ const esc = (value) =>
  * Texts are written here in English. i18n/<language>.json has the translation of each one, under the
  * English text; a text that is not in it stays English.
  */
-const LANGUAGES = ["de", "es", "fr", "it", "nl", "pl", "pt-BR", "ru", "tr", "zh-Hans"];
+const LANGUAGES = [
+  "cs", "da", "de", "es", "fi", "fr", "hu", "it", "ja", "ko",
+  "nb", "nl", "pl", "pt", "pt-BR", "ru", "sv", "tr", "uk", "zh-Hans",
+];
+/** Nynorsk and plain Norwegian read the Bokmål texts. */
+const SAME_AS = { nn: "nb", no: "nb" };
+/** In Portugal 0 takes the plural, in Brazil the singular: without a country the browser counts as Brazil does. */
+const PLURALS = { pt: "pt-PT" };
 let texts = Object.create(null);
 let plurals = new Intl.PluralRules("en");
 
@@ -36,7 +43,8 @@ const lower = (text) => text.charAt(0).toLocaleLowerCase(plurals.resolvedOptions
 const translationFor = (language) => {
   if (/^zh-(hant|tw|hk|mo)/i.test(language)) return undefined;
   const base = (code) => code.split("-")[0];
-  return LANGUAGES.find((code) => code === language) || LANGUAGES.find((code) => base(code) === base(language));
+  const wanted = SAME_AS[base(language)] || language;
+  return LANGUAGES.find((code) => code === wanted) || LANGUAGES.find((code) => base(code) === base(wanted));
 };
 
 /** What went wrong with a call. A lost connection comes without a message. */
@@ -1017,7 +1025,7 @@ class OffDutyPanel extends HTMLElement {
       if (language !== this._language) return;
     }
     texts = Object.assign(Object.create(null), found);
-    plurals = new Intl.PluralRules(name || "en");
+    plurals = new Intl.PluralRules(PLURALS[name] || name || "en");
     this._translated = true;
     if (!this._ready) return;
     this._renderHeader();

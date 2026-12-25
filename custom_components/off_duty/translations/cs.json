@@ -1,0 +1,708 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty zajistí, že Home Assistant přestane považovat zařízení, která jste vypnuli záměrně, za porouchaná. Po přidání otevřete Off Duty v postranním panelu a přidejte zařízení a jejich pravidla."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty je už nastaveno."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Přidat nebo změnit zařízení",
+          "remove_device": "Přestat sledovat zařízení",
+          "defaults": "Výchozí hodnoty"
+        }
+      },
+      "add_device": {
+        "title": "Přidat nebo změnit zařízení",
+        "description": "Vyberte zařízení a určete, kdy je vypnuté záměrně. Výběrem zařízení, které se už sleduje, nahradíte jeho pravidlo. Pravidlo vytvořené zde má jednu podmínku; panel Off Duty jich umí spojit až 6.",
+        "data": {
+          "device": "Zařízení",
+          "rule": "V klidu, když"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Nastavení tohoto pravidla. Prodlevu po startu nechte prázdnou, chcete-li použít výchozí.",
+        "data": {
+          "entity": "Zásuvka nebo entita",
+          "watts": "Pod",
+          "minutes": "Po dobu",
+          "start": "Od (MM-DD)",
+          "end": "Do (MM-DD)",
+          "boot_delay": "Prodleva po startu",
+          "tries": "Pokud se nespustí, zkusit tolikrát",
+          "wait": "Čekat před uvolněním",
+          "trial_days": "Nejprve vyzkoušet, po tolik dní",
+          "state": "Je",
+          "device": "Sledované zařízení",
+          "person": "Kdo je pryč",
+          "word": "Jen události se slovem",
+          "host": "Adresa v síti",
+          "turn_on": "Když je vypnuté",
+          "on_fail": "Když zapnutí selže",
+          "start_time": "Od",
+          "end_time": "Do",
+          "days": "Dny",
+          "on_duty": "Toto jsou jeho hodiny v provozu",
+          "start_offset": "Začíná, minut po západu slunce",
+          "end_offset": "Končí, minut po východu slunce",
+          "below": "Nebo když je slunce pod",
+          "whole_integration": "Zahrnout všechna zařízení této integrace",
+          "mark_only": "Pouze označit",
+          "automations": "V klidu vypnout také",
+          "template": "Šablona",
+          "battery_below": "Upozornit, když je baterie pod",
+          "quiet_hours": "Upozornit, když nic nepřijde po dobu"
+        },
+        "data_description": {
+          "entity": "Zásuvka nebo spínač, který zařízení napájí. U pravidla podle příkonu její senzor výkonu. U pravidla podle entity jakákoli entita. U musí zůstat zapnuté spínač, který musí zůstat zapnutý, pokud nějaký má.",
+          "start": "Každý rok od tohoto dne, například 11-01.",
+          "end": "Do tohoto dne včetně, například 03-31. Rozsah může přecházet přes Nový rok.",
+          "boot_delay": "Jak dlouho čekat poté, co se má zařízení vrátit, než se nastaví jeho integrace.",
+          "tries": "Kolikrát Off Duty nastaví integraci, když se nespustí, včetně prvního pokusu. Před druhým pokusem čeká 1 minutu, pak 2, pak 4. Upozornění přijde až po posledním. Prázdné znamená 4; 1 znamená žádné další pokusy.",
+          "wait": "Pravidlo musí nejprve platit takto dlouho. Zásuvka, která na okamžik vypadne, nic nezmění. Prázdné znamená bez čekání.",
+          "trial_days": "Nechte prázdné a pravidlo platí hned. S počtem dní je pravidlo na zkoušku: Off Duty jen zapisuje do protokolu, co by pravidlo udělalo, a nic se neuvolní, dokud pravidlo neuvedete v platnost v panelu Off Duty.",
+          "state": "Stav, který znamená v klidu, například off nebo not_home.",
+          "device": "Zařízení, které Off Duty sleduje. Toto je v klidu, kdykoli je v klidu ono, a probouzí se s ním, po vlastní prodlevě po startu.",
+          "person": "Prázdné znamená všichni: v klidu, dokud nikdo není doma. Nepřítomnost kratší než počet minut se nepočítá.",
+          "word": "Pro pravidlo podle kalendáře. Prázdné znamená každou událost. Se slovem se počítají jen události, které ho mají v názvu, bez ohledu na velikost písmen.",
+          "host": "Pro síťové pravidlo. Adresa nebo název ve vaší vlastní síti, například 192.168.1.40 nebo printer.local. Off Duty se jí jednou za minutu ptá příkazem ping a zařízení je v klidu, jakmile neodpovědělo po daný počet minut. Zařízení, které spadlo, také neodpovídá: v panelu Off Duty můžete přidat jeho zásuvku jako druhou podmínku.",
+          "turn_on": "Zařízení, které se stále samo vypíná, se zapne nejvýše 3krát za hodinu.",
+          "on_fail": "Zaseknutá zásuvka často po opětovném načtení znovu odpovídá. Off Duty jednou znovu načte integraci spínače, zkusí to ještě jednou a teprve potom upozorní. Nikdy u rozbočovače, jako je Zigbee nebo Z-Wave, a nikdy u zásuvky, která se zapne a sama se zase vypne.",
+          "end_time": "Čas před začátkem znamená následující den.",
+          "days": "Dny, kdy období začíná.",
+          "on_duty": "Vypnuto: v klidu mezi oběma časy. Zapnuto: ve vybrané dny mezi nimi v provozu a v každou jinou dobu v týdnu v klidu.",
+          "start_offset": "Číslo pod nulou začíná před západem slunce. 0 začíná při západu slunce.",
+          "end_offset": "Číslo pod nulou končí před východem slunce. 0 končí při východu slunce.",
+          "below": "Výška slunce ve stupních, například -6 pro konec soumraku. Prázdné znamená použít západ a východ slunce. S výškou nechte oba počty minut na 0.",
+          "whole_integration": "Zařízení bez vlastního pravidla se řídí tímto, takže Off Duty může integraci uvolnit.",
+          "mark_only": "Ponechat integraci načtenou. Off Duty jen říká, že je vypnuté záměrně, pro Shepherd a vaše automatizace. Není žádná prodleva po startu a nic se nezkouší znovu.",
+          "automations": "Automatizace, které se vypnou, dokud je zařízení v klidu. Až se zařízení vrátí, znovu se zapnou jen ty, které vypnulo Off Duty.",
+          "template": "Pro pravidlo se šablonou. Zařízení je v klidu, dokud šablona dává true. Nesmí číst entitu integrace, kterou by Off Duty uvolnilo, ani všechny entity v Home Assistant.",
+          "battery_below": "Používá senzor baterie zařízení. Upozornění samo skončí, až bude baterie zase 5 % nad touto hodnotou. Prázdné znamená bez upozornění.",
+          "quiet_hours": "Pro zařízení, které se stále zobrazuje jako dostupné, ale tolik hodin nic neposlalo, například senzor Zigbee s vybitou baterií. Po restartu Home Assistant začíná počítání znovu. Prázdné znamená bez upozornění."
+        }
+      },
+      "remove_device": {
+        "title": "Přestat sledovat zařízení",
+        "description": "Integrace, které Off Duty kvůli těmto zařízením uvolnilo, se znovu nastaví.",
+        "data": {
+          "devices": "Zařízení"
+        }
+      },
+      "defaults": {
+        "title": "Výchozí hodnoty",
+        "data": {
+          "boot_delay": "Prodleva po startu",
+          "missing_minutes": "Musí zůstat zapnuté: upozornit po",
+          "suggestions": "Navrhovat zařízení",
+          "not_back_minutes": "Nevrátilo se: upozornit po",
+          "notify": "Posílat upozornění na",
+          "notify_repeat": "Opakovat upozornění každých",
+          "show_reason": "Zobrazit důvod v názvu integrace",
+          "group_alerts": "Jedno upozornění na jednu příčinu",
+          "summary": "Týdenní souhrn",
+          "summary_day": "Týdenní souhrn: den",
+          "summary_time": "Týdenní souhrn: čas"
+        },
+        "data_description": {
+          "boot_delay": "Jak dlouho čekat poté, co se má zařízení vrátit, než se nastaví jeho integrace.",
+          "missing_minutes": "Jak dlouho smí být zařízení, které musí zůstat zapnuté, nedostupné nebo vypnuté, než Off Duty vytvoří problém v Opravách.",
+          "suggestions": "Jednou denně prohledat historii a najít zařízení, která zřejmě potřebují pravidlo.",
+          "not_back_minutes": "Jak dlouho smí zařízení zůstat nedostupné poté, co se mělo vrátit. 0 toto upozornění vypne.",
+          "notify": "Telefony a další oznamovací služby, které tato upozornění dostanou navíc k problému v Opravách.",
+          "notify_repeat": "0 pošle každé upozornění jednou.",
+          "show_reason": "Dokud je integrace uvolněná, je důvod za jejím názvem v nastavení Home Assistanta. Před opětovným načtením dostane svůj název zpět.",
+          "group_alerts": "Když vypadne rozbočovač nebo integrace, nebo všechno najednou, pošle se jedno upozornění, které uvádí příčinu, ne jedno za každé jejich zařízení, které musí zůstat zapnuté.",
+          "summary": "Jedno oznámení týdně s novými návrhy, pravidly, která selhala, a zařízeními, která se nevrátila. Na stejná místa jako upozornění. Za týden, ve kterém nic není, se nepošle nic."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Použijte tvar MM-DD, například 03-31.",
+      "own_entity": "Toto patří k integraci, kterou by Off Duty uvolnilo, takže by zařízení nikdy nemohlo vrátit. Vyberte zásuvku, která zařízení napájí.",
+      "off_duty_entity": "Toto je vlastní entita Off Duty, takže by pravidlo mohlo čekat samo na sebe.",
+      "state": "Zadejte jiný stav než unavailable nebo unknown.",
+      "no_days": "Vyberte aspoň jeden den.",
+      "sun_mix": "Použijte minuty, nebo výšku slunce, ne obojí.",
+      "follow_self": "Zařízení se nemůže řídit samo sebou.",
+      "follow_gone": "Toto zařízení Off Duty nesleduje, takže není co následovat.",
+      "follow_must_stay_on": "Toto zařízení musí zůstat zapnuté, takže není nikdy v klidu.",
+      "follow_loop": "Toto zařízení následuje to, které přidáváte, takže by na sebe obě čekala.",
+      "follow_none": "Není žádné jiné sledované zařízení, které by mohlo následovat. Nejprve přidejte to zařízení.",
+      "several_conditions": "Pravidlo tohoto zařízení má několik podmínek. Změňte ho v panelu Off Duty: pravidlo vytvořené zde má jen jednu.",
+      "away_gone": "Tato osoba už v Home Assistant není.",
+      "away_untracked": "Home Assistant nedokáže určit, kde tato osoba je: osoba nemá sledovač zařízení.",
+      "away_nobody": "Home Assistant nedokáže říct, kde kdo je: žádná osoba nemá sledování polohy.",
+      "away_own_tracker": "Integrace, kterou by Off Duty uvolnilo, říká, kde tato osoba je, takže by nikdo nebyl viděn přijít domů.",
+      "calendar_gone": "Tento kalendář v Home Assistant není.",
+      "host_invalid": "Zadejte adresu nebo název z vlastní sítě, například 192.168.1.40 nebo printer.local.",
+      "host_outside": "Tato adresa není ve vaší vlastní síti. Off Duty se ptá jen zařízení doma.",
+      "template_long": "Zadejte šablonu o nejvýše 5 000 znacích.",
+      "template_error": "Vaše šablona nefunguje: {error}",
+      "template_own_entity": "Vaše šablona čte {entity}, která patří k integraci, kterou by Off Duty uvolnilo, takže by zařízení nikdy nemohla vrátit zpět.",
+      "template_off_duty_entity": "Vaše šablona čte {entity}, která patří Off Duty, takže by pravidlo mohlo čekat samo na sebe.",
+      "template_own_domain": "Vaše šablona čte každou entitu typu {entity} a integrace, kterou by Off Duty uvolnilo, jednu takovou má. Uveďte raději entity, které potřebuje.",
+      "template_all_states": "Vaše šablona čte každou entitu v Home Assistantu, takže by se přepočítávala při každé změně v domě. Uveďte raději entity, které potřebuje.",
+      "template_nothing": "Vaše šablona nečte žádnou entitu ani hodiny, takže by se její odpověď nikdy nezměnila.",
+      "template_slow": "Výpočet vaší šablony trvá příliš dlouho.",
+      "automation_gone": "Jedna z těchto automatizací v Home Assistant není, takže ji Off Duty nemůže vypnout.",
+      "automation_disabled": "Jedna z těchto automatizací je v Home Assistant zakázaná, takže není co vypínat.",
+      "automations_too_many": "Vyberte nejvýše 20 automatizací."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Jeho zásuvka je vypnutá",
+        "plug_power": "Jeho zásuvka odebírá méně než určitý počet wattů",
+        "times": "Mezi dvěma časy",
+        "dates": "Mezi dvěma daty, každý rok",
+        "sun_down": "Dokud je slunce pod obzorem",
+        "entity": "Když má jiná entita určitý stav",
+        "follows": "Když je jiné zařízení v klidu",
+        "away": "Dokud je někdo pryč",
+        "calendar": "Během událostí v kalendáři",
+        "no_answer": "V síti neodpovídá",
+        "template": "Dokud je šablona pravdivá",
+        "switch": "Když je zapnutý spínač, který vytvoří Off Duty",
+        "manual": "Ručně (akce off_duty.set)",
+        "must_stay_on": "Musí zůstat zapnuté: upozornit, když zmizí"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Jen mi dát vědět",
+        "after_outage": "Zapnout, pokud bylo před výpadkem zapnuté",
+        "always": "Vždy zapnout"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Upozornit hned",
+        "reload": "Znovu načíst jeho integraci, pak upozornit"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Pondělí",
+        "tue": "Úterý",
+        "wed": "Středa",
+        "thu": "Čtvrtek",
+        "fri": "Pátek",
+        "sat": "Sobota",
+        "sun": "Neděle"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} chybí"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "{device} probudit"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Zařízení v klidu"
+      },
+      "devices_missing": {
+        "name": "Chybějící zařízení"
+      },
+      "uptime": {
+        "name": "{device} doba dostupnosti"
+      }
+    },
+    "switch": {
+      "by_hand": {
+        "name": "{device} v klidu ručně"
+      },
+      "off_duty_switch": {
+        "name": "{device}"
+      },
+      "paused": {
+        "name": "Pozastaveno"
+      },
+      "holiday": {
+        "name": "Režim dovolené"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} chybí",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} chybí",
+            "description": "{name} musí zůstat zapnuté, ale je nedostupné déle než {minutes} minut. Zkontrolujte napájení a připojení.\n\nSamo to zmizí, až se vrátí.\n\nDokud na něm pracujete, Off Duty o něm neposílá upozornění a nezapíná ho, dokud v panelu Off Duty nestisknete Hotovo.",
+            "menu_options": {
+              "working": "Pracuji na něm",
+              "ignore": "Ignorovat, dokud se nevrátí"
+            }
+          }
+        },
+        "abort": {
+          "over": "Upozornění na {name} skončilo. Není už co dělat.",
+          "gone": "Off Duty už {name} nesleduje. Není už co dělat.",
+          "not_running": "Off Duty se znovu spouští. Zkuste to za chvíli.",
+          "ignored": "Ignorováno, dokud se {name} nevrátí. Oznámení o něm se neopakuje a problém je v Opravách mezi ignorovanými."
+        }
+      }
+    },
+    "switched_off": {
+      "title": "{name} je vypnuté",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} je vypnuté",
+            "description": "{name} musí zůstat zapnuté, ale jeho spínač je vypnutý déle než {minutes} minut.\n\nSamo to zmizí, až bude zapnutý.\n\nDokud na něm pracujete, Off Duty o něm neposílá upozornění a nezapíná ho, dokud v panelu Off Duty nestisknete Hotovo.",
+            "menu_options": {
+              "working": "Pracuji na něm",
+              "ignore": "Ignorovat, dokud nebude znovu zapnuté"
+            }
+          }
+        },
+        "abort": {
+          "over": "Upozornění na {name} skončilo. Není už co dělat.",
+          "gone": "Off Duty už {name} nesleduje. Není už co dělat.",
+          "not_running": "Off Duty se znovu spouští. Zkuste to za chvíli.",
+          "ignored": "Ignorováno, dokud {name} nebude znovu zapnuté. Oznámení o něm se neopakuje a problém je v Opravách mezi ignorovanými."
+        }
+      }
+    },
+    "not_back": {
+      "title": "{name} se nevrátilo",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} se nevrátilo",
+            "description": "{name} je od {since} znovu v provozu, ale {minutes} minut po nastavení integrace je stále nedostupné. Zkontrolujte napájení a připojení.\n\nSamo to zmizí, až se vrátí.",
+            "menu_options": {
+              "again": "Zkusit znovu teď",
+              "change_rule": "Změnit jeho pravidlo",
+              "ignore": "Ignorovat, dokud se nevrátí"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Dá odkaz na jeho pravidlo v Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} se nevrátilo",
+            "description": "{name} je od {since} znovu v provozu, ale jeho integrace se nespustila. Poslední chyba: {error}\n\nSamo to zmizí, až se vrátí.",
+            "menu_options": {
+              "again": "Zkusit znovu teď",
+              "change_rule": "Změnit jeho pravidlo",
+              "ignore": "Ignorovat, dokud se nevrátí"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Dá odkaz na jeho pravidlo v Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} je zpět, nebo se už neočekává. Není už co dělat.",
+          "gone": "Off Duty už {name} nesleduje. Není už co dělat.",
+          "not_running": "Off Duty se znovu spouští. Zkuste to za chvíli.",
+          "not_started": "Off Duty to zkusilo znovu, ale integrace zařízení {name} se nespustila. Tento problém zůstane, dokud se nevrátí.",
+          "no_answer": "Integrace zařízení {name} se spustila, ale zařízení zatím neodpovídá. Tento problém sám zmizí, až odpoví.",
+          "cannot_start": "Off Duty nemůže integraci zařízení {name} znovu spustit: Off Duty ji nikdy neuvolňuje, je zakázaná, nebo běží a má další zařízení. Načtěte ji znovu v Nastavení > Zařízení a služby.",
+          "change_rule": "[Otevřít pravidlo zařízení {name} v Off Duty]({url})\n\nDelší prodleva po startu pomůže, když zařízení potřebuje na spuštění více času. Tento problém zůstane, dokud se nevrátí.",
+          "ignored": "Ignorováno, dokud se {name} nevrátí. Oznámení o něm se neopakuje a problém je v Opravách mezi ignorovanými."
+        }
+      }
+    },
+    "worked_on": {
+      "title": "{name} je stále označeno jako rozpracované",
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} je stále označeno jako rozpracované",
+            "description": "{name} musí zůstat zapnuté, ale před více než dnem bylo označeno jako rozpracované, bez konce. Po celou tu dobu o něm Off Duty neposílá upozornění a nezapíná ho.\n\nJe práce hotová? Pak pokračujte zde, nebo stiskněte Hotovo v panelu Off Duty: od té chvíle Off Duty {name} znovu sleduje."
+          }
+        },
+        "abort": {
+          "over": "{name} už není označeno jako rozpracované. Není už co dělat.",
+          "gone": "Off Duty už {name} nesleduje. Není už co dělat.",
+          "not_running": "Off Duty se znovu spouští. Zkuste to za chvíli."
+        }
+      }
+    },
+    "battery_low": {
+      "title": "{name} má slabou baterii",
+      "description": "{name} musí zůstat zapnuté a jeho baterie je pod {below} %. Vyměňte nebo nabijte baterii. Samo to zmizí, až bude baterie na {clear} % nebo více."
+    },
+    "quiet": {
+      "title": "{name} se odmlčelo",
+      "description": "{name} musí zůstat zapnuté. Stále se zobrazuje jako dostupné, ale Home Assistant od něj déle než {hours} hodin nic nepřijal. Zkontrolujte baterii a připojení. Samo to zmizí, až zase něco pošle."
+    },
+    "cause_hub": {
+      "title": "{name} je nedostupné",
+      "description": "{name} je pryč a zařízení za ním zmizela s ním. Nedostupná zařízení za ním: {count}. Zařízení, která musí zůstat zapnutá ({watched}): {names}. Toto jedno upozornění platí za všechna. Samo zmizí, až se {name} vrátí. Zařízení, které bude {minutes} minut poté stále chybět, dostane vlastní upozornění."
+    },
+    "cause_integration": {
+      "title": "{name}: jeho zařízení chybí",
+      "description": "Všechna zařízení integrace {name}, která musí zůstat zapnutá, zmizela ve stejnou chvíli ({watched}): {names}. Toto jedno upozornění platí za všechna: zkontrolujte integraci a to, co mají její zařízení společného. Samo zmizí, až se jedno z nich vrátí. Zařízení, které bude {minutes} minut poté stále chybět, dostane vlastní upozornění."
+    },
+    "cause_everything": {
+      "title": "Všechno zmizelo najednou",
+      "description": "Všechna zařízení, která musí zůstat zapnutá, zmizela ve stejnou chvíli ({watched}): {names}. Zkontrolujte síť nebo napájení. Toto jedno upozornění platí za všechna. Samo zmizí, až se jedno z nich vrátí. Zařízení, které bude {minutes} minut poté stále chybět, dostane vlastní upozornění."
+    },
+    "rule_entity_gone": {
+      "title": "Pravidlo zařízení {name} nemůže fungovat",
+      "description": "Pravidlo zařízení {name} v Off Duty používá {entity}, která už neexistuje, takže tato část pravidla nemůže nikdy fungovat. Otevřete Off Duty, stiskněte Opravit pravidlo a vyberte jinou entitu. Samo to zmizí, až bude pravidlo zase fungovat."
+    },
+    "rule_entity_disabled": {
+      "title": "Pravidlo zařízení {name} nemůže fungovat",
+      "description": "Pravidlo zařízení {name} v Off Duty používá {entity}, která je v Home Assistant zakázaná, takže tato část pravidla nemůže nikdy fungovat. Povolte entitu, nebo otevřete Off Duty, stiskněte Opravit pravidlo a vyberte jinou. Samo to zmizí, až bude pravidlo zase fungovat."
+    },
+    "rule_entity_unavailable": {
+      "title": "Pravidlo zařízení {name} možná nefunguje",
+      "description": "Pravidlo zařízení {name} v Off Duty používá {entity}, která je od {since} nedostupná. Dokud se znovu neohlásí, pravidlo si drží poslední odpověď. Zkontrolujte entitu, nebo otevřete Off Duty, stiskněte Opravit pravidlo a vyberte jinou. Samo to zmizí, až se entita znovu ohlásí."
+    },
+    "rule_broken": {
+      "title": "Pravidlo zařízení {name} nemůže fungovat",
+      "description": "Pravidlo zařízení {name} v Off Duty nemůže v této podobě fungovat. Otevřete Off Duty: důvod je uveden pod Vyžaduje pozornost a Opravit pravidlo otevře pravidlo. Samo to zmizí, až bude pravidlo zase fungovat."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty není nastaveno."
+    },
+    "not_watched": {
+      "message": "Off Duty tato zařízení nesleduje: {devices}. Nejprve je přidejte v panelu Off Duty."
+    },
+    "until_or_seen": {
+      "message": "Použijte buď until, nebo until_seen, ne obojí."
+    },
+    "minutes_or_until_time": {
+      "message": "Použijte buď minutes, nebo until_time, ne obojí."
+    },
+    "no_recorder": {
+      "message": "Není k dispozici žádná historie: záznamník neběží."
+    },
+    "history_failed": {
+      "message": "Historii se nepodařilo načíst. Důvod najdete v protokolu Home Assistanta."
+    },
+    "no_holiday_devices": {
+      "message": "Vyberte pro dovolenou alespoň jedno sledované zařízení. Zařízení, která musí zůstat zapnutá, vybrat nelze."
+    },
+    "stored_data_newer": {
+      "message": "Uložená data Off Duty jsou z novější verze ({found}), než jakou tato umí číst ({known}). Nic se nezměnilo. Aktualizujte Off Duty znovu, nebo obnovte zálohu z doby před aktualizací."
+    },
+    "not_must_stay_on": {
+      "message": "Tato zařízení nemají pravidlo Musí zůstat zapnuté: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Pro dovolenou zatím nejsou vybraná žádná zařízení. Vyberte je jednou v části Režim dovolené v panelu Off Duty."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Uvést do klidu",
+      "description": "Uvede zařízení do klidu ručně, navíc k jejich pravidlu.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení, která se mají uvést do klidu."
+        },
+        "until": {
+          "name": "Do",
+          "description": "V klidu do tohoto dne včetně. Prázdné znamená ponechat, dokud se nezruší."
+        },
+        "until_seen": {
+          "name": "Dokud se znovu neobjeví",
+          "description": "V klidu, dokud se zařízení znovu neohlásí. Jeho integrace běží dál, aby ho bylo vidět."
+        }
+      }
+    },
+    "clear": {
+      "name": "Zrušit klid",
+      "description": "Odebere ruční klid a probuzení, takže znovu rozhoduje pravidlo zařízení.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení, u kterých se má klid zrušit."
+        }
+      }
+    },
+    "wake": {
+      "name": "Probudit",
+      "description": "Uvede zařízení hned zpět do provozu a nastaví jejich integraci bez prodlevy po startu. Platí do příští změny pravidla zařízení, nebo tak dlouho, jak zde určíte.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení, která se mají probudit."
+        },
+        "minutes": {
+          "name": "Minuty",
+          "description": "Vzhůru po tolik minut, 1 až 1440. Potom zařízení samo přejde zpět do klidu, pokud to jeho pravidlo stále říká."
+        },
+        "until_time": {
+          "name": "Do určitého času",
+          "description": "Vzhůru, dokud hodiny příště neukážou tento čas. Potom zařízení samo přejde zpět do klidu, pokud to jeho pravidlo stále říká."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Spustit režim dovolené",
+      "description": "Uvede několik zařízení do klidu, dokud jste pryč.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení, která se mají uvést do klidu. Prázdné znamená použít ta, která byla vybrána minule."
+        },
+        "until": {
+          "name": "Poslední den pryč",
+          "description": "V klidu do tohoto dne včetně. Prázdné znamená ponechat, dokud se dovolená neukončí."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Ukončit režim dovolené",
+      "description": "Nechá u zařízení, která jsou v klidu kvůli dovolené, znovu rozhodovat pravidla."
+    },
+    "pause": {
+      "name": "Pozastavit",
+      "description": "Zastaví veškeré uvolňování, dokud hledáte závadu. Co je teď uvolněné, se hned znovu nastaví, a dokud pozastavení neskončí, nic se neuvolní. Zařízení, která musí zůstat zapnutá, se sledují dál. Bez minut nebo času platí, dokud nebudete pokračovat.",
+      "fields": {
+        "minutes": {
+          "name": "Minuty",
+          "description": "Pozastaveno po tolik minut, 1 až 1440. Potom znovu sama rozhodují pravidla."
+        },
+        "until_time": {
+          "name": "Do určitého času",
+          "description": "Pozastaveno, dokud hodiny příště neukážou tento čas. Potom znovu sama rozhodují pravidla."
+        }
+      }
+    },
+    "resume": {
+      "name": "Pokračovat",
+      "description": "Ukončí pozastavení. Pravidla, dovolená a ruční nastavení hned znovu rozhodují."
+    },
+    "start_maintenance": {
+      "name": "Začít pracovat na zařízení",
+      "description": "Sdělí Off Duty, že pracujete na zařízeních, která musí zůstat zapnutá. Po tu dobu žádná upozornění a žádné opětovné zapínání. Bez minut nebo času to trvá, dokud to neukončíte.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení, která musí zůstat zapnutá a na kterých pracujete."
+        },
+        "minutes": {
+          "name": "Minuty",
+          "description": "Nesleduje se po tolik minut, 1 až 1440. Potom sledování samo znovu začne."
+        },
+        "until_time": {
+          "name": "Do určitého času",
+          "description": "Nesleduje se, dokud hodiny příště neukážou tento čas. Potom sledování samo znovu začne."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Práce je hotová",
+      "description": "Ukončí práci na zařízeních, která musí zůstat zapnutá. Od této chvíle se znovu sledují.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení, která musí zůstat zapnutá a jsou hotová."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Přešlo do klidu",
+      "description": "Spustí se, když sledované zařízení přejde do klidu."
+    },
+    "came_back": {
+      "name": "Vrátilo se do provozu",
+      "description": "Spustí se, když se sledované zařízení vrátí do provozu."
+    },
+    "did_not_come_back": {
+      "name": "Nevrátilo se",
+      "description": "Spustí se, když je zařízení znovu v provozu, ale po době nastavené v Off Duty je stále nedostupné."
+    },
+    "went_missing": {
+      "name": "Zmizelo (musí zůstat zapnuté)",
+      "description": "Spustí se, když je zařízení, které musí zůstat zapnuté, nedostupné déle, než je doba nastavená v Off Duty."
+    },
+    "was_switched_off": {
+      "name": "Bylo vypnuto (musí zůstat zapnuté)",
+      "description": "Spustí se, když je spínač zařízení, které musí zůstat zapnuté, vypnutý déle, než je doba nastavená v Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Je v klidu",
+      "description": "Testuje, zda je jedno nebo více sledovaných zařízení v klidu.",
+      "fields": {
+        "behavior": {
+          "name": "Podmínka je splněna, pokud",
+          "description": "Pro jedno ze zařízení, nebo pro všechna."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Je v provozu",
+      "description": "Testuje, zda je jedno nebo více sledovaných zařízení v provozu.",
+      "fields": {
+        "behavior": {
+          "name": "Podmínka je splněna, pokud",
+          "description": "Pro jedno ze zařízení, nebo pro všechna."
+        }
+      }
+    }
+  },
+  "common": {
+    "missing_title": "{name} chybí",
+    "missing": "Musí zůstat zapnuté, ale je nedostupné už {lasted}.",
+    "switched_off_title": "{name} je vypnuté",
+    "switched_off": "Musí zůstat zapnuté, ale je vypnuté už {lasted}.",
+    "switched_off_tried": "Musí zůstat zapnuté, ale je vypnuté už {lasted}. Off Duty ho zkusilo zapnout, ale nezůstalo zapnuté.",
+    "switched_off_reloaded": "Musí zůstat zapnuté, ale je vypnuté už {lasted}. Off Duty ho zkusilo zapnout a znovu načetlo integraci jeho spínače, ale je stále vypnuté.",
+    "not_back_title": "{name} se nevrátilo",
+    "not_back": "Mělo být znovu zapnuté před {lasted}, ale je stále nedostupné.",
+    "back_title": "{name} je znovu online",
+    "back": "Je znovu dostupné.",
+    "on_again_title": "{name} je znovu zapnuté",
+    "on_again": "Bylo znovu zapnuto.",
+    "turned_on": "Bylo vypnuté, takže ho Off Duty zapnulo.",
+    "turned_on_after_outage": "Po období nedostupnosti bylo vypnuté, takže ho Off Duty zapnulo.",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "test_title": "Test Off Duty",
+    "test": "Takto budou vypadat upozornění z Off Duty.",
+    "why_off_duty": "v klidu",
+    "why_plug_off": "jeho zásuvka je vypnutá",
+    "why_plug_power": "jeho zásuvka odebírá málo",
+    "why_between": "mezi {start} a {end}",
+    "why_outside": "mimo {start} až {end}",
+    "why_sun_down": "slunce je za obzorem",
+    "why_sun_below": "slunce je pod {degrees}°",
+    "why_sun_offset": "mezi západem a východem slunce",
+    "why_switch": "jeho spínač Off Duty je zapnutý",
+    "why_follows": "následuje {device}",
+    "why_away": "{person} je pryč",
+    "why_nobody_home": "nikdo není doma",
+    "why_calendar": "událost v kalendáři {calendar}",
+    "why_no_answer": "{host} neodpovídá",
+    "why_template": "jeho šablona je pravdivá",
+    "why_by_hand": "nastaveno ručně",
+    "why_holiday": "na dovolené",
+    "why_more": "{reason} a {count} dalších",
+    "worked_on_title": "{name} je stále označeno jako rozpracované",
+    "worked_on": "Off Duty ho nesleduje už {lasted}. Až bude práce hotová, stiskněte v Off Duty Hotovo.",
+    "battery_low_title": "{name} má slabou baterii",
+    "battery_low": "Jeho baterie je na {level} %.",
+    "battery_low_no_level": "Jeho senzor baterie hlásí slabou baterii.",
+    "battery_ok_title": "{name}: baterie je zase v pořádku",
+    "battery_ok": "Jeho baterie už není slabá.",
+    "quiet_title": "{name} se odmlčelo",
+    "quiet": "Už {lasted} od něj nic nepřišlo, přestože se zobrazuje jako dostupné.",
+    "heard_again_title": "{name} se znovu ozývá",
+    "heard_again": "Znovu něco poslalo.",
+    "cause_hub_title": "{name} je nedostupné",
+    "cause_hub": "Zařízení za ním, která jsou také pryč: {count}. Musí zůstat zapnutá: {watched} ({names}). Jedno upozornění za všechna.",
+    "cause_integration_title": "{name}: jeho zařízení chybí",
+    "cause_integration": "Jeho zařízení, která musí zůstat zapnutá, zmizela společně: {watched} ({names}). Jedno upozornění za všechna.",
+    "cause_everything_title": "Všechno zmizelo najednou",
+    "cause_everything": "Zkontrolujte síť nebo napájení. Zařízení, která musí zůstat zapnutá a chybí: {watched} ({names}). Jedno upozornění za všechna.",
+    "cause_more": "{names} a {count} dalších",
+    "cause_back": "Zařízení, která zmizela s ním, jsou zpět: {count}.",
+    "cause_back_some": "Zpět: {count}. Stále chybí: {watched} ({names}). Každé z nich teď dostane vlastní upozornění.",
+    "cause_everything_back_title": "Zařízení jsou znovu online",
+    "cause_some_back_title": "Znovu online: {names}",
+    "cause_hub_still": "Samotné {name} je stále nedostupné.",
+    "summary_title": "Off Duty, tento týden",
+    "summary_done": "Uvolněno: {unloaded}, znovu nastaveno: {set_up}.",
+    "summary_not_back": "{name} se {day} nevrátilo.",
+    "summary_missing": "{name} {day} chybělo.",
+    "summary_switched_off": "{name} bylo {day} vypnuté.",
+    "summary_more": "A {count} dalších.",
+    "summary_broken": "Pravidla, která nemohou fungovat: {names}.",
+    "summary_suggestions_one": "1 nový návrh.",
+    "summary_suggestions": "Nové návrhy: {count}.",
+    "summary_unused_one": "1 pravidlo se nepoužilo {days} dní.",
+    "summary_unused": "Pravidla nepoužitá {days} dní: {count}.",
+    "summary_trials_one": "1 zkouška skončila.",
+    "summary_trials": "Skončené zkoušky: {count}.",
+    "summary_nothing": "Tento týden není co hlásit.",
+    "summary_on_mon": "v pondělí",
+    "summary_on_tue": "v úterý",
+    "summary_on_wed": "ve středu",
+    "summary_on_thu": "ve čtvrtek",
+    "summary_on_fri": "v pátek",
+    "summary_on_sat": "v sobotu",
+    "summary_on_sun": "v neděli",
+    "button_turn_on": "Znovu zapnout",
+    "button_on_purpose": "Je vypnuté záměrně",
+    "button_working": "Pracuji na něm",
+    "asked_still_off_title": "{name} je stále vypnuté",
+    "asked_still_off": "Off Duty dalo jeho spínači pokyn k zapnutí, ale ten zatím nehlásí, že je zapnutý. Až bude, dostanete zprávu.",
+    "asked_refused_title": "{name} nebylo zapnuto",
+    "asked_refused": "Off Duty to za poslední hodinu zkusilo už {count}krát a častěji to nezkouší: zásuvka se může z bezpečnostních důvodů sama vypnout.",
+    "asked_on_purpose_title": "{name} je vypnuté záměrně",
+    "asked_on_purpose": "Žádná upozornění a žádné zapínání, dokud se nevrátí. Potom ho Off Duty znovu sleduje.",
+    "asked_off_duty_title": "{name} je vypnuté záměrně",
+    "asked_off_duty": "Teď je v klidu, nastaveno ručně. Až bude znovu zapnuté, probuďte ho v Off Duty.",
+    "asked_working_title": "Na {name} se pracuje",
+    "asked_working": "Žádná upozornění a žádné zapínání, dokud v Off Duty nestisknete Hotovo.",
+    "asked_handled_title": "{name}: už vyřízeno",
+    "asked_handled": "Toto tlačítko už bylo použito, nebo upozornění skončilo. Nic se neprovedlo.",
+    "holiday_started_title": "Režim dovolené začal",
+    "holiday_started_away": "Všichni jsou pryč už {hours} h. Zařízení, která jsou kvůli dovolené v klidu: {count}. Pokud je to špatně, ukončete ji v Off Duty.",
+    "holiday_started_calendar": "Začala událost ve vašem kalendáři dovolených. Zařízení, která jsou kvůli dovolené v klidu: {count}. Pokud je to špatně, ukončete ji v Off Duty.",
+    "holiday_ended_title": "Režim dovolené skončil",
+    "holiday_ended_home": "Někdo je doma. Zařízení, která už nejsou na dovolené: {count}. Znovu rozhodují jejich pravidla.",
+    "holiday_ended_event": "Událost ve vašem kalendáři dovolených skončila. Zařízení, která už nejsou na dovolené: {count}. Znovu rozhodují jejich pravidla.",
+    "voice_off_because": "Ano. {name} je v klidu {since}, protože {reason}.",
+    "voice_off_reason": "Ano. {name} je v klidu {since} ({reason}).",
+    "voice_off": "Ano. {name} je v klidu {since}.",
+    "voice_on": "Ne. {name} je v provozu.",
+    "voice_on_paused": "Ne. {name} je v provozu, protože Off Duty je pozastaveno.",
+    "voice_on_not_back": "Ne. {name} je v provozu, ale nevrátilo se.",
+    "voice_stay_fine": "{name} musí zůstat zapnuté a je tady.",
+    "voice_stay_missing": "{name} musí zůstat zapnuté, ale chybí {since}.",
+    "voice_stay_worked_on": "{name} musí zůstat zapnuté. Někdo na něm pracuje.",
+    "voice_since_today": "od {time}",
+    "voice_since_yesterday": "od včerejška od {time}",
+    "voice_since_days": "už {count} dní",
+    "voice_wake": "Probouzím {name}.",
+    "voice_wake_on": "{name} je už v provozu.",
+    "voice_wake_stay": "{name} musí zůstat zapnuté, takže není co probouzet.",
+    "voice_wake_plug": "Jeho zásuvka je stále vypnutá, takže se nemůže spustit. Nejprve zapněte zásuvku.",
+    "voice_unknown": "Off Duty nesleduje žádné zařízení jménem {name}, které smím použít.",
+    "voice_ambiguous": "To může být více než jedno zařízení: {names}. Řekněte celý název.",
+    "voice_none": "Nic není v klidu.",
+    "voice_one": "{names} je v klidu.",
+    "voice_many": "V klidu je {count} zařízení: {names}.",
+    "voice_many_more": "V klidu je {count} zařízení: {names} a {more} dalších.",
+    "voice_not_running": "Off Duty neběží."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Sledovaná zařízení",
+      "off_duty": "Teď v klidu",
+      "must_stay_on": "Musí zůstat zapnuté",
+      "last_scan": "Poslední hledání návrhů",
+      "last_error": "Poslední chyba",
+      "turned_on": "Znovu zapnuto tento týden",
+      "status": "Stav"
+    }
+  }
+}

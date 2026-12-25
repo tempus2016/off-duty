@@ -1,0 +1,708 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty gör att Home Assistant inte längre behandlar enheter som du stängt av med flit som trasiga. Öppna sedan Off Duty i sidofältet för att lägga till enheter och deras regler."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty är redan konfigurerat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "Lägg till eller ändra en enhet",
+          "remove_device": "Sluta bevaka enheter",
+          "defaults": "Standardvärden"
+        }
+      },
+      "add_device": {
+        "title": "Lägg till eller ändra en enhet",
+        "description": "Välj enheten och när den är av med flit. Om du väljer en enhet som redan bevakas ersätts dess regel. En regel som skapas här har ett villkor; Off Duty-panelen kan kombinera upp till 6.",
+        "data": {
+          "device": "Enhet",
+          "rule": "I vila när"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "Inställningar för den här regeln. Lämna startfördröjningen tom för att använda standardvärdet.",
+        "data": {
+          "entity": "Kontakt eller entitet",
+          "watts": "Under",
+          "minutes": "I",
+          "start": "Från (MM-DD)",
+          "end": "Till (MM-DD)",
+          "boot_delay": "Startfördröjning",
+          "tries": "Om den inte startar, försök så här många gånger",
+          "wait": "Vänta före urladdning",
+          "trial_days": "Prova först, i så här många dagar",
+          "state": "Är",
+          "device": "Enhet att följa",
+          "person": "Vem som är borta",
+          "word": "Bara händelser med ordet",
+          "host": "Adress i nätverket",
+          "turn_on": "Om den är av",
+          "on_fail": "Om påslagningen misslyckas",
+          "start_time": "Från",
+          "end_time": "Till",
+          "days": "På",
+          "on_duty": "Detta är dess timmar i drift",
+          "start_offset": "Börjar, minuter efter solnedgången",
+          "end_offset": "Slutar, minuter efter soluppgången",
+          "below": "Eller medan solen står under",
+          "whole_integration": "Ta med alla enheter i den här integrationen",
+          "mark_only": "Bara markera den",
+          "automations": "Stäng också av när den är i vila",
+          "template": "Mall",
+          "battery_below": "Larma när batteriet är under",
+          "quiet_hours": "Larma när inget tas emot på"
+        },
+        "data_description": {
+          "entity": "Kontakten eller brytaren som ger enheten ström. För effektregeln: dess effektsensor. För entitetsregeln: valfri entitet. För måste vara på: brytaren som måste vara på, om den har en.",
+          "start": "Varje år från den här dagen, till exempel 11-01.",
+          "end": "Till och med den här dagen, till exempel 03-31. Ett intervall kan gå över nyår.",
+          "boot_delay": "Hur länge det ska väntas efter att enheten borde vara tillbaka innan dess integration startas.",
+          "tries": "Hur många gånger Off Duty startar integrationen när den inte kommer igång, första försöket inräknat. Det väntar 1 minut före det andra försöket, sedan 2, sedan 4. Larmet kommer först efter det sista. Lämna tomt för 4; 1 betyder inga fler försök.",
+          "wait": "Regeln måste gälla så här länge först. En kontakt som faller bort ett ögonblick ändrar ingenting. Lämna tomt för ingen väntan.",
+          "trial_days": "Lämna tomt så gäller regeln på en gång. Med ett antal dagar är regeln på prov: Off Duty skriver bara i loggen vad regeln skulle göra, och inget laddas ur förrän du gör regeln skarp i Off Duty-panelen.",
+          "state": "Tillståndet som betyder i vila, till exempel off eller not_home.",
+          "device": "En enhet som Off Duty bevakar. Den här är i vila när den andra är det, och vaknar med den, efter sin egen startfördröjning.",
+          "person": "Lämna tomt för alla: i vila medan ingen är hemma. Borta kortare än antalet minuter räknas inte.",
+          "word": "För kalenderregeln. Lämna tomt för alla händelser. Med ett ord räknas bara händelser som har det i namnet, oavsett stora eller små bokstäver.",
+          "host": "För nätverksregeln. En adress eller ett namn i ditt eget nätverk, till exempel 192.168.1.40 eller printer.local. Off Duty frågar den en gång i minuten med en ping, och enheten är i vila när den inte har svarat på antalet minuter. En enhet som har kraschat svarar inte heller: i Off Duty-panelen kan du lägga till dess kontakt som ett andra villkor.",
+          "turn_on": "En enhet som hela tiden stänger av sig själv slås på högst 3 gånger i timmen.",
+          "on_fail": "En kontakt som hänger sig svarar ofta igen efter en omladdning. Off Duty laddar om brytarens integration en gång, försöker en gång till och larmar först därefter. Aldrig för en hubb som Zigbee eller Z-Wave, och aldrig för en kontakt som slås på och stänger av sig själv igen.",
+          "end_time": "En tid före starten är nästa dag.",
+          "days": "Dagarna då perioden börjar.",
+          "on_duty": "Av: i vila mellan de två tiderna. På: i drift mellan dem de valda dagarna, och i vila all annan tid i veckan.",
+          "start_offset": "Ett tal under noll börjar före solnedgången. 0 börjar vid solnedgången.",
+          "end_offset": "Ett tal under noll slutar före soluppgången. 0 slutar vid soluppgången.",
+          "below": "Solens höjd i grader, till exempel -6 för skymningens slut. Lämna tomt för att använda solnedgång och soluppgång. Med en höjd lämnar du båda minuttalen på 0.",
+          "whole_integration": "Enheter utan egen regel följer den här, så att Off Duty kan ladda ur integrationen.",
+          "mark_only": "Behåll integrationen laddad. Off Duty säger bara att den är av med flit, för Shepherd och dina automatiseringar. Det finns ingen startfördröjning och inget försöks igen.",
+          "automations": "Automatiseringar som stängs av medan enheten är i vila. Bara de som Off Duty stängde av slås på igen när enheten är tillbaka.",
+          "template": "För mallregeln. Enheten är i vila medan mallen ger sant. Den får inte läsa en entitet i den integration som Off Duty skulle ladda ur, och inte heller alla entiteter i Home Assistant.",
+          "battery_below": "Använder enhetens batterisensor. Larmet upphör av sig självt när batteriet åter är 5 % över detta. Lämna tomt för inget larm.",
+          "quiet_hours": "För en enhet som fortfarande visas som tillgänglig men inte har skickat något på så här många timmar, till exempel en Zigbee-sensor med tomt batteri. Efter en omstart av Home Assistant börjar räkningen om. Lämna tomt för inget larm."
+        }
+      },
+      "remove_device": {
+        "title": "Sluta bevaka enheter",
+        "description": "Integrationer som Off Duty har laddat ur för de här enheterna startas igen.",
+        "data": {
+          "devices": "Enheter"
+        }
+      },
+      "defaults": {
+        "title": "Standardvärden",
+        "data": {
+          "boot_delay": "Startfördröjning",
+          "missing_minutes": "Måste vara på: larma efter",
+          "suggestions": "Föreslå enheter",
+          "not_back_minutes": "Kom inte tillbaka: larma efter",
+          "notify": "Skicka larm till",
+          "notify_repeat": "Upprepa ett larm var",
+          "show_reason": "Visa orsaken i integrationens namn",
+          "group_alerts": "Ett larm för en orsak",
+          "summary": "Veckosammanfattning",
+          "summary_day": "Veckosammanfattning: dag",
+          "summary_time": "Veckosammanfattning: tid"
+        },
+        "data_description": {
+          "boot_delay": "Hur länge det ska väntas efter att en enhet borde vara tillbaka innan dess integration startas.",
+          "missing_minutes": "Hur länge en enhet som måste vara på får vara otillgänglig eller avstängd innan Off Duty skapar ett ärende i Reparationer.",
+          "suggestions": "En gång om dagen: leta i historiken efter enheter som verkar behöva en regel.",
+          "not_back_minutes": "Hur länge en enhet får vara otillgänglig efter att den borde vara tillbaka. 0 stänger av det här larmet.",
+          "notify": "Telefoner och andra aviseringstjänster som får de här larmen, utöver ärendet i Reparationer.",
+          "notify_repeat": "0 skickar varje larm en gång.",
+          "show_reason": "Medan en integration är urladdad står orsaken efter dess namn i Home Assistants inställningar. Den får tillbaka sitt eget namn innan den laddas igen.",
+          "group_alerts": "När en hubb eller en integration går ner, eller allt på en gång, skickas ett larm som anger orsaken, inte ett för var och en av dess enheter som måste vara på.",
+          "summary": "En avisering i veckan med nya förslag, regler som gick fel och enheter som inte kom tillbaka. Till samma ställen som larmen. En vecka utan innehåll skickar ingenting."
+        }
+      }
+    },
+    "error": {
+      "month_day": "Använd formen MM-DD, till exempel 03-31.",
+      "own_entity": "Den här hör till den integration som Off Duty skulle ladda ur, så den skulle aldrig kunna ta tillbaka enheten. Välj kontakten som ger enheten ström.",
+      "off_duty_entity": "Det här är Off Dutys egen entitet, så regeln skulle kunna vänta på sig själv.",
+      "state": "Ange ett annat tillstånd än unavailable eller unknown.",
+      "no_days": "Välj minst en dag.",
+      "sun_mix": "Använd minuterna eller solens höjd, inte båda.",
+      "follow_self": "En enhet kan inte följa sig själv.",
+      "follow_gone": "Den här enheten bevakas inte av Off Duty, så det finns inget att följa.",
+      "follow_must_stay_on": "Den här enheten måste vara på, så den är aldrig i vila.",
+      "follow_loop": "Den här enheten följer den du lägger till, så de två skulle vänta på varandra.",
+      "follow_none": "Det finns ingen annan bevakad enhet att följa. Lägg till den enheten först.",
+      "several_conditions": "Regeln för den här enheten har flera villkor. Ändra den i Off Duty-panelen: en regel som skapas här har bara ett.",
+      "away_gone": "Den här personen finns inte längre i Home Assistant.",
+      "away_untracked": "Home Assistant kan inte avgöra var den här personen är: personen har ingen enhetsspårare.",
+      "away_nobody": "Home Assistant kan inte avgöra var någon är: ingen person har en enhetsspårare.",
+      "away_own_tracker": "Integrationen som Off Duty skulle ladda ur anger var den här personen är, så ingen skulle ses komma hem.",
+      "calendar_gone": "Den här kalendern finns inte i Home Assistant.",
+      "host_invalid": "Ange en adress eller ett namn i ditt eget nätverk, till exempel 192.168.1.40 eller printer.local.",
+      "host_outside": "Den här adressen ligger inte i ditt eget nätverk. Off Duty frågar bara enheter hemma.",
+      "template_long": "Ange en mall på högst 5 000 tecken.",
+      "template_error": "Din mall fungerar inte: {error}",
+      "template_own_entity": "Din mall läser {entity}, som tillhör integrationen som Off Duty skulle ladda ur, så den kan aldrig få tillbaka enheten.",
+      "template_off_duty_entity": "Din mall läser {entity}, som är Off Dutys egen, så regeln kan hamna i att vänta på sig själv.",
+      "template_own_domain": "Din mall läser alla entiteter av typen {entity}, och integrationen som Off Duty skulle ladda ur har en sådan. Ange i stället de entiteter den behöver.",
+      "template_all_states": "Din mall läser alla entiteter i Home Assistant, så den skulle räknas om vid varje ändring i huset. Ange i stället de entiteter den behöver.",
+      "template_nothing": "Din mall läser ingen entitet och ingen klocka, så dess svar skulle aldrig ändras.",
+      "template_slow": "Din mall tar för lång tid att räkna ut.",
+      "automation_gone": "En av de här automatiseringarna finns inte i Home Assistant, så Off Duty kan inte stänga av den.",
+      "automation_disabled": "En av de här automatiseringarna är inaktiverad i Home Assistant, så det finns inget att stänga av.",
+      "automations_too_many": "Välj högst 20 automatiseringar."
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "Dess kontakt är av",
+        "plug_power": "Dess kontakt drar mindre än ett antal watt",
+        "times": "Mellan två klockslag",
+        "dates": "Mellan två datum, varje år",
+        "sun_down": "Medan solen är nere",
+        "entity": "När en annan entitet har ett visst tillstånd",
+        "follows": "När en annan enhet är i vila",
+        "away": "Medan någon är borta",
+        "calendar": "Under händelser i en kalender",
+        "no_answer": "Den svarar inte på nätverket",
+        "template": "Medan en mall är sann",
+        "switch": "När en brytare som Off Duty skapar är på",
+        "manual": "För hand (åtgärden off_duty.set)",
+        "must_stay_on": "Måste vara på: larma när den försvinner"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "Meddela mig bara",
+        "after_outage": "Slå på den om den var på före ett avbrott",
+        "always": "Slå alltid på den"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "Larma direkt",
+        "reload": "Ladda om dess integration, larma sedan"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Måndag",
+        "tue": "Tisdag",
+        "wed": "Onsdag",
+        "thu": "Torsdag",
+        "fri": "Fredag",
+        "sat": "Lördag",
+        "sun": "Söndag"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} saknas"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "{device} väck"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "Enheter i vila"
+      },
+      "devices_missing": {
+        "name": "Enheter som saknas"
+      },
+      "uptime": {
+        "name": "{device} drifttid"
+      }
+    },
+    "switch": {
+      "by_hand": {
+        "name": "{device} i vila för hand"
+      },
+      "off_duty_switch": {
+        "name": "{device}"
+      },
+      "paused": {
+        "name": "Pausat"
+      },
+      "holiday": {
+        "name": "Semesterläge"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} saknas",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} saknas",
+            "description": "{name} måste vara på, men har varit otillgänglig i mer än {minutes} minuter. Kontrollera ström och anslutning.\n\nDetta försvinner av sig självt när den kommer tillbaka.\n\nMedan du arbetar med den skickar Off Duty inget larm om den och slår inte på den, förrän du trycker på Klar i Off Duty-panelen.",
+            "menu_options": {
+              "working": "Jag arbetar med den",
+              "ignore": "Ignorera tills den är tillbaka"
+            }
+          }
+        },
+        "abort": {
+          "over": "Larmet om {name} är över. Det finns inget mer att göra.",
+          "gone": "Off Duty bevakar inte längre {name}. Det finns inget mer att göra.",
+          "not_running": "Off Duty startar om. Försök igen om en stund.",
+          "ignored": "Ignoreras tills {name} är tillbaka. Aviseringen om den upprepas inte, och ärendet ligger bland de ignorerade i Reparationer."
+        }
+      }
+    },
+    "switched_off": {
+      "title": "{name} är avstängd",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} är avstängd",
+            "description": "{name} måste vara på, men dess brytare har varit av i mer än {minutes} minuter.\n\nDetta försvinner av sig självt när den slås på.\n\nMedan du arbetar med den skickar Off Duty inget larm om den och slår inte på den, förrän du trycker på Klar i Off Duty-panelen.",
+            "menu_options": {
+              "working": "Jag arbetar med den",
+              "ignore": "Ignorera tills den är på igen"
+            }
+          }
+        },
+        "abort": {
+          "over": "Larmet om {name} är över. Det finns inget mer att göra.",
+          "gone": "Off Duty bevakar inte längre {name}. Det finns inget mer att göra.",
+          "not_running": "Off Duty startar om. Försök igen om en stund.",
+          "ignored": "Ignoreras tills {name} är på igen. Aviseringen om den upprepas inte, och ärendet ligger bland de ignorerade i Reparationer."
+        }
+      }
+    },
+    "not_back": {
+      "title": "{name} kom inte tillbaka",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} kom inte tillbaka",
+            "description": "{name} är i drift igen sedan {since}, men är fortfarande otillgänglig {minutes} minuter efter att dess integration startades. Kontrollera ström och anslutning.\n\nDetta försvinner av sig självt när den kommer tillbaka.",
+            "menu_options": {
+              "again": "Försök igen nu",
+              "change_rule": "Ändra dess regel",
+              "ignore": "Ignorera tills den är tillbaka"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Ger länken till dess regel i Off Duty."
+            }
+          },
+          "not_started": {
+            "title": "{name} kom inte tillbaka",
+            "description": "{name} är i drift igen sedan {since}, men dess integration har inte startat. Senaste felet: {error}\n\nDetta försvinner av sig självt när den kommer tillbaka.",
+            "menu_options": {
+              "again": "Försök igen nu",
+              "change_rule": "Ändra dess regel",
+              "ignore": "Ignorera tills den är tillbaka"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Ger länken till dess regel i Off Duty."
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} är tillbaka, eller väntas inte längre. Det finns inget mer att göra.",
+          "gone": "Off Duty bevakar inte längre {name}. Det finns inget mer att göra.",
+          "not_running": "Off Duty startar om. Försök igen om en stund.",
+          "not_started": "Off Duty försökte igen, men integrationen för {name} startade inte. Ärendet står kvar tills den är tillbaka.",
+          "no_answer": "Integrationen för {name} har startat, men enheten svarar inte ännu. Ärendet försvinner av sig självt när den gör det.",
+          "cannot_start": "Off Duty kan inte starta integrationen för {name} igen: Off Duty laddar aldrig ur den, den är inaktiverad, eller så körs den och har andra enheter. Ladda om den under Inställningar > Enheter och tjänster.",
+          "change_rule": "[Öppna regeln för {name} i Off Duty]({url})\n\nEn längre startfördröjning hjälper när enheten behöver mer tid för att starta. Ärendet står kvar tills den är tillbaka.",
+          "ignored": "Ignoreras tills {name} är tillbaka. Aviseringen om den upprepas inte, och ärendet ligger bland de ignorerade i Reparationer."
+        }
+      }
+    },
+    "worked_on": {
+      "title": "{name} är fortfarande markerad som under arbete",
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} är fortfarande markerad som under arbete",
+            "description": "{name} måste vara på, men markerades som under arbete för mer än ett dygn sedan, utan sluttid. Under hela den tiden skickar Off Duty inget larm om den och slår inte på den.\n\nÄr arbetet klart? Fortsätt då här, eller tryck på Klar i Off Duty-panelen: från det ögonblicket bevakar Off Duty {name} igen."
+          }
+        },
+        "abort": {
+          "over": "{name} är inte längre markerad som under arbete. Det finns inget mer att göra.",
+          "gone": "Off Duty bevakar inte längre {name}. Det finns inget mer att göra.",
+          "not_running": "Off Duty startar om. Försök igen om en stund."
+        }
+      }
+    },
+    "battery_low": {
+      "title": "{name} har lågt batteri",
+      "description": "{name} måste vara på, och dess batteri är under {below} %. Byt eller ladda batteriet. Detta försvinner av sig självt när batteriet är på {clear} % eller mer."
+    },
+    "quiet": {
+      "title": "{name} har tystnat",
+      "description": "{name} måste vara på. Den visas fortfarande som tillgänglig, men Home Assistant har inte tagit emot något från den på mer än {hours} timmar. Kontrollera batteri och anslutning. Detta försvinner av sig självt när den skickar något igen."
+    },
+    "cause_hub": {
+      "title": "{name} är otillgänglig",
+      "description": "{name} är borta, och enheterna bakom den försvann med den. Otillgängliga enheter bakom den: {count}. Enheter som måste vara på ({watched}): {names}. Det här enda larmet gäller för alla. Det försvinner av sig självt när {name} är tillbaka. En enhet som fortfarande saknas {minutes} minuter efter det får ett eget larm."
+    },
+    "cause_integration": {
+      "title": "{name}: dess enheter saknas",
+      "description": "Alla enheter i {name} som måste vara på försvann samtidigt ({watched}): {names}. Det här enda larmet gäller för alla: kontrollera integrationen och vad dess enheter har gemensamt. Det försvinner av sig självt när en av dem är tillbaka. En enhet som fortfarande saknas {minutes} minuter efter det får ett eget larm."
+    },
+    "cause_everything": {
+      "title": "Allt försvann på en gång",
+      "description": "Alla enheter som måste vara på försvann samtidigt ({watched}): {names}. Kontrollera nätverket eller strömmen. Det här enda larmet gäller för alla. Det försvinner av sig självt när en av dem är tillbaka. En enhet som fortfarande saknas {minutes} minuter efter det får ett eget larm."
+    },
+    "rule_entity_gone": {
+      "title": "Regeln för {name} kan inte fungera",
+      "description": "Regeln för {name} i Off Duty använder {entity}, som inte längre finns, så den delen av regeln kan aldrig fungera. Öppna Off Duty, tryck på Rätta regeln och välj en annan entitet. Detta försvinner av sig självt när regeln fungerar igen."
+    },
+    "rule_entity_disabled": {
+      "title": "Regeln för {name} kan inte fungera",
+      "description": "Regeln för {name} i Off Duty använder {entity}, som är inaktiverad i Home Assistant, så den delen av regeln kan aldrig fungera. Aktivera entiteten, eller öppna Off Duty, tryck på Rätta regeln och välj en annan. Detta försvinner av sig självt när regeln fungerar igen."
+    },
+    "rule_entity_unavailable": {
+      "title": "Regeln för {name} fungerar kanske inte",
+      "description": "Regeln för {name} i Off Duty använder {entity}, som har varit otillgänglig sedan {since}. Tills den rapporterar igen behåller regeln sitt senaste svar. Kontrollera entiteten, eller öppna Off Duty, tryck på Rätta regeln och välj en annan. Detta försvinner av sig självt när entiteten rapporterar igen."
+    },
+    "rule_broken": {
+      "title": "Regeln för {name} kan inte fungera",
+      "description": "Regeln för {name} i Off Duty kan inte fungera som den är. Öppna Off Duty: där står varför under Kräver uppmärksamhet, och Rätta regeln öppnar regeln. Detta försvinner av sig självt när regeln fungerar igen."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty är inte konfigurerat."
+    },
+    "not_watched": {
+      "message": "Off Duty bevakar inte de här enheterna: {devices}. Lägg först till dem i Off Duty-panelen."
+    },
+    "until_or_seen": {
+      "message": "Använd antingen until eller until_seen, inte båda."
+    },
+    "minutes_or_until_time": {
+      "message": "Använd antingen minutes eller until_time, inte båda."
+    },
+    "no_recorder": {
+      "message": "Det finns ingen historik att titta i: recordern körs inte."
+    },
+    "history_failed": {
+      "message": "Historiken kunde inte läsas. Home Assistants logg visar varför."
+    },
+    "no_holiday_devices": {
+      "message": "Välj minst en bevakad enhet för semestern. Enheter som måste vara på kan inte väljas."
+    },
+    "stored_data_newer": {
+      "message": "Off Dutys sparade data kommer från en nyare version ({found}) än den här kan läsa ({known}). Inget ändrades. Uppdatera Off Duty igen, eller återställ säkerhetskopian från före uppdateringen."
+    },
+    "not_must_stay_on": {
+      "message": "De här enheterna har inte regeln Måste vara på: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Inga enheter är valda för en semester ännu. Välj dem en gång under Semesterläge i Off Duty-panelen."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Sätt i vila",
+      "description": "Tar enheter ur drift för hand, utöver deras regel.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Bevakade enheter som ska sättas i vila."
+        },
+        "until": {
+          "name": "Till",
+          "description": "I vila till och med den här dagen. Lämna tomt för att behålla det tills det rensas."
+        },
+        "until_seen": {
+          "name": "Tills den syns igen",
+          "description": "I vila tills enheten rapporterar igen. Dess integration fortsätter köra, så att den kan ses."
+        }
+      }
+    },
+    "clear": {
+      "name": "Rensa i vila",
+      "description": "Tar bort en vila för hand och en väckning, så att enhetens regel bestämmer igen.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Bevakade enheter att rensa."
+        }
+      }
+    },
+    "wake": {
+      "name": "Väck",
+      "description": "Sätter enheter i drift igen nu och startar deras integration utan startfördröjningen. Gäller tills enhetens regel ändras nästa gång, eller så länge du anger här.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Bevakade enheter att väcka."
+        },
+        "minutes": {
+          "name": "Minuter",
+          "description": "Vaken i så här många minuter, 1 till 1440. Sedan går enheten i vila igen av sig själv, om dess regel fortfarande säger det."
+        },
+        "until_time": {
+          "name": "Till ett klockslag",
+          "description": "Vaken tills klockan nästa gång visar den här tiden. Sedan går enheten i vila igen av sig själv, om dess regel fortfarande säger det."
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "Starta semesterläge",
+      "description": "Sätter flera enheter i vila medan du är borta.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Bevakade enheter som ska sättas i vila. Lämna tomt för att använda dem som valdes förra gången."
+        },
+        "until": {
+          "name": "Sista dagen borta",
+          "description": "I vila till och med den här dagen. Lämna tomt för att behålla det tills semestern avslutas."
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "Avsluta semesterläge",
+      "description": "Låter reglerna bestämma igen för de enheter som är i vila för semestern."
+    },
+    "pause": {
+      "name": "Pausa",
+      "description": "Stoppar all urladdning medan du felsöker. Det som är urladdat nu startas igen direkt, och inget laddas ur förrän pausen är slut. Enheter som måste vara på bevakas fortfarande. Utan minuter eller en tid gäller den tills du återupptar.",
+      "fields": {
+        "minutes": {
+          "name": "Minuter",
+          "description": "Pausat i så här många minuter, 1 till 1440. Sedan bestämmer reglerna igen av sig själva."
+        },
+        "until_time": {
+          "name": "Till ett klockslag",
+          "description": "Pausat tills klockan nästa gång visar den här tiden. Sedan bestämmer reglerna igen av sig själva."
+        }
+      }
+    },
+    "resume": {
+      "name": "Återuppta",
+      "description": "Avslutar en paus. Reglerna, en semester och det som satts för hand bestämmer igen direkt."
+    },
+    "start_maintenance": {
+      "name": "Börja arbeta med en enhet",
+      "description": "Talar om för Off Duty att du arbetar med enheter som måste vara på. Inga larm och ingen påslagning under den tiden. Utan minuter eller en tid varar det tills du avslutar det.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Enheter som måste vara på och som du arbetar med."
+        },
+        "minutes": {
+          "name": "Minuter",
+          "description": "Bevakas inte i så här många minuter, 1 till 1440. Sedan börjar bevakningen igen av sig själv."
+        },
+        "until_time": {
+          "name": "Till ett klockslag",
+          "description": "Bevakas inte förrän klockan nästa gång visar den här tiden. Sedan börjar bevakningen igen av sig själv."
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "Arbetet är klart",
+      "description": "Avslutar arbetet med enheter som måste vara på. De bevakas igen från och med nu.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Enheter som måste vara på och som är klara."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "name": "Gick i vila",
+      "description": "Utlöses när en bevakad enhet går i vila."
+    },
+    "came_back": {
+      "name": "Kom tillbaka i drift",
+      "description": "Utlöses när en bevakad enhet kommer tillbaka i drift."
+    },
+    "did_not_come_back": {
+      "name": "Kom inte tillbaka",
+      "description": "Utlöses när en enhet är i drift igen, men fortfarande är otillgänglig efter den tid som är inställd i Off Duty."
+    },
+    "went_missing": {
+      "name": "Försvann (måste vara på)",
+      "description": "Utlöses när en enhet som måste vara på har varit otillgänglig längre än den tid som är inställd i Off Duty."
+    },
+    "was_switched_off": {
+      "name": "Stängdes av (måste vara på)",
+      "description": "Utlöses när brytaren för en enhet som måste vara på har varit av längre än den tid som är inställd i Off Duty."
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "Är i vila",
+      "description": "Testar om en eller flera bevakade enheter är i vila.",
+      "fields": {
+        "behavior": {
+          "name": "Villkoret uppfylls om",
+          "description": "För en av enheterna, eller för alla."
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "Är i drift",
+      "description": "Testar om en eller flera bevakade enheter är i drift.",
+      "fields": {
+        "behavior": {
+          "name": "Villkoret uppfylls om",
+          "description": "För en av enheterna, eller för alla."
+        }
+      }
+    }
+  },
+  "common": {
+    "missing_title": "{name} saknas",
+    "missing": "Den måste vara på, men har varit otillgänglig i {lasted}.",
+    "switched_off_title": "{name} är avstängd",
+    "switched_off": "Den måste vara på, men har varit av i {lasted}.",
+    "switched_off_tried": "Den måste vara på, men har varit av i {lasted}. Off Duty försökte slå på den, men den förblev inte på.",
+    "switched_off_reloaded": "Den måste vara på, men har varit av i {lasted}. Off Duty försökte slå på den och laddade om brytarens integration, men den är fortfarande av.",
+    "not_back_title": "{name} kom inte tillbaka",
+    "not_back": "Den skulle ha varit på igen för {lasted} sedan, men är fortfarande otillgänglig.",
+    "back_title": "{name} är online igen",
+    "back": "Den är tillgänglig igen.",
+    "on_again_title": "{name} är på igen",
+    "on_again": "Den slogs på igen.",
+    "turned_on": "Den var avstängd, så Off Duty slog på den.",
+    "turned_on_after_outage": "Den var av efter att ha varit otillgänglig, så Off Duty slog på den.",
+    "minutes": "{count} min",
+    "hours": "{count} timmar",
+    "test_title": "Off Duty-test",
+    "test": "Så här kommer larm från Off Duty att se ut.",
+    "why_off_duty": "i vila",
+    "why_plug_off": "dess kontakt är av",
+    "why_plug_power": "dess kontakt drar lite effekt",
+    "why_between": "mellan {start} och {end}",
+    "why_outside": "utanför {start} till {end}",
+    "why_sun_down": "solen är nere",
+    "why_sun_below": "solen står under {degrees}°",
+    "why_sun_offset": "mellan solnedgång och soluppgång",
+    "why_switch": "dess Off Duty-brytare är på",
+    "why_follows": "följer {device}",
+    "why_away": "{person} är borta",
+    "why_nobody_home": "ingen är hemma",
+    "why_calendar": "händelse i {calendar}",
+    "why_no_answer": "{host} svarar inte",
+    "why_template": "dess mall är sann",
+    "why_by_hand": "satt för hand",
+    "why_holiday": "på semester",
+    "why_more": "{reason} och {count} till",
+    "worked_on_title": "{name} är fortfarande markerad som under arbete",
+    "worked_on": "Off Duty har inte bevakat den på {lasted}. Tryck på Klar i Off Duty när arbetet är klart.",
+    "battery_low_title": "{name} har lågt batteri",
+    "battery_low": "Dess batteri är på {level} %.",
+    "battery_low_no_level": "Dess batterisensor säger att batteriet är lågt.",
+    "battery_ok_title": "{name}: batteriet är bra igen",
+    "battery_ok": "Dess batteri är inte längre lågt.",
+    "quiet_title": "{name} har tystnat",
+    "quiet": "Inget har tagits emot från den på {lasted}, trots att den visas som tillgänglig.",
+    "heard_again_title": "{name} hörs igen",
+    "heard_again": "Den har skickat något igen.",
+    "cause_hub_title": "{name} är otillgänglig",
+    "cause_hub": "Enheter bakom den som också är borta: {count}. Måste vara på: {watched} ({names}). Ett larm för alla.",
+    "cause_integration_title": "{name}: dess enheter saknas",
+    "cause_integration": "Dess enheter som måste vara på försvann tillsammans: {watched} ({names}). Ett larm för alla.",
+    "cause_everything_title": "Allt försvann på en gång",
+    "cause_everything": "Kontrollera nätverket eller strömmen. Enheter som måste vara på och saknas: {watched} ({names}). Ett larm för alla.",
+    "cause_more": "{names} och {count} till",
+    "cause_back": "Enheterna som försvann med den är tillbaka: {count}.",
+    "cause_back_some": "Tillbaka: {count}. Saknas fortfarande: {watched} ({names}). Var och en av dem får nu ett eget larm.",
+    "cause_everything_back_title": "Enheterna är online igen",
+    "cause_some_back_title": "Online igen: {names}",
+    "cause_hub_still": "{name} själv är fortfarande otillgänglig.",
+    "summary_title": "Off Duty, den här veckan",
+    "summary_done": "{unloaded} urladdade, {set_up} startade igen.",
+    "summary_not_back": "{name} kom inte tillbaka {day}.",
+    "summary_missing": "{name} saknades {day}.",
+    "summary_switched_off": "{name} var avstängd {day}.",
+    "summary_more": "Och {count} till.",
+    "summary_broken": "Regler som inte kan fungera: {names}.",
+    "summary_suggestions_one": "1 nytt förslag.",
+    "summary_suggestions": "{count} nya förslag.",
+    "summary_unused_one": "1 regel har inte använts på {days} dagar.",
+    "summary_unused": "{count} regler har inte använts på {days} dagar.",
+    "summary_trials_one": "1 prov är över.",
+    "summary_trials": "{count} prov är över.",
+    "summary_nothing": "Inget att rapportera den här veckan.",
+    "summary_on_mon": "i måndags",
+    "summary_on_tue": "i tisdags",
+    "summary_on_wed": "i onsdags",
+    "summary_on_thu": "i torsdags",
+    "summary_on_fri": "i fredags",
+    "summary_on_sat": "i lördags",
+    "summary_on_sun": "i söndags",
+    "button_turn_on": "Slå på igen",
+    "button_on_purpose": "Den är av med flit",
+    "button_working": "Jag arbetar med den",
+    "asked_still_off_title": "{name} är fortfarande av",
+    "asked_still_off": "Off Duty bad dess brytare att slå på, men den säger inte att den är på ännu. Du får ett meddelande när den är det.",
+    "asked_refused_title": "{name} slogs inte på",
+    "asked_refused": "Off Duty har redan försökt {count} gånger den senaste timmen och försöker inte oftare: en kontakt kan stänga av sig själv av säkerhetsskäl.",
+    "asked_on_purpose_title": "{name} är av med flit",
+    "asked_on_purpose": "Inga larm och ingen påslagning förrän den är tillbaka. Sedan bevakar Off Duty den igen.",
+    "asked_off_duty_title": "{name} är av med flit",
+    "asked_off_duty": "Den är i vila nu, satt för hand. Väck den i Off Duty när den är på igen.",
+    "asked_working_title": "{name} är under arbete",
+    "asked_working": "Inga larm och ingen påslagning förrän du trycker på Klar i Off Duty.",
+    "asked_handled_title": "{name}: redan hanterat",
+    "asked_handled": "Den här knappen har redan använts, eller så är larmet över. Inget gjordes.",
+    "holiday_started_title": "Semesterläget startade",
+    "holiday_started_away": "Alla har varit borta i {hours} h. Enheter som är i vila för semestern: {count}. Avsluta det i Off Duty om det är fel.",
+    "holiday_started_calendar": "En händelse i din semesterkalender började. Enheter som är i vila för semestern: {count}. Avsluta det i Off Duty om det är fel.",
+    "holiday_ended_title": "Semesterläget avslutades",
+    "holiday_ended_home": "Någon är hemma. Enheter som inte längre är på semester: {count}. Deras regler bestämmer igen.",
+    "holiday_ended_event": "Händelsen i din semesterkalender är över. Enheter som inte längre är på semester: {count}. Deras regler bestämmer igen.",
+    "voice_off_because": "Ja. {name} är i vila {since}, eftersom {reason}.",
+    "voice_off_reason": "Ja. {name} är i vila {since} ({reason}).",
+    "voice_off": "Ja. {name} är i vila {since}.",
+    "voice_on": "Nej. {name} är i drift.",
+    "voice_on_paused": "Nej. {name} är i drift, eftersom Off Duty är pausat.",
+    "voice_on_not_back": "Nej. {name} är i drift, men den kom inte tillbaka.",
+    "voice_stay_fine": "{name} måste vara på, och den är där.",
+    "voice_stay_missing": "{name} måste vara på, men den saknas {since}.",
+    "voice_stay_worked_on": "{name} måste vara på. Någon arbetar med den.",
+    "voice_since_today": "sedan {time}",
+    "voice_since_yesterday": "sedan i går {time}",
+    "voice_since_days": "sedan {count} dagar",
+    "voice_wake": "Väcker {name}.",
+    "voice_wake_on": "{name} är redan i drift.",
+    "voice_wake_stay": "{name} måste vara på, så det finns inget att väcka.",
+    "voice_wake_plug": "Dess kontakt är fortfarande av, så den kan inte starta. Slå på kontakten först.",
+    "voice_unknown": "Off Duty bevakar ingen enhet som heter {name} och som jag får använda.",
+    "voice_ambiguous": "Det kan vara mer än en enhet: {names}. Säg hela namnet.",
+    "voice_none": "Inget är i vila.",
+    "voice_one": "{names} är i vila.",
+    "voice_many": "{count} enheter är i vila: {names}.",
+    "voice_many_more": "{count} enheter är i vila: {names} och {more} till.",
+    "voice_not_running": "Off Duty körs inte."
+  },
+  "system_health": {
+    "info": {
+      "watched": "Bevakade enheter",
+      "off_duty": "I vila nu",
+      "must_stay_on": "Måste vara på",
+      "last_scan": "Senaste sökning efter förslag",
+      "last_error": "Senaste fel",
+      "turned_on": "Påslagna igen den här veckan",
+      "status": "Status"
+    }
+  }
+}

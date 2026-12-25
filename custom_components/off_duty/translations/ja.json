@@ -1,0 +1,708 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Off Duty",
+        "description": "Off Duty は、意図的にオフにしたデバイスを Home Assistant が故障として扱わないようにします。追加したら、サイドバーの Off Duty を開いてデバイスとルールを追加してください。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Off Duty はすでにセットアップされています。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Off Duty",
+        "menu_options": {
+          "add_device": "デバイスを追加または変更",
+          "remove_device": "デバイスの監視をやめる",
+          "defaults": "既定値"
+        }
+      },
+      "add_device": {
+        "title": "デバイスを追加または変更",
+        "description": "デバイスと、意図的にオフになる条件を選びます。すでに監視しているデバイスを選ぶと、そのルールが置き換わります。ここで作るルールの条件は 1 つです。Off Duty パネルでは 6 つまで組み合わせられます。",
+        "data": {
+          "device": "デバイス",
+          "rule": "休止の条件"
+        }
+      },
+      "rule": {
+        "title": "{device}",
+        "description": "このルールの設定です。既定値を使うには起動待ち時間を空のままにします。",
+        "data": {
+          "entity": "プラグまたはエンティティ",
+          "watts": "次の値未満",
+          "minutes": "継続時間",
+          "start": "開始 (MM-DD)",
+          "end": "終了 (MM-DD)",
+          "boot_delay": "起動待ち時間",
+          "tries": "起動しないときに試す回数",
+          "wait": "アンロード前の待ち時間",
+          "trial_days": "まず試用する日数",
+          "state": "状態",
+          "device": "従うデバイス",
+          "person": "留守の人",
+          "word": "次の単語を含む予定のみ",
+          "host": "ネットワーク上のアドレス",
+          "turn_on": "オフのとき",
+          "on_fail": "オンにできない場合",
+          "start_time": "開始",
+          "end_time": "終了",
+          "days": "曜日",
+          "on_duty": "これは稼働する時間帯",
+          "start_offset": "開始 (日没から何分後)",
+          "end_offset": "終了 (日の出から何分後)",
+          "below": "または太陽が次の高度より低い間",
+          "whole_integration": "この統合のすべてのデバイスを含める",
+          "mark_only": "マークするだけ",
+          "automations": "休止中は次もオフにする",
+          "template": "テンプレート",
+          "battery_below": "バッテリーが次の値未満でアラート",
+          "quiet_hours": "何も受信しない時間が次を超えたらアラート"
+        },
+        "data_description": {
+          "entity": "デバイスに給電するプラグまたはスイッチ。電力ルールではその電力センサー。エンティティルールでは任意のエンティティ。常時オンでは、オンのままにすべきスイッチ (ある場合)。",
+          "start": "毎年この日から。例: 11-01。",
+          "end": "この日まで (この日を含む)。例: 03-31。年をまたぐ範囲も指定できます。",
+          "boot_delay": "デバイスが戻るはずの時点から、統合をセットアップするまで待つ時間。",
+          "tries": "統合が起動しないときに Off Duty がセットアップを試す回数 (最初の 1 回を含む)。2 回目の前に 1 分、その次は 2 分、4 分待ちます。アラートは最後の試行のあとにだけ出ます。空欄なら 4 回、1 なら再試行しません。",
+          "wait": "ルールがまずこの時間だけ成立し続ける必要があります。プラグが一瞬切れただけでは何も変わりません。空欄なら待ちません。",
+          "trial_days": "空欄ならルールはすぐに本番になります。日数を入れると試用中になり、Off Duty はルールが行うはずだったことをログに書くだけで、Off Duty パネルで本番にするまで何もアンロードしません。",
+          "state": "休止を意味する状態。例: off、not_home。",
+          "device": "Off Duty が監視しているデバイス。そのデバイスが休止中のときはこのデバイスも休止中になり、一緒に起きます (自分の起動待ち時間のあと)。",
+          "person": "空欄なら全員: 誰も在宅していない間は休止中。指定した分数より短い不在は数えません。",
+          "word": "カレンダールール用。空欄ならすべての予定。単語を入れると、名前にその単語を含む予定だけが対象です (大文字小文字は区別しません)。",
+          "host": "ネットワークルール用。自分のネットワーク内のアドレスまたは名前。例: 192.168.1.40、printer.local。Off Duty は 1 分に 1 回 ping で確認し、指定した分数だけ応答がなければデバイスは休止中になります。クラッシュしたデバイスも応答しません。Off Duty パネルでそのプラグを 2 つ目の条件として追加できます。",
+          "turn_on": "自分でオフになり続けるデバイスをオンにするのは 1 時間に 3 回までです。",
+          "on_fail": "固まったプラグはリロードすると応答が戻ることがよくあります。Off Duty はスイッチの統合を 1 回リロードし、もう一度試してからアラートを出します。Zigbee や Z-Wave などのハブ、およびオンになってもまた自分でオフになるプラグには行いません。",
+          "end_time": "開始より前の時刻は翌日になります。",
+          "days": "期間が始まる曜日。",
+          "on_duty": "オフ: 2 つの時刻の間は休止中。オン: 選んだ曜日の 2 つの時刻の間は稼働中で、週のそれ以外の時間はすべて休止中。",
+          "start_offset": "0 未満の数値は日没より前に始まります。0 は日没に始まります。",
+          "end_offset": "0 未満の数値は日の出より前に終わります。0 は日の出に終わります。",
+          "below": "太陽の高度 (度)。例: 薄明の終わりなら -6。空欄なら日没と日の出を使います。高度を指定するときは、分数は両方とも 0 のままにします。",
+          "whole_integration": "自分のルールがないデバイスはこのルールに従うので、Off Duty が統合をアンロードできます。",
+          "mark_only": "統合を読み込んだままにします。Off Duty は、意図的にオフであることを Shepherd やオートメーション向けに示すだけです。起動待ち時間はなく、再試行もしません。",
+          "automations": "デバイスが休止中の間オフにするオートメーション。デバイスが戻ったとき、Off Duty がオフにしたものだけを再びオンにします。",
+          "template": "テンプレートルール用。テンプレートが true を返す間、デバイスは休止中です。Off Duty がアンロードする統合のエンティティや、Home Assistant のすべてのエンティティを読み取ってはいけません。",
+          "battery_below": "デバイスのバッテリーセンサーを使います。バッテリーがこの値より 5% 上に戻ると、アラートは自動で終わります。空欄ならアラートなし。",
+          "quiet_hours": "利用可能と表示されているのに、この時間数だけ何も送ってこないデバイス用。例: 電池切れの Zigbee センサー。Home Assistant を再起動するとカウントはやり直しになります。空欄ならアラートなし。"
+        }
+      },
+      "remove_device": {
+        "title": "デバイスの監視をやめる",
+        "description": "これらのデバイスのために Off Duty がアンロードした統合は、セットアップし直されます。",
+        "data": {
+          "devices": "デバイス"
+        }
+      },
+      "defaults": {
+        "title": "既定値",
+        "data": {
+          "boot_delay": "起動待ち時間",
+          "missing_minutes": "常時オン: アラートまでの時間",
+          "suggestions": "デバイスを提案",
+          "not_back_minutes": "戻らない: アラートまでの時間",
+          "notify": "アラートの送信先",
+          "notify_repeat": "アラートを繰り返す間隔",
+          "show_reason": "統合の名前に理由を表示",
+          "group_alerts": "原因 1 つにアラート 1 件",
+          "summary": "週次サマリー",
+          "summary_day": "週次サマリー: 曜日",
+          "summary_time": "週次サマリー: 時刻"
+        },
+        "data_description": {
+          "boot_delay": "デバイスが戻るはずの時点から、統合をセットアップするまで待つ時間。",
+          "missing_minutes": "常時オンのデバイスが利用不可またはオフのままでいられる時間。これを超えると Off Duty が修理に問題を登録します。",
+          "suggestions": "1 日に 1 回、ルールが必要そうなデバイスを履歴から探します。",
+          "not_back_minutes": "戻るはずの時点のあと、デバイスが利用不可のままでいられる時間。0 にするとこのアラートはオフになります。",
+          "notify": "修理の問題に加えて、これらのアラートを受け取るスマートフォンなどの通知先。",
+          "notify_repeat": "0 にすると各アラートを 1 回だけ送ります。",
+          "show_reason": "統合がアンロードされている間、Home Assistant の設定で名前の後ろに理由が付きます。再びロードする前に元の名前に戻ります。",
+          "group_alerts": "ハブや統合が落ちたとき、またはすべてが同時に落ちたときは、常時オンのデバイスごとではなく、原因を示すアラートを 1 つだけ送ります。",
+          "summary": "新しい提案、うまくいかなかったルール、戻らなかったデバイスを週に 1 回通知します。送信先はアラートと同じです。何もなかった週は何も送りません。"
+        }
+      }
+    },
+    "error": {
+      "month_day": "MM-DD の形式で入力してください。例: 03-31。",
+      "own_entity": "これは Off Duty がアンロードする統合のものなので、デバイスを戻すことができません。デバイスに給電するプラグを選んでください。",
+      "off_duty_entity": "これは Off Duty 自身のエンティティなので、ルールが自分自身を待つことになりかねません。",
+      "state": "unavailable と unknown 以外の状態を入力してください。",
+      "no_days": "曜日を 1 つ以上選んでください。",
+      "sun_mix": "分数か太陽の高度のどちらか一方を使ってください。",
+      "follow_self": "デバイスは自分自身には従えません。",
+      "follow_gone": "このデバイスは Off Duty が監視していないので、従う対象がありません。",
+      "follow_must_stay_on": "このデバイスは常時オンなので、休止中になることはありません。",
+      "follow_loop": "このデバイスは追加しようとしているデバイスに従っているので、互いに待ち合うことになります。",
+      "follow_none": "従える監視中のデバイスがほかにありません。先にそのデバイスを追加してください。",
+      "several_conditions": "このデバイスのルールには条件が複数あります。Off Duty パネルで変更してください。ここで作るルールの条件は 1 つだけです。",
+      "away_gone": "この人はもう Home Assistant にいません。",
+      "away_untracked": "Home Assistant はこの人の居場所を判断できません。この人にはデバイストラッカーがありません。",
+      "away_nobody": "Home Assistant はだれの居場所もわかりません。デバイストラッカーを持つ人がいません。",
+      "away_own_tracker": "Off Duty がアンロードする統合がこの人の居場所を伝えているため、誰の帰宅も検知できなくなります。",
+      "calendar_gone": "このカレンダーは Home Assistant にありません。",
+      "host_invalid": "自宅ネットワークのアドレスまたは名前を入力してください。例: 192.168.1.40、printer.local",
+      "host_outside": "このアドレスは自分のネットワーク内にありません。Off Duty は自宅のデバイスにだけ問い合わせます。",
+      "template_long": "テンプレートは 5,000 文字以内で入力してください。",
+      "template_error": "テンプレートが機能しません: {error}",
+      "template_own_entity": "テンプレートが読んでいる {entity} は Off Duty がアンロードする統合のものなので、デバイスを復帰させられません。",
+      "template_off_duty_entity": "テンプレートが読んでいる {entity} は Off Duty 自身のものなので、ルールが自分自身を待つことになりかねません。",
+      "template_own_domain": "テンプレートが {entity} のエンティティをすべて読んでおり、Off Duty がアンロードする統合にもそれがあります。必要なエンティティを名前で指定してください。",
+      "template_all_states": "テンプレートが Home Assistant のすべてのエンティティを読んでいるため、家の中の変化のたびに計算し直されます。必要なエンティティを名前で指定してください。",
+      "template_nothing": "テンプレートがエンティティも時計も読んでいないため、結果が変わることがありません。",
+      "template_slow": "テンプレートの計算に時間がかかりすぎます。",
+      "automation_gone": "これらのオートメーションの 1 つが Home Assistant にないため、Off Duty はオフにできません。",
+      "automation_disabled": "これらのオートメーションの 1 つが Home Assistant で無効になっているため、オフにするものがありません。",
+      "automations_too_many": "オートメーションは 20 個まで選べます。"
+    }
+  },
+  "selector": {
+    "rule": {
+      "options": {
+        "plug_off": "プラグがオフ",
+        "plug_power": "プラグの消費電力が指定のワット数未満",
+        "times": "2 つの時刻の間",
+        "dates": "毎年、2 つの日付の間",
+        "sun_down": "日が沈んでいる間",
+        "entity": "別のエンティティが特定の状態のとき",
+        "follows": "別のデバイスが休止中のとき",
+        "away": "だれかが留守の間",
+        "calendar": "カレンダーの予定の間",
+        "no_answer": "ネットワークで応答しません",
+        "template": "テンプレートが真の間",
+        "switch": "Off Duty が作成するスイッチがオンのとき",
+        "manual": "手動 (off_duty.set アクション)",
+        "must_stay_on": "常時オン: 見つからなくなったらアラート"
+      }
+    },
+    "turn_on": {
+      "options": {
+        "never": "知らせるだけ",
+        "after_outage": "停止の前にオンだった場合はオンにする",
+        "always": "常にオンにする"
+      }
+    },
+    "on_fail": {
+      "options": {
+        "alert": "すぐにアラート",
+        "reload": "統合をリロードしてからアラート"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "月曜日",
+        "tue": "火曜日",
+        "wed": "水曜日",
+        "thu": "木曜日",
+        "fri": "金曜日",
+        "sat": "土曜日",
+        "sun": "日曜日"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "off_duty": {
+        "name": "{device}"
+      },
+      "missing": {
+        "name": "{device} 不明"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "{device} 起こす"
+      }
+    },
+    "sensor": {
+      "devices_off_duty": {
+        "name": "休止中のデバイス"
+      },
+      "devices_missing": {
+        "name": "不明のデバイス"
+      },
+      "uptime": {
+        "name": "{device} 稼働率"
+      }
+    },
+    "switch": {
+      "by_hand": {
+        "name": "{device} 手動で休止"
+      },
+      "off_duty_switch": {
+        "name": "{device}"
+      },
+      "paused": {
+        "name": "一時停止中"
+      },
+      "holiday": {
+        "name": "休暇モード"
+      }
+    }
+  },
+  "issues": {
+    "missing": {
+      "title": "{name} が見つかりません",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} が見つかりません",
+            "description": "{name} は常時オンですが、{minutes} 分を超えて利用不可になっています。電源と接続を確認してください。\n\n戻ると自動的に消えます。\n\n作業している間、Off Duty パネルで完了を押すまで、Off Duty はこのデバイスのアラートを送らず、オンにもしません。",
+            "menu_options": {
+              "working": "作業中です",
+              "ignore": "戻るまで無視"
+            }
+          }
+        },
+        "abort": {
+          "over": "{name} のアラートは終わりました。することはもうありません。",
+          "gone": "Off Duty はもう {name} を監視していません。することはもうありません。",
+          "not_running": "Off Duty を起動し直しています。少ししてからもう一度試してください。",
+          "ignored": "{name} が戻るまで無視します。通知は繰り返されず、問題は修理の無視済みに入ります。"
+        }
+      }
+    },
+    "switched_off": {
+      "title": "{name} がオフになっています",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} がオフになっています",
+            "description": "{name} は常時オンですが、スイッチが {minutes} 分を超えてオフになっています。\n\nオンになると自動的に消えます。\n\n作業している間、Off Duty パネルで完了を押すまで、Off Duty はこのデバイスのアラートを送らず、オンにもしません。",
+            "menu_options": {
+              "working": "作業中です",
+              "ignore": "再びオンになるまで無視"
+            }
+          }
+        },
+        "abort": {
+          "over": "{name} のアラートは終わりました。することはもうありません。",
+          "gone": "Off Duty はもう {name} を監視していません。することはもうありません。",
+          "not_running": "Off Duty を起動し直しています。少ししてからもう一度試してください。",
+          "ignored": "{name} が再びオンになるまで無視します。通知は繰り返されず、問題は修理の無視済みに入ります。"
+        }
+      }
+    },
+    "not_back": {
+      "title": "{name} が戻りませんでした",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} が戻りませんでした",
+            "description": "{name} は {since} から再び稼働中ですが、統合のセットアップから {minutes} 分たっても利用不可のままです。電源と接続を確認してください。\n\n戻ると自動的に消えます。",
+            "menu_options": {
+              "again": "今すぐ再試行",
+              "change_rule": "ルールを変更",
+              "ignore": "戻るまで無視"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Off Duty のルールへのリンクを表示します。"
+            }
+          },
+          "not_started": {
+            "title": "{name} が戻りませんでした",
+            "description": "{name} は {since} から再び稼働中ですが、統合が起動していません。最後のエラー: {error}\n\n戻ると自動的に消えます。",
+            "menu_options": {
+              "again": "今すぐ再試行",
+              "change_rule": "ルールを変更",
+              "ignore": "戻るまで無視"
+            },
+            "menu_option_descriptions": {
+              "change_rule": "Off Duty のルールへのリンクを表示します。"
+            }
+          }
+        },
+        "abort": {
+          "back": "{name} は戻ったか、もう戻る予定がありません。することはもうありません。",
+          "gone": "Off Duty はもう {name} を監視していません。することはもうありません。",
+          "not_running": "Off Duty を起動し直しています。少ししてからもう一度試してください。",
+          "not_started": "Off Duty がもう一度試しましたが、{name} の統合は起動しませんでした。戻るまでこの問題は残ります。",
+          "no_answer": "{name} の統合は起動しましたが、デバイスがまだ応答しません。応答するとこの問題は自動的に消えます。",
+          "cannot_start": "Off Duty は {name} の統合を起動し直せません。Off Duty がアンロードしない統合であるか、無効になっているか、動作中でほかのデバイスがあります。設定 > デバイスとサービスでリロードしてください。",
+          "change_rule": "[Off Duty で {name} のルールを開く]({url})\n\nデバイスの起動に時間がかかる場合は、起動待ち時間を長くすると効果があります。戻るまでこの問題は残ります。",
+          "ignored": "{name} が戻るまで無視します。通知は繰り返されず、問題は修理の無視済みに入ります。"
+        }
+      }
+    },
+    "worked_on": {
+      "title": "{name} はまだ作業中のままです",
+      "fix_flow": {
+        "step": {
+          "done": {
+            "title": "{name} はまだ作業中のままです",
+            "description": "{name} は常時オンですが、1 日以上前に終了の指定なしで作業中にされました。その間ずっと、Off Duty はこのデバイスのアラートを送らず、オンにもしていません。\n\n作業は終わりましたか。終わっていればここで続行するか、Off Duty パネルで完了を押してください。その時点から Off Duty は {name} の監視を再開します。"
+          }
+        },
+        "abort": {
+          "over": "{name} はもう作業中ではありません。することはもうありません。",
+          "gone": "Off Duty はもう {name} を監視していません。することはもうありません。",
+          "not_running": "Off Duty を起動し直しています。少ししてからもう一度試してください。"
+        }
+      }
+    },
+    "battery_low": {
+      "title": "{name} のバッテリーが少なくなっています",
+      "description": "{name} は常時オンで、バッテリーが {below}% 未満です。バッテリーを交換または充電してください。バッテリーが {clear}% 以上になると自動的に消えます。"
+    },
+    "quiet": {
+      "title": "{name} から何も届きません",
+      "description": "{name} は常時オンです。利用可能と表示されていますが、Home Assistant は {hours} 時間を超えて何も受信していません。バッテリーと接続を確認してください。再び何かを送ってくると自動的に消えます。"
+    },
+    "cause_hub": {
+      "title": "{name} が利用不可です",
+      "description": "{name} がなくなり、その配下のデバイスも一緒に見えなくなりました。配下の利用不可デバイス: {count} 台。常時オンのデバイス ({watched} 台): {names}。このアラート 1 つがすべてを表します。{name} が戻ると自動的に消えます。その {minutes} 分後にもまだ見つからないデバイスには、個別のアラートが出ます。"
+    },
+    "cause_integration": {
+      "title": "{name}: デバイスが見つかりません",
+      "description": "{name} の常時オンのデバイスがすべて同時に見えなくなりました ({watched} 台): {names}。このアラート 1 つがすべてを表します。統合と、デバイスに共通するものを確認してください。どれか 1 台が戻ると自動的に消えます。その {minutes} 分後にもまだ見つからないデバイスには、個別のアラートが出ます。"
+    },
+    "cause_everything": {
+      "title": "すべてが同時に消えました",
+      "description": "常時オンのデバイスがすべて同時に見えなくなりました ({watched} 台): {names}。ネットワークか電源を確認してください。このアラート 1 つがすべてを表します。どれか 1 台が戻ると自動的に消えます。その {minutes} 分後にもまだ見つからないデバイスには、個別のアラートが出ます。"
+    },
+    "rule_entity_gone": {
+      "title": "{name} のルールが機能しません",
+      "description": "Off Duty の {name} のルールは {entity} を使っていますが、これはもう存在しないため、ルールのその部分は機能しません。Off Duty を開き、ルールを修正を押して別のエンティティを選んでください。ルールが再び機能すると自動的に消えます。"
+    },
+    "rule_entity_disabled": {
+      "title": "{name} のルールが機能しません",
+      "description": "Off Duty の {name} のルールは {entity} を使っていますが、これは Home Assistant で無効になっているため、ルールのその部分は機能しません。エンティティを有効にするか、Off Duty を開き、ルールを修正を押して別のものを選んでください。ルールが再び機能すると自動的に消えます。"
+    },
+    "rule_entity_unavailable": {
+      "title": "{name} のルールが機能しない可能性があります",
+      "description": "Off Duty の {name} のルールは {entity} を使っていますが、これは {since} から利用不可です。再び報告があるまで、ルールは最後の答えを保ちます。エンティティを確認するか、Off Duty を開き、ルールを修正を押して別のものを選んでください。エンティティが再び報告すると自動的に消えます。"
+    },
+    "rule_broken": {
+      "title": "{name} のルールが機能しません",
+      "description": "Off Duty の {name} のルールは、このままでは機能しません。Off Duty を開くと、要確認に理由が表示され、ルールを修正でルールが開きます。ルールが再び機能すると自動的に消えます。"
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Off Duty はセットアップされていません。"
+    },
+    "not_watched": {
+      "message": "Off Duty は次のデバイスを監視していません: {devices}。先に Off Duty パネルで追加してください。"
+    },
+    "until_or_seen": {
+      "message": "until と until_seen はどちらか一方だけを使ってください。"
+    },
+    "minutes_or_until_time": {
+      "message": "minutes と until_time はどちらか一方だけを使ってください。"
+    },
+    "no_recorder": {
+      "message": "調べる履歴がありません。レコーダーが動いていません。"
+    },
+    "history_failed": {
+      "message": "履歴を読み込めませんでした。理由は Home Assistant のログにあります。"
+    },
+    "no_holiday_devices": {
+      "message": "休暇用に監視中のデバイスを 1 台以上選んでください。常時オンのデバイスは選べません。"
+    },
+    "stored_data_newer": {
+      "message": "Off Duty の保存データは、このバージョンが読めるもの ({known}) より新しいバージョン ({found}) のものです。何も変更していません。Off Duty をもう一度更新するか、更新前のバックアップを復元してください。"
+    },
+    "not_must_stay_on": {
+      "message": "次のデバイスには常時オンのルールがありません: {devices}。"
+    },
+    "no_holiday_choice": {
+      "message": "休暇用のデバイスがまだ選ばれていません。Off Duty パネルの休暇モードで一度選んでください。"
+    }
+  },
+  "services": {
+    "set": {
+      "name": "休止させる",
+      "description": "ルールとは別に、デバイスを手動で休止にします。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "休止にする監視中のデバイス。"
+        },
+        "until": {
+          "name": "終了日",
+          "description": "この日まで (この日を含む) 休止。空欄なら解除するまで続きます。"
+        },
+        "until_seen": {
+          "name": "再び検出されるまで",
+          "description": "デバイスが再び報告するまで休止。検出できるよう、統合は動かしたままにします。"
+        }
+      }
+    },
+    "clear": {
+      "name": "休止を解除",
+      "description": "手動の休止と起こす指定を取り消し、デバイスのルールが再び判断するようにします。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "解除する監視中のデバイス。"
+        }
+      }
+    },
+    "wake": {
+      "name": "起こす",
+      "description": "デバイスを今すぐ稼働に戻し、起動待ち時間なしで統合をセットアップします。デバイスのルールが次に変わるまで、またはここで指定した時間だけ有効です。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "起こす監視中のデバイス。"
+        },
+        "minutes": {
+          "name": "分",
+          "description": "この分数だけ起こしておきます (1 から 1440)。そのあと、ルールがまだそう判断していれば、デバイスは自動で休止に戻ります。"
+        },
+        "until_time": {
+          "name": "指定時刻まで",
+          "description": "時計が次にこの時刻になるまで起こしておきます。そのあと、ルールがまだそう判断していれば、デバイスは自動で休止に戻ります。"
+        }
+      }
+    },
+    "start_holiday": {
+      "name": "休暇モードを開始",
+      "description": "留守の間、複数のデバイスを休止にします。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "休止にする監視中のデバイス。空欄なら前回選んだものを使います。"
+        },
+        "until": {
+          "name": "留守の最終日",
+          "description": "この日まで (この日を含む) 休止。空欄なら休暇を終了するまで続きます。"
+        }
+      }
+    },
+    "end_holiday": {
+      "name": "休暇モードを終了",
+      "description": "休暇のために休止中のデバイスについて、ルールが再び判断するようにします。"
+    },
+    "pause": {
+      "name": "一時停止",
+      "description": "故障を調べている間、すべてのアンロードを止めます。今アンロードされているものはすぐにセットアップし直され、一時停止が終わるまで何もアンロードされません。常時オンのデバイスの監視は続きます。分数も時刻も指定しなければ、再開するまで続きます。",
+      "fields": {
+        "minutes": {
+          "name": "分",
+          "description": "この分数だけ一時停止します (1 から 1440)。そのあとは自動でルールが再び判断します。"
+        },
+        "until_time": {
+          "name": "指定時刻まで",
+          "description": "時計が次にこの時刻になるまで一時停止します。そのあとは自動でルールが再び判断します。"
+        }
+      }
+    },
+    "resume": {
+      "name": "再開",
+      "description": "一時停止を終了します。ルール、休暇、手動の設定がすぐに再び判断します。"
+    },
+    "start_maintenance": {
+      "name": "デバイスの作業を開始",
+      "description": "常時オンのデバイスで作業していることを Off Duty に伝えます。その間はアラートも再オンもありません。分数も時刻も指定しなければ、終了するまで続きます。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "作業する常時オンのデバイス。"
+        },
+        "minutes": {
+          "name": "分",
+          "description": "この分数だけ監視しません (1 から 1440)。そのあと自動で監視を再開します。"
+        },
+        "until_time": {
+          "name": "指定時刻まで",
+          "description": "時計が次にこの時刻になるまで監視しません。そのあと自動で監視を再開します。"
+        }
+      }
+    },
+    "end_maintenance": {
+      "name": "作業完了",
+      "description": "常時オンのデバイスの作業を終了します。今から再び監視されます。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "作業が終わった常時オンのデバイス。"
+        }
+      }
+    }
+  },
+  "triggers": {
+    "went_off_duty": {
+      "name": "休止になった",
+      "description": "監視中のデバイスが休止になるとトリガーします。"
+    },
+    "came_back": {
+      "name": "稼働に戻った",
+      "description": "監視中のデバイスが稼働に戻るとトリガーします。"
+    },
+    "did_not_come_back": {
+      "name": "戻りませんでした",
+      "description": "デバイスが再び稼働中になったのに、Off Duty で設定した時間が過ぎても利用不可のままのときにトリガーします。"
+    },
+    "went_missing": {
+      "name": "見つからなくなった (常時オン)",
+      "description": "常時オンのデバイスが、Off Duty で設定した時間より長く利用不可になるとトリガーします。"
+    },
+    "was_switched_off": {
+      "name": "オフにされた (常時オン)",
+      "description": "常時オンのデバイスのスイッチが、Off Duty で設定した時間より長くオフになるとトリガーします。"
+    }
+  },
+  "conditions": {
+    "is_off_duty": {
+      "name": "休止中である",
+      "description": "監視中のデバイスの 1 台以上が休止中かどうかを判定します。",
+      "fields": {
+        "behavior": {
+          "name": "条件が成立するのは",
+          "description": "デバイスのどれか 1 台、またはすべて。"
+        }
+      }
+    },
+    "is_on_duty": {
+      "name": "稼働中である",
+      "description": "監視中のデバイスの 1 台以上が稼働中かどうかを判定します。",
+      "fields": {
+        "behavior": {
+          "name": "条件が成立するのは",
+          "description": "デバイスのどれか 1 台、またはすべて。"
+        }
+      }
+    }
+  },
+  "common": {
+    "missing_title": "{name} が見つかりません",
+    "missing": "常時オンですが、{lasted} の間利用不可です。",
+    "switched_off_title": "{name} がオフになっています",
+    "switched_off": "常時オンですが、{lasted} の間オフです。",
+    "switched_off_tried": "常時オンですが、{lasted} の間オフです。Off Duty がオンにしようとしましたが、オンのままになりませんでした。",
+    "switched_off_reloaded": "常時オンですが、{lasted} の間オフです。Off Duty がオンにしようとし、スイッチの統合もリロードしましたが、まだオフです。",
+    "not_back_title": "{name} が戻りませんでした",
+    "not_back": "{lasted} 前にはオンに戻っているはずでしたが、まだ利用不可です。",
+    "back_title": "{name} がオンラインに戻りました",
+    "back": "再び利用可能になりました。",
+    "on_again_title": "{name} が再びオンになりました",
+    "on_again": "再びオンになりました。",
+    "turned_on": "オフになっていたため、Off Duty がオンにしました。",
+    "turned_on_after_outage": "利用不可のあとオフになっていたため、Off Duty がオンにしました。",
+    "minutes": "{count} 分",
+    "hours": "{count} 時間",
+    "test_title": "Off Duty のテスト",
+    "test": "Off Duty のアラートはこのように表示されます。",
+    "why_off_duty": "休止中",
+    "why_plug_off": "プラグがオフ",
+    "why_plug_power": "プラグの消費電力が少ない",
+    "why_between": "{start} から {end} の間",
+    "why_outside": "{start}～{end} 以外",
+    "why_sun_down": "太陽が沈んでいる",
+    "why_sun_below": "太陽が {degrees}° より低い",
+    "why_sun_offset": "日没から日の出の間",
+    "why_switch": "Off Duty スイッチがオン",
+    "why_follows": "{device} に従う",
+    "why_away": "{person} が留守",
+    "why_nobody_home": "誰も在宅していない",
+    "why_calendar": "{calendar} の予定",
+    "why_no_answer": "{host} が応答しません",
+    "why_template": "テンプレートが真",
+    "why_by_hand": "手動で設定",
+    "why_holiday": "休暇中",
+    "why_more": "{reason}、ほか {count} 件",
+    "worked_on_title": "{name} はまだ作業中のままです",
+    "worked_on": "Off Duty は {lasted} の間これを監視していません。作業が終わったら Off Duty で完了を押してください。",
+    "battery_low_title": "{name} のバッテリーが少なくなっています",
+    "battery_low": "バッテリーは {level}% です。",
+    "battery_low_no_level": "バッテリーセンサーがバッテリー残量低下を示しています。",
+    "battery_ok_title": "{name}: バッテリーが正常に戻りました",
+    "battery_ok": "バッテリー残量低下が解消しました。",
+    "quiet_title": "{name} から何も届きません",
+    "quiet": "利用可能と表示されていますが、{lasted} の間何も受信していません。",
+    "heard_again_title": "{name} から再び届きました",
+    "heard_again": "再び何かを送ってきました。",
+    "cause_hub_title": "{name} が利用不可です",
+    "cause_hub": "配下でともに見えなくなったデバイス: {count} 台。常時オン: {watched} 台 ({names})。すべてをまとめた 1 つのアラートです。",
+    "cause_integration_title": "{name}: デバイスが見つかりません",
+    "cause_integration": "常時オンのデバイスがまとめて見えなくなりました: {watched} 台 ({names})。すべてをまとめた 1 つのアラートです。",
+    "cause_everything_title": "すべてが同時に消えました",
+    "cause_everything": "ネットワークか電源を確認してください。常時オンで見つからないデバイス: {watched} 台 ({names})。すべてをまとめた 1 つのアラートです。",
+    "cause_more": "{names}、ほか {count} 台",
+    "cause_back": "一緒に見えなくなったデバイスが戻りました: {count} 台。",
+    "cause_back_some": "戻った: {count} 台。まだ見つからない: {watched} 台 ({names})。これらには今後、個別のアラートが出ます。",
+    "cause_everything_back_title": "デバイスがオンラインに戻りました",
+    "cause_some_back_title": "オンラインに戻りました: {names}",
+    "cause_hub_still": "{name} 自体はまだ利用不可です。",
+    "summary_title": "Off Duty、今週",
+    "summary_done": "アンロード {unloaded} 回、再セットアップ {set_up} 回。",
+    "summary_not_back": "{name} は{day}戻りませんでした。",
+    "summary_missing": "{name} は{day}見つかりませんでした。",
+    "summary_switched_off": "{name} は{day}オフになっていました。",
+    "summary_more": "ほか {count} 件。",
+    "summary_broken": "機能しないルール: {names}。",
+    "summary_suggestions_one": "新しい提案 1 件。",
+    "summary_suggestions": "新しい提案 {count} 件。",
+    "summary_unused_one": "{days} 日間使われていないルール 1 件。",
+    "summary_unused": "{days} 日間使われていないルール {count} 件。",
+    "summary_trials_one": "試用が 1 件終わりました。",
+    "summary_trials": "試用が {count} 件終わりました。",
+    "summary_nothing": "今週は報告することがありません。",
+    "summary_on_mon": "月曜日に",
+    "summary_on_tue": "火曜日に",
+    "summary_on_wed": "水曜日に",
+    "summary_on_thu": "木曜日に",
+    "summary_on_fri": "金曜日に",
+    "summary_on_sat": "土曜日に",
+    "summary_on_sun": "日曜日に",
+    "button_turn_on": "再びオンにする",
+    "button_on_purpose": "意図的にオフにしている",
+    "button_working": "作業する",
+    "asked_still_off_title": "{name} はまだオフです",
+    "asked_still_off": "Off Duty がスイッチにオンを指示しましたが、まだオンになったとの報告がありません。オンになったらお知らせします。",
+    "asked_refused_title": "{name} をオンにしませんでした",
+    "asked_refused": "Off Duty はこの 1 時間にすでに {count} 回試しており、これ以上の頻度では試しません。プラグが安全のために自分でオフになることがあるためです。",
+    "asked_on_purpose_title": "{name} は意図的にオフです",
+    "asked_on_purpose": "戻るまでアラートもオンにする操作もありません。戻ったら Off Duty が再び監視します。",
+    "asked_off_duty_title": "{name} は意図的にオフです",
+    "asked_off_duty": "手動の設定により、今は休止中です。再びオンになったら Off Duty で起こしてください。",
+    "asked_working_title": "{name} は作業中です",
+    "asked_working": "Off Duty で完了を押すまで、アラートもオンにする操作もありません。",
+    "asked_handled_title": "{name}: 対応済みです",
+    "asked_handled": "このボタンはすでに使われたか、アラートが終わっています。何も行いませんでした。",
+    "holiday_started_title": "休暇モードが始まりました",
+    "holiday_started_away": "全員が {hours} 時間不在です。休暇のために休止中のデバイス: {count} 台。誤りであれば Off Duty で終了してください。",
+    "holiday_started_calendar": "休暇カレンダーの予定が始まりました。休暇のために休止中のデバイス: {count} 台。誤りであれば Off Duty で終了してください。",
+    "holiday_ended_title": "休暇モードが終了しました",
+    "holiday_ended_home": "誰かが在宅です。休暇から外れたデバイス: {count} 台。ルールが再び判断します。",
+    "holiday_ended_event": "休暇カレンダーの予定が終わりました。休暇から外れたデバイス: {count} 台。ルールが再び判断します。",
+    "voice_off_because": "はい。{name} は{since}休止中です。理由: {reason}。",
+    "voice_off_reason": "はい。{name} は{since}休止中です ({reason})。",
+    "voice_off": "はい。{name} は{since}休止中です。",
+    "voice_on": "いいえ。{name} は稼働中です。",
+    "voice_on_paused": "いいえ。Off Duty が一時停止中のため、{name} は稼働中です。",
+    "voice_on_not_back": "いいえ。{name} は稼働中ですが、戻っていません。",
+    "voice_stay_fine": "{name} は常時オンで、正常に見えています。",
+    "voice_stay_missing": "{name} は常時オンですが、{since}見つかりません。",
+    "voice_stay_worked_on": "{name} は常時オンです。誰かが作業中です。",
+    "voice_since_today": "{time} から",
+    "voice_since_yesterday": "昨日の {time} から",
+    "voice_since_days": "{count} 日前から",
+    "voice_wake": "{name} を起こします。",
+    "voice_wake_on": "{name} はすでに稼働中です。",
+    "voice_wake_stay": "{name} は常時オンなので、起こすものはありません。",
+    "voice_wake_plug": "プラグがまだオフなので起動できません。先にプラグをオンにしてください。",
+    "voice_unknown": "Off Duty は、私が使える {name} という名前のデバイスを監視していません。",
+    "voice_ambiguous": "複数のデバイスが当てはまります: {names}。名前を全部言ってください。",
+    "voice_none": "休止中のものはありません。",
+    "voice_one": "{names} が休止中です。",
+    "voice_many": "{count} 台のデバイスが休止中です: {names}。",
+    "voice_many_more": "{count} 台のデバイスが休止中です: {names}、ほか {more} 台。",
+    "voice_not_running": "Off Duty は動作していません。"
+  },
+  "system_health": {
+    "info": {
+      "watched": "監視中のデバイス",
+      "off_duty": "現在休止中",
+      "must_stay_on": "常時オン",
+      "last_scan": "最後の提案検索",
+      "last_error": "最後のエラー",
+      "turned_on": "今週の再オン回数",
+      "status": "ステータス"
+    }
+  }
+}

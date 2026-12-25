@@ -16,10 +16,25 @@ ROOT = Path(__file__).parent.parent / "custom_components/off_duty"
 PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
 # The dashboard card has its texts in the same files.
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
-LANGUAGES = json.loads(re.search(r"const LANGUAGES = (\[.*?\]);", PANEL)[1])
+
+
+def _list(script: str, name: str) -> list[str]:
+    """A list of the script, which may run over several lines and end with a comma."""
+    found = re.search(rf"const {name} = (\[.*?\]);", script, re.S)[1]
+    return json.loads(re.sub(r",\s*\]", "]", found))
+
+
+def _map(script: str, name: str) -> dict[str, str]:
+    """A small object of the script, such as { nn: "nb" }."""
+    return dict(re.findall(r'"?([\w-]+)"?: "([\w-]+)"', re.search(rf"const {name} = \{{(.*?)\}};", script)[1]))
+
+
+LANGUAGES = _list(PANEL, "LANGUAGES")
 STRING = r'("(?:[^"\\]|\\.)*")'
 # The plural forms whose number is always written out: "one" is also used for 21 in Russian.
-FORMS = {"pl": {"one", "few", "many", "other"}, "ru": {"one", "few", "many", "other"}}
+# Japanese and Korean have one form for every number.
+FOUR = {"one", "few", "many", "other"}
+FORMS = {"cs": FOUR, "pl": FOUR, "ru": FOUR, "uk": FOUR, "ja": {"other"}, "ko": {"other"}}
 
 
 def _load(path: Path) -> dict:
@@ -49,7 +64,17 @@ def _texts(script: str) -> tuple[set[str], set[str]]:
 
 
 def test_the_card_has_the_languages_of_the_panel() -> None:
-    assert json.loads(re.search(r"const LANGUAGES = (\[.*?\]);", CARD)[1]) == LANGUAGES
+    assert _list(CARD, "LANGUAGES") == LANGUAGES
+    for name in ("SAME_AS", "PLURALS"):
+        assert _map(CARD, name) == _map(PANEL, name)
+
+
+def test_a_language_without_its_own_file_gets_one_that_exists() -> None:
+    """Nynorsk reads the Bokmål texts, and Portuguese counts as Portugal does."""
+    assert _map(PANEL, "SAME_AS") == {"nn": "nb", "no": "nb"}
+    assert set(_map(PANEL, "SAME_AS").values()) <= set(LANGUAGES)
+    assert _map(PANEL, "PLURALS") == {"pt": "pt-PT"}
+    assert set(_map(PANEL, "PLURALS")) <= set(LANGUAGES)
 
 
 def test_every_language_is_in_both_folders() -> None:
@@ -140,6 +165,10 @@ async def test_notifications_use_the_language_of_home_assistant(hass: HomeAssist
     await hass.config.async_update(language="de")
     await hass.async_block_till_done()
     assert await message_text(hass, "missing_title", name="Freezer") == "Freezer fehlt"
-    await hass.config.async_update(language="sv")
+    await hass.config.async_update(language="ja")
+    await hass.async_block_till_done()
+    assert await message_text(hass, "missing_title", name="Freezer") == "Freezer が見つかりません"
+    # A language Off Duty has no texts for stays English.
+    await hass.config.async_update(language="el")
     await hass.async_block_till_done()
     assert await message_text(hass, "missing_title", name="Freezer") == "Freezer is missing"
