@@ -1363,5 +1363,7 @@
   "Use": "Használat",
   "Use: {name}": "Használat: {name}",
   "Usually offline while the sun is down": "Általában offline, amíg a nap lent van",
-  "{matched} of {total} nights": "{total} éjszakából {matched}"
+  "{matched} of {total} nights": "{total} éjszakából {matched}",
+  "Offline whenever {entity} is {state}": "Mindig offline, amikor {entity} állapota {state}",
+  "Offline whenever {device} is off duty": "Mindig offline, amikor {device} pihenőben van"
 }

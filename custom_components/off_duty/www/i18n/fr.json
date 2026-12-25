@@ -1363,5 +1363,7 @@
   "Use": "Utiliser",
   "Use: {name}": "Utiliser : {name}",
   "Usually offline while the sun is down": "Généralement hors ligne quand le soleil est couché",
-  "{matched} of {total} nights": "{matched} nuits sur {total}"
+  "{matched} of {total} nights": "{matched} nuits sur {total}",
+  "Offline whenever {entity} is {state}": "Hors ligne chaque fois que {entity} est {state}",
+  "Offline whenever {device} is off duty": "Hors ligne chaque fois que {device} est au repos"
 }

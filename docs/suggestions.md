@@ -14,6 +14,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **A plug that is always on, but draws next to nothing** | The device is offline each time the plug's power is low, at least 3 times. The suggested rule has a fitting number of watts |
 | **Off at about the same time every day** | It goes offline and comes back at about the same times (within 20 minutes) on at least 3 out of 4 days, and at least 4 times. Weekdays and weekends are told apart |
 | **Mostly offline** | Unavailable for at least half of the last 7 days, or of the days on record if there are only 3 to 6 |
+| **Something else is off whenever it is** | A router, a second integration of the same device, a remote or receiver, a schedule, or a device you already watch is off at the same times. [What counts](#something-else-is-off-at-the-same-times) |
 | **Offline while the sun is down** | It goes offline around sunset and comes back around sunrise on at least 3 out of 4 nights, and at least 4 times. [Sun or clock](#sun-or-clock) |
 | **Offline now and then** | It was offline for 10 minutes or more on at least 3 different days, no plug or time of day explains it, and a ping can tell whether it is there. [What counts](#a-device-that-is-offline-now-and-then) |
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
@@ -37,7 +38,7 @@ Devices that follow another device's rule are not suggested.
 Under a suggestion that comes from the history is a small chart of what Off Duty saw. The editor shows the same chart.
 
 - The lower bar is the device: each mark is a time it was offline.
-- The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, the suggested hours, or the time the sun was down. When the marks sit above each other, the suggestion fits.
+- The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, the suggested hours, the time the sun was down, or the times the other thing was off. When the marks sit above each other, the suggestion fits.
 - The thin lines are midnights. The chart covers the days that were looked at: at most 14, fewer when your recorder keeps less or the device is newer than that.
 
 *Mostly offline* and *offline now and then* have one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
@@ -56,6 +57,7 @@ What is counted depends on the suggestion, and the lower of the two shares decid
 
 - **A plug**: the share of the times the plug turned off that the device went offline within 2 minutes, and the share of the device's outages that began with the plug. Outages shorter than 2 minutes without the plug are not counted: a reload looks like that.
 - **A plug's power**: the share of the outages of 10 minutes or more in which the power was under the suggested number.
+- **Something else that is off**: the share of the times it was off that the device was offline too, and the share of the device's outages that fit.
 - **A time of day, or the sun**: the share of the days (or nights) on which the device was offline at those hours, and the share of its outages of 2 hours or more that were at those hours.
 
 It is a count, not a prediction: *6 of 6 times* over 6 days says less than the same over 14.
@@ -84,6 +86,35 @@ What is left out:
 - An installation where Home Assistant may not send pings.
 
 *Mostly offline* gets the same rule filled in when the address is known. That suggestion is made without a ping.
+
+## Something else is off at the same times
+
+Without a plug, something else in the house may still know that the device is off:
+
+*Living room TV · Offline whenever Living room receiver is standby*
+
+| What is looked at | Suggested rule |
+| --- | --- |
+| A **router's device tracker** with the same MAC address, while it says `not_home` | [When another entity is in a certain state](rules.md#when-another-entity-is-in-a-certain-state) |
+| A **media player** of another integration, such as a receiver, or the same TV through Cast: `off` or `standby` | The same |
+| A **remote**, such as a Harmony Hub: `off` | The same |
+| A **binary sensor** for connectivity, power, a plug or running, such as one of the *Ping* integration: `off` | The same |
+| A **schedule** helper: `off` | The same |
+| A **device you already watch**, while it is off duty: a monitor that goes with the PC | [When another device is off duty](rules.md#when-another-device-is-off-duty) |
+
+Both have to go off **and come back** together. Off Duty counts only the times the other thing was off for 10 minutes or more (20 for a router), and allows 2 minutes between the two, 5 for a watched device and 10 for a router, which takes a while to notice.
+
+In a house with hundreds of entities, some go off together by chance. So how much has to agree depends on what it is:
+
+- **The same device** (a tracker with its MAC address, or an entity of a device with the same name, MAC address or network address): 3 out of 4 times, at least 3 times.
+- **Anything else**: 9 out of 10 times, at least 5 times, on at least 3 different days.
+
+What is left out:
+
+- Entities that are worked out from others, such as templates and groups. One that reads the device itself would say *off* for ever once its integration is unloaded.
+- The activity of a remote and the input of a receiver. Only on and off are compared.
+
+Things that you switch off together at bedtime match as well. **Ask yourself whether the one can be on without the other** before you save.
 
 ## Sun or clock
 
@@ -118,7 +149,7 @@ What is left out:
 - An integration that asks you to sign in again.
 - Integrations that are [never unloaded](how-it-works.md#never-unloaded), integrations you disabled, and devices that have a rule or follow one.
 
-When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power, a time of day or the sun from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline*, *offline now and then* and the label.
+When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power, something else that is off at the same times, a time of day or the sun from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline*, *offline now and then* and the label.
 
 ## A device that must stay on
 

@@ -1273,5 +1273,7 @@
   "Use": "使用",
   "Use: {name}": "使用:{name}",
   "Usually offline while the sun is down": "通常在太阳落山期间离线",
-  "{matched} of {total} nights": "{total} 晚中的 {matched} 晚"
+  "{matched} of {total} nights": "{total} 晚中的 {matched} 晚",
+  "Offline whenever {entity} is {state}": "每当 {entity} 为 {state} 时离线",
+  "Offline whenever {device} is off duty": "每当 {device} 休息时离线"
 }

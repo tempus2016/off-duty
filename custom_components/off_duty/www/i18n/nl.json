@@ -1363,5 +1363,7 @@
   "Use": "Gebruiken",
   "Use: {name}": "Gebruiken: {name}",
   "Usually offline while the sun is down": "Meestal offline terwijl de zon onder is",
-  "{matched} of {total} nights": "{matched} van {total} nachten"
+  "{matched} of {total} nights": "{matched} van {total} nachten",
+  "Offline whenever {entity} is {state}": "Offline telkens als {entity} {state} is",
+  "Offline whenever {device} is off duty": "Offline zolang {device} in rust is"
 }
