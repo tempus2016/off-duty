@@ -15,7 +15,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from .access import ADMIN, NOBODY, for_reader, require_read, role
+from .access import ADMIN, NOBODY, async_may_be_readers, for_reader, log_for_reader, require_read, role
 from .alerts import async_notify, message_text
 from .automations import refused_automation, wanted_of
 from .const import (
@@ -603,7 +603,9 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The action log, newest first."""
     if manager := _require_manager(hass, connection, msg):
-        connection.send_result(msg["id"], manager.log[::-1])
+        log = manager.log[::-1]
+        # Somebody who only looks gets every line, but not every reason: see access.py.
+        connection.send_result(msg["id"], log if role(hass, connection.user) == ADMIN else log_for_reader(log))
 
 
 @require_read
@@ -1171,17 +1173,6 @@ NOT_IN_A_FILE = (
 )
 
 
-async def _may_be_readers(hass: HomeAssistant, chosen: list[str]) -> list[str]:
-    """The users of the list that are there and can be shown the panel: no deleted one, no administrator
-    (who sees everything as it is) and none that Home Assistant made for itself."""
-    users = {user.id: user for user in await hass.auth.async_get_users()}
-    return [
-        user_id
-        for user_id in chosen
-        if (user := users.get(user_id)) and not user.system_generated and not user.is_admin
-    ]
-
-
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/users"})
 @websocket_api.async_response
@@ -1210,7 +1201,7 @@ async def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConne
     last choice, as when a holiday is started; nothing is started by this.
     """
     # Before the manager is asked for: nothing may wait between that and the save.
-    readers = await _may_be_readers(hass, msg[CONF_READERS]) if CONF_READERS in msg else None
+    readers = await async_may_be_readers(hass, msg[CONF_READERS]) if CONF_READERS in msg else None
     if manager := _require_manager(hass, connection, msg):
         if refused := refused_holiday(hass, msg):
             connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)

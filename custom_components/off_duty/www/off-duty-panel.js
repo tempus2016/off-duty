@@ -386,6 +386,8 @@ const REASONS = [
   N("During an event of {calendar}"),
   N("{person} is away"),
   N("Nobody is home"),
+  // For somebody who only looks, in place of the next one: see access.py.
+  N("Its address does not answer"),
   N("{host} does not answer"),
   N("Its template is true"),
   // The last of the reasons of a rule with many conditions.
@@ -1475,6 +1477,8 @@ class OffDutyPanel extends HTMLElement {
       case "calendar":
         return rule.word ? t("during events of {calendar} with “{word}”", { calendar: entity, word: rule.word }) : t("during events of {calendar}", { calendar: entity });
       case "no_answer":
+        // Somebody who only looks is not sent the address.
+        if (!rule.host) return t("when its address does not answer for {minutes} min", { minutes: formatNumber(rule.minutes ?? 2) });
         return t("when {host} does not answer for {minutes} min", { host: rule.host, minutes: formatNumber(rule.minutes ?? 2) });
       case "template":
         return mine ? t("while your template is true") : t("while its template is true");

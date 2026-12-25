@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 
 import voluptuous as vol
+from homeassistant.auth import EVENT_USER_REMOVED, EVENT_USER_UPDATED
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import Event, HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
@@ -15,7 +16,7 @@ from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from .access import async_any_reader
+from .access import async_any_reader, async_clean_readers
 from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
@@ -175,6 +176,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) ->
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> bool:
+    # Before anything listens for a change of the options: this one needs no reload, so it cannot start one.
+    await async_clean_readers(hass, entry)
     manager = OffDutyManager(hass, entry)
     try:
         await manager.async_start()
@@ -192,6 +195,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> b
     await manager.async_evaluate()
     await async_add_panel(hass, admin_only=not await async_any_reader(hass))
     await async_add_card(hass)
+
+    async def users_changed(event: Event) -> None:
+        """A user was deleted, made inactive or made an administrator: that one cannot look any more.
+
+        Taking them off the list saves the options, and the reload that follows comes past here again. When
+        the list stays as it is, the sidebar entry is still put right: for administrators only when nobody
+        is left who can look.
+        """
+        if not await async_clean_readers(hass, entry):
+            await async_add_panel(hass, admin_only=not await async_any_reader(hass))
+
+    for changed in (EVENT_USER_UPDATED, EVENT_USER_REMOVED):
+        entry.async_on_unload(hass.bus.async_listen(changed, users_changed))
     return True
 
 

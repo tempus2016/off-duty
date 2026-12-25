@@ -1337,5 +1337,7 @@
   "An administrator has not added a device yet.": "Ein Administrator hat noch kein Gerät hinzugefügt.",
   "Somebody who can look sees the overview, the timeline and the log, and can change nothing.": "Wer zusehen darf, sieht die Übersicht, die Zeitachse und das Protokoll und kann nichts ändern.",
   "There is nobody else. Add a user in Home Assistant's settings, under People.": "Es gibt sonst niemanden. Füge in den Einstellungen von Home Assistant unter Personen einen Benutzer hinzu.",
-  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Solange jemand zusehen darf, steht Off Duty in der Seitenleiste jedes Benutzers. Nur die hier Gewählten sehen, was darin ist: alle anderen lesen, dass sie keinen Zugriff haben."
+  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Solange jemand zusehen darf, steht Off Duty in der Seitenleiste jedes Benutzers. Nur die hier Gewählten sehen, was darin ist: alle anderen lesen, dass sie keinen Zugriff haben.",
+  "Its address does not answer": "Seine Adresse antwortet nicht",
+  "when its address does not answer for {minutes} min": "wenn seine Adresse {minutes} min lang nicht antwortet"
 }

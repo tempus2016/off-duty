@@ -2,18 +2,31 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import re
+from collections.abc import Iterator
+from datetime import timedelta
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
 from homeassistant.auth.models import User
 from homeassistant.components import frontend, websocket_api
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import Unauthorized
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
+from homeassistant.util import dt as dt_util
 
-from custom_components.off_duty.access import for_reader, role
+from custom_components import off_duty
+from custom_components.off_duty import access
+from custom_components.off_duty import websocket as ws
+from custom_components.off_duty.access import LOG_REASONS, for_reader, log_for_reader, role
 from custom_components.off_duty.const import CONF_READERS, DOMAIN, MAX_READERS, PANEL_URL_PATH
 from custom_components.off_duty.diagnostics import async_get_config_entry_diagnostics
 from custom_components.off_duty.websocket import NOT_IN_A_FILE
@@ -77,6 +90,21 @@ FOR_READERS = {
 }
 
 PLUG_OFF = {"rule": "plug_off", "entity": "switch.plug"}
+# What another integration said when it failed. It names where alerts go, and could hold a key.
+MARKER = "POST https://api.invalid/botSECRET123/send failed"
+# The lines whose reason can be such a text: a reader gets them without it.
+NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed"}
+PANEL = Path(access.__file__).parent / "www" / "off-duty-panel.js"
+
+
+@pytest.fixture(autouse=True)
+def no_network() -> Iterator[None]:
+    """A rule that asks an address for an answer sends nothing from here."""
+    with (
+        patch("custom_components.off_duty.pings.async_ping", AsyncMock(return_value=True)),
+        patch("custom_components.off_duty.pings._resolve", AsyncMock(return_value=["192.0.2.7"])),
+    ):
+        yield
 
 
 @pytest.fixture(autouse=True)
@@ -460,3 +488,500 @@ async def test_the_sidebar_entry_is_right_from_the_start(hass: HomeAssistant) ->
     reader = await _user(hass, "Sim Reader")
     await add_off_duty(hass, {}, readers=[reader.id])
     assert _admin_only(hass) is False
+
+
+# ---------------------------------------------------------------------- the log
+
+
+def _line(action: str, reason: str, name: str = "Lounge Tv") -> dict[str, Any]:
+    return {
+        "at": "2026-12-25T10:00:00.000001+00:00",
+        "device_id": "d1",
+        "name": name,
+        "action": action,
+        "reason": reason,
+    }
+
+
+async def test_what_a_notifier_said_never_reaches_a_reader(
+    hass: HomeAssistant, hass_ws_client: Any, freezer: FrozenDateTimeFactory
+) -> None:
+    """An alert that cannot be sent is in the log with what the notifier said. That is for administrators."""
+
+    async def fail(call: ServiceCall) -> None:
+        raise HomeAssistantError(MARKER)
+
+    hass.services.async_register("notify", "mobile_app_private_phone", fail)
+    reader = await _user(hass, "Sim Reader")
+    install_fake(hass)
+    await add_fake_entry(hass, ["freezer"])
+    dev = device_id(hass, "freezer")
+    od = await add_off_duty(
+        hass, {dev: {"rule": "must_stay_on"}}, readers=[reader.id], notify=["notify.mobile_app_private_phone"]
+    )
+    hass.states.async_set("sensor.freezer", "unavailable")
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=5))
+    await evaluate(hass, od)
+    manager = od.runtime_data
+    assert [line["action"] for line in manager.log] == ["missing", "notify_failed"]
+    assert manager.log[1]["reason"] == f"notify.mobile_app_private_phone: {MARKER}"
+    # What an integration said when it would not unload or a switch would not turn on, and a line nobody knows yet.
+    manager.log_action(manager.devices[dev], "unload_failed", MARKER)
+    manager.log_action(manager.devices[dev], "turn_on_failed", MARKER)
+    manager.log_action(manager.devices[dev], "something_new", MARKER)
+
+    admin = await hass_ws_client(hass)
+    full = (await _call(admin, "log"))["result"]
+    assert [line["reason"] for line in full[:3]] == [MARKER] * 3
+    assert full[3]["reason"] == f"notify.mobile_app_private_phone: {MARKER}"
+
+    client = await _connect(hass, hass_ws_client, reader)
+    seen = (await _call(client, "log"))["result"]
+    # Every line is there, newest first, with its time, device and action.
+    assert [line["action"] for line in seen] == [line["action"] for line in full]
+    assert [(line["at"], line["device_id"], line["name"]) for line in seen] == [
+        (line["at"], line["device_id"], line["name"]) for line in full
+    ]
+    assert [line["reason"] for line in seen] == ["", "", "", "", "Unavailable for 5 min"]
+    assert all(set(line) == {"at", "device_id", "name", "action", "reason"} for line in seen)
+    assert (await _call(client, "subscribe"))["success"]
+    shown = (await client.receive_json())["event"]
+    bars = (await _call(client, "timeline"))["result"]
+    for sent in (seen, shown, bars):
+        text = json.dumps(sent)
+        assert "SECRET" not in text and "api.invalid" not in text and "private_phone" not in text
+    # The log itself is not changed by being read.
+    assert manager.log[1]["reason"] == f"notify.mobile_app_private_phone: {MARKER}"
+
+
+def test_a_reason_is_only_shown_for_the_lines_that_were_decided() -> None:
+    log = [_line(action, MARKER) for action in sorted(LOG_REASONS | NO_REASON | {"something_new"})]
+    seen = {line["action"]: line["reason"] for line in log_for_reader(log)}
+    assert {action for action, reason in seen.items() if reason} == LOG_REASONS
+    assert all(seen[action] == "" for action in (*NO_REASON, "something_new"))
+    # Lines the store had before, in any shape, and keys nobody named.
+    odd = [
+        None,
+        "text",
+        {},
+        {"action": "unloaded"},
+        {**_line("unloaded", "Its plug is off (switch.plug)"), "new": MARKER},
+    ]
+    assert log_for_reader(odd) == [
+        {"at": None, "device_id": None, "name": None, "action": None, "reason": ""},
+        {"at": None, "device_id": None, "name": None, "action": "unloaded", "reason": ""},
+        _line("unloaded", "Its plug is off (switch.plug)"),
+    ]
+
+
+def test_every_line_the_log_can_have_was_decided() -> None:
+    """The panel names every action of the log. A new one must be given its reason or not, here and in access.py."""
+    names = re.search(r"const ACTIONS = \{(.*?)\n\};", PANEL.read_text(encoding="utf-8"), re.S)
+    known = set(re.findall(r"^  (\w+): N\(", names.group(1), re.M))
+    assert len(known) > 40
+    assert known == LOG_REASONS | NO_REASON
+    assert not LOG_REASONS & NO_REASON
+
+
+def test_the_address_of_a_rule_is_not_in_a_reason() -> None:
+    both = "printer.private does not answer and Its plug is off (switch.plug)"
+    lines = [
+        _line("unloaded", "192.0.2.7 does not answer"),
+        _line("off_duty", both),
+        _line("off_duty", "Its plug is off (switch.plug) and printer.private does not answer and 3 more"),
+        _line("off_duty", "sensor.x is does not answer"),
+    ]
+    assert [line["reason"] for line in log_for_reader(lines)] == [
+        "Its address does not answer",
+        "Its address does not answer and Its plug is off (switch.plug)",
+        "Its plug is off (switch.plug) and Its address does not answer and 3 more",
+        "sensor.x is does not answer",
+    ]
+    snapshot = {"devices": [{"id": "d1", "reason": both, "waiting_reason": both, "paused_reason": both}]}
+    (device,) = for_reader(snapshot)["devices"]
+    assert "private" not in json.dumps(device)
+    assert device["reason"] == "Its address does not answer and Its plug is off (switch.plug)"
+    # The panel knows the text.
+    assert 'N("Its address does not answer")' in PANEL.read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------- the word and the address
+
+
+async def test_the_word_and_the_address_of_a_rule_stay_with_administrators(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    reader = await _user(hass, "Sim Reader")
+    calendar = {"rule": "calendar", "entity": "calendar.rota", "word": "private word"}
+    ping = {"rule": "no_answer", "host": "printer.private", "minutes": 3}
+    label = lr.async_get(hass).async_create("Seasonal").label_id
+    od, dev = await _house(
+        hass, readers=[reader.id], groups=[{"label": label, **calendar, "join": "or", "second": ping}]
+    )
+    inside = {"join": "or", "conditions": [calendar, ping]}
+    rule = {"rule": "combined", "join": "and", "conditions": [calendar, ping, inside], "boot_delay": 30}
+    hass.config_entries.async_update_entry(od, options={**od.options, "devices": {dev: rule}})
+    await hass.async_block_till_done()
+
+    admin = await hass_ws_client(hass)
+    assert (await _call(admin, "subscribe"))["success"]
+    full = (await admin.receive_json())["event"]
+    assert full["devices"][0]["rule"] == rule
+
+    client = await _connect(hass, hass_ws_client, reader)
+    assert (await _call(client, "subscribe"))["success"]
+    seen = (await client.receive_json())["event"]
+    assert "private" not in json.dumps(seen)
+    # The rule is still told: which calendar, and that an address is asked, for how long.
+    no_word, no_host = {**calendar, "word": ""}, {**ping, "host": ""}
+    assert seen["devices"][0]["rule"] == {
+        **rule,
+        "conditions": [no_word, no_host, {"join": "or", "conditions": [no_word, no_host]}],
+    }
+    assert seen["groups"][0]["rule"] == {**no_word, "join": "or", "second": no_host}
+    # And the panel has words for a rule without them.
+    panel = PANEL.read_text(encoding="utf-8")
+    assert 't("when its address does not answer for {minutes} min"' in panel
+    assert 'rule.word ? t("during events of {calendar} with' in panel
+
+
+# ---------------------------------------------------------------------- named at every depth
+
+
+def _shape(value: Any, path: str = "", found: dict[str, set[str]] | None = None) -> dict[str, set[str]]:
+    """The keys of every part of a snapshot, by where the part is. A rule counts as one part, however deep."""
+    found = {} if found is None else found
+    if isinstance(value, list):
+        for item in value:
+            _shape(item, path if path.endswith(".rule") else f"{path}[]", found)
+    elif isinstance(value, dict):
+        found.setdefault(path, set()).update(value)
+        for key, item in value.items():
+            inner = path if path.endswith(".rule") else f"{path}.{key}".lstrip(".")
+            _shape(item, inner, found)
+    return found
+
+
+def _with_something_new(value: Any) -> Any:
+    """The same, with a key nobody named in every part of it."""
+    if isinstance(value, list):
+        return [_with_something_new(item) for item in value]
+    if isinstance(value, dict):
+        return {**{key: _with_something_new(item) for key, item in value.items()}, "something_new": "private"}
+    return value
+
+
+DEVICE_KEYS = {
+    "id", "name", "rule", "integration", "off_duty", "by_hand", "woken", "woken_until", "reason", "since",
+    "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "tries", "tries_of", "try_at", "note",
+    "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
+    "not_back", "expected_since", "maintenance", "boot", "trial", "paused_off", "paused_reason", "automations_off",
+    "battery_low", "battery", "quiet", "last_heard", "uptime", "unused",
+}  # fmt: skip
+RULE_KEYS = {
+    "rule", "entity", "state", "watts", "minutes", "start", "end", "days", "on_duty", "start_offset", "end_offset",
+    "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "boot_delay", "tries",
+    "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
+    "quiet_hours",
+}  # fmt: skip
+HEALTH_KEYS = {"key", "index", "entity", "since", "stuck", "shared"}
+# Exactly what a reader gets, part by part. Something new in the snapshot does not come through until it is
+# named in access.py, and then it must be named here too.
+READER_SHAPE = {
+    "": FOR_READERS,
+    "devices[]": DEVICE_KEYS,
+    "devices[].rule": RULE_KEYS,
+    "devices[].health[]": HEALTH_KEYS,
+    "devices[].from": {"kind", "id", "name"},
+    "devices[].maintenance": {"since", "until", "reminded", "until_back"},
+    "devices[].trial": {"until", "over", "count", "seconds", "real", "unfit", "since", "periods"},
+    "devices[].uptime": {
+        "percent",
+        "days_7",
+        "outages_30",
+        "outages_7",
+        "downtime_30",
+        "maintenance_30",
+        "since",
+        "today",
+        "days",
+    },  # fmt: skip
+    "groups[]": {"kind", "id", "name", "rule", "health", "devices"},
+    "groups[].rule": RULE_KEYS,
+    "groups[].health[]": HEALTH_KEYS,
+    "causes[]": {"key", "kind", "name", "since", "behind", "devices", "back"},
+    "week": {"unloaded", "set_up", "failed", "cut_at"},
+    "figures": {"tries", "unloaded", "set_up", "since"},
+    "energy": {"month", "since", "at", "kwh", "price", "currency", "devices", "none"},
+    "energy.devices[]": {"id", "kwh", "hours", "watts", "low", "off"},
+    "energy.none[]": {"id", "why"},
+    "pause": {"on", "until", "count", "entity"},
+    "holiday": {"devices", "until", "chosen"},
+    "holiday_auto": {"by", "since", "calendar"},
+    "suggestions": {"enabled", "at", "ignored", "items"},
+}
+# What an administrator gets more, part by part: decided, each of them.
+ONLY_FOR_ADMINS = {
+    "": {
+        "not_back_minutes",
+        "notify",
+        "notify_repeat",
+        "notify_targets",
+        "show_reason",
+        "group_alerts",
+        "summary",
+        "summary_day",
+        "summary_time",
+        "summary_next",
+        "never_unload",
+        "readers",
+    },  # fmt: skip
+    "holiday_auto": {"away", "hours", "persons", "word", "end_home"},
+}
+
+
+def _every_part() -> dict[str, Any]:
+    """A snapshot with every part filled in, each with exactly the keys a reader gets and a text in each."""
+
+    def part(path: str) -> dict[str, Any]:
+        inner = {p for p in READER_SHAPE if p.startswith(f"{path}.") or p.startswith(f"{path}[]")}
+        out: dict[str, Any] = {}
+        for key in READER_SHAPE[path]:
+            here = f"{path}.{key}".lstrip(".")
+            if here in READER_SHAPE:
+                out[key] = part(here)
+            elif f"{here}[]" in READER_SHAPE:
+                out[key] = [part(f"{here}[]")]
+            else:
+                out[key] = "x"
+        assert inner <= {f"{path}.{k}".lstrip(".") for k in out} | {f"{path}.{k}[]".lstrip(".") for k in out}
+        return out
+
+    whole = part("")
+    for owner in (whole["devices"][0], whole["groups"][0]):
+        owner["rule"] = {**owner["rule"], "second": dict(owner["rule"]), "conditions": [dict(owner["rule"])]}
+    return whole
+
+
+def test_only_what_is_named_reaches_a_reader_at_any_depth() -> None:
+    """Something new in a device, a group, a rule or any other part of the snapshot is not for readers."""
+    whole = _every_part()
+    seen = for_reader(_with_something_new(copy.deepcopy(whole)))
+    assert "something_new" not in json.dumps(seen) and "private" not in json.dumps(seen)
+    assert _shape(seen) == READER_SHAPE
+    # And nothing that is named got lost on the way.
+    assert _shape(for_reader(whole)) == READER_SHAPE
+
+
+def test_every_key_a_rule_can_have_was_decided() -> None:
+    """A new key in a rule must be given to readers, emptied or left out: in access.py and here."""
+    parts = (
+        *ws._CONDITIONS.values(),
+        ws._SECOND,
+        ws._WHOLE,
+        ws._MARK,
+        ws._WAIT,
+        ws._TRIAL,
+        ws._AUTOMATIONS,
+        ws._COMBINED,
+    )
+    can_have = {str(key) for part in parts for key in part} | {"rule", "boot_delay", "tries"}
+    # Only sent when a rule is saved: what is kept is `trial_until`.
+    assert can_have - RULE_KEYS == {"trial_days"}
+    assert set(access._RULE) | set(access._RULE_EMPTIED) == RULE_KEYS
+    assert set(access._RULE_EMPTIED) == {"template", "word", "host"}
+
+
+async def test_the_parts_of_a_full_house_are_all_decided(
+    hass: HomeAssistant, hass_ws_client: Any, freezer: FrozenDateTimeFactory
+) -> None:
+    """The real snapshot of a house with everything in it, held against the lists: a key that somebody adds to
+    a device, a group, an alert or a figure fails here until it is given to readers or kept from them."""
+    reader = await _user(hass, "Sim Reader")
+    install_fake(hass)
+    hass.states.async_set("switch.plug", "on")
+    hass.states.async_set("switch.freezer_plug", "on")
+    for keys in (["lounge_tv", "printer", "lamp"], ["freezer", "leak", "smoke"], ["boiler"]):
+        await add_fake_entry(hass, keys)
+    ids = {key: device_id(hass, key) for key in ("lounge_tv", "printer", "lamp", "freezer", "leak", "smoke", "boiler")}
+    label = lr.async_get(hass).async_create("Seasonal").label_id
+    dr.async_get(hass).async_update_device(ids["lamp"], labels={label})
+    # An entity that is disabled: a rule that reads it has something wrong with it.
+    registry = er.async_get(hass)
+    off = registry.async_get_or_create("switch", "other", "disabled", disabled_by=er.RegistryEntryDisabler.USER)
+    template = {"rule": "template", "template": "{{ is_state('switch.plug', 'off') }}"}
+    several = [
+        PLUG_OFF,
+        {"rule": "plug_power", "entity": "switch.plug", "watts": 5, "minutes": 2},
+        {"rule": "times", "start": "22:00", "end": "06:00", "days": ["mon"], "on_duty": True},
+        {"rule": "sun_down", "start_offset": 10, "end_offset": -10},
+        {"rule": "sun_down", "below": -6},
+        {
+            "join": "or",
+            "conditions": [
+                {"rule": "entity", "entity": off.entity_id, "state": "off"},
+                {"rule": "follows", "device": ids["printer"]},
+                {"rule": "away", "person": "person.sim", "minutes": 10},
+                {"rule": "calendar", "entity": "calendar.rota", "word": "private"},
+                {"rule": "no_answer", "host": "printer.private", "minutes": 3},
+                template,
+            ],
+        },
+    ]
+    must = {
+        "rule": "must_stay_on",
+        "entity": "switch.freezer_plug",
+        "turn_on": "always",
+        "on_fail": "reload",
+        "battery_below": 20,
+        "quiet_hours": 12,
+    }
+    devices = {
+        ids["lounge_tv"]: {
+            "rule": "combined",
+            "join": "and",
+            "conditions": several,
+            "boot_delay": 30,
+            "tries": 2,
+            "wait": 5,
+            "whole_integration": True,
+            "mark_only": True,
+            "automations": ["automation.sim"],
+        },  # fmt: skip
+        ids["printer"]: {**PLUG_OFF, "trial_until": (dt_util.utcnow() + timedelta(days=3)).isoformat()},
+        ids["freezer"]: must,
+        ids["leak"]: {"rule": "must_stay_on"},
+        ids["smoke"]: {"rule": "must_stay_on"},
+        ids["boiler"]: {"rule": "must_stay_on"},
+    }
+    groups = [
+        {
+            "label": label,
+            "rule": "dates",
+            "start": "06-01",
+            "end": "08-31",
+            "join": "or",
+            "second": several[5]["conditions"][0],
+        }
+    ]
+    od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3)
+    manager = od.runtime_data
+    await manager.async_start_maintenance([ids["boiler"]])
+    await manager.async_pause()
+    # One integration with all its devices gone: one alert for the three of them.
+    for key in ("freezer", "leak", "smoke"):
+        hass.states.async_set(f"sensor.{key}", "unavailable")
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=5))
+    await evaluate(hass, od)
+
+    admin = await hass_ws_client(hass)
+    assert (await _call(admin, "subscribe"))["success"]
+    full = _shape((await admin.receive_json())["event"])
+    client = await _connect(hass, hass_ws_client, reader)
+    assert (await _call(client, "subscribe"))["success"]
+    seen = (await client.receive_json())["event"]
+    assert "private" not in json.dumps(seen)
+    shape = _shape(seen)
+
+    # The house has these parts for real, so the keys of each are the ones Off Duty writes today.
+    for path in (
+        "devices[]", "devices[].health[]", "devices[].from", "devices[].maintenance", "devices[].trial",
+        "devices[].uptime", "groups[]", "groups[].health[]", "causes[]", "week", "figures", "energy", "pause",
+        "holiday", "holiday_auto",
+    ):  # fmt: skip
+        assert path in shape, path
+    for path, keys in shape.items():
+        # A rule only has the keys of its kind, the rest every key.
+        assert keys <= READER_SHAPE[path] if path.endswith(".rule") else keys == READER_SHAPE[path], path
+    assert shape["devices[].rule"] | shape["groups[].rule"] == RULE_KEYS
+    # Everything an administrator gets is given to a reader too, or kept from them on purpose.
+    for path, keys in full.items():
+        if (
+            path.startswith(("suggestions", "devices[].boot", "devices[].unused"))
+            or path == "devices[].trial.periods[]"
+        ):
+            continue
+        assert keys - READER_SHAPE[path] - {"role"} == ONLY_FOR_ADMINS.get(path, set()), path
+
+
+# ---------------------------------------------------------------------- who can still look
+
+
+async def test_a_reader_who_became_an_administrator_must_be_chosen_again(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    reader, other = await _user(hass, "Sim Reader"), await _user(hass, "Sim Other")
+    od, _dev = await _house(hass, readers=[reader.id, other.id])
+    assert _admin_only(hass) is False
+
+    await hass.auth.async_update_user(reader, group_ids=[GROUP_ID_ADMIN])
+    await hass.async_block_till_done()
+    # Settings shows "Everything" for them now, and the list says the same.
+    assert od.options[CONF_READERS] == [other.id]
+    assert role(hass, reader) == "admin"
+
+    await hass.auth.async_update_user(reader, group_ids=[GROUP_ID_USER])
+    await hass.async_block_till_done()
+    assert od.options[CONF_READERS] == [other.id]
+    assert role(hass, reader) is None
+    assert all(_refused(hass, reader, command) for command in _registered(hass))
+    assert _admin_only(hass) is False and role(hass, other) == "reader"
+
+
+async def test_the_list_is_put_right_when_off_duty_starts_and_that_starts_nothing_again(hass: HomeAssistant) -> None:
+    reader, gone = await _user(hass, "Sim Reader"), await _user(hass, "Sim Gone")
+    admin, asleep = await _user(hass, "Sim Admin", GROUP_ID_ADMIN), await _user(hass, "Sim Asleep")
+    await hass.auth.async_remove_user(gone)
+    await hass.auth.async_update_user(asleep, is_active=False)
+    starts: list[str] = []
+    real = off_duty.async_setup_entry
+
+    async def counted(hass: HomeAssistant, entry: Any) -> bool:
+        starts.append(entry.entry_id)
+        return await real(hass, entry)
+
+    with patch.object(off_duty, "async_setup_entry", counted):
+        od = await add_off_duty(hass, {}, readers=[gone.id, admin.id, reader.id, asleep.id, "never-was-a-user"])
+        await hass.async_block_till_done()
+        assert od.options[CONF_READERS] == [reader.id]
+        # Put right before anything listened for a change of the options: one start, no reload.
+        assert len(starts) == 1
+        # A list that is right is left alone, and a list that is no list too.
+        assert await hass.config_entries.async_reload(od.entry_id)
+        await hass.async_block_till_done()
+        assert len(starts) == 2 and od.options[CONF_READERS] == [reader.id]
+        assert _admin_only(hass) is False
+        for odd in (None, "all"):
+            hass.config_entries.async_update_entry(od, options={**od.options, CONF_READERS: odd})
+            await hass.async_block_till_done()
+            assert od.options[CONF_READERS] == odd
+
+
+async def test_the_sidebar_entry_follows_the_users(hass: HomeAssistant) -> None:
+    """The last one who could look is made inactive, or deleted: the entry is for administrators only again."""
+    reader, other = await _user(hass, "Sim Reader"), await _user(hass, "Sim Other")
+    od = await add_off_duty(hass, {}, readers=[reader.id, other.id])
+    assert _admin_only(hass) is False
+
+    await hass.auth.async_update_user(other, is_active=False)
+    await hass.async_block_till_done()
+    assert od.options[CONF_READERS] == [reader.id] and _admin_only(hass) is False
+    # Made active again, they are not chosen any more.
+    await hass.auth.async_update_user(other, is_active=True)
+    await hass.async_block_till_done()
+    assert role(hass, other) is None and od.options[CONF_READERS] == [reader.id]
+
+    await hass.auth.async_remove_user(reader)
+    await hass.async_block_till_done()
+    assert od.options[CONF_READERS] == [] and _admin_only(hass) is True
+    assert frontend.async_panel_exists(hass, PANEL_URL_PATH)
+
+
+async def test_an_inactive_user_in_the_list_does_not_show_the_sidebar_entry(hass: HomeAssistant) -> None:
+    asleep = await _user(hass, "Sim Asleep")
+    await hass.auth.async_update_user(asleep, is_active=False)
+    od = await add_off_duty(hass, {}, readers=[asleep.id])
+    assert _admin_only(hass) is True and od.options[CONF_READERS] == []
+    assert not await access.async_any_reader(hass)

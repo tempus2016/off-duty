@@ -371,14 +371,19 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
-- The text of a [template](rules.md#while-a-template-is-true) in a rule is not sent either. What the overview says about the device is.
+- Three things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, and the address a rule asks for an answer. The overview then says *during events of Shift rota* and *when its address does not answer for 3 min*.
+- In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. Every other line reads as it does for you.
 
-Home Assistant itself checks this, not the page: every command that changes something is refused for a user who is no administrator, whatever sends it.
+**What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Energy that was not used* shows the money too when you gave the price of a kWh, so they can work out that price.
+
+Home Assistant itself checks this, not the page: every panel command that changes something is refused for a user who is no administrator, whatever sends it. The [actions](actions-and-events.md) are not part of that: as with most integrations, any user who is logged in can call `off_duty.wake`, `off_duty.pause` and the others, for example with a button on a dashboard. That was so before and does not change with who can look. The same goes for the [entities](entities.md): every user can see them, and the `reason` of an off duty sensor names the address of a rule while that rule holds.
 
 !!! warning "The sidebar entry is then there for every user"
-    Home Assistant shows a sidebar entry to administrators only, or to everybody: it cannot show one to some users. So while at least one user *can look*, **Off Duty is in the sidebar of every user**. Only the ones you chose see what is in it. Everybody else gets one line, *You have no access to Off Duty*, and nothing about your devices. Set everybody back to *Not shown* and the entry is for administrators only again.
+    Home Assistant shows a sidebar entry to administrators only, or to everybody: it cannot show one to some users. So while at least one user *can look*, **Off Duty is in the sidebar of every user**. Only the ones you chose see what is in it. Everybody else gets one line, *You have no access to Off Duty*, and nothing about your devices. Set everybody back to *Not shown* and the entry is for administrators only again. The same happens by itself when the last user who could look is deleted or made inactive.
 
 **Taking it back.** Set the user to *Not shown* and save. A panel they have open goes blank at once and says they have no access.
+
+**A user who changes.** Somebody who is made an administrator sees everything, and is taken off the list: if they are an ordinary user again later, they see nothing until you choose *Can look* for them again. A user who is deleted or made inactive is taken off the list too.
 
 **Waking a device** is not part of this. Somebody who should be able to wake a device, and nothing more, gets the [dashboard card](dashboard-card.md) or a [Wake button](entities.md#wake-button-and-switch) on a dashboard.
 
