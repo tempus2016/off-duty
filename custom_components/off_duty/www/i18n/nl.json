@@ -1343,5 +1343,10 @@
   "Missing when all of these are unavailable: {list}": "Ontbreekt wanneer al deze niet beschikbaar zijn: {list}",
   "Not counted, because something else added them to this device: {list}": "Tellen niet mee, omdat iets anders ze aan dit apparaat heeft toegevoegd: {list}",
   "Buttons on phone alerts": "Knoppen op meldingen op je telefoon",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Zet het apparaat weer aan, of zeg dat het met opzet uit is, direct vanuit de melding. Op Android van voor versie 12 werkt dat ook op een vergrendelde telefoon."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Zet het apparaat weer aan, of zeg dat het met opzet uit is, direct vanuit de melding. Op Android van voor versie 12 werkt dat ook op een vergrendelde telefoon.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "Ging {n} keer offline, 10 minuten of langer"
+  },
+  "No plug or time of day explains it": "Geen stekker en geen tijdstip verklaart het",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kent dit apparaat op {host}. Controleer of dat klopt."
 }

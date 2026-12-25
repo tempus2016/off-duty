@@ -1289,5 +1289,10 @@
   "Missing when all of these are unavailable: {list}": "Bunların hepsi kullanılamaz olduğunda kayıp sayılır: {list}",
   "Not counted, because something else added them to this device: {list}": "Sayılmaz, çünkü bunları bu cihaza başka bir şey ekledi: {list}",
   "Buttons on phone alerts": "Telefon uyarılarında düğmeler",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "{n} kez çevrimdışı oldu, 10 dakika veya daha uzun"
+  },
+  "No plug or time of day explains it": "Hiçbir priz veya günün saati bunu açıklamıyor",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant bu cihazı {host} adresinde biliyor. Doğru olduğunu kontrol edin."
 }

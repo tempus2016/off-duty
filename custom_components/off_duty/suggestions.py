@@ -59,6 +59,9 @@ TIMES_SPREAD = 20  # minutes to either side
 TIMES_STEP = 5  # minutes the suggested times are rounded up to
 DAY_MINUTES = 1440
 
+# A device that is switched off at no fixed time: gone for 10 minutes or more on this many different days.
+MIN_NETWORK_DAYS = 3
+
 # A device to watch: one that was never gone this long, in at least this many days on record.
 MIN_WATCH_DAYS = 7
 MIN_WATCH_OUTAGE = 600
@@ -449,6 +452,8 @@ class Candidate:
     # Entity id -> since when it has been in the state it is in now, for the ones that are available.
     # The recorder may have deleted that state by now: a smoke alarm says "clear" for months.
     seen: tuple[tuple[str, float], ...] = ()
+    # Home Assistant knows its address on the network, so a ping can tell whether it is there.
+    has_host: bool = False
 
     def down(self, history: dict[str, list[Change]]) -> list[list[Span]]:
         """When each of its entities was unavailable."""
@@ -553,6 +558,8 @@ def suggest(
             continue
         if device.judge_offline and (item := _offline(device, down, history, now, offline_days)):
             found.append(item)
+        elif item := _network(device, down, since, now, days, tz):
+            found.append(item)
         # Last: a device that is sometimes offline is one for the kinds above, not one that must stay on.
         elif item := _watch(device, down, history, now, days):
             found.append(item)
@@ -578,6 +585,31 @@ def _offline(
         "percent": round(share * 100),
         "days": round(known_days),
         "chart": chart(now - known_days * DAY, now, least),
+    }
+
+
+def _network(
+    device: Candidate, down: list[list[Span]], since: float, now: float, days: int, tz: tzinfo
+) -> dict[str, Any] | None:
+    """A device that goes offline now and then, and nothing says why: a ping can still tell when it is off.
+
+    Not for one that looks like it must stay on: there an outage is the thing to know about.
+    """
+    if not device.has_host or device.watch is not None:
+        return None
+    # One entity that still works means the device is there.
+    gone = min((long_outages(spans, now) for spans in down), key=len, default=[])
+    if len({datetime.fromtimestamp(span.start, tz).date() for span in gone}) < MIN_NETWORK_DAYS:
+        return None
+    # Something that stopped happening needs no rule.
+    if (gone[-1].end or now) < now - OFFLINE_DAYS * DAY:
+        return None
+    return {
+        "device_id": device.device_id,
+        "kind": "network",
+        "times": len(gone),
+        "days": days,
+        "chart": chart(since, now, gone),
     }
 
 

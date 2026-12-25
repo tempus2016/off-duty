@@ -2481,6 +2481,7 @@ class OffDutyPanel extends HTMLElement {
         tn(n, "{times}, going by the last day", "{times}, going by the last {n} days", { times: t(which, d) }),
       ];
     }
+    if (d.kind === "network") return [tn(d.times, "", "Went offline {n} times, for 10 minutes or more"), t("No plug or time of day explains it")];
     if (d.kind === "offline") {
       return [
         d.percent >= 100
@@ -3985,8 +3986,9 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit line"><label class="tick"><input type="checkbox" name="${prefix}calendar_only" ${is("calendar") && rule.word ? "checked" : ""}> ${t("Only events with the word")}</label>
           <input class="field" name="${prefix}calendar_word" maxlength="100" value="${esc(is("calendar") ? rule.word || "" : "")}" aria-label="${t("Word in the name of the event")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
         <small>${t("Off duty from the start to the end of each event. Capitals in the word do not matter.")}</small>`,
-      no_answer: `<span class="unit">${t("address")} <input class="field host" name="${prefix}host" maxlength="253" value="${esc(is("no_answer") ? rule.host : "")}" placeholder="printer.local" aria-label="${t("Address or name on your network")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
+      no_answer: `<span class="unit">${t("address")} <input class="field host" name="${prefix}host" maxlength="253" value="${esc((is("no_answer") && rule.host) || this._host)}" placeholder="printer.local" aria-label="${t("Address or name on your network")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}host_minutes" min="1" max="1440" step="any" value="${(is("no_answer") && rule.minutes) || 2}" aria-label="${t("Minutes without an answer")}"> ${t("min")}</span>
+        ${this._host && !(is("no_answer") && rule.host && rule.host !== this._host) ? `<small>${t("Home Assistant knows this device at {host}. Check that it is right.", { host: esc(this._host) })}</small>` : ""}
         <small>${t("Asked once a minute with a ping. An address of your own network only.")}</small>
         <small>${t("A device that crashed does not answer either. Add “Its plug is off” as a second condition with And, so a real fault is not hidden.")}</small>`,
       template: `<textarea class="field wide code" name="${prefix}template" rows="3" maxlength="${TEMPLATE_LENGTH}" placeholder="{{ is_state('input_boolean.guests', 'off') }}" aria-label="${t("Template")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">${esc(is("template") ? rule.template : "")}</textarea>
@@ -4741,6 +4743,8 @@ class OffDutyPanel extends HTMLElement {
       return;
     }
     this._sun = info.sun;
+    // A rule for a label or a room is for many devices: no address fits them all.
+    this._host = (!group && info.host) || "";
     this._calendars = { ...info.calendars };
     this._pings = { ...info.pings };
     this._plugs = { ...info.plugs };
@@ -4754,6 +4758,9 @@ class OffDutyPanel extends HTMLElement {
     // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
     if (suggestion?.kind === "failing" && suggestion.start) suggested.failing = suggested.times;
     suggested.watch = { rule: "must_stay_on" };
+    // No plug and no time of day explains it. What is left is to ask the device itself.
+    suggested.network = { rule: "no_answer", host: this._host, minutes: 2 };
+    if (this._host) suggested.offline = suggested.network;
     const rule = group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     // Its rule was suggested for a look: why, and the two ways out. "Stop watching" is at the bottom as always.
