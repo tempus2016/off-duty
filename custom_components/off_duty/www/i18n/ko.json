@@ -1273,5 +1273,7 @@
   "Use": "사용",
   "Use: {name}": "사용: {name}",
   "Usually offline while the sun is down": "보통 해가 져 있는 동안 오프라인",
-  "{matched} of {total} nights": "{total}밤 중 {matched}밤"
+  "{matched} of {total} nights": "{total}밤 중 {matched}밤",
+  "Offline whenever {entity} is {state}": "{entity}이(가) {state}일 때마다 오프라인",
+  "Offline whenever {device} is off duty": "{device}이(가) 휴식 중일 때마다 오프라인"
 }

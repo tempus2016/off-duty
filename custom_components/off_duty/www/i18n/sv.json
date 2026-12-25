@@ -1363,5 +1363,7 @@
   "Use": "Använd",
   "Use: {name}": "Använd: {name}",
   "Usually offline while the sun is down": "Vanligtvis offline medan solen är nere",
-  "{matched} of {total} nights": "{matched} av {total} nätter"
+  "{matched} of {total} nights": "{matched} av {total} nätter",
+  "Offline whenever {entity} is {state}": "Offline varje gång {entity} är {state}",
+  "Offline whenever {device} is off duty": "Offline när {device} är i vila"
 }

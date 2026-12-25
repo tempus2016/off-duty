@@ -1363,5 +1363,7 @@
   "Use": "Bruk",
   "Use: {name}": "Bruk: {name}",
   "Usually offline while the sun is down": "Vanligvis offline mens solen er nede",
-  "{matched} of {total} nights": "{matched} av {total} netter"
+  "{matched} of {total} nights": "{matched} av {total} netter",
+  "Offline whenever {entity} is {state}": "Offline hver gang {entity} er {state}",
+  "Offline whenever {device} is off duty": "Offline når {device} er i hvile"
 }

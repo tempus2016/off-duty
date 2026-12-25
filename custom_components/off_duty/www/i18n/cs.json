@@ -1546,5 +1546,7 @@
   "Use": "Použít",
   "Use: {name}": "Použít: {name}",
   "Usually offline while the sun is down": "Obvykle offline, když je slunce pod obzorem",
-  "{matched} of {total} nights": "{matched} z {total} nocí"
+  "{matched} of {total} nights": "{matched} z {total} nocí",
+  "Offline whenever {entity} is {state}": "Offline vždy, když {entity} má stav {state}",
+  "Offline whenever {device} is off duty": "Offline, kdykoli je {device} v klidu"
 }

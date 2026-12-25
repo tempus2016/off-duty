@@ -59,6 +59,15 @@ TIMES_SPREAD = 20  # minutes to either side
 TIMES_STEP = 5  # minutes the suggested times are rounded up to
 DAY_MINUTES = 1440
 
+# Something else that is off whenever the device is: it has to be off for this long to count.
+MIN_STATE = 600
+# The device may need this long to be back after the other thing is on.
+BACK_SECONDS = 600
+# With hundreds of entities some go off together by chance. Unless both are the same device, more has to agree.
+STRICT_MATCHES = 5
+STRICT_DAYS = 3
+STRICT_SHARE = 0.9
+
 # A device that goes with the sun starts and ends its outages this close to sunset and sunrise, in minutes.
 SUN_NEAR = 90
 # Clouds make a solar inverter stop earlier or later than the day before.
@@ -184,6 +193,17 @@ class Pair:
 
 
 @dataclass(frozen=True)
+class Source:
+    """An entity of something else, and the state in which it would say that a device is off."""
+
+    entity: str
+    state: str
+    lag: float  # how many seconds it may be earlier or later than the device
+    same: bool = False  # it is about the device itself: a router that tracks it, or a second integration of it
+    follows: str | None = None  # the watched device whose "off duty" sensor this is
+
+
+@dataclass(frozen=True)
 class Slot:
     """The lowest and highest power in 5 minutes, in W. And the mean, where the statistics have one."""
 
@@ -259,6 +279,50 @@ def match_plug(entity: str, offs: list[Span], down: list[Span], now: float) -> P
     return Pair(
         entity, len(delays), total, max(1, round(max(delays))), median(delays), max(1, round(min(delays))), others
     )
+
+
+def off_spans(changes: list[Change], state: str) -> list[Span]:
+    """When an entity was in this state. While it was unavailable its last state counts, as in a rule."""
+    kept = [change for change in changes if change.state != UNAVAILABLE]
+    found = spans(kept, state)
+    # One that was off already when the record begins: nobody knows since when.
+    return found[1:] if kept and kept[0].state == state else found
+
+
+def match_state(source: Source, offs: list[Span], down: list[Span], now: float) -> Pair | None:
+    """Check whether a device goes offline and comes back together with something else.
+
+    Unlike a plug, the other thing is not the cause, so it may be a little later than the device. And both have to
+    come back together: one that stays off for longer would keep the device unloaded while it is in use.
+    """
+    least = max(MIN_STATE, 2 * source.lag)
+    delays: list[float] = []
+    explained: list[Span] = []
+    total = 0
+    for off in offs:
+        if off.lasted(now) < least:
+            continue
+        if any(d.start < off.start - source.lag and (d.end is None or d.end > off.start) for d in down):
+            continue  # it was offline already, so this one says nothing
+        total += 1
+        drop = next((d for d in down if abs(d.start - off.start) <= source.lag), None)
+        if drop is None:
+            continue
+        late = (drop.end or now) - (off.end or now)
+        # One of the two is still off: too early to tell, unless the other is back for too long already.
+        if late < -source.lag or late > BACK_SECONDS:
+            continue
+        delays.append(abs(drop.start - off.start))
+        explained.append(drop)
+    others = sum(1 for d in down if d not in explained and d.lasted(now) >= least)
+    matches, share, rest = (
+        (MIN_MATCHES, MIN_PLUG_SHARE, MIN_OUTAGE_SHARE) if source.same else (STRICT_MATCHES, STRICT_SHARE, STRICT_SHARE)
+    )
+    if len(delays) < matches or len(delays) / total < share or len(delays) / (len(delays) + others) < rest:
+        return None
+    if not source.same and len({int(d.start // DAY) for d in explained}) < STRICT_DAYS:
+        return None
+    return Pair(source.entity, len(delays), total, max(1, round(max(delays))), median(delays), others=others)
 
 
 def long_outages(down: list[Span], now: float) -> list[Span]:
@@ -543,6 +607,8 @@ class Candidate:
     seen: tuple[tuple[str, float], ...] = ()
     # Home Assistant knows its address on the network, so a ping can tell whether it is there.
     has_host: bool = False
+    # What else in the house could say that it is off.
+    sources: tuple[Source, ...] = ()
 
     def down(self, history: dict[str, list[Change]]) -> list[list[Span]]:
         """When each of its entities was unavailable."""
@@ -562,9 +628,11 @@ def suggest(
     power: dict[str, list[Slot]] | None = None,
     tz: tzinfo = UTC,
     sun: tuple[list[datetime], list[datetime]] = ([], []),
+    said: dict[str, list[Change]] | None = None,
 ) -> list[dict[str, Any]]:
     """The devices worth a suggestion, each with the evidence for it."""
     power = power or {}
+    said = said or {}  # the states of everything in `sources`
     offline_days = min(OFFLINE_DAYS, days)
     window = now - days * DAY
     offs = {
@@ -622,6 +690,35 @@ def suggest(
                     "total": clearest.total,
                     "days": days,
                     "chart": chart(since, now, gone, low_power(power[clearest.entity], clearest.watts)),
+                }
+            )
+            continue
+        twins = [
+            (source, pair, gone, offs_of)
+            for gone in down
+            if len(gone) >= MIN_MATCHES
+            for source in device.sources
+            if source.entity in said
+            and len(offs_of := off_spans(said[source.entity], source.state)) >= MIN_MATCHES
+            and (pair := match_state(source, offs_of, gone, now))
+        ]
+        if twins:
+            # What is about the device itself goes first.
+            source, pair, gone, offs_of = min(twins, key=lambda t: (not t[0].same, t[1].rank, t[1].entity))
+            what = (
+                {"kind": "follows", "device": source.follows}
+                if source.follows
+                else {"kind": "state", "entity": source.entity, "state": source.state}
+            )
+            found.append(
+                {
+                    "device_id": device.device_id,
+                    **what,
+                    "matched": pair.matched,
+                    "total": pair.total,
+                    "days": days,
+                    "others": pair.others,
+                    "chart": chart(since, now, gone, offs_of),
                 }
             )
             continue

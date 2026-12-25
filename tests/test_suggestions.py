@@ -29,12 +29,15 @@ from custom_components.off_duty.suggestions import (
     Candidate,
     Change,
     Slot,
+    Source,
     Span,
     cold_name,
     match_plug,
     match_power,
+    match_state,
     match_sun,
     match_times,
+    off_spans,
     offline_share,
     outages,
     spans,
@@ -1266,3 +1269,70 @@ async def test_the_sun_rule_is_suggested(hass: HomeAssistant, house: House, conn
     assert len(item["chart"]["against"]) >= 9
     # A fault that comes back every night must not get hidden without a look.
     assert od.runtime_data.scanner.ready_rules() == {}
+
+
+# ---------------------------------------------------------------- something else that is off at the same times
+
+TWIN = Source("media_player.other", "off", 120, same=True)
+STRANGER = Source("media_player.other", "off", 120)
+ROUTER = Source("device_tracker.tv", "not_home", 600, same=True)
+
+
+def _together(count: int, start: float = 0, end: float = 0, every: float = DAY) -> tuple[list[Span], list[Span]]:
+    """The other thing off for 5 hours, and the device that many seconds later (start, end)."""
+    offs = [Span(NOW_DAY - (count - i) * every, NOW_DAY - (count - i) * every + 5 * HOUR) for i in range(count)]
+    return offs, [Span(off.start + start, (off.end or 0) + end) for off in offs]
+
+
+@pytest.mark.parametrize(
+    ("source", "count", "start", "end", "found"),
+    [
+        (TWIN, 3, 30, 60, True),
+        (TWIN, 2, 30, 60, False),
+        (TWIN, 5, -90, -90, True),  # the device noticed it first
+        (TWIN, 5, 200, 0, False),
+        (ROUTER, 5, -400, -30, True),
+        # The device is back an hour before the other: a rule would keep it unloaded while it is in use.
+        (TWIN, 5, 0, -HOUR, False),
+        # And an hour after it: something else keeps it off.
+        (TWIN, 5, 0, HOUR, False),
+        (STRANGER, 5, 30, 60, True),
+        (STRANGER, 4, 30, 60, False),
+    ],
+)
+def test_what_goes_off_together(source: Source, count: int, start: float, end: float, found: bool) -> None:
+    offs, down = _together(count, start, end)
+    assert bool(match_state(source, offs, down, NOW_DAY)) is found
+
+
+def test_a_stranger_needs_different_days_and_hardly_a_miss() -> None:
+    offs, down = _together(6, 10, 10, every=6 * HOUR)  # a day and a half
+    assert match_state(STRANGER, offs, down, NOW_DAY) is None
+    assert match_state(TWIN, offs, down, NOW_DAY)
+    offs, down = _together(8, 10, 10)
+    assert match_state(STRANGER, offs, down[1:], NOW_DAY) is None  # once off without the device
+    assert match_state(STRANGER, offs[1:], down, NOW_DAY) is None  # once offline without the other
+    assert match_state(TWIN, offs, down[1:], NOW_DAY)
+
+
+def test_both_still_off_counts_and_one_that_is_back_does_not() -> None:
+    offs, down = _together(4, 10, 10)
+    running = Span(NOW_DAY - 3 * HOUR, None)
+    pair = match_state(TWIN, [*offs, running], [*down, running], NOW_DAY)
+    assert pair and (pair.matched, pair.total) == (5, 5)
+    back = Span(running.start, NOW_DAY - 2 * HOUR)
+    pair = match_state(TWIN, [*offs, running], [*down, back], NOW_DAY)
+    assert pair and (pair.matched, pair.total) == (4, 5)
+
+
+def test_a_restart_does_not_cut_a_state_in_two() -> None:
+    changes = [
+        Change(0, "off", None),
+        Change(10, "on", "off"),
+        Change(20, "off", "on"),
+        Change(30, "unavailable", "off"),
+        Change(31, "off", "unavailable"),
+        Change(50, "on", "off"),
+    ]
+    # Nobody knows since when the first one was off.
+    assert off_spans(changes, "off") == [Span(20, 50)]

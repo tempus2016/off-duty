@@ -22,6 +22,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.recorder import get_instance
 from homeassistant.util import dt as dt_util
 
+from .companions import Companions
 from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL, SUN_ENTITY
 from .devices import device_entities, device_name, is_own_entity, telling_entities
 from .hosts import find_host
@@ -167,7 +168,15 @@ class SuggestionScanner:
                 for meter in c.meters
             }
             power = read_power(self.hass, sorted(meters), start) if meters else {}
-            return suggest(candidates, history, now.timestamp(), days, power, tz, sun)
+            others = {
+                source.entity
+                for c in candidates
+                if any(len(long_outages(gone, now.timestamp())) >= MIN_MATCHES for gone in c.down(history))
+                for source in c.sources
+            }
+            # Apart: of an entity that is judged itself, the history above has only the outages.
+            said = read_history(self.hass, [], sorted(others), start) if others else {}
+            return suggest(candidates, history, now.timestamp(), days, power, tz, sun, said)
 
         try:
             items = await recorder.async_add_executor_job(look)
@@ -221,6 +230,7 @@ class SuggestionScanner:
         ent_reg = er.async_get(self.hass)
         plugs = self._plugs(ent_reg)
         meters = self._meters(ent_reg)
+        companions = Companions(self.hass, {i: state.rule for i, state in self.manager.devices.items()})
         found: list[Candidate] = []
         for device in dr.async_get(self.hass).devices:
             if not self._open(device) or device.disabled_by or device.entry_type is dr.DeviceEntryType.SERVICE:
@@ -253,6 +263,7 @@ class SuggestionScanner:
                     only_watch=hub,
                     seen=seen,
                     has_host=not hub and find_host(self.hass, device.id) is not None,
+                    sources=() if hub else companions.of(device.id),
                 )
             )
         return found
@@ -368,6 +379,8 @@ class SuggestionScanner:
                 if item["kind"] not in ("offline", "network") or item["device_id"] not in failing:
                     items[item["device_id"]] = item
             items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
+            # The device it would follow is not watched any more.
+            items = {k: v for k, v in items.items() if v["kind"] != "follows" or v["device"] in self.manager.devices}
             # Advice comes after what saves noise now, strongest first. The panel shows a few at a time.
             watch = [v for v in items.values() if v["kind"] == "watch"]
             watch.sort(key=lambda v: (WATCH_SIGNALS.index(v["signal"]), device_name(dev_reg.async_get(v["device_id"]))))

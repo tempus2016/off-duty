@@ -1549,5 +1549,7 @@
   "Use": "Выбрать",
   "Use: {name}": "Выбрать: {name}",
   "Usually offline while the sun is down": "Обычно не в сети, пока солнце за горизонтом",
-  "{matched} of {total} nights": "{matched} из {total} ночей"
+  "{matched} of {total} nights": "{matched} из {total} ночей",
+  "Offline whenever {entity} is {state}": "Не в сети всегда, когда {entity} в состоянии {state}",
+  "Offline whenever {device} is off duty": "Не в сети всегда, когда {device} в покое"
 }

@@ -1309,5 +1309,7 @@
   "Use": "Kullan",
   "Use: {name}": "Kullan: {name}",
   "Usually offline while the sun is down": "Genellikle güneş battıktan sonra çevrimdışı",
-  "{matched} of {total} nights": "{total} gecenin {matched} tanesi"
+  "{matched} of {total} nights": "{total} gecenin {matched} tanesi",
+  "Offline whenever {entity} is {state}": "{entity} {state} olduğunda hep çevrimdışı",
+  "Offline whenever {device} is off duty": "{device} dinlenmedeyken hep çevrimdışı"
 }

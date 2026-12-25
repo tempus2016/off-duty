@@ -56,11 +56,17 @@ def _trackers(hass: HomeAssistant, device: dr.DeviceEntry) -> Iterator[State]:
 
 
 @callback
-def find_tracker(hass: HomeAssistant, device_id: str) -> str | None:
-    """The device tracker of another integration that says whether this device is on the network, or None."""
+def find_trackers(hass: HomeAssistant, device_id: str) -> list[str]:
+    """The device trackers of other integrations that say whether this device is on the network."""
     if (device := dr.async_get(hass).async_get(device_id)) is None:
-        return None
-    return next((s.entity_id for s in _trackers(hass, device) if not is_own_entity(hass, device_id, s.entity_id)), None)
+        return []
+    return [s.entity_id for s in _trackers(hass, device) if not is_own_entity(hass, device_id, s.entity_id)]
+
+
+@callback
+def find_tracker(hass: HomeAssistant, device_id: str) -> str | None:
+    """The first of those, or None."""
+    return next(iter(find_trackers(hass, device_id)), None)
 
 
 @callback
