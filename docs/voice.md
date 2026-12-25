@@ -34,14 +34,14 @@ When a name fits more than one device, Assist names them and does nothing: *That
 
 ## Expose the device { #expose }
 
-Assist only acts on what you exposed to it, and Off Duty keeps to that. A device can be asked about and woken by voice when **one** of these is exposed to Assist:
+Voice is off for every device until you turn it on. Go to *Settings → Voice assistants → Expose* and expose the Off Duty sensor of each device you want to ask about or wake:
 
-- an entity Off Duty made for it: its sensor `binary_sensor.off_duty_<device>` (for a must-stay-on device `binary_sensor.off_duty_<device>_missing`), its [Wake button or its by-hand switch](entities.md#wake-button-and-switch), or
-- one of the device's own entities, such as the light or the sensor of the printer.
+- `binary_sensor.off_duty_<device>`, or
+- `binary_sensor.off_duty_<device>_missing` for a device that must stay on.
 
-Home Assistant exposes new switches by itself, unless you turned that off. The by-hand switch `switch.off_duty_<device>_manual` is one, so most devices with an off-duty rule can be asked about straight away. A must-stay-on device has no switch: expose its *Missing* sensor, or one of its own entities.
+Only that sensor counts. Home Assistant exposes many new lights, switches and media players by itself, so an exposed entity of the device itself does not give voice to Off Duty.
 
-To change it, go to *Settings → Voice assistants → Expose*. A device of which nothing is exposed there cannot be reached by voice.
+The [by-hand switch](entities.md#wake-button-and-switch) and the [holiday switch](entities.md#the-holiday-switch) are not exposed by themselves either. Expose one if you want to turn it on and off by voice.
 
 A device that is not exposed is answered like one that does not exist: *Off Duty watches no device called dishwasher that I may use.* *What is off duty?* leaves it out.
 
@@ -94,7 +94,7 @@ Sentences that work well in your language are welcome as a pull request.
 
 A conversation agent with a language model (OpenAI, Google, Anthropic, Ollama and others) needs no sentences file. When the agent may control Home Assistant (*Assist* under *Control Home Assistant* in its settings), Off Duty gives it three tools: *Is a device off duty*, *What is off duty* and *Wake a device*. The model words the questions and the answers itself, in any language.
 
-The same rule holds for what is exposed: the tools only reach the devices from [Expose the device](#expose), and they are not offered at all when no watched device is exposed. When a wake is refused because a plug is off, the model is told which plug, so it can offer to turn it on: it can only do that when the plug is exposed too.
+The same rule holds for what is exposed: the tools only reach the devices from [Expose the device](#expose), and they are not offered at all when no Off Duty sensor is exposed. When a wake is refused because a plug is off, the model is told which plug, so it can offer to turn it on: it can only do that when the plug is exposed too.
 
 ## The intents
 

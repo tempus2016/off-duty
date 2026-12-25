@@ -6,8 +6,9 @@ only reads them from `custom_sentences/` in the user's configuration folder (see
 `custom_sentences/en/off_duty.yaml` beside this file, and the Voice page of the documentation). An
 assistant with a language model gets the same three intents as tools, from `llm.py`.
 
-Assist only acts on what the user exposed to it, and so does this: a device can be asked about or woken
-when one of the entities Off Duty made for it, or one of its own, is exposed to the assistant that asks.
+Voice is opt-in: a device can be asked about or woken only when the user exposed its Off Duty sensor to the
+assistant that asks. Home Assistant never exposes that sensor by itself, as it does with new switches, lights
+and media players, so those do not count.
 Nothing here changes a rule, a setting or holiday mode: only the same wake as the button in the panel.
 """
 
@@ -90,14 +91,20 @@ def entities_of(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
 
 @callback
 def reachable(hass: HomeAssistant, assistant: str | None, device_id: str) -> bool:
-    """Whether this assistant may ask about the device and wake it: one of its entities is exposed to it.
+    """Whether this assistant may ask about the device and wake it: its Off Duty sensor is exposed to it.
 
-    The entities Off Duty made for the device count, and so do its own: what Assist may switch, it may ask
-    about. Without an assistant nobody asked by voice (an intent script, the intent API): all devices.
+    Only that sensor (for a device that must stay on: its Missing sensor). Other entities may be exposed
+    without anybody having chosen it. Without an assistant nobody asked by voice (an intent script, the
+    intent API): all devices.
     """
     if not assistant:
         return True
-    return any(async_should_expose(hass, assistant, entry.entity_id) for entry in entities_of(hass, device_id))
+    return any(
+        entry.domain == "binary_sensor"
+        and entry.unique_id in (f"{device_id}_off_duty", f"{device_id}_missing")
+        and async_should_expose(hass, assistant, entry.entity_id)
+        for entry in entities_of(hass, device_id)
+    )
 
 
 @dataclass

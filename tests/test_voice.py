@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 import yaml
 from homeassistant.components import conversation
-from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity, async_should_expose
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import area_registry as ar
@@ -65,13 +65,16 @@ async def _house(hass: HomeAssistant, rules: dict[str, dict], plug: str = "off")
 
 
 def _hide(hass: HomeAssistant, ids: dict[str, str]) -> None:
-    """Expose nothing of these devices to Assist, as somebody does who wants no voice for them.
-
-    Home Assistant exposes every new switch by itself, and so the by-hand switch Off Duty makes for a device.
-    """
+    """Expose nothing of these devices to Assist."""
     for device in ids.values():
         for entity in entities_of(hass, device):
             async_expose_entity(hass, ASSIST, entity.entity_id, False)
+
+
+def _expose(hass: HomeAssistant, device: str, kind: str = "off_duty") -> None:
+    """Expose the Off Duty sensor of a device to Assist: what turns voice on for it."""
+    sensor = er.async_get(hass).async_get_entity_id("binary_sensor", DOMAIN, f"{device}_{kind}")
+    async_expose_entity(hass, ASSIST, sensor, True)
 
 
 def _entry(hass: HomeAssistant, number: int = 0) -> ConfigEntryState:
@@ -282,9 +285,7 @@ async def test_assist_only_reaches_what_is_exposed_to_it(hass: HomeAssistant) ->
     await od.runtime_data.async_set(list(ids.values()), None, False)
     await hass.async_block_till_done()
     printer, tv = ids["workshop_printer"], ids["lounge_tv"]
-    # As Home Assistant comes: the by-hand switch of each device is exposed, so both can be asked about.
-    assert reachable(hass, ASSIST, printer) and reachable(hass, ASSIST, tv)
-    _hide(hass, ids)
+    # As Home Assistant comes, with nothing chosen: voice reaches nothing.
     assert not reachable(hass, ASSIST, printer) and not reachable(hass, ASSIST, tv)
     assert reachable(hass, None, printer)
 
@@ -303,8 +304,12 @@ async def test_assist_only_reaches_what_is_exposed_to_it(hass: HomeAssistant) ->
     assert _said(await _ask(hass, INTENT_LIST, assistant=ASSIST)) == "Workshop Printer is off duty."
     assert "no device called" in _said(await _ask(hass, INTENT_STATUS, "Lounge Tv", assistant=ASSIST))
 
-    # One of its own entities is exposed: what Assist may use, it may ask about.
-    async_expose_entity(hass, ASSIST, "sensor.lounge_tv", True)
+    # Another entity of it does not count: Home Assistant may have exposed that one by itself.
+    for entity in entities_of(hass, tv):
+        if entity.unique_id != f"{tv}_off_duty":
+            async_expose_entity(hass, ASSIST, entity.entity_id, True)
+    assert not reachable(hass, ASSIST, tv)
+    _expose(hass, tv)
     assert reachable(hass, ASSIST, tv)
     assert "Lounge Tv is off duty" in _said(await _ask(hass, INTENT_STATUS, "Lounge Tv", assistant=ASSIST))
 
@@ -313,10 +318,18 @@ async def test_assist_only_reaches_what_is_exposed_to_it(hass: HomeAssistant) ->
     assert _entry(hass, 0) is LOADED and _entry(hass, 1) is NOT_LOADED
 
 
+async def test_no_switch_is_exposed_that_nobody_chose(hass: HomeAssistant) -> None:
+    """Home Assistant exposes new switches by itself: not the one of a device, and not the holiday switch."""
+    od, ids = await _house(hass, {"workshop_printer": MANUAL})
+    registry = er.async_get(hass)
+    for unique_id in (f"{ids['workshop_printer']}_manual", f"{od.entry_id}_holiday"):
+        switch = registry.async_get_entity_id("switch", DOMAIN, unique_id)
+        assert switch and not async_should_expose(hass, ASSIST, switch), unique_id
+
+
 async def test_two_devices_of_which_one_is_exposed_is_one_device(hass: HomeAssistant) -> None:
     od, ids = await _house(hass, {"workshop_printer": PLUG_OFF, "office_printer": PLUG_OFF})
-    _hide(hass, ids)
-    async_expose_entity(hass, ASSIST, "sensor.office_printer", True)
+    _expose(hass, ids["office_printer"])
 
     assert "Office Printer is off duty" in _said(await _ask(hass, INTENT_STATUS, "the printer", assistant=ASSIST))
 
@@ -495,8 +508,8 @@ async def test_the_sentences(hass: HomeAssistant) -> None:
     printer = ids["workshop_3d_printer"]
     await od.runtime_data.async_set([printer], None, False)
     await hass.async_block_till_done()
-    for key in ids:
-        async_expose_entity(hass, ASSIST, f"sensor.{key}", True)
+    for device in ids.values():
+        _expose(hass, device)
 
     for question in (
         "Is the printer off duty?",
@@ -580,7 +593,7 @@ async def test_a_language_model_gets_the_intents_as_tools(hass: HomeAssistant) -
     _hide(hass, ids)
     assert await _tools(hass) == {}
 
-    async_expose_entity(hass, ASSIST, "sensor.workshop_printer", True)
+    _expose(hass, ids["workshop_printer"])
     tools = await _tools(hass)
 
     assert set(tools) == {"off_duty__OffDutyStatus", "off_duty__OffDutyWake", "off_duty__OffDutyList"}
