@@ -145,6 +145,7 @@ from .devices import (
     refused_follow,
     siblings,
 )
+from .energy import Energy
 from .failing import FailingEntries
 from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
@@ -647,6 +648,8 @@ class OffDutyManager:
         self.figures = Figures()
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
+        # About how much energy the devices did not use while off duty this month. See energy.py.
+        self.energy = Energy(hass, self, self._suggestions_changed)
         # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
         self.unseen_since: dict[str, datetime] = {}
         # And since when each of them is gone: no state, and not in the entity registry.
@@ -732,6 +735,8 @@ class OffDutyManager:
         self.holiday.restore(stored.get("holiday_auto"))
         # A store from before the figures has no such key.
         self.figures.restore(stored.get("figures"))
+        # A store from before the energy that was not used has no such key.
+        self.energy.restore(stored.get("energy"))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
@@ -835,6 +840,7 @@ class OffDutyManager:
         self.scanner.async_stop()
         self.failing.async_stop()
         self.summary.async_stop()
+        self.energy.async_stop()
         self.pings.stop()
         self.templates.stop()
         async with self._lock:
@@ -905,6 +911,7 @@ class OffDutyManager:
         # Every integration had its first try by now.
         self.failing.async_look()
         self.summary.async_start()
+        self.energy.async_start()
         self._debouncer.async_schedule_call()
 
     @callback
@@ -2924,6 +2931,7 @@ class OffDutyManager:
             "never_unload": sorted(NEVER_UNLOAD - {DOMAIN}),
             "week": self._week(),
             "figures": self._figures(),
+            "energy": self.energy.snapshot(),
             "log_size": LOG_SIZE,
             # True until somebody saw the first time guide: the panel opens it by itself.
             "guide": not self.guide_seen,
@@ -3344,6 +3352,7 @@ class OffDutyManager:
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
             "figures": self.figures.saved(),
+            "energy": self.energy.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),

@@ -41,6 +41,7 @@ from .const import (
     CONF_DEVICES,
     CONF_END,
     CONF_END_OFFSET,
+    CONF_ENERGY_PRICE,
     CONF_ENTITY,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
@@ -97,6 +98,7 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
     MAX_CONDITIONS,
+    MAX_ENERGY_PRICE,
     MAX_HOLIDAY_DEVICES,
     MAX_HOLIDAY_HOURS,
     MAX_HOLIDAY_PERSONS,
@@ -573,6 +575,9 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, send)
     connection.send_result(msg["id"])
     send()
+    # Somebody looks: the energy that was not used is counted again when the last count is old. See energy.py.
+    if manager := _manager(hass):
+        manager.energy.async_wanted()
 
 
 @websocket_api.require_admin
@@ -1129,11 +1134,21 @@ SETTINGS: dict[str, Any] = {
     CONF_HOLIDAY_CALENDAR: vol.Any("", cv.entity_domain(CALENDAR_DOMAIN)),
     CONF_HOLIDAY_WORD: vol.All(cv.string, vol.Length(max=MAX_WORD_LENGTH)),
     CONF_HOLIDAY_END_HOME: cv.boolean,
+    # What a kWh costs, for the money next to the energy that was not used. 0 shows no money. See energy.py.
+    CONF_ENERGY_PRICE: vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_ENERGY_PRICE)),
 }
 _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
 # A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
-NOT_IN_A_FILE = (CONF_NOTIFY, CONF_HOLIDAY_AWAY, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_WORD)
+# And the price of a kWh is the one of this house.
+NOT_IN_A_FILE = (
+    CONF_NOTIFY,
+    CONF_HOLIDAY_AWAY,
+    CONF_HOLIDAY_PERSONS,
+    CONF_HOLIDAY_CALENDAR,
+    CONF_HOLIDAY_WORD,
+    CONF_ENERGY_PRICE,
+)
 
 
 @websocket_api.require_admin

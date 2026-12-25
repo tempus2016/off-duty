@@ -158,11 +158,12 @@ class Pair:
 
 @dataclass(frozen=True)
 class Slot:
-    """The lowest and highest power in 5 minutes, in W."""
+    """The lowest and highest power in 5 minutes, in W. And the mean, where the statistics have one."""
 
     at: float
     low: float
     high: float
+    mean: float | None = None
 
 
 @dataclass(frozen=True)
@@ -674,6 +675,7 @@ def read_power(hass: Any, meters: list[str], start: float) -> dict[str, list[Slo
                     StatisticsShortTerm.start_ts,
                     StatisticsShortTerm.min,
                     StatisticsShortTerm.max,
+                    StatisticsShortTerm.mean,
                 )
                 .join(StatisticsMeta, StatisticsMeta.id == StatisticsShortTerm.metadata_id)
                 .where(StatisticsMeta.statistic_id.in_(meters[first : first + _CHUNK]))
@@ -681,11 +683,13 @@ def read_power(hass: Any, meters: list[str], start: float) -> dict[str, list[Slo
                 .where(StatisticsShortTerm.min.is_not(None), StatisticsShortTerm.max.is_not(None))
                 .order_by(StatisticsMeta.statistic_id, StatisticsShortTerm.start_ts)
             )
-            for entity_id, unit, at, low, high in session.execute(query):
+            for entity_id, unit, at, low, high, mean in session.execute(query):
                 if unit not in PowerConverter.VALID_UNITS:
                     continue
                 factor = PowerConverter.convert(1, unit, UnitOfPower.WATT)
-                power.setdefault(entity_id, []).append(Slot(at, low * factor, high * factor))
+                power.setdefault(entity_id, []).append(
+                    Slot(at, low * factor, high * factor, None if mean is None else mean * factor)
+                )
     return power
 
 
