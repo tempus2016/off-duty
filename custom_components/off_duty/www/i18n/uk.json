@@ -172,7 +172,6 @@
   "Send a test": "Надіслати тест",
   "h": "год",
   "Suggest devices": "Пропонувати пристрої",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Раз на день шукати в історії пристрої, яким, схоже, потрібне правило. Ніщо не залишає Home Assistant.",
   "Never unloaded": "Ніколи не вивантажується",
   "Looking…": "Пошук…",
   "Last looked {when}: {n} suggestions": {
@@ -1551,5 +1550,9 @@
   "Usually offline while the sun is down": "Зазвичай не в мережі, поки сонце за обрієм",
   "{matched} of {total} nights": "{matched} з {total} ночей",
   "Offline whenever {entity} is {state}": "Не в мережі щоразу, коли {entity} має стан {state}",
-  "Offline whenever {device} is off duty": "Не в мережі щоразу, коли {device} у спокої"
+  "Offline whenever {device} is off duty": "Не в мережі щоразу, коли {device} у спокої",
+  "Kept loaded because a rule reads it: marked only": "Лишається завантаженим, бо його читає правило: лише позначено",
+  "would end its trial: today it unloads nothing": "завершить його випробування: зараз нічого не вивантажується",
+  "Devices behind the same plug are counted once in the total.": "Пристрої за однією розеткою враховуються в сумі один раз.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Раз на день шукати в історії пристрої, яким, схоже, потрібне правило."
 }

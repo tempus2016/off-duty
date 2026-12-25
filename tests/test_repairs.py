@@ -29,7 +29,9 @@ CHOICES = ["again", "change_rule", "ignore"]
 async def flows(hass: HomeAssistant) -> Any:
     """What Settings > Repairs talks to."""
     assert await async_setup_component(hass, "repairs", {})
-    return hass.data["repairs"]["flow_manager"]
+    data = hass.data["repairs"]
+    # A dictionary until Home Assistant 2026.12.
+    return data["flow_manager"] if isinstance(data, dict) else data.flow_manager
 
 
 @pytest.fixture

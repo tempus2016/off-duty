@@ -160,7 +160,7 @@
   "Send a test": "Lähetä testi",
   "h": "h",
   "Suggest devices": "Ehdota laitteita",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Etsi historiasta kerran päivässä laitteita, jotka näyttävät tarvitsevan säännön. Mikään ei poistu Home Assistantista.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Etsi historiasta kerran päivässä laitteita, jotka näyttävät tarvitsevan säännön.",
   "Never unloaded": "Latausta ei pureta koskaan",
   "Looking…": "Etsitään…",
   "Last looked {when}: {n} suggestions": {
@@ -1365,5 +1365,8 @@
   "Usually offline while the sun is down": "Yleensä offline-tilassa auringon ollessa laskenut",
   "{matched} of {total} nights": "{matched}/{total} yönä",
   "Offline whenever {entity} is {state}": "Offline aina, kun {entity} on {state}",
-  "Offline whenever {device} is off duty": "Offline aina, kun {device} on levossa"
+  "Offline whenever {device} is off duty": "Offline aina, kun {device} on levossa",
+  "Kept loaded because a rule reads it: marked only": "Pidetään ladattuna, koska sääntö lukee sitä: vain merkitty",
+  "would end its trial: today it unloads nothing": "päättäisi sen kokeilun: nyt mitään ei pureta",
+  "Devices behind the same plug are counted once in the total.": "Saman pistorasian takana olevat laitteet lasketaan summaan kerran."
 }

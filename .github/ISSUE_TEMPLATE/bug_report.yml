@@ -20,7 +20,7 @@ body:
     attributes:
       label: Off Duty version
       description: The Marketplace (HACS) shows the version, or Settings → Devices & services → Off Duty.
-      placeholder: e.g. 0.1.0
+      placeholder: e.g. 1.0.0
     validations:
       required: true
 
@@ -44,6 +44,13 @@ body:
         - Between two dates
         - While the sun is down
         - Another entity is in a certain state
+        - Another device is off duty
+        - Somebody is away, or nobody is home
+        - Events of a calendar
+        - It does not answer on the network
+        - A template is true
+        - More than one condition
+        - The rule of a label or a room
         - A switch for automations
         - By hand (off_duty.set)
         - Must stay on

@@ -154,7 +154,6 @@
   "Send a test": "テストを送信",
   "h": "時間",
   "Suggest devices": "デバイスを提案",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "1 日 1 回、履歴からルールが必要そうなデバイスを探します。データが Home Assistant の外に出ることはありません。",
   "Never unloaded": "アンロードしない",
   "Looking…": "検索中…",
   "Last looked {when}: {n} suggestions": {
@@ -1275,5 +1274,9 @@
   "Usually offline while the sun is down": "ふだん太陽が沈んでいる間はオフライン",
   "{matched} of {total} nights": "{total} 晩中 {matched} 晩",
   "Offline whenever {entity} is {state}": "{entity} が {state} のときは必ずオフライン",
-  "Offline whenever {device} is off duty": "{device} が休止中のときは必ずオフライン"
+  "Offline whenever {device} is off duty": "{device} が休止中のときは必ずオフライン",
+  "Kept loaded because a rule reads it: marked only": "ルールが読み取るためロードしたまま: マークのみ",
+  "would end its trial: today it unloads nothing": "試用を終了します: 現在は何もアンロードしません",
+  "Devices behind the same plug are counted once in the total.": "同じプラグにつながるデバイスは、合計では一度だけ数えます。",
+  "Once a day, look through the history for devices that seem to need a rule.": "1 日 1 回、履歴からルールが必要そうなデバイスを探します。"
 }

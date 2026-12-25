@@ -160,7 +160,6 @@
   "Send a test": "Test versturen",
   "h": "u",
   "Suggest devices": "Apparaten voorstellen",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Eén keer per dag in de geschiedenis zoeken naar apparaten die een regel nodig lijken te hebben. Niets verlaat Home Assistant.",
   "Never unloaded": "Nooit ontladen",
   "Looking…": "Zoeken…",
   "Last looked {when}: {n} suggestions": {
@@ -1365,5 +1364,9 @@
   "Usually offline while the sun is down": "Meestal offline terwijl de zon onder is",
   "{matched} of {total} nights": "{matched} van {total} nachten",
   "Offline whenever {entity} is {state}": "Offline telkens als {entity} {state} is",
-  "Offline whenever {device} is off duty": "Offline zolang {device} in rust is"
+  "Offline whenever {device} is off duty": "Offline zolang {device} in rust is",
+  "Kept loaded because a rule reads it: marked only": "Blijft geladen omdat een regel het uitleest: alleen gemarkeerd",
+  "would end its trial: today it unloads nothing": "zou de proef beëindigen: nu wordt er niets ontladen",
+  "Devices behind the same plug are counted once in the total.": "Apparaten achter dezelfde stekker tellen één keer mee in het totaal.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Eén keer per dag in de geschiedenis zoeken naar apparaten die een regel nodig lijken te hebben."
 }

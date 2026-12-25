@@ -80,7 +80,8 @@ off, **or** it is night **and** nobody is home.
 
 Off Duty unloads the device's integration entry, the same as Home Assistant does when you reload an
 integration, but without setting it up again. The entry shows as *Not loaded*, its retries stop and
-its entities are written back as `unavailable`. Nothing is disabled, removed or renamed.
+its entities are written back as `unavailable`. Nothing is disabled or removed, and
+nothing is renamed unless you ask to see the reason in the integration's name.
 
 It only unloads an entry that belongs to the watched device alone (a TV, a printer, an ESPHome node,
 WLED, most Wi-Fi devices). A hub that runs many devices from one entry, such as Zigbee2MQTT, ZHA or
@@ -138,7 +139,7 @@ A smart plug can come back from a power cut switched off, with the freezer behin
 switch of a must-stay-on device, and what to do when it is off:
 
 - **Only tell me.** The default.
-- **Turn it on if it was on before an outage.** For a plug that was unavailable, or a restart of
+- **Turn it on after an outage.** For a plug that was unavailable, or a restart of
   Home Assistant, and is off afterwards. A plug that somebody switches off stays off, and you get
   the alert.
 - **Always turn it on**, also when somebody switched it off.
@@ -224,7 +225,7 @@ Automations can use `switch.off_duty_paused`, or `off_duty.pause` (with `minutes
 Off Duty looks through your history once a day for devices that seem to need a rule, and lists them
 in the panel. A device whose integration cannot connect right now is listed the same day:
 
-- **A plug that powers a device.** When a device goes offline within 2 minutes of the same plug
+- **A plug that powers a device**, also a relay that shows up as a light, or a network port with PoE. When a device goes offline within 2 minutes of the same plug
   turning off, at least 3 times and at least 3 out of 4 times, Off Duty suggests that plug and shows
   the evidence: *Goes offline when Lounge plug turns off, 4 of 5 times in the last 10 days, within 28 s*.
 - **A plug that is always on, but draws next to nothing while the device is off**, such as a TV in
@@ -235,6 +236,12 @@ in the panel. A device whose integration cannot connect right now is listed the 
   least 3 out of 4 days, and at least 4 times, Off Duty suggests that period: *Usually offline between
   23:10 and 07:05, 9 of 10 days, going by the last 14 days*. It also notices when it is only on weekdays or
   only at the weekend. It is always a suggestion, so a fault that comes back every day is not hidden.
+- **A device that follows the sun**, such as an inverter that is offline every night. Off Duty suggests the rule
+  *While the sun is down*, with the minutes before or after that fit.
+- **Something else that is off at the same times**: another device you watch, a second integration of the same
+  TV, a receiver, a schedule, or your router's tracker of the device.
+- **A device that goes offline now and then**, on at least 3 different days. When it answers a ping while it is on,
+  Off Duty suggests the rule *It does not answer on the network*, with its address filled in.
 - **A device that is mostly offline**: unavailable for at least half of the last 7 days, or of the days on record if
   there are only 3 to 6.
 - **A device whose integration cannot connect.** When Home Assistant has kept retrying an integration for
@@ -266,8 +273,8 @@ or the suggested hours), and how sure it is, with the numbers behind it: *Very s
 
 Nothing changes until you save a rule. *Review* opens the editor with the rule filled in, and
 *Ignore* in the editor stops suggesting a device. Off Duty looks back 14 days, or as far as your recorder keeps
-history (10 days unless you changed it), and nothing leaves Home Assistant. You can turn suggestions
-off in the panel's settings.
+history (10 days unless you changed it), and sends nothing to the internet: it only pings devices on your own
+network, to check before it suggests the network rule. You can turn suggestions off in the panel's settings.
 
 ## Rules that stop working
 
@@ -276,7 +283,7 @@ A rule reads a plug or an entity, and those get renamed, deleted or left unplugg
 - **Renamed.** When you give the entity another entity ID, the rule follows it, and the log says
   *Rule updated · switch.office_plug is now switch.printer_plug*. Templates are the exception.
 - **Deleted or disabled.** That condition counts as not true, so the device goes back on duty instead of
-  staying unloaded for ever on an old answer. A deleted entity counts after 5 minutes, so one that is gone
+  staying unloaded for ever on an old answer. A deleted entity counts after 5 minutes (or the device's boot delay, when that is longer), so one that is gone
   for a moment changes nothing.
 - **Unavailable for more than 24 hours.** The rule keeps its last answer, and Off Duty says for how long.
 
@@ -355,7 +362,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   *What is off duty?*, or say *Wake the printer*. Off until you expose the Off Duty sensor of a device to Assist. The English
   sentences are one file to copy; an assistant with a language model gets the same as tools.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
-  together), `off_duty_switched_off` and `off_duty_not_back`.
+  together), `off_duty_switched_off`, `off_duty_not_back`, `off_duty_battery_low` and `off_duty_quiet`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
   `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance` and
   `off_duty.end_maintenance`.
@@ -380,7 +387,7 @@ says which files to change.
 ## With Shepherd
 
 [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee,
-Matter, Z-Wave, Wi-Fi and Bluetooth devices. From its next release it leaves out the devices that
+Matter, Z-Wave, Wi-Fi and Bluetooth devices. Since its version 4.0.0 it leaves out the devices that
 are off duty: no problem, no alert, and no outage in their history. Nothing needs setting up.
 
 ## Install

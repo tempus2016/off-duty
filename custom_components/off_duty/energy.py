@@ -447,6 +447,7 @@ class Energy:
         month = today.strftime("%Y-%m")
         metered, without = self._devices()
         devices: list[dict[str, Any]] = []
+        meters: dict[str, dict[str, Any]] = {}
         for device in metered:
             record = self.records.get(device["id"])
             if record is None:
@@ -460,22 +461,28 @@ class Energy:
                 # Also when days were counted before: a figure nobody can stand for now is not shown.
                 without[device["id"]] = why
             elif wh > 0:
-                devices.append(
-                    {
-                        "id": device["id"],
-                        "kwh": round(wh / 1000, 3),
-                        "hours": round(seconds / 3600, 1),
-                        "watts": round(known.less, 1),
-                        "low": known.low,
-                        "off": known.off,
-                    }
-                )
+                shown = {
+                    "id": device["id"],
+                    "kwh": round(wh / 1000, 3),
+                    "hours": round(seconds / 3600, 1),
+                    "watts": round(known.less, 1),
+                    "low": known.low,
+                    "off": known.off,
+                    "counted": True,
+                }
+                devices.append(shown)
+                # Devices behind one plug have the same power: in the total it counts once, for the one that was
+                # off duty the longest.
+                if (other := meters.setdefault(device["meter"], shown)) is not shown:
+                    less, more = sorted((other, shown), key=lambda one: one["kwh"])
+                    less["counted"], more["counted"] = False, True
+                    meters[device["meter"]] = more
         return {
             "month": month,
             # Only when the count began in this month: before that day nothing is known.
             "since": self.began if self.began and self.began > f"{month}-01" else None,
             "at": self.at.isoformat() if self.at else None,
-            "kwh": round(sum(device["kwh"] for device in devices), 3),
+            "kwh": round(sum(device["kwh"] for device in devices if device["counted"]), 3),
             "price": self.price,
             "currency": self.hass.config.currency,
             "devices": devices,

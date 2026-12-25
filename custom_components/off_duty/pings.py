@@ -55,6 +55,10 @@ OWN_ENDINGS = (".local", ".lan", ".home", ".home.arpa", ".internal")
 _NAME = re.compile(r"^(?=.*[a-z])[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$")
 
 
+# What comes after the % of a link-local address: fe80::1%eth0.
+_ZONE = re.compile(r"^fe[0-9a-f:]*%[a-z0-9_-]{1,15}$")
+
+
 def _address(text: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
     try:
         address = ipaddress.ip_address(text.split("%")[0])
@@ -83,6 +87,10 @@ def refused_host(host: str) -> str | None:
     a dot, or ending in .local, .lan, .home, .home.arpa or .internal.
     """
     if _address(host) is not None:
+        if "%" in host and not _ZONE.match(host):
+            # After it comes the name of a network interface, and only for IPv6. A name server would be asked for
+            # anything else.
+            return HOST_INVALID
         return None if own_network(host) else HOST_OUTSIDE
     if len(host) > MAX_HOST_LENGTH or not _NAME.match(host):
         return HOST_INVALID

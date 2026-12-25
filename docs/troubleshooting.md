@@ -15,6 +15,9 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 | *Shares its integration with other devices* | Open the device and tick **Include all devices of this integration**, or give the other devices a rule too. It is unloaded only while all of them are off duty |
 | *… is never unloaded* | Nothing. Other things depend on that integration |
 | *Kept loaded so it can be seen again* | Choose *Set off* again, with a date or *until I wake it* |
+| *Kept loaded for another device* | Another device of the same integration is off *until it is seen again*, or its rule says *Only mark it* |
+| *Kept loaded because a rule reads it* | Nothing. The rule that brings the device back reads an entity of this integration, so without it the device would stay unloaded for ever |
+| *Marked only, integration stays loaded* | The rule says **Only mark it**. Untick that if you want the integration unloaded |
 
 ## The device stays unavailable although it is on
 
@@ -32,7 +35,7 @@ Open the device in the panel. Under **Must stay on** the editor says *Missing wh
 
 ## A must-stay-on device is missing since the update, but it was never reported before
 
-In versions newer than 0.3.0, entities that something else added to a device [do not count](must-stay-on.md#which-entities-decide). A device whose own entities were unavailable all along, while an add-on's entities on it were fine, is reported now. The alert is right: look at the device.
+Since version 1.0.0, entities that something else added to a device [do not count](must-stay-on.md#which-entities-decide). A device whose own entities were unavailable all along, while an add-on's entities on it were fine, is reported now. The alert is right: look at the device.
 
 ## "Did not come back", but the device is fine
 
@@ -89,7 +92,7 @@ Two things are never pointed out:
 
 A rule that cannot work is not also [suggested as unused](suggestions.md#a-rule-that-is-not-used).
 
-**Changed in this version:** before, a rule whose plug or entity was deleted kept its last answer for ever. A device that was off duty at that moment stayed unloaded until you noticed. It now goes back on duty: 5 minutes after the entity was deleted (or after the boot delay of the device, when that is longer), and at once when the entity was disabled.
+**Changed in version 1.0.0:** before, a rule whose plug or entity was deleted kept its last answer for ever. A device that was off duty at that moment stayed unloaded until you noticed. It now goes back on duty: 5 minutes after the entity was deleted (or after the boot delay of the device, when that is longer), and at once when the entity was disabled.
 
 ## I cannot save a rule: the entity belongs to the integration that would be unloaded
 

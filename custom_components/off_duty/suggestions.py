@@ -257,14 +257,17 @@ def match_plug(entity: str, offs: list[Span], down: list[Span], now: float) -> P
     delays: list[float] = []
     explained: set[Span] = set()
     total = 0
+    starts = [d.start for d in down]
     for off in offs:
         if off.lasted(now) < MATCH_SECONDS:
             continue  # too short to have been noticed, or too recent to tell
-        if any(d.start < off.start and (d.end is None or d.end > off.start) for d in down):
+        # Outages follow each other, so only the last one that began before it can still go on.
+        at = bisect_left(starts, off.start)
+        if at and down[at - 1].until(now) > off.start:
             continue  # it was offline already, so this one says nothing
         total += 1
-        drop = next((d for d in down if off.start <= d.start <= off.start + MATCH_SECONDS), None)
-        if drop is None:
+        drop = down[at] if at < len(down) else None
+        if drop is None or drop.start > off.start + MATCH_SECONDS:
             continue
         if drop.end is not None and (off.end is None or drop.end < off.end):
             continue  # it came back while the plug was still off: something else powers it
@@ -297,23 +300,25 @@ def match_state(source: Source, offs: list[Span], down: list[Span], now: float) 
     """
     least = max(MIN_STATE, 2 * source.lag)
     delays: list[float] = []
-    explained: list[Span] = []
+    explained: set[Span] = set()
     total = 0
+    starts = [d.start for d in down]
     for off in offs:
         if off.lasted(now) < least:
             continue
-        if any(d.start < off.start - source.lag and (d.end is None or d.end > off.start) for d in down):
+        at = bisect_left(starts, off.start - source.lag)
+        if at and down[at - 1].until(now) > off.start:
             continue  # it was offline already, so this one says nothing
         total += 1
-        drop = next((d for d in down if abs(d.start - off.start) <= source.lag), None)
-        if drop is None:
+        drop = down[at] if at < len(down) else None
+        if drop is None or drop.start > off.start + source.lag:
             continue
         late = (drop.end or now) - (off.end or now)
         # One of the two is still off: too early to tell, unless the other is back for too long already.
         if late < -source.lag or late > BACK_SECONDS:
             continue
         delays.append(abs(drop.start - off.start))
-        explained.append(drop)
+        explained.add(drop)
     others = sum(1 for d in down if d not in explained and d.lasted(now) >= least)
     matches, share, rest = (
         (MIN_MATCHES, MIN_PLUG_SHARE, MIN_OUTAGE_SHARE) if source.same else (STRICT_MATCHES, STRICT_SHARE, STRICT_SHARE)
@@ -356,6 +361,10 @@ def match_power(entity: str, slots: list[Slot], down: list[Span], now: float) ->
         return None
     idle = _share_below([slot.high for slot in gone], 0.9)
     busy = _share_below([slot.low for slot in there], 0.1)
+    if idle < -1:
+        # Not a plug with a device behind it: a battery or a solar meter, which counts both ways.
+        return None
+    idle = max(0.0, idle)
     if idle > MAX_STANDBY or busy - idle < MIN_POWER_GAP or busy < 2 * idle:
         return None
     # Close to idle, so a dark scene on a TV is not taken for standby.
@@ -364,7 +373,7 @@ def match_power(entity: str, slots: list[Slot], down: list[Span], now: float) ->
     matched = sum(1 for part in seen if _share_below([slot.high for slot in part], 0.5) < watts)
     if matched < MIN_MATCHES or matched / len(seen) < MIN_PLUG_SHARE:
         return None
-    return Meter(entity, watts, matched, len(seen), max(0.0, idle) / busy)
+    return Meter(entity, watts, matched, len(seen), idle / busy)
 
 
 @dataclass(frozen=True)

@@ -172,7 +172,6 @@
   "Send a test": "Отправить тест",
   "h": "ч",
   "Suggest devices": "Предлагать устройства",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Раз в день искать в истории устройства, которым, похоже, нужно правило. Данные не покидают Home Assistant.",
   "Never unloaded": "Никогда не выгружаются",
   "Looking…": "Поиск…",
   "Last looked {when}: {n} suggestions": {
@@ -1551,5 +1550,9 @@
   "Usually offline while the sun is down": "Обычно не в сети, пока солнце за горизонтом",
   "{matched} of {total} nights": "{matched} из {total} ночей",
   "Offline whenever {entity} is {state}": "Не в сети всегда, когда {entity} в состоянии {state}",
-  "Offline whenever {device} is off duty": "Не в сети всегда, когда {device} в покое"
+  "Offline whenever {device} is off duty": "Не в сети всегда, когда {device} в покое",
+  "Kept loaded because a rule reads it: marked only": "Остаётся загруженным, потому что его читает правило: только отмечено",
+  "would end its trial: today it unloads nothing": "завершило бы его пробу: сегодня ничего не выгружается",
+  "Devices behind the same plug are counted once in the total.": "Устройства за одной розеткой учитываются в сумме один раз.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Раз в день искать в истории устройства, которым, похоже, нужно правило."
 }

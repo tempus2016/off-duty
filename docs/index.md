@@ -46,6 +46,7 @@ You choose [a rule](rules.md) for each device:
 - it is a certain time of day, or time of year
 - the sun is down
 - another entity has a certain state, such as guest mode
+- another device is off duty, such as the TV for the soundbar
 - somebody is away, or nobody is home
 - a calendar has an event, such as a shift rota
 - it does not answer on the network

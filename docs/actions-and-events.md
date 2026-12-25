@@ -31,11 +31,11 @@ data:
 
 ### `off_duty.clear`
 
-Removes what was set by hand, and any wake, so the rule decides again. Takes `device_id`. The boot delay applies.
+Removes what was set by hand, and any wake, so the rule decides again. It also takes the device out of a running holiday. Takes `device_id`. The boot delay applies.
 
 ### `off_duty.wake`
 
-Puts devices back on duty now, without the boot delay.
+Puts devices back on duty now, without the boot delay. It does nothing for a device that must stay on.
 
 | Field | Needed | Meaning |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ actions:
 
 ### `off_duty.end_maintenance`
 
-The work is done: the devices are watched again from now, with the usual time before an alert. Takes `device_id`. It does nothing for a device that is not being worked on.
+The work is done: the devices are watched again from now, with the usual time before an alert. Takes `device_id`. It does nothing for a device that is not being worked on. A device without the rule *Must stay on* gives an error.
 
 ## Triggers and conditions
 

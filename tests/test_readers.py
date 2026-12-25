@@ -714,7 +714,7 @@ READER_SHAPE = {
     "week": {"unloaded", "set_up", "failed", "cut_at"},
     "figures": {"tries", "unloaded", "set_up", "since"},
     "energy": {"month", "since", "at", "kwh", "price", "currency", "devices", "none"},
-    "energy.devices[]": {"id", "kwh", "hours", "watts", "low", "off"},
+    "energy.devices[]": {"id", "kwh", "hours", "watts", "low", "off", "counted"},
     "energy.none[]": {"id", "why"},
     "pause": {"on", "until", "count", "entity"},
     "holiday": {"devices", "until", "chosen"},

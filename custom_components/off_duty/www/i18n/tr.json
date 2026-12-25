@@ -154,7 +154,6 @@
   "Send a test": "Deneme gönder",
   "h": "sa",
   "Suggest devices": "Cihaz öner",
-  "Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.": "Günde bir kez, geçmişte bir kurala ihtiyacı var gibi görünen cihazları arar. Hiçbir şey Home Assistant dışına çıkmaz.",
   "Never unloaded": "Hiç kaldırılmayanlar",
   "Looking…": "Aranıyor…",
   "Last looked {when}: {n} suggestions": {
@@ -1311,5 +1310,9 @@
   "Usually offline while the sun is down": "Genellikle güneş battıktan sonra çevrimdışı",
   "{matched} of {total} nights": "{total} gecenin {matched} tanesi",
   "Offline whenever {entity} is {state}": "{entity} {state} olduğunda hep çevrimdışı",
-  "Offline whenever {device} is off duty": "{device} dinlenmedeyken hep çevrimdışı"
+  "Offline whenever {device} is off duty": "{device} dinlenmedeyken hep çevrimdışı",
+  "Kept loaded because a rule reads it: marked only": "Bir kural onu okuduğu için yüklü kalıyor: yalnızca işaretlendi",
+  "would end its trial: today it unloads nothing": "denemesini bitirir: bugün hiçbir şeyi kaldırmıyor",
+  "Devices behind the same plug are counted once in the total.": "Aynı prizdeki cihazlar toplamda bir kez sayılır.",
+  "Once a day, look through the history for devices that seem to need a rule.": "Günde bir kez, geçmişte bir kurala ihtiyacı var gibi görünen cihazları arar."
 }

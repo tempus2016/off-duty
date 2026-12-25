@@ -8,7 +8,7 @@ While it is unloaded:
 
 - the entry shows as *Not loaded*, and its retries stop;
 - the entities stay where they are, and read `unavailable`;
-- nothing is disabled, removed or renamed, so dashboards and automations keep their entities.
+- nothing is disabled or removed, and nothing is renamed unless you turned on [showing the reason](the-panel.md#settings) in the integration's name, so dashboards and automations keep their entities.
 
 A rule can [wait before unloading](rules.md#wait-before-unloading): it then has to hold for a number of minutes first, so a plug that drops out for a moment changes nothing.
 
@@ -71,6 +71,7 @@ Some devices are marked off duty, while their integration is left alone:
 | The integration has several devices | Unloaded only while **all** of them are off duty. Give each one a rule, or tick [*Include all devices of this integration*](rules.md#include-all-devices-of-an-integration) in one of them. Until then they are marked only |
 | The integration is a hub or a core part of Home Assistant | Never unloaded, always marked only |
 | The device is off duty *until it is seen again* | Kept loaded, or it could never be seen |
+| A rule reads an entity of this integration to know when to bring it back. For example, the PC is off duty while its plug draws little, and the plug follows the PC | Kept loaded: with the plug's integration unloaded, nothing could see the PC come on again |
 | The rule of the device has [*Only mark it*](rules.md#only-mark-it) ticked | Never unloaded for this device, because you asked for that. Other devices of the same integration are then marked only too |
 
 A marked device still has its `binary_sensor`, its reason and its line on the Overview. Only the unloading is left out. The editor says which case applies to a device under **More options**. The attribute `unloaded` of the sensor tells the two apart: it is `false` for a device that is only marked, and `note` says why.
@@ -95,4 +96,4 @@ Rules, the log, holiday mode, a [pause](pause.md) and anything set by hand survi
 
 ## Privacy
 
-Everything runs inside Home Assistant. Off Duty sends nothing anywhere, apart from the notifications you choose.
+Everything runs inside Home Assistant. Off Duty sends nothing to the internet by itself. It sends the notifications you choose, and pings to devices on your own network: for the rule *It does not answer on the network*, and before it suggests that rule.

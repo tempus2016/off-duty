@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
+from math import isfinite
 
 from .const import (
     CONF_AUTOMATIONS,
@@ -146,9 +147,11 @@ def to_float(state: str | None) -> float | None:
     if state is None or state in UNSEEN:
         return None
     try:
-        return float(state)
+        number = float(state)
     except (TypeError, ValueError):
         return None
+    # "nan" and "inf" are numbers to Python. As a reading they say nothing.
+    return number if isfinite(number) else None
 
 
 @dataclass

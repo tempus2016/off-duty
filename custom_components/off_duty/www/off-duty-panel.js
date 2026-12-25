@@ -475,6 +475,7 @@ const REASONS = [
   N("Shares its integration with other devices: marked only"),
   N("Kept loaded so it can be seen again: marked only"),
   N("Kept loaded for another device: marked only"),
+  N("Kept loaded because a rule reads it: marked only"),
   N(MARKED_ONLY),
   N("{count} switched off: {automations}"),
   N("{count} switched on again: {automations}"),
@@ -2085,7 +2086,7 @@ class OffDutyPanel extends HTMLElement {
       .map((d) => `<span class="who"><b>${esc(names.get(d.id))}</b><small>${esc(t("about {watts} W less while off, for {hours} h", { watts: this._number(d.watts, 1), hours: this._number(d.hours, d.hours < 10 ? 1 : 0) }))}</small></span>
         <div class="lane to" aria-hidden="true"><i style="width:${Math.max(1, Math.round((d.kwh / most) * 100))}%"></i></div><span class="kwh">${esc(t("{kwh} kWh", { kwh: kwh(d.kwh) }))}</span>`)
       .join("");
-    const total = devices.reduce((sum, d) => sum + d.kwh, 0);
+    const total = devices.reduce((sum, d) => sum + (d.counted === false ? 0 : d.kwh), 0);
     const sum = energy.price
       ? t("About {kwh} kWh not used, about {money}", { kwh: kwh(total), money: this._money(total * energy.price, energy.currency) })
       : t("About {kwh} kWh not used", { kwh: kwh(total) });
@@ -2104,6 +2105,7 @@ class OffDutyPanel extends HTMLElement {
       energy.price
         ? t("The money is the kWh times the price of a kWh in Settings.")
         : t("Give the price of a kWh in Settings to see about how much money that is."),
+      ...(devices.some((d) => d.counted === false) ? [t("Devices behind the same plug are counted once in the total.")] : []),
     ];
     const without = none.length
       ? `<p>${esc(tn(none.length, "{n} device with a plug has no figure:", "{n} devices with a plug have no figure:"))}</p><ul>${none.map((d) => `<li>${esc(t("{name}: {why}", { name: names.get(d.id), why: t(WHY[d.why]) }))}</li>`).join("")}</ul>`
@@ -2839,7 +2841,7 @@ class OffDutyPanel extends HTMLElement {
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
       ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
-      ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
+      ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._data.role ? card(t("Who sees the panel"), this._who()) : ""}
       ${card(t("Rules as a file"), this._fileRows())}
@@ -2975,6 +2977,7 @@ class OffDutyPanel extends HTMLElement {
       else if (act.what === "automations") notes.push(tn(act.entities.length, "would switch off the automation {names} while it is off duty", "would switch off the automations {names} while it is off duty", { names: act.entities.map((id) => this._entityBoth(id)).join(", ") }));
       else if (act.what === "whole_integration") notes.push(tn(act.count, "would unload the whole integration with {n} more device", "would unload the whole integration with {n} more devices"));
       else if (act.what === "unloads") notes.push(t("would unload its integration: today it is only marked"));
+      else if (act.what === "trial") notes.push(t("would end its trial: today it unloads nothing"));
       else if (act.what === "stay_on" && !item.stay_on) notes.push(t("changes a rule of a device that must stay on"));
     }
     if (item.stay_on) notes.push(t("would let Off Duty take it off duty: today it must stay on"));

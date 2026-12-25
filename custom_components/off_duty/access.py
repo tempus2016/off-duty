@@ -120,7 +120,7 @@ _WEEK = ("unloaded", "set_up", "failed", "cut_at")
 _FIGURES = ("tries", "unloaded", "set_up", "since")
 # With the price of a kWh: the card on the overview shows the money, so somebody who looks sees it anyway.
 _ENERGY = ("month", "since", "at", "kwh", "price", "currency")
-_ENERGY_DEVICE = ("id", "kwh", "hours", "watts", "low", "off")
+_ENERGY_DEVICE = ("id", "kwh", "hours", "watts", "low", "off", "counted")
 _ENERGY_NONE = ("id", "why")
 _PAUSE = ("on", "until", "count", "entity")
 _HOLIDAY = ("devices", "until", "chosen")

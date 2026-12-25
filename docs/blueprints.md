@@ -8,7 +8,7 @@ Ready-made automations. Import one, fill in the form, and save: there is no YAML
 
 The blueprints are not installed with Off Duty: Home Assistant keeps blueprints in your own configuration, where you may change them. *Re-import blueprint* in the list gets the newest one, and replaces what you changed.
 
-They need a version of Off Duty newer than 0.3.0, for its [triggers](actions-and-events.md#triggers-and-conditions) and [buttons](entities.md).
+They need Off Duty 1.0.0 or newer, for its [triggers](actions-and-events.md#triggers-and-conditions) and [buttons](entities.md).
 
 ## Tell me when a must stay on device is missing
 
@@ -30,7 +30,7 @@ Choose at least one of *Phones*, *Notify entities* and *Show it in Home Assistan
 Good to know:
 
 - Off Duty sends [alerts of its own](alerts-and-notifications.md) to the people in its settings. Use the blueprint for other people or other devices than those, or turn the alerts off there, or you are told twice.
-- It starts when Off Duty calls the device missing: after the minutes you set under *Alerts*, not at once.
+- It starts when Off Duty calls the device missing: after the minutes you set in **Settings → Must-stay-on devices → Alert after**, not at once.
 - While somebody is [working on the device](must-stay-on.md#working-on-it), nothing is said, and the end of the work is not called *back*.
 - A phone must allow notifications from Home Assistant. One that has no `notify.mobile_app_…` action stops the automation with an error, after the other ways were told.
 - A restart of Home Assistant ends the repeats for a device that is missing at that moment. The next time it goes missing they start again.
