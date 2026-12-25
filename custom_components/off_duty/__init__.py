@@ -15,6 +15,7 @@ from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from .access import async_any_reader
 from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
@@ -189,7 +190,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     await manager.async_evaluate()
-    await async_add_panel(hass)
+    await async_add_panel(hass, admin_only=not await async_any_reader(hass))
     await async_add_card(hass)
     return True
 

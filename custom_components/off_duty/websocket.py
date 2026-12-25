@@ -1,4 +1,5 @@
-"""WebSocket commands for the panel. All of them are for administrators."""
+"""WebSocket commands for the panel. For administrators, but for the three that only show something: the
+users an administrator chose may call those too. See access.py."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
+from .access import ADMIN, NOBODY, for_reader, require_read, role
 from .alerts import async_notify, message_text
 from .automations import refused_automation, wanted_of
 from .const import (
@@ -65,6 +67,7 @@ from .const import (
     CONF_ON_FAIL,
     CONF_PERSON,
     CONF_QUIET_HOURS,
+    CONF_READERS,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -105,6 +108,7 @@ from .const import (
     MAX_HOST_LENGTH,
     MAX_NO_ANSWER_MINUTES,
     MAX_QUIET_HOURS,
+    MAX_READERS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -519,6 +523,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_group_remove,
         ws_undo,
         ws_settings,
+        ws_users,
         ws_notify_test,
         ws_summary_send,
         ws_suggestions_scan,
@@ -553,21 +558,33 @@ def _require_manager(
     return manager
 
 
-@websocket_api.require_admin
+@require_read
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/subscribe"})
 @callback
 def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Send what the panel shows now, and again each time it changes."""
+    """Send what the panel shows now, and again each time it changes.
+
+    To an administrator everything, to a user who may look what is for looking (see access.py). Who the
+    user is to Off Duty is asked before every send: somebody who is taken off the list, or is no
+    administrator any more, gets one last message that says so and nothing after it.
+    """
     last: dict[str, Any] | None = None
 
     @callback
     def send() -> None:
         nonlocal last
+        who = role(hass, connection.user)
+        if who is None:
+            if unsubscribe := connection.subscriptions.pop(msg["id"], None):
+                unsubscribe()
+            connection.send_event(msg["id"], {"role": NOBODY})
+            return
         # Looked up each time: saving a rule reloads Off Duty, which makes a new manager.
         manager = _manager(hass)
         if manager is None:
             return
         snapshot = manager.snapshot()
+        snapshot = {**snapshot, "role": ADMIN} if who == ADMIN else for_reader(snapshot)
         if snapshot != last:
             last = snapshot
             connection.send_event(msg["id"], snapshot)
@@ -580,7 +597,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         manager.energy.async_wanted()
 
 
-@websocket_api.require_admin
+@require_read
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/log"})
 @callback
 def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -589,7 +606,7 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
         connection.send_result(msg["id"], manager.log[::-1])
 
 
-@websocket_api.require_admin
+@require_read
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/timeline"})
 @websocket_api.async_response
 async def ws_timeline(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -1136,11 +1153,13 @@ SETTINGS: dict[str, Any] = {
     CONF_HOLIDAY_END_HOME: cv.boolean,
     # What a kWh costs, for the money next to the energy that was not used. 0 shows no money. See energy.py.
     CONF_ENERGY_PRICE: vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_ENERGY_PRICE)),
+    # The users who may look at the panel without being an administrator, by user id. See access.py.
+    CONF_READERS: vol.All(vol.Length(max=MAX_READERS), [vol.All(str, vol.Length(min=1, max=64))], vol.Unique()),
 }
 _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
 # A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
-# And the price of a kWh is the one of this house.
+# And the price of a kWh is the one of this house, as are its users: a file never says who may look.
 NOT_IN_A_FILE = (
     CONF_NOTIFY,
     CONF_HOLIDAY_AWAY,
@@ -1148,7 +1167,31 @@ NOT_IN_A_FILE = (
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_WORD,
     CONF_ENERGY_PRICE,
+    CONF_READERS,
 )
+
+
+async def _may_be_readers(hass: HomeAssistant, chosen: list[str]) -> list[str]:
+    """The users of the list that are there and can be shown the panel: no deleted one, no administrator
+    (who sees everything as it is) and none that Home Assistant made for itself."""
+    users = {user.id: user for user in await hass.auth.async_get_users()}
+    return [
+        user_id
+        for user_id in chosen
+        if (user := users.get(user_id)) and not user.system_generated and not user.is_admin
+    ]
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/users"})
+@websocket_api.async_response
+async def ws_users(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The users of Home Assistant, for "Who sees the panel" in Settings. Only an administrator gets them."""
+    users = [user for user in await hass.auth.async_get_users() if not user.system_generated and user.is_active]
+    users.sort(key=lambda user: (not user.is_admin, (user.name or "").casefold()))
+    connection.send_result(
+        msg["id"], [{"id": user.id, "name": user.name or "", "admin": user.is_admin} for user in users]
+    )
 
 
 @websocket_api.require_admin
@@ -1159,17 +1202,21 @@ NOT_IN_A_FILE = (
         vol.Optional("holiday_devices"): vol.All(vol.Length(max=MAX_HOLIDAY_DEVICES), [str]),
     }
 )
-@callback
-def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+@websocket_api.async_response
+async def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Change the defaults.
 
     With `holiday_devices`: also which devices a holiday is for, for one that starts by itself. Kept as the
     last choice, as when a holiday is started; nothing is started by this.
     """
+    # Before the manager is asked for: nothing may wait between that and the save.
+    readers = await _may_be_readers(hass, msg[CONF_READERS]) if CONF_READERS in msg else None
     if manager := _require_manager(hass, connection, msg):
         if refused := refused_holiday(hass, msg):
             connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
             return
+        if readers is not None:
+            msg = {**msg, CONF_READERS: readers}
         if (chosen := msg.get("holiday_devices")) is not None:
             devices = manager.devices
             manager.remember_holiday_devices([d for d in chosen if d in devices and not devices[d].must_stay_on])
