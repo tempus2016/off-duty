@@ -499,7 +499,8 @@ class OffDutyCard extends HTMLElement {
   }
 
   _offRow(device, wake) {
-    const since = device.about.since ? t("since {when}", { when: this._when(device.about.since) }) : "";
+    const when = device.about.since && this._when(device.about.since);
+    const since = when ? t("since {when}", { when }) : "";
     const entity = this._config.show_wake !== false && wake.get(device.id);
     const button = entity
       ? `<button class="btn" type="button" data-key="wake ${esc(entity)}" data-wake="${esc(entity)}" aria-label="${esc(`${t("Wake now")}: ${device.shown}`)}" ${this._busy.has(entity) ? "disabled" : ""}>${esc(t("Wake"))}</button>`

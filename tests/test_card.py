@@ -15,11 +15,14 @@ from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.const import DOMAIN, PANEL_STATIC_URL
 
 from .conftest import add_off_duty
 from .test_holiday_auto import AWAY, House, _away_house, _everybody
+from .test_stay_on import Freezer
+from .test_wake_button_switch import PLUG_OFF, SENSOR, _tv
 
 ROOT = Path(__file__).parents[1] / "custom_components/off_duty"
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
@@ -111,6 +114,40 @@ def test_the_card_uses_only_public_elements_of_home_assistant() -> None:
     assert set(re.findall(r"<((?:ha|hui|mwc|paper)-[\w-]+)", CARD)) == {"ha-card", "ha-icon"}
     # Colours come from the theme.
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b(?![^\n]*\*/)", re.sub(r"&#39;", "", CARD))
+
+
+# ---------------------------------------------------------------------- what the card reads from the sensors
+
+
+async def test_the_sensor_says_when_a_waking_device_is_set_up(hass: HomeAssistant) -> None:
+    """The card works from states alone, so the boot delay is in the sensor."""
+    _, od, _ = await _tv(hass, {**PLUG_OFF, "boot_delay": 60}, plug="off")
+    about = hass.states.get(SENSOR).attributes
+    assert (hass.states.get(SENSOR).state, about["unloaded"], about["setup_at"]) == ("on", True, None)
+    hass.states.async_set("switch.plug", "on")
+    await hass.async_block_till_done()
+    await od.runtime_data.async_evaluate()
+    await hass.async_block_till_done()
+    state = hass.states.get(SENSOR)
+    assert (state.state, state.attributes["unloaded"]) == ("off", True)
+    wait = dt_util.parse_datetime(state.attributes["setup_at"]) - dt_util.utcnow()
+    assert timedelta(seconds=50) < wait <= timedelta(seconds=60)
+
+
+async def test_the_sensor_says_since_when_a_must_stay_on_device_is_off(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    cold = Freezer(hass, freezer)
+    await cold.start()
+    sensor = next(s.entity_id for s in hass.states.async_all("binary_sensor") if s.entity_id.endswith("missing"))
+    assert hass.states.get(sensor).attributes["off_since"] is None
+    await cold.plug("off", 1)
+    await cold.wait(310)
+    about = hass.states.get(sensor).attributes
+    assert (hass.states.get(sensor).state, about["switched_off"]) == ("on", True)
+    assert timedelta(minutes=5) < dt_util.utcnow() - dt_util.parse_datetime(about["off_since"]) < timedelta(minutes=6)
+    await cold.plug("on")
+    assert hass.states.get(sensor).attributes["off_since"] is None
 
 
 # ---------------------------------------------------------------------- the holiday switch
