@@ -1258,5 +1258,18 @@
     "other": "离线 {n} 次,每次 10 分钟或更久"
   },
   "No plug or time of day explains it": "没有插座或时间段能解释它",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant 记录的此设备地址是 {host}。请确认是否正确。"
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant 记录的此设备地址是 {host}。请确认是否正确。",
+  "How can Home Assistant tell it is off?": "Home Assistant 如何知道它已关闭?",
+  "You switch it off with a smart plug": "你用智能插座关闭它",
+  "The surest way: the plug says so itself.": "最可靠的方式:插座自己会报告。",
+  "It is on a plug that measures power": "它接在可测量功率的插座上",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "待机时几乎不耗电。也适合待机时仍在网络上响应的电视。",
+  "You switch it off at the wall, or on the device itself": "你用墙壁开关或在设备上关闭它",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty 会在你的网络上询问设备是否在线。它无法区分故障和关闭。",
+  "Your router sees when it leaves the network": "你的路由器能看到它何时离开网络",
+  "Goes by {entity}. A router can take some minutes to notice.": "依据 {entity}。路由器可能需要几分钟才能发现。",
+  "Another integration knows whether it is on": "另一个集成知道它是否开启",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "选择在此设备关闭时仍能工作的实体,不要选它自己的实体。",
+  "Use": "使用",
+  "Use: {name}": "使用:{name}"
 }

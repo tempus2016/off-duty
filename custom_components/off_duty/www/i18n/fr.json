@@ -1348,5 +1348,18 @@
     "other": "Passé hors ligne {n} fois, pendant 10 minutes ou plus"
   },
   "No plug or time of day explains it": "Aucune prise ni heure de la journée ne l’explique",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant connaît cet appareil à l’adresse {host}. Vérifiez qu’elle est correcte."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant connaît cet appareil à l’adresse {host}. Vérifiez qu’elle est correcte.",
+  "How can Home Assistant tell it is off?": "Comment Home Assistant peut-il savoir qu’il est éteint ?",
+  "You switch it off with a smart plug": "Vous l’éteignez avec une prise connectée",
+  "The surest way: the plug says so itself.": "Le moyen le plus sûr : la prise le dit elle-même.",
+  "It is on a plug that measures power": "Il est sur une prise qui mesure la puissance",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "En veille, il ne consomme presque rien. Aussi pour un téléviseur qui répond encore sur le réseau en veille.",
+  "You switch it off at the wall, or on the device itself": "Vous l’éteignez au mur ou sur l’appareil lui-même",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty demande à l’appareil sur votre réseau s’il est là. Il ne peut pas distinguer une panne d’un arrêt.",
+  "Your router sees when it leaves the network": "Votre routeur voit quand il quitte le réseau",
+  "Goes by {entity}. A router can take some minutes to notice.": "Se fie à {entity}. Un routeur peut mettre quelques minutes à le remarquer.",
+  "Another integration knows whether it is on": "Une autre intégration sait s’il est allumé",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Choisissez une entité qui fonctionne encore quand cet appareil est éteint, pas l’une des siennes.",
+  "Use": "Utiliser",
+  "Use: {name}": "Utiliser : {name}"
 }

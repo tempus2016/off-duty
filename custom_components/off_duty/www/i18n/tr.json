@@ -1294,5 +1294,18 @@
     "other": "{n} kez çevrimdışı oldu, 10 dakika veya daha uzun"
   },
   "No plug or time of day explains it": "Hiçbir priz veya günün saati bunu açıklamıyor",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant bu cihazı {host} adresinde biliyor. Doğru olduğunu kontrol edin."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant bu cihazı {host} adresinde biliyor. Doğru olduğunu kontrol edin.",
+  "How can Home Assistant tell it is off?": "Home Assistant kapalı olduğunu nasıl anlayabilir?",
+  "You switch it off with a smart plug": "Akıllı prizle kapatıyorsunuz",
+  "The surest way: the plug says so itself.": "En kesin yol: priz bunu kendisi bildirir.",
+  "It is on a plug that measures power": "Güç ölçen bir prize bağlı",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "Beklemede neredeyse hiç güç çekmez. Beklemede de ağda yanıt veren bir TV için de uygundur.",
+  "You switch it off at the wall, or on the device itself": "Duvardan veya cihazın kendisinden kapatıyorsunuz",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty, ağınızdaki cihaza orada olup olmadığını sorar. Arızayı kapalı olmaktan ayırt edemez.",
+  "Your router sees when it leaves the network": "Yönlendiriciniz ağdan ayrıldığını görür",
+  "Goes by {entity}. A router can take some minutes to notice.": "{entity} esas alınır. Yönlendiricinin fark etmesi birkaç dakika sürebilir.",
+  "Another integration knows whether it is on": "Başka bir entegrasyon açık olup olmadığını biliyor",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Bu cihaz kapalıyken çalışmaya devam eden bir varlık seçin, cihazın kendi varlığını değil.",
+  "Use": "Kullan",
+  "Use: {name}": "Kullan: {name}"
 }

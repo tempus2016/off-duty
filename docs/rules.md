@@ -18,6 +18,20 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [I decide, by hand or with an automation](#i-decide-by-hand-or-with-an-automation) | Speakers you pack away |
 | [Must stay on](must-stay-on.md) | A freezer. This one is never off duty |
 
+## Which rule fits?
+
+A rule needs something that keeps working while the device is off. Open **How can Home Assistant tell it is off?** at the top of the editor. It lists only the ways that fit the device and your home, and **Use** chooses the rule for you:
+
+| How you switch it off | Rule |
+| --- | --- |
+| With a smart plug | [Its plug is off](#its-plug-is-off). The surest way |
+| On the device, and its plug measures power | [Its plug draws less than](#its-plug-draws-less-than). Also for a TV that still answers on the network in standby |
+| At the wall, or on the device itself | [It does not answer on the network](#it-does-not-answer-on-the-network). Not for Zigbee and other devices behind a hub: they have no address |
+| Your router sees it, through a device tracker with the same MAC address | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state), with that tracker and `not_home` |
+| Another integration knows whether it is on | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) |
+
+Nothing is saved until you press **Save**. The list is not there in the [rule of a label or a room](#a-rule-for-a-label-or-a-room), where each device can need another way.
+
 ## Its plug is off
 
 Off duty while the plug or switch you choose is `off`. This is the best rule for any device with a smart plug.

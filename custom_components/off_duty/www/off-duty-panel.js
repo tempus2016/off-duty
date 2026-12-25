@@ -831,7 +831,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .btn[data-do=group-new] { white-space: normal; padding-block: 6px; }
 /* One condition is being changed: the rest of the editor waits. */
 .sub [data-main] { display: none; }
-.options { border-top: 1px solid var(--line); } .options summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.options, .ways { border-top: 1px solid var(--line); } :is(.options, .ways) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
 .week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -4113,6 +4113,29 @@ class OffDutyPanel extends HTMLElement {
     }
   }
 
+  /**
+   * How can Home Assistant tell that it is off? The ways that fit this device and this home, each with the rule it
+   * leads to. Not for the rule of a label or a room: what fits differs from device to device.
+   */
+  _ways() {
+    if (this._group) return [];
+    const states = Object.values(this._hass.states);
+    return [
+      states.some(isSwitch) && [t("You switch it off with a smart plug"), t("The surest way: the plug says so itself."), { rule: "plug_off" }],
+      states.some((s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power") && [t("It is on a plug that measures power"), t("In standby it draws next to nothing. Also for a TV that still answers on the network in standby."), { rule: "plug_power" }],
+      !this._behindHub && [t("You switch it off at the wall, or on the device itself"), t("Off Duty asks the device on your network whether it is there. It cannot tell a fault from off."), { rule: "no_answer", host: this._host }],
+      this._tracker && [t("Your router sees when it leaves the network"), t("Goes by {entity}. A router can take some minutes to notice.", { entity: this._entityName(this._tracker) }), { rule: "entity", entity: this._tracker, state: "not_home" }],
+      [t("Another integration knows whether it is on"), t("Choose an entity that keeps working while this device is off, not one of its own."), { rule: "entity", entity: "", state: "off" }],
+    ].filter(Boolean);
+  }
+
+  _waysHtml() {
+    const ways = this._ways();
+    if (!ways.length) return "";
+    return `<details class="ways"><summary>${t("How can Home Assistant tell it is off?")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+      ${ways.map(([title, text], i) => `<div class="set"><div><b>${title}</b><small>${esc(text)}</small></div><button class="btn soft" type="button" data-do="way" data-at="${i}" aria-label="${esc(t("Use: {name}", { name: title }))}">${t("Use")}</button></div>`).join("")}</details>`;
+  }
+
   /** The choice of conditions with their fields, for the one condition the form shows. */
   _formHtml(id) {
     const [list, index] = this._place(this._at);
@@ -4128,6 +4151,7 @@ class OffDutyPanel extends HTMLElement {
     const byHand = !this._group && this._at.length === 1 && !this._at[0] && total <= 2 && !this._items.some((item) => item.conditions);
     const place = { n: this._items.slice(0, this._at[0]).reduce((count, item) => count + (item.conditions?.length ?? 1), 0) + (this._at[1] ?? 0) + 1, count: total };
     return `<legend>${total > 1 ? t("Condition {n} of {count}", place) : t("Off duty when")}</legend>
+      ${this._waysHtml()}
       ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
       ${byHand ? opt("hand", t("I decide, by hand or with an automation"), `<select class="field wide" name="how" aria-label="${t("How")}">${option("manual", t("By hand, in this panel"), total > 1 ? "disabled" : "")}${option("switch", t("With a switch for automations"))}</select>
         <span class="more" data-how="manual">${this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`)}</span>
@@ -4310,6 +4334,14 @@ class OffDutyPanel extends HTMLElement {
       case "add-condition":
         this._addCondition(at?.[0]);
         return;
+      case "way": {
+        // The rule it leads to, in place of the one in the form. Its fields are for somebody to fill in or check.
+        const [list, index] = this._place(this._at);
+        list[index] = this._ways()[at[0]][2];
+        this._edited = true;
+        this._show("[name=rule]:checked");
+        return;
+      }
       case "add-group":
         this._addCondition("new");
         return;
@@ -4745,6 +4777,9 @@ class OffDutyPanel extends HTMLElement {
     this._sun = info.sun;
     // A rule for a label or a room is for many devices: no address fits them all.
     this._host = (!group && info.host) || "";
+    this._tracker = info.tracker;
+    // A device behind a hub, such as a Zigbee lamp, has no address of its own.
+    this._behindHub = info.never_unloaded;
     this._calendars = { ...info.calendars };
     this._pings = { ...info.pings };
     this._plugs = { ...info.plugs };
@@ -5329,6 +5364,7 @@ class OffDutyPanel extends HTMLElement {
         });
         return;
       case "add-condition":
+      case "way":
       case "add-group":
       case "change-condition":
       case "done-condition":

@@ -1531,5 +1531,18 @@
     "other": "{n}krát offline, vždy 10 minut nebo déle"
   },
   "No plug or time of day explains it": "Nevysvětluje to žádná zásuvka ani denní doba",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant zná toto zařízení na adrese {host}. Zkontrolujte, zda je správná."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant zná toto zařízení na adrese {host}. Zkontrolujte, zda je správná.",
+  "How can Home Assistant tell it is off?": "Jak Home Assistant pozná, že je vypnuté?",
+  "You switch it off with a smart plug": "Vypínáte ho chytrou zásuvkou",
+  "The surest way: the plug says so itself.": "Nejjistější způsob: řekne to sama zásuvka.",
+  "It is on a plug that measures power": "Je v zásuvce, která měří výkon",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "V pohotovostním režimu neodebírá téměř nic. Hodí se i pro televizi, která v pohotovosti stále odpovídá v síti.",
+  "You switch it off at the wall, or on the device itself": "Vypínáte ho vypínačem na zdi nebo přímo na zařízení",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty se zařízení v síti ptá, zda tam je. Poruchu od vypnutí nerozezná.",
+  "Your router sees when it leaves the network": "Router vidí, když zařízení opustí síť",
+  "Goes by {entity}. A router can take some minutes to notice.": "Řídí se podle {entity}. Routeru může trvat několik minut, než si toho všimne.",
+  "Another integration knows whether it is on": "Jiná integrace ví, zda je zapnuté",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Zvolte entitu, která funguje, i když je toto zařízení vypnuté, ne jeho vlastní.",
+  "Use": "Použít",
+  "Use: {name}": "Použít: {name}"
 }

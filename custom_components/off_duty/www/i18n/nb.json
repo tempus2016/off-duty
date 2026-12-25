@@ -1348,5 +1348,18 @@
     "other": "Gikk offline {n} ganger, i 10 minutter eller mer"
   },
   "No plug or time of day explains it": "Ingen plugg og ikke noe klokkeslett forklarer det",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kjenner denne enheten på {host}. Kontroller at det stemmer."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kjenner denne enheten på {host}. Kontroller at det stemmer.",
+  "How can Home Assistant tell it is off?": "Hvordan kan Home Assistant vite at den er av?",
+  "You switch it off with a smart plug": "Du slår den av med en smartplugg",
+  "The surest way: the plug says so itself.": "Den sikreste måten: pluggen sier det selv.",
+  "It is on a plug that measures power": "Den står i en plugg som måler effekt",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "I standby bruker den nesten ingenting. Også for en TV som fortsatt svarer på nettverket i standby.",
+  "You switch it off at the wall, or on the device itself": "Du slår den av på veggen eller på selve enheten",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty spør enheten på nettverket ditt om den er der. Den kan ikke skille en feil fra av.",
+  "Your router sees when it leaves the network": "Ruteren din ser når den forlater nettverket",
+  "Goes by {entity}. A router can take some minutes to notice.": "Går etter {entity}. Det kan ta en ruter noen minutter å merke det.",
+  "Another integration knows whether it is on": "En annen integrasjon vet om den er på",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Velg en entitet som virker mens denne enheten er av, ikke en av dens egne.",
+  "Use": "Bruk",
+  "Use: {name}": "Bruk: {name}"
 }

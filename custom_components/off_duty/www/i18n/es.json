@@ -1348,5 +1348,18 @@
     "other": "Se desconectó {n} veces, durante 10 minutos o más"
   },
   "No plug or time of day explains it": "Ningún enchufe ni hora del día lo explica",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant conoce este dispositivo en {host}. Comprueba que sea correcto."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant conoce este dispositivo en {host}. Comprueba que sea correcto.",
+  "How can Home Assistant tell it is off?": "¿Cómo puede saber Home Assistant que está apagado?",
+  "You switch it off with a smart plug": "Lo apagas con un enchufe inteligente",
+  "The surest way: the plug says so itself.": "La forma más segura: lo dice el propio enchufe.",
+  "It is on a plug that measures power": "Está en un enchufe que mide la potencia",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "En espera no consume casi nada. También para un televisor que en espera sigue respondiendo en la red.",
+  "You switch it off at the wall, or on the device itself": "Lo apagas en la pared o en el propio dispositivo",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty pregunta al dispositivo en tu red si está ahí. No puede distinguir un fallo de un apagado.",
+  "Your router sees when it leaves the network": "Tu router ve cuándo sale de la red",
+  "Goes by {entity}. A router can take some minutes to notice.": "Se guía por {entity}. Un router puede tardar unos minutos en notarlo.",
+  "Another integration knows whether it is on": "Otra integración sabe si está encendido",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Elige una entidad que siga funcionando mientras este dispositivo está apagado, no una propia.",
+  "Use": "Usar",
+  "Use: {name}": "Usar: {name}"
 }

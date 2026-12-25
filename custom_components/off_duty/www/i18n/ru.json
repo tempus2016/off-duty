@@ -1534,5 +1534,18 @@
     "other": "Был не в сети {n} раза, по 10 минут или дольше"
   },
   "No plug or time of day explains it": "Ни розетка, ни время суток этого не объясняют",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant знает это устройство по адресу {host}. Проверьте, верно ли это."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant знает это устройство по адресу {host}. Проверьте, верно ли это.",
+  "How can Home Assistant tell it is off?": "Как Home Assistant узнает, что оно выключено?",
+  "You switch it off with a smart plug": "Вы выключаете его умной розеткой",
+  "The surest way: the plug says so itself.": "Самый надёжный способ: об этом сообщает сама розетка.",
+  "It is on a plug that measures power": "Оно подключено к розетке, измеряющей мощность",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "В режиме ожидания оно почти ничего не потребляет. Подходит и для телевизора, который в этом режиме отвечает в сети.",
+  "You switch it off at the wall, or on the device itself": "Вы выключаете его на стене или на самом устройстве",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty спрашивает устройство в вашей сети, на месте ли оно. Неисправность от выключения он не отличает.",
+  "Your router sees when it leaves the network": "Ваш роутер видит, когда оно покидает сеть",
+  "Goes by {entity}. A router can take some minutes to notice.": "Определяется по {entity}. Роутер может заметить это через несколько минут.",
+  "Another integration knows whether it is on": "Другая интеграция знает, включено ли оно",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Выберите объект, который работает, пока это устройство выключено, а не один из его собственных.",
+  "Use": "Выбрать",
+  "Use: {name}": "Выбрать: {name}"
 }

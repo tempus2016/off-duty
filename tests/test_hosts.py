@@ -7,9 +7,10 @@ from typing import Any
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.off_duty.hosts import find_host, host_in
+from custom_components.off_duty.hosts import find_host, find_tracker, host_in
 
 from .conftest import FAKE, add_off_duty, install_fake
 
@@ -89,10 +90,27 @@ async def test_the_address_of_a_hub_is_not_that_of_its_devices(hass: HomeAssista
     assert find_host(hass, _device(hass, {"host": IP}, "bulb", "hue")) is None
 
 
+async def test_a_tracker_of_its_own_integration_says_nothing(hass: HomeAssistant) -> None:
+    dev = _device(hass, {}, connections={(dr.CONNECTION_NETWORK_MAC, MAC)})
+    assert (find_tracker(hass, dev), find_tracker(hass, "gone")) == (None, None)
+    own = er.async_get(hass).async_get_or_create(
+        "device_tracker",
+        FAKE,
+        "own",
+        config_entry=hass.config_entries.async_get_entry(dr.async_get(hass).async_get(dev).config_entry_id),
+    )
+    hass.states.async_set(own.entity_id, "home", {"mac": MAC, "ip": IP})
+    assert find_tracker(hass, dev) is None
+    # A tracker without an address is still one that says whether it is there.
+    hass.states.async_set("device_tracker.router_light", "not_home", {"mac": MAC})
+    assert find_tracker(hass, dev) == "device_tracker.router_light"
+
+
 async def test_the_editor_gets_the_address(hass: HomeAssistant, hass_ws_client: Any) -> None:
     install_fake(hass)
     dev = _device(hass, {"devices": [], "host": IP})
     await add_off_duty(hass, {})
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "off_duty/device", "device_id": dev})
-    assert (await client.receive_json())["result"]["host"] == IP
+    result = (await client.receive_json())["result"]
+    assert (result["host"], result["tracker"]) == (IP, None)

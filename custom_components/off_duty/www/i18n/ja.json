@@ -1258,5 +1258,18 @@
     "other": "10 分以上のオフラインが {n} 回ありました"
   },
   "No plug or time of day explains it": "プラグや時間帯では説明できません",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant が把握しているこのデバイスのアドレスは {host} です。正しいか確認してください。"
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant が把握しているこのデバイスのアドレスは {host} です。正しいか確認してください。",
+  "How can Home Assistant tell it is off?": "オフであることを Home Assistant はどう判断できますか?",
+  "You switch it off with a smart plug": "スマートプラグで電源を切る",
+  "The surest way: the plug says so itself.": "最も確実な方法です。プラグ自体が知らせます。",
+  "It is on a plug that measures power": "電力を測定するプラグにつながっている",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "待機中はほとんど電力を使いません。待機中もネットワークで応答するテレビにも使えます。",
+  "You switch it off at the wall, or on the device itself": "壁のスイッチまたはデバイス本体で電源を切る",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty がネットワーク上のデバイスに応答を確認します。故障とオフは区別できません。",
+  "Your router sees when it leaves the network": "ネットワークから離れるとルーターが検知する",
+  "Goes by {entity}. A router can take some minutes to notice.": "{entity} で判断します。ルーターが気づくまで数分かかることがあります。",
+  "Another integration knows whether it is on": "別の統合がオンかどうかを把握している",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "このデバイスがオフの間も動作するエンティティを選んでください。デバイス自身のものは使えません。",
+  "Use": "使う",
+  "Use: {name}": "使う: {name}"
 }

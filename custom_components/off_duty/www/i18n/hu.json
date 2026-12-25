@@ -1348,5 +1348,18 @@
     "other": "{n} alkalommal volt offline, legalább 10 percig"
   },
   "No plug or time of day explains it": "Sem konnektor, sem napszak nem magyarázza",
-  "Home Assistant knows this device at {host}. Check that it is right.": "A Home Assistant ezen a címen ismeri az eszközt: {host}. Ellenőrizd, hogy helyes-e."
+  "Home Assistant knows this device at {host}. Check that it is right.": "A Home Assistant ezen a címen ismeri az eszközt: {host}. Ellenőrizd, hogy helyes-e.",
+  "How can Home Assistant tell it is off?": "Honnan tudhatja a Home Assistant, hogy ki van kapcsolva?",
+  "You switch it off with a smart plug": "Okoskonnektorral kapcsolod ki",
+  "The surest way: the plug says so itself.": "A legbiztosabb mód: maga a konnektor jelzi.",
+  "It is on a plug that measures power": "Teljesítményt mérő konnektorban van",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "Készenlétben szinte semmit sem fogyaszt. Olyan tévéhez is jó, amely készenlétben is válaszol a hálózaton.",
+  "You switch it off at the wall, or on the device itself": "A falikapcsolóval vagy magán az eszközön kapcsolod ki",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Az Off Duty megkérdezi az eszközt a hálózaton, hogy ott van-e. A hibát nem tudja megkülönböztetni a kikapcsolástól.",
+  "Your router sees when it leaves the network": "Az útválasztó látja, amikor elhagyja a hálózatot",
+  "Goes by {entity}. A router can take some minutes to notice.": "Ez alapján: {entity}. Az útválasztónak néhány percbe telhet, mire észreveszi.",
+  "Another integration knows whether it is on": "Egy másik integráció tudja, hogy be van-e kapcsolva",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Olyan entitást válassz, amely akkor is működik, amikor ez az eszköz ki van kapcsolva, ne a sajátját.",
+  "Use": "Használat",
+  "Use: {name}": "Használat: {name}"
 }

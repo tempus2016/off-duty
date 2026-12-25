@@ -1534,5 +1534,18 @@
     "other": "Був не в мережі {n} разу, по 10 хвилин або довше"
   },
   "No plug or time of day explains it": "Ні розетка, ні час доби цього не пояснюють",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant знає цей пристрій за адресою {host}. Перевірте, чи це правильно."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant знає цей пристрій за адресою {host}. Перевірте, чи це правильно.",
+  "How can Home Assistant tell it is off?": "Як Home Assistant дізнається, що він вимкнений?",
+  "You switch it off with a smart plug": "Ви вимикаєте його розумною розеткою",
+  "The surest way: the plug says so itself.": "Найнадійніший спосіб: про це повідомляє сама розетка.",
+  "It is on a plug that measures power": "Він підключений до розетки, що вимірює потужність",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "У режимі очікування він майже нічого не споживає. Підходить і для телевізора, який у цьому режимі відповідає в мережі.",
+  "You switch it off at the wall, or on the device itself": "Ви вимикаєте його на стіні або на самому пристрої",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty запитує пристрій у вашій мережі, чи він на місці. Несправність від вимкнення він не відрізняє.",
+  "Your router sees when it leaves the network": "Ваш роутер бачить, коли він залишає мережу",
+  "Goes by {entity}. A router can take some minutes to notice.": "Визначається за {entity}. Роутер може помітити це за кілька хвилин.",
+  "Another integration knows whether it is on": "Інша інтеграція знає, чи він увімкнений",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Виберіть сутність, яка працює, поки цей пристрій вимкнений, а не одну з його власних.",
+  "Use": "Вибрати",
+  "Use: {name}": "Вибрати: {name}"
 }

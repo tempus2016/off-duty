@@ -13,11 +13,11 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 
 from .const import NEVER_UNLOAD
-from .devices import siblings
+from .devices import is_own_entity, siblings
 from .pings import clean_host, refused_host
 
 # Where integrations keep the address of their device.
@@ -46,6 +46,23 @@ def _in_settings(entry: ConfigEntry) -> Iterator[Any]:
         yield from (settings.get(key) for key in _KEYS)
 
 
+def _trackers(hass: HomeAssistant, device: dr.DeviceEntry) -> Iterator[State]:
+    """The device trackers of a router that see this device, by its MAC address."""
+    macs = {dr.format_mac(mac) for kind, mac in device.connections if kind == dr.CONNECTION_NETWORK_MAC}
+    for state in hass.states.async_all("device_tracker") if macs else ():
+        mac = state.attributes.get("mac")
+        if isinstance(mac, str) and dr.format_mac(mac) in macs:
+            yield state
+
+
+@callback
+def find_tracker(hass: HomeAssistant, device_id: str) -> str | None:
+    """The device tracker of another integration that says whether this device is on the network, or None."""
+    if (device := dr.async_get(hass).async_get(device_id)) is None:
+        return None
+    return next((s.entity_id for s in _trackers(hass, device) if not is_own_entity(hass, device_id, s.entity_id)), None)
+
+
 @callback
 def find_host(hass: HomeAssistant, device_id: str) -> str | None:
     """The address of this device, or None when Home Assistant does not know it."""
@@ -60,10 +77,7 @@ def find_host(hass: HomeAssistant, device_id: str) -> str | None:
     )
     if entry and main and (host := next(filter(None, map(host_in, _in_settings(entry))), None)):
         return host
-    macs = {dr.format_mac(mac) for kind, mac in device.connections if kind == dr.CONNECTION_NETWORK_MAC}
-    if macs:
-        for state in hass.states.async_all("device_tracker"):
-            mac = state.attributes.get("mac")
-            if isinstance(mac, str) and dr.format_mac(mac) in macs and (host := host_in(state.attributes.get("ip"))):
-                return host
+    for state in _trackers(hass, device):
+        if host := host_in(state.attributes.get("ip")):
+            return host
     return host_in(device.configuration_url) if main else None
