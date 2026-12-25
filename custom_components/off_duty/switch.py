@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -76,6 +77,8 @@ class HolidaySwitch(OffDutyEntity, SwitchEntity):
     """
 
     _attr_translation_key = "holiday"
+    # Home Assistant exposes new switches to voice assistants by itself, but not one with a category.
+    _attr_entity_category = EntityCategory.CONFIG
     _attr_icon = "mdi:beach"
 
     def __init__(self, manager: OffDutyManager) -> None:
@@ -146,6 +149,8 @@ class ByHandSwitch(OffDutyEntity, SwitchEntity):
     """
 
     _attr_translation_key = "by_hand"
+    # Home Assistant exposes new switches to voice assistants by itself, but not one with a category.
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, manager: OffDutyManager, state: DeviceState) -> None:
         super().__init__(manager)
