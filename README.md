@@ -319,6 +319,10 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 ## What you get
 
 - The **Off Duty** panel.
+- A **dashboard card**, `custom:off-duty-card`: the devices that are off duty, a *Wake* button for
+  each, and the holiday switch. It comes with Off Duty, with no resource to add, and works for
+  everybody who can open the dashboard, not only for administrators. See the
+  [documentation](https://tempus2016.github.io/off-duty/dashboard-card/).
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
   `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
   card's visibility condition to hide tiles while the device is off.
@@ -335,6 +339,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   dashboard, or an automation that wakes the printer before a print.
 - `switch.off_duty_<device>` for each device with the *switch* rule.
 - `switch.off_duty_paused`: on while Off Duty is paused.
+- `switch.off_duty_holiday`: on while holiday mode is on. Turning it on starts a holiday for the
+  devices that were last chosen for one, turning it off ends it.
 - `calendar.off_duty`: the off duty hours and dates that are planned, of all devices, for Home
   Assistant's calendar. Hours of the day, dates, the sun and events of a calendar are in it; a plug
   is not, because nobody knows ahead when it goes off.

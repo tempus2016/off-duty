@@ -17,6 +17,10 @@ The devices are off duty whatever their rule says. On the day after your last da
 
 Holiday mode does not switch anything off. It tells Off Duty that these devices are off on purpose.
 
+## From a dashboard or an automation
+
+`switch.off_duty_holiday` is on while a holiday runs. Turning it on starts a holiday for the devices you last chose, without a last day; turning it off ends it. The [dashboard card](dashboard-card.md) has this switch, and [Entities](entities.md#the-holiday-switch) says exactly what it does. Before you have chosen devices once in the dialog above, it cannot be turned on.
+
 ## Start by itself
 
 Holiday mode can start without you. It is off until you turn it on: open **Holiday mode** on the Overview, tick what you want under **Start by itself**, and choose **Save** (that saves, and starts nothing now) or **Start**.

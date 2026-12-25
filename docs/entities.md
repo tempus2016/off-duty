@@ -11,6 +11,7 @@ All of them belong to one service device named *Off Duty*.
 | `switch.off_duty_<device>_manual` | Each device with an off-duty rule | `on` while the device is [set off duty by hand](#wake-button-and-switch). Turn it on to set it off duty, off to give it back to its rule |
 | `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
 | `switch.off_duty_paused` | Off Duty | `on` while Off Duty is [paused](pause.md). Turning it on pauses until you turn it off |
+| `switch.off_duty_holiday` | Off Duty | `on` while [holiday mode](holiday-mode.md) is on. See [the holiday switch](#the-holiday-switch) |
 | `sensor.off_duty_<device>_uptime` | Each must-stay-on device | The percentage of the last 30 days it was [there](must-stay-on.md#uptime). See below |
 | `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
 | `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |
@@ -20,7 +21,9 @@ The two counts have a `devices` attribute with the names.
 
 `switch.off_duty_paused` has `until`, the moment a pause ends by itself (empty for one that lasts until you resume), and `devices`, how many devices would be off duty now.
 
-Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change. The Wake button and the by-hand switch end in `_wake` and `_manual` in every language.
+Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change. The Wake button and the by-hand switch end in `_wake` and `_manual` in every language, and the holiday switch is `switch.off_duty_holiday` in every language.
+
+To show the devices that are off duty on a dashboard, with a Wake button for each, use the [dashboard card](dashboard-card.md).
 
 ## The calendar of planned off duty times { #the-calendar }
 
@@ -107,6 +110,24 @@ Both are enabled for every device with a rule. If that is more than you want, di
 
 A rule cannot use these entities as its plug or in a template, as it cannot use any entity of Off Duty.
 
+## The holiday switch { #the-holiday-switch }
+
+**`switch.off_duty_holiday`** is `on` while a [holiday](holiday-mode.md) runs, whoever or whatever started it.
+
+- **Turning it on** starts a holiday for the devices you last chose under *Holiday mode* in the panel, until somebody ends it. It is the action [`off_duty.start_holiday`](actions-and-events.md) without devices, and it counts as started by hand: [holiday mode by itself](holiday-mode.md#start-by-itself) does not end it. While a holiday runs, turning it on changes nothing.
+- Before devices were ever chosen, turning it on is refused with a message. A switch on a dashboard must not unload a house nobody chose devices for.
+- **Turning it off** ends the holiday. One that started by itself does not start again for the same absence or the same calendar event.
+- A must-stay-on device is never part of it.
+
+| Attribute | Meaning |
+| --- | --- |
+| `devices` | The device ids of the devices that are off duty for the holiday |
+| `until` | The last day of the holiday. Empty for one that lasts until somebody ends it |
+| `by` | `away` or `calendar` for a holiday that started by itself. Empty for one started by hand |
+| `chosen` | How many devices turning the switch on would put off duty: the last choice. `0` before the first one |
+
+Everybody who can control this switch can start and end a holiday. See [who can use the card](dashboard-card.md#who-can-use-it).
+
 ## Attributes of `binary_sensor.off_duty_<device>`
 
 | Attribute | Meaning |
@@ -118,6 +139,7 @@ A rule cannot use these entities as its plug or in a template, as it cannot use 
 | `unloaded` | `true` while its integration is unloaded. `false` while the sensor is on means that the device is [marked only](how-it-works.md#marked-only) |
 | `note` | What Off Duty is doing, such as `Integration unloaded`, or why the device is marked only, such as `Marked only, integration stays loaded` for a rule with [Only mark it](rules.md#only-mark-it) |
 | `not_back` | `true` while the *did not come back* alert is active |
+| `setup_at` | While the device is on duty again and waits for its boot delay: when its integration is set up. Empty otherwise |
 | `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
 | `trial` | `true` while the rule is [on trial](rules.md#try-a-rule-first). The sensor then stays `off` whatever the rule says, and only turns `on` for something set by hand or a holiday |
@@ -135,6 +157,7 @@ Reasons and notes are always in English, so automations can rely on them.
 | `rule` | `must_stay_on` |
 | `unavailable_since` | When it became unavailable |
 | `switched_off` | `true` when the alert is about its switch |
+| `off_since` | Since when its switch is off. Empty while it is on |
 | `cause` | While the device shares [one alert with others](alerts-and-notifications.md#one-alert-for-one-cause): `kind` (`hub`, `integration` or `everything`) and `name` of the cause. Empty for a device with its own alert |
 | `maintenance` | `true` while [somebody is working on it](must-stay-on.md#working-on-it). The sensor is then `off`, whatever the device does |
 | `maintenance_until` | When that work ends by itself. Empty for work without an end |
