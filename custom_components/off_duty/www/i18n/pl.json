@@ -1524,5 +1524,7 @@
   "Its address does not answer": "Jego adres nie odpowiada",
   "when its address does not answer for {minutes} min": "gdy jego adres nie odpowiada przez {minutes} min",
   "Missing when all of these are unavailable: {list}": "Brakuje, gdy wszystkie te są niedostępne: {list}",
-  "Not counted, because something else added them to this device: {list}": "Nie liczą się, bo dodało je do tego urządzenia coś innego: {list}"
+  "Not counted, because something else added them to this device: {list}": "Nie liczą się, bo dodało je do tego urządzenia coś innego: {list}",
+  "Buttons on phone alerts": "Przyciski w alertach na telefonie",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Włącz urządzenie ponownie albo zaznacz, że jest wyłączone celowo, prosto z powiadomienia. Na Androidzie starszym niż 12 działa to też na zablokowanym telefonie."
 }

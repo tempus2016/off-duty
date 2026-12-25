@@ -17,6 +17,7 @@ from .causes import EVERYTHING, Group
 from .const import (
     ATTENTION_REPEAT_HOURS,
     BATTERY_CLEAR_MARGIN,
+    CONF_ALERT_BUTTONS,
     CONF_BATTERY_BELOW,
     CONF_ENTITY,
     CONF_NOTIFY,
@@ -137,6 +138,11 @@ class Alerts:
     @property
     def buttons(self) -> Buttons:
         return buttons(self.hass)
+
+    @property
+    def with_buttons(self) -> bool:
+        """Whether the alerts on a phone have buttons, unless somebody turned them off."""
+        return bool(self.manager.entry.options.get(CONF_ALERT_BUTTONS, True))
 
     @property
     def repeat_hours(self) -> float:
@@ -460,7 +466,7 @@ class Alerts:
         since = {MISSING: state.unavailable_since, NOT_BACK: state.expected_since}.get(kind, state.off_since)
         minutes = round((now - since).total_seconds() / 60) if since else 0
         # Only when a phone is told: nothing else can show a button.
-        to_phone = any(target.startswith(f"{NOTIFY}.{_PHONE}") for target in self.notify)
+        to_phone = self.with_buttons and any(target.startswith(f"{NOTIFY}.{_PHONE}") for target in self.notify)
         ids = self.buttons.offer(state.device_id, kind, self._offered(state, kind) if to_phone else [], now)
         if kind == MISSING:
             self._send(state, "missing_title", "missing", minutes, buttons=ids)

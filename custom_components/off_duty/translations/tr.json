@@ -109,6 +109,7 @@
           "notify_repeat": "Uyarıyı yineleme aralığı",
           "show_reason": "Nedeni entegrasyonun adında göster",
           "group_alerts": "Bir neden için tek uyarı",
+          "alert_buttons": "Telefon uyarılarında düğmeler",
           "summary": "Haftalık özet",
           "summary_day": "Haftalık özet: gün",
           "summary_time": "Haftalık özet: saat"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 her uyarıyı bir kez gönderir.",
           "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
           "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
+          "alert_buttons": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır.",
           "summary": "Haftada bir bildirim: yeni öneriler, ters giden kurallar ve geri gelmeyen cihazlar. Uyarıların gittiği yerlere gönderilir. Hiçbir şey olmayan haftada bir şey gönderilmez."
         }
       }

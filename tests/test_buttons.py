@@ -145,6 +145,54 @@ async def test_only_a_phone_gets_buttons(cold: Freezer) -> None:
     assert len({a["action"] for a in data["actions"]}) == 3
 
 
+async def test_the_buttons_can_be_turned_off(cold: Freezer) -> None:
+    await cold.start(alert_buttons=False)
+    await cold.plug("off")
+    await cold.wait(301)
+
+    # The alert is sent all the same.
+    assert len(cold.sent) == 1 and "is switched off" in cold.sent[0]["title"]
+    assert "actions" not in cold.sent[0]["data"]
+    assert buttons(cold.hass)._tickets == {}
+
+
+async def test_buttons_already_sent_do_nothing_once_turned_off(cold: Freezer) -> None:
+    await cold.start()
+    await cold.plug("off")
+    await cold.wait(301)
+    sent = ids(cold.sent[0])
+    assert len(sent) == 3
+    cold.hass.config_entries.async_update_entry(cold.od, options={**cold.od.options, "alert_buttons": False})
+    await cold.hass.async_block_till_done()
+
+    for text in sent.values():
+        cold.hass.bus.async_fire(EVENT, {"action": text})
+        await cold.hass.async_block_till_done()
+
+    assert cold.calls == 0 and len(cold.sent) == 1
+    assert cold.od.runtime_data.devices[cold.dev].maintenance is False
+
+
+async def test_the_setting_is_saved_by_the_panel_and_the_options_flow(cold: Freezer, hass_ws_client: Any) -> None:
+    await cold.start()
+    assert cold.od.runtime_data.snapshot()["alert_buttons"] is True
+    client = await hass_ws_client(cold.hass)
+    await client.send_json_auto_id(
+        {"type": "off_duty/settings", "boot_delay": 60, "missing_minutes": 5, "alert_buttons": False}
+    )
+    assert (await client.receive_json())["success"]
+    await cold.hass.async_block_till_done()
+    assert cold.od.runtime_data.snapshot()["alert_buttons"] is False
+
+    flow = cold.hass.config_entries.options
+    result = await flow.async_init(cold.od.entry_id)
+    result = await flow.async_configure(result["flow_id"], {"next_step_id": "defaults"})
+    assert result["data_schema"]({})["alert_buttons"] is False
+    await flow.async_configure(result["flow_id"], {**result["data_schema"]({}), "alert_buttons": True})
+    await cold.hass.async_block_till_done()
+    assert cold.od.options["alert_buttons"] is True
+
+
 async def test_no_phone_no_tickets(cold: Freezer) -> None:
     await cold.start(notify=["notify.family"])
     await cold.plug("off", 1)

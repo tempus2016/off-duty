@@ -109,6 +109,7 @@
           "notify_repeat": "Ripeti un avviso ogni",
           "show_reason": "Mostra il motivo nel nome dell’integrazione",
           "group_alerts": "Un avviso per ogni causa",
+          "alert_buttons": "Pulsanti sugli avvisi del telefono",
           "summary": "Riepilogo settimanale",
           "summary_day": "Riepilogo settimanale: giorno",
           "summary_time": "Riepilogo settimanale: ora"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 invia ogni avviso una volta sola.",
           "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata.",
           "group_alerts": "Quando un hub o un'integrazione cade, o tutto insieme, arriva un solo avviso che nomina la causa, non uno per ogni dispositivo che deve restare acceso.",
+          "alert_buttons": "Riaccendere il dispositivo, o dire che è spento apposta, direttamente dalla notifica. Su Android precedente alla 12 funzionano anche con il telefono bloccato.",
           "summary": "Una notifica alla settimana con i nuovi suggerimenti, le regole andate male e i dispositivi che non sono tornati. Agli stessi destinatari degli avvisi. Una settimana senza niente non invia niente."
         }
       }

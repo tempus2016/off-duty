@@ -109,6 +109,7 @@
           "notify_repeat": "Melding herhalen elke",
           "show_reason": "De reden in de naam van de integratie tonen",
           "group_alerts": "Eén melding voor één oorzaak",
+          "alert_buttons": "Knoppen op meldingen op je telefoon",
           "summary": "Weekoverzicht",
           "summary_day": "Weekoverzicht: dag",
           "summary_time": "Weekoverzicht: tijd"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 stuurt elke melding één keer.",
           "show_reason": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug.",
           "group_alerts": "Valt een hub of een integratie uit, of alles tegelijk, dan komt er één melding die de oorzaak noemt, niet één voor elk apparaat dat aan moet blijven.",
+          "alert_buttons": "Zet het apparaat weer aan, of zeg dat het met opzet uit is, direct vanuit de melding. Op Android van voor versie 12 werkt dat ook op een vergrendelde telefoon.",
           "summary": "Eén melding per week met nieuwe suggesties, regels waarbij iets misging en apparaten die niet terugkwamen. Naar dezelfde plekken als de meldingen. Een week waarin niets gebeurde, stuurt niets."
         }
       }

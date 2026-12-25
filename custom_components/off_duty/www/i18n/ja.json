@@ -1251,5 +1251,7 @@
   "Its address does not answer": "アドレスが応答しません",
   "when its address does not answer for {minutes} min": "アドレスが {minutes} 分間応答しないとき",
   "Missing when all of these are unavailable: {list}": "次のすべてが利用不可のとき、行方不明とします: {list}",
-  "Not counted, because something else added them to this device: {list}": "次は数えません。別のものがこのデバイスに追加したためです: {list}"
+  "Not counted, because something else added them to this device: {list}": "次は数えません。別のものがこのデバイスに追加したためです: {list}",
+  "Buttons on phone alerts": "スマートフォンの通知のボタン",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "通知から直接、デバイスをもう一度オンにしたり、意図的にオフにしていると伝えたりできます。Android 12 より前では、ロック中のスマートフォンでも使えます。"
 }

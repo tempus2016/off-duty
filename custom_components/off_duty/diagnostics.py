@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from . import OffDutyConfigEntry
 from .const import (
+    CONF_ALERT_BUTTONS,
     CONF_AREA,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -130,6 +131,7 @@ _SETTINGS = {
     CONF_NOTIFY_REPEAT,
     CONF_SUGGESTIONS,
     CONF_SHOW_REASON,
+    CONF_ALERT_BUTTONS,
     CONF_GROUP_ALERTS,
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,

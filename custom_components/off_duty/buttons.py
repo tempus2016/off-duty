@@ -130,6 +130,9 @@ class Buttons:
         if manager is None or ticket.device_id not in manager.devices:
             # Off Duty is turned off, or the device is no longer watched: nothing to do, and nobody to tell.
             return
+        if not manager.alerts.with_buttons:
+            # Turned off since the notification went out: the buttons still under it do nothing.
+            return
         now = dt_util.utcnow()
         fresh = not ticket.spent and ticket.until > now
         ticket.spent = True

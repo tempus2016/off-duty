@@ -120,6 +120,8 @@ An alert that goes to a phone with the Home Assistant app has buttons under it, 
 | | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
 | **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
 
+To have no buttons, turn off **Buttons on phone alerts** under **Settings → Where alerts go**. The alerts still come, and buttons under a notification you already got stop working.
+
 After a press the notification is replaced, on every phone that got it, by one that says what was done:
 
 - **Turn on again** worked: *is on again*, the same message as when Off Duty turns it on by itself.
@@ -134,7 +136,7 @@ Things to know:
 - **A button works once.** A second press, on this phone or another one, is answered with *already handled* and does nothing.
 - **A button ends with its alert:** when the device is back, when somebody answered it, or when the alert is [sent again](#repeating) (the new message has new buttons). After 24 hours it ends in any case.
 - **A restart of Home Assistant forgets the buttons.** The ones under a notification from before the restart do nothing, and are not answered. The alert itself goes on, and its next repeat has buttons again. Until then, use the panel or the [Repairs issue](#solving-it-from-the-issue). A reload of Off Duty, which every change of a rule or a setting causes, keeps them.
-- **It is off on purpose** and **Working on it** stop the alerts about a device, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). *Turn on again* works from the lock screen.
+- **It is off on purpose** and **Working on it** stop the alerts about a device, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). On an older Android they work on a locked phone too: turn the buttons off if other people can reach it. *Turn on again* works from the lock screen.
 - **Nothing is forgotten for ever.** After *It is off on purpose* and after *Working on it*, Off Duty [reminds you](#while-you-work-on-a-device) after 24 hours, and every 24 hours after that, while the device is still not watched.
 - To end it sooner, press **Done** on the device in Off Duty. For a device that was put off duty, press **Wake**.
 - The alert about [one cause](#one-alert-for-one-cause), the [two warnings](#two-warnings), the reminder and the weekly summary have no buttons.

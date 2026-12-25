@@ -109,6 +109,7 @@
           "notify_repeat": "Powtarzaj alert co",
           "show_reason": "Pokazuj powód w nazwie integracji",
           "group_alerts": "Jeden alert na jedną przyczynę",
+          "alert_buttons": "Przyciski w alertach na telefonie",
           "summary": "Podsumowanie tygodnia",
           "summary_day": "Podsumowanie tygodnia: dzień",
           "summary_time": "Podsumowanie tygodnia: godzina"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 wysyła każdy alert raz.",
           "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę.",
           "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone.",
+          "alert_buttons": "Włącz urządzenie ponownie albo zaznacz, że jest wyłączone celowo, prosto z powiadomienia. Na Androidzie starszym niż 12 działa to też na zablokowanym telefonie.",
           "summary": "Jedno powiadomienie w tygodniu z nowymi sugestiami, regułami, przy których coś poszło nie tak, i urządzeniami, które nie wróciły. Do tych samych odbiorców co alerty. Tydzień, w którym nic się nie działo, niczego nie wysyła."
         }
       }

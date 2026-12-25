@@ -1251,5 +1251,7 @@
   "Its address does not answer": "其地址没有应答",
   "when its address does not answer for {minutes} min": "其地址持续 {minutes} 分钟没有应答时",
   "Missing when all of these are unavailable: {list}": "以下全部不可用时视为缺失：{list}",
-  "Not counted, because something else added them to this device: {list}": "以下不计入，因为它们是由其他来源添加到此设备的：{list}"
+  "Not counted, because something else added them to this device: {list}": "以下不计入，因为它们是由其他来源添加到此设备的：{list}",
+  "Buttons on phone alerts": "手机提醒上的按钮",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "直接在通知中重新打开设备，或说明它是有意关闭的。在 Android 12 之前的版本上，手机锁定时也能使用。"
 }

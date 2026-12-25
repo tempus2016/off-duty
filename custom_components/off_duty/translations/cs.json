@@ -109,6 +109,7 @@
           "notify_repeat": "Opakovat upozornění každých",
           "show_reason": "Zobrazit důvod v názvu integrace",
           "group_alerts": "Jedno upozornění na jednu příčinu",
+          "alert_buttons": "Tlačítka u upozornění v telefonu",
           "summary": "Týdenní souhrn",
           "summary_day": "Týdenní souhrn: den",
           "summary_time": "Týdenní souhrn: čas"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 pošle každé upozornění jednou.",
           "show_reason": "Dokud je integrace uvolněná, je důvod za jejím názvem v nastavení Home Assistanta. Před opětovným načtením dostane svůj název zpět.",
           "group_alerts": "Když vypadne rozbočovač nebo integrace, nebo všechno najednou, pošle se jedno upozornění, které uvádí příčinu, ne jedno za každé jejich zařízení, které musí zůstat zapnuté.",
+          "alert_buttons": "Znovu zapnout zařízení nebo říct, že je vypnuté schválně, přímo z oznámení. Na Androidu starším než 12 to funguje i na zamčeném telefonu.",
           "summary": "Jedno oznámení týdně s novými návrhy, pravidly, která selhala, a zařízeními, která se nevrátila. Na stejná místa jako upozornění. Za týden, ve kterém nic není, se nepošle nic."
         }
       }

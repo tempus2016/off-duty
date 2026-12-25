@@ -109,6 +109,7 @@
           "notify_repeat": "Gjenta et varsel hver",
           "show_reason": "Vis årsaken i navnet på integrasjonen",
           "group_alerts": "Ett varsel for én årsak",
+          "alert_buttons": "Knapper på varsler på telefonen",
           "summary": "Ukentlig sammendrag",
           "summary_day": "Ukentlig sammendrag: dag",
           "summary_time": "Ukentlig sammendrag: klokkeslett"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 sender hvert varsel en gang.",
           "show_reason": "Mens en integrasjon er lastet ut, står årsaken bak navnet i innstillingene til Home Assistant. Den får sitt eget navn tilbake før den lastes igjen.",
           "group_alerts": "Når en hub eller en integrasjon går ned, eller alt på en gang, sendes ett varsel som nevner årsaken, ikke ett for hver av enhetene som må være på.",
+          "alert_buttons": "Slå på enheten igjen, eller si at den er av med vilje, rett fra varselet. På Android før 12 virker det også på en låst telefon.",
           "summary": "Ett varsel i uken med nye forslag, regler som gikk galt, og enheter som ikke kom tilbake. Til de samme stedene som varslene. En uke uten innhold sender ingenting."
         }
       }

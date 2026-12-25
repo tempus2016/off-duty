@@ -109,6 +109,7 @@
           "notify_repeat": "Upprepa ett larm var",
           "show_reason": "Visa orsaken i integrationens namn",
           "group_alerts": "Ett larm för en orsak",
+          "alert_buttons": "Knappar på larm i telefonen",
           "summary": "Veckosammanfattning",
           "summary_day": "Veckosammanfattning: dag",
           "summary_time": "Veckosammanfattning: tid"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 skickar varje larm en gång.",
           "show_reason": "Medan en integration är urladdad står orsaken efter dess namn i Home Assistants inställningar. Den får tillbaka sitt eget namn innan den laddas igen.",
           "group_alerts": "När en hubb eller en integration går ner, eller allt på en gång, skickas ett larm som anger orsaken, inte ett för var och en av dess enheter som måste vara på.",
+          "alert_buttons": "Slå på enheten igen, eller säg att den är av med flit, direkt från aviseringen. På Android före 12 fungerar det även på en låst telefon.",
           "summary": "En avisering i veckan med nya förslag, regler som gick fel och enheter som inte kom tillbaka. Till samma ställen som larmen. En vecka utan innehåll skickar ingenting."
         }
       }

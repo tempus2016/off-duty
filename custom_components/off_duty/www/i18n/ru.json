@@ -1524,5 +1524,7 @@
   "Its address does not answer": "Его адрес не отвечает",
   "when its address does not answer for {minutes} min": "когда его адрес не отвечает в течение {minutes} мин",
   "Missing when all of these are unavailable: {list}": "Отсутствует, когда все эти недоступны: {list}",
-  "Not counted, because something else added them to this device: {list}": "Не учитываются, потому что их добавило к этому устройству что-то другое: {list}"
+  "Not counted, because something else added them to this device: {list}": "Не учитываются, потому что их добавило к этому устройству что-то другое: {list}",
+  "Buttons on phone alerts": "Кнопки в оповещениях на телефоне",
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Снова включить устройство или отметить, что оно выключено намеренно, прямо из уведомления. На Android до версии 12 это работает и на заблокированном телефоне."
 }

@@ -109,6 +109,7 @@
           "notify_repeat": "Repetir una alerta cada",
           "show_reason": "Mostrar el motivo en el nombre de la integración",
           "group_alerts": "Una alerta por cada causa",
+          "alert_buttons": "Botones en las alertas del móvil",
           "summary": "Resumen semanal",
           "summary_day": "Resumen semanal: día",
           "summary_time": "Resumen semanal: hora"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 envía cada alerta una vez.",
           "show_reason": "Mientras una integración está descargada, el motivo aparece detrás de su nombre en los ajustes de Home Assistant. Recupera su propio nombre antes de volver a cargarse.",
           "group_alerts": "Cuando cae un concentrador o una integración, o todo a la vez, se envía una alerta que nombra la causa, no una por cada dispositivo que debe seguir encendido.",
+          "alert_buttons": "Volver a encender el dispositivo, o decir que está apagado a propósito, desde la propia notificación. En Android anterior a 12 también funcionan con el móvil bloqueado.",
           "summary": "Una notificación a la semana con las sugerencias nuevas, las reglas que fallaron y los dispositivos que no volvieron. A los mismos destinos que las alertas. Una semana sin nada no envía nada."
         }
       }

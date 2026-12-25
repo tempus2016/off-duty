@@ -33,6 +33,7 @@ from .const import (
     AWAY_UNTRACKED,
     CALENDAR_DOMAIN,
     CALENDAR_GONE,
+    CONF_ALERT_BUTTONS,
     CONF_AREA,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -1135,6 +1136,8 @@ SETTINGS: dict[str, Any] = {
     CONF_SUGGESTIONS: cv.boolean,
     CONF_SHOW_REASON: cv.boolean,
     CONF_GROUP_ALERTS: cv.boolean,
+    # Buttons under the alerts that go to a phone. See buttons.py.
+    CONF_ALERT_BUTTONS: cv.boolean,
     # 0 turns this alert off.
     CONF_NOT_BACK_MINUTES: vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
     CONF_NOTIFY: _NOTIFY,

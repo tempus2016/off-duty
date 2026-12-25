@@ -76,6 +76,7 @@ const SETTING_NAMES = {
   show_reason: [N("Show the reason in the integration's name")],
   missing_minutes: [N("Must-stay-on devices"), N("Alert after")],
   group_alerts: [N("One alert for one cause")],
+  alert_buttons: [N("Buttons on phone alerts")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
   summary: [N("Weekly summary")],
   summary_day: [N("Weekly summary"), N("Day of the week")],
@@ -2821,6 +2822,8 @@ class OffDutyPanel extends HTMLElement {
         <input id="group" name="group_alerts" type="checkbox" ${group_alerts ? "checked" : ""}></label>`)}
       ${card(t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
         ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
+        ${this._data.alert_buttons === undefined ? "" : `<label class="set" for="buttons"><span><b>${t("Buttons on phone alerts")}</b><small>${t("Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.")}</small></span>
+        <input id="buttons" name="alert_buttons" type="checkbox" ${this._data.alert_buttons ? "checked" : ""}></label>`}
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
@@ -3082,6 +3085,8 @@ class OffDutyPanel extends HTMLElement {
       suggestions: form.suggestions.checked,
       show_reason: form.show_reason.checked,
       group_alerts: form.group_alerts.checked,
+      // Not with an Off Duty from before it, until Home Assistant has restarted.
+      ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
       summary: form.summary.checked,
       summary_day: form.summary_day.value,
       summary_time: form.summary_time.value,

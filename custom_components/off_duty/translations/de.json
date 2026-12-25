@@ -109,6 +109,7 @@
           "notify_repeat": "Alarm wiederholen alle",
           "show_reason": "Den Grund im Namen der Integration zeigen",
           "group_alerts": "Ein Alarm für eine Ursache",
+          "alert_buttons": "Schaltflächen auf Handy-Meldungen",
           "summary": "Wochenübersicht",
           "summary_day": "Wochenübersicht: Tag",
           "summary_time": "Wochenübersicht: Uhrzeit"
@@ -122,6 +123,7 @@
           "notify_repeat": "0 sendet jeden Alarm einmal.",
           "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück.",
           "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss.",
+          "alert_buttons": "Das Gerät wieder einschalten oder sagen, dass es absichtlich aus ist, direkt aus der Benachrichtigung. Auf Android vor 12 geht das auch bei gesperrtem Handy.",
           "summary": "Eine Benachrichtigung pro Woche mit neuen Vorschlägen, Regeln, bei denen etwas schiefging, und Geräten, die nicht zurückgekommen sind. An dieselben Empfänger wie die Alarme. Eine Woche, in der nichts war, sendet nichts."
         }
       }
