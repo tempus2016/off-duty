@@ -1322,5 +1322,22 @@
   "Wake button": "Knop om te wekken",
   "Holiday switch": "Vakantieschakelaar",
   "Text when nothing is off duty": "Tekst als er niets in rust is",
-  "Hide the card when it has nothing to show": "Kaart verbergen als er niets te tonen is"
+  "Hide the card when it has nothing to show": "Kaart verbergen als er niets te tonen is",
+  "Administrator": "Beheerder",
+  "User": "Gebruiker",
+  "Everything": "Alles",
+  "Can look": "Mag kijken",
+  "Not shown": "Niet zichtbaar",
+  "Read only": "Alleen lezen",
+  "No name": "Geen naam",
+  "Who sees the panel": "Wie het paneel ziet",
+  "What {name} sees": "Wat {name} ziet",
+  "You have no access to Off Duty": "Je hebt geen toegang tot Off Duty",
+  "An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.": "Een beheerder kan je laten kijken: in Off Duty, onder Instellingen, bij Wie het paneel ziet.",
+  "An administrator has not added a device yet.": "Een beheerder heeft nog geen apparaat toegevoegd.",
+  "Somebody who can look sees the overview, the timeline and the log, and can change nothing.": "Wie mag kijken ziet het overzicht, de tijdlijn en het logboek, en kan niets veranderen.",
+  "There is nobody else. Add a user in Home Assistant's settings, under People.": "Er is niemand anders. Voeg een gebruiker toe in de instellingen van Home Assistant, onder Personen.",
+  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Zolang iemand mag kijken, staat Off Duty in de zijbalk van elke gebruiker. Alleen wie hier is gekozen ziet wat erin staat: alle anderen lezen dat ze geen toegang hebben.",
+  "Its address does not answer": "Het adres antwoordt niet",
+  "when its address does not answer for {minutes} min": "als het adres {minutes} min niet antwoordt"
 }

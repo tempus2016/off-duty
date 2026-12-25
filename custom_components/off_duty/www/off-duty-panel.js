@@ -155,6 +155,9 @@ const WATCH = {
 };
 
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
+// What somebody who may only look can press: nothing here changes anything. Every other control is taken off
+// the page for them, and the server refuses what it would have sent anyway.
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "close"]);
 
 // What a rule can look at. Every condition of a rule offers the same.
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
@@ -383,6 +386,8 @@ const REASONS = [
   N("During an event of {calendar}"),
   N("{person} is away"),
   N("Nobody is home"),
+  // For somebody who only looks, in place of the next one: see access.py.
+  N("Its address does not answer"),
   N("{host} does not answer"),
   N("Its template is true"),
   // The last of the reasons of a rule with many conditions.
@@ -582,6 +587,7 @@ button, .week label, .seg label { touch-action: manipulation; user-select: none;
 header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
 .bar h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 400; }
+.bar .ro { flex: none; color: var(--muted); } .tl .who .still { font-weight: 500; overflow-wrap: anywhere; }
 .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
 .tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
@@ -707,6 +713,7 @@ small, .lead p, .big p, .body p { text-wrap: pretty; }
 .btn, .open, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
 @media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
 .btn:not(.fill, [disabled]):active, .open:active, summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+.open.still, .open.still:hover, .open.still:active { cursor: default; background: none; }
 .btn.fill:not([disabled]):active { filter: brightness(.88); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .btn.fill:focus-visible { outline-offset: 2px; }
@@ -868,11 +875,21 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove], .acts [data-do=ignore] { margin-inline-end: auto; } }
 `;
 
+/**
+ * Where the panel was when Home Assistant took it off the page: its tab and how far it was scrolled. When an
+ * administrator saves who sees the panel, the sidebar entry changes and Home Assistant builds the panel
+ * anew: the new one opens where the old one was, so nobody is thrown out of Settings by pressing Save.
+ */
+let left = null;
+
 class OffDutyPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._tab = "overview";
+    const back = left && Date.now() - left.at < 2000 ? left : null;
+    left = null;
+    this._tab = back?.tab || "overview";
+    this._scrollBack = back?.scroll || 0; // set once, after the first page is drawn
     this._data = null;
     this._log = null;
     this._error = "";
@@ -887,6 +904,51 @@ class OffDutyPanel extends HTMLElement {
     this._several = []; // the devices the open dialog is about
     this._guide = null; // the first time guide while it is open: its step, what it offers and what is ticked
     this._guideOver = false; // it was closed on this page: it does not open by itself again
+    this._denied = false; // the server said this user may not see Off Duty
+    this._users = null; // the users of Home Assistant, for Settings: asked for when that tab opens
+  }
+
+  /**
+   * Whether this user may only look. The server says so with every update (`role`); until the first one a
+   * user who is no administrator is taken for one who may only look. This is for comfort: what somebody
+   * may do is decided by the server.
+   */
+  _onlyLooks() {
+    if (this._denied) return true;
+    return this._data ? this._data.role === "reader" : this._hass?.user?.is_admin === false;
+  }
+
+  /**
+   * For somebody who may only look: every control that changes something is taken off the page, whatever
+   * drew it. A row is a button that opens the editor: it stays, as words.
+   */
+  _still() {
+    for (const el of this.shadowRoot.querySelectorAll("[data-do]")) {
+      if (LOOKS.has(el.dataset.do)) continue;
+      if (el.matches(".open, .who > button")) {
+        const words = document.createElement(el.matches(".open") ? "div" : "span");
+        words.className = `${el.className} still`.trim();
+        words.append(...el.childNodes);
+        el.replaceWith(words);
+      } else el.remove();
+    }
+    // Fields are for the search and the filters only. The one for a file to import is hidden and never opened.
+    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder") && !el.matches(".upload")) (el.closest("label") || el).remove();
+  }
+
+  /** The server said this user may not see Off Duty, at the start or while the panel was open: nothing is kept. */
+  _noAccess() {
+    this._denied = true;
+    this._data = this._log = this._tl = this._users = null;
+    this._tlError = this._error = "";
+    this._unsub?.then((unsub) => unsub()).catch(() => {});
+    this._unsub = null;
+    clearInterval(this._timer);
+    this._tab = "overview";
+    if (this._dialog.open) this._dialog.close();
+    this._dialog.innerHTML = "";
+    this._renderHeader();
+    this._render();
   }
 
   set hass(hass) {
@@ -927,6 +989,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._ready && !this._denied) left = { tab: this._tab, scroll: this._scrolled || 0, at: Date.now() };
     window.removeEventListener("keydown", this._slash);
     clearInterval(this._timer);
     this._unsub?.then((unsub) => unsub()).catch(() => {});
@@ -1003,6 +1066,9 @@ class OffDutyPanel extends HTMLElement {
         if (fold) this._folds[fold.dataset.fold] = !fold.open;
       });
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
+      // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
+      this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => (this._scrolled = ev.target.scrollTop), { passive: true });
+      new MutationObserver(() => this._onlyLooks() && this._still()).observe(this.shadowRoot, { childList: true, subtree: true });
       this._ready = true;
       this._renderHeader();
     }
@@ -1010,6 +1076,7 @@ class OffDutyPanel extends HTMLElement {
     this._unsub = this._hass.connection.subscribeMessage((data) => this._received(data), { type: "off_duty/subscribe" });
     this._unsub.catch((err) => {
       this._unsub = null;
+      if (err?.code === "unauthorized") return this._noAccess();
       this._error = err.message || N("Off Duty did not answer.");
       this._render();
     });
@@ -1023,13 +1090,25 @@ class OffDutyPanel extends HTMLElement {
     const url = new URL(window.location.href);
     url.searchParams.delete("edit");
     window.history.replaceState(window.history.state, "", url);
+    if (this._onlyLooks()) return;
     if (this._data.devices.some((d) => d.id === asked)) this._edit(asked);
   }
 
   _received(data) {
     // An Off Duty from before the rules for labels and rooms, until Home Assistant has restarted, sends none.
+    if (data.role === "none") return this._noAccess();
+    const looked = !this._denied && this._onlyLooks();
+    this._denied = false;
     this._data = { groups: [], ...data };
     this._error = "";
+    if (this._onlyLooks()) {
+      // Somebody who was an administrator a moment ago: nothing that changes something stays open.
+      if (this._tab === "settings") this._tab = "overview";
+      if (this._dialog.open) this._dialog.close();
+      if (!looked) this._dialog.innerHTML = "";
+      this._pickMode(false, false);
+    }
+    if (looked !== this._onlyLooks()) this._renderHeader();
     // Said while Off Duty was reloading: said again now that it is back.
     if (this._seenLater) this._guideSeen();
     this._guideIfNew();
@@ -1046,6 +1125,11 @@ class OffDutyPanel extends HTMLElement {
       history.outerHTML = this._history();
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
     } else this._render();
+    // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
+    if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
+    // On Settings the page gets its full length when the users are there: kept until then.
+    if (this._scrollBack) this.shadowRoot.querySelector(".scroll").scrollTop = this._scrollBack;
+    if (this._tab !== "settings") this._scrollBack = 0;
   }
 
   async _loadLog() {
@@ -1393,6 +1477,8 @@ class OffDutyPanel extends HTMLElement {
       case "calendar":
         return rule.word ? t("during events of {calendar} with “{word}”", { calendar: entity, word: rule.word }) : t("during events of {calendar}", { calendar: entity });
       case "no_answer":
+        // Somebody who only looks is not sent the address.
+        if (!rule.host) return t("when its address does not answer for {minutes} min", { minutes: formatNumber(rule.minutes ?? 2) });
         return t("when {host} does not answer for {minutes} min", { host: rule.host, minutes: formatNumber(rule.minutes ?? 2) });
       case "template":
         return mine ? t("while your template is true") : t("while its template is true");
@@ -1558,14 +1644,16 @@ class OffDutyPanel extends HTMLElement {
   _renderHeader() {
     if (!this._translated) return;
     const header = this.shadowRoot.querySelector("header");
+    const looks = this._onlyLooks();
     header.innerHTML = `
       <div class="bar">
         ${this._narrow ? `<button class="menu" data-do="menu" aria-label="${t("Open the sidebar")}"><ha-icon aria-hidden="true" icon="mdi:menu"></ha-icon></button>` : ""}
         <h1>Off Duty</h1>
-        <button class="menu" data-do="add" aria-label="${t("Add a device")}"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon></button>
+        ${looks ? (this._denied ? "" : `<span class="chip ro">${t("Read only")}</span>`) : `<button class="menu" data-do="add" aria-label="${t("Add a device")}"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon></button>`}
       </div>
-      <div class="tabs" role="tablist" aria-label="Off Duty">
+      <div class="tabs" role="tablist" aria-label="Off Duty" ${this._denied ? "hidden" : ""}>
         ${Object.entries(TABS)
+          .filter(([key]) => !this._denied && !(looks && key === "settings"))
           .map(([key, label]) => `<button class="tab" role="tab" id="tab-${key}" aria-controls="panel" data-do="tab" data-tab="${key}" aria-selected="${key === this._tab}" tabindex="${key === this._tab ? 0 : -1}">${t(label)}</button>`)
           .join("")}
       </div>`;
@@ -1574,6 +1662,7 @@ class OffDutyPanel extends HTMLElement {
 
   _showTab(tab) {
     this._tab = tab;
+    this._scrollBack = 0;
     this._unsaved = 0;
     // What was ticked is for the list somebody was looking at.
     if (tab !== "overview") this._pickMode(false);
@@ -1586,6 +1675,7 @@ class OffDutyPanel extends HTMLElement {
     this.shadowRoot.querySelector(".scroll").scrollTop = 0;
     if (tab === "log") this._loadLog();
     if (tab === "timeline") this._loadTimeline();
+    if (tab === "settings") this._loadUsers();
   }
 
   _leave(tab) {
@@ -1610,7 +1700,9 @@ class OffDutyPanel extends HTMLElement {
     // Keep the keyboard focus where it was: an update redraws the buttons.
     const active = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
     this._tlSeen = null;
-    this._main.innerHTML = this._error
+    this._main.innerHTML = this._denied
+      ? `<div class="card big"><h2>${t("You have no access to Off Duty")}</h2><p>${t("An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.")}</p><button class="btn" data-do="retry">${t("Try again")}</button></div>`
+      : this._error
       ? `<div class="card big"><h2>${t("Can't show Off Duty")}</h2><p>${esc(t(this._error))}</p>
          <p>${t("It may still be starting. If this stays, look at the integrations in Settings.")}</p><button class="btn fill" data-do="retry">${t("Try again")}</button></div>`
       : !this._data
@@ -1820,8 +1912,10 @@ class OffDutyPanel extends HTMLElement {
     const slow = devices.filter((d) => d.boot?.card).map((d) => ({ ...d.boot, id: d.id, name: d.name, kind: "boot" }));
     // And the rules nobody has needed for a long time. A device has one row: the boot delay goes first.
     const idle = devices.filter((d) => d.unused && !d.boot?.card).map((d) => ({ ...d.unused, id: d.id, name: d.name, kind: "unused" }));
-    const suggestions = this._suggestions([...this._data.suggestions.items, ...slow, ...idle]);
+    // Suggestions are things to decide: not for somebody who may only look.
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle]);
     if (!devices.length && !this._data.groups.length) {
+      if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
         <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
         <button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
@@ -2724,12 +2818,59 @@ class OffDutyPanel extends HTMLElement {
       ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
+      ${this._data.role ? card(t("Who sees the panel"), this._who()) : ""}
       ${card(t("Rules as a file"), this._fileRows())}
       ${card(t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
       ${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
+  }
+
+  /**
+   * Who sees the panel: every user of Home Assistant. An administrator sees everything; a user sees nothing,
+   * or may look. Not there with an Off Duty from before it, until Home Assistant has restarted.
+   */
+  _who() {
+    const users = this._users;
+    if (!users) return `<div id="who"><div class="empty" role="status">${this._usersError ? esc(t(this._usersError)) : t("Loading…")}</div></div>`;
+    const chosen = new Set(this._data.readers || []);
+    const row = (user) => {
+      const name = user.name || t("No name");
+      const what = user.admin
+        ? `<span class="sub">${t("Everything")}</span>`
+        : `<select class="field" name="reader" data-user="${esc(user.id)}" aria-label="${esc(t("What {name} sees", { name }))}"><option value="" ${chosen.has(user.id) ? "" : "selected"}>${t("Not shown")}</option><option value="look" ${chosen.has(user.id) ? "selected" : ""}>${t("Can look")}</option></select>`;
+      return `<div class="set"><div><b>${esc(name)}</b><small>${user.admin ? t("Administrator") : t("User")}</small></div>${what}</div>`;
+    };
+    const none = users.some((user) => !user.admin) ? "" : `<div class="set"><small>${t("There is nobody else. Add a user in Home Assistant's settings, under People.")}</small></div>`;
+    return `<div id="who" data-loaded>${users.map(row).join("")}${none}
+      <div class="set"><small>${t("Somebody who can look sees the overview, the timeline and the log, and can change nothing.")} ${t("While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.")}</small></div></div>`;
+  }
+
+  /** Asked for each time Settings opens: users come and go. What somebody is choosing is not drawn over. */
+  async _loadUsers() {
+    if (!this._data?.role || this._onlyLooks()) return;
+    let users;
+    try {
+      users = await this._hass.callWS({ type: "off_duty/users" });
+      this._usersError = "";
+    } catch (err) {
+      if (this._users) return;
+      this._usersError = problem(err);
+    }
+    const same = users && JSON.stringify(users) === JSON.stringify(this._users);
+    if (users) this._users = users;
+    const who = this._tab === "settings" && this._main.querySelector("#who");
+    if (!who || (same && who.hasAttribute("data-loaded"))) return;
+    who.outerHTML = this._who();
+    this._countChanges();
+    if (this._scrollBack) this.shadowRoot.querySelector(".scroll").scrollTop = this._scrollBack;
+    this._scrollBack = 0;
+  }
+
+  /** The saved users who may look, of the ones the list shows: one that was deleted is no change to save. */
+  _readersSaved() {
+    return (this._data.readers || []).filter((id) => this._users?.some((user) => user.id === id && !user.admin));
   }
 
   /** Export and import: every rule and the settings as one file. */
@@ -2937,12 +3078,14 @@ class OffDutyPanel extends HTMLElement {
       summary_time: form.summary_time.value,
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.energy_price ? { energy_price: number("energy_price") } : {}),
+      // Only when the users are listed: until then nobody chose anything.
+      ...(form.querySelector("#who[data-loaded]") ? { readers: [...form.querySelectorAll("[name=reader]")].filter((field) => field.value).map((field) => field.dataset.user) } : {}),
     };
   }
 
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
-    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, ...this._data, suggestions: this._data.suggestions.enabled };
+    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
     const bar = this._main.querySelector(".unsaved");
@@ -3192,7 +3335,7 @@ class OffDutyPanel extends HTMLElement {
    * the guide, until Home Assistant has restarted, says nothing: no guide then.
    */
   _guideIfNew() {
-    if (this._data?.guide !== true || this._guide || this._guideOver || !this._translated || this._dialog.open) return;
+    if (this._onlyLooks() || this._data?.guide !== true || this._guide || this._guideOver || !this._translated || this._dialog.open) return;
     this._openGuide();
   }
 
@@ -3211,6 +3354,7 @@ class OffDutyPanel extends HTMLElement {
 
   async _guideSeen() {
     this._seenLater = false;
+    if (this._onlyLooks()) return;
     try {
       await this._hass.callWS({ type: "off_duty/guide/seen" });
     } catch (err) {
@@ -4833,6 +4977,7 @@ class OffDutyPanel extends HTMLElement {
   async _click(ev) {
     const el = ev.target.closest?.("[data-do]");
     if (!el || el.disabled) return;
+    if (this._onlyLooks() && !LOOKS.has(el.dataset.do)) return;
     const id = el.dataset.id;
     const device = this._data?.devices.find((d) => d.id === id);
     const service = (name, data = {}) => this._hass.callService("off_duty", name, { device_id: [id], ...data });

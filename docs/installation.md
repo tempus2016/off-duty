@@ -22,7 +22,7 @@ Off Duty is not in the default catalogue yet, so add it as a custom repository:
 
 ## Add the integration
 
-Go to **Settings → Devices & services → Add integration** and choose **Off Duty**. There is nothing to fill in. **Off Duty** then appears in the sidebar for administrators.
+Go to **Settings → Devices & services → Add integration** and choose **Off Duty**. There is nothing to fill in. **Off Duty** then appears in the sidebar for administrators. Other users can be allowed to look later: [Who sees the panel](the-panel.md#who-sees-the-panel).
 
 [![Add Off Duty](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=off_duty)
 

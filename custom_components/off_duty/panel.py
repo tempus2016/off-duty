@@ -18,6 +18,8 @@ _FILE = Path(__file__).parent / "www" / "off-duty-panel.js"
 _CARD = _FILE.with_name("off-duty-card.js")
 # The address every page loads the card from, while Off Duty is set up.
 _CARD_URL: HassKey[str] = HassKey(f"{DOMAIN}_card_url")
+# Whether the sidebar entry is there for administrators only, as it was added last.
+_ADMIN_ONLY: HassKey[bool] = HassKey(f"{DOMAIN}_panel_admin_only")
 
 
 def _digest(script: Path = _FILE) -> str:
@@ -33,16 +35,26 @@ async def async_serve_panel(hass: HomeAssistant) -> None:
     await hass.http.async_register_static_paths([StaticPathConfig(PANEL_STATIC_URL, str(_FILE.parent), False)])
 
 
-async def async_add_panel(hass: HomeAssistant) -> None:
-    """Add the sidebar entry. Does nothing when it is there already.
+async def async_add_panel(hass: HomeAssistant, admin_only: bool = True) -> None:
+    """Add the sidebar entry. Does nothing when it is there already, for the same people.
 
     It stays registered while Off Duty reloads after an options change, or the panel would close
     under the person who just saved a rule in it.
+
+    `admin_only` is False while an administrator has chosen users who may look. Home Assistant shows a
+    sidebar entry to administrators or to everybody, never to some users, so the entry is then there for
+    every user, and the panel tells the ones who were not chosen that they have no access. Who gets to see
+    anything is decided by the commands (access.py), not here. When that changes the entry is taken away and
+    added again in one go, with nothing awaited in between: a browser that asks for the panels gets the new
+    one, and the panel of somebody who is using it stays open.
     """
-    if frontend.async_panel_exists(hass, PANEL_URL_PATH):
+    there = frontend.async_panel_exists(hass, PANEL_URL_PATH)
+    if there and hass.data.get(_ADMIN_ONLY, True) == admin_only:
         return
     # The hash makes browsers fetch the script and its translations again after an update.
     digest = await hass.async_add_executor_job(_digest)
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    hass.data[_ADMIN_ONLY] = admin_only
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL_PATH,
@@ -50,7 +62,7 @@ async def async_add_panel(hass: HomeAssistant) -> None:
         sidebar_title="Off Duty",
         sidebar_icon="mdi:sleep",
         module_url=f"{PANEL_STATIC_URL}/{_FILE.name}?v={digest}",
-        require_admin=True,
+        require_admin=admin_only,
         # Configure on the integration's page opens the panel too.
         config_panel_domain=DOMAIN,
         handle_safe_area=True,
@@ -59,6 +71,7 @@ async def async_add_panel(hass: HomeAssistant) -> None:
 
 @callback
 def async_remove_panel(hass: HomeAssistant) -> None:
+    hass.data.pop(_ADMIN_ONLY, None)
     frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
 
 

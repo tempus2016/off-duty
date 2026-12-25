@@ -70,7 +70,7 @@ In the form, a switch that was never set shows as off, although the card shows t
 
 ## Who can use it { #who-can-use-it }
 
-The Off Duty panel is for administrators. The card is not: it works for **everybody who can open the dashboard**, also on a wall tablet that is logged in as an ordinary user. It only reads the states of Off Duty's entities, and presses the same [Wake button](entities.md#wake-button-and-switch) and [holiday switch](entities.md#the-holiday-switch) anybody could put on a dashboard.
+The Off Duty panel is for administrators, and for the users an administrator lets [look at it](the-panel.md#who-sees-the-panel), who can change nothing there. The card is not: it works for **everybody who can open the dashboard**, also on a wall tablet that is logged in as an ordinary user. It only reads the states of Off Duty's entities, and presses the same [Wake button](entities.md#wake-button-and-switch) and [holiday switch](entities.md#the-holiday-switch) anybody could put on a dashboard.
 
 So on a shared dashboard, everybody who sees the card can:
 

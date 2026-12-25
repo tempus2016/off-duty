@@ -1505,5 +1505,22 @@
   "Wake button": "Кнопка пробуждения",
   "Holiday switch": "Переключатель отпуска",
   "Text when nothing is off duty": "Текст, когда ничего не в покое",
-  "Hide the card when it has nothing to show": "Скрывать карточку, когда показывать нечего"
+  "Hide the card when it has nothing to show": "Скрывать карточку, когда показывать нечего",
+  "Administrator": "Администратор",
+  "User": "Пользователь",
+  "Everything": "Всё",
+  "Can look": "Может смотреть",
+  "Not shown": "Не показывать",
+  "Read only": "Только чтение",
+  "No name": "Без имени",
+  "Who sees the panel": "Кто видит панель",
+  "What {name} sees": "Что видит {name}",
+  "You have no access to Off Duty": "У вас нет доступа к Off Duty",
+  "An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.": "Администратор может разрешить вам смотреть: в Off Duty, в разделе Настройки, в пункте Кто видит панель.",
+  "An administrator has not added a device yet.": "Администратор ещё не добавил ни одного устройства.",
+  "Somebody who can look sees the overview, the timeline and the log, and can change nothing.": "Тот, кто может смотреть, видит обзор, хронологию и журнал и ничего не может изменить.",
+  "There is nobody else. Add a user in Home Assistant's settings, under People.": "Больше никого нет. Добавьте пользователя в настройках Home Assistant, в разделе Люди.",
+  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Пока кто-нибудь может смотреть, Off Duty есть в боковой панели у каждого пользователя. Только выбранные здесь видят, что в нём: все остальные читают, что у них нет доступа.",
+  "Its address does not answer": "Его адрес не отвечает",
+  "when its address does not answer for {minutes} min": "когда его адрес не отвечает в течение {minutes} мин"
 }

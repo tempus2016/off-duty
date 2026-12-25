@@ -1,6 +1,6 @@
 # The panel
 
-**Off Duty** in the sidebar, for administrators. *Configure* on the integration's page opens the same panel.
+**Off Duty** in the sidebar, for administrators. *Configure* on the integration's page opens the same panel. An administrator can let other users look at it, without being able to change anything: see [Who sees the panel](#who-sees-the-panel).
 
 ## Overview
 
@@ -283,6 +283,7 @@ The names of the columns and the words in `action` do not change with your langu
 | Suggest devices | On | On or off |
 | Show the reason in the integration's name | Off | On or off |
 | Energy that was not used: price of a kWh | 0 (no money shown) | 0 to 1000, in the currency of Home Assistant |
+| Who sees the panel | Administrators only | For each other user: *Not shown* or *Can look* |
 
 *Save* appears as soon as something changed.
 
@@ -304,7 +305,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | --- | --- |
 | Every rule of a device, exactly as it is saved | Serial numbers, MAC and IP addresses of a device |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
-| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones) |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), and [who sees the panel](#who-sees-the-panel) |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 
@@ -352,6 +353,41 @@ The limits of a file:
 | Text that cannot be saved again: half of a character (`\ud800`), or a number such as `NaN` or `1e999` | The file is refused |
 
 An undo of an import does not undo what you did after it: maintenance you started or ended on a must-stay-on device, and a device you set off duty or woke by hand, stay as they are now.
+
+## Who sees the panel { #who-sees-the-panel }
+
+Only administrators see Off Duty, until one of them says otherwise. In **Settings**, the card **Who sees the panel** lists the users of Home Assistant:
+
+| User | What they see |
+| --- | --- |
+| An administrator | *Everything*. This cannot be changed here. |
+| Any other user | *Not shown* (the default), or *Can look*. |
+
+Choose *Can look* for a user and press *Save*.
+
+**What somebody who can look sees.** The **Overview**, the **Timeline** and the **Log**, with *Read only* at the top. The search, the filters and the CSV file of the log work. That is all:
+
+- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*. A tap on a device opens nothing, so there is no editor.
+- No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
+- No suggestions and no first time guide: those are things to decide.
+- No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
+- Three things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, and the address a rule asks for an answer. The overview then says *during events of Shift rota* and *when its address does not answer for 3 min*.
+- In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. Every other line reads as it does for you.
+
+**What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Energy that was not used* shows the money too when you gave the price of a kWh, so they can work out that price.
+
+Home Assistant itself checks this, not the page: every panel command that changes something is refused for a user who is no administrator, whatever sends it. The [actions](actions-and-events.md) are not part of that: as with most integrations, any user who is logged in can call `off_duty.wake`, `off_duty.pause` and the others, for example with a button on a dashboard. That was so before and does not change with who can look. The same goes for the [entities](entities.md): every user can see them, and the `reason` of an off duty sensor names the address of a rule while that rule holds.
+
+!!! warning "The sidebar entry is then there for every user"
+    Home Assistant shows a sidebar entry to administrators only, or to everybody: it cannot show one to some users. So while at least one user *can look*, **Off Duty is in the sidebar of every user**. Only the ones you chose see what is in it. Everybody else gets one line, *You have no access to Off Duty*, and nothing about your devices. Set everybody back to *Not shown* and the entry is for administrators only again. The same happens by itself when the last user who could look is deleted or made inactive.
+
+**Taking it back.** Set the user to *Not shown* and save. A panel they have open goes blank at once and says they have no access.
+
+**A user who changes.** Somebody who is made an administrator sees everything, and is taken off the list: if they are an ordinary user again later, they see nothing until you choose *Can look* for them again. A user who is deleted or made inactive is taken off the list too.
+
+**Waking a device** is not part of this. Somebody who should be able to wake a device, and nothing more, gets the [dashboard card](dashboard-card.md) or a [Wake button](entities.md#wake-button-and-switch) on a dashboard.
+
+Who may look is kept in this Home Assistant only. It is never written to a file of rules, and the diagnostics download only says how many users were chosen.
 
 ## First time guide
 

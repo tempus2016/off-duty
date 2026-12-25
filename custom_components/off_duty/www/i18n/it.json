@@ -1322,5 +1322,22 @@
   "Wake button": "Pulsante di risveglio",
   "Holiday switch": "Interruttore della vacanza",
   "Text when nothing is off duty": "Testo quando niente è a riposo",
-  "Hide the card when it has nothing to show": "Nascondi la scheda quando non ha niente da mostrare"
+  "Hide the card when it has nothing to show": "Nascondi la scheda quando non ha niente da mostrare",
+  "Administrator": "Amministratore",
+  "User": "Utente",
+  "Everything": "Tutto",
+  "Can look": "Può guardare",
+  "Not shown": "Non mostrato",
+  "Read only": "Sola lettura",
+  "No name": "Senza nome",
+  "Who sees the panel": "Chi vede il pannello",
+  "What {name} sees": "Cosa vede {name}",
+  "You have no access to Off Duty": "Non hai accesso a Off Duty",
+  "An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.": "Un amministratore può lasciarti guardare: in Off Duty, in Impostazioni, alla voce Chi vede il pannello.",
+  "An administrator has not added a device yet.": "Nessun amministratore ha ancora aggiunto un dispositivo.",
+  "Somebody who can look sees the overview, the timeline and the log, and can change nothing.": "Chi può guardare vede la panoramica, la cronologia e il registro, e non può cambiare nulla.",
+  "There is nobody else. Add a user in Home Assistant's settings, under People.": "Non c'è nessun altro. Aggiungi un utente nelle impostazioni di Home Assistant, in Persone.",
+  "While anybody can look, Off Duty is in the sidebar of every user. Only the ones chosen here see what is in it: everybody else reads that they have no access.": "Finché qualcuno può guardare, Off Duty è nella barra laterale di ogni utente. Solo chi è scelto qui vede cosa contiene: tutti gli altri leggono che non hanno accesso.",
+  "Its address does not answer": "Il suo indirizzo non risponde",
+  "when its address does not answer for {minutes} min": "quando il suo indirizzo non risponde per {minutes} min"
 }

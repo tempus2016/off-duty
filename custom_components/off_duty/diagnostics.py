@@ -64,6 +64,7 @@ from .const import (
     CONF_ON_FAIL,
     CONF_PERSON,
     CONF_QUIET_HOURS,
+    CONF_READERS,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -270,7 +271,11 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     # Whether somebody gave a price for a kWh, not the price.
     if CONF_ENERGY_PRICE in options:
         out[CONF_ENERGY_PRICE] = bool(options[CONF_ENERGY_PRICE])
-    known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE}
+    # How many users may look at the panel without being an administrator, never who.
+    if CONF_READERS in options:
+        chosen = options[CONF_READERS]
+        out[CONF_READERS] = len(chosen) if isinstance(chosen, list) else None
+    known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE, CONF_READERS}
     known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD}
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:

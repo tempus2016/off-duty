@@ -44,6 +44,9 @@ CONF_HOLIDAY_HOURS: Final = "holiday_hours"
 # What a kWh costs, in the currency of Home Assistant. Not there or 0: no money is shown. See energy.py.
 CONF_ENERGY_PRICE: Final = "energy_price"
 MAX_ENERGY_PRICE: Final = 1000
+# The users who are not administrators and may look at the panel, by user id. They can change nothing. See access.py.
+CONF_READERS: Final = "readers"
+MAX_READERS: Final = 100
 CONF_HOLIDAY_PERSONS: Final = "holiday_persons"
 DEFAULT_HOLIDAY_HOURS: Final = 24
 MIN_HOLIDAY_HOURS: Final = 1

@@ -39,6 +39,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from . import boot, unused
+from .access import readers
 from .alerts import (
     ASKED_HANDLED,
     ASKED_OFF_DUTY,
@@ -2946,6 +2947,8 @@ class OffDutyManager:
             "figures": self._figures(),
             "energy": self.energy.snapshot(),
             "log_size": LOG_SIZE,
+            # The users who may look at the panel without being an administrator. See access.py.
+            "readers": readers(self.hass),
             # True until somebody saw the first time guide: the panel opens it by itself.
             "guide": not self.guide_seen,
             "suggestions": self.scanner.snapshot(),
