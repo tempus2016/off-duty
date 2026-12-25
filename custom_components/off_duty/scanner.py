@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections.abc import Callable
@@ -21,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL
 from .devices import device_entities, device_name, is_own_entity, telling_entities
+from .hosts import find_host
 from .suggestions import (
     HISTORY_DAYS,
     MIN_MATCHES,
@@ -161,6 +163,9 @@ class SuggestionScanner:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_failed") from err
         if self._stopped:
             return  # Off Duty reloaded meanwhile: its new scanner has the say now
+        items = await self._that_answer(items)
+        if self._stopped:
+            return
         # A restart writes every state again, so a long outage can look new. A device that was
         # suggested for being offline stays suggested until it is back.
         gone = {c.device_id for c in candidates if None not in c.entities.values()}
@@ -175,6 +180,28 @@ class SuggestionScanner:
         self.took = round(time.monotonic() - began, 2)
         self.items = items
         self._changed()
+
+    async def _that_answer(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Without the devices a ping says the wrong thing about, or nothing: a rule with it would not work.
+
+        Many devices never answer a ping, also while they are on, and some still answer in standby.
+        """
+
+        async def fits(item: dict[str, Any]) -> bool:
+            if item["kind"] != "network":
+                return True
+            device_id = item["device_id"]
+            if (host := find_host(self.hass, device_id)) is None:
+                return False
+            answers = (await self.manager.pings.async_ask(host)).answers
+            if answers is None:
+                return False
+            # What it is now, not what it was when the look began.
+            judged = self._judged_by(device_id)
+            return bool(judged) and answers is (None in judged.values())
+
+        kept = await asyncio.gather(*(fits(item) for item in items))
+        return [item for item, keep in zip(items, kept, strict=True) if keep]
 
     def _candidates(self, now: datetime) -> list[Candidate]:
         """Devices without a rule that Off Duty could do something for."""
@@ -212,6 +239,7 @@ class SuggestionScanner:
                     watch=watch,
                     only_watch=hub,
                     seen=seen,
+                    has_host=not hub and find_host(self.hass, device.id) is not None,
                 )
             )
         return found
@@ -304,7 +332,7 @@ class SuggestionScanner:
             for device in dr.async_entries_for_label(dev_reg, SUGGESTION_LABEL):
                 if self._open(device):
                     items[device.id] = {"device_id": device.id, "kind": "label"}
-            # What Off Duty sees now goes before "mostly offline", which has no rule to offer either. A plug,
+            # What Off Duty sees now goes before "mostly offline" and "now and then", which say less. A plug,
             # its power or a time of day from the history goes before it: that comes with a rule that fits.
             failing = {item["device_id"]: item for item in self.manager.failing.items()}
             items |= failing
@@ -312,7 +340,7 @@ class SuggestionScanner:
                 # A device to watch is never one that is off on purpose: the label and a failing integration say it is.
                 if item["kind"] == "watch" and item["device_id"] in items:
                     continue
-                if item["kind"] != "offline" or item["device_id"] not in failing:
+                if item["kind"] not in ("offline", "network") or item["device_id"] not in failing:
                     items[item["device_id"]] = item
             items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
             # Advice comes after what saves noise now, strongest first. The panel shows a few at a time.

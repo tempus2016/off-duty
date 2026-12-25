@@ -1526,5 +1526,13 @@
   "Missing when all of these are unavailable: {list}": "Відсутній, коли всі ці недоступні: {list}",
   "Not counted, because something else added them to this device: {list}": "Не враховуються, бо їх додало до цього пристрою щось інше: {list}",
   "Buttons on phone alerts": "Кнопки в сповіщеннях на телефоні",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Знову увімкнути пристрій або зазначити, що його вимкнено навмисно, просто зі сповіщення. На Android до версії 12 це працює й на заблокованому телефоні."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Знову увімкнути пристрій або зазначити, що його вимкнено навмисно, просто зі сповіщення. На Android до версії 12 це працює й на заблокованому телефоні.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "one": "Був не в мережі {n} раз, по 10 хвилин або довше",
+    "few": "Був не в мережі {n} рази, по 10 хвилин або довше",
+    "many": "Був не в мережі {n} разів, по 10 хвилин або довше",
+    "other": "Був не в мережі {n} разу, по 10 хвилин або довше"
+  },
+  "No plug or time of day explains it": "Ні розетка, ні час доби цього не пояснюють",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant знає цей пристрій за адресою {host}. Перевірте, чи це правильно."
 }

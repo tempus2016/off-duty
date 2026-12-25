@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from typing import Any
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -21,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
+from custom_components.off_duty.pings import Answer
 from custom_components.off_duty.scanner import SCAN_EVERY
 from custom_components.off_duty.suggestions import (
     Candidate,
@@ -1036,3 +1038,75 @@ async def test_another_reason_to_suggest_a_device_goes_before_must_stay_on(
     failing = {"device_id": device_id(hass, "landing"), "kind": "failing", "since": "x", "found": "x", "periods": []}
     monkeypatch.setattr(od.runtime_data.failing, "items", lambda: [failing])
     assert kinds() == {"Hall": "label", "Landing": "failing", "Lounge Tv": "plug", "Cellar": "watch"}
+
+
+# ---------------------------------------------------------------- offline now and then: ask the device itself
+
+
+def _now_and_then(days: list[float], lasts: float = HOUR) -> list[Span]:
+    """An outage that many days ago, at another time each day."""
+    return [Span(NOW_DAY - ago * DAY, NOW_DAY - ago * DAY + lasts) for ago in days]
+
+
+DAY = 24 * HOUR
+NOW_DAY = 100 * DAY
+APART = [8.9, 6.4, 5.1, 2.7]
+
+
+def _often_offline(down: list[Span], **more: Any) -> list[dict[str, Any]]:
+    history = {"light.a": [Change(NOW_DAY - 9 * DAY, "on", None)]}
+    for gone in down:
+        history["light.a"].append(Change(gone.start, "unavailable", "on"))
+        if gone.end is not None:
+            history["light.a"].append(Change(gone.end, "on", "unavailable"))
+    device = Candidate("a", {"light.a": None}, frozenset(), True, **{"has_host": True, **more})
+    return suggest([device], history, NOW_DAY, 10)
+
+
+def test_a_device_that_is_offline_now_and_then_can_be_asked() -> None:
+    [item] = _often_offline(_now_and_then(APART))
+    assert (item["kind"], item["times"], item["days"]) == ("network", 4, 10)
+    assert len(item["chart"]["down"]) == 4
+
+
+@pytest.mark.parametrize(
+    ("days", "lasts", "more"),
+    [
+        (APART, HOUR, {"has_host": False}),
+        (APART, HOUR, {"watch": "smoke"}),
+        (APART, 300, {}),  # a reload, or a restart
+        (APART[:2], HOUR, {}),
+        ([5.5, 5.4, 5.3, 5.2], HOUR, {}),  # one bad day
+        ([8.9, 8.2, 7.8, 7.3], HOUR, {}),  # it stopped
+    ],
+)
+def test_what_does_not_make_a_device_one_to_ask(days: list[float], lasts: float, more: dict[str, Any]) -> None:
+    assert not [i for i in _often_offline(_now_and_then(days, lasts), **more) if i["kind"] == "network"]
+
+
+@pytest.mark.parametrize(
+    ("answers", "gone", "suggested"),
+    [(True, False, True), (False, True, True), (False, False, False), (True, True, False), (None, False, False)],
+)
+async def test_only_a_device_whose_ping_fits_is_suggested(
+    hass: HomeAssistant, house: House, connect: Any, answers: bool | None, gone: bool, suggested: bool
+) -> None:
+    entry = await add_fake_entry(hass, ["ceiling_light"])
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "host": "192.168.1.50"})
+    light = house.entity("ceiling_light")
+    for hours in (17, 31, 22, 28):
+        await house.set(light, "42", hours * HOUR)
+        await house.set(light, "unavailable", 5 * HOUR)
+    if not gone:
+        await house.set(light, "42", 3 * HOUR)
+    await house.set("sensor.other", "1", HOUR)
+    od = await add_off_duty(hass, {})
+    with patch.object(od.runtime_data.pings, "async_ask", return_value=Answer(answers)) as ask:
+        client = await connect()
+        assert (await _call(client, "suggestions/scan"))["success"]
+    ask.assert_called_once_with("192.168.1.50")
+    items = await _items(client)
+    assert [i["kind"] for i in items] == (["network"] if suggested else [])
+    # Taken over without a look: never. A ping cannot tell a fault from a device that is off.
+    assert od.runtime_data.scanner.ready_rules() == {}
+    assert "192.168.1.50" not in str(items)

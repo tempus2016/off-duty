@@ -1343,5 +1343,10 @@
   "Missing when all of these are unavailable: {list}": "Ausente quando todas estas estão indisponíveis: {list}",
   "Not counted, because something else added them to this device: {list}": "Não contam, porque outra coisa as adicionou a este dispositivo: {list}",
   "Buttons on phone alerts": "Botões nos alertas do celular",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Ligar o dispositivo de novo, ou dizer que está desligado de propósito, direto da notificação. No Android anterior ao 12, também funcionam com o celular bloqueado."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Ligar o dispositivo de novo, ou dizer que está desligado de propósito, direto da notificação. No Android anterior ao 12, também funcionam com o celular bloqueado.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "Ficou offline {n} vezes, por 10 minutos ou mais"
+  },
+  "No plug or time of day explains it": "Nenhuma tomada nem horário do dia explica isso",
+  "Home Assistant knows this device at {host}. Check that it is right.": "O Home Assistant conhece este dispositivo em {host}. Confira se está certo."
 }

@@ -153,6 +153,7 @@ from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, last_heard, quiet_problem
 from .holidays import AutoHoliday
+from .hosts import find_host
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
@@ -3260,6 +3261,8 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # Filled in when somebody chooses the no_answer rule. None: Home Assistant does not know it.
+            "host": find_host(self.hass, device_id),
             # For the two warnings of a must-stay-on device: its battery now (None: it has no battery sensor),
             # and when it last sent something (None: that cannot be told).
             "battery": self._battery_now(device_id),

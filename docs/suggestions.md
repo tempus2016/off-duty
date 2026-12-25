@@ -14,6 +14,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **A plug that is always on, but draws next to nothing** | The device is offline each time the plug's power is low, at least 3 times. The suggested rule has a fitting number of watts |
 | **Off at about the same time every day** | It goes offline and comes back at about the same times (within 20 minutes) on at least 3 out of 4 days, and at least 4 times. Weekdays and weekends are told apart |
 | **Mostly offline** | Unavailable for at least half of the last 7 days, or of the days on record if there are only 3 to 6 |
+| **Offline now and then** | It was offline for 10 minutes or more on at least 3 different days, no plug or time of day explains it, and a ping can tell whether it is there. [What counts](#a-device-that-is-offline-now-and-then) |
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
 | **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
@@ -32,7 +33,7 @@ Under a suggestion that comes from the history is a small chart of what Off Duty
 - The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, or the suggested hours. When the marks sit above each other, the suggestion fits.
 - The thin lines are midnights. The chart covers the days that were looked at: at most 14, fewer when your recorder keeps less or the device is newer than that.
 
-*Mostly offline* has one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
+*Mostly offline* and *offline now and then* have one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
 
 Below the chart is how sure the suggestion is, with the numbers it comes from:
 
@@ -53,6 +54,29 @@ What is counted depends on the suggestion, and the lower of the two shares decid
 It is a count, not a prediction: *6 of 6 times* over 6 days says less than the same over 14.
 
 The chart shows at most the last 40 periods of each bar. With more than that, it begins later.
+
+## A device that is offline now and then
+
+A ceiling light with a wall switch, or a TV that you switch off at the TV itself: there is no plug to look at, and no fixed time. What is left is to ask the device whether it is there.
+
+*Kitchen ceiling light · Went offline 6 times, for 10 minutes or more*
+
+**Review** opens the editor with the rule [It does not answer on the network](rules.md#it-does-not-answer-on-the-network) and [the device's address](rules.md#the-address-is-filled-in) filled in. **Check the address** before you save.
+
+!!! warning "A fault looks the same"
+
+    A ping cannot tell a device that you switched off from one that crashed or lost its Wi-Fi. If the device often drops out by itself, press **Ignore**: a rule would hide the fault.
+
+Before it suggests a device, Off Duty sends it one ping. The device is only suggested when the answer fits: it answers while it is on, or it does not answer while it is off. Many devices never answer a ping, and some TVs still answer in standby.
+
+What is left out:
+
+- A device whose address Home Assistant does not know, and one without an address, such as a Bluetooth sensor.
+- A device that looks like [one that must stay on](#a-device-that-must-stay-on).
+- A device that was not offline in the last 7 days.
+- An installation where Home Assistant may not send pings.
+
+*Mostly offline* gets the same rule filled in when the address is known. That suggestion is made without a ping.
 
 ## An integration that cannot connect
 
@@ -75,7 +99,7 @@ What is left out:
 - An integration that asks you to sign in again.
 - Integrations that are [never unloaded](how-it-works.md#never-unloaded), integrations you disabled, and devices that have a rule or follow one.
 
-When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power or a time of day from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline* and before the label.
+When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power or a time of day from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline*, *offline now and then* and the label.
 
 ## A device that must stay on
 

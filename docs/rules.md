@@ -193,6 +193,18 @@ How it works:
 
 Some devices sleep and do not answer a ping while they are in fact on, many phones and battery devices for example. Check in the editor that yours answers while it is on.
 
+### The address is filled in
+
+When you choose this rule, the editor fills in the address if Home Assistant knows it. It looks in three places:
+
+- the settings of the device's integration
+- a router integration that tracks the device, by its MAC address
+- the address of the device's own web page
+
+**Check that it is right**, and change it if it is not. The line at the top of the editor says whether the address answers now. The field stays empty when Home Assistant does not know the address, when it is one of the internet, and when it belongs to a hub with many devices.
+
+The rule keeps the address you save. If your router gives the device another one later, change the rule, or give the device a fixed address.
+
 ### An address of your own network only
 
 Off Duty must not ping the internet every minute, so it only accepts:

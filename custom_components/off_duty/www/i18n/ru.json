@@ -1526,5 +1526,13 @@
   "Missing when all of these are unavailable: {list}": "Отсутствует, когда все эти недоступны: {list}",
   "Not counted, because something else added them to this device: {list}": "Не учитываются, потому что их добавило к этому устройству что-то другое: {list}",
   "Buttons on phone alerts": "Кнопки в оповещениях на телефоне",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Снова включить устройство или отметить, что оно выключено намеренно, прямо из уведомления. На Android до версии 12 это работает и на заблокированном телефоне."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Снова включить устройство или отметить, что оно выключено намеренно, прямо из уведомления. На Android до версии 12 это работает и на заблокированном телефоне.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "one": "Был не в сети {n} раз, по 10 минут или дольше",
+    "few": "Был не в сети {n} раза, по 10 минут или дольше",
+    "many": "Был не в сети {n} раз, по 10 минут или дольше",
+    "other": "Был не в сети {n} раза, по 10 минут или дольше"
+  },
+  "No plug or time of day explains it": "Ни розетка, ни время суток этого не объясняют",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant знает это устройство по адресу {host}. Проверьте, верно ли это."
 }

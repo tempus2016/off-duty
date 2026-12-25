@@ -1253,5 +1253,10 @@
   "Missing when all of these are unavailable: {list}": "次のすべてが利用不可のとき、行方不明とします: {list}",
   "Not counted, because something else added them to this device: {list}": "次は数えません。別のものがこのデバイスに追加したためです: {list}",
   "Buttons on phone alerts": "スマートフォンの通知のボタン",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "通知から直接、デバイスをもう一度オンにしたり、意図的にオフにしていると伝えたりできます。Android 12 より前では、ロック中のスマートフォンでも使えます。"
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "通知から直接、デバイスをもう一度オンにしたり、意図的にオフにしていると伝えたりできます。Android 12 より前では、ロック中のスマートフォンでも使えます。",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "10 分以上のオフラインが {n} 回ありました"
+  },
+  "No plug or time of day explains it": "プラグや時間帯では説明できません",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant が把握しているこのデバイスのアドレスは {host} です。正しいか確認してください。"
 }

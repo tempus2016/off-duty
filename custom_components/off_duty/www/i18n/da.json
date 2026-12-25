@@ -1343,5 +1343,10 @@
   "Missing when all of these are unavailable: {list}": "Mangler, når alle disse er utilgængelige: {list}",
   "Not counted, because something else added them to this device: {list}": "Tæller ikke med, fordi noget andet har føjet dem til denne enhed: {list}",
   "Buttons on phone alerts": "Knapper på alarmer på telefonen",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "Gik offline {n} gange, i 10 minutter eller mere"
+  },
+  "No plug or time of day explains it": "Intet stik eller tidspunkt forklarer det",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kender denne enhed på {host}. Kontrollér, at det er rigtigt."
 }

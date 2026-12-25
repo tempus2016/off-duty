@@ -1343,5 +1343,10 @@
   "Missing when all of these are unavailable: {list}": "Hiányzik, ha ezek mind nem érhetők el: {list}",
   "Not counted, because something else added them to this device: {list}": "Nem számítanak, mert valami más adta őket ehhez az eszközhöz: {list}",
   "Buttons on phone alerts": "Gombok a telefonos riasztásokon",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "{n} alkalommal volt offline, legalább 10 percig"
+  },
+  "No plug or time of day explains it": "Sem konnektor, sem napszak nem magyarázza",
+  "Home Assistant knows this device at {host}. Check that it is right.": "A Home Assistant ezen a címen ismeri az eszközt: {host}. Ellenőrizd, hogy helyes-e."
 }

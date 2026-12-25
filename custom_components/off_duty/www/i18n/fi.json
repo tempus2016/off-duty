@@ -1343,5 +1343,10 @@
   "Missing when all of these are unavailable: {list}": "Puuttuu, kun mikään näistä ei ole käytettävissä: {list}",
   "Not counted, because something else added them to this device: {list}": "Näitä ei lasketa, koska jokin muu lisäsi ne tähän laitteeseen: {list}",
   "Buttons on phone alerts": "Painikkeet puhelimen hälytyksissä",
-  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa."
+  "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa.",
+  "Went offline {n} times, for 10 minutes or more": {
+    "other": "Oli offline-tilassa {n} kertaa, vähintään 10 minuuttia"
+  },
+  "No plug or time of day explains it": "Mikään pistorasia tai kellonaika ei selitä sitä",
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant tuntee tämän laitteen osoitteessa {host}. Tarkista, että se on oikein."
 }
