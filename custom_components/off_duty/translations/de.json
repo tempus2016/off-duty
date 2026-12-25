@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "Pausiert"
+      },
+      "holiday": {
+        "name": "Urlaubsmodus"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Diese Geräte haben nicht die Regel „Muss anbleiben“: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Für den Urlaub sind noch keine Geräte gewählt. Wähle sie einmal unter Urlaubsmodus im Off-Duty-Panel."
     }
   },
   "services": {

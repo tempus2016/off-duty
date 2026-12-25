@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "Duraklatıldı"
+      },
+      "holiday": {
+        "name": "Tatil modu"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Bu cihazlarda Açık kalmalı kuralı yok: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Tatil için henüz cihaz seçilmedi. Off Duty panelinde Tatil modu altında bir kez seçin."
     }
   },
   "services": {

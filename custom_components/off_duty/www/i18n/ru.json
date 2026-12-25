@@ -1480,5 +1480,30 @@
     "few": "{n} устройства с розеткой без значения:",
     "many": "{n} устройств с розеткой без значения:",
     "other": "{n} устройств с розеткой без значения:"
-  }
+  },
+  "{n} off on purpose": {
+    "one": "{n} выключено намеренно",
+    "few": "{n} выключены намеренно",
+    "many": "{n} выключены намеренно",
+    "other": "{n} выключены намеренно"
+  },
+  "{n} need attention": {
+    "one": "{n} требует внимания",
+    "few": "{n} требуют внимания",
+    "many": "{n} требуют внимания",
+    "other": "{n} требуют внимания"
+  },
+  "Off until you end it": "Выключено, пока вы его не завершите",
+  "Choose its devices in the Off Duty panel first": "Сначала выберите устройства на панели Off Duty",
+  "The devices that are off duty, a button to wake each one, and the holiday switch.": "Устройства в покое, кнопка, чтобы разбудить каждое, и переключатель отпуска.",
+  "Title": "Заголовок",
+  "Only these devices": "Только эти устройства",
+  "Only these rooms": "Только эти комнаты",
+  "Devices that are off duty": "Устройства в покое",
+  "Devices that must stay on and have a problem": "Устройства, которые должны быть включены и с которыми что-то не так",
+  "Devices that are waking up": "Устройства, которые просыпаются",
+  "Wake button": "Кнопка пробуждения",
+  "Holiday switch": "Переключатель отпуска",
+  "Text when nothing is off duty": "Текст, когда ничего не в покое",
+  "Hide the card when it has nothing to show": "Скрывать карточку, когда показывать нечего"
 }

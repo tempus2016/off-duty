@@ -14,6 +14,8 @@ from custom_components.off_duty.alerts import message_text
 
 ROOT = Path(__file__).parent.parent / "custom_components/off_duty"
 PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
+# The dashboard card has its texts in the same files.
+CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
 LANGUAGES = json.loads(re.search(r"const LANGUAGES = (\[.*?\]);", PANEL)[1])
 STRING = r'("(?:[^"\\]|\\.)*")'
 # The plural forms whose number is always written out: "one" is also used for 21 in Russian.
@@ -37,9 +39,17 @@ def _flat(data: dict, prefix: str = "") -> dict[str, str]:
 
 def _panel_texts() -> tuple[set[str], set[str]]:
     """The texts in the panel's script: plain ones, and those with plural forms."""
-    plain = {json.loads(text) for text in re.findall(rf"\b[tN]\(\s*{STRING}", PANEL)}
-    counted = {json.loads(text) for text in re.findall(rf"\btn\([^,]+,\s*{STRING[1:-1]},\s*{STRING}", PANEL)}
+    return _texts(PANEL)
+
+
+def _texts(script: str) -> tuple[set[str], set[str]]:
+    plain = {json.loads(text) for text in re.findall(rf"\b[tN]\(\s*{STRING}", script)}
+    counted = {json.loads(text) for text in re.findall(rf"\btn\([^,]+,\s*{STRING[1:-1]},\s*{STRING}", script)}
     return plain, counted
+
+
+def test_the_card_has_the_languages_of_the_panel() -> None:
+    assert json.loads(re.search(r"const LANGUAGES = (\[.*?\]);", CARD)[1]) == LANGUAGES
 
 
 def test_every_language_is_in_both_folders() -> None:
@@ -53,6 +63,9 @@ def test_panel(language: str) -> None:
     plain, counted = _panel_texts()
     assert len(plain) > 200 and len(counted) > 10
     texts = _load(ROOT / f"www/i18n/{language}.json")
+    card, card_counted = _texts(CARD)
+    assert len(card) > 30 and len(card_counted) == 3
+    plain, counted = plain | card, counted | card_counted
     assert set(texts) == plain | counted
     for english, translated in texts.items():
         if english in counted:

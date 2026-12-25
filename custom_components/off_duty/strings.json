@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "Paused"
+      },
+      "holiday": {
+        "name": "Holiday mode"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "These devices do not have the rule Must stay on: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "No devices are chosen for a holiday yet. Choose them once under Holiday mode in the Off Duty panel."
     }
   },
   "services": {

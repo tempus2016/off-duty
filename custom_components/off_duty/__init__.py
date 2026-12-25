@@ -39,7 +39,7 @@ from .const import (
 )
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
-from .panel import async_add_panel, async_remove_panel, async_serve_panel
+from .panel import async_add_card, async_add_panel, async_remove_card, async_remove_panel, async_serve_panel
 from .renames import Renames
 from .websocket import async_register_commands
 
@@ -145,10 +145,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         mgr = manager()
         if ATTR_DEVICE_ID in call.data:
             devices = watched(mgr, call.data[ATTR_DEVICE_ID])
+            # A device that must stay on must do so on holiday too.
+            devices = [d for d in devices if not mgr.devices[d].must_stay_on]
         else:
-            devices = [d for d in mgr.holiday_devices or [] if d in mgr.devices]
-        # A device that must stay on must do so on holiday too.
-        devices = [d for d in devices if not mgr.devices[d].must_stay_on]
+            devices = mgr.holiday_choice
         if not devices:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_holiday_devices")
         await mgr.async_start_holiday(devices, call.data.get(ATTR_UNTIL))
@@ -190,6 +190,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> b
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     await manager.async_evaluate()
     await async_add_panel(hass)
+    await async_add_card(hass)
     return True
 
 
@@ -200,11 +201,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     await entry.runtime_data.async_stop(restore=entry.disabled_by is not None)
     if entry.disabled_by is not None:
         async_remove_panel(hass)
+        async_remove_card(hass)
     return ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> None:
     async_remove_panel(hass)
+    async_remove_card(hass)
     manager = OffDutyManager(hass, entry)
     await manager.async_restore_names()
     for entry_id in list(unloaded_entries(hass)):
@@ -223,6 +226,7 @@ def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager
         f"{entry.entry_id}_devices_off_duty",
         f"{entry.entry_id}_devices_missing",
         f"{entry.entry_id}_paused",
+        f"{entry.entry_id}_holiday",
         f"{entry.entry_id}_calendar",
     }
     for device_id, state in manager.devices.items():

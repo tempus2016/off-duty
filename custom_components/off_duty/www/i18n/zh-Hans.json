@@ -1213,5 +1213,24 @@
   "it draws as much while it is off duty": "它在休息期间用电一样多",
   "{n} devices with a plug have no figure:": {
     "other": "{n} 个带插座的设备没有数值："
-  }
+  },
+  "{n} off on purpose": {
+    "other": "{n} 个被特意关闭"
+  },
+  "{n} need attention": {
+    "other": "{n} 个需要注意"
+  },
+  "Off until you end it": "关闭，直到你结束为止",
+  "Choose its devices in the Off Duty panel first": "请先在 Off Duty 面板中选择设备",
+  "The devices that are off duty, a button to wake each one, and the holiday switch.": "休息中的设备、逐个唤醒的按钮，以及度假开关。",
+  "Title": "标题",
+  "Only these devices": "仅这些设备",
+  "Only these rooms": "仅这些房间",
+  "Devices that are off duty": "休息中的设备",
+  "Devices that must stay on and have a problem": "必须保持开启且有问题的设备",
+  "Devices that are waking up": "正在唤醒的设备",
+  "Wake button": "唤醒按钮",
+  "Holiday switch": "度假开关",
+  "Text when nothing is off duty": "没有设备在休息时显示的文字",
+  "Hide the card when it has nothing to show": "没有内容可显示时隐藏卡片"
 }

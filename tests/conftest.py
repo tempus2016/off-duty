@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.components import frontend
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry, ConfigFlow
 from homeassistant.core import HomeAssistant
@@ -36,6 +37,8 @@ def frontend_is_loaded(hass: HomeAssistant) -> None:
     """Off Duty depends on the frontend, whose built files are not installed for tests."""
     mock_component(hass, "frontend")
     mock_component(hass, "panel_custom")
+    # What the frontend keeps of the scripts every page loads: the dashboard card is one.
+    hass.data[frontend.DATA_EXTRA_MODULE_URL] = frontend.UrlManager(lambda change, url: None, [])
 
 
 class FakeFlow(ConfigFlow):

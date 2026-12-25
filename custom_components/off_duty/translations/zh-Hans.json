@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "已暂停"
+      },
+      "holiday": {
+        "name": "度假模式"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "这些设备没有“必须保持开启”规则：{devices}。"
+    },
+    "no_holiday_choice": {
+      "message": "尚未为假期选择设备。请先在 Off Duty 面板的度假模式中选择一次。"
     }
   },
   "services": {

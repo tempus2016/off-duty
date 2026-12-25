@@ -1,4 +1,5 @@
-"""Switches: off duty by hand for each device, the rule "a switch says so", and one that pauses Off Duty."""
+"""Switches: off duty by hand for each device, the rule "a switch says so", one that pauses Off Duty and one
+for holiday mode."""
 
 from __future__ import annotations
 
@@ -6,11 +7,12 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import slugify
 
 from . import OffDutyConfigEntry
-from .const import CONF_RULE, RULE_SWITCH
+from .const import CONF_RULE, DOMAIN, RULE_SWITCH
 from .entity import OffDutyEntity
 from .manager import DeviceState, OffDutyManager
 
@@ -22,6 +24,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             PausedSwitch(manager),
+            HolidaySwitch(manager),
             *(
                 OffDutySwitch(manager, state)
                 for state in manager.devices.values()
@@ -62,6 +65,54 @@ class PausedSwitch(OffDutyEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.manager.async_resume()
+
+
+class HolidaySwitch(OffDutyEntity, SwitchEntity):
+    """On while a holiday runs. Turning it on starts one for the devices that were last chosen for a holiday.
+
+    As the action `off_duty.start_holiday` without devices, and it counts as started by hand: holiday mode by
+    itself does not end it. Before somebody chose devices in the panel it starts nothing and says so, and a
+    device that must stay on is never part of it. Turning it off ends the holiday, whoever started it.
+    """
+
+    _attr_translation_key = "holiday"
+    _attr_icon = "mdi:beach"
+
+    def __init__(self, manager: OffDutyManager) -> None:
+        super().__init__(manager)
+        self._attr_unique_id = f"{manager.entry.entry_id}_holiday"
+        # The same id in every language of Home Assistant, so that examples and dashboards can be shared.
+        self.entity_id = "switch.off_duty_holiday"
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.manager.on_holiday)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        on_holiday = self.manager.on_holiday
+        return {
+            # The devices that are off duty for the holiday, by device id.
+            "devices": on_holiday,
+            # Its last day (a date), or None: until somebody ends it.
+            "until": next((self.manager.overrides[d]["until"] for d in on_holiday), None),
+            # What started it: "away" or "calendar" for one that started by itself, None for by hand.
+            "by": self.manager.holiday.by if on_holiday else None,
+            # How many devices turning this on would put off duty: the last choice. 0 before the first one.
+            "chosen": len(self.manager.holiday_choice),
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        # One that runs stays as it is, with its devices and its end.
+        if self.manager.on_holiday:
+            return
+        if not (devices := self.manager.holiday_choice):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_holiday_choice")
+        await self.manager.async_start_holiday(devices, None)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.manager.on_holiday:
+            await self.manager.async_end_holiday()
 
 
 class OffDutySwitch(OffDutyEntity, SwitchEntity):

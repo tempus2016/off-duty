@@ -1301,5 +1301,26 @@
   "{n} devices with a plug have no figure:": {
     "one": "{n} appareil avec une prise n'a pas de chiffre :",
     "other": "{n} appareils avec une prise n'ont pas de chiffre :"
-  }
+  },
+  "{n} off on purpose": {
+    "one": "{n} éteint volontairement",
+    "other": "{n} éteints volontairement"
+  },
+  "{n} need attention": {
+    "one": "{n} à vérifier",
+    "other": "{n} à vérifier"
+  },
+  "Off until you end it": "Éteint jusqu'à ce que vous y mettiez fin",
+  "Choose its devices in the Off Duty panel first": "Choisissez d'abord ses appareils dans le panneau Off Duty",
+  "The devices that are off duty, a button to wake each one, and the holiday switch.": "Les appareils au repos, un bouton pour réveiller chacun et l'interrupteur des vacances.",
+  "Title": "Titre",
+  "Only these devices": "Seulement ces appareils",
+  "Only these rooms": "Seulement ces pièces",
+  "Devices that are off duty": "Appareils au repos",
+  "Devices that must stay on and have a problem": "Appareils qui doivent rester allumés et ont un problème",
+  "Devices that are waking up": "Appareils en cours de réveil",
+  "Wake button": "Bouton de réveil",
+  "Holiday switch": "Interrupteur des vacances",
+  "Text when nothing is off duty": "Texte quand rien n'est au repos",
+  "Hide the card when it has nothing to show": "Masquer la carte quand elle n'a rien à afficher"
 }
