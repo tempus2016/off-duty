@@ -11,6 +11,10 @@ manager would rewrite the options for the first, start again for it, and miss th
 So the renames of a moment are collected, and written in ONE change of the options, read from the options
 as they are then. While Off Duty is being set up or unloaded nothing is written: an options change in the
 middle of that is not seen by the manager that is being made. It waits until that is over.
+
+A watched device that gets another name is followed the same way. Its name is part of the names of Off Duty's
+own entities, and Home Assistant works those out once, when an entity is made. So Off Duty starts again, once
+for all the names of a moment, and not at all when a change of the options does that already.
 """
 
 from __future__ import annotations
@@ -20,11 +24,14 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import CoreState, Event, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
-from .const import CONF_DEVICES, CONF_GROUPS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, DOMAIN
+from .const import CONF_DEVICES, CONF_GROUPS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, DOMAIN, SIGNAL_UPDATE
 from .rule_health import renamed
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,11 +46,14 @@ class Renames:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._pairs: list[tuple[str, str]] = []
+        # A device got another name: maybe one that is watched.
+        self._names = False
         self._cancel: Any = None
 
     @callback
     def async_start(self) -> None:
         self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._changed)
+        self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_changed)
 
     @callback
     def _changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
@@ -56,6 +66,18 @@ class Renames:
                 entry.runtime_data.entity_renamed(old, new)
         self._pairs.append((old, new))
         self._plan()
+
+    @callback
+    def _device_changed(self, event: Event[dr.EventDeviceRegistryUpdatedData]) -> None:
+        if event.data["action"] != "update" or not {"name", "name_by_user"} & set(event.data["changes"]):
+            return
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            loaded = entry.state is ConfigEntryState.LOADED
+            # While Off Duty starts, nobody can tell yet which name it took.
+            if entry.setup_lock.locked() or (loaded and entry.runtime_data.names_changed()):
+                self._names = True
+                self._plan()
+                return
 
     def _plan(self) -> None:
         if self._cancel is not None:
@@ -71,13 +93,30 @@ class Renames:
             self._plan()
             return
         pairs, self._pairs = self._pairs, []
+        # While Home Assistant starts, integrations put their names right one after the other: once, afterwards.
+        starting = self.hass.state in (CoreState.not_running, CoreState.starting)
+        names, self._names = self._names, self._names and starting
         for entry in entries:
-            self._rewrite(entry, pairs)
+            if self._rewrite(entry, pairs) or not names or starting:
+                continue
+            if entry.state is ConfigEntryState.LOADED and entry.runtime_data.names_changed():
+                self.hass.async_create_task(self._async_reload(entry), "off_duty device renamed")
+        if self._names:
+            self._plan()
 
-    def _rewrite(self, entry: ConfigEntry, pairs: list[tuple[str, str]]) -> None:
+    async def _async_reload(self, entry: ConfigEntry) -> None:
+        try:
+            await self.hass.config_entries.async_reload(entry.entry_id)
+        except HomeAssistantError:
+            # Off Duty was disabled or removed meanwhile.
+            return
+        # What was sent during the reload came before Off Duty counted as loaded, so the panel missed it.
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def _rewrite(self, entry: ConfigEntry, pairs: list[tuple[str, str]]) -> bool:
         """Rewrite the rules of the devices, labels and rooms for these renames, in one change of the options.
 
-        Also when Off Duty is not loaded (it failed to start): the rules are right when it next starts.
+        True when the options changed: Off Duty starts again for that by itself. Also when Off Duty is not loaded (it failed to start): the rules are right when it next starts.
         """
         devices: dict[str, dict] = dict(entry.options.get(CONF_DEVICES, {}))
         groups: list[dict] = list(entry.options.get(CONF_GROUPS, []))
@@ -112,8 +151,8 @@ class Renames:
                 )
             devices, groups = now_devices, now_groups
         if not changed:
-            return
+            return False
         options = {**entry.options, **holiday, CONF_DEVICES: devices}
         if groups:
             options[CONF_GROUPS] = groups
-        self.hass.config_entries.async_update_entry(entry, options=options)
+        return self.hass.config_entries.async_update_entry(entry, options=options)
