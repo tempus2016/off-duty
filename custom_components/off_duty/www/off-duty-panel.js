@@ -873,11 +873,21 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove], .acts [data-do=ignore] { margin-inline-end: auto; } }
 `;
 
+/**
+ * Where the panel was when Home Assistant took it off the page: its tab and how far it was scrolled. When an
+ * administrator saves who sees the panel, the sidebar entry changes and Home Assistant builds the panel
+ * anew: the new one opens where the old one was, so nobody is thrown out of Settings by pressing Save.
+ */
+let left = null;
+
 class OffDutyPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._tab = "overview";
+    const back = left && Date.now() - left.at < 2000 ? left : null;
+    left = null;
+    this._tab = back?.tab || "overview";
+    this._scrollBack = back?.scroll || 0; // set once, after the first page is drawn
     this._data = null;
     this._log = null;
     this._error = "";
@@ -977,6 +987,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._ready && !this._denied) left = { tab: this._tab, scroll: this._scrolled || 0, at: Date.now() };
     window.removeEventListener("keydown", this._slash);
     clearInterval(this._timer);
     this._unsub?.then((unsub) => unsub()).catch(() => {});
@@ -1053,6 +1064,8 @@ class OffDutyPanel extends HTMLElement {
         if (fold) this._folds[fold.dataset.fold] = !fold.open;
       });
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
+      // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
+      this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => (this._scrolled = ev.target.scrollTop), { passive: true });
       new MutationObserver(() => this._onlyLooks() && this._still()).observe(this.shadowRoot, { childList: true, subtree: true });
       this._ready = true;
       this._renderHeader();
@@ -1110,6 +1123,11 @@ class OffDutyPanel extends HTMLElement {
       history.outerHTML = this._history();
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
     } else this._render();
+    // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
+    if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
+    // On Settings the page gets its full length when the users are there: kept until then.
+    if (this._scrollBack) this.shadowRoot.querySelector(".scroll").scrollTop = this._scrollBack;
+    if (this._tab !== "settings") this._scrollBack = 0;
   }
 
   async _loadLog() {
@@ -1640,6 +1658,7 @@ class OffDutyPanel extends HTMLElement {
 
   _showTab(tab) {
     this._tab = tab;
+    this._scrollBack = 0;
     this._unsaved = 0;
     // What was ticked is for the list somebody was looking at.
     if (tab !== "overview") this._pickMode(false);
@@ -2841,6 +2860,8 @@ class OffDutyPanel extends HTMLElement {
     if (!who || (same && who.hasAttribute("data-loaded"))) return;
     who.outerHTML = this._who();
     this._countChanges();
+    if (this._scrollBack) this.shadowRoot.querySelector(".scroll").scrollTop = this._scrollBack;
+    this._scrollBack = 0;
   }
 
   /** The saved users who may look, of the ones the list shows: one that was deleted is no change to save. */

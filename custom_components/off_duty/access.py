@@ -16,7 +16,6 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import Unauthorized
 
 from .const import CONF_READERS, CONF_TEMPLATE, DOMAIN
 
@@ -68,12 +67,18 @@ def may_read(hass: HomeAssistant, connection: websocket_api.ActiveConnection) ->
 
 
 def require_read(func: Callable[..., None]) -> Callable[..., None]:
-    """For a command that only shows something: for administrators and for the users who may look."""
+    """For a command that only shows something: for administrators and for the users who may look.
+
+    Anybody else gets the answer `unauthorized`, as from a command for administrators. It is sent, not
+    raised: Home Assistant writes an error in its log for every one that is raised, and while somebody may
+    look the sidebar entry is there for every user, so a user who was not chosen opening it is nothing wrong.
+    """
 
     @wraps(func)
     def with_reader(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
         if not may_read(hass, connection):
-            raise Unauthorized
+            connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Unauthorized")
+            return
         func(hass, connection, msg)
 
     return with_reader

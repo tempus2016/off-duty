@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
@@ -112,7 +112,11 @@ async def _settings(client: Any, **data: Any) -> dict[str, Any]:
 
 
 def _refused(hass: HomeAssistant, user: User | None, command: str) -> bool:
-    """Whether a command turns the user away before it does anything at all."""
+    """Whether a command turns the user away before it does anything at all.
+
+    A command for administrators raises, which Home Assistant answers with `unauthorized`. One for looking
+    sends that answer itself, and nothing else.
+    """
     connection = MagicMock(user=user)
     try:
         _registered(hass)[command](hass, connection, {"id": 1, "type": command})
@@ -121,7 +125,7 @@ def _refused(hass: HomeAssistant, user: User | None, command: str) -> bool:
         return True
     except Exception:  # noqa: BLE001 - it got past the door, which is all that is asked here
         return False
-    return False
+    return connection.mock_calls == [call.send_error(1, "unauthorized", "Unauthorized")]
 
 
 async def _house(hass: HomeAssistant, **options: Any) -> tuple[Any, str]:
@@ -193,7 +197,9 @@ async def test_timeline_is_for_looking(hass: HomeAssistant, hass_ws_client: Any)
     assert answer["error"]["code"] == "unauthorized"
 
 
-async def test_a_user_who_was_not_chosen_gets_nothing(hass: HomeAssistant, hass_ws_client: Any) -> None:
+async def test_a_user_who_was_not_chosen_gets_nothing(
+    hass: HomeAssistant, hass_ws_client: Any, caplog: pytest.LogCaptureFixture
+) -> None:
     reader, other = await _user(hass, "Sim Reader"), await _user(hass, "Sim Other")
     await _house(hass, readers=[reader.id])
     assert role(hass, other) is None
@@ -203,6 +209,12 @@ async def test_a_user_who_was_not_chosen_gets_nothing(hass: HomeAssistant, hass_
     client = await _connect(hass, hass_ws_client, other)
     for command in ("subscribe", "log", "timeline", "users", "export"):
         assert (await _call(client, command))["error"]["code"] == "unauthorized", command
+    # Opening the panel without being chosen is nothing wrong: no error in the log for what it asks.
+    caplog.clear()
+    for command in READ:
+        await client.send_json_auto_id({"type": command})
+        assert (await client.receive_json())["error"]["code"] == "unauthorized"
+    assert "Error handling message" not in caplog.text
 
 
 async def test_nobody_is_chosen_at_first(hass: HomeAssistant, hass_read_only_user: User) -> None:
