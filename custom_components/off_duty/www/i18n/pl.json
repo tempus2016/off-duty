@@ -1534,5 +1534,18 @@
     "other": "Offline {n} razy, przez co najmniej 10 minut"
   },
   "No plug or time of day explains it": "Nie wyjaśnia tego żadne gniazdko ani pora dnia",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant zna to urządzenie pod adresem {host}. Sprawdź, czy jest prawidłowy."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant zna to urządzenie pod adresem {host}. Sprawdź, czy jest prawidłowy.",
+  "How can Home Assistant tell it is off?": "Skąd Home Assistant może wiedzieć, że jest wyłączone?",
+  "You switch it off with a smart plug": "Wyłączasz je inteligentnym gniazdkiem",
+  "The surest way: the plug says so itself.": "Najpewniejszy sposób: mówi to samo gniazdko.",
+  "It is on a plug that measures power": "Jest w gniazdku, które mierzy moc",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "W trybie czuwania prawie nic nie pobiera. Także dla telewizora, który w czuwaniu nadal odpowiada w sieci.",
+  "You switch it off at the wall, or on the device itself": "Wyłączasz je na ścianie lub na samym urządzeniu",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty pyta urządzenie w sieci, czy tam jest. Nie odróżnia awarii od wyłączenia.",
+  "Your router sees when it leaves the network": "Router widzi, kiedy opuszcza sieć",
+  "Goes by {entity}. A router can take some minutes to notice.": "Na podstawie {entity}. Router może zauważyć to dopiero po kilku minutach.",
+  "Another integration knows whether it is on": "Inna integracja wie, czy jest włączone",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Wybierz encję, która działa, gdy to urządzenie jest wyłączone, a nie jedną z jego własnych.",
+  "Use": "Użyj",
+  "Use: {name}": "Użyj: {name}"
 }

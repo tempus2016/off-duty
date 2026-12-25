@@ -1348,5 +1348,18 @@
     "other": "Ficou offline {n} vezes, por 10 minutos ou mais"
   },
   "No plug or time of day explains it": "Nenhuma tomada nem horário do dia explica isso",
-  "Home Assistant knows this device at {host}. Check that it is right.": "O Home Assistant conhece este dispositivo em {host}. Confira se está certo."
+  "Home Assistant knows this device at {host}. Check that it is right.": "O Home Assistant conhece este dispositivo em {host}. Confira se está certo.",
+  "How can Home Assistant tell it is off?": "Como o Home Assistant pode saber que está desligado?",
+  "You switch it off with a smart plug": "Você o desliga com uma tomada inteligente",
+  "The surest way: the plug says so itself.": "O jeito mais seguro: a própria tomada informa.",
+  "It is on a plug that measures power": "Está em uma tomada que mede a potência",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "Em espera, quase não consome nada. Também para uma TV que ainda responde na rede em espera.",
+  "You switch it off at the wall, or on the device itself": "Você o desliga na parede ou no próprio dispositivo",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "O Off Duty pergunta ao dispositivo na sua rede se ele está lá. Não distingue uma falha de desligado.",
+  "Your router sees when it leaves the network": "Seu roteador vê quando ele sai da rede",
+  "Goes by {entity}. A router can take some minutes to notice.": "Baseia-se em {entity}. Um roteador pode levar alguns minutos para perceber.",
+  "Another integration knows whether it is on": "Outra integração sabe se está ligado",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Escolha uma entidade que continue funcionando com este dispositivo desligado, não uma dele próprio.",
+  "Use": "Usar",
+  "Use: {name}": "Usar: {name}"
 }

@@ -1348,5 +1348,18 @@
     "other": "Ging {n}-mal offline, für 10 Minuten oder länger"
   },
   "No plug or time of day explains it": "Keine Steckdose und keine Tageszeit erklärt es",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kennt dieses Gerät unter {host}. Prüfe, ob das stimmt."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kennt dieses Gerät unter {host}. Prüfe, ob das stimmt.",
+  "How can Home Assistant tell it is off?": "Woran erkennt Home Assistant, dass es aus ist?",
+  "You switch it off with a smart plug": "Du schaltest es mit einer smarten Steckdose aus",
+  "The surest way: the plug says so itself.": "Der sicherste Weg: Die Steckdose sagt es selbst.",
+  "It is on a plug that measures power": "Es hängt an einer Steckdose, die die Leistung misst",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "Im Standby zieht es fast nichts. Auch für einen Fernseher, der im Standby noch im Netzwerk antwortet.",
+  "You switch it off at the wall, or on the device itself": "Du schaltest es an der Wand oder am Gerät selbst aus",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty fragt das Gerät in deinem Netzwerk, ob es da ist. Einen Fehler kann es nicht von „aus“ unterscheiden.",
+  "Your router sees when it leaves the network": "Dein Router sieht, wenn es das Netzwerk verlässt",
+  "Goes by {entity}. A router can take some minutes to notice.": "Richtet sich nach {entity}. Ein Router braucht manchmal einige Minuten, bis er es merkt.",
+  "Another integration knows whether it is on": "Eine andere Integration weiß, ob es an ist",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Wähle eine Entität, die weiter funktioniert, während dieses Gerät aus ist, keine eigene des Geräts.",
+  "Use": "Verwenden",
+  "Use: {name}": "Verwenden: {name}"
 }

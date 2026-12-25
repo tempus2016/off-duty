@@ -1258,5 +1258,18 @@
     "other": "10분 이상 오프라인이 {n}번 있었습니다"
   },
   "No plug or time of day explains it": "플러그나 시간대로는 설명되지 않습니다",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant가 알고 있는 이 기기의 주소는 {host}입니다. 맞는지 확인하세요."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant가 알고 있는 이 기기의 주소는 {host}입니다. 맞는지 확인하세요.",
+  "How can Home Assistant tell it is off?": "Home Assistant가 꺼진 것을 어떻게 알 수 있나요?",
+  "You switch it off with a smart plug": "스마트 플러그로 끕니다",
+  "The surest way: the plug says so itself.": "가장 확실한 방법입니다. 플러그가 직접 알려 줍니다.",
+  "It is on a plug that measures power": "전력을 측정하는 플러그에 연결되어 있습니다",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "대기 중에는 전력을 거의 쓰지 않습니다. 대기 중에도 네트워크에서 응답하는 TV에도 알맞습니다.",
+  "You switch it off at the wall, or on the device itself": "벽 스위치나 기기 자체에서 끕니다",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty가 네트워크에서 기기가 있는지 확인합니다. 고장과 꺼짐은 구분하지 못합니다.",
+  "Your router sees when it leaves the network": "라우터가 네트워크에서 나가는 것을 감지합니다",
+  "Goes by {entity}. A router can take some minutes to notice.": "{entity}을(를) 기준으로 합니다. 라우터가 알아차리는 데 몇 분 걸릴 수 있습니다.",
+  "Another integration knows whether it is on": "다른 통합구성요소가 켜져 있는지 알고 있습니다",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "이 기기가 꺼져 있어도 계속 작동하는 엔티티를 선택하세요. 기기 자체의 엔티티는 안 됩니다.",
+  "Use": "사용",
+  "Use: {name}": "사용: {name}"
 }

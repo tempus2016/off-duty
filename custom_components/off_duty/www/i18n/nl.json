@@ -1348,5 +1348,18 @@
     "other": "Ging {n} keer offline, 10 minuten of langer"
   },
   "No plug or time of day explains it": "Geen stekker en geen tijdstip verklaart het",
-  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kent dit apparaat op {host}. Controleer of dat klopt."
+  "Home Assistant knows this device at {host}. Check that it is right.": "Home Assistant kent dit apparaat op {host}. Controleer of dat klopt.",
+  "How can Home Assistant tell it is off?": "Hoe weet Home Assistant dat het uit is?",
+  "You switch it off with a smart plug": "Je zet het uit met een slimme stekker",
+  "The surest way: the plug says so itself.": "De zekerste manier: de stekker zegt het zelf.",
+  "It is on a plug that measures power": "Het zit op een stekker die vermogen meet",
+  "In standby it draws next to nothing. Also for a TV that still answers on the network in standby.": "In stand-by verbruikt het bijna niets. Ook voor een tv die in stand-by nog antwoordt op het netwerk.",
+  "You switch it off at the wall, or on the device itself": "Je zet het uit met de wandschakelaar of op het apparaat zelf",
+  "Off Duty asks the device on your network whether it is there. It cannot tell a fault from off.": "Off Duty vraagt het apparaat op je netwerk of het er is. Het kan een storing niet van uit onderscheiden.",
+  "Your router sees when it leaves the network": "Je router ziet wanneer het het netwerk verlaat",
+  "Goes by {entity}. A router can take some minutes to notice.": "Gaat af op {entity}. Het kan enkele minuten duren voordat een router het merkt.",
+  "Another integration knows whether it is on": "Een andere integratie weet of het aan is",
+  "Choose an entity that keeps working while this device is off, not one of its own.": "Kies een entiteit die blijft werken terwijl dit apparaat uit is, niet een van zichzelf.",
+  "Use": "Gebruiken",
+  "Use: {name}": "Gebruiken: {name}"
 }
