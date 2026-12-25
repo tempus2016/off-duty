@@ -604,3 +604,13 @@ async def test_a_price_is_saved_and_0_takes_it_away(hass: HomeAssistant, hass_ws
     assert od.runtime_data.energy.price is None
     # A file of rules never carries it: the price is the one of this house.
     assert "energy_price" not in (await _call(client, "export"))["result"]["settings"]
+
+
+def test_the_panel_has_words_for_every_reason_to_have_no_figure() -> None:
+    from pathlib import Path
+
+    panel = (Path(__file__).parents[1] / "custom_components/off_duty/www/off-duty-panel.js").read_text()
+    for why in (NO_METER, MANY_METERS, LITTLE, SHARED, NO_LESS):
+        assert f'{why}: N("' in panel, why
+    # It never says that Off Duty saved the energy.
+    assert "Off Duty saved" not in panel

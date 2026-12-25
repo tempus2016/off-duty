@@ -2721,9 +2721,9 @@ class OffDutyPanel extends HTMLElement {
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
+      ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule. Nothing leaves Home Assistant.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
-      ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card(t("Rules as a file"), this._fileRows())}
       ${card(t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
