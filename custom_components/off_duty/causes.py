@@ -28,7 +28,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 
 from .const import CAUSE_EVERYTHING_DEVICES, CAUSE_WINDOW_SECONDS, CONF_ENTITY
-from .devices import device_entities, device_name
+from .devices import device_name, telling_entities
 from .rules import all_unavailable
 
 if TYPE_CHECKING:
@@ -111,14 +111,14 @@ def _parse(value: Any) -> datetime | None:
     return dt_util.parse_datetime(value) if isinstance(value, str) else None
 
 
-def _states(hass: HomeAssistant, ent_reg: er.EntityRegistry, device_id: str) -> list[tuple[er.RegistryEntry, Any]]:
-    """The entities of a device somebody did not disable, each with its state."""
-    return [(e, hass.states.get(e.entity_id)) for e in device_entities(ent_reg, device_id) if e.disabled_by is None]
+def _states(hass: HomeAssistant, device_id: str) -> list[tuple[er.RegistryEntry, Any]]:
+    """The entities that tell whether a device is there, each with its state."""
+    return [(e, hass.states.get(e.entity_id)) for e in telling_entities(hass, device_id)]
 
 
 def is_gone(hass: HomeAssistant, device_id: str) -> bool:
     """True when the device has entities and every one of them is unavailable, as for the missing alert."""
-    found = _states(hass, er.async_get(hass), device_id)
+    found = _states(hass, device_id)
     return all_unavailable([state.state if state else None for _, state in found])
 
 
@@ -134,7 +134,7 @@ def hub_gone(hass: HomeAssistant, device_id: str) -> bool:
     entry = hass.config_entries.async_get_entry(device.config_entry_id) if device.config_entry_id else None
     if entry is not None and entry.state is not ConfigEntryState.LOADED:
         return True
-    found = _states(hass, er.async_get(hass), device_id)
+    found = _states(hass, device_id)
 
     def gone(entity: er.RegistryEntry, state: Any) -> bool:
         if state is None or state.state == "unavailable":

@@ -20,7 +20,7 @@ from homeassistant.helpers.recorder import get_instance
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL
-from .devices import device_entities, device_name, is_own_entity
+from .devices import device_entities, device_name, is_own_entity, telling_entities
 from .suggestions import (
     HISTORY_DAYS,
     MIN_MATCHES,
@@ -194,7 +194,7 @@ class SuggestionScanner:
             watch = self._watch(ent_reg, device)
             if hub and watch is None:
                 continue
-            entities = self._judged_by(ent_reg, device.id)
+            entities = self._judged_by(device.id)
             if not entities:
                 continue
             seen = tuple(
@@ -268,10 +268,10 @@ class SuggestionScanner:
                 plugs[entity_id] = entity.device_id
         return plugs
 
-    def _judged_by(self, ent_reg: er.EntityRegistry, device_id: str) -> dict[str, float | None]:
+    def _judged_by(self, device_id: str) -> dict[str, float | None]:
         """A few entities that tell whether the device is there, and since when they say it is not."""
         entities = sorted(
-            (e for e in device_entities(ent_reg, device_id) if e.disabled_by is None),
+            telling_entities(self.hass, device_id),
             key=lambda e: (e.domain == "sensor", e.entity_category is not None, e.entity_id),
         )
         judged: dict[str, float | None] = {}

@@ -373,7 +373,7 @@ async def test_a_missing_device_is_missing_whatever_they_say(hass: HomeAssistant
 async def test_the_quiet_check_and_the_shared_cause_do_not_read_them(hass: HomeAssistant) -> None:
     _, cold = await _freezer(hass)
     assert [e.entity_id for e in health._entities(hass, cold.device_id)] == ["sensor.freezer"]
-    found = causes._states(hass, er.async_get(hass), cold.device_id)
+    found = causes._states(hass, cold.device_id)
     assert [e.entity_id for e, _ in found] == ["sensor.freezer"]
 
 
@@ -381,10 +381,9 @@ async def test_suggestions_do_not_judge_a_device_by_them(hass: HomeAssistant) ->
     """A device without a rule is offline when its own entities are: the scanner asks only those."""
     od, cold = await _freezer(hass)
     scanner = od.runtime_data.scanner
-    registry = er.async_get(hass)
-    assert list(scanner._judged_by(registry, cold.device_id)) == ["sensor.freezer"]
+    assert list(scanner._judged_by(cold.device_id)) == ["sensor.freezer"]
     hass.states.async_set("sensor.freezer", "unavailable")
-    judged = scanner._judged_by(registry, cold.device_id)
+    judged = scanner._judged_by(cold.device_id)
     # Gone, with a moment since when: learned times need every judged entity to be gone.
     assert list(judged) == ["sensor.freezer"] and None not in judged.values()
 
