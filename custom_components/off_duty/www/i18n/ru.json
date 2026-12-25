@@ -1453,5 +1453,32 @@
   "The event of the calendar is over": "Событие календаря закончилось",
   "When everybody has been away for": "Когда никого нет дома в течение",
   "Who has to be away": "Кто должен отсутствовать",
-  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Вы получите сообщение, когда он начнётся и когда закончится, туда же, куда приходят оповещения. Отпуск, который вы включили сами, так никогда не завершается."
+  "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Вы получите сообщение, когда он начнётся и когда закончится, туда же, куда приходят оповещения. Отпуск, который вы включили сами, так никогда не завершается.",
+  "Saved this month": "Сэкономлено в этом месяце",
+  "Energy that was not used": "Неизрасходованная энергия",
+  "Price of a kWh": "Цена одного кВт·ч",
+  "For the money next to the kWh in the overview. 0 shows no money.": "Для суммы рядом с кВт·ч в обзоре. 0 — сумма не показывается.",
+  "{kwh} kWh": "{kwh} кВт·ч",
+  "{name}: {why}": "{name}: {why}",
+  "about {watts} W less while off, for {hours} h": "примерно на {watts} Вт меньше в выключенном состоянии, {hours} ч",
+  "About {kwh} kWh not used": "Примерно {kwh} кВт·ч не израсходовано",
+  "About {kwh} kWh not used, about {money}": "Примерно {kwh} кВт·ч не израсходовано, примерно {money}",
+  "the least each device draws while on × the hours it was off": "наименьшее, что потребляет каждое устройство во включённом состоянии × часы, когда оно было выключено",
+  "Counted since {date}": "Считается с {date}",
+  "How this is counted": "Как это считается",
+  "Off Duty switches nothing off: a plug does, or you do. So Off Duty did not save this. It is what these devices did not use while they were off duty, and it is worked out, not measured.": "Off Duty ничего не выключает: это делает розетка или вы. Значит, это сэкономил не Off Duty. Это то, что эти устройства не израсходовали, пока были в покое, и это рассчитано, а не измерено.",
+  "For a device behind a plug that measures power: the power while the device was on duty in the last 14 days, less the power while it was off duty. That times the hours it was off duty this month. Of the power while on duty the low end is taken (only 1 in 5 of the measurements is lower): a printer would not have printed all those hours, it would have stood idle. A device that goes to sleep by itself would have used less than this.": "Для устройства за розеткой, которая измеряет мощность: мощность, пока устройство было в работе за последние 14 дней, минус мощность, пока оно было в покое. Это умножается на часы, которые оно было в покое в этом месяце. Из мощности в работе берётся нижний край (только 1 из 5 измерений ниже): принтер не печатал бы все эти часы, он бы простаивал. Устройство, которое само засыпает, израсходовало бы меньше.",
+  "The money is the kWh times the price of a kWh in Settings.": "Сумма — это кВт·ч, умноженные на цену одного кВт·ч из Настроек.",
+  "Give the price of a kWh in Settings to see about how much money that is.": "Укажите цену одного кВт·ч в Настройках, чтобы увидеть, сколько это примерно денег.",
+  "its plug does not measure power": "его розетка не измеряет мощность",
+  "its plug has more than one power sensor": "у его розетки больше одного датчика мощности",
+  "not enough is measured yet, on duty and off duty": "ещё недостаточно измерений, в работе и в покое",
+  "its meter measures more than this device": "его счётчик измеряет больше, чем это устройство",
+  "it draws as much while it is off duty": "в покое оно потребляет столько же",
+  "{n} devices with a plug have no figure:": {
+    "one": "{n} устройство с розеткой без значения:",
+    "few": "{n} устройства с розеткой без значения:",
+    "many": "{n} устройств с розеткой без значения:",
+    "other": "{n} устройств с розеткой без значения:"
+  }
 }

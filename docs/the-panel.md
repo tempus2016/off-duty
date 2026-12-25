@@ -62,6 +62,48 @@ So it is not the number of lines kept out of the log: Home Assistant writes thes
 
 **The 7 days are counted.** A device that goes off duty and is unloaded counts once, and once more when it is set up again. Unloading it again after a restart of Home Assistant is no change, and does not count. These are the numbers of the [weekly summary](alerts-and-notifications.md#a-summary-once-a-week). The first line of the [Log](#log) can say more: it counts the lines of the log, which has one for every unloading. In the first week after an update to this version the figure says *unloaded since* and the day the count began.
 
+### Saved this month
+
+A card at the end of the overview says about how much energy your devices did not use while they were off duty this month. **Every number on it is an estimate.** It is only there when at least one device has a figure, and not while you search.
+
+**Off Duty did not save this energy.** Off Duty switches nothing off: your plug does, or you do. Off Duty only stops Home Assistant from trying to reach a device that is off. But it knows the hours each device was off duty, and a plug that measures power knows the rest.
+
+Only a device whose rule has a plug that measures power gets a figure:
+
+- a rule *Its plug draws less than*: the power sensor of that rule;
+- a rule *Its plug is off*: the power sensor on the same device as the plug, when it has exactly one.
+
+Each row shows the watts and the hours the figure is made of, so you can judge it: *about 11.5 W less while off, for 30 h* is 0.35 kWh. The card shows the five devices with the most; **Show all** shows the others.
+
+| Number | Where it comes from |
+| --- | --- |
+| Power while on duty | The plug's 5-minute statistics of the last 14 days (or as many days as your recorder keeps), for the 5 minutes in which Off Duty's own sensor said the device was on duty. Of those the **low end** is taken: the value that only 1 in 5 of them is under |
+| Power while off duty | The same statistics for the 5 minutes in which the device was off duty: the middle one. Often 0 W for a plug that is off, and the standby power for a device that sleeps |
+| Watts less | The first less the second |
+| Hours off duty | What `binary_sensor.off_duty_<device>` said, the same source as the [Timeline](#timeline), for each day of this month |
+| kWh | Watts less × hours off duty, added up day by day |
+| Money | kWh × the **Price of a kWh** in [Settings](#settings). Without a price there is no money: Off Duty never assumes one |
+
+**Why the low end.** A printer that prints one hour a day draws a lot in that hour. Had it stayed on all night, it would not have printed: it would have stood idle. So the figure is what the device would have drawn doing nothing, the least it can be. A device that goes to sleep by itself after a while would have used less still, and one you would have used in those hours more. That is why every number says *about*.
+
+10 minutes around every change between on duty and off duty are left out: the power moves before Off Duty notices.
+
+**A device has no figure**, and **How this is counted** on the card says why, when:
+
+- its plug does not measure power, or has more than one power sensor (Off Duty cannot know which one is the device);
+- there is less than 2 hours of on-duty power or less than half an hour of off-duty power in the statistics. A device that was off the whole 14 days keeps the power that was measured the last time it was on;
+- the plug measures more than 20 W while the device is off duty: that meter measures more than this device, the whole house for example;
+- the device draws as much while it is off duty as while it is on.
+
+A device whose rule has no plug in it, such as a rule with times only, is not on the card: nothing measures it.
+
+- The month is the calendar month in Home Assistant's time zone, so the card starts empty on the 1st. In the first month the card says *Counted since* and the day.
+- The statistics are read once a day, and when you open the panel and the last time is more than an hour ago. So the card can be an hour behind.
+- The kWh of a day that is over stay what they were, also when the power of the device is measured differently later. They are kept for 62 days, because the recorder forgets after 10.
+- Time of which nobody knows whether the device was off duty (Home Assistant was off, Off Duty was not running) counts for nothing: the figure is then too low, not too high.
+- A device that is only marked off duty counts like any other. A device on trial, or held by a [pause](pause.md), is not off duty for Off Duty: those hours do not count, and when it was switched off in them its power of 0 W counts as power while on duty, which can only make the figure lower.
+- There is no entity for this figure, on purpose: it is an estimate that can change afterwards, and it does not belong in Home Assistant's Energy dashboard.
+
 ### Search and filter
 
 Above the lists is a search field. Type a part of a name, a room, an integration, a rule (*plug*, *sun*, the name of the plug a rule reads) or a state (*off duty*, *must stay on*). Capitals and accents do not matter, and every word you type must be found, in any order: *office printer* finds the printer in the office. The key **/** puts the cursor in the field, and **Escape** empties it.
@@ -240,12 +282,15 @@ The names of the columns and the words in `action` do not change with your langu
 | Weekly summary | Off | On or off, a day of the week and a time |
 | Suggest devices | On | On or off |
 | Show the reason in the integration's name | Off | On or off |
+| Energy that was not used: price of a kWh | 0 (no money shown) | 0 to 1000, in the currency of Home Assistant |
 
 *Save* appears as soon as something changed.
 
 **One alert for one cause** sends one alert that names the hub or the integration when its must-stay-on devices go missing together, not one for each device. [When alerts are grouped, and when not](alerts-and-notifications.md#one-alert-for-one-cause).
 
 **Weekly summary** sends one notification a week, to the places the alerts go to, with what Off Duty did and what needs a look: new suggestions, rules that cannot work or were not used, and devices that did not come back. [What is in it](alerts-and-notifications.md#a-summary-once-a-week).
+
+**Price of a kWh** is for the money on the card [Saved this month](#saved-this-month). It is the kWh times this price, nothing more: no standing charge, no day and night rate. It is not written to a [file of rules](#rules-as-a-file).
 
 **Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
 

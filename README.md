@@ -295,6 +295,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Working on it* silences one must-stay-on device while you work on it. *Pause* stops all unloading while you are fault finding.
 - **Figures at the top**: about how many failed tries to connect were not made today (worked out from the time integrations were unloaded, not measured), how often devices were unloaded and set up again in the last 7 days, and how many must-stay-on devices have a problem.
+- **Saved this month**: about how many kWh each device did not use while it was off duty, for devices behind a plug that measures power. An estimate from the plug's own figures (the least the device draws while on, times the hours it was off), with the watts and hours shown, and money only when you give a price. Off Duty switches nothing off, so it does not claim to have saved it.
 - **Search and filter**: the field above the lists finds devices by name, room, integration, rule or state, and the filters under it
   show one list, one room or one kind of rule. A line says how many devices are shown, such as *9 of 46 devices*.
 - **Several at once**: *Select* puts a box in front of every device. Tick some, then change the boot delay of all of them, set them off duty, or stop watching them, in one go and with one *Undo*.
