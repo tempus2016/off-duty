@@ -23,6 +23,8 @@ The two counts have a `devices` attribute with the names.
 
 Home Assistant names new entities in its own language, so an entity id can end differently on yours. Existing ids do not change. The Wake button and the by-hand switch end in `_wake` and `_manual` in every language, and the holiday switch is `switch.off_duty_holiday` in every language.
 
+When you rename a device in Home Assistant, the names of its Off Duty entities follow within a few seconds. Their entity ids stay the same, and a name you gave an entity yourself is kept.
+
 To show the devices that are off duty on a dashboard, with a Wake button for each, use the [dashboard card](dashboard-card.md).
 
 ## The calendar of planned off duty times { #the-calendar }

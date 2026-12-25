@@ -600,6 +600,8 @@ class OffDutyManager:
         self.hass = hass
         self.entry = entry
         self.devices: dict[str, DeviceState] = {}
+        # The names the devices had at the start: Off Duty's entities are named after them.
+        self._first_names: dict[str, str] = {}
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
@@ -780,6 +782,7 @@ class OffDutyManager:
                 if not state.rule_since_known:
                     state.used_at = self._last_use_logged(device_id)
             self.devices[device_id] = state
+        self._first_names = {device_id: state.name for device_id, state in self.devices.items()}
         self._rules = {device_id: state.rule for device_id, state in self.devices.items()}
         # A device that follows another one comes after it: it needs that one's answer of the same pass.
         self._order = follow_order(self._rules)
@@ -978,6 +981,15 @@ class OffDutyManager:
         if event.data.get("old_entity_id") in (None, event.data["entity_id"]):
             if event.data["entity_id"] in self._read_entities():
                 self._debouncer.async_schedule_call()
+
+    @callback
+    def names_changed(self) -> bool:
+        """True when a device has another name than Off Duty's entities for it were made with. See renames.py."""
+        dev_reg = dr.async_get(self.hass)
+        return any(
+            (device := dev_reg.async_get(device_id)) is not None and device_name(device) != name
+            for device_id, name in self._first_names.items()
+        )
 
     @callback
     def entity_renamed(self, old: str, new: str) -> None:

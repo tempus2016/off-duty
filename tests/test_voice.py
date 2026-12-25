@@ -32,6 +32,7 @@ from custom_components.off_duty.intent import (
     find,
     reachable,
 )
+from custom_components.off_duty.renames import WAIT as RENAME_WAIT
 
 from .conftest import add_fake_entry, add_off_duty, device_id, evaluate, install_fake
 
@@ -275,6 +276,11 @@ async def test_the_name_somebody_gave_the_device(hass: HomeAssistant) -> None:
 
     assert find(hass, od.runtime_data, None, "the prusa").one is not None
     assert find(hass, od.runtime_data, None, "workshop printer").states == []
+
+    # And after Off Duty started again for the names of its own entities.
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=RENAME_WAIT + 0.1))
+    await hass.async_block_till_done()
+    assert find(hass, od.runtime_data, None, "the prusa").one is not None
 
 
 # --- exposed -----------------------------------------------------------------------------------------
