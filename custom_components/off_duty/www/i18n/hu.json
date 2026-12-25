@@ -1361,5 +1361,7 @@
   "Another integration knows whether it is on": "Egy másik integráció tudja, hogy be van-e kapcsolva",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Olyan entitást válassz, amely akkor is működik, amikor ez az eszköz ki van kapcsolva, ne a sajátját.",
   "Use": "Használat",
-  "Use: {name}": "Használat: {name}"
+  "Use: {name}": "Használat: {name}",
+  "Usually offline while the sun is down": "Általában offline, amíg a nap lent van",
+  "{matched} of {total} nights": "{total} éjszakából {matched}"
 }

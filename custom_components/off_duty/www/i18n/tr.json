@@ -1307,5 +1307,7 @@
   "Another integration knows whether it is on": "Başka bir entegrasyon açık olup olmadığını biliyor",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Bu cihaz kapalıyken çalışmaya devam eden bir varlık seçin, cihazın kendi varlığını değil.",
   "Use": "Kullan",
-  "Use: {name}": "Kullan: {name}"
+  "Use: {name}": "Kullan: {name}",
+  "Usually offline while the sun is down": "Genellikle güneş battıktan sonra çevrimdışı",
+  "{matched} of {total} nights": "{total} gecenin {matched} tanesi"
 }

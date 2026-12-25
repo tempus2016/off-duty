@@ -1271,5 +1271,7 @@
   "Another integration knows whether it is on": "另一个集成知道它是否开启",
   "Choose an entity that keeps working while this device is off, not one of its own.": "选择在此设备关闭时仍能工作的实体,不要选它自己的实体。",
   "Use": "使用",
-  "Use: {name}": "使用:{name}"
+  "Use: {name}": "使用:{name}",
+  "Usually offline while the sun is down": "通常在太阳落山期间离线",
+  "{matched} of {total} nights": "{total} 晚中的 {matched} 晚"
 }

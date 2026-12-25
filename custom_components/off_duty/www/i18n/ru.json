@@ -1547,5 +1547,7 @@
   "Another integration knows whether it is on": "Другая интеграция знает, включено ли оно",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Выберите объект, который работает, пока это устройство выключено, а не один из его собственных.",
   "Use": "Выбрать",
-  "Use: {name}": "Выбрать: {name}"
+  "Use: {name}": "Выбрать: {name}",
+  "Usually offline while the sun is down": "Обычно не в сети, пока солнце за горизонтом",
+  "{matched} of {total} nights": "{matched} из {total} ночей"
 }

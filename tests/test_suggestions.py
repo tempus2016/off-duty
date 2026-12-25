@@ -33,12 +33,14 @@ from custom_components.off_duty.suggestions import (
     cold_name,
     match_plug,
     match_power,
+    match_sun,
     match_times,
     offline_share,
     outages,
     spans,
     suggest,
 )
+from custom_components.off_duty.sun import sun_events
 
 from .conftest import FAKE, add_fake_entry, add_off_duty, device_id, install_fake
 
@@ -1156,3 +1158,111 @@ async def test_only_a_device_whose_ping_fits_is_suggested(
     # Taken over without a look: never. A ping cannot tell a fault from a device that is off.
     assert od.runtime_data.scanner.ready_rules() == {}
     assert "192.168.1.50" not in str(items)
+
+
+# ---------------------------------------------------------------- with the sun
+
+SPRING = datetime(2026, 3, 16, 12, tzinfo=ZONE)
+# How much earlier or later than the evening before the light goes: clouds.
+CLOUDS = [4, -9, 12, 0, -6, 15, 7, -3, 10, -12, 2, 8, -5, 1]
+
+
+def _sun(drift: float = 2) -> tuple[list[datetime], list[datetime]]:
+    """Two weeks of sunsets (18:00) and sunrises (06:15), some minutes later and earlier every day."""
+    days = [SPRING + timedelta(days=i) for i in range(-14, 2)]
+    sunsets = [d.replace(hour=18) + timedelta(minutes=drift * i) for i, d in enumerate(days)]
+    sunrises = [d.replace(hour=6, minute=15) - timedelta(minutes=drift * i) for i, d in enumerate(days)]
+    return sunsets, sunrises
+
+
+def _dark(sun: tuple[list[datetime], list[datetime]], clouds: list[int], start: int = 0, end: int = 0) -> list[Span]:
+    """Offline from sunset to sunrise, give or take the clouds."""
+    return [
+        Span(sunset.timestamp() + (start + cloud) * 60, sunrise.timestamp() + (end - cloud) * 60)
+        for sunset, sunrise, cloud in zip(sun[0], sun[1][1:], clouds, strict=False)
+    ]
+
+
+def _clock_nights(start: tuple[int, int], end: tuple[int, int], days: set[int] | None = None) -> list[Span]:
+    found = []
+    for i in range(-13, 0):
+        day = SPRING + timedelta(days=i)
+        if days is None or day.weekday() in days:
+            begin, stop = day.replace(hour=start[0], minute=start[1]), day.replace(hour=end[0], minute=end[1])
+            found.append(Span(begin.timestamp(), (stop + timedelta(days=1)).timestamp()))
+    return found
+
+
+@pytest.mark.parametrize("drift", [2, 0])
+def test_an_inverter_follows_the_sun(drift: float) -> None:
+    sun = _sun(drift)
+    found = match_sun(_dark(sun, CLOUDS), *sun, SPRING.timestamp(), ZONE)
+    assert found
+    # The latest of the nights, in steps of 5 minutes.
+    assert (found.start, found.end, found.others) == (15, 15, 0)
+    assert found.matched == found.total == len(CLOUDS)
+
+
+def test_the_minutes_from_the_sun_are_kept() -> None:
+    sun = _sun()
+    found = match_sun(_dark(sun, [0] * 12, start=-30, end=40), *sun, SPRING.timestamp(), ZONE)
+    assert found
+    assert (found.start, found.end) == (-30, 40)
+
+
+@pytest.mark.parametrize(
+    ("down", "drift"),
+    [
+        (_clock_nights((23, 0), (7, 0)), 2),  # not near the sun
+        (_clock_nights((18, 30), (6, 0)), 2),  # near it, but a clock
+        (_clock_nights((18, 0), (6, 15)), 0),  # the same at midsummer: the clock is exact
+        (_dark(_sun(), CLOUDS[:3]), 2),  # too few nights
+        (_dark(_sun(), [70, -70] * 6), 2),  # all over the place
+        ([], 2),
+    ],
+)
+def test_what_does_not_follow_the_sun(down: list[Span], drift: float) -> None:
+    assert match_sun(down, *_sun(drift), SPRING.timestamp(), ZONE) is None
+
+
+def test_a_device_for_workdays_does_not_follow_the_sun() -> None:
+    sun = _sun()
+    dark = _dark(sun, CLOUDS)
+    workdays = [d for d in dark if datetime.fromtimestamp(d.start, ZONE).weekday() < 5]
+    assert len(workdays) >= 8
+    assert match_sun(workdays, *sun, SPRING.timestamp(), ZONE) is None
+
+
+def test_where_the_sun_does_not_set_nothing_is_suggested() -> None:
+    assert match_sun(_dark(_sun(), CLOUDS), [], [], SPRING.timestamp(), ZONE) is None
+
+
+@pytest.mark.parametrize("has_sun", [True, False])
+async def test_the_sun_rule_is_suggested(hass: HomeAssistant, house: House, connect: Any, has_sun: bool) -> None:
+    await add_fake_entry(hass, ["roof_inverter"])
+    inverter = house.entity("roof_inverter")
+    began = dt_util.utcnow()
+    sunsets, sunrises = sun_events(hass, began, ahead=11)
+    changes = []
+    for sunset, cloud in zip([s for s in sunsets if s > began], CLOUDS[:9], strict=False):
+        sunrise = next(s for s in sunrises if s > sunset)
+        changes += [(sunset + timedelta(minutes=cloud), "unavailable"), (sunrise - timedelta(minutes=cloud), "42")]
+    for at, state in changes:
+        house.freezer.move_to(at)
+        await house.set(inverter, state)
+    await house.set("sensor.other", "1", 4 * HOUR)
+    if has_sun:
+        hass.states.async_set("sun.sun", "above_horizon")
+    od = await add_off_duty(hass, {})
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["success"]
+    items = await _items(client)
+    if not has_sun:
+        assert "sun" not in [i["kind"] for i in items]
+        return
+    [item] = items
+    assert (item["kind"], item["start_offset"], item["end_offset"]) == ("sun", 15, 10)
+    assert item["matched"] == item["total"] == 9
+    assert len(item["chart"]["against"]) >= 9
+    # A fault that comes back every night must not get hidden without a look.
+    assert od.runtime_data.scanner.ready_rules() == {}

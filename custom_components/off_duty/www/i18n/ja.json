@@ -1271,5 +1271,7 @@
   "Another integration knows whether it is on": "別の統合がオンかどうかを把握している",
   "Choose an entity that keeps working while this device is off, not one of its own.": "このデバイスがオフの間も動作するエンティティを選んでください。デバイス自身のものは使えません。",
   "Use": "使う",
-  "Use: {name}": "使う: {name}"
+  "Use: {name}": "使う: {name}",
+  "Usually offline while the sun is down": "ふだん太陽が沈んでいる間はオフライン",
+  "{matched} of {total} nights": "{total} 晩中 {matched} 晩"
 }

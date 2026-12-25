@@ -1547,5 +1547,7 @@
   "Another integration knows whether it is on": "Інша інтеграція знає, чи він увімкнений",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Виберіть сутність, яка працює, поки цей пристрій вимкнений, а не одну з його власних.",
   "Use": "Вибрати",
-  "Use: {name}": "Вибрати: {name}"
+  "Use: {name}": "Вибрати: {name}",
+  "Usually offline while the sun is down": "Зазвичай не в мережі, поки сонце за обрієм",
+  "{matched} of {total} nights": "{matched} з {total} ночей"
 }

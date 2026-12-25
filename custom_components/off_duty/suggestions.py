@@ -59,6 +59,13 @@ TIMES_SPREAD = 20  # minutes to either side
 TIMES_STEP = 5  # minutes the suggested times are rounded up to
 DAY_MINUTES = 1440
 
+# A device that goes with the sun starts and ends its outages this close to sunset and sunrise, in minutes.
+SUN_NEAR = 90
+# Clouds make a solar inverter stop earlier or later than the day before.
+SUN_SPREAD = 30
+# Times of day that differ less than this from day to day were set by a clock.
+CLOCK_EXACT = 3
+
 # A device that is switched off at no fixed time: gone for 10 minutes or more on this many different days.
 MIN_NETWORK_DAYS = 3
 
@@ -374,6 +381,88 @@ def match_times(down: list[Span], now: float, tz: tzinfo, min_days: int = MIN_DA
     return Habit(_clock(first), _clock(last), days, matched, len(chosen), others)
 
 
+@dataclass(frozen=True)
+class SunHabit:
+    """A device that is offline from about sunset to about sunrise."""
+
+    start: int  # minutes from sunset, negative for before it
+    end: int  # minutes from sunrise
+    matched: int
+    total: int
+    others: int
+
+
+def match_sun(
+    down: list[Span], sunsets: list[datetime], sunrises: list[datetime], now: float, tz: tzinfo
+) -> SunHabit | None:
+    """Check whether a device goes offline around sunset and comes back around sunrise, on most nights.
+
+    Around midsummer and midwinter the sun hardly moves in two weeks, so a clock looks much the same. The clock wins
+    when its times are the same to a few minutes, or when they fit better than the sun and are not close to it.
+    """
+    nights: list[tuple[float, float]] = []
+    for sunset in sunsets:
+        if sunrise := next((s for s in sunrises if s > sunset), None):
+            nights.append((sunset.timestamp(), sunrise.timestamp()))
+    ended = [d for d in down if d.end is not None and d.lasted(now) >= MIN_TIMES_OUTAGE]
+    fits: dict[tuple[float, float], tuple[Span, float, float]] = {}
+    for outage in ended:
+        for night in nights:
+            early, late = (outage.start - night[0]) / 60, ((outage.end or now) - night[1]) / 60
+            if abs(early) <= SUN_NEAR and abs(late) <= SUN_NEAR:
+                fits[night] = (outage, early, late)
+    if len(fits) < MIN_DAYS:
+        return None
+    middles = [median(fit[i] for fit in fits.values()) for i in (1, 2)]
+    same = {
+        night: fit for night, fit in fits.items() if all(abs(fit[i + 1] - middles[i]) <= SUN_SPREAD for i in range(2))
+    }
+    if len(same) < MIN_DAYS:
+        return None
+    outside = len(ended) - len(same)
+    if len(same) / (len(same) + outside) < MIN_OUTAGE_SHARE:
+        return None
+    # Every night since the first one, the weekend too: a device that is only used on workdays goes by the clock.
+    since = min(same)
+    seen = [night for night in nights if night >= since and night[1] + SUN_NEAR * 60 <= now]
+    late = {datetime.fromtimestamp(night[0], tz).weekday() >= 5 for night in seen}
+    if len(late) < 2 or len(same) / max(len(seen), len(same)) < MIN_PLUG_SHARE:
+        return None
+
+    def spread(minutes: list[float]) -> float:
+        middle = median(minutes)
+        return sum(abs(m - middle) for m in minutes) / len(minutes)
+
+    starts, ends = ([datetime.fromtimestamp(at, tz) for at in side] for side in zip(*same, strict=True))
+    clock = 0.0
+    for offset, times in ((1, starts), (2, ends)):
+        # The time of day of each outage, from the time of day of the sun: no jump at midnight.
+        first = _minute(times[0])
+        clock += spread(
+            [_apart(_minute(at), first) + fit[offset] for at, fit in zip(times, same.values(), strict=True)]
+        )
+    sun = sum(spread([fit[i] for fit in same.values()]) for i in (1, 2))
+    close = all(abs(middle) <= SUN_NEAR / 2 for middle in middles)
+    if clock <= CLOCK_EXACT or (clock <= sun and not close):
+        return None
+    # The latest of both, as for the times of day.
+    begin, end = (ceil(max(fit[i] for fit in same.values()) / TIMES_STEP) * TIMES_STEP for i in (1, 2))
+    return SunHabit(begin, end, len(same), max(len(seen), len(same)), outside)
+
+
+def sun_spans(
+    habit: SunHabit, sunsets: list[datetime], sunrises: list[datetime], start: float, now: float
+) -> list[Span]:
+    """The hours of a rule with these offsets on each night between `start` and `now`."""
+    found: list[Span] = []
+    for sunset in sunsets:
+        if sunrise := next((s for s in sunrises if s > sunset), None):
+            span = Span(sunset.timestamp() + habit.start * 60, sunrise.timestamp() + habit.end * 60)
+            if start < (span.end or now) and span.start < now:
+                found.append(span)
+    return found
+
+
 def habit_spans(habit: Habit, start: float, now: float, tz: tzinfo) -> list[Span]:
     """The hours of a habit on each of its days between `start` and `now`."""
     first, last = (time.fromisoformat(clock) for clock in (habit.start, habit.end))
@@ -472,6 +561,7 @@ def suggest(
     days: int,
     power: dict[str, list[Slot]] | None = None,
     tz: tzinfo = UTC,
+    sun: tuple[list[datetime], list[datetime]] = ([], []),
 ) -> list[dict[str, Any]]:
     """The devices worth a suggestion, each with the evidence for it."""
     power = power or {}
@@ -536,6 +626,23 @@ def suggest(
             )
             continue
         # One entity that still works means the device is there, here and below.
+        nights = [(night, gone) for gone in down if (night := match_sun(gone, *sun, now, tz))]
+        if nights and len(nights) == len(down):
+            night, gone = min(nights, key=lambda n: n[0].matched / n[0].total)
+            found.append(
+                {
+                    "device_id": device.device_id,
+                    "kind": "sun",
+                    "start_offset": night.start,
+                    "end_offset": night.end,
+                    "matched": night.matched,
+                    "total": night.total,
+                    "days": days,
+                    "others": night.others,
+                    "chart": chart(since, now, gone, sun_spans(night, *sun, since, now)),
+                }
+            )
+            continue
         habits = [match_times(gone, now, tz) for gone in down]
         if habits and None not in habits:
             habit, gone = min(

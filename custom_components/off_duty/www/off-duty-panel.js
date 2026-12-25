@@ -2377,7 +2377,7 @@ class OffDutyPanel extends HTMLElement {
     const entity = d.entity ? this._entityName(d.entity) : "";
     const lanes = [];
     if (Array.isArray(against)) {
-      const label = { plug: () => t("{entity} off", { entity }), power: () => t("{entity} under {watts} W", { entity, watts: d.watts }), times: () => t("{start} to {end}", { start: this._clock(d.start), end: this._clock(d.end) }) }[d.kind];
+      const label = { plug: () => t("{entity} off", { entity }), power: () => t("{entity} under {watts} W", { entity, watts: d.watts }), times: () => t("{start} to {end}", { start: this._clock(d.start), end: this._clock(d.end) }), sun: () => t("The sun is down") }[d.kind];
       if (label) lanes.push([label(), real(against), "to"]);
     }
     lanes.push([d.kind === "failing" ? t("Could not connect") : t("{name} offline", { name: this._name(d.id, d.name) }), down, ""]);
@@ -2414,7 +2414,7 @@ class OffDutyPanel extends HTMLElement {
    * more times, sure from 90%, and fairly sure for the rest, which the matcher only lets through from 75% and 50%.
    */
   _sure(d) {
-    if (!["plug", "power", "times"].includes(d.kind) || !(d.matched > 0) || !(d.total >= d.matched)) return ["", ""];
+    if (!["plug", "power", "times", "sun"].includes(d.kind) || !(d.matched > 0) || !(d.total >= d.matched)) return ["", ""];
     const others = d.others || 0;
     const share = Math.min(d.matched / d.total, d.matched / (d.matched + others));
     const word = share === 1 && d.matched >= 5 ? SURE[0] : share >= 0.9 ? SURE[1] : SURE[2];
@@ -2422,8 +2422,8 @@ class OffDutyPanel extends HTMLElement {
     if (d.kind === "power") {
       return [word, d.matched === d.total ? tn(d.total, "", "Under {watts} W in all {n} outages", { watts: d.watts }) : t("Under {watts} W in {matched} of {total} outages", d)];
     }
-    if (d.kind === "times") {
-      const which = { mon: N("{matched} of {total} weekdays"), sat: N("{matched} of {total} weekend days") }[d.weekdays?.[0]] || N("{matched} of {total} days");
+    if (d.kind === "times" || d.kind === "sun") {
+      const which = d.kind === "sun" ? N("{matched} of {total} nights") : { mon: N("{matched} of {total} weekdays"), sat: N("{matched} of {total} weekend days") }[d.weekdays?.[0]] || N("{matched} of {total} days");
       return [word, [t(which, d), others ? tn(others, "{n} long outage at other hours", "{n} long outages at other hours") : t("no long outage at other hours")].join(" · ")];
     }
     if (!(d.low > 0) || !(d.seconds > 0)) return [word, ""];
@@ -2481,6 +2481,7 @@ class OffDutyPanel extends HTMLElement {
         tn(n, "{times}, going by the last day", "{times}, going by the last {n} days", { times: t(which, d) }),
       ];
     }
+    if (d.kind === "sun") return [t("Usually offline while the sun is down"), tn(n, "{times}, going by the last day", "{times}, going by the last {n} days", { times: t("{matched} of {total} nights", d) })];
     if (d.kind === "network") return [tn(d.times, "", "Went offline {n} times, for 10 minutes or more"), t("No plug or time of day explains it")];
     if (d.kind === "offline") {
       return [
@@ -4793,6 +4794,7 @@ class OffDutyPanel extends HTMLElement {
     // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
     if (suggestion?.kind === "failing" && suggestion.start) suggested.failing = suggested.times;
     suggested.watch = { rule: "must_stay_on" };
+    suggested.sun = { rule: "sun_down", ...(suggestion?.start_offset ? { start_offset: suggestion.start_offset } : {}), ...(suggestion?.end_offset ? { end_offset: suggestion.end_offset } : {}) };
     // No plug and no time of day explains it. What is left is to ask the device itself.
     suggested.network = { rule: "no_answer", host: this._host, minutes: 2 };
     if (this._host) suggested.offline = suggested.network;

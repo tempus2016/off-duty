@@ -1361,5 +1361,7 @@
   "Another integration knows whether it is on": "Toinen integraatio tietää, onko se päällä",
   "Choose an entity that keeps working while this device is off, not one of its own.": "Valitse entiteetti, joka toimii tämän laitteen ollessa pois päältä, ei laitteen omaa.",
   "Use": "Käytä",
-  "Use: {name}": "Käytä: {name}"
+  "Use: {name}": "Käytä: {name}",
+  "Usually offline while the sun is down": "Yleensä offline-tilassa auringon ollessa laskenut",
+  "{matched} of {total} nights": "{matched}/{total} yönä"
 }
