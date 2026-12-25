@@ -13,6 +13,7 @@ from homeassistant.components.recorder import Recorder, get_instance
 from homeassistant.components.recorder.db_schema import StatisticsMeta, StatisticsShortTerm
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -329,6 +330,51 @@ async def test_plug_is_found_in_the_history(hass: HomeAssistant, house: House, c
     assert chart["end"] - chart["start"] <= 10 * 24 * HOUR
     assert item["name"] == "Lounge Tv"
     assert item["integration"] == FAKE
+
+
+@pytest.mark.parametrize(
+    ("domain", "registry", "attributes", "found"),
+    [
+        # A relay behind a wall switch.
+        ("light", {}, {"supported_color_modes": ["onoff"]}, True),
+        ("light", {}, {"supported_color_modes": ["brightness"]}, False),
+        ("light", {}, {"supported_color_modes": ["onoff"], "entity_id": ["light.a", "light.b"]}, False),
+        ("light", {}, {}, False),
+        # The ports of a network switch, as UniFi and Omada make them.
+        ("switch", {"category": "config", "translation_key": "poe_port_control"}, {}, True),
+        ("switch", {"category": "config", "translation_key": "poe_control"}, {}, True),
+        ("switch", {"category": "config", "original_name": "Port 3 PoE"}, {}, True),
+        ("switch", {"category": "config", "original_name": "Port 3"}, {}, False),
+        ("switch", {"category": "config", "original_name": "Poems at night"}, {}, False),
+    ],
+)
+async def test_what_can_cut_the_power(
+    hass: HomeAssistant,
+    house: House,
+    connect: Any,
+    domain: str,
+    registry: dict[str, Any],
+    attributes: dict[str, Any],
+    found: bool,
+) -> None:
+    await add_fake_entry(hass, ["camera"])
+    category = EntityCategory(registry.pop("category")) if "category" in registry else None
+    plug = (
+        er.async_get(hass).async_get_or_create(domain, "other", "port3", entity_category=category, **registry).entity_id
+    )
+    camera = house.entity("camera")
+    for _ in range(4):
+        house.freezer.tick(16 * HOUR)
+        hass.states.async_set(plug, "on", attributes)
+        await house.set(camera, "42", 30)
+        house.freezer.tick(7 * HOUR)
+        hass.states.async_set(plug, "off", attributes)
+        await house.set(camera, "unavailable", 10)
+    await house.set("sensor.other", "1", HOUR)
+    await add_off_duty(hass, {})
+    client = await connect()
+    assert (await _call(client, "suggestions/scan"))["success"]
+    assert [i["entity"] for i in await _items(client) if i["kind"] == "plug"] == ([plug] if found else [])
 
 
 async def test_power_rule_is_found_in_the_statistics(hass: HomeAssistant, house: House, connect: Any) -> None:

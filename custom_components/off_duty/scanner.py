@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES, ColorMode
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import ATTR_DEVICE_CLASS, STATE_UNAVAILABLE
+from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_ENTITY_ID, STATE_UNAVAILABLE
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -49,8 +51,16 @@ FIRST_SCAN = timedelta(minutes=2)
 
 # A device is judged by a few of its entities. Sensors come last: they can have a lot of history.
 _ENTITIES_PER_DEVICE = 3
-_PLUG_DOMAINS = ("switch", "input_boolean")
+_PLUG_DOMAINS = ("switch", "light", "input_boolean")
+# A network switch port that powers a camera or an access point. UniFi and Omada file it under the settings.
+_POE = re.compile(r"(?<![a-z])poe(?![a-z])")
 _JUDGED_STATES = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY)
+
+
+def _powers_a_port(entity: er.RegistryEntry) -> bool:
+    """True for a switch among the settings that turns the power of a network port on and off."""
+    names = (entity.translation_key, entity.unique_id, entity.original_name)
+    return entity.domain == "switch" and any(_POE.search(str(name).lower()) for name in names if name)
 
 
 class SuggestionScanner:
@@ -289,12 +299,24 @@ class SuggestionScanner:
         """Everything that could cut a device's power: entity id -> the device it belongs to."""
         plugs: dict[str, str | None] = {}
         for entity_id in self.hass.states.async_entity_ids(_PLUG_DOMAINS):
+            if entity_id.startswith("light.") and not self._is_relay(entity_id):
+                continue
             entity = ent_reg.async_get(entity_id)
             if entity is None:
                 plugs[entity_id] = None
-            elif entity.platform != DOMAIN and entity.entity_category is None:
+            elif entity.platform != DOMAIN and (entity.entity_category is None or _powers_a_port(entity)):
                 plugs[entity_id] = entity.device_id
         return plugs
+
+    def _is_relay(self, entity_id: str) -> bool:
+        """True for a light that can only be on or off: a relay behind a wall switch looks like that.
+
+        A lamp that dims powers nothing else, and a group is not one thing that can cut the power.
+        """
+        attributes = state.attributes if (state := self.hass.states.get(entity_id)) else {}
+        return list(attributes.get(ATTR_SUPPORTED_COLOR_MODES) or ()) == [ColorMode.ONOFF] and (
+            ATTR_ENTITY_ID not in attributes
+        )
 
     def _judged_by(self, device_id: str) -> dict[str, float | None]:
         """A few entities that tell whether the device is there, and since when they say it is not."""
