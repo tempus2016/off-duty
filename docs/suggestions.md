@@ -19,6 +19,12 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
 | **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
 
+A plug is anything that can cut the power:
+
+- a switch, or a toggle helper
+- a light that can only be on or off: a relay behind a wall switch (Shelly and others) often shows up as one. Lamps that dim and groups of lights are left out
+- the power of a network port (PoE), for a camera or an access point. In UniFi and Omada these switches are among the settings of the network switch, and are often disabled: enable the one for your device first
+
 Power suggestions leave out sensors that measure more than 20 W while the device is off, such as a meter for the whole house.
 
 Integrations that are [never unloaded](how-it-works.md#never-unloaded) are only suggested by label, and as [devices that must stay on](#a-device-that-must-stay-on).
