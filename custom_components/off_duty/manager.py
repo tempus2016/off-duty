@@ -2586,6 +2586,8 @@ class OffDutyManager:
         """Which devices the next holiday is for, when it starts by itself. Nothing starts by this."""
         self.holiday_devices = list(device_ids)
         self._save()
+        # The holiday switch says how many devices it would take.
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
     @callback
     def finish_holiday(self) -> None:
@@ -2593,6 +2595,15 @@ class OffDutyManager:
         for device_id in self.on_holiday:
             self.overrides.pop(device_id)
             self.devices[device_id].end_wake()
+
+    @property
+    def holiday_choice(self) -> list[str]:
+        """The devices a holiday without a choice of its own is for: the last choice, as far as it still fits.
+
+        Never one that must stay on, and nothing before somebody chose: a switch must not unload a house.
+        """
+        chosen = [d for d in self.holiday_devices or [] if d in self.devices]
+        return [d for d in chosen if not self.devices[d].must_stay_on]
 
     @property
     def on_holiday(self) -> list[str]:
@@ -2899,6 +2910,8 @@ class OffDutyManager:
             "trial": state.on_trial,
             # Off Duty is paused, and without that this device would be off duty now.
             "paused": state.paused_off,
+            # On duty again, and its integration is set up at this moment: the boot delay. None otherwise.
+            "setup_at": _iso(unloaded_entries(self.hass).get(state.entry_id or "", {}).get("setup_at")),
             # The automations Off Duty switched off for this device, and will switch on again.
             "automations_off": self.automations.held_by(state.device_id),
         }

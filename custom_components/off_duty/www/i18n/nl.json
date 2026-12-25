@@ -1301,5 +1301,26 @@
   "{n} devices with a plug have no figure:": {
     "one": "{n} apparaat met een stekker heeft geen cijfer:",
     "other": "{n} apparaten met een stekker hebben geen cijfer:"
-  }
+  },
+  "{n} off on purpose": {
+    "one": "{n} bewust uit",
+    "other": "{n} bewust uit"
+  },
+  "{n} need attention": {
+    "one": "{n} vraagt aandacht",
+    "other": "{n} vragen aandacht"
+  },
+  "Off until you end it": "Uit tot je hem beëindigt",
+  "Choose its devices in the Off Duty panel first": "Kies eerst de apparaten in het Off Duty-paneel",
+  "The devices that are off duty, a button to wake each one, and the holiday switch.": "De apparaten in rust, een knop om elk te wekken en de vakantieschakelaar.",
+  "Title": "Titel",
+  "Only these devices": "Alleen deze apparaten",
+  "Only these rooms": "Alleen deze kamers",
+  "Devices that are off duty": "Apparaten in rust",
+  "Devices that must stay on and have a problem": "Apparaten die aan moeten blijven en een probleem hebben",
+  "Devices that are waking up": "Apparaten die wakker worden",
+  "Wake button": "Knop om te wekken",
+  "Holiday switch": "Vakantieschakelaar",
+  "Text when nothing is off duty": "Tekst als er niets in rust is",
+  "Hide the card when it has nothing to show": "Kaart verbergen als er niets te tonen is"
 }

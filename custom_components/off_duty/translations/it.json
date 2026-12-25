@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "In pausa"
+      },
+      "holiday": {
+        "name": "Modalità vacanza"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Questi dispositivi non hanno la regola Deve restare acceso: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Non sono ancora stati scelti dispositivi per la vacanza. Sceglili una volta in Modalità vacanza nel pannello Off Duty."
     }
   },
   "services": {

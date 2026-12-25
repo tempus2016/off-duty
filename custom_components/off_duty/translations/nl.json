@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "Gepauzeerd"
+      },
+      "holiday": {
+        "name": "Vakantiemodus"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Deze apparaten hebben niet de regel Moet aan blijven: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Er zijn nog geen apparaten gekozen voor een vakantie. Kies ze één keer onder Vakantiemodus in het Off Duty-paneel."
     }
   },
   "services": {

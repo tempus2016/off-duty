@@ -1480,5 +1480,30 @@
     "few": "{n} urządzenia z gniazdkiem nie mają wartości:",
     "many": "{n} urządzeń z gniazdkiem nie ma wartości:",
     "other": "{n} urządzeń z gniazdkiem nie ma wartości:"
-  }
+  },
+  "{n} off on purpose": {
+    "one": "{n} wyłączone celowo",
+    "few": "{n} wyłączone celowo",
+    "many": "{n} wyłączonych celowo",
+    "other": "{n} wyłączonych celowo"
+  },
+  "{n} need attention": {
+    "one": "{n} wymaga uwagi",
+    "few": "{n} wymagają uwagi",
+    "many": "{n} wymaga uwagi",
+    "other": "{n} wymaga uwagi"
+  },
+  "Off until you end it": "Wyłączone, dopóki go nie zakończysz",
+  "Choose its devices in the Off Duty panel first": "Najpierw wybierz urządzenia w panelu Off Duty",
+  "The devices that are off duty, a button to wake each one, and the holiday switch.": "Urządzenia w spoczynku, przycisk do wybudzenia każdego z nich i przełącznik urlopu.",
+  "Title": "Tytuł",
+  "Only these devices": "Tylko te urządzenia",
+  "Only these rooms": "Tylko te pokoje",
+  "Devices that are off duty": "Urządzenia w spoczynku",
+  "Devices that must stay on and have a problem": "Urządzenia, które muszą pozostać włączone i mają problem",
+  "Devices that are waking up": "Urządzenia, które się wybudzają",
+  "Wake button": "Przycisk wybudzania",
+  "Holiday switch": "Przełącznik urlopu",
+  "Text when nothing is off duty": "Tekst, gdy nic nie jest w spoczynku",
+  "Hide the card when it has nothing to show": "Ukryj kartę, gdy nie ma nic do pokazania"
 }

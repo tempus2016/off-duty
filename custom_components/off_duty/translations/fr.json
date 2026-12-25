@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "En pause"
+      },
+      "holiday": {
+        "name": "Mode vacances"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Ces appareils n’ont pas la règle Doit rester allumé : {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Aucun appareil n'est encore choisi pour les vacances. Choisissez-les une fois sous Mode vacances dans le panneau Off Duty."
     }
   },
   "services": {

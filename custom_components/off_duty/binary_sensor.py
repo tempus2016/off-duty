@@ -68,11 +68,14 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
         since = self._state.unavailable_since
         until = self._state.maintenance_until
         heard = self._state.last_heard
+        off_since = self._state.off_since
         return {
             "device_id": self._state.device_id,
             "rule": "must_stay_on",
             "unavailable_since": since.isoformat() if since else None,
             "switched_off": self._state.switched_off,
+            # Since when its switch is off, or None.
+            "off_since": off_since.isoformat() if off_since else None,
             # While it is missing with a hub or an integration, and one alert stands for all their devices:
             # {"kind", "name"}. None for a device with an alert of its own.
             "cause": self.manager.cause_of(self._state),

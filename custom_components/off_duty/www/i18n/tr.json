@@ -1247,5 +1247,26 @@
   "{n} devices with a plug have no figure:": {
     "one": "Prizi olan {n} cihazın değeri yok:",
     "other": "Prizi olan {n} cihazın değeri yok:"
-  }
+  },
+  "{n} off on purpose": {
+    "one": "{n} bilerek kapalı",
+    "other": "{n} bilerek kapalı"
+  },
+  "{n} need attention": {
+    "one": "{n} cihaza ilgi gerekiyor",
+    "other": "{n} cihaza ilgi gerekiyor"
+  },
+  "Off until you end it": "Siz bitirene kadar kapalı",
+  "Choose its devices in the Off Duty panel first": "Önce Off Duty panelinde cihazlarını seçin",
+  "The devices that are off duty, a button to wake each one, and the holiday switch.": "Dinlenmedeki cihazlar, her birini uyandıran bir düğme ve tatil anahtarı.",
+  "Title": "Başlık",
+  "Only these devices": "Yalnızca bu cihazlar",
+  "Only these rooms": "Yalnızca bu odalar",
+  "Devices that are off duty": "Dinlenmedeki cihazlar",
+  "Devices that must stay on and have a problem": "Açık kalması gereken ve sorunu olan cihazlar",
+  "Devices that are waking up": "Uyanmakta olan cihazlar",
+  "Wake button": "Uyandırma düğmesi",
+  "Holiday switch": "Tatil anahtarı",
+  "Text when nothing is off duty": "Dinlenmede olan yokken gösterilecek metin",
+  "Hide the card when it has nothing to show": "Gösterecek bir şey yokken kartı gizle"
 }

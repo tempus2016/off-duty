@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "Wstrzymano"
+      },
+      "holiday": {
+        "name": "Tryb urlopowy"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Te urządzenia nie mają reguły Musi pozostać włączone: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Nie wybrano jeszcze urządzeń na urlop. Wybierz je raz w sekcji Tryb urlopowy w panelu Off Duty."
     }
   },
   "services": {

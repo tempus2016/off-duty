@@ -1,0 +1,263 @@
+"""The dashboard card: every page loads it once, and the holiday switch it shows."""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components import frontend
+from homeassistant.config_entries import ConfigEntryDisabler
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
+
+from custom_components.off_duty.const import DOMAIN, PANEL_STATIC_URL
+
+from .conftest import add_off_duty
+from .test_holiday_auto import AWAY, House, _away_house, _everybody
+from .test_stay_on import Freezer
+from .test_wake_button_switch import PLUG_OFF, SENSOR, _tv
+
+ROOT = Path(__file__).parents[1] / "custom_components/off_duty"
+CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
+PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
+HOLIDAY = "switch.off_duty_holiday"
+STRING = r'"((?:[^"\\]|\\.)*)"'
+
+
+def _card_urls(hass: HomeAssistant) -> list[str]:
+    return [url for url in hass.data[frontend.DATA_EXTRA_MODULE_URL].urls if "off-duty-card.js" in url]
+
+
+# ---------------------------------------------------------------------- every page loads the card
+
+
+async def test_every_page_loads_the_card_once(hass: HomeAssistant) -> None:
+    od = await add_off_duty(hass, {})
+    (url,) = _card_urls(hass)
+    version = json.loads((ROOT / "manifest.json").read_text())["version"]
+    # The version of Off Duty and a hash of the file: an update is not taken from a cache.
+    assert re.fullmatch(rf"{PANEL_STATIC_URL}/off-duty-card\.js\?v={re.escape(version)}-[0-9a-f]{{10}}", url)
+
+    changes: list[Any] = []
+    hass.data[frontend.DATA_EXTRA_MODULE_URL]._on_change = lambda *change: changes.append(change)
+    # Every change of the options reloads Off Duty.
+    hass.config_entries.async_update_entry(od, options={**od.options, "boot_delay": 30})
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(od.entry_id)
+    await hass.async_block_till_done()
+    assert _card_urls(hass) == [url]
+    assert changes == [], "an open page is not told to load it again"
+
+
+async def test_the_card_is_served(hass: HomeAssistant, hass_client: Any) -> None:
+    await add_off_duty(hass, {})
+    client = await hass_client()
+    (url,) = _card_urls(hass)
+    answer = await client.get(url)
+    assert answer.status == 200
+    assert "customElements.define" in await answer.text()
+    # Its texts are the panel's, in the same files.
+    assert (await client.get(f"{PANEL_STATIC_URL}/i18n/de.json")).status == 200
+
+
+async def test_the_card_goes_when_off_duty_is_disabled_or_removed(hass: HomeAssistant) -> None:
+    od = await add_off_duty(hass, {})
+    assert len(_card_urls(hass)) == 1
+    await hass.config_entries.async_set_disabled_by(od.entry_id, ConfigEntryDisabler.USER)
+    await hass.async_block_till_done()
+    assert _card_urls(hass) == []
+    await hass.config_entries.async_set_disabled_by(od.entry_id, None)
+    await hass.async_block_till_done()
+    assert len(_card_urls(hass)) == 1
+    await hass.config_entries.async_remove(od.entry_id)
+    await hass.async_block_till_done()
+    assert _card_urls(hass) == []
+
+
+# ---------------------------------------------------------------------- the script
+
+
+def test_the_card_translates_only_reasons_the_panel_knows() -> None:
+    """The card repeats the reasons a device can be off duty for; their translations are the panel's."""
+    card = set(
+        re.findall(rf"^  N\({STRING}\),$", CARD[CARD.index("const REASONS = [") : CARD.index("const VALUES = {")], re.M)
+    )
+    panel = set(
+        re.findall(
+            rf"^  N\({STRING}\),$", PANEL[PANEL.index("const REASONS = [") : PANEL.index("const VALUES = {")], re.M
+        )
+    )
+    assert len(card) > 15 and card <= panel
+    # Everything a rule, a hand or a holiday can give as the reason of a device that is off duty.
+    for reason in ("Its plug is off ({entity})", "Between {start} and {end}", "Set by hand", "On holiday until {date}"):
+        assert reason in card
+
+
+def test_the_card_asks_nothing_only_an_administrator_may_ask() -> None:
+    """Dashboards are for everybody: states and ordinary actions only, never the panel's commands."""
+    assert "callWS" not in CARD and "off_duty/" not in CARD and "sendMessagePromise" not in CARD
+    assert set(re.findall(r'callService\("(\w+)", "(\w+)"', CARD)) == {
+        ("button", "press"),
+        ("switch", "turn_on"),
+        ("switch", "turn_off"),
+    }
+
+
+def test_the_card_uses_only_public_elements_of_home_assistant() -> None:
+    assert set(re.findall(r"<((?:ha|hui|mwc|paper)-[\w-]+)", CARD)) == {"ha-card", "ha-icon"}
+    # Colours come from the theme.
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b(?![^\n]*\*/)", re.sub(r"&#39;", "", CARD))
+
+
+# ---------------------------------------------------------------------- what the card reads from the sensors
+
+
+async def test_the_sensor_says_when_a_waking_device_is_set_up(hass: HomeAssistant) -> None:
+    """The card works from states alone, so the boot delay is in the sensor."""
+    _, od, _ = await _tv(hass, {**PLUG_OFF, "boot_delay": 60}, plug="off")
+    about = hass.states.get(SENSOR).attributes
+    assert (hass.states.get(SENSOR).state, about["unloaded"], about["setup_at"]) == ("on", True, None)
+    hass.states.async_set("switch.plug", "on")
+    await hass.async_block_till_done()
+    await od.runtime_data.async_evaluate()
+    await hass.async_block_till_done()
+    state = hass.states.get(SENSOR)
+    assert (state.state, state.attributes["unloaded"]) == ("off", True)
+    wait = dt_util.parse_datetime(state.attributes["setup_at"]) - dt_util.utcnow()
+    assert timedelta(seconds=50) < wait <= timedelta(seconds=60)
+
+
+async def test_the_sensor_says_since_when_a_must_stay_on_device_is_off(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    cold = Freezer(hass, freezer)
+    await cold.start()
+    sensor = next(s.entity_id for s in hass.states.async_all("binary_sensor") if s.entity_id.endswith("missing"))
+    assert hass.states.get(sensor).attributes["off_since"] is None
+    await cold.plug("off", 1)
+    await cold.wait(310)
+    about = hass.states.get(sensor).attributes
+    assert (hass.states.get(sensor).state, about["switched_off"]) == ("on", True)
+    assert timedelta(minutes=5) < dt_util.utcnow() - dt_util.parse_datetime(about["off_since"]) < timedelta(minutes=6)
+    await cold.plug("on")
+    assert hass.states.get(sensor).attributes["off_since"] is None
+
+
+# ---------------------------------------------------------------------- the holiday switch
+
+
+async def _turn(hass: HomeAssistant, on: bool) -> None:
+    await hass.services.async_call("switch", "turn_on" if on else "turn_off", {"entity_id": HOLIDAY}, blocking=True)
+    await hass.async_block_till_done()
+
+
+def _switch(hass: HomeAssistant) -> Any:
+    return hass.states.get(HOLIDAY)
+
+
+async def test_the_switch_starts_nothing_before_somebody_chose(hass: HomeAssistant) -> None:
+    house = await House(hass).build()
+    assert _switch(hass).state == "off"
+    assert _switch(hass).attributes["chosen"] == 0
+    with pytest.raises(ServiceValidationError) as error:
+        await _turn(hass, True)
+    assert error.value.translation_key == "no_holiday_choice"
+    assert house.off() == set() and _switch(hass).state == "off"
+
+
+async def test_the_switch_starts_a_holiday_for_the_last_choice_and_ends_it(hass: HomeAssistant) -> None:
+    house = await House(hass).build()
+    await house.call("start_holiday", device_id=[house.tv])
+    await house.call("end_holiday")
+    assert (_switch(hass).state, _switch(hass).attributes["chosen"]) == ("off", 1)
+
+    await _turn(hass, True)
+    assert house.off() == {house.tv}, "the radio was not chosen, the freezer must stay on"
+    assert house.manager.devices[house.tv].reason == "On holiday"
+    state = _switch(hass)
+    assert state.state == "on"
+    assert state.attributes["devices"] == [house.tv]
+    assert (state.attributes["until"], state.attributes["by"]) == (None, None)
+
+    await _turn(hass, False)
+    assert house.off() == set() and _switch(hass).state == "off"
+    assert _switch(hass).attributes["devices"] == []
+    assert house.manager.holiday_devices == [house.tv], "the choice is kept for next time"
+
+
+async def test_the_switch_never_takes_a_device_that_must_stay_on(hass: HomeAssistant) -> None:
+    house = await House(hass).build()
+    # A device that was chosen and got the rule "must stay on" later.
+    house.manager.remember_holiday_devices([house.tv, house.freezer, "gone"])
+    await hass.async_block_till_done()
+    assert _switch(hass).attributes["chosen"] == 1
+    await _turn(hass, True)
+    assert house.off() == {house.tv}
+    assert house.freezer not in house.manager.overrides
+    assert house.manager.holiday_devices == [house.tv]
+
+
+async def test_turning_it_on_again_keeps_the_holiday_that_runs(hass: HomeAssistant) -> None:
+    house = await House(hass).build()
+    await house.call("start_holiday", device_id=[house.tv, house.radio], until="2030-01-05")
+    assert _switch(hass).attributes["until"] == "2030-01-05"
+    await _turn(hass, True)
+    assert house.off() == {house.tv, house.radio}
+    assert _switch(hass).attributes["until"] == "2030-01-05"
+
+
+async def test_a_holiday_from_the_switch_counts_as_started_by_hand(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Holiday mode by itself does not end it when somebody comes home, and does not start another one."""
+    house = await _away_house(hass, freezer)
+    house.manager.remember_holiday_devices([house.tv])
+    await _turn(hass, True)
+    assert house.auto.by is None and house.auto.away_done
+    _everybody(hass, "home")
+    await house.look()
+    assert house.off() == {house.tv}, "somebody at home does not end a holiday that was started by hand"
+    await _turn(hass, False)
+    assert house.off() == set()
+
+
+async def test_the_switch_ends_a_holiday_that_started_by_itself_for_good(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    house = await _away_house(hass, freezer)
+    freezer.tick(timedelta(hours=25))
+    await house.look()
+    assert house.off() == {house.tv, house.radio}
+    state = _switch(hass)
+    assert (state.state, state.attributes["by"]) == ("on", "away")
+
+    await _turn(hass, False)
+    assert house.off() == set() and _switch(hass).state == "off"
+    freezer.tick(timedelta(hours=48))
+    await house.look()
+    assert house.off() == set(), "the same absence does not start it again"
+
+
+async def test_the_switch_is_on_again_after_a_restart_and_there_is_one(hass: HomeAssistant) -> None:
+    house = await House(hass).build(**AWAY)
+    await house.call("start_holiday", device_id=[house.tv])
+    registry = er.async_get(hass)
+    unique_id = registry.async_get(HOLIDAY).unique_id
+    assert unique_id == f"{house.od.entry_id}_holiday"
+
+    await hass.config_entries.async_reload(house.od.entry_id)
+    await hass.async_block_till_done()
+    await house.look()
+    assert _switch(hass).state == "on"
+    assert _switch(hass).attributes["devices"] == [house.tv]
+    assert house.off() == {house.tv}
+    mine = [e for e in er.async_entries_for_config_entry(registry, house.od.entry_id) if e.unique_id == unique_id]
+    assert [e.entity_id for e in mine] == [HOLIDAY]
+    assert registry.async_get(HOLIDAY).platform == DOMAIN

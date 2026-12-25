@@ -26,6 +26,7 @@ nav = [
   ] },
   { "Home Assistant" = [
     { "Entities" = "entities.md" },
+    { "Dashboard card" = "dashboard-card.md" },
     { "Actions and events" = "actions-and-events.md" },
     { "Automation examples" = "automation-examples.md" },
     { "Blueprints" = "blueprints.md" },

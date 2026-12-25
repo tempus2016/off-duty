@@ -237,6 +237,9 @@
       },
       "paused": {
         "name": "En pausa"
+      },
+      "holiday": {
+        "name": "Modo vacaciones"
       }
     }
   },
@@ -404,6 +407,9 @@
     },
     "not_must_stay_on": {
       "message": "Estos dispositivos no tienen la regla Debe seguir encendido: {devices}."
+    },
+    "no_holiday_choice": {
+      "message": "Aún no hay dispositivos elegidos para las vacaciones. Elígelos una vez en Modo vacaciones, en el panel de Off Duty."
     }
   },
   "services": {
