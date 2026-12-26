@@ -1287,5 +1287,6 @@
   "Previous month": "이전 달",
   "Next month": "다음 달",
   "Clear": "지우기",
-  "Saving starts a new trial. With the switch off the rule is real.": "저장하면 새 시험이 시작됩니다. 스위치를 끄면 규칙이 실제로 적용됩니다."
+  "Saving starts a new trial. With the switch off the rule is real.": "저장하면 새 시험이 시작됩니다. 스위치를 끄면 규칙이 실제로 적용됩니다.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "이번 달 수치가 있는 기기가 아직 없습니다. 전력을 측정하는 플러그를 사용하는 규칙과, 작동 중과 휴식 중에 몇 시간의 측정이 필요합니다."
 }

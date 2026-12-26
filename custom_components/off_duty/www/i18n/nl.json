@@ -1377,5 +1377,6 @@
   "Previous month": "Vorige maand",
   "Next month": "Volgende maand",
   "Clear": "Wissen",
-  "Saving starts a new trial. With the switch off the rule is real.": "Opslaan start een nieuwe proef. Met de schakelaar uit is de regel echt."
+  "Saving starts a new trial. With the switch off the rule is real.": "Opslaan start een nieuwe proef. Met de schakelaar uit is de regel echt.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Nog geen apparaat heeft een cijfer voor deze maand. Daarvoor is een regel nodig met een stekker die vermogen meet, en een paar gemeten uren in dienst en in rust."
 }

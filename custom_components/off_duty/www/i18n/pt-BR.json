@@ -1377,5 +1377,6 @@
   "Previous month": "Mês anterior",
   "Next month": "Próximo mês",
   "Clear": "Limpar",
-  "Saving starts a new trial. With the switch off the rule is real.": "Salvar inicia um novo teste. Com o interruptor desligado, a regra é definitiva."
+  "Saving starts a new trial. With the switch off the rule is real.": "Salvar inicia um novo teste. Com o interruptor desligado, a regra é definitiva.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Nenhum dispositivo tem um valor neste mês ainda. É preciso uma regra com uma tomada que mede a potência e algumas horas medidas em serviço e em repouso."
 }

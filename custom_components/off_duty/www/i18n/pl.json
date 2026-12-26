@@ -1563,5 +1563,6 @@
   "Previous month": "Poprzedni miesiąc",
   "Next month": "Następny miesiąc",
   "Clear": "Wyczyść",
-  "Saving starts a new trial. With the switch off the rule is real.": "Zapisanie rozpoczyna nową próbę. Przy wyłączonym przełączniku reguła działa na dobre."
+  "Saving starts a new trial. With the switch off the rule is real.": "Zapisanie rozpoczyna nową próbę. Przy wyłączonym przełączniku reguła działa na dobre.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Żadne urządzenie nie ma jeszcze wyniku w tym miesiącu. Potrzebna jest reguła z gniazdkiem, które mierzy moc, oraz kilka godzin pomiaru w użyciu i w spoczynku."
 }

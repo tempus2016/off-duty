@@ -1287,5 +1287,6 @@
   "Previous month": "上个月",
   "Next month": "下个月",
   "Clear": "清除",
-  "Saving starts a new trial. With the switch off the rule is real.": "保存会开始新的试用。关闭开关则规则正式生效。"
+  "Saving starts a new trial. With the switch off the rule is real.": "保存会开始新的试用。关闭开关则规则正式生效。",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "本月还没有设备有数据。需要一条使用可测量功率的插座的规则，并在工作和休息期间各测量几个小时。"
 }

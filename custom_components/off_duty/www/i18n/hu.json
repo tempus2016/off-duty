@@ -1377,5 +1377,6 @@
   "Previous month": "Előző hónap",
   "Next month": "Következő hónap",
   "Clear": "Törlés",
-  "Saving starts a new trial. With the switch off the rule is real.": "A mentés új próbát indít. Kikapcsolt kapcsolóval a szabály éles."
+  "Saving starts a new trial. With the switch off the rule is real.": "A mentés új próbát indít. Kikapcsolt kapcsolóval a szabály éles.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ebben a hónapban még egyik eszköznek sincs adata. Ehhez olyan szabály kell, amelynek konnektora teljesítményt mér, és néhány mért óra üzemben és pihenőben."
 }

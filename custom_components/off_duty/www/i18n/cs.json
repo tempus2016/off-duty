@@ -1560,5 +1560,6 @@
   "Previous month": "Předchozí měsíc",
   "Next month": "Další měsíc",
   "Clear": "Vymazat",
-  "Saving starts a new trial. With the switch off the rule is real.": "Uložením začne nová zkouška. S vypnutým přepínačem platí pravidlo naostro."
+  "Saving starts a new trial. With the switch off the rule is real.": "Uložením začne nová zkouška. S vypnutým přepínačem platí pravidlo naostro.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Tento měsíc zatím nemá žádné zařízení údaj. Je k tomu potřeba pravidlo se zásuvkou, která měří výkon, a několik naměřených hodin v provozu a v klidu."
 }
