@@ -1284,5 +1284,8 @@
   "Actions and switches": "动作和开关",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "使用 Off Duty 的动作和开关进行暂停、度假模式、设备检修以及将设备设为休息。所有人都可以唤醒设备，自动化照常运行。",
   "Search…": "搜索…",
-  "Nothing matches.": "没有匹配项。"
+  "Nothing matches.": "没有匹配项。",
+  "Previous month": "上个月",
+  "Next month": "下个月",
+  "Clear": "清除"
 }

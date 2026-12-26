@@ -1374,5 +1374,8 @@
   "Actions and switches": "Toiminnot ja kytkimet",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Tauko, lomatila, laitteen työstäminen ja laitteen asettaminen lepoon Off Dutyn toiminnoilla ja kytkimillä. Kaikki voivat herättää laitteen, ja automaatiot toimivat edelleen.",
   "Search…": "Hae…",
-  "Nothing matches.": "Ei osumia."
+  "Nothing matches.": "Ei osumia.",
+  "Previous month": "Edellinen kuukausi",
+  "Next month": "Seuraava kuukausi",
+  "Clear": "Tyhjennä"
 }

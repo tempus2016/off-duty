@@ -1374,5 +1374,8 @@
   "Actions and switches": "Acties en schakelaars",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pauzeren, vakantiemodus, werken aan een apparaat en een apparaat in rust zetten, met de acties en schakelaars van Off Duty. Iedereen kan een apparaat wekken, en automatiseringen blijven werken.",
   "Search…": "Zoeken…",
-  "Nothing matches.": "Niets gevonden."
+  "Nothing matches.": "Niets gevonden.",
+  "Previous month": "Vorige maand",
+  "Next month": "Volgende maand",
+  "Clear": "Wissen"
 }

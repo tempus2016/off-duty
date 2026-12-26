@@ -588,21 +588,38 @@ const STYLE = `
   font: 14px/1.45 var(--ha-font-family-body, Roboto, sans-serif);
   --line: var(--divider-color); --muted: var(--secondary-text-color); --chip: var(--secondary-background-color);
   --accent: var(--primary-color); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --good: var(--success-color, #43a047);
+  --edge: var(--ha-color-border-neutral-normal, color-mix(in srgb, var(--primary-text-color) 48%, transparent)); --ticked: var(--ha-color-fill-primary-loud-resting, var(--primary-color)); --badtext: color-mix(in srgb, var(--bad) 78%, var(--primary-text-color));
+  --tint: color-mix(in srgb, var(--accent) 14%, var(--card-background-color));
   --field: var(--ha-color-form-background, var(--input-fill-color, var(--secondary-background-color)));
   -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
 button, input, select { font: inherit; color: inherit; }
+/* Boxes to tick, round ones, and switches for what is on or off: as Home Assistant draws its own. */
+input:is([type=checkbox], [type=radio]) { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 20px; height: 20px; margin: 0; border: 2px solid var(--edge); border-radius: 4px; background: none; cursor: pointer; }
+input[type=radio] { border-radius: 50%; }
+input:is([type=checkbox], [type=radio])::before { content: ""; position: absolute; inset: 0; opacity: 0; }
+input[type=checkbox]:is(:checked, :indeterminate) { border-color: var(--ticked); background: var(--ticked); }
+input[type=checkbox]:not([role=switch])::before { background: var(--text-primary-color, #fff); clip-path: polygon(14% 50%, 24% 40%, 41% 57%, 76% 22%, 86% 32%, 41% 77%); }
+input[type=checkbox]:not([role=switch]):indeterminate::before { clip-path: polygon(18% 43%, 82% 43%, 82% 57%, 18% 57%); }
+input:is(:checked, :indeterminate)::before { opacity: 1; }
+input[type=radio]:checked { border-color: var(--accent); background: var(--tint); } input[type=radio]::before { inset: 3px; border-radius: 50%; background: var(--accent); }
+input[role=switch] { width: 48px; height: 24px; border-width: 1px; border-radius: 12px; background: var(--field); }
+input[role=switch]::before { inset: auto; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); opacity: 1; }
+input[role=switch]:checked { border-color: var(--accent); background: var(--tint); } input[role=switch]:checked::before { inset-inline-start: 26px; background: var(--accent); }
+input:is([type=checkbox], [type=radio]):focus-visible { outline-offset: 2px; } input:is([type=checkbox], [type=radio]):disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: no-preference) { input[role=switch]::before { transition: inset-inline-start 140ms cubic-bezier(.22, 1, .36, 1); } }
+@media (forced-colors: active) { input:is([type=checkbox], [type=radio]) { appearance: auto; -webkit-appearance: auto; } input:is([type=checkbox], [type=radio])::before { content: none; } }
 /* Controls answer at once, and a long press does not select their text. */
-button, select, .picks [role=option], .week label, .seg label { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button, select, summary, label, .picks [role=option] { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: var(--safe-area-inset-top, 0) var(--safe-area-inset-right, 0) 0 var(--safe-area-inset-left, 0); }
 header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
 .bar h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 400; }
-.bar .ro { flex: none; color: var(--muted); } .tl .who .still { font-weight: 500; overflow-wrap: anywhere; }
+.bar .ro { flex: none; color: var(--muted); } .tl .who .still { font-size: 14px; overflow-wrap: anywhere; }
 .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--card-background-color); color: var(--primary-text-color); }
-.tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
-.tab[aria-selected=true] { color: var(--primary-text-color); border-color: var(--accent); }
+.tab { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; font-weight: 500; cursor: pointer; }
+.tab[aria-selected=true] { color: var(--accent); border-color: var(--accent); }
 /* Four tabs in a long language on a small phone. With large text they take two lines. */
 .tabs { flex-wrap: wrap; }
 @media (max-width: 380px) { .tab { padding: 0 8px; } }
@@ -617,16 +634,14 @@ header { background: var(--app-header-background-color, var(--card-background-co
 /* Several devices at once: a box to tick in front of each device, one for all of a list, and under the page what to do
    with the chosen ones. That bar takes its own room, so it covers no device, and the undo bars stay above it (--chosen). */
 .choose { display: grid; flex: none; place-items: center; align-self: stretch; width: 44px; min-height: 44px; margin-inline-end: -12px; cursor: pointer; }
-.choose input, .every input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.choose input:focus-visible, .every input:focus-visible { outline-offset: 2px; }
 .every { display: flex; align-items: center; gap: 20px; min-height: 44px; padding-inline: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); cursor: pointer; overflow-wrap: anywhere; }
 .chosen { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; width: min(948px, calc(100% - 32px)); margin: 8px auto calc(8px + var(--safe-area-inset-bottom, 0px)); padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
-.body > .set:first-child { padding-top: 0; border-top: 0; }
+.body > .set:first-child { padding-top: 0; }
 .chosen [role=status] { flex: 1 1 100px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .card { background: var(--card-background-color); border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); overflow: hidden; scroll-margin-top: 16px; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 16px 12px; }
-.head h2 { margin: 0; font-size: 16px; font-weight: 500; }
-.sub, small { color: var(--muted); font-size: 13px; }
+.head h2 { margin: 0; font-size: 20px; font-weight: 400; }
+.sub, small { color: var(--muted); font-size: 12px; }
 .lead { padding: 16px; }
 .lead h2 { margin: 0 0 4px; font-size: 20px; font-weight: 400; text-wrap: balance; }
 .lead p { margin: 0; max-width: 70ch; color: var(--muted); overflow-wrap: anywhere; }
@@ -635,6 +650,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--line); overflow: hidden; }
 .card > .stats:first-child { border-top: 0; }
 .stats > div { min-width: 0; margin: 0; margin-inline-end: -1px; margin-bottom: -1px; padding: 14px 16px; border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+@media (max-width: 480px) { .stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .stats b { display: block; font-size: 26px; font-weight: 400; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .stats b.bad { color: var(--bad); }
 .stats small { display: block; overflow-wrap: anywhere; }
 .judged { overflow-wrap: anywhere; }
@@ -650,9 +666,9 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
 .open > span:last-child { min-width: 0; }
 .ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); color: var(--muted); --mdc-icon-size: 20px; }
-.row b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.row b { display: block; font-weight: 400; overflow-wrap: anywhere; }
 .row small { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.row > .btn, .side > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; color: var(--primary-text-color); }
+.row > .btn, .side > .btn { flex: none; min-height: 44px; margin-inline-end: 4px; }
 /* Two buttons: on a narrow screen they go below the text, not beside it. */
 .row.two { flex-wrap: wrap; justify-content: flex-end; } .row.two > .open, .row.two > .what { flex: 1 1 220px; } .row.two > .btn { margin-block: 6px; }
 /* A cause that several devices share: not a device, so nothing to open. Its devices are below it, set in. */
@@ -664,7 +680,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .pct { flex: none; margin-inline: 4px 12px; text-align: end; font-variant-numeric: tabular-nums; } .row .pct small { color: var(--muted); white-space: nowrap; }
 .days { display: flex; gap: 2px; max-width: 208px; margin-top: 4px; } .days i { flex: 1 1 5px; height: 14px; border-radius: 1px; background: var(--good); } .days i.b { background: var(--bad); } .days i.n { background: var(--line); }
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
-.row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--bad); }
+.row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--badtext); }
 .count { color: var(--muted); font-weight: 400; }
 /* The state of a section: a ring is off, half is waking up, filled is on. */
 .mark { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border: 2px solid var(--mark, var(--muted)); border-radius: 50%; }
@@ -681,13 +697,13 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
-.finder .search { margin: 0; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select { flex: 0 1 auto; min-height: 44px; min-width: 0; }
+.finder .field.search { margin: 0; min-height: 40px; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select.field { flex: 0 1 auto; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--card-background-color); font-weight: 500; }
 .finder .filter .btn { margin-inline-start: auto; border: 0; background: none; color: var(--accent); } .finder .filter .btn[disabled] { cursor: default; }
-@media (max-width: 720px) { .finder .filter button { padding: 0 12px; } .finder select { flex: 1 1 130px; } }
+@media (max-width: 720px) { .finder select.field { flex: 1 1 130px; } }
 .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-inline-start: 4px; color: var(--muted); } .shown span { overflow-wrap: anywhere; }
-.filter { display: flex; gap: 8px; } .filter button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
-.filter [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); color: var(--accent); }
-.btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.filter { display: flex; gap: 8px; } .filter button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
+.filter [aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--accent); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .btn.fill { padding: 0 20px; background: var(--accent); color: var(--text-primary-color, #fff); }
 .learned { margin: 0 0 12px; } p.learned { margin-top: -4px; }
 .seen { margin: -4px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
@@ -703,8 +719,8 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 /* The timeline: a bar per device over the last 7 days. An empty bar is time nobody knows about. */
 .tl { padding: 0 16px 8px; font-size: 13px; } .tl .lanes { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); column-gap: 12px; align-items: start; }
 .tl .ax { gap: 0; justify-content: flex-start; } .tl .ax span { min-width: 0; overflow: hidden; white-space: nowrap; }
-.tl .who { min-width: 0; } .tl .who button { max-width: 100%; padding: 0; border: 0; background: none; font-weight: 500; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
-.tl .who button:hover { color: var(--accent); } .tl .who small, .tl .its { display: block; color: var(--muted); overflow-wrap: anywhere; } .tl .its { margin-bottom: 6px; }
+.tl .who { min-width: 0; } .tl .who button { max-width: 100%; padding: 0; border: 0; background: none; font-size: 14px; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.tl .who small, .tl .its { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; } .tl .its { margin-bottom: 6px; }
 .lane.week { background: none; box-shadow: inset 0 0 0 1px var(--line); } .lane.week i { min-width: 0; }
 .lane.week i.k1, .tlkey i.k1 { background: color-mix(in srgb, var(--accent) 55%, transparent); } .lane.week i.k2, .tlkey i.k2 { background: var(--chip); }
 .lane.week i.k3, .tlkey i.k3 { min-width: 2px; background: var(--bad); z-index: 1; } .lane.week u { z-index: 2; }
@@ -723,7 +739,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .btn[disabled] { opacity: .5; cursor: default; }
 small, .lead p, .big p, .body p { text-wrap: pretty; }
 .btn, .open, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
-@media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } select.field:not(:disabled):hover { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); } .btn.fill:hover { filter: brightness(1.08); } }
+@media (hover: hover) and (pointer: fine) { .tl .who button:hover { color: var(--accent); } .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover, .cal button:not(:disabled, [aria-pressed=true]):hover { background: color-mix(in srgb, currentColor 8%, transparent); } select.field:not(:disabled):hover { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); } .btn.fill:hover { filter: brightness(1.08); } }
 .btn:not(.fill, [disabled]):active, .open:active, summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 .open.still, .open.still:hover, .open.still:active { cursor: default; background: none; }
 .btn.fill:not([disabled]):active { filter: brightness(.88); }
@@ -737,27 +753,26 @@ th { color: var(--muted); font-size: 13px; font-weight: 500; }
 td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td:nth-child(3) { overflow-wrap: normal; }
 .day, .time { display: none; }
-tr.bad td:nth-child(n+3) { color: var(--bad); }
-.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
-.set b { font-weight: 500; }
+tr.bad td:nth-child(n+3) { color: var(--badtext); }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; }
+.set b { font-weight: 400; }
 .set small { display: block; max-width: 60ch; overflow-wrap: anywhere; }
-.set input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.settings { display: grid; gap: 16px; }
+/* As wide as the settings of Home Assistant itself. */
+.settings { display: grid; gap: 24px; width: 100%; max-width: 720px; margin: 0 auto; }
 .settings > * { min-width: 0; } .set b { overflow-wrap: anywhere; }
 /* In reach wherever somebody is on the page, and only there when something changed. */
-.unsaved { position: sticky; bottom: 8px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
+.unsaved { position: sticky; bottom: calc(8px + var(--safe-area-inset-bottom, 0px)); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
 .unsaved [role=status] { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
 .group { margin: 12px 0 4px; color: var(--muted); font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
-.holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; overflow-wrap: anywhere; }
 .others label, .autolist label { min-height: 44px; }
 .autos { padding-block: 12px; border-top: 1px solid var(--line); } .autos > b { display: block; font-weight: 500; margin-bottom: 4px; overflow-wrap: anywhere; }
-.autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist label:first-child { border-top: 0; } .autolist .btn { margin-top: 4px; }
-.holiday b { display: block; font-weight: 500; }
-.holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
+.holiday b { display: block; font-weight: 400; }
 /* The field goes below its label when large text leaves the label no room. */
 .body .set { display: flex; flex-wrap: wrap; padding: 12px 0; } .body .set > div { flex: 1 1 10em; min-width: 0; }
 /* The look of Home Assistant's own fields: filled, with a line under them. */
-.field { min-height: 40px; padding: 4px 12px; border: 0; border-bottom: 1px solid var(--input-idle-line-color, var(--muted)); border-radius: 4px 4px 0 0; background-color: var(--field); max-width: 100%; }
+.field { min-height: 40px; padding: 4px 12px; border: 0; border-bottom: 1px solid var(--input-idle-line-color, var(--muted)); border-radius: 4px 4px 0 0; background-color: var(--field); color: var(--primary-text-color); font-size: 14px; max-width: 100%; }
 select.field { appearance: none; -webkit-appearance: none; padding-inline-end: 36px; text-overflow: ellipsis; cursor: pointer;
   /* The arrow: two halves of a triangle, so that it follows the theme. */
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-size: 5px 5px; background-repeat: no-repeat; background-position: right 17px center, right 12px center; }
@@ -788,7 +803,6 @@ textarea.field.code { flex: 1 1 100%; box-sizing: border-box; min-height: 76px; 
 /* The number fields line up, whatever the length of the unit behind them. */
 .settings .set > .unit { display: grid; grid-template-columns: 84px minmax(28px, auto); }
 /* The weekly summary: on or off, the day and the time in one row. They go under the text when there is no room. */
-.card > .set:first-child { border-top: 0; }
 .set.weekly { display: flex; flex-wrap: wrap; } .set.weekly > div { flex: 1 1 12em; min-width: 0; }
 .set .day { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; } .set .day select { max-width: 12em; }
 .foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
@@ -802,7 +816,6 @@ dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400
 .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .filecode { max-height: 40dvh; margin: 12px 0 8px; padding: 8px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.holiday input[disabled] { opacity: .5; }
 /* The first time guide: which step this is, above its title. */
 h2 .step { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .guide .holiday label { min-height: 44px; } .guide .holiday small { display: block; } .guide .holiday + p { margin-top: 12px; }
@@ -813,15 +826,15 @@ h2 .step { display: block; margin-bottom: 4px; color: var(--muted); font-size: 1
 .acts .gap { flex: 1; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
-.opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; border-top: 1px solid var(--line); }
-.opt input[type=radio] { grid-area: 1 / 1; align-self: center; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; }
+.opt input[type=radio] { grid-area: 1 / 1; align-self: center; }
 /* Holiday mode by itself: each way to start is a tick box, with its fields under it when it is ticked. */
 .byitself { margin-top: 16px; } .byitself > p { margin: 12px 0 0; } .byitself h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; }
-.byitself .opt > input[type=checkbox] { grid-area: 1 / 1; align-self: start; width: 20px; height: 20px; margin: 12px 0 0; accent-color: var(--accent); }
+.byitself .opt > input[type=checkbox] { grid-area: 1 / 1; align-self: start; margin-top: 12px; }
 .byitself .opt > label small { color: var(--muted); font-size: 13px; }
 .byitself .who { display: flex; flex-wrap: wrap; gap: 0 16px; flex-basis: 100%; } .byitself .who .tick { min-width: 0; } .byitself .tick input { flex: none; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
-.opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; font-weight: 500; }
+.opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; }
 .opt .more { padding: 0 0 12px; } .opt small { display: block; font-weight: 400; } .opt .more small { flex-basis: 100%; }
 /* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
 .opt:not(:has(> input:checked)) > .more { display: none; }
@@ -851,7 +864,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .sub .between { position: sticky; top: 0; z-index: 1; padding-bottom: 8px; background: var(--card-background-color); }
 .also { padding-inline-start: 16px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .adds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; } .adds small { flex: 1 1 100%; }
-.btn ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; }
+.btn ha-icon { flex: none; --mdc-icon-size: 18px; }
 /* The one button with a long text next to another: it takes two lines on a narrow phone. */
 .btn[data-do=group-new] { white-space: normal; padding-block: 6px; }
 /* One condition is being changed: the rest of the editor waits. */
@@ -865,14 +878,28 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
 .more .line { flex: 1 1 100%; flex-wrap: wrap; } .field:disabled { opacity: .5; }
-.tick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; } .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.tick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
 .more .seg { flex: 1 1 100%; margin: 0; } .more .seg input:checked + span { color: var(--primary-text-color); }
 .acts:has(.error) { flex-wrap: wrap; }
 .error { flex: 1 0 100%; max-height: 30dvh; overflow-y: auto; padding: 12px; border-radius: 8px; border: 1px solid var(--bad); overflow-wrap: anywhere; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
-.pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
-.search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
+.pick b { display: block; font-weight: 400; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
+.field:is(.search, [name=choices]) { width: 100%; margin-bottom: 8px; padding-inline-start: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-background-color) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23808080'%3E%3Cpath d='M9.5 3a6.5 6.5 0 0 1 4.94 10.73l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9'/%3E%3C/svg%3E") left 12px center / 20px no-repeat; }
+.field:is(.search, [name=choices]):dir(rtl) { background-position: right 12px center; }
+.field::placeholder { color: var(--muted); opacity: 1; }
+/* The browser's own clock and calendar are not Home Assistant's: a time is typed, a date has the calendar of class Dropdown. */
+@supports selector(:popover-open) {
+  input[type=time]::-webkit-calendar-picker-indicator, input[type=date]::-webkit-calendar-picker-indicator { display: none; }
+  input[type=date].field { min-width: 150px; padding-inline-end: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23808080'%3E%3Cpath d='M19 19H5V8h14m-3-7v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1'/%3E%3C/svg%3E"); background-position: right 12px center; background-size: 20px; background-repeat: no-repeat; cursor: pointer; }
+  input[type=date].field:dir(rtl) { background-position: left 12px center; }
+}
+.picks.cal { width: min(312px, calc(100vw - 16px)); padding: 8px; }
+.cal .month { display: flex; align-items: center; } .cal .month b { flex: 1; font-weight: 500; text-align: center; } .cal .month button:dir(rtl) ha-icon { transform: scaleX(-1); }
+.cal .grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; overflow-y: auto; } .cal .grid span { padding: 8px 0; color: var(--muted); font-size: 12px; }
+.cal button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cal button[aria-current] { color: var(--accent); font-weight: 500; } .cal button[aria-pressed=true] { background: var(--accent); color: var(--text-primary-color, #fff); } .cal button:disabled { opacity: .35; cursor: default; }
+.cal .btn { width: auto; margin-inline-start: auto; padding: 0 12px; border-radius: 22px; }
+@media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field.code { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick { min-height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page, .finder { padding-left: 8px; padding-right: 8px; }
   .chosen { width: calc(100% - 16px); }
@@ -880,7 +907,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
   tr { display: block; padding: 12px 16px; border-top: 1px solid var(--line); }
-  td { display: block; padding: 0; border: 0; } td:nth-child(2) { font-weight: 500; }
+  td { display: block; padding: 0; border: 0; } td:nth-child(2) { font-weight: 400; }
   td:first-child { float: inline-end; margin-inline-start: 12px; color: var(--muted); font-size: 13px; }
   tr:not(.bad) td:nth-child(n+3) { color: var(--muted); } td:nth-child(n+3) { display: inline; font-size: 13px; } td:nth-child(4):not(:empty)::before { content: " · "; }
   .full { display: none; } .time { display: inline; }
@@ -922,8 +949,10 @@ const LONG_LIST = 12;
  * replaced. An input with `data-list` (the id of a datalist) suggests what is in there while somebody types.
  */
 class Dropdown {
-  constructor(root) {
+  /** `locale`: gives the language and the first day of the week, as the user set them in Home Assistant. */
+  constructor(root, locale) {
     this._root = root;
+    this._locale = locale;
     this.field = null; // whose list is open
     this.was = null; // whose list was open when the finger or the mouse came down
     if (!DROPS) return;
@@ -941,20 +970,30 @@ class Dropdown {
       const field = select(ev);
       if (field) toggle(ev, field);
       else if (ev.target.matches?.("[data-list]") && this.was !== ev.target) this.open(ev.target);
+      else if (ev.target.matches?.("[type=date]:enabled") && this.was !== ev.target) this.openDays(ev.target);
     });
+    // Firefox opens its calendar on a click anywhere in the field.
+    root.addEventListener("click", (ev) => ev.target.matches?.("[type=date]") && ev.preventDefault());
     // On a touch screen the browser opens its list after the tap, so the tap ends here. Not when it was a scroll.
     let from = null;
     root.addEventListener("touchstart", (ev) => (from = ev.touches.length === 1 ? ev.touches[0] : null), { passive: true });
     root.addEventListener(
       "touchend",
       (ev) => {
-        const [field, to] = [select(ev), ev.changedTouches[0]];
-        if (field && from && ev.cancelable && Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) < 10) toggle(ev, field, "touch");
+        const [field, to] = [select(ev) || ev.target.closest?.("[type=date]:enabled"), ev.changedTouches[0]];
+        if (!field || !from || !ev.cancelable || Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) >= 10) return;
+        if (field.matches("select")) return toggle(ev, field, "touch");
+        ev.preventDefault();
+        if (this.was !== field) this.openDays(field, true);
       },
       { passive: false },
     );
     root.addEventListener("keydown", (ev) => {
       if (this.field || ev.ctrlKey || ev.metaKey || ev.isComposing) return;
+      if (ev.target.matches?.("[type=date]") && (ev.key === "F4" || (ev.key === "ArrowDown" && ev.altKey))) {
+        ev.preventDefault();
+        return this.openDays(ev.target, true);
+      }
       const field = select(ev);
       if (field ? ["Enter", " ", "ArrowDown", "ArrowUp", "F4"].includes(ev.key) : ev.target.matches?.("[data-list]") && ev.key === "ArrowDown") {
         ev.preventDefault();
@@ -1044,11 +1083,7 @@ class Dropdown {
     });
     (typed ? field : box).addEventListener("keydown", (ev) => this._key(ev), { signal, capture: true });
     if (typed) field.addEventListener("blur", () => this.close(false), { signal });
-    this._root.addEventListener("scroll", (ev) => !box.contains(ev.target) && this._place(), { signal, capture: true, passive: true });
-    window.addEventListener("resize", () => this._place(true), { signal });
-    window.visualViewport?.addEventListener("resize", () => this._place(true), { signal });
-    window.visualViewport?.addEventListener("scroll", () => this._place(true), { signal });
-    this._place(true);
+    this._follow(signal);
     box.style.width = `${Math.ceil(box.getBoundingClientRect().width)}px`; // it stays as wide while the search leaves less
     // With a finger, the search field waits for a tap: the keyboard would cover half of the list.
     this._hold = typed ? field : (how !== "touch" && box.querySelector("input")) || this._list;
@@ -1058,6 +1093,120 @@ class Dropdown {
     } else this._hold.focus({ preventScroll: true });
     const chosen = this._items.findIndex((item) => item.chosen);
     this._go(chosen >= 0 || typed ? chosen : this._next(-1, 1));
+  }
+
+  /** The calendar of a date field. `inside`: the focus goes to its days; else it stays in the field, to type a date. */
+  openDays(field, inside = false) {
+    this.close(false);
+    const box = document.createElement("div");
+    box.className = "picks cal";
+    box.popover = "manual";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || "");
+    (field.closest("dialog") || this._root.querySelector(".app")).append(box);
+    this._box = box;
+    this._hold = null;
+    this.field = field;
+    this._stop = new AbortController();
+    const { signal } = this._stop;
+    const iso = (day) => day.toISOString().slice(0, 10);
+    // Days are counted in UTC: there every day has 24 hours.
+    const day = (text) => new Date(`${text}T00:00:00Z`);
+    const now = new Date();
+    const today = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+    const least = field.min || "0001-01-01";
+    const { language, first } = this._locale();
+    const say = (options) => new Intl.DateTimeFormat(language, { ...options, timeZone: "UTC" });
+    const [title, narrow, full] = [say({ month: "long", year: "numeric" }), say({ weekday: "narrow" }), say({ dateStyle: "full" })];
+    const number = new Intl.NumberFormat(language);
+    let info;
+    try {
+      const of = new Intl.Locale(language);
+      info = of.getWeekInfo?.() || of.weekInfo;
+    } catch {
+      // A language the browser does not know: Monday.
+    }
+    const start = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 }[first] ?? (info?.firstDay ?? 1) % 7;
+    let at = field.value || (today < least ? least : today);
+    const draw = (focus) => {
+      const month = day(`${at.slice(0, 8)}01`);
+      const lead = (month.getUTCDay() - start + 7) % 7;
+      const last = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+      const turn = (step, label, icon, off) => `<button type="button" data-turn="${step}" aria-label="${label}" ${off ? "disabled" : ""}><ha-icon aria-hidden="true" icon="mdi:chevron-${icon}"></ha-icon></button>`;
+      let html = "";
+      for (let i = 0; i < 7; i++) html += `<span aria-hidden="true">${esc(narrow.format(new Date(Date.UTC(2023, 0, 1 + start + i))))}</span>`;
+      for (let i = 1; i <= last; i++) {
+        const one = `${at.slice(0, 8)}${String(i).padStart(2, "0")}`;
+        html += `<button type="button" data-day="${esc(one)}" ${i === 1 ? `style="grid-column-start:${lead + 1}"` : ""} tabindex="${one === at ? 0 : -1}" aria-label="${esc(full.format(day(one)))}" aria-pressed="${one === field.value}" ${one === today ? 'aria-current="date"' : ""} ${one < least ? "disabled" : ""}>${number.format(i)}</button>`;
+      }
+      box.innerHTML = `<div class="month">${turn(-1, t("Previous month"), "left", at.slice(0, 7) <= least.slice(0, 7))}<b aria-live="polite">${esc(title.format(month))}</b>${turn(1, t("Next month"), "right", false)}</div>
+        <div class="grid">${html}</div>${"clear" in field.dataset && field.value ? `<button class="btn" type="button" data-day="">${t("Clear")}</button>` : ""}`;
+      if (focus) (box.querySelector(typeof focus === "string" ? focus : `[data-day="${at}"]`) || box.querySelector("button:enabled")).focus({ preventScroll: true });
+      if (this._box === box && box.dataset.open !== undefined) this._place(true); // a month has four to six weeks
+    };
+    const move = (days, months = 0) => {
+      const to = day(at);
+      if (months) {
+        const want = to.getUTCDate();
+        to.setUTCDate(1);
+        to.setUTCMonth(to.getUTCMonth() + months);
+        to.setUTCDate(Math.min(want, new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 0)).getUTCDate()));
+      } else to.setUTCDate(to.getUTCDate() + days);
+      if (to.getUTCFullYear() > 9998) return;
+      at = iso(to) < least ? least : iso(to);
+    };
+    for (const kind of ["input", "change", "keyup", "keypress", "click"]) box.addEventListener(kind, (ev) => ev.stopPropagation());
+    box.addEventListener("mousedown", (ev) => ev.preventDefault());
+    box.addEventListener("click", (ev) => {
+      const button = ev.target.closest("button");
+      if (!button) return;
+      if (button.dataset.turn) {
+        const held = box.contains(this._root.activeElement);
+        move(0, Number(button.dataset.turn));
+        return draw(held && `[data-turn="${button.dataset.turn}"]:enabled`);
+      }
+      this.close();
+      if (field.value !== button.dataset.day) this._set(field, button.dataset.day);
+    });
+    const rtl = getComputedStyle(field).direction === "rtl" ? -1 : 1;
+    const keys = { ArrowLeft: [-rtl], ArrowRight: [rtl], ArrowUp: [-7], ArrowDown: [7], PageUp: [0, -1], PageDown: [0, 1] };
+    box.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.key === "Escape") this.close();
+      else if (keys[ev.key] && ev.target.dataset.day) {
+        move(...keys[ev.key]);
+        draw(true);
+      } else return;
+      ev.preventDefault();
+    });
+    field.addEventListener(
+      "keydown",
+      (ev) => {
+        if (ev.key === "Tab") return this.close(false);
+        if (ev.key !== "Escape" && !(ev.key === "ArrowDown" && ev.altKey)) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.key === "Escape") this.close();
+        else draw(true);
+      },
+      { signal },
+    );
+    field.addEventListener("input", () => field.value && !this._setting && ((at = field.value), draw()), { signal });
+    draw();
+    box.dataset.open = "";
+    box.showPopover();
+    this._follow(signal);
+    if (inside) draw(true);
+  }
+
+  /** The list stays at its field when something scrolls, turns or gets smaller. */
+  _follow(signal) {
+    const box = this._box;
+    this._root.addEventListener("scroll", (ev) => !box.contains(ev.target) && this._place(), { signal, capture: true, passive: true });
+    window.addEventListener("resize", () => this._place(true), { signal });
+    window.visualViewport?.addEventListener("resize", () => this._place(true), { signal });
+    window.visualViewport?.addEventListener("scroll", () => this._place(true), { signal });
+    this._place(true);
   }
 
   /** Closed, and with `focus` back to the field it belongs to. */
@@ -1102,12 +1251,19 @@ class Dropdown {
     box.style.minWidth = `${Math.min(at.width, room)}px`;
     box.style.maxWidth = `${Math.min(Math.max(at.width, 480), room)}px`;
     if (decide) {
-      box.style.maxHeight = "400px";
+      box.style.maxHeight = "420px";
       this._up = bottom - at.bottom < box.offsetHeight && at.top - top > bottom - at.bottom;
     }
-    box.style.maxHeight = `${Math.min(400, Math.max(120, this._up ? at.top - top : bottom - at.bottom))}px`;
+    box.style.maxHeight = `${Math.min(420, Math.max(120, this._up ? at.top - top : bottom - at.bottom))}px`;
     box.style.top = this._up ? "auto" : `${Math.max(top, Math.min(at.bottom, bottom - 120))}px`;
     box.style.bottom = this._up ? `${height - Math.min(bottom, Math.max(at.top, top + 120))}px` : "auto";
+    if (box.matches(".cal")) {
+      // A month that is cut off hides the days somebody can choose: it goes over the field before it gets smaller.
+      box.style.maxHeight = `${bottom - top}px`;
+      const tall = box.offsetHeight;
+      box.style.bottom = "auto";
+      box.style.top = `${Math.max(top, Math.min(this._up ? at.top - tall : at.bottom, bottom - tall))}px`;
+    }
     const wide = box.offsetWidth;
     const start = getComputedStyle(this.field).direction === "rtl" ? at.right - wide : at.left;
     box.style.left = `${Math.max(west, Math.min(start, width - east - wide))}px`;
@@ -1204,7 +1360,13 @@ class Dropdown {
       const now = option.isConnected ? option : [...field.options].find((one) => one.value === value);
       if (!now || now.selected) return;
       field.selectedIndex = now.index;
-    } else field.value = value;
+      this._set(field);
+    } else this._set(field, value);
+  }
+
+  /** What the field would say itself, had somebody chosen this in it. */
+  _set(field, value) {
+    if (value !== undefined) field.value = value;
     this._setting = true;
     for (const kind of ["input", "change"]) field.dispatchEvent(new Event(kind, { bubbles: true, composed: kind === "input" }));
     this._setting = false;
@@ -1386,7 +1548,7 @@ class OffDutyPanel extends HTMLElement {
         ev.target.value = "";
         this._findBy("text", "");
       });
-      this._drop = new Dropdown(this.shadowRoot);
+      this._drop = new Dropdown(this.shadowRoot, () => ({ language: this._locale(), first: this._hass.locale?.first_weekday }));
       this._drop.connect();
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       this.shadowRoot.addEventListener("submit", (ev) => ev.preventDefault());
@@ -2547,7 +2709,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<h2 id="title" tabindex="-1">${t("Holiday mode")}</h2>
       <div class="say" role="status"><b></b><span>${t("These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.")}</span></div>
       <div class="body"><div class="set"><div><label for="last"><b>${t("Last day away")}</b></label><small>${t("Leave empty to end it yourself.")}</small></div>
-          <input class="field" id="last" name="last" type="date" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div>
+          <input class="field" id="last" name="last" type="date" data-clear min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div>
         <div class="holiday"><label><input type="checkbox" id="everything"><b>${t("All devices")}</b></label>
           ${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
         ${this._byItself()}</div>
@@ -3161,20 +3323,20 @@ class OffDutyPanel extends HTMLElement {
       ${card(t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
         number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
       ${card(t("While a device is off duty"), `<label class="set" for="reason"><span><b>${t("Show the reason in the integration's name")}</b><small>${t("While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.")}</small></span>
-        <input id="reason" name="show_reason" type="checkbox" ${show_reason ? "checked" : ""}></label>`)}
+        <input id="reason" name="show_reason" type="checkbox" role="switch" ${show_reason ? "checked" : ""}></label>`)}
       ${card(t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`) +
         `<label class="set" for="group"><span><b>${t("One alert for one cause")}</b><small>${t("When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.")}</small></span>
-        <input id="group" name="group_alerts" type="checkbox" ${group_alerts ? "checked" : ""}></label>`)}
+        <input id="group" name="group_alerts" type="checkbox" role="switch" ${group_alerts ? "checked" : ""}></label>`)}
       ${card(t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
-        ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
+        ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" role="switch" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
         ${this._data.alert_buttons === undefined ? "" : `<label class="set" for="buttons"><span><b>${t("Buttons on phone alerts")}</b><small>${t("Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.")}</small></span>
-        <input id="buttons" name="alert_buttons" type="checkbox" ${this._data.alert_buttons ? "checked" : ""}></label>`}
+        <input id="buttons" name="alert_buttons" type="checkbox" role="switch" ${this._data.alert_buttons ? "checked" : ""}></label>`}
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
       ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
-        <input id="suggest" name="suggestions" type="checkbox" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
+        <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._data.role ? card(t("Who sees the panel"), this._who()) : ""}
       ${this._data.admins_control === undefined ? "" : card(t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")}</small></div>
         <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>`)}
@@ -3405,7 +3567,7 @@ class OffDutyPanel extends HTMLElement {
     const long = new Intl.DateTimeFormat(this._locale(), { weekday: "long", timeZone: "UTC" });
     const days = WEEKDAYS.map((day, i) => `<option value="${day}" ${day === summary_day ? "selected" : ""}>${esc(long.format(Date.UTC(2024, 0, 1 + i)))}</option>`).join("");
     return `<div class="set weekly"><div><label for="summary"><b>${t("Weekly summary")}</b></label><small>${t("To the same phones as the alerts.")}</small></div>
-        <span class="day"><input id="summary" name="summary" type="checkbox" ${this._data.summary ? "checked" : ""}>
+        <span class="day"><input id="summary" name="summary" type="checkbox" role="switch" ${this._data.summary ? "checked" : ""}>
           <select class="field" name="summary_day" aria-label="${t("Day of the week")}">${days}</select>
           <input class="field" type="time" name="summary_time" required value="${esc(summary_time)}" aria-label="${t("Time of day")}"></span></div>
       ${this._weeklyNext()}`;
@@ -4189,7 +4351,7 @@ class OffDutyPanel extends HTMLElement {
     const number = (name, value, max, label) => `<input class="field" name="${name}" type="number" inputmode="numeric" min="1" max="${max}" step="1" value="${esc(value)}" aria-label="${label}">`;
     const battery = now
       ? `<div class="set"><div><label for="battery"><b>${t("Alert when its battery is low")}</b></label><small>${t("Uses the battery sensor of the device.")} ${esc(level)} <span data-battery-ends></span></small></div>
-          <span class="unit"><input type="checkbox" id="battery" name="battery" ${must && rule.battery_below ? "checked" : ""}> ${t("under {field} %", { field: number("battery_below", (must && rule.battery_below) || 15, 99, t("The battery limit")) })}</span></div>`
+          <span class="unit"><input type="checkbox" id="battery" role="switch" name="battery" ${must && rule.battery_below ? "checked" : ""}> ${t("under {field} %", { field: number("battery_below", (must && rule.battery_below) || 15, 99, t("The battery limit")) })}</span></div>`
       : `<div class="set"><div><b>${t("Alert when its battery is low")}</b><small>${t("This device has no battery sensor.")}</small></div></div>`;
     // A device of MQTT is only heard when a value changes: without its "Last seen" sensor nothing can be told.
     if (info.quiet_problem) {
@@ -4197,7 +4359,7 @@ class OffDutyPanel extends HTMLElement {
     }
     return `${battery}
       <div class="set"><div><label for="quiet"><b>${t("Alert when it goes quiet")}</b></label><small>${t("Nothing received for this long, although it shows as available.")} ${esc(heard)}</small></div>
-        <span class="unit"><input type="checkbox" id="quiet" name="quiet" ${must && rule.quiet_hours ? "checked" : ""}> ${number("quiet_hours", (must && rule.quiet_hours) || 6, 168, t("The number of hours"))} ${t("h")}</span></div>`;
+        <span class="unit"><input type="checkbox" id="quiet" role="switch" name="quiet" ${must && rule.quiet_hours ? "checked" : ""}> ${number("quiet_hours", (must && rule.quiet_hours) || 6, 168, t("The number of hours"))} ${t("h")}</span></div>`;
   }
 
   /** "If turning it on fails": only for a switch that Off Duty turns on, and no choice when it never reloads its integration. */
@@ -5217,15 +5379,15 @@ class OffDutyPanel extends HTMLElement {
             <small data-limit>${t("A rule can have {conditions} conditions and {groups} groups at most.", { conditions: MAX_CONDITIONS, groups: MAX_GROUPS })}</small></div>
         </div>
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
-          <input type="checkbox" name="whole" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
-        <div class="set" data-main data-mode="off" data-trial><div><label for="trial"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
-          <span class="unit"><input type="checkbox" id="trial" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
+          <input type="checkbox" name="whole" role="switch" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
+        <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
+          <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
         <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
-            <input type="checkbox" name="mark_only" ${rule.mark_only ? "checked" : ""}></label>`}
+            <input type="checkbox" name="mark_only" role="switch" ${rule.mark_only ? "checked" : ""}></label>`}
           ${this._autoChoices.length || this._autos.size ? `<div class="autos" data-mode="off" role="group" aria-labelledby="autos-title"><b id="autos-title">${t("While it is off duty, also switch off")}</b>
             <input class="field search" type="search" hidden placeholder="${t("Search automations…")}" aria-label="${t("Search automations")}" autocomplete="off" autocorrect="off" spellcheck="false">
             <div class="holiday autolist"></div><small>${t("Only the ones Off Duty switched off are switched on again.")}</small></div>` : ""}

@@ -1284,5 +1284,8 @@
   "Actions and switches": "アクションとスイッチ",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Off Duty のアクションとスイッチによる一時停止、休暇モード、デバイスの作業、デバイスの休止。デバイスを起こすことは誰でもでき、オートメーションはそのまま動きます。",
   "Search…": "検索…",
-  "Nothing matches.": "一致するものはありません。"
+  "Nothing matches.": "一致するものはありません。",
+  "Previous month": "前の月",
+  "Next month": "次の月",
+  "Clear": "クリア"
 }
