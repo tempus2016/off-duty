@@ -1563,5 +1563,6 @@
   "Previous month": "Попередній місяць",
   "Next month": "Наступний місяць",
   "Clear": "Очистити",
-  "Saving starts a new trial. With the switch off the rule is real.": "Збереження починає нове випробування. Якщо перемикач вимкнено, правило діє по-справжньому."
+  "Saving starts a new trial. With the switch off the rule is real.": "Збереження починає нове випробування. Якщо перемикач вимкнено, правило діє по-справжньому.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Цього місяця ще жоден пристрій не має даних. Потрібне правило з розеткою, яка вимірює потужність, і кілька годин вимірювань у роботі та у спокої."
 }

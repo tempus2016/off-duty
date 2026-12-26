@@ -1377,5 +1377,6 @@
   "Previous month": "Föregående månad",
   "Next month": "Nästa månad",
   "Clear": "Rensa",
-  "Saving starts a new trial. With the switch off the rule is real.": "När du sparar börjar ett nytt prov. Med reglaget av är regeln skarp."
+  "Saving starts a new trial. With the switch off the rule is real.": "När du sparar börjar ett nytt prov. Med reglaget av är regeln skarp.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ingen enhet har en siffra för den här månaden ännu. Det krävs en regel med en kontakt som mäter effekt, och några uppmätta timmar i drift och i vila."
 }

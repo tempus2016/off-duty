@@ -1377,5 +1377,6 @@
   "Previous month": "Edellinen kuukausi",
   "Next month": "Seuraava kuukausi",
   "Clear": "Tyhjennä",
-  "Saving starts a new trial. With the switch off the rule is real.": "Tallennus aloittaa uuden kokeilun. Kun kytkin on pois päältä, sääntö on käytössä."
+  "Saving starts a new trial. With the switch off the rule is real.": "Tallennus aloittaa uuden kokeilun. Kun kytkin on pois päältä, sääntö on käytössä.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Millään laitteella ei ole vielä lukemaa tältä kuulta. Siihen tarvitaan sääntö, jonka pistorasia mittaa tehoa, ja muutama mitattu tunti käytössä ja levossa."
 }

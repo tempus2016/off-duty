@@ -1377,5 +1377,6 @@
   "Previous month": "Forrige måned",
   "Next month": "Neste måned",
   "Clear": "Tøm",
-  "Saving starts a new trial. With the switch off the rule is real.": "Når du lagrer, starter en ny prøve. Når bryteren er av, er regelen i kraft."
+  "Saving starts a new trial. With the switch off the rule is real.": "Når du lagrer, starter en ny prøve. Når bryteren er av, er regelen i kraft.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ingen enhet har et tall for denne måneden ennå. Det krever en regel med et støpsel som måler effekt, og noen timer målt i drift og i hvile."
 }

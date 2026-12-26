@@ -295,7 +295,7 @@ The names of the columns and the words in `action` do not change with your langu
 
 **Weekly summary** sends one notification a week, to the places the alerts go to, with what Off Duty did and what needs a look: new suggestions, rules that cannot work or were not used, and devices that did not come back. [What is in it](alerts-and-notifications.md#a-summary-once-a-week).
 
-**Price of a kWh** is for the money on the card [Saved this month](#saved-this-month). It is the kWh times this price, nothing more: no standing charge, no day and night rate. It is not written to a [file of rules](#rules-as-a-file).
+**Price of a kWh** is for the money on the card [Saved this month](#saved-this-month). It is the kWh times this price, nothing more: no standing charge, no day and night rate. While no device has a figure this month, the card is not on the overview and there is no money to see: the setting then says what a figure takes. It is not written to a [file of rules](#rules-as-a-file).
 
 **Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
 

@@ -1287,5 +1287,6 @@
   "Previous month": "前の月",
   "Next month": "次の月",
   "Clear": "クリア",
-  "Saving starts a new trial. With the switch off the rule is real.": "保存すると新しい試用が始まります。スイッチをオフにするとルールは本番になります。"
+  "Saving starts a new trial. With the switch off the rule is real.": "保存すると新しい試用が始まります。スイッチをオフにするとルールは本番になります。",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "今月の数値があるデバイスはまだありません。電力を測定するプラグを使ったルールと、稼働中と休止中それぞれ数時間の測定が必要です。"
 }

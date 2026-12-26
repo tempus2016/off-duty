@@ -1323,5 +1323,6 @@
   "Previous month": "Önceki ay",
   "Next month": "Sonraki ay",
   "Clear": "Temizle",
-  "Saving starts a new trial. With the switch off the rule is real.": "Kaydetmek yeni bir deneme başlatır. Anahtar kapalıyken kural gerçektir."
+  "Saving starts a new trial. With the switch off the rule is real.": "Kaydetmek yeni bir deneme başlatır. Anahtar kapalıyken kural gerçektir.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Bu ay henüz hiçbir cihazın değeri yok. Bunun için güç ölçen bir prizi olan bir kural ve görevde ve dinlenmede ölçülmüş birkaç saat gerekir."
 }

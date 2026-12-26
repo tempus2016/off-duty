@@ -1563,5 +1563,6 @@
   "Previous month": "Предыдущий месяц",
   "Next month": "Следующий месяц",
   "Clear": "Очистить",
-  "Saving starts a new trial. With the switch off the rule is real.": "Сохранение начинает новую пробу. Если переключатель выключен, правило включено по-настоящему."
+  "Saving starts a new trial. With the switch off the rule is real.": "Сохранение начинает новую пробу. Если переключатель выключен, правило включено по-настоящему.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "В этом месяце ещё ни у одного устройства нет данных. Нужно правило с розеткой, которая измеряет мощность, и несколько часов измерений в работе и в покое."
 }

@@ -1377,5 +1377,6 @@
   "Previous month": "Vorheriger Monat",
   "Next month": "Nächster Monat",
   "Clear": "Leeren",
-  "Saving starts a new trial. With the switch off the rule is real.": "Speichern startet eine neue Probezeit. Bei ausgeschaltetem Schalter ist die Regel scharf."
+  "Saving starts a new trial. With the switch off the rule is real.": "Speichern startet eine neue Probezeit. Bei ausgeschaltetem Schalter ist die Regel scharf.",
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Für diesen Monat hat noch kein Gerät einen Wert. Dafür braucht es eine Regel mit einer Steckdose, die Leistung misst, und einige gemessene Stunden im Dienst und außer Dienst."
 }

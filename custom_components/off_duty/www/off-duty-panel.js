@@ -3319,6 +3319,8 @@ class OffDutyPanel extends HTMLElement {
     const number = (id, name, label, help, value, unit, limits) => `<div class="set"><div><label for="${id}"><b>${label}</b></label><small>${help}</small></div>
         <span class="unit"><input class="field" id="${id}" name="${name}" type="number" ${limits} required value="${value}"> ${unit}</span></div>`;
     const decimal = 'inputmode="decimal" step="any"';
+    // The overview has no kWh at all while no device has a figure: say why here, or the price looks broken.
+    const counted = this._data.energy?.devices?.some((d) => this._data.devices.some((one) => one.id === d.id));
     return `<form class="settings">
       ${card(t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
         number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
@@ -3334,7 +3336,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
       <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
-      ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), t("For the money next to the kWh in the overview. 0 shows no money."), this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
+      ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._data.role ? card(t("Who sees the panel"), this._who()) : ""}
