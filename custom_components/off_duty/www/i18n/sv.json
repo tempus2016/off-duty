@@ -1372,5 +1372,7 @@
   "Who may control it": "Vem som får styra Off Duty",
   "Administrators only": "Endast administratörer",
   "Actions and switches": "Åtgärder och brytare",
-  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Paus, semesterläge, arbete med en enhet och att sätta en enhet i vila med Off Dutys åtgärder och brytare. Alla kan väcka en enhet, och automatiseringar fungerar som vanligt."
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Paus, semesterläge, arbete med en enhet och att sätta en enhet i vila med Off Dutys åtgärder och brytare. Alla kan väcka en enhet, och automatiseringar fungerar som vanligt.",
+  "Search…": "Sök…",
+  "Nothing matches.": "Inget matchar."
 }

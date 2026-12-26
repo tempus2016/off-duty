@@ -588,11 +588,12 @@ const STYLE = `
   font: 14px/1.45 var(--ha-font-family-body, Roboto, sans-serif);
   --line: var(--divider-color); --muted: var(--secondary-text-color); --chip: var(--secondary-background-color);
   --accent: var(--primary-color); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --good: var(--success-color, #43a047);
+  --field: var(--ha-color-form-background, var(--input-fill-color, var(--secondary-background-color)));
   -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
 button, input, select { font: inherit; color: inherit; }
 /* Controls answer at once, and a long press does not select their text. */
-button, .week label, .seg label { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button, select, .picks [role=option], .week label, .seg label { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: var(--safe-area-inset-top, 0) var(--safe-area-inset-right, 0) 0 var(--safe-area-inset-left, 0); }
 header { background: var(--app-header-background-color, var(--card-background-color)); color: var(--app-header-text-color, var(--primary-text-color)); }
 .bar { display: flex; align-items: center; gap: 8px; min-height: var(--header-height, 56px); padding: 4px 16px; }
@@ -680,7 +681,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
-.finder .search { margin: 0; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select { flex: 0 1 auto; min-height: 44px; border-radius: 22px; min-width: 0; }
+.finder .search { margin: 0; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select { flex: 0 1 auto; min-height: 44px; min-width: 0; }
 .finder .filter .btn { margin-inline-start: auto; border: 0; background: none; color: var(--accent); } .finder .filter .btn[disabled] { cursor: default; }
 @media (max-width: 720px) { .finder .filter button { padding: 0 12px; } .finder select { flex: 1 1 130px; } }
 .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-inline-start: 4px; color: var(--muted); } .shown span { overflow-wrap: anywhere; }
@@ -722,7 +723,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .btn[disabled] { opacity: .5; cursor: default; }
 small, .lead p, .big p, .body p { text-wrap: pretty; }
 .btn, .open, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
-@media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .btn.fill:hover { filter: brightness(1.08); } }
+@media (hover: hover) and (pointer: fine) { .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover { background: color-mix(in srgb, currentColor 8%, transparent); } select.field:not(:disabled):hover { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); } .btn.fill:hover { filter: brightness(1.08); } }
 .btn:not(.fill, [disabled]):active, .open:active, summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
 .open.still, .open.still:hover, .open.still:active { cursor: default; background: none; }
 .btn.fill:not([disabled]):active { filter: brightness(.88); }
@@ -755,8 +756,31 @@ tr.bad td:nth-child(n+3) { color: var(--bad); }
 .holiday input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 /* The field goes below its label when large text leaves the label no room. */
 .body .set { display: flex; flex-wrap: wrap; padding: 12px 0; } .body .set > div { flex: 1 1 10em; min-width: 0; }
-.field { min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-background-color); max-width: 100%; }
-select.field { text-overflow: ellipsis; }
+/* The look of Home Assistant's own fields: filled, with a line under them. */
+.field { min-height: 40px; padding: 4px 12px; border: 0; border-bottom: 1px solid var(--input-idle-line-color, var(--muted)); border-radius: 4px 4px 0 0; background-color: var(--field); max-width: 100%; }
+select.field { appearance: none; -webkit-appearance: none; padding-inline-end: 36px; text-overflow: ellipsis; cursor: pointer;
+  /* The arrow: two halves of a triangle, so that it follows the theme. */
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-size: 5px 5px; background-repeat: no-repeat; background-position: right 17px center, right 12px center; }
+select.field:dir(rtl) { background-position: left 12px center, left 17px center; }
+select.field.opened { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); }
+/* The list of a field (class Dropdown), as Home Assistant draws its own. */
+.picks { position: fixed; inset: auto; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: var(--ha-border-radius-md, 8px); background: var(--card-background-color); color: var(--primary-text-color); overflow: hidden;
+  box-shadow: var(--ha-box-shadow-m, 0 3px 6px -1px rgba(0, 0, 0, .1), 0 8px 16px -2px rgba(0, 0, 0, .15)); }
+/* Never scrolled itself: _place reads here how much of the screen the notch and the home bar take. */
+.picks { scroll-padding: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); }
+.picks[data-open] { display: flex; flex-direction: column; }
+.picks .field { flex: none; width: 100%; margin-bottom: 4px; }
+.picks [role=listbox] { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.picks [role=option] { display: flex; flex-direction: column; justify-content: center; min-height: 40px; padding: 7px 14px; border-radius: 4px; line-height: 1.3; overflow-wrap: anywhere; cursor: pointer; }
+.picks.long [role=option] { content-visibility: auto; contain-intrinsic-size: auto 48px; }
+.picks [hidden] { display: none; }
+.picks small { color: var(--muted); font-size: 12px; font-weight: 400; }
+/* A little nearer to the text than the accent itself, which is hard to read on its own tint. */
+.picks [aria-selected=true] { color: color-mix(in srgb, var(--accent) 75%, var(--primary-text-color)); font-weight: 500; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.picks .at { background: color-mix(in srgb, currentColor 10%, transparent); } .picks [role=option]:not([aria-disabled]):active { background: color-mix(in srgb, currentColor 16%, transparent); } .picks.keys .at { outline: 2px solid var(--accent); outline-offset: -2px; }
+.picks [aria-disabled=true] { opacity: .5; cursor: default; }
+.picks .head { padding: 12px 14px 4px; color: var(--muted); font-size: 12px; font-weight: 500; overflow-wrap: anywhere; } .picks .none { color: var(--muted); } .picks .none:not(:empty) { padding: 12px 14px; }
+@media (forced-colors: active) { .picks .at { outline: 2px solid; outline-offset: -2px; } }
 input[type=number].field { width: 84px; } .field.host { width: 190px; }
 textarea.field.code { flex: 1 1 100%; box-sizing: border-box; min-height: 76px; max-height: 50dvh; padding: 8px 12px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; color: inherit; overflow-wrap: anywhere; }
 .unit { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; color: var(--muted); }
@@ -848,7 +872,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .pick { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
 .pick b { display: block; font-weight: 500; } .pick span { overflow-wrap: anywhere; } .pick small { display: block; }
 .search { width: 100%; margin-bottom: 8px; min-height: 44px; }
-@media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn { min-height: 44px; } .field { min-height: 44px; font-size: 16px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page, .finder { padding-left: 8px; padding-right: 8px; }
   .chosen { width: calc(100% - 16px); }
@@ -885,6 +909,307 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 @media (max-width: 720px) { tr:dir(rtl) { direction: ltr; text-align: right; } td:first-child:dir(rtl) { float: left; margin: 0 12px 0 0; } }
 @media (max-width: 360px) { .acts { justify-content: flex-end; } .acts .gap { display: none; } .acts [data-do=ask-remove], .acts [data-do=ignore] { margin-inline-end: auto; } }
 `;
+
+/** A browser from before 2024 has no popovers: it keeps drawing the lists itself. */
+const DROPS = "showPopover" in HTMLElement.prototype;
+
+/** From this many choices on, the list has a search field, as the entity lists of Home Assistant have. */
+const LONG_LIST = 12;
+
+/**
+ * The lists of the fields, drawn as Home Assistant draws its own: the browser's look like the browser. A
+ * `<select>` stays what it is, with its value, its name for a screen reader and its events; only its list is
+ * replaced. An input with `data-list` (the id of a datalist) suggests what is in there while somebody types.
+ */
+class Dropdown {
+  constructor(root) {
+    this._root = root;
+    this.field = null; // whose list is open
+    this.was = null; // whose list was open when the finger or the mouse came down
+    if (!DROPS) return;
+    const select = (ev) => {
+      const field = ev.target.closest?.("select");
+      return field && !field.disabled && !field.multiple ? field : null;
+    };
+    const toggle = (ev, field, how) => {
+      ev.preventDefault(); // the browser's own list
+      if (this.was === field) return field.focus({ preventScroll: true });
+      this.open(field, how);
+    };
+    root.addEventListener("mousedown", (ev) => {
+      if (ev.button) return;
+      const field = select(ev);
+      if (field) toggle(ev, field);
+      else if (ev.target.matches?.("[data-list]") && this.was !== ev.target) this.open(ev.target);
+    });
+    // On a touch screen the browser opens its list after the tap, so the tap ends here. Not when it was a scroll.
+    let from = null;
+    root.addEventListener("touchstart", (ev) => (from = ev.touches.length === 1 ? ev.touches[0] : null), { passive: true });
+    root.addEventListener(
+      "touchend",
+      (ev) => {
+        const [field, to] = [select(ev), ev.changedTouches[0]];
+        if (field && from && ev.cancelable && Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) < 10) toggle(ev, field, "touch");
+      },
+      { passive: false },
+    );
+    root.addEventListener("keydown", (ev) => {
+      if (this.field || ev.ctrlKey || ev.metaKey || ev.isComposing) return;
+      const field = select(ev);
+      if (field ? ["Enter", " ", "ArrowDown", "ArrowUp", "F4"].includes(ev.key) : ev.target.matches?.("[data-list]") && ev.key === "ArrowDown") {
+        ev.preventDefault();
+        this.open(field || ev.target, "keys");
+      }
+    });
+    root.addEventListener("input", (ev) => {
+      if (this._setting || !ev.target.matches?.("[data-list]")) return;
+      if (this.field !== ev.target) this.open(ev.target);
+      this._filter(ev.target.value);
+    });
+  }
+
+  /** Listens for as long as the panel is on the page: a press anywhere else closes the list. */
+  connect() {
+    this._down ??= (ev) => {
+      this.was = this.field;
+      if (this.field && !ev.composedPath().includes(this._box)) this.close(false);
+    };
+    window.addEventListener("pointerdown", this._down, true);
+  }
+
+  disconnect() {
+    window.removeEventListener("pointerdown", this._down, true);
+    this.close(false);
+  }
+
+  /** `how`: opened with a finger ("touch"), or with the keyboard ("keys"). */
+  open(field, how = "") {
+    this.close(false);
+    const typed = field.matches("input");
+    const options = [...(typed ? this._root.getElementById(field.dataset.list) : field).options];
+    if (!options.length) return;
+    const long = !typed && options.length >= LONG_LIST;
+    const label = esc(field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || "");
+    let group = null;
+    let html = "";
+    this._items = options.map((option, i) => {
+      const parent = option.parentElement.matches("optgroup") ? option.parentElement : null;
+      if (parent !== group) html += `${group ? "</div>" : ""}${parent ? `<div role="group" aria-label="${esc(parent.label)}"><div class="head" aria-hidden="true">${esc(parent.label)}</div>` : ""}`;
+      group = parent;
+      // "TV plug (switch.tv_plug)": the entity id goes on a line of its own.
+      const tail = ` (${option.value})`;
+      const name = option.value && option.label.endsWith(tail) ? option.label.slice(0, -tail.length) : option.label;
+      const id = typed ? (name === option.value ? "" : option.value) : name === option.label ? "" : option.value;
+      const chosen = typed ? option.value === field.value.trim() : option.selected;
+      html += `<div role="option" id="pick-${i}" data-at="${i}" aria-selected="${chosen}" ${option.disabled ? 'aria-disabled="true"' : ""}><span>${esc(name)}</span>${id ? `<small dir="ltr" translate="no">${esc(id)}</small>` : ""}</div>`;
+      return { option, value: option.value, name, chosen, disabled: option.disabled, words: "" };
+    });
+    if (group) html += "</div>";
+    const box = document.createElement("div");
+    box.className = `picks${options.length >= LONG_LIST ? " long" : ""}${how === "keys" ? " keys" : ""}`;
+    box.popover = "manual";
+    box.innerHTML = `${long ? `<input class="field" type="search" name="choices" enterkeyhint="done" role="combobox" aria-expanded="true" aria-controls="picks" aria-autocomplete="list" placeholder="${t("Search…")}" aria-label="${t("Search…")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">` : ""}
+      <div role="listbox" id="picks" tabindex="-1" aria-label="${label}">${html}</div><div class="none" role="status"></div>`;
+    // Everything outside an open dialog is out of reach, so the list goes inside it.
+    (field.closest("dialog") || this._root.querySelector(".app")).append(box);
+    this._box = box;
+    this._list = box.querySelector("[role=listbox]");
+    this._nodes = [...box.querySelectorAll("[role=option]")];
+    this.field = field;
+    this._typed = "";
+    this._hold = null;
+    this._at = -1;
+    box.dataset.open = "";
+    box.showPopover();
+    field.classList.add("opened");
+    this._stop = new AbortController();
+    const { signal } = this._stop;
+    // What happens in the list is no change of a form, and no shortcut of the panel or of Home Assistant.
+    for (const kind of ["input", "change", "keydown", "keyup", "keypress", "click"]) box.addEventListener(kind, (ev) => ev.stopPropagation());
+    box.addEventListener("mousedown", (ev) => !ev.target.matches("input") && ev.preventDefault());
+    box.addEventListener("click", (ev) => ev.target.closest("[role=option]") && this._pick(Number(ev.target.closest("[role=option]").dataset.at)));
+    box.addEventListener("input", (ev) => this._filter(ev.target.value));
+    // A tap in the search field of a list that was opened with a finger.
+    box.addEventListener("focusin", (ev) => {
+      if (ev.target === this._hold) return;
+      this._hold.removeAttribute("aria-activedescendant");
+      this._hold = ev.target;
+      this._go(this._at, false);
+    });
+    box.addEventListener("pointermove", (ev) => {
+      const node = ev.pointerType === "mouse" && ev.target.closest("[role=option]");
+      if (!node) return;
+      box.classList.remove("keys");
+      this._go(Number(node.dataset.at), false);
+    });
+    (typed ? field : box).addEventListener("keydown", (ev) => this._key(ev), { signal, capture: true });
+    if (typed) field.addEventListener("blur", () => this.close(false), { signal });
+    this._root.addEventListener("scroll", (ev) => !box.contains(ev.target) && this._place(), { signal, capture: true, passive: true });
+    window.addEventListener("resize", () => this._place(true), { signal });
+    window.visualViewport?.addEventListener("resize", () => this._place(true), { signal });
+    window.visualViewport?.addEventListener("scroll", () => this._place(true), { signal });
+    this._place(true);
+    box.style.width = `${Math.ceil(box.getBoundingClientRect().width)}px`; // it stays as wide while the search leaves less
+    // With a finger, the search field waits for a tap: the keyboard would cover half of the list.
+    this._hold = typed ? field : (how !== "touch" && box.querySelector("input")) || this._list;
+    if (typed) {
+      field.setAttribute("aria-expanded", "true");
+      field.setAttribute("aria-controls", "picks");
+    } else this._hold.focus({ preventScroll: true });
+    const chosen = this._items.findIndex((item) => item.chosen);
+    this._go(chosen >= 0 || typed ? chosen : this._next(-1, 1));
+  }
+
+  /** Closed, and with `focus` back to the field it belongs to. */
+  close(focus = true) {
+    const { field, _box: box } = this;
+    if (!field) return;
+    this.field = this._box = null;
+    this._stop.abort();
+    field.classList.remove("opened");
+    if (field.matches("input")) {
+      field.setAttribute("aria-expanded", "false");
+      field.removeAttribute("aria-activedescendant");
+      field.removeAttribute("aria-controls");
+    }
+    if (focus) field.focus({ preventScroll: true });
+    box.remove();
+  }
+
+  /** After something was drawn again: the list goes on for the new field, or goes with the old one. */
+  check() {
+    if (!this.field || (this.field.isConnected && this._box.isConnected)) return;
+    const again = this._box.isConnected && this._root.querySelector(`.finder select[name="${this.field.name}"]`);
+    if (!again) return this.close(false);
+    this.field = again;
+    again.classList.add("opened");
+    this._place();
+  }
+
+  /** Under the field, or above it when there is more room. `decide`: which of the two may change. */
+  _place(decide = false) {
+    if (!this.field) return;
+    const [box, at, view] = [this._box, this.field.getBoundingClientRect(), window.visualViewport];
+    const [width, height] = [document.documentElement.clientWidth, document.documentElement.clientHeight];
+    const style = getComputedStyle(box);
+    const [north, east, south, west] = ["Top", "Right", "Bottom", "Left"].map((side) => 8 + (parseFloat(style[`scrollPadding${side}`]) || 0));
+    // With the keyboard open only a part of the screen is left: the visual viewport.
+    const top = Math.max(view?.offsetTop || 0, 0) + north;
+    const bottom = Math.min(view ? view.offsetTop + view.height : height, height) - (view && height - view.height > 100 ? 8 : south);
+    // Scrolled out of sight. Not while somebody types in the search field: then it was the keyboard.
+    if (!decide && !this._hold?.matches("input") && (at.bottom < top || at.top > bottom)) return this.close();
+    const room = width - east - west;
+    box.style.minWidth = `${Math.min(at.width, room)}px`;
+    box.style.maxWidth = `${Math.min(Math.max(at.width, 480), room)}px`;
+    if (decide) {
+      box.style.maxHeight = "400px";
+      this._up = bottom - at.bottom < box.offsetHeight && at.top - top > bottom - at.bottom;
+    }
+    box.style.maxHeight = `${Math.min(400, Math.max(120, this._up ? at.top - top : bottom - at.bottom))}px`;
+    box.style.top = this._up ? "auto" : `${Math.max(top, Math.min(at.bottom, bottom - 120))}px`;
+    box.style.bottom = this._up ? `${height - Math.min(bottom, Math.max(at.top, top + 120))}px` : "auto";
+    const wide = box.offsetWidth;
+    const start = getComputedStyle(this.field).direction === "rtl" ? at.right - wide : at.left;
+    box.style.left = `${Math.max(west, Math.min(start, width - east - wide))}px`;
+  }
+
+  _next(from, step) {
+    for (let i = from + step; i >= 0 && i < this._items.length; i += step) if (!this._nodes[i].hidden && !this._items[i].disabled) return i;
+    return -1;
+  }
+
+  _go(i, scroll = true) {
+    this._nodes[this._at]?.classList.remove("at");
+    this._at = i;
+    const node = this._nodes[i];
+    if (!node) return this._hold.removeAttribute("aria-activedescendant");
+    node.classList.add("at");
+    this._hold.setAttribute("aria-activedescendant", node.id);
+    if (scroll) node.scrollIntoView({ block: "nearest" });
+  }
+
+  _filter(text) {
+    if (!this.field) return;
+    const words = plain(text).split(/\s+/).filter(Boolean);
+    let left = 0;
+    this._items.forEach((item, i) => {
+      item.words ||= plain(`${item.name}\n${item.value}`);
+      const found = words.every((word) => item.words.includes(word));
+      this._nodes[i].hidden = !found;
+      left += found;
+    });
+    for (const group of this._list.querySelectorAll("[role=group]")) group.hidden = !group.querySelector("[role=option]:not([hidden])");
+    // A field that takes any text is not wrong when no suggestion fits.
+    if (!left && this.field.matches("input")) return this.close(false);
+    this._list.hidden = !left;
+    this._box.querySelector(".none").textContent = left ? "" : t("Nothing matches."); // read out when it appears
+    this._go(this.field.matches("input") ? -1 : this._next(-1, 1));
+    this._place();
+  }
+
+  _key(ev) {
+    if (ev.isComposing || !this.field) return;
+    const list = this._hold === this._list && !ev.target.matches("input");
+    const last = this._items.length;
+    const page = (step) => {
+      let to = this._at;
+      for (let n = 0; n < 8; n++) to = this._next(to, step) < 0 ? to : this._next(to, step);
+      return to;
+    };
+    const to = {
+      ArrowDown: () => this._next(this._at, 1),
+      ArrowUp: () => (this._at < 0 ? -1 : this._next(this._at, -1)),
+      PageDown: () => page(1),
+      PageUp: () => page(-1),
+      ...(list ? { Home: () => this._next(-1, 1), End: () => this._next(last, -1) } : {}),
+    }[ev.key];
+    if (ev.key === "Tab") return this.close(!this.field.matches("input")); // and on from the field
+    if (ev.key === "Escape" || (ev.key === "ArrowUp" && ev.altKey)) this.close();
+    else if (to) {
+      this._box.classList.add("keys");
+      const next = to();
+      if (next >= 0) this._go(next);
+    } else if (ev.key === "Enter" || (list && ev.key === " " && !this._typed)) {
+      // Nothing chosen from the suggestions: Enter is for the form.
+      if (this._at < 0 && this.field.matches("input")) return this.close(false);
+      if (this._at >= 0) this._pick(this._at);
+    } else if (list && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey) this._jump(ev.key);
+    else return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+
+  /** Letters go to the next choice that starts with them, as in the browser's own list. */
+  _jump(letter) {
+    clearTimeout(this._pause);
+    this._pause = setTimeout(() => (this._typed = ""), 700);
+    this._typed += plain(letter);
+    const again = [...this._typed].every((one) => one === this._typed[0]);
+    const word = again ? this._typed[0] : this._typed;
+    const n = this._items.length;
+    for (let k = again ? 1 : 0; k <= n; k++) {
+      const i = (Math.max(this._at, 0) + k) % n;
+      if (this._items[i].disabled || !plain(this._items[i].name).startsWith(word)) continue;
+      this._box.classList.add("keys");
+      return this._go(i);
+    }
+  }
+
+  _pick(i) {
+    const { field } = this;
+    const { option, value, disabled } = this._items[i];
+    if (disabled) return;
+    this.close();
+    if (field.matches("select")) {
+      const now = option.isConnected ? option : [...field.options].find((one) => one.value === value);
+      if (!now || now.selected) return;
+      field.selectedIndex = now.index;
+    } else field.value = value;
+    this._setting = true;
+    for (const kind of ["input", "change"]) field.dispatchEvent(new Event(kind, { bubbles: true, composed: kind === "input" }));
+    this._setting = false;
+  }
+}
 
 /**
  * Where the panel was when Home Assistant took it off the page: its tab and how far it was scrolled. When an
@@ -944,7 +1269,7 @@ class OffDutyPanel extends HTMLElement {
       } else el.remove();
     }
     // Fields are for the search and the filters only. The one for a file to import is hidden and never opened.
-    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder") && !el.matches(".upload")) (el.closest("label") || el).remove();
+    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder") && !el.closest(".picks") && !el.matches(".upload")) (el.closest("label") || el).remove();
   }
 
   /** The server said this user may not see Off Duty, at the start or while the panel was open: nothing is kept. */
@@ -997,11 +1322,13 @@ class OffDutyPanel extends HTMLElement {
       field.select();
     };
     window.addEventListener("keydown", this._slash);
+    this._drop?.connect();
   }
 
   disconnectedCallback() {
     if (this._ready && !this._denied) left = { tab: this._tab, scroll: this._scrolled || 0, at: Date.now() };
     window.removeEventListener("keydown", this._slash);
+    this._drop?.disconnect();
     clearInterval(this._timer);
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
@@ -1059,6 +1386,8 @@ class OffDutyPanel extends HTMLElement {
         ev.target.value = "";
         this._findBy("text", "");
       });
+      this._drop = new Dropdown(this.shadowRoot);
+      this._drop.connect();
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       this.shadowRoot.addEventListener("submit", (ev) => ev.preventDefault());
       this.shadowRoot.addEventListener("keydown", (ev) => {
@@ -1066,8 +1395,8 @@ class OffDutyPanel extends HTMLElement {
         // Enter in a field saves, as in any form.
         if (ev.key === "Enter" && ev.target.matches?.("input:not(.search)")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
       });
-      // A tap next to the dialog closes it, but does not throw away what somebody filled in.
-      this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && this._dialog.close());
+      // A tap next to the dialog closes it, but does not throw away what somebody filled in. With a list open it closes that.
+      this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && !this._drop.was && !this._drop.field && this._dialog.close());
       this._dialog.addEventListener("input", (ev) => (this._edited ||= !ev.target.matches(".search")));
       this._dialog.addEventListener("close", () => this._opener && !this._opener.isConnected && this._focusAgain(this._opener.dataset));
       // However the first time guide is closed (Skip, Done, Escape, a tap next to it): it was seen.
@@ -1079,7 +1408,10 @@ class OffDutyPanel extends HTMLElement {
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
       // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
       this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => (this._scrolled = ev.target.scrollTop), { passive: true });
-      new MutationObserver(() => this._onlyLooks() && this._still()).observe(this.shadowRoot, { childList: true, subtree: true });
+      new MutationObserver(() => {
+        this._drop.check();
+        if (this._onlyLooks()) this._still();
+      }).observe(this.shadowRoot, { childList: true, subtree: true });
       this._ready = true;
       this._renderHeader();
     }
@@ -4011,8 +4343,8 @@ class OffDutyPanel extends HTMLElement {
         <small>${t("An entity of the device itself is refused, as in every rule.")}</small>
         <small>${t("A template that is true while the device is really broken hides the fault.")}</small>
         <small data-listens="${prefix}template"></small>`,
-      entity: `<input class="field wide" name="${prefix}entity_entity" list="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <span class="unit">${t("is")} <input class="field" name="${prefix}state" list="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
+      entity: `<input class="field wide" name="${prefix}entity_entity" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <span class="unit">${t("is")} <input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
     };
   }
 

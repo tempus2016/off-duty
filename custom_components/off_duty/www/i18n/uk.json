@@ -1558,5 +1558,7 @@
   "Who may control it": "Хто може керувати Off Duty",
   "Administrators only": "Лише адміністратори",
   "Actions and switches": "Дії та перемикачі",
-  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Призупинення, режим відпустки, робота над пристроєм і переведення пристрою у спокій діями та перемикачами Off Duty. Розбудити пристрій може кожен, а автоматизації працюють далі."
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Призупинення, режим відпустки, робота над пристроєм і переведення пристрою у спокій діями та перемикачами Off Duty. Розбудити пристрій може кожен, а автоматизації працюють далі.",
+  "Search…": "Пошук…",
+  "Nothing matches.": "Нічого не знайдено."
 }

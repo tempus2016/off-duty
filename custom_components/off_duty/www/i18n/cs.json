@@ -1555,5 +1555,7 @@
   "Who may control it": "Kdo smí ovládat Off Duty",
   "Administrators only": "Jen správci",
   "Actions and switches": "Akce a přepínače",
-  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pozastavení, režim dovolené, práce na zařízení a uvedení zařízení do klidu pomocí akcí a přepínačů Off Duty. Probudit zařízení může každý a automatizace fungují dál."
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pozastavení, režim dovolené, práce na zařízení a uvedení zařízení do klidu pomocí akcí a přepínačů Off Duty. Probudit zařízení může každý a automatizace fungují dál.",
+  "Search…": "Hledat…",
+  "Nothing matches.": "Nic neodpovídá."
 }

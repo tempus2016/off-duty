@@ -1318,5 +1318,7 @@
   "Who may control it": "Off Duty’yi kim denetleyebilir",
   "Administrators only": "Yalnızca yöneticiler",
   "Actions and switches": "Eylemler ve anahtarlar",
-  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Off Duty’nin eylemleri ve anahtarlarıyla duraklatma, tatil modu, cihaz üzerinde çalışma ve bir cihazı dinlenmeye alma. Herkes bir cihazı uyandırabilir ve otomasyonlar çalışmaya devam eder."
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Off Duty’nin eylemleri ve anahtarlarıyla duraklatma, tatil modu, cihaz üzerinde çalışma ve bir cihazı dinlenmeye alma. Herkes bir cihazı uyandırabilir ve otomasyonlar çalışmaya devam eder.",
+  "Search…": "Ara…",
+  "Nothing matches.": "Eşleşen bir şey yok."
 }
