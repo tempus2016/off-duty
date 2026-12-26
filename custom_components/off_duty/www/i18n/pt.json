@@ -659,7 +659,6 @@
   "On trial: {rule}": "À experiência: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Escrever apenas no registo o que a regra faria. Nada é descarregado.",
   "Rule made real": "Regra tornada efetiva",
-  "Saving starts a new trial. Without the tick the rule is real.": "Guardar inicia uma nova experiência. Sem o visto a regra é efetiva.",
   "The days of the trial": "Os dias da experiência",
   "The trial is over": "A experiência terminou",
   "The trial of {name} is over": "A experiência de {name} terminou",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Nada corresponde.",
   "Previous month": "Mês anterior",
   "Next month": "Mês seguinte",
-  "Clear": "Limpar"
+  "Clear": "Limpar",
+  "Saving starts a new trial. With the switch off the rule is real.": "Guardar inicia uma nova experiência. Com o interruptor desligado a regra é efetiva."
 }

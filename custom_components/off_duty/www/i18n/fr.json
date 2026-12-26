@@ -660,7 +660,6 @@
   "On trial: {rule}": "À l’essai : {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Écrire seulement dans le journal ce que la règle ferait. Rien n’est déchargé.",
   "Rule made real": "Règle activée pour de bon",
-  "Saving starts a new trial. Without the tick the rule is real.": "Enregistrer lance un nouvel essai. Sans la coche, la règle est activée pour de bon.",
   "The days of the trial": "Les jours de l’essai",
   "The trial is over": "L’essai est terminé",
   "The trial of {name} is over": "L’essai de {name} est terminé",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Aucun résultat.",
   "Previous month": "Mois précédent",
   "Next month": "Mois suivant",
-  "Clear": "Effacer"
+  "Clear": "Effacer",
+  "Saving starts a new trial. With the switch off the rule is real.": "Enregistrer lance un nouvel essai. Avec l'interrupteur désactivé, la règle est activée pour de bon."
 }

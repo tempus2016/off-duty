@@ -9,7 +9,7 @@ On your first visit a [short guide](the-panel.md#first-time-guide) opens by itse
 3. Leave **Off on purpose** selected and choose **Its plug is off**.
 4. Pick the plug that powers the printer.
 5. Read the sentence at the top. It says what the rule does, and what it would do right now.
-6. Not sure about the rule yet? Tick **Try it first**. For a week Off Duty only notes what the rule would do, and unloads nothing. See [Try a rule first](rules.md#try-a-rule-first).
+6. Not sure about the rule yet? Turn on **Try it first**. For a week Off Duty only notes what the rule would do, and unloads nothing. See [Try a rule first](rules.md#try-a-rule-first).
 7. Choose **Save**.
 
 ![The rule editor for one device](images/editor.png)

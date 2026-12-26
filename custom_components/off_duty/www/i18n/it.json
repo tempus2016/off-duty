@@ -660,7 +660,6 @@
   "On trial: {rule}": "In prova: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Scrive solo nel registro che cosa farebbe la regola. Non viene scaricato nulla.",
   "Rule made real": "Regola resa effettiva",
-  "Saving starts a new trial. Without the tick the rule is real.": "Salvando inizia una nuova prova. Senza la spunta la regola è effettiva.",
   "The days of the trial": "I giorni della prova",
   "The trial is over": "La prova è finita",
   "The trial of {name} is over": "La prova di {name} è finita",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Nessun risultato.",
   "Previous month": "Mese precedente",
   "Next month": "Mese successivo",
-  "Clear": "Cancella"
+  "Clear": "Cancella",
+  "Saving starts a new trial. With the switch off the rule is real.": "Salvando inizia una nuova prova. Con l'interruttore spento la regola è effettiva."
 }

@@ -702,7 +702,6 @@
   "On trial: {rule}": "Na zkoušku: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Jen zapisovat do protokolu, co by pravidlo udělalo. Nic se neuvolní.",
   "Rule made real": "Pravidlo uvedeno v platnost",
-  "Saving starts a new trial. Without the tick the rule is real.": "Uložením začne nová zkouška. Bez zaškrtnutí platí pravidlo naostro.",
   "The days of the trial": "Dny zkoušky",
   "The trial is over": "Zkouška skončila",
   "The trial of {name} is over": "Zkouška zařízení {name} skončila",
@@ -1560,5 +1559,6 @@
   "Nothing matches.": "Nic neodpovídá.",
   "Previous month": "Předchozí měsíc",
   "Next month": "Další měsíc",
-  "Clear": "Vymazat"
+  "Clear": "Vymazat",
+  "Saving starts a new trial. With the switch off the rule is real.": "Uložením začne nová zkouška. S vypnutým přepínačem platí pravidlo naostro."
 }

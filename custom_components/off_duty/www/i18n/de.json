@@ -660,7 +660,6 @@
   "On trial: {rule}": "Auf Probe: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Nur ins Protokoll schreiben, was die Regel tun würde. Nichts wird entladen.",
   "Rule made real": "Regel scharf geschaltet",
-  "Saving starts a new trial. Without the tick the rule is real.": "Speichern startet eine neue Probezeit. Ohne Häkchen ist die Regel scharf.",
   "The days of the trial": "Die Tage der Probezeit",
   "The trial is over": "Die Probezeit ist vorbei",
   "The trial of {name} is over": "Die Probezeit von {name} ist vorbei",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Nichts passt.",
   "Previous month": "Vorheriger Monat",
   "Next month": "Nächster Monat",
-  "Clear": "Leeren"
+  "Clear": "Leeren",
+  "Saving starts a new trial. With the switch off the rule is real.": "Speichern startet eine neue Probezeit. Bei ausgeschaltetem Schalter ist die Regel scharf."
 }

@@ -5338,7 +5338,7 @@ class OffDutyPanel extends HTMLElement {
     this._trialUntil = rule.trial_until && new Date(rule.trial_until) > Date.now() ? rule.trial_until : null;
     const trialDays = this._trialUntil ? Math.min(MAX_TRIAL_DAYS, Math.max(1, Math.ceil((new Date(this._trialUntil) - Date.now()) / 864e5))) : DEFAULT_TRIAL_DAYS;
     const trialSeen = known?.trial && !own ? `${this._trialSaid(known.trial).join(" · ")}.` : rule.trial_until && !this._trialUntil ? `${t("The trial is over")}.` : "";
-    const trialNote = rule.trial_until && !this._trialUntil ? t("Saving starts a new trial. Without the tick the rule is real.") : "";
+    const trialNote = rule.trial_until && !this._trialUntil ? t("Saving starts a new trial. With the switch off the rule is real.") : "";
     this._autoChoices = info.automations || [];
     this._autos = new Set(rule.automations || []);
     this._autosAll = false;

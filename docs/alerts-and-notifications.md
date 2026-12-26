@@ -43,8 +43,8 @@ A must-stay-on device on a battery can stop without ever showing as unavailable.
 
 | Warning | When | Default |
 | --- | --- | --- |
-| **Has a low battery** | Its battery is under the number in its rule | Off. 15 % when you tick it |
-| **Has gone quiet** | Nothing was received from it for the hours in its rule, although it shows as available | Off. 6 hours when you tick it |
+| **Has a low battery** | Its battery is under the number in its rule | Off. 15 % when you turn it on |
+| **Has gone quiet** | Nothing was received from it for the hours in its rule, although it shows as available | Off. 6 hours when you turn it on |
 
 They are calmer than the alerts above. The device is listed under **Needs attention** in orange, not red. Each has its own Repairs issue, which clears itself, and its own notification, so one about a battery does not replace one that says the device is missing. You get one more message when the battery is fine again, or when the device is heard again. `binary_sensor.off_duty_<device>_missing` stays `off`.
 
@@ -89,7 +89,7 @@ Each device is still missing for itself everywhere else: its `binary_sensor.off_
 
 ### Turning it off
 
-Untick **One alert for one cause** in **Settings → Must-stay-on devices** to get an alert for every device, as before. If an alert about a cause is open at that moment, each of its devices gets its own.
+Turn off **One alert for one cause** in **Settings → Must-stay-on devices** to get an alert for every device, as before. If an alert about a cause is open at that moment, each of its devices gets its own.
 
 ## While you work on a device
 
@@ -101,7 +101,7 @@ Work without an end is the one thing Off Duty reminds you of: after 24 hours, an
 
 ![The Settings tab: boot delay, alert times, where alerts go, and suggestions](images/settings.png)
 
-In **Settings → Where alerts go**, tick the phones and other notifiers that should get a message as well. **Send a test** uses the boxes you ticked, saved or not.
+In **Settings → Where alerts go**, turn on the phones and other notifiers that should get a message as well. **Send a test** uses the ones that are turned on, saved or not.
 
 - Tapping the notification on a phone opens Off Duty.
 - On a phone the alerts have [buttons](#buttons-on-a-phone): *Turn on again*, *It is off on purpose*, *Working on it*.
@@ -154,7 +154,7 @@ The [two warnings](#two-warnings) are repeated once a day at most, also when you
 
 ## A summary once a week
 
-Alerts are for what cannot wait. The rest can come once a week, in one message: turn on **Weekly summary** in **Settings**, and choose the day and the time. It is off until you do. It goes to the places you ticked under *Where alerts go*, so with nothing ticked there nobody gets it.
+Alerts are for what cannot wait. The rest can come once a week, in one message: turn on **Weekly summary** in **Settings**, and choose the day and the time. It is off until you do. It goes to the places you turned on under *Where alerts go*, so with nothing turned on there nobody gets it.
 
 > **Off Duty, this week**
 > 41 unloaded, 39 set up again.

@@ -704,7 +704,6 @@
   "On trial: {rule}": "На пробе: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Только записывать в журнал, что сделало бы правило. Ничего не выгружается.",
   "Rule made real": "Правило включено по-настоящему",
-  "Saving starts a new trial. Without the tick the rule is real.": "Сохранение начинает новую пробу. Без галочки правило включено по-настоящему.",
   "The days of the trial": "Число дней пробы",
   "The trial is over": "Проба закончилась",
   "The trial of {name} is over": "Проба для {name} закончилась",
@@ -1563,5 +1562,6 @@
   "Nothing matches.": "Ничего не найдено.",
   "Previous month": "Предыдущий месяц",
   "Next month": "Следующий месяц",
-  "Clear": "Очистить"
+  "Clear": "Очистить",
+  "Saving starts a new trial. With the switch off the rule is real.": "Сохранение начинает новую пробу. Если переключатель выключен, правило включено по-настоящему."
 }

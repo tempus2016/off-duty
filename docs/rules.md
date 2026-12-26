@@ -372,7 +372,7 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 
 A rule that is wrong unloads an integration you are using. So a new rule can start **on trial**: Off Duty works the rule out as always, but does nothing. It only notes what the rule would have done.
 
-Tick **Try it first** in the editor and say for how many days, from 1 to 30. A week shows both working days and a weekend.
+Turn on **Try it first** in the editor and say for how many days, from 1 to 30. A week shows both working days and a weekend.
 
 While a rule is on trial:
 
@@ -397,7 +397,7 @@ For each time the rule held, Off Duty adds up how long every entity of the devic
 
 **Make it real** on the row asks once and then removes the trial. From that moment the rule unloads. If the rule holds right then, the device goes off duty at once. Clearing **Try it first** in the editor and saving does the same.
 
-**The trial never becomes real by itself.** When the days are over, the row says *The trial is over* with what was seen, and nothing is unloaded until you decide. **Decide** offers **Make it real**, **Change rule** and **Stop watching**. Nothing more is noted after the end. Saving the rule again with the tick starts a new trial.
+**The trial never becomes real by itself.** When the days are over, the row says *The trial is over* with what was seen, and nothing is unloaded until you decide. **Decide** offers **Make it real**, **Change rule** and **Stop watching**. Nothing more is noted after the end. Saving the rule again with **Try it first** still on starts a new trial.
 
 ### What else to know
 
@@ -411,7 +411,7 @@ For each time the rule held, Off Duty adds up how long every entity of the devic
 
 ## Only mark it
 
-Some devices should stay in Home Assistant while they are off: a sensor whose last value you still want to read, or a device on an integration that is slow or fragile to set up again. Tick **Only mark it**, under *More options* in the editor, and Off Duty keeps the integration loaded. It only says that the device is off on purpose.
+Some devices should stay in Home Assistant while they are off: a sensor whose last value you still want to read, or a device on an integration that is slow or fragile to set up again. Turn on **Only mark it**, under *More options* in the editor, and Off Duty keeps the integration loaded. It only says that the device is off on purpose.
 
 - The device goes off duty as with any rule: `binary_sensor.off_duty_<device>` turns on with its reason, the event is sent and the log has its line. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) and your automations read that. The row on the Overview ends with *marked only, integration stays loaded*, and the attribute `note` says the same.
 - The integration is **never unloaded for this device**. If it is really off, its entities read `unavailable` and its integration may retry and write in the log, as it did before Off Duty.
@@ -422,7 +422,7 @@ Some devices should stay in Home Assistant while they are off: a sensor whose la
 - During a [pause](pause.md) the device is on duty, like the others.
 - It works for every rule that is off on purpose, also [by hand, with a switch](#i-decide-by-hand-or-with-an-automation) and [for a label or a room](#a-rule-for-a-label-or-a-room). A device that must stay on has no such setting.
 
-**In an integration with more devices**, one device that is only marked keeps the integration loaded, also when all the others are off duty. Those are then marked too, with the note *Kept loaded for another device: marked only*. This also holds when another device has [Include all devices of this integration](#include-all-devices-of-an-integration) ticked: a device's own rule always counts.
+**In an integration with more devices**, one device that is only marked keeps the integration loaded, also when all the others are off duty. Those are then marked too, with the note *Kept loaded for another device: marked only*. This also holds when another device has [Include all devices of this integration](#include-all-devices-of-an-integration) turned on: a device's own rule always counts.
 
 Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only) by themselves, so the setting is not shown for their devices.
 
@@ -455,7 +455,7 @@ Saving is refused for an automation that is not in Home Assistant, or that is di
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
 
-Tick **Include all devices of this integration** in the printer's rule, and the devices without a rule of their own follow it. The box is only there when the integration has more devices. It counts for one entry of the integration: a second printer with its own entry is not included.
+Turn on **Include all devices of this integration** in the printer's rule, and the devices without a rule of their own follow it. The switch is only there when the integration has more devices. It counts for one entry of the integration: a second printer with its own entry is not included.
 
 A device with a rule of its own keeps that rule. One that must stay on keeps the integration loaded.
 
@@ -473,7 +473,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - The **boot delay** and **Include all devices of this integration** are not copied. A device that is watched already keeps its own.
 - [Wait before unloading](#wait-before-unloading) is copied: it is part of when the device is off duty.
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
-- [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have the tick: a copy never starts to unload an integration you wanted left alone.
+- [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
 - The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
@@ -507,7 +507,7 @@ Only devices count: the label of an entity, or of a room, does nothing. Off Duty
 Every condition, and [more than one](#more-than-one-condition). Not these, which you choose for one device on purpose:
 
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
-- **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that box ticked.
+- **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 

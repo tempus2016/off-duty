@@ -638,7 +638,6 @@
   "On trial: {rule}": "시험 중: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "규칙이 무엇을 할지 로그에만 적습니다. 아무것도 언로드하지 않습니다.",
   "Rule made real": "규칙 실제 적용됨",
-  "Saving starts a new trial. Without the tick the rule is real.": "저장하면 새 시험이 시작됩니다. 체크하지 않으면 규칙이 실제로 적용됩니다.",
   "The days of the trial": "시험 일수",
   "The trial is over": "시험이 끝났습니다",
   "The trial of {name} is over": "{name}의 시험이 끝났습니다",
@@ -1287,5 +1286,6 @@
   "Nothing matches.": "일치하는 항목이 없습니다.",
   "Previous month": "이전 달",
   "Next month": "다음 달",
-  "Clear": "지우기"
+  "Clear": "지우기",
+  "Saving starts a new trial. With the switch off the rule is real.": "저장하면 새 시험이 시작됩니다. 스위치를 끄면 규칙이 실제로 적용됩니다."
 }
