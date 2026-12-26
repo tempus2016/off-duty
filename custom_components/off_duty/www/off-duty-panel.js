@@ -1137,7 +1137,7 @@ class Dropdown {
       for (let i = 0; i < 7; i++) html += `<span aria-hidden="true">${esc(narrow.format(new Date(Date.UTC(2023, 0, 1 + start + i))))}</span>`;
       for (let i = 1; i <= last; i++) {
         const one = `${at.slice(0, 8)}${String(i).padStart(2, "0")}`;
-        html += `<button type="button" data-day="${one}" ${i === 1 ? `style="grid-column-start:${lead + 1}"` : ""} tabindex="${one === at ? 0 : -1}" aria-label="${esc(full.format(day(one)))}" aria-pressed="${one === field.value}" ${one === today ? 'aria-current="date"' : ""} ${one < least ? "disabled" : ""}>${number.format(i)}</button>`;
+        html += `<button type="button" data-day="${esc(one)}" ${i === 1 ? `style="grid-column-start:${lead + 1}"` : ""} tabindex="${one === at ? 0 : -1}" aria-label="${esc(full.format(day(one)))}" aria-pressed="${one === field.value}" ${one === today ? 'aria-current="date"' : ""} ${one < least ? "disabled" : ""}>${number.format(i)}</button>`;
       }
       box.innerHTML = `<div class="month">${turn(-1, t("Previous month"), "left", at.slice(0, 7) <= least.slice(0, 7))}<b aria-live="polite">${esc(title.format(month))}</b>${turn(1, t("Next month"), "right", false)}</div>
         <div class="grid">${html}</div>${"clear" in field.dataset && field.value ? `<button class="btn" type="button" data-day="">${t("Clear")}</button>` : ""}`;
