@@ -1374,5 +1374,8 @@
   "Actions and switches": "Handlinger og brytere",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pause, feriemodus, arbeid med en enhet og å sette en enhet i hvile med handlingene og bryterne til Off Duty. Alle kan vekke en enhet, og automasjoner virker fortsatt.",
   "Search…": "Søk…",
-  "Nothing matches.": "Ingenting passer."
+  "Nothing matches.": "Ingenting passer.",
+  "Previous month": "Forrige måned",
+  "Next month": "Neste måned",
+  "Clear": "Tøm"
 }

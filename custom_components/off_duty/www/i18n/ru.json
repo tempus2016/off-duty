@@ -1560,5 +1560,8 @@
   "Actions and switches": "Действия и переключатели",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Приостановка, режим отпуска, работа с устройством и перевод устройства в покой действиями и переключателями Off Duty. Разбудить устройство может каждый, а автоматизации продолжают работать.",
   "Search…": "Поиск…",
-  "Nothing matches.": "Ничего не найдено."
+  "Nothing matches.": "Ничего не найдено.",
+  "Previous month": "Предыдущий месяц",
+  "Next month": "Следующий месяц",
+  "Clear": "Очистить"
 }

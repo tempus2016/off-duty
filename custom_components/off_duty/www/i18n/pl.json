@@ -1560,5 +1560,8 @@
   "Actions and switches": "Akcje i przełączniki",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Wstrzymanie, tryb urlopowy, praca przy urządzeniu i ustawianie urządzenia w spoczynek za pomocą akcji i przełączników Off Duty. Każdy może wybudzić urządzenie, a automatyzacje działają dalej.",
   "Search…": "Szukaj…",
-  "Nothing matches.": "Nic nie pasuje."
+  "Nothing matches.": "Nic nie pasuje.",
+  "Previous month": "Poprzedni miesiąc",
+  "Next month": "Następny miesiąc",
+  "Clear": "Wyczyść"
 }

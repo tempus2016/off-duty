@@ -1374,5 +1374,8 @@
   "Actions and switches": "Műveletek és kapcsolók",
   "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Szünet, nyaralás mód, munka egy eszközön és eszköz pihenőbe küldése az Off Duty műveleteivel és kapcsolóival. Eszközt bárki felébreszthet, és az automatizmusok tovább működnek.",
   "Search…": "Keresés…",
-  "Nothing matches.": "Nincs találat."
+  "Nothing matches.": "Nincs találat.",
+  "Previous month": "Előző hónap",
+  "Next month": "Következő hónap",
+  "Clear": "Törlés"
 }

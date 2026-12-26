@@ -172,7 +172,7 @@ const STYLE = `
 :host { display: block; }
 :host([hidden]) { display: none; }
 ha-card { display: block; overflow: hidden; color: var(--primary-text-color); font-size: 14px; line-height: 1.4; }
-h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 14px 16px; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; --mdc-icon-size: 20px; }
+h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 14px 16px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; --mdc-icon-size: 20px; }
 h2 ha-icon { flex: none; color: var(--secondary-text-color); }
 h2 .name { min-width: 0; }
 .count { color: var(--secondary-text-color); font-size: 14px; font-weight: 400; }
@@ -182,17 +182,19 @@ h2 .name { min-width: 0; }
 .open > span:last-child { min-width: 0; }
 .ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); color: var(--secondary-text-color); --mdc-icon-size: 20px; }
 .bad .ico { background: var(--error-color); color: var(--text-primary-color); }
-b { display: block; font-weight: 500; overflow-wrap: anywhere; }
-small { display: block; color: var(--secondary-text-color); font-size: 13px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+b { display: block; font-weight: 400; overflow-wrap: anywhere; }
+small { display: block; color: var(--secondary-text-color); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .btn { flex: none; max-width: 45%; min-height: 44px; margin-inline-end: 4px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--primary-color); font: inherit; font-weight: 500; cursor: pointer; overflow-wrap: anywhere; }
 .btn[disabled] { color: var(--disabled-text-color); cursor: default; }
 .set { gap: 12px; padding-block: 12px; padding-inline: 16px; }
 .set > div { flex: 1; min-width: 0; }
-.toggle { position: relative; flex: none; box-sizing: content-box; width: 36px; height: 20px; padding: 0; border: 12px solid transparent; border-radius: 22px; background: var(--secondary-text-color); background-clip: padding-box; cursor: pointer; }
-.toggle::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card-background-color); transition: inset-inline-start .12s; }
-.toggle[aria-checked=true] { background-color: var(--primary-color); }
-.toggle[aria-checked=true]::after { inset-inline-start: 18px; }
-.toggle[disabled] { background-color: var(--disabled-text-color); cursor: default; }
+.toggle { position: relative; flex: none; box-sizing: content-box; width: 48px; height: 24px; margin-inline-end: -12px; padding: 0; border: 12px solid transparent; border-radius: 24px; background: var(--ha-color-form-background, var(--secondary-background-color)); background-clip: padding-box; box-shadow: none; cursor: pointer; }
+/* The switch of Home Assistant: an edge, a tint when it is on, and the thumb in the colour. */
+.toggle::before { content: ""; position: absolute; inset: 0; border: 1px solid var(--ha-color-border-neutral-normal, var(--secondary-text-color)); border-radius: 12px; }
+.toggle::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--secondary-text-color); transition: inset-inline-start .12s; }
+.toggle[aria-checked=true] { background-color: color-mix(in srgb, var(--primary-color) 14%, var(--card-background-color)); } .toggle[aria-checked=true]::before { border-color: var(--primary-color); }
+.toggle[aria-checked=true]::after { inset-inline-start: 27px; background: var(--primary-color); }
+.toggle[disabled] { opacity: .5; cursor: default; }
 .none, .error { margin: 0; padding: 12px 16px; border-top: 1px solid var(--divider-color); color: var(--secondary-text-color); overflow-wrap: anywhere; }
 .error { color: var(--error-color); }
 h2 + .none { padding-top: 0; border-top: 0; }
