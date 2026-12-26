@@ -1372,5 +1372,7 @@
   "Who may control it": "Hvem der må styre Off Duty",
   "Administrators only": "Kun administratorer",
   "Actions and switches": "Handlinger og kontakter",
-  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pause, ferietilstand, arbejde på en enhed og at sætte en enhed i hvile med Off Dutys handlinger og kontakter. Alle kan vække en enhed, og automatiseringer virker fortsat."
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pause, ferietilstand, arbejde på en enhed og at sætte en enhed i hvile med Off Dutys handlinger og kontakter. Alle kan vække en enhed, og automatiseringer virker fortsat.",
+  "Search…": "Søg…",
+  "Nothing matches.": "Intet passer."
 }

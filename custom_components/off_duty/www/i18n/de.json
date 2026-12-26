@@ -1372,5 +1372,7 @@
   "Who may control it": "Wer Off Duty steuern darf",
   "Administrators only": "Nur Administratoren",
   "Actions and switches": "Aktionen und Schalter",
-  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pause, Urlaubsmodus, Arbeit an einem Gerät und ein Gerät außer Dienst setzen, mit den Aktionen und Schaltern von Off Duty. Wecken darf jeder ein Gerät, und Automationen laufen weiter."
+  "Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.": "Pause, Urlaubsmodus, Arbeit an einem Gerät und ein Gerät außer Dienst setzen, mit den Aktionen und Schaltern von Off Duty. Wecken darf jeder ein Gerät, und Automationen laufen weiter.",
+  "Search…": "Suchen…",
+  "Nothing matches.": "Nichts passt."
 }
