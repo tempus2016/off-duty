@@ -638,7 +638,6 @@
   "On trial: {rule}": "试用中：{rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "只在日志中写下规则会做什么。不会卸载任何东西。",
   "Rule made real": "规则已正式启用",
-  "Saving starts a new trial. Without the tick the rule is real.": "保存会开始新的试用。不勾选则规则正式生效。",
   "The days of the trial": "试用天数",
   "The trial is over": "试用已结束",
   "The trial of {name} is over": "{name} 的试用已结束",
@@ -1287,5 +1286,6 @@
   "Nothing matches.": "没有匹配项。",
   "Previous month": "上个月",
   "Next month": "下个月",
-  "Clear": "清除"
+  "Clear": "清除",
+  "Saving starts a new trial. With the switch off the rule is real.": "保存会开始新的试用。关闭开关则规则正式生效。"
 }

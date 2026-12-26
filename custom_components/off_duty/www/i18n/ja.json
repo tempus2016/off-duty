@@ -638,7 +638,6 @@
   "On trial: {rule}": "試用中: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "ルールが何をするかをログに書くだけです。何もアンロードされません。",
   "Rule made real": "ルールを本番にしました",
-  "Saving starts a new trial. Without the tick the rule is real.": "保存すると新しい試用が始まります。チェックを外すとルールは本番になります。",
   "The days of the trial": "試用の日数",
   "The trial is over": "試用が終わりました",
   "The trial of {name} is over": "{name} の試用が終わりました",
@@ -1287,5 +1286,6 @@
   "Nothing matches.": "一致するものはありません。",
   "Previous month": "前の月",
   "Next month": "次の月",
-  "Clear": "クリア"
+  "Clear": "クリア",
+  "Saving starts a new trial. With the switch off the rule is real.": "保存すると新しい試用が始まります。スイッチをオフにするとルールは本番になります。"
 }

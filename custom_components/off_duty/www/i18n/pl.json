@@ -704,7 +704,6 @@
   "On trial: {rule}": "Na próbę: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Tylko zapisuje w dzienniku, co reguła by zrobiła. Nic nie jest wyładowywane.",
   "Rule made real": "Reguła włączona na dobre",
-  "Saving starts a new trial. Without the tick the rule is real.": "Zapisanie rozpoczyna nową próbę. Bez zaznaczenia reguła działa na dobre.",
   "The days of the trial": "Liczba dni próby",
   "The trial is over": "Próba się skończyła",
   "The trial of {name} is over": "Próba urządzenia {name} się skończyła",
@@ -1563,5 +1562,6 @@
   "Nothing matches.": "Nic nie pasuje.",
   "Previous month": "Poprzedni miesiąc",
   "Next month": "Następny miesiąc",
-  "Clear": "Wyczyść"
+  "Clear": "Wyczyść",
+  "Saving starts a new trial. With the switch off the rule is real.": "Zapisanie rozpoczyna nową próbę. Przy wyłączonym przełączniku reguła działa na dobre."
 }

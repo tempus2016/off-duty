@@ -28,7 +28,7 @@ A pause survives a restart of Home Assistant. An end that passed while Home Assi
 
 ## What a pause does not change
 
-- A device that is [marked only](how-it-works.md#marked-only), because its integration is never unloaded, stays marked off duty. Nothing of it was unloaded, so there is nothing to pause. A device that is only marked because it shares its integration with other devices is on duty during the pause, like the rest, and so is a device whose rule has [Only mark it](rules.md#only-mark-it) ticked.
+- A device that is [marked only](how-it-works.md#marked-only), because its integration is never unloaded, stays marked off duty. Nothing of it was unloaded, so there is nothing to pause. A device that is only marked because it shares its integration with other devices is on duty during the pause, like the rest, and so is a device whose rule has [Only mark it](rules.md#only-mark-it) turned on.
 - A rule [on trial](rules.md#try-a-rule-first) goes on as before. It unloads nothing anyway.
 - A device you woke stays awake. If a [wake for a while](rules.md#wake-for-a-while) ends during the pause, nothing is unloaded until the pause ends.
 

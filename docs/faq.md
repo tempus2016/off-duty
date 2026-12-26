@@ -20,7 +20,7 @@ Yes, but they are [marked only](how-it-works.md#marked-only). The integration al
 
 ## Can I keep an integration loaded and still mark the device off duty?
 
-Yes. Tick [Only mark it](rules.md#only-mark-it) under *More options* in the device's rule. Off Duty then says that the device is off on purpose, for Shepherd and your automations, and leaves its integration alone. Hubs work like this by themselves.
+Yes. Turn on [Only mark it](rules.md#only-mark-it) under *More options* in the device's rule. Off Duty then says that the device is off on purpose, for Shepherd and your automations, and leaves its integration alone. Hubs work like this by themselves.
 
 ## Can a device have two rules?
 

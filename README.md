@@ -90,7 +90,7 @@ unloads hubs and core parts of Home Assistant (`mqtt`, `zha`, `hue`, `zwave_js`,
 [a few more](https://tempus2016.github.io/off-duty/how-it-works/#never-unloaded)) or itself.
 
 Some integrations make several devices for one thing, such as a 3D printer with its filament unit and
-spool holder. Tick *Include all devices of this integration* in the printer's rule, and the devices that
+spool holder. Turn on *Include all devices of this integration* in the printer's rule, and the devices that
 have no rule of their own follow it. Off Duty then unloads the integration while the printer is off. A
 device with its own rule keeps it, so one that must stay on keeps the integration loaded.
 
@@ -101,7 +101,7 @@ A label or a room can have a rule too: every device with the label *Seasonal*, s
 November to March. A device that gets the label later joins on its own, you change the rule in one
 place, and a device with a rule of its own is an exception.
 
-Not sure a rule is right? Tick *Try it first*. For a week, or as many days as you say, Off Duty unloads
+Not sure a rule is right? Turn on *Try it first*. For a week, or as many days as you say, Off Duty unloads
 nothing and only notes what the rule would do. The Overview then says, for example, *Would have been
 off duty 6 times, 41 h in all · every time it was really off*, or *this rule does not fit* when the
 device was in use at one of those times. The rule only starts to unload when you choose *Make it real*.
@@ -164,7 +164,7 @@ that, Off Duty reminds you with a Repairs issue and a notification.
 
 ### Low battery and gone quiet
 
-A leak sensor with an empty battery often still shows as available, so it never goes missing. Tick
+A leak sensor with an empty battery often still shows as available, so it never goes missing. Turn on
 **Alert when its battery is low** (under 15 %, or your own number) and **Alert when it goes quiet**
 (nothing received for 6 hours, or your own number) in the editor of a must-stay-on device. Both are
 warnings: the device is listed under *Needs attention* in orange, with a Repairs issue and one
@@ -308,7 +308,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - **Several at once**: *Select* puts a box in front of every device. Tick some, then change the boot delay of all of them, set them off duty, or stop watching them, in one go and with one *Undo*.
 - **Tap a device**, or **+** to add one, with the suggested devices first and the others by room: choose whether it is off on purpose or must stay on, and when.
   The top of the editor says in one sentence what the rule does, and what it would do right now, while you
-  change it. For a rule with times, dates or the sun, *What happens next* under it shows when the device next goes off duty and when it is back, in Home Assistant's time: *Off duty today at 23:00 · back on duty tomorrow at 07:00 (+ 60 s boot delay) · nothing on Sat, Sun*. When the integration has more devices, one box includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, *Only mark it*, which keeps the integration loaded and only says that the device is off on purpose, and *While it is off duty, also switch off*, a list of automations that are switched off with the device and on again when it is back (only the ones Off Duty switched off itself). It also says whether Off Duty can unload the
+  change it. For a rule with times, dates or the sun, *What happens next* under it shows when the device next goes off duty and when it is back, in Home Assistant's time: *Off duty today at 23:00 · back on duty tomorrow at 07:00 (+ 60 s boot delay) · nothing on Sat, Sun*. When the integration has more devices, one switch includes them all. *Try it first* puts the rule on trial for some days. *More options* has the device's own boot delay, with a longer one to use when Off Duty measured that the device needs more, how long the rule has to hold before anything is unloaded and how often a start that failed is tried again, *Only mark it*, which keeps the integration loaded and only says that the device is off on purpose, and *While it is off duty, also switch off*, a list of automations that are switched off with the device and on again when it is back (only the ones Off Duty switched off itself). It also says whether Off Duty can unload the
   device's integration or only mark the device.
   After you delete a rule, *Undo* at the bottom brings it back for 10 seconds, with what Off Duty knew about its devices.
 - **Rules as a file**: in *Settings*, *Export* saves every rule and the settings as a JSON file, and *Import* loads one again. You see what would change before anything is saved, rules that are not in the file stay, and a rule whose device is not found is left out. The file names your entities and addresses: read it before you post it.

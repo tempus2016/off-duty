@@ -659,7 +659,6 @@
   "On trial: {rule}": "På prov: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Skriv bara i loggen vad regeln skulle göra. Inget laddas ur.",
   "Rule made real": "Regeln gjord skarp",
-  "Saving starts a new trial. Without the tick the rule is real.": "När du sparar börjar ett nytt prov. Utan bocken är regeln skarp.",
   "The days of the trial": "Provets dagar",
   "The trial is over": "Provet är över",
   "The trial of {name} is over": "Provet för {name} är över",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Inget matchar.",
   "Previous month": "Föregående månad",
   "Next month": "Nästa månad",
-  "Clear": "Rensa"
+  "Clear": "Rensa",
+  "Saving starts a new trial. With the switch off the rule is real.": "När du sparar börjar ett nytt prov. Med reglaget av är regeln skarp."
 }

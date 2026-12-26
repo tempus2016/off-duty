@@ -704,7 +704,6 @@
   "On trial: {rule}": "На випробуванні: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Лише записувати в журнал, що зробило б правило. Нічого не вивантажується.",
   "Rule made real": "Правило введено в дію",
-  "Saving starts a new trial. Without the tick the rule is real.": "Збереження починає нове випробування. Без позначки правило діє по-справжньому.",
   "The days of the trial": "Дні випробування",
   "The trial is over": "Випробування завершено",
   "The trial of {name} is over": "Випробування для {name} завершено",
@@ -1563,5 +1562,6 @@
   "Nothing matches.": "Нічого не знайдено.",
   "Previous month": "Попередній місяць",
   "Next month": "Наступний місяць",
-  "Clear": "Очистити"
+  "Clear": "Очистити",
+  "Saving starts a new trial. With the switch off the rule is real.": "Збереження починає нове випробування. Якщо перемикач вимкнено, правило діє по-справжньому."
 }

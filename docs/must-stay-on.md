@@ -130,7 +130,7 @@ A leak sensor with an empty battery often still shows as available: nothing tell
 | **Alert when its battery is low**, under 15 % | The battery of the device is under the number you chose |
 | **Alert when it goes quiet**, 6 h | Nothing was received from the device for that many hours, although it shows as available |
 
-Both are off until you tick them, and a rule you made before they existed does neither. Beside each one the editor shows what the device says now, such as *Now 82%* and *Last heard 3 min ago*, so you can choose numbers that fit.
+Both are off until you turn them on, and a rule you made before they existed does neither. Beside each one the editor shows what the device says now, such as *Now 82%* and *Last heard 3 min ago*, so you can choose numbers that fit.
 
 These are warnings, not alerts that the device is gone:
 

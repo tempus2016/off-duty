@@ -659,7 +659,6 @@
   "On trial: {rule}": "På prøve: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Skriv bare i loggen hva regelen ville gjort. Ingenting lastes ut.",
   "Rule made real": "Regel satt i kraft",
-  "Saving starts a new trial. Without the tick the rule is real.": "Når du lagrer, starter en ny prøve. Uten haken er regelen i kraft.",
   "The days of the trial": "Dagene i prøven",
   "The trial is over": "Prøven er over",
   "The trial of {name} is over": "Prøven for {name} er over",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Ingenting passer.",
   "Previous month": "Forrige måned",
   "Next month": "Neste måned",
-  "Clear": "Tøm"
+  "Clear": "Tøm",
+  "Saving starts a new trial. With the switch off the rule is real.": "Når du lagrer, starter en ny prøve. Når bryteren er av, er regelen i kraft."
 }

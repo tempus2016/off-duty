@@ -660,7 +660,6 @@
   "On trial: {rule}": "Kokeilussa: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Kirjoita vain lokiin, mitä sääntö tekisi. Mitään ei pureta.",
   "Rule made real": "Sääntö otettu käyttöön",
-  "Saving starts a new trial. Without the tick the rule is real.": "Tallennus aloittaa uuden kokeilun. Ilman valintaa sääntö on käytössä.",
   "The days of the trial": "Kokeilun päivät",
   "The trial is over": "Kokeilu on päättynyt",
   "The trial of {name} is over": "Laitteen {name} kokeilu on päättynyt",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Ei osumia.",
   "Previous month": "Edellinen kuukausi",
   "Next month": "Seuraava kuukausi",
-  "Clear": "Tyhjennä"
+  "Clear": "Tyhjennä",
+  "Saving starts a new trial. With the switch off the rule is real.": "Tallennus aloittaa uuden kokeilun. Kun kytkin on pois päältä, sääntö on käytössä."
 }

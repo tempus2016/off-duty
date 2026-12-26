@@ -643,7 +643,6 @@
   "On trial: {rule}": "Denemede: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Kuralın ne yapacağını yalnızca günlüğe yazar. Hiçbir şey kaldırılmaz.",
   "Rule made real": "Kural gerçek yapıldı",
-  "Saving starts a new trial. Without the tick the rule is real.": "Kaydetmek yeni bir deneme başlatır. İşaret olmadan kural gerçektir.",
   "The days of the trial": "Deneme günleri",
   "The trial is over": "Deneme bitti",
   "The trial of {name} is over": "{name} denemesi bitti",
@@ -1323,5 +1322,6 @@
   "Nothing matches.": "Eşleşen bir şey yok.",
   "Previous month": "Önceki ay",
   "Next month": "Sonraki ay",
-  "Clear": "Temizle"
+  "Clear": "Temizle",
+  "Saving starts a new trial. With the switch off the rule is real.": "Kaydetmek yeni bir deneme başlatır. Anahtar kapalıyken kural gerçektir."
 }

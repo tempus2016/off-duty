@@ -660,7 +660,6 @@
   "On trial: {rule}": "Próbán: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Csak a naplóba írja, mit tenne a szabály. Semmi sem áll le.",
   "Rule made real": "A szabály élesítve",
-  "Saving starts a new trial. Without the tick the rule is real.": "A mentés új próbát indít. Pipa nélkül a szabály éles.",
   "The days of the trial": "A próba napjai",
   "The trial is over": "A próba véget ért",
   "The trial of {name} is over": "{name} próbája véget ért",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Nincs találat.",
   "Previous month": "Előző hónap",
   "Next month": "Következő hónap",
-  "Clear": "Törlés"
+  "Clear": "Törlés",
+  "Saving starts a new trial. With the switch off the rule is real.": "A mentés új próbát indít. Kikapcsolt kapcsolóval a szabály éles."
 }

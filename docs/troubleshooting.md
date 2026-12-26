@@ -12,12 +12,12 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 
 | Note | What to do |
 | --- | --- |
-| *Shares its integration with other devices* | Open the device and tick **Include all devices of this integration**, or give the other devices a rule too. It is unloaded only while all of them are off duty |
+| *Shares its integration with other devices* | Open the device and turn on **Include all devices of this integration**, or give the other devices a rule too. It is unloaded only while all of them are off duty |
 | *… is never unloaded* | Nothing. Other things depend on that integration |
 | *Kept loaded so it can be seen again* | Choose *Set off* again, with a date or *until I wake it* |
 | *Kept loaded for another device* | Another device of the same integration is off *until it is seen again*, or its rule says *Only mark it* |
 | *Kept loaded because a rule reads it* | Nothing. The rule that brings the device back reads an entity of this integration, so without it the device would stay unloaded for ever |
-| *Marked only, integration stays loaded* | The rule says **Only mark it**. Untick that if you want the integration unloaded |
+| *Marked only, integration stays loaded* | The rule says **Only mark it**. Turn that off if you want the integration unloaded |
 
 ## The device stays unavailable although it is on
 

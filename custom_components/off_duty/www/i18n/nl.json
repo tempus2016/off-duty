@@ -659,7 +659,6 @@
   "On trial: {rule}": "Op proef: {rule}",
   "Only write in the log what the rule would do. Nothing is unloaded.": "Alleen in het logboek schrijven wat de regel zou doen. Er wordt niets ontladen.",
   "Rule made real": "Regel echt gemaakt",
-  "Saving starts a new trial. Without the tick the rule is real.": "Opslaan start een nieuwe proef. Zonder vinkje is de regel echt.",
   "The days of the trial": "De dagen van de proef",
   "The trial is over": "De proef is voorbij",
   "The trial of {name} is over": "De proef van {name} is voorbij",
@@ -1377,5 +1376,6 @@
   "Nothing matches.": "Niets gevonden.",
   "Previous month": "Vorige maand",
   "Next month": "Volgende maand",
-  "Clear": "Wissen"
+  "Clear": "Wissen",
+  "Saving starts a new trial. With the switch off the rule is real.": "Opslaan start een nieuwe proef. Met de schakelaar uit is de regel echt."
 }
