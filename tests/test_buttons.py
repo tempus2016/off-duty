@@ -23,6 +23,8 @@ PLUG = "switch.freezer_plug"
 SENSOR = "sensor.freezer"
 PHONE = "notify.mobile_app_pixel"
 TURN_ON, ON_PURPOSE, WORKING = "Turn on again", "It is off on purpose", "Working on it"
+# Only where alerts are repeated, or go to more than one place: see test_seen.py.
+SEEN = "I am on it"
 
 
 class Freezer:
@@ -134,12 +136,12 @@ async def test_only_a_phone_gets_buttons(cold: Freezer) -> None:
     # Three: Android shows no more.
     assert [(a["title"], a.get("authenticationRequired"), a.get("destructive")) for a in data["actions"]] == [
         (TURN_ON, None, None),
+        (SEEN, True, None),
         (ON_PURPOSE, True, True),
-        (WORKING, True, None),
     ]
     for action in data["actions"]:
         # Nothing of the device in what comes back, and nothing to guess.
-        assert re.fullmatch(r"OFF_DUTY_[0-9a-f]{32}", action["action"])
+        assert re.fullmatch(r"OFF_DUTY_[0-9a-f]{32}" + ("_0" if action["title"] == SEEN else ""), action["action"])
         assert cold.dev not in action["action"]
         assert set(action) <= {"action", "title", "authenticationRequired", "destructive"}
     assert len({a["action"] for a in data["actions"]}) == 3
@@ -329,7 +331,7 @@ async def test_three_tries_an_hour_also_with_the_button(cold: Freezer) -> None:
     assert cold.log[-1] == ("button", "Turn on again: not done, 3 tries in the last hour already")
     assert cold.sent[-1]["title"] == "Freezer was not turned on"
     assert cold.sent[-1]["message"].startswith("Off Duty tried 3 times in the last hour already")
-    assert list(ids(cold.sent[-1])) == [ON_PURPOSE, WORKING]
+    assert list(ids(cold.sent[-1])) == [SEEN, ON_PURPOSE]
     assert cold.state.switched_off
 
 
@@ -538,10 +540,10 @@ async def test_an_alert_that_is_sent_again_has_new_buttons(cold: Freezer) -> Non
     second = ids(cold.sent[-1])
     assert set(first.values()).isdisjoint(second.values())
     # The first notification is gone from the phone. Its buttons are worth nothing, and are not answered.
-    await cold.press(first[WORKING])
+    await cold.press(first[ON_PURPOSE])
     assert not cold.state.maintenance and len(cold.sent) == 2
     assert len(buttons(cold.hass)._tickets) == 3
-    await cold.press(second[WORKING])
+    await cold.press(second[ON_PURPOSE])
     assert cold.state.maintenance
 
 

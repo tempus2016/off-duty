@@ -1480,5 +1480,12 @@
   "{entity}: the same since {when}": "{entity}: {when} óta változatlan",
   "Alert when a value is stuck": "Riasztás, ha egy érték beragadt",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Válaszol, de ennyi ideje pontosan ugyanazt jelzi. Nem ajtóhoz vagy tele tartályhoz: azok joggal maradhatnak ugyanolyanok.",
-  "Add a state": "Állapot hozzáadása"
+  "Add a state": "Állapot hozzáadása",
+  "I am on it": "Intézem",
+  "Somebody is on it": "Valaki intézi",
+  "Somebody is on it since {when}": "Valaki intézi {when} óta",
+  "Alerted again": "Újra riasztva",
+  "Not repeated for {hours} h": "{hours} óráig nem ismétlődik",
+  "Not solved after {hours} h": "{hours} óra után sem oldódott meg",
+  "Another device went missing with it": "Egy másik eszköz is eltűnt vele együtt"
 }

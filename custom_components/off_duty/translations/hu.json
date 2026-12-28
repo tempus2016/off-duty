@@ -563,6 +563,16 @@
           "description": "Bekapcsolva tartandó eszközök, amelyek elkészültek."
         }
       }
+    },
+    "seen": {
+      "name": "Intézem",
+      "description": "Jelzi, hogy valaki intézi ezeknek az eszközöknek a nyitott riasztásait. 24 óráig nem ismétlődnek, és mindenki, aki riasztást kap, egy üzenetet kap erről. Az eszközök figyelése folytatódik, és egy új riasztás a szokásos módon megérkezik.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "Figyelt eszközök nyitott riasztással."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "szombaton",
     "summary_on_sun": "vasárnap",
     "button_turn_on": "Újbóli bekapcsolás",
+    "button_seen": "Intézem",
     "button_on_purpose": "Szándékosan van kikapcsolva",
     "button_working": "Dolgozom rajta",
     "asked_still_off_title": "{name} még mindig ki van kapcsolva",
@@ -715,6 +726,8 @@
     "asked_working": "Nincs riasztás és nincs bekapcsolás, amíg meg nem nyomja a Kész gombot az Off Dutyban.",
     "asked_handled_title": "{name}: már kezelve",
     "asked_handled": "Ezt a gombot már használták, vagy a riasztás véget ért. Nem történt semmi.",
+    "seen_title": "{name}: valaki intézi",
+    "seen": "A riasztás {hours} óráig nem ismétlődik. Üzenetet kap, amikor megoldódott.",
     "holiday_started_title": "A nyaralás mód elindult",
     "holiday_started_away": "Mindenki {hours} órája távol van. A nyaralás miatt pihenőben lévő eszközök: {count}. Ha ez téves, fejezze be az Off Dutyban.",
     "holiday_started_calendar": "Elkezdődött egy esemény a nyaralási naptárában. A nyaralás miatt pihenőben lévő eszközök: {count}. Ha ez téves, fejezze be az Off Dutyban.",

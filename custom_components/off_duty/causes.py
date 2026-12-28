@@ -16,7 +16,7 @@ is shared.
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -79,6 +79,13 @@ class Group:
     notified_at: datetime | None = None
     # The cause is back since then. The devices get a while to follow before the alert ends.
     over_at: datetime | None = None
+    # Somebody said "I am on it": since when, and the devices that were gone with it then. It holds for those
+    # only. See `OffDutyManager.async_seen_cause`.
+    seen_at: datetime | None = None
+    seen_for: list[str] = field(default_factory=list)
+
+    def end_seen(self) -> None:
+        self.seen_at, self.seen_for = None, []
 
     def saved(self) -> dict[str, Any]:
         return {
@@ -89,6 +96,8 @@ class Group:
             "behind": self.behind,
             "notified_at": self.notified_at.isoformat() if self.notified_at else None,
             "over_at": self.over_at.isoformat() if self.over_at else None,
+            # Only when it is so: a store without it is one from before, or of an alert nobody has seen.
+            **({"seen": {"at": self.seen_at.isoformat(), "for": self.seen_for}} if self.seen_at else {}),
         }
 
     @classmethod
@@ -98,12 +107,17 @@ class Group:
             return None
         members = [m for m in saved.get("members") or [] if isinstance(m, str)]
         behind = saved.get("behind")
+        seen = saved.get("seen")
+        seen = seen if isinstance(seen, dict) else {}
+        seen_for = seen.get("for") if isinstance(seen.get("for"), list) else []
         return cls(
             cause=Cause(saved["kind"], saved["id"], str(saved.get("name") or "")),
             members=members,
             behind=behind if isinstance(behind, int) else 0,
             notified_at=_parse(saved.get("notified_at")),
             over_at=_parse(saved.get("over_at")),
+            seen_at=_parse(seen.get("at")),
+            seen_for=[m for m in seen_for if isinstance(m, str)],
         )
 
 

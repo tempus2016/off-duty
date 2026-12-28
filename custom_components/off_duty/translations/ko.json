@@ -563,6 +563,16 @@
           "description": "작업이 끝난 항상 켜짐 기기입니다."
         }
       }
+    },
+    "seen": {
+      "name": "제가 처리할게요",
+      "description": "이 기기들의 열린 경고를 누군가 처리 중이라고 알립니다. 24시간 동안 반복하지 않으며, 경고를 받는 모두에게 한 번 알립니다. 기기는 계속 감시되고 새 경고는 평소처럼 전송됩니다.",
+      "fields": {
+        "device_id": {
+          "name": "기기",
+          "description": "열린 경고가 있는 감시 중인 기기입니다."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "토요일에",
     "summary_on_sun": "일요일에",
     "button_turn_on": "다시 켜기",
+    "button_seen": "제가 처리할게요",
     "button_on_purpose": "일부러 꺼 둔 것임",
     "button_working": "작업하기",
     "asked_still_off_title": "{name}이(가) 아직 꺼져 있습니다",
@@ -715,6 +726,8 @@
     "asked_working": "Off Duty에서 완료를 누를 때까지 경고도 켜기도 없습니다.",
     "asked_handled_title": "{name}: 이미 처리됨",
     "asked_handled": "이 버튼은 이미 사용되었거나 경고가 끝났습니다. 아무것도 하지 않았습니다.",
+    "seen_title": "{name}: 누군가 처리 중",
+    "seen": "경고를 {hours}시간 동안 반복하지 않습니다. 해결되면 메시지를 보내 드립니다.",
     "holiday_started_title": "휴가 모드가 시작되었습니다",
     "holiday_started_away": "모두 {hours}시간 동안 외출 중입니다. 휴가로 휴식 중인 기기: {count}개. 잘못된 것이면 Off Duty에서 종료하세요.",
     "holiday_started_calendar": "휴가 캘린더의 일정이 시작되었습니다. 휴가로 휴식 중인 기기: {count}개. 잘못된 것이면 Off Duty에서 종료하세요.",

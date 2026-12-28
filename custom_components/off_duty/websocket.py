@@ -17,7 +17,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
 from .access import ADMIN, NOBODY, async_may_be_readers, for_reader, log_for_reader, require_read, role
-from .alerts import async_notify, message_text
+from .alerts import SEEN_KINDS, async_notify, message_text
 from .automations import refused_automation, wanted_of
 from .const import (
     ATTR_DEVICE_ID,
@@ -644,6 +644,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_resume,
         ws_maintenance_start,
         ws_maintenance_end,
+        ws_seen,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -1194,6 +1195,34 @@ async def ws_maintenance_end(
     """The work on a must-stay-on device is done: it is watched again from now."""
     if manager := _require_manager(hass, connection, msg):
         await manager.async_end_maintenance([msg[ATTR_DEVICE_ID]])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/seen",
+        vol.Exclusive(ATTR_DEVICE_ID, "about"): str,
+        # The key of a cause that devices share, as the snapshot has it.
+        vol.Exclusive("cause", "about"): str,
+        # Of the device: the alerts whoever pressed was looking at.
+        vol.Optional("alerts", default=list(SEEN_KINDS)): vol.All(vol.Length(min=1, max=10), [vol.In(SEEN_KINDS)]),
+    }
+)
+@callback
+def ws_seen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Somebody is on an alert that is open: it is not repeated for a day, and the others are told.
+
+    An alert that is over by now is no error: the panel shows that by itself.
+    """
+    if manager := _require_manager(hass, connection, msg):
+        if "cause" in msg:
+            manager.async_seen_cause(msg["cause"])
+        elif msg.get(ATTR_DEVICE_ID) in manager.devices:
+            manager.async_seen([msg[ATTR_DEVICE_ID]], msg["alerts"])
+        else:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
         connection.send_result(msg["id"])
 
 

@@ -53,6 +53,7 @@ ADMIN = {
     "off_duty/resume",
     "off_duty/maintenance/start",
     "off_duty/maintenance/end",
+    "off_duty/seen",
     "off_duty/groups",
     "off_duty/group/set",
     "off_duty/group/remove",
@@ -214,6 +215,7 @@ async def test_a_chosen_user_can_only_look(hass: HomeAssistant, hass_ws_client: 
         "groups": {},
         "pause": {},
         "maintenance/start": {"device_id": dev},
+        "seen": {"device_id": dev},
     }.items():
         answer = await _call(client, command, **data)
         assert answer["success"] is False and answer["error"]["code"] == "unauthorized", command
@@ -681,7 +683,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "uptime", "unused",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "state", "states", "watts", "minutes", "start", "end", "days", "on_duty", "start_offset", "end_offset",
@@ -698,6 +700,8 @@ READER_SHAPE = {
     "devices[].rule": RULE_KEYS,
     "devices[].health[]": HEALTH_KEYS,
     "devices[].from": {"kind", "id", "name"},
+    # When somebody said "I am on it", by the kind of the alert. Not who.
+    "devices[].seen": {"missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"},
     "devices[].maintenance": {"since", "until", "reminded", "until_back"},
     "devices[].trial": {"until", "over", "count", "seconds", "real", "unfit", "since", "periods"},
     "devices[].uptime": {
@@ -714,7 +718,7 @@ READER_SHAPE = {
     "groups[]": {"kind", "id", "name", "rule", "health", "devices"},
     "groups[].rule": RULE_KEYS,
     "groups[].health[]": HEALTH_KEYS,
-    "causes[]": {"key", "kind", "name", "since", "behind", "devices", "back"},
+    "causes[]": {"key", "kind", "name", "since", "behind", "devices", "back", "seen"},
     "week": {"unloaded", "set_up", "failed", "cut_at"},
     "figures": {"tries", "unloaded", "set_up", "since"},
     "energy": {"month", "since", "at", "kwh", "price", "currency", "devices", "none"},
@@ -910,8 +914,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     ):  # fmt: skip
         assert path in shape, path
     for path, keys in shape.items():
-        # A rule only has the keys of its kind, the rest every key.
-        assert keys <= READER_SHAPE[path] if path.endswith(".rule") else keys == READER_SHAPE[path], path
+        # A rule only has the keys of its kind, "seen" the alerts somebody is on, the rest every key.
+        assert keys <= READER_SHAPE[path] if path.endswith((".rule", "[].seen")) else keys == READER_SHAPE[path], path
     assert shape["devices[].rule"] | shape["groups[].rule"] == RULE_KEYS
     # Everything an administrator gets is given to a reader too, or kept from them on purpose.
     for path, keys in full.items():

@@ -1674,5 +1674,12 @@
   "{entity}: the same since {when}": "{entity}: без змін з {when}",
   "Alert when a value is stuck": "Сповіщати, коли значення застигло",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Він відповідає, але стільки часу повідомляє точно те саме. Не для дверей чи повного бака: вони цілком можуть лишатися незмінними.",
-  "Add a state": "Додати стан"
+  "Add a state": "Додати стан",
+  "I am on it": "Я цим займуся",
+  "Somebody is on it": "Хтось цим займається",
+  "Somebody is on it since {when}": "Хтось цим займається з {when}",
+  "Alerted again": "Сповіщено знову",
+  "Not repeated for {hours} h": "Не повторюється {hours} год",
+  "Not solved after {hours} h": "Не вирішено за {hours} год",
+  "Another device went missing with it": "Разом із ним зник ще один пристрій"
 }

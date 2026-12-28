@@ -563,6 +563,16 @@
           "description": "Appareils qui doivent rester allumés et qui sont terminés."
         }
       }
+    },
+    "seen": {
+      "name": "Je m’en occupe",
+      "description": "Indique que quelqu’un s’occupe des alertes ouvertes de ces appareils. Elles ne sont pas répétées pendant 24 heures, et tous ceux qui reçoivent les alertes sont prévenus une fois. Les appareils restent surveillés, et une nouvelle alerte arrive comme toujours.",
+      "fields": {
+        "device_id": {
+          "name": "Appareils",
+          "description": "Appareils surveillés avec une alerte ouverte."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "samedi",
     "summary_on_sun": "dimanche",
     "button_turn_on": "Rallumer",
+    "button_seen": "Je m’en occupe",
     "button_on_purpose": "Il est éteint exprès",
     "button_working": "J’y travaille",
     "asked_still_off_title": "{name} est toujours éteint",
@@ -715,6 +726,8 @@
     "asked_working": "Aucune alerte et aucun rallumage jusqu’à ce que vous appuyiez sur Terminé dans Off Duty.",
     "asked_handled_title": "{name} : déjà traité",
     "asked_handled": "Ce bouton a déjà été utilisé, ou l’alerte est terminée. Rien n’a été fait.",
+    "seen_title": "{name} : quelqu’un s’en occupe",
+    "seen": "L’alerte n’est pas répétée pendant {hours} heures. Vous recevrez un message quand ce sera résolu.",
     "holiday_started_title": "Mode vacances démarré",
     "holiday_started_away": "Il n’y a personne à la maison depuis {hours} h. Appareils au repos pour les vacances : {count}. Arrêtez-le dans Off Duty si ce n’est pas voulu.",
     "holiday_started_calendar": "Un événement de votre calendrier de vacances a commencé. Appareils au repos pour les vacances : {count}. Arrêtez-le dans Off Duty si ce n’est pas voulu.",

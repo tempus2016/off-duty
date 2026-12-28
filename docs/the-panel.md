@@ -27,6 +27,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Watch it** | Gives a [suggested device](suggestions.md#a-device-that-must-stay-on) the rule Must stay on |
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |
+| **I am on it** | Under **Needs attention**: the alerts of that row are not repeated for 24 hours, and the others are told that [somebody is on it](alerts-and-notifications.md#i-am-on-it). Only there when alerts are repeated or go to more than one place |
 | **Resume** | On the line that says Off Duty is paused: ends the pause |
 
 Tap a device to open its editor.
@@ -485,7 +486,7 @@ Only administrators can change rules and settings. The [actions](actions-and-eve
 
 | | Everybody (the default) | Administrators only |
 | --- | --- | --- |
-| Pause and resume, start and end a holiday, start and end work on a must-stay-on device, set a device off duty by hand and clear that | Every user | Administrators |
+| Pause and resume, start and end a holiday, start and end work on a must-stay-on device, say that somebody is on an alert, set a device off duty by hand and clear that | Every user | Administrators |
 | All switches of Off Duty: paused, holiday, by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
 | Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user |
 | Turn on the switch a rule names for that, by waking the device | Every user | Every user |

@@ -563,6 +563,16 @@
           "description": "Dispositivi che devono restare accesi e che sono pronti."
         }
       }
+    },
+    "seen": {
+      "name": "Me ne occupo io",
+      "description": "Dice che qualcuno si occupa degli avvisi aperti di questi dispositivi. Non vengono ripetuti per 24 ore, e chi riceve gli avvisi riceve un solo messaggio. I dispositivi restano sorvegliati, e un nuovo avviso arriva come sempre.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati con un avviso aperto."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "sabato",
     "summary_on_sun": "domenica",
     "button_turn_on": "Riaccendi",
+    "button_seen": "Me ne occupo io",
     "button_on_purpose": "È spento di proposito",
     "button_working": "Ci sto lavorando",
     "asked_still_off_title": "{name} è ancora spento",
@@ -715,6 +726,8 @@
     "asked_working": "Nessun avviso e nessuna accensione finché non premi Fatto in Off Duty.",
     "asked_handled_title": "{name}: già gestito",
     "asked_handled": "Questo pulsante è già stato usato, oppure l’avviso è terminato. Non è stato fatto nulla.",
+    "seen_title": "{name}: qualcuno se ne occupa",
+    "seen": "L’avviso non viene ripetuto per {hours} ore. Riceverai un messaggio quando sarà risolto.",
     "holiday_started_title": "Modalità vacanza avviata",
     "holiday_started_away": "Da {hours} h non c’è nessuno in casa. Dispositivi a riposo per la vacanza: {count}. Terminala in Off Duty se non è corretto.",
     "holiday_started_calendar": "È iniziato un evento del tuo calendario delle vacanze. Dispositivi a riposo per la vacanza: {count}. Terminala in Off Duty se non è corretto.",

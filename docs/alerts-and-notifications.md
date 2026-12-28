@@ -37,7 +37,7 @@ The issue of *did not come back* also says since when the device is expected, an
 
 When something changed while the dialog was open (the device came back, its rule was removed), the choice does nothing and the dialog says why.
 
-The alerts about a value that is wrong or stuck, and the warnings about a battery, a quiet device, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
+The issues about a value that is wrong or stuck, and the warnings about a battery, a quiet device, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
 
 ## Two warnings
 
@@ -75,7 +75,7 @@ Nothing else is grouped. Off Duty does not guess which device hangs on which rou
 
 - **One notification** that names the cause and up to 3 of the devices (*and 5 more* after that), and **one Repairs issue** that lists them all.
 - It is sent when the first device has been missing for the 5 minutes. Devices of the same cause whose 5 minutes are not over yet are named in it already. They join without a second message when their time is up; the Repairs issue then lists them as well.
-- **Repeat every** repeats it as one message. *Ignore* on its Repairs issue stops the repeats.
+- **Repeat every** repeats it as one message. *Ignore* on its Repairs issue stops the repeats, and so does [I am on it](#with-a-shared-alert) for 24 hours.
 - On the Overview, **Needs attention** shows one row for the cause. **Show 3** opens the devices below it, each with its own buttons. The number beside *Needs attention* still counts devices.
 - The Log has a line for the cause, *One alert for one cause*, and the usual line for each device.
 
@@ -93,6 +93,42 @@ Each device is still missing for itself everywhere else: its `binary_sensor.off_
 
 Turn off **One alert for one cause** in **Settings → Must-stay-on devices** to get an alert for every device, as before. If an alert about a cause is open at that moment, each of its devices gets its own.
 
+## I am on it
+
+When an alert goes to several people, two of them may drive home for the same freezer. **I am on it** says that somebody takes care of it:
+
+- **This alert is not repeated** for 24 hours, for everybody.
+- **The others get one message**, in the place of the alert: *Freezer: somebody is on it*. It does not say who. The phone it was pressed on gets none, because whoever pressed knows.
+- **Everything else stays as it was.** The device is still watched, still red under **Needs attention**, and its Repairs issue stays. Its switch is still turned on again if you chose that. You still get the message that it is solved.
+
+It is about one alert of one device, or one [shared alert](#one-alert-for-one-cause). When something else goes wrong with the same device, that is a new alert and it is sent as always. So is the next time the same thing happens.
+
+You find it in three places:
+
+- **On a phone**, as a [button](#buttons-on-a-phone) under the alert.
+- **On the Overview**, as a button under **Needs attention**. It is for every alert that row shows. After that the row says *Somebody is on it since 13:44*. Users who [may only look](the-panel.md#who-sees-the-panel) read that too.
+- **In automations**, as the action [`off_duty.seen`](actions-and-events.md#off_dutyseen).
+
+The buttons are there for every alert and warning, but only when they do something: alerts are [repeated](#repeating), or they go to more than one place.
+
+### It ends after 24 hours
+
+When the problem is still there 24 hours later, the alert is sent once more to everybody, also when **Repeat every** is `0`. From then on it is repeated as you chose, until somebody presses the button again. So a fault is never forgotten because somebody meant to look at it.
+
+An issue you chose *Ignore* for in Repairs stays quiet.
+
+### With a shared alert
+
+One press is for all the devices the hub or the integration took along. It holds for the devices that are gone at that moment, and no other:
+
+- **Another device goes missing with the same cause**, or one that was back goes again: the shared alert is sent again at once, with that device in it. It is no longer marked as seen.
+- **The hub is back and a device is not:** that device gets its own alert, as always, and nobody has seen that one yet. The same goes for each device when you turn **One alert for one cause** off.
+- **A device had its own alert before the hub died:** it keeps that alert, and that somebody is on it. The alert about the hub is a new one.
+
+### Not the same as Working on it
+
+**I am on it** only stops the repeats of one alert: Off Duty goes on watching the device, turns its switch on again if you chose that, and tells you when it is solved or when something else goes wrong. **[Working on it](must-stay-on.md#working-on-it)** stops the watching itself: no alert of any kind and no turning on, until the work is done.
+
 ## While you work on a device
 
 A must-stay-on device you marked with [Working on it](must-stay-on.md#working-on-it) raises no alert and no warning until the work is done, and one that is open is cleared. The time before an alert starts fresh at the end.
@@ -106,7 +142,7 @@ Work without an end is the one thing Off Duty reminds you of: after 24 hours, an
 In **Settings → Where alerts go**, choose the phones and other notifiers that should get a message as well: **Add a place** lists the ones your Home Assistant has, with a search field when there are many. The cross behind a place takes it away. **Send a test** uses the ones in the list, saved or not.
 
 - Tapping the notification on a phone opens Off Duty.
-- On a phone the alerts have [buttons](#buttons-on-a-phone): *Turn on again*, *It is off on purpose*, *Working on it*.
+- On a phone the alerts have [buttons](#buttons-on-a-phone): *Turn on again*, *I am on it*, *It is off on purpose*, *Working on it*.
 - A new message about the same device replaces the old one.
 - Devices that went missing with their hub or their integration [share one message](#one-alert-for-one-cause).
 - You get one more message when the device is back.
@@ -118,6 +154,7 @@ An alert that goes to a phone with the Home Assistant app has buttons under it, 
 | Alert | Button | What it does |
 | --- | --- | --- |
 | **Is switched off** | Turn on again | Off Duty turns the switch of the device on, now. It is a try like the ones Off Duty [makes by itself](must-stay-on.md#turning-it-on-again), and counts toward the same 3 an hour. The button is only there when the rule names the switch and that switch is off |
+| **Every alert and warning**, also a [shared one](#one-alert-for-one-cause) | I am on it | This alert is not repeated for 24 hours, and the others are told that somebody is on it: see [I am on it](#i-am-on-it). The button is only there when alerts are repeated or go to more than one place |
 | **Is switched off**, **Is missing** | It is off on purpose | No alerts and no turning on **until the device is back**: its switch is on again and it is available. From then on it is watched as before. Its rule is not changed: it stays a must-stay-on device |
 | | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
 | **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
@@ -130,27 +167,28 @@ After a press the notification is replaced, on every phone that got it, by one t
 - The switch does not say it is on yet: *is still off*, with the two other buttons. You get *is on again* when it is.
 - Off Duty tried 3 times in the last hour already: *was not turned on*, with the two other buttons. A plug may switch itself off for safety, so the limit holds for the button as well.
 - **It is off on purpose** and **Working on it**: what Off Duty does from now on, and how that ends.
+- **I am on it**: *somebody is on it*, on every phone and other place but the one where it was pressed.
 
-The Log has a line *Button on a notification* with the name of the button, before the lines of what it led to.
+The Log has a line *Button on a notification* with the name of the button, before the lines of what it led to. For *I am on it* there is one line, *Somebody is on it*.
 
 Things to know:
 
 - **A button works once.** A second press, on this phone or another one, is answered with *already handled* and does nothing.
 - **A button ends with its alert:** when the device is back, when somebody answered it, or when the alert is [sent again](#repeating) (the new message has new buttons). After 24 hours it ends in any case.
 - **A restart of Home Assistant forgets the buttons.** The ones under a notification from before the restart do nothing, and are not answered. The alert itself goes on, and its next repeat has buttons again. Until then, use the panel or the [Repairs issue](#solving-it-from-the-issue). A reload of Off Duty, which every change of a rule or a setting causes, keeps them.
-- **It is off on purpose** and **Working on it** stop the alerts about a device, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). On an older Android they work on a locked phone too: turn the buttons off if other people can reach it. *Turn on again* works from the lock screen.
+- **I am on it**, **It is off on purpose** and **Working on it** stop alerts, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). On an older Android they work on a locked phone too: turn the buttons off if other people can reach it. *Turn on again* works from the lock screen.
 - **Nothing is forgotten for ever.** After *It is off on purpose* and after *Working on it*, Off Duty [reminds you](#while-you-work-on-a-device) after 24 hours, and every 24 hours after that, while the device is still not watched.
 - To end it sooner, press **Done** on the device in Off Duty. For a device that was put off duty, press **Wake**.
-- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck, the [two warnings](#two-warnings), the reminder and the weekly summary have no buttons.
-- An Android phone shows 3 buttons at most, and there are never more.
+- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck and the [two warnings](#two-warnings) only have *I am on it*. The reminder and the weekly summary have no buttons.
+- An Android phone shows 3 buttons at most, so there are never more. When a device is switched off and *Turn on again* and *I am on it* are both there, *Working on it* is left out: use the panel or the [Repairs issue](#solving-it-from-the-issue) for that.
 
 ??? note "Can somebody else press them?"
 
-    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, and silence an alert that is open. They never change or delete a rule.
+    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, and silence an alert that is open or its repeats. They never change or delete a rule.
 
 ## Repeating
 
-**Repeat every** sends the alert again every so many hours until it is solved. `0` sends it once. To stop the repeats for one problem, choose *Ignore* on its issue in Repairs.
+**Repeat every** sends the alert again every so many hours until it is solved. `0` sends it once. To stop the repeats for one problem, choose *Ignore* on its issue in Repairs, or [**I am on it**](#i-am-on-it) to stop them for 24 hours and tell the others.
 
 The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
 

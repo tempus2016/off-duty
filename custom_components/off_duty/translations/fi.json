@@ -563,6 +563,16 @@
           "description": "Päällä pidettävät laitteet, jotka ovat valmiita."
         }
       }
+    },
+    "seen": {
+      "name": "Hoidan asian",
+      "description": "Kertoo, että joku hoitaa näiden laitteiden avoimia hälytyksiä. Niitä ei toisteta 24 tuntiin, ja kaikki hälytysten saajat saavat yhden viestin. Laitteita valvotaan edelleen, ja uusi hälytys tulee kuten aina.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, joilla on avoin hälytys."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "lauantaina",
     "summary_on_sun": "sunnuntaina",
     "button_turn_on": "Kytke takaisin päälle",
+    "button_seen": "Hoidan asian",
     "button_on_purpose": "Se on tarkoituksella pois päältä",
     "button_working": "Työstän sitä",
     "asked_still_off_title": "{name} on yhä pois päältä",
@@ -715,6 +726,8 @@
     "asked_working": "Ei hälytyksiä eikä päälle kytkemistä, ennen kuin painat Off Dutyssa Valmis.",
     "asked_handled_title": "{name}: jo käsitelty",
     "asked_handled": "Tätä painiketta on jo käytetty, tai hälytys on ohi. Mitään ei tehty.",
+    "seen_title": "{name}: joku hoitaa asiaa",
+    "seen": "Hälytystä ei toisteta {hours} tuntiin. Saat viestin, kun asia on ratkennut.",
     "holiday_started_title": "Lomatila alkoi",
     "holiday_started_away": "Kaikki ovat olleet poissa {hours} h. Loman vuoksi levossa olevia laitteita: {count}. Lopeta se Off Dutyssa, jos tämä on väärin.",
     "holiday_started_calendar": "Lomakalenterisi tapahtuma alkoi. Loman vuoksi levossa olevia laitteita: {count}. Lopeta se Off Dutyssa, jos tämä on väärin.",

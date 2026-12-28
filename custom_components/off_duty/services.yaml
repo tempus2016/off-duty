@@ -83,3 +83,10 @@ end_maintenance:
       selector:
         device:
           multiple: true
+seen:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true

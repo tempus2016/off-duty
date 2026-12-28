@@ -563,6 +563,16 @@
           "description": "Dispositivos que têm de ficar ligados e que estão prontos."
         }
       }
+    },
+    "seen": {
+      "name": "Eu trato disso",
+      "description": "Indica que alguém está a tratar dos alertas abertos destes dispositivos. Não se repetem durante 24 horas, e todos os que recebem alertas são avisados uma vez. Os dispositivos continuam vigiados, e um novo alerta chega como sempre.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos vigiados com um alerta aberto."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "no sábado",
     "summary_on_sun": "no domingo",
     "button_turn_on": "Voltar a ligar",
+    "button_seen": "Eu trato disso",
     "button_on_purpose": "Está desligado de propósito",
     "button_working": "Vou trabalhar nele",
     "asked_still_off_title": "{name} continua desligado",
@@ -715,6 +726,8 @@
     "asked_working": "Sem alertas e sem ligar até premir Concluído no Off Duty.",
     "asked_handled_title": "{name}: já tratado",
     "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito.",
+    "seen_title": "{name}: alguém está a tratar disso",
+    "seen": "O alerta não se repete durante {hours} horas. Recebe uma mensagem quando estiver resolvido.",
     "holiday_started_title": "O modo de férias começou",
     "holiday_started_away": "Todos estão fora há {hours} h. Dispositivos em repouso por causa das férias: {count}. Termine-as no Off Duty se isto estiver errado.",
     "holiday_started_calendar": "Começou um evento do seu calendário de férias. Dispositivos em repouso por causa das férias: {count}. Termine-as no Off Duty se isto estiver errado.",

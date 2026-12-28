@@ -8,6 +8,9 @@
     },
     "wake": {
       "service": "mdi:alarm"
+    },
+    "seen": {
+      "service": "mdi:hand-back-right-outline"
     }
   },
   "triggers": {

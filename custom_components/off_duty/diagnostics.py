@@ -408,6 +408,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             if isinstance(start, dict)
         ],
         "boot_ignored": state.boot_ignored,
+        # The kinds of its alerts somebody is on.
+        "seen": {kind: _iso(at) for kind, at in state.seen.items()},
         "rule_since": _iso(state.rule_since),
         "used_at": _iso(state.used_at),
         "included_devices": len(manager.included(state)),
@@ -551,6 +553,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
                 "behind": group.behind,
                 "notified_at": _iso(group.notified_at),
                 "over_at": _iso(group.over_at),
+                "seen_at": _iso(group.seen_at),
             }
             for group in manager.causes.values()
         ],

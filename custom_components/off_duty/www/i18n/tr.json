@@ -1426,5 +1426,12 @@
   "{entity}: the same since {when}": "{entity}: değişmedi, başlangıç: {when}",
   "Alert when a value is stuck": "Bir değer takılı kalınca uyar",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Yanıt veriyor ama bu kadar süredir tam olarak aynı şeyi bildiriyor. Kapı ya da dolu bir depo için değil: onlar haklı olarak aynı kalabilir.",
-  "Add a state": "Durum ekle"
+  "Add a state": "Durum ekle",
+  "I am on it": "Ben ilgileniyorum",
+  "Somebody is on it": "Biri ilgileniyor",
+  "Somebody is on it since {when}": "Biri ilgileniyor, başlangıç: {when}",
+  "Alerted again": "Yeniden uyarıldı",
+  "Not repeated for {hours} h": "{hours} saat tekrarlanmaz",
+  "Not solved after {hours} h": "{hours} saat sonra çözülmedi",
+  "Another device went missing with it": "Onunla birlikte başka bir cihaz da kayboldu"
 }

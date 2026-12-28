@@ -1386,5 +1386,12 @@
   "{entity}: the same since {when}": "{entity}: {when}부터 같은 값",
   "Alert when a value is stuck": "값이 멈추면 경고",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "응답하지만 이 시간 동안 값이 똑같은 경우입니다. 문이나 가득 찬 탱크에는 맞지 않습니다. 그대로인 것이 정상일 수 있습니다.",
-  "Add a state": "상태 추가"
+  "Add a state": "상태 추가",
+  "I am on it": "제가 처리할게요",
+  "Somebody is on it": "누군가 처리 중",
+  "Somebody is on it since {when}": "{when}부터 누군가 처리 중",
+  "Alerted again": "다시 경고함",
+  "Not repeated for {hours} h": "{hours}시간 동안 반복하지 않음",
+  "Not solved after {hours} h": "{hours}시간이 지나도 해결되지 않음",
+  "Another device went missing with it": "다른 기기도 함께 사라짐"
 }

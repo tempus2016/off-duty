@@ -1671,5 +1671,12 @@
   "{entity}: the same since {when}": "{entity}: beze změny od {when}",
   "Alert when a value is stuck": "Upozornit, když se hodnota zasekne",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Odpovídá, ale takto dlouho hlásí přesně totéž. Ne pro dveře nebo plnou nádrž: ty mohou právem zůstat stejné.",
-  "Add a state": "Přidat stav"
+  "Add a state": "Přidat stav",
+  "I am on it": "Postarám se o to",
+  "Somebody is on it": "Někdo se o to stará",
+  "Somebody is on it since {when}": "Někdo se o to stará od {when}",
+  "Alerted again": "Znovu upozorněno",
+  "Not repeated for {hours} h": "Neopakuje se {hours} h",
+  "Not solved after {hours} h": "Nevyřešeno po {hours} h",
+  "Another device went missing with it": "Spolu s ním zmizelo další zařízení"
 }
