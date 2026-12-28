@@ -62,6 +62,7 @@ Each watched device has a rule:
 | A number is above or below a limit for a number of minutes | A garden fountain while the outside temperature is under 5 °C for 10 min |
 | Electricity costs more than a limit | A dehumidifier that your plug switches off while power is over 0.24 GBP/kWh |
 | An entity was not used for a number of hours | The TV in a study where the motion sensor saw nobody for 3 h |
+| A room has been empty for a number of minutes, as all its presence and motion sensors say | A TV that an automation switches off when nobody is in the living room |
 | Another device is off duty | A monitor that is off whenever the PC is |
 | Somebody is away, or nobody is home | A games console while Alex is away, an office printer while the house is empty |
 | During events of a calendar | A work laptop during the *Nights* events of a shift rota, the TV of a holiday let between bookings |

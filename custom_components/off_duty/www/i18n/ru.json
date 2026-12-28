@@ -2128,5 +2128,28 @@
   "Used by a rule": "Используется правилом",
   "Without one of these, the rules under it no longer do what you meant.": "Без чего-то из этого правила под ним уже не делают то, что вы хотели.",
   "Hubs and integrations": "Хабы и интеграции",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ни одно правило их не называет, но устройствам они нужны. Интеграция есть здесь, только если она нужна двум или более."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ни одно правило их не называет, но устройствам они нужны. Интеграция есть здесь, только если она нужна двум или более.",
+  "Choose a room.": "Выберите комнату.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "Правило не работает: в его комнате больше нет датчика присутствия или движения",
+  "Its rule does not work: its room is not in Home Assistant any more": "Правило не работает: его комнаты больше нет в Home Assistant",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "Правило не работает: единственные датчики присутствия и движения в его комнате исчезают вместе с устройством",
+  "No room has such a sensor": "Ни в одной комнате нет такого датчика",
+  "One you add later counts too.": "Добавленный позже тоже учитывается.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Сначала поместите датчик присутствия или движения в комнату Home Assistant. Датчик самого устройства не считается.",
+  "Somebody is in {room} now": "{room}: сейчас там кто-то есть",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "В этой комнате нет датчика присутствия или движения, поэтому никто не может сказать, что она пуста.",
+  "That room is not in Home Assistant.": "Этой комнаты нет в Home Assistant.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "Единственные датчики присутствия и движения в этой комнате исчезают вместе с этим устройством, и никто не увидит, что кто-то вошёл.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "{room}: используется {n} датчик присутствия или движения.",
+    "few": "{room}: используются {n} датчика присутствия и движения.",
+    "many": "{room}: используются {n} датчиков присутствия и движения.",
+    "other": "{room}: используется {n} датчика присутствия и движения."
+  },
+  "While a room is empty": "Пока комната пуста",
+  "when {room} has been empty for {minutes} min": "когда комната {room} пуста {minutes} мин",
+  "while its room is empty": "пока его комната пуста",
+  "{room} (its own room)": "{room} (его собственная комната)",
+  "{room} has been empty for {minutes} min": "{room}: пусто уже {minutes} мин",
+  "{room} has been empty since {time}": "{room}: пусто с {time}"
 }

@@ -1819,5 +1819,25 @@
   "Used by a rule": "被规则使用",
   "Without one of these, the rules under it no longer do what you meant.": "缺少其中任何一个，它下面的规则就不再按您的意思工作。",
   "Hubs and integrations": "集线器和集成",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "没有规则提到它们，但设备需要它们。只有两个或更多设备需要时，集成才会列在这里。"
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "没有规则提到它们，但设备需要它们。只有两个或更多设备需要时，集成才会列在这里。",
+  "Choose a room.": "请选择房间。",
+  "Its rule does not work: its room has no presence or motion sensor any more": "规则无法生效：其房间里已没有存在或移动传感器",
+  "Its rule does not work: its room is not in Home Assistant any more": "规则无法生效：其房间已不在 Home Assistant 中",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "规则无法生效：其房间里仅有的存在和移动传感器会随设备一起消失",
+  "No room has such a sensor": "没有房间有这样的传感器",
+  "One you add later counts too.": "以后添加的也算。",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "请先在 Home Assistant 的某个房间放置存在或移动传感器。设备自身的传感器不算。",
+  "Somebody is in {room} now": "{room} 现在有人",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "该房间没有存在或移动传感器，因此无法判断它是否无人。",
+  "That room is not in Home Assistant.": "Home Assistant 中没有该房间。",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "该房间仅有的存在和移动传感器会随此设备一起消失，因此有人进来也无从得知。",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "other": "使用 {room} 的 {n} 个存在和移动传感器。"
+  },
+  "While a room is empty": "房间无人期间",
+  "when {room} has been empty for {minutes} min": "当 {room} 已 {minutes} 分钟无人时",
+  "while its room is empty": "在其房间无人期间",
+  "{room} (its own room)": "{room}（它所在的房间）",
+  "{room} has been empty for {minutes} min": "{room} 已 {minutes} 分钟无人",
+  "{room} has been empty since {time}": "{room} 自 {time} 起无人"
 }

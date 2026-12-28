@@ -2125,5 +2125,28 @@
   "Used by a rule": "Používá je pravidlo",
   "Without one of these, the rules under it no longer do what you meant.": "Bez některé z těchto věcí už pravidla pod ní nedělají to, co jste chtěli.",
   "Hubs and integrations": "Huby a integrace",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Žádné pravidlo je nejmenuje, ale zařízení je potřebují. Integrace je tu jen tehdy, když ji potřebují dvě zařízení nebo více."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Žádné pravidlo je nejmenuje, ale zařízení je potřebují. Integrace je tu jen tehdy, když ji potřebují dvě zařízení nebo více.",
+  "Choose a room.": "Vyberte místnost.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "Jeho pravidlo nefunguje: v jeho místnosti už není žádný senzor přítomnosti ani pohybu",
+  "Its rule does not work: its room is not in Home Assistant any more": "Jeho pravidlo nefunguje: jeho místnost už v Home Assistantu není",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "Jeho pravidlo nefunguje: jediné senzory přítomnosti a pohybu v jeho místnosti zmizí spolu se zařízením",
+  "No room has such a sensor": "Žádná místnost nemá takový senzor",
+  "One you add later counts too.": "Započítá se i ten, který přidáte později.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Nejprve dejte do některé místnosti v Home Assistantu senzor přítomnosti nebo pohybu. Senzor samotného zařízení se nepočítá.",
+  "Somebody is in {room} now": "{room}: teď tam někdo je",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Tato místnost nemá senzor přítomnosti ani pohybu, takže nikdo nemůže říct, že je prázdná.",
+  "That room is not in Home Assistant.": "Tato místnost v Home Assistantu není.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "Jediné senzory přítomnosti a pohybu v této místnosti zmizí spolu s tímto zařízením, takže by nikdo neviděl, že někdo přišel.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "{room}: používá se {n} senzor přítomnosti nebo pohybu.",
+    "few": "{room}: používají se {n} senzory přítomnosti a pohybu.",
+    "many": "{room}: používá se {n} senzoru přítomnosti a pohybu.",
+    "other": "{room}: používá se {n} senzorů přítomnosti a pohybu."
+  },
+  "While a room is empty": "Dokud je místnost prázdná",
+  "when {room} has been empty for {minutes} min": "když je místnost {room} prázdná po dobu {minutes} min",
+  "while its room is empty": "dokud je jeho místnost prázdná",
+  "{room} (its own room)": "{room} (jeho vlastní místnost)",
+  "{room} has been empty for {minutes} min": "{room}: prázdná místnost už {minutes} min",
+  "{room} has been empty since {time}": "{room}: prázdná místnost od {time}"
 }

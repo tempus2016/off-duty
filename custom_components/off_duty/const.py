@@ -188,6 +188,14 @@ CONF_HOURS: Final = "hours"
 DEFAULT_IDLE_HOURS: Final = 3
 MIN_IDLE_HOURS: Final = 0.5
 MAX_IDLE_HOURS: Final = 720
+# For the room rule: the id of a room (area), and for how many minutes nobody has to be there. Not under "area": the
+# rule of a room has that key beside its own (groups.py).
+CONF_ROOM: Final = "room"
+MAX_ROOM_LENGTH: Final = 255
+DEFAULT_ROOM_MINUTES: Final = 30
+MAX_ROOM_MINUTES: Final = 240
+# The binary sensors that say whether somebody is in a room.
+ROOM_SENSORS: Final = frozenset({"motion", "occupancy", "presence"})
 # For the template rule: a template of Home Assistant. The device is off duty while it gives true.
 CONF_TEMPLATE: Final = "template"
 MAX_TEMPLATE_LENGTH: Final = 5000
@@ -358,6 +366,7 @@ RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
 RULE_NUMBER: Final = "number"
 RULE_IDLE: Final = "idle"
+RULE_ROOM: Final = "room"
 RULE_FOLLOWS: Final = "follows"
 RULE_AWAY: Final = "away"
 RULE_CALENDAR: Final = "calendar"
@@ -395,6 +404,7 @@ RULES: Final = [
     RULE_ENTITY,
     RULE_NUMBER,
     RULE_IDLE,
+    RULE_ROOM,
     RULE_FOLLOWS,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -408,7 +418,7 @@ RULES: Final = [
 # The conditions that can be turned round. Not the times: "on duty between" is that already. Not a plug, its power
 # or a ping: a plug that is on or a host that answers says that the device is there, so it is no reason to unload it.
 # Not "not used for a while" either: its count is too short rather than too long, after a crash for example. Turned
-# round, too short would unload a device for a use nobody saw.
+# round, too short would unload a device for a use nobody saw. The same goes for an empty room.
 TURNABLE: Final = frozenset(
     {
         RULE_DATES,
@@ -469,6 +479,13 @@ AWAY_OWN_TRACKER: Final = "away_own_tracker"
 
 # Why a calendar rule cannot work: its calendar is not in Home Assistant any more. The device stays on duty.
 CALENDAR_GONE: Final = "calendar_gone"
+
+# Why a room rule cannot work: the room is gone, or it has no sensor that says whether somebody is there, or only ones
+# that go away with the device. Refused when a rule is saved; one that breaks later leaves its device on duty.
+ROOM_GONE: Final = "room_gone"
+ROOM_NO_SENSOR: Final = "room_no_sensor"
+ROOM_OWN_SENSOR: Final = "room_own_sensor"
+
 # Why the times of a rule treat a public holiday as an ordinary day: nobody says which days those are.
 PUBLIC_UNKNOWN: Final = "public_holidays_unknown"
 CALENDAR_DOMAIN: Final = "calendar"

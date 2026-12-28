@@ -1859,5 +1859,26 @@
   "Used by a rule": "Bir kural kullanıyor",
   "Without one of these, the rules under it no longer do what you meant.": "Bunlardan biri olmadan, altındaki kurallar artık istediğinizi yapmaz.",
   "Hubs and integrations": "Hub'lar ve entegrasyonlar",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Hiçbir kural bunların adını vermez ama cihazların bunlara ihtiyacı var. Bir entegrasyon yalnızca iki veya daha fazlasının ihtiyacı varsa burada yer alır."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Hiçbir kural bunların adını vermez ama cihazların bunlara ihtiyacı var. Bir entegrasyon yalnızca iki veya daha fazlasının ihtiyacı varsa burada yer alır.",
+  "Choose a room.": "Bir oda seçin.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "Kuralı çalışmıyor: odasında artık varlık veya hareket sensörü yok",
+  "Its rule does not work: its room is not in Home Assistant any more": "Kuralı çalışmıyor: odası artık Home Assistant'ta yok",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "Kuralı çalışmıyor: odasındaki tek varlık ve hareket sensörleri cihazla birlikte kayboluyor",
+  "No room has such a sensor": "Hiçbir odada böyle bir sensör yok",
+  "One you add later counts too.": "Sonradan eklediğiniz de sayılır.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Önce Home Assistant'taki bir odaya varlık veya hareket sensörü yerleştirin. Cihazın kendi sensörü sayılmaz.",
+  "Somebody is in {room} now": "{room}: şu anda orada biri var",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Bu odada varlık veya hareket sensörü yok, bu yüzden kimse boş olduğunu söyleyemez.",
+  "That room is not in Home Assistant.": "Bu oda Home Assistant'ta yok.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "Bu odadaki tek varlık ve hareket sensörleri bu cihazla birlikte kaybolur, bu yüzden birinin içeri girdiği görülmezdi.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "{room}: {n} varlık veya hareket sensörünü kullanır.",
+    "other": "{room}: {n} varlık ve hareket sensörünü kullanır."
+  },
+  "While a room is empty": "Bir oda boşken",
+  "when {room} has been empty for {minutes} min": "{room} {minutes} dakikadır boşken",
+  "while its room is empty": "odası boşken",
+  "{room} (its own room)": "{room} (kendi odası)",
+  "{room} has been empty for {minutes} min": "{room} {minutes} dakikadır boş",
+  "{room} has been empty since {time}": "{room} boş, şu zamandan beri: {time}"
 }

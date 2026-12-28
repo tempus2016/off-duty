@@ -250,6 +250,7 @@ const CONDITIONS = {
   entity: N("When another entity is in a certain state"),
   number: N("When a number is above or below"),
   idle: N("When an entity was not used for a while"),
+  room: N("While a room is empty"),
   follows: N("When another device is off duty"),
   away: N("While somebody is away"),
   calendar: N("During events of a calendar"),
@@ -446,6 +447,7 @@ const NEXT_WHEN = {
   entity: N("when its entity has the chosen state"),
   number: N("when its number is past the limit"),
   idle: N("while it is not used"),
+  room: N("while its room is empty"),
   away: N("when nobody it waits for is home"),
   calendar: N("during an event of its calendar"),
   no_answer: N("when its host does not answer"),
@@ -460,7 +462,7 @@ const NEXT_WHEN = {
 };
 const NEXT_AGE = 60000;
 // What the recorder, the clock, the sun or a calendar says something about: only a rule with one of these can be tested on the past.
-const PAST_KINDS = ["plug_off", "plug_power", "times", "dates", "sun_down", "entity", "number", "idle", "away", "calendar"];
+const PAST_KINDS = ["plug_off", "plug_power", "times", "dates", "sun_down", "entity", "number", "idle", "room", "away", "calendar"];
 const PAST_FAILED = {
   busy: N("Another test is still running. Try again in a moment."),
   too_slow: N("That took too long, so there is no answer."),
@@ -486,6 +488,12 @@ Object.assign(BROKEN, {
 
 // Why a calendar rule cannot work.
 BROKEN.calendar_gone = N("Its rule does not work: its calendar is not in Home Assistant any more");
+// Why a rule that waits for an empty room cannot work.
+Object.assign(BROKEN, {
+  room_gone: N("Its rule does not work: its room is not in Home Assistant any more"),
+  room_no_sensor: N("Its rule does not work: its room has no presence or motion sensor any more"),
+  room_own_sensor: N("Its rule does not work: the only presence and motion sensors in its room go away with the device"),
+});
 // Its times work, but nobody says which days are public holidays.
 BROKEN.public_holidays_unknown = N("Its rule asks about public holidays, and nobody says which days those are: every day counts as an ordinary day");
 // Why the rule of a label or a room cannot work for one of its devices.
@@ -672,6 +680,7 @@ const REASONS = [
   N("{entity} is under {limit} for {minutes} min"),
   N("{entity} is over {limit} for {minutes} min"),
   N("{entity} was not used for {hours} h"),
+  N("{room} has been empty for {minutes} min"),
   N("{device} was not back after {minutes} min"),
   // Of a signal over the network that was sent, or not.
   N("Its rule ends soon"),
@@ -911,6 +920,9 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
+  N("That room is not in Home Assistant."),
+  N("That room has no presence or motion sensor, so nobody can say that it is empty."),
+  N("The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in."),
   N("That is Off Duty's own calendar: it shows what Off Duty does."),
   // Of the setting that says which days are public holidays.
   N("That entity is not in Home Assistant."),
@@ -2527,6 +2539,11 @@ class OffDutyPanel extends HTMLElement {
     return this._hass.areas?.[this._device(id)?.area_id]?.name || "";
   }
 
+  /** The name of a room. Of one that is gone its id: that is all there is left of it. */
+  _roomName(id) {
+    return this._hass.areas?.[id]?.name || id || "";
+  }
+
   /** The name of an entity. Of one of its attributes, written as "media_player.x (source)": "Receiver (Source)". */
   _entityName(id) {
     const state = this._hass.states[id];
@@ -2805,6 +2822,8 @@ class OffDutyPanel extends HTMLElement {
         const values = { entity, hours: formatNumber(rule.hours) };
         return rule.states ? t("when {entity} was not {state} for {hours} h", { ...values, state: this._states(rule, true) }) : t("when {entity} was not used for {hours} h", values);
       }
+      case "room":
+        return t("when {room} has been empty for {minutes} min", { room: this._roomName(rule.room), minutes: formatNumber(rule.minutes) });
       case "follows":
         return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
       case "away":
@@ -2865,9 +2884,9 @@ class OffDutyPanel extends HTMLElement {
     return known ? [[text, known]] : null;
   }
 
-  /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
+  /** A reason that begins with the name of an entity, a device or a room, which keeps its capital in a sentence. */
   _startsWithName(text) {
-    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) /.test(text) || / is (off duty|away)$/.test(text));
+    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) /.test(text) || / is (off duty|away)$/.test(text) || / has been empty for [\d.e+-]+ min$/.test(text));
   }
 
   _knownReason(text) {
@@ -7148,7 +7167,29 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit line" data-states="${prefix}idle_state">${t("In use while it is")} ${used.slice(0, -1).map(stateChip).join("")}<input class="field" name="${prefix}idle_state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}idle-its-states" value="${esc(used.at(-1) ?? "")}" placeholder="${t("Any change")}" aria-label="${t("In use while it is")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           <button class="btn soft" type="button" data-do="add-state"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a state")}</button></span><datalist id="${prefix}idle-its-states"></datalist>
         <small>${t("Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.")}</small>`,
+      room: this._roomFields(id, is("room") ? rule : {}, prefix),
     };
+  }
+
+  /** The rooms with a sensor that says whether somebody is there, its own room first. The server says which: not its own sensors. */
+  _roomFields(id, rule, prefix) {
+    const rooms = (this._rooms || []).map((room) => ({ ...room, name: this._roomName(room.id) })).sort(byName);
+    const own = rooms.find((room) => room.id === this._device(id)?.area_id);
+    const chosen = rule.room || own?.id || "";
+    if (chosen && !rooms.some((room) => room.id === chosen)) rooms.unshift({ id: chosen, name: this._hass.areas?.[chosen] ? this._roomName(chosen) : t("{name} (not found)", { name: chosen }) });
+    if (own) rooms.sort((a, b) => (b.id === own.id) - (a.id === own.id));
+    const none = rooms.length ? t("Choose…") : t("No room has such a sensor");
+    return `<select class="field wide" name="${prefix}room" aria-label="${t("Room")}">${chosen ? "" : `<option value="">${none}</option>`}${rooms.map((room) => `<option value="${esc(room.id)}" ${room.id === chosen ? "selected" : ""}>${esc(room.id === own?.id ? t("{room} (its own room)", { room: room.name }) : room.name)}</option>`).join("")}</select>
+        <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}room_minutes" min="1" max="240" step="any" value="${rule.minutes ?? 30}" aria-label="${t("Minutes")}"> ${t("min")}</span>
+        <small data-room="${prefix}room"></small>`;
+  }
+
+  /** Which sensors that are. Without any room to choose: what is needed for one. */
+  _roomSaid(id) {
+    const room = this._rooms?.find((one) => one.id === id);
+    if (room) return `${tn(room.sensors.length, "Uses the {n} presence or motion sensor in {room}.", "Uses the {n} presence and motion sensors in {room}.", { room: this._roomName(id) })} ${t("One you add later counts too.")}`;
+    if (id) return `${t(this._hass.areas?.[id] ? BROKEN.room_no_sensor : BROKEN.room_gone)}.`;
+    return this._rooms?.length ? "" : t("Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.");
   }
 
   /** The attributes an entity has now that a condition can go by, each with what it says. `numbers`: only those that are a number. */
@@ -7400,6 +7441,8 @@ class OffDutyPanel extends HTMLElement {
         return [t(!besides && this._costly(c) ? COSTLY : CONDITIONS.number), `${name(readsOf(c))} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
       case "idle":
         return [t(CONDITIONS.idle), [name(c.entity), c.states?.join(", "), `${formatNumber(c.hours)} ${t("h")}`].filter(Boolean).join(" · ")];
+      case "room":
+        return [t(CONDITIONS.room), `${this._roomName(c.room)} · ${formatNumber(c.minutes)} ${t("min")}`];
       case "follows":
         return [t(CONDITIONS.follows), this._watchedName(c.device)];
       case "away":
@@ -7659,6 +7702,7 @@ class OffDutyPanel extends HTMLElement {
       const minutes = Number(find(`[name=${el.dataset.away}]`).value) || 0;
       el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
     }
+    for (const el of this._dialog.querySelectorAll("[data-room]")) el.textContent = this._roomSaid(find(`[name=${el.dataset.room}]`).value);
     // By hand has no other condition; with a switch there can be one more, as ever. Otherwise up to the limits.
     const first = this._at?.length === 1 && !this._at[0] ? this._formKind() : this._items[0].rule;
     const hand = first === "manual" || first === "switch";
@@ -8237,6 +8281,12 @@ class OffDutyPanel extends HTMLElement {
   /** What a condition reads at this moment, as the server saw it: "TV plug is on now". */
   _whyReads(rule, now) {
     if (!now) return "";
+    if ("occupied" in now) {
+      const room = this._roomName(now.room);
+      if (now.occupied === null) return now.entity ? t("{entity} has no state to go by now", { entity: this._entityName(now.entity) }) : "";
+      if (now.occupied) return `${t("Somebody is in {room} now", { room })} (${this._entityName(now.entity)})`;
+      return now.empty_since ? t("{room} has been empty since {time}", { room, time: this._when(now.empty_since) }) : "";
+    }
     if ("degrees" in now) return t("The sun is at {degrees}° now", { degrees: formatNumber(now.degrees) });
     if ("away" in now) {
       const person = now.person && this._entityName(now.person);
@@ -8415,8 +8465,8 @@ class OffDutyPanel extends HTMLElement {
     } catch {
       // The sentence above says what is wrong.
     }
-    // Of an entity nobody uses it is known when that is long enough at the earliest.
-    const known = (c) => c.rule === "times" || c.rule === "dates" || c.rule === "idle" || (c.rule === "sun_down" && c.below === undefined);
+    // Of an entity nobody uses, and of an empty room, it is known when that is long enough at the earliest.
+    const known = (c) => c.rule === "times" || c.rule === "dates" || c.rule === "idle" || c.rule === "room" || (c.rule === "sun_down" && c.below === undefined);
     const now = rule ? everything(rule) : this._leavesChosen();
     if (this._nextGone || this._kind() === "must_stay_on" || !now.some(known)) {
       this._onlyPlanned(box);
@@ -8465,7 +8515,7 @@ class OffDutyPanel extends HTMLElement {
     }
     if (found?.idle) {
       // Since when nobody used an entity Off Duty can know better than this page: right now goes by that.
-      this._unused = { at: Date.now(), counts: found.idle };
+      this._unused = { at: Date.now(), counts: found.idle, rooms: found.rooms || [] };
       this._say();
     }
     // Nothing is known ahead after all (no sunset near the poles), or the server cannot say.
@@ -8634,6 +8684,20 @@ class OffDutyPanel extends HTMLElement {
         return { off: Date.now() - since >= rule.hours * 3600000, fact: Number.isNaN(since) ? fact : `${fact}. ${t("No use seen since {time}", { time: this._when(since) })}` };
       }
       return { off: (rule.rule === "plug_off" ? ["off"] : statesOf(rule)).some((wanted) => [said].flat().some((one) => wanted.toLowerCase() === one.toLowerCase())), fact };
+    }
+    if (rule.rule === "room") {
+      const room = this._rooms?.find((one) => one.id === rule.room);
+      if (!room) return { off: false, broken: true, fact: this._roomSaid(rule.room).replace(/\.$/, "") };
+      const states = room.sensors.map((sensor) => this._hass.states[sensor] || { entity_id: sensor });
+      const name = this._roomName(rule.room);
+      if (states.some((s) => s.state === "on")) return { off: false, fact: t("Somebody is in {room} now", { room: name }) };
+      const lost = states.find((s) => !s.state || ["unavailable", "unknown"].includes(s.state));
+      if (lost) return { off: null, fact: t("{entity} has no state to go by now", { entity: this._entityName(lost.entity_id) }) };
+      const changed = Math.max(...states.map((s) => new Date(s.last_changed).getTime()));
+      // What was asked holds until one of the sensors changes again.
+      const count = this._unused?.at >= changed ? this._unused.rooms.find((one) => one.room === rule.room) : null;
+      const since = count?.empty_since ? new Date(count.empty_since).getTime() : changed;
+      return { off: true, fact: t("{room} has been empty since {time}", { room: name, time: this._when(since) }), wait: Date.now() - since < rule.minutes * 60000 && rule.minutes };
     }
     if (rule.rule === "times" || rule.rule === "dates") {
       // In the time zone of Home Assistant, which can be another one than this device's.
@@ -8940,6 +9004,7 @@ class OffDutyPanel extends HTMLElement {
     // A rule for a label or a room is for many devices: no address fits them all.
     this._host = (!group && info.host) || "";
     this._tracker = info.tracker;
+    this._rooms = info.rooms || [];
     // A device behind a hub, such as a Zigbee lamp, has no address of its own.
     this._behindHub = info.never_unloaded;
     this._calendars = { ...info.calendars };
@@ -9170,6 +9235,11 @@ class OffDutyPanel extends HTMLElement {
       rule.hours = number("idle_hours", t("Hours"));
       const states = eachOnce([...this._chosenStates(), value("idle_state")].filter(Boolean));
       if (states.length) rule.states = states;
+    }
+    if (kind === "room") {
+      rule.room = value("room");
+      if (!rule.room) throw mistake(t("Choose a room."), field("room"));
+      rule.minutes = number("room_minutes", t("Minutes"));
     }
     if (kind === "follows") {
       rule.device = value("follows_device");

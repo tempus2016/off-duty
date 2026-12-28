@@ -94,6 +94,17 @@ def test_a_kind_it_never_heard_of_is_not_known(negate: bool) -> None:
     assert said(unless(NIGHT, room), utc("23:30")) == (None, "rule", [1])
 
 
+def test_a_room_depends_on_who_is_in_it() -> None:
+    room = {"rule": "room", "room": "study", "minutes": 30}
+    assert said(room, utc("23:30")) == (None, "rule", [0])
+    # Also when it is empty now: nobody knows who comes in until then.
+    assert said(room, utc("12:01"), off=True, held_since=NOON) == (None, "rule", [0])
+    # Only while the room decides.
+    assert said(combined(NIGHT, room), utc("23:30")) == (None, "rule", [1])
+    assert said(combined(NIGHT, room), utc("12:00", 13)) == ON
+    assert said(combined(NIGHT, room, join="or"), utc("23:30")) == OFF
+
+
 def test_the_wait_of_a_rule() -> None:
     waits = {**NIGHT, "wait": 45}
     assert said(waits, utc("23:30")) == (False, "wait", [])

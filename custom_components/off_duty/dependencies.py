@@ -5,7 +5,8 @@ judged, changed or kept.
 
 THINGS. An entity that belongs to a device is that device: a plug has a switch, and a sensor for its power, and it is
 the plug that somebody takes away. Each line says which entity it is about. An entity without a device (a helper, a
-person, a calendar, a script) is a thing of its own.
+person, a calendar, a script) is a thing of its own. A rule for an empty room hangs on that room, and on the sensors
+that say so now: with one of them gone nobody may see somebody come in.
 
 WHERE IT COMES FROM. The keys of a rule that hold an entity are `ENTITY_KEYS` of rule_health.py and the settings that do
 are `ENTITY_OPTIONS` of renames.py: the lists that a rename follows. A key that is added there is in the map by itself.
@@ -24,7 +25,7 @@ PRIVATE: ids and names only, for administrators, and in no log or diagnostics.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -44,6 +45,7 @@ from .const import (
     CONF_PERSON,
     CONF_PUBLIC_FROM,
     CONF_PUBLIC_HOLIDAYS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_START_AFTER,
     RULE_AWAY,
@@ -56,6 +58,7 @@ from .const import (
 from .devices import away_people
 from .groups import name_of, rule_of, target
 from .renames import ENTITY_OPTIONS
+from .rooms import all_in, sensors_in
 from .rule_health import ENTITY_KEYS, is_gone
 from .rules import everything
 from .websocket import _require_manager
@@ -123,10 +126,6 @@ class Map:
         if entry is not None and entry.config_entry_id:
             self.add(ENTRY, entry.config_entry_id, Use(kind, user, INTEGRATION, through=entry.device_id or entity_id))
 
-    def device(self, device_id: str, kind: str, user: str, what: str, index: int | None = None) -> None:
-        """Somebody uses this device."""
-        self.add(DEVICE, device_id, Use(kind, user, what, index))
-
     def watched(self, device_id: str) -> None:
         """A device that has a rule: the hubs it is behind, and its integration."""
         self._behind(device_id, DEVICE, device_id, "")
@@ -143,8 +142,13 @@ class Map:
             device = registry.async_get(via)
 
 
-def _of_rule(hass: HomeAssistant, rule: dict) -> Iterator[tuple[str, str, str, int | None]]:
-    """What a rule uses: a device or an entity, its id, what for, and in which condition."""
+def _sensors(hass: HomeAssistant, room: str, kind: str, user: str) -> Iterable[str]:
+    """The sensors a rule goes by for this room. For a label or a room all of them: each device leaves out its own."""
+    return sensors_in(hass, user, room) if kind == DEVICE else sorted(entity.entity_id for entity in all_in(hass, room))
+
+
+def _of_rule(hass: HomeAssistant, rule: dict, user: tuple[str, str]) -> Iterator[tuple[str, str, str, int | None]]:
+    """What the rule of this user uses: a device, an entity or a room, its id, what for, and in which condition."""
     must = rule.get(CONF_RULE) == RULE_MUST_STAY_ON
     for index, condition in enumerate([] if must else everything(rule)):
         for key in _OF_A_CONDITION:
@@ -158,6 +162,10 @@ def _of_rule(hass: HomeAssistant, rule: dict) -> Iterator[tuple[str, str, str, i
         elif kind == RULE_AWAY and not condition.get(CONF_PERSON):
             for person in away_people(hass, condition):
                 yield ENTITY, person.entity_id, CONDITION, index
+        if room := condition.get(CONF_ROOM):
+            yield CONF_AREA, room, CONDITION, index
+            for sensor in _sensors(hass, room, *user):
+                yield ENTITY, sensor, CONDITION, index
     for key in ENTITY_KEYS:
         if (must or key not in _OF_A_CONDITION) and rule.get(key):
             yield ENTITY, rule[key], key, None
@@ -179,8 +187,11 @@ def gather(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]:
     for kind, user, rule in rules:
         members = [] if rule.get(CONF_RULE) == RULE_MUST_STAY_ON else everything(rule)
         templates += any(condition.get(CONF_RULE) == RULE_TEMPLATE for condition in members)
-        for thing, thing_id, what, index in _of_rule(hass, rule):
-            (found.entity if thing == ENTITY else found.device)(thing_id, kind, user, what, index)
+        for thing, thing_id, what, index in _of_rule(hass, rule, (kind, user)):
+            if thing == ENTITY:
+                found.entity(thing_id, kind, user, what, index)
+            else:
+                found.add(thing, thing_id, Use(kind, user, what, index))
         for index, condition in enumerate(members):
             if public and condition.get(CONF_PUBLIC_HOLIDAYS):
                 found.entity(public, kind, user, CONF_PUBLIC_HOLIDAYS, index)

@@ -1918,5 +1918,26 @@
   "Used by a rule": "Lo usa una regla",
   "Without one of these, the rules under it no longer do what you meant.": "Sin uno de estos, las reglas que tiene debajo ya no hacen lo que querías.",
   "Hubs and integrations": "Concentradores e integraciones",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ninguna regla los nombra, pero los dispositivos los necesitan. Una integración solo aparece aquí cuando la necesitan dos o más."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ninguna regla los nombra, pero los dispositivos los necesitan. Una integración solo aparece aquí cuando la necesitan dos o más.",
+  "Choose a room.": "Elige una habitación.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "Su regla no funciona: su habitación ya no tiene ningún sensor de presencia o movimiento",
+  "Its rule does not work: its room is not in Home Assistant any more": "Su regla no funciona: su habitación ya no está en Home Assistant",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "Su regla no funciona: los únicos sensores de presencia y movimiento de su habitación desaparecen con el dispositivo",
+  "No room has such a sensor": "Ninguna habitación tiene un sensor así",
+  "One you add later counts too.": "Uno que añadas más tarde también cuenta.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Pon primero un sensor de presencia o movimiento en una habitación de Home Assistant. Un sensor del propio dispositivo no cuenta.",
+  "Somebody is in {room} now": "Ahora hay alguien en {room}",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Esa habitación no tiene ningún sensor de presencia o movimiento, así que nadie puede decir que está vacía.",
+  "That room is not in Home Assistant.": "Esa habitación no está en Home Assistant.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "Los únicos sensores de presencia y movimiento de esa habitación desaparecen con este dispositivo, así que no se vería entrar a nadie.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "Usa {n} sensor de presencia o movimiento de {room}.",
+    "other": "Usa los {n} sensores de presencia y movimiento de {room}."
+  },
+  "While a room is empty": "Mientras una habitación está vacía",
+  "when {room} has been empty for {minutes} min": "cuando no hay nadie en {room} durante {minutes} min",
+  "while its room is empty": "mientras su habitación está vacía",
+  "{room} (its own room)": "{room} (su propia habitación)",
+  "{room} has been empty for {minutes} min": "No hay nadie en {room} desde hace {minutes} min",
+  "{room} has been empty since {time}": "No hay nadie en {room} desde {time}"
 }

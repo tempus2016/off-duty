@@ -104,6 +104,7 @@ from .const import (
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_READERS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -174,6 +175,8 @@ from .const import (
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_READERS,
+    MAX_ROOM_LENGTH,
+    MAX_ROOM_MINUTES,
     MAX_STAGGER,
     MAX_START_AFTER,
     MAX_START_EARLY,
@@ -206,6 +209,9 @@ from .const import (
     PERSON_DOMAIN,
     PUBLIC_AS_SUNDAY,
     PUBLIC_SKIP,
+    ROOM_GONE,
+    ROOM_NO_SENSOR,
+    ROOM_OWN_SENSOR,
     RULE_ATTRIBUTE,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -221,6 +227,7 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
@@ -267,7 +274,7 @@ from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
 from .health import battery, quiet_problem
 from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
-from .idle import count_for, use_shown
+from .idle import IdleTrack, count_for, use_shown
 from .internet import INTERNET_CLOUD, INTERNET_GONE, INTERNET_KIND, INTERNET_UNLOADS, refused_internet
 from .loans import MAX_NAME, fits
 from .manager import OffDutyManager, wake_end
@@ -284,6 +291,7 @@ from .planned_off import (
     moment,
 )
 from .public_holidays import PUBLIC_GONE, PUBLIC_OWN, PUBLIC_SENSOR, PUBLIC_WORKDAYS, refused_source
+from .rooms import RoomTrack, count_for_room, refused_room, room_shown
 from .rules import (
     UNSEEN,
     ahead,
@@ -351,6 +359,10 @@ _REFUSED = {
     AWAY_OWN_TRACKER: "The integration Off Duty would unload says where that person is, "
     "so nobody would be seen to come home.",
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
+    ROOM_GONE: "That room is not in Home Assistant.",
+    ROOM_NO_SENSOR: "That room has no presence or motion sensor, so nobody can say that it is empty.",
+    ROOM_OWN_SENSOR: "The only presence and motion sensors in that room go away with this device, "
+    "so nobody would be seen to come in.",
     HOLIDAY_CALENDAR_GONE: "That calendar is not in Home Assistant.",
     HOLIDAY_CALENDAR_OWN: "That is Off Duty's own calendar: it shows what Off Duty does.",
     PUBLIC_GONE: "That entity is not in Home Assistant.",
@@ -539,6 +551,11 @@ _CONDITIONS: dict[str, dict] = {
         vol.Required(CONF_ENTITY): cv.entity_id,
         vol.Required(CONF_HOURS): vol.All(vol.Coerce(float), vol.Range(min=MIN_IDLE_HOURS, max=MAX_IDLE_HOURS)),
         vol.Optional(CONF_STATES): vol.All(vol.Length(min=1, max=MAX_STATES), [_wanted_state]),
+    },
+    # A room of Home Assistant where nobody has been for so many minutes, as all its sensors say. See rooms.py.
+    RULE_ROOM: {
+        vol.Required(CONF_ROOM): vol.All(cv.string, vol.Length(min=1, max=MAX_ROOM_LENGTH)),
+        vol.Required(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_ROOM_MINUTES)),
     },
     # The id of another watched device. Which ones can be followed is checked when the rule is saved.
     RULE_FOLLOWS: {vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1))},
@@ -1309,18 +1326,22 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     manager = _manager(hass)
     state = manager.devices.get(msg.get(ATTR_DEVICE_ID, "")) if manager else None
     members = everything(rule)
-    counts = [
-        count_for(hass, state.idles if state else [], condition, now) if condition[CONF_RULE] == RULE_IDLE else None
-        for condition in members
-    ]
+    known = state.idles if state else []
+
+    def count(condition: dict[str, Any]) -> IdleTrack | None:
+        if condition[CONF_RULE] == RULE_ROOM:
+            return count_for_room(hass, known, msg.get(ATTR_DEVICE_ID, ""), condition, now)
+        return count_for(hass, known, condition, now) if condition[CONF_RULE] == RULE_IDLE else None
+
+    counts = [count(condition) for condition in members]
     earliest = [track and track.due(condition, now) for condition, track in zip(members, counts, strict=True)]
     public = manager.public_holidays.days if manager else None
     found = ahead(rule, now, dt_util.get_default_time_zone(), events, earliest, public)
     if found and any(counts):
         # For what the editor says of right now.
-        found["idle"] = [
-            use_shown(condition, track, now) for condition, track in zip(members, counts, strict=True) if track
-        ]
+        both = [(condition, track) for condition, track in zip(members, counts, strict=True) if track]
+        found["idle"] = [use_shown(c, track, now) for c, track in both if not isinstance(track, RoomTrack)]
+        found["rooms"] = [room_shown(hass, c, track, now) for c, track in both if isinstance(track, RoomTrack)]
     connection.send_result(msg["id"], found)
 
 
@@ -1421,6 +1442,8 @@ def _refused(
             refused = refused_away(hass, target, condition)
         elif condition[CONF_RULE] == RULE_NO_ANSWER:
             refused = refused_host(condition[CONF_HOST])
+        elif condition[CONF_RULE] == RULE_ROOM:
+            refused = refused_room(hass, target, condition[CONF_ROOM])
         if refused:
             return refused, about
     return None

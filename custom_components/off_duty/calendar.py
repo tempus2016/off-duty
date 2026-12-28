@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.start import async_at_started
@@ -217,6 +218,8 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
                 planned[entity_id] = events
         for state in self.hass.states.async_all("person"):
             names[state.entity_id] = state.name
+        for area in ar.async_get(self.hass).async_list_areas():
+            names[f"room:{area.id}"] = area.name
         return devices, start, end, zone, sun, planned, names, self.manager.public_holidays.days
 
     async def _async_stretches(self, start: datetime, end: datetime, seasons: bool = False) -> list[Stretch]:

@@ -25,6 +25,9 @@ What that does to the rule is decided in the manager, not here. In short: a cond
 never change. One whose entity is only unavailable, or gone for a moment, keeps its last answer, as it
 always did.
 
+A room rule reads whatever sensors its room has, so none of them is an entity of the rule: they are looked up again on
+every pass (rooms.py). That the room is gone, or has no sensor left, is a problem of its own.
+
 Since when an entity is unavailable is kept in the store (`inputs`), because Home Assistant forgets it in a
 restart: every state is written again then. Since when one is gone is kept there too (`gone`), because every
 change of the options starts Off Duty again.
@@ -62,6 +65,7 @@ from .const import (
     CONF_WAKE_SWITCH,
     FOLLOW_LOOP,
     FOLLOW_SELF,
+    ROOM_OWN_SENSOR,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_ENTITY,
@@ -103,7 +107,15 @@ NO_CONDITION = -1
 # Problems that are about one device, not about what the rule reads. Of the rule of a label or a room these
 # show on the device, the others once on the rule.
 OF_THE_DEVICE = frozenset(
-    {"own_entity", AWAY_OWN_TRACKER, FOLLOW_SELF, FOLLOW_LOOP, TEMPLATE_OWN_ENTITY, TEMPLATE_OWN_DOMAIN}
+    {
+        "own_entity",
+        AWAY_OWN_TRACKER,
+        FOLLOW_SELF,
+        FOLLOW_LOOP,
+        TEMPLATE_OWN_ENTITY,
+        TEMPLATE_OWN_DOMAIN,
+        ROOM_OWN_SENSOR,
+    }
 )
 
 # The places where a rule keeps the id of one entity, in a condition or beside them. `automations` is a list of them. What

@@ -1918,5 +1918,26 @@
   "Used by a rule": "Gebruikt door een regel",
   "Without one of these, the rules under it no longer do what you meant.": "Zonder een van deze doen de regels eronder niet meer wat je bedoelde.",
   "Hubs and integrations": "Hubs en integraties",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Geen regel noemt ze, maar de apparaten hebben ze nodig. Een integratie staat hier alleen als er twee of meer van afhangen."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Geen regel noemt ze, maar de apparaten hebben ze nodig. Een integratie staat hier alleen als er twee of meer van afhangen.",
+  "Choose a room.": "Kies een kamer.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "De regel werkt niet: de kamer heeft geen aanwezigheids- of bewegingssensor meer",
+  "Its rule does not work: its room is not in Home Assistant any more": "De regel werkt niet: de kamer staat niet meer in Home Assistant",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "De regel werkt niet: de enige aanwezigheids- en bewegingssensoren in de kamer verdwijnen samen met het apparaat",
+  "No room has such a sensor": "Geen enkele kamer heeft zo’n sensor",
+  "One you add later counts too.": "Een die je later toevoegt, telt ook mee.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Zet eerst een aanwezigheids- of bewegingssensor in een kamer van Home Assistant. Een sensor van het apparaat zelf telt niet mee.",
+  "Somebody is in {room} now": "Er is nu iemand in {room}",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Die kamer heeft geen aanwezigheids- of bewegingssensor, dus niemand kan zeggen dat hij leeg is.",
+  "That room is not in Home Assistant.": "Die kamer staat niet in Home Assistant.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "De enige aanwezigheids- en bewegingssensoren in die kamer verdwijnen samen met dit apparaat, dus niemand zou zien dat er iemand binnenkomt.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "Gebruikt {n} aanwezigheids- of bewegingssensor in {room}.",
+    "other": "Gebruikt de {n} aanwezigheids- en bewegingssensoren in {room}."
+  },
+  "While a room is empty": "Zolang een kamer leeg is",
+  "when {room} has been empty for {minutes} min": "als {room} {minutes} min leeg is",
+  "while its room is empty": "zolang de kamer leeg is",
+  "{room} (its own room)": "{room} (de eigen kamer)",
+  "{room} has been empty for {minutes} min": "{room} is al {minutes} min leeg",
+  "{room} has been empty since {time}": "{room} is leeg sinds {time}"
 }

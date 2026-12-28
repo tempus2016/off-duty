@@ -27,9 +27,9 @@ from typing import Any
 from homeassistant.core import HomeAssistant, State
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_ENTITY, CONF_HOURS, CONF_STATES, DEFAULT_IDLE_HOURS
+from .const import CONF_ENTITY, CONF_ROOM, CONF_STATES
 from .health import fingerprint
-from .rules import UNSEEN, PowerTrack, state_among
+from .rules import UNSEEN, PowerTrack, minutes_of, state_among
 
 # A run of the same is kept in the store after this long, and no sooner unless Off Duty stops.
 KEPT = timedelta(minutes=10)
@@ -41,16 +41,19 @@ NOT_IN_USE = "not in use"
 
 
 def lasts(condition: dict) -> timedelta:
-    """How long the entity has to go unused."""
-    return timedelta(hours=float(condition.get(CONF_HOURS, DEFAULT_IDLE_HOURS)))
+    """How long the entity has to go unused, or the room has to be empty."""
+    return timedelta(minutes=minutes_of(condition))
 
 
 def same_use(one: dict, other: dict) -> bool:
-    """Whether two conditions look at the same use of the same entity, so that one can go on with the count of the other."""
+    """Whether two conditions look at the same use of the same entity or room.
+
+    Then one can go on with the count of the other.
+    """
 
     def about(condition: dict) -> tuple:
         states = {str(state).casefold() for state in condition.get(CONF_STATES) or []}
-        return condition.get("rule"), condition.get(CONF_ENTITY), states
+        return condition.get("rule"), condition.get(CONF_ENTITY), condition.get(CONF_ROOM), states
 
     return about(one) == about(other)
 
@@ -82,6 +85,8 @@ class IdleTrack(PowerTrack):
     kept: bool = False
     saved_at: datetime | None = None
     unsaved: bool = False
+    # How long a run has to be before the store has it.
+    keep: timedelta = KEPT
 
     def reset(self) -> None:
         super().reset()
@@ -146,7 +151,7 @@ class IdleTrack(PowerTrack):
 
     def saved(self, now: datetime) -> dict[str, Any] | None:
         """What the store keeps, or None for a run that has only just begun."""
-        if self.below_since is None or not (self.last or self.counted(now) >= KEPT):
+        if self.below_since is None or not (self.last or self.counted(now) >= self.keep):
             return None
         self.kept, self.saved_at = True, now
         return {

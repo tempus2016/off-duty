@@ -434,7 +434,7 @@ def _some_rule(pick: random.Random) -> dict:
         return f"{pick.randrange(24):02}:{pick.choice((0, 15, 30, 45)):02}"
 
     def condition() -> dict:
-        kind = pick.choice(("times", "times", "dates", "plug", "state", "on_duty"))
+        kind = pick.choice(("times", "times", "dates", "plug", "state", "on_duty", "room"))
         if kind in ("times", "on_duty"):
             days = pick.sample(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], pick.randint(1, 7))
             own = {"on_duty": True} if kind == "on_duty" else {}
@@ -442,6 +442,8 @@ def _some_rule(pick: random.Random) -> dict:
         if kind == "dates":
             first, last = f"{pick.randint(1, 12):02}-{pick.randint(1, 28):02}", f"{pick.randint(1, 12):02}-28"
             return {"rule": "dates", "start": first, "end": last}
+        if kind == "room":
+            return {"rule": "room", "room": "study", "minutes": pick.choice((10, 30))}
         return PLUG if kind == "plug" else state("switch.plug", pick.choice(("on", "off")))
 
     rule = both(*(condition() for _ in range(pick.randint(2, 3))), join=pick.choice(("and", "or")))
@@ -451,7 +453,8 @@ def _some_rule(pick: random.Random) -> dict:
 
 
 def test_what_is_found_is_so() -> None:
-    """Hundreds of rules, each looked at every quarter of an hour for a year with its plug on and off."""
+    """Hundreds of rules, each looked at every quarter of an hour for a year with its plug on and off and its room
+    empty and not."""
     pick = random.Random(67)
     counted = {NEVER: 0, ALWAYS: 0, AT_ONCE: 0, NEVER_EXCEPTION: 0}
     for _ in range(200):
@@ -465,12 +468,14 @@ def test_what_is_found_is_so() -> None:
         seen = set()
         for quarter in range(0, 366 * 96, 7):
             at = NOW + timedelta(minutes=15 * quarter)
-            for plug in ("on", "off"):
+            for plug, empty in (("on", 0), ("off", 0), ("on", 20), ("off", 20), ("on", 60), ("off", 60)):
                 said = [
                     judge(at)
                     if judge
                     else plug == "off"
                     if member["rule"] == "plug_off"
+                    else empty >= member["minutes"]
+                    if member["rule"] == "room"
                     else (member["state"] == plug) != bool(member.get("negate"))
                     for judge, member in zip(judges, members, strict=True)
                 ]

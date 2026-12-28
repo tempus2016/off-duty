@@ -13,6 +13,7 @@ Each watched device has one rule. To change it, tap the device in the panel and 
 | [When a number is above or below](#when-a-number-is-above-or-below) | A garden fountain while it freezes outside |
 | [When electricity costs more than a limit](#when-electricity-costs-more-than-a-limit) | A dehumidifier that only runs in the cheap hours |
 | [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while) | The TV in a study where nobody has moved for 3 hours |
+| [While a room is empty](#while-a-room-is-empty) | A TV that is switched off when nobody has been in the living room for 30 minutes |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
@@ -297,6 +298,40 @@ It has no [other way round](#the-other-way-round), and it is no [exception](#exc
 
     Off Duty 1.0.1 and older do not know this rule. There it never holds: such a device stays on duty until you update again.
 
+## While a room is empty
+
+Off duty once nobody has been in a room for some minutes, and back on duty as soon as somebody comes in. Choose the room and the number of **minutes**, from 1 to 240. The editor begins with 30, and with the room of the device itself when that can be used. Example: the TV and its amplifier, on a plug that an automation switches off when the living room is empty.
+
+You do not choose any sensors. Off Duty uses **every presence, occupancy and motion sensor in that room** of Home Assistant, and the editor says how many there are:
+
+- Somebody is there while **one** of them is on. The room is empty while **all** of them are off, and the minutes begin when the last one goes off.
+- A sensor you add to the room later counts by itself, and one you move to another room counts there. A sensor is where Home Assistant shows it: in its own room, or in the room of its device.
+- A hidden sensor counts, a disabled one does not.
+- Only rooms with such a sensor are in the list. A sensor of the device itself does not count, and neither does one of the integration Off Duty would unload: it goes away with the device, so nobody would be seen to come in.
+- A sensor from `configuration.yaml` without a `unique_id` has no room in Home Assistant, so it cannot count.
+
+How it works:
+
+- **The time is never longer than what is known.** While a sensor is `unavailable` or `unknown`, and no other one is on, nobody can tell. The time stands still then, and the last answer stands. While Home Assistant is off, the time stands still too.
+- A new rule starts with what Home Assistant knows, which is at most the time since its last start.
+- When somebody comes in, the device is back on duty **at once**, and its integration is set up after the boot delay.
+- **When the room is deleted**, the device goes back on duty at once. **When its last sensor is gone**, that takes 5 minutes, or the boot delay when that is longer. The overview then lists the device under [Needs attention](troubleshooting.md#a-rule-that-cannot-work). A room with a new name is still the same room.
+- The log and the sensor say *Living room has been empty for 30 min*.
+
+In a [rule for a label or a room](#a-rule-for-a-label-or-a-room), every device goes by the room you choose here, and its own sensors are left out for each device apart.
+
+It has no [other way round](#the-other-way-round), and it is no [exception](#exceptions), for the same reason as [an entity that was not used](#when-an-entity-was-not-used-for-a-while). Join it to other conditions with **and** instead.
+
+!!! warning "An empty room does not switch anything off"
+
+    Off Duty only unloads the integration. The rule is for devices that something else switches off when nobody is there. If the device breaks while the room is empty, you do not hear about it. When it has a plug, add [Its plug is off](#its-plug-is-off) as a second condition.
+
+    A motion sensor does not see somebody who sits still. Choose enough minutes, or put a presence sensor in the room.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know this rule. There it never holds: such a device stays on duty until you update again.
+
 ## When another device is off duty
 
 Off duty whenever another device that Off Duty watches is off duty. The monitor follows the PC, the soundbar follows the TV. They do not need to share a plug, and the other device can have any rule.
@@ -567,7 +602,7 @@ What to know:
 - The reason starts with *Not*, for example *Not: House mode is Guest*.
 - *What happens next*, the timeline, the calendar, *Start early* and *Test on the past* all go by the turned-round condition.
 
-*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration. Nor has [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while), and there it says why.
+*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration. Nor have [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while) and [While a room is empty](#while-a-room-is-empty), and there it says why.
 
 !!! note "After going back to an older version"
 
@@ -593,7 +628,7 @@ An exception can look at:
 
 Each can be [turned round](#the-other-way-round), as in a condition. The sentence then says *only*: "Off duty between 23:00 and 07:00, only while the sun is down".
 
-A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins. *When an entity was not used for a while* is not in it either: join that to the rule [with **and**](#when-an-entity-was-not-used-for-a-while).
+A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins. *When an entity was not used for a while* and *While a room is empty* are not in it either: join those to the rule [with **and**](#when-an-entity-was-not-used-for-a-while).
 
 ### What goes first
 
@@ -664,7 +699,7 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - The whole rule counts, after all its conditions are put together. If it stops holding in between, the count starts again.
 - While it counts, the device is **on duty** in every way: its integration is loaded and its Off Duty sensor is off. The Overview shows it at the top of *On duty*, with what the rule says and how long is left. Nothing is written in the log for a wait that did not finish. If the device is really off, its integration retries for as long as the wait lasts, so keep the wait short: a few minutes is enough for a plug that drops out.
 - **Now** on that row ends the wait: the device goes off duty at once.
-- Conditions with minutes of their own (plug power, a number, not used, away, no answer) wait their own time first, and then this one.
+- Conditions with minutes of their own (plug power, a number, not used, an empty room, away, no answer) wait their own time first, and then this one.
 - Going **back on duty is not delayed**. That is what the boot delay is for.
 - A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
 - *Set off*, the `off_duty.set` action, a time that is [planned once](#off-duty-once) and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.
@@ -1127,7 +1162,7 @@ A rule remembers the plug, the entity, the person or the calendar it reads by it
 
 **Deleted or disabled.** The entity will never report again. That condition then counts as **not true**, so the device goes back on duty instead of staying unloaded on an answer that can never change. For a deleted entity Off Duty first waits **5 minutes**, or the boot delay of the device when that is longer: an entity can be gone for a moment, when you reload your YAML for example, and until the wait is over the last answer stands. A disabled entity counts at once. In a rule with more conditions the others go on deciding: joined by **and** the rule no longer holds, joined by **or** the other conditions still work on their own. An [exception](#exceptions) that reads such an entity keeps the device on duty.
 
-**Unavailable.** The last answer stands, as described under [How it works](how-it-works.md#when-something-is-unavailable). After **24 hours** without a break Off Duty points the rule out, because by then the last answer may be far from the truth.
+**Unavailable.** The last answer stands, as described under [How it works](how-it-works.md#when-something-is-unavailable). A sensor of [a room](#while-a-room-is-empty) that is unavailable does the same, unless another one says that somebody is there. After **24 hours** without a break Off Duty points the rule out, because by then the last answer may be far from the truth.
 
 In all three cases the overview lists the device under **Needs attention**, and there is a Repairs issue. See [A rule that cannot work](troubleshooting.md#a-rule-that-cannot-work).
 

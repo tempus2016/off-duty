@@ -383,7 +383,7 @@ def test_a_label_has_it_too_and_only_the_kinds_that_can() -> None:
     assert "start_early" not in RULE_SCHEMA(turned(GUEST, start_early=5))
     # Every kind of condition was thought about.
     assert set(_CONDITIONS) - TURNABLE == {
-        "not", "attribute", "times", "weeks", "plug_off", "plug_power", "no_answer", "idle",
+        "not", "attribute", "times", "weeks", "plug_off", "plug_power", "no_answer", "idle", "room",
     }  # fmt: skip
 
 
