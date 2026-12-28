@@ -217,6 +217,11 @@ AUTOMATION_DOMAIN: Final = "automation"
 # The switch that is turned on when somebody wakes the device, when it is off. Never turned off. Not for a device
 # that must stay on (that one has a switch of its own), nor in the rule of a label or a room.
 CONF_WAKE_SWITCH: Final = "wake_switch"
+# Whether that switch is also turned on, by itself, for an event: when an exception with a calendar begins, or at the
+# early start before it. Only with a switch and such an exception. See `OffDutyManager._look_at_event`.
+CONF_EVENT_SWITCH: Final = "event_switch"
+# How long a switch that is unavailable at that moment gets, in minutes: after a restart it may be the last to come.
+EVENT_SWITCH_MINUTES: Final = 5
 # A signal over the network that starts the device (Wake-on-LAN), when it is woken or comes back and nothing says that it
 # is on. Only on or off: its address is never kept. Not for a device that must stay on. In the rule of a label or a
 # room each device has its own. See wake_lan.py.

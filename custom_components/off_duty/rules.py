@@ -25,6 +25,7 @@ from .const import (
     CONF_CYCLE,
     CONF_DAYS,
     CONF_END_OFFSET,
+    CONF_EVENT_SWITCH,
     CONF_FOLLOWED,
     CONF_HOST,
     CONF_HOURS,
@@ -556,6 +557,7 @@ _OF_THE_RULE = (
     CONF_TRIAL_UNTIL,
     CONF_AUTOMATIONS,
     CONF_WAKE_SWITCH,
+    CONF_EVENT_SWITCH,
     CONF_START_EARLY,
     CONF_START_AFTER,
     *RULE_SCRIPTS,
@@ -585,7 +587,7 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
     The exceptions of a rule are not in here, because they do the opposite: see `exceptions` and `everything`.
     """
     if rule.get(CONF_RULE) == RULE_UNLESS:
-        return parts(_without_exceptions(rule))
+        return parts(without_exceptions(rule))
     if rule.get(CONF_RULE) == RULE_COMBINED:
         groups: list[Group] = []
         for item in rule.get(CONF_CONDITIONS) or []:
@@ -639,7 +641,7 @@ def closed(condition: dict) -> dict:
     return {CONF_RULE: RULE_NOT, CONF_CONDITION: inner, **own}
 
 
-def _without_exceptions(rule: dict) -> dict:
+def without_exceptions(rule: dict) -> dict:
     """What a rule with exceptions says apart from those. Nothing for one that has no rule in it: that never holds."""
     inner = rule.get(CONF_CONDITION)
     return inner if isinstance(inner, dict) and inner.get(CONF_RULE) != RULE_UNLESS else {}
@@ -696,6 +698,18 @@ def exception_holds(rule: dict, offs: list[bool]) -> bool:
     return not all(offs[len(conditions(rule)) :])
 
 
+def events_of(rule: dict) -> list[tuple[int, dict]]:
+    """The exceptions that hold during an event of a calendar, each with its place in the order of `everything`.
+
+    Not one that is turned round: that one holds while there is no event.
+    """
+    return [
+        (index, exception)
+        for index, exception in enumerate(exceptions(rule), len(conditions(rule)))
+        if exception.get(CONF_RULE) == RULE_CALENDAR and not exception.get(CONF_NEGATE)
+    ]
+
+
 def stored(rule: dict) -> dict:
     """The rule in the shape it is kept in: one or two conditions without a group exactly as ever.
 
@@ -706,7 +720,7 @@ def stored(rule: dict) -> dict:
     if rule.get(CONF_RULE) == RULE_UNLESS:
         return {
             CONF_RULE: RULE_UNLESS,
-            CONF_CONDITION: stored(_without_exceptions(rule)),
+            CONF_CONDITION: stored(without_exceptions(rule)),
             CONF_UNLESS: [closed(exception) for exception in exceptions(rule)],
             **{key: rule[key] for key in _OF_THE_RULE if key in rule},
         }

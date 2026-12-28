@@ -760,6 +760,7 @@ ONLY_FOR_ADMINS = {
     # Which switch a wake turns on, which scripts it starts, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
     "devices[].rule": {
         "wake_switch",
+        "event_switch",
         "wake_lan",
         "spare",
         "run_before",
@@ -944,6 +945,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "mark_only": True,
             "automations": ["automation.sim"],
             "wake_switch": "switch.private_plug",
+            "event_switch": True,
             "run_before": "script.private_before",
             "run_after": "script.private_after",
             "note": "a private note",

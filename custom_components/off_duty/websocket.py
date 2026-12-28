@@ -74,6 +74,7 @@ from .const import (
     CONF_ENTITY,
     CONF_ESCALATE_MINUTES,
     CONF_ESCALATE_TO,
+    CONF_EVENT_SWITCH,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -288,6 +289,7 @@ from .rules import (
     ahead,
     ahead_days,
     conditions,
+    events_of,
     everything,
     exceptions,
     followed,
@@ -691,7 +693,11 @@ _AUTOMATIONS = {
 
 # The switch that is turned on when somebody wakes the device. For the rule of one device, chosen on purpose, and
 # for every kind but must stay on. Which ones it can be is checked when the rule is saved.
-_WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
+_WAKE = {
+    vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS),
+    # Also by itself for an event: dropped without a switch or an event, see `_switch_for_an_event`.
+    vol.Optional(CONF_EVENT_SWITCH): cv.boolean,
+}
 
 # Whether the device is started over the network. For a label or a room as well: each device has its own network card.
 _LAN = {vol.Optional(CONF_WAKE_LAN): cv.boolean}
@@ -808,6 +814,7 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
             CONF_BOOT_AUTO,
             CONF_START_AFTER,
             CONF_WAKE_LAN,
+            CONF_EVENT_SWITCH,
             *RULE_TEXTS,
         )
         if not rule.get(key)
@@ -843,6 +850,13 @@ def _early_when_known(rule: dict[str, Any]) -> dict[str, Any]:
     """Nobody knows ahead when a plug goes on or somebody comes home: such a rule has no early start."""
     if CONF_START_EARLY in rule and not any(known_ahead(condition) for condition in everything(rule)):
         return {k: v for k, v in rule.items() if k != CONF_START_EARLY}
+    return rule
+
+
+def _switch_for_an_event(rule: dict[str, Any]) -> dict[str, Any]:
+    """Without a switch there is nothing to turn on, and without an exception for events there is no moment for it."""
+    if CONF_EVENT_SWITCH in rule and not (rule.get(CONF_WAKE_SWITCH) and events_of(rule)):
+        return {k: v for k, v in rule.items() if k != CONF_EVENT_SWITCH}
     return rule
 
 
@@ -981,6 +995,7 @@ RULE_SCHEMA = vol.All(
     _limits_that_fit,
     _hours_of_something,
     _early_when_known,
+    _switch_for_an_event,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
@@ -1441,7 +1456,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     "Only mark it" is copied: it unloads nothing. A device that is only marked now stays so, whatever the
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     The automations a rule switches off are never copied: they are about this device, and a copy must not
-    start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device. Nor
+    start to switch other things off. Nor is the switch a wake or an event turns on: that is the plug of this device. Nor
     whether it is woken over the network: that turns the other device on, and nobody chose it for that one. Nor are
     its two scripts, for the same reason as the automations.
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
@@ -1460,6 +1475,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_AUTOMATIONS,
         CONF_WAKE_LAN,
         CONF_WAKE_SWITCH,
+        CONF_EVENT_SWITCH,
         *RULE_SCRIPTS,
         CONF_START_EARLY,
         CONF_START_AFTER,
@@ -1467,7 +1483,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_STORED_AT,
     )
     kept = {k: v for k, v in old.items() if k in own or (k in (CONF_MARK_ONLY, CONF_NOTE) and v)}
-    return _early_when_known({k: v for k, v in rule.items() if k not in own} | kept)
+    return _switch_for_an_event(_early_when_known({k: v for k, v in rule.items() if k not in own} | kept))
 
 
 # What `send_error` gets after the number of the message.

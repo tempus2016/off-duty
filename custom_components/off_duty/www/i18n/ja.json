@@ -1757,5 +1757,17 @@
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty が先にネットワーク経由で起動信号を送ります。",
   "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant がネットワークカードを把握していないデバイスには信号を送りません。",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "後からこのラベルが外れたデバイスはこのルールも失い、ほかのルールがなければ監視されなくなります。",
-  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "後からこの部屋を離れたデバイスはこのルールも失い、ほかのルールがなければ監視されなくなります。"
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "後からこの部屋を離れたデバイスはこのルールも失い、ほかのルールがなければ監視されなくなります。",
+  "Wake it for an event": "予定に合わせて起こす",
+  "Its integration starts this long before the event. The device stays off duty until then.": "予定のこの時間だけ前に統合を起動します。デバイスはそれまで休止中のままです。",
+  "Turn on its plug for the event": "予定のためにプラグをオンにする",
+  "By itself, without anybody asking for it: at the early start, or when the event begins. Only when the device is off duty and its plug is off, and once for each event. Off Duty never switches it off again.": "誰かが頼まなくても自動でオンにします。早めに起動するとき、または予定が始まるときです。デバイスが休止中でプラグがオフのときだけ、予定ごとに一度だけです。Off Duty がプラグを再びオフにすることはありません。",
+  "The plug to turn on": "オンにするプラグ",
+  "Choose the plug to turn on.": "オンにするプラグを選んでください。",
+  "The signal is sent at the same moment, or just after its plug is on.": "信号は同じ時点か、プラグがオンになった直後に送ります。",
+  "When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "誰かがデバイスを起こしたとき、または予定のために自動で、これがオフの場合にオンにします。そのあとデバイスは起動待ち時間のあいだに起動します。Off Duty がこれを再びオフにすることはありません。デバイスを起こせる人は誰でも、この方法でオンにできます。",
+  "{entity} is turned on by itself for an event, if it is off.": "{entity} がオフなら、予定のために自動でオンにします。",
+  "For an event in the calendar": "カレンダーの予定のため",
+  "would turn {entity} on by itself for an event in the calendar": "カレンダーの予定のために {entity} を自動でオンにします",
+  "Turned on for an event": "予定のためにオンにする"
 }

@@ -1854,5 +1854,17 @@
   "Off Duty sends it a wake-up signal over the network first.": "Az Off Duty először ébresztőjelet küld neki a hálózaton át.",
   "Devices whose network card Home Assistant does not know get no signal.": "Azok az eszközök, amelyek hálózati kártyáját a Home Assistant nem ismeri, nem kapnak jelet.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Az az eszköz, amely később elveszíti ezt a címkét, ezt a szabályt is elveszíti, és másik szabály nélkül már nincs figyelve.",
-  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Az az eszköz, amely később kikerül ebből a szobából, ezt a szabályt is elveszíti, és másik szabály nélkül már nincs figyelve."
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Az az eszköz, amely később kikerül ebből a szobából, ezt a szabályt is elveszíti, és másik szabály nélkül már nincs figyelve.",
+  "Wake it for an event": "Ébresztés egy eseményhez",
+  "Its integration starts this long before the event. The device stays off duty until then.": "Az integrációja ennyivel az esemény előtt indul. Az eszköz addig pihenőben marad.",
+  "Turn on its plug for the event": "A konnektorának bekapcsolása az eseményhez",
+  "By itself, without anybody asking for it: at the early start, or when the event begins. Only when the device is off duty and its plug is off, and once for each event. Off Duty never switches it off again.": "Magától, anélkül hogy bárki kérné: a korábbi indításkor, vagy amikor az esemény elkezdődik. Csak ha az eszköz pihenőben van, és a konnektora ki van kapcsolva, és eseményenként egyszer. Az Off Duty soha nem kapcsolja ki újra.",
+  "The plug to turn on": "A bekapcsolandó konnektor",
+  "Choose the plug to turn on.": "Válassza ki a bekapcsolandó konnektort.",
+  "The signal is sent at the same moment, or just after its plug is on.": "A jel ugyanabban a pillanatban megy el, vagy rögtön azután, hogy a konnektor bekapcsolt.",
+  "When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Ha valaki felébreszti az eszközt, vagy magától egy eseményhez, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
+  "{entity} is turned on by itself for an event, if it is off.": "Egy eseményhez magától bekapcsol, ha ki van kapcsolva: {entity}",
+  "For an event in the calendar": "A naptár egy eseményéhez",
+  "would turn {entity} on by itself for an event in the calendar": "magától bekapcsolná ezt a naptár egy eseményéhez: {entity}",
+  "Turned on for an event": "Bekapcsolás egy eseményhez"
 }

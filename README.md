@@ -370,7 +370,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - **Overview**: what needs attention, what is off duty and why, what is waking up, which devices are
   suggested, what must stay on and what is on duty. Devices whose rule is on trial have their own list,
   with what the rule would have done and *Make it real*.
-  *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. If you choose so for a device, it turns the plug on first, or starts the device over the network (Wake-on-LAN), and waits the boot delay. *Set off* puts a device off duty by hand, on
+  *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. If you choose so for a device, it turns the plug on first, or starts the device over the network (Wake-on-LAN), and waits the boot delay. An event in a calendar, such as *Film night*, can wake it by itself. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Working on it* silences one must-stay-on device while you work on it. *Pause* stops all unloading while you are fault finding.
 - **Pinned**: up to 12 devices you want at the top, chosen by each user for themselves.
 - **Coming up**: the next changes Off Duty is certain of, up to 7 days ahead: which device goes off duty or is back on duty, and when a holiday, a trial or a loan ends.

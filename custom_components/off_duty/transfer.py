@@ -85,6 +85,7 @@ from .const import (
     CONF_DND_TO,
     CONF_ENTITY,
     CONF_ESCALATE_MINUTES,
+    CONF_EVENT_SWITCH,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -223,6 +224,7 @@ ACT_TURN_ON = "turn_on"
 # It switches something on when somebody wakes the device: with "entity". Not when it does that today.
 ACT_WAKE_SWITCH = "wake_switch"
 # It starts the device itself over the network, when somebody wakes it and when it comes back. Not when it does that today.
+ACT_EVENT_SWITCH = "event_switch"
 ACT_WAKE_LAN = "wake_lan"
 ACT_SPARE = "spare"
 # It starts a script when the device goes off duty, or when it is back: with "entity". Not when it does that today.
@@ -661,6 +663,9 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
         found.append({"what": ACT_TURN_ON, "entity": rule[CONF_ENTITY], "when": rule[CONF_TURN_ON]})
     if (switch := rule.get(CONF_WAKE_SWITCH)) and switch != old.get(CONF_WAKE_SWITCH):
         found.append({"what": ACT_WAKE_SWITCH, "entity": switch})
+    if switch and rule.get(CONF_EVENT_SWITCH) and not (old.get(CONF_EVENT_SWITCH) and switch == old[CONF_WAKE_SWITCH]):
+        # By itself, and not only when somebody asks for it.
+        found.append({"what": ACT_EVENT_SWITCH, "entity": switch})
     if rule.get(CONF_WAKE_LAN) and not old.get(CONF_WAKE_LAN):
         found.append({"what": ACT_WAKE_LAN})
     if (spare := rule.get(CONF_SPARE)) and spare != old.get(CONF_SPARE):

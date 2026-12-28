@@ -58,6 +58,7 @@ from .const import (
     CONF_ENTITY,
     CONF_ESCALATE_MINUTES,
     CONF_ESCALATE_TO,
+    CONF_EVENT_SWITCH,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -186,6 +187,7 @@ _PLAIN = {
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
     CONF_CHARGE,
+    CONF_EVENT_SWITCH,
     CONF_WAKE_LAN,
 }
 # Settings of the same kind.

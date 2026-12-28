@@ -99,6 +99,7 @@ from .const import (
     CONF_DND_TO,
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_EVENT_SWITCH,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -148,6 +149,7 @@ from .const import (
     EVENT_NOT_BACK,
     EVENT_QUIET,
     EVENT_STUCK,
+    EVENT_SWITCH_MINUTES,
     EVENT_SWITCHED_OFF,
     EVENT_VALUE,
     LOG_SIZE,
@@ -244,6 +246,8 @@ from .rules import (
     conditions,
     early_of,
     ends_at,
+    event_now,
+    events_of,
     everything,
     exception_holds,
     exceptions,
@@ -260,6 +264,7 @@ from .rules import (
     try_wait,
     wait_at,
     wait_of,
+    without_exceptions,
     without_texts,
 )
 from .scanner import SuggestionScanner
@@ -375,6 +380,11 @@ class DeviceState:
     powered_at: datetime | None = None
     # A signal over the network was sent for the return that is going on (wake_lan.py). Not stored.
     called: bool = False
+    # The start of the event its switch was turned on for (`event_switch`), until that event is over: once for each.
+    event_at: datetime | None = None
+    # An event wants the switch on, and that was not done yet: the start of the event, and until when it is tried. Not
+    # stored: see `_look_at_event`.
+    event_due: tuple[datetime, datetime] | None = None
     missing: bool = False
     # While it is missing: the key of the cause whose alert stands for it, instead of one of its own. See
     # causes.py.
@@ -737,6 +747,8 @@ class DeviceState:
                 if self.early_until or self.early_skip or self.early_started
                 else {}
             ),
+            # Only around an event that turned its switch on.
+            **({"event_at": _iso(self.event_at)} if self.event_at else {}),
             # Only for a rule that reminds of its battery: a store without it is one from before, and starts counting
             # when the device last went off duty.
             **({"charge": self.charge.saved()} if CONF_CHARGE in self.rule else {}),
@@ -873,6 +885,7 @@ class DeviceState:
             self.early_lost = _parse(early.get("lost")) if self.early_until and reloading else None
             self.early_skip = _parse(early.get("skip"))
             self.early_started = early.get("started") is True
+        self.event_at = _parse(saved.get("event_at"))
         # Each condition carries on from what the same condition last said, wherever it is in the rule now: a
         # condition that was added, moved or taken away leaves the waits of the others as they were. The
         # stored answers are in the order of the stored rule. An exception is one of them, turned round.
@@ -1040,6 +1053,9 @@ class OffDutyManager:
         self._try_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each device whose integration starts early: when it starts, and when its rule ends.
         self._early_timers: dict[str, tuple[datetime, Any]] = {}
+        # The switches that are being turned on for an event at this moment, and when that was last done.
+        self._turned_on_at: dict[str, datetime] = {}
+        self._turning_on: dict[str, asyncio.Task[tuple[str, datetime | None]]] = {}
         # And for each device with something planned: when the next of it begins or ends.
         self._planned_timers: dict[str, tuple[datetime, Any]] = {}
         # And for the end of a pause.
@@ -1722,6 +1738,7 @@ class OffDutyManager:
         for condition, track in state.idles:
             changed |= track.worth_saving(condition, now)
         rule_off = off
+        changed |= self._end_event(state, now)
         # The rule itself has just stopped holding: the plug went on, the time is up.
         rule_ended = state.held_since is not None and not off and not state.problem
         # The wait counts what the rule says, also while something set by hand is in charge.
@@ -1856,6 +1873,15 @@ class OffDutyManager:
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
             if off:
                 state.called = False
+            elif (
+                not state.woken
+                and not would
+                and not state.paused_off
+                and self._event(state)
+                and self._wants(state, now)
+            ):
+                # An event has begun, and its switch goes first: the signal comes after that.
+                state.event_due = now, now + timedelta(minutes=EVENT_SWITCH_MINUTES)
             elif not state.woken and self._calls_for(state, before, excepted, would):
                 self._call(state, "Back on duty")
             # For the weekly summary: this is a change. Unloading it again after a restart is not.
@@ -1874,9 +1900,16 @@ class OffDutyManager:
             changed = True
         early = state.early_until
         changed |= self._look_ahead(state, by_hand and not only_planned, now)
-        if early is None and state.early_until is not None and self._calls_for(state, state.reason):
+        if state.event_at and early == state.event_at and state.early_until:
+            # The event its switch was turned on for begins a little sooner or later: it is still that one.
+            state.event_at = state.early_until
+        if early is None and state.early_until is not None:
             # The device needs its time as well, so it is woken together with its integration.
-            self._call(state, "Its rule ends soon")
+            if self._event(state, state.early_until) and self._wants(state, state.early_until):
+                state.event_due = state.early_until, now + timedelta(minutes=EVENT_SWITCH_MINUTES)
+            elif self._calls_for(state, state.reason, early=self._ends_by_exception(state, now)):
+                self._call(state, "Its rule ends soon")
+        changed |= self._look_at_event(state, now)
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         if state.health and state.off_duty and not by_hand:
             # Off duty by a condition that cannot be worked out now: it is held there by an old answer. Not one that
@@ -1899,7 +1932,120 @@ class OffDutyManager:
         self._plan(self._planned_timers, state.device_id, planned_off.next_change(state.planned, now), now)
         return state.planned != before
 
-    def _rule_end(self, state: DeviceState, now: datetime, until: datetime) -> tuple[bool, datetime | None]:
+    def _event(self, state: DeviceState, at: datetime | None = None) -> bool:
+        """Whether an event an exception is about is going on now, or will be at a moment that is still to come.
+
+        Only when its calendar says so now. An answer from before, or a calendar that is gone, may keep the device on
+        duty, but that is no reason to turn anything on.
+        """
+        for index, exception in events_of(state.rule):
+            if at is None:
+                check = state.checks[index]
+                if check.how == ANSWERED and not check.off:
+                    return True
+            else:
+                events = self.calendars.events(exception[CONF_ENTITY], dt_util.utcnow()) or []
+                if event_now(events, at, exception.get(CONF_WORD)):
+                    return True
+        return False
+
+    def _wants(self, state: DeviceState, at: datetime) -> bool:
+        """Whether the switch of this device is still to be turned on for the event that begins at `at`."""
+        if not state.rule.get(CONF_EVENT_SWITCH) or not state.rule.get(CONF_WAKE_SWITCH) or state.on_trial:
+            return False
+        # What was done for an event that goes on is not done again, whatever somebody did with the switch since.
+        return state.event_at is None or dt_util.utcnow() < state.event_at < at
+
+    def _end_event(self, state: DeviceState, now: datetime) -> bool:
+        """Forget the event its switch was turned on for, once it is over. True when it was."""
+        if state.event_at is None or now < state.event_at:
+            return False
+        # A calendar that says nothing for a moment does not end an event.
+        if any(not (check := state.checks[i]).off and check.how != CANNOT_WORK for i, _ in events_of(state.rule)):
+            return False
+        state.event_at = None
+        return True
+
+    def _look_at_event(self, state: DeviceState, now: datetime) -> bool:
+        """Turn on the switch of a device for an event, once, when that is still to be done. True when it was.
+
+        An exception that begins with an event brings a device back on duty, but a device without power cannot come
+        back. With `event_switch` its switch is turned on, at the early start before the event or when it begins.
+
+        - Only for a device that was off duty until then. During a pause, for a holiday, by hand and on trial nothing is.
+        - Once for each event: whoever turns it off again meant that. An event that is moved to later is a new one.
+        - One that is going on after a restart counts as one that begins, if the device was still off duty before.
+        - A switch that is unavailable gets some minutes. Nothing is turned on before Home Assistant has started.
+
+        This is no wake by hand: the integration keeps its place in the start order, and its boot delay.
+        """
+        if state.event_due is None or not self._started or self._stopping or state.switching:
+            return False
+        at, until = state.event_due
+        wanted = state.early_until is not None if state.off_duty else self._event(state)
+        if not wanted or state.woken or state.paused_off or state.on_trial:
+            state.event_due = None
+            return False
+        switch = state.rule[CONF_WAKE_SWITCH]
+        value = _state(self.hass, switch)
+        if value not in ("on", "off") and now < until:
+            return False
+        state.event_due = None
+        if value not in ("on", "off"):
+            self.log_action(state, "turn_on_failed", "Its plug does not answer")
+            return True
+        state.event_at = at
+        if value == "on":
+            # Perhaps only just, for another device on the same plug: then this one has to start as well.
+            state.powered_at = self._turned_on_at.get(switch)
+            if state.rule.get(CONF_WAKE_LAN) and not state.called:
+                self._call(state, FOR_AN_EVENT)
+            return True
+        state.switching = True
+        # Not again when the switch itself ends the rule.
+        state.called = True
+        if switch not in self._turning_on:
+            # Several devices can hang on one plug: it is turned on once.
+            self._turned_on_at[switch] = now
+            self._turning_on[switch] = self.hass.async_create_task(self.power_on(switch), "off_duty event")
+        self.hass.async_create_task(self._power_for_event(state, switch), "off_duty event")
+        return True
+
+    async def _power_for_event(self, state: DeviceState, switch: str) -> None:
+        """What comes after the switch was turned on for an event: the boot delay, and the signal over the network."""
+        try:
+            problem, powered_at = await self._turning_on[switch]
+        finally:
+            state.switching = False
+            self._turning_on.pop(switch, None)
+        if self._closed:
+            return
+        state.powered_at = powered_at
+        self.log_action(state, "turn_on_failed" if problem else "turned_on", problem or FOR_AN_EVENT)
+        if powered_at is None:
+            # At the early start: tried once more when the event begins.
+            state.event_at, state.called = None, False
+        elif state.rule.get(CONF_WAKE_LAN):
+            self._call(state, FOR_AN_EVENT, min(wake_lan.POWER_SECONDS, self._delay(state) / 2))
+        info = unloaded_entries(self.hass).get(state.entry_id or "")
+        if powered_at and info is not None and info.get("setup_at"):
+            # Counted anew in the pass that follows, from the moment the switch was on.
+            info["setup_at"] = None
+        self._save()
+        if starting := self._starting(state, dt_util.utcnow()):
+            self._unsubs.append(async_call_later(self.hass, starting + 0.5, self._setup_due))
+        await self.async_evaluate()
+
+    def _ends_by_exception(self, state: DeviceState, now: datetime) -> bool:
+        """The early start is for an exception: without those the rule would still hold when `early_until` comes."""
+        if not exceptions(state.rule) or state.early_until is None:
+            return False
+        end = self._rule_end(state, now, state.early_until + timedelta(seconds=1), without_exceptions(state.rule))[1]
+        return end is None
+
+    def _rule_end(
+        self, state: DeviceState, now: datetime, until: datetime, rule: dict[str, Any] | None = None
+    ) -> tuple[bool, datetime | None]:
         """When the rule of this device ends, if that is before `until`: (whether that can be told now, the end).
 
         What is planned once counts as well: the end is when neither has the device off duty any more.
@@ -1907,18 +2053,22 @@ class OffDutyManager:
         By the clock, the dates, the sunsets and the events of its calendars. What nobody can know ahead (a plug,
         a person, another device) counts as it is at this moment, so this is asked again on every pass. It cannot
         be told while the events of one of its calendars were not read yet.
+
+        `rule` is for its rule without the exceptions.
         """
-        members = everything(state.rule)
+        rule = rule or state.rule
+        members = everything(rule)
         calendars = {c[CONF_ENTITY] for c in members if c.get(CONF_RULE) == RULE_CALENDAR and c.get(CONF_ENTITY)}
         planned = {entity: self.calendars.events(entity, now) for entity in calendars}
         known = {entity: events for entity, events in planned.items() if events is not None}
         sunny = any(c.get(CONF_RULE) == RULE_SUN_DOWN for c in members)
         end = ends_at(
-            state.rule,
+            rule,
             now,
             until,
             dt_util.get_default_time_zone(),
-            [check.off for check in state.checks],
+            # Those of its exceptions come after the ones of its conditions.
+            [check.off for check in state.checks[: len(members)]],
             self.sun_times.events(now) if sunny else ([], []),
             known,
             self.public_holidays.days,
@@ -3719,6 +3869,11 @@ class OffDutyManager:
         if entry.entry_id in unloaded_entries(self.hass) and not self.order.may_start(entry.entry_id, states):
             # Still waiting when the rule ends: then it starts as without an early start.
             return False
+        if entry.entry_id in unloaded_entries(self.hass) and any(
+            s.switching or s.event_due or self._starting(s, now) for s in states
+        ):
+            # Its switch is only just being turned on for an event: the device needs its boot delay first.
+            return False
         changed = not all(s.early_started for s in states)
         for s in states:
             s.early_started = True
@@ -4355,7 +4510,8 @@ class OffDutyManager:
 
         A rule can name a switch for this (`wake_switch`), the plug of the device. When that is off it is
         turned on, once, and the integration is set up after the boot delay: a device without power cannot
-        answer yet. This is the only place that turns it on, so a rule that ends by itself never does. Nothing
+        answer yet. Only an event can turn it on as well, when that was chosen (`_look_at_event`): any other rule
+        that ends by itself never does. Nothing
         turns it off again, not even the end of a wake for a while. The devices are on duty before the call
         is made, and nobody waits for a switch longer than `WAKE_SWITCH_SECONDS`.
         """
@@ -4429,17 +4585,20 @@ class OffDutyManager:
         # Not again for somebody who only does not want to wait for the boot delay.
         return not (pending and self._starting(state, dt_util.utcnow()))
 
-    def _calls_for(self, state: DeviceState, before: str, excepted: bool = False, would: bool = False) -> bool:
+    def _calls_for(
+        self, state: DeviceState, before: str, excepted: bool = False, would: bool = False, early: bool = False
+    ) -> bool:
         """Whether a device that comes back by itself is woken over the network: nothing says whether it is on.
 
         `before` is why it was off duty until now. What was set by hand, a holiday and a planned time say nothing
         about the device when they end, unless they ended because it was seen (`called` is set for that).
         A rule says nothing when it only goes by the clock, a person or another device. One that reads a plug or an
-        entity ends when that comes on, and mostly the device with it.
+        entity ends when that comes on, and mostly the device with it. `early` is for an early start before an
+        exception: what is known ahead says nothing about the device.
         """
         if not state.rule.get(CONF_WAKE_LAN) or state.called or state.paused_off or state.problem or would:
             return False
-        if before.startswith(_BY_HAND):
+        if early or before.startswith(_BY_HAND):
             return True
         if excepted:
             count = len(conditions(state.rule))
@@ -5416,6 +5575,8 @@ def _planned_span(one: PlannedOff) -> str:
 
 
 # How the reason of a device begins that is off duty whatever its rule says.
+# What the log says of a switch or a signal for an event. Not which one: its name is private.
+FOR_AN_EVENT = "For an event in the calendar"
 _BY_HAND = ("Set by hand", "On holiday", "Planned until")
 
 

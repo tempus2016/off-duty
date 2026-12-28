@@ -1856,5 +1856,17 @@
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty skickar först en väckningssignal till den över nätverket.",
   "Devices whose network card Home Assistant does not know get no signal.": "Enheter vars nätverkskort Home Assistant inte känner till får ingen signal.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "En enhet som senare förlorar den här etiketten förlorar också den här regeln, och utan en annan regel bevakas den inte längre.",
-  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "En enhet som senare lämnar det här rummet förlorar också den här regeln, och utan en annan regel bevakas den inte längre."
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "En enhet som senare lämnar det här rummet förlorar också den här regeln, och utan en annan regel bevakas den inte längre.",
+  "Wake it for an event": "Väck den för en händelse",
+  "Its integration starts this long before the event. The device stays off duty until then.": "Dess integration startar så här länge före händelsen. Enheten förblir i vila till dess.",
+  "Turn on its plug for the event": "Slå på dess kontakt för händelsen",
+  "By itself, without anybody asking for it: at the early start, or when the event begins. Only when the device is off duty and its plug is off, and once for each event. Off Duty never switches it off again.": "Av sig själv, utan att någon ber om det: vid den tidiga starten, eller när händelsen börjar. Bara när enheten är i vila och dess kontakt är av, och en gång för varje händelse. Off Duty stänger aldrig av den igen.",
+  "The plug to turn on": "Kontakten som ska slås på",
+  "Choose the plug to turn on.": "Välj kontakten som ska slås på.",
+  "The signal is sent at the same moment, or just after its plug is on.": "Signalen skickas i samma ögonblick, eller strax efter att kontakten är på.",
+  "When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "När någon väcker enheten, eller av sig själv för en händelse, och den här är av. Enheten får sedan sin startfördröjning på sig att starta. Off Duty stänger aldrig av den igen. Alla som kan väcka enheten kan slå på den så här.",
+  "{entity} is turned on by itself for an event, if it is off.": "{entity} slås på av sig själv för en händelse, om den är av.",
+  "For an event in the calendar": "För en händelse i kalendern",
+  "would turn {entity} on by itself for an event in the calendar": "skulle slå på {entity} av sig själv för en händelse i kalendern",
+  "Turned on for an event": "Slås på för en händelse"
 }

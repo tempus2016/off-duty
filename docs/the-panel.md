@@ -552,6 +552,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 - **Rules that do more than take their device off duty** are not ticked, and each one says what it would do. Tick this only when you want Off Duty to do that:
     - *would switch … on again whenever it is off* (or *after an outage*): a must-stay-on rule with a switch. The switch is named, with its entity ID.
     - *would turn … on when somebody wakes the device*: a rule with a [switch for a wake](rules.md#wake-turns-a-plug-on) that the device's rule does not have already. The switch is named, with its entity ID.
+    - *would turn … on by itself for an event in the calendar*: a rule with a [plug for an event](rules.md#wake-it-for-an-event), which the device's rule does not have already.
     - *would start the device over the network*: a rule with [Wake it over the network](rules.md#wake-it-over-the-network), which the device's rule does not have already.
     - *would start … when the device goes off duty* (or *when the device is back*): a [script](rules.md#scripts-before-and-after) that the device's rule does not start already. The script is named, with its entity ID.
     - *would turn … on when the device is gone*: a must-stay-on rule with a [spare](must-stay-on.md#a-spare-that-takes-over). The spare is named, with its entity ID.

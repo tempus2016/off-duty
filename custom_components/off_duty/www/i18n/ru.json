@@ -2066,5 +2066,17 @@
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty сначала отправит ему по сети сигнал пробуждения.",
   "Devices whose network card Home Assistant does not know get no signal.": "Устройства, сетевую карту которых Home Assistant не знает, сигнал не получают.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Устройство, которое позже лишится этого ярлыка, лишится и этого правила, а без другого правила за ним больше не наблюдают.",
-  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Устройство, которое позже уберут из этой комнаты, лишится и этого правила, а без другого правила за ним больше не наблюдают."
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Устройство, которое позже уберут из этой комнаты, лишится и этого правила, а без другого правила за ним больше не наблюдают.",
+  "Wake it for an event": "Будить ради события",
+  "Its integration starts this long before the event. The device stays off duty until then.": "Его интеграция запускается за столько до события. До тех пор устройство остаётся в покое.",
+  "Turn on its plug for the event": "Включать его розетку ради события",
+  "By itself, without anybody asking for it: at the early start, or when the event begins. Only when the device is off duty and its plug is off, and once for each event. Off Duty never switches it off again.": "Само, без чьей-либо просьбы: при запуске заранее или когда событие начинается. Только когда устройство в покое, а его розетка выключена, и один раз для каждого события. Off Duty никогда не выключает её снова.",
+  "The plug to turn on": "Розетка, которую включать",
+  "Choose the plug to turn on.": "Выберите розетку, которую включать.",
+  "The signal is sent at the same moment, or just after its plug is on.": "Сигнал отправляется в тот же момент или сразу после включения розетки.",
+  "When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Когда кто-то будит устройство или само ради события, а это выключено. Затем у устройства есть задержка запуска, чтобы запуститься. Off Duty никогда не выключает это снова. Каждый, кто может разбудить устройство, может так это включить.",
+  "{entity} is turned on by itself for an event, if it is off.": "{entity} включается само ради события, если выключено.",
+  "For an event in the calendar": "Ради события в календаре",
+  "would turn {entity} on by itself for an event in the calendar": "само включало бы {entity} ради события в календаре",
+  "Turned on for an event": "Включается ради события"
 }
