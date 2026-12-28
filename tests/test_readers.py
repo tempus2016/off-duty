@@ -741,6 +741,7 @@ ONLY_FOR_ADMINS = {
         "show_reason",
         "group_alerts",
         "alert_buttons",
+        "tests",
         "do_not_disturb",
         "do_not_disturb_from",
         "do_not_disturb_to",
@@ -926,7 +927,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     # Everything an administrator gets is given to a reader too, or kept from them on purpose.
     for path, keys in full.items():
         if (
-            path.startswith(("suggestions", "devices[].boot", "devices[].unused"))
+            path.startswith(("suggestions", "tests", "devices[].boot", "devices[].unused"))
             or path == "devices[].trial.periods[]"
         ):
             continue

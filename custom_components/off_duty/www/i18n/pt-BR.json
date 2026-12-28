@@ -245,7 +245,6 @@
   "The boot delay": "Atraso de inicialização",
   "Ignored. Settings can suggest it again.": "Ignorado. Em Configurações você pode sugeri-lo novamente.",
   "Choose where to send alerts first.": "Primeiro escolha para onde enviar os alertas.",
-  "Test sent. Save to keep your choice.": "Teste enviado. Salve para manter sua escolha.",
   "Not sent: {error}": "Não enviado: {error}",
   "Saved": "Salvo",
   "Not saved: {error}": "Não salvo: {error}",
@@ -1509,5 +1508,10 @@
   "Message held back": "Mensagem retida",
   "Do not disturb until {time}": "Não perturbe até {time}",
   "What to look at": "O que observar",
-  "Its state": "O estado dela"
+  "Its state": "O estado dela",
+  "Sent at {time}": "Enviado: {time}",
+  "Sent at {time} · no button pressed yet": "Enviado: {time} · nenhum botão pressionado ainda",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Enviado: {time} · chegou: botão pressionado após {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Um teste é igual a um alerta de verdade, mas os botões não fazem nada. Pressione um no celular e você verá aqui que ele chegou.",
+  "Wait 10 seconds between two tests.": "Espere 10 segundos entre dois testes."
 }

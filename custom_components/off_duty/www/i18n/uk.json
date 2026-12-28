@@ -264,7 +264,6 @@
   "The boot delay": "Затримка запуску",
   "Ignored. Settings can suggest it again.": "Проігноровано. У налаштуваннях це можна запропонувати знову.",
   "Choose where to send alerts first.": "Спершу виберіть, куди надсилати сповіщення.",
-  "Test sent. Save to keep your choice.": "Тест надіслано. Збережіть, щоб зберегти вибір.",
   "Not sent: {error}": "Не надіслано: {error}",
   "Saved": "Збережено",
   "Not saved: {error}": "Не збережено: {error}",
@@ -1703,5 +1702,10 @@
   "Message held back": "Повідомлення затримано",
   "Do not disturb until {time}": "Не турбувати до {time}",
   "What to look at": "На що дивитися",
-  "Its state": "Її стан"
+  "Its state": "Її стан",
+  "Sent at {time}": "Надіслано: {time}",
+  "Sent at {time} · no button pressed yet": "Надіслано: {time} · кнопку ще не натиснули",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Надіслано: {time} · надійшло: кнопку натиснули через {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Тест виглядає як справжнє сповіщення, але його кнопки нічого не роблять. Натисніть одну на телефоні, і тут буде видно, що він надійшов.",
+  "Wait 10 seconds between two tests.": "Зачекайте 10 секунд між двома тестами."
 }

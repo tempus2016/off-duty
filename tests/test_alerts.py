@@ -232,7 +232,7 @@ async def test_targets_and_test_message(hass: HomeAssistant, sent: list, hass_ws
         return await client.receive_json()
 
     assert (await call("notify/test", notify=[PHONE, "notify.siren"]))["success"]
-    assert sent[0]["title"] == "Off Duty test"
+    assert sent[0]["title"] == "TEST: Freezer is switched off"
     assert entity_calls[0]["entity_id"] in ("notify.siren", ["notify.siren"])
     assert "data" not in entity_calls[0]
     assert not (await call("notify/test", notify=["switch.plug"]))["success"]

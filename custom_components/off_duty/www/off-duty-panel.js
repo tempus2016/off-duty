@@ -670,6 +670,8 @@ const REASON_PATTERNS = REASONS.map((text) => {
 // Other texts from the server that the panel shows.
 [
   N("Off Duty is not loaded"),
+  N("Choose where to send alerts first."),
+  N("Wait 10 seconds between two tests."),
   N("Home Assistant's own notifications"),
   N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
   N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
@@ -936,6 +938,8 @@ tr.bad td:nth-child(n+3) { color: var(--badtext); }
   .sections nav { z-index: 2; top: 0; display: flex; gap: 8px; margin: -16px calc(-1 * var(--pad, 16px)) 0; padding: 10px var(--pad, 16px); overflow: auto hidden; scrollbar-width: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--primary-background-color); }
   .sections nav button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-background-color); white-space: nowrap; } .sections nav button[aria-current] { border-color: var(--accent); }
 }
+/* A place for alerts: its name with the last test, the button for one, and the cross. */
+.set.place { grid-template-columns: minmax(0, 1fr) auto auto; } .set.place > .btn { margin-inline-end: -8px; }
 .set.one { grid-template-columns: minmax(0, 1fr); } .set .menu { margin-block: -8px; margin-inline-end: -8px; color: var(--muted); }
 .settings > * { min-width: 0; } .set b { overflow-wrap: anywhere; }
 /* In reach wherever somebody is on the page, and only there when something changed. */
@@ -1841,6 +1845,7 @@ class OffDutyPanel extends HTMLElement {
     const history = this._tab === "settings" && this._main.querySelector("#history");
     if (history) {
       history.outerHTML = this._history();
+      this._showTests();
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
     } else this._render();
     // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
@@ -3880,7 +3885,7 @@ class OffDutyPanel extends HTMLElement {
         <div id="places">${this._places(notify)}</div>
         ${this._data.alert_buttons === undefined ? "" : `<label class="set" for="buttons"><span><b>${t("Buttons on phone alerts")}</b><small>${t("Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.")}</small></span>
         <input id="buttons" name="alert_buttons" type="checkbox" role="switch" ${this._data.alert_buttons ? "checked" : ""}></label>`}
-        <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
+        <div class="set one"><small>${this._data.tests ? `${t("A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.")} ` : ""}${t("You also get a message when the device is back.")}</small></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}
         ${this._disturb()}`)}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
@@ -3908,7 +3913,8 @@ class OffDutyPanel extends HTMLElement {
     const named = new Map(all.map((place) => [place.id, t(place.name)]));
     const rows = chosen.map((id) => {
       const name = esc(named.get(id) ?? t("{name} (not found)", { name: id }));
-      return `<div class="set"><b>${name}</b><input type="hidden" name="notify" value="${esc(id)}"><button class="menu" type="button" data-do="place-remove" data-id="${esc(id)}" aria-label="${t("Remove")}: ${name}" title="${t("Remove")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></div>`;
+      return `<div class="set place"><div><b>${name}</b><small role="status" data-test="${esc(id)}">${esc(this._tested(id))}</small></div><input type="hidden" name="notify" value="${esc(id)}">
+        <button class="btn" type="button" data-do="test-notify" data-id="${esc(id)}" aria-label="${t("Send a test")}: ${name}">${t("Send a test")}</button><button class="menu" type="button" data-do="place-remove" data-id="${esc(id)}" aria-label="${t("Remove")}: ${name}" title="${t("Remove")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></div>`;
     });
     const left = all.filter((place) => !chosen.includes(place.id));
     const add = left.length ? `<div class="set one"><select class="field" name="add_place" aria-label="${t("Add a place…")}"><option value="" hidden>${t("Add a place…")}</option>${left.map((place) => `<option value="${esc(place.id)}">${esc(t(place.name))}</option>`).join("")}</select></div>` : "";
@@ -7001,7 +7007,7 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, () => this._hass.callService("off_duty", "end_holiday", {}));
         return;
       case "test-notify":
-        await this._testNotify(el);
+        await this._testNotify(el, id);
         return;
       case "all-energy":
         this._allEnergy = true;
@@ -7186,17 +7192,34 @@ class OffDutyPanel extends HTMLElement {
     return [...this._main.querySelectorAll("[name=notify]")].map((place) => place.value);
   }
 
-  async _testNotify(button) {
-    const status = this._main.querySelector("#tested");
-    const notify = this._notifyChosen();
-    if (!notify.length) {
-      status.textContent = t("Choose where to send alerts first.");
-      return;
+  /**
+   * What is known of the last test to a place. It never says that a test arrived because it was sent: only a press
+   * on a button under it tells that.
+   */
+  _tested(place) {
+    const test = this._data.tests?.[place];
+    if (!test) return "";
+    const time = this._when(test.at);
+    if (test.seen_after !== null) return t("Sent at {time} · it arrived: a button was pressed after {duration}", { time, duration: this._downFor(Math.max(1, Math.round(test.seen_after))) });
+    return test.buttons ? t("Sent at {time} · no button pressed yet", { time }) : t("Sent at {time}", { time });
+  }
+
+  /** An update while Settings is open: a test was sent, or a button under it was pressed. */
+  _showTests() {
+    for (const line of this._main.querySelectorAll("[data-test]")) {
+      const text = this._tested(line.dataset.test);
+      // The same text again would be read out again. Without one, a line that says why a test failed stays.
+      if (text && line.textContent !== text) line.textContent = text;
     }
+  }
+
+  async _testNotify(button, place) {
+    const status = button.closest(".place").querySelector("[data-test]");
     button.disabled = true;
     try {
-      await this._hass.callWS({ type: "off_duty/notify/test", notify });
-      status.textContent = t("Test sent. Save to keep your choice.");
+      await this._hass.callWS({ type: "off_duty/notify/test", notify: [place] });
+      // An Off Duty from before it does not tell when.
+      status.textContent = this._tested(place) || t("Sent.");
     } catch (err) {
       status.textContent = t("Not sent: {error}", { error: t(problem(err)) });
     }

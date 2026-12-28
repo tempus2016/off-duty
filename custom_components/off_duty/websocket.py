@@ -16,8 +16,9 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
+from . import sample
 from .access import ADMIN, NOBODY, async_may_be_readers, for_reader, log_for_reader, require_read, role
-from .alerts import SEEN_KINDS, async_notify, message_text
+from .alerts import SEEN_KINDS
 from .automations import refused_automation, wanted_of
 from .const import (
     ATTR_DEVICE_ID,
@@ -1504,11 +1505,16 @@ async def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConne
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/notify/test", vol.Required(CONF_NOTIFY): _NOTIFY})
 @websocket_api.async_response
 async def ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Send a test to the chosen targets, saved or not."""
-    title, message = await message_text(hass, "test_title"), await message_text(hass, "test")
-    for target in msg[CONF_NOTIFY]:
+    """Send a sample of an alert to these places, saved or not. Nothing of it is in the log or counted."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    places = msg[CONF_NOTIFY]
+    if not sample.begin(hass, places, dt_util.utcnow()):
+        connection.send_error(msg["id"], "too_soon", "Wait 10 seconds between two tests.")
+        return
+    for target in places:
         try:
-            await async_notify(hass, target, title, message, "off_duty_test")
+            await manager.alerts.async_send_test(target)
         except Exception as err:  # noqa: BLE001 - whatever a notifier raises is the answer
             connection.send_error(msg["id"], "notify_failed", f"{target}: {err}")
             return

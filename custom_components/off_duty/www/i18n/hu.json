@@ -246,7 +246,6 @@
   "The boot delay": "Az indulási késleltetés",
   "Ignored. Settings can suggest it again.": "Mellőzve. A Beállításokban újra javasoltatható.",
   "Choose where to send alerts first.": "Előbb válassza ki, hová menjenek a riasztások.",
-  "Test sent. Save to keep your choice.": "Teszt elküldve. Mentsen, hogy a választása megmaradjon.",
   "Not sent: {error}": "Nincs elküldve: {error}",
   "Saved": "Mentve",
   "Not saved: {error}": "Nincs mentve: {error}",
@@ -1509,5 +1508,10 @@
   "Message held back": "Üzenet visszatartva",
   "Do not disturb until {time}": "Ne zavarjanak eddig: {time}",
   "What to look at": "Mit figyeljen",
-  "Its state": "Az állapota"
+  "Its state": "Az állapota",
+  "Sent at {time}": "Elküldve: {time}",
+  "Sent at {time} · no button pressed yet": "Elküldve: {time} · még senki sem nyomott gombot",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Elküldve: {time} · megérkezett: gombnyomás ennyi idő után: {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "A teszt olyan, mint egy valódi riasztás, de a gombjai nem csinálnak semmit. Nyomjon meg egyet a telefonon, és itt látja, hogy megérkezett.",
+  "Wait 10 seconds between two tests.": "Várjon 10 másodpercet két teszt között."
 }

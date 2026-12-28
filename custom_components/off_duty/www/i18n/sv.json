@@ -245,7 +245,6 @@
   "The boot delay": "Startfördröjningen",
   "Ignored. Settings can suggest it again.": "Ignorerad. I Inställningar kan den föreslås igen.",
   "Choose where to send alerts first.": "Välj först vart larm ska skickas.",
-  "Test sent. Save to keep your choice.": "Test skickat. Spara för att behålla ditt val.",
   "Not sent: {error}": "Inte skickat: {error}",
   "Saved": "Sparat",
   "Not saved: {error}": "Inte sparat: {error}",
@@ -1509,5 +1508,10 @@
   "Message held back": "Meddelande hölls tillbaka",
   "Do not disturb until {time}": "Stör ej till {time}",
   "What to look at": "Vad som ska kontrolleras",
-  "Its state": "Dess tillstånd"
+  "Its state": "Dess tillstånd",
+  "Sent at {time}": "Skickat: {time}",
+  "Sent at {time} · no button pressed yet": "Skickat: {time} · ingen knapp har tryckts än",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Skickat: {time} · det kom fram: en knapp trycktes efter {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Ett test ser ut som ett riktigt larm, men knapparna gör ingenting. Tryck på en i telefonen, så ser du här att det kom fram.",
+  "Wait 10 seconds between two tests.": "Vänta 10 sekunder mellan två test."
 }

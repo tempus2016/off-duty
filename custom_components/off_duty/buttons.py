@@ -53,6 +53,8 @@ TURN_ON = "turn_on"
 ON_PURPOSE = "on_purpose"
 WORKING = "working"
 SEEN = "seen"
+# Under a test alert only: a press says that it arrived. So does every other button there, and none does more.
+ARRIVED = "arrived"
 # The order of the buttons, the most useful first. Android shows three at most, so a fourth is left out: that is
 # "working on it", which the panel and the Repairs issue have as well.
 ACTIONS = (TURN_ON, SEEN, ON_PURPOSE, WORKING)
@@ -61,6 +63,8 @@ MOST = 3
 UNLOCKED = frozenset({SEEN, ON_PURPOSE, WORKING})
 # The kind of an alert that several devices share. Its tickets have the key of the cause for a device.
 CAUSE = "cause"
+# The kind of a test alert. Its tickets have the place it went to for a device.
+TEST = "test"
 
 _DATA = f"{DOMAIN}_buttons"
 
@@ -147,7 +151,8 @@ class Buttons:
         from .trigger import running  # noqa: PLC0415
 
         manager = running(self.hass)
-        if manager is None or ticket.device_id not in (manager.causes if ticket.kind == CAUSE else manager.devices):
+        known = manager and {CAUSE: manager.causes, TEST: ticket.places}.get(ticket.kind, manager.devices)
+        if manager is None or ticket.device_id not in known:
             # Off Duty is turned off, the device is no longer watched or the cause is over: nothing to do, and
             # nobody to tell.
             return
@@ -160,6 +165,12 @@ class Buttons:
         if not fresh:
             # Answered once with "already handled", and then no more: nobody gets a stream of those.
             del self._tickets[text]
+        if ticket.kind == TEST:
+            # Whatever the button is called: it only tells that the test arrived. Once.
+            if fresh:
+                self.close(ticket.device_id, TEST)
+                self.hass.async_create_task(manager.alerts.async_test_pressed(ticket.device_id), "off_duty button")
+            return
         self.hass.async_create_task(
             manager.alerts.async_pressed(
                 ticket.device_id,

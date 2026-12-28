@@ -139,7 +139,7 @@ Work without an end is the one thing Off Duty reminds you of: after 24 hours, an
 
 ![The Settings tab: boot delay, alert times, where alerts go, and suggestions](images/settings.png)
 
-In **Settings → Where alerts go**, choose the phones and other notifiers that should get a message as well: **Add a place** lists the ones your Home Assistant has, with a search field when there are many. The cross behind a place takes it away. **Send a test** uses the ones in the list, saved or not.
+In **Settings → Where alerts go**, choose the phones and other notifiers that should get a message as well: **Add a place** lists the ones your Home Assistant has, with a search field when there are many. The cross behind a place takes it away. **Send a test** beside a place [sends it a sample](#send-a-test), saved or not.
 
 - Tapping the notification on a phone opens Off Duty.
 - On a phone the alerts have [buttons](#buttons-on-a-phone): *Turn on again*, *I am on it*, *It is off on purpose*, *Working on it*.
@@ -147,6 +147,34 @@ In **Settings → Where alerts go**, choose the phones and other notifiers that 
 - Devices that went missing with their hub or their integration [share one message](#one-alert-for-one-cause).
 - You get one more message when the device is back.
 - What can wait does not have to come at night: see [Do not disturb](#do-not-disturb).
+
+## Send a test
+
+**Send a test** beside a place sends it a sample of an alert, so you know what a real one looks like and that it gets there before you need it:
+
+> **TEST: Freezer is switched off**
+> It must stay on, but has been off for 5 min.
+> This is how a real alert looks. Nothing is wrong.
+
+It goes out the same way as a real alert, in the language of Home Assistant, and on a phone it has the [buttons](#buttons-on-a-phone) of a real one. One button is only there in a test: **It arrived**. It stands in front, and because an Android phone shows 3 buttons at most, a test leaves out the last ones a real alert can have.
+
+**No button of a test does anything to a device.** Whichever you press, Off Duty only notes that the test arrived, and says so on the phone.
+
+Under the name of the place you read what Off Duty knows:
+
+| It says | What that means |
+| --- | --- |
+| *Sent at 14:05 · it arrived: a button was pressed after 4 s* | Somebody saw it. The whole way works, also the way back for the buttons |
+| *Sent at 14:05 · no button pressed yet* | Home Assistant took it over. Whether the phone showed it, nobody knows until somebody presses a button |
+| *Sent at 14:05* | It has no buttons, so it can never tell more: the place is no phone with the Home Assistant app, or **Buttons on phone alerts** is off. Look there yourself |
+| *Not sent: …* | The notifier gave an error |
+
+Things to know:
+
+- **Sent is not arrived.** A phone that is off, or where notifications of the app are not allowed, gives no error.
+- Each place can get one test every 10 seconds. A new test takes the place of the one before it.
+- A test is not in the Log, raises no Repairs issue, fires no event and is not counted anywhere. The line under the place is there for 24 hours, or until Home Assistant restarts. After a restart the buttons of an old test do nothing.
+- [Do not disturb](#do-not-disturb) does not hold a test back. The *Do not disturb* of the phone itself may.
 
 ## Buttons on a phone
 
@@ -220,7 +248,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | The reminder that a device is [still marked as being worked on](#while-you-work-on-a-device) | Waits |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
-| **Send a test** and **Send now** | Always sent at once: you asked for them |
+| [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |
 
 Only notifications wait. The Repairs issue, the Overview, the [events](actions-and-events.md#events), the [entities](entities.md) and the Log follow at once, as always, and a switch is [turned on again](must-stay-on.md#turning-it-on-again) at once too. The Log has a line *Message held back* for each thing that waits, with the time it waits for.
 

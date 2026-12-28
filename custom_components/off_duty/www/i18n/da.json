@@ -246,7 +246,6 @@
   "The boot delay": "Opstartsforsinkelsen",
   "Ignored. Settings can suggest it again.": "Ignoreret. Indstillinger kan foreslå den igen.",
   "Choose where to send alerts first.": "Vælg først, hvor alarmer skal sendes hen.",
-  "Test sent. Save to keep your choice.": "Test sendt. Gem for at beholde dit valg.",
   "Not sent: {error}": "Ikke sendt: {error}",
   "Saved": "Gemt",
   "Not saved: {error}": "Ikke gemt: {error}",
@@ -1509,5 +1508,10 @@
   "Message held back": "Besked holdt tilbage",
   "Do not disturb until {time}": "Forstyr ikke indtil {time}",
   "What to look at": "Hvad der skal ses på",
-  "Its state": "Dens tilstand"
+  "Its state": "Dens tilstand",
+  "Sent at {time}": "Sendt: {time}",
+  "Sent at {time} · no button pressed yet": "Sendt: {time} · ingen knap trykket endnu",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Sendt: {time} · den kom frem: en knap blev trykket efter {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "En test ligner en rigtig alarm, men dens knapper gør ingenting. Tryk på en af dem på telefonen, så ser du her, at den kom frem.",
+  "Wait 10 seconds between two tests.": "Vent 10 sekunder mellem to tests."
 }

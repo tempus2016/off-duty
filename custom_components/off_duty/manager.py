@@ -39,7 +39,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, disturb, unused
+from . import boot, disturb, sample, unused
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_HANDLED,
@@ -3803,6 +3803,8 @@ class OffDutyManager:
             "show_reason": self.show_reason,
             "group_alerts": self.group_alerts,
             "alert_buttons": self.alerts.with_buttons,
+            # The last test alert of each place, and whether somebody pressed a button under it. See sample.py.
+            "tests": sample.shown(self.hass, dt_util.utcnow()),
             # Do not disturb: on or off, and its two times of day (local).
             CONF_DND: bool(self.entry.options.get(CONF_DND, False)),
             **dict(zip((CONF_DND_FROM, CONF_DND_TO), disturb.times(self.entry.options), strict=True)),

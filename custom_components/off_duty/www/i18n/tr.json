@@ -237,7 +237,6 @@
   "The boot delay": "Başlatma gecikmesi",
   "Ignored. Settings can suggest it again.": "Yok sayıldı. Ayarlar bölümünden yeniden önerilebilir.",
   "Choose where to send alerts first.": "Önce uyarıların nereye gönderileceğini seçin.",
-  "Test sent. Save to keep your choice.": "Deneme gönderildi. Seçiminizi korumak için kaydedin.",
   "Not sent: {error}": "Gönderilemedi: {error}",
   "Saved": "Kaydedildi",
   "Not saved: {error}": "Kaydedilemedi: {error}",
@@ -1455,5 +1454,10 @@
   "Message held back": "Mesaj bekletildi",
   "Do not disturb until {time}": "Rahatsız etmeyin, bitiş: {time}",
   "What to look at": "Neye bakılacak",
-  "Its state": "Durumu"
+  "Its state": "Durumu",
+  "Sent at {time}": "Gönderildi: {time}",
+  "Sent at {time} · no button pressed yet": "Gönderildi: {time} · henüz düğmeye basılmadı",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Gönderildi: {time} · ulaştı: düğmeye {duration} sonra basıldı",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Deneme gerçek bir uyarı gibi görünür, ama düğmeleri hiçbir şey yapmaz. Telefonda birine basın; ulaştığını burada görürsünüz.",
+  "Wait 10 seconds between two tests.": "İki deneme arasında 10 saniye bekleyin."
 }
