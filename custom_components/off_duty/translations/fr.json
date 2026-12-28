@@ -70,6 +70,7 @@
           "value_minutes": "Pendant au moins",
           "stuck_entity": "Alerter quand une valeur est figée",
           "stuck_hours": "Identique pendant",
+          "can_wait": "Ses alertes peuvent attendre",
           "wake_switch": "Réveiller allume d’abord ceci",
           "start_early": "Démarrer en avance"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Combien de temps la valeur doit d'abord être hors limite. 30 minutes si le champ est vide.",
           "stuck_entity": "Pour un appareil qui répond encore mais qui est bloqué, comme un thermomètre qui affiche la même température pendant des jours. Pas pour ce qui peut à juste titre rester identique, comme une porte ou un réservoir plein. Laissez vide pour ne pas alerter.",
           "stuck_hours": "Combien de temps il doit d'abord indiquer exactement la même chose. 48 heures si le champ est vide.",
+          "can_wait": "Pendant Ne pas déranger, elles arrivent à la fin, même quand l’appareil a disparu.",
           "wake_switch": "Seulement quand quelqu’un réveille l’appareil et que ceci est éteint. L’appareil dispose ensuite de son délai de démarrage. Off Duty ne l’éteint jamais ensuite. Toute personne qui peut réveiller l’appareil peut l’allumer ainsi.",
           "start_early": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là. Laissez vide pour la démarrer à la fin de la règle."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Afficher la raison dans le nom de l’intégration",
           "group_alerts": "Une alerte par cause",
           "alert_buttons": "Boutons sur les alertes du téléphone",
+          "do_not_disturb": "Ne pas déranger",
+          "do_not_disturb_from": "Ne pas déranger: de",
+          "do_not_disturb_to": "Ne pas déranger: à",
           "summary": "Résumé hebdomadaire",
           "summary_day": "Résumé hebdomadaire : jour",
           "summary_time": "Résumé hebdomadaire : heure"
@@ -144,6 +149,7 @@
           "show_reason": "Tant qu’une intégration est déchargée, la raison figure après son nom dans les paramètres de Home Assistant. Elle retrouve son propre nom avant d’être rechargée.",
           "group_alerts": "Quand un hub ou une intégration tombe, ou tout en même temps, une seule alerte nomme la cause, au lieu d'une par appareil qui doit rester allumé.",
           "alert_buttons": "Rallumer l'appareil, ou dire qu'il est éteint exprès, directement depuis la notification. Sur Android avant la version 12, ils marchent aussi quand le téléphone est verrouillé.",
+          "do_not_disturb": "Les avertissements et les autres messages attendent la fin, puis arrivent en un seul. Si un appareil qui doit rester allumé a disparu, ou si une de ses valeurs est anormale ou bloquée, vous êtes toujours prévenu aussitôt. Deux heures identiques ne retiennent rien.",
           "summary": "Une notification par semaine avec les nouvelles suggestions, les règles qui ont mal tourné et les appareils qui ne sont pas revenus. Aux mêmes destinataires que les alertes. Une semaine sans rien n’envoie rien."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Ce bouton a déjà été utilisé, ou l’alerte est terminée. Rien n’a été fait.",
     "seen_title": "{name} : quelqu’un s’en occupe",
     "seen": "L’alerte n’est pas répétée pendant {hours} heures. Vous recevrez un message quand ce sera résolu.",
+    "waited_title": "Off Duty : ce qui a attendu jusqu’ici",
     "holiday_started_title": "Mode vacances démarré",
     "holiday_started_away": "Il n’y a personne à la maison depuis {hours} h. Appareils au repos pour les vacances : {count}. Arrêtez-le dans Off Duty si ce n’est pas voulu.",
     "holiday_started_calendar": "Un événement de votre calendrier de vacances a commencé. Appareils au repos pour les vacances : {count}. Arrêtez-le dans Off Duty si ce n’est pas voulu.",

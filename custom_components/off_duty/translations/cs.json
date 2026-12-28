@@ -70,6 +70,7 @@
           "value_minutes": "Po dobu alespoň",
           "stuck_entity": "Upozornit, když se hodnota zasekne",
           "stuck_hours": "Stejná po dobu",
+          "can_wait": "Jeho upozornění mohou počkat",
           "wake_switch": "Probuzení nejdřív zapne toto",
           "start_early": "Spustit dříve"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut.",
           "stuck_entity": "Pro zařízení, které stále odpovídá, ale zaseklo se, například teploměr, který celé dny ukazuje stejnou teplotu. Ne pro něco, co může právem zůstat stejné, jako dveře nebo plná nádrž. Prázdné znamená bez upozornění.",
           "stuck_hours": "Jak dlouho musí nejdřív hlásit přesně totéž. Prázdné znamená 48 hodin.",
+          "can_wait": "Během režimu Nerušit přijdou až na konci, i když zařízení zmizí.",
           "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
           "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Zobrazit důvod v názvu integrace",
           "group_alerts": "Jedno upozornění na jednu příčinu",
           "alert_buttons": "Tlačítka u upozornění v telefonu",
+          "do_not_disturb": "Nerušit",
+          "do_not_disturb_from": "Nerušit: od",
+          "do_not_disturb_to": "Nerušit: do",
           "summary": "Týdenní souhrn",
           "summary_day": "Týdenní souhrn: den",
           "summary_time": "Týdenní souhrn: čas"
@@ -144,6 +149,7 @@
           "show_reason": "Dokud je integrace uvolněná, je důvod za jejím názvem v nastavení Home Assistanta. Před opětovným načtením dostane svůj název zpět.",
           "group_alerts": "Když vypadne rozbočovač nebo integrace, nebo všechno najednou, pošle se jedno upozornění, které uvádí příčinu, ne jedno za každé jejich zařízení, které musí zůstat zapnuté.",
           "alert_buttons": "Znovu zapnout zařízení nebo říct, že je vypnuté schválně, přímo z oznámení. Na Androidu starším než 12 to funguje i na zamčeném telefonu.",
+          "do_not_disturb": "Varování a ostatní zprávy počkají do konce a pak přijdou jako jedna. Když zmizí zařízení, které musí zůstat zapnuté, nebo je jeho hodnota špatná či zaseklá, dozvíte se to hned. Dva stejné časy nepozdrží nic.",
           "summary": "Jedno oznámení týdně s novými návrhy, pravidly, která selhala, a zařízeními, která se nevrátila. Na stejná místa jako upozornění. Za týden, ve kterém nic není, se nepošle nic."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Toto tlačítko už bylo použito, nebo upozornění skončilo. Nic se neprovedlo.",
     "seen_title": "{name}: někdo se o to stará",
     "seen": "Upozornění se {hours} h neopakuje. Až se to vyřeší, dostanete zprávu.",
+    "waited_title": "Off Duty: co čekalo až do teď",
     "holiday_started_title": "Režim dovolené začal",
     "holiday_started_away": "Všichni jsou pryč už {hours} h. Zařízení, která jsou kvůli dovolené v klidu: {count}. Pokud je to špatně, ukončete ji v Off Duty.",
     "holiday_started_calendar": "Začala událost ve vašem kalendáři dovolených. Zařízení, která jsou kvůli dovolené v klidu: {count}. Pokud je to špatně, ukončete ji v Off Duty.",

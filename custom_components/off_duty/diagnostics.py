@@ -38,10 +38,14 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CAN_WAIT,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_DAYS,
     CONF_DEVICES,
+    CONF_DND,
+    CONF_DND_FROM,
+    CONF_DND_TO,
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENERGY_PRICE,
@@ -139,6 +143,7 @@ _PLAIN = {
     CONF_VALUE_BELOW,
     CONF_VALUE_MINUTES,
     CONF_STUCK_HOURS,
+    CONF_CAN_WAIT,
     CONF_BOOT_DELAY,
 }
 # Settings of the same kind.
@@ -150,6 +155,9 @@ _SETTINGS = {
     CONF_SUGGESTIONS,
     CONF_SHOW_REASON,
     CONF_ALERT_BUTTONS,
+    CONF_DND,
+    CONF_DND_FROM,
+    CONF_DND_TO,
     CONF_ADMINS_CONTROL,
     CONF_GROUP_ALERTS,
     CONF_SUMMARY,
@@ -411,6 +419,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "boot_ignored": state.boot_ignored,
         # The kinds of its alerts somebody is on.
         "seen": {kind: _iso(at) for kind, at in state.seen.items()},
+        # What waits for the end of Do not disturb, by the kind of the alert.
+        "held": dict(state.held),
         "rule_since": _iso(state.rule_since),
         "used_at": _iso(state.used_at),
         "included_devices": len(manager.included(state)),
@@ -555,6 +565,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
                 "notified_at": _iso(group.notified_at),
                 "over_at": _iso(group.over_at),
                 "seen_at": _iso(group.seen_at),
+                "held": _plain(group.held),
             }
             for group in manager.causes.values()
         ],

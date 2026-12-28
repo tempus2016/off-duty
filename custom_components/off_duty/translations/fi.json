@@ -70,6 +70,7 @@
           "value_minutes": "Vähintään näin kauan",
           "stuck_entity": "Hälytä, kun arvo on jumissa",
           "stuck_hours": "Sama näin kauan",
+          "can_wait": "Sen hälytykset voivat odottaa",
           "wake_switch": "Herätys kytkee tämän ensin päälle",
           "start_early": "Käynnistä etuajassa"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia.",
           "stuck_entity": "Laitteelle, joka vastaa yhä mutta on jumissa, kuten lämpömittari, joka näyttää samaa lämpötilaa päiväkausia. Ei sellaiselle, joka voi aivan oikein pysyä samana, kuten ovi tai täysi säiliö. Jätä tyhjäksi, jos et halua hälytystä.",
           "stuck_hours": "Kuinka kauan sen on ensin ilmoitettava täsmälleen samaa. 48 tuntia, jos kenttä on tyhjä.",
+          "can_wait": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
           "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
           "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Näytä syy integraation nimessä",
           "group_alerts": "Yksi hälytys yhdestä syystä",
           "alert_buttons": "Painikkeet puhelimen hälytyksissä",
+          "do_not_disturb": "Älä häiritse",
+          "do_not_disturb_from": "Älä häiritse: alkaa",
+          "do_not_disturb_to": "Älä häiritse: päättyy",
           "summary": "Viikkoyhteenveto",
           "summary_day": "Viikkoyhteenveto: päivä",
           "summary_time": "Viikkoyhteenveto: kellonaika"
@@ -144,6 +149,7 @@
           "show_reason": "Kun integraation lataus on purettu, syy näkyy sen nimen perässä Home Assistantin asetuksissa. Se saa oman nimensä takaisin ennen kuin se ladataan uudelleen.",
           "group_alerts": "Kun keskitin tai integraatio kaatuu tai kaikki katoaa kerralla, lähetetään yksi hälytys, joka nimeää syyn, eikä yhtä jokaisesta sen päällä pidettävästä laitteesta.",
           "alert_buttons": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa.",
+          "do_not_disturb": "Varoitukset ja muut viestit odottavat loppuun ja tulevat sitten yhtenä. Kun päällä pidettävä laite katoaa tai sen arvo on väärä tai jumissa, saat silti tiedon heti. Kaksi samaa aikaa ei pidätä mitään.",
           "summary": "Yksi ilmoitus viikossa: uudet ehdotukset, pieleen menneet säännöt ja laitteet, jotka eivät palanneet. Samoihin paikkoihin kuin hälytykset. Tyhjältä viikolta ei lähetetä mitään."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Tätä painiketta on jo käytetty, tai hälytys on ohi. Mitään ei tehty.",
     "seen_title": "{name}: joku hoitaa asiaa",
     "seen": "Hälytystä ei toisteta {hours} tuntiin. Saat viestin, kun asia on ratkennut.",
+    "waited_title": "Off Duty: tähän asti odottaneet",
     "holiday_started_title": "Lomatila alkoi",
     "holiday_started_away": "Kaikki ovat olleet poissa {hours} h. Loman vuoksi levossa olevia laitteita: {count}. Lopeta se Off Dutyssa, jos tämä on väärin.",
     "holiday_started_calendar": "Lomakalenterisi tapahtuma alkoi. Loman vuoksi levossa olevia laitteita: {count}. Lopeta se Off Dutyssa, jos tämä on väärin.",

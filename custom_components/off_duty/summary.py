@@ -30,7 +30,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
-from . import trial
+from . import disturb, trial
 from .alerts import async_notify, message_text
 from .const import (
     CONF_SUMMARY,
@@ -277,6 +277,9 @@ class Summary:
             self.due_at = next_slot(now, self.day, self.time)
             while self.due_at < soonest:
                 self.due_at = next_slot(self.due_at, self.day, self.time)
+        if quiet := disturb.window(self.manager.entry.options, self.due_at):
+            # It can wait, as everything that is no emergency.
+            self.due_at = quiet.ends
         self._cancel = async_track_point_in_utc_time(self.hass, self._due, self.due_at)
 
     @callback

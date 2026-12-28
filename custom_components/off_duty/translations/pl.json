@@ -70,6 +70,7 @@
           "value_minutes": "Przez co najmniej",
           "stuck_entity": "Powiadom, gdy wartość się zatnie",
           "stuck_hours": "Taka sama przez",
+          "can_wait": "Jego powiadomienia mogą poczekać",
           "wake_switch": "Wybudzenie najpierw włącza to",
           "start_early": "Uruchom wcześniej"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Jak długo wartość musi najpierw być poza limitem. Puste oznacza 30 minut.",
           "stuck_entity": "Dla urządzenia, które nadal odpowiada, ale się zacięło, na przykład termometru, który od kilku dni pokazuje tę samą temperaturę. Nie dla czegoś, co słusznie może się nie zmieniać, jak drzwi albo pełny zbiornik. Zostaw puste, aby nie powiadamiać.",
           "stuck_hours": "Jak długo musi najpierw podawać dokładnie to samo. 48 godzin, jeśli puste.",
+          "can_wait": "W trybie Nie przeszkadzać przychodzą na końcu, także gdy urządzenie zniknie.",
           "wake_switch": "Tylko gdy ktoś wybudza urządzenie, a to jest wyłączone. Urządzenie ma potem swoje opóźnienie startu na uruchomienie. Off Duty nigdy tego ponownie nie wyłącza. Każdy, kto może wybudzić urządzenie, może to w ten sposób włączyć.",
           "start_early": "Jego integracja uruchamia się tyle przed końcem reguły. Urządzenie pozostaje do tego czasu w spoczynku. Zostaw puste, aby uruchomić ją na końcu reguły."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Pokazuj powód w nazwie integracji",
           "group_alerts": "Jeden alert na jedną przyczynę",
           "alert_buttons": "Przyciski w alertach na telefonie",
+          "do_not_disturb": "Nie przeszkadzać",
+          "do_not_disturb_from": "Nie przeszkadzać: od",
+          "do_not_disturb_to": "Nie przeszkadzać: do",
           "summary": "Podsumowanie tygodnia",
           "summary_day": "Podsumowanie tygodnia: dzień",
           "summary_time": "Podsumowanie tygodnia: godzina"
@@ -144,6 +149,7 @@
           "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę.",
           "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone.",
           "alert_buttons": "Włącz urządzenie ponownie albo zaznacz, że jest wyłączone celowo, prosto z powiadomienia. Na Androidzie starszym niż 12 działa to też na zablokowanym telefonie.",
+          "do_not_disturb": "Ostrzeżenia i inne wiadomości czekają do końca, a potem przychodzą jako jedna. Gdy zniknie urządzenie, które musi pozostać włączone, albo jego wartość jest zła lub się zacięła, nadal dowiesz się od razu. Dwie takie same godziny niczego nie wstrzymują.",
           "summary": "Jedno powiadomienie w tygodniu z nowymi sugestiami, regułami, przy których coś poszło nie tak, i urządzeniami, które nie wróciły. Do tych samych odbiorców co alerty. Tydzień, w którym nic się nie działo, niczego nie wysyła."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Ten przycisk został już użyty albo alert się skończył. Nic nie zrobiono.",
     "seen_title": "{name}: ktoś się tym zajmuje",
     "seen": "Alert nie jest powtarzany przez {hours} godz. Dostaniesz wiadomość, gdy problem zostanie rozwiązany.",
+    "waited_title": "Off Duty: co czekało do teraz",
     "holiday_started_title": "Tryb urlopowy włączony",
     "holiday_started_away": "Od {hours} godz. nikogo nie ma w domu. Urządzenia w spoczynku na czas urlopu: {count}. Zakończ go w Off Duty, jeśli to pomyłka.",
     "holiday_started_calendar": "Zaczęło się wydarzenie z kalendarza urlopowego. Urządzenia w spoczynku na czas urlopu: {count}. Zakończ go w Off Duty, jeśli to pomyłka.",

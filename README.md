@@ -136,7 +136,12 @@ When alerts are repeated or go to several people there is also *I am on it*, on 
 panel: that one alert is not repeated for 24 hours, and the others are told that somebody is on it.
 The device stays watched.
 
-What can wait comes once a week, if you turn on **Weekly summary** in the settings: one notification
+At night, **Do not disturb** in the settings keeps what can wait, such as a low battery or the
+news that something is solved, and sends it in one message in the morning. A must-stay-on device that
+is gone, or that has a value that is wrong or stuck, still gets through at once, repeats included,
+unless you say in its rule that its alerts can wait.
+
+What is not urgent comes once a week, if you turn on **Weekly summary** in the settings: one notification
 on the day and at the time you choose, with how often something was unloaded and set up again, the
 devices that did not come back, the rules that cannot work or were not used, and how many suggestions
 are new. A week with nothing in it sends nothing.
@@ -337,7 +342,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - **Rules as a file**: in *Settings*, *Export* saves every rule and the settings as a JSON file, and *Import* loads one again. You see what would change before anything is saved, rules that are not in the file stay, and a rule whose device is not found is left out. The file names your entities and addresses: read it before you post it.
 - **Timeline**: a bar for each device over the last 7 days, blue while it was on duty and grey while it was off duty, with the hours of its rule under it, so you see on which night a rule did not do what you expected. Red is an alert of a device that must stay on. Time nobody knows about, such as before the recorder's oldest line, stays empty.
 - **Log**: the last 500 things Off Duty did, each with the reason. *Problems* shows only what went wrong, the list of devices shows the lines of one device, and *CSV* downloads the lines you see as a file for a spreadsheet.
-- **Settings**: the default boot delay, the alerts and who gets them, the weekly summary, suggestions (on or off, *Look now*,
+- **Settings**: the default boot delay, the alerts and who gets them, the hours not to disturb you, the weekly summary, suggestions (on or off, *Look now*,
   and bringing back ignored devices), and the integrations that are never unloaded. One setting, off by
   default, shows why an integration is not loaded in its name under *Devices & services*, for example
   *Living room TV (off duty: its plug is off)*. *Save* appears as soon as something changed.

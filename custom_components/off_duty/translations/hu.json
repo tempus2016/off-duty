@@ -70,6 +70,7 @@
           "value_minutes": "Legalább ennyi ideig",
           "stuck_entity": "Riasztás, ha egy érték beragadt",
           "stuck_hours": "Ugyanaz ennyi ideig",
+          "can_wait": "A riasztásai várhatnak",
           "wake_switch": "Az ébresztés először ezt kapcsolja be",
           "start_early": "Korábbi indítás"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Mennyi ideig kell előbb a határon kívül lennie az értéknek. Üresen hagyva 30 perc.",
           "stuck_entity": "Olyan eszközhöz, amely még válaszol, de lefagyott, például egy hőmérőhöz, amely napokig ugyanazt a hőmérsékletet mutatja. Nem olyasmihez, ami joggal maradhat ugyanaz, mint egy ajtó vagy egy tele tartály. Üresen hagyva nincs riasztás.",
           "stuck_hours": "Mennyi ideig kell előbb pontosan ugyanazt jeleznie. Üresen hagyva 48 óra.",
+          "can_wait": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",
           "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
           "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Az ok megjelenítése az integráció nevében",
           "group_alerts": "Egy riasztás egy okra",
           "alert_buttons": "Gombok a telefonos riasztásokon",
+          "do_not_disturb": "Ne zavarjanak",
+          "do_not_disturb_from": "Ne zavarjanak: ettől",
+          "do_not_disturb_to": "Ne zavarjanak: eddig",
           "summary": "Heti összefoglaló",
           "summary_day": "Heti összefoglaló: nap",
           "summary_time": "Heti összefoglaló: időpont"
@@ -144,6 +149,7 @@
           "show_reason": "Amíg egy integráció le van állítva, az ok a neve mögött áll a Home Assistant beállításaiban. Az újbóli betöltés előtt visszakapja a saját nevét.",
           "group_alerts": "Ha egy hub vagy egy integráció leáll, vagy minden egyszerre, egyetlen riasztás megy, amely megnevezi az okot, nem pedig egy-egy minden olyan eszközéről, amelynek bekapcsolva kell maradnia.",
           "alert_buttons": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik.",
+          "do_not_disturb": "A figyelmeztetések és a többi üzenet megvárja a végét, majd egyben érkezik. Ha egy bekapcsolva tartandó eszköz eltűnik, vagy egy értéke hibás vagy beragadt, arról továbbra is azonnal értesül. Két egyforma időpont semmit sem tart vissza.",
           "summary": "Hetente egy értesítés az új javaslatokról, a hibásan működő szabályokról és a vissza nem tért eszközökről. Ugyanoda megy, ahová a riasztások. Ha a héten nincs semmi, nem megy semmi."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Ezt a gombot már használták, vagy a riasztás véget ért. Nem történt semmi.",
     "seen_title": "{name}: valaki intézi",
     "seen": "A riasztás {hours} óráig nem ismétlődik. Üzenetet kap, amikor megoldódott.",
+    "waited_title": "Off Duty: ami eddig várt",
     "holiday_started_title": "A nyaralás mód elindult",
     "holiday_started_away": "Mindenki {hours} órája távol van. A nyaralás miatt pihenőben lévő eszközök: {count}. Ha ez téves, fejezze be az Off Dutyban.",
     "holiday_started_calendar": "Elkezdődött egy esemény a nyaralási naptárában. A nyaralás miatt pihenőben lévő eszközök: {count}. Ha ez téves, fejezze be az Off Dutyban.",

@@ -79,6 +79,9 @@ const SETTING_NAMES = {
   group_alerts: [N("One alert for one cause")],
   alert_buttons: [N("Buttons on phone alerts")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
+  do_not_disturb: [N("Do not disturb")],
+  do_not_disturb_from: [N("Do not disturb"), N("From")],
+  do_not_disturb_to: [N("Do not disturb"), N("To")],
   summary: [N("Weekly summary")],
   summary_day: [N("Weekly summary"), N("Day of the week")],
   summary_time: [N("Weekly summary"), N("Time of day")],
@@ -444,6 +447,7 @@ const ACTIONS = {
   // Somebody said "I am on it": the alert is not repeated for a day. And the end of that, while it is still open.
   seen: N("Somebody is on it"),
   seen_over: N("Alerted again"),
+  held_back: N("Message held back"),
   // Of a device that must stay on and is there: two warnings, and their ends.
   battery_low: N("Battery low"),
   battery_ok: N("Battery fine again"),
@@ -535,6 +539,7 @@ const REASONS = [
   N("Not repeated for {hours} h"),
   N("Not solved after {hours} h"),
   N("Another device went missing with it"),
+  N("Do not disturb until {time}"),
   N("Battery {level}% (under {below}%)"),
   N("Battery {level}%"),
   N("Its battery sensor says low"),
@@ -3834,7 +3839,8 @@ class OffDutyPanel extends HTMLElement {
         ${this._data.alert_buttons === undefined ? "" : `<label class="set" for="buttons"><span><b>${t("Buttons on phone alerts")}</b><small>${t("Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.")}</small></span>
         <input id="buttons" name="alert_buttons" type="checkbox" role="switch" ${this._data.alert_buttons ? "checked" : ""}></label>`}
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
-        ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
+        ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}
+        ${this._disturb()}`)}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
       ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card("s-suggest", t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
@@ -4124,6 +4130,16 @@ class OffDutyPanel extends HTMLElement {
     };
   }
 
+  /** Do not disturb: on or off, and its two times. Not with an Off Duty from before it. */
+  _disturb() {
+    const { do_not_disturb, do_not_disturb_from, do_not_disturb_to } = this._data;
+    if (do_not_disturb === undefined) return "";
+    const time = (name, value, label) => `<input class="field" type="time" name="${name}" required value="${esc(value)}" aria-label="${t("Do not disturb")}: ${label}">`;
+    return `<div class="set weekly"><div><label for="disturb"><b>${t("Do not disturb")}</b></label><small>${t("Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.")}</small></div>
+        <span class="day"><input id="disturb" name="do_not_disturb" type="checkbox" role="switch" ${do_not_disturb ? "checked" : ""}>
+          ${time("do_not_disturb_from", do_not_disturb_from, t("From"))} ${t("to")} ${time("do_not_disturb_to", do_not_disturb_to, t("To"))}</span></div>`;
+  }
+
   /** The weekly summary: on or off, its day and time. */
   _weekly() {
     const { summary_day = "sun", summary_time = "18:00" } = this._data;
@@ -4160,6 +4176,7 @@ class OffDutyPanel extends HTMLElement {
       group_alerts: form.group_alerts.checked,
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
+      ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),
       ...(form.admins_control ? { admins_control: form.admins_control.value === "admins" } : {}),
       summary: form.summary.checked,
       summary_day: form.summary_day.value,
@@ -4175,6 +4192,8 @@ class OffDutyPanel extends HTMLElement {
   _countChanges() {
     const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
+    const { do_not_disturb: disturb, do_not_disturb_from: from, do_not_disturb_to: to } = this._main.querySelector("form");
+    to?.setCustomValidity(disturb.checked && from.value === to.value ? t("Choose two different times.") : "");
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
     const bar = this._main.querySelector(".unsaved");
     bar.hidden = !this._unsaved;
@@ -4903,7 +4922,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="set" data-on-fail hidden><div><label for="on_fail"><b>${t("If turning it on fails")}</b></label><small data-on-fail-help></small></div>
         <select class="field" id="on_fail" name="on_fail">
           ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
-      ${this._careFields(rule, info)}${this._valueFields(id, rule)}${this._stuckFields(id, rule)}`;
+      ${this._careFields(rule, info)}${this._valueFields(id, rule)}${this._stuckFields(id, rule)}${this._waitField(rule)}`;
   }
 
   /**
@@ -4983,6 +5002,14 @@ class OffDutyPanel extends HTMLElement {
     return `<div class="set"><div><label for="stuck" id="stuck-label"><b>${t("Alert when a value is stuck")}</b></label><small>${t("It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.")} <span data-stuck-now></span></small></div>
         <span class="unit"><input type="checkbox" id="stuck" role="switch" name="stuck" ${kept.stuck_entity ? "checked" : ""}> <input class="field" name="stuck_hours" type="number" inputmode="numeric" step="1" min="1" max="720" value="${esc(kept.stuck_hours ?? 48)}" aria-label="${t("The number of hours")}"> ${t("h")}</span></div>
       <div class="more limits" data-stuck hidden><select class="field wide" name="stuck_entity" aria-labelledby="stuck-label">${this._entityOptions(id, kept.stuck_entity || "", () => false)}</select></div>`;
+  }
+
+  /** Whether its alerts wait during Do not disturb: only asked for where that is on, or was. */
+  _waitField(rule) {
+    const waits = rule.rule === "must_stay_on" && rule.can_wait;
+    if (!this._data.do_not_disturb && !waits) return "";
+    return `<div class="set"><div><label for="can_wait"><b>${t("Its alerts can wait")}</b></label><small>${t("During Do not disturb they come at the end, also when the device is gone.")}</small></div>
+        <span class="unit"><input type="checkbox" id="can_wait" role="switch" name="can_wait" ${waits ? "checked" : ""}></span></div>`;
   }
 
   /** Its fields follow its switch too. The entity chosen for a wrong value is the likely one here. */
@@ -6599,6 +6626,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "must_stay_on" && field("quiet")?.checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
     if (kind === "must_stay_on" && field("value").checked) Object.assign(rule, this._readValue());
     if (kind === "must_stay_on" && field("stuck").checked) Object.assign(rule, this._readStuck());
+    if (kind === "must_stay_on" && field("can_wait")?.checked) rule.can_wait = true;
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;
     if (kind !== "must_stay_on" && this._autos.size) {

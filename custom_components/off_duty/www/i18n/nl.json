@@ -1500,5 +1500,12 @@
   "Not: {reason}": "Niet: {reason}",
   "The other way round: off duty when this is not so": "Omgekeerd: in rust als dit niet zo is",
   "The minutes still count for what is above. When they are over, the device is on duty.": "De minuten tellen nog steeds voor wat hierboven staat. Zijn ze om, dan is het apparaat in dienst.",
-  "when a condition that is turned round is met": "als aan een omgekeerde voorwaarde is voldaan"
+  "when a condition that is turned round is met": "als aan een omgekeerde voorwaarde is voldaan",
+  "Do not disturb": "Niet storen",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Waarschuwingen en andere berichten wachten tot het einde en komen dan als één. Is een apparaat weg dat aan moet blijven, of is een waarde ervan niet goed of zit die vast, dan hoor je het nog steeds meteen.",
+  "Choose two different times.": "Kies twee verschillende tijden.",
+  "Its alerts can wait": "De meldingen ervan kunnen wachten",
+  "During Do not disturb they come at the end, also when the device is gone.": "Tijdens Niet storen komen ze pas aan het einde, ook als het apparaat weg is.",
+  "Message held back": "Bericht vastgehouden",
+  "Do not disturb until {time}": "Niet storen tot {time}"
 }

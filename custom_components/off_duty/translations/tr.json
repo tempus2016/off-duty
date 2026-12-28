@@ -70,6 +70,7 @@
           "value_minutes": "En az bu süre",
           "stuck_entity": "Bir değer takılı kalınca uyar",
           "stuck_hours": "Bu kadar süre aynı",
+          "can_wait": "Uyarıları bekleyebilir",
           "wake_switch": "Uyandırma önce bunu açar",
           "start_early": "Erken başlat"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Değerin önce ne kadar süre sınırın dışında kalması gerektiği. Boş bırakılırsa 30 dakika.",
           "stuck_entity": "Hâlâ yanıt veren ama takılmış bir cihaz için, örneğin günlerce aynı sıcaklığı gösteren bir termometre. Kapı ya da dolu bir depo gibi haklı olarak aynı kalabilecek şeyler için değil. Uyarı istemiyorsanız boş bırakın.",
           "stuck_hours": "Önce ne kadar süre tam olarak aynı şeyi bildirmesi gerektiği. Boş bırakılırsa 48 saat.",
+          "can_wait": "Rahatsız etmeyin sırasında, cihaz kaybolduğunda bile sonda gelirler.",
           "wake_switch": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir.",
           "start_early": "Entegrasyonu, kural bitmeden bu kadar önce başlar. Cihaz o zamana kadar dinlenmede kalır. Kural bitince başlaması için boş bırakın."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Nedeni entegrasyonun adında göster",
           "group_alerts": "Bir neden için tek uyarı",
           "alert_buttons": "Telefon uyarılarında düğmeler",
+          "do_not_disturb": "Rahatsız etmeyin",
+          "do_not_disturb_from": "Rahatsız etmeyin: başlangıç",
+          "do_not_disturb_to": "Rahatsız etmeyin: bitiş",
           "summary": "Haftalık özet",
           "summary_day": "Haftalık özet: gün",
           "summary_time": "Haftalık özet: saat"
@@ -144,6 +149,7 @@
           "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
           "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
           "alert_buttons": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır.",
+          "do_not_disturb": "Uyarılar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız. İki aynı saat hiçbir şeyi bekletmez.",
           "summary": "Haftada bir bildirim: yeni öneriler, ters giden kurallar ve geri gelmeyen cihazlar. Uyarıların gittiği yerlere gönderilir. Hiçbir şey olmayan haftada bir şey gönderilmez."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Bu düğme zaten kullanıldı ya da uyarı sona erdi. Hiçbir şey yapılmadı.",
     "seen_title": "{name}: biri ilgileniyor",
     "seen": "Uyarı {hours} saat tekrarlanmaz. Çözüldüğünde bir mesaj alırsınız.",
+    "waited_title": "Off Duty: şimdiye kadar bekleyenler",
     "holiday_started_title": "Tatil modu başladı",
     "holiday_started_away": "{hours} saattir evde kimse yok. Tatil için dinlenmede olan cihazlar: {count}. Bu yanlışsa Off Duty içinde sonlandırın.",
     "holiday_started_calendar": "Tatil takviminizdeki bir etkinlik başladı. Tatil için dinlenmede olan cihazlar: {count}. Bu yanlışsa Off Duty içinde sonlandırın.",

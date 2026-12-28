@@ -1500,5 +1500,12 @@
   "Not: {reason}": "Ei: {reason}",
   "The other way round: off duty when this is not so": "Päinvastoin: levossa, kun tämä ei pidä paikkaansa",
   "The minutes still count for what is above. When they are over, the device is on duty.": "Minuutit lasketaan edelleen yllä olevasta. Kun ne ovat kuluneet, laite on käytössä.",
-  "when a condition that is turned round is met": "kun käännetty ehto täyttyy"
+  "when a condition that is turned round is met": "kun käännetty ehto täyttyy",
+  "Do not disturb": "Älä häiritse",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Varoitukset ja muut viestit odottavat loppuun ja tulevat sitten yhtenä. Kun päällä pidettävä laite katoaa tai sen arvo on väärä tai jumissa, saat silti tiedon heti.",
+  "Choose two different times.": "Valitse kaksi eri aikaa.",
+  "Its alerts can wait": "Sen hälytykset voivat odottaa",
+  "During Do not disturb they come at the end, also when the device is gone.": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
+  "Message held back": "Viesti pidätetty",
+  "Do not disturb until {time}": "Älä häiritse {time} asti"
 }

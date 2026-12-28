@@ -146,6 +146,7 @@ In **Settings → Where alerts go**, choose the phones and other notifiers that 
 - A new message about the same device replaces the old one.
 - Devices that went missing with their hub or their integration [share one message](#one-alert-for-one-cause).
 - You get one more message when the device is back.
+- What can wait does not have to come at night: see [Do not disturb](#do-not-disturb).
 
 ## Buttons on a phone
 
@@ -190,7 +191,59 @@ Things to know:
 
 **Repeat every** sends the alert again every so many hours until it is solved. `0` sends it once. To stop the repeats for one problem, choose *Ignore* on its issue in Repairs, or [**I am on it**](#i-am-on-it) to stop them for 24 hours and tell the others.
 
+During [Do not disturb](#do-not-disturb) an alert that does not wait is repeated as well, because nobody may have heard the first one. An alert that waits is not repeated until the hours are over.
+
 The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
+
+## Do not disturb
+
+A thermometer with a low battery does not have to wake you at 3 in the morning. A freezer that is gone does. Turn on **Do not disturb** in **Settings → Where alerts go** and choose its two times, such as 22:30 to 07:00. It is off until you do.
+
+During those hours, what can wait is kept. When they are over you get it in **one message**:
+
+> **Off Duty: what waited until now**
+> Hallway sensor has a low battery
+> Office printer did not come back
+> Garage router is back online
+
+### What waits and what does not
+
+| Message | During Do not disturb |
+| --- | --- |
+| A must-stay-on device **is missing**, **is switched off**, or **a value of it is wrong or stuck** | Sent at once, and [repeated](#repeating) as always. It waits only when [its own rule says so](#let-the-alerts-of-one-device-wait) |
+| [One alert for one cause](#one-alert-for-one-cause) | Sent at once and repeated as always, unless every device it names can wait. When a device that cannot wait joins one that is waiting, it is sent at that moment |
+| **Has a low battery**, **has gone quiet**, **did not come back** | Waits, and so do its repeats |
+| An alert that is sent again 24 hours after [*I am on it*](#i-am-on-it), or a shared one because another device went missing | Like the alert itself: sent at once, or it waits |
+| It is **solved**, or Off Duty turned it on again | Sent at once when the alert itself came during these hours, or somebody pressed *Turn on again* in them. Otherwise it waits |
+| **Somebody is on it** | Sent at once when the alert itself came during these hours. Otherwise it waits |
+| The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
+| The reminder that a device is [still marked as being worked on](#while-you-work-on-a-device) | Waits |
+| The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
+| [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
+| **Send a test** and **Send now** | Always sent at once: you asked for them |
+
+Only notifications wait. The Repairs issue, the Overview, the [events](actions-and-events.md#events), the [entities](entities.md) and the Log follow at once, as always, and a switch is [turned on again](must-stay-on.md#turning-it-on-again) at once too. The Log has a line *Message held back* for each thing that waits, with the time it waits for.
+
+### The message at the end
+
+- What is still wrong comes first, then what was solved. It has 10 lines at most, then *And 3 more*. Tapping it opens Off Duty.
+- **One open alert alone** comes as its normal notification, with its text and its buttons.
+- **What was wrong and solved itself** before anybody was told is left out. The Log has it.
+- **An issue you chose *Ignore* for** in Repairs is left out.
+- What waited is repeated from that moment on, as you chose under **Repeat every**.
+
+### Let the alerts of one device wait
+
+Not every must-stay-on device is a freezer. In the editor of a must-stay-on device, turn on **Its alerts can wait** under the other alerts: then its alerts come at the end as well, also when the device is gone, and are not repeated before that. The switch is only there while Do not disturb is on, or when the rule has it already. It does nothing outside the hours.
+
+### Things to know
+
+- **Nothing is lost.** What waits survives a restart of Home Assistant. When Home Assistant was off at the end of the hours, the message comes about 5 minutes after the next start, once every device had the time to say how it is.
+- **Turning it off**, or moving the times so that the hours are over, sends what waited at once.
+- The times are local time, and may go past midnight. When the clocks change, the hours still begin and end at the times you chose. An end that is skipped that night is one hour later on the clock. When a time comes twice, the hours begin at the first and end at the last.
+- Two equal times hold nothing back. The settings do not let you save that while it is on.
+- It is for every place alerts go to. The *Do not disturb* of a phone itself is something else, and Off Duty does not change it.
+- It has nothing to do with the warning that a device [has gone quiet](must-stay-on.md#gone-quiet).
 
 ## A summary once a week
 
@@ -212,6 +265,7 @@ A few things to know:
 
 - **A week with nothing in it sends nothing.** No message means there was nothing to tell, so the summary never becomes one more thing to swipe away.
 - The day and the time are local time. In the week the clocks change you still get one summary, at the time you chose.
+- During [Do not disturb](#do-not-disturb) it waits until the hours are over.
 - If Home Assistant was off at that time, the summary comes once, two minutes after the next start. It then covers the last 7 days.
 - Turning it on, or moving it to another day or time, never sends one at once: the first comes at the next such time.
 - You never get two close together. The next summary is the first chosen time that is at least 3 days after the last one, so moving it to later on the day it came, or to the day after, gives the next one a week later. It then covers the time since the last one.

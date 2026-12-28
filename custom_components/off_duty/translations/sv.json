@@ -70,6 +70,7 @@
           "value_minutes": "I minst",
           "stuck_entity": "Larma när ett värde har fastnat",
           "stuck_hours": "Detsamma i",
+          "can_wait": "Dess larm kan vänta",
           "wake_switch": "Väckning slår på den här först",
           "start_early": "Starta tidigt"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Hur länge värdet först måste vara utanför gränsen. 30 minuter om fältet är tomt.",
           "stuck_entity": "För en enhet som fortfarande svarar men har hängt sig, till exempel en termometer som visar samma temperatur i flera dagar. Inte för något som med rätta kan vara oförändrat, som en dörr eller en full tank. Lämna tomt för inget larm.",
           "stuck_hours": "Hur länge den först måste säga exakt detsamma. 48 timmar om fältet är tomt.",
+          "can_wait": "Under Stör ej kommer de i slutet, även när enheten är borta.",
           "wake_switch": "Bara när någon väcker enheten och den här är av. Enheten får sedan sin startfördröjning på sig att starta. Off Duty stänger aldrig av den igen. Alla som kan väcka enheten kan slå på den så här.",
           "start_early": "Dess integration startar så här länge innan regeln slutar. Enheten förblir i vila till dess. Lämna tomt för att starta den när regeln slutar."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Visa orsaken i integrationens namn",
           "group_alerts": "Ett larm för en orsak",
           "alert_buttons": "Knappar på larm i telefonen",
+          "do_not_disturb": "Stör ej",
+          "do_not_disturb_from": "Stör ej: från",
+          "do_not_disturb_to": "Stör ej: till",
           "summary": "Veckosammanfattning",
           "summary_day": "Veckosammanfattning: dag",
           "summary_time": "Veckosammanfattning: tid"
@@ -144,6 +149,7 @@
           "show_reason": "Medan en integration är urladdad står orsaken efter dess namn i Home Assistants inställningar. Den får tillbaka sitt eget namn innan den laddas igen.",
           "group_alerts": "När en hubb eller en integration går ner, eller allt på en gång, skickas ett larm som anger orsaken, inte ett för var och en av dess enheter som måste vara på.",
           "alert_buttons": "Slå på enheten igen, eller säg att den är av med flit, direkt från aviseringen. På Android före 12 fungerar det även på en låst telefon.",
+          "do_not_disturb": "Varningar och andra meddelanden väntar till slutet och kommer sedan som ett. När en enhet som måste vara på är borta, eller ett värde från den är fel eller har fastnat, får du fortfarande veta det direkt. Två likadana tider håller inte tillbaka något.",
           "summary": "En avisering i veckan med nya förslag, regler som gick fel och enheter som inte kom tillbaka. Till samma ställen som larmen. En vecka utan innehåll skickar ingenting."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Den här knappen har redan använts, eller så är larmet över. Inget gjordes.",
     "seen_title": "{name}: någon tar hand om det",
     "seen": "Larmet upprepas inte på {hours} timmar. Du får ett meddelande när det är löst.",
+    "waited_title": "Off Duty: det som har väntat till nu",
     "holiday_started_title": "Semesterläget startade",
     "holiday_started_away": "Alla har varit borta i {hours} h. Enheter som är i vila för semestern: {count}. Avsluta det i Off Duty om det är fel.",
     "holiday_started_calendar": "En händelse i din semesterkalender började. Enheter som är i vila för semestern: {count}. Avsluta det i Off Duty om det är fel.",

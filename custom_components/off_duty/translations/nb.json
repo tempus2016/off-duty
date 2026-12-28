@@ -70,6 +70,7 @@
           "value_minutes": "I minst",
           "stuck_entity": "Varsle når en verdi henger",
           "stuck_hours": "Den samme i",
+          "can_wait": "Varslene kan vente",
           "wake_switch": "Vekking slår på denne først",
           "start_early": "Start tidlig"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Hvor lenge verdien må være utenfor grensen først. 30 minutter når feltet er tomt.",
           "stuck_entity": "For en enhet som fortsatt svarer, men henger, for eksempel et termometer som viser samme temperatur i dagevis. Ikke for noe som med rette kan være uendret, som en dør eller en full tank. La stå tomt for ikke noe varsel.",
           "stuck_hours": "Hvor lenge den først må melde nøyaktig det samme. 48 timer hvis feltet er tomt.",
+          "can_wait": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",
           "wake_switch": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik.",
           "start_early": "Integrasjonen starter så lenge før regelen slutter. Enheten forblir i hvile til da. La stå tomt for å starte den når regelen slutter."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Vis årsaken i navnet på integrasjonen",
           "group_alerts": "Ett varsel for én årsak",
           "alert_buttons": "Knapper på varsler på telefonen",
+          "do_not_disturb": "Ikke forstyrr",
+          "do_not_disturb_from": "Ikke forstyrr: fra",
+          "do_not_disturb_to": "Ikke forstyrr: til",
           "summary": "Ukentlig sammendrag",
           "summary_day": "Ukentlig sammendrag: dag",
           "summary_time": "Ukentlig sammendrag: klokkeslett"
@@ -144,6 +149,7 @@
           "show_reason": "Mens en integrasjon er lastet ut, står årsaken bak navnet i innstillingene til Home Assistant. Den får sitt eget navn tilbake før den lastes igjen.",
           "group_alerts": "Når en hub eller en integrasjon går ned, eller alt på en gang, sendes ett varsel som nevner årsaken, ikke ett for hver av enhetene som må være på.",
           "alert_buttons": "Slå på enheten igjen, eller si at den er av med vilje, rett fra varselet. På Android før 12 virker det også på en låst telefon.",
+          "do_not_disturb": "Advarsler og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang. To like tidspunkter holder ingenting tilbake.",
           "summary": "Ett varsel i uken med nye forslag, regler som gikk galt, og enheter som ikke kom tilbake. Til de samme stedene som varslene. En uke uten innhold sender ingenting."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Denne knappen er allerede brukt, eller varselet er over. Ingenting ble gjort.",
     "seen_title": "{name}: noen tar seg av det",
     "seen": "Varselet gjentas ikke på {hours} timer. Du får en melding når det er løst.",
+    "waited_title": "Off Duty: det som har ventet til nå",
     "holiday_started_title": "Feriemodus startet",
     "holiday_started_away": "Alle har vært borte i {hours} t. Enheter som er i hvile på grunn av ferien: {count}. Avslutt den i Off Duty hvis det er feil.",
     "holiday_started_calendar": "En hendelse i feriekalenderen din begynte. Enheter som er i hvile på grunn av ferien: {count}. Avslutt den i Off Duty hvis det er feil.",

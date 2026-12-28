@@ -39,7 +39,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, unused
+from . import boot, disturb, unused
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_HANDLED,
@@ -52,9 +52,12 @@ from .alerts import (
     ASKED_WORKING,
     ATTENTION,
     BATTERY_LOW,
+    HELD,
     KINDS,
     MISSING,
+    NEW,
     NOT_BACK,
+    OVER,
     QUIET,
     SEEN_KINDS,
     STUCK,
@@ -81,6 +84,9 @@ from .const import (
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DEVICES,
+    CONF_DND,
+    CONF_DND_FROM,
+    CONF_DND_TO,
     CONF_END_OFFSET,
     CONF_ENTITY,
     CONF_FOLLOWED,
@@ -422,6 +428,9 @@ class DeviceState:
     by_rule: bool = False
     checks: list[Check] = field(init=False)  # one for each condition of the rule
 
+    # What waits for the end of Do not disturb, by the kind of the alert. See `Alerts.release`.
+    held: dict[str, str] = field(default_factory=dict)
+
     def __post_init__(self) -> None:
         self.checks = [Check() for _ in conditions(self.rule)]
 
@@ -563,6 +572,8 @@ class DeviceState:
             **({"cause": self.cause} if self.cause else {}),
             # Only while somebody is on one of its alerts: a store without it is one from before, or has none.
             **({"seen": {kind: _iso(at) for kind, at in self.seen.items()}} if self.seen else {}),
+            # Only while something waits for the end of Do not disturb.
+            **({"held": dict(self.held)} if self.held else {}),
             # Not for a must-stay-on device: its rule is never "used". A store without them is one from before.
             **(
                 {}
@@ -696,6 +707,7 @@ class DeviceState:
             if reloading or self.missing:
                 self.unavailable_since = _parse(saved.get("unavailable_since"))
             self._restore_seen(saved.get("seen"))
+            self._restore_held(saved.get("held"))
             return
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
@@ -758,6 +770,7 @@ class DeviceState:
                 started = reloading or self.not_back
                 self.expected_since = _parse(saved["expected_since"]) if started else dt_util.utcnow()
         self._restore_seen(saved.get("seen"))
+        self._restore_held(saved.get("held"))
 
     def _restore_seen(self, saved: Any) -> None:
         """Somebody is still on it, for the alerts that are still open. Never for one that is not."""
@@ -766,6 +779,16 @@ class DeviceState:
             if kind in SEEN_KINDS and self.alert_open(kind) and isinstance(text, str) and (at := _parse(text)):
                 # A clock that was wrong must not make it last longer.
                 self.seen[kind] = min(at, now)
+
+    def _restore_held(self, saved: Any) -> None:
+        """What waited goes on waiting: an alert that is still open, or that one is solved."""
+        for kind, what in (saved if isinstance(saved, dict) else {}).items():
+            if kind == WORKED_ON:
+                keep = what == NEW and self.maintenance
+            else:
+                keep = kind in SEEN_KINDS and what in HELD and self.alert_open(kind) == (what != OVER)
+            if keep:
+                self.held[kind] = what
 
     def alert_open(self, kind: str) -> bool:
         """This device has an open alert of this kind of its own: not one that its cause stands for."""
@@ -1010,6 +1033,8 @@ class OffDutyManager:
         )
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
+        # A store from before Do not disturb has no such key.
+        self.alerts.restore(stored.get("held"))
         self.alerts.restore_issues()
         self._log_updates()
 
@@ -1319,6 +1344,9 @@ class OffDutyManager:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
             changed = self._evaluate_causes(now) or changed
             changed = self._evaluate_seen(now) or changed
+            if self._started and not self._stopping and not (self._settled_at and now < self._settled_at):
+                # After a start of Home Assistant only once every device had the time to say how it is.
+                changed = self.alerts.release(now) or changed
             if self._started:
                 self._rule_issues()
                 changed |= await self._act(now)
@@ -1945,6 +1973,7 @@ class OffDutyManager:
             return False
         if state.switched_off:
             # From here on it is missing: one alert at a time.
+            self.alerts.replaced(state, SWITCHED_OFF)
             self._end_switched_off(state, back=False)
         # Looked at before this one counts as missing: a device that has an alert of its own shares none.
         self._causes_now(now)
@@ -2445,6 +2474,7 @@ class OffDutyManager:
         """Watch the device again, from this moment: it gets the usual time before an alert."""
         state.maintenance_since = state.maintenance_until = state.maintenance_reminded = None
         state.maintenance_until_back = False
+        state.held.pop(WORKED_ON, None)
         self.alerts.delete_issue(state.device_id, WORKED_ON)
         if state.off_since:
             # Also for turning it on again: a usual try, after the usual wait.
@@ -3533,6 +3563,7 @@ class OffDutyManager:
             state.maintenance_until = until
             state.maintenance_until_back = until_back
             state.maintenance_reminded = None
+            state.held.clear()
             self.alerts.delete_issue(state.device_id, WORKED_ON)
             self.log_action(state, "maintenance_started", state.maintenance_reason)
         # Has to outlive a restart, also when nothing else changed.
@@ -3756,6 +3787,9 @@ class OffDutyManager:
             "show_reason": self.show_reason,
             "group_alerts": self.group_alerts,
             "alert_buttons": self.alerts.with_buttons,
+            # Do not disturb: on or off, and its two times of day (local).
+            CONF_DND: bool(self.entry.options.get(CONF_DND, False)),
+            **dict(zip((CONF_DND_FROM, CONF_DND_TO), disturb.times(self.entry.options), strict=True)),
             # The weekly summary: on or off, its weekday and time of day (local), and when the next one is.
             "summary": self.summary.enabled,
             "summary_day": self.summary.day,
@@ -4216,6 +4250,7 @@ class OffDutyManager:
             "failing": self.failing.saved(),
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
+            "held": self.alerts.saved(),
             "figures": self.figures.saved(),
             "energy": self.energy.saved(),
             "names": self.names.added,

@@ -70,6 +70,7 @@
           "value_minutes": "Por pelo menos",
           "stuck_entity": "Alertar quando um valor travar",
           "stuck_hours": "O mesmo por",
+          "can_wait": "Os alertas dele podem esperar",
           "wake_switch": "Acordar liga isto primeiro",
           "start_early": "Iniciar antes"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Por quanto tempo o valor precisa estar fora do limite antes. 30 minutos se ficar vazio.",
           "stuck_entity": "Para um dispositivo que ainda responde, mas travou, como um termômetro que mostra a mesma temperatura por dias. Não para algo que pode, com razão, continuar igual, como uma porta ou um tanque cheio. Deixe vazio para não alertar.",
           "stuck_hours": "Por quanto tempo ele precisa dizer exatamente o mesmo antes. 48 horas se ficar vazio.",
+          "can_wait": "Durante o Não perturbe eles chegam no fim, também quando o dispositivo some.",
           "wake_switch": "Só quando alguém acorda o dispositivo e isto está desligado. O dispositivo tem então o seu atraso de inicialização para iniciar. O Off Duty nunca desliga isto de novo. Todos que podem acordar o dispositivo podem ligar isto assim.",
           "start_early": "A integração dele inicia este tempo antes de a regra terminar. O dispositivo continua em repouso até lá. Deixe vazio para iniciar quando a regra terminar."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Mostrar o motivo no nome da integração",
           "group_alerts": "Um alerta para cada causa",
           "alert_buttons": "Botões nos alertas do celular",
+          "do_not_disturb": "Não perturbe",
+          "do_not_disturb_from": "Não perturbe: de",
+          "do_not_disturb_to": "Não perturbe: até",
           "summary": "Resumo semanal",
           "summary_day": "Resumo semanal: dia",
           "summary_time": "Resumo semanal: horário"
@@ -144,6 +149,7 @@
           "show_reason": "Enquanto uma integração está descarregada, o motivo aparece depois do nome dela nas configurações do Home Assistant. Ela recupera o próprio nome antes de ser carregada de novo.",
           "group_alerts": "Quando um hub ou uma integração cai, ou tudo de uma vez, chega um alerta que diz a causa, e não um para cada dispositivo que deve ficar ligado.",
           "alert_buttons": "Ligar o dispositivo de novo, ou dizer que está desligado de propósito, direto da notificação. No Android anterior ao 12, também funcionam com o celular bloqueado.",
+          "do_not_disturb": "Avisos e outras mensagens esperam até o fim e chegam em uma só. Quando some um dispositivo que deve ficar ligado, ou um valor dele está errado ou travado, você ainda é avisado na hora. Dois horários iguais não retêm nada.",
           "summary": "Uma notificação por semana com as novas sugestões, as regras que deram errado e os dispositivos que não voltaram. Para os mesmos destinos dos alertas. Uma semana sem nada não envia nada."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito.",
     "seen_title": "{name}: alguém está cuidando disso",
     "seen": "O alerta não se repete por {hours} horas. Você receberá uma mensagem quando estiver resolvido.",
+    "waited_title": "Off Duty: o que esperou até agora",
     "holiday_started_title": "Modo férias iniciado",
     "holiday_started_away": "Não há ninguém em casa há {hours} h. Dispositivos em repouso por causa das férias: {count}. Encerre-o no Off Duty se isso não estiver certo.",
     "holiday_started_calendar": "Um evento do seu calendário de férias começou. Dispositivos em repouso por causa das férias: {count}. Encerre-o no Off Duty se isso não estiver certo.",

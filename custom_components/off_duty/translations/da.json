@@ -70,6 +70,7 @@
           "value_minutes": "I mindst",
           "stuck_entity": "Alarmer, når en værdi sidder fast",
           "stuck_hours": "Den samme i",
+          "can_wait": "Dens alarmer kan vente",
           "wake_switch": "Vækning tænder denne først",
           "start_early": "Start tidligt"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Hvor længe værdien skal være over eller under grænsen først. 30 minutter, når feltet er tomt.",
           "stuck_entity": "Til en enhed, der stadig svarer, men hænger, for eksempel et termometer, der viser den samme temperatur i dagevis. Ikke til noget, der med rette kan være uændret, som en dør eller en fuld tank. Lad stå tomt for ingen alarm.",
           "stuck_hours": "Hvor længe den først skal melde præcis det samme. 48 timer, hvis feltet er tomt.",
+          "can_wait": "Under Forstyr ikke kommer de til slut, også når enheden er væk.",
           "wake_switch": "Kun når nogen vækker enheden, og denne er slukket. Enheden får derefter sin opstartsforsinkelse til at starte. Off Duty slukker den aldrig igen. Alle, der kan vække enheden, kan tænde den på denne måde.",
           "start_early": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da. Lad feltet være tomt for at starte den, når reglen slutter."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Vis årsagen i integrationens navn",
           "group_alerts": "Én alarm for én årsag",
           "alert_buttons": "Knapper på alarmer på telefonen",
+          "do_not_disturb": "Forstyr ikke",
+          "do_not_disturb_from": "Forstyr ikke: fra",
+          "do_not_disturb_to": "Forstyr ikke: til",
           "summary": "Ugentlig oversigt",
           "summary_day": "Ugentlig oversigt: dag",
           "summary_time": "Ugentlig oversigt: tidspunkt"
@@ -144,6 +149,7 @@
           "show_reason": "Mens en integration er afindlæst, står årsagen efter dens navn i Home Assistants indstillinger. Den får sit eget navn tilbage, før den indlæses igen.",
           "group_alerts": "Når en hub eller en integration går ned, eller alt på en gang, sendes en alarm, der nævner årsagen, ikke en for hver af dens enheder, der skal være tændt.",
           "alert_buttons": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon.",
+          "do_not_disturb": "Advarsler og andre beskeder venter til slut og kommer så som én. Når en enhed, der skal være tændt, er væk, eller en værdi fra den er forkert eller sidder fast, får du stadig besked med det samme. To ens tidspunkter holder intet tilbage.",
           "summary": "En notifikation om ugen med nye forslag, regler, der gik galt, og enheder, der ikke kom tilbage. Til de samme steder som alarmerne. En uge uden noget sender ingenting."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Denne knap er allerede brugt, eller alarmen er forbi. Der blev ikke gjort noget.",
     "seen_title": "{name}: nogen tager sig af det",
     "seen": "Alarmen gentages ikke i {hours} timer. Du får en besked, når det er løst.",
+    "waited_title": "Off Duty: det, der har ventet til nu",
     "holiday_started_title": "Ferietilstand startede",
     "holiday_started_away": "Alle har været væk i {hours} t. Enheder, der er i hvile på grund af ferien: {count}. Afslut den i Off Duty, hvis det er forkert.",
     "holiday_started_calendar": "En begivenhed i din feriekalender begyndte. Enheder, der er i hvile på grund af ferien: {count}. Afslut den i Off Duty, hvis det er forkert.",

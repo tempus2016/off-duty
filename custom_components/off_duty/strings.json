@@ -70,6 +70,7 @@
           "value_minutes": "For at least",
           "stuck_entity": "Alert when a value is stuck",
           "stuck_hours": "The same for",
+          "can_wait": "Its alerts can wait",
           "wake_switch": "Waking turns this on first",
           "start_early": "Start early"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty.",
           "stuck_entity": "For a device that still answers but hangs, such as a thermometer that shows the same temperature for days. Not for something that may rightly stay the same, such as a door or a full tank. Leave empty for no alert.",
           "stuck_hours": "How long it has to say exactly the same first. 48 hours when left empty.",
+          "can_wait": "During Do not disturb they come at the end, also when the device is gone.",
           "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.",
           "start_early": "Its integration starts this long before the rule ends. The device stays off duty until then. Leave empty to start it when the rule ends."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Show the reason in the integration's name",
           "group_alerts": "One alert for one cause",
           "alert_buttons": "Buttons on phone alerts",
+          "do_not_disturb": "Do not disturb",
+          "do_not_disturb_from": "Do not disturb: from",
+          "do_not_disturb_to": "Do not disturb: to",
           "summary": "Weekly summary",
           "summary_day": "Weekly summary: day",
           "summary_time": "Weekly summary: time"
@@ -144,6 +149,7 @@
           "show_reason": "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.",
           "group_alerts": "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices that must stay on.",
           "alert_buttons": "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.",
+          "do_not_disturb": "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once. Two equal times hold nothing back.",
           "summary": "One notification a week with new suggestions, rules that went wrong and devices that did not come back. To the same places as the alerts. A week with nothing in it sends nothing."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "This button was used already, or the alert is over. Nothing was done.",
     "seen_title": "{name}: somebody is on it",
     "seen": "The alert is not repeated for {hours} hours. You get a message when it is solved.",
+    "waited_title": "Off Duty: what waited until now",
     "holiday_started_title": "Holiday mode started",
     "holiday_started_away": "Everybody has been away for {hours} h. Devices that are off duty for the holiday: {count}. End it in Off Duty if that is wrong.",
     "holiday_started_calendar": "An event of your holiday calendar began. Devices that are off duty for the holiday: {count}. End it in Off Duty if that is wrong.",
