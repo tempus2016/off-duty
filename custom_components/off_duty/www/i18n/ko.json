@@ -1406,5 +1406,12 @@
   "Not: {reason}": "다음이 아님: {reason}",
   "The other way round: off duty when this is not so": "반대로: 이것이 해당하지 않을 때 휴식",
   "The minutes still count for what is above. When they are over, the device is on duty.": "분은 여전히 위의 조건에 대해 계산됨. 시간이 지나면 기기는 작동 중이 됨.",
-  "when a condition that is turned round is met": "반대로 설정한 조건이 충족될 때"
+  "when a condition that is turned round is met": "반대로 설정한 조건이 충족될 때",
+  "Do not disturb": "방해 금지",
+  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "주의, 반복 및 기타 메시지는 끝날 때까지 기다렸다가 하나로 옵니다. 항상 켜짐 기기가 사라지거나 그 값이 잘못되거나 멈추면 그대로 바로 알려 줍니다.",
+  "Choose two different times.": "서로 다른 두 시간을 선택하세요.",
+  "Its alerts can wait": "이 기기의 경고는 기다려도 됨",
+  "During Do not disturb they come at the end, also when the device is gone.": "방해 금지 중에는 기기가 사라졌을 때도 끝날 때 옵니다.",
+  "Message held back": "메시지 보류됨",
+  "Do not disturb until {time}": "{time}까지 방해 금지"
 }

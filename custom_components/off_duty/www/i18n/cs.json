@@ -1691,5 +1691,12 @@
   "Not: {reason}": "Ne: {reason}",
   "The other way round: off duty when this is not so": "Obráceně: v klidu, když to neplatí",
   "The minutes still count for what is above. When they are over, the device is on duty.": "Minuty se stále počítají pro to, co je výše. Jakmile uplynou, je zařízení v provozu.",
-  "when a condition that is turned round is met": "když je splněna obrácená podmínka"
+  "when a condition that is turned round is met": "když je splněna obrácená podmínka",
+  "Do not disturb": "Nerušit",
+  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Varování, opakování a ostatní zprávy počkají do konce a pak přijdou jako jedna. Když zmizí zařízení, které musí zůstat zapnuté, nebo je jeho hodnota špatná či zaseklá, dozvíte se to hned.",
+  "Choose two different times.": "Zvolte dva různé časy.",
+  "Its alerts can wait": "Jeho upozornění mohou počkat",
+  "During Do not disturb they come at the end, also when the device is gone.": "Během režimu Nerušit přijdou až na konci, i když zařízení zmizí.",
+  "Message held back": "Zpráva pozdržena",
+  "Do not disturb until {time}": "Nerušit do {time}"
 }

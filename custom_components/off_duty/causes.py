@@ -83,6 +83,8 @@ class Group:
     # only. See `OffDutyManager.async_seen_cause`.
     seen_at: datetime | None = None
     seen_for: list[str] = field(default_factory=list)
+    # A message about it waits for the end of Do not disturb: which, or "". See `Alerts.release`.
+    held: str = ""
 
     def end_seen(self) -> None:
         self.seen_at, self.seen_for = None, []
@@ -98,6 +100,7 @@ class Group:
             "over_at": self.over_at.isoformat() if self.over_at else None,
             # Only when it is so: a store without it is one from before, or of an alert nobody has seen.
             **({"seen": {"at": self.seen_at.isoformat(), "for": self.seen_for}} if self.seen_at else {}),
+            **({"held": self.held} if self.held else {}),
         }
 
     @classmethod
@@ -118,6 +121,7 @@ class Group:
             over_at=_parse(saved.get("over_at")),
             seen_at=_parse(seen.get("at")),
             seen_for=[m for m in seen_for if isinstance(m, str)],
+            held=held if isinstance(held := saved.get("held"), str) else "",
         )
 
 

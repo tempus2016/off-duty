@@ -1500,5 +1500,12 @@
   "Not: {reason}": "Inte: {reason}",
   "The other way round: off duty when this is not so": "Tvärtom: i vila när detta inte stämmer",
   "The minutes still count for what is above. When they are over, the device is on duty.": "Minuterna räknas fortfarande för det som står ovan. När de har gått är enheten i drift.",
-  "when a condition that is turned round is met": "när ett omvänt villkor är uppfyllt"
+  "when a condition that is turned round is met": "när ett omvänt villkor är uppfyllt",
+  "Do not disturb": "Stör ej",
+  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Varningar, upprepningar och andra meddelanden väntar till slutet och kommer sedan som ett. När en enhet som måste vara på är borta, eller ett värde från den är fel eller har fastnat, får du fortfarande veta det direkt.",
+  "Choose two different times.": "Välj två olika tider.",
+  "Its alerts can wait": "Dess larm kan vänta",
+  "During Do not disturb they come at the end, also when the device is gone.": "Under Stör ej kommer de i slutet, även när enheten är borta.",
+  "Message held back": "Meddelande hölls tillbaka",
+  "Do not disturb until {time}": "Stör ej till {time}"
 }

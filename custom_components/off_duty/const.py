@@ -30,6 +30,13 @@ CONF_SHOW_REASON: Final = "show_reason"
 # unless the options say otherwise. See causes.py.
 CONF_GROUP_ALERTS: Final = "group_alerts"
 CONF_ALERT_BUTTONS: Final = "alert_buttons"
+# Do not disturb: between two times of day ("HH:MM", local time, the end may be on the next day) only what cannot
+# wait is sent. Off without the key. See disturb.py. Not CONF_QUIET_HOURS, which is about a silent device.
+CONF_DND: Final = "do_not_disturb"
+CONF_DND_FROM: Final = "do_not_disturb_from"
+CONF_DND_TO: Final = "do_not_disturb_to"
+DEFAULT_DND_FROM: Final = "22:30"
+DEFAULT_DND_TO: Final = "07:00"
 # Once a week, one notification about the week, to the places the alerts go to. Off without the key. The
 # weekday is one of WEEKDAYS, the time of day "HH:MM", both in local time. See summary.py.
 CONF_SUMMARY: Final = "summary"
@@ -205,6 +212,8 @@ CONF_STUCK_ENTITY: Final = "stuck_entity"
 CONF_STUCK_HOURS: Final = "stuck_hours"
 DEFAULT_STUCK_HOURS: Final = 48
 MAX_STUCK_HOURS: Final = 720
+# In the rule of a must-stay-on device: during Do not disturb its alerts wait as well. Without the key they never do.
+CONF_CAN_WAIT: Final = "can_wait"
 # The two warnings above are told again once a day at most, however often the other alerts are repeated.
 ATTENTION_REPEAT_HOURS: Final = 24
 # When Home Assistant starts it writes every state again, and a Zigbee hub sends the last values it has. For

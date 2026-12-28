@@ -70,6 +70,7 @@
           "value_minutes": "Minstens zo lang",
           "stuck_entity": "Melden als een waarde vastzit",
           "stuck_hours": "Hetzelfde gedurende",
+          "can_wait": "De meldingen ervan kunnen wachten",
           "wake_switch": "Wekken zet dit eerst aan",
           "start_early": "Eerder starten"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Hoe lang de waarde eerst buiten de grens moet zijn. 30 minuten als dit leeg is.",
           "stuck_entity": "Voor een apparaat dat nog antwoordt maar vastzit, zoals een thermometer die dagenlang dezelfde temperatuur toont. Niet voor iets dat terecht hetzelfde kan blijven, zoals een deur of een volle tank. Laat leeg voor geen melding.",
           "stuck_hours": "Hoelang het eerst precies hetzelfde moet zeggen. 48 uur als dit leeg is.",
+          "can_wait": "Tijdens Niet storen komen ze pas aan het einde, ook als het apparaat weg is.",
           "wake_switch": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten.",
           "start_early": "De integratie start zo lang voordat de regel eindigt. Het apparaat blijft tot dan in rust. Laat leeg om te starten als de regel eindigt."
         }
@@ -130,6 +132,9 @@
           "show_reason": "De reden in de naam van de integratie tonen",
           "group_alerts": "Eén melding voor één oorzaak",
           "alert_buttons": "Knoppen op meldingen op je telefoon",
+          "do_not_disturb": "Niet storen",
+          "do_not_disturb_from": "Niet storen: van",
+          "do_not_disturb_to": "Niet storen: tot",
           "summary": "Weekoverzicht",
           "summary_day": "Weekoverzicht: dag",
           "summary_time": "Weekoverzicht: tijd"
@@ -144,6 +149,7 @@
           "show_reason": "Zolang een integratie niet geladen is, staat de reden achter de naam in de instellingen van Home Assistant. Voor het laden krijgt ze haar eigen naam terug.",
           "group_alerts": "Valt een hub of een integratie uit, of alles tegelijk, dan komt er één melding die de oorzaak noemt, niet één voor elk apparaat dat aan moet blijven.",
           "alert_buttons": "Zet het apparaat weer aan, of zeg dat het met opzet uit is, direct vanuit de melding. Op Android van voor versie 12 werkt dat ook op een vergrendelde telefoon.",
+          "do_not_disturb": "Waarschuwingen, herhalingen en andere berichten wachten tot het einde en komen dan als één. Is een apparaat weg dat aan moet blijven, of is een waarde ervan niet goed of zit die vast, dan hoor je het nog steeds meteen. Twee gelijke tijden houden niets vast.",
           "summary": "Eén melding per week met nieuwe suggesties, regels waarbij iets misging en apparaten die niet terugkwamen. Naar dezelfde plekken als de meldingen. Een week waarin niets gebeurde, stuurt niets."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Deze knop is al gebruikt, of de melding is voorbij. Er is niets gedaan.",
     "seen_title": "{name}: iemand regelt het",
     "seen": "De melding wordt {hours} uur niet herhaald. Je krijgt een bericht als het is opgelost.",
+    "waited_title": "Off Duty: wat tot nu heeft gewacht",
     "holiday_started_title": "Vakantiemodus gestart",
     "holiday_started_away": "Er is al {hours} uur niemand thuis. Apparaten die voor de vakantie in rust zijn: {count}. Beëindig hem in Off Duty als dat niet klopt.",
     "holiday_started_calendar": "Een afspraak in je vakantieagenda is begonnen. Apparaten die voor de vakantie in rust zijn: {count}. Beëindig hem in Off Duty als dat niet klopt.",

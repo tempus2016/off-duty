@@ -1406,5 +1406,12 @@
   "Not: {reason}": "并非：{reason}",
   "The other way round: off duty when this is not so": "反过来：不符合时休息",
   "The minutes still count for what is above. When they are over, the device is on duty.": "分钟数仍按上面的条件计算。时间到后，设备进入工作状态。",
-  "when a condition that is turned round is met": "当反转的条件满足时"
+  "when a condition that is turned round is met": "当反转的条件满足时",
+  "Do not disturb": "勿扰",
+  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "警告、重复提醒和其他消息会等到结束时合并为一条发送。必须保持开启的设备不见了，或其数值异常或停滞时，仍会立即通知您。",
+  "Choose two different times.": "请选择两个不同的时间。",
+  "Its alerts can wait": "它的提醒可以等待",
+  "During Do not disturb they come at the end, also when the device is gone.": "勿扰期间，它们会在结束时发送，即使设备不见了也是如此。",
+  "Message held back": "消息已暂缓",
+  "Do not disturb until {time}": "勿扰至 {time}"
 }

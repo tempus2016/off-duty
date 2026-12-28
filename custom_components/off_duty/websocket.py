@@ -42,10 +42,14 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CAN_WAIT,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_DAYS,
     CONF_DEVICES,
+    CONF_DND,
+    CONF_DND_FROM,
+    CONF_DND_TO,
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENERGY_PRICE,
@@ -536,8 +540,8 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
 
 
 def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
-    """Only a rule that is mark only has the key, and only a rule that names automations has that one."""
-    empty = [key for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS) if not rule.get(key)]
+    """Only a rule that is mark only has the key, and so on: one that is off or empty is not kept."""
+    empty = [key for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT) if not rule.get(key)]
     return {k: v for k, v in rule.items() if k not in empty}
 
 
@@ -587,6 +591,8 @@ RULE_SCHEMA = vol.All(
                     # And one for an entity, of any kind, that has said the same for so many hours.
                     vol.Optional(CONF_STUCK_ENTITY): cv.entity_id,
                     vol.Optional(CONF_STUCK_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_STUCK_HOURS)),
+                    # During Do not disturb its alerts wait as well.
+                    vol.Optional(CONF_CAN_WAIT): cv.boolean,
                 },
             ),
         }
@@ -1381,6 +1387,10 @@ SETTINGS: dict[str, Any] = {
     CONF_GROUP_ALERTS: cv.boolean,
     # Buttons under the alerts that go to a phone. See buttons.py.
     CONF_ALERT_BUTTONS: cv.boolean,
+    # Do not disturb: on or off, and from when until when ("HH:MM", local time). Two equal times are no time at all.
+    CONF_DND: cv.boolean,
+    CONF_DND_FROM: _clock,
+    CONF_DND_TO: _clock,
     # 0 turns this alert off.
     CONF_NOT_BACK_MINUTES: vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
     CONF_NOTIFY: _NOTIFY,

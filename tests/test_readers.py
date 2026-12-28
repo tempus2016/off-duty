@@ -732,7 +732,7 @@ READER_SHAPE = {
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
     # Which switch a wake turns on.
-    "devices[].rule": {"wake_switch"},
+    "devices[].rule": {"wake_switch", "can_wait"},
     "": {
         "not_back_minutes",
         "notify",
@@ -741,6 +741,9 @@ ONLY_FOR_ADMINS = {
         "show_reason",
         "group_alerts",
         "alert_buttons",
+        "do_not_disturb",
+        "do_not_disturb_from",
+        "do_not_disturb_to",
         "summary",
         "summary_day",
         "summary_time",
@@ -857,6 +860,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         "value_minutes": 30,
         "stuck_entity": "sensor.freezer_mode",
         "stuck_hours": 48,
+        "can_wait": True,
     }
     devices = {
         ids["lounge_tv"]: {

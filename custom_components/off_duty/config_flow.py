@@ -12,6 +12,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
+from . import disturb
 from .alerts import targets
 from .automations import refused_automation
 from .const import (
@@ -23,8 +24,12 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CAN_WAIT,
     CONF_DAYS,
     CONF_DEVICES,
+    CONF_DND,
+    CONF_DND_FROM,
+    CONF_DND_TO,
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENTITY,
@@ -290,6 +295,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                         errors[CONF_STUCK_ENTITY] = refused
                 elif user_input.get(CONF_STUCK_HOURS):
                     errors[CONF_STUCK_ENTITY] = "value_entity"
+                if user_input.get(CONF_CAN_WAIT):
+                    rule[CONF_CAN_WAIT] = True
             if self._rule == RULE_ENTITY:
                 wanted = {state.strip().casefold(): state.strip() for state in reversed(user_input[CONF_STATE])}
                 states = list(reversed(wanted.values()))
@@ -446,6 +453,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Optional(CONF_STUCK_HOURS)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=MAX_STUCK_HOURS, step=1, unit_of_measurement="h", mode="box")
             )
+            fields[vol.Required(CONF_CAN_WAIT, default=False)] = selector.BooleanSelector()
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="power")
@@ -591,11 +599,15 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
             options[CONF_ALERT_BUTTONS] = user_input[CONF_ALERT_BUTTONS]
+            options[CONF_DND] = user_input[CONF_DND]
+            for key in (CONF_DND_FROM, CONF_DND_TO):
+                options[key] = str(user_input[key])[:5]
             options[CONF_SUMMARY] = user_input[CONF_SUMMARY]
             options[CONF_SUMMARY_DAY] = user_input[CONF_SUMMARY_DAY]
             options[CONF_SUMMARY_TIME] = str(user_input[CONF_SUMMARY_TIME])[:5]
             return self.async_create_entry(data=options)
         current = self.config_entry.options
+        dnd_from, dnd_to = disturb.times(current)
         places = [selector.SelectOptionDict(value=t["id"], label=t["name"]) for t in targets(self.hass)]
         schema = vol.Schema(
             {
@@ -623,6 +635,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                 vol.Required(
                     CONF_ALERT_BUTTONS, default=current.get(CONF_ALERT_BUTTONS, True)
                 ): selector.BooleanSelector(),
+                vol.Required(CONF_DND, default=current.get(CONF_DND, False)): selector.BooleanSelector(),
+                vol.Required(CONF_DND_FROM, default=f"{dnd_from}:00"): selector.TimeSelector(),
+                vol.Required(CONF_DND_TO, default=f"{dnd_to}:00"): selector.TimeSelector(),
                 vol.Required(CONF_SUGGESTIONS, default=current.get(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
                 vol.Required(
                     CONF_SHOW_REASON, default=current.get(CONF_SHOW_REASON, False)

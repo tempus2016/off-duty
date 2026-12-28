@@ -388,7 +388,7 @@ class AutoHoliday:
 
     def _tell(self, title: str, key: str, **values: str) -> None:
         """Tell it where the alerts go to. Nowhere when no place is set."""
-        if self.manager.alerts.notify:
+        if self.manager.alerts.notify and not self.manager.alerts.holiday_waits(title):
             self.hass.async_create_task(self._send(title, key, values), "off_duty holiday")
 
     async def _send(self, title: str, key: str, values: dict[str, str]) -> None:

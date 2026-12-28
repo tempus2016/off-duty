@@ -70,6 +70,7 @@
           "value_minutes": "Per almeno",
           "stuck_entity": "Avvisa quando un valore è bloccato",
           "stuck_hours": "Uguale per",
+          "can_wait": "I suoi avvisi possono aspettare",
           "wake_switch": "La sveglia accende prima questo",
           "start_early": "Avvia in anticipo"
         },
@@ -107,6 +108,7 @@
           "value_minutes": "Per quanto tempo il valore deve prima essere fuori dal limite. 30 minuti se lasciato vuoto.",
           "stuck_entity": "Per un dispositivo che risponde ancora ma è bloccato, come un termometro che mostra la stessa temperatura per giorni. Non per qualcosa che può giustamente restare uguale, come una porta o un serbatoio pieno. Lascia vuoto per nessun avviso.",
           "stuck_hours": "Per quanto tempo deve prima dire esattamente la stessa cosa. 48 ore se lasciato vuoto.",
+          "can_wait": "Durante Non disturbare arrivano alla fine, anche quando il dispositivo manca.",
           "wake_switch": "Solo quando qualcuno sveglia il dispositivo e questo è spento. Il dispositivo ha poi la sua attesa di avvio per partire. Off Duty non lo spegne mai di nuovo. Chiunque possa svegliare il dispositivo può accenderlo in questo modo.",
           "start_early": "La sua integrazione si avvia questo tempo prima che la regola finisca. Il dispositivo resta a riposo fino ad allora. Lascia vuoto per avviarla quando la regola finisce."
         }
@@ -130,6 +132,9 @@
           "show_reason": "Mostra il motivo nel nome dell’integrazione",
           "group_alerts": "Un avviso per ogni causa",
           "alert_buttons": "Pulsanti sugli avvisi del telefono",
+          "do_not_disturb": "Non disturbare",
+          "do_not_disturb_from": "Non disturbare: dalle",
+          "do_not_disturb_to": "Non disturbare: alle",
           "summary": "Riepilogo settimanale",
           "summary_day": "Riepilogo settimanale: giorno",
           "summary_time": "Riepilogo settimanale: ora"
@@ -144,6 +149,7 @@
           "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata.",
           "group_alerts": "Quando un hub o un'integrazione cade, o tutto insieme, arriva un solo avviso che nomina la causa, non uno per ogni dispositivo che deve restare acceso.",
           "alert_buttons": "Riaccendere il dispositivo, o dire che è spento apposta, direttamente dalla notifica. Su Android precedente alla 12 funzionano anche con il telefono bloccato.",
+          "do_not_disturb": "Avvertimenti, ripetizioni e altri messaggi aspettano la fine e poi arrivano in uno solo. Se manca un dispositivo che deve restare acceso, o un suo valore non va bene o è bloccato, vieni avvisato comunque subito. Due orari uguali non trattengono nulla.",
           "summary": "Una notifica alla settimana con i nuovi suggerimenti, le regole andate male e i dispositivi che non sono tornati. Agli stessi destinatari degli avvisi. Una settimana senza niente non invia niente."
         }
       }
@@ -732,6 +738,7 @@
     "asked_handled": "Questo pulsante è già stato usato, oppure l’avviso è terminato. Non è stato fatto nulla.",
     "seen_title": "{name}: qualcuno se ne occupa",
     "seen": "L’avviso non viene ripetuto per {hours} ore. Riceverai un messaggio quando sarà risolto.",
+    "waited_title": "Off Duty: cosa ha aspettato fino ad ora",
     "holiday_started_title": "Modalità vacanza avviata",
     "holiday_started_away": "Da {hours} h non c’è nessuno in casa. Dispositivi a riposo per la vacanza: {count}. Terminala in Off Duty se non è corretto.",
     "holiday_started_calendar": "È iniziato un evento del tuo calendario delle vacanze. Dispositivi a riposo per la vacanza: {count}. Terminala in Off Duty se non è corretto.",
