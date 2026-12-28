@@ -1702,5 +1702,14 @@
   "These hours overlap.": "Questi orari si sovrappongono.",
   "{hours}: after {time}": "{hours}: dopo {time}",
   "{hours}: at once": "{hours}: subito",
-  "{when} at the latest, if a wait began earlier": "{when} al più tardi, se un’attesa è iniziata prima"
+  "{when} at the latest, if a wait began earlier": "{when} al più tardi, se un’attesa è iniziata prima",
+  "Outages": "Interruzioni",
+  "Outages of {name}": "Interruzioni di {name}",
+  "This time: {note}": "Questa volta: {note}",
+  "Last time ({when}): {note}": "L'ultima volta ({when}): {note}",
+  "Nobody saw when it ended": "Nessuno ha visto quando è finita",
+  "Save note": "Salva nota",
+  "Note saved": "Nota salvata",
+  "This outage is not kept any more.": "Questa interruzione non è più conservata.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Che cos'era, e che cosa ha aiutato? Solo gli amministratori vedono le note. Si conservano le ultime {n} interruzioni, più a lungo quelle con una nota."
 }

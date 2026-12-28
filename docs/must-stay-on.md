@@ -287,6 +287,38 @@ Off Duty counts this itself, from the day you install the version that has it or
 
     A device with an off-duty rule has no uptime. It is off on purpose for hours each day, and that time is not downtime. A percentage that mixed the two would say nothing.
 
+## Outages, with your notes
+
+The freezer was gone last month too. What was it then? Write it down when you know, and Off Duty shows it when the same device is missing again.
+
+**Note** opens the outages of a device. The button is:
+
+- on its row under **Needs attention**, while the alert is open;
+- in the **Log**, beside the newest line about an outage;
+- in the editor of the device, under **Outages**.
+
+Each outage says from when to when the device was gone and for how long. **Note** beside one opens a field of 300 characters at most, for example *the fuse in the garage, kettle and heater together*. **Change** changes a note, and an empty field takes it away. In the editor a note is saved with **Save note**, apart from the rule.
+
+While the device is missing, its row in the Overview has what you wrote *This time*, and what you wrote *Last time*, with the day.
+
+What is in the list:
+
+- **Every outage you got an alert for**, missing or switched off, from the moment the device went. One that was over before the alert is not in it. The [uptime](#uptime) counts those too, so its number can be higher.
+- **One outage until the device is back.** When its plug goes on first and the device follows later, that is one outage. It also goes on while you are [working on it](#working-on-it).
+- **The last 50 of each device.** When there are more, the oldest one without a note goes first, so a device that drops out every hour does not push out your notes. Once all 50 have a note, the oldest goes.
+- Outages since the version of Off Duty that has this. When the device came back while Home Assistant was off, the outage ends when Home Assistant sees it again.
+
+What happens to the notes:
+
+| When you | The notes |
+| --- | --- |
+| Change the rule | Stay, also when the device gets a rule for being off on purpose. An outage that was going on then says *Nobody saw when it ended* |
+| Delete the rule | Are deleted with it. **Undo** brings them back, for as long as [its bar](the-panel.md#undo-after-deleting-a-rule) is there |
+| Export your rules | Are not in the file: they are about this house |
+| Go back to an older version | Are lost: that one does not know them |
+
+**Only administrators see the notes, and only in the panel.** They are not in an alert, on a phone, in Repairs, in an entity or an event, or in the CSV file of the log. Users who [can only look](the-panel.md#who-sees-the-panel) do not get them, and the diagnostics only have how many there are.
+
 ## Holiday mode
 
 Must-stay-on devices cannot be chosen for [holiday mode](holiday-mode.md), and keep their alerts while you are away.

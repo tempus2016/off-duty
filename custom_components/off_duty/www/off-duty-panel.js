@@ -251,6 +251,9 @@ const MAX_IMPORT = 1000000;
 
 // The longest texts somebody can write about a device. As in const.py.
 const MAX_NOTE = 500;
+// And of a note on an outage. As in diary.py.
+const MAX_OUTAGE_NOTE = 300;
+const MAX_OUTAGES = 50;
 const MAX_STORED_AT = 100;
 // To whom a device is lent, and for how many days at most. As in loans.py.
 const MAX_LENT_NAME = 50;
@@ -815,6 +818,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("{name} has 5 planned times already. Remove one first."),
   N("Nothing is planned for then."),
   N("That can no longer be undone."),
+  N("This outage is not kept any more."),
   N("A rule or a setting was changed since, so nothing was put back."),
   N("That file is too big to be a file of Off Duty rules."),
   N("That file could not be read: it is not a file of Off Duty rules."),
@@ -1096,6 +1100,9 @@ tr.bad td:nth-child(n+3) { color: var(--badtext); }
 .wakes { padding-block: 12px; border-top: 1px solid var(--line); } .wakes b { font-weight: 500; overflow-wrap: anywhere; } .wakes .field { display: block; width: 100%; margin: 8px 0; }
 textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dvh; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; overflow-wrap: anywhere; }
 .row small.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* The outages of a device, with a field below the one that is being written about. */
+.outage + .outage { border-top: 1px solid var(--line); } .body .outage > .writes { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .writes .field { flex: 1 1 100%; }
+.set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
 .wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
 .holiday b { display: block; font-weight: 400; }
 /* The field goes below its label when large text leaves the label no room. */
@@ -1240,7 +1247,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   .why { padding-inline-start: 16px; }
   thead { display: none; }
   /* The log: name and time on the first line, what happened and why below it. */
-  tr { display: block; padding: 12px 16px; border-top: 1px solid var(--line); }
+  tr { display: flow-root; padding: 12px 16px; border-top: 1px solid var(--line); }
+  td .noted, td .noted > span { display: inline; } td .noted > .btn { float: inline-end; margin: 0; margin-inline-start: 8px; }
   td { display: block; padding: 0; border: 0; } td:nth-child(2) { font-weight: 400; }
   td:first-child { float: inline-end; margin-inline-start: 12px; color: var(--muted); font-size: 13px; }
   tr:not(.bad) td:nth-child(n+3) { color: var(--muted); } td:nth-child(n+3) { display: inline; font-size: 13px; } td:nth-child(4):not(:empty)::before { content: " · "; }
@@ -3969,7 +3977,76 @@ class OffDutyPanel extends HTMLElement {
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
     const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : shared ? "" : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
-    return this._row(d, [t("Must stay on"), what, next, ...care, seen].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn + onIt, `${alerted || d.value_wrong || d.stuck ? "bad" : ""} ${turnOn || onIt ? "two" : ""}`);
+    const write = d.diary?.now ? this._button("outage", d, t("Note")) : "";
+    return this._row(d, [t("Must stay on"), what, next, ...care, seen].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn + onIt + write, `${alerted || d.value_wrong || d.stuck ? "bad" : ""} ${turnOn || onIt || write ? "two" : ""}`, this._diaryLines(d));
+  }
+
+  /** What somebody wrote about the outage that goes on, and about the last one before it. Readers get neither. */
+  _diaryLines({ diary }) {
+    const line = (text, values) => `<small class="about">${t(text, { ...values, note: `<bdi>${esc(values.note)}</bdi>` })}</small>`;
+    const { now, last } = diary || {};
+    return `${now?.note ? line(N("This time: {note}"), { note: now.note }) : ""}${last ? line(N("Last time ({when}): {note}"), { when: esc(this._dayAt(last.start, false)), note: last.note }) : ""}`;
+  }
+
+  /** The outages of a device and the notes on them, for a dialog about that device. Written or changed right there. */
+  _askDiary(device, outage) {
+    this._open(`<h2 id="title" tabindex="-1">${t("Outages of {name}", { name: esc(this._name(device.id, device.name)) })}</h2>
+      <div class="body"><div data-diary="${esc(device.id)}"></div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Close")}</button></div>`);
+    this._loadDiary(outage);
+  }
+
+  /** Ask for the outages of the device whose dialog is open. `outage`: the one somebody wants to write about, by when it began. */
+  async _loadDiary(outage = "") {
+    const box = this._dialog.querySelector("[data-diary]");
+    box.innerHTML = `<p role="status">${t("Loading…")}</p>`;
+    try {
+      const outages = await this._hass.callWS({ type: "off_duty/diary", device_id: box.dataset.diary });
+      if (!box.isConnected) return;
+      this._outages = outages;
+      this._drawDiary(outage);
+    } catch (err) {
+      if (!box.isConnected) return;
+      box.innerHTML = "";
+      this._fail(err);
+    }
+  }
+
+  _drawDiary(outage = "", focus = outage) {
+    const box = this._dialog.querySelector("[data-diary]");
+    box.innerHTML = this._diary(box.dataset.diary, this._outages, outage);
+    const field = box.querySelector("textarea");
+    (field || [...box.querySelectorAll("[data-do=outage-edit]")].find((el) => el.dataset.outage === focus))?.focus();
+  }
+
+  /** The diary itself: every outage that is kept, the newest first. `writing`: the one with a field for its note. */
+  _diary(id, outages, writing = "") {
+    const line = ({ start, end, kind, lost, note }) => {
+      const off = kind === "switched_off";
+      const when = end ? this._span({ start, end }) : t(off ? N("Off since {when}") : N("Unavailable since {when}"), { when: this._dayAt(start) });
+      const what = end ? [off ? t("Switched off") : t("Unavailable"), t("Down for {time}", { time: this._downFor(Math.round((new Date(end) - new Date(start)) / 1000)) })].join(" · ") : lost ? t("Nobody saw when it ended") : "";
+      const of = `data-id="${esc(id)}" data-outage="${esc(start)}"`;
+      const head = `<div><b>${esc(when)}</b>${what ? `<small>${esc(what)}</small>` : ""}${note && start !== writing ? `<small class="about" dir="auto">${esc(note)}</small>` : ""}</div>`;
+      return `<div class="set outage">${head}${
+        start === writing
+          ? `<div class="writes"><textarea class="field note" data-outage-note rows="2" maxlength="${MAX_OUTAGE_NOTE}" dir="auto" aria-label="${t("Note")}: ${esc(when)}" aria-describedby="diary-says">${esc(note)}</textarea>
+            <button class="btn" type="button" data-do="outage-cancel" ${of}>${t("Cancel")}</button><button class="btn fill" type="button" data-do="outage-save" ${of}>${t("Save note")}</button></div>`
+          : `<button class="btn" type="button" data-do="outage-edit" ${of} aria-label="${note ? t("Change") : t("Note")}: ${esc(when)}">${note ? t("Change") : t("Note")}</button>`
+      }</div>`;
+    };
+    return `<p id="diary-says">${t("What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.", { n: MAX_OUTAGES })}</p>${outages.map(line).join("")}`;
+  }
+
+  /** Save the note somebody is writing, when it is another text than before. */
+  async _saveOutage() {
+    const field = this._dialog.querySelector("[data-outage-note]");
+    if (!field) return;
+    const { id, outage } = this._dialog.querySelector("[data-do=outage-save]").dataset;
+    const one = this._outages.find((o) => o.start === outage);
+    const note = field.value.trim();
+    if (note === one.note) return;
+    await this._hass.callWS({ type: "off_duty/diary/note", device_id: id, outage, note });
+    one.note = note;
   }
 
   /** "−9 °C": a number of this entity, the way the user writes numbers. */
@@ -4114,10 +4191,19 @@ class OffDutyPanel extends HTMLElement {
       last = day;
       return `<tr class="day"><th colspan="4" scope="rowgroup">${esc(day)}</th></tr>`;
     };
+    // The note on an outage is with the newest line about it. Readers get no notes, and nothing to write one with.
+    const told = new Set();
+    const noted = (l) => {
+      const reason = esc(this._reason(l.reason));
+      const outage = `${l.device_id} ${l.outage}`;
+      if (!l.outage || told.has(outage)) return reason;
+      told.add(outage);
+      return `<div class="noted"><button class="btn" data-do="outage" data-id="${esc(l.device_id)}" data-outage="${esc(l.outage)}" aria-label="${t("Note")}: ${esc(this._name(l.device_id, l.name))}, ${esc(this._when(l.at))}">${l.outage_note ? t("Change") : t("Note")}</button><span>${reason}${l.outage_note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(l.outage_note)}</bdi>` })}</small>` : ""}</span></div>`;
+    };
     return `<div class="card">${head}<table>
       <thead><tr><th>${t("When")}</th><th>${t("Device")}</th><th>${t("Action")}</th><th>${t("Why")}</th></tr></thead>
       <tbody>${seen.shown
-        .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(this._name(l.device_id, l.name))}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${esc(this._reason(l.reason))}</td></tr>`)
+        .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(this._name(l.device_id, l.name))}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${noted(l)}</td></tr>`)
         .join("")}</tbody></table><div class="foot"><span class="sub">${t("The last {n} lines are kept", { n: formatNumber(this._data.log_size ?? 200) })}</span></div></div>`;
   }
 
@@ -7253,6 +7339,8 @@ class OffDutyPanel extends HTMLElement {
             <input class="field" id="stored-at" name="stored_at" maxlength="${MAX_STORED_AT}" dir="auto" autocomplete="off" aria-describedby="stored-says" value="${esc(rule.stored_at || "")}">
             <small id="stored-says">${t("For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.")}</small></div>`}
           <p data-unloads>${esc(about)}</p></details>
+        ${group || !known?.diary?.count ? "" : `<details class="options" data-main data-outages><summary><span>${t("Outages")} <span class="count">${known.diary.count}</span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          <div data-diary="${esc(id)}"></div></details>`}
         ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
           <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -7265,6 +7353,7 @@ class OffDutyPanel extends HTMLElement {
     this._bindAutos();
     this._wakeFilled = null;
     this._dialog.querySelector("[name=wake_switch]")?.closest("details").addEventListener("toggle", () => (this._fillWake(), this._fillScripts()));
+    this._dialog.querySelector("[data-outages]")?.addEventListener("toggle", (ev) => ev.target.open && !ev.target.querySelector("[data-diary]").innerHTML && this._loadDiary());
     this._showMembers();
     const form = this._dialog.querySelector("form");
     form.addEventListener("input", () => this._refresh());
@@ -7874,6 +7963,36 @@ class OffDutyPanel extends HTMLElement {
         // Its rule decides again, as when anything that was set by hand ends.
         await this._run(el, () => service("clear"));
         return;
+      case "outage":
+        this._askDiary(device, el.dataset.outage || device.diary?.now?.start);
+        return;
+      case "outage-edit":
+        // One at a time: what was written about another one is saved first.
+        el.disabled = true;
+        try {
+          await this._saveOutage();
+          this._drawDiary(el.dataset.outage);
+        } catch (err) {
+          el.disabled = false;
+          this._fail(err);
+        }
+        return;
+      case "outage-cancel":
+        this._dialog.querySelector(".error")?.remove();
+        this._drawDiary("", el.dataset.outage);
+        return;
+      case "outage-save":
+        el.disabled = true;
+        try {
+          await this._saveOutage();
+          this._dialog.querySelector(".error")?.remove();
+          this._drawDiary("", el.dataset.outage);
+          this._toast(t("Note saved"));
+        } catch (err) {
+          el.disabled = false;
+          this._fail(err);
+        }
+        return;
       case "still":
         this._askStill(device);
         return;
@@ -7934,6 +8053,8 @@ class OffDutyPanel extends HTMLElement {
       }
       case "save":
         await this._run(el, async () => {
+          // A rule that is saved reloads Off Duty, so the note somebody is still writing goes first.
+          await this._saveOutage();
           try {
             await send("rule/set", { device_id: id, ...this._readRule() });
           } catch (err) {

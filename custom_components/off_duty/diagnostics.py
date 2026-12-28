@@ -499,6 +499,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "charge": state.charge.saved() if CONF_CHARGE in state.rule else None,
         # Since when it is off duty without a break, and what was answered to "do you still have it?".
         "forgotten": state.forgotten.saved(),
+        # How many outages are kept, and how many of them have a note. Never what it says.
+        "diary": {"outages": len(state.diary.outages), "notes": state.diary.notes},
         "included_devices": len(manager.included(state)),
         "automations_off": len(manager.automations.held_by(state.device_id)),
     }

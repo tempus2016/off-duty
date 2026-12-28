@@ -1702,5 +1702,14 @@
   "These hours overlap.": "Disse tidene overlapper.",
   "{hours}: after {time}": "{hours}: etter {time}",
   "{hours}: at once": "{hours}: med en gang",
-  "{when} at the latest, if a wait began earlier": "senest {when}, hvis en ventetid begynte tidligere"
+  "{when} at the latest, if a wait began earlier": "senest {when}, hvis en ventetid begynte tidligere",
+  "Outages": "Utfall",
+  "Outages of {name}": "Utfall for {name}",
+  "This time: {note}": "Denne gangen: {note}",
+  "Last time ({when}): {note}": "Forrige gang ({when}): {note}",
+  "Nobody saw when it ended": "Ingen så når det tok slutt",
+  "Save note": "Lagre notat",
+  "Note saved": "Notatet er lagret",
+  "This outage is not kept any more.": "Dette utfallet lagres ikke lenger.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Hva var det, og hva hjalp? Bare administratorer ser notatene. De siste {n} utfallene lagres, de med et notat lengst."
 }

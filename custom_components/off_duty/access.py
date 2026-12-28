@@ -438,6 +438,8 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "forgotten": None,
         # To whom a device is lent and until when: they read "Set by hand".
         "lent": None,
+        # What somebody wrote about its outages.
+        "diary": None,
     }
 
 

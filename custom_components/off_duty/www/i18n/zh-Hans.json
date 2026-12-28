@@ -1607,5 +1607,14 @@
   "These hours overlap.": "这些时段有重叠。",
   "{hours}: after {time}": "{hours}：{time}后",
   "{hours}: at once": "{hours}：立即",
-  "{when} at the latest, if a wait began earlier": "如果等待更早开始，最迟{when}"
+  "{when} at the latest, if a wait began earlier": "如果等待更早开始，最迟{when}",
+  "Outages": "中断记录",
+  "Outages of {name}": "{name} 的中断记录",
+  "This time: {note}": "这次：{note}",
+  "Last time ({when}): {note}": "上次（{when}）：{note}",
+  "Nobody saw when it ended": "没有人看到它何时结束",
+  "Save note": "保存备注",
+  "Note saved": "备注已保存",
+  "This outage is not kept any more.": "此中断记录已不再保留。",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "是什么原因，什么办法有效？只有管理员能看到备注。保留最近 {n} 次中断，有备注的保留得最久。"
 }

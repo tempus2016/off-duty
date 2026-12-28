@@ -28,6 +28,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |
 | **I am on it** | Under **Needs attention**: the alerts of that row are not repeated for 24 hours, and the others are told that [somebody is on it](alerts-and-notifications.md#i-am-on-it). Only there when alerts are repeated or go to more than one place |
+| **Note** | On a must-stay-on device with an open alert: [its outages](must-stay-on.md#outages-with-your-notes), to write down what it was |
 | **Done** under **Needs attention** | On a device whose [battery is to be charged](rules.md#remind-me-to-charge-its-battery): you charged it, and its days are counted again |
 | **It is back**, **Still lent** | On a device that is [lent out](rules.md#lent-out): the loan is over, or it gets another day |
 | **Decide** | On a device that has been off duty for half a year: [do you still have it?](suggestions.md#a-device-that-never-comes-back) |
@@ -208,6 +209,7 @@ On the bar, hours in which the rule only holds if such a condition does are stri
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
 - **Try it first** puts the rule [on trial](rules.md#try-a-rule-first) for a number of days: Off Duty notes what the rule would do and unloads nothing. For a rule on trial it shows what was seen so far.
 - **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. [Ready when it answers](how-it-works.md#ready-when-it-answers) ends that delay as soon as the device answers on the network, and [Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) lets it follow the starts. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). [Only mark it](rules.md#only-mark-it) keeps the integration loaded: the boot delay and the tries then go, because nothing is set up again. [Start early](rules.md#start-early) sets the integration up some minutes before a rule with times, dates, the sun or a calendar ends. [While it is off duty, also switch off](rules.md#switch-automations-off-too) is a list of automations that are switched off with the device and on again when it is back. [Before it goes off duty, run and When it is back, run](rules.md#scripts-before-and-after) each start a script of yours. [Remind me to charge its battery](rules.md#remind-me-to-charge-its-battery) takes a number of days off duty. [Note and Where it is kept](rules.md#a-note-and-where-the-device-is-kept) are for your own words. It also says whether Off Duty can unload its integration or only mark the device.
+- **Outages** lists [the outages of the device](must-stay-on.md#outages-with-your-notes) with your notes on them. It is only there once a must-stay-on device had one.
 - **Use this rule for other devices too** saves the rule for more devices at once. See [Rules](rules.md#one-rule-for-several-devices).
 - **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again. A device with a label or in a room that has a rule gets that rule instead, and stays watched.
 
@@ -287,7 +289,7 @@ After **Stop watching**, **Delete rule** or **Remove**, a bar at the bottom says
 **Undo** puts back:
 
 - the rule exactly as it was, with every setting in it, and for a label or a room in its old place in the order;
-- what Off Duty knew about each device that had the rule: since when it is off duty and why, how long its conditions have held, the tries to start its integration, a wake that is going on, what was set by hand or for a holiday, a trial and what it has seen, the measured start times, when the rule was last used, and for a must-stay-on device its uptime figures, an open alert and work that is going on.
+- what Off Duty knew about each device that had the rule: since when it is off duty and why, how long its conditions have held, the tries to start its integration, a wake that is going on, what was set by hand or for a holiday, a trial and what it has seen, the measured start times, when the rule was last used, and for a must-stay-on device its uptime figures, its outages with your notes, an open alert and work that is going on.
 
 So a device that was off duty is off duty again a moment later, with the same *since*.
 
@@ -347,6 +349,8 @@ Above the list:
 - **Every device**: choose one device to see only its lines. The list has every device the log has a line about, also one you deleted since, and *Off Duty* for the lines about Off Duty itself. It is not shown while the log is about one device only.
 - **CSV**: downloads the lines you see, with the filters applied, as a file for a spreadsheet.
 
+The newest line about an outage of a must-stay-on device has the button **Note**, and shows [what you wrote about it](must-stay-on.md#outages-with-your-notes).
+
 While a filter is on, a line says how many lines are shown, and **Show all lines** takes the filters off.
 
 ### The CSV file
@@ -364,7 +368,7 @@ The file is named `off-duty-log-` plus the date, for example `off-duty-log-2026-
 | `why` | The reason, as on the page |
 | `problem` | `yes` for a line that is red on the page, otherwise `no` |
 
-The names of the columns and the words in `action` do not change with your language. The clock is the one the panel uses: the time zone of your browser, or the one of Home Assistant when your profile says so.
+Your notes on outages are not in the file. The names of the columns and the words in `action` do not change with your language. The clock is the one the panel uses: the time zone of your browser, or the one of Home Assistant when your profile says so.
 
 - A name or reason that starts with `=`, `+`, `-` or `@` gets a `'` in front in the file. A spreadsheet would otherwise read it as a formula.
 - In the Home Assistant app on a phone the download may not start: that depends on the app. Open Home Assistant in a browser to download the file.
@@ -439,7 +443,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
 | The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) and the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) |
-| The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
+| The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 
 !!! warning "Read the file before you post it"
@@ -507,7 +511,7 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
-- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent. Neither is to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. On the day it should be back, their log has *Due back* with the name of the device.
+- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent. Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. On the day it should be back, their log has *Due back* with the name of the device.
 - Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. Which [scripts](rules.md#scripts-before-and-after) your rules start is left out completely: there is no line for a script in their log, and no word about one that is gone. Every other line reads as it does for you.
 

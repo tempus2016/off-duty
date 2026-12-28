@@ -1647,5 +1647,14 @@
   "These hours overlap.": "Bu saatler çakışıyor.",
   "{hours}: after {time}": "{hours}: {time} sonra",
   "{hours}: at once": "{hours}: hemen",
-  "{when} at the latest, if a wait began earlier": "bir bekleme daha önce başladıysa en geç {when}"
+  "{when} at the latest, if a wait began earlier": "bir bekleme daha önce başladıysa en geç {when}",
+  "Outages": "Kesintiler",
+  "Outages of {name}": "Kesintiler: {name}",
+  "This time: {note}": "Bu sefer: {note}",
+  "Last time ({when}): {note}": "Geçen sefer ({when}): {note}",
+  "Nobody saw when it ended": "Ne zaman bittiğini kimse görmedi",
+  "Save note": "Notu kaydet",
+  "Note saved": "Not kaydedildi",
+  "This outage is not kept any more.": "Bu kesinti artık saklanmıyor.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Neydi ve ne işe yaradı? Notları yalnızca yöneticiler görür. Son {n} kesinti saklanır, en uzun süre notu olanlar."
 }

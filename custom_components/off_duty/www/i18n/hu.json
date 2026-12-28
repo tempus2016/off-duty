@@ -1702,5 +1702,14 @@
   "These hours overlap.": "Ezek az időszakok átfedik egymást.",
   "{hours}: after {time}": "{hours}: {time} után",
   "{hours}: at once": "{hours}: azonnal",
-  "{when} at the latest, if a wait began earlier": "legkésőbb {when}, ha egy várakozás korábban kezdődött"
+  "{when} at the latest, if a wait began earlier": "legkésőbb {when}, ha egy várakozás korábban kezdődött",
+  "Outages": "Kiesések",
+  "Outages of {name}": "Kiesések: {name}",
+  "This time: {note}": "Ezúttal: {note}",
+  "Last time ({when}): {note}": "Legutóbb ({when}): {note}",
+  "Nobody saw when it ended": "Senki sem látta, mikor ért véget",
+  "Save note": "Megjegyzés mentése",
+  "Note saved": "Megjegyzés elmentve",
+  "This outage is not kept any more.": "Ez a kiesés már nincs megőrizve.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Mi volt az, és mi segített? A megjegyzéseket csak a rendszergazdák látják. Az utolsó {n} kiesés marad meg, legtovább azok, amelyekhez megjegyzés tartozik."
 }

@@ -196,6 +196,8 @@ from .devices import (
     siblings,
     telling_entities,
 )
+from .diary import Diary
+from .diary import merged as merged_diary
 from .energy import Energy
 from .entries import async_in_time, busy_entries
 from .failing import FailingEntries
@@ -468,6 +470,8 @@ class DeviceState:
     paused_reason: str = ""
     # How much of the last 30 days a must-stay-on device was there. See uptime.py.
     uptime: Uptime = field(default_factory=Uptime)
+    # The outages it had while it had to stay on, with what somebody wrote about them. PRIVATE: see diary.py.
+    diary: Diary = field(default_factory=Diary)
     # For pointing out a rule nobody needs any more. See unused.py. Since when the device has the rule it has
     # now, and whether that moment is the real one (False: the rule is older than Off Duty's record of it).
     rule_since: datetime | None = None
@@ -590,6 +594,8 @@ class DeviceState:
             **({"trial": self.trial.saved()} if self.on_trial else {}),
             # Only for a must-stay-on device: a store without it is one from before, and starts counting now.
             **({"uptime": self.uptime.saved()} if self.must_stay_on else {}),
+            # Only once it had an outage. Also with a rule that does not look for them: it is about the device.
+            **({"diary": self.diary.saved()} if self.diary.outages else {}),
             # Only while somebody works on a must-stay-on device: a store without it is one from before, or of
             # a device that is watched.
             **(
@@ -743,6 +749,9 @@ class DeviceState:
 
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
         """Carry on from what `saved` returned, so a reload is not logged as a change."""
+        self.diary = Diary.restored(saved.get("diary"))
+        if not self.must_stay_on:
+            self.diary.unwatched()
         if self.must_stay_on:
             self.uptime = Uptime.restored(saved.get("uptime"), reloading, dt_util.utcnow())
             # Somebody may still have their hands in it, whatever Off Duty or Home Assistant did meanwhile.
@@ -1640,6 +1649,7 @@ class OffDutyManager:
                 changed = self._evaluate_stuck(state, now) or changed
             # While somebody works on it, its switch may be pulled out as well: nothing is pointed out.
             state.health = [] if state.maintenance else self._switch_health(state, now)
+            changed |= self._note_outage(state, entity_states, now)
             return self._note_uptime(state, entity_states, now) or changed
 
         changed |= self._count_charge(state, now)
@@ -2954,8 +2964,28 @@ class OffDutyManager:
         """
         if not self._started or self._stopping:
             return False
-        down = all_unavailable(entity_states) or _state(self.hass, state.rule.get(CONF_ENTITY)) == "off"
-        return state.uptime.note(now, down, state.maintenance)
+        return state.uptime.note(now, self._is_down(state, entity_states), state.maintenance)
+
+    def _is_down(self, state: DeviceState, entity_states: list[str | None]) -> bool:
+        return all_unavailable(entity_states) or _state(self.hass, state.rule.get(CONF_ENTITY)) == "off"
+
+    def _note_outage(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
+        """Keep the diary of a must-stay-on device: an outage begins with its alert, and ends when it is there again."""
+        if not self._started or self._stopping:
+            return False
+        kind = MISSING if state.missing else SWITCHED_OFF if state.switched_off else None
+        since = state.unavailable_since if state.missing else state.off_since
+        return state.diary.look(now, kind, since, self._is_down(state, entity_states))
+
+    @callback
+    def write_outage(self, device_id: str, start: str, note: str) -> bool:
+        """What somebody wrote about an outage of this device. False when that outage is not kept (any more)."""
+        state = self.devices.get(device_id)
+        written = state.diary.write(start, note) if state else None
+        if written:
+            self._save()
+            async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+        return written is not None
 
     def _watch_quietly(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Note how a device is that somebody is working on. No alert, no event, and nothing is turned on.
@@ -4773,6 +4803,9 @@ class OffDutyManager:
             "stuck_since": _iso(state.stuck_since) if state.stuck else None,
             # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
             "uptime": state.uptime.figures if state.must_stay_on else None,
+            # How many outages it had, and the notes on the one that goes on and the last one before it. The panel
+            # asks for all of them. PRIVATE: see diary.py. None for a device that never had to stay on.
+            "diary": state.diary.brief() if state.must_stay_on or state.diary.outages else None,
             # Its rule was not used for a long time, and is suggested for a look. None for every other device.
             "unused": self._unused(state, dt_util.utcnow()),
             # Off duty for half a year without a break: does anybody still have it? None for every other device.
@@ -5075,9 +5108,13 @@ class OffDutyManager:
 
         Work on a device that must stay on now is as it is now, never as the copy has it: it may have been
         started since, and then somebody has their hands in the device. So is what is planned once for a device
-        that is watched now: somebody may have planned something since, or taken it back.
+        that is watched now: somebody may have planned something since, or taken it back. The outages of both are
+        kept, and of one that both have, the note it has now.
         """
         for device_id, state in self.devices.items():
+            if device_id in states:
+                both = merged_diary(states[device_id].get("diary"), state.diary)
+                states[device_id] = {**states[device_id], "diary": both.saved()}
             if device_id in states and not state.must_stay_on:
                 rest = {key: value for key, value in states[device_id].items() if key != "planned_off"}
                 planned = [one.saved() for one in state.planned]

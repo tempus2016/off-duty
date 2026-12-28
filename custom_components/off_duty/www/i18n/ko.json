@@ -1607,5 +1607,14 @@
   "These hours overlap.": "시간대가 겹칩니다.",
   "{hours}: after {time}": "{hours}: {time} 후",
   "{hours}: at once": "{hours}: 바로",
-  "{when} at the latest, if a wait began earlier": "대기가 더 일찍 시작되었다면 늦어도 {when}"
+  "{when} at the latest, if a wait began earlier": "대기가 더 일찍 시작되었다면 늦어도 {when}",
+  "Outages": "중단 기록",
+  "Outages of {name}": "{name}의 중단 기록",
+  "This time: {note}": "이번: {note}",
+  "Last time ({when}): {note}": "지난번({when}): {note}",
+  "Nobody saw when it ended": "언제 끝났는지 알 수 없습니다",
+  "Save note": "메모 저장",
+  "Note saved": "메모를 저장했습니다",
+  "This outage is not kept any more.": "이 중단 기록은 더 이상 보관되지 않습니다.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "무엇이 문제였고, 무엇이 도움이 되었나요? 메모는 관리자만 볼 수 있습니다. 최근 중단 {n}건이 보관되며, 메모가 있는 것이 가장 오래 보관됩니다."
 }
