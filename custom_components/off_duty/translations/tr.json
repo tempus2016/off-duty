@@ -54,6 +54,7 @@
           "host": "Ağdaki adres",
           "turn_on": "Kapalıysa",
           "on_fail": "Açılamazsa",
+          "spare": "Cihaz yok olduğunda bunu aç",
           "start_time": "Başlangıç",
           "end_time": "Bitiş",
           "days": "Günler",
@@ -108,6 +109,7 @@
           "host": "Ağ kuralı için. Kendi ağınızdan bir adres veya ad, örneğin 192.168.1.40 veya printer.local. Off Duty dakikada bir ping ile sorar ve cihaz bu dakika sayısı boyunca yanıt vermediğinde dinlenmede sayılır. Kilitlenen bir cihaz da yanıt vermez: Off Duty panelinde prizini ek koşul olarak ekleyebilirsiniz.",
           "turn_on": "Kendini sürekli kapatan bir cihaz saatte en fazla 3 kez açılır.",
           "on_fail": "Takılan bir priz, yeniden yüklemeden sonra çoğu zaman tekrar yanıt verir. Off Duty anahtarın entegrasyonunu bir kez yeniden yükler, bir kez daha dener ve ancak ondan sonra bildirir. Zigbee veya Z-Wave gibi bir hub için asla, açılıp kendini yeniden kapatan bir priz için de asla.",
+          "spare": "Yedeği, örneğin ikinci bir pompa, her kesinti için bir kez. Cihaza yalnızca ulaşılamıyor olabilir, bu yüzden onunla aynı anda çalışabilecek bir şey seçin. Off Duty onu bir daha asla kapatmaz.",
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
           "on_duty": "Kapalı: iki saat arasında dinlenmede. Açık: seçilen günlerde bu iki saat arasında görevde, haftanın diğer tüm zamanlarında dinlenmede.",
@@ -225,7 +227,11 @@
       "value_limits": "Bir sınır girin. İki sınır varsa alt sınır üst sınırdan küçük olmalı.",
       "value_entity": "İzlenecek değeri seçin.",
       "text_long": "En fazla 500 karakterlik bir not ve en fazla 100 karakterlik bir yer girin.",
-      "answer_and_auto": "Birini seçin: Yanıt verince hazır ya da kendiliğinden uzayan bir başlatma gecikmesi."
+      "answer_and_auto": "Birini seçin: Yanıt verince hazır ya da kendiliğinden uzayan bir başlatma gecikmesi.",
+      "spare_own": "Bu, Off Duty’nin kendi anahtarı, bu yüzden yedek olamaz.",
+      "spare_plug": "Bu, cihazın kendi anahtarı. Yedek olarak başka birini seçin.",
+      "spare_same": "Bu anahtar cihazın kendisine veya entegrasyonuna ait, bu yüzden aynı anda yok olabilir. Yedek olarak başka birini seçin.",
+      "spare_unloads": "Off Duty bu anahtarın entegrasyonunu kaldırabilir, bu yüzden gerektiğinde orada olmayabilir. Yedek olarak başka birini seçin."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Kullanım dışı kaldıktan sonra kapalıydı, bu yüzden Off Duty açtı.",
     "minutes": "{count} dakika",
     "sent_on": "{lasted} süredir kimse buna tepki vermedi.",
+    "spare_title": "Yedek cihaz",
+    "spare_on": "{spare}, {name} yerine açıldı.",
+    "spare_was_on": "{spare} ({name} için yedek) zaten açık.",
+    "spare_off_again": "{spare} ({name} için yedek) şu anda kapalı.",
+    "spare_failed": "{spare} ({name} için yedek) açılamadı.",
+    "spare_still_on": "{spare}, {name} yerine açıldı ve hâlâ açık. Off Duty onu kapatmaz.",
     "hours": "{count} saat",
     "test_title": "DENEME: {title}",
     "test": "Gerçek bir uyarı böyle görünür. Hiçbir sorun yok.",

@@ -54,6 +54,7 @@ from .const import (
     CONF_READERS,
     CONF_RULE,
     CONF_SECOND,
+    CONF_SPARE,
     CONF_START,
     CONF_START_OFFSET,
     CONF_STATE,
@@ -81,12 +82,13 @@ from .const import (
     CYCLE_ON,
     DOMAIN,
     RULE_ATTRIBUTE,
+    RULE_MUST_STAY_ON,
     RULE_SCRIPTS,
     WAIT_FROM,
     WAIT_MINUTES,
     WAIT_TO,
 )
-from .rule_health import NO_CONDITION
+from .rule_health import NO_CONDITION, inputs
 
 ADMIN = "admin"
 READER = "reader"
@@ -226,8 +228,8 @@ _RULE = (
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
-# (CONF_BOOT_AUTO), after how many days it asks to charge its battery (CONF_CHARGE), and that its alerts can wait
-# (CONF_CAN_WAIT). They are nothing the overview shows.
+# (CONF_BOOT_AUTO), after how many days it asks to charge its battery (CONF_CHARGE), that its alerts can wait
+# (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
 # Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
@@ -238,8 +240,9 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # name). Every other line keeps its time, device and action, and loses its reason. So do the three that are
 # left out on purpose, because their reason can be what another integration said when it failed (and for
 # `notify_failed` where the alert was going): `notify_failed`, `unload_failed`, `turn_on_failed`. And the two about
-# the scripts of a rule, because their reason names one: `script_started`, `script_failed`. A new kind
-# of line is not here, so its reason is not shown until somebody decides.
+# the scripts of a rule, because their reason names one: `script_started`, `script_failed`. For the same reason
+# the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. A new kind of line is not here, so
+# its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(
     {
         "off_duty",
@@ -414,11 +417,14 @@ def _reason(text: Any) -> str:
 
 
 def _health(device: dict[str, Any]) -> list[dict[str, Any]]:
-    """What is wrong with the rule of a device, without what is about one of its scripts: those are not shown."""
+    """What is wrong with the rule of a device, without what is about its scripts or its spare: those are not shown."""
     rule = device.get("rule") or {}
-    scripts = {rule[key] for key in RULE_SCRIPTS if rule.get(key)}
+    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE) if rule.get(key)}
+    if rule.get("rule") == RULE_MUST_STAY_ON:
+        # A spare that is watched as well is told of.
+        hidden -= {entity for _, entity in inputs(rule)}
     found = device.get("health") or []
-    return _each([p for p in found if p.get("index") != NO_CONDITION or p.get("entity") not in scripts], _HEALTH)
+    return _each([p for p in found if p.get("index") != NO_CONDITION or p.get("entity") not in hidden], _HEALTH)
 
 
 def _device(device: dict[str, Any]) -> dict[str, Any]:

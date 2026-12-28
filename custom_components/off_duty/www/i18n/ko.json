@@ -1662,5 +1662,18 @@
   "This earlier rule is not kept any more.": "이 이전 규칙은 더 이상 보관되어 있지 않습니다.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "그사이 규칙이 바뀌어 아무것도 저장하지 않았습니다. 이전 규칙을 다시 확인하세요.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "이 버전의 Off Duty는 그 규칙을 몰라 다시 사용할 수 없습니다.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "그 규칙이 사용하는 {entity}이(가) 더 이상 Home Assistant에 없습니다. 아무것도 바꾸지 않았습니다."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "그 규칙이 사용하는 {entity}이(가) 더 이상 Home Assistant에 없습니다. 아무것도 바꾸지 않았습니다.",
+  "When it is gone, turn this on": "기기가 사라지면 이것을 켜기",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "두 번째 펌프 같은 예비 기기이며, 장애마다 한 번만 켭니다. 기기와 연결만 끊긴 것일 수 있으니 함께 작동해도 되는 것을 선택하세요. Off Duty는 이것을 다시 끄지 않습니다.",
+  "No spare": "예비 없음",
+  "Spare: {entity}": "예비: {entity}",
+  "Spare turned on": "예비를 켬",
+  "Spare was on already": "예비가 이미 켜져 있었음",
+  "Spare not turned on": "예비를 켜지 못함",
+  "The spare {entity} does not answer": "예비 {entity}이(가) 응답하지 않음",
+  "would turn {entity} on when the device is gone": "기기가 사라지면 {entity}을(를) 켭니다",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Off Duty 자체의 스위치이므로 예비로 쓸 수 없습니다.",
+  "That is the switch of the device itself. Choose another one as its spare.": "기기 자체의 스위치입니다. 다른 것을 예비로 선택하세요.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "이 스위치는 기기 자체 또는 그 통합구성요소에 속하므로 동시에 사라질 수 있습니다. 다른 것을 예비로 선택하세요.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty가 이 스위치의 통합구성요소를 언로드할 수 있어 필요할 때 없을 수 있습니다. 다른 것을 예비로 선택하세요."
 }

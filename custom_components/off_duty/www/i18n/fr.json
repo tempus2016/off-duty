@@ -1759,5 +1759,18 @@
   "This earlier rule is not kept any more.": "Cette règle précédente n’est plus conservée.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "La règle a été modifiée entre-temps, donc rien n’a été enregistré. Regardez à nouveau les règles précédentes.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Cette version d’Off Duty ne connaît pas cette règle, elle ne peut donc pas être réutilisée.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Cette règle utilise {entity}, qui n’est plus dans Home Assistant. Rien n’a été modifié."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Cette règle utilise {entity}, qui n’est plus dans Home Assistant. Rien n’a été modifié.",
+  "When it is gone, turn this on": "Quand il a disparu, allumer ceci",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Son remplaçant, par exemple une deuxième pompe, une fois par panne. L’appareil est peut-être seulement injoignable : choisissez quelque chose qui peut fonctionner en même temps que lui. Off Duty ne l’éteint jamais ensuite.",
+  "No spare": "Pas de remplaçant",
+  "Spare: {entity}": "Remplaçant : {entity}",
+  "Spare turned on": "Remplaçant allumé",
+  "Spare was on already": "Remplaçant déjà allumé",
+  "Spare not turned on": "Remplaçant non allumé",
+  "The spare {entity} does not answer": "Le remplaçant {entity} ne répond pas",
+  "would turn {entity} on when the device is gone": "allumerait {entity} quand l’appareil a disparu",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "C’est un interrupteur d’Off Duty, il ne peut donc pas servir de remplaçant.",
+  "That is the switch of the device itself. Choose another one as its spare.": "C’est l’interrupteur de l’appareil lui-même. Choisissez-en un autre comme remplaçant.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Cet interrupteur fait partie de l’appareil lui-même ou de son intégration, il peut donc disparaître en même temps. Choisissez-en un autre comme remplaçant.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty peut décharger l’intégration de cet interrupteur, il risque donc de manquer au moment voulu. Choisissez-en un autre comme remplaçant."
 }

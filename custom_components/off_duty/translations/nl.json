@@ -54,6 +54,7 @@
           "host": "Adres op het netwerk",
           "turn_on": "Als het uit is",
           "on_fail": "Als aanzetten mislukt",
+          "spare": "Als het weg is, dit aanzetten",
           "start_time": "Van",
           "end_time": "Tot",
           "days": "Op",
@@ -108,6 +109,7 @@
           "host": "Voor de netwerkregel. Een adres of een naam van je eigen netwerk, bijvoorbeeld 192.168.1.40 of printer.local. Off Duty vraagt het één keer per minuut met een ping, en het apparaat is in rust zodra het dit aantal minuten niet heeft geantwoord. Een vastgelopen apparaat antwoordt ook niet: in het Off Duty-paneel kun je de stekker als tweede voorwaarde toevoegen.",
           "turn_on": "Een apparaat dat zichzelf steeds uitschakelt, wordt hoogstens 3 keer per uur aangezet.",
           "on_fail": "Een stekker die vastloopt, reageert na opnieuw laden vaak weer. Off Duty laadt de integratie van de schakelaar één keer opnieuw, probeert het nog één keer en meldt pas dan. Nooit bij een hub zoals Zigbee of Z-Wave, en nooit bij een stekker die aangaat en zichzelf weer uitschakelt.",
+          "spare": "De reserve, zoals een tweede pomp, één keer per storing. Misschien is het apparaat alleen onbereikbaar: kies iets dat er ook naast kan draaien. Off Duty zet het nooit weer uit.",
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
           "on_duty": "Uit: in rust tussen de twee tijden. Aan: in dienst tussen de twee tijden op de gekozen dagen, en in rust op elk ander moment van de week.",
@@ -225,7 +227,11 @@
       "value_limits": "Vul een grens in. Bij twee moet de onderste lager zijn dan de bovenste.",
       "value_entity": "Kies de waarde om te bewaken.",
       "text_long": "Voer een notitie in van hoogstens 500 tekens en een plaats van hoogstens 100.",
-      "answer_and_auto": "Kies er één: Klaar zodra het antwoordt, of een opstartvertraging die vanzelf langer wordt."
+      "answer_and_auto": "Kies er één: Klaar zodra het antwoordt, of een opstartvertraging die vanzelf langer wordt.",
+      "spare_own": "Dat is een schakelaar van Off Duty zelf, dus die kan geen reserve zijn.",
+      "spare_plug": "Dat is de schakelaar van het apparaat zelf. Kies een andere als reserve.",
+      "spare_same": "Die schakelaar hoort bij het apparaat zelf of bij de integratie ervan, dus die kan tegelijk weg zijn. Kies een andere als reserve.",
+      "spare_unloads": "Off Duty kan de integratie van die schakelaar ontladen, dus misschien is die er niet als je hem nodig hebt. Kies een andere als reserve."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Het stond uit nadat het niet beschikbaar was geweest, dus Off Duty heeft het aangezet.",
     "minutes": "{count} min",
     "sent_on": "Al {lasted} heeft niemand hierop gereageerd.",
+    "spare_title": "Reserveapparaat",
+    "spare_on": "{spare} is aangezet als reserve voor {name}.",
+    "spare_was_on": "{spare}, de reserve voor {name}, staat al aan.",
+    "spare_off_again": "{spare}, de reserve voor {name}, staat nu uit.",
+    "spare_failed": "{spare}, de reserve voor {name}, kon niet worden aangezet.",
+    "spare_still_on": "{spare} is aangezet als reserve voor {name} en staat nog aan. Off Duty zet het niet uit.",
     "hours": "{count} uur",
     "test_title": "TEST: {title}",
     "test": "Zo ziet een echte melding eruit. Er is niets aan de hand.",

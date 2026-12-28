@@ -1759,5 +1759,18 @@
   "This earlier rule is not kept any more.": "Denne tidligere regelen er ikke tatt vare på lenger.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Regelen ble endret i mellomtiden, så ingenting ble lagret. Se på de tidligere reglene igjen.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Denne versjonen av Off Duty kjenner ikke den regelen, så den kan ikke brukes igjen.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Den regelen bruker {entity}, som ikke lenger finnes i Home Assistant. Ingenting ble endret."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Den regelen bruker {entity}, som ikke lenger finnes i Home Assistant. Ingenting ble endret.",
+  "When it is gone, turn this on": "Når den er borte, slå på dette",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Reserven, for eksempel en ekstra pumpe, én gang for hvert utfall. Kanskje er enheten bare utilgjengelig, så velg noe som kan gå ved siden av den. Off Duty slår det aldri av igjen.",
+  "No spare": "Ingen reserve",
+  "Spare: {entity}": "Reserve: {entity}",
+  "Spare turned on": "Reserven ble slått på",
+  "Spare was on already": "Reserven var allerede på",
+  "Spare not turned on": "Reserven ble ikke slått på",
+  "The spare {entity} does not answer": "Reserven {entity} svarer ikke",
+  "would turn {entity} on when the device is gone": "ville slå på {entity} når enheten er borte",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Det er en bryter fra Off Duty selv, så den kan ikke være reserve.",
+  "That is the switch of the device itself. Choose another one as its spare.": "Det er bryteren til selve enheten. Velg en annen som reserve.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Den bryteren hører til selve enheten eller integrasjonen dens, så den kan være borte samtidig. Velg en annen som reserve.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty kan laste ut integrasjonen til den bryteren, så den er kanskje ikke der når den trengs. Velg en annen som reserve."
 }

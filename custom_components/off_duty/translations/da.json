@@ -54,6 +54,7 @@
           "host": "Adresse på netværket",
           "turn_on": "Hvis den er slukket",
           "on_fail": "Hvis tænding mislykkes",
+          "spare": "Når den er væk, tænd dette",
           "start_time": "Fra",
           "end_time": "Til",
           "days": "På",
@@ -108,6 +109,7 @@
           "host": "Til netværksreglen. En adresse eller et navn på dit eget netværk, for eksempel 192.168.1.40 eller printer.local. Off Duty spørger den en gang i minuttet med et ping, og enheden er i hvile, når den ikke har svaret i antallet af minutter. En enhed, der er gået ned, svarer heller ikke: i Off Duty-panelet kan du tilføje dens stik som en anden betingelse.",
           "turn_on": "En enhed, der bliver ved med at slukke sig selv, tændes højst 3 gange i timen.",
           "on_fail": "Et stik, der hænger, svarer ofte igen efter en genindlæsning. Off Duty genindlæser kontaktens integration en gang, prøver en gang til og sender først derefter en alarm. Aldrig for en hub som Zigbee eller Z-Wave, og aldrig for et stik, der tænder og slukker sig selv igen.",
+          "spare": "Dens reserve, for eksempel en ekstra pumpe, én gang for hvert udfald. Enheden kan måske bare ikke nås, så vælg noget, der kan køre ved siden af den. Off Duty slukker det aldrig igen.",
           "end_time": "Et tidspunkt før starten er den næste dag.",
           "days": "De dage, perioden starter på.",
           "on_duty": "Fra: i hvile mellem de to tidspunkter. Til: i drift mellem dem på de valgte dage og i hvile på alle andre tidspunkter i ugen.",
@@ -225,7 +227,11 @@
       "value_limits": "Angiv en grænse. Med to skal den nederste være lavere end den øverste.",
       "value_entity": "Vælg den værdi, der skal overvåges.",
       "text_long": "Angiv en note på højst 500 tegn og et sted på højst 100.",
-      "answer_and_auto": "Vælg én: Klar, når den svarer, eller en opstartsforsinkelse, der bliver længere af sig selv."
+      "answer_and_auto": "Vælg én: Klar, når den svarer, eller en opstartsforsinkelse, der bliver længere af sig selv.",
+      "spare_own": "Det er en kontakt fra Off Duty selv, så den kan ikke være reserve.",
+      "spare_plug": "Det er enhedens egen kontakt. Vælg en anden som reserve.",
+      "spare_same": "Den kontakt hører til enheden selv eller dens integration, så den kan være væk samtidig. Vælg en anden som reserve.",
+      "spare_unloads": "Off Duty kan afindlæse integrationen for den kontakt, så den er måske ikke der, når der er brug for den. Vælg en anden som reserve."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Den var slukket, efter at den havde været utilgængelig, så Off Duty tændte den.",
     "minutes": "{count} min",
     "sent_on": "Ingen har reageret på dette i {lasted}.",
+    "spare_title": "Reserveenhed",
+    "spare_on": "{spare} blev tændt i stedet for {name}.",
+    "spare_was_on": "{spare}, reserven for {name}, er allerede tændt.",
+    "spare_off_again": "{spare}, reserven for {name}, er slukket nu.",
+    "spare_failed": "{spare}, reserven for {name}, kunne ikke tændes.",
+    "spare_still_on": "{spare} blev tændt i stedet for {name} og er stadig tændt. Off Duty slukker den ikke.",
     "hours": "{count} timer",
     "test_title": "TEST: {title}",
     "test": "Sådan ser en rigtig alarm ud. Der er intet galt.",

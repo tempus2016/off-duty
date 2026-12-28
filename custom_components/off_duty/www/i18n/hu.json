@@ -1759,5 +1759,18 @@
   "This earlier rule is not kept any more.": "Ez a korábbi szabály már nincs meg.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "A szabály időközben megváltozott, ezért semmi sem lett mentve. Nézze meg újra a korábbi szabályokat.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Az Off Duty e verziója nem ismeri azt a szabályt, ezért nem használható újra.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Az a szabály ezt használja: {entity}, amely már nincs a Home Assistantban. Semmi sem változott."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Az a szabály ezt használja: {entity}, amely már nincs a Home Assistantban. Semmi sem változott.",
+  "When it is gone, turn this on": "Ha eltűnik, ezt kapcsolja be",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "A tartaléka, például egy második szivattyú, kiesésenként egyszer. Lehet, hogy az eszköz csak nem érhető el, ezért olyat válasszon, ami mellette is működhet. Az Off Duty soha nem kapcsolja ki újra.",
+  "No spare": "Nincs tartalék",
+  "Spare: {entity}": "Tartalék: {entity}",
+  "Spare turned on": "Tartalék bekapcsolva",
+  "Spare was on already": "A tartalék már be volt kapcsolva",
+  "Spare not turned on": "A tartalék nem kapcsolt be",
+  "The spare {entity} does not answer": "A tartalék nem válaszol: {entity}",
+  "would turn {entity} on when the device is gone": "bekapcsolná ezt, amikor az eszköz eltűnik: {entity}",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Ez magának az Off Dutynak a kapcsolója, ezért nem lehet tartalék.",
+  "That is the switch of the device itself. Choose another one as its spare.": "Ez magának az eszköznek a kapcsolója. Válasszon másikat tartaléknak.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Ez a kapcsoló magához az eszközhöz vagy az integrációjához tartozik, ezért egyszerre tűnhet el vele. Válasszon másikat tartaléknak.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Az Off Duty leállíthatja ennek a kapcsolónak az integrációját, ezért lehet, hogy nem lesz ott, amikor kell. Válasszon másikat tartaléknak."
 }

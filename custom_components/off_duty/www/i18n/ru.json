@@ -1959,5 +1959,18 @@
   "This earlier rule is not kept any more.": "Это прежнее правило больше не хранится.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Правило тем временем изменилось, поэтому ничего не сохранено. Посмотрите прежние правила ещё раз.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Эта версия Off Duty не знает того правила, поэтому его нельзя использовать снова.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "То правило использует {entity}, а этого больше нет в Home Assistant. Ничего не изменено."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "То правило использует {entity}, а этого больше нет в Home Assistant. Ничего не изменено.",
+  "When it is gone, turn this on": "Когда оно пропало, включить это",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Замена, например второй насос, один раз за каждый сбой. Возможно, с устройством просто нет связи, поэтому выберите то, что может работать одновременно с ним. Off Duty никогда не выключит это снова.",
+  "No spare": "Без замены",
+  "Spare: {entity}": "Замена: {entity}",
+  "Spare turned on": "Замена включена",
+  "Spare was on already": "Замена уже была включена",
+  "Spare not turned on": "Замену не удалось включить",
+  "The spare {entity} does not answer": "Замена {entity} не отвечает",
+  "would turn {entity} on when the device is gone": "включало бы {entity}, когда устройство пропало",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Это переключатель самого Off Duty, он не может быть заменой.",
+  "That is the switch of the device itself. Choose another one as its spare.": "Это переключатель самого устройства. Выберите для замены другой.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Этот переключатель относится к самому устройству или к его интеграции и может пропасть одновременно с ним. Выберите для замены другой.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty может выгрузить интеграцию этого переключателя, и в нужный момент его может не быть. Выберите для замены другой."
 }

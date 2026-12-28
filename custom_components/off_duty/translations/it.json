@@ -54,6 +54,7 @@
           "host": "Indirizzo in rete",
           "turn_on": "Se è spento",
           "on_fail": "Se l’accensione non riesce",
+          "spare": "Quando non c’è più, accendi questo",
           "start_time": "Da",
           "end_time": "A",
           "days": "Di",
@@ -108,6 +109,7 @@
           "host": "Per la regola di rete. Un indirizzo o un nome della tua rete, per esempio 192.168.1.40 o printer.local. Off Duty lo interroga una volta al minuto con un ping, e il dispositivo è a riposo quando non risponde da questo numero di minuti. Nemmeno un dispositivo bloccato risponde: nel pannello di Off Duty puoi aggiungere la sua presa come seconda condizione.",
           "turn_on": "Un dispositivo che continua a spegnersi viene riacceso al massimo 3 volte all’ora.",
           "on_fail": "Una presa che si blocca spesso risponde di nuovo dopo un ricaricamento. Off Duty ricarica una volta l’integrazione dell’interruttore, prova ancora una volta e solo allora avvisa. Mai per un hub come Zigbee o Z-Wave, né per una presa che si accende e si spegne di nuovo da sola.",
+          "spare": "La sua riserva, per esempio una seconda pompa, una volta per ogni guasto. Forse il dispositivo è solo irraggiungibile: scegli qualcosa che possa funzionare insieme a lui. Off Duty non lo spegne mai.",
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
           "on_duty": "Disattivato: a riposo tra i due orari. Attivato: in servizio tra i due orari nei giorni scelti, e a riposo in ogni altro momento della settimana.",
@@ -225,7 +227,11 @@
       "value_limits": "Inserisci un limite. Se sono due, quello inferiore deve essere più basso di quello superiore.",
       "value_entity": "Scegli il valore da controllare.",
       "text_long": "Inserisci una nota di al massimo 500 caratteri e un luogo di al massimo 100.",
-      "answer_and_auto": "Scegline una: Pronto appena risponde, oppure un’attesa di avvio che si allunga automaticamente."
+      "answer_and_auto": "Scegline una: Pronto appena risponde, oppure un’attesa di avvio che si allunga automaticamente.",
+      "spare_own": "È un interruttore di Off Duty stesso, quindi non può fare da riserva.",
+      "spare_plug": "È l’interruttore del dispositivo stesso. Scegline un altro come riserva.",
+      "spare_same": "Quell’interruttore appartiene al dispositivo stesso o alla sua integrazione, quindi può mancare nello stesso momento. Scegline un altro come riserva.",
+      "spare_unloads": "Off Duty può scaricare l’integrazione di quell’interruttore, quindi potrebbe non esserci quando serve. Scegline un altro come riserva."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Era spento dopo essere stato non disponibile, quindi Off Duty lo ha acceso.",
     "minutes": "{count} min",
     "sent_on": "Nessuno ha reagito da {lasted}.",
+    "spare_title": "Dispositivo di riserva",
+    "spare_on": "{spare}: acceso al posto di {name}.",
+    "spare_was_on": "{spare}, la riserva di {name}: già acceso.",
+    "spare_off_again": "{spare}, la riserva di {name}: ora spento.",
+    "spare_failed": "{spare}, la riserva di {name}: non è stato possibile accenderlo.",
+    "spare_still_on": "{spare}: acceso al posto di {name} e ancora in funzione. Off Duty non lo spegne.",
     "hours": "{count} ore",
     "test_title": "PROVA: {title}",
     "test": "Un vero avviso ha questo aspetto. Non c’è nessun problema.",

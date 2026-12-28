@@ -795,8 +795,8 @@ def test_every_place_a_rule_keeps_an_entity_id_is_rewritten() -> None:
             },
         ),
         (
-            {"rule": "must_stay_on", "entity": old, "turn_on": "always"},
-            {"rule": "must_stay_on", "entity": new, "turn_on": "always"},
+            {"rule": "must_stay_on", "entity": old, "turn_on": "always", "spare": old},
+            {"rule": "must_stay_on", "entity": new, "turn_on": "always", "spare": new},
         ),
         (
             {"label": "seasonal", "rule": "plug_off", "entity": old},

@@ -1959,5 +1959,18 @@
   "This earlier rule is not kept any more.": "Ta wcześniejsza reguła nie jest już przechowywana.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Reguła została w międzyczasie zmieniona, więc nic nie zapisano. Obejrzyj wcześniejsze reguły jeszcze raz.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Ta wersja Off Duty nie zna tej reguły, więc nie można jej użyć ponownie.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Ta reguła używa {entity}, a tego nie ma już w Home Assistant. Nic nie zmieniono."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Ta reguła używa {entity}, a tego nie ma już w Home Assistant. Nic nie zmieniono.",
+  "When it is gone, turn this on": "Gdy zniknie, włącz to",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Zapasowe urządzenie, na przykład druga pompa, raz na każdą awarię. Może urządzenie jest tylko nieosiągalne, więc wybierz coś, co może działać obok niego. Off Duty nigdy tego nie wyłącza.",
+  "No spare": "Bez zapasu",
+  "Spare: {entity}": "Zapas: {entity}",
+  "Spare turned on": "Włączono zapas",
+  "Spare was on already": "Zapas był już włączony",
+  "Spare not turned on": "Nie włączono zapasu",
+  "The spare {entity} does not answer": "Zapas {entity} nie odpowiada",
+  "would turn {entity} on when the device is gone": "włączałaby {entity}, gdy urządzenie zniknie",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "To przełącznik samego Off Duty, więc nie może być zapasem.",
+  "That is the switch of the device itself. Choose another one as its spare.": "To przełącznik samego urządzenia. Wybierz inny jako zapas.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Ten przełącznik należy do samego urządzenia albo do jego integracji, więc może zniknąć w tym samym czasie. Wybierz inny jako zapas.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty może wyładować integrację tego przełącznika, więc może go nie być, gdy będzie potrzebny. Wybierz inny jako zapas."
 }

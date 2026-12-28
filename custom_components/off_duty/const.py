@@ -210,6 +210,8 @@ AUTOMATION_DOMAIN: Final = "automation"
 CONF_WAKE_SWITCH: Final = "wake_switch"
 # How long a wake waits for that switch to report on, in seconds. Then it goes on without.
 WAKE_SWITCH_SECONDS: Final = 10
+# In the rule of a must-stay-on device: the switch that is turned on once when the device is gone. See spare.py.
+CONF_SPARE: Final = "spare"
 # A script that is started just before the device goes off duty, and one once it is back. Not for a device that must
 # stay on, nor in the rule of a label or a room. See scripts.py.
 CONF_RUN_BEFORE: Final = "run_before"

@@ -1702,5 +1702,18 @@
   "This earlier rule is not kept any more.": "Bu önceki kural artık saklanmıyor.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Kural bu arada değiştirildi, bu yüzden hiçbir şey kaydedilmedi. Önceki kurallara yeniden bakın.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Off Duty'nin bu sürümü o kuralı bilmiyor, bu yüzden yeniden kullanılamaz.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "O kural {entity} kullanıyor, ama bu artık Home Assistant'ta yok. Hiçbir şey değiştirilmedi."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "O kural {entity} kullanıyor, ama bu artık Home Assistant'ta yok. Hiçbir şey değiştirilmedi.",
+  "When it is gone, turn this on": "Cihaz yok olduğunda bunu aç",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Yedeği, örneğin ikinci bir pompa, her kesinti için bir kez. Cihaza yalnızca ulaşılamıyor olabilir, bu yüzden onunla aynı anda çalışabilecek bir şey seçin. Off Duty onu bir daha asla kapatmaz.",
+  "No spare": "Yedek yok",
+  "Spare: {entity}": "Yedek: {entity}",
+  "Spare turned on": "Yedek açıldı",
+  "Spare was on already": "Yedek zaten açıktı",
+  "Spare not turned on": "Yedek açılamadı",
+  "The spare {entity} does not answer": "Yedek yanıt vermiyor: {entity}",
+  "would turn {entity} on when the device is gone": "cihaz yok olduğunda {entity} öğesini açar",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Bu, Off Duty’nin kendi anahtarı, bu yüzden yedek olamaz.",
+  "That is the switch of the device itself. Choose another one as its spare.": "Bu, cihazın kendi anahtarı. Yedek olarak başka birini seçin.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Bu anahtar cihazın kendisine veya entegrasyonuna ait, bu yüzden aynı anda yok olabilir. Yedek olarak başka birini seçin.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty bu anahtarın entegrasyonunu kaldırabilir, bu yüzden gerektiğinde orada olmayabilir. Yedek olarak başka birini seçin."
 }

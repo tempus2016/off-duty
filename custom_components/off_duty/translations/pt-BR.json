@@ -54,6 +54,7 @@
           "host": "Endereço na rede",
           "turn_on": "Se estiver desligado",
           "on_fail": "Se não for possível ligar",
+          "spare": "Quando ele sumir, ligar isto",
           "start_time": "De",
           "end_time": "Até",
           "days": "Em",
@@ -108,6 +109,7 @@
           "host": "Para a regra de rede. Um endereço ou um nome da sua rede, por exemplo 192.168.1.40 ou printer.local. O Off Duty consulta uma vez por minuto com um ping, e o dispositivo fica em repouso quando não responde por esse número de minutos. Um dispositivo travado também não responde: no painel do Off Duty você pode adicionar a tomada dele como segunda condição.",
           "turn_on": "Um dispositivo que vive se desligando é ligado no máximo 3 vezes por hora.",
           "on_fail": "Uma tomada que trava costuma responder de novo depois de recarregar. O Off Duty recarrega a integração do interruptor uma vez, tenta mais uma vez e só então avisa. Nunca para um hub como Zigbee ou Z-Wave, nem para uma tomada que liga e se desliga sozinha de novo.",
+          "spare": "O reserva dele, por exemplo uma segunda bomba, uma vez por falha. Talvez o dispositivo só esteja fora de alcance: escolha algo que possa funcionar junto com ele. O Off Duty nunca o desliga depois.",
           "end_time": "Um horário anterior ao início cai no dia seguinte.",
           "days": "Os dias em que o período começa.",
           "on_duty": "Desativado: em repouso entre os dois horários. Ativado: em serviço entre eles nos dias escolhidos, e em repouso em qualquer outro momento da semana.",
@@ -225,7 +227,11 @@
       "value_limits": "Informe um limite. Com dois, o inferior deve ser menor que o superior.",
       "value_entity": "Escolha o valor a ser monitorado.",
       "text_long": "Digite uma nota com no máximo 500 caracteres e um lugar com no máximo 100.",
-      "answer_and_auto": "Escolha um: Pronto assim que responde, ou um atraso de inicialização que aumenta automaticamente."
+      "answer_and_auto": "Escolha um: Pronto assim que responde, ou um atraso de inicialização que aumenta automaticamente.",
+      "spare_own": "É um interruptor do próprio Off Duty, então não pode ser um reserva.",
+      "spare_plug": "É o interruptor do próprio dispositivo. Escolha outro como reserva.",
+      "spare_same": "Esse interruptor é do próprio dispositivo ou da integração dele, então pode sumir ao mesmo tempo. Escolha outro como reserva.",
+      "spare_unloads": "O Off Duty pode descarregar a integração desse interruptor, então ele pode não estar lá quando for preciso. Escolha outro como reserva."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Ele estava desligado depois de ter ficado indisponível, então o Off Duty o ligou.",
     "minutes": "{count} min",
     "sent_on": "Ninguém reagiu a isto há {lasted}.",
+    "spare_title": "Dispositivo reserva",
+    "spare_on": "{spare}: ligado no lugar de {name}.",
+    "spare_was_on": "{spare}, o reserva de {name}, já está ligado.",
+    "spare_off_again": "{spare}, o reserva de {name}, está desligado agora.",
+    "spare_failed": "{spare}, o reserva de {name}: não foi possível ligar.",
+    "spare_still_on": "{spare}: ligado no lugar de {name} e continua ligado. O Off Duty não o desliga.",
     "hours": "{count} horas",
     "test_title": "TESTE: {title}",
     "test": "Um alerta de verdade é assim. Não há nada errado.",

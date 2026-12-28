@@ -1759,5 +1759,18 @@
   "This earlier rule is not kept any more.": "Questa regola precedente non è più conservata.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Nel frattempo la regola è stata cambiata, quindi non è stato salvato nulla. Guarda di nuovo le regole precedenti.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Questa versione di Off Duty non conosce quella regola, quindi non si può usare di nuovo.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Quella regola usa {entity}, che non è più in Home Assistant. Non è stato cambiato nulla."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Quella regola usa {entity}, che non è più in Home Assistant. Non è stato cambiato nulla.",
+  "When it is gone, turn this on": "Quando non c’è più, accendi questo",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "La sua riserva, per esempio una seconda pompa, una volta per ogni guasto. Forse il dispositivo è solo irraggiungibile: scegli qualcosa che possa funzionare insieme a lui. Off Duty non lo spegne mai.",
+  "No spare": "Nessuna riserva",
+  "Spare: {entity}": "Riserva: {entity}",
+  "Spare turned on": "Riserva accesa",
+  "Spare was on already": "La riserva era già accesa",
+  "Spare not turned on": "Riserva non accesa",
+  "The spare {entity} does not answer": "La riserva {entity} non risponde",
+  "would turn {entity} on when the device is gone": "accenderebbe {entity} quando il dispositivo non c’è più",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "È un interruttore di Off Duty stesso, quindi non può fare da riserva.",
+  "That is the switch of the device itself. Choose another one as its spare.": "È l’interruttore del dispositivo stesso. Scegline un altro come riserva.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Quell’interruttore appartiene al dispositivo stesso o alla sua integrazione, quindi può mancare nello stesso momento. Scegline un altro come riserva.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty può scaricare l’integrazione di quell’interruttore, quindi potrebbe non esserci quando serve. Scegline un altro come riserva."
 }

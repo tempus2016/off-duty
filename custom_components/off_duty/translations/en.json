@@ -54,6 +54,7 @@
           "host": "Address on the network",
           "turn_on": "If it is off",
           "on_fail": "If turning it on fails",
+          "spare": "When it is gone, turn this on",
           "start_time": "From",
           "end_time": "To",
           "days": "On",
@@ -108,6 +109,7 @@
           "host": "For the network rule. An address or a name of your own network, for example 192.168.1.40 or printer.local. Off Duty asks it once a minute with a ping, and the device is off duty once it has not answered for the number of minutes. A device that crashed does not answer either: in the Off Duty panel you can add its plug as a second condition.",
           "turn_on": "A device that keeps switching itself off is turned on at most 3 times an hour.",
           "on_fail": "A plug that hangs often answers again after a reload. Off Duty reloads the integration of the switch once, tries one more time, and only then alerts. Never for a hub such as Zigbee or Z-Wave, and never for a plug that goes on and switches itself off again.",
+          "spare": "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.",
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
           "on_duty": "Off: off duty between the two times. On: on duty between them on the chosen days, and off duty at every other time of the week.",
@@ -225,7 +227,11 @@
       "value_limits": "Enter a limit. With two, the one for under must be lower than the one for over.",
       "value_entity": "Choose the value to watch.",
       "text_long": "Enter a note of at most 500 characters and a place of at most 100.",
-      "answer_and_auto": "Choose one: Ready when it answers, or a boot delay that gets longer by itself."
+      "answer_and_auto": "Choose one: Ready when it answers, or a boot delay that gets longer by itself.",
+      "spare_own": "That is a switch of Off Duty itself, so it cannot be a spare.",
+      "spare_plug": "That is the switch of the device itself. Choose another one as its spare.",
+      "spare_same": "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.",
+      "spare_unloads": "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "It was off after it had been unavailable, so Off Duty turned it on.",
     "minutes": "{count} min",
     "sent_on": "Nobody has reacted to this for {lasted}.",
+    "spare_title": "Spare device",
+    "spare_on": "{spare} was turned on in place of {name}.",
+    "spare_was_on": "{spare}, the spare for {name}, is on already.",
+    "spare_off_again": "{spare}, the spare for {name}, is off now.",
+    "spare_failed": "{spare}, the spare for {name}, could not be turned on.",
+    "spare_still_on": "{spare} was turned on in place of {name}, and is still on. Off Duty does not switch it off.",
     "hours": "{count} hours",
     "test_title": "TEST: {title}",
     "test": "This is how a real alert looks. Nothing is wrong.",

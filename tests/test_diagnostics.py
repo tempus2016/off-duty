@@ -280,6 +280,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "value_minutes": 30,
         "stuck_entity": "sensor.secretname_freezer_mode",
         "stuck_hours": 48,
+        "spare": "switch.secretname_spare",
         "can_wait": True,
         "note": "SECRETNAME bought it",
     }
