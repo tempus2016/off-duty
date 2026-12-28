@@ -14,7 +14,7 @@ kept here, in memory:
 - It ends with its alert: when the device is back, when somebody says they work on it, when the alert is sent
   again (the new notification has new tickets). The manager also looks whether the alert is still open before
   it does anything, so a ticket that was missed here is worth nothing either.
-- It ends after `KEEP` at the latest.
+- It ends after `KEEP` at the latest (`KEEP_CHARGE` for the reminder to charge a battery).
 - A text that is not a ticket of Off Duty, or one nobody knows, does nothing at all: no answer, no log line
   in the panel. A guess would have to hit one of a handful of numbers out of 2^128.
 
@@ -55,16 +55,22 @@ WORKING = "working"
 SEEN = "seen"
 # Under a test alert only: a press says that it arrived. So does every other button there, and none does more.
 ARRIVED = "arrived"
+# Under the reminder to charge a battery only: it was charged. See charge.py.
+CHARGED = "charged"
 # The order of the buttons, the most useful first. Android shows three at most, so a fourth is left out: that is
 # "working on it", which the panel and the Repairs issue have as well.
 ACTIONS = (TURN_ON, SEEN, ON_PURPOSE, WORKING)
 MOST = 3
 # These stop the alerts about a device, or their repeats: only with the phone unlocked.
-UNLOCKED = frozenset({SEEN, ON_PURPOSE, WORKING})
+UNLOCKED = frozenset({SEEN, ON_PURPOSE, WORKING, CHARGED})
 # The kind of an alert that several devices share. Its tickets have the key of the cause for a device.
 CAUSE = "cause"
 # The kind of a test alert. Its tickets have the place it went to for a device.
 TEST = "test"
+# The kind of the reminder to charge a battery. Its button works longer: charging is for the weekend, and all a press
+# does is to start a count again.
+CHARGE = "charge"
+KEEP_CHARGE = timedelta(days=14)
 
 _DATA = f"{DOMAIN}_buttons"
 
@@ -108,7 +114,9 @@ class Buttons:
         made: dict[str, str] = {}
         for action in actions:
             text = secrets.token_hex(16)
-            self._tickets[text] = Ticket(device_id, kind, action, now + KEEP, places)
+            self._tickets[text] = Ticket(
+                device_id, kind, action, now + (KEEP_CHARGE if kind == CHARGE else KEEP), places
+            )
             made[action] = f"{PREFIX}{text}"
         return made
 

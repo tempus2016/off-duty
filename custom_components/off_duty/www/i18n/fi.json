@@ -1591,5 +1591,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Kun sen integraatio on käynnissä ja laite vastaa. Ilman vastausta se suoritetaan minuuttia myöhemmin. Kaikki, jotka voivat herättää laitteen tai asettaa sen lepoon, voivat käynnistää nämä skriptit näin.",
   "No script": "Ei skriptiä",
   "would start {entity} when the device goes off duty": "käynnistäisi kohteen {entity}, kun laite siirtyy lepoon",
-  "would start {entity} when the device is back": "käynnistäisi kohteen {entity}, kun laite on palannut"
+  "would start {entity} when the device is back": "käynnistäisi kohteen {entity}, kun laite on palannut",
+  "Remind me to charge its battery": "Muistuta akun lataamisesta",
+  "every {field} days": "{field} päivän välein",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Laskee päivät, jotka laite on levossa, ja alkaa alusta, kun se on ollut käytössä yhteensä vuorokauden. Off Duty ei tiedä, kuinka täynnä akku on.",
+  "Counted so far: {time}": "Laskettu tähän mennessä: {time}",
+  "Charge its battery": "Lataa sen akku",
+  "off duty for {time}": "levossa: {time}",
+  "Its battery is charged": "Sen akku on ladattu",
+  "Charge reminder": "Latausmuistutus",
+  "Charge reminder over": "Latausmuistutus päättyi",
+  "Off duty for {days} days": "Levossa {days} päivää",
+  "Somebody charged it": "Joku latasi sen",
+  "It was on duty for a day": "Se oli käytössä vuorokauden",
+  "The days until a reminder": "Päivien määrä muistutukseen"
 }

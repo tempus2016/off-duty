@@ -1782,5 +1782,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Jakmile jeho integrace běží a zařízení odpovídá. Bez odpovědi se spustí o minutu později. Každý, kdo může zařízení probudit nebo ho dát do klidu, může tyto skripty takto spustit.",
   "No script": "Žádný skript",
   "would start {entity} when the device goes off duty": "spustilo by {entity}, když zařízení přejde do klidu",
-  "would start {entity} when the device is back": "spustilo by {entity}, když je zařízení zpět"
+  "would start {entity} when the device is back": "spustilo by {entity}, když je zařízení zpět",
+  "Remind me to charge its battery": "Připomenout nabití baterie",
+  "every {field} days": "každých {field} dní",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Počítá dny, kdy je v klidu, a začne znovu, jakmile bylo celkem den v provozu. Off Duty neví, jak je baterie nabitá.",
+  "Counted so far: {time}": "Zatím napočítáno: {time}",
+  "Charge its battery": "Nabijte jeho baterii",
+  "off duty for {time}": "v klidu: {time}",
+  "Its battery is charged": "Jeho baterie je nabitá",
+  "Charge reminder": "Připomínka nabití",
+  "Charge reminder over": "Připomínka nabití skončila",
+  "Off duty for {days} days": "V klidu {days} dní",
+  "Somebody charged it": "Někdo ho nabil",
+  "It was on duty for a day": "Bylo den v provozu",
+  "The days until a reminder": "Počet dní do připomínky"
 }

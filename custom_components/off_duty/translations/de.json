@@ -84,6 +84,7 @@
           "start_early": "Früher starten",
           "boot_answer": "Bereit, sobald es antwortet",
           "boot_auto": "Startverzögerung von selbst verlängern",
+          "charge_reminder": "An das Laden der Batterie erinnern",
           "note": "Notiz",
           "stored_at": "Wo es aufbewahrt wird"
         },
@@ -132,6 +133,7 @@
           "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet.",
           "boot_answer": "Beendet die Startverzögerung, sobald das Gerät im Netzwerk antwortet. Eines, das nicht antwortet oder die ganze Zeit geantwortet hat, wartet die volle Verzögerung ab.",
           "boot_auto": "Wenn 3 der letzten Starts länger gedauert haben als die Startverzögerung, wird sie länger: höchstens einmal am Tag, nie über 900 s und nie kürzer. Nicht zusammen mit „Bereit, sobald es antwortet“.",
+          "charge_reminder": "Zählt die Tage außer Dienst und beginnt von vorn, sobald es insgesamt einen Tag im Dienst war. Off Duty weiß nicht, wie voll die Batterie ist. Leer lassen für keine Erinnerung.",
           "note": "Zum Beispiel, warum es die Regel gibt. Steht in ihrer Zeile in der Übersicht, und nur für Administratoren.",
           "stored_at": "Für ein Gerät, das weggeräumt ist, zum Beispiel: Dachboden, blaue Kiste. Steht in seiner Zeile, solange es außer Dienst ist, und nur für Administratoren."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Der Batteriesensor meldet eine schwache Batterie.",
     "battery_ok_title": "{name}: Batterie ist wieder in Ordnung",
     "battery_ok": "Die Batterie ist nicht mehr schwach.",
+    "charge_title": "Batterie von {name} laden",
+    "charges_title": "{count} Batterien laden",
+    "charge": "{name}: seit {days} Tagen außer Dienst.",
     "quiet_title": "{name} meldet sich nicht mehr",
     "quiet": "Seit {lasted} wurde nichts von ihm empfangen, obwohl es als verfügbar angezeigt wird.",
     "heard_again_title": "{name} meldet sich wieder",
@@ -763,6 +768,7 @@
     "button_seen": "Ich kümmere mich darum",
     "button_on_purpose": "Es ist absichtlich aus",
     "button_working": "Ich arbeite daran",
+    "button_charged": "Fertig",
     "asked_still_off_title": "{name} ist noch aus",
     "asked_still_off": "Off Duty hat den Schalter angewiesen einzuschalten, aber er meldet noch nicht „an“. Du bekommst eine Nachricht, sobald er an ist.",
     "asked_refused_title": "{name} wurde nicht eingeschaltet",

@@ -52,6 +52,16 @@ They are calmer than the alerts above. The device is listed under **Needs attent
 
 [How they work](must-stay-on.md#low-battery-and-gone-quiet), and what a restart of Home Assistant does to *gone quiet*, is on the must-stay-on page.
 
+## A battery to charge
+
+This one is no alert: nothing is wrong. A rule can [remind you to charge the battery](rules.md#remind-me-to-charge-its-battery) of a device that has been off duty for a number of days, because a battery that lies empty for months may not survive it.
+
+- It comes **at 10:00**, never at night. When 10:00 is within [Do not disturb](#do-not-disturb), it comes at the end of those hours.
+- Several devices are **one message**: *Charge 3 batteries*, with a line for each and the days it was off duty. It also names the ones of an earlier message that nobody charged yet, and replaces that message.
+- On a phone it has the [button](#buttons-on-a-phone) **Done**, when it is about one device. With more devices it has none, because nobody could tell which one you charged: press *Done* in the Overview, for each of them.
+- It is not [repeated](#repeating) every few hours. It comes again after as many days as the rule says, until somebody presses *Done*.
+- It raises no Repairs issue.
+
 ## One alert for one cause
 
 When a Zigbee hub dies, every device behind it goes missing. Off Duty then sends **one** alert that names the hub, not one for each of its devices. It does so only when Home Assistant's own data shows the cause. There are three such cases:
@@ -187,6 +197,7 @@ An alert that goes to a phone with the Home Assistant app has buttons under it, 
 | **Is switched off**, **Is missing** | It is off on purpose | No alerts and no turning on **until the device is back**: its switch is on again and it is available. From then on it is watched as before. Its rule is not changed: it stays a must-stay-on device |
 | | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
 | **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
+| [**A battery to charge**](#a-battery-to-charge) | Done | You charged it: the reminder goes from every phone and from the Overview, and the days are counted again. The button works for 14 days, and only when the message is about one device |
 
 To have no buttons, turn off **Buttons on phone alerts** under **Settings → Where alerts go**. The alerts still come, and buttons under a notification you already got stop working.
 
@@ -208,12 +219,12 @@ Things to know:
 - **I am on it**, **It is off on purpose** and **Working on it** stop alerts, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). On an older Android they work on a locked phone too: turn the buttons off if other people can reach it. *Turn on again* works from the lock screen.
 - **Nothing is forgotten for ever.** After *It is off on purpose* and after *Working on it*, Off Duty [reminds you](#while-you-work-on-a-device) after 24 hours, and every 24 hours after that, while the device is still not watched.
 - To end it sooner, press **Done** on the device in Off Duty. For a device that was put off duty, press **Wake**.
-- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck and the [two warnings](#two-warnings) only have *I am on it*. The reminder and the weekly summary have no buttons.
+- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck and the [two warnings](#two-warnings) only have *I am on it*. The reminder of *Working on it* and the weekly summary have no buttons.
 - An Android phone shows 3 buttons at most, so there are never more. When a device is switched off and *Turn on again* and *I am on it* are both there, *Working on it* is left out: use the panel or the [Repairs issue](#solving-it-from-the-issue) for that.
 
 ??? note "Can somebody else press them?"
 
-    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, and silence an alert that is open or its repeats. They never change or delete a rule.
+    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, silence an alert that is open or its repeats, and say that a battery is charged. They never change or delete a rule.
 
 ## Repeating
 
@@ -246,6 +257,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | **Somebody is on it** | Sent at once when the alert itself came during these hours. Otherwise it waits |
 | The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
 | The reminder that a device is [still marked as being worked on](#while-you-work-on-a-device) | Waits |
+| [A battery to charge](#a-battery-to-charge) | Waits, and comes as its own message |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
 | [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |

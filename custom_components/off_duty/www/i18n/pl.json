@@ -1785,5 +1785,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Gdy jego integracja działa, a urządzenie odpowiada. Bez odpowiedzi uruchamia się minutę później. Każdy, kto może wybudzić urządzenie lub wprowadzić je w spoczynek, może w ten sposób uruchomić te skrypty.",
   "No script": "Bez skryptu",
   "would start {entity} when the device goes off duty": "uruchamiałaby {entity}, gdy urządzenie przechodzi w spoczynek",
-  "would start {entity} when the device is back": "uruchamiałaby {entity}, gdy urządzenie wróci"
+  "would start {entity} when the device is back": "uruchamiałaby {entity}, gdy urządzenie wróci",
+  "Remind me to charge its battery": "Przypomnij o naładowaniu baterii",
+  "every {field} days": "co {field} dni",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Liczy dni w spoczynku i zaczyna od nowa, gdy urządzenie było w użyciu łącznie przez dobę. Off Duty nie wie, jak bardzo bateria jest naładowana.",
+  "Counted so far: {time}": "Policzono do tej pory: {time}",
+  "Charge its battery": "Naładuj jego baterię",
+  "off duty for {time}": "w spoczynku: {time}",
+  "Its battery is charged": "Jego bateria jest naładowana",
+  "Charge reminder": "Przypomnienie o ładowaniu",
+  "Charge reminder over": "Koniec przypomnienia o ładowaniu",
+  "Off duty for {days} days": "W spoczynku od {days} dni",
+  "Somebody charged it": "Ktoś je naładował",
+  "It was on duty for a day": "Było w użyciu przez dobę",
+  "The days until a reminder": "Liczba dni do przypomnienia"
 }

@@ -154,6 +154,10 @@ on the day and at the time you choose, with how often something was unloaded and
 devices that did not come back, the rules that cannot work or were not used, and how many suggestions
 are new. A week with nothing in it sends nothing.
 
+A rule can also **remind you to charge the battery** of a device that has been off duty for a number of
+days, such as a robot mower in winter: one message at 10:00, and a line in the panel until you press
+*Done*. Off Duty counts the days, it does not know how full the battery is.
+
 ### Turning it on again
 
 A smart plug can come back from a power cut switched off, with the freezer behind it. Choose the

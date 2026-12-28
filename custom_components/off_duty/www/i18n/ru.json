@@ -1785,5 +1785,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Когда его интеграция работает и устройство отвечает. Без ответа запускается через минуту. Каждый, кто может разбудить устройство или отправить его в покой, может так запустить эти скрипты.",
   "No script": "Без скрипта",
   "would start {entity} when the device goes off duty": "запускало бы {entity}, когда устройство уходит в покой",
-  "would start {entity} when the device is back": "запускало бы {entity}, когда устройство вернулось"
+  "would start {entity} when the device is back": "запускало бы {entity}, когда устройство вернулось",
+  "Remind me to charge its battery": "Напоминать о зарядке батареи",
+  "every {field} days": "каждые {field} дн.",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Считает дни в покое и начинает заново, когда устройство пробыло в работе в сумме сутки. Off Duty не знает, насколько заряжена батарея.",
+  "Counted so far: {time}": "Насчитано: {time}",
+  "Charge its battery": "Зарядите его батарею",
+  "off duty for {time}": "в покое: {time}",
+  "Its battery is charged": "Его батарея заряжена",
+  "Charge reminder": "Напоминание о зарядке",
+  "Charge reminder over": "Напоминание о зарядке снято",
+  "Off duty for {days} days": "В покое {days} дн.",
+  "Somebody charged it": "Кто-то зарядил его",
+  "It was on duty for a day": "Оно было в работе сутки",
+  "The days until a reminder": "Число дней до напоминания"
 }

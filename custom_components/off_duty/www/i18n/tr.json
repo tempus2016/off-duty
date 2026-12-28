@@ -1537,5 +1537,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Entegrasyonu çalışıp cihaz yanıt verdiğinde. Yanıt yoksa bir dakika sonra çalışır. Cihazı uyandırabilen veya dinlenmeye alabilen herkes bu betikleri bu yolla başlatabilir.",
   "No script": "Betik yok",
   "would start {entity} when the device goes off duty": "cihaz dinlenmeye geçtiğinde {entity} öğesini başlatır",
-  "would start {entity} when the device is back": "cihaz geri döndüğünde {entity} öğesini başlatır"
+  "would start {entity} when the device is back": "cihaz geri döndüğünde {entity} öğesini başlatır",
+  "Remind me to charge its battery": "Pilini şarj etmeyi hatırlat",
+  "every {field} days": "{field} günde bir",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Dinlenmede geçen günleri sayar ve toplam bir gün görevde kalınca yeniden başlar. Off Duty pilin ne kadar dolu olduğunu bilmez.",
+  "Counted so far: {time}": "Şimdiye kadar sayılan: {time}",
+  "Charge its battery": "Pilini şarj edin",
+  "off duty for {time}": "dinlenmede: {time}",
+  "Its battery is charged": "Pili şarj edildi",
+  "Charge reminder": "Şarj hatırlatması",
+  "Charge reminder over": "Şarj hatırlatması bitti",
+  "Off duty for {days} days": "{days} gündür dinlenmede",
+  "Somebody charged it": "Biri şarj etti",
+  "It was on duty for a day": "Bir gün görevdeydi",
+  "The days until a reminder": "Hatırlatmaya kadar gün sayısı"
 }

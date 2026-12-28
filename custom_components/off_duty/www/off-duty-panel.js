@@ -235,8 +235,10 @@ const MAX_EXCEPTIONS = 3;
 // How many times an integration that does not start is set up, the first try included. As in const.py.
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
+const MIN_CHARGE_DAYS = 7;
+const MAX_CHARGE_DAYS = 365;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "charge_reminder", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -538,6 +540,9 @@ const ACTIONS = {
   seen: N("Somebody is on it"),
   seen_over: N("Alerted again"),
   held_back: N("Message held back"),
+  // Of the battery of a device that has been off duty for a long time.
+  charge_due: N("Charge reminder"),
+  charge_over: N("Charge reminder over"),
   // Of a device that must stay on and is there: two warnings, and their ends.
   battery_low: N("Battery low"),
   battery_ok: N("Battery fine again"),
@@ -645,6 +650,10 @@ const REASONS = [
   N("Its battery is no longer low"),
   N("Nothing received for {hours} h"),
   N("It sent something again"),
+  // Of the reminder to charge a battery.
+  N("Off duty for {days} days"),
+  N("Somebody charged it"),
+  N("It was on duty for a day"),
   // Of the scripts of a rule.
   N("Before it goes off duty: {entity}"),
   N("Now that it is back: {entity}"),
@@ -735,6 +744,7 @@ const VALUES = {
   level: "[\\d.e+-]+",
   below: "[\\d.e+-]+",
   hours: "[\\d.e+-]+",
+  days: "\\d+",
   old: "[a-z_]+\\.[a-z0-9_]+",
   new: "[a-z_]+\\.[a-z0-9_]+",
 };
@@ -2841,7 +2851,8 @@ class OffDutyPanel extends HTMLElement {
     // A rule that cannot work, or reads something that says nothing: a warning of its own, whatever else the
     // device is doing. Red only when that holds the device off duty.
     const held = (d) => this._ills(d).some((p) => p.stuck);
-    const sick = devices.filter((d) => this._ills(d).length).sort((a, b) => held(b) - held(a));
+    // So is a battery that is to be charged: a device can have both, each in a row of its own.
+    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due).sort((a, b) => held(b) - held(a));
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -2892,7 +2903,7 @@ class OffDutyPanel extends HTMLElement {
     }
     // A cause says how many devices it has in all, also when the search shows only some of them.
     const whole = new Map(this._byCause(all.wrong).filter((item) => item.cause).map((item) => [item.cause.key, item.members.length]));
-    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.map((d) => ({ sick: d }))];
+    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.charge?.due && { charge: d }].filter(Boolean))];
     const isMust = (d) => d.rule.rule === "must_stay_on";
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
@@ -2928,7 +2939,7 @@ class OffDutyPanel extends HTMLElement {
     this._broad = n === 3;
     // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
@@ -2995,7 +3006,7 @@ class OffDutyPanel extends HTMLElement {
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
     const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
-    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|")))];
+    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`)];
     if (this._folds.wrong !== false) return;
     if (this._wrongNow.some((one) => !this._wrongSeen.includes(one))) {
       delete this._folds.wrong;
@@ -3741,6 +3752,12 @@ class OffDutyPanel extends HTMLElement {
   _sickRow(d) {
     const ills = this._ills(d);
     return this._row(d, ills.map((p) => this._ailment(p)).join(" · "), this._button("edit", d, t("Fix rule")), ills.some((p) => p.stuck) ? "bad" : "");
+  }
+
+  /** "Charge its battery · off duty for 92 days", and Done, which starts the count again. How full it is, nobody knows. */
+  _chargeRow(d) {
+    const time = tn(d.charge.days, "{n} day", "{n} days");
+    return this._row(d, `${t("Charge its battery")} · ${t("off duty for {time}", { time })}`, this._onlyLooks() ? "" : this._button("charged", d, t("Done"), t("Its battery is charged")));
   }
 
   /**
@@ -6887,7 +6904,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -6911,6 +6928,9 @@ class OffDutyPanel extends HTMLElement {
             <span class="unit"><input class="field" id="early" name="start_early" type="number" inputmode="numeric" min="0" max="${MAX_START_EARLY}" step="1" value="${esc(rule.start_early ?? "")}" placeholder="0"> ${t("min")}</span></div>`}
           <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
+          <div class="set" data-mode="off"><div><label for="charge"><b>${t("Remind me to charge its battery")}</b></label><small>${t("Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.")}</small>
+            ${rule.charge_reminder && known?.charge ? `<small>${t("Counted so far: {time}", { time: tn(known.charge.days, "{n} day", "{n} days") })}</small>` : ""}</div>
+            <span class="unit">${t("every {field} days", { field: `<input class="field" id="charge" name="charge_reminder" type="number" inputmode="numeric" min="${MIN_CHARGE_DAYS}" max="${MAX_CHARGE_DAYS}" step="1" value="${esc(rule.charge_reminder ?? "")}">` })}</span></div>
           <div class="wakes"><label for="note"><b>${t("Note")}</b></label>
             <textarea class="field note" id="note" name="note" rows="2" maxlength="${MAX_NOTE}" dir="auto" aria-describedby="note-says">${esc(rule.note || "")}</textarea>
             <small id="note-says">${t("Why the rule is there, for example. Shown on its row in the overview, and only to administrators.")}</small></div>
@@ -7106,6 +7126,7 @@ class OffDutyPanel extends HTMLElement {
       const early = this._readNumber("start_early", t("The minutes to start early"));
       if (early) rule.start_early = early;
     }
+    if (kind !== "must_stay_on" && (field("charge_reminder").value !== "" || !field("charge_reminder").checkValidity())) rule.charge_reminder = this._readNumber("charge_reminder", t("The days until a reminder"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.
     if (this._canWait(rule) && (field("wait").value !== "" || !field("wait").checkValidity())) {
@@ -7205,6 +7226,9 @@ class OffDutyPanel extends HTMLElement {
         if (alerts.length) await this._run(el, () => send("seen", { device_id: id, alerts }));
         return;
       }
+      case "charged":
+        await this._run(el, () => send("charged", { device_id: id }));
+        return;
       case "cause-seen":
         await this._run(el, () => send("seen", { cause: id }));
         return;

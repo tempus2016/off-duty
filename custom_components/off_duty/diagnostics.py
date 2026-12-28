@@ -42,6 +42,7 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
+    CONF_CHARGE,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_CYCLE,
@@ -162,6 +163,7 @@ _PLAIN = {
     CONF_BOOT_DELAY,
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
+    CONF_CHARGE,
 }
 # Settings of the same kind.
 _SETTINGS = {
@@ -459,6 +461,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "held": dict(state.held),
         "rule_since": _iso(state.rule_since),
         "used_at": _iso(state.used_at),
+        # The count for its charge reminder: moments, seconds, and yes or no.
+        "charge": state.charge.saved() if CONF_CHARGE in state.rule else None,
         "included_devices": len(manager.included(state)),
         "automations_off": len(manager.automations.held_by(state.device_id)),
     }

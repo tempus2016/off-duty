@@ -15,7 +15,21 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .buttons import ACTIONS, ARRIVED, CAUSE, MOST, ON_PURPOSE, SEEN, TEST, TURN_ON, UNLOCKED, Buttons, buttons
+from .buttons import (
+    ACTIONS,
+    ARRIVED,
+    CAUSE,
+    CHARGE,
+    CHARGED,
+    MOST,
+    ON_PURPOSE,
+    SEEN,
+    TEST,
+    TURN_ON,
+    UNLOCKED,
+    Buttons,
+    buttons,
+)
 from .causes import EVERYTHING, Group
 from .const import (
     ATTENTION_REPEAT_HOURS,
@@ -79,6 +93,7 @@ ASKED_OFF_DUTY = "off_duty"
 ASKED_WORKING = "working"
 ASKED_HANDLED = "handled"
 ASKED_SEEN = "seen"  # the others are told, not whoever pressed
+ASKED_CHARGED = "charged"  # the reminder is taken off every phone, which says it
 # How many devices a notification about a cause names. Its Repairs issue names them all.
 CAUSE_NAMES = 3
 # Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
@@ -107,6 +122,7 @@ CRITICAL = (MISSING, SWITCHED_OFF, *URGENT)
 LINES = 10
 WAITED_TAG = "off_duty_waited"
 TEST_TAG = "off_duty_test"
+CHARGE_TAG = "off_duty_charge"
 # The titles that say a cause is over, and those about holiday mode: what a store may hold.
 _CAUSE_OVER = ("cause_some_back_title", "cause_everything_back_title", "back_title")
 _HOLIDAY = ("holiday_started_title", "holiday_ended_title")
@@ -698,6 +714,59 @@ class Alerts:
         else:
             self._send(state, "not_back_title", "not_back", minutes, buttons=ids)
 
+    # ------------------------------------------------------------------ a battery to charge
+
+    @callback
+    def charge(self, due: list[DeviceState], now: datetime) -> None:
+        """Remind of the batteries to charge: every one that is due, in one message in the place of the last one.
+
+        Never in the hours of Do not disturb: the manager waits for the end of them. With one device it has a
+        button "Done". With more it has none, because nobody could tell which of them was meant.
+        """
+        if not self.notify:
+            return
+        for state in due:
+            self.buttons.close(state.device_id, CHARGE)
+        ids = self._buttons(due[0].device_id, CHARGE, [CHARGED], now) if len(due) == 1 else {}
+        for target in self.notify:
+            self.hass.async_create_task(
+                self._send_charge(target, [(state.name, state.charge.days) for state in due], ids), "off_duty notify"
+            )
+
+    async def _send_charge(self, target: str, due: list[tuple[str, int]], buttons: dict[str, str]) -> None:
+        try:
+            lines = [await message_text(self.hass, "charge", name=name, days=str(days)) for name, days in due[:LINES]]
+            if len(due) > LINES:
+                lines.append(await message_text(self.hass, "summary_more", count=str(len(due) - LINES)))
+            key = "charge_title" if len(due) == 1 else "charges_title"
+            title = await message_text(self.hass, key, name=due[0][0], count=str(len(due)))
+            await async_notify(
+                self.hass, target, title, "\n".join(lines), CHARGE_TAG, await self._actions(buttons, target)
+            )
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_summary("notify_failed", f"{target}: {err}")
+
+    @callback
+    def charged(self, state: DeviceState, left: bool) -> None:
+        """The reminder of this device is over. When no other one is `left`, take the message off the phones."""
+        self.buttons.close(state.device_id, CHARGE)
+        if not left:
+            for target in self.notify:
+                self.hass.async_create_task(self._take_away(target, CHARGE_TAG), "off_duty notify")
+
+    async def _take_away(self, target: str, tag: str) -> None:
+        """Remove a notification, where that can be done: on a phone, and in Home Assistant itself."""
+        service = target.removeprefix(f"{NOTIFY}.")
+        try:
+            if service.startswith(_PHONE) and self.hass.services.has_service(NOTIFY, service):
+                about = {"message": "clear_notification", "data": {"tag": tag}}
+                await self.hass.services.async_call(NOTIFY, service, about, blocking=True)
+            elif service == _SIDEBAR:
+                await self.hass.services.async_call(_SIDEBAR, "dismiss", {"notification_id": tag}, blocking=True)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.debug("Could not take a notification away from %s: %s", target, err)
+
     # ------------------------------------------------------------------ do not disturb
 
     def _told_at(self, state: DeviceState, kind: str) -> datetime | None:
@@ -989,7 +1058,7 @@ class Alerts:
         if done == ASKED_ON:
             # The message that Off Duty turned it on is on its way, in the place of the alert.
             return
-        if done == ASKED_SEEN:
+        if done in (ASKED_SEEN, ASKED_CHARGED):
             # The others were told. Whoever pressed knows.
             return
         if done == ASKED_HANDLED:

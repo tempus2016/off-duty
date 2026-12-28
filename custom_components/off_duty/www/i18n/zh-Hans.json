@@ -1497,5 +1497,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "在其集成运行且设备有响应后运行。没有响应则在一分钟后运行。所有可以唤醒设备或让它休息的人都可以用这种方式启动这些脚本。",
   "No script": "无脚本",
   "would start {entity} when the device goes off duty": "会在设备进入休息时启动 {entity}",
-  "would start {entity} when the device is back": "会在设备恢复后启动 {entity}"
+  "would start {entity} when the device is back": "会在设备恢复后启动 {entity}",
+  "Remind me to charge its battery": "提醒我给电池充电",
+  "every {field} days": "每 {field} 天",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "统计休息中的天数，累计工作满一天后重新计算。Off Duty 不知道电池还有多少电。",
+  "Counted so far: {time}": "目前已计：{time}",
+  "Charge its battery": "请给它的电池充电",
+  "off duty for {time}": "已休息 {time}",
+  "Its battery is charged": "它的电池已充电",
+  "Charge reminder": "充电提醒",
+  "Charge reminder over": "充电提醒结束",
+  "Off duty for {days} days": "已休息 {days} 天",
+  "Somebody charged it": "有人给它充了电",
+  "It was on duty for a day": "它工作了一天",
+  "The days until a reminder": "距离提醒的天数"
 }

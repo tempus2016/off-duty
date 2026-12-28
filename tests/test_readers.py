@@ -54,6 +54,7 @@ ADMIN = {
     "off_duty/maintenance/start",
     "off_duty/maintenance/end",
     "off_duty/seen",
+    "off_duty/charged",
     "off_duty/groups",
     "off_duty/group/set",
     "off_duty/group/remove",
@@ -683,7 +684,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "start_offset", "end_offset",
@@ -705,6 +706,7 @@ READER_SHAPE = {
     # When somebody said "I am on it", by the kind of the alert. Not who.
     "devices[].seen": {"missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"},
     "devices[].maintenance": {"since", "until", "reminded", "until_back"},
+    "devices[].charge": {"days", "due"},
     "devices[].trial": {"until", "over", "count", "seconds", "real", "unfit", "since", "periods"},
     "devices[].uptime": {
         "percent",
@@ -741,6 +743,7 @@ ONLY_FOR_ADMINS = {
         "can_wait",
         "boot_answer",
         "boot_auto",
+        "charge_reminder",
         "note",
         "stored_at",
     },
@@ -910,6 +913,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "note": "a private note",
             "stored_at": "a private place",
             "boot_answer": True,
+            "charge_reminder": 90,
         },  # fmt: skip
         ids["printer"]: {
             **PLUG_OFF,

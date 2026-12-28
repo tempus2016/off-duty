@@ -84,6 +84,7 @@
           "start_early": "Arrancar antes",
           "boot_answer": "Listo en cuanto responde",
           "boot_auto": "Alargar la espera de arranque automáticamente",
+          "charge_reminder": "Recordarme cargar su batería",
           "note": "Nota",
           "stored_at": "Dónde se guarda"
         },
@@ -132,6 +133,7 @@
           "start_early": "Su integración arranca este tiempo antes de que termine la regla. El dispositivo sigue en descanso hasta entonces. Déjalo vacío para que arranque cuando termine la regla.",
           "boot_answer": "Termina la espera de arranque en cuanto el dispositivo responde en la red. Uno que no responde, o que respondía todo el tiempo, espera el tiempo completo.",
           "boot_auto": "Cuando 3 de los últimos arranques han tardado más que la espera de arranque, esta se alarga: una vez al día como máximo, nunca más de 900 s y nunca se acorta. No junto con «Listo en cuanto responde».",
+          "charge_reminder": "Cuenta los días en descanso y vuelve a empezar cuando ha estado en servicio un día en total. Off Duty no sabe cuánta carga tiene la batería. Déjalo vacío para no recibir recordatorios.",
           "note": "Por ejemplo, por qué existe la regla. Se muestra en su fila del resumen, y solo a los administradores.",
           "stored_at": "Para un dispositivo que está guardado, por ejemplo: desván, caja azul. Se muestra en su fila mientras está en descanso, y solo a los administradores."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Su sensor de batería indica que queda poca.",
     "battery_ok_title": "{name}: la batería vuelve a estar bien",
     "battery_ok": "Su batería ya no está baja.",
+    "charge_title": "Carga la batería de {name}",
+    "charges_title": "Carga {count} baterías",
+    "charge": "{name}: en descanso durante {days} días.",
     "quiet_title": "{name} ha dejado de comunicar",
     "quiet": "No se ha recibido nada de él desde hace {lasted}, aunque aparece como disponible.",
     "heard_again_title": "{name} vuelve a comunicar",
@@ -763,6 +768,7 @@
     "button_seen": "Yo me encargo",
     "button_on_purpose": "Está apagado a propósito",
     "button_working": "Estoy trabajando en él",
+    "button_charged": "Hecho",
     "asked_still_off_title": "{name} sigue apagado",
     "asked_still_off": "Off Duty ha ordenado a su interruptor que se encienda, pero aún no dice que lo esté. Recibirás un mensaje cuando lo esté.",
     "asked_refused_title": "{name} no se ha encendido",

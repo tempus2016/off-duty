@@ -730,6 +730,36 @@ If a script still runs when Off Duty starts it again, the script's own *mode* de
 
 These two are for one device: not for a device that must stay on, not for a [rule for a label or a room](#a-rule-for-a-label-or-a-room), and [not copied](#one-rule-for-several-devices) to other devices. To do more than start a script, use the [triggers](actions-and-events.md#triggers-and-conditions) of Off Duty in an automation.
 
+## Remind me to charge its battery
+
+A battery that lies empty for months may not survive it: the one of the robot mower in the shed, or of the e-bike in winter. Under *More options* in the editor, **Remind me to charge its battery** takes a number of days, 7 to 365. Leave it empty for no reminder.
+
+With 90 days, and a mower that went off duty on 1 November, the reminder comes at the end of January, at 10:00:
+
+- a notification to [where alerts go](alerts-and-notifications.md#a-battery-to-charge): *Charge the battery of Robot mower. Robot mower: off duty for 90 days.*;
+- a line in orange under **Needs attention** in the Overview, with the button **Done**. Press it when you charged the battery. The line goes, and the days are counted again from 0.
+
+If nobody presses *Done*, the line stays, and the notification comes again after as many days.
+
+**Off Duty does not know how full the battery is.** A device that is off does not say. Off Duty only counts days, so choose the number by what the maker of the device or its battery says about storing it.
+
+### What is counted
+
+The time the device is **off duty**, whatever the reason: its rule, *Set off* or a [holiday](holiday-mode.md). The count goes on while Off Duty is [paused](pause.md), and over a reload or a restart: the time Home Assistant itself was off is counted too.
+
+A short time on duty in between **stops the count and does not start it again**. You wake the mower for an hour to look at a setting: that charges nothing, and the days before it still count. Once it was on duty for **24 hours in all** since the count began, the device is in use, and the count starts again from 0. A reminder that is there then goes by itself. So a device that is off every night never gets one.
+
+The time between *on duty* and really back, when its integration is not set up yet or the device does not answer, counts as neither.
+
+### Good to know
+
+- You can turn it on for a device that is off duty already. It counts from the day the device went off duty, so the first reminder can come at the next 10:00.
+- When you change the number of days, or anything else in the rule, the count goes on. The editor says how far it is: *Counted so far: 40 days*.
+- A rule [on trial](#try-a-rule-first) keeps its device on duty, so nothing is counted.
+- It is not for a device that [must stay on](must-stay-on.md). For those there is a [warning about a low battery](must-stay-on.md#low-battery-and-gone-quiet).
+- The rule of [a label or a room](#a-rule-for-a-label-or-a-room) can have it. Each device has its own count and its own *Done*.
+- The timeline and the [calendar](entities.md#the-calendar) do not show when a reminder comes. The Log has *Charge reminder* when it comes and *Charge reminder over* when it ends.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -754,7 +784,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for [the reminder to charge its battery](#remind-me-to-charge-its-battery) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -793,7 +823,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **[Start early](#start-early).** Each device needs its own time.
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself).** Each device needs its own time.
-- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine.
+- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine, and so is [Remind me to charge its battery](#remind-me-to-charge-its-battery): each device has its own count.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 

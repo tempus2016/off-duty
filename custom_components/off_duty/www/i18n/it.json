@@ -1591,5 +1591,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Appena la sua integrazione funziona e il dispositivo risponde. Senza risposta viene eseguito un minuto dopo. Chiunque possa svegliare il dispositivo o metterlo a riposo può avviare questi script in questo modo.",
   "No script": "Nessuno script",
   "would start {entity} when the device goes off duty": "avvierebbe {entity} quando il dispositivo va a riposo",
-  "would start {entity} when the device is back": "avvierebbe {entity} quando il dispositivo è tornato"
+  "would start {entity} when the device is back": "avvierebbe {entity} quando il dispositivo è tornato",
+  "Remind me to charge its battery": "Ricordami di caricare la batteria",
+  "every {field} days": "ogni {field} giorni",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Conta i giorni a riposo e ricomincia quando è stato in servizio per un giorno in tutto. Off Duty non sa quanto è carica la batteria.",
+  "Counted so far: {time}": "Contati finora: {time}",
+  "Charge its battery": "Carica la batteria",
+  "off duty for {time}": "a riposo da {time}",
+  "Its battery is charged": "La batteria è carica",
+  "Charge reminder": "Promemoria di ricarica",
+  "Charge reminder over": "Promemoria di ricarica finito",
+  "Off duty for {days} days": "A riposo da {days} giorni",
+  "Somebody charged it": "Qualcuno l’ha caricato",
+  "It was on duty for a day": "È stato in servizio per un giorno",
+  "The days until a reminder": "I giorni prima di un promemoria"
 }

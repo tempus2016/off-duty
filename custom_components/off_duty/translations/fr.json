@@ -84,6 +84,7 @@
           "start_early": "Démarrer en avance",
           "boot_answer": "Prêt dès qu’il répond",
           "boot_auto": "Allonger automatiquement le délai de démarrage",
+          "charge_reminder": "Me rappeler de charger sa batterie",
           "note": "Note",
           "stored_at": "Où il est rangé"
         },
@@ -132,6 +133,7 @@
           "start_early": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là. Laissez vide pour la démarrer à la fin de la règle.",
           "boot_answer": "Met fin au délai de démarrage dès que l’appareil répond sur le réseau. Un appareil qui ne répond pas, ou qui répondait depuis le début, attend tout le délai.",
           "boot_auto": "Quand 3 des derniers démarrages ont duré plus que le délai de démarrage, il s’allonge : une fois par jour au plus, jamais au-delà de 900 s, et il ne raccourcit jamais. Pas en même temps que « Prêt dès qu’il répond ».",
+          "charge_reminder": "Compte les jours au repos et recommence dès qu’il a été en service un jour au total. Off Duty ne sait pas si la batterie est pleine. Laissez vide pour ne pas avoir de rappel.",
           "note": "Par exemple, pourquoi la règle existe. Affichée sur sa ligne dans l’aperçu, et seulement aux administrateurs.",
           "stored_at": "Pour un appareil qui est rangé, par exemple : grenier, boîte bleue. Affiché sur sa ligne tant qu’il est au repos, et seulement aux administrateurs."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Son capteur de batterie indique qu'elle est faible.",
     "battery_ok_title": "{name} : la batterie est de nouveau bonne",
     "battery_ok": "Sa batterie n'est plus faible.",
+    "charge_title": "Chargez la batterie de {name}",
+    "charges_title": "Chargez {count} batteries",
+    "charge": "{name} : au repos depuis {days} jours.",
     "quiet_title": "{name} ne donne plus de nouvelles",
     "quiet": "Rien n'a été reçu de lui depuis {lasted}, bien qu'il s'affiche comme disponible.",
     "heard_again_title": "{name} donne de nouveau des nouvelles",
@@ -763,6 +768,7 @@
     "button_seen": "Je m’en occupe",
     "button_on_purpose": "Il est éteint exprès",
     "button_working": "J’y travaille",
+    "button_charged": "Terminé",
     "asked_still_off_title": "{name} est toujours éteint",
     "asked_still_off": "Off Duty a demandé à son interrupteur de s’allumer, mais il ne se dit pas encore allumé. Vous recevrez un message quand il le sera.",
     "asked_refused_title": "{name} n’a pas été rallumé",

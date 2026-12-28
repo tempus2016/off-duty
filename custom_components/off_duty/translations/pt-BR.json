@@ -84,6 +84,7 @@
           "start_early": "Iniciar antes",
           "boot_answer": "Pronto assim que responde",
           "boot_auto": "Aumentar o atraso de inicialização automaticamente",
+          "charge_reminder": "Lembrar de carregar a bateria",
           "note": "Nota",
           "stored_at": "Onde fica guardado"
         },
@@ -132,6 +133,7 @@
           "start_early": "A integração dele inicia este tempo antes de a regra terminar. O dispositivo continua em repouso até lá. Deixe vazio para iniciar quando a regra terminar.",
           "boot_answer": "Encerra o atraso de inicialização assim que o dispositivo responde na rede. Um que não responde, ou que respondeu o tempo todo, espera o atraso inteiro.",
           "boot_auto": "Quando 3 das últimas inicializações demoram mais que o atraso de inicialização, ele aumenta: no máximo uma vez por dia, nunca acima de 900 s, e nunca diminui. Não junto com “Pronto assim que responde”.",
+          "charge_reminder": "Conta os dias em repouso e recomeça quando ele esteve em serviço por um dia no total. O Off Duty não sabe quanta carga a bateria tem. Deixe vazio para não receber lembrete.",
           "note": "Por exemplo, por que a regra existe. Aparece na linha dela na visão geral, e só para administradores.",
           "stored_at": "Para um dispositivo que está guardado, por exemplo: sótão, caixa azul. Aparece na linha dele enquanto está em repouso, e só para administradores."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "O sensor de bateria diz que ela está fraca.",
     "battery_ok_title": "{name}: a bateria está boa de novo",
     "battery_ok": "A bateria não está mais fraca.",
+    "charge_title": "Carregue a bateria de {name}",
+    "charges_title": "Carregue {count} baterias",
+    "charge": "{name}: em repouso há {days} dias.",
     "quiet_title": "{name} parou de se comunicar",
     "quiet": "Nada foi recebido dele há {lasted}, embora apareça como disponível.",
     "heard_again_title": "{name} voltou a se comunicar",
@@ -763,6 +768,7 @@
     "button_seen": "Eu cuido disso",
     "button_on_purpose": "Está desligado de propósito",
     "button_working": "Estou mexendo nele",
+    "button_charged": "Pronto",
     "asked_still_off_title": "{name} ainda está desligado",
     "asked_still_off": "O Off Duty mandou o interruptor ligar, mas ele ainda não informa que está ligado. Você receberá uma mensagem quando estiver.",
     "asked_refused_title": "{name} não foi ligado",

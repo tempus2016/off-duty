@@ -1785,5 +1785,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Коли його інтеграція працює і пристрій відповідає. Без відповіді запускається за хвилину. Кожен, хто може розбудити пристрій або перевести його у спокій, може так запустити ці скрипти.",
   "No script": "Без скрипта",
   "would start {entity} when the device goes off duty": "запускатиме {entity}, коли пристрій переходить у спокій",
-  "would start {entity} when the device is back": "запускатиме {entity}, коли пристрій повернувся"
+  "would start {entity} when the device is back": "запускатиме {entity}, коли пристрій повернувся",
+  "Remind me to charge its battery": "Нагадувати зарядити батарею",
+  "every {field} days": "кожні {field} дн.",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Рахує дні у спокої й починає знову, щойно пристрій пробув у роботі загалом добу. Off Duty не знає, наскільки заряджена батарея.",
+  "Counted so far: {time}": "Нараховано: {time}",
+  "Charge its battery": "Зарядіть його батарею",
+  "off duty for {time}": "у спокої: {time}",
+  "Its battery is charged": "Його батарею заряджено",
+  "Charge reminder": "Нагадування про зарядку",
+  "Charge reminder over": "Нагадування про зарядку знято",
+  "Off duty for {days} days": "У спокої {days} дн.",
+  "Somebody charged it": "Хтось зарядив його",
+  "It was on duty for a day": "Він був у роботі добу",
+  "The days until a reminder": "Кількість днів до нагадування"
 }

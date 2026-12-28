@@ -84,6 +84,7 @@
           "start_early": "Eerder starten",
           "boot_answer": "Klaar zodra het antwoordt",
           "boot_auto": "Opstartvertraging vanzelf langer maken",
+          "charge_reminder": "Herinner me eraan de batterij op te laden",
           "note": "Notitie",
           "stored_at": "Waar het bewaard wordt"
         },
@@ -132,6 +133,7 @@
           "start_early": "De integratie start zo lang voordat de regel eindigt. Het apparaat blijft tot dan in rust. Laat leeg om te starten als de regel eindigt.",
           "boot_answer": "Beëindigt de opstartvertraging zodra het apparaat op het netwerk antwoordt. Een apparaat dat niet antwoordt, of de hele tijd al antwoordde, wacht de hele vertraging af.",
           "boot_auto": "Als 3 van de laatste starts langer duurden dan de opstartvertraging, wordt die langer: hooguit één keer per dag, nooit meer dan 900 s, en nooit korter. Niet samen met ‘Klaar zodra het antwoordt’.",
+          "charge_reminder": "Telt de dagen dat het in rust is en begint opnieuw zodra het in totaal een dag in dienst was. Off Duty weet niet hoe vol de batterij is. Laat leeg voor geen herinnering.",
           "note": "Bijvoorbeeld waarom de regel er is. Staat op de rij in het overzicht, en alleen voor beheerders.",
           "stored_at": "Voor een apparaat dat is opgeborgen, bijvoorbeeld: zolder, blauwe doos. Staat op de rij zolang het in rust is, en alleen voor beheerders."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "De batterijsensor zegt dat de batterij bijna leeg is.",
     "battery_ok_title": "{name}: batterij is weer in orde",
     "battery_ok": "De batterij is niet meer bijna leeg.",
+    "charge_title": "Laad de batterij van {name} op",
+    "charges_title": "Laad {count} batterijen op",
+    "charge": "{name}: {days} dagen in rust.",
     "quiet_title": "{name} laat niets meer horen",
     "quiet": "Er is al {lasted} niets van ontvangen, hoewel het als beschikbaar wordt getoond.",
     "heard_again_title": "{name} laat weer van zich horen",
@@ -763,6 +768,7 @@
     "button_seen": "Ik regel het",
     "button_on_purpose": "Het is expres uit",
     "button_working": "Ik werk eraan",
+    "button_charged": "Klaar",
     "asked_still_off_title": "{name} is nog uit",
     "asked_still_off": "Off Duty heeft de schakelaar gevraagd aan te gaan, maar die meldt nog niet dat hij aan is. Je krijgt een bericht zodra dat zo is.",
     "asked_refused_title": "{name} is niet aangezet",

@@ -84,6 +84,7 @@
           "start_early": "Avvia in anticipo",
           "boot_answer": "Pronto appena risponde",
           "boot_auto": "Allunga automaticamente l’attesa di avvio",
+          "charge_reminder": "Ricordami di caricare la batteria",
           "note": "Nota",
           "stored_at": "Dove è conservato"
         },
@@ -132,6 +133,7 @@
           "start_early": "La sua integrazione si avvia questo tempo prima che la regola finisca. Il dispositivo resta a riposo fino ad allora. Lascia vuoto per avviarla quando la regola finisce.",
           "boot_answer": "Termina l’attesa di avvio appena il dispositivo risponde sulla rete. Uno che non risponde, o che rispondeva già da prima, aspetta tutto il tempo.",
           "boot_auto": "Quando 3 degli ultimi avvii sono durati più dell’attesa di avvio, questa si allunga: al massimo una volta al giorno, mai oltre 900 s e mai più corta. Non insieme a “Pronto appena risponde”.",
+          "charge_reminder": "Conta i giorni a riposo e ricomincia quando è stato in servizio per un giorno in tutto. Off Duty non sa quanto è carica la batteria. Lascia vuoto per non avere promemoria.",
           "note": "Per esempio, perché esiste la regola. Mostrata nella sua riga della panoramica, e solo agli amministratori.",
           "stored_at": "Per un dispositivo che è stato riposto, per esempio: soffitta, scatola blu. Mostrato nella sua riga mentre è a riposo, e solo agli amministratori."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Il sensore della batteria dice che è scarica.",
     "battery_ok_title": "{name}: la batteria è di nuovo a posto",
     "battery_ok": "La batteria non è più scarica.",
+    "charge_title": "Carica la batteria di {name}",
+    "charges_title": "Carica {count} batterie",
+    "charge": "{name}: a riposo da {days} giorni.",
     "quiet_title": "{name} non si fa più sentire",
     "quiet": "Da {lasted} non arriva nulla, anche se risulta disponibile.",
     "heard_again_title": "{name} si fa di nuovo sentire",
@@ -763,6 +768,7 @@
     "button_seen": "Me ne occupo io",
     "button_on_purpose": "È spento di proposito",
     "button_working": "Ci sto lavorando",
+    "button_charged": "Fatto",
     "asked_still_off_title": "{name} è ancora spento",
     "asked_still_off": "Off Duty ha detto al suo interruttore di accendersi, ma non risulta ancora acceso. Riceverai un messaggio quando lo sarà.",
     "asked_refused_title": "{name} non è stato acceso",

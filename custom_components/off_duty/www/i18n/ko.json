@@ -1497,5 +1497,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "통합 구성요소가 실행되고 기기가 응답하면 실행합니다. 응답이 없으면 1분 뒤에 실행합니다. 기기를 깨우거나 휴식으로 설정할 수 있는 사람은 누구나 이렇게 이 스크립트를 시작할 수 있습니다.",
   "No script": "스크립트 없음",
   "would start {entity} when the device goes off duty": "기기가 휴식에 들어가면 {entity}을(를) 시작합니다",
-  "would start {entity} when the device is back": "기기가 돌아오면 {entity}을(를) 시작합니다"
+  "would start {entity} when the device is back": "기기가 돌아오면 {entity}을(를) 시작합니다",
+  "Remind me to charge its battery": "배터리 충전 알림",
+  "every {field} days": "{field}일마다",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "휴식 중인 날을 세고, 작동한 시간이 모두 합해 하루가 되면 처음부터 다시 셉니다. Off Duty는 배터리 잔량을 알지 못합니다.",
+  "Counted so far: {time}": "지금까지 센 기간: {time}",
+  "Charge its battery": "배터리를 충전하세요",
+  "off duty for {time}": "휴식 중 {time}",
+  "Its battery is charged": "배터리를 충전했습니다",
+  "Charge reminder": "충전 알림",
+  "Charge reminder over": "충전 알림 종료",
+  "Off duty for {days} days": "{days}일 동안 휴식 중",
+  "Somebody charged it": "누군가 충전했습니다",
+  "It was on duty for a day": "하루 동안 작동했습니다",
+  "The days until a reminder": "알림까지의 일수"
 }
