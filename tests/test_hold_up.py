@@ -253,6 +253,36 @@ async def test_an_integration_that_hangs_holds_up_nothing_else(
     assert tv.state is ConfigEntryState.NOT_LOADED and tv.entry_id in unloaded_entries(hass)
 
 
+async def test_an_early_start_that_hangs_until_after_the_rule_ended(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(datetime(2026, 1, 12, 6, 0, tzinfo=ZoneInfo("Europe/London")))
+    gate = install_slow(hass)
+    tv = await add_fake_entry(hass, ["lounge_tv"])
+    rule = {"rule": "times", "start": "23:00", "end": "07:00", "start_early": 5}
+    od = await add_off_duty(hass, {device_id(hass, "lounge_tv"): rule})
+    await evaluate(hass, od)
+    state = od.runtime_data.devices[device_id(hass, "lounge_tv")]
+    assert tv.state is ConfigEntryState.NOT_LOADED
+    gate.start = True
+    freezer.tick(timedelta(minutes=56))
+    await look(freezer, od.runtime_data)
+    assert tv.state is ConfigEntryState.SETUP_IN_PROGRESS and state.off_duty
+    assert list(entries.busy_entries(hass)) == [tv.entry_id]
+    freezer.tick(timedelta(minutes=5))
+    await look(freezer, od.runtime_data)
+    assert not state.off_duty and tv.state is ConfigEntryState.SETUP_IN_PROGRESS
+    gate.open()
+    await turns()
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
+    await go(hass, freezer, 90)
+    # It started once, and was left to it.
+    assert tv.state is ConfigEntryState.LOADED and not state.early_started and not state.tries
+    assert [line["action"] for line in od.runtime_data.log].count("unloaded") == 1
+
+
 @pytest.mark.parametrize("gone", [False, True])
 async def test_an_integration_that_stops_late_is_still_set_up_again(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, gone: bool

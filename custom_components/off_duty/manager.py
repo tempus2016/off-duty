@@ -91,6 +91,7 @@ from .const import (
     CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SHOW_REASON,
+    CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_TEMPLATE,
     CONF_TRIAL_UNTIL,
@@ -133,6 +134,8 @@ from .const import (
     RULE_SWITCH,
     RULE_TEMPLATE,
     SIGNAL_UPDATE,
+    START_EARLY_LOST_SECONDS,
+    START_EARLY_SLACK,
     SUN_ENTITY,
     TEMPLATE_ERROR,
     TICK_SECONDS,
@@ -185,6 +188,8 @@ from .rules import (
     any_seen,
     combine,
     conditions,
+    early_of,
+    ends_at,
     follow_order,
     followed,
     holding,
@@ -279,6 +284,16 @@ class DeviceState:
     # one integration.
     tries: int = 0
     try_at: datetime | None = None
+    # In the last minutes before its rule ends, for a rule that starts its integration early: that end. The
+    # device is still off duty in every way, its integration runs, or is being tried. See `_look_ahead`.
+    early_until: datetime | None = None
+    # Since when the rule does not seem to end then after all, and the end an early start was called off for:
+    # there is no second one for it.
+    early_lost: datetime | None = None
+    early_skip: datetime | None = None
+    # Its integration had an early start, and what came of it was not looked at yet: that is done when one of
+    # its devices is on duty. The same for every device of one integration.
+    early_started: bool = False
     # The switch of a must-stay-on device.
     switched_off: bool = False
     off_since: datetime | None = None
@@ -508,6 +523,19 @@ class DeviceState:
             "notified_at": _iso(self.notified_at),
             "tries": self.tries,
             "try_at": _iso(self.try_at),
+            # Only around an early start: a store without it is one from before, or of a device without one.
+            **(
+                {
+                    "early": {
+                        "until": _iso(self.early_until),
+                        "lost": _iso(self.early_lost),
+                        "skip": _iso(self.early_skip),
+                        "started": self.early_started,
+                    }
+                }
+                if self.early_until or self.early_skip or self.early_started
+                else {}
+            ),
             "switched_off": self.switched_off,
             "off_since": _iso(self.off_since),
             "switch_gone": self.switch_gone,
@@ -582,6 +610,13 @@ class DeviceState:
         # The tries go on whatever changed in the rule: its integration is still not running.
         self.tries = _count(saved.get("tries"))
         self.try_at = _parse(saved.get("try_at")) if self.tries else None
+        # So does an early start. Whether the rule still ends then is looked at again on the first pass.
+        early = saved.get("early")
+        if isinstance(early, dict):
+            self.early_until = _parse(early.get("until"))
+            self.early_lost = _parse(early.get("lost")) if self.early_until and reloading else None
+            self.early_skip = _parse(early.get("skip"))
+            self.early_started = early.get("started") is True
         # Each condition carries on from what the same condition last said, wherever it is in the rule now: a
         # condition that was added, moved or taken away leaves the waits of the others as they were. The
         # stored answers are in the order of the conditions of the stored rule.
@@ -672,6 +707,8 @@ class OffDutyManager:
         self._wake_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each integration that did not start: when its next try is.
         self._try_timers: dict[str, tuple[datetime, Any]] = {}
+        # And for each device whose integration starts early: when it starts, and when its rule ends.
+        self._early_timers: dict[str, tuple[datetime, Any]] = {}
         # And for the end of a pause.
         self._pause_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each must-stay-on device somebody is working on for a while.
@@ -833,7 +870,10 @@ class OffDutyManager:
             condition[CONF_ENTITY]
             for rule in self._rules.values()
             for condition in conditions(rule)
-            if condition.get(CONF_RULE) == RULE_CALENDAR and condition.get(CONF_WORD) and condition.get(CONF_ENTITY)
+            if condition.get(CONF_RULE) == RULE_CALENDAR
+            and condition.get(CONF_ENTITY)
+            # Without a word its state says enough, but not when the event ends that is going on.
+            and (condition.get(CONF_WORD) or rule.get(CONF_START_EARLY))
         }
         if self.holiday.calendar:
             # Holiday mode by itself knows an event by its start and end, with or without a word.
@@ -912,6 +952,7 @@ class OffDutyManager:
             self._wait_timers,
             self._wake_timers,
             self._try_timers,
+            self._early_timers,
             self._pause_timers,
             self._maintenance_timers,
         ):
@@ -1303,7 +1344,8 @@ class OffDutyManager:
             # rule ended by itself and Off Duty will set the integration up: after a wake, or something set by
             # hand that ended, the device may have been on or off for hours.
             state.end_timing()
-            if not off and rule_ended and state.unloaded and self._started and not state.mark_only:
+            unloaded = state.unloaded or self._early_failed(state)
+            if not off and rule_ended and unloaded and self._started and not state.mark_only:
                 state.boot_from = now
             ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and state.paused_off:
@@ -1323,6 +1365,7 @@ class OffDutyManager:
         elif off and reason != state.reason:
             state.reason = reason
             changed = True
+        changed |= self._look_ahead(state, by_hand, now)
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         if state.health and state.off_duty and not by_hand:
             # Off duty by a condition that cannot be worked out now: it is held there by an old answer.
@@ -1333,6 +1376,78 @@ class OffDutyManager:
                 for p in state.health
             ]
         return self._evaluate_return(state, entity_states, now) or changed
+
+    def _rule_end(self, state: DeviceState, now: datetime, until: datetime) -> tuple[bool, datetime | None]:
+        """When the rule of this device ends, if that is before `until`: (whether that can be told now, the end).
+
+        By the clock, the dates, the sunsets and the events of its calendars. What nobody can know ahead (a plug,
+        a person, another device) counts as it is at this moment, so this is asked again on every pass. It cannot
+        be told while the events of one of its calendars were not read yet.
+        """
+        members = conditions(state.rule)
+        calendars = {c[CONF_ENTITY] for c in members if c.get(CONF_RULE) == RULE_CALENDAR and c.get(CONF_ENTITY)}
+        planned = {entity: self.calendars.events(entity, now) for entity in calendars}
+        known = {entity: events for entity, events in planned.items() if events is not None}
+        sunny = any(c.get(CONF_RULE) == RULE_SUN_DOWN for c in members)
+        end = ends_at(
+            state.rule,
+            now,
+            until,
+            dt_util.get_default_time_zone(),
+            [check.off for check in state.checks],
+            self.sun_times.events(now) if sunny else ([], []),
+            known,
+        )
+        return len(known) == len(planned), end
+
+    def _look_ahead(self, state: DeviceState, by_hand: bool, now: datetime) -> bool:
+        """Whether the integration of a device starts now because its rule ends in some minutes. True when that changed.
+
+        Nothing here touches the integration, `_act` does that: while `early_until` is there it is set up, or
+        left loaded. The device itself stays off duty until its rule ends.
+
+        A rule that does not end then after all gets a minute to be certain again, because a plug can drop out for
+        a moment. Then the integration is unloaded, and there is no second early start for that same end: at
+        most one start and one unloading for each end of a rule, whatever the plug does. An end that moved a
+        little further away changes nothing.
+
+        Not for a device that is off duty by hand or for a holiday: when that ends its rule says nothing about.
+        """
+        before = state.early_until, state.early_lost, state.early_skip
+        early = early_of(state.rule)
+        at: datetime | None = None
+        if not self._started and state.off_duty:
+            # Nothing is certain while Home Assistant starts.
+            return False
+        if not state.off_duty:
+            state.early_until = state.early_lost = state.early_skip = None
+        elif by_hand or not early or self._entry_for(state)[0] is None:
+            state.early_until = state.early_lost = None
+        else:
+            known, end = self._rule_end(state, now, now + early + timedelta(minutes=START_EARLY_SLACK))
+            if state.early_until is None:
+                if end and not (state.early_skip and end <= state.early_skip):
+                    at = end - early
+                    if now >= at:
+                        state.early_until = at = end
+            elif end:
+                state.early_until, state.early_lost = end, None
+                at = end
+            elif known or now >= state.early_until:
+                state.early_lost = state.early_lost or now
+                at = state.early_lost + timedelta(seconds=START_EARLY_LOST_SECONDS)
+                if now >= at:
+                    state.early_skip, at = max(state.early_until, now), None
+                    state.early_until = state.early_lost = None
+            else:
+                at = state.early_until
+        self._plan(self._early_timers, state.device_id, at, now)
+        return before != (state.early_until, state.early_lost, state.early_skip)
+
+    def _early_failed(self, state: DeviceState) -> bool:
+        """Its integration had an early start and does not run."""
+        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+        return state.early_started and entry is not None and entry.state in (*_RETRIED, *_STUCK)
 
     def _read_entities(self) -> set[str]:
         """Every entity a rule reads: by its id, or in a template."""
@@ -2314,9 +2429,18 @@ class OffDutyManager:
             if entry_id in busy_entries(self.hass):
                 # It is still starting or stopping: what has to happen to it is decided when that is over.
                 continue
+            if want_unloaded and any(s.early_until for s in states):
+                changed |= await self._run_early(entry, states, now)
+                continue
+            if not want_unloaded and any(s.early_started for s in states):
+                changed |= await self._early_over(entry, states)
+                if entry_id in busy_entries(self.hass):
+                    continue
             if want_unloaded:
                 # Off duty again: nothing has to start any more.
                 changed |= self._end_tries(states)
+                for s in states:
+                    s.early_started = False
                 if entry_id in unloaded:
                     unloaded[entry_id]["setup_at"] = None
                 if entry.state in _ACTIVE and entry.disabled_by is None:
@@ -2387,6 +2511,75 @@ class OffDutyManager:
                 else:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
+
+    async def _run_early(self, entry: ConfigEntry, states: list[DeviceState], now: datetime) -> bool:
+        """Have an integration running although its devices are off duty: the rule of one of them ends soon.
+
+        One that was unloaded is set up, once. One that is loaded, because its device only just went off duty or
+        because Home Assistant was restarted, stays so. A start that fails is tried again as any other.
+        """
+        changed = not all(s.early_started for s in states)
+        for s in states:
+            s.early_started = True
+        if entry.entry_id in unloaded_entries(self.hass):
+            started = await self._start(entry.entry_id)
+            self._runs_again(entry.entry_id)
+            for s in states:
+                # How long the device takes is only learned from a start after its rule ended.
+                s.end_timing()
+            if started:
+                self._tried(entry, states, 1, now)
+            changed = True
+        elif any(s.tries for s in states):
+            changed |= await self._try_again(entry, states, now)
+        for s in states:
+            if s.early_until:
+                at = dt_util.as_local(s.early_until).strftime("%H:%M")
+                if entry.state is ConfigEntryState.LOADED:
+                    s.note = f"Running early: its rule ends at {at}"
+                else:
+                    s.note = f"Not started yet: its rule ends at {at}"
+        return changed
+
+    async def _early_over(self, entry: ConfigEntry, states: list[DeviceState]) -> bool:
+        """The first device of an integration that had an early start is on duty: is there anything left to do?
+
+        Not when it runs. When it does not, most likely because the device only got its power now, everything goes
+        as without an early start: it counts as unloaded, so it gets the boot delay and then all its tries.
+        Otherwise it would have to wait for Home Assistant's own next try, which can be minutes away.
+        """
+        if entry.state is ConfigEntryState.SETUP_IN_PROGRESS:
+            # A try of Home Assistant at this very moment: looked at again when it is over.
+            return False
+        failed = entry.disabled_by is None and any(not s.off_duty and self._early_failed(s) for s in states)
+        for s in states:
+            s.early_started = False
+            if not failed:
+                s.end_timing()
+        if not failed:
+            return True
+        if self._asks_to_sign_in(entry):
+            # Every try would be one more login with a password that is wrong.
+            self._tried(entry, states, 1, dt_util.utcnow())
+            for s in states:
+                s.end_timing()
+            return True
+        if entry.state is not ConfigEntryState.NOT_LOADED:
+            try:
+                # Nothing of it runs: this only ends the wait for Home Assistant's own next try.
+                unload = self.hass.config_entries.async_unload(entry.entry_id)
+                ok = await async_in_time(self.hass, entry.entry_id, unload)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Could not set up %s (%s) again: %s", entry.title, entry.domain, err)
+                ok = False
+            if ok is False:
+                # Then the tries that were going on go on.
+                for s in states:
+                    s.end_timing()
+                return True
+        self._end_tries(states)
+        unloaded_entries(self.hass)[entry.entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
+        return True
 
     def _needs_itself(self, entry_id: str, states: list[DeviceState]) -> bool:
         """True when what would bring this entry back can only be seen while it is loaded.
@@ -2654,11 +2847,14 @@ class OffDutyManager:
         Only a start that ended in a state Home Assistant leaves alone is tried again: after 1 minute, then
         after 2, then after 4. An integration that asks to sign in again is not: every try would be one
         more login with a password that is wrong.
+
+        Before the end of the rule (an early start) nothing has failed yet: the end brings a start as any other.
         """
+        early = _early(states)
         if entry.state is ConfigEntryState.LOADED:
             reason = "Back on duty" if done == 1 else f"On try {done}"
             for s in states:
-                self.log_action(s, "set_up", reason)
+                self.log_action(s, "set_up", _early_reason(s, early) if early else reason)
             self._end_tries(states)
             return
         if entry.state in _RETRIED:
@@ -2672,8 +2868,10 @@ class OffDutyManager:
         elif self._asks_to_sign_in(entry):
             reason = "It asks to sign in again"
         if reason:
+            if early and reason != "It asks to sign in again":
+                reason = "Tried again when its rule ends"
             for s in states:
-                self.log_action(s, "set_up_failed", reason)
+                self.log_action(s, "not_started" if early else "set_up_failed", reason)
             self._end_tries(states)
             return
         wait = try_wait(done)
@@ -2689,8 +2887,9 @@ class OffDutyManager:
         if entry.state is ConfigEntryState.LOADED:
             # Somebody reloaded it, or Home Assistant did.
             reason = "It started without another try" if try_at else "Home Assistant tried again"
+            early = _early(states)
             for s in states:
-                self.log_action(s, "set_up", reason)
+                self.log_action(s, "set_up", _early_reason(s, early) if early else reason)
             return self._end_tries(states)
         if entry.disabled_by is not None or entry.state not in (*_RETRIED, *_STUCK):
             return self._end_tries(states)
@@ -3747,6 +3946,19 @@ def _override_reason(override: dict[str, Any]) -> str:
     if override.get("until"):
         return f"{who} until {override['until']}"
     return f"{who} until it is seen again" if override.get("until_seen") else who
+
+
+def _early(states: list[DeviceState]) -> DeviceState | None:
+    """The device an integration has its early start for: the one whose rule ends first. None when one is on duty."""
+    found = [s for s in states if s.early_until]
+    return min(found, key=lambda s: s.early_until) if found and all(s.off_duty for s in states) else None
+
+
+def _early_reason(state: DeviceState, first: DeviceState) -> str:
+    """What the log says of a device whose integration was set up before its rule ends."""
+    if state.early_until is None:
+        return f"Together with {first.name}"
+    return f"Its rule ends at {dt_util.as_local(state.early_until).strftime('%H:%M')}"
 
 
 def _iso(value: datetime | None) -> str | None:

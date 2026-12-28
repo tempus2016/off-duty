@@ -1447,5 +1447,17 @@
   "{n} times cannot be told.": {
     "one": "{n} gang kan ikke afgøres.",
     "other": "{n} gange kan ikke afgøres."
-  }
+  },
+  "Its rule ends at {time}": "Dens regel slutter kl. {time}",
+  "Together with {device}": "Sammen med {device}",
+  "Tried again when its rule ends": "Prøves igen, når dens regel slutter",
+  "Running early: its rule ends at {time}": "Kører før tid: dens regel slutter kl. {time}",
+  "Not started yet: its rule ends at {time}": "Ikke startet endnu: dens regel slutter kl. {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Ikke med denne regel: ingen ved på forhånd, hvornår den slutter. Det virker med tider, datoer, en kalender og solen.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "Det, ingen ved på forhånd, f.eks. et stik eller en person, tæller, som det er nu.",
+  "Start early": "Start tidligt",
+  "The minutes to start early": "Antallet af minutter til tidlig start",
+  "{text} (set up at {time})": "{text} (sættes op kl. {time})",
+  "{text} (too short to unload)": "{text} (for kort til at afindlæse)"
 }

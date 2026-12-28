@@ -228,12 +228,17 @@ const MAX_GROUPS = 3;
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
+// The most minutes an integration starts before its rule ends. As in const.py.
+const MAX_START_EARLY = 60;
 // The longest file of rules that is imported, in characters. The server refuses a longer one as well.
 const MAX_IMPORT = 1000000;
+
+/** Whether it is known ahead when a condition ends. As known_ahead in rules.py. */
+const knownAhead = (c) => ["times", "dates", "calendar"].includes(c.rule) || (c.rule === "sun_down" && c.below === undefined);
 
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
@@ -432,6 +437,12 @@ const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back
 const REASONS = [
   // Before "{entity} is {state}", which would take it for a state.
   N("{old} is now {new}"),
+  // Of an integration that starts before its rule ends. Before "{entity} is {state}": a device can have any name.
+  N("Its rule ends at {time}"),
+  N("Together with {device}"),
+  N("Tried again when its rule ends"),
+  N("Running early: its rule ends at {time}"),
+  N("Not started yet: its rule ends at {time}"),
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
@@ -5089,6 +5100,19 @@ class OffDutyPanel extends HTMLElement {
     return items.flatMap((item) => item.conditions || [item]);
   }
 
+  /** The same, but while the form is not filled in, the kind that is chosen in it. */
+  _leavesChosen() {
+    let items;
+    try {
+      items = this._itemsNow();
+    } catch {
+      items = this._items.map((item) => (item.conditions ? { ...item, conditions: [...item.conditions] } : item));
+      const [list, index] = this._at.length === 1 ? [items, this._at[0]] : [items[this._at[0]].conditions, this._at[1]];
+      list[index] = { rule: this._formKind() };
+    }
+    return items.flatMap((item) => item.conditions || [item]);
+  }
+
   /** A condition as a line in the list: what it looks at, and its own choice in a few words. */
   _line(c) {
     const name = (id) => (id ? this._entityName(id) : "");
@@ -5273,6 +5297,16 @@ class OffDutyPanel extends HTMLElement {
     // Nor is there anything to try out about it.
     find("[data-trial]").hidden = hand || kind === "must_stay_on";
     find("[name=trial_days]").disabled = !find("[name=trial]").checked;
+    // To start early, somebody has to know when the rule ends.
+    const early = find("[name=start_early]");
+    if (early && kind !== "must_stay_on") {
+      const now = this._leavesChosen();
+      const known = now.some(knownAhead);
+      early.closest(".unit").hidden = !known;
+      find("[data-early]").textContent = !known
+        ? t("Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.")
+        : [t("Its integration starts this long before the rule ends. The device stays off duty until then."), now.every(knownAhead) ? "" : t("What nobody knows ahead, such as a plug or a person, counts as it is now.")].filter(Boolean).join(" ");
+    }
     // The two warnings of a device that must stay on: a number only counts with its tick.
     const below = find("[name=battery_below]");
     if (below) {
@@ -5534,14 +5568,7 @@ class OffDutyPanel extends HTMLElement {
       // The sentence above says what is wrong.
     }
     const known = (c) => c.rule === "times" || c.rule === "dates" || (c.rule === "sun_down" && c.below === undefined);
-    // While the form is not filled in, the kind that is chosen in it says enough.
-    const chosen = () => {
-      const items = this._items.map((item) => (item.conditions ? { ...item, conditions: [...item.conditions] } : item));
-      const [list, index] = this._at.length === 1 ? [items, this._at[0]] : [items[this._at[0]].conditions, this._at[1]];
-      list[index] = { rule: this._formKind() };
-      return items.flatMap((item) => item.conditions || [item]);
-    };
-    const now = rule ? leaves(rule) : this._at ? chosen() : this._leavesNow();
+    const now = rule ? leaves(rule) : this._leavesChosen();
     if (this._nextGone || this._kind() === "must_stay_on" || !now.some(known)) {
       box.hidden = true;
       box.dataset.key = "";
@@ -5620,7 +5647,10 @@ class OffDutyPanel extends HTMLElement {
       then = found.on_how === "earliest" ? t("back on duty {when} at the earliest", { when: on }) : found.on_how === "latest" ? t("back on duty {when} at the latest", { when: on }) : t("back on duty {when}", { when: on });
       // Its integration is set up again that much later. Only marked: nothing is set up.
       const seconds = rule.boot_delay ?? this._data.boot_delay;
-      if (!rule.mark_only && seconds > 0) then = t("{text} (+ {seconds} s boot delay)", { text: then, seconds: formatNumber(seconds) });
+      // Off duty for less time than it starts early: there is nothing to unload it for.
+      if (found.early_short) then = t("{text} (too short to unload)", { text: then });
+      else if (found.early_at) then = t("{text} (set up at {time})", { text: then, time: this._clockAt(new Date(found.early_at)) });
+      else if (!rule.mark_only && seconds > 0) then = t("{text} (+ {seconds} s boot delay)", { text: then, seconds: formatNumber(seconds) });
     } else if (found.off_how === "exact") then = t("it stays off duty");
     const quiet = this._weekdays(found.quiet || []);
     return [first, then, quiet && t("nothing on {days}", { days: quiet })].filter(Boolean).join(" · ");
@@ -5990,7 +6020,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -6004,6 +6034,8 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
+          ${group || (info.never_unloaded && !rule.start_early) ? "" : `<div class="set" data-mode="off" data-unloads><div><label for="early"><b>${t("Start early")}</b></label><small data-early></small></div>
+            <span class="unit"><input class="field" id="early" name="start_early" type="number" inputmode="numeric" min="0" max="${MAX_START_EARLY}" step="1" value="${esc(rule.start_early ?? "")}" placeholder="0"> ${t("min")}</span></div>`}
           <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
           <p data-unloads>${esc(about)}</p></details>
@@ -6158,6 +6190,10 @@ class OffDutyPanel extends HTMLElement {
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
     if (kind !== "must_stay_on" && typed("tries")) rule.tries = this._readNumber("tries", t("The number of tries"));
+    if (kind !== "must_stay_on" && field("start_early") && leaves(rule).some(knownAhead) && typed("start_early")) {
+      const early = this._readNumber("start_early", t("The minutes to start early"));
+      if (early) rule.start_early = early;
+    }
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.
     if (this._canWait(rule) && (field("wait").value !== "" || !field("wait").checkValidity())) {

@@ -1641,5 +1641,17 @@
     "few": "O {n} razach nic nie wiadomo.",
     "many": "O {n} razach nic nie wiadomo.",
     "other": "O {n} razu nic nie wiadomo."
-  }
+  },
+  "Its rule ends at {time}": "Jego reguła kończy się o {time}",
+  "Together with {device}": "Razem z: {device}",
+  "Tried again when its rule ends": "Ponowna próba, gdy skończy się jego reguła",
+  "Running early: its rule ends at {time}": "Działa wcześniej: jego reguła kończy się o {time}",
+  "Not started yet: its rule ends at {time}": "Jeszcze nie uruchomiono: jego reguła kończy się o {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Nie z tą regułą: nikt nie wie z góry, kiedy się kończy. Działa z godzinami, datami, kalendarzem i słońcem.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Jego integracja uruchamia się tyle przed końcem reguły. Urządzenie pozostaje do tego czasu w spoczynku.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "To, czego nikt nie wie z góry, np. gniazdko lub osoba, liczy się tak, jak jest teraz.",
+  "Start early": "Uruchom wcześniej",
+  "The minutes to start early": "Liczba minut wcześniejszego uruchomienia",
+  "{text} (set up at {time})": "{text} (konfiguracja o {time})",
+  "{text} (too short to unload)": "{text} (za krótko, aby wyładować)"
 }

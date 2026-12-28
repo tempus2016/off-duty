@@ -1353,5 +1353,17 @@
   },
   "{n} times cannot be told.": {
     "other": "{n} 回は判断できません。"
-  }
+  },
+  "Its rule ends at {time}": "ルールは {time} に終了",
+  "Together with {device}": "{device} と一緒に",
+  "Tried again when its rule ends": "ルールが終わるときに再試行",
+  "Running early: its rule ends at {time}": "早めに起動済み：ルールは {time} に終了",
+  "Not started yet: its rule ends at {time}": "まだ起動していません：ルールは {time} に終了",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "このルールでは使えません。いつ終わるかが事前に分からないためです。時刻、日付、カレンダー、太陽のルールで使えます。",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "ルールが終わるこの時間だけ前に統合を起動します。デバイスはそれまで休止中のままです。",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "プラグや人など、事前に分からないものは、今の状態のまま続くとみなします。",
+  "Start early": "早めに起動",
+  "The minutes to start early": "早めに起動する分数",
+  "{text} (set up at {time})": "{text}（{time} にセットアップ）",
+  "{text} (too short to unload)": "{text}（短すぎるためアンロードしません）"
 }

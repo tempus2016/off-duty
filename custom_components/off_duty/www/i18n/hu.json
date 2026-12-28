@@ -1447,5 +1447,17 @@
   "{n} times cannot be told.": {
     "one": "{n} alkalomról nem lehet tudni.",
     "other": "{n} alkalomról nem lehet tudni."
-  }
+  },
+  "Its rule ends at {time}": "A szabálya ekkor ér véget: {time}",
+  "Together with {device}": "Ezzel együtt: {device}",
+  "Tried again when its rule ends": "Újabb próba, amikor a szabálya véget ér",
+  "Running early: its rule ends at {time}": "Már előbb fut: a szabálya ekkor ér véget: {time}",
+  "Not started yet: its rule ends at {time}": "Még nem indult el: a szabálya ekkor ér véget: {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Ezzel a szabállyal nem: senki sem tudja előre, mikor ér véget. Időpontokkal, dátumokkal, naptárral és a nappal működik.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "Amit senki sem tud előre, például egy konnektor vagy egy személy, az a mostani állapotával számít.",
+  "Start early": "Korábbi indítás",
+  "The minutes to start early": "A korábbi indítás percei",
+  "{text} (set up at {time})": "{text} (beállítás ekkor: {time})",
+  "{text} (too short to unload)": "{text} (túl rövid a leállításhoz)"
 }

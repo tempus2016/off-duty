@@ -112,6 +112,8 @@ CALENDAR_LIMIT = 10
 SUN_STEP = 240
 # On for less than this in a period of the rule still counts as off: a device is seen to be gone a bit late.
 GRACE = 300
+# How the note of a device begins whose integration runs before the end of its rule: see the manager.
+RUNNING_EARLY = "Running early"
 
 MAYBE = 3
 
@@ -645,7 +647,11 @@ def read_unloaded(hass: Any, sensors: list[str], start: float, deadline: Deadlin
             for at, state, attributes in reversed(newest):
                 deadline.tick()
                 try:
-                    said = json.loads(attributes or "{}").get("unloaded")
+                    about = json.loads(attributes or "{}")
+                    # Started before the end of its rule: seen in those minutes because Off Duty wanted that,
+                    # so it says as little about the rule as the hours before.
+                    early = str(about.get("note")).startswith(RUNNING_EARLY)
+                    said = early or about.get("unloaded")
                 except (ValueError, AttributeError):
                     continue
                 if state is None:

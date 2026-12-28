@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -97,6 +98,32 @@ async def test_times_and_days(hass: HomeAssistant) -> None:
     result = await configure(flow, {**times, "days": ["tue", "mon"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["devices"][dev] == {"rule": "times", "start": "22:30", "end": "06:00", "days": ["mon", "tue"]}
+
+
+@pytest.mark.parametrize(
+    ("kind", "fields", "asked"),
+    [
+        ("times", {"start_time": "22:30:00", "end_time": "06:00:00", "days": ["mon"]}, True),
+        ("dates", {"start": "11-01", "end": "03-31"}, True),
+        ("plug_off", {"entity": "switch.plug"}, False),
+    ],
+)
+async def test_start_early_only_for_a_rule_that_is_known_ahead(
+    hass: HomeAssistant, kind: str, fields: dict, asked: bool
+) -> None:
+    install_fake(hass)
+    await add_fake_entry(hass, ["desk"])
+    hass.states.async_set("switch.plug", "on")
+    entry = await add_off_duty(hass, {})
+    dev = device_id(hass, "desk")
+    configure = hass.config_entries.options.async_configure
+    flow = (await hass.config_entries.options.async_init(entry.entry_id))["flow_id"]
+    await configure(flow, {"next_step_id": "add_device"})
+    result = await configure(flow, {"device": dev, "rule": kind})
+    assert ("start_early" in result["data_schema"].schema) is asked
+    result = await configure(flow, {**fields, **({"start_early": 5.0} if asked else {})})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["devices"][dev].get("start_early") == (5 if asked else None)
 
 
 async def test_on_duty_hours(hass: HomeAssistant) -> None:

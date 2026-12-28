@@ -252,6 +252,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "wake_switch": "switch.secretname_wake_plug",
         "wait": 5,
         "boot_delay": 90,
+        "start_early": 3,
     }
     printer = {
         "rule": "plug_off",
@@ -359,6 +360,7 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert tv["rule"]["join"] == "or"
     assert tv["rule"]["wait"] == 5
     assert tv["rule"]["boot_delay"] == 90
+    assert tv["rule"]["start_early"] == 3
     assert [c.get("rule") for c in tv["rule"]["conditions"]] == ["plug_off", "entity", "away", None]
     assert inner[1]["minutes"] == 3
     # A key this code does not know is named, and its value is left out.
@@ -406,7 +408,7 @@ async def test_what_is_in_the_download(hass: HomeAssistant) -> None:
     assert data["last_error"]["action"] == "missing"
     assert data["suggestions"]["found"] == {"plug": 1}
     assert data["suggestions"]["ignored"] == 1
-    assert set(data["timers"]) == {"wait", "wake", "try", "pause", "maintenance"}
+    assert set(data["timers"]) == {"wait", "wake", "try", "early", "pause", "maintenance"}
 
     freezer = next(d for d in data["devices"] if d["id"] == ids["secretname_freezer"])
     assert freezer["rule"]["turn_on"] == "always"

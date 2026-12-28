@@ -180,7 +180,8 @@ _RULE = (
     CONF_VALUE_BELOW,
     CONF_VALUE_MINUTES,
 )
-# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH). It is nothing the overview shows.
+# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), and how early an integration
+# starts (CONF_START_EARLY). They are nothing the overview shows.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
 _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)

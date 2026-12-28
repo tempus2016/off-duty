@@ -67,7 +67,8 @@
           "value_above": "Špatná, když je nad",
           "value_below": "Špatná, když je pod",
           "value_minutes": "Po dobu alespoň",
-          "wake_switch": "Probuzení nejdřív zapne toto"
+          "wake_switch": "Probuzení nejdřív zapne toto",
+          "start_early": "Spustit dříve"
         },
         "data_description": {
           "entity": "Zásuvka nebo spínač, který zařízení napájí. U pravidla podle příkonu její senzor výkonu. U pravidla podle entity jakákoli entita. U musí zůstat zapnuté spínač, který musí zůstat zapnutý, pokud nějaký má.",
@@ -100,7 +101,8 @@
           "value_entity": "Pro zařízení, které odpovídá, ale nedělá svou práci, například mrazák, který se ohřívá. Vyberte jeho teplotu nebo jiné číslo. Prázdné znamená bez upozornění.",
           "value_above": "V jednotce hodnoty. Stačí jeden z obou limitů.",
           "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut.",
-          "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout."
+          "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
+          "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla."
         }
       },
       "remove_device": {

@@ -76,6 +76,7 @@ from .const import (
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_START,
+    CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
@@ -119,6 +120,7 @@ from .const import (
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_READERS,
+    MAX_START_EARLY,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -186,6 +188,7 @@ from .rules import (
     ahead_days,
     conditions,
     followed,
+    known_ahead,
     parse_clock,
     parse_month_day,
     stored,
@@ -431,6 +434,10 @@ _AUTOMATIONS = {
 # for every kind but must stay on. Which ones it can be is checked when the rule is saved.
 _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 
+# So many minutes before the rule ends its integration is set up. For the rule of one device, and only kept by one
+# whose end can be known ahead: see `_early_when_known`.
+_EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_START_EARLY))}
+
 
 def _trial_until(value: Any) -> str:
     """The moment a trial ends, as it is kept. One that has passed is fine: that trial is over, not real."""
@@ -500,18 +507,26 @@ def _fails_only_when_turned_on(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _early_when_known(rule: dict[str, Any]) -> dict[str, Any]:
+    """Nobody knows ahead when a plug goes on or somebody comes home: such a rule has no early start."""
+    if CONF_START_EARLY in rule and not any(known_ahead(condition) for condition in conditions(rule)):
+        return {k: v for k, v in rule.items() if k != CONF_START_EARLY}
+    return rule
+
+
 RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
             **{
                 kind: _rule_schema(
-                    kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE}
+                    kind,
+                    {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY},
                 )
                 for kind, fields in _CONDITIONS.items()
             },
-            RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE}),
+            RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY}),
             RULE_COMBINED: _rule_schema(
-                RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE}
+                RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY}
             ),
             RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE}),
             RULE_MUST_STAY_ON: _rule_schema(
@@ -539,13 +554,14 @@ RULE_SCHEMA = vol.All(
     _marked_or_not,
     _fails_only_when_turned_on,
     _limits_that_fit,
+    _early_when_known,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
 
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
-# it is set up again. Not must stay on, a switch or by hand, not a whole integration and no switch to turn on when
-# somebody wakes one: those are for one device, chosen on purpose.
+# it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
+# somebody wakes one and no early start: those are for one device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -848,10 +864,11 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     The automations a rule switches off are never copied: they are about this device, and a copy must not
     start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device.
+    How early its integration starts is about how long this device takes, as the boot delay is.
     """
-    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS, CONF_WAKE_SWITCH)
+    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS, CONF_WAKE_SWITCH, CONF_START_EARLY)
     kept = {k: v for k, v in old.items() if k in own or (k == CONF_MARK_ONLY and v)}
-    return {k: v for k, v in rule.items() if k not in own} | kept
+    return _early_when_known({k: v for k, v in rule.items() if k not in own} | kept)
 
 
 @websocket_api.require_admin

@@ -1641,5 +1641,17 @@
     "few": "О {n} разах сказать нельзя.",
     "many": "О {n} разах сказать нельзя.",
     "other": "О {n} раза сказать нельзя."
-  }
+  },
+  "Its rule ends at {time}": "Его правило закончится в {time}",
+  "Together with {device}": "Вместе с: {device}",
+  "Tried again when its rule ends": "Повторная попытка, когда закончится его правило",
+  "Running early: its rule ends at {time}": "Запущено заранее: его правило закончится в {time}",
+  "Not started yet: its rule ends at {time}": "Ещё не запустилось: его правило закончится в {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Не с этим правилом: никто не знает заранее, когда оно закончится. Работает со временем, датами, календарём и солнцем.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Его интеграция запускается за столько до конца правила. До тех пор устройство остаётся в покое.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "То, чего никто не знает заранее, например розетка или человек, считается таким, как сейчас.",
+  "Start early": "Запускать заранее",
+  "The minutes to start early": "Число минут для раннего запуска",
+  "{text} (set up at {time})": "{text} (настройка в {time})",
+  "{text} (too short to unload)": "{text} (слишком коротко для выгрузки)"
 }
