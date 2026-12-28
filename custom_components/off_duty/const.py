@@ -24,6 +24,12 @@ CONF_MISSING_MINUTES: Final = "missing_minutes"
 CONF_NOT_BACK_MINUTES: Final = "not_back_minutes"
 CONF_NOTIFY: Final = "notify"
 CONF_NOTIFY_REPEAT: Final = "notify_repeat"
+# The second places, and after how many minutes without a reaction they get an alert. See escalation.py.
+CONF_ESCALATE_TO: Final = "escalate_to"
+CONF_ESCALATE_MINUTES: Final = "escalate_minutes"
+DEFAULT_ESCALATE_MINUTES: Final = 15
+MIN_ESCALATE_MINUTES: Final = 5
+MAX_ESCALATE_MINUTES: Final = 240
 CONF_SUGGESTIONS: Final = "suggestions"
 CONF_SHOW_REASON: Final = "show_reason"
 # One alert for one cause: must-stay-on devices that went missing for the same reason share an alert. On

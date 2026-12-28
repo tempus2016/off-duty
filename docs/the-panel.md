@@ -425,6 +425,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Where alerts go | Repairs only | Any notifier |
 | Buttons on phone alerts | On | On or off |
 | Repeat every | 0 (once) | 0 to 168 h |
+| When nobody reacts | Off | Any notifier, after 5 to 240 min (15 to begin with) |
 | Report after a power cut | On | On or off |
 | Tell me when a battery runs out soon | Off | On or off |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
@@ -442,6 +443,8 @@ The list of sections beside the page stays in view and marks where you are. Choo
 **One alert for one cause** sends one alert that names the hub or the integration when its must-stay-on devices go missing together, not one for each device. [When alerts are grouped, and when not](alerts-and-notifications.md#one-alert-for-one-cause).
 
 **Sensor for the internet** is for devices that work through the cloud. While it is off, they share the alert *The internet is down* when they go missing. Under the field you read what it says now. It is about this house, so it is not in a [file of rules](#rules-as-a-file). [Which sensor to choose, and what it changes](alerts-and-notifications.md#the-internet-is-down).
+
+**When nobody reacts** sends an alert about a must-stay-on device to other places too, when nobody has reacted to it for a number of minutes. The places are of this house, so they are not in a [file of rules](#rules-as-a-file). [Which alerts, and what counts as a reaction](alerts-and-notifications.md#when-nobody-reacts).
 
 **Report after a power cut** sends one message when Home Assistant went down without warning and several devices were gone after that: when it was, and which devices are not back. [When it comes, and how sure it is](alerts-and-notifications.md#after-a-power-cut).
 

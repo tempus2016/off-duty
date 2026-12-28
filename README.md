@@ -141,6 +141,9 @@ When alerts are repeated or go to several people there is also *I am on it*, on 
 panel: that one alert is not repeated for 24 hours, and the others are told that somebody is on it.
 The device stays watched.
 
+**When nobody reacts** to an alert about a must-stay-on device, it can go to other places too, after as many
+minutes as you choose: another phone, or a speaker. Once for each outage, and off until you choose a place.
+
 **Send a test** beside a phone or another place in the settings sends it a sample of an alert, marked as
 a test. Its buttons do nothing to a device, but a press tells Off Duty that it arrived.
 

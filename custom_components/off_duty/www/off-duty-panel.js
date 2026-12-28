@@ -81,6 +81,7 @@ const SETTING_NAMES = {
   power_report: [N("Report after a power cut")],
   battery_forecast: [N("Tell me when a battery runs out soon")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
+  escalate_minutes: [N("When nobody reacts"), N("Send it on after")],
   do_not_disturb: [N("Do not disturb")],
   do_not_disturb_from: [N("Do not disturb"), N("From")],
   do_not_disturb_to: [N("Do not disturb"), N("To")],
@@ -92,7 +93,7 @@ const SETTING_NAMES = {
   holiday_hours: [N("Holiday mode"), N("When everybody has been away for")],
   holiday_end_home: [N("Holiday mode"), N("End when the first person is home")],
 };
-const SETTING_UNITS = { boot_delay: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), holiday_hours: N("h") };
+const SETTING_UNITS = { boot_delay: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), escalate_minutes: N("min"), holiday_hours: N("h") };
 
 /**
  * A rule of a file that is imported, as text to read before it is saved: every key it has, one on a line.
@@ -585,6 +586,8 @@ const ACTIONS = {
   seen: N("Somebody is on it"),
   seen_over: N("Alerted again"),
   held_back: N("Message held back"),
+  // Nobody reacted to an alert: it went to the second places too. See escalation.py.
+  sent_on: N("Alert sent on"),
   // Of the house: Home Assistant went down without warning, and devices were gone after it. See power.py.
   power_cut: N("Probably a power cut"),
   // Of the battery of a device that has been off duty for a long time.
@@ -700,6 +703,7 @@ const REASONS = [
   N("Still marked as being worked on"),
   N("Not repeated for {hours} h"),
   N("Not solved after {hours} h"),
+  N("Nobody reacted for {minutes} min"),
   N("Another device went missing with it"),
   N("Do not disturb until {time}"),
   N("Battery {level}% (under {below}%)"),
@@ -1980,7 +1984,10 @@ class OffDutyPanel extends HTMLElement {
         this._scrolled = ev.target.scrollTop;
         this._markSection();
       }, { passive: true });
-      this._main.addEventListener("change", (ev) => ev.target.name === "add_place" && ev.target.value && this._choosePlaces([...this._notifyChosen(), ev.target.value]));
+      this._main.addEventListener("change", (ev) => {
+        if (ev.target.name === "add_place" && ev.target.value) this._choosePlaces([...this._notifyChosen(), ev.target.value]);
+        if (ev.target.name === "add_second" && ev.target.value) this._chooseSecond([...this._secondChosen(), ev.target.value]);
+      });
       new MutationObserver(() => {
         this._drop.check();
         if (this._onlyLooks()) this._still();
@@ -4289,7 +4296,7 @@ class OffDutyPanel extends HTMLElement {
     const label = open ? t("Hide") : tn(members.length, "Show {n}", "Show {n}");
     const list = `cause-${esc(cause.key)}`;
     if (cause.seen) text.push(this._seenSince(cause.seen));
-    const seen = this._maySee() && !cause.seen ? `<button class="btn" data-do="cause-seen" data-id="${esc(cause.key)}" aria-label="${t("I am on it")}: ${esc(name)}">${t("I am on it")}</button>` : "";
+    const seen = this._maySee(true) && !cause.seen ? `<button class="btn" data-do="cause-seen" data-id="${esc(cause.key)}" aria-label="${t("I am on it")}: ${esc(name)}">${t("I am on it")}</button>` : "";
     return `<div class="row bad two"><div class="what"><span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span>
       <span><b>${esc(name)}</b><small>${esc(text.join(" · "))}</small></span></div>
       <button class="btn" data-do="cause-show" data-id="${esc(cause.key)}" aria-expanded="${open}" aria-controls="${list}" aria-label="${label}: ${esc(name)}">${label}</button>${seen}</div>
@@ -4301,9 +4308,13 @@ class OffDutyPanel extends HTMLElement {
     return ["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((kind) => d[kind] && !(shared && kind === "missing"));
   }
 
-  /** Whether "I am on it" does anything here: it stops the repeats, and tells the other places alerts go to. */
-  _maySee() {
-    return !this._onlyLooks() && this._data.notify?.length > 0 && (this._data.notify_repeat > 0 || this._data.notify.length > 1);
+  /**
+   * Whether "I am on it" does anything here: it stops the repeats, tells the other places alerts go to, and keeps an
+   * alert that cannot wait from being sent on. `urgent`: there is such an alert.
+   */
+  _maySee(urgent) {
+    const { notify = [], notify_repeat, escalate_to = [] } = this._data;
+    return !this._onlyLooks() && notify.length > 0 && (notify_repeat > 0 || notify.length > 1 || (urgent && escalate_to.some((place) => !notify.includes(place))));
   }
 
   _seenSince(iso) {
@@ -4314,7 +4325,8 @@ class OffDutyPanel extends HTMLElement {
   _onIt(d, shared) {
     const open = this._openAlerts(d, shared);
     const unseen = open.filter((kind) => !d.seen?.[kind]);
-    if (unseen.length) return ["", this._maySee() ? this._button("seen", d, t("I am on it")) : ""];
+    const urgent = unseen.some((kind) => ["missing", "switched_off", "value_wrong", "stuck"].includes(kind));
+    if (unseen.length) return ["", this._maySee(urgent) ? this._button("seen", d, t("I am on it")) : ""];
     return [open.length ? this._seenSince(open.map((kind) => d.seen[kind]).sort().pop()) : "", ""];
   }
 
@@ -4599,6 +4611,7 @@ class OffDutyPanel extends HTMLElement {
         <input id="buttons" name="alert_buttons" type="checkbox" role="switch" ${this._data.alert_buttons ? "checked" : ""}></label>`}
         <div class="set one"><small>${this._data.tests ? `${t("A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.")} ` : ""}${t("You also get a message when the device is back.")}</small></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}
+        ${this._data.escalate_to === undefined ? "" : `<div id="second">${this._second(this._data.escalate_to, notify, this._data.escalate_minutes)}</div>`}
         ${this._data.power_report === undefined ? "" : `<label class="set" for="power"><span><b>${t("Report after a power cut")}</b><small>${t("One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.")}</small></span>
         <input id="power" name="power_report" type="checkbox" role="switch" ${this._data.power_report ? "checked" : ""}></label>`}
         ${this._data.battery_forecast === undefined ? "" : `<label class="set" for="forecast"><span><b>${t("Tell me when a battery runs out soon")}</b><small>${t("One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.")}</small></span>
@@ -4672,23 +4685,50 @@ class OffDutyPanel extends HTMLElement {
    * Where alerts go: only the places that are chosen, and one field to add another. A house can have dozens of
    * them, one for every phone and speaker.
    */
-  _places(chosen) {
+  _places(chosen, field = "notify", add_field = "add_place", remove = "place-remove", first = []) {
     const all = this._data.notify_targets;
     const named = new Map(all.map((place) => [place.id, t(place.name)]));
     const rows = chosen.map((id) => {
       const name = esc(named.get(id) ?? t("{name} (not found)", { name: id }));
-      return `<div class="set place"><div><b>${name}</b><small role="status" data-test="${esc(id)}">${esc(this._tested(id))}</small></div><input type="hidden" name="notify" value="${esc(id)}">
-        <button class="btn" type="button" data-do="test-notify" data-id="${esc(id)}" aria-label="${t("Send a test")}: ${name}">${t("Send a test")}</button><button class="menu" type="button" data-do="place-remove" data-id="${esc(id)}" aria-label="${t("Remove")}: ${name}" title="${t("Remove")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></div>`;
+      const already = first.includes(id) ? `<small>${t("Gets every alert at once already.")}</small>` : "";
+      return `<div class="set place"><div><b>${name}</b>${already}<small role="status" data-test="${esc(id)}">${esc(this._tested(id))}</small></div><input type="hidden" name="${field}" value="${esc(id)}">
+        <button class="btn" type="button" data-do="test-notify" data-id="${esc(id)}" aria-label="${t("Send a test")}: ${name}">${t("Send a test")}</button><button class="menu" type="button" data-do="${remove}" data-id="${esc(id)}" aria-label="${t("Remove")}: ${name}" title="${t("Remove")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></div>`;
     });
-    const left = all.filter((place) => !chosen.includes(place.id));
-    const add = left.length ? `<div class="set one"><select class="field" name="add_place" aria-label="${t("Add a place…")}"><option value="" hidden>${t("Add a place…")}</option>${left.map((place) => `<option value="${esc(place.id)}">${esc(t(place.name))}</option>`).join("")}</select></div>` : "";
+    const left = all.filter((place) => !chosen.includes(place.id) && !first.includes(place.id));
+    const add = left.length ? `<div class="set one"><select class="field" name="${add_field}" aria-label="${t("Add a place…")}"><option value="" hidden>${t("Add a place…")}</option>${left.map((place) => `<option value="${esc(place.id)}">${esc(t(place.name))}</option>`).join("")}</select></div>` : "";
     return rows.join("") + add;
+  }
+
+  /**
+   * The second places: they get an alert that cannot wait as well, when nobody reacts to it. The minutes are only
+   * there once a place is chosen, and nothing can be sent on while nobody gets the alert first.
+   */
+  _second(chosen, first, minutes) {
+    const about = first.length || !chosen.length ? t("An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.") : t("Nobody gets the alert first, so nothing is sent on. Choose a place above.");
+    const after = chosen.length ? `<div class="set"><div><label for="second-minutes"><b>${t("Send it on after")}</b></label><small>${t("A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.", { seen: t("I am on it"), working: t("Working on it"), off: t("It is off on purpose") })}</small></div>
+        <span class="unit"><input class="field" id="second-minutes" name="escalate_minutes" type="number" inputmode="numeric" step="1" min="5" max="240" required value="${minutes}"> ${t("min")}</span></div>` : "";
+    return `<div class="set one"><div><b>${t("When nobody reacts")}</b><small>${about}</small></div></div>${after}${this._places(chosen, "escalate_to", "add_second", "second-remove", first)}`;
+  }
+
+  _secondChosen() {
+    return [...this._main.querySelectorAll("[name=escalate_to]")].map((place) => place.value);
+  }
+
+  /** Draw the second places again, with the minutes as they are filled in. */
+  _chooseSecond(chosen, focus = true) {
+    const second = this._main.querySelector("#second");
+    if (!second) return;
+    second.innerHTML = this._second(chosen, this._notifyChosen(), second.querySelector("[name=escalate_minutes]")?.value ?? this._data.escalate_minutes);
+    this._countChanges();
+    if (focus) (second.querySelector("select") || [...second.querySelectorAll("button")].at(-1))?.focus({ preventScroll: true });
   }
 
   /** A place is added or removed. Not saved yet, as every setting on the page. */
   _choosePlaces(chosen) {
     const places = this._main.querySelector("#places");
     places.innerHTML = this._places(chosen);
+    // Which of them get every alert already is told there.
+    this._chooseSecond(this._secondChosen(), false);
     this._countChanges();
     // What was pressed is gone or has moved: the field to add one, or else the last place.
     (places.querySelector("select") || [...places.querySelectorAll("button")].at(-1))?.focus({ preventScroll: true });
@@ -4987,6 +5027,8 @@ class OffDutyPanel extends HTMLElement {
       not_back_minutes: number("not_back_minutes"),
       notify: this._notifyChosen(),
       notify_repeat: number("notify_repeat"),
+      ...(this._main.querySelector("#second") ? { escalate_to: this._secondChosen() } : {}),
+      ...(form.escalate_minutes ? { escalate_minutes: number("escalate_minutes") } : {}),
       suggestions: form.suggestions.checked,
       show_reason: form.show_reason.checked,
       group_alerts: form.group_alerts.checked,
@@ -8339,6 +8381,9 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "place-remove":
         this._choosePlaces(this._notifyChosen().filter((one) => one !== id));
+        return;
+      case "second-remove":
+        this._chooseSecond(this._secondChosen().filter((one) => one !== id));
         return;
       case "discard":
         this._unsaved = 0;

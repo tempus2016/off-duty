@@ -1730,5 +1730,13 @@
   "Pinned": "Fästa",
   "Pin": "Fäst",
   "Unpin": "Lossa",
-  "{n} devices are pinned, which is the most. Unpin one first.": "{n} enheter är fästa, och fler går inte. Lossa en först."
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} enheter är fästa, och fler går inte. Lossa en först.",
+  "When nobody reacts": "När ingen reagerar",
+  "Send it on after": "Skicka vidare efter",
+  "Alert sent on": "Larm skickat vidare",
+  "Nobody reacted for {minutes} min": "Ingen reagerade på {minutes} min",
+  "Gets every alert at once already.": "Får redan alla larm direkt.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "Ett larm om en enhet som måste vara på går även hit när ingen reagerar på det. En gång per avbrott, och aldrig för en varning som lågt batteri.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "Ingen får larmet först, så inget skickas vidare. Välj en plats ovan.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "En reaktion är ”{seen}”, ”{working}”, ”{off}” eller Ignorera i Reparationer."
 }

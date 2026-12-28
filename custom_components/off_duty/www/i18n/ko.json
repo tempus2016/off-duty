@@ -1633,5 +1633,13 @@
   "Pinned": "고정됨",
   "Pin": "고정",
   "Unpin": "고정 해제",
-  "{n} devices are pinned, which is the most. Unpin one first.": "고정할 수 있는 기기는 {n}개까지입니다. 먼저 하나를 고정 해제하세요."
+  "{n} devices are pinned, which is the most. Unpin one first.": "고정할 수 있는 기기는 {n}개까지입니다. 먼저 하나를 고정 해제하세요.",
+  "When nobody reacts": "아무도 반응하지 않을 때",
+  "Send it on after": "다음 시간 후 전달",
+  "Alert sent on": "경고 전달됨",
+  "Nobody reacted for {minutes} min": "{minutes}분 동안 아무도 반응하지 않음",
+  "Gets every alert at once already.": "이미 모든 경고를 바로 받습니다.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "항상 켜져 있어야 하는 기기의 경고에 아무도 반응하지 않으면 여기로도 보냅니다. 장애마다 한 번만 보내며, 배터리 부족 같은 주의 알림에는 보내지 않습니다.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "경고를 먼저 받는 곳이 없어 아무것도 전달되지 않습니다. 위에서 받을 곳을 선택하세요.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "반응은 “{seen}”, “{working}”, “{off}” 또는 수리에서 무시를 누르는 것입니다."
 }

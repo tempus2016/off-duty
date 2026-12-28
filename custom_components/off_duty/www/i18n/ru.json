@@ -1930,5 +1930,13 @@
   "Pinned": "Закреплённые",
   "Pin": "Закрепить",
   "Unpin": "Открепить",
-  "{n} devices are pinned, which is the most. Unpin one first.": "Закреплено устройств: {n}, больше нельзя. Сначала открепите одно из них."
+  "{n} devices are pinned, which is the most. Unpin one first.": "Закреплено устройств: {n}, больше нельзя. Сначала открепите одно из них.",
+  "When nobody reacts": "Если никто не реагирует",
+  "Send it on after": "Переслать через",
+  "Alert sent on": "Оповещение переслано",
+  "Nobody reacted for {minutes} min": "Никто не отреагировал за {minutes} мин",
+  "Gets every alert at once already.": "Уже получает все оповещения сразу.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "Оповещение об устройстве, которое должно оставаться включённым, придёт и сюда, если на него никто не отреагирует. Один раз за каждый сбой и никогда для предупреждений, например о низком заряде батареи.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "Никто не получает оповещение первым, поэтому ничего не пересылается. Выберите получателя выше.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "Реакция — это «{seen}», «{working}», «{off}» или «Игнорировать» в «Устранении проблем»."
 }

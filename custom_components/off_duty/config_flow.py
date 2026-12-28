@@ -39,6 +39,8 @@ from .const import (
     CONF_END,
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_ESCALATE_MINUTES,
+    CONF_ESCALATE_TO,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_HOST,
@@ -93,6 +95,7 @@ from .const import (
     CYCLE_ON,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_BOOT_DELAY,
+    DEFAULT_ESCALATE_MINUTES,
     DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
@@ -110,6 +113,7 @@ from .const import (
     MAX_BATTERY_BELOW,
     MAX_CHARGE_DAYS,
     MAX_CYCLE_DAYS,
+    MAX_ESCALATE_MINUTES,
     MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
@@ -128,6 +132,7 @@ from .const import (
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_CHARGE_DAYS,
+    MIN_ESCALATE_MINUTES,
     MIN_IDLE_HOURS,
     MIN_SUN_BELOW,
     NUMBER_DOMAINS,
@@ -755,6 +760,8 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_NOT_BACK_MINUTES] = float(user_input[CONF_NOT_BACK_MINUTES])
             options[CONF_NOTIFY] = user_input[CONF_NOTIFY]
             options[CONF_NOTIFY_REPEAT] = float(user_input[CONF_NOTIFY_REPEAT])
+            options[CONF_ESCALATE_TO] = user_input[CONF_ESCALATE_TO]
+            options[CONF_ESCALATE_MINUTES] = float(user_input[CONF_ESCALATE_MINUTES])
             options[CONF_SUGGESTIONS] = user_input[CONF_SUGGESTIONS]
             options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
@@ -793,6 +800,20 @@ class OffDutyOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(CONF_NOTIFY_REPEAT, default=current.get(CONF_NOTIFY_REPEAT, 0)): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=168, step=1, unit_of_measurement="h", mode="box")
+                ),
+                vol.Required(CONF_ESCALATE_TO, default=current.get(CONF_ESCALATE_TO, [])): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=places, multiple=True, custom_value=True)
+                ),
+                vol.Required(
+                    CONF_ESCALATE_MINUTES, default=current.get(CONF_ESCALATE_MINUTES, DEFAULT_ESCALATE_MINUTES)
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=MIN_ESCALATE_MINUTES,
+                        max=MAX_ESCALATE_MINUTES,
+                        step=1,
+                        unit_of_measurement="min",
+                        mode="box",
+                    )
                 ),
                 vol.Required(
                     CONF_ALERT_BUTTONS, default=current.get(CONF_ALERT_BUTTONS, True)

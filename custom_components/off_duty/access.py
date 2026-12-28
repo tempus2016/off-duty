@@ -284,6 +284,7 @@ LOG_REASONS = frozenset(
         "button",
         "seen",
         "seen_over",
+        "sent_on",
         "charge_due",
         "charge_over",
         "held_back",

@@ -1927,5 +1927,13 @@
   "Pinned": "Připnuté",
   "Pin": "Připnout",
   "Unpin": "Odepnout",
-  "{n} devices are pinned, which is the most. Unpin one first.": "Připnutých zařízení je {n}, víc jich být nemůže. Nejdřív jedno odepněte."
+  "{n} devices are pinned, which is the most. Unpin one first.": "Připnutých zařízení je {n}, víc jich být nemůže. Nejdřív jedno odepněte.",
+  "When nobody reacts": "Když nikdo nereaguje",
+  "Send it on after": "Předat dál po",
+  "Alert sent on": "Upozornění předáno dál",
+  "Nobody reacted for {minutes} min": "Nikdo nereagoval {minutes} min",
+  "Gets every alert at once already.": "Už dostává každé upozornění hned.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "Upozornění na zařízení, které musí zůstat zapnuté, přijde i sem, když na něj nikdo nereaguje. Jednou za každý výpadek a nikdy kvůli varování, jako je slabá baterie.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "Nikdo nedostává upozornění jako první, takže se nic nepředává. Vyberte místo výše.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "Reakce je „{seen}“, „{working}“, „{off}“ nebo Ignorovat v Opravách."
 }

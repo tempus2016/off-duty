@@ -56,6 +56,8 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENERGY_PRICE,
     CONF_ENTITY,
+    CONF_ESCALATE_MINUTES,
+    CONF_ESCALATE_TO,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -131,6 +133,7 @@ from .const import (
     WAIT_TO,
 )
 from .devices import device_entities, telling_entities
+from .escalation import Step
 from .loans import loan
 from .manager import DeviceState, OffDutyManager, unloaded_entries
 from .system_health import counts, last_error
@@ -185,6 +188,7 @@ _SETTINGS = {
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY_REPEAT,
+    CONF_ESCALATE_MINUTES,
     CONF_SUGGESTIONS,
     CONF_SHOW_REASON,
     CONF_ALERT_BUTTONS,
@@ -342,14 +346,16 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
 
 def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     out: dict[str, Any] = {key: _plain(options[key]) for key in sorted(_SETTINGS) if key in options}
-    notify = options.get(CONF_NOTIFY)
-    targets = notify if isinstance(notify, list) else []
-    # Where the alerts go to: how many places, and how many of them are phones (those get buttons).
-    out[CONF_NOTIFY] = {
-        "count": len(targets),
-        "phones": sum(str(target).startswith("notify.mobile_app_") for target in targets),
-        "targets": [alias.of("notify", target) for target in targets[:20]],
-    }
+    # Where the alerts go to, at once and when nobody reacts: how many places, and how many of them are phones
+    # (those get buttons).
+    for key in (CONF_NOTIFY, CONF_ESCALATE_TO):
+        notify = options.get(key)
+        targets = notify if isinstance(notify, list) else []
+        out[key] = {
+            "count": len(targets),
+            "phones": sum(str(target).startswith("notify.mobile_app_") for target in targets),
+            "targets": [alias.of("notify", target) for target in targets[:20]],
+        }
     # Holiday mode by itself: which calendar and which persons, each as a number, and whether there is a word.
     if CONF_HOLIDAY_CALENDAR in options:
         calendar = options[CONF_HOLIDAY_CALENDAR]
@@ -372,7 +378,7 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     if CONF_READERS in options:
         chosen = options[CONF_READERS]
         out[CONF_READERS] = len(chosen) if isinstance(chosen, list) else None
-    known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE, CONF_READERS}
+    known = _SETTINGS | {CONF_NOTIFY, CONF_ESCALATE_TO, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE, CONF_READERS}
     known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD, CONF_PUBLIC_FROM, CONF_INTERNET}
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:
@@ -382,6 +388,12 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
 
 def _iso(at: Any) -> str | None:
     return at.isoformat() if isinstance(at, datetime) else None
+
+
+def _step(step: Step | None) -> dict[str, Any] | None:
+    if step is None:
+        return None
+    return {"since": _iso(step.since), "at": _iso(step.at), "to": len(step.to), "report": step.report}
 
 
 def _timers(timers: dict[str, tuple[datetime, Any]], alias: Aliases) -> list[dict[str, Any]]:
@@ -495,6 +507,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "seen": {kind: _iso(at) for kind, at in state.seen.items()},
         # What waits for the end of Do not disturb, by the kind of the alert.
         "held": dict(state.held),
+        # How far they are on their way to the second places: moments, and to how many it went. See escalation.py.
+        "steps": {kind: _step(step) for kind, step in state.steps.items()},
         "rule_since": _iso(state.rule_since),
         "used_at": _iso(state.used_at),
         # The count for its charge reminder: moments, seconds, and yes or no.
@@ -646,6 +660,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
                 "over_at": _iso(group.over_at),
                 "seen_at": _iso(group.seen_at),
                 "held": _plain(group.held),
+                "step": _step(group.step),
             }
             for group in manager.causes.values()
         ],
@@ -656,6 +671,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "boot_known": bool(manager.power.boot),
             "gone_before": len(manager.power.gone),
             "told_at": _iso(manager.power.told.at) if manager.power.told else None,
+            "step": _step(manager.power.told.step) if manager.power.told else None,
         },
         # The forecast of the batteries: the last look, and how many are told or are to be told. See forecast.py.
         "forecast": {
