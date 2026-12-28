@@ -914,6 +914,27 @@ const ICONS = [
 ];
 
 const mark = (kind) => `<i class="mark ${kind}" aria-hidden="true"></i>`;
+// What a check of the rules can say of a rule. The keys are those of conflicts.py.
+const CONFLICTS = {
+  never: N("Never holds in the next 12 months: its days and times never come together."),
+  never_exception: N("Never holds in the next 12 months: whenever it could, one of its exceptions stands in the way."),
+  at_once: N("Can never hold: {entity} would have to be two things at once."),
+  always: N("Holds all the time in the next 12 months, so with this rule a device never comes back on duty."),
+  wait: N("Never goes off duty in the next 12 months: the rule holds for {time} at most, and its wait is not over by then."),
+  follower: N("Follows {name}, and has a part of the rule of {name} as well. That part adds nothing."),
+  shared: N("Goes off duty when {entity} is off. That is the switch of {name}, which must stay on."),
+  turns_on: N("The automation “{automation}” turns {entity} on at {time}, when this rule needs it off."),
+  turns_off: N("The automation “{automation}” can switch {entity} off, and this device must stay on."),
+  unloads_switch: N("While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on."),
+  unloads_spare: N("While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on."),
+};
+const CHECK_FAILED = {
+  busy: N("Another check is still running. Try again in a moment."),
+  too_slow: PAST_FAILED.too_slow,
+  check_failed: N("The rules could not be checked. The Home Assistant log says why."),
+};
+// So many findings are shown at first.
+const FINDINGS_SHOWN = 10;
 const MARKS = { off: mark(""), waking: mark("wait"), on: mark("on"), must: mark("good"), warn: mark("warn"), bad: mark("bad") };
 
 const STYLE = `
@@ -1157,6 +1178,7 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .row small.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* The outages of a device, with a field below the one that is being written about. */
 .outage + .outage { border-top: 1px solid var(--line); } .body .outage > .writes { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .writes .field { flex: 1 1 100%; }
+.set small.found { color: var(--primary-text-color); }
 .set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
 /* What changes when an earlier rule is used again. */
 h2 small.whose { display: block; overflow-wrap: anywhere; line-height: 1.4; } .change { padding-block: 8px; overflow-wrap: anywhere; } .change + .change { border-top: 1px solid var(--line); } .change b { display: block; font-weight: 500; } .change small { display: block; white-space: pre-line; } .change .filecode { margin: 4px 0; } .banner .act { display: block; margin-top: 4px; }
@@ -2073,6 +2095,7 @@ class OffDutyPanel extends HTMLElement {
     const history = this._tab === "settings" && this._main.querySelector("#history");
     if (history) {
       history.outerHTML = this._history();
+      this._drawCheck();
       this._showTests();
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
     } else this._render();
@@ -4807,6 +4830,7 @@ class OffDutyPanel extends HTMLElement {
       ${this._data.role ? card("s-who", t("Who sees the panel"), this._who()) : ""}
       ${this._data.admins_control === undefined ? "" : card("s-control", t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")} ${t("Waking also turns on the switch a rule names for it.")}</small></div>
         <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>`)}
+      ${card("s-check", t("Check the rules"), this._checkRows())}
       ${card("s-file", t("Rules as a file"), this._fileRows())}
       ${card("s-guide", t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
@@ -5005,6 +5029,103 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn soft" type="button" data-do="export">${icon("download")} ${t("Export")}</button></div>
       <div class="set"><div><b>${t("Import")}</b><small>${t("You see what will change before anything is saved.")}</small></div>
         <button class="btn soft" type="button" data-do="import">${icon("upload")} ${t("Import")}</button></div>`;
+  }
+
+  /* What conflicts.py finds, when somebody asks. Kept while the panel is open, so that the rules can be gone through one by one. */
+
+  _checkRows() {
+    return `<div class="set"><div><b>${t("Rules that do nothing")}</b><small>${t("Looks 12 months ahead for rules that never hold or always do, waits that are never over, a rule that repeats the one it follows, and automations that switch a plug against a rule.")}</small>
+        <small>${t("It only says what is certain. A rule it says nothing about can still be different from what you meant.")}</small></div>
+        <button class="btn" type="button" data-do="check-rules">${t("Check now")}</button></div>
+      <div class="set one" ${this._checkSaid() ? "" : "hidden"}><small id="check-said" role="status">${esc(this._checkSaid())}</small></div>
+      <div id="findings">${this._findings()}</div>`;
+  }
+
+  /** The rule something was found about, or nothing when it is gone. */
+  _ruleNow(kind, id) {
+    const one = kind === "device" ? this._data.devices.find((d) => d.id === id) : this._data.groups.find((g) => g.kind === kind && g.id === id);
+    return one?.rule;
+  }
+
+  /** What was found and still is about the rules of now: a rule that was changed since may be right, so nothing is said about it. */
+  _foundNow() {
+    const { findings, asked } = this._checked;
+    const same = (kind, id) => {
+      const rule = this._ruleNow(kind, id);
+      return !!rule && JSON.stringify(rule) === asked.get(`${kind}:${id}`);
+    };
+    return findings.filter((f) => CONFLICTS[f.key] && same(f.for, f.id) && (!f.device || same("device", f.device)));
+  }
+
+  _checkSaid() {
+    if (this._checkingRules) return t("Checking…");
+    if (this._checkFailed) return this._checkFailed;
+    if (!this._checked) return "";
+    const { at, rules, skipped, findings } = this._checked;
+    const now = this._foundNow().length;
+    return [
+      t("Checked {when}.", { when: this._when(at) }),
+      findings.length ? (now ? t("Found: {n}.", { n: formatNumber(now) }) : "") : t("Nothing found."),
+      now < findings.length ? t("A rule was changed since then: check again to see whether it is right now.") : "",
+      t("Rules looked at: {n}.", { n: formatNumber(rules) }),
+      skipped ? t("Left out, because they are on trial, have no devices or have a problem the overview shows: {n}.", { n: formatNumber(skipped) }) : "",
+    ].filter(Boolean).join(" ");
+  }
+
+  _findings() {
+    if (!this._checked || this._checkingRules || this._checkFailed) return "";
+    const all = this._foundNow();
+    const shown = this._allFindings ? all : all.slice(0, FINDINGS_SHOWN);
+    const row = (f) => {
+      const device = f.for === "device";
+      const key = device ? f.id : `${f.for}:${f.id}`;
+      const title = device ? this._watchedName(f.id) : this._groupTitle(this._data.groups.find((g) => g.kind === f.for && g.id === f.id));
+      const said = t(CONFLICTS[f.key], {
+        entity: f.entity ? this._entityName(f.entity) : "",
+        name: f.device ? this._watchedName(f.device) : "",
+        automation: f.automation || "",
+        time: f.minutes === undefined ? (f.time ? this._clock(f.time) : "") : this._duration(f.minutes),
+      });
+      const button = f.hint ? t("Edit") : t("Fix rule");
+      return `<div class="set outage"><div><b>${esc(title)}</b><small class="found">${esc(said)}</small><small>${esc(this._versionSaid(this._ruleNow(f.for, f.id)))}</small></div>
+        <button class="btn" type="button" data-do="${device ? "edit" : "group-edit"}" data-id="${esc(key)}" aria-label="${button}: ${esc(title)}">${button}</button></div>`;
+    };
+    const wrong = shown.filter((f) => !f.hint);
+    const hints = shown.filter((f) => f.hint);
+    const part = (title, more, list) => (list.length ? `<div class="set one"><div><b>${title}</b><small>${more}</small></div></div>${list.map(row).join("")}` : "");
+    return `${part(t("Not right"), t("These rules cannot do what they are for."), wrong)}${part(t("Worth a look"), t("These can be just as you want them."), hints)}${
+      all.length > shown.length ? `<div class="set one"><div><button class="btn" type="button" data-do="all-findings">${t("Show all {n}", { n: formatNumber(all.length) })}</button></div></div>` : ""}`;
+  }
+
+  /** Only what changed: this is a place that is read out, and somebody may be on one of its buttons. */
+  _drawCheck() {
+    const said = this._main.querySelector("#check-said");
+    if (!said) return;
+    const text = this._checkSaid();
+    if (said.textContent !== text) said.textContent = text;
+    said.parentElement.hidden = !text;
+    const box = this._main.querySelector("#findings");
+    const html = this._findings();
+    if (this._findingsDrawn === html && box.children.length) return;
+    this._findingsDrawn = html;
+    box.innerHTML = html;
+  }
+
+  async _checkRules() {
+    if (this._checkingRules) return;
+    this._checkingRules = true;
+    this._checkFailed = "";
+    this._allFindings = false;
+    this._drawCheck();
+    const asked = new Map([...this._data.devices.map((d) => [`device:${d.id}`, d.rule]), ...this._data.groups.map((g) => [`${g.kind}:${g.id}`, g.rule])].map(([key, rule]) => [key, JSON.stringify(rule)]));
+    try {
+      this._checked = { ...(await this._hass.callWS({ type: "off_duty/check" })), asked };
+    } catch (err) {
+      this._checked = null;
+      this._checkFailed = t(CHECK_FAILED[err?.code] || problem(err));
+    }
+    this._checkingRules = false;
+    this._drawCheck();
   }
 
   /** Give somebody a file that is made here, in the browser. */
@@ -8557,6 +8678,15 @@ class OffDutyPanel extends HTMLElement {
       case "guide-use":
         await this._guideUse(el);
         return;
+      case "check-rules":
+        await this._checkRules();
+        return;
+      case "all-findings": {
+        this._allFindings = true;
+        this._drawCheck();
+        this._main.querySelectorAll("#findings .outage button")[FINDINGS_SHOWN]?.focus();
+        return;
+      }
       case "look":
         await this._look("scan");
         return;

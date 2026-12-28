@@ -30,6 +30,10 @@ Open the rule of the device: [Why is it off duty?](the-panel.md#why-is-it-on-dut
 - It is still off duty: the reason says which rule or setting holds it. The [time of day](rules.md#between-two-times-of-day), date and sun rules do not look at whether the device is on.
 - It is on duty: reload its integration in **Settings → Devices & services** and read the error there.
 
+## A device never goes off duty, or never comes back
+
+Press **Check now** under [Check the rules](the-panel.md#check-the-rules) in the Settings tab. It finds rules that never hold or always do, and waits that are longer than the hours of their rule. For one device at one moment, [Why is it on duty?](the-panel.md#why-is-it-on-duty) in the editor says more.
+
 ## A must-stay-on device is dead, but there is no alert
 
 Open the device in the panel. Under **Must stay on** the editor says *Missing when all of these are unavailable*, with the entities. The alert comes when every one of them has been `unavailable` for 5 minutes.
