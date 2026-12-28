@@ -1804,5 +1804,20 @@
   "Show the second time": "2 回目を表示",
   "Show the first time": "1 回目を表示",
   "Something changed since then. Show it again.": "その後に変更がありました。もう一度表示してください。",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "今わかっていることに基づきます。含まれないもの: それまでに誰かが行う操作、変更されるルールや予定、自動で始まる休暇、停止、起動待ち時間。常時オンのデバイスは含まれません。"
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "今わかっていることに基づきます。含まれないもの: それまでに誰かが行う操作、変更されるルールや予定、自動で始まる休暇、停止、起動待ち時間。常時オンのデバイスは含まれません。",
+  "What your rules need": "ルールが必要とするもの",
+  "Before you remove something": "何かを取り除く前に",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "ルールが使っているすべてのプラグ、ハブ、人、カレンダー、デバイスと、それを使うルールです。よく使われているものから順に並びます。",
+  "Your rules use nothing else in Home Assistant.": "ルールは Home Assistant のほかのものを使っていません。",
+  "Rules with a template: {n}. What a template reads is not in this list.": "テンプレートを使うルール: {n}。テンプレートが読み取るものは、この一覧にありません。",
+  "Integration": "統合",
+  "{name} is connected through it": "{name} はこれを経由して接続しています",
+  "Connected through it": "これを経由して接続",
+  "{name} belongs to it": "{name} はこれに属しています",
+  "Belongs to it": "これに属しています",
+  "Has its rule from here": "ここからルールを受けています",
+  "Used by a rule": "ルールが使用",
+  "Without one of these, the rules under it no longer do what you meant.": "これらのどれかがなくなると、その下のルールは意図したとおりに動かなくなります。",
+  "Hubs and integrations": "ハブと統合",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "どのルールにも名前は出てきませんが、デバイスに必要です。統合は、2 つ以上が必要とするときだけここに出ます。"
 }

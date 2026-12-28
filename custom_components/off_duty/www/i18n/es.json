@@ -1903,5 +1903,20 @@
   "Show the second time": "Mostrar la segunda vez",
   "Show the first time": "Mostrar la primera vez",
   "Something changed since then. Show it again.": "Algo ha cambiado desde entonces. Muéstralo otra vez.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Según lo que se sabe ahora. No se cuenta: lo que alguien haga hasta entonces, las reglas y los eventos que se cambien, unas vacaciones que empiecen solas, un corte y la espera de arranque. Los dispositivos que deben seguir encendidos no aparecen."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Según lo que se sabe ahora. No se cuenta: lo que alguien haga hasta entonces, las reglas y los eventos que se cambien, unas vacaciones que empiecen solas, un corte y la espera de arranque. Los dispositivos que deben seguir encendidos no aparecen.",
+  "What your rules need": "Lo que necesitan tus reglas",
+  "Before you remove something": "Antes de quitar algo",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Cada enchufe, concentrador, persona, calendario y dispositivo que usan tus reglas, y qué reglas son. Primero los más usados.",
+  "Your rules use nothing else in Home Assistant.": "Tus reglas no usan nada más en Home Assistant.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Reglas con una plantilla: {n}. Lo que lee una plantilla no está en esta lista.",
+  "Integration": "Integración",
+  "{name} is connected through it": "{name} está conectado a través de él",
+  "Connected through it": "Conectado a través de él",
+  "{name} belongs to it": "{name} pertenece a esto",
+  "Belongs to it": "Pertenece a esto",
+  "Has its rule from here": "Tiene su regla de aquí",
+  "Used by a rule": "Lo usa una regla",
+  "Without one of these, the rules under it no longer do what you meant.": "Sin uno de estos, las reglas que tiene debajo ya no hacen lo que querías.",
+  "Hubs and integrations": "Concentradores e integraciones",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ninguna regla los nombra, pero los dispositivos los necesitan. Una integración solo aparece aquí cuando la necesitan dos o más."
 }

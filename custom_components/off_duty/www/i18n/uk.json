@@ -2113,5 +2113,20 @@
   "Show the second time": "Показати другий раз",
   "Show the first time": "Показати перший раз",
   "Something changed since then. Show it again.": "Відтоді щось змінилося. Покажіть ще раз.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "За тим, що відомо зараз. Не враховано: що хтось зробить до того часу, змінені правила й події, відпустка, яка почнеться сама, збій і затримка запуску. Пристрої, які мають бути ввімкнені, не показано."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "За тим, що відомо зараз. Не враховано: що хтось зробить до того часу, змінені правила й події, відпустка, яка почнеться сама, збій і затримка запуску. Пристрої, які мають бути ввімкнені, не показано.",
+  "What your rules need": "Що потрібно вашим правилам",
+  "Before you remove something": "Перш ніж щось прибрати",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Кожна розетка, хаб, людина, календар і пристрій, які використовують ваші правила, і які це правила. Найуживаніші спочатку.",
+  "Your rules use nothing else in Home Assistant.": "Ваші правила більше нічого не використовують у Home Assistant.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Правила із шаблоном: {n}. Того, що читає шаблон, у цьому списку немає.",
+  "Integration": "Інтеграція",
+  "{name} is connected through it": "{name} підключається через це",
+  "Connected through it": "Підключається через це",
+  "{name} belongs to it": "{name} належить сюди",
+  "Belongs to it": "Належить сюди",
+  "Has its rule from here": "Отримує правило звідси",
+  "Used by a rule": "Використовується правилом",
+  "Without one of these, the rules under it no longer do what you meant.": "Без чогось із цього правила під ним уже не роблять того, що ви хотіли.",
+  "Hubs and integrations": "Хаби та інтеграції",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Жодне правило їх не називає, але пристроям вони потрібні. Інтеграція є тут, лише якщо вона потрібна двом або більше."
 }

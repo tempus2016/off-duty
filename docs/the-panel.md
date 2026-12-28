@@ -580,6 +580,26 @@ After you change a rule, what was found about it goes away. Press **Check now** 
 - Rules on [trial](rules.md#try-a-rule-first), rules for a label or a room without devices, and rules with [a problem](troubleshooting.md#a-rule-that-cannot-work) that is on the overview already are left out. It says how many.
 - Rules that were [not used for a long time](suggestions.md#a-rule-that-is-not-used) are under the suggestions, not here.
 
+### What your rules need
+
+Before you take a plug, a hub or a calendar out of your home, look here: **Show**, near the bottom of the Settings tab, lists everything your rules use, with the rules that hang on it. Only administrators see it, and it changes nothing.
+
+Each line is one thing, with the number of devices, labels, rooms and settings that use it. The most used is at the top. Open a line to see who uses it and what for, and press a name to go to that device, rule or setting.
+
+- **Used by a rule**: plugs, sensors, persons, calendars, scripts, automations and other devices that a rule names, and what holiday mode, public holidays and the sensor for the internet read. A plug is one line, also when one rule looks at its switch and another at its power. A label or room is here with the devices that have their rule from it.
+- **Hubs and integrations**: no rule names these, but a device with a rule, or a plug that a rule looks at, is connected through that hub or belongs to that integration, as far as Home Assistant knows it. An integration is only listed when two or more need it.
+
+Something that is not in Home Assistant any more is in the list too, with *not found* behind its name.
+
+The list shows ten lines of each part, and *Show all* the rest. With more than ten things there is a search field, which also finds the names of the devices that use them: type *printer* to see everything the printer needs. When you change a rule, the list follows.
+
+What is not in it:
+
+- What a template reads. A template can look at anything, and at something else tomorrow. The list says how many rules have one.
+- An address a rule waits for an answer from, because that is not in Home Assistant.
+- An entity of the device itself.
+- Where alerts are sent.
+
 ### Rules as a file
 
 At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody.

@@ -2113,5 +2113,20 @@
   "Show the second time": "Показать второй раз",
   "Show the first time": "Показать первый раз",
   "Something changed since then. Show it again.": "С тех пор что-то изменилось. Покажите ещё раз.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "По тому, что известно сейчас. Не учитывается: что кто-то сделает до этого времени, изменённые правила и события, отпуск, который начнётся сам, сбой и задержка запуска. Устройства, которые должны быть включены, не показаны."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "По тому, что известно сейчас. Не учитывается: что кто-то сделает до этого времени, изменённые правила и события, отпуск, который начнётся сам, сбой и задержка запуска. Устройства, которые должны быть включены, не показаны.",
+  "What your rules need": "Что нужно вашим правилам",
+  "Before you remove something": "Прежде чем что-то убрать",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Каждая розетка, хаб, человек, календарь и устройство, которые используют ваши правила, и какие это правила. Самые используемые сверху.",
+  "Your rules use nothing else in Home Assistant.": "Ваши правила больше ничего не используют в Home Assistant.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Правила с шаблоном: {n}. Того, что читает шаблон, в этом списке нет.",
+  "Integration": "Интеграция",
+  "{name} is connected through it": "{name} подключается через это",
+  "Connected through it": "Подключается через это",
+  "{name} belongs to it": "{name} относится сюда",
+  "Belongs to it": "Относится сюда",
+  "Has its rule from here": "Получает правило отсюда",
+  "Used by a rule": "Используется правилом",
+  "Without one of these, the rules under it no longer do what you meant.": "Без чего-то из этого правила под ним уже не делают то, что вы хотели.",
+  "Hubs and integrations": "Хабы и интеграции",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ни одно правило их не называет, но устройствам они нужны. Интеграция есть здесь, только если она нужна двум или более."
 }

@@ -1903,5 +1903,20 @@
   "Show the second time": "De tweede keer tonen",
   "Show the first time": "De eerste keer tonen",
   "Something changed since then. Show it again.": "Er is sindsdien iets veranderd. Toon het opnieuw.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Op basis van wat nu bekend is. Niet meegeteld: wat iemand tot die tijd doet, gewijzigde regels en afspraken, een vakantie die vanzelf begint, een storing en de opstartvertraging. Apparaten die aan moeten blijven staan er niet bij."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Op basis van wat nu bekend is. Niet meegeteld: wat iemand tot die tijd doet, gewijzigde regels en afspraken, een vakantie die vanzelf begint, een storing en de opstartvertraging. Apparaten die aan moeten blijven staan er niet bij.",
+  "What your rules need": "Wat je regels nodig hebben",
+  "Before you remove something": "Voordat je iets weghaalt",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Elke stekker, hub, persoon, agenda en elk apparaat dat je regels gebruiken, en welke regels dat zijn. De meest gebruikte eerst.",
+  "Your rules use nothing else in Home Assistant.": "Je regels gebruiken verder niets in Home Assistant.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Regels met een sjabloon: {n}. Wat een sjabloon leest, staat niet in deze lijst.",
+  "Integration": "Integratie",
+  "{name} is connected through it": "{name} is ermee verbonden",
+  "Connected through it": "Ermee verbonden",
+  "{name} belongs to it": "{name} hoort erbij",
+  "Belongs to it": "Hoort erbij",
+  "Has its rule from here": "Heeft de regel hiervandaan",
+  "Used by a rule": "Gebruikt door een regel",
+  "Without one of these, the rules under it no longer do what you meant.": "Zonder een van deze doen de regels eronder niet meer wat je bedoelde.",
+  "Hubs and integrations": "Hubs en integraties",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Geen regel noemt ze, maar de apparaten hebben ze nodig. Een integratie staat hier alleen als er twee of meer van afhangen."
 }

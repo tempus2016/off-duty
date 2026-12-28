@@ -986,6 +986,10 @@ const WHAT_IF_FAILED = {
 };
 // So many findings are shown at first.
 const FINDINGS_SHOWN = 10;
+// How many plugs, hubs and so on of "What your rules need" are shown before somebody asks for all of them.
+const NEEDS_SHOWN = 10;
+// The pictures of what is no device in that list, by the kind or by the domain of the entity.
+const NEED_ICONS = { entry: "mdi:puzzle-outline", label: "mdi:label-outline", area: "mdi:sofa-outline", person: "mdi:account", calendar: "mdi:calendar", script: "mdi:script-text", automation: "mdi:robot", sun: "mdi:white-balance-sunny", ...Object.fromEntries(ICONS) };
 const MARKS = { off: mark(""), waking: mark("wait"), on: mark("on"), must: mark("good"), warn: mark("warn"), bad: mark("bad") };
 
 const STYLE = `
@@ -1172,6 +1176,9 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .asks { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; } .asks .field { flex: 1 1 130px; max-width: 200px; min-width: 0; } .asks .btn { min-height: 44px; }
 .then p { margin: 0; padding: 0 16px 12px; max-width: 70ch; overflow-wrap: anywhere; } .then p.about { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; } .then p > .btn { display: block; margin-inline-start: -12px; }
 .then .counted summary { color: inherit; font-weight: 500; } .then .count { margin-inline-start: 6px; }
+/* What the rules need: a fold for each plug, hub and so on, with who uses it. */
+.needs summary { gap: 12px; padding-block: 8px; color: inherit; } .needs summary b { display: block; font-weight: 400; overflow-wrap: anywhere; } .needs summary small { display: block; color: var(--muted); overflow-wrap: anywhere; } .needs .need { flex: 1; min-width: 0; } .needs summary .ico ha-icon { margin: 0; transform: none; } .needs .count { flex: none; margin: 0; }
+.needs .row .open { padding-inline: 32px 16px; }
 .tlnote { margin: 0; padding: 0 16px 12px; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 720px) { .tl .lanes { grid-template-columns: minmax(0, 1fr); } .tl .lanes > span:empty { display: none; } .tl .who { margin-top: 12px; } .tl .who ~ .ax { display: none; } }
 .sure { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; } .sure .chip { display: inline-block; margin-inline-end: 6px; color: var(--primary-text-color); vertical-align: middle; }
@@ -1902,6 +1909,9 @@ class OffDutyPanel extends HTMLElement {
     this._coming = []; // the lines of Coming up, what they were asked for and when to ask again
     this._comingFor = "";
     this._comingDue = 0;
+    this._map = null; // what the rules need, once somebody asked
+    this._mapFind = ""; // what that list is narrowed to
+    this._mapAll = new Set(); // its parts that are shown in full
     this._users = null; // the users of Home Assistant, for Settings: asked for when that tab opens
   }
 
@@ -2100,6 +2110,12 @@ class OffDutyPanel extends HTMLElement {
         if (this._tab === "overview" && this._main.parentElement.offsetWidth && this._drawnFor && this._drawnFor !== this._room()) this._render();
       }).observe(this.shadowRoot.querySelector(".scroll"));
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
+      this._main.addEventListener("input", (ev) => {
+        if (!ev.target.matches("#map-find")) return;
+        this._mapFind = ev.target.value;
+        this._mapAll.clear();
+        this._drawMap();
+      });
       this._main.addEventListener("input", (ev) => ["ask_date", "ask_time"].forEach((name, at) => ev.target.name === name && (this._askFor[at] = ev.target.value)));
       // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
       this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => {
@@ -2186,6 +2202,8 @@ class OffDutyPanel extends HTMLElement {
     if (history) {
       history.outerHTML = this._history();
       this._drawCheck();
+      this._drawMap();
+      this._mapAgain();
       this._showTests();
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
     } else this._render();
@@ -3041,7 +3059,10 @@ class OffDutyPanel extends HTMLElement {
     this._loadComing();
     if (tab === "log") this._loadLog();
     if (tab === "timeline") this._loadTimeline();
-    if (tab === "settings") this._loadUsers();
+    if (tab === "settings") {
+      this._loadUsers();
+      this._mapAgain();
+    }
   }
 
   _leave(tab) {
@@ -5184,6 +5205,7 @@ class OffDutyPanel extends HTMLElement {
       ${this._data.admins_control === undefined ? "" : card("s-control", t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")} ${t("Waking also turns on the switch a rule names for it.")}</small></div>
         <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>`)}
       ${card("s-check", t("Check the rules"), this._checkRows())}
+      ${card("s-map", t("What your rules need"), this._mapRows())}
       ${card("s-file", t("Rules as a file"), this._fileRows())}
       ${card("s-guide", t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
@@ -5479,6 +5501,177 @@ class OffDutyPanel extends HTMLElement {
     }
     this._checkingRules = false;
     this._drawCheck();
+  }
+
+  /* What hangs on what (dependencies.py), when somebody asks. Kept while the panel is open, and asked for again when a rule changed. */
+
+  _mapRows() {
+    return `<div class="set"><div><b>${t("Before you remove something")}</b><small>${t("Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.")}</small></div>
+        <button class="btn" type="button" data-do="map">${t("Show")}</button></div>
+      <div class="set one" ${this._mapSaid() ? "" : "hidden"}><small id="map-said" role="status">${esc(this._mapSaid())}</small></div>
+      <div class="set one" ${this._mapLong() ? "" : "hidden"}><input class="field search" id="map-find" type="search" placeholder="${t("Search…")}" aria-label="${t("What your rules need")}: ${t("Search…")}" value="${esc(this._mapFind)}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+      <div id="map" class="needs">${this._mapHtml()}</div>`;
+  }
+
+  /** The rules and the settings the map is about: with others than these it is asked for again. */
+  _mapOf() {
+    const { devices, groups, public_holidays, internet, holiday_auto: { away, calendar, persons } = {} } = this._data;
+    return JSON.stringify([devices.map((d) => [d.id, d.rule, d.from]), groups.map((g) => [g.kind, g.id, g.name, g.rule]), public_holidays?.from, internet?.entity, away, calendar, persons]);
+  }
+
+  /** Whether there is a search field. It stays while there is a word in it: the list would be narrowed and nobody could see why. */
+  _mapLong() {
+    return Boolean(this._map && (this._map.things.length > NEEDS_SHOWN || this._mapFind));
+  }
+
+  _mapSaid() {
+    if (this._mapAsking && !this._map) return t("Loading…");
+    if (this._mapFailed) return this._mapFailed;
+    if (!this._map) return "";
+    const found = this._mapFound().length;
+    return [
+      !this._map.things.length ? t("Your rules use nothing else in Home Assistant.") : this._mapFind.trim() ? (found ? t("Found: {n}.", { n: formatNumber(found) }) : t("Nothing matches.")) : "",
+      this._map.templates ? t("Rules with a template: {n}. What a template reads is not in this list.", { n: formatNumber(this._map.templates) }) : "",
+    ].filter(Boolean).join(" ");
+  }
+
+  /** What it is called, and under that the room of a device or the id of an entity: two plugs can have one name. */
+  _needName({ kind, id, name, gone }) {
+    if (kind === "entry") return [name, t("Integration")];
+    if (kind === "label" || kind === "area") return [this._groupTitle({ kind, name }), ""];
+    if (kind === "entity") return gone ? [t("{name} (not found)", { name: id }), ""] : [this._entityName(id), this._entityName(id) === id ? "" : id];
+    return gone ? [t("Device not found"), id] : [this._watchedName(id), this._area(id)];
+  }
+
+  /** What one of its users has it for. */
+  _needSaid(use, user) {
+    const named = (label) => (use.entity ? `${label}: ${this._entityName(use.entity)}` : label);
+    const through = use.through && (use.through.includes(".") ? this._entityName(use.through) : this._watchedName(use.through));
+    switch (use.use) {
+      case "via":
+        return through ? t("{name} is connected through it", { name: through }) : t("Connected through it");
+      case "integration":
+        return through ? t("{name} belongs to it", { name: through }) : t("Belongs to it");
+      case "source":
+        return t("Has its rule from here");
+      case "condition":
+      case "public_holidays": {
+        // Changed a moment ago: the new answer is on its way.
+        const condition = user && everything(user)[use.index];
+        if (!condition) return "";
+        // An exception by itself reads as the opposite: "during events of Films" is when the device stays on duty.
+        return use.index < leaves(user).length ? upper(this._condition(condition)) : this._rule(user);
+      }
+    }
+    const label = user && this._ruleSettings(user, false).find(({ what }) => what === use.use)?.label;
+    if (!label) return "";
+    return [named(label), use.use === "wake_switch" && user.event_switch ? t("Turned on for an event") : ""].filter(Boolean).join(" · ");
+  }
+
+  /** Who uses it, each once with everything it uses it for: { title, said, icon, what, id }. */
+  _needUsers(thing) {
+    const users = new Map();
+    for (const use of thing.uses) {
+      const key = `${use.for}:${use.id}`;
+      if (!users.has(key)) users.set(key, this._needUser(use));
+      const user = users.get(key);
+      const said = use.for === "setting" ? "" : this._needSaid(use, this._ruleNow(use.for, use.id));
+      if (said) user.said.add(said);
+    }
+    return [...users.values()].map((user) => ({ ...user, said: [...user.said].join(" · ") }));
+  }
+
+  _needUser({ for: kind, id }) {
+    if (kind === "device") return { title: this._watchedName(id), said: new Set(), icon: this._icon(id), what: "device", id };
+    if (kind === "setting") {
+      const [title, what, to] = { public_holidays_from: [t("Public holidays"), "jump", "s-public"], internet_entity: [t("Sensor for the internet"), "jump", "s-must"] }[id] || [t("Holiday mode"), "holiday", ""];
+      return { title, said: new Set([id.startsWith("holiday") ? t("Start by itself") : t("Settings")]), icon: "mdi:cog", what, id: to };
+    }
+    const group = this._data.groups.find((g) => g.kind === kind && g.id === id);
+    return { title: group ? this._groupTitle(group) : t("Label or room not found"), said: new Set(), icon: NEED_ICONS[kind], what: "group-edit", id: `${kind}:${id}` };
+  }
+
+  /** The things with their names and their users, as far as they have the words somebody looks for. */
+  _mapFound() {
+    const words = plain(this._mapFind).split(/\s+/).filter(Boolean);
+    return this._map.things.map((thing) => {
+      const [title, about] = this._needName(thing);
+      return { ...thing, title, about, users: this._needUsers(thing) };
+    }).filter((thing) => {
+      const text = plain([thing.title, thing.about, thing.id, ...thing.uses.map((use) => use.entity || ""), ...thing.users.map((user) => user.title)].join(" "));
+      return words.every((word) => text.includes(word));
+    });
+  }
+
+  _mapHtml() {
+    if (!this._map || this._mapFailed) return "";
+    const found = this._mapFound();
+    // Something a rule names comes first, also when it is a hub for others.
+    const behind = (thing) => thing.uses.every((use) => use.use === "via" || use.use === "integration");
+    const row = (user) => `<div class="row"><button class="open" type="button" data-do="${user.what}" data-id="${esc(user.id)}"><span class="ico"><ha-icon aria-hidden="true" icon="${user.icon}"></ha-icon></span><span><b>${esc(user.title)}</b><small>${esc(user.said)}</small></span></button></div>`;
+    const one = (thing) => {
+      const fold = `find-map-${thing.kind}:${thing.id}`;
+      const icon = thing.kind === "device" ? this._icon(thing.id) : NEED_ICONS[thing.kind === "entity" ? thing.id.split(".")[0] : thing.kind] || "mdi:shape-outline";
+      return `<details class="counted" data-fold="${esc(fold)}" ${this._folds[fold] ? "open" : ""}><summary><span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span><span class="need"><b>${esc(thing.title)}</b>${thing.about ? `<small>${esc(thing.about)}</small>` : ""}</span><span class="count">${formatNumber(thing.users.length)}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${thing.users.map(row).join("")}</details>`;
+    };
+    const part = (id, title, more, list) => {
+      if (!list.length) return "";
+      const shown = this._mapAll.has(id) ? list : list.slice(0, NEEDS_SHOWN);
+      return `<div data-needs="${id}"><div class="set one"><div><b>${title}</b><small>${more}</small></div></div>${shown.map(one).join("")}${
+        list.length > shown.length ? `<div class="set one"><div><button class="btn" type="button" data-do="map-all" data-id="${id}">${t("Show all {n}", { n: formatNumber(list.length) })}</button></div></div>` : ""}</div>`;
+    };
+    return `${part("named", t("Used by a rule"), t("Without one of these, the rules under it no longer do what you meant."), found.filter((thing) => !behind(thing)))}${
+      part("behind", t("Hubs and integrations"), t("No rule names these, but the devices need them. An integration is only here when two or more need it."), found.filter(behind))}`;
+  }
+
+  /** Only what changed: somebody may be typing in the field, or be on one of the buttons. */
+  _drawMap() {
+    const said = this._main.querySelector("#map-said");
+    if (!said) return;
+    const text = this._mapSaid();
+    if (said.textContent !== text) said.textContent = text;
+    said.parentElement.hidden = !text;
+    this._main.querySelector("#map-find").parentElement.hidden = !this._mapLong();
+    const box = this._main.querySelector("#map");
+    const html = this._mapHtml();
+    // Which of them somebody opened is on the page already.
+    const drawn = html.replaceAll(" open>", " >");
+    if (this._mapDrawn === drawn && box.children.length) return;
+    this._mapDrawn = drawn;
+    const focused = box.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
+    const fold = focused?.closest("[data-fold]")?.dataset.fold;
+    const { do: what, id } = focused?.dataset || {};
+    box.innerHTML = html;
+    if (!focused) return;
+    const now = fold && box.querySelector(`[data-fold="${CSS.escape(fold)}"]`);
+    ((what && (now || box).querySelector(`[data-do="${what}"][data-id="${CSS.escape(id)}"]`)) || now?.querySelector("summary") || this._main.querySelector("[data-do=map]")).focus({ preventScroll: true });
+  }
+
+  /** A rule or a setting was changed since: the same question again, without a word. */
+  _mapAgain() {
+    if (this._map && !this._mapAsking && this._map.of !== this._mapOf()) this._askMap(true);
+  }
+
+  async _askMap(quiet = false) {
+    // Pressed while it is asked for again without a word: then somebody waits for the answer, or for what went wrong.
+    if (!quiet) this._mapWaits = true;
+    if (this._mapAsking) return;
+    this._mapAsking = true;
+    if (!quiet) this._mapFailed = "";
+    this._drawMap();
+    const of = this._mapOf();
+    try {
+      this._map = { ...(await this._hass.callWS({ type: "off_duty/dependencies" })), of };
+      this._mapFailed = "";
+    } catch (err) {
+      // Off Duty reloads after a change of a rule: the update that says it is back asks again.
+      if (this._mapWaits) {
+        this._map = null;
+        this._mapFailed = t(problem(err));
+      }
+    }
+    this._mapAsking = this._mapWaits = false;
+    this._drawMap();
   }
 
   /** Give somebody a file that is made here, in the browser. */
@@ -9502,6 +9695,15 @@ class OffDutyPanel extends HTMLElement {
       case "check-rules":
         await this._checkRules();
         return;
+      case "map":
+        await this._askMap();
+        return;
+      case "map-all": {
+        this._mapAll.add(id);
+        this._drawMap();
+        this._main.querySelectorAll(`[data-needs="${id}"] summary`)[NEEDS_SHOWN]?.focus();
+        return;
+      }
       case "all-findings": {
         this._allFindings = true;
         this._drawCheck();
