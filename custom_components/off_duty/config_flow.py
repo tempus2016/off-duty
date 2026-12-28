@@ -17,6 +17,7 @@ from .automations import refused_automation
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_DOMAIN,
+    CONF_ABOVE,
     CONF_ALERT_BUTTONS,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -63,6 +64,7 @@ from .const import (
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
+    DEFAULT_NUMBER_MINUTES,
     DEFAULT_SUMMARY_DAY,
     DEFAULT_SUMMARY_TIME,
     DEFAULT_WATTS,
@@ -71,6 +73,7 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
     MAX_NO_ANSWER_MINUTES,
+    MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
@@ -80,6 +83,7 @@ from .const import (
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
+    NUMBER_DOMAINS,
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
@@ -91,6 +95,7 @@ from .const import (
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
+    RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -230,7 +235,7 @@ class OffDutyOptionsFlow(OptionsFlow):
         about = {"error": "", "entity": ""}
         if user_input is not None:
             rule: dict[str, Any] = {CONF_RULE: self._rule}
-            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_CALENDAR):
+            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_NUMBER, RULE_CALENDAR):
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
                 check = refused_calendar if self._rule == RULE_CALENDAR else refused_entity
                 if refused := check(self.hass, self._device_id, rule[CONF_ENTITY]):
@@ -252,6 +257,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
                     errors[CONF_STATE] = "state"
+            if self._rule == RULE_NUMBER:
+                # The sun rule has a field "below" with a label of its own, so this form asks in another way.
+                rule[CONF_BELOW if user_input["number_is"] == "under" else CONF_ABOVE] = float(user_input["limit"])
+                rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
             if self._rule == RULE_CALENDAR and (word := (user_input.get(CONF_WORD) or "").strip()):
                 rule[CONF_WORD] = word[:MAX_WORD_LENGTH]
             if self._rule == RULE_FOLLOWS:
@@ -382,6 +391,21 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_ENTITY:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
             fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
+        elif self._rule == RULE_NUMBER:
+            fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=NUMBER_DOMAINS)
+            )
+            fields[vol.Required("number_is", default="under")] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=["under", "over"], translation_key="number_is", mode="dropdown")
+            )
+            fields[vol.Required("limit")] = selector.NumberSelector(
+                selector.NumberSelectorConfig(step="any", mode="box")
+            )
+            fields[vol.Required(CONF_MINUTES, default=DEFAULT_NUMBER_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=0, max=MAX_NUMBER_MINUTES, step=1, unit_of_measurement="min", mode="box"
+                )
+            )
         elif self._rule == RULE_CALENDAR:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=CALENDAR_DOMAIN)

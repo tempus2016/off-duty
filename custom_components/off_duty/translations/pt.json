@@ -42,6 +42,8 @@
           "wait": "Esperar antes de descarregar",
           "trial_days": "Experimentar primeiro, durante este número de dias",
           "state": "É",
+          "number_is": "O número está",
+          "limit": "Limite",
           "device": "Dispositivo a seguir",
           "person": "Quem está fora",
           "word": "Apenas eventos com a palavra",
@@ -71,6 +73,7 @@
           "wait": "A regra tem primeiro de se verificar durante este tempo. Uma tomada que falha por um instante não altera nada. Deixe vazio para não esperar.",
           "trial_days": "Deixe vazio e a regra é efetiva de imediato. Com um número de dias, a regra fica à experiência: o Off Duty só escreve no registo o que a regra faria, e nada é descarregado até tornar a regra efetiva no painel do Off Duty.",
           "state": "O estado que significa em repouso, por exemplo off ou not_home.",
+          "limit": "Para a regra do número: um sensor ou um número, e o limite na sua própria unidade. O dispositivo fica em repouso quando o número está para lá do limite durante esse número de minutos.",
           "device": "Um dispositivo que o Off Duty vigia. Este fica em repouso sempre que aquele estiver, e acorda com ele, após o seu próprio atraso de arranque.",
           "person": "Deixe vazio para todos: em repouso enquanto ninguém está em casa. Uma ausência inferior ao número de minutos não conta.",
           "word": "Para a regra de calendário. Deixe vazio para todos os eventos. Com uma palavra, só contam os eventos que a têm no nome, com ou sem maiúsculas.",
@@ -170,6 +173,7 @@
         "dates": "Entre duas datas, todos os anos",
         "sun_down": "Enquanto o sol está posto",
         "entity": "Quando outra entidade tem um determinado estado",
+        "number": "Quando um número está acima ou abaixo de um limite",
         "follows": "Quando outro dispositivo está em repouso",
         "away": "Enquanto alguém está fora",
         "calendar": "Durante os eventos de um calendário",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Alertar de imediato",
         "reload": "Recarregar a integração e depois alertar"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Abaixo de",
+        "over": "Acima de"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "ninguém está em casa",
     "why_calendar": "evento em {calendar}",
     "why_no_answer": "{host} não responde",
+    "why_under": "{entity} está abaixo de {limit}",
+    "why_over": "{entity} está acima de {limit}",
     "why_template": "o seu template é verdadeiro",
     "why_by_hand": "definido à mão",
     "why_holiday": "de férias",

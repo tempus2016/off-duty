@@ -42,6 +42,8 @@
           "wait": "Čekat před uvolněním",
           "trial_days": "Nejprve vyzkoušet, po tolik dní",
           "state": "Je",
+          "number_is": "Číslo je",
+          "limit": "Limit",
           "device": "Sledované zařízení",
           "person": "Kdo je pryč",
           "word": "Jen události se slovem",
@@ -71,6 +73,7 @@
           "wait": "Pravidlo musí nejprve platit takto dlouho. Zásuvka, která na okamžik vypadne, nic nezmění. Prázdné znamená bez čekání.",
           "trial_days": "Nechte prázdné a pravidlo platí hned. S počtem dní je pravidlo na zkoušku: Off Duty jen zapisuje do protokolu, co by pravidlo udělalo, a nic se neuvolní, dokud pravidlo neuvedete v platnost v panelu Off Duty.",
           "state": "Stav, který znamená v klidu, například off nebo not_home.",
+          "limit": "Pro pravidlo s číslem: senzor nebo číslo a limit v jeho vlastní jednotce. Zařízení je v klidu, jakmile je číslo za limitem po zadaný počet minut.",
           "device": "Zařízení, které Off Duty sleduje. Toto je v klidu, kdykoli je v klidu ono, a probouzí se s ním, po vlastní prodlevě po startu.",
           "person": "Prázdné znamená všichni: v klidu, dokud nikdo není doma. Nepřítomnost kratší než počet minut se nepočítá.",
           "word": "Pro pravidlo podle kalendáře. Prázdné znamená každou událost. Se slovem se počítají jen události, které ho mají v názvu, bez ohledu na velikost písmen.",
@@ -170,6 +173,7 @@
         "dates": "Mezi dvěma daty, každý rok",
         "sun_down": "Dokud je slunce pod obzorem",
         "entity": "Když má jiná entita určitý stav",
+        "number": "Když je číslo nad limitem nebo pod ním",
         "follows": "Když je jiné zařízení v klidu",
         "away": "Dokud je někdo pryč",
         "calendar": "Během událostí v kalendáři",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Upozornit hned",
         "reload": "Znovu načíst jeho integraci, pak upozornit"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Pod",
+        "over": "Nad"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "nikdo není doma",
     "why_calendar": "událost v kalendáři {calendar}",
     "why_no_answer": "{host} neodpovídá",
+    "why_under": "{entity} je pod {limit}",
+    "why_over": "{entity} je nad {limit}",
     "why_template": "jeho šablona je pravdivá",
     "why_by_hand": "nastaveno ručně",
     "why_holiday": "na dovolené",

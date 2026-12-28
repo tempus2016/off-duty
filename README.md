@@ -59,6 +59,7 @@ Each watched device has a rule:
 | Between two dates, every year | A garden fountain, 1 Nov to 31 Mar |
 | While the sun is down | A solar inverter |
 | Another entity has a certain state | Everything in the guest room while `input_boolean.guest_mode` is `off` |
+| A number is above or below a limit for a number of minutes | A garden fountain while the outside temperature is under 5 °C for 10 min |
 | Another device is off duty | A monitor that is off whenever the PC is |
 | Somebody is away, or nobody is home | A games console while Alex is away, an office printer while the house is empty |
 | During events of a calendar | A work laptop during the *Nights* events of a shift rota, the TV of a holiday let between bookings |

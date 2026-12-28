@@ -1387,5 +1387,19 @@
   "Move to the next column": "Naar de volgende kolom",
   "{name}: column {column}, place {place}": "{name}: kolom {column}, plaats {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Sleep een onderdeel of gebruik de pijlen. 'Vraagt aandacht' blijft altijd bovenaan, en een leeg onderdeel is verborgen. Wat je hier verplaatst, geldt voor schermen van deze breedte.",
-  "Add a place…": "Bestemming toevoegen…"
+  "Add a place…": "Bestemming toevoegen…",
+  "When a number is above or below": "Als een getal boven of onder een grens is",
+  "when {entity} is under {limit} for {minutes} min": "als {entity} {minutes} min onder {limit} is",
+  "when {entity} is over {limit} for {minutes} min": "als {entity} {minutes} min boven {limit} is",
+  "{entity} is under {limit} for {minutes} min": "{entity} is al {minutes} min onder {limit}",
+  "{entity} is over {limit} for {minutes} min": "{entity} is al {minutes} min boven {limit}",
+  "when its number is past the limit": "als het getal voorbij de grens is",
+  "under": "onder",
+  "over": "boven",
+  "Under or over": "Onder of boven",
+  "Limit": "Grens",
+  "Sensor or number": "Sensor of getal",
+  "Choose the sensor or number.": "Kies de sensor of het getal.",
+  "Enter the limit.": "Vul de grens in.",
+  "While the number is unavailable, the last answer stands.": "Zolang het getal niet beschikbaar is, blijft het laatste antwoord gelden."
 }

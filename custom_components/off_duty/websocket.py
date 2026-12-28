@@ -4,6 +4,7 @@ users an administrator chose may call those too. See access.py."""
 from __future__ import annotations
 
 from datetime import timedelta
+from math import isfinite
 from typing import Any
 
 import voluptuous as vol
@@ -33,6 +34,7 @@ from .const import (
     AWAY_UNTRACKED,
     CALENDAR_DOMAIN,
     CALENDAR_GONE,
+    CONF_ABOVE,
     CONF_ADMINS_CONTROL,
     CONF_ALERT_BUTTONS,
     CONF_AREA,
@@ -109,6 +111,7 @@ from .const import (
     MAX_HOLIDAY_PERSONS,
     MAX_HOST_LENGTH,
     MAX_NO_ANSWER_MINUTES,
+    MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_READERS,
     MAX_SUN_BELOW,
@@ -123,6 +126,7 @@ from .const import (
     NO_BATTERY,
     NO_LAST_SEEN,
     NOT_SUGGESTED,
+    NUMBER_DOMAINS,
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
@@ -135,6 +139,7 @@ from .const import (
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
+    RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -269,6 +274,27 @@ def _one_way_for_the_sun(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _limit(value: Any) -> float:
+    """The limit of a number rule: any number there is."""
+    if isinstance(value, bool):
+        raise vol.Invalid("not a number")
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError) as err:
+        raise vol.Invalid("not a number") from err
+    if not isfinite(number):
+        raise vol.Invalid("not a number")
+    return number or 0.0  # -0.0 is 0
+
+
+def _one_limit(rule: dict[str, Any]) -> dict[str, Any]:
+    """A number rule has a number to stay under or one to stay over: not both, and not neither."""
+    for condition in conditions(rule):
+        if condition[CONF_RULE] == RULE_NUMBER and (CONF_ABOVE in condition) == (CONF_BELOW in condition):
+            raise vol.Invalid("use above or below, one of the two")
+    return rule
+
+
 _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
 # How many times an integration that does not start is set up, the first try included.
 _TRIES = vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_TRIES))
@@ -300,6 +326,14 @@ _CONDITIONS: dict[str, dict] = {
         vol.Optional(CONF_BELOW): vol.All(vol.Coerce(float), vol.Range(min=MIN_SUN_BELOW, max=MAX_SUN_BELOW)),
     },
     RULE_ENTITY: {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state},
+    # A number that is under or over a limit, in the unit of its entity. One of the two: see `_one_limit`. The
+    # minutes are how long it has to stay there first.
+    RULE_NUMBER: {
+        vol.Required(CONF_ENTITY): cv.entity_domain(NUMBER_DOMAINS),
+        vol.Optional(CONF_ABOVE): _limit,
+        vol.Optional(CONF_BELOW): _limit,
+        vol.Optional(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_NUMBER_MINUTES)),
+    },
     # The id of another watched device. Which ones can be followed is checked when the rule is saved.
     RULE_FOLLOWS: {vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1))},
     # Without a person: everybody, so off duty while nobody is home. The minutes are how long away first.
@@ -468,6 +502,7 @@ RULE_SCHEMA = vol.All(
         }
     ),
     _one_way_for_the_sun,
+    _one_limit,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,
@@ -490,6 +525,7 @@ GROUP_RULE_SCHEMA = vol.All(
         }
     ),
     _one_way_for_the_sun,
+    _one_limit,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,

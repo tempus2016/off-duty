@@ -245,6 +245,7 @@ def test_nothing_is_planned_for_what_nobody_knows_ahead() -> None:
         PLUG_OFF,
         {"rule": "plug_power", "entity": "sensor.tv_power", "watts": 3, "minutes": 2},
         {"rule": "entity", "entity": "input_boolean.away", "state": "on"},
+        {"rule": "number", "entity": "sensor.outside", "below": 5},
         {"rule": "away"},
         {"rule": "no_answer", "host": "tv.local"},
         {"rule": "template", "template": "{{ true }}"},
@@ -309,6 +310,8 @@ def test_the_words_of_every_kind_of_condition() -> None:
     for condition, words in (
         ({"rule": "plug_power", "entity": "sensor.p", "watts": 3, "minutes": 2}, "its plug draws under 3 W (sensor.p)"),
         ({"rule": "entity", "entity": "input_boolean.away", "state": "on"}, "input_boolean.away is on"),
+        ({"rule": "number", "entity": "sensor.o", "above": 25.5}, "sensor.o is over 25.5 for 5 min"),
+        ({"rule": "number", "entity": "sensor.o", "below": 5, "minutes": 10}, "sensor.o is under 5 for 10 min"),
         ({"rule": "away"}, "nobody is home for 5 min"),
         ({"rule": "no_answer", "host": "tv.local"}, "its address does not answer"),
         ({"rule": "template", "template": "{{ secret }}"}, "its template is true"),

@@ -1387,5 +1387,19 @@
   "Move to the next column": "Siirrä seuraavaan sarakkeeseen",
   "{name}: column {column}, place {place}": "{name}: sarake {column}, paikka {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Vedä osiota tai käytä sen nuolia. ”Vaatii huomiota” pysyy aina ylimpänä, ja tyhjä osio on piilotettu. Tässä tehdyt siirrot koskevat tämän levyisiä näyttöjä.",
-  "Add a place…": "Lisää kohde…"
+  "Add a place…": "Lisää kohde…",
+  "When a number is above or below": "Kun luku on rajan ylä- tai alapuolella",
+  "when {entity} is under {limit} for {minutes} min": "kun {entity} on alle {limit} {minutes} min ajan",
+  "when {entity} is over {limit} for {minutes} min": "kun {entity} on yli {limit} {minutes} min ajan",
+  "{entity} is under {limit} for {minutes} min": "{entity} on alle {limit} {minutes} min ajan",
+  "{entity} is over {limit} for {minutes} min": "{entity} on yli {limit} {minutes} min ajan",
+  "when its number is past the limit": "kun sen luku on ylittänyt tai alittanut rajan",
+  "under": "alle",
+  "over": "yli",
+  "Under or over": "Alle tai yli",
+  "Limit": "Raja",
+  "Sensor or number": "Sensori tai luku",
+  "Choose the sensor or number.": "Valitse sensori tai luku.",
+  "Enter the limit.": "Anna raja.",
+  "While the number is unavailable, the last answer stands.": "Kun luku ei ole käytettävissä, viimeisin vastaus pätee."
 }

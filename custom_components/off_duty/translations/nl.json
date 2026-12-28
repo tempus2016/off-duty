@@ -42,6 +42,8 @@
           "wait": "Wachten voor het ontladen",
           "trial_days": "Eerst uitproberen, zoveel dagen",
           "state": "Is",
+          "number_is": "Het getal is",
+          "limit": "Grens",
           "device": "Apparaat om te volgen",
           "person": "Wie weg is",
           "word": "Alleen afspraken met het woord",
@@ -71,6 +73,7 @@
           "wait": "Zo lang moet de regel eerst gelden. Een stekker die even wegvalt, verandert niets. Laat leeg om niet te wachten.",
           "trial_days": "Laat leeg en de regel geldt meteen. Met een aantal dagen is de regel op proef: Off Duty schrijft alleen in het logboek wat de regel zou doen, en er wordt niets ontladen tot je de regel in het Off Duty-paneel echt maakt.",
           "state": "De status die in rust betekent, bijvoorbeeld off of not_home.",
+          "limit": "Voor de getalregel: een sensor of een getal, en de grens in de eigen eenheid. Het apparaat is in rust zodra het getal zoveel minuten voorbij de grens is.",
           "device": "Een apparaat dat Off Duty bewaakt. Dit apparaat is in rust zolang het andere dat is, en komt samen met dat apparaat terug, na zijn eigen opstartvertraging.",
           "person": "Laat leeg voor iedereen: in rust zolang er niemand thuis is. Korter weg dan dit aantal minuten telt niet.",
           "word": "Voor de agendaregel. Laat leeg voor elke afspraak. Met een woord tellen alleen afspraken die het in hun naam hebben, met of zonder hoofdletters.",
@@ -170,6 +173,7 @@
         "dates": "Tussen twee datums, elk jaar",
         "sun_down": "Zolang de zon onder is",
         "entity": "Als een andere entiteit een bepaalde status heeft",
+        "number": "Als een getal boven of onder een grens is",
         "follows": "Als een ander apparaat in rust is",
         "away": "Zolang iemand weg is",
         "calendar": "Tijdens afspraken in een agenda",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Meteen melden",
         "reload": "Integratie opnieuw laden, dan melden"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Onder",
+        "over": "Boven"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "er is niemand thuis",
     "why_calendar": "afspraak in {calendar}",
     "why_no_answer": "{host} antwoordt niet",
+    "why_under": "{entity} is onder {limit}",
+    "why_over": "{entity} is boven {limit}",
     "why_template": "het sjabloon is waar",
     "why_by_hand": "handmatig ingesteld",
     "why_holiday": "op vakantie",

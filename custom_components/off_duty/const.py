@@ -100,6 +100,8 @@ CONF_ON_DUTY: Final = "on_duty"
 CONF_START_OFFSET: Final = "start_offset"
 CONF_END_OFFSET: Final = "end_offset"
 CONF_BELOW: Final = "below"
+# With CONF_BELOW, which has the same name for the sun: the limit of a number rule. One of the two.
+CONF_ABOVE: Final = "above"
 MAX_SUN_OFFSET: Final = 240
 MIN_SUN_BELOW: Final = -30
 MAX_SUN_BELOW: Final = 60
@@ -114,6 +116,7 @@ MAX_WORD_LENGTH: Final = 100
 CONF_HOST: Final = "host"
 MAX_HOST_LENGTH: Final = 253
 MAX_NO_ANSWER_MINUTES: Final = 1440
+MAX_NUMBER_MINUTES: Final = 1440
 # For the template rule: a template of Home Assistant. The device is off duty while it gives true.
 CONF_TEMPLATE: Final = "template"
 MAX_TEMPLATE_LENGTH: Final = 5000
@@ -214,6 +217,7 @@ RULE_DATES: Final = "dates"
 RULE_TIMES: Final = "times"
 RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
+RULE_NUMBER: Final = "number"
 RULE_FOLLOWS: Final = "follows"
 RULE_AWAY: Final = "away"
 RULE_CALENDAR: Final = "calendar"
@@ -234,6 +238,7 @@ RULES: Final = [
     RULE_DATES,
     RULE_SUN_DOWN,
     RULE_ENTITY,
+    RULE_NUMBER,
     RULE_FOLLOWS,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -276,6 +281,9 @@ AWAY_OWN_TRACKER: Final = "away_own_tracker"
 CALENDAR_GONE: Final = "calendar_gone"
 CALENDAR_DOMAIN: Final = "calendar"
 
+# What a number rule can read.
+NUMBER_DOMAINS: Final = ["sensor", "input_number", "number"]
+
 # Why the host of a no_answer rule is refused when a rule is saved.
 HOST_INVALID: Final = "host_invalid"
 HOST_OUTSIDE: Final = "host_outside"
@@ -303,6 +311,7 @@ DEFAULT_WATTS: Final = 3.0
 DEFAULT_MINUTES: Final = 2
 # How long somebody has to be away first: a phone that drops off the Wi-Fi for a moment is not away.
 DEFAULT_AWAY_MINUTES: Final = 5
+DEFAULT_NUMBER_MINUTES: Final = 5
 MAX_AWAY_MINUTES: Final = 1440
 PERSON_DOMAIN: Final = "person"
 STATE_HOME: Final = "home"

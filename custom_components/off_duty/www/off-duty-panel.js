@@ -200,6 +200,12 @@ function columnsFor(saved, n) {
 
 // What a rule can look at. Every condition of a rule offers the same.
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
+/** Whether an entity gives a number. One that is unavailable still has its unit. */
+const isNumber = (s) => /^(input_number|number)\./.test(s.entity_id) || (s.entity_id.startsWith("sensor.") && Boolean(s.attributes.unit_of_measurement || s.attributes.state_class || toNumber(s.state) !== null));
+/** A state as a number, or null. As to_float in rules.py. */
+const toNumber = (state) => (String(state ?? "").trim() !== "" && Number.isFinite(Number(state)) ? Number(state) : null);
+/** A number behind which its unit comes, as with_unit in rules.py. */
+const withUnit = (text, unit) => (!unit ? text : unit === "%" || unit === "°" ? `${text}${unit}` : `${text} ${unit}`);
 const CONDITIONS = {
   plug_off: N("Its plug is off"),
   plug_power: N("Its plug draws less than"),
@@ -207,6 +213,7 @@ const CONDITIONS = {
   dates: N("Between two dates, every year"),
   sun_down: N("While the sun is down"),
   entity: N("When another entity is in a certain state"),
+  number: N("When a number is above or below"),
   follows: N("When another device is off duty"),
   away: N("While somebody is away"),
   calendar: N("During events of a calendar"),
@@ -266,6 +273,7 @@ const NEXT_WHEN = {
   plug_off: N("when its plug is off"),
   plug_power: N("when its plug draws little power"),
   entity: N("when its entity has the chosen state"),
+  number: N("when its number is past the limit"),
   away: N("when nobody it waits for is home"),
   calendar: N("during an event of its calendar"),
   no_answer: N("when its host does not answer"),
@@ -420,6 +428,9 @@ const REASONS = [
   N("The sun is down"),
   N("The sun is below {degrees}°"),
   N("Its Off Duty switch is on"),
+  // Before "{entity} is {state}", which would take the rest for a state.
+  N("{entity} is under {limit} for {minutes} min"),
+  N("{entity} is over {limit} for {minutes} min"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -534,6 +545,7 @@ const VALUES = {
   date: "\\d{4}-\\d\\d-\\d\\d",
   time: "[\\d:]+",
   watts: "[\\d.e+-]+",
+  limit: "-?[\\d.]+(?:e[+-]?\\d+)?.*",
   degrees: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
   domain: "\\w+",
@@ -2057,6 +2069,10 @@ class OffDutyPanel extends HTMLElement {
       }
       case "entity":
         return t("when {entity} is {state}", { entity, state: rule.state });
+      case "number": {
+        const values = { entity, limit: this._limit(rule), minutes: formatNumber(rule.minutes ?? 5) };
+        return rule.below !== undefined ? t("when {entity} is under {limit} for {minutes} min", values) : t("when {entity} is over {limit} for {minutes} min", values);
+      }
       case "follows":
         return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
       case "away":
@@ -2074,6 +2090,15 @@ class OffDutyPanel extends HTMLElement {
       default:
         return t("only when set by hand");
     }
+  }
+
+  /** The limit of a number rule in the unit of its entity: "5 °C". */
+  _limit(rule) {
+    return withUnit(this._number(rule.below ?? rule.above, 10), this._unitOf(rule.entity));
+  }
+
+  _unitOf(id) {
+    return this._hass.states[id]?.attributes.unit_of_measurement || "";
   }
 
   /** A reason from the log in the user's language, with names for entity ids and dates as people write them. */
@@ -2106,6 +2131,7 @@ class OffDutyPanel extends HTMLElement {
       if (values === undefined && !pattern.test(text)) continue;
       const shown = { ...values };
       if (shown.entity) shown.entity = this._entityName(shown.entity);
+      if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => this._number(number, 10));
       if (shown.new) shown.new = this._entityName(shown.new);
       if (shown.automations) shown.automations = shown.automations.split(", ").map((id) => this._entityName(id)).join(", ");
       if (shown.date) shown.date = this._date(shown.date);
@@ -4876,6 +4902,11 @@ class OffDutyPanel extends HTMLElement {
         <small data-listens="${prefix}template"></small>`,
       entity: `<input class="field wide" name="${prefix}entity_entity" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <span class="unit">${t("is")} <input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
+      number: `${pick("number", isNumber, t("Sensor or number"))}
+        <span class="unit"><select class="field" name="${prefix}number_side" aria-label="${t("Under or over")}">${[["below", t("under")], ["above", t("over")]].map(([value, text]) => `<option value="${value}" ${(is("number") && rule.above !== undefined ? "above" : "below") === value ? "selected" : ""}>${text}</option>`).join("")}</select>
+          <input class="field" type="number" name="${prefix}number_limit" step="any" value="${(is("number") ? (rule.below ?? rule.above) : undefined) ?? ""}" aria-label="${t("Limit")}"> <span data-unit="${prefix}number_entity"></span></span>
+        <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}number_minutes" min="0" max="1440" step="any" value="${(is("number") ? rule.minutes : undefined) ?? 5}" aria-label="${t("Minutes")}"> ${t("min")}</span>
+        <small>${t("While the number is unavailable, the last answer stands.")}</small>`,
     };
   }
 
@@ -4973,6 +5004,8 @@ class OffDutyPanel extends HTMLElement {
         return [t(CONDITIONS.sun_down), c.below !== undefined || c.start_offset || c.end_offset ? this._condition(c) : ""];
       case "entity":
         return [t(CONDITIONS.entity), `${name(c.entity)}: ${c.state}`];
+      case "number":
+        return [t(CONDITIONS.number), `${name(c.entity)} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
       case "follows":
         return [t(CONDITIONS.follows), this._watchedName(c.device)];
       case "away":
@@ -5119,6 +5152,7 @@ class OffDutyPanel extends HTMLElement {
       find("[name=sun_below]").disabled = !height;
       find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
     }
+    for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._unitOf(find(`[name=${el.dataset.unit}]`).value);
     this._readCalendars(id);
     this._readPings(id);
     this._readTemplates(id);
@@ -5449,6 +5483,14 @@ class OffDutyPanel extends HTMLElement {
         // Low since the last reading at least: how long before that is not known here.
         const wait = Date.now() - new Date(state.last_changed) < rule.minutes * 60000 && rule.minutes;
         return { off: watts < rule.watts, fact, wait: watts < rule.watts && wait };
+      }
+      if (rule.rule === "number") {
+        const number = toNumber(state.state);
+        if (number === null) return { off: null, fact };
+        const off = rule.below !== undefined ? number < rule.below : number > rule.above;
+        // Past the limit since the last reading at least: how long before that is not known here.
+        const minutes = rule.minutes ?? 5;
+        return { off, fact, wait: off && Date.now() - new Date(state.last_changed) < minutes * 60000 && minutes };
       }
       return { off: state.state.toLowerCase() === (rule.rule === "plug_off" ? "off" : rule.state.toLowerCase()), fact };
     }
@@ -5816,6 +5858,14 @@ class OffDutyPanel extends HTMLElement {
       rule.state = value("state");
       if (!this._hass.states[rule.entity]) throw mistake(t("Choose an entity from the list."), field("entity_entity"));
       if (!rule.state) throw mistake(t("Enter the state that means off duty."), field("state"));
+    }
+    if (kind === "number") {
+      rule.entity = value("number_entity");
+      if (!rule.entity) throw mistake(t("Choose the sensor or number."), field("number_entity"));
+      const limit = toNumber(value("number_limit"));
+      if (limit === null) throw mistake(t("Enter the limit."), field("number_limit"));
+      rule[value("number_side")] = limit;
+      rule.minutes = number("number_minutes", t("Minutes"));
     }
     if (kind === "follows") {
       rule.device = value("follows_device");

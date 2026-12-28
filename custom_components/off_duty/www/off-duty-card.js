@@ -103,6 +103,9 @@ const REASONS = [
   N("The sun is down"),
   N("The sun is below {degrees}°"),
   N("Its Off Duty switch is on"),
+  // Before "{entity} is {state}", which would take the rest for a state.
+  N("{entity} is under {limit} for {minutes} min"),
+  N("{entity} is over {limit} for {minutes} min"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -129,6 +132,7 @@ const VALUES = {
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
   watts: "[\\d.e+-]+",
+  limit: "-?[\\d.]+(?:e[+-]?\\d+)?.*",
   degrees: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
   count: "\\d+",
@@ -430,6 +434,7 @@ class OffDutyCard extends HTMLElement {
       if (!match) continue;
       const shown = { ...match.groups };
       if (shown.entity) shown.entity = this._entityName(shown.entity);
+      if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(Number(number)));
       if (shown.date) shown.date = this._date(shown.date);
       for (const key of ["watts", "minutes", "degrees"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);

@@ -1297,5 +1297,19 @@
   "Move to the next column": "次の列へ移動",
   "{name}: column {column}, place {place}": "{name}：{column}列目、{place}番目",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "セクションをドラッグするか、矢印を使ってください。「要確認」は常に一番上に表示され、空のセクションは非表示になります。ここでの移動は、この幅の画面に適用されます。",
-  "Add a place…": "送信先を追加…"
+  "Add a place…": "送信先を追加…",
+  "When a number is above or below": "数値がしきい値を上回るか下回るとき",
+  "when {entity} is under {limit} for {minutes} min": "{entity} が {minutes} 分間 {limit} 未満のとき",
+  "when {entity} is over {limit} for {minutes} min": "{entity} が {minutes} 分間 {limit} を超えているとき",
+  "{entity} is under {limit} for {minutes} min": "{entity} が {minutes} 分間 {limit} 未満",
+  "{entity} is over {limit} for {minutes} min": "{entity} が {minutes} 分間 {limit} 超",
+  "when its number is past the limit": "数値がしきい値を超えたとき",
+  "under": "未満",
+  "over": "超",
+  "Under or over": "未満または超",
+  "Limit": "しきい値",
+  "Sensor or number": "センサーまたは数値",
+  "Choose the sensor or number.": "センサーまたは数値を選んでください。",
+  "Enter the limit.": "しきい値を入力してください。",
+  "While the number is unavailable, the last answer stands.": "数値が利用不可の間は、直前の結果を使います。"
 }

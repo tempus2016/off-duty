@@ -42,6 +42,8 @@
           "wait": "Wait before unloading",
           "trial_days": "Try it first, for this many days",
           "state": "Is",
+          "number_is": "The number is",
+          "limit": "Limit",
           "device": "Device to follow",
           "person": "Who is away",
           "word": "Only events with the word",
@@ -71,6 +73,7 @@
           "wait": "The rule has to hold this long first. A plug that drops out for a moment changes nothing. Leave empty for no wait.",
           "trial_days": "Leave empty and the rule is real at once. With a number of days the rule is on trial: Off Duty only writes in the log what the rule would do, and nothing is unloaded until you make the rule real in the Off Duty panel.",
           "state": "The state that means off duty, for example off or not_home.",
+          "limit": "For the number rule: a sensor or a number, and the limit in its own unit. The device is off duty once the number has been past the limit for the number of minutes.",
           "device": "A device Off Duty watches. This one is off duty whenever that one is, and wakes with it, after its own boot delay.",
           "person": "Leave empty for everybody: off duty while nobody is home. Away for less than the number of minutes does not count.",
           "word": "For the calendar rule. Leave empty for every event. With a word, only events that have it in their name count, capitals or not.",
@@ -170,6 +173,7 @@
         "dates": "Between two dates, every year",
         "sun_down": "While the sun is down",
         "entity": "When another entity has a certain state",
+        "number": "When a number is above or below a limit",
         "follows": "When another device is off duty",
         "away": "While somebody is away",
         "calendar": "During events of a calendar",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Alert at once",
         "reload": "Reload its integration, then alert"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Under",
+        "over": "Over"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "nobody is home",
     "why_calendar": "event in {calendar}",
     "why_no_answer": "{host} does not answer",
+    "why_under": "{entity} is under {limit}",
+    "why_over": "{entity} is over {limit}",
     "why_template": "its template is true",
     "why_by_hand": "set by hand",
     "why_holiday": "on holiday",

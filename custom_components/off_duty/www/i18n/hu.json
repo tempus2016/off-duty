@@ -1387,5 +1387,19 @@
   "Move to the next column": "Áthelyezés a következő oszlopba",
   "{name}: column {column}, place {place}": "{name}: {column}. oszlop, {place}. hely",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Húzz át egy szakaszt, vagy használd a nyilait. A(z) „Figyelmet igényel” mindig felül marad, az üres szakasz pedig rejtett. Amit itt áthelyezel, az ilyen széles képernyőkre érvényes.",
-  "Add a place…": "Cél hozzáadása…"
+  "Add a place…": "Cél hozzáadása…",
+  "When a number is above or below": "Amikor egy szám egy határ felett vagy alatt van",
+  "when {entity} is under {limit} for {minutes} min": "amikor {entity} {minutes} percig {limit} alatt van",
+  "when {entity} is over {limit} for {minutes} min": "amikor {entity} {minutes} percig {limit} felett van",
+  "{entity} is under {limit} for {minutes} min": "{entity} {minutes} perce {limit} alatt van",
+  "{entity} is over {limit} for {minutes} min": "{entity} {minutes} perce {limit} felett van",
+  "when its number is past the limit": "amikor a száma túl van a határon",
+  "under": "alatta:",
+  "over": "felette:",
+  "Under or over": "Alatta vagy felette",
+  "Limit": "Határ",
+  "Sensor or number": "Érzékelő vagy szám",
+  "Choose the sensor or number.": "Válassza ki az érzékelőt vagy a számot.",
+  "Enter the limit.": "Adja meg a határt.",
+  "While the number is unavailable, the last answer stands.": "Amíg a szám nem elérhető, az utolsó válasz érvényes."
 }

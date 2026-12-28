@@ -42,6 +42,8 @@
           "wait": "Várakozás leállítás előtt",
           "trial_days": "Először próba, ennyi napig",
           "state": "Állapota",
+          "number_is": "A szám",
+          "limit": "Határ",
           "device": "Követendő eszköz",
           "person": "Ki van távol",
           "word": "Csak az ezt a szót tartalmazó események",
@@ -71,6 +73,7 @@
           "wait": "A szabálynak előbb ennyi ideig teljesülnie kell. Egy pillanatra kieső konnektor semmit sem változtat. Üresen hagyva nincs várakozás.",
           "trial_days": "Üresen hagyva a szabály azonnal éles. Napok megadásával a szabály próbán van: az Off Duty csak a naplóba írja, mit tenne a szabály, és semmi sem áll le, amíg nem élesíti a szabályt az Off Duty panelen.",
           "state": "Az az állapot, amely pihenőt jelent, például off vagy not_home.",
+          "limit": "A számszabályhoz: egy érzékelő vagy szám, és a határ a saját mértékegységében. Az eszköz pihenőben van, ha a szám a megadott számú percig túl van a határon.",
           "device": "Egy eszköz, amelyet az Off Duty figyel. Ez az eszköz pihenőben van, valahányszor az is, és vele együtt ébred, a saját indulási késleltetése után.",
           "person": "Üresen hagyva mindenki: pihenőben, amíg senki sincs otthon. A megadott percnél rövidebb távollét nem számít.",
           "word": "A naptárszabályhoz. Üresen hagyva minden esemény számít. Szó megadásával csak azok az események számítanak, amelyek nevében szerepel, kis- és nagybetűtől függetlenül.",
@@ -170,6 +173,7 @@
         "dates": "Két dátum között, minden évben",
         "sun_down": "Amíg a nap lement",
         "entity": "Ha egy másik entitás adott állapotban van",
+        "number": "Ha egy szám egy határ felett vagy alatt van",
         "follows": "Amikor egy másik eszköz pihenőben van",
         "away": "Amíg valaki távol van",
         "calendar": "Egy naptár eseményei alatt",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Azonnali riasztás",
         "reload": "Az integráció újratöltése, majd riasztás"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Alatta van",
+        "over": "Felette van"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "senki sincs otthon",
     "why_calendar": "esemény itt: {calendar}",
     "why_no_answer": "{host} nem válaszol",
+    "why_under": "{entity} értéke {limit} alatt van",
+    "why_over": "{entity} értéke {limit} felett van",
     "why_template": "a sablonja igaz",
     "why_by_hand": "kézzel beállítva",
     "why_holiday": "nyaraláson",

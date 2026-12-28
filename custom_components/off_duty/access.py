@@ -24,6 +24,7 @@ from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 
 from .const import (
+    CONF_ABOVE,
     CONF_ADMINS_CONTROL,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -148,6 +149,7 @@ _RULE = (
     CONF_ON_DUTY,
     CONF_START_OFFSET,
     CONF_END_OFFSET,
+    CONF_ABOVE,
     CONF_BELOW,
     CONF_FOLLOWED,
     CONF_PERSON,

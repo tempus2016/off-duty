@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -28,6 +29,12 @@ from .rules import follow_problem
 
 def device_name(device: dr.DeviceEntry) -> str:
     return device.name_by_user or device.name or device.id
+
+
+def unit_of(hass: HomeAssistant, entity_id: str | None) -> str:
+    """The unit of an entity, or nothing. No longer than a unit is: an integration can write anything there."""
+    state = hass.states.get(entity_id) if entity_id else None
+    return str(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or "")[:20] if state else ""
 
 
 def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:

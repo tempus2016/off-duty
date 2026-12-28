@@ -52,6 +52,11 @@ READS = {
         "40",
     ),
     "entity": ({"rule": "entity", "entity": "input_boolean.guests", "state": "off"}, "input_boolean.guests", "on"),
+    "number": (
+        {"rule": "number", "entity": "sensor.outside", "below": 5, "minutes": 2},
+        "sensor.outside",
+        "8.4",
+    ),
     "sun_down": ({"rule": "sun_down"}, "sun.sun", "above_horizon"),
     "must_stay_on": ({"rule": "must_stay_on", "entity": PLUG}, PLUG, "on"),
 }

@@ -182,7 +182,7 @@ It follows what you type, and nothing is saved until you press **Save**.
 - On the two nights a year the clocks change, a time that is skipped begins when the clocks jump, and a time that comes twice begins twice.
 - Dates are looked for up to a year ahead, everything else for a week.
 
-Nobody can know ahead when a plug is switched off, somebody leaves, an event starts or a template turns true. A rule that has such a condition next to a time says what it can:
+Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts or a template turns true. A rule that has such a condition next to a time says what it can:
 
 | The rule | It says |
 |---|---|

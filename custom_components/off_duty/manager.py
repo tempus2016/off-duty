@@ -120,6 +120,7 @@ from .const import (
     RULE_FOLLOWS,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
+    RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -146,6 +147,7 @@ from .devices import (
     refused_follow,
     siblings,
     telling_entities,
+    unit_of,
 )
 from .energy import Energy
 from .entries import async_in_time, busy_entries
@@ -1376,7 +1378,7 @@ class OffDutyManager:
     def _rule_verdict(self, state: DeviceState, now: datetime, local: datetime) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
 
-        While the plug, the entity or the sun has no usable state (it is unavailable, or Home Assistant is
+        While the plug, the entity, the number or the sun has no usable state (it is unavailable, or Home Assistant is
         still starting), the last answer stands: that outage says nothing about the device. The same goes for
         a calendar, and for a calendar rule with a word while the events of its calendar are not known.
         A calendar that is not in Home Assistant any more leaves the device on duty.
@@ -1447,6 +1449,7 @@ class OffDutyManager:
                 RULE_PLUG_OFF: entity,
                 RULE_PLUG_POWER: entity,
                 RULE_ENTITY: entity,
+                RULE_NUMBER: entity,
                 RULE_CALENDAR: entity,
                 RULE_AWAY: condition.get(CONF_PERSON),
                 RULE_SUN_DOWN: SUN_ENTITY,
@@ -1505,6 +1508,9 @@ class OffDutyManager:
                 value = _state(self.hass, source[kind])
                 if value is None or value in UNSEEN:
                     continue
+            if kind == RULE_NUMBER and to_float(_state(self.hass, entity)) is None:
+                # Unavailable, or a sensor that gives a text for once.
+                continue
             # With a word the state of the calendar is not enough: it shows one event, and events can overlap.
             events = self.calendars.events(entity, now) if kind == RULE_CALENDAR and condition.get(CONF_WORD) else []
             if events is None:
@@ -1532,6 +1538,7 @@ class OffDutyManager:
                 calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
                 answers=answers,
                 template_true=template_true,
+                unit=unit_of(self.hass, entity) if kind == RULE_NUMBER else "",
             )
         return state.verdict
 

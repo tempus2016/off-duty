@@ -1333,5 +1333,19 @@
   "Move to the next column": "Sonraki sütuna taşı",
   "{name}: column {column}, place {place}": "{name}: sütun {column}, sıra {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Bir bölümü sürükleyin ya da oklarını kullanın. “İlgi gerekiyor” her zaman en üstte kalır, boş bir bölüm gizlenir. Burada taşıdıklarınız bu genişlikteki ekranlar içindir.",
-  "Add a place…": "Hedef ekle…"
+  "Add a place…": "Hedef ekle…",
+  "When a number is above or below": "Bir sayı sınırın üstünde veya altındayken",
+  "when {entity} is under {limit} for {minutes} min": "{entity} {minutes} dk boyunca {limit} altındayken",
+  "when {entity} is over {limit} for {minutes} min": "{entity} {minutes} dk boyunca {limit} üstündeyken",
+  "{entity} is under {limit} for {minutes} min": "{entity} {minutes} dakikadır {limit} altında",
+  "{entity} is over {limit} for {minutes} min": "{entity} {minutes} dakikadır {limit} üstünde",
+  "when its number is past the limit": "sayısı sınırın ötesindeyken",
+  "under": "altında",
+  "over": "üstünde",
+  "Under or over": "Altında veya üstünde",
+  "Limit": "Sınır",
+  "Sensor or number": "Sensör veya sayı",
+  "Choose the sensor or number.": "Sensörü veya sayıyı seçin.",
+  "Enter the limit.": "Sınırı girin.",
+  "While the number is unavailable, the last answer stands.": "Sayı kullanılamadığı sürece son yanıt geçerli."
 }

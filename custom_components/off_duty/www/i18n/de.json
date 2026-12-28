@@ -1387,5 +1387,19 @@
   "Move to the next column": "In die nächste Spalte",
   "{name}: column {column}, place {place}": "{name}: Spalte {column}, Platz {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Zieh einen Abschnitt oder nutze seine Pfeile. „Braucht Aufmerksamkeit“ bleibt immer oben, und ein leerer Abschnitt ist ausgeblendet. Was du hier verschiebst, gilt für Bildschirme dieser Breite.",
-  "Add a place…": "Ziel hinzufügen…"
+  "Add a place…": "Ziel hinzufügen…",
+  "When a number is above or below": "Wenn eine Zahl über oder unter einer Grenze liegt",
+  "when {entity} is under {limit} for {minutes} min": "wenn {entity} {minutes} min lang unter {limit} liegt",
+  "when {entity} is over {limit} for {minutes} min": "wenn {entity} {minutes} min lang über {limit} liegt",
+  "{entity} is under {limit} for {minutes} min": "{entity} liegt seit {minutes} min unter {limit}",
+  "{entity} is over {limit} for {minutes} min": "{entity} liegt seit {minutes} min über {limit}",
+  "when its number is past the limit": "wenn die Zahl jenseits der Grenze liegt",
+  "under": "unter",
+  "over": "über",
+  "Under or over": "Unter oder über",
+  "Limit": "Grenze",
+  "Sensor or number": "Sensor oder Zahl",
+  "Choose the sensor or number.": "Wähle den Sensor oder die Zahl.",
+  "Enter the limit.": "Gib die Grenze ein.",
+  "While the number is unavailable, the last answer stands.": "Solange die Zahl nicht verfügbar ist, gilt die letzte Antwort."
 }

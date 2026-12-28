@@ -42,6 +42,8 @@
           "wait": "Warten vor dem Entladen",
           "trial_days": "Erst ausprobieren, so viele Tage lang",
           "state": "Ist",
+          "number_is": "Die Zahl liegt",
+          "limit": "Grenze",
           "device": "Gerät, dem es folgt",
           "person": "Wer weg ist",
           "word": "Nur Termine mit dem Wort",
@@ -71,6 +73,7 @@
           "wait": "So lange muss die Regel zuerst gelten. Eine Steckdose, die kurz ausfällt, ändert nichts. Leer lassen für keine Wartezeit.",
           "trial_days": "Leer lassen, und die Regel gilt sofort. Mit einer Anzahl Tage ist die Regel auf Probe: Off Duty schreibt nur ins Protokoll, was die Regel tun würde, und nichts wird entladen, bis du die Regel im Off-Duty-Panel scharf schaltest.",
           "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home.",
+          "limit": "Für die Zahlenregel: ein Sensor oder eine Zahl und die Grenze in deren eigener Einheit. Das Gerät ist außer Dienst, sobald die Zahl so viele Minuten jenseits der Grenze liegt.",
           "device": "Ein Gerät, das Off Duty überwacht. Dieses Gerät ist immer dann außer Dienst, wenn das andere es ist, und kommt mit ihm zurück, nach seiner eigenen Startverzögerung.",
           "person": "Leer lassen für alle: außer Dienst, solange niemand zu Hause ist. Kürzer weg als die Zahl der Minuten zählt nicht.",
           "word": "Für die Kalenderregel. Leer lassen für jeden Termin. Mit einem Wort zählen nur Termine, die es im Namen haben, egal ob groß oder klein geschrieben.",
@@ -170,6 +173,7 @@
         "dates": "Zwischen zwei Daten, jedes Jahr",
         "sun_down": "Solange die Sonne untergegangen ist",
         "entity": "Wenn eine andere Entität einen bestimmten Zustand hat",
+        "number": "Wenn eine Zahl über oder unter einer Grenze liegt",
         "follows": "Wenn ein anderes Gerät außer Dienst ist",
         "away": "Solange jemand weg ist",
         "calendar": "Während der Termine eines Kalenders",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Sofort melden",
         "reload": "Integration neu laden, dann melden"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Unter",
+        "over": "Über"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "niemand ist zu Hause",
     "why_calendar": "Termin in {calendar}",
     "why_no_answer": "{host} antwortet nicht",
+    "why_under": "{entity} liegt unter {limit}",
+    "why_over": "{entity} liegt über {limit}",
     "why_template": "sein Template ist wahr",
     "why_by_hand": "manuell gesetzt",
     "why_holiday": "im Urlaub",
