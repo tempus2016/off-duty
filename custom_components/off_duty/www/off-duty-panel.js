@@ -5008,8 +5008,8 @@ class OffDutyPanel extends HTMLElement {
   _waitField(rule) {
     const waits = rule.rule === "must_stay_on" && rule.can_wait;
     if (!this._data.do_not_disturb && !waits) return "";
-    return `<label class="set" for="can_wait"><span><b>${t("Its alerts can wait")}</b><small>${t("During Do not disturb they come at the end, also when the device is gone.")}</small></span>
-        <input type="checkbox" id="can_wait" role="switch" name="can_wait" ${waits ? "checked" : ""}></label>`;
+    return `<div class="set"><div><label for="can_wait"><b>${t("Its alerts can wait")}</b></label><small>${t("During Do not disturb they come at the end, also when the device is gone.")}</small></div>
+        <span class="unit"><input type="checkbox" id="can_wait" role="switch" name="can_wait" ${waits ? "checked" : ""}></span></div>`;
   }
 
   /** Its fields follow its switch too. The entity chosen for a wrong value is the likely one here. */
