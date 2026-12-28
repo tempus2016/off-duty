@@ -1459,5 +1459,18 @@
   "Start early": "Korábbi indítás",
   "The minutes to start early": "A korábbi indítás percei",
   "{text} (set up at {time})": "{text} (beállítás ekkor: {time})",
-  "{text} (too short to unload)": "{text} (túl rövid a leállításhoz)"
+  "{text} (too short to unload)": "{text} (túl rövid a leállításhoz)",
+  "Why is it on duty?": "Miért van üzemben?",
+  "Why is it off duty?": "Miért van pihenőben?",
+  "This goes before its rule.": "Ez megelőzi a szabályát.",
+  "Still missing: {what}": "Még hiányzik: {what}",
+  "This is about the saved rule, without your changes.": "Ez a mentett szabályról szól, a módosításai nélkül.",
+  "Next change: {when}": "Következő változás: {when}",
+  "Holds in {time} if this lasts": "{time} múlva teljesül, ha így marad",
+  "Not off duty on the same integration: {names}": "Nincs pihenőben ugyanabban az integrációban: {names}",
+  "Its integration is disabled in Home Assistant": "Az integrációja le van tiltva a Home Assistantban",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "A Home Assistant még indul. Amíg nem végzett, semmi sem áll le.",
+  "Holds": "Teljesül",
+  "Does not hold": "Nem teljesül",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Most nem indult korábban: úgy tűnt, hogy a szabálya már nem ekkor ér véget: {time}"
 }

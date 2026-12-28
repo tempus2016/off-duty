@@ -1459,5 +1459,18 @@
   "Start early": "Démarrer en avance",
   "The minutes to start early": "Le nombre de minutes d’avance",
   "{text} (set up at {time})": "{text} (configuré à {time})",
-  "{text} (too short to unload)": "{text} (trop court pour décharger)"
+  "{text} (too short to unload)": "{text} (trop court pour décharger)",
+  "Why is it on duty?": "Pourquoi est-il en service ?",
+  "Why is it off duty?": "Pourquoi est-il au repos ?",
+  "This goes before its rule.": "Cela passe avant sa règle.",
+  "Still missing: {what}": "Il manque encore : {what}",
+  "This is about the saved rule, without your changes.": "Il s’agit de la règle enregistrée, sans vos modifications.",
+  "Next change: {when}": "Prochain changement : {when}",
+  "Holds in {time} if this lasts": "Remplie dans {time} si cela dure",
+  "Not off duty on the same integration: {names}": "Pas au repos dans la même intégration : {names}",
+  "Its integration is disabled in Home Assistant": "Son intégration est désactivée dans Home Assistant",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant démarre encore. Rien n’est déchargé avant la fin.",
+  "Holds": "Remplie",
+  "Does not hold": "Non remplie",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Pas démarré en avance cette fois : sa règle ne semblait plus se terminer à {time}"
 }

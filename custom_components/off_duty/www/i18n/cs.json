@@ -1650,5 +1650,18 @@
   "Start early": "Spustit dříve",
   "The minutes to start early": "Počet minut dřívějšího spuštění",
   "{text} (set up at {time})": "{text} (nastaví se v {time})",
-  "{text} (too short to unload)": "{text} (příliš krátké na uvolnění)"
+  "{text} (too short to unload)": "{text} (příliš krátké na uvolnění)",
+  "Why is it on duty?": "Proč je v provozu?",
+  "Why is it off duty?": "Proč je v klidu?",
+  "This goes before its rule.": "Má přednost před jeho pravidlem.",
+  "Still missing: {what}": "Ještě chybí: {what}",
+  "This is about the saved rule, without your changes.": "Týká se uloženého pravidla, bez vašich změn.",
+  "Next change: {when}": "Další změna: {when}",
+  "Holds in {time} if this lasts": "Splní se za {time}, pokud to vydrží",
+  "Not off duty on the same integration: {names}": "Ve stejné integraci není v klidu: {names}",
+  "Its integration is disabled in Home Assistant": "Jeho integrace je v Home Assistantu zakázaná",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant se ještě spouští. Dokud neskončí, nic se neuvolní.",
+  "Holds": "Splněno",
+  "Does not hold": "Nesplněno",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Tentokrát nespuštěno předem: zdálo se, že jeho pravidlo už v {time} neskončí"
 }

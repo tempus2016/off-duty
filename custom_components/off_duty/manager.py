@@ -228,6 +228,13 @@ _RETRIED = (ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_IN_PROGRESS)
 _STUCK = (ConfigEntryState.SETUP_ERROR, ConfigEntryState.NOT_LOADED)
 
 
+# What a pass did with a condition: it could be judged, there was nothing to go by so its last answer stands, or
+# it cannot work and counts as not true.
+ANSWERED = "answered"
+LAST_STANDS = "stands"
+CANNOT_WORK = "broken"
+
+
 @dataclass
 class Check:
     """What one condition of a rule last said."""
@@ -235,6 +242,23 @@ class Check:
     off: bool = False
     reason: str = ""
     track: PowerTrack = field(default_factory=PowerTrack)
+    # Since when it says that, or None while nobody saw it change. `known`: it had an answer before, so that a
+    # rule that was just saved does not say its plug has been off since then. For why_not.py.
+    since: datetime | None = None
+    known: bool = False
+    # What the last pass did with it: ANSWERED, LAST_STANDS (there was nothing to go by) or CANNOT_WORK. Never stored.
+    how: str = LAST_STANDS
+
+    def answer(self, off: bool, reason: str, now: datetime) -> None:
+        """It could be judged."""
+        if self.known and off != self.off:
+            self.since = now
+        self.off, self.reason, self.known, self.how = off, reason, True, ANSWERED
+
+    def fail(self, now: datetime) -> None:
+        """It cannot work, so it counts as not true."""
+        self.answer(False, "", now)
+        self.track.below_since, self.how = None, CANNOT_WORK
 
 
 @dataclass
@@ -510,7 +534,14 @@ class DeviceState:
             "reason": self.reason,
             "since": _iso(self.since),
             "checks": [
-                {"off": c.off, "reason": c.reason, "below_since": _iso(c.track.below_since)} for c in self.checks
+                {
+                    "off": c.off,
+                    "reason": c.reason,
+                    "below_since": _iso(c.track.below_since),
+                    "since": _iso(c.since),
+                    "known": c.known,
+                }
+                for c in self.checks
             ],
             "held_since": _iso(self.held_since),
             "woken": self.woken,
@@ -629,6 +660,8 @@ class DeviceState:
             check.off = bool(old.get("off"))
             check.reason = old.get("reason") or ""
             check.track.below_since = _parse(old.get("below_since"))
+            # A store from before these were kept has neither: since when is not known until it changes.
+            check.since, check.known = _parse(old.get("since")), old.get("known") is True
         # The wait of the rule goes on through a reload and a restart, as long as the rule says the same things.
         # How long it has to hold, the boot delay and the like may change meanwhile.
         if parts(saved.get("rule") or {}) == parts(self.rule):
@@ -1581,10 +1614,12 @@ class OffDutyManager:
             state.problem = found[0]
             broken(*found)
             for check in state.checks:
-                check.off, check.reason, check.track.below_since = False, "", None
+                check.fail(now)
             return False, ""
         for index, (condition, check) in enumerate(zip(conditions(state.rule), state.checks, strict=True)):
             kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
+            # Until it is judged below. Whatever goes on to the next condition before that leaves the last answer.
+            check.how = LAST_STANDS
             followed_off = (False, "")
             if kind == RULE_FOLLOWS:
                 target = condition.get(CONF_FOLLOWED, "")
@@ -1601,7 +1636,7 @@ class OffDutyManager:
                     if self._started:
                         state.problem = state.problem or problem
                         broken(problem, index, condition.get(CONF_PERSON, ""))
-                        check.off, check.reason, check.track.below_since = False, "", None
+                        check.fail(now)
                     continue
                 people = away_people(self.hass, condition)
             if kind == RULE_CALENDAR and calendar_gone(self.hass, entity):
@@ -1609,7 +1644,7 @@ class OffDutyManager:
                 if self._started:
                     state.problem = state.problem or CALENDAR_GONE
                     broken(CALENDAR_GONE, index, entity or "")
-                    check.off, check.reason = False, ""
+                    check.fail(now)
                 continue
             # The entity this condition reads, when it reads one. While Home Assistant starts nothing is
             # judged: an entity may not have been made yet.
@@ -1631,7 +1666,7 @@ class OffDutyManager:
                     # The condition counts as not true, as for a calendar that is gone. Gone only counts
                     # once it has lasted (`gone_wait`): until then the last answer stands, as for unavailable.
                     state.problem = state.problem or wrong[0]
-                    check.off, check.reason, check.track.below_since = False, "", None
+                    check.fail(now)
                     continue
             answers: bool | None = None
             if kind == RULE_NO_ANSWER:
@@ -1645,7 +1680,7 @@ class OffDutyManager:
                     # Home Assistant without a network, just after a start for example, says nothing: the
                     # stored answer stands. A name nobody has, or no permission, will not get better by itself.
                     if answer.problem != PING_FAILED:
-                        check.off, check.reason, check.track.below_since = False, "", None
+                        check.fail(now)
                     continue
                 answers = answer.answers
             template_true = False
@@ -1655,7 +1690,7 @@ class OffDutyManager:
                 if refused := refused_listens(self.hass, state.device_id, said.listens):
                     state.problem = state.problem or refused[0]
                     broken(refused[0], index, refused[1] if "." in refused[1] else "")
-                    check.off, check.reason = False, ""
+                    check.fail(now)
                     continue
                 if self._started:
                     # What the template reads is not rewritten when an entity gets another id, and nothing
@@ -1684,7 +1719,7 @@ class OffDutyManager:
             if kind == RULE_SUN_DOWN and CONF_BELOW in condition and elevation is None:
                 continue
             offsets = kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET))
-            check.off, check.reason = rule_says_off(
+            off, reason = rule_says_off(
                 condition,
                 entity_state=_watts(self.hass, entity) if kind == RULE_PLUG_POWER else _state(self.hass, entity),
                 sun_state=_state(self.hass, SUN_ENTITY),
@@ -1703,6 +1738,7 @@ class OffDutyManager:
                 template_true=template_true,
                 unit=unit_of(self.hass, entity) if kind == RULE_NUMBER else "",
             )
+            check.answer(off, reason, now)
         return state.verdict
 
     def _try_out(
@@ -2396,12 +2432,7 @@ class OffDutyManager:
             if entry is None:
                 continue
             devices_of_entry = {d.id for d in dr.async_entries_for_config_entry(dev_reg, entry_id)}
-            # A device without a rule only counts as off duty when another one's rule includes it.
-            others_off = any(s.off_duty and s.rule.get(CONF_WHOLE) for s in states)
-            all_off = all(
-                (self.devices[d].off_duty and not self.devices[d].must_stay_on) if d in self.devices else others_off
-                for d in devices_of_entry
-            )
+            all_off = not self.in_use(entry_id)
             mark_only = any(self._mark_only(s) for s in states)
             # Unloaded, it could never be set up again.
             needed = all_off and not mark_only and self._needs_itself(entry_id, states)
@@ -2580,6 +2611,22 @@ class OffDutyManager:
         self._end_tries(states)
         unloaded_entries(self.hass)[entry.entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
         return True
+
+    def in_use(self, entry_id: str) -> list[str]:
+        """The devices of an entry that are not off duty, by device id: with one of them it stays loaded.
+
+        A device without a rule only counts as off duty when the rule of another one includes it.
+        """
+        entry_devices = [d.id for d in dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)]
+        watched = [s for d in entry_devices if (s := self.devices.get(d))]
+        others_off = any(s.off_duty and not s.must_stay_on and s.rule.get(CONF_WHOLE) for s in watched)
+        return [
+            d
+            for d in entry_devices
+            if not (
+                (self.devices[d].off_duty and not self.devices[d].must_stay_on) if d in self.devices else others_off
+            )
+        ]
 
     def _needs_itself(self, entry_id: str, states: list[DeviceState]) -> bool:
         """True when what would bring this entry back can only be seen while it is loaded.

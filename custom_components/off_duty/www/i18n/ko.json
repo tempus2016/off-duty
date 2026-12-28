@@ -1365,5 +1365,18 @@
   "Start early": "미리 시작",
   "The minutes to start early": "미리 시작할 시간(분)",
   "{text} (set up at {time})": "{text} ({time}에 설정)",
-  "{text} (too short to unload)": "{text} (언로드하기에는 너무 짧음)"
+  "{text} (too short to unload)": "{text} (언로드하기에는 너무 짧음)",
+  "Why is it on duty?": "왜 작동 중인가요?",
+  "Why is it off duty?": "왜 휴식 중인가요?",
+  "This goes before its rule.": "이것이 규칙보다 우선합니다.",
+  "Still missing: {what}": "아직 부족한 조건: {what}",
+  "This is about the saved rule, without your changes.": "변경한 내용이 아니라 저장된 규칙에 대한 설명입니다.",
+  "Next change: {when}": "다음 변화: {when}",
+  "Holds in {time} if this lasts": "이대로면 {time} 후 충족",
+  "Not off duty on the same integration: {names}": "같은 통합구성요소에서 휴식 중이 아님: {names}",
+  "Its integration is disabled in Home Assistant": "통합구성요소가 Home Assistant에서 비활성화되어 있습니다",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant가 아직 시작 중입니다. 끝날 때까지 아무것도 언로드하지 않습니다.",
+  "Holds": "충족",
+  "Does not hold": "충족 안 됨",
+  "Not started early this time: its rule no longer seemed to end at {time}": "이번에는 미리 시작하지 않음: 규칙이 더 이상 {time}에 끝나지 않을 것으로 보였음"
 }

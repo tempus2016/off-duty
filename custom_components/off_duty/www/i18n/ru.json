@@ -1653,5 +1653,18 @@
   "Start early": "Запускать заранее",
   "The minutes to start early": "Число минут для раннего запуска",
   "{text} (set up at {time})": "{text} (настройка в {time})",
-  "{text} (too short to unload)": "{text} (слишком коротко для выгрузки)"
+  "{text} (too short to unload)": "{text} (слишком коротко для выгрузки)",
+  "Why is it on duty?": "Почему оно в работе?",
+  "Why is it off duty?": "Почему оно в покое?",
+  "This goes before its rule.": "Это важнее его правила.",
+  "Still missing: {what}": "Ещё не выполнено: {what}",
+  "This is about the saved rule, without your changes.": "Это о сохранённом правиле, без ваших изменений.",
+  "Next change: {when}": "Следующее изменение: {when}",
+  "Holds in {time} if this lasts": "Выполнится через {time}, если это продлится",
+  "Not off duty on the same integration: {names}": "Не в покое в той же интеграции: {names}",
+  "Its integration is disabled in Home Assistant": "Его интеграция отключена в Home Assistant",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant ещё запускается. До конца запуска ничего не выгружается.",
+  "Holds": "Выполнено",
+  "Does not hold": "Не выполнено",
+  "Not started early this time: its rule no longer seemed to end at {time}": "На этот раз не запущено заранее: похоже, его правило уже не закончится в {time}"
 }

@@ -1365,5 +1365,18 @@
   "Start early": "早めに起動",
   "The minutes to start early": "早めに起動する分数",
   "{text} (set up at {time})": "{text}（{time} にセットアップ）",
-  "{text} (too short to unload)": "{text}（短すぎるためアンロードしません）"
+  "{text} (too short to unload)": "{text}（短すぎるためアンロードしません）",
+  "Why is it on duty?": "なぜ稼働中？",
+  "Why is it off duty?": "なぜ休止中？",
+  "This goes before its rule.": "これはルールより優先されます。",
+  "Still missing: {what}": "まだ足りない条件: {what}",
+  "This is about the saved rule, without your changes.": "これは保存済みのルールについてで、変更中の内容は含みません。",
+  "Next change: {when}": "次の変化: {when}",
+  "Holds in {time} if this lasts": "このまま続けば {time} 後に成立",
+  "Not off duty on the same integration: {names}": "同じ統合で休止していないもの: {names}",
+  "Its integration is disabled in Home Assistant": "統合が Home Assistant で無効になっています",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant はまだ起動中です。終わるまで何もアンロードされません。",
+  "Holds": "成立",
+  "Does not hold": "不成立",
+  "Not started early this time: its rule no longer seemed to end at {time}": "今回は早めに起動しません：ルールが {time} に終了しない見込みになりました"
 }

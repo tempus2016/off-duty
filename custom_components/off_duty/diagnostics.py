@@ -353,7 +353,15 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         if isinstance(override, dict)
         else None,
         # What each condition of the rule last said, in the order of the rule.
-        "checks": [{"off": check.off, "below_since": _iso(check.track.below_since)} for check in state.checks],
+        "checks": [
+            {
+                "off": check.off,
+                "below_since": _iso(check.track.below_since),
+                "since": _iso(check.since),
+                "how": check.how,
+            }
+            for check in state.checks
+        ],
         "held_since": _iso(state.held_since),
         "waiting_until": _iso(state.waiting_until),
         "woken": state.woken,

@@ -1459,5 +1459,18 @@
   "Start early": "Start tidligt",
   "The minutes to start early": "Antallet af minutter til tidlig start",
   "{text} (set up at {time})": "{text} (sættes op kl. {time})",
-  "{text} (too short to unload)": "{text} (for kort til at afindlæse)"
+  "{text} (too short to unload)": "{text} (for kort til at afindlæse)",
+  "Why is it on duty?": "Hvorfor er den i drift?",
+  "Why is it off duty?": "Hvorfor er den i hvile?",
+  "This goes before its rule.": "Det går forud for dens regel.",
+  "Still missing: {what}": "Mangler stadig: {what}",
+  "This is about the saved rule, without your changes.": "Det gælder den gemte regel, uden dine ændringer.",
+  "Next change: {when}": "Næste ændring: {when}",
+  "Holds in {time} if this lasts": "Opfyldt om {time}, hvis det varer ved",
+  "Not off duty on the same integration: {names}": "Ikke i hvile på samme integration: {names}",
+  "Its integration is disabled in Home Assistant": "Dens integration er deaktiveret i Home Assistant",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant er stadig ved at starte. Intet afindlæses, før den er færdig.",
+  "Holds": "Opfyldt",
+  "Does not hold": "Ikke opfyldt",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Ikke startet før tid denne gang: dens regel så ikke længere ud til at slutte kl. {time}"
 }

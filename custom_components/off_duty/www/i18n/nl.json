@@ -1459,5 +1459,18 @@
   "Start early": "Eerder starten",
   "The minutes to start early": "Het aantal minuten eerder starten",
   "{text} (set up at {time})": "{text} (ingesteld om {time})",
-  "{text} (too short to unload)": "{text} (te kort om te ontladen)"
+  "{text} (too short to unload)": "{text} (te kort om te ontladen)",
+  "Why is it on duty?": "Waarom is het in dienst?",
+  "Why is it off duty?": "Waarom is het in rust?",
+  "This goes before its rule.": "Dit gaat voor de regel.",
+  "Still missing: {what}": "Nog nodig: {what}",
+  "This is about the saved rule, without your changes.": "Dit gaat over de opgeslagen regel, zonder je wijzigingen.",
+  "Next change: {when}": "Volgende verandering: {when}",
+  "Holds in {time} if this lasts": "Klopt over {time} als dit zo blijft",
+  "Not off duty on the same integration: {names}": "Niet in rust op dezelfde integratie: {names}",
+  "Its integration is disabled in Home Assistant": "De integratie is uitgeschakeld in Home Assistant",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant is nog aan het opstarten. Tot dat klaar is wordt er niets ontladen.",
+  "Holds": "Klopt",
+  "Does not hold": "Klopt niet",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Deze keer niet eerder gestart: de regel leek niet meer om {time} te eindigen"
 }
