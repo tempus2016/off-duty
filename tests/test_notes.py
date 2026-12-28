@@ -421,6 +421,16 @@ async def test_the_texts_are_for_administrators_who_look_and_nowhere_else(
         assert (await _call(admin, "rule/set", device_id=tv, rule=rule))["success"]
         await hass.async_block_till_done()
         await evaluate(hass, od)
+    # Back to the first of the three: its texts are in the earlier versions of the rule, and those are private too.
+    versions = (await _call(admin, "rule/versions", device_id=tv))["result"]
+    assert f"{NOTE} 1" in str(versions) and f"{PLACE} 1" in str(versions)
+    assert (await _call(admin, "rule/back", device_id=tv, version=versions[2]["id"], today=versions[0]["id"]))[
+        "success"
+    ]
+    await hass.async_block_till_done()
+    assert (await _call(admin, "rule/set", device_id=tv, rule=rule))["success"]
+    await hass.async_block_till_done()
+    await evaluate(hass, od)
 
     for entity in er.async_entries_for_config_entry(er.async_get(hass), od.entry_id):
         async_expose_entity(hass, "conversation", entity.entity_id, True)

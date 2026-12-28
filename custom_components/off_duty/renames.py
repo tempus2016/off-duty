@@ -42,6 +42,7 @@ from .const import (
     SIGNAL_UPDATE,
 )
 from .rule_health import renamed
+from .versions import history
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -102,6 +103,9 @@ class Renames:
             self._plan()
             return
         pairs, self._pairs = self._pairs, []
+        if pairs:
+            # The earlier versions of the rules as well, so that somebody can still go back to them.
+            history(self.hass).async_renamed(pairs)
         # While Home Assistant starts, integrations put their names right one after the other: once, afterwards.
         starting = self.hass.state in (CoreState.not_running, CoreState.starting)
         names, self._names = self._names, self._names and starting

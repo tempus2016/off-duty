@@ -80,6 +80,8 @@ ADMIN = {
     "off_duty/export",
     "off_duty/import/check",
     "off_duty/import/apply",
+    "off_duty/rule/versions",
+    "off_duty/rule/back",
 }
 # What a user who may look gets of the snapshot, and nothing else.
 FOR_READERS = {
@@ -691,7 +693,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "diary", "planned",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "diary", "planned", "earlier",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -730,7 +732,7 @@ READER_SHAPE = {
         "today",
         "days",
     },  # fmt: skip
-    "groups[]": {"kind", "id", "name", "rule", "health", "devices"},
+    "groups[]": {"kind", "id", "name", "rule", "health", "devices", "earlier"},
     "groups[].rule": RULE_KEYS,
     "groups[].health[]": HEALTH_KEYS,
     "causes[]": {"key", "kind", "name", "since", "behind", "devices", "back", "seen"},

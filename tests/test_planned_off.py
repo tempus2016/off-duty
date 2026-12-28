@@ -22,7 +22,7 @@ from pytest_homeassistant_custom_component.common import MockUser
 from custom_components.off_duty import manager as manager_module
 from custom_components.off_duty import planned_off
 from custom_components.off_duty.access import for_reader, log_for_reader
-from custom_components.off_duty.const import DOMAIN
+from custom_components.off_duty.const import DOMAIN, STORAGE_KEY
 from custom_components.off_duty.diagnostics import async_get_config_entry_diagnostics
 from custom_components.off_duty.planned_off import (
     MAX_PLANNED,
@@ -587,7 +587,7 @@ async def test_after_a_downgrade_the_device_is_left_to_its_rule(
     assert house.off
     await house.hass.config_entries.async_unload(house.od.entry_id)
     await house.hass.async_block_till_done()
-    (stored,) = [found["data"] for key, found in hass_storage.items() if key.startswith(DOMAIN)]
+    stored = hass_storage[STORAGE_KEY]["data"]
     assert stored["overrides"] == {}
     saved = json.loads(json.dumps(stored["states"][device_id(house.hass, TV)]))
     assert len(saved["planned_off"]) == 1

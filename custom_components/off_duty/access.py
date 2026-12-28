@@ -444,6 +444,8 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "lent": None,
         # What somebody wrote about its outages.
         "diary": None,
+        # What its rule was before is for who may change it.
+        "earlier": 0,
     }
 
 
@@ -462,6 +464,7 @@ def _group(group: dict[str, Any]) -> dict[str, Any]:
         **{key: group[key] for key in _GROUP if key in group},
         "rule": _rule(group.get("rule")),
         "health": _each(group.get("health"), _HEALTH),
+        "earlier": 0,
     }
 
 

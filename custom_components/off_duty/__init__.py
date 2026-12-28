@@ -51,6 +51,7 @@ from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_card, async_add_panel, async_remove_card, async_remove_panel, async_serve_panel
 from .planned_off import PLAN_NONE, moment
 from .renames import Renames
+from .versions import history
 from .websocket import async_register_commands
 
 type OffDutyConfigEntry = ConfigEntry[OffDutyManager]
@@ -289,6 +290,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     # After the integrations: the automations Off Duty switched off most likely use their entities.
     await manager.async_restore_automations()
     await manager.async_remove_store()
+    await history(hass).async_remove()
     issues = ir.async_get(hass).issues
     for issue_id in [issue_id for domain, issue_id in issues if domain == DOMAIN]:
         ir.async_delete_issue(hass, DOMAIN, issue_id)

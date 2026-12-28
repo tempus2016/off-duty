@@ -239,6 +239,10 @@ from .const import (
     UNDO_DEVICE_GONE,
     UNDO_GONE,
     UNDO_OTHER_RULE,
+    VERSION_CHANGED,
+    VERSION_GONE,
+    VERSION_MISSING,
+    VERSION_UNKNOWN,
     WAIT_FROM,
     WAIT_MINUTES,
     WAIT_TO,
@@ -289,6 +293,7 @@ from .rules import (
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
 from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
+from .versions import history
 from .why_not import WhyNot
 
 
@@ -364,6 +369,10 @@ _REFUSED = {
     UNDO_CHANGED: "A rule or a setting was changed since, so nothing was put back.",
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
+    VERSION_GONE: "This earlier rule is not kept any more.",
+    VERSION_CHANGED: "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.",
+    VERSION_UNKNOWN: "This version of Off Duty does not know that rule, so it cannot be used again.",
+    VERSION_MISSING: "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.",
     # {name} is filled in by the panel, from what is sent along.
     SEVERAL_NOT_WATCHED: "{name} has no rule, so nothing was changed.",
     SEVERAL_GROUP_RULE: "{name} has the rule of a label or a room and none of its own, so nothing was changed.",
@@ -994,9 +1003,10 @@ def async_register_commands(hass: HomeAssistant) -> None:
     ):
         websocket_api.async_register_command(hass, command)
     # Here, not at the top: the rules as a file are held against the checks of this module.
-    from .transfer import COMMANDS  # noqa: PLC0415
+    from .go_back import COMMANDS as VERSIONS  # noqa: PLC0415
+    from .transfer import COMMANDS as FILES  # noqa: PLC0415
 
-    for command in COMMANDS:
+    for command in (*FILES, *VERSIONS):
         websocket_api.async_register_command(hass, command)
 
 
@@ -1384,6 +1394,46 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     return _early_when_known({k: v for k, v in rule.items() if k not in own} | kept)
 
 
+# What `send_error` gets after the number of the message.
+type Refusal = tuple[str, str] | tuple[str, str, str, str, dict[str, str] | None]
+
+
+def refusal(key: str, about: dict[str, str] | None = None) -> Refusal:
+    return key, _REFUSED[key], key, DOMAIN, about or None
+
+
+async def refused_rules(
+    hass: HomeAssistant, manager: OffDutyManager, device_id: str, rules: dict[str, dict[str, Any]]
+) -> Refusal | None:
+    """Why these devices cannot have these rules, or None. `device_id` is the one somebody is looking at."""
+    rule = rules[device_id]
+    unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
+    if found := _refused_automation(hass, rule, manager.watched.get(device_id, {})):
+        return refusal(found[0], {"entity": found[1]})
+    if refused := _refused_wake(hass, device_id, rule):
+        return refusal(refused)
+    checked = await _checked(hass, rule)
+    for target in rules:
+        if (device := dr.async_get(hass).async_get(target)) is None:
+            return websocket_api.ERR_NOT_FOUND, "Device not found"
+        if CONF_BATTERY_BELOW in rule and not battery(hass, target).found:
+            return refusal(NO_BATTERY)
+        if CONF_QUIET_HOURS in rule and (refused := quiet_problem(hass, target)):
+            return refusal(refused)
+        if found := _refused(hass, target, rule, checked, unloads):
+            refused, about = found
+            # The editor shows one device: say so when it is another one.
+            return refusal(refused, about | ({"name": device_name(device)} if target != device_id else {}))
+    # With the new rules in place: a device cannot follow itself, one that is never off duty, or one that follows it.
+    for target, new in rules.items():
+        for other in followed(new):
+            # A device that has its rule from a label or a room can be followed like any other.
+            if refused := refused_follow(hass, {**manager.rules, **rules}, target, other):
+                device = dr.async_get(hass).async_get(target)
+                return refusal(refused, {"name": device_name(device)} if target != device_id else None)
+    return None
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
@@ -1413,38 +1463,10 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     for other in msg["also"]:
         if other != device_id:
             rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
-    if found := _refused_automation(hass, rule, manager.watched.get(device_id, {})):
-        connection.send_error(msg["id"], found[0], _REFUSED[found[0]], found[0], DOMAIN, {"entity": found[1]})
+    if refused := await refused_rules(hass, manager, device_id, rules):
+        connection.send_error(msg["id"], *refused)
         return
-    if refused := _refused_wake(hass, device_id, rule):
-        connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
-        return
-    checked = await _checked(hass, rule)
-    for target in rules:
-        if (device := dr.async_get(hass).async_get(target)) is None:
-            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
-            return
-        if CONF_BATTERY_BELOW in rule and not battery(hass, target).found:
-            connection.send_error(msg["id"], NO_BATTERY, _REFUSED[NO_BATTERY], NO_BATTERY, DOMAIN)
-            return
-        if CONF_QUIET_HOURS in rule and (refused := quiet_problem(hass, target)):
-            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
-            return
-        if found := _refused(hass, target, rule, checked, unloads):
-            refused, about = found
-            # The editor shows one device: say so when it is another one.
-            names = about | ({"name": device_name(device)} if target != device_id else {})
-            connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names or None)
-            return
-    # With the new rules in place: a device cannot follow itself, one that is never off duty, or one that follows it.
     devices = {**manager.watched, **rules}
-    for target, new in rules.items():
-        for other in followed(new):
-            # A device that has its rule from a label or a room can be followed like any other.
-            if refused := refused_follow(hass, {**manager.rules, **rules}, target, other):
-                names = {"name": device_name(dr.async_get(hass).async_get(target))} if target != device_id else None
-                connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, names)
-                return
     until = msg.get("set")
     unchanged = [target for target, new in rules.items() if manager.watched.get(target) == new]
     for target, new in rules.items():
@@ -1781,6 +1803,32 @@ def ws_groups(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
         connection.send_result(msg["id"], choices(hass, manager.watched, manager.groups))
 
 
+async def refused_group(
+    hass: HomeAssistant, manager: OffDutyManager, kind: str, group_id: str, rule: dict[str, Any]
+) -> tuple[Refusal | None, list[dict[str, Any]], list[str]]:
+    """Why a label or a room cannot have this rule, or None. With the list it is in then, and the devices that get it."""
+    old_group = next((group for group in manager.groups if target_of(group) == (kind, group_id)), {})
+    if found := _refused_automation(hass, rule, old_group):
+        return refusal(found[0], {"entity": found[1]}), [], []
+    groups = with_group(manager.groups, {kind: group_id, **rule})
+    found = members(hass, manager.watched, groups)
+    mine = [device_id for device_id, (_, source) in found.items() if (source.kind, source.id) == (kind, group_id)]
+    rules = {**manager.watched, **{device_id: member for device_id, (member, _) in found.items()}}
+    checked = await _checked(hass, rule)
+    dev_reg = dr.async_get(hass)
+    # Without a device yet, what does not depend on the device is still checked: the host, the template, the
+    # person, and that the device to follow is watched.
+    for device_id in mine or [""]:
+        device = dev_reg.async_get(device_id)
+        names = {"name": device_name(device)} if device else {}
+        if refused := _refused(hass, device_id, rule, checked):
+            return refusal(refused[0], refused[1] | names), [], []
+        for other in followed(rule):
+            if problem := refused_follow(hass, rules, device_id, other):
+                return refusal(problem, names), [], []
+    return None, groups, mine
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {vol.Required("type"): "off_duty/group/set", **_GROUP_TARGET, vol.Required("rule"): GROUP_RULE_SCHEMA}
@@ -1795,28 +1843,10 @@ async def ws_group_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Label or room not found")
         return
     rule = msg["rule"]
-    old_group = next((group for group in manager.groups if target_of(group) == (kind, group_id)), {})
-    if found := _refused_automation(hass, rule, old_group):
-        connection.send_error(msg["id"], found[0], _REFUSED[found[0]], found[0], DOMAIN, {"entity": found[1]})
+    refused, groups, mine = await refused_group(hass, manager, kind, group_id, rule)
+    if refused:
+        connection.send_error(msg["id"], *refused)
         return
-    groups = with_group(manager.groups, {kind: group_id, **rule})
-    found = members(hass, manager.watched, groups)
-    mine = [device_id for device_id, (_, source) in found.items() if (source.kind, source.id) == (kind, group_id)]
-    rules = {**manager.watched, **{device_id: member for device_id, (member, _) in found.items()}}
-    checked = await _checked(hass, rule)
-    dev_reg = dr.async_get(hass)
-    # Without a device yet, what does not depend on the device is still checked: the host, the template, the
-    # person, and that the device to follow is watched.
-    for device_id in mine or [""]:
-        device = dev_reg.async_get(device_id)
-        names = {"name": device_name(device)} if device else {}
-        if refused := _refused(hass, device_id, rule, checked):
-            connection.send_error(msg["id"], refused[0], _REFUSED[refused[0]], refused[0], DOMAIN, refused[1] | names)
-            return
-        for other in followed(rule):
-            if problem := refused_follow(hass, rules, device_id, other):
-                connection.send_error(msg["id"], problem, _REFUSED[problem], problem, DOMAIN, names or None)
-                return
     for device_id in mine:
         old = manager.rules.get(device_id)
         # As when a device gets another kind of rule of its own: what was set by hand ends.
@@ -1879,6 +1909,7 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         return
     # A device of a label or a room that got a rule of its own meanwhile keeps that, and what is known about it.
     back = [k for k in deleted.states if deleted.group is None or k not in manager.watched]
+    history(hass).put_back(deleted.versions)
     manager.bring_back(
         {k: deleted.states[k] for k in back},
         by_hand(deleted, manager, back),

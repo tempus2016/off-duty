@@ -910,6 +910,7 @@ The [search](the-panel.md#search-and-filter) finds both, as far as the Overview 
 | [Export](the-panel.md#rules-as-a-file) your rules | Is in the file, so read it before you post it | Is not in the file |
 | Import a rule over this one | Becomes the one of the file, or goes when the file has none | Stays, unless the device must stay on from then |
 | Change the rule under *Configure* | Is in the form, to keep or change | The same |
+| Use an [earlier rule](the-panel.md#earlier-rules) again | Is the one of that time | The same |
 | Delete the rule and choose *Undo* | Comes back | Comes back |
 
 Writing a note changes nothing about the device: a wait goes on, and a device you woke stays awake.
