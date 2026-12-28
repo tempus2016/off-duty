@@ -224,6 +224,25 @@ Off Duty never removes a rule by itself. What counts and what does not:
 
 This needs no history either. Off Duty keeps these times since version 1.0.0. For rules you already had, it reads the last use from its own log where that still has it, and otherwise counts from the day of the update: nothing is pointed out before 60 days after it. Such a rule reads *Its rule has not been used in the last 74 days*.
 
+## A device that never comes back
+
+Most devices that are off come back. The old tablet in a drawer does not, and its rule stays for ever. When a device has been **off duty for 180 days without a break**, the Overview asks: *Off duty for 190 days without a break · do you still have it?* **Decide** gives three answers:
+
+- **Yes, ask again in 6 months.** The question comes back after 180 more days.
+- **Yes, do not ask again.** *Suggest again* in the settings brings it back.
+- **No, stop watching it** deletes the rule, with [Undo](the-panel.md#undo-after-deleting-a-rule) for 10 seconds. The device stays in Home Assistant: delete it there if it is gone.
+
+The days are the ones Off Duty saw itself, counted from when it put the device off duty. It does not guess how long the device was off before that. A [pause](pause.md) or a restart is no break. A wake is one, also a short one.
+
+Off Duty does not ask about:
+
+- a device with a rule that has [dates](rules.md#between-two-dates-every-year) in it: that is a season, and it comes back by itself;
+- a device that is [lent out](rules.md#lent-out), or that is off duty for a [holiday](holiday-mode.md);
+- a device with the rule of a label or a room, because it has no rule of its own to delete;
+- a device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work): that is pointed out already.
+
+You are not asked about one device twice in a week. The question keeps a week away from the [reminder to charge its battery](rules.md#remind-me-to-charge-its-battery), and pressing *Done* there counts as an answer. With a reminder every 14 days or more often there is no room for it. A [rule that is not used](#a-rule-that-is-not-used) is pointed out a week after this question at the earliest.
+
 ## Many devices at once
 
 Create a label named **Off Duty** and give it to devices from the device list. They all show up as suggestions, so you can give each one a rule.
@@ -232,9 +251,9 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules. Off Duty also stops recording which integrations cannot connect.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, and does not ask about devices that never come back. Off Duty also stops recording which integrations cannot connect.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, the boot delays you ignored and the unused rules you kept.
+- **Suggest again** brings back the devices you ignored, the boot delays you ignored, the unused rules you kept and the devices you still have.
 
 ## How far back
 

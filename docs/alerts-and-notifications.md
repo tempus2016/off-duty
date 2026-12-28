@@ -62,6 +62,10 @@ This one is no alert: nothing is wrong. A rule can [remind you to charge the bat
 - It is not [repeated](#repeating) every few hours. It comes again after as many days as the rule says, until somebody presses *Done*.
 - It raises no Repairs issue.
 
+## A device that is due back
+
+On the day a device you [lent out](rules.md#lent-out) should be back, there is one reminder, at 10:00 or at the end of [Do not disturb](#do-not-disturb): *Due back*, with the name of the device and not to whom it is lent. It has no buttons and is not repeated, and there is no Repairs issue. The line under **Needs attention** stays until you say what happened. Several devices are one message.
+
 ## One alert for one cause
 
 When a Zigbee hub dies, every device behind it goes missing. Off Duty then sends **one** alert that names the hub, not one for each of its devices. It does so only when Home Assistant's own data shows the cause. There are three such cases:
@@ -258,6 +262,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
 | The reminder that a device is [still marked as being worked on](#while-you-work-on-a-device) | Waits |
 | [A battery to charge](#a-battery-to-charge) | Waits, and comes as its own message |
+| [A device that is due back](#a-device-that-is-due-back) | Waits, and comes as its own message |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
 | [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |

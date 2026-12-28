@@ -311,7 +311,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
     )
     await evaluate(hass, od)
     manager = od.runtime_data
-    await manager.async_set([ids["secretname_printer"]], None, False)
+    await manager.async_lend([ids["secretname_printer"]], "SECRETNAME", dt_util.utcnow().date() + timedelta(days=9))
     await hass.async_block_till_done()
     manager = od.runtime_data
     for action in ("not_back", "turned_on", "missing", "SECRETNAME action"):
@@ -385,7 +385,7 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert data["settings"]["left_out"] == ["future_option"]
     assert data["settings"]["notify"]["count"] == 2
     assert data["settings"]["notify"]["phones"] == 1
-    assert printer["by_hand"] == {"until": None, "until_seen": False, "holiday": False}
+    assert printer["by_hand"] == {"until": None, "until_seen": False, "holiday": False, "lent": True}
     assert tv["integration"]["domain"] == "fake_tv"
 
 

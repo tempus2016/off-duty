@@ -420,6 +420,9 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "boot": None,
         "boot_auto": None,
         "unused": None,
+        "forgotten": None,
+        # To whom a device is lent and until when: they read "Set by hand".
+        "lent": None,
     }
 
 

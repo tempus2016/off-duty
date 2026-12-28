@@ -325,7 +325,6 @@
   "Until I wake it": "Indtil jeg vækker den",
   "Its rule waits until then": "Dens regel venter indtil da",
   "Until a date": "Indtil en dato",
-  "Including that day": "Den dag medregnet",
   "Until it is seen again": "Indtil den ses igen",
   "Its integration stays loaded, because that is how Off Duty sees it": "Dens integration forbliver indlæst, for det er sådan, Off Duty ser den",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} er stadig slukket, så den kan blive vist som fejlet, indtil det ændrer sig.",
@@ -1633,5 +1632,28 @@
   "As a Sunday": "Som en søndag",
   "These times do not count": "Disse tider tæller ikke",
   "Settings do not say where public holidays come from, so every day counts as an ordinary day.": "Indstillingerne siger ikke, hvor helligdagene kommer fra, så alle dage tæller som almindelige dage.",
-  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Det vides ikke for disse dage, eller ikke for dem alle, om de var helligdage. De tæller som almindelige dage i en regels timer."
+  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Det vides ikke for disse dage, eller ikke for dem alle, om de var helligdage. De tæller som almindelige dage i en regels timer.",
+  "Due back": "Skal være tilbage",
+  "Off duty for {n} days without a break": {
+    "one": "I hvile i {n} dage uden afbrydelse",
+    "other": "I hvile i {n} dage uden afbrydelse"
+  },
+  "do you still have it?": "har du den stadig?",
+  "Lent to {name}": "Udlånt til {name}",
+  "Lent out": "Udlånt",
+  "due back on {date}": "tilbage den {date}",
+  "Still lent": "Stadig udlånt",
+  "Including that day. Then the rule decides again": "Den dag medregnet. Derefter bestemmer reglen igen",
+  "Until you say so. Off Duty reminds you on the day": "Indtil du siger til. Off Duty minder dig om det på dagen",
+  "To whom (optional)": "Til hvem (valgfrit)",
+  "Back on": "Tilbage den",
+  "Only administrators see the name, and only here.": "Kun administratorer ser navnet, og kun her.",
+  "Choose the day it should be back.": "Vælg den dag, den skal være tilbage.",
+  "{name} is still lent out": "{name} er stadig udlånt",
+  "Do you still have {name}?": "Har du stadig {name}?",
+  "Yes, ask again in 6 months": "Ja, spørg igen om 6 måneder",
+  "Its rule stays as it is.": "Dens regel forbliver, som den er.",
+  "Yes, do not ask again": "Ja, spørg ikke igen",
+  "No, stop watching it": "Nej, stop overvågning",
+  "OK": "OK"
 }

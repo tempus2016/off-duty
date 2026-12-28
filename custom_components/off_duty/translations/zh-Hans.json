@@ -732,6 +732,8 @@
     "charge_title": "请给 {name} 的电池充电",
     "charges_title": "请给 {count} 块电池充电",
     "charge": "{name}：已休息 {days} 天。",
+    "lent_title": "应归还",
+    "lent": "已借出，现在应归还：\n{names}",
     "quiet_title": "{name} 没有动静了",
     "quiet": "虽然它显示为可用，但已有 {lasted} 没有收到它的任何消息。",
     "heard_again_title": "{name} 又有消息了",

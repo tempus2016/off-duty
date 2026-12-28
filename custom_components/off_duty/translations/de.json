@@ -732,6 +732,8 @@
     "charge_title": "Batterie von {name} laden",
     "charges_title": "{count} Batterien laden",
     "charge": "{name}: seit {days} Tagen außer Dienst.",
+    "lent_title": "Rückgabe fällig",
+    "lent": "Verliehen, und sollte jetzt zurück sein:\n{names}",
     "quiet_title": "{name} meldet sich nicht mehr",
     "quiet": "Seit {lasted} wurde nichts von ihm empfangen, obwohl es als verfügbar angezeigt wird.",
     "heard_again_title": "{name} meldet sich wieder",

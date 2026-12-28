@@ -732,6 +732,8 @@
     "charge_title": "Naładuj baterię: {name}",
     "charges_title": "Baterie do naładowania: {count}",
     "charge": "{name}: w spoczynku od {days} dni.",
+    "lent_title": "Termin zwrotu",
+    "lent": "Wypożyczone, a powinno już wrócić:\n{names}",
     "quiet_title": "Urządzenie {name} zamilkło",
     "quiet": "Od {lasted} nic od niego nie przyszło, choć jest pokazywane jako dostępne.",
     "heard_again_title": "Urządzenie {name} znów się odzywa",

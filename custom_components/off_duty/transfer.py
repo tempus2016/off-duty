@@ -977,9 +977,9 @@ def _save(
     for device_id in {*changed, *resolved}:
         old = rules.get(device_id)
         new = found.devices.get(device_id) or (resolved[device_id][0] if device_id in resolved else None)
-        # As when a device gets another kind of rule in the editor: what was set by hand ends.
+        # As when a device gets another kind of rule in the editor: what was set by hand ends, but not a loan.
         if old is not None and new is not None and _kind(old) != _kind(new):
-            manager.overrides.pop(device_id, None)
+            manager.rule_replaced(device_id, new[CONF_RULE] == RULE_MUST_STAY_ON)
     if (copy := kept(hass, key)) is not None:
         copy.left = {
             device_id: dict(manager.overrides[device_id]) for device_id in changed if device_id in manager.overrides

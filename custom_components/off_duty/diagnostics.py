@@ -122,6 +122,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .devices import device_entities, telling_entities
+from .loans import loan
 from .manager import DeviceState, OffDutyManager, unloaded_entries
 from .system_health import counts, last_error
 
@@ -406,6 +407,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             "until": _plain(override.get("until")),
             "until_seen": bool(override.get("until_seen")),
             "holiday": bool(override.get("holiday")),
+            # Whether it is lent out, never to whom.
+            "lent": loan(override) is not None,
         }
         if isinstance(override, dict)
         else None,
@@ -470,6 +473,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "used_at": _iso(state.used_at),
         # The count for its charge reminder: moments, seconds, and yes or no.
         "charge": state.charge.saved() if CONF_CHARGE in state.rule else None,
+        # Since when it is off duty without a break, and what was answered to "do you still have it?".
+        "forgotten": state.forgotten.saved(),
         "included_devices": len(manager.included(state)),
         "automations_off": len(manager.automations.held_by(state.device_id)),
     }

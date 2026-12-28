@@ -732,6 +732,8 @@
     "charge_title": "Charge the battery of {name}",
     "charges_title": "Charge {count} batteries",
     "charge": "{name}: off duty for {days} days.",
+    "lent_title": "Due back",
+    "lent": "Lent out, and due back now:\n{names}",
     "quiet_title": "{name} has gone quiet",
     "quiet": "Nothing was received from it for {lasted}, although it shows as available.",
     "heard_again_title": "{name} is heard again",

@@ -228,6 +228,7 @@ from .groups import target as target_of
 from .health import battery, quiet_problem
 from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
 from .idle import count_for, use_shown
+from .loans import MAX_NAME, fits
 from .manager import OffDutyManager, wake_end
 from .past import PastError, async_test
 from .pings import clean_host, refused_host
@@ -891,6 +892,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_maintenance_end,
         ws_seen,
         ws_charged,
+        ws_lend,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -902,6 +904,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_suggestions_scan,
         ws_suggestions_ignore,
         ws_suggestions_keep,
+        ws_suggestions_forgotten,
         ws_suggestions_reset,
         ws_suggestions_watch,
         ws_suggestions_accept,
@@ -1298,11 +1301,11 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
         # Set by hand or on holiday: that ends when the device gets another kind of rule, not when a
         # condition is added to the rule it has (which may change the shape the rule is kept in).
         if old is None or _kind(old) != _kind(new):
-            manager.overrides.pop(target, None)
+            manager.rule_replaced(target, new[CONF_RULE] == RULE_MUST_STAY_ON)
         if until is not None and target not in unchanged:
             manager.add_override(target, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
     if until is not None and unchanged:
-        await manager.async_set(unchanged, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN])
+        await manager.async_set(unchanged, until.get(ATTR_UNTIL), until[ATTR_UNTIL_SEEN], replace=True)
     _update_options(hass, manager, {CONF_DEVICES: devices})
     connection.send_result(msg["id"])
 
@@ -1484,6 +1487,36 @@ async def ws_maintenance_end(
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/lend",
+        vol.Required(ATTR_DEVICE_ID): _SEVERAL,
+        # To whom. Checked below: Home Assistant writes what a schema refuses in its log, and this is private. Never in
+        # an action either: what an action is called with is an event everybody can read.
+        vol.Optional("to", default=""): object,
+        vol.Required("back"): cv.date,
+    }
+)
+@websocket_api.async_response
+async def ws_lend(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Set devices off duty because they are lent out, or lend them for longer. All of them, or none. See loans.py."""
+    if manager := _require_manager(hass, connection, msg):
+        chosen = list(dict.fromkeys(msg[ATTR_DEVICE_ID]))
+        if any(device_id not in manager.devices or manager.devices[device_id].must_stay_on for device_id in chosen):
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
+        to = msg["to"].strip() if isinstance(msg["to"], str) else None
+        if to is None or len(to) > MAX_NAME:
+            connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "That name is too long.")
+            return
+        if not fits(msg["back"], dt_util.utcnow()):
+            connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "Choose today or a later day.")
+            return
+        await manager.async_lend(chosen, to, msg["back"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "off_duty/charged", vol.Required(ATTR_DEVICE_ID): str})
 @callback
 def ws_charged(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -1588,7 +1621,7 @@ async def ws_group_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
         old = manager.rules.get(device_id)
         # As when a device gets another kind of rule of its own: what was set by hand ends.
         if old is None or _kind(old) != _kind(rule):
-            manager.overrides.pop(device_id, None)
+            manager.rule_replaced(device_id, rule[CONF_RULE] == RULE_MUST_STAY_ON)
     _update_options(hass, manager, {CONF_GROUPS: groups})
     connection.send_result(msg["id"])
 
@@ -1840,6 +1873,25 @@ def ws_suggestions_keep(hass: HomeAssistant, connection: websocket_api.ActiveCon
     """Keep a rule that was suggested for a look because it was not used. It is suggested again after as long again."""
     if manager := _require_manager(hass, connection, msg):
         manager.keep_unused(msg[ATTR_DEVICE_ID])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/suggestions/forgotten",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # "later": ask again in 6 months. "keep": do not ask again. The third answer is off_duty/rule/remove.
+        vol.Required("answer"): vol.In(("later", "keep")),
+    }
+)
+@callback
+def ws_suggestions_forgotten(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Somebody still has a device that has been off duty for half a year."""
+    if manager := _require_manager(hass, connection, msg):
+        manager.answer_forgotten(msg[ATTR_DEVICE_ID], msg["answer"] == "keep")
         connection.send_result(msg["id"])
 
 

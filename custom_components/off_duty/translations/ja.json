@@ -732,6 +732,8 @@
     "charge_title": "{name} のバッテリーを充電してください",
     "charges_title": "バッテリー {count} 個を充電してください",
     "charge": "{name}: {days} 日間休止中。",
+    "lent_title": "返却予定日",
+    "lent": "貸出中で、返却予定日になりました:\n{names}",
     "quiet_title": "{name} から何も届きません",
     "quiet": "利用可能と表示されていますが、{lasted} の間何も受信していません。",
     "heard_again_title": "{name} から再び届きました",

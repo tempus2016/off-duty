@@ -22,7 +22,7 @@ Puts devices off duty by hand, on top of their rule.
 | `until` | No | Off duty up to and including this day |
 | `until_seen` | No | `true`: off duty until the device reports again. Its integration keeps running |
 
-Use `until` or `until_seen`, not both. With neither, it lasts until you clear or wake it. It has no effect on a must-stay-on device.
+Use `until` or `until_seen`, not both. With neither, it lasts until you clear or wake it. A device that is [lent out](rules.md#lent-out) stays as it is. It has no effect on a must-stay-on device.
 
 ```yaml
 action: off_duty.set

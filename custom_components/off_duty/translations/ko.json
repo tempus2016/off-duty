@@ -732,6 +732,8 @@
     "charge_title": "{name}의 배터리를 충전하세요",
     "charges_title": "배터리 {count}개를 충전하세요",
     "charge": "{name}: {days}일 동안 휴식 중.",
+    "lent_title": "반납 예정일",
+    "lent": "빌려준 기기의 반납 예정일입니다:\n{names}",
     "quiet_title": "{name}에서 소식이 없습니다",
     "quiet": "사용 가능으로 표시되지만 {lasted} 동안 아무것도 받지 못했습니다.",
     "heard_again_title": "{name}에서 다시 소식이 왔습니다",

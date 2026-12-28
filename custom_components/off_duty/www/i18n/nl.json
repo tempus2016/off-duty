@@ -324,7 +324,6 @@
   "Until I wake it": "Tot ik het wek",
   "Its rule waits until then": "De regel wacht tot dan",
   "Until a date": "Tot en met een datum",
-  "Including that day": "Die dag telt mee",
   "Until it is seen again": "Tot het weer wordt gezien",
   "Its integration stays loaded, because that is how Off Duty sees it": "De integratie blijft geladen, want zo ziet Off Duty het apparaat",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} is nog uit, dus het kan als mislukt verschijnen tot dat verandert.",
@@ -1633,5 +1632,28 @@
   "As a Sunday": "Als een zondag",
   "These times do not count": "Deze tijden tellen niet",
   "Settings do not say where public holidays come from, so every day counts as an ordinary day.": "In Instellingen staat niet waar de feestdagen vandaan komen, dus elke dag telt als een gewone dag.",
-  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Van deze dagen is niet of niet allemaal bekend of het feestdagen waren. Die tellen als gewone dagen in de uren van een regel."
+  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Van deze dagen is niet of niet allemaal bekend of het feestdagen waren. Die tellen als gewone dagen in de uren van een regel.",
+  "Due back": "Moet terug zijn",
+  "Off duty for {n} days without a break": {
+    "one": "{n} dagen zonder onderbreking in rust",
+    "other": "{n} dagen zonder onderbreking in rust"
+  },
+  "do you still have it?": "heb je het nog?",
+  "Lent to {name}": "Uitgeleend aan {name}",
+  "Lent out": "Uitgeleend",
+  "due back on {date}": "terug op {date}",
+  "Still lent": "Nog uitgeleend",
+  "Including that day. Then the rule decides again": "Die dag telt mee. Daarna beslist de regel weer",
+  "Until you say so. Off Duty reminds you on the day": "Tot je het zegt. Off Duty herinnert je er die dag aan",
+  "To whom (optional)": "Aan wie (optioneel)",
+  "Back on": "Terug op",
+  "Only administrators see the name, and only here.": "Alleen beheerders zien de naam, en alleen hier.",
+  "Choose the day it should be back.": "Kies de dag waarop het terug moet zijn.",
+  "{name} is still lent out": "{name} is nog uitgeleend",
+  "Do you still have {name}?": "Heb je {name} nog?",
+  "Yes, ask again in 6 months": "Ja, vraag het over 6 maanden opnieuw",
+  "Its rule stays as it is.": "De regel blijft zoals hij is.",
+  "Yes, do not ask again": "Ja, niet meer vragen",
+  "No, stop watching it": "Nee, niet meer bewaken",
+  "OK": "OK"
 }

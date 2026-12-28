@@ -732,6 +732,8 @@
     "charge_title": "Carregue a bateria de {name}",
     "charges_title": "Carregue {count} baterias",
     "charge": "{name}: em repouso há {days} dias.",
+    "lent_title": "Devolução prevista",
+    "lent": "Emprestado, e já deveria ter voltado:\n{names}",
     "quiet_title": "{name} parou de se comunicar",
     "quiet": "Nada foi recebido dele há {lasted}, embora apareça como disponível.",
     "heard_again_title": "{name} voltou a se comunicar",

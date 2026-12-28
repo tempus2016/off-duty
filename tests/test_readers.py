@@ -55,6 +55,7 @@ ADMIN = {
     "off_duty/maintenance/end",
     "off_duty/seen",
     "off_duty/charged",
+    "off_duty/lend",
     "off_duty/groups",
     "off_duty/group/set",
     "off_duty/group/remove",
@@ -66,6 +67,7 @@ ADMIN = {
     "off_duty/suggestions/scan",
     "off_duty/suggestions/ignore",
     "off_duty/suggestions/keep",
+    "off_duty/suggestions/forgotten",
     "off_duty/suggestions/reset",
     "off_duty/suggestions/watch",
     "off_duty/suggestions/accept",
@@ -97,7 +99,7 @@ PLUG_OFF = {"rule": "plug_off", "entity": "switch.plug"}
 # What another integration said when it failed. It names where alerts go, and could hold a key.
 MARKER = "POST https://api.invalid/botSECRET123/send failed"
 # The lines whose reason can be such a text: a reader gets them without it.
-NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed"}
+NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed", "lent_due"}
 PANEL = Path(access.__file__).parent / "www" / "off-duty-panel.js"
 
 
@@ -684,7 +686,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",

@@ -732,6 +732,8 @@
     "charge_title": "Töltsd fel az akkumulátort: {name}",
     "charges_title": "Tölts fel {count} akkumulátort",
     "charge": "{name}: {days} napja pihenőben.",
+    "lent_title": "Vissza kell kapni",
+    "lent": "Kölcsönadva, és már vissza kellene kapnia:\n{names}",
     "quiet_title": "{name} elhallgatott",
     "quiet": "{lasted} óta semmi sem érkezett tőle, pedig elérhetőnek látszik.",
     "heard_again_title": "{name} újra hallat magáról",

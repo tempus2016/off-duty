@@ -898,7 +898,7 @@ Writing a note changes nothing about the device: a wait goes on, and a device yo
 
 You can overrule any rule, from the panel or with an [action](actions-and-events.md):
 
-- **Set off** puts a device off duty on top of its rule: until you wake it, until a date (that day included), or until it is seen again.
+- **Set off** puts a device off duty on top of its rule: until you wake it, until a date (that day included), until it is seen again, or because it is [lent out](#lent-out).
 - **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again. If you like, it [turns the plug on first](#wake-turns-a-plug-on).
 
 ### Wake for a while
@@ -919,6 +919,31 @@ With the last two, the device goes off duty again by itself, if its rule still s
 - The end survives a restart of Home Assistant. One that passed while Home Assistant was down counts at the start.
 - If the device is still off, its integration may show as failed while it is awake. Off Duty raises no *did not come back* alert for a device you woke by hand.
 - Waking one device of an integration that several devices share sets up the integration for all of them. At the end it is unloaded again, if all its devices are off duty.
+
+### Lent out
+
+Somebody borrows the projector, and you want to know who has it and when it should be back. Choose **Set off** and then **Lent out**. Type to whom, if you like (at most 50 characters), and the day it should be back.
+
+The device is off duty from now on, like any device you set off by hand. Its row says *Lent to Sam · since Sun, 27 Dec · due back on 10 January*. On that day at 10:00 you get a reminder, and the device is listed under **Needs attention** with two buttons:
+
+- **It is back** ends the loan. The rule of the device decides again: with a plug that is still off, the device stays off duty. The row in the list of devices that are off has this button too, for a device that is back early.
+- **Still lent** asks for another day.
+
+**A loan never ends by itself.** That is the difference with *Until a date*:
+
+| | Until a date | Lent out |
+| --- | --- | --- |
+| On the last day | Nothing | A reminder, once, and a line under **Needs attention** |
+| After it | The rule decides again, by itself | It stays off duty until you say that it is back |
+| Says who has it | No | Yes, to administrators |
+
+- **Only administrators see the name, and only in the panel.** It is not in the log, a reason, the reminder, the name of an integration, the calendar, an entity, the dashboard card or an exported file, voice does not say it, and the [diagnostics](troubleshooting.md) only tell that the device is lent out. Everybody else reads *Set by hand*. The name is in Home Assistant's own storage, and so in its backups, until the loan ends.
+- *Wake* without an end ends the loan too, whoever does it, and so do [`off_duty.clear`](actions-and-events.md#off_dutyclear) and turning off the [switch](entities.md#wake-button-and-switch) of the device. A [wake for a while](#wake-for-a-while) only pauses it.
+- [`off_duty.set`](actions-and-events.md#off_dutyset), for example from an automation, changes nothing for a device that is lent out: it is off duty already. A [holiday](holiday-mode.md) leaves it alone as well.
+- The loan stays when you change the rule, unless the device must stay on from then. Deleting the rule ends it, and *Undo* brings it back.
+- There is no action for it, because every user can read with which data an action is called.
+- To lend several devices at once, [select them](the-panel.md#several-devices-at-once) and choose **Set off duty**. In the same way you can choose another day before the first one has come.
+- Not for a device that must stay on.
 
 ### Wake turns a plug on
 
