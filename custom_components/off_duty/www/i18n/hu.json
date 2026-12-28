@@ -1869,5 +1869,8 @@
   "Turned on for an event": "Bekapcsolás egy eseményhez",
   "Add a rule": "Szabály hozzáadása",
   "Off Duty does not watch this device.": "Az Off Duty nem figyeli ezt az eszközt.",
-  "This device is not in Home Assistant any more.": "Ez az eszköz már nincs a Home Assistantban."
+  "This device is not in Home Assistant any more.": "Ez az eszköz már nincs a Home Assistantban.",
+  "When electricity costs more than a limit": "Amikor az áram egy határnál többe kerül",
+  "Choose the sensor with the price.": "Válassza ki az árat mutató érzékelőt.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Az Off Duty nem kapcsolja ki az eszközt: ezt a konnektora vagy egy automatizmus teszi."
 }

@@ -224,8 +224,9 @@ ACT_TURN_ON = "turn_on"
 # It switches something on when somebody wakes the device: with "entity". Not when it does that today.
 ACT_WAKE_SWITCH = "wake_switch"
 # It starts the device itself over the network, when somebody wakes it and when it comes back. Not when it does that today.
-ACT_EVENT_SWITCH = "event_switch"
 ACT_WAKE_LAN = "wake_lan"
+# It switches that same switch on by itself for an event in a calendar. Not when it does that today.
+ACT_EVENT_SWITCH = "event_switch"
 ACT_SPARE = "spare"
 # It starts a script when the device goes off duty, or when it is back: with "entity". Not when it does that today.
 ACT_RUN_BEFORE = "run_before"

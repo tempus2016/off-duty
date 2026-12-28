@@ -1772,5 +1772,8 @@
   "Turned on for an event": "予定のためにオンにする",
   "Add a rule": "ルールを追加",
   "Off Duty does not watch this device.": "Off Duty はこのデバイスを監視していません。",
-  "This device is not in Home Assistant any more.": "このデバイスはもう Home Assistant にありません。"
+  "This device is not in Home Assistant any more.": "このデバイスはもう Home Assistant にありません。",
+  "When electricity costs more than a limit": "電気料金がしきい値を超えるとき",
+  "Choose the sensor with the price.": "価格のセンサーを選んでください。",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty はデバイスの電源を切りません。電源を切るのはプラグまたはオートメーションです。"
 }

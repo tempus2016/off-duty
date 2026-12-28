@@ -2078,5 +2078,8 @@
   "Turned on for an event": "Zapíná se kvůli události",
   "Add a rule": "Přidat pravidlo",
   "Off Duty does not watch this device.": "Off Duty toto zařízení nesleduje.",
-  "This device is not in Home Assistant any more.": "Toto zařízení už v Home Assistantu není."
+  "This device is not in Home Assistant any more.": "Toto zařízení už v Home Assistantu není.",
+  "When electricity costs more than a limit": "Když elektřina stojí víc než limit",
+  "Choose the sensor with the price.": "Vyberte senzor s cenou.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty zařízení nevypíná: to dělá vaše zásuvka nebo automatizace."
 }

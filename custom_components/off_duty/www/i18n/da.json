@@ -1871,5 +1871,8 @@
   "Turned on for an event": "Tændes til en begivenhed",
   "Add a rule": "Tilføj en regel",
   "Off Duty does not watch this device.": "Off Duty overvåger ikke denne enhed.",
-  "This device is not in Home Assistant any more.": "Denne enhed er ikke længere i Home Assistant."
+  "This device is not in Home Assistant any more.": "Denne enhed er ikke længere i Home Assistant.",
+  "When electricity costs more than a limit": "Når strømmen koster mere end en grænse",
+  "Choose the sensor with the price.": "Vælg sensoren med prisen.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty slukker ikke enheden: det gør dit stik eller en automatisering."
 }

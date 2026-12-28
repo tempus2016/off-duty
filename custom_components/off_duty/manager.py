@@ -5574,9 +5574,9 @@ def _planned_span(one: PlannedOff) -> str:
     return f"From {start.strftime('%Y-%m-%d, %H:%M')} until {end.strftime('%Y-%m-%d, %H:%M')}"
 
 
-# How the reason of a device begins that is off duty whatever its rule says.
 # What the log says of a switch or a signal for an event. Not which one: its name is private.
 FOR_AN_EVENT = "For an event in the calendar"
+# How the reason of a device begins that is off duty whatever its rule says.
 _BY_HAND = ("Set by hand", "On holiday", "Planned until")
 
 

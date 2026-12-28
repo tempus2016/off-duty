@@ -232,6 +232,11 @@ function columnsFor(saved, n) {
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
 /** Whether an entity gives a number. One that is unavailable still has its unit. */
 const isNumber = (s) => /^(input_number|number)\./.test(s.entity_id) || (s.entity_id.startsWith("sensor.") && Boolean(s.attributes.unit_of_measurement || s.attributes.state_class || toNumber(s.state) !== null));
+// "EUR/kWh", "p/kWh", "SEK/MWh": an amount of money for an amount of energy. A new currency or its hundredth is one too, so
+// what is left out is what is measured for a kWh and is no money: CO₂, water, the distance a car drives.
+const PRICE_UNIT = /^(?!.*co[2₂])(?!([kmµ]?g|t|lbs?|oz|[kmc]?m|mi|[mc]?l|gal|[kmc]?m[³3]|%|s|min|h|d|[kmgt]?wh?|[kmg]?j|btu)\s*\/)[^/]+\/\s*[km]?wh$/i;
+/** Whether an entity gives the price of electricity. */
+const isPrice = (s) => isNumber(s) && PRICE_UNIT.test(String(s.attributes.unit_of_measurement ?? "").trim());
 /** A state as a number, or null. As to_float in rules.py. */
 const toNumber = (state) => (String(state ?? "").trim() !== "" && Number.isFinite(Number(state)) ? Number(state) : null);
 /** A number behind which its unit comes, as with_unit in rules.py. */
@@ -254,6 +259,8 @@ const CONDITIONS = {
 
 // A rule with more than two conditions, or with groups, is kept as { rule: "combined", join, conditions }. As in const.py.
 const MAX_CONDITIONS = 6;
+// Not a kind of its own: the way to a number condition that is over a limit, with only the prices to choose from.
+const COSTLY = N("When electricity costs more than a limit");
 // That one entity condition can wait for. As in const.py.
 const MAX_STATES = 10;
 const MAX_GROUPS = 3;
@@ -6334,7 +6341,7 @@ class OffDutyPanel extends HTMLElement {
 
   _fillLists() {
     const kind = this._kind();
-    const shown = [`[name=${kind}_entity]`];
+    const shown = [`[name=${kind === "number" && this._atPrice() ? "price" : kind}_entity]`];
     if (kind === "must_stay_on") shown.push("[name=stay_entity]", "[name=spare]", "[name=value_entity]", "[name=stuck_entity]");
     if (kind === "entity") shown.push("#all-entities");
     for (const selector of shown) {
@@ -6747,7 +6754,8 @@ class OffDutyPanel extends HTMLElement {
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
     // As with the states of an entity: the last one is in the field, the others are in the list before it.
     const used = (is("idle") && rule.states) || [];
-    const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._laterOptions(`[name=${prefix}${name}_entity]`, id, is(name) ? rule.entity : "", accept)}</select>`;
+    const costly = this._costly(rule);
+    const pick = (name, accept, label, chosen = is(name)) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._laterOptions(`[name=${prefix}${name}_entity]`, id, chosen ? rule.entity : "", accept)}</select>`;
     return {
       plug_off: pick("plug_off", isSwitch, t("Plug")),
       plug_power: `<span class="unit"><input class="field" type="number" inputmode="decimal" name="${prefix}watts" min="0" max="1000" step="any" value="${rule.watts ?? 3}" aria-label="${t("Watts")}"> ${t("W for")}</span>
@@ -6784,6 +6792,11 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit"><select class="field" name="${prefix}number_side" aria-label="${t("Under or over")}">${[["below", t("under")], ["above", t("over")]].map(([value, text]) => `<option value="${value}" ${(is("number") && rule.above !== undefined ? "above" : "below") === value ? "selected" : ""}>${text}</option>`).join("")}</select>
           <input class="field" type="number" name="${prefix}number_limit" step="any" value="${(is("number") ? (rule.below ?? rule.above) : undefined) ?? ""}" aria-label="${t("Limit")}"> <span data-unit="${prefix}number_entity"></span></span>
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}number_minutes" min="0" max="1440" step="any" value="${(is("number") ? rule.minutes : undefined) ?? (besides ? 0 : 5)}" aria-label="${t("Minutes")}"> ${t("min")}</span>
+        <small>${t("While the number is unavailable, the last answer stands.")}</small>`,
+      price: `${pick("price", isPrice, t("Price of a kWh"), costly)}
+        <span class="unit">${t("over")} <input class="field" type="number" name="${prefix}price_limit" step="any" value="${costly ? rule.above : ""}" aria-label="${t("Limit")}"> <span data-unit="${prefix}price_entity"></span></span>
+        <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}price_minutes" min="0" max="1440" step="any" value="${(costly ? rule.minutes : undefined) ?? 5}" aria-label="${t("Minutes")}"> ${t("min")}</span>
+        <small>${t("Off Duty does not switch the device off: your plug or an automation does.")}</small>
         <small>${t("While the number is unavailable, the last answer stands.")}</small>`,
       idle: `${pick("idle", () => true, t("Entity"))}
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}idle_hours" min="0.5" max="720" step="any" value="${is("idle") ? rule.hours : 3}" aria-label="${t("Hours")}"> ${t("h")}</span>
@@ -6879,7 +6892,14 @@ class OffDutyPanel extends HTMLElement {
   /** The condition that is chosen in the form, or nothing while the editor shows the list of conditions. */
   _formKind() {
     const rule = this._dialog.querySelector("[name=rule]:checked")?.value;
+    // Saved, tested and explained as the number condition it is.
+    if (rule === "price") return "number";
     return rule === "hand" ? this._dialog.querySelector("[name=how]").value : rule || "";
+  }
+
+  /** Whether the way to a price is chosen in the form, which is a number condition with fields of its own. */
+  _atPrice() {
+    return this._dialog.querySelector("[name=rule]:checked")?.value === "price";
   }
 
   /** The rule that is chosen in the editor. */
@@ -7008,6 +7028,12 @@ class OffDutyPanel extends HTMLElement {
     return [...items.flatMap((item) => item.conditions || [item]), ...unless];
   }
 
+  /** Whether the form shows this condition as "electricity costs more than": what that choice makes, also when it was made as a number. */
+  _costly(c) {
+    const state = this._hass.states[c.entity];
+    return c.rule === "number" && c.above !== undefined && !c.attribute && !c.negate && !!state && isPrice(state);
+  }
+
   /** A condition as a line in the list: what it looks at, and its own choice in a few words. */
   _line(c, besides = false) {
     const name = (id) => (id ? this._entityName(id) : "");
@@ -7026,7 +7052,7 @@ class OffDutyPanel extends HTMLElement {
       case "entity":
         return [t(CONDITIONS.entity), `${name(readsOf(c))}: ${statesOf(c).join(", ")}`];
       case "number":
-        return [t(CONDITIONS.number), `${name(readsOf(c))} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
+        return [t(!besides && this._costly(c) ? COSTLY : CONDITIONS.number), `${name(readsOf(c))} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
       case "idle":
         return [t(CONDITIONS.idle), [name(c.entity), c.states?.join(", "), `${formatNumber(c.hours)} ${t("h")}`].filter(Boolean).join(" · ")];
       case "follows":
@@ -7077,7 +7103,7 @@ class OffDutyPanel extends HTMLElement {
     const rule = list[index];
     const known = this._data.devices.find((d) => d.id === id);
     const total = this._total();
-    const chosen = rule.rule === "manual" || rule.rule === "switch" ? "hand" : rule.rule;
+    const chosen = rule.rule === "manual" || rule.rule === "switch" ? "hand" : !this._atException() && this._costly(rule) ? "price" : rule.rule;
     const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${chosen === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     const option = (value, label, more = "") => `<option value="${value}" ${value === rule.rule ? "selected" : ""} ${more}>${label}</option>`;
@@ -7088,10 +7114,12 @@ class OffDutyPanel extends HTMLElement {
       // Which of them it is matters to nobody: one of them is enough.
       return `<legend>${t("Never off duty")}</legend>${Object.entries(CONDITIONS).filter(([value]) => EXCEPTIONS.includes(value)).map(([value, label]) => opt(value, t(label), fields[value])).join("")}`;
     }
+    // Most homes have no price in Home Assistant: they do not see the choice.
+    const prices = Object.values(this._hass.states).some(isPrice);
     const place = { n: this._items.slice(0, this._at[0]).reduce((count, item) => count + (item.conditions?.length ?? 1), 0) + (this._at[1] ?? 0) + 1, count: total };
     return `<legend>${total > 1 ? t("Condition {n} of {count}", place) : t("Off duty when")}</legend>
       ${this._waysHtml()}
-      ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value])).join("")}
+      ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value]) + (value === "number" && prices ? opt("price", t(COSTLY), fields.price) : "")).join("")}
       ${byHand ? opt("hand", t("I decide, by hand or with an automation"), `<select class="field wide" name="how" aria-label="${t("How")}">${option("manual", t("By hand, in this panel"), total > 1 ? "disabled" : "")}${option("switch", t("With a switch for automations"))}</select>
         <span class="more" data-how="manual">${this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`)}</span>
         <span data-how="switch">${t("Off Duty creates a switch for your automations to turn on and off.")}</span>`) : ""}`;
@@ -8713,13 +8741,14 @@ class OffDutyPanel extends HTMLElement {
       else [rule.state] = states;
     }
     if (kind === "number") {
-      rule.entity = value("number_entity");
-      if (!rule.entity) throw mistake(t("Choose the sensor or number."), field("number_entity"));
-      if (value("number_attribute")) rule.attribute = value("number_attribute");
-      const limit = toNumber(value("number_limit"));
-      if (limit === null) throw mistake(t("Enter the limit."), field("number_limit"));
-      rule[value("number_side")] = limit;
-      rule.minutes = number("number_minutes", t("Minutes"));
+      const from = this._atPrice() ? "price" : "number";
+      rule.entity = value(`${from}_entity`);
+      if (!rule.entity) throw mistake(from === "price" ? t("Choose the sensor with the price.") : t("Choose the sensor or number."), field(`${from}_entity`));
+      if (from === "number" && value("number_attribute")) rule.attribute = value("number_attribute");
+      const limit = toNumber(value(`${from}_limit`));
+      if (limit === null) throw mistake(t("Enter the limit."), field(`${from}_limit`));
+      rule[from === "price" ? "above" : value("number_side")] = limit;
+      rule.minutes = number(`${from}_minutes`, t("Minutes"));
     }
     if (kind === "idle") {
       rule.entity = value("idle_entity");
@@ -8797,7 +8826,7 @@ class OffDutyPanel extends HTMLElement {
         rule[end] = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       }
     }
-    if (kind === "entity" ? value("entity_not") : TURNABLE.includes(kind) && field(`${kind}_not`).checked) rule.negate = true;
+    if (kind === "entity" ? value("entity_not") : TURNABLE.includes(kind) && !this._atPrice() && field(`${kind}_not`).checked) rule.negate = true;
     return rule;
   }
 

@@ -47,6 +47,7 @@ You choose [a rule](rules.md) for each device:
 - the sun is down
 - another entity, or one of its attributes, has a certain state or one of several, or has *not*, such as guest mode
 - a number is above or below a limit, such as the temperature outside
+- electricity costs more than your limit
 - nobody has used something for a few hours, such as the motion sensor of a room
 - another device is off duty, such as the TV for the soundbar
 - somebody is away, or nobody is home

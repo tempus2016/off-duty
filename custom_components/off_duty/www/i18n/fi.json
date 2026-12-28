@@ -1871,5 +1871,8 @@
   "Turned on for an event": "Kytketään päälle tapahtumaa varten",
   "Add a rule": "Lisää sääntö",
   "Off Duty does not watch this device.": "Off Duty ei valvo tätä laitetta.",
-  "This device is not in Home Assistant any more.": "Tämä laite ei ole enää Home Assistantissa."
+  "This device is not in Home Assistant any more.": "Tämä laite ei ole enää Home Assistantissa.",
+  "When electricity costs more than a limit": "Kun sähkö maksaa yli rajan",
+  "Choose the sensor with the price.": "Valitse sensori, jossa on hinta.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty ei kytke laitetta pois päältä: sen tekee pistorasiasi tai automaatio."
 }
