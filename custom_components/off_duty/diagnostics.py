@@ -709,6 +709,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "took": scanner.took,
             "found": _by(scanner.items, lambda item: item.get("kind") if isinstance(item, dict) else None),
             "ignored": len(scanner.ignored),
+            "ignored_tidy": len(scanner.ignored_tidy),
             "failing_integrations": len(manager.failing.periods),
         },
         "summary": {"on": manager.summary.enabled, "next": _iso(manager.summary.due_at)},

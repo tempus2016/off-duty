@@ -1815,5 +1815,33 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Wartet, bis diese Geräte zurück sind, zum Beispiel ein Netzwerk-Switch, höchstens {minutes} min. Dann startet es trotzdem. Weckt jemand dieses Gerät, wartet es auf niemanden.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Sind mehrere Geräte gleichzeitig zurück, starten ihre Integrationen nacheinander mit dieser Zeit dazwischen. Bei 0 starten sie zusammen.",
   "{device} was not back after {minutes} min": "{device} war nach {minutes} min nicht zurück",
-  "{name} (not watched any more)": "{name} (nicht mehr überwacht)"
+  "{name} (not watched any more)": "{name} (nicht mehr überwacht)",
+  "One rule for all of them?": "Eine Regel für alle?",
+  "Make it one rule": "Zu einer Regel machen",
+  "Nothing goes on or off duty because of this.": "Dadurch geht nichts außer Dienst oder in Dienst.",
+  "These keep their own rule": "Diese behalten ihre eigene Regel",
+  "The earlier versions of their own rules are deleted as well.": "Auch die früheren Versionen ihrer eigenen Regeln werden gelöscht.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Inzwischen hat sich etwas geändert. Es wurde also nichts gespeichert. Sieh dir den Vorschlag noch einmal an.",
+  "The devices in {name} have one rule now": "Die Geräte in {name} haben jetzt eine gemeinsame Regel",
+  "The devices with the label {name} have one rule now": "Die Geräte mit dem Label {name} haben jetzt eine gemeinsame Regel",
+  "one rule for the label does the same": "eine Regel für das Label bewirkt dasselbe",
+  "one rule for the room does the same": "eine Regel für den Raum bewirkt dasselbe",
+  "the label already has that rule too": "das Label hat diese Regel auch schon",
+  "the room already has that rule too": "der Raum hat diese Regel auch schon",
+  "These devices lose their own rule and get it from the label: {names}": "Diese Geräte verlieren ihre eigene Regel und bekommen sie vom Label: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Diese Geräte verlieren ihre eigene Regel und bekommen sie vom Raum: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{n} Geräte in {name} haben dieselbe Regel"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "{n} Geräte mit dem Label {name} haben dieselbe Regel"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "one": "{n} Gerät, das anbleiben muss, behält seine Regel.",
+    "other": "{n} Geräte, die anbleiben müssen, behalten ihre Regeln."
+  },
+  "{n} rooms or labels left out": {
+    "one": "{n} Raum oder Label ausgelassen",
+    "other": "{n} Räume oder Labels ausgelassen"
+  }
 }

@@ -853,6 +853,8 @@ Give a label or a room a rule, and every device with that label, or in that room
 2. In the panel, choose **Add a device** and then **Rule for a label or room**.
 3. Choose the label or the room, set the rule and choose **Save**.
 
+Do several devices there have the same rule already? With 4 or more, the Overview [suggests one rule for all of them](suggestions.md#one-rule-instead-of-many), and does these steps for you.
+
 The editor lists the devices that get the rule. The Overview then has a card *Rules for labels and rooms*, and each of those devices says where its rule is from, such as *from label Seasonal*. Those devices are watched like any other: each has its `binary_sensor.off_duty_<device>`, and *Set off*, *Wake* and [holiday mode](holiday-mode.md) work for them.
 
 ### Which rule a device gets

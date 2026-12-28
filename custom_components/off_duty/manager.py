@@ -1450,6 +1450,7 @@ class OffDutyManager:
         if event.data["action"] == "update" and not {"labels", "area_id", "disabled_by"} & set(event.data["changes"]):
             return
         if self._rejoining or self._sources() == self._sources(members(self.hass, self.watched, self.groups)):
+            self.scanner.async_look_tidy()
             return
         # Once for all the changes of this moment: a label that is deleted is taken off each of its devices.
         self._rejoining = True

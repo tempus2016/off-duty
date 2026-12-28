@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 from .companions import Companions
 from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL, SUN_ENTITY
 from .devices import device_entities, device_name, is_own_entity, telling_entities
+from .groups import name_of
 from .hosts import find_host
 from .suggestions import (
     HISTORY_DAYS,
@@ -76,6 +77,12 @@ class SuggestionScanner:
         # How long the last look took, in seconds. None for one from before this was kept.
         self.took: float | None = None
         self.ignored: set[str] = set()
+        # The rooms and labels that get no advice to have one rule, as "area:<id>" or "label:<id>". See tidy.py.
+        self.ignored_tidy: set[str] = set()
+        # What the panel was told last.
+        self._told_tidy: list[dict[str, Any]] = []
+        # The options they were worked out from, and the rules several devices have: only once for the same options.
+        self._alike: tuple[Any, list[tuple[dict[str, Any], list[str]]]] | None = None
         self._changed = changed
         self._cancel_timer: CALLBACK_TYPE | None = None
         self._stopped = False
@@ -92,6 +99,8 @@ class SuggestionScanner:
         took = saved.get("took")
         self.took = float(took) if isinstance(took, (int, float)) and not isinstance(took, bool) else None
         self.ignored = set(saved.get("ignored", []))
+        tidy = saved.get("ignored_tidy")
+        self.ignored_tidy = {key for key in tidy if isinstance(key, str)} if isinstance(tidy, list) else set()
 
     def saved(self) -> dict[str, Any]:
         return {
@@ -100,6 +109,7 @@ class SuggestionScanner:
             # Only once a look was timed: a store without it is one from before.
             **({"took": self.took} if self.took is not None else {}),
             "ignored": sorted(self.ignored),
+            **({"ignored_tidy": sorted(self.ignored_tidy)} if self.ignored_tidy else {}),
         }
 
     # ------------------------------------------------------------------ schedule
@@ -395,6 +405,9 @@ class SuggestionScanner:
             + self.manager.unused_kept
             + self.manager.forgotten_kept,
             "items": [self._describe(item) for item in items.values()],
+            # Rooms and labels whose devices could have one rule together, and how many of them were ignored.
+            "tidy": self._tell_tidy(),
+            "tidy_ignored": sum(name_of(self.hass, *key.split(":", 1)) is not None for key in self.ignored_tidy),
         }
 
     def _describe(self, item: dict[str, Any]) -> dict[str, Any]:
@@ -409,11 +422,38 @@ class SuggestionScanner:
             "retrying": entry is not None and entry.state is ConfigEntryState.SETUP_RETRY,
         }
 
+    @callback
+    def tidy(self) -> list[dict[str, Any]]:
+        """The rooms and labels whose devices could have one rule together. See tidy.py."""
+        from .tidy import advice, alike  # noqa: PLC0415 - it needs the checks of the panel, which need the manager
+
+        if not self.enabled:
+            return []
+        own, options = self.manager.watched, self.manager.entry.options
+        if self._alike is None or self._alike[0] is not options:
+            self._alike = options, alike(own)
+        return advice(self.hass, own, self.manager.groups, self.ignored_tidy, self._alike[1])
+
+    def _tell_tidy(self) -> list[dict[str, Any]]:
+        self._told_tidy = self.tidy()
+        return self._told_tidy
+
+    @callback
+    def async_look_tidy(self) -> None:
+        """A device moved to another room, or somebody saw advice that is old: tell the panel when it is another now."""
+        if self.tidy() != self._told_tidy:
+            self._changed()
+
     # ------------------------------------------------------------------ actions
 
     @callback
     def async_ignore(self, device_id: str) -> None:
         self.ignored.add(device_id)
+        self._changed()
+
+    @callback
+    def async_ignore_tidy(self, key: str) -> None:
+        self.ignored_tidy.add(key)
         self._changed()
 
     def to_watch(self, device_ids: list[str]) -> list[str]:
@@ -428,6 +468,7 @@ class SuggestionScanner:
     @callback
     def async_forget_ignored(self) -> None:
         self.ignored.clear()
+        self.ignored_tidy.clear()
         self.manager.forget_boot_ignored()
         self.manager.forget_unused_kept()
         self.manager.forget_forgotten_kept()

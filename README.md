@@ -330,6 +330,9 @@ in the panel. A device whose integration cannot connect right now is listed the 
   a rule by itself.
 - **A device that never comes back.** Off duty for 180 days without a break, and it asks: *do you still have it?*
   Ask again in 6 months, never ask again, or stop watching it. Not for a rule with dates or a device you lent out.
+- **One rule instead of many.** When at least 4 devices in one room, or with one label, have exactly the same rule,
+  it says so: *6 devices in Studio have the same rule*. *Make it one rule* gives the room that rule and takes away
+  the single ones, with an undo. Only suggested when no device gets another rule by it.
 
 A suggestion from the history shows why: a small chart of the device's outages against the plug (or its power,
 or the suggested hours), and how sure it is, with the numbers behind it: *Very sure · Every outage starts 12 to

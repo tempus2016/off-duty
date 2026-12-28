@@ -1758,5 +1758,31 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Ağ anahtarı gibi bu cihazlar dönene kadar en fazla {minutes} dakika bekler. Sonra yine de başlar. Biri bu cihazı uyandırdığında hiçbirini beklemez.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Birkaç cihaz aynı anda döndüğünde entegrasyonları aralarında bu kadar süreyle art arda başlar. 0 hepsini birlikte başlatır.",
   "{device} was not back after {minutes} min": "{device} {minutes} dakika sonra dönmemişti",
-  "{name} (not watched any more)": "{name} (artık izlenmiyor)"
+  "{name} (not watched any more)": "{name} (artık izlenmiyor)",
+  "One rule for all of them?": "Hepsi için tek kural mı?",
+  "Make it one rule": "Tek kural yap",
+  "Nothing goes on or off duty because of this.": "Bu yüzden hiçbir şey dinlenmeye geçmez veya dinlenmeden çıkmaz.",
+  "These keep their own rule": "Bunlar kendi kuralını korur",
+  "The earlier versions of their own rules are deleted as well.": "Kendi kurallarının önceki sürümleri de silinir.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Bu arada bir şey değişti, bu yüzden hiçbir şey kaydedilmedi. Öneriye yeniden bakın.",
+  "The devices in {name} have one rule now": "{name} odasındaki cihazların artık tek kuralı var",
+  "The devices with the label {name} have one rule now": "{name} etiketli cihazların artık tek kuralı var",
+  "one rule for the label does the same": "etiket için tek kural aynı işi görür",
+  "one rule for the room does the same": "oda için tek kural aynı işi görür",
+  "the label already has that rule too": "etiketin de zaten bu kuralı var",
+  "the room already has that rule too": "odanın da zaten bu kuralı var",
+  "These devices lose their own rule and get it from the label: {names}": "Bu cihazlar kendi kuralını kaybeder ve onu etiketten alır: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Bu cihazlar kendi kuralını kaybeder ve onu odadan alır: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{name} odasındaki {n} cihazın kuralı aynı"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "{name} etiketli {n} cihazın kuralı aynı"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "other": "Açık kalması gereken {n} cihaz kuralını korur."
+  },
+  "{n} rooms or labels left out": {
+    "other": "{n} oda veya etiket dışarıda bırakıldı"
+  }
 }

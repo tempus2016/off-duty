@@ -243,6 +243,34 @@ Off Duty does not ask about:
 
 You are not asked about one device twice in a week. The question keeps a week away from the [reminder to charge its battery](rules.md#remind-me-to-charge-its-battery), and pressing *Done* there counts as an answer. With a reminder every 14 days or more often there is no room for it. A [rule that is not used](#a-rule-that-is-not-used) is pointed out a week after this question at the earliest.
 
+## One rule instead of many
+
+You gave the lamp in the studio a rule, then the speakers, then four more devices, and all of them say the same. When at least **4 devices in one room, or with one label, have exactly the same rule**, the Overview says so at the end of the list:
+
+*6 devices in Studio have the same rule · Off duty when Studio plug is off · one rule for the room does the same*
+
+**Review** shows the rule, the devices it is about and what stays as it is. **Make it one rule** gives the room or the label that rule and takes away the ones of those devices, in one step. From then on there is one rule to change. For 10 seconds you can [undo it](the-panel.md#undo-after-deleting-a-rule).
+
+It is only suggested when no device gets another rule by it. So you do not see it when:
+
+- a device in that room, or with that label, has no rule at all, because it would get this one;
+- the room or label already has a different rule, or the devices have a label whose rule [goes first](rules.md#which-rule-a-device-gets);
+- the rule is one that [a room or label cannot have](rules.md#what-such-a-rule-can-be), such as *I decide*, or one with a script or a switch to wake it;
+- the rule is [on trial](rules.md#try-a-rule-first).
+
+"The same" means every setting: the conditions, the boot delay, the note and all the others. A device there with another rule, or with one setting that differs, keeps its own rule, and *Review* names it and says what is different. Devices that [must stay on](must-stay-on.md) are never changed.
+
+**What changes for the devices.** Nothing goes on or off duty because of it. What is off duty stays off duty, a wait goes on, and so does what you set by hand or lent out. Four things are different afterwards:
+
+- A device that gets the label or is moved to the room later gets the rule too.
+- The [earlier rules](the-panel.md#earlier-rules) of those devices are deleted. The rule of the room or label starts its own list.
+- A device that leaves the room or loses the label has no rule any more, and is not watched.
+- Off Duty no longer points out a [longer boot delay](#a-longer-boot-delay) or a [rule that is not used](#a-rule-that-is-not-used) for them: it does that for rules of single devices only.
+
+**Ignore**, in the same question, stops it for that room or label for good, also after you rename it. *Suggest again* in the settings brings it back.
+
+This needs no history: it follows your rules, rooms and labels as they are right now.
+
 ## Many devices at once
 
 Create a label named **Off Duty** and give it to devices from the device list. They all show up as suggestions, so you can give each one a rule.
@@ -251,9 +279,9 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, and does not ask about devices that never come back. Off Duty also stops recording which integrations cannot connect.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules or devices that could have one rule together, and does not ask about devices that never come back. Off Duty also stops recording which integrations cannot connect.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, the boot delays you ignored, the unused rules you kept and the devices you still have.
+- **Suggest again** brings back the devices you ignored, the boot delays you ignored, the unused rules you kept, the devices you still have, and the rooms and labels you do not want one rule for.
 
 ## How far back
 

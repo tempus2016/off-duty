@@ -2015,5 +2015,43 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Ждёт, пока вернутся эти устройства, например сетевой коммутатор, не дольше {minutes} мин. Затем всё равно запускается. Если кто-то будит это устройство, оно никого не ждёт.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Когда несколько устройств возвращаются одновременно, их интеграции запускаются одна за другой с таким промежутком. При 0 они запускаются вместе.",
   "{device} was not back after {minutes} min": "{device}: не вернулось через {minutes} мин",
-  "{name} (not watched any more)": "{name} (больше не отслеживается)"
+  "{name} (not watched any more)": "{name} (больше не отслеживается)",
+  "One rule for all of them?": "Одно правило для всех?",
+  "Make it one rule": "Сделать одним правилом",
+  "Nothing goes on or off duty because of this.": "Из-за этого ничто не уйдёт в покой и не выйдет из него.",
+  "These keep their own rule": "Эти сохраняют своё правило",
+  "The earlier versions of their own rules are deleted as well.": "Прежние версии их собственных правил тоже удаляются.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Тем временем что-то изменилось, поэтому ничего не сохранено. Посмотрите предложение ещё раз.",
+  "The devices in {name} have one rule now": "У устройств в комнате {name} теперь одно правило",
+  "The devices with the label {name} have one rule now": "У устройств с ярлыком {name} теперь одно правило",
+  "one rule for the label does the same": "одно правило для ярлыка делает то же самое",
+  "one rule for the room does the same": "одно правило для комнаты делает то же самое",
+  "the label already has that rule too": "у ярлыка уже тоже есть это правило",
+  "the room already has that rule too": "у комнаты уже тоже есть это правило",
+  "These devices lose their own rule and get it from the label: {names}": "Эти устройства теряют своё правило и получают его от ярлыка: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Эти устройства теряют своё правило и получают его от комнаты: {names}",
+  "{n} devices in {name} have the same rule": {
+    "one": "У {n} устройства в комнате {name} одинаковое правило",
+    "few": "У {n} устройств в комнате {name} одинаковое правило",
+    "many": "У {n} устройств в комнате {name} одинаковое правило",
+    "other": "У {n} устройств в комнате {name} одинаковое правило"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "one": "У {n} устройства с ярлыком {name} одинаковое правило",
+    "few": "У {n} устройств с ярлыком {name} одинаковое правило",
+    "many": "У {n} устройств с ярлыком {name} одинаковое правило",
+    "other": "У {n} устройств с ярлыком {name} одинаковое правило"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "one": "{n} устройство, которое должно быть включено, сохраняет своё правило.",
+    "few": "{n} устройства, которые должны быть включены, сохраняют свои правила.",
+    "many": "{n} устройств, которые должны быть включены, сохраняют свои правила.",
+    "other": "{n} устройств, которые должны быть включены, сохраняют свои правила."
+  },
+  "{n} rooms or labels left out": {
+    "one": "{n} комната или ярлык пропущены",
+    "few": "{n} комнаты или ярлыка пропущено",
+    "many": "{n} комнат или ярлыков пропущено",
+    "other": "{n} комнат или ярлыков пропущено"
+  }
 }

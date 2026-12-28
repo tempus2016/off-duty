@@ -1815,5 +1815,33 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Wacht tot deze apparaten terug zijn, zoals een netwerkswitch, hoogstens {minutes} min. Daarna start het toch. Als iemand dit apparaat wekt, wacht het op niets.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Als meerdere apparaten tegelijk terug zijn, starten hun integraties na elkaar, met deze tijd ertussen. Bij 0 starten ze tegelijk.",
   "{device} was not back after {minutes} min": "{device} was na {minutes} min niet terug",
-  "{name} (not watched any more)": "{name} (wordt niet meer bewaakt)"
+  "{name} (not watched any more)": "{name} (wordt niet meer bewaakt)",
+  "One rule for all of them?": "Eén regel voor allemaal?",
+  "Make it one rule": "Maak er één regel van",
+  "Nothing goes on or off duty because of this.": "Hierdoor gaat niets in rust of uit rust.",
+  "These keep their own rule": "Deze houden hun eigen regel",
+  "The earlier versions of their own rules are deleted as well.": "Ook de eerdere versies van hun eigen regels worden verwijderd.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Er is intussen iets gewijzigd. Er is dus niets opgeslagen. Bekijk de suggestie opnieuw.",
+  "The devices in {name} have one rule now": "De apparaten in {name} hebben nu één regel",
+  "The devices with the label {name} have one rule now": "De apparaten met het label {name} hebben nu één regel",
+  "one rule for the label does the same": "één regel voor het label doet hetzelfde",
+  "one rule for the room does the same": "één regel voor de kamer doet hetzelfde",
+  "the label already has that rule too": "het label heeft die regel ook al",
+  "the room already has that rule too": "de kamer heeft die regel ook al",
+  "These devices lose their own rule and get it from the label: {names}": "Deze apparaten verliezen hun eigen regel en krijgen die van het label: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Deze apparaten verliezen hun eigen regel en krijgen die van de kamer: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{n} apparaten in {name} hebben dezelfde regel"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "{n} apparaten met het label {name} hebben dezelfde regel"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "one": "{n} apparaat dat aan moet blijven, houdt zijn regel.",
+    "other": "{n} apparaten die aan moeten blijven, houden hun regels."
+  },
+  "{n} rooms or labels left out": {
+    "one": "{n} kamer of label weggelaten",
+    "other": "{n} kamers of labels weggelaten"
+  }
 }

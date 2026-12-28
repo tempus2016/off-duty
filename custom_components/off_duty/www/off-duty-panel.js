@@ -879,6 +879,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("This earlier rule is not kept any more."),
   N("The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again."),
   N("This version of Off Duty does not know that rule, so it cannot be used again."),
+  N("Something changed in the meantime, so nothing was saved. Look at the suggestion again."),
   N("That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed."),
   N("A device cannot follow itself."),
   N("That device is not watched by Off Duty, so there is nothing to follow."),
@@ -1193,6 +1194,7 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .outage + .outage { border-top: 1px solid var(--line); } .body .outage > .writes { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .writes .field { flex: 1 1 100%; }
 .set small.found { color: var(--primary-text-color); }
 .set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
+.tidy h3 { margin: 16px 0 0; font-size: 15px; font-weight: 500; }
 /* What changes when an earlier rule is used again. */
 h2 small.whose { display: block; overflow-wrap: anywhere; line-height: 1.4; } .change { padding-block: 8px; overflow-wrap: anywhere; } .change + .change { border-top: 1px solid var(--line); } .change b { display: block; font-weight: 500; } .change small { display: block; white-space: pre-line; } .change .filecode { margin: 4px 0; } .banner .act { display: block; margin-top: 4px; }
 .wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
@@ -3087,7 +3089,7 @@ class OffDutyPanel extends HTMLElement {
     // And the devices that have been off duty for half a year. They have a rule that is used, so never one of the above.
     const gone = devices.filter((d) => d.forgotten && !d.boot?.card).map((d) => ({ ...d.forgotten, id: d.id, name: d.name, kind: "forgotten" }));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle, ...gone]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle, ...gone, ...this._tidy()]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -3937,8 +3939,8 @@ class OffDutyPanel extends HTMLElement {
     // Devices to watch are advice, so they come after what saves noise now, with the strongest reason first.
     const rank = (d) => Object.keys(WATCH).indexOf(d.signal);
     // A rule to tidy away is the least urgent of all: last.
-    const later = ["watch", "unused", "forgotten"];
-    const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => ["unused", "forgotten"].includes(d.kind)).sort(byName)];
+    const later = ["watch", "unused", "forgotten", "tidy"];
+    const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => ["unused", "forgotten"].includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "tidy")];
     const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
     // One button for the ones in view, never for ones nobody has seen.
     this._toWatch = shown.filter((d) => d.kind === "watch").map((d) => d.id);
@@ -3950,7 +3952,77 @@ class OffDutyPanel extends HTMLElement {
     return this._section("suggestions", t("Suggestions"), shown, (d) => this._suggestionRow(d), buttons ? `<div class="foot">${buttons}</div>` : "", sorted.length);
   }
 
+  /** Rooms and labels whose devices could have one rule together (tidy.py), as suggestions. */
+  _tidy() {
+    // An Off Duty from before this, until Home Assistant has restarted, does not have them.
+    return (this._data.suggestions.tidy || []).map((advice) => ({ kind: "tidy", advice }));
+  }
+
+  /** The place an advice is about has this rule already: its devices only have to give up theirs. */
+  _hasGroup({ kind, id }) {
+    return this._data.groups.some((g) => g.kind === kind && g.id === id);
+  }
+
+  /** "6 devices in Studio have the same rule": about a room or a label, so there is no device to open. */
+  _tidyRow({ advice }) {
+    const { kind, id, name, devices, rule } = advice;
+    const n = devices.length;
+    const title = kind === "label" ? tn(n, "", "{n} devices with the label {name} have the same rule", { name }) : tn(n, "", "{n} devices in {name} have the same rule", { name });
+    const same = this._hasGroup(advice)
+      ? kind === "label" ? t("the label already has that rule too") : t("the room already has that rule too")
+      : kind === "label" ? t("one rule for the label does the same") : t("one rule for the room does the same");
+    const act = `data-do="tidy" data-id="${esc(`${kind}:${id}`)}"`;
+    return `<div class="row"><button class="open" ${act}>
+      <span class="ico"><ha-icon aria-hidden="true" icon="${kind === "label" ? "mdi:label-outline" : "mdi:sofa-outline"}"></ha-icon></span>
+      <span><b>${esc(title)}</b><small>${esc(`${this._rule(rule)} · ${same}`)}</small></span></button>
+      <button class="btn" ${act} aria-label="${t("Review")}: ${esc(this._groupTitle(advice))}">${t("Review")}</button></div>`;
+  }
+
+  /** What one rule for a room or label would change, and all that it leaves as it is. */
+  _askTidy(key) {
+    const advice = this._tidy().map((d) => d.advice).find((a) => `${a.kind}:${a.id}` === key);
+    if (!advice) return;
+    // What was shown is what is sent: when it is something else by then, nothing is saved.
+    this._advice = advice;
+    const { kind, rule, devices, others, stay_on: stayOn } = advice;
+    const label = kind === "label";
+    const more = (list) => (list.length > 12 ? [t("{count} more", { count: list.length - 12 })] : []);
+    const names = [...devices.slice(0, 12).map((one) => this._watchedName(one)), ...more(devices)].join(", ");
+    // Only what this rule says itself: a list of everything that is off would hide it.
+    const settings = this._ruleSettings(rule, false).filter(({ what }) => rule[what] !== undefined && rule[what] !== false).map(({ label: what, text }) => `<small dir="auto">${esc([what, text].filter(Boolean).join(": "))}</small>`).join("");
+    const differs = (id) => {
+      const changes = this._ruleChanges(rule, this._ruleNow("device", id));
+      // Another sentence says enough. With the same one it is a setting that is different.
+      const sentence = changes.find((change) => change.what === "rule");
+      return sentence ? sentence.after : changes.map((c) => (c.what === "template" ? t("Another template") : [c.label, c.after].filter(Boolean).join(": "))).join(" · ");
+    };
+    const kept = [...others.slice(0, 12).map((one) => `<div class="change"><b>${esc(this._watchedName(one))}</b><small dir="auto">${esc(differs(one))}</small></div>`), ...more(others).map((text) => `<div class="change">${text}</div>`)].join("");
+    const gets = label ? t("These devices lose their own rule and get it from the label: {names}", { names }) : t("These devices lose their own rule and get it from the room: {names}", { names });
+    const joins = label ? t("A device that gets this label later joins on its own.") : t("A device that is moved to this room later joins on its own.");
+    this._open(`<h2 id="title" tabindex="-1">${t("One rule for all of them?")}<small class="whose">${esc(this._groupTitle(advice))}</small></h2>
+      <div class="body tidy"><div class="change"><b>${esc(this._rule(rule))}</b>${settings}</div>
+        <p>${esc(gets)}</p>
+        <p>${t("Nothing goes on or off duty because of this.")} ${joins}</p>
+        ${kept ? `<h3>${t("These keep their own rule")}</h3>${kept}` : ""}
+        ${stayOn ? `<p>${esc(tn(stayOn, "{n} device that must stay on keeps its rule.", "{n} devices that must stay on keep their rules."))}</p>` : ""}
+        <p>${t("The earlier versions of their own rules are deleted as well.")} ${t("You can undo this for a few seconds.")}</p></div>
+      <div class="acts"><button class="btn" type="button" data-do="tidy-ignore">${t("Ignore")}</button><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="tidy-accept">${t("Make it one rule")}</button></div>`);
+  }
+
+  async _acceptTidy() {
+    const { kind, id, name, devices, rule } = this._advice;
+    let done;
+    try {
+      done = await this._hass.callWS({ type: "off_duty/tidy/accept", [kind]: id, devices, rule });
+    } catch (err) {
+      throw this._refusal(err);
+    }
+    this._offerUndo(done.undo, kind === "label" ? t("The devices with the label {name} have one rule now", { name }) : t("The devices in {name} have one rule now", { name }));
+  }
+
   _suggestionRow(d) {
+    if (d.kind === "tidy") return this._tidyRow(d);
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
     if (d.kind === "forgotten") return this._row(d, text, this._button("still", d, t("Decide")));
@@ -4628,17 +4700,21 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn fill" type="button" data-do="version-use" data-version="${esc(id)}">${t("Use again")}</button></div>`);
   }
 
+  /** Why a rule was refused. The device that cannot have it is named, and a template comes with what it is about. */
+  _refusal(err) {
+    const { name, entity, error } = err?.translation_placeholders || {};
+    if (!name && !entity && !error) return err;
+    const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+    return new Error(name ? `${name}: ${text}` : text);
+  }
+
   async _useVersion(id) {
     const { key, list, name: whose } = this._versions;
     let done;
     try {
       done = await this._hass.callWS({ type: "off_duty/rule/back", ...this._ruleOf(key), version: id, today: list[0].id });
     } catch (err) {
-      // A device of the label that cannot have it is named. A refused template comes with what it is about.
-      const { name, entity, error } = err?.translation_placeholders || {};
-      if (!name && !entity && !error) throw err;
-      const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
-      throw new Error(name ? `${name}: ${text}` : text);
+      throw this._refusal(err);
     }
     this._offerUndo(done.undo, t("{name} has an earlier rule again", { name: whose }));
   }
@@ -5398,14 +5474,14 @@ class OffDutyPanel extends HTMLElement {
 
   /** The part of Settings about suggestions that is not a setting. */
   _history() {
-    const { enabled, at, ignored, items } = this._data.suggestions;
+    const { enabled, at, ignored, items, tidy_ignored: places } = this._data.suggestions;
     if (!enabled) return `<div id="history" hidden></div>`;
     const result = this._looking ? t("Looking…") : t(this._lookFailed) || (at ? tn(items.length, "Last looked {when}: {n} suggestion", "Last looked {when}: {n} suggestions", { when: this._when(at) }) : t("Looks for the first time 2 minutes after a start"));
     const busy = this._looking ? "disabled" : "";
     return `<div id="history">
       <div class="set"><div><b>${t("History")}</b><small role="status">${esc(result)}</small></div>
         <button class="btn" type="button" data-do="look" ${busy}>${t("Look now")}</button></div>
-      ${ignored ? `<div class="set"><div><b>${t("Ignored")}</b><small>${tn(ignored, "{n} device left out", "{n} devices left out")}</small></div><button class="btn" type="button" data-do="unignore" ${busy}>${t("Suggest again")}</button></div>` : ""}</div>`;
+      ${ignored || places ? `<div class="set"><div><b>${t("Ignored")}</b><small>${[ignored && tn(ignored, "{n} device left out", "{n} devices left out"), places && tn(places, "{n} room or label left out", "{n} rooms or labels left out")].filter(Boolean).join(" · ")}</small></div><button class="btn" type="button" data-do="unignore" ${busy}>${t("Suggest again")}</button></div>` : ""}</div>`;
   }
 
   async _look(command) {
@@ -8738,6 +8814,18 @@ class OffDutyPanel extends HTMLElement {
       }
       case "look":
         await this._look("scan");
+        return;
+      case "tidy":
+        this._askTidy(id);
+        return;
+      case "tidy-accept":
+        await this._run(el, () => this._acceptTidy());
+        return;
+      case "tidy-ignore":
+        await this._run(el, async () => {
+          await send("tidy/ignore", { [this._advice.kind]: this._advice.id });
+          this._toast(t("Ignored. Settings can suggest it again."));
+        });
         return;
       case "unignore":
         await this._look("reset");

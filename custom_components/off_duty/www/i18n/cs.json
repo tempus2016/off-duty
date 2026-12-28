@@ -2012,5 +2012,43 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Čeká, až budou zpět tato zařízení, například síťový přepínač, nejvýše {minutes} min. Pak se spustí i tak. Když někdo toto zařízení probudí, na nic nečeká.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Když se vrátí několik zařízení najednou, jejich integrace se spouštějí jedna po druhé s tímto odstupem. 0 je spustí zároveň.",
   "{device} was not back after {minutes} min": "{device} se po {minutes} min ještě nevrátilo",
-  "{name} (not watched any more)": "{name} (už se nesleduje)"
+  "{name} (not watched any more)": "{name} (už se nesleduje)",
+  "One rule for all of them?": "Jedno pravidlo pro všechna?",
+  "Make it one rule": "Udělat z nich jedno pravidlo",
+  "Nothing goes on or off duty because of this.": "Nic kvůli tomu nepřejde do klidu ani se z něj nevrátí.",
+  "These keep their own rule": "Tato si nechají vlastní pravidlo",
+  "The earlier versions of their own rules are deleted as well.": "Smažou se i dřívější verze jejich vlastních pravidel.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Mezitím se něco změnilo, takže se nic neuložilo. Podívejte se na návrh znovu.",
+  "The devices in {name} have one rule now": "Zařízení v místnosti {name} teď mají jedno pravidlo",
+  "The devices with the label {name} have one rule now": "Zařízení se štítkem {name} teď mají jedno pravidlo",
+  "one rule for the label does the same": "jedno pravidlo pro štítek udělá totéž",
+  "one rule for the room does the same": "jedno pravidlo pro místnost udělá totéž",
+  "the label already has that rule too": "štítek už to pravidlo také má",
+  "the room already has that rule too": "místnost už to pravidlo také má",
+  "These devices lose their own rule and get it from the label: {names}": "Tato zařízení přijdou o vlastní pravidlo a dostanou ho od štítku: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Tato zařízení přijdou o vlastní pravidlo a dostanou ho od místnosti: {names}",
+  "{n} devices in {name} have the same rule": {
+    "one": "{n} zařízení v místnosti {name} má stejné pravidlo",
+    "few": "{n} zařízení v místnosti {name} mají stejné pravidlo",
+    "many": "{n} zařízení v místnosti {name} má stejné pravidlo",
+    "other": "{n} zařízení v místnosti {name} má stejné pravidlo"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "one": "{n} zařízení se štítkem {name} má stejné pravidlo",
+    "few": "{n} zařízení se štítkem {name} mají stejné pravidlo",
+    "many": "{n} zařízení se štítkem {name} má stejné pravidlo",
+    "other": "{n} zařízení se štítkem {name} má stejné pravidlo"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "one": "{n} zařízení, které musí zůstat zapnuté, si nechá své pravidlo.",
+    "few": "{n} zařízení, která musí zůstat zapnutá, si nechají svá pravidla.",
+    "many": "{n} zařízení, která musí zůstat zapnutá, si nechá svá pravidla.",
+    "other": "{n} zařízení, která musí zůstat zapnutá, si nechá svá pravidla."
+  },
+  "{n} rooms or labels left out": {
+    "one": "{n} místnost nebo štítek vynechán",
+    "few": "{n} místnosti nebo štítky vynechány",
+    "many": "{n} místností nebo štítků vynecháno",
+    "other": "{n} místností nebo štítků vynecháno"
+  }
 }

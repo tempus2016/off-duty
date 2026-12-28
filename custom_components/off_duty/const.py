@@ -427,6 +427,8 @@ UNDO_DEVICE_GONE: Final = "undo_device_gone"
 # Why an earlier version of a rule cannot be used again. See versions.py and go_back.py.
 VERSION_GONE: Final = "version_gone"
 VERSION_CHANGED: Final = "version_changed"
+# The advice to give a room or label one rule is not the one that was shown any more. See tidy.py.
+TIDY_CHANGED: Final = "tidy_changed"
 VERSION_UNKNOWN: Final = "version_unknown"
 VERSION_MISSING: Final = "version_missing"
 
