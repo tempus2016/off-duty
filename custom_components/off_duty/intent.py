@@ -33,6 +33,7 @@ from .alerts import lasted_text, message_text
 from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
+    CONF_NEGATE,
     CONF_RULE,
     CONF_START_OFFSET,
     CONF_WAKE_SWITCH,
@@ -308,6 +309,8 @@ class StatusHandler(_Handler):
             reason = await why(intent_obj.hass, conditions, override, intent_obj.language)
             since = await say.since(state.since)
             sentence = not override and len(conditions) == 1 and conditions[0][CONF_RULE] in _BECAUSE
+            # "because not: nobody is home" is no sentence either.
+            sentence = sentence and not conditions[0].get(CONF_NEGATE)
             if sentence and conditions[0][CONF_RULE] == RULE_SUN_DOWN:
                 # "between sunset and sunrise" is no sentence.
                 sentence = not (conditions[0].get(CONF_START_OFFSET) or conditions[0].get(CONF_END_OFFSET))

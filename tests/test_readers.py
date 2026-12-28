@@ -687,7 +687,7 @@ DEVICE_KEYS = {
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "state", "states", "watts", "minutes", "start", "end", "days", "on_duty", "start_offset", "end_offset",
-    "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "boot_delay", "tries",
+    "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "condition", "boot_delay", "tries",
     "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
     "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes", "stuck_entity", "stuck_hours",
 }  # fmt: skip
@@ -842,6 +842,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         },
         {"rule": "number", "entity": "sensor.outside", "above": 25},
         {"rule": "entity", "entity": "sensor.mode", "states": ["away", "asleep"]},
+        {"rule": "not", "condition": {"rule": "calendar", "entity": "calendar.rota", "word": "private"}},
     ]
     must = {
         "rule": "must_stay_on",

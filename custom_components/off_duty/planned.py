@@ -28,6 +28,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_FOLLOWED,
     CONF_MINUTES,
+    CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PERSON,
     CONF_RULE,
@@ -119,6 +120,8 @@ def _offset(minutes: float, event: str) -> str:
 
 def _words(condition: dict, names: dict[str, str]) -> str:
     """One condition in words, for the description of an event."""
+    if condition.get(CONF_NEGATE):
+        return f"not {_words({key: value for key, value in condition.items() if key != CONF_NEGATE}, names)}"
     kind = condition.get(CONF_RULE)
     entity = condition.get("entity")
     if kind == RULE_TIMES:

@@ -1433,5 +1433,18 @@
   "Alerted again": "Yeniden uyarıldı",
   "Not repeated for {hours} h": "{hours} saat tekrarlanmaz",
   "Not solved after {hours} h": "{hours} saat sonra çözülmedi",
-  "Another device went missing with it": "Onunla birlikte başka bir cihaz da kayboldu"
+  "Another device went missing with it": "Onunla birlikte başka bir cihaz da kayboldu",
+  "while somebody is home": "evde biri varken",
+  "when {person} is home": "{person} evdeyken",
+  "Is or is not": "Öyle ya da değil",
+  "is not": "durumu şu değil:",
+  "when {entity} is not {state}": "{entity} {state} değilken",
+  "whenever {device} is on duty": "{device} görevdeyken",
+  "outside {start} to {end}, every year": "her yıl {start} – {end} dışında",
+  "except {condition}": "{condition} hariç",
+  "not {condition}": "“{condition}” hariç",
+  "Not: {reason}": "Şu değil: {reason}",
+  "The other way round: off duty when this is not so": "Tersi: bu geçerli değilken dinlenmede",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "Dakikalar yine yukarıdaki için sayılır. Dolduğunda cihaz görevdedir.",
+  "when a condition that is turned round is met": "tersine çevrilmiş bir koşul sağlandığında"
 }

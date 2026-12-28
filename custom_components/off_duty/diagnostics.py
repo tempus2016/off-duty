@@ -38,6 +38,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_DAYS,
     CONF_DEVICES,
@@ -263,7 +264,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = _text(value)
         elif key in (CONF_LABEL, CONF_AREA):
             out[key] = alias.of(key, value)
-        elif key == CONF_SECOND:
+        elif key in (CONF_SECOND, CONF_CONDITION):
             out[key] = redacted_rule(value, alias)
         elif key == CONF_CONDITIONS:
             out[key] = [redacted_rule(item, alias) for item in value] if isinstance(value, list) else None

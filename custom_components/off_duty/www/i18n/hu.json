@@ -1487,5 +1487,18 @@
   "Alerted again": "Újra riasztva",
   "Not repeated for {hours} h": "{hours} óráig nem ismétlődik",
   "Not solved after {hours} h": "{hours} óra után sem oldódott meg",
-  "Another device went missing with it": "Egy másik eszköz is eltűnt vele együtt"
+  "Another device went missing with it": "Egy másik eszköz is eltűnt vele együtt",
+  "while somebody is home": "amíg valaki otthon van",
+  "when {person} is home": "amikor {person} otthon van",
+  "Is or is not": "Az vagy nem az",
+  "is not": "állapota nem",
+  "when {entity} is not {state}": "amikor {entity} állapota nem {state}",
+  "whenever {device} is on duty": "amikor {device} üzemben van",
+  "outside {start} to {end}, every year": "{start} és {end} közötti időn kívül, minden évben",
+  "except {condition}": "mindig, csak nem {condition}",
+  "not {condition}": "nem {condition}",
+  "Not: {reason}": "Nem: {reason}",
+  "The other way round: off duty when this is not so": "Fordítva: pihenőben, amikor ez nem teljesül",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "A percek továbbra is a fentire vonatkoznak. Ha leteltek, az eszköz üzemben van.",
+  "when a condition that is turned round is met": "amikor egy megfordított feltétel teljesül"
 }

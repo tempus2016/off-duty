@@ -1487,5 +1487,18 @@
   "Alerted again": "Hälytetty uudelleen",
   "Not repeated for {hours} h": "Ei toisteta {hours} tuntiin",
   "Not solved after {hours} h": "Ei ratkennut {hours} tunnissa",
-  "Another device went missing with it": "Toinenkin laite katosi sen mukana"
+  "Another device went missing with it": "Toinenkin laite katosi sen mukana",
+  "while somebody is home": "kun joku on kotona",
+  "when {person} is home": "kun {person} on kotona",
+  "Is or is not": "On tai ei ole",
+  "is not": "ei ole",
+  "when {entity} is not {state}": "kun {entity} ei ole {state}",
+  "whenever {device} is on duty": "aina kun {device} on käytössä",
+  "outside {start} to {end}, every year": "välin {start}–{end} ulkopuolella, joka vuosi",
+  "except {condition}": "paitsi {condition}",
+  "not {condition}": "ei {condition}",
+  "Not: {reason}": "Ei: {reason}",
+  "The other way round: off duty when this is not so": "Päinvastoin: levossa, kun tämä ei pidä paikkaansa",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "Minuutit lasketaan edelleen yllä olevasta. Kun ne ovat kuluneet, laite on käytössä.",
+  "when a condition that is turned round is met": "kun käännetty ehto täyttyy"
 }

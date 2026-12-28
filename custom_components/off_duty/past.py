@@ -49,6 +49,7 @@ from .const import (
     CONF_END,
     CONF_ENTITY,
     CONF_MARK_ONLY,
+    CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_RULE,
     CONF_START,
@@ -260,6 +261,7 @@ def replay(condition: dict, points: Points, begin: datetime, now: datetime, dead
     known = False
 
     def look(moment: datetime, state: Any) -> bool:
+        """Whether the condition itself holds: its minutes are over. What it says is the opposite when turned round."""
         nonlocal known
         off = rule_says_off(
             condition,
@@ -272,11 +274,12 @@ def replay(condition: dict, points: Points, begin: datetime, now: datetime, dead
             people=state if people else None,
         )[0]
         says = is_away(state) if people else condition.get(CONF_RULE) != RULE_PLUG_POWER or to_float(state)
-        known = known or off or (says is not None and track.below_since is None)
+        holds = off is not bool(condition.get(CONF_NEGATE))
+        known = known or holds or (says is not None and track.below_since is None)
         answer = off if known else None
         if found[-1][1] != answer:
             found.append((moment.timestamp(), answer))
-        return off
+        return holds
 
     for index, (at, state) in enumerate(points):
         deadline.tick()

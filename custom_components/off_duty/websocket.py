@@ -42,6 +42,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_DAYS,
     CONF_DEVICES,
@@ -152,6 +153,7 @@ from .const import (
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
+    RULE_NOT,
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -173,6 +175,7 @@ from .const import (
     TEMPLATE_SLOW,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    TURNABLE,
     UNDO_CHANGED,
     UNDO_DEVICE_GONE,
     UNDO_GONE,
@@ -409,6 +412,12 @@ def _of_its_kind(schemas: dict[str, vol.Schema]) -> Any:
     return check
 
 
+# One of those turned round: it has the condition itself in it. That is never one of the kind "not" again.
+_CONDITIONS[RULE_NOT] = {
+    vol.Required(CONF_CONDITION): _of_its_kind(
+        {kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]}) for kind in sorted(TURNABLE)}
+    )
+}
 _CONDITION = _of_its_kind(
     {kind: vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items()}
 )

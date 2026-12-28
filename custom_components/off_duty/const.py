@@ -127,6 +127,10 @@ CONF_SECOND: Final = "second"
 # A rule with more than two conditions, or with groups: its items, each a condition or a group. A group has
 # its own "join" and "conditions", and no group inside it.
 CONF_CONDITIONS: Final = "conditions"
+# A condition that is turned round: its "rule" is "not" and the condition itself is under "condition". Everything
+# that reads a rule through `conditions` gets the condition itself with "negate" in it instead.
+CONF_CONDITION: Final = "condition"
+CONF_NEGATE: Final = "negate"
 MAX_STATES: Final = 10  # that one entity condition waits for
 MAX_CONDITIONS: Final = 6
 MAX_GROUPS: Final = 3
@@ -261,6 +265,10 @@ RULE_MUST_STAY_ON: Final = "must_stay_on"
 # without a group are never kept like this, but as ever: the first one as the rule itself, the other as "second".
 # The name is one that Off Duty 0.3.0 and older do not know, so they leave such a device on duty.
 RULE_COMBINED: Final = "combined"
+# The "rule" of a condition that is turned round. A name of its own, and not only one more key, because of older
+# versions: 1.0.1 would leave a key it does not know out and do the opposite, while a kind it does not know never
+# holds, so the device stays on duty.
+RULE_NOT: Final = "not"
 
 RULES: Final = [
     RULE_PLUG_OFF,
@@ -279,6 +287,21 @@ RULES: Final = [
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
 ]
+
+# The conditions that can be turned round. Not the times: "on duty between" is that already. Not a plug, its power
+# or a ping: a plug that is on or a host that answers says that the device is there, so it is no reason to unload it.
+TURNABLE: Final = frozenset(
+    {
+        RULE_DATES,
+        RULE_SUN_DOWN,
+        RULE_ENTITY,
+        RULE_NUMBER,
+        RULE_FOLLOWS,
+        RULE_AWAY,
+        RULE_CALENDAR,
+        RULE_TEMPLATE,
+    }
+)
 
 # Why a deleted rule cannot be put back. See undo.py.
 UNDO_GONE: Final = "undo_gone"

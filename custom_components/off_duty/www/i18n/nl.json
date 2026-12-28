@@ -1487,5 +1487,18 @@
   "Alerted again": "Opnieuw gemeld",
   "Not repeated for {hours} h": "{hours} u niet herhaald",
   "Not solved after {hours} h": "Niet opgelost na {hours} u",
-  "Another device went missing with it": "Er ontbreekt nog een apparaat mee"
+  "Another device went missing with it": "Er ontbreekt nog een apparaat mee",
+  "while somebody is home": "zolang er iemand thuis is",
+  "when {person} is home": "als {person} thuis is",
+  "Is or is not": "Is of is niet",
+  "is not": "is niet",
+  "when {entity} is not {state}": "als {entity} niet {state} is",
+  "whenever {device} is on duty": "zolang {device} in dienst is",
+  "outside {start} to {end}, every year": "elk jaar buiten {start} tot {end}",
+  "except {condition}": "behalve {condition}",
+  "not {condition}": "niet {condition}",
+  "Not: {reason}": "Niet: {reason}",
+  "The other way round: off duty when this is not so": "Omgekeerd: in rust als dit niet zo is",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "De minuten tellen nog steeds voor wat hierboven staat. Zijn ze om, dan is het apparaat in dienst.",
+  "when a condition that is turned round is met": "als aan een omgekeerde voorwaarde is voldaan"
 }

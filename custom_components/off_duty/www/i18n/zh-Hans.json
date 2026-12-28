@@ -1393,5 +1393,18 @@
   "Alerted again": "再次提醒",
   "Not repeated for {hours} h": "{hours} 小时内不重复",
   "Not solved after {hours} h": "{hours} 小时后仍未解决",
-  "Another device went missing with it": "又有设备随它一起丢失"
+  "Another device went missing with it": "又有设备随它一起丢失",
+  "while somebody is home": "家里有人时",
+  "when {person} is home": "{person} 在家时",
+  "Is or is not": "是或不是",
+  "is not": "不为",
+  "when {entity} is not {state}": "{entity} 不为 {state} 时",
+  "whenever {device} is on duty": "每当 {device} 工作时",
+  "outside {start} to {end}, every year": "每年 {start} 至 {end} 之外",
+  "except {condition}": "除{condition}外",
+  "not {condition}": "非{condition}",
+  "Not: {reason}": "并非：{reason}",
+  "The other way round: off duty when this is not so": "反过来：不符合时休息",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "分钟数仍按上面的条件计算。时间到后，设备进入工作状态。",
+  "when a condition that is turned round is met": "当反转的条件满足时"
 }
