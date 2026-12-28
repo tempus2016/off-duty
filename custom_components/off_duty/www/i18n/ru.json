@@ -1573,5 +1573,19 @@
   "Move to the next column": "В следующий столбец",
   "{name}: column {column}, place {place}": "{name}: столбец {column}, место {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетащите раздел или используйте его стрелки. «Требует внимания» всегда остаётся вверху, а пустой раздел скрыт. Перемещённое здесь действует для экранов такой ширины.",
-  "Add a place…": "Добавить получателя…"
+  "Add a place…": "Добавить получателя…",
+  "When a number is above or below": "Когда число выше или ниже предела",
+  "when {entity} is under {limit} for {minutes} min": "когда {entity} ниже {limit} в течение {minutes} мин",
+  "when {entity} is over {limit} for {minutes} min": "когда {entity} выше {limit} в течение {minutes} мин",
+  "{entity} is under {limit} for {minutes} min": "{entity} ниже {limit} уже {minutes} мин",
+  "{entity} is over {limit} for {minutes} min": "{entity} выше {limit} уже {minutes} мин",
+  "when its number is past the limit": "когда число за пределом",
+  "under": "ниже",
+  "over": "выше",
+  "Under or over": "Ниже или выше",
+  "Limit": "Предел",
+  "Sensor or number": "Датчик или число",
+  "Choose the sensor or number.": "Выберите датчик или число.",
+  "Enter the limit.": "Введите предел.",
+  "While the number is unavailable, the last answer stands.": "Пока число недоступно, действует последний ответ."
 }

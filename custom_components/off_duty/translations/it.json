@@ -42,6 +42,8 @@
           "wait": "Attesa prima di scaricare",
           "trial_days": "Prima provala, per questi giorni",
           "state": "È",
+          "number_is": "Il numero è",
+          "limit": "Limite",
           "device": "Dispositivo da seguire",
           "person": "Chi è via",
           "word": "Solo eventi con la parola",
@@ -71,6 +73,7 @@
           "wait": "La regola deve prima valere per questo tempo. Una presa che cade per un attimo non cambia nulla. Lascia vuoto per non attendere.",
           "trial_days": "Lascia vuoto e la regola vale subito. Con un numero di giorni la regola è in prova: Off Duty scrive solo nel registro che cosa farebbe la regola, e non viene scaricato nulla finché non la rendi effettiva nel pannello di Off Duty.",
           "state": "Lo stato che significa a riposo, per esempio off o not_home.",
+          "limit": "Per la regola del numero: un sensore o un numero, e il limite nella sua unità. Il dispositivo è a riposo quando il numero ha superato il limite per quel numero di minuti.",
           "device": "Un dispositivo che Off Duty sorveglia. Questo è a riposo ogni volta che lo è l’altro, e torna con lui, dopo la propria attesa di avvio.",
           "person": "Lascia vuoto per tutti: a riposo finché non c’è nessuno in casa. Un’assenza più breve di questi minuti non conta.",
           "word": "Per la regola del calendario. Lascia vuoto per tutti gli eventi. Con una parola contano solo gli eventi che la hanno nel nome, con o senza maiuscole.",
@@ -170,6 +173,7 @@
         "dates": "Tra due date, ogni anno",
         "sun_down": "Mentre il sole è tramontato",
         "entity": "Quando un’altra entità ha un certo stato",
+        "number": "Quando un numero è sopra o sotto un limite",
         "follows": "Quando un altro dispositivo è a riposo",
         "away": "Finché qualcuno è via",
         "calendar": "Durante gli eventi di un calendario",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Avvisa subito",
         "reload": "Ricarica la sua integrazione, poi avvisa"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Sotto",
+        "over": "Sopra"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "non c’è nessuno in casa",
     "why_calendar": "evento in {calendar}",
     "why_no_answer": "{host} non risponde",
+    "why_under": "{entity} è sotto {limit}",
+    "why_over": "{entity} è sopra {limit}",
     "why_template": "il suo modello è vero",
     "why_by_hand": "impostato a mano",
     "why_holiday": "in vacanza",

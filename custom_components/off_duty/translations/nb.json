@@ -42,6 +42,8 @@
           "wait": "Vent før utlasting",
           "trial_days": "Prøv den først, i så mange dager",
           "state": "Er",
+          "number_is": "Tallet er",
+          "limit": "Grense",
           "device": "Enhet som skal følges",
           "person": "Hvem som er borte",
           "word": "Bare hendelser med ordet",
@@ -71,6 +73,7 @@
           "wait": "Regelen må gjelde så lenge først. Et støpsel som faller ut et øyeblikk, endrer ingenting. La stå tomt for ingen ventetid.",
           "trial_days": "La stå tomt, så gjelder regelen med en gang. Med et antall dager er regelen på prøve: Off Duty skriver bare i loggen hva regelen ville gjort, og ingenting lastes ut før du setter regelen i kraft i Off Duty-panelet.",
           "state": "Tilstanden som betyr i hvile, for eksempel off eller not_home.",
+          "limit": "For tallregelen: en sensor eller et tall, og grensen i dens egen enhet. Enheten er i hvile når tallet har vært forbi grensen i det angitte antallet minutter.",
           "device": "En enhet Off Duty overvåker. Denne er i hvile når den andre er det, og våkner med den, etter sin egen oppstartsforsinkelse.",
           "person": "La stå tomt for alle: i hvile mens ingen er hjemme. Borte kortere enn antall minutter teller ikke.",
           "word": "For kalenderregelen. La stå tomt for alle hendelser. Med et ord teller bare hendelser som har det i navnet, uansett store eller små bokstaver.",
@@ -170,6 +173,7 @@
         "dates": "Mellom to datoer, hvert år",
         "sun_down": "Mens solen er nede",
         "entity": "Når en annen entitet har en bestemt tilstand",
+        "number": "Når et tall er over eller under en grense",
         "follows": "Når en annen enhet er i hvile",
         "away": "Mens noen er borte",
         "calendar": "Under hendelser i en kalender",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Varsle med en gang",
         "reload": "Last integrasjonen på nytt, og varsle så"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Under",
+        "over": "Over"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "ingen er hjemme",
     "why_calendar": "hendelse i {calendar}",
     "why_no_answer": "{host} svarer ikke",
+    "why_under": "{entity} er under {limit}",
+    "why_over": "{entity} er over {limit}",
     "why_template": "malen er sann",
     "why_by_hand": "satt for hånd",
     "why_holiday": "på ferie",

@@ -1573,5 +1573,19 @@
   "Move to the next column": "До наступного стовпця",
   "{name}: column {column}, place {place}": "{name}: стовпець {column}, місце {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетягніть розділ або скористайтеся його стрілками. «Потребує уваги» завжди залишається вгорі, а порожній розділ приховано. Переміщене тут діє для екранів такої ширини.",
-  "Add a place…": "Додати отримувача…"
+  "Add a place…": "Додати отримувача…",
+  "When a number is above or below": "Коли число вище або нижче межі",
+  "when {entity} is under {limit} for {minutes} min": "коли {entity} нижче {limit} протягом {minutes} хв",
+  "when {entity} is over {limit} for {minutes} min": "коли {entity} вище {limit} протягом {minutes} хв",
+  "{entity} is under {limit} for {minutes} min": "{entity} нижче {limit} протягом {minutes} хв",
+  "{entity} is over {limit} for {minutes} min": "{entity} вище {limit} протягом {minutes} хв",
+  "when its number is past the limit": "коли його число за межею",
+  "under": "нижче",
+  "over": "вище",
+  "Under or over": "Нижче або вище",
+  "Limit": "Межа",
+  "Sensor or number": "Сенсор або число",
+  "Choose the sensor or number.": "Виберіть сенсор або число.",
+  "Enter the limit.": "Введіть межу.",
+  "While the number is unavailable, the last answer stands.": "Поки число недоступне, чинна остання відповідь."
 }

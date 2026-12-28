@@ -1387,5 +1387,19 @@
   "Move to the next column": "Flytta till nästa kolumn",
   "{name}: column {column}, place {place}": "{name}: kolumn {column}, plats {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Dra en sektion eller använd dess pilar. ”Kräver uppmärksamhet” ligger alltid överst, och en tom sektion är dold. Det du flyttar här gäller för skärmar med den här bredden.",
-  "Add a place…": "Lägg till en mottagare…"
+  "Add a place…": "Lägg till en mottagare…",
+  "When a number is above or below": "När ett tal är över eller under en gräns",
+  "when {entity} is under {limit} for {minutes} min": "när {entity} är under {limit} i {minutes} min",
+  "when {entity} is over {limit} for {minutes} min": "när {entity} är över {limit} i {minutes} min",
+  "{entity} is under {limit} for {minutes} min": "{entity} är under {limit} i {minutes} min",
+  "{entity} is over {limit} for {minutes} min": "{entity} är över {limit} i {minutes} min",
+  "when its number is past the limit": "när dess tal är förbi gränsen",
+  "under": "under",
+  "over": "över",
+  "Under or over": "Under eller över",
+  "Limit": "Gräns",
+  "Sensor or number": "Sensor eller tal",
+  "Choose the sensor or number.": "Välj sensorn eller talet.",
+  "Enter the limit.": "Ange gränsen.",
+  "While the number is unavailable, the last answer stands.": "Medan talet är otillgängligt gäller det senaste svaret."
 }

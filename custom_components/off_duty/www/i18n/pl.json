@@ -1573,5 +1573,19 @@
   "Move to the next column": "Przenieś do następnej kolumny",
   "{name}: column {column}, place {place}": "{name}: kolumna {column}, miejsce {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Przeciągnij sekcję lub użyj jej strzałek. „Wymaga uwagi” zawsze zostaje na górze, a pusta sekcja jest ukryta. To, co tu przesuniesz, dotyczy ekranów o tej szerokości.",
-  "Add a place…": "Dodaj odbiorcę…"
+  "Add a place…": "Dodaj odbiorcę…",
+  "When a number is above or below": "Gdy liczba jest powyżej lub poniżej limitu",
+  "when {entity} is under {limit} for {minutes} min": "gdy {entity} jest poniżej {limit} przez {minutes} min",
+  "when {entity} is over {limit} for {minutes} min": "gdy {entity} jest powyżej {limit} przez {minutes} min",
+  "{entity} is under {limit} for {minutes} min": "{entity} jest poniżej {limit} od {minutes} min",
+  "{entity} is over {limit} for {minutes} min": "{entity} jest powyżej {limit} od {minutes} min",
+  "when its number is past the limit": "gdy jego liczba jest poza limitem",
+  "under": "poniżej",
+  "over": "powyżej",
+  "Under or over": "Poniżej lub powyżej",
+  "Limit": "Limit",
+  "Sensor or number": "Czujnik lub liczba",
+  "Choose the sensor or number.": "Wybierz czujnik lub liczbę.",
+  "Enter the limit.": "Wpisz limit.",
+  "While the number is unavailable, the last answer stands.": "Dopóki liczba jest niedostępna, obowiązuje ostatni wynik."
 }

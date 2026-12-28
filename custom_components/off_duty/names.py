@@ -16,6 +16,7 @@ from homeassistant.helpers import device_registry as dr
 
 from .alerts import message_text
 from .const import (
+    CONF_ABOVE,
     CONF_BELOW,
     CONF_END,
     CONF_END_OFFSET,
@@ -34,6 +35,7 @@ from .const import (
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_NO_ANSWER,
+    RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -41,7 +43,8 @@ from .const import (
     RULE_TEMPLATE,
     RULE_TIMES,
 )
-from .devices import device_name
+from .devices import device_name, unit_of
+from .rules import with_unit
 
 _TEXTS = {
     RULE_PLUG_OFF: "why_plug_off",
@@ -67,6 +70,13 @@ async def why(
         if kind == RULE_ENTITY:
             state = hass.states.get(condition[CONF_ENTITY])
             texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {condition[CONF_STATE]}")
+        elif kind == RULE_NUMBER:
+            state = hass.states.get(condition[CONF_ENTITY])
+            name = state.name if state else condition[CONF_ENTITY]
+            under = CONF_BELOW in condition
+            limit = with_unit(condition[CONF_BELOW if under else CONF_ABOVE], unit_of(hass, condition[CONF_ENTITY]))
+            text = "why_under" if under else "why_over"
+            texts.append(await message_text(hass, text, language, entity=name, limit=limit))
         elif kind == RULE_FOLLOWS:
             device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
             name = device_name(device) if device else condition[CONF_FOLLOWED]

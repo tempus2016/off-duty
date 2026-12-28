@@ -10,6 +10,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [Between two dates, every year](#between-two-dates-every-year) | A garden fountain in winter |
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
+| [When a number is above or below](#when-a-number-is-above-or-below) | A garden fountain while it freezes outside |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
@@ -108,6 +109,30 @@ Off duty while any entity has the state you enter. Capitals do not matter. Examp
 - `person.sam` is `not_home`
 
 You cannot use `unavailable` or `unknown`: while an entity has no usable state, the last answer stands.
+
+## When a number is above or below
+
+Off duty while a number is under or over a limit. Choose a sensor, an `input_number` or a `number`, then **under** or **over**, the limit and a number of minutes. Examples:
+
+- the outside temperature is under 5 °C for 10 min: a garden fountain
+- the solar power is under 50 W for 30 min: a device that only runs on spare power
+- the battery of the caravan is under 20% for 5 min: its router
+
+How it works:
+
+- The limit is in the **unit of the entity**, which is shown behind the field. Off Duty does not convert it: if you change the unit of a sensor in Home Assistant, change the limit too.
+- The number has to stay past the limit for **all of the minutes**. The default is 5, and 0 counts at once. One value on the other side starts the count again.
+- The limit itself is neither under nor over: with *under 5* a value of exactly 5 is on duty.
+- When the number crosses back, the device is back on duty **at once**, and its integration is set up after the boot delay. For a number that keeps moving around the limit, choose more minutes.
+- While the number is `unavailable`, `unknown` or a text, the last answer stands, and the device never goes off duty.
+- For a range, such as *between 5 and 10*, use two of these with **and**.
+- The log and the sensor say *Outside temperature is under 5 °C for 10 min*.
+
+Use [Its plug draws less than](#its-plug-draws-less-than) for the power of the device's own plug: that converts kW, and Off Duty can work out [the energy you saved](the-panel.md#saved-this-month) with it.
+
+!!! warning "A number can hide a real fault"
+
+    While the number is past the limit, Off Duty unloads the integration whether the device is off or broken. Choose a number that says why the device is **off on purpose**, not one that also changes when it fails.
 
 ## When another device is off duty
 
@@ -361,7 +386,7 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - The whole rule counts, after all its conditions are put together. If it stops holding in between, the count starts again.
 - While it counts, the device is **on duty** in every way: its integration is loaded and its Off Duty sensor is off. The Overview shows it at the top of *On duty*, with what the rule says and how long is left. Nothing is written in the log for a wait that did not finish. If the device is really off, its integration retries for as long as the wait lasts, so keep the wait short: a few minutes is enough for a plug that drops out.
 - **Now** on that row ends the wait: the device goes off duty at once.
-- Conditions with minutes of their own (plug power, away, no answer) wait their own time first, and then this one.
+- Conditions with minutes of their own (plug power, a number, away, no answer) wait their own time first, and then this one.
 - Going **back on duty is not delayed**. That is what the boot delay is for.
 - A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
 - *Set off*, the `off_duty.set` action and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.

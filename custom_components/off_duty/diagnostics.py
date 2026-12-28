@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from . import OffDutyConfigEntry
 from .const import (
+    CONF_ABOVE,
     CONF_ADMINS_CONTROL,
     CONF_ALERT_BUTTONS,
     CONF_AREA,
@@ -114,6 +115,7 @@ _PLAIN = {
     CONF_ON_DUTY,
     CONF_START_OFFSET,
     CONF_END_OFFSET,
+    CONF_ABOVE,
     CONF_BELOW,
     CONF_JOIN,
     CONF_TURN_ON,

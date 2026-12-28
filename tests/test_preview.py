@@ -268,6 +268,7 @@ def test_what_nobody_knows_ahead_gives_no_preview() -> None:
         PLUG,
         {"rule": "plug_power", "entity": "sensor.power", "watts": 3, "minutes": 2},
         {"rule": "entity", "entity": "sensor.x", "state": "idle"},
+        {"rule": "number", "entity": "sensor.outside", "below": 5},
         {"rule": "away"},
         {"rule": "calendar", "entity": "calendar.x"},
         {"rule": "no_answer", "host": "printer.local"},

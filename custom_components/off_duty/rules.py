@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from math import isfinite
 
 from .const import (
+    CONF_ABOVE,
     CONF_AUTOMATIONS,
     CONF_BELOW,
     CONF_BOOT_DELAY,
@@ -31,6 +32,7 @@ from .const import (
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_MINUTES,
+    DEFAULT_NUMBER_MINUTES,
     DEFAULT_TRIES,
     FOLLOW_GONE,
     FOLLOW_LOOP,
@@ -50,6 +52,7 @@ from .const import (
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
+    RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -158,8 +161,8 @@ def to_float(state: str | None) -> float | None:
 class PowerTrack:
     """When the plug's power first went under the threshold, for the plug_power rule.
 
-    The away rule keeps the moment somebody was first seen to be away in it too, and the no_answer rule
-    the moment its host first did not answer.
+    The away rule keeps the moment somebody was first seen to be away in it too, the no_answer rule the
+    moment its host first did not answer, and the number rule the moment its number first passed the limit.
     """
 
     below_since: datetime | None = None
@@ -176,6 +179,40 @@ def power_low(value: float | None, watts: float, minutes: float, track: PowerTra
             return False
         return now - track.below_since >= timedelta(minutes=minutes)
     if value >= watts:
+        track.below_since = None
+        return False
+    if track.below_since is None:
+        track.below_since = now
+    return now - track.below_since >= timedelta(minutes=minutes)
+
+
+def with_unit(value: float, unit: str | None = None) -> str:
+    """A number with its unit, as people write it: "5 °C", "40%", "-6°".
+
+    With up to 12 digits, so a meter reading of 1234567.5 kWh stays what it is.
+    """
+    text = f"{value:.12g}"
+    if not unit:
+        return text
+    return f"{text}{unit}" if unit in ("%", "°") else f"{text} {unit}"
+
+
+def past_limit(value: float, rule: dict) -> bool:
+    """Whether the number is past the limit of a number rule: under `below`, or over `above`. The limit is neither."""
+    if CONF_BELOW in rule:
+        return value < rule[CONF_BELOW]
+    return CONF_ABOVE in rule and value > rule[CONF_ABOVE]
+
+
+def past_long(value: float | None, rule: dict, minutes: float, track: PowerTrack, now: datetime) -> bool:
+    """True once the number has been past the limit of its rule for `minutes`. Updates `track`.
+
+    Without a number (the sensor is unavailable) the manager does not ask: the last answer stands, and the
+    wait neither starts nor ends.
+    """
+    if value is None:
+        return False
+    if not past_limit(value, rule):
         track.below_since = None
         return False
     if track.below_since is None:
@@ -491,6 +528,7 @@ def rule_says_off(
     calendar_name: str = "",
     answers: bool | None = None,
     template_true: bool = False,
+    unit: str = "",
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -503,6 +541,7 @@ def rule_says_off(
     `calendar_name` is the name of that calendar. `answers` is for a no_answer rule: what the last ping to
     its host said, or None while that is not known. `template_true` is for a template rule: whether its
     template gives true. The template itself is too long for a reason, and may say more than a log should.
+    `unit` is for a number rule: the unit of its entity, for the reason.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -551,6 +590,15 @@ def rule_says_off(
         wanted = str(rule.get("state"))
         if entity_state is not None and entity_state.casefold() == wanted.casefold():
             return True, f"{rule.get('entity')} is {wanted}"
+        return False, ""
+    if kind == RULE_NUMBER:
+        minutes = float(rule.get(CONF_MINUTES, DEFAULT_NUMBER_MINUTES))
+        if past_long(to_float(entity_state), rule, minutes, track, now):
+            if CONF_BELOW in rule:
+                limit = with_unit(rule[CONF_BELOW], unit)
+                return True, f"{rule.get('entity')} is under {limit} for {minutes:g} min"
+            limit = with_unit(rule[CONF_ABOVE], unit)
+            return True, f"{rule.get('entity')} is over {limit} for {minutes:g} min"
         return False, ""
     if kind == RULE_FOLLOWS:
         is_off, name = followed_off
@@ -607,7 +655,7 @@ def _judge(
 ):
     """What tells whether a condition holds at a moment to come, or None when nobody can know that.
 
-    The clock, the calendar and the sunsets are known ahead. A plug, an entity, a person, an event, a host,
+    The clock, the calendar and the sunsets are known ahead. A plug, an entity, a number, a person, an event, a host,
     another device and a template are not, and neither is how high the sun stands. The events of a calendar
     are only known to who has read them: `planned` has them by the entity id of the calendar, for the days
     that are asked about.

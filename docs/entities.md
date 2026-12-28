@@ -39,7 +39,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 | *During events of a calendar* | An event for each event of that calendar that counts, named `<device> · <calendar>`. The name of the event itself is never copied |
 | Hours, dates, sun or calendar **and** something nobody knows ahead, such as a plug | The hours, named `<device> · if its plug is off`, or `· if the rest of its rule holds`. Not a promise |
 | Hours, dates, sun or calendar **or** something nobody knows ahead | The hours that are certain. The description names the rest |
-| Only what nobody knows ahead: a plug, its power, another entity, a person who is away, a host that does not answer, a template, another device, how low the sun stands, a switch, by hand | Nothing |
+| Only what nobody knows ahead: a plug, its power, another entity, a number, a person who is away, a host that does not answer, a template, another device, how low the sun stands, a switch, by hand | Nothing |
 
 The description of an event is its rule in a sentence, for example *Off duty between 23:00 and 07:00 on Mon, Tue, Wed, Thu, Fri.* A [wait before unloading](rules.md#wait-before-unloading) is counted: the event starts when the wait is over.
 
@@ -136,7 +136,7 @@ Everybody who can control this switch can start and end a holiday, unless you le
 | Attribute | Meaning |
 | --- | --- |
 | `device_id` | The watched device |
-| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `follows`, `away`, `calendar`, `no_answer`, `template`, `switch` or `manual`. With [more than one condition](rules.md#more-than-one-condition): the kind of the first one |
+| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `number`, `follows`, `away`, `calendar`, `no_answer`, `template`, `switch` or `manual`. With [more than one condition](rules.md#more-than-one-condition): the kind of the first one |
 | `reason` | Why it is off duty, for example `Its plug is off (switch.printer_plug)`. Empty while it is on duty |
 | `since` | When it last went off or back on duty |
 | `unloaded` | `true` while its integration is unloaded. `false` while the sensor is on means that the device is [marked only](how-it-works.md#marked-only) |

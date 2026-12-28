@@ -1387,5 +1387,19 @@
   "Move to the next column": "Flytt til neste kolonne",
   "{name}: column {column}, place {place}": "{name}: kolonne {column}, plass {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Dra en seksjon, eller bruk pilene. «Trenger oppmerksomhet» blir alltid øverst, og en tom seksjon er skjult. Det du flytter her, gjelder for skjermer med denne bredden.",
-  "Add a place…": "Legg til en mottaker…"
+  "Add a place…": "Legg til en mottaker…",
+  "When a number is above or below": "Når et tall er over eller under en grense",
+  "when {entity} is under {limit} for {minutes} min": "når {entity} er under {limit} i {minutes} min",
+  "when {entity} is over {limit} for {minutes} min": "når {entity} er over {limit} i {minutes} min",
+  "{entity} is under {limit} for {minutes} min": "{entity} er under {limit} i {minutes} min",
+  "{entity} is over {limit} for {minutes} min": "{entity} er over {limit} i {minutes} min",
+  "when its number is past the limit": "når tallet er forbi grensen",
+  "under": "under",
+  "over": "over",
+  "Under or over": "Under eller over",
+  "Limit": "Grense",
+  "Sensor or number": "Sensor eller tall",
+  "Choose the sensor or number.": "Velg sensoren eller tallet.",
+  "Enter the limit.": "Angi grensen.",
+  "While the number is unavailable, the last answer stands.": "Så lenge tallet er utilgjengelig, gjelder det siste svaret."
 }

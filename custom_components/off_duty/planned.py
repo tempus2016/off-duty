@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, tzinfo
 
 from .const import (
+    CONF_ABOVE,
     CONF_BELOW,
     CONF_DAYS,
     CONF_END_OFFSET,
@@ -32,6 +33,7 @@ from .const import (
     CONF_RULE,
     CONF_START_OFFSET,
     DEFAULT_AWAY_MINUTES,
+    DEFAULT_NUMBER_MINUTES,
     JOIN_AND,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -39,6 +41,7 @@ from .const import (
     RULE_ENTITY,
     RULE_FOLLOWS,
     RULE_NO_ANSWER,
+    RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_SUN_DOWN,
@@ -46,7 +49,7 @@ from .const import (
     RULE_TIMES,
     WEEKDAYS,
 )
-from .rules import Planned, conditions, not_known_ahead, parse_month_day, parts, wait_of, windows
+from .rules import Planned, conditions, not_known_ahead, parse_month_day, parts, wait_of, windows, with_unit
 
 # How many days one question may cover. Home Assistant asks for what its calendar shows: a month at most.
 MAX_DAYS = 100
@@ -132,6 +135,11 @@ def _words(condition: dict, names: dict[str, str]) -> str:
         return f"its plug draws under {float(condition.get('watts', 0)):g} W ({entity})"
     if kind == RULE_ENTITY:
         return f"{entity} is {condition.get('state')}"
+    if kind == RULE_NUMBER:
+        # Without its unit: this is worked out away from the states.
+        minutes = float(condition.get(CONF_MINUTES, DEFAULT_NUMBER_MINUTES))
+        side, limit = ("under", CONF_BELOW) if CONF_BELOW in condition else ("over", CONF_ABOVE)
+        return f"{entity} is {side} {with_unit(condition[limit])} for {minutes:g} min"
     if kind == RULE_FOLLOWS:
         return f"{names.get(condition.get(CONF_FOLLOWED)) or 'the device it follows'} is off duty"
     if kind == RULE_AWAY:

@@ -1570,5 +1570,19 @@
   "Move to the next column": "Přesunout do dalšího sloupce",
   "{name}: column {column}, place {place}": "{name}: sloupec {column}, místo {place}",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Přetáhněte sekci nebo použijte její šipky. „Vyžaduje pozornost“ zůstává vždy nahoře a prázdná sekce je skrytá. Co tu přesunete, platí pro obrazovky této šířky.",
-  "Add a place…": "Přidat cíl…"
+  "Add a place…": "Přidat cíl…",
+  "When a number is above or below": "Když je číslo nad limitem nebo pod ním",
+  "when {entity} is under {limit} for {minutes} min": "když je {entity} pod {limit} po dobu {minutes} min",
+  "when {entity} is over {limit} for {minutes} min": "když je {entity} nad {limit} po dobu {minutes} min",
+  "{entity} is under {limit} for {minutes} min": "{entity} je pod {limit} po dobu {minutes} min",
+  "{entity} is over {limit} for {minutes} min": "{entity} je nad {limit} po dobu {minutes} min",
+  "when its number is past the limit": "když je jeho číslo za limitem",
+  "under": "pod",
+  "over": "nad",
+  "Under or over": "Pod nebo nad",
+  "Limit": "Limit",
+  "Sensor or number": "Senzor nebo číslo",
+  "Choose the sensor or number.": "Vyberte senzor nebo číslo.",
+  "Enter the limit.": "Zadejte limit.",
+  "While the number is unavailable, the last answer stands.": "Dokud není číslo dostupné, platí poslední odpověď."
 }

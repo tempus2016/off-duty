@@ -1297,5 +1297,19 @@
   "Move to the next column": "移到下一列",
   "{name}: column {column}, place {place}": "{name}：第 {column} 列，第 {place} 位",
   "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "拖动某个部分，或使用它的箭头。“需要注意”始终位于顶部，空的部分会隐藏。在此处的移动适用于此宽度的屏幕。",
-  "Add a place…": "添加接收位置…"
+  "Add a place…": "添加接收位置…",
+  "When a number is above or below": "当数值高于或低于限值时",
+  "when {entity} is under {limit} for {minutes} min": "{entity} 低于 {limit} 持续 {minutes} 分钟时",
+  "when {entity} is over {limit} for {minutes} min": "{entity} 高于 {limit} 持续 {minutes} 分钟时",
+  "{entity} is under {limit} for {minutes} min": "{entity} 低于 {limit} 已持续 {minutes} 分钟",
+  "{entity} is over {limit} for {minutes} min": "{entity} 高于 {limit} 已持续 {minutes} 分钟",
+  "when its number is past the limit": "数值越过限值时",
+  "under": "低于",
+  "over": "高于",
+  "Under or over": "低于或高于",
+  "Limit": "限值",
+  "Sensor or number": "传感器或数值",
+  "Choose the sensor or number.": "请选择传感器或数值。",
+  "Enter the limit.": "请输入限值。",
+  "While the number is unavailable, the last answer stands.": "数值不可用期间，沿用上一次的结果。"
 }

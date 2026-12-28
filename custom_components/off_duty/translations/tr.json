@@ -42,6 +42,8 @@
           "wait": "Kaldırmadan önce bekle",
           "trial_days": "Önce dene, bu kadar gün",
           "state": "Durumu",
+          "number_is": "Sayı",
+          "limit": "Sınır",
           "device": "İzlenecek cihaz",
           "person": "Kim dışarıda",
           "word": "Yalnızca şu kelimeyi içeren etkinlikler",
@@ -71,6 +73,7 @@
           "wait": "Kural önce bu kadar süre geçerli olmalı. Bir anlığına düşen priz hiçbir şeyi değiştirmez. Beklememek için boş bırakın.",
           "trial_days": "Boş bırakırsanız kural hemen geçerli olur. Gün sayısı verirseniz kural denemededir: Off Duty yalnızca kuralın ne yapacağını günlüğe yazar ve siz Off Duty panelinde kuralı gerçek yapana kadar hiçbir şey kaldırılmaz.",
           "state": "Dinlenmede anlamına gelen durum, örneğin off veya not_home.",
+          "limit": "Sayı kuralı için: bir sensör veya sayı ve kendi biriminde sınır. Sayı, belirtilen dakika boyunca sınırın ötesinde kalınca cihaz dinlenmede olur.",
           "device": "Off Duty tarafından izlenen bir cihaz. Bu cihaz, o cihaz dinlenmedeyken dinlenmede olur ve kendi başlatma gecikmesinden sonra onunla birlikte geri gelir.",
           "person": "Herkes için boş bırakın: evde kimse yokken dinlenmede. Bu dakika sayısından kısa süren yokluk sayılmaz.",
           "word": "Takvim kuralı için. Her etkinlik için boş bırakın. Bir kelime yazarsanız yalnızca adında bu kelime geçen etkinlikler sayılır, büyük veya küçük harf fark etmez.",
@@ -170,6 +173,7 @@
         "dates": "Her yıl iki tarih arasında",
         "sun_down": "Güneş batmışken",
         "entity": "Başka bir varlık belirli bir duruma sahipken",
+        "number": "Bir sayı sınırın üstünde veya altındayken",
         "follows": "Başka bir cihaz dinlenmedeyken",
         "away": "Biri dışarıdayken",
         "calendar": "Bir takvimin etkinlikleri sırasında",
@@ -191,6 +195,12 @@
       "options": {
         "alert": "Hemen bildir",
         "reload": "Entegrasyonunu yeniden yükle, sonra bildir"
+      }
+    },
+    "number_is": {
+      "options": {
+        "under": "Altında",
+        "over": "Üstünde"
       }
     },
     "days": {
@@ -606,6 +616,8 @@
     "why_nobody_home": "evde kimse yok",
     "why_calendar": "{calendar} takviminde etkinlik",
     "why_no_answer": "{host} yanıt vermiyor",
+    "why_under": "{entity}, {limit} altında",
+    "why_over": "{entity}, {limit} üstünde",
     "why_template": "şablonu doğru",
     "why_by_hand": "elle ayarlandı",
     "why_holiday": "tatilde",
