@@ -1871,5 +1871,8 @@
   "Turned on for an event": "Se enciende para un evento",
   "Add a rule": "Añadir una regla",
   "Off Duty does not watch this device.": "Off Duty no vigila este dispositivo.",
-  "This device is not in Home Assistant any more.": "Este dispositivo ya no está en Home Assistant."
+  "This device is not in Home Assistant any more.": "Este dispositivo ya no está en Home Assistant.",
+  "When electricity costs more than a limit": "Cuando la electricidad cuesta más que un límite",
+  "Choose the sensor with the price.": "Elige el sensor con el precio.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty no apaga el dispositivo: lo hace tu enchufe o una automatización."
 }

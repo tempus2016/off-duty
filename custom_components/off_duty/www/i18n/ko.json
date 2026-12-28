@@ -1772,5 +1772,8 @@
   "Turned on for an event": "일정을 위해 켜기",
   "Add a rule": "규칙 추가",
   "Off Duty does not watch this device.": "Off Duty가 이 기기를 감시하지 않습니다.",
-  "This device is not in Home Assistant any more.": "이 기기는 더 이상 Home Assistant에 없습니다."
+  "This device is not in Home Assistant any more.": "이 기기는 더 이상 Home Assistant에 없습니다.",
+  "When electricity costs more than a limit": "전기 요금이 한도보다 비쌀 때",
+  "Choose the sensor with the price.": "가격 센서를 선택하세요.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty는 기기를 끄지 않습니다. 기기는 플러그나 자동화가 끕니다."
 }

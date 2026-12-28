@@ -1871,5 +1871,8 @@
   "Turned on for an event": "Gaat aan voor een afspraak",
   "Add a rule": "Regel toevoegen",
   "Off Duty does not watch this device.": "Off Duty bewaakt dit apparaat niet.",
-  "This device is not in Home Assistant any more.": "Dit apparaat staat niet meer in Home Assistant."
+  "This device is not in Home Assistant any more.": "Dit apparaat staat niet meer in Home Assistant.",
+  "When electricity costs more than a limit": "Als stroom meer kost dan een grens",
+  "Choose the sensor with the price.": "Kies de sensor met de prijs.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty zet het apparaat niet uit: dat doet je stekker of een automatisering."
 }

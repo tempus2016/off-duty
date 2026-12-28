@@ -1812,5 +1812,8 @@
   "Turned on for an event": "Bir etkinlik için açılır",
   "Add a rule": "Kural ekle",
   "Off Duty does not watch this device.": "Off Duty bu cihazı izlemiyor.",
-  "This device is not in Home Assistant any more.": "Bu cihaz artık Home Assistant’ta yok."
+  "This device is not in Home Assistant any more.": "Bu cihaz artık Home Assistant’ta yok.",
+  "When electricity costs more than a limit": "Elektrik bir sınırdan pahalı olduğunda",
+  "Choose the sensor with the price.": "Fiyatı gösteren sensörü seçin.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty cihazı kapatmaz: bunu priziniz veya bir otomasyon yapar."
 }

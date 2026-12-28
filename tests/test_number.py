@@ -53,6 +53,16 @@ def test_over_a_limit() -> None:
     assert not _says(WARM, "4", track, 11)[0]
 
 
+def test_a_price_that_moves_around_the_limit() -> None:
+    """The way to a price in the panel makes this rule: the minutes are for the price that is over the limit for a moment."""
+    dear = {"rule": "number", "entity": "sensor.price", "above": 0.24, "minutes": 20}
+    track = PowerTrack()
+    quarters = ["0.23", "0.25", "0.22", "-0.01", "0.31", "0.33", "0.34", "0.24"]
+    said = [_says(dear, price, track, 15 * i, "GBP/kWh") for i, price in enumerate(quarters)]
+    assert [off for off, _ in said] == [False, False, False, False, False, False, True, False]
+    assert said[6][1] == "sensor.price is over 0.24 GBP/kWh for 20 min"
+
+
 def test_no_minutes_count_at_once_and_five_is_the_default() -> None:
     assert _says({**COLD, "minutes": 0}, "4", PowerTrack())[0]
     short = {"rule": "number", "entity": OUTSIDE, "below": 5}

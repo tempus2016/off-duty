@@ -1772,5 +1772,8 @@
   "Turned on for an event": "为日程打开",
   "Add a rule": "添加规则",
   "Off Duty does not watch this device.": "Off Duty 未监视此设备。",
-  "This device is not in Home Assistant any more.": "此设备已不在 Home Assistant 中。"
+  "This device is not in Home Assistant any more.": "此设备已不在 Home Assistant 中。",
+  "When electricity costs more than a limit": "当电价高于限值时",
+  "Choose the sensor with the price.": "请选择显示电价的传感器。",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty 不会关闭设备：由您的插座或自动化来关闭。"
 }

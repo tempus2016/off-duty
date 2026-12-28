@@ -11,6 +11,7 @@ Each watched device has one rule. To change it, tap the device in the panel and 
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
 | [When a number is above or below](#when-a-number-is-above-or-below) | A garden fountain while it freezes outside |
+| [When electricity costs more than a limit](#when-electricity-costs-more-than-a-limit) | A dehumidifier that only runs in the cheap hours |
 | [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while) | The TV in a study where nobody has moved for 3 hours |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
@@ -222,6 +223,22 @@ Use [Its plug draws less than](#its-plug-draws-less-than) for the power of the d
 !!! warning "A number can hide a real fault"
 
     While the number is past the limit, Off Duty unloads the integration whether the device is off or broken. Choose a number that says why the device is **off on purpose**, not one that also changes when it fails.
+
+## When electricity costs more than a limit
+
+Off duty while the price of electricity is over your limit. Choose the sensor with the price, the limit and a number of minutes: *over 0.24 GBP/kWh for 5 min*. This is for a device that something else switches off in the expensive hours, such as a dehumidifier or a towel rail.
+
+**Off Duty does not switch the device off.** Your plug or an automation does that, and Off Duty only unloads the integration in those hours. While the price is over the limit, the integration is unloaded whether the device is off or not. If your automation sometimes leaves the device on, add *Its plug is off* as a second condition with **and**: then both have to be so.
+
+- **The choice is only there when Home Assistant has a price**: a sensor or helper with money per kWh or MWh as its unit, such as `EUR/kWh`, `p/kWh` or `SEK/MWh`. A sensor without such a unit can be used under [When a number is above or below](#when-a-number-is-above-or-below). A price of gas in the same unit is in the list too, so check which one you choose.
+- **The limit is in the unit of the sensor**, which is shown behind the field. With `GBP/kWh`, 24p is 0.24. A limit can be 0 or lower.
+- **It is a number condition with another way to choose it.** It is saved as one, and all that is said [there](#when-a-number-is-above-or-below) holds here as well. A rule that is over a limit on a price opens with this choice. For *under* a limit, or for an [exception](#exceptions), use *When a number is above or below*.
+- **Off Duty does not know the prices to come.** It goes by the price of this moment, so *What happens next* has no hours for it and [Start early](#start-early) does nothing. When the price drops, the device is back on duty at once, and its integration starts after the boot delay.
+
+A price can go up and down around your limit, with a price that changes every 15 minutes for example. Two settings are for that:
+
+- **The minutes**: the price has to stay over the limit for all of them before the device goes off duty. With 20 minutes one expensive quarter of an hour changes nothing. With prices that change once an hour, 0 is fine.
+- **[Wait before unloading](#wait-before-unloading)** does the same for the whole rule, also when it has more conditions.
 
 ## When an entity was not used for a while
 

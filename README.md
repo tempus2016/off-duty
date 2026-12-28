@@ -60,6 +60,7 @@ Each watched device has a rule:
 | While the sun is down | A solar inverter |
 | Another entity, or one of its attributes such as the source of a receiver, has a certain state or one of several, or has not | Everything in the guest room while `input_boolean.guest_mode` is `off` |
 | A number is above or below a limit for a number of minutes | A garden fountain while the outside temperature is under 5 °C for 10 min |
+| Electricity costs more than a limit | A dehumidifier that your plug switches off while power is over 0.24 GBP/kWh |
 | An entity was not used for a number of hours | The TV in a study where the motion sensor saw nobody for 3 h |
 | Another device is off duty | A monitor that is off whenever the PC is |
 | Somebody is away, or nobody is home | A games console while Alex is away, an office printer while the house is empty |

@@ -2081,5 +2081,8 @@
   "Turned on for an event": "Включается ради события",
   "Add a rule": "Добавить правило",
   "Off Duty does not watch this device.": "Off Duty не наблюдает за этим устройством.",
-  "This device is not in Home Assistant any more.": "Этого устройства больше нет в Home Assistant."
+  "This device is not in Home Assistant any more.": "Этого устройства больше нет в Home Assistant.",
+  "When electricity costs more than a limit": "Когда электричество стоит дороже предела",
+  "Choose the sensor with the price.": "Выберите датчик с ценой.",
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty не выключает устройство: это делает ваша розетка или автоматизация."
 }
