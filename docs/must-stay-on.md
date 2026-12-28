@@ -345,9 +345,9 @@ The freezer was gone last month too. What was it then? Write it down when you kn
 
 - on its row under **Needs attention**, while the alert is open;
 - in the **Log**, beside the newest line about an outage;
-- in the editor of the device, under **Outages**.
+- on [the page of the device](the-panel.md#the-page-of-a-device) and in its editor, under **Outages**.
 
-Each outage says from when to when the device was gone and for how long. **Note** beside one opens a field of 300 characters at most, for example *the fuse in the garage, kettle and heater together*. **Change** changes a note, and an empty field takes it away. In the editor a note is saved with **Save note**, apart from the rule.
+Each outage says from when to when the device was gone and for how long. **Note** beside one opens a field of 300 characters at most, for example *the fuse in the garage, kettle and heater together*. **Change** changes a note, and an empty field takes it away. On the page and in the editor a note is saved with **Save note**, apart from the rule.
 
 While the device is missing, its row in the Overview has what you wrote *This time*, and what you wrote *Last time*, with the day.
 

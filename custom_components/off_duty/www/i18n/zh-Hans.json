@@ -1769,5 +1769,8 @@
   "{entity} is turned on by itself for an event, if it is off.": "{entity} 如果关闭，会为日程自动打开。",
   "For an event in the calendar": "为日历中的日程",
   "would turn {entity} on by itself for an event in the calendar": "会为日历中的日程自动打开 {entity}",
-  "Turned on for an event": "为日程打开"
+  "Turned on for an event": "为日程打开",
+  "Add a rule": "添加规则",
+  "Off Duty does not watch this device.": "Off Duty 未监视此设备。",
+  "This device is not in Home Assistant any more.": "此设备已不在 Home Assistant 中。"
 }

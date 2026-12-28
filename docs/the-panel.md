@@ -34,7 +34,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Decide** | On a device that has been off duty for half a year: [do you still have it?](suggestions.md#a-device-that-never-comes-back) |
 | **Resume** | On the line that says Off Duty is paused: ends the pause |
 
-Tap a device to open its editor.
+Tap a device to open [its page](#the-page-of-a-device), with everything Off Duty knows about it and the way to its rule.
 
 A must-stay-on device with a [low battery, or one that has sent nothing for hours](must-stay-on.md#low-battery-and-gone-quiet), is listed under **Needs attention** in orange: it is still there. Red is for a device that is gone, or one with a value that is [wrong](must-stay-on.md#a-value-that-is-wrong) or [stuck](must-stay-on.md#a-value-that-is-stuck).
 
@@ -44,7 +44,7 @@ A device with [Remind me to charge its battery](rules.md#remind-me-to-charge-its
 
 A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the percentage of the last 30 days it was there, and a bar for each of those days. Red is a day with an outage.
 
-Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
+Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. **Change rule** on [its page](#the-page-of-a-device) asks whether to change that rule for all its devices, or to give this device a rule of its own.
 
 ### Pinned devices
 
@@ -55,13 +55,13 @@ To pin a device, or to unpin it:
 - **with a mouse**, move over its row. The icon at the start turns into three dots: press them and choose **Pin**;
 - **on a touch screen**, hold your finger on its row until the menu opens;
 - **with the keyboard**, go to its row and press the menu key, or Shift and F10;
-- **in any case**, open the device and press the pin at the top right.
+- **in any case**, open the device and press the pin at the top right of its page.
 
 In **Pinned** every row has the three dots, also on a phone. They open a menu with **Unpin**, **Move up** and **Move down**. A new pin goes to the end of the list.
 
 You can pin 12 devices. When a device is no longer watched it leaves the list, and it is back in its place when you undo that. After you change a pin, its place is free for another device.
 
-The pins are yours, like [your layout](#your-own-layout): the same in every browser where you log in, and other users have their own. Users who [may only look](#who-sees-the-panel) can pin too, by pressing a row. A search and the filters work in **Pinned** as in the other sections, and without pins the section is not there.
+The pins are yours, like [your layout](#your-own-layout): the same in every browser where you log in, and other users have their own. Users who [may only look](#who-sees-the-panel) can pin too, in the same ways. A search and the filters work in **Pinned** as in the other sections, and without pins the section is not there.
 
 ### Coming up
 
@@ -79,7 +79,7 @@ The other lines are *Watched again*, when you stop [working on a device](must-st
 
 **Only what is certain is in the list.** A rule that looks at a plug, a person or another device has no lines, because nobody knows when that changes. Neither has a rule such as *between 23:00 and 07:00 and its plug is off*: it is not certain that the device goes off duty at 23:00. What Off Duty does know is the clock, dates, sunset and sunrise, the events of a calendar, and what you did by hand, such as a wake for an hour.
 
-The list is short. Of each device it has the next time it goes off duty and the next time it is back, and there are never more than 8 lines. The [calendar](entities.md#the-calendar) has all the planned hours. Devices that do the same at the same moment share a line. A line of one device opens its editor.
+The list is short. Of each device it has the next time it goes off duty and the next time it is back, and there are never more than 8 lines. The [calendar](entities.md#the-calendar) has all the planned hours. Devices that do the same at the same moment share a line. A line of one device opens [its page](#the-page-of-a-device).
 
 With nothing to tell, the section is not there. It is not shown while you search either.
 
@@ -199,9 +199,39 @@ Good to know:
 - **Select all** at the top of each list ticks the devices of that list. While you [search](#search-and-filter), that is only the devices the search shows.
 - With **Shift** held down, a click ticks every box from the last one you ticked to this one. With the keyboard, **Tab** reaches each box and **Space** ticks it.
 - A device you ticked stays ticked when the search hides it. The bar then says so, for example *3 chosen · 1 not shown*, and what you do is for all 3.
-- A tap on the device itself still opens its rule.
+- A tap on the device itself still opens [its page](#the-page-of-a-device).
 - Stopping to watch several devices sets up the integrations that were unloaded for them, all at once and without the boot delay. There is **one** [Undo](#undo-after-deleting-a-rule) for all of them: it puts every rule back with what Off Duty knew, or none when one of the devices got another rule or was removed in the meantime.
 - **Done** takes the boxes away again. Opening the Log or the Settings does too, and nothing stays ticked.
+
+## The page of a device
+
+Tap a device in the Overview, in **Coming up** or in the Timeline, and one page shows what is otherwise spread over the panel:
+
+- **Its state** and why, with the buttons it has in the Overview, such as **Wake** or **Working on it**.
+- **[Why is it on duty?](#why-is-it-on-duty)**, or why it is off duty: closed until you open it.
+- **[Uptime](must-stay-on.md#uptime)**, for a device that must stay on.
+- **Rule**: what it says, whether it comes from a label or a room, the settings that differ from the usual ones, and your [note](rules.md#a-note-and-where-the-device-is-kept).
+- **[Outages](must-stay-on.md#outages-with-your-notes)**, with your notes on them, once a device that must stay on had one.
+- **The last 7 days**: the bar of the device from the [Timeline](#timeline).
+- **Log**: the 10 newest lines about this device. **Show all** has the rest.
+
+**Change rule** at the bottom opens [the editor](#the-editor) over the page. When you close the editor or save the rule, you are back on the page. The buttons **Review**, **Edit**, **Fix rule** and **Change rule** in the Overview go straight to the editor.
+
+The page follows what happens while it is open, and it has an address of its own: `/off-duty?device=<device id>`. The easiest way to get it is to open the device and copy the address of the browser. Use it as a bookmark, or behind a button on a dashboard:
+
+```yaml
+type: button
+name: Freezer
+icon: mdi:fridge
+tap_action:
+  action: navigate
+  navigation_path: /off-duty?device=0123456789abcdef0123456789abcdef
+```
+
+- **Back** closes the page, or what is open over it, one at a time. **Forward** opens the page again.
+- Loading the page again shows the same device.
+- For a device without a rule the page says *Off Duty does not watch this device*, with **Add a rule**. For one that was removed it says *This device is not in Home Assistant any more*.
+- Somebody who [may only look](#who-sees-the-panel) can use the address too, and sees what they are allowed to see.
 
 ## The editor
 
@@ -376,7 +406,7 @@ A bar for each watched device over the last 7 days, today included. The days are
 
 For a rule with [public holidays](rules.md#public-holidays), a day nobody can tell anything about is drawn as an ordinary day. A note under the bars says so. With a Workday sensor that is every day from before you chose it, and every day to come.
 
-The name of a device opens its editor. The search field and the lists of rooms and rules are those of the [Overview](#search-and-filter), and what you typed there is still typed here.
+The name of a device opens [its page](#the-page-of-a-device). The search field and the lists of rooms and rules are those of the [Overview](#search-and-filter), and what you typed there is still typed here.
 
 **Where it comes from.** Home Assistant's recorder, which keeps what Off Duty's own sensors said: `binary_sensor.off_duty_<device>` and, for a device that must stay on, `binary_sensor.off_duty_<device>_missing`. Nothing is read until you open the tab, and it is read again when you open it again or after 5 minutes.
 
@@ -606,7 +636,7 @@ Choose *Can look* for a user and press *Save*.
 
 **What somebody who can look sees.** The **Overview**, the **Timeline** and the **Log**, with *Read only* at the top. The search, the filters and the CSV file of the log work. That is all:
 
-- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens a small menu to [pin it](#pinned-devices) for themselves, not the editor.
+- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens [its page](#the-page-of-a-device) with its state, uptime, rule, timeline and log, and without **Change rule**, *Why is it on duty?*, the settings of the rule and the outages. They can [pin](#pinned-devices) devices for themselves.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.

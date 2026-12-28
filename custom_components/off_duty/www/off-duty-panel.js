@@ -155,6 +155,8 @@ const SEVERAL = { boot: (d) => !d.from && !isMust(d), set: (d) => !isMust(d) && 
 
 // Suggestions shown before "Show all".
 const FEW = 5;
+// The lines of the log the page of a device begins with.
+const PAGE_LINES = 10;
 // How sure a suggestion is, surest first. The panel works it out from the matcher's numbers (_sure).
 const SURE = [N("Very sure"), N("Sure"), N("Fairly sure")];
 // The first time guide: its steps, and how many suggestions it shows.
@@ -174,7 +176,7 @@ const WATCH = {
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 // What somebody who may only look can press: nothing here changes anything. Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry"]);
 
 /**
  * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
@@ -1203,6 +1205,14 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .set small.found { color: var(--primary-text-color); }
 .set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
 .tidy h3 { margin: 16px 0 0; font-size: 15px; font-weight: 500; }
+/* The page of a device. On a wide screen always as high as there is room for, so it does not grow while the timeline and the log come. */
+.device .body > section { padding-block: 4px 12px; border-bottom: 1px solid var(--line); } .device .body > section:is(:empty, :last-child) { padding: 0; border: 0; } .device .body > :is([data-part=state], [data-part=why], [data-part=outages]) { padding-block: 0; } .device h3 { margin: 8px 0 4px; font-size: 15px; font-weight: 500; } .device h3:focus { outline: none; }
+.device .row { padding: 0; } .device .row + .row, .device .row + [data-shared] { border-top: 1px solid var(--line); } .device .what { padding-inline: 0; } .device .row b { font-weight: 500; } .device [data-part=state] .btn { margin-inline-end: 0; }
+.device .up { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; } .device .up .days { flex: 1 1 160px; margin: 0; } .device .up .pct { display: flex; gap: 6px; align-items: baseline; margin: 0; text-align: start; } .device .up .pct b { font-weight: 500; }
+.device .rule small { display: block; } .device :is(.rule, .up, .row:not(.bad)) small { color: var(--muted); } .device .rule > * { font-weight: 500; overflow-wrap: anywhere; } .device .rule small { font-weight: 400; } .device section > :is(.options, .whynot) { margin: 0; border: 0; }
+.tl.alone { padding: 0; } .tl.alone .lanes { grid-template-columns: minmax(0, 1fr); } .tl.alone .lane { margin-bottom: 4px; } .tl.alone .lanes .ax { display: flex; } .tl.alone small { color: var(--muted); font-size: 12px; } .device .tlkey { padding: 6px 0 0; } .device .tlnote { margin: 6px 0 0; padding: 0; font-size: 12px; }
+/* The name of the device is the title: its lines do not say it again. */
+.device th:nth-child(2):not([colspan]), .device td:nth-child(2) { display: none; } .device :is(th, td) { padding-inline: 0 12px; } .device .day { padding-inline: 0; }
 /* What changes when an earlier rule is used again. */
 h2 small.whose { display: block; overflow-wrap: anywhere; line-height: 1.4; } .change { padding-block: 8px; overflow-wrap: anywhere; } .change + .change { border-top: 1px solid var(--line); } .change b { display: block; font-weight: 500; } .change small { display: block; white-space: pre-line; } .change .filecode { margin: 4px 0; } .banner .act { display: block; margin-top: 4px; }
 .wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
@@ -1247,7 +1257,7 @@ textarea.field.code { flex: 1 1 100%; box-sizing: border-box; min-height: 76px; 
 .foot .sub { min-width: 0; overflow-wrap: anywhere; }
 dialog { inset: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px);
   width: min(600px, calc(100vw - 24px - var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px))); max-height: calc(100dvh - 24px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)); padding: 0; border: 0; border-radius: var(--ha-dialog-border-radius, 24px); background: var(--card-background-color); color: var(--primary-text-color); }
-dialog[open] { display: flex; }
+dialog[open] { display: flex; } dialog.device { height: min(820px, 100dvh); }
 dialog::backdrop { background: rgba(0, 0, 0, .5); }
 dialog form { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400; overflow-wrap: anywhere; }
@@ -1364,6 +1374,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
   /* The rule editor fills a phone's screen. */
   .top h2 { font-size: 18px; }
   dialog.full { height: auto; max-height: none; margin: 0; border-radius: 0; }
+  .device :is(td, th) { padding: 0; } .device tbody tr { padding-inline: 0; }
 }
 /* A phone on its side, or a browser at 200%: the sentence scrolls away with the fields. */
 @media (max-height: 600px) {
@@ -1894,7 +1905,7 @@ class OffDutyPanel extends HTMLElement {
   /** The server said this user may not see Off Duty, at the start or while the panel was open: nothing is kept. */
   _noAccess() {
     this._denied = true;
-    this._data = this._log = this._tl = this._users = null;
+    this._data = this._log = this._tl = this._users = this._page = null;
     this._tlError = this._error = "";
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
@@ -1942,12 +1953,23 @@ class OffDutyPanel extends HTMLElement {
       field.select();
     };
     window.addEventListener("keydown", this._slash);
+    // Back and Forward of the browser, and a link to a device somebody follows while the panel is open.
+    // Only on this page: another one can have a `device` or an `edit` in its address too.
+    this._path = window.location.pathname;
+    this._went ??= () => window.location.pathname === this._path && this._followUrl();
+    for (const event of ["popstate", "location-changed"]) window.addEventListener(event, this._went);
     this._drop?.connect();
   }
 
   disconnectedCallback() {
     if (this._ready && !this._denied) left = { tab: this._tab, scroll: this._scrolled || 0, at: Date.now() };
     window.removeEventListener("keydown", this._slash);
+    for (const event of ["popstate", "location-changed"]) window.removeEventListener(event, this._went);
+    this._followed = false;
+    if (this._page) {
+      this._page = null;
+      this._dialog.close();
+    }
     this._drop?.disconnect();
     this._letGo?.(false);
     this._closeMenu(false);
@@ -1987,6 +2009,8 @@ class OffDutyPanel extends HTMLElement {
     this._renderHeader();
     this._render();
     this._guideIfNew();
+    if (this._page) this._pageDraw(true);
+    this._followFirst();
   }
 
   _start() {
@@ -2028,6 +2052,8 @@ class OffDutyPanel extends HTMLElement {
       // However the first time guide is closed (Skip, Done, Escape, a tap next to it): it was seen.
       this._dialog.addEventListener("close", () => this._guide && this._guideClosed());
       this._dialog.addEventListener("close", () => this._whyFollow());
+      this._dialog.addEventListener("close", () => this._pageClosed());
+      this._dialog.addEventListener("toggle", (ev) => ev.target.matches?.("[data-page] [data-outages]") && ev.target.open && !ev.target.querySelector("[data-diary]").innerHTML && this._loadDiary(), true);
       // Of a fold: this event does not bubble.
       this._dialog.addEventListener("toggle", (ev) => ev.target.matches?.("[data-whynot]") && this._whyFollow(), true);
       this._main.addEventListener("click", (ev) => {
@@ -2098,7 +2124,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._onlyLooks()) {
       // Somebody who was an administrator a moment ago: nothing that changes something stays open.
       if (this._tab === "settings") this._tab = "overview";
-      if (this._dialog.open) this._dialog.close();
+      if (this._dialog.open && !this._pageShown()) this._dialog.close();
       if (!looked) this._dialog.innerHTML = "";
       this._pickMode(false, false);
     }
@@ -2107,8 +2133,13 @@ class OffDutyPanel extends HTMLElement {
     if (this._seenLater) this._guideSeen();
     this._guideIfNew();
     this._openAsked();
-    if (this._tab === "log") this._loadLog();
+    this._followFirst();
+    if (this._tab === "log" || this._page) this._loadLog();
     this._loadComing();
+    if (this._page) {
+      this._pageDraw();
+      if (this._tab !== "timeline") this._pageLoadTimeline();
+    }
     if (this._tab === "timeline") {
       if (this._timelineStill()) return this._drawFinder();
       // Asked while Off Duty was reloading: this is the update that says it is back.
@@ -2134,8 +2165,14 @@ class OffDutyPanel extends HTMLElement {
       this._log = await this._hass.callWS({ type: "off_duty/log" });
     } catch (err) {
       if (err.code === "not_loaded") return; // reloading: the next update asks again
-      this._error = problem(err);
+      if (this._tab === "log") this._error = problem(err);
+      if (this._page) this._page.logError = problem(err);
+      if (this._page) this._pageDraw();
+      if (this._tab === "log") this._render();
+      return;
     }
+    if (this._page) this._page.logError = "";
+    this._pageDraw();
     if (this._tab === "log") this._render();
   }
 
@@ -2206,6 +2243,7 @@ class OffDutyPanel extends HTMLElement {
       this._tlError = err?.code === "history_failed" ? N("The history could not be read. The Home Assistant log says why.") : problem(err);
     }
     this._tlBusy = false;
+    this._pageDraw();
     if (this._tab === "timeline") this._render();
   }
 
@@ -2241,9 +2279,19 @@ class OffDutyPanel extends HTMLElement {
       kinds: [...kinds].map((kind) => [kind, this._kindName(kind)]).sort((a, b) => a[1].localeCompare(b[1])),
     };
     if (!shown.length) return `${failed}<div class="card big" id="nothing"><p>${t("No device matches.")}</p><button class="btn" data-do="find-clear">${t("Show all devices")}</button></div>`;
+    const { lanes, sub } = this._lanes(shown, bars) || {};
+    if (!lanes) return failed;
+    return `${failed}<div class="card"><div class="head"><h2>${t("The last 7 days")}</h2><span class="sub">${esc(sub)}</span></div>
+      ${lanes}</div>`;
+  }
+
+  /** The bars of these devices, with the days above them and what the colours mean below. `alone`: on the page of the device, which says its name and its rule already. */
+  _lanes(shown, bars, alone = false) {
+    const tl = this._tl;
+    const isMust = (d) => d.rule.rule === "must_stay_on";
     const days = Array.isArray(tl.days) ? tl.days.filter(Number.isFinite) : [];
     const [span, now] = [days.at(-1), Math.min(tl.now, days.at(-1))];
-    if (!(span > 0) || !(now >= 0)) return failed;
+    if (!(span > 0) || !(now >= 0)) return null;
     const at = (second) => Math.round((Math.min(Math.max(second, 0), span) / span) * 10000) / 100;
     const piece = (from, to, kind) => `<i class="${kind}" style="inset-inline-start:${at(from)}%;width:${Math.max(0, Math.round((at(to) - at(from)) * 100) / 100)}%"></i>`;
     const lines = days.slice(1, -1).map((day) => `<u style="inset-inline-start:${at(day)}%"></u>`).join("");
@@ -2276,9 +2324,11 @@ class OffDutyPanel extends HTMLElement {
       // What is planned once and began already, or begins later today: over the hours of its rule.
       const once = Array.isArray(bar.planned) ? bar.planned.filter((one) => Array.isArray(one) && Number.isFinite(one[0]) && Number.isFinite(one[1])) : [];
       if (once.length && !must) planned = true;
-      const rule = must ? "" : `<span class="its">${esc(t("its rule: {rule}", { rule: lower(this._rule(d.rule)) }))}</span>${hours || once.length ? `<div class="lane hrs" aria-hidden="true">${(hours || []).map(([from, to]) => piece(from, to, "")).join("")}${once.map(([from, to]) => piece(from, to, "once")).join("")}${lines}</div>` : "<span></span>"}`;
-      return `<span class="who"><button type="button" data-do="edit" data-id="${esc(d.id)}">${esc(must ? t("{name} (must stay on)", { name }) : name)}</button>${notes.map((note) => `<small>${esc(note)}</small>`).join("")}</span>
-        <div class="lane week" role="img" aria-label="${esc(said)}" title="${esc(said)}">${drawn}${lines}</div>${rule}`;
+      const rule = must ? "" : `${alone ? "" : `<span class="its">${esc(t("its rule: {rule}", { rule: lower(this._rule(d.rule)) }))}</span>`}${hours || once.length ? `<div class="lane hrs" aria-hidden="true">${(hours || []).map(([from, to]) => piece(from, to, "")).join("")}${once.map(([from, to]) => piece(from, to, "once")).join("")}${lines}</div>` : alone ? "" : "<span></span>"}`;
+      const week = `<div class="lane week" role="img" aria-label="${esc(said)}" title="${esc(said)}">${drawn}${lines}</div>${rule}`;
+      if (alone) return `${week}${notes.map((note) => `<small>${esc(note)}</small>`).join("")}`;
+      return `<span class="who"><button type="button" data-do="device" data-id="${esc(d.id)}">${esc(must ? t("{name} (must stay on)", { name }) : name)}</button>${notes.map((note) => `<small>${esc(note)}</small>`).join("")}</span>
+        ${week}`;
     };
     const key = (kind, label) => `<span><i class="${kind}"></i>${esc(label)}</span>`;
     const rows = shown.map(row).join("");
@@ -2289,9 +2339,9 @@ class OffDutyPanel extends HTMLElement {
       tl.keep_days < 7 ? tn(tl.keep_days, "Home Assistant keeps {n} day of history, so the bars begin later.", "Home Assistant keeps {n} days of history, so the bars begin later.") : "",
     ].filter(Boolean);
     const sub = t("{start} to {end}", { start: this._dayAt(tl.start * 1000, false), end: this._dayAt((tl.start + now) * 1000) });
-    return `${failed}<div class="card"><div class="head"><h2>${t("The last 7 days")}</h2><span class="sub">${esc(sub)}</span></div>
-      <div class="tl"><div class="lanes"><span></span><span class="ax" aria-hidden="true">${axis}</span>${rows}</div></div>
-      ${legend}${notes.map((note) => `<p class="tlnote">${esc(note)}</p>`).join("")}</div>`;
+    const lanes = `<div class="tl ${alone ? "alone" : ""}"><div class="lanes">${alone ? "" : "<span></span>"}<span class="ax" aria-hidden="true">${axis}</span>${rows}</div></div>
+      ${legend}${notes.map((note) => `<p class="tlnote">${esc(note)}</p>`).join("")}`;
+    return { lanes, sub };
   }
 
   /* ---------------------------------------------------------------- texts */
@@ -3015,7 +3065,7 @@ class OffDutyPanel extends HTMLElement {
    * The lines of the log as they are shown: all of them, and what the filters leave. The list of devices comes
    * from the lines, so a device that is deleted can be chosen for as long as the log has a line about it.
    */
-  _logLines() {
+  _logLines(device = this._logDevice, only = this._problems) {
     // "Off duty" and "Unloaded" come together: one line says it all.
     const lines = this._log.filter((l, i, log) => {
       const next = log[i - 1];
@@ -3032,10 +3082,10 @@ class OffDutyPanel extends HTMLElement {
     const named = (l) => (l.device_id && this._hass.devices && !this._device(l.device_id) ? t("{name} (deleted)", { name: this._name(l.device_id, l.name) }) : this._name(l.device_id, l.name));
     for (const l of [...lines.filter((l) => l.device_id), ...lines]) if (!devices.has(logKey(l))) devices.set(logKey(l), named(l));
     // A device whose last line left the log is no filter any more.
-    if (this._logDevice && !devices.has(this._logDevice)) this._logDevice = "";
-    const of = lines.filter((l) => !this._logDevice || logKey(l) === this._logDevice);
+    if (device === this._logDevice && device && !devices.has(device)) device = this._logDevice = "";
+    const of = lines.filter((l) => !device || logKey(l) === device);
     const problems = of.filter((l) => PROBLEMS.has(l.action));
-    return { total: lines.length, of: of.length, problems: problems.length, shown: this._problems ? problems : of, devices: [...devices].sort((a, b) => a[1].localeCompare(b[1])) };
+    return { total: lines.length, of: of.length, problems: problems.length, shown: only ? problems : of, devices: [...devices].sort((a, b) => a[1].localeCompare(b[1])) };
   }
 
   /**
@@ -3104,6 +3154,12 @@ class OffDutyPanel extends HTMLElement {
         <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
         <button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
     }
+    const { all, held, soon } = this._listsOf(devices);
+    return this._narrowed(devices, all, suggestions, held, soon);
+  }
+
+  /** The devices by the section of the overview they are in. */
+  _listsOf(devices) {
     const isMust = (d) => d.rule.rule === "must_stay_on";
     // One that somebody is working on is not watched: whatever its state, it is no problem for now.
     // A low battery, or nothing heard for hours, is a warning: the device is there, so the section is orange for it.
@@ -3125,7 +3181,7 @@ class OffDutyPanel extends HTMLElement {
     const trial = rest.filter((d) => d.trial && !d.off_duty && !d.unloaded && !d.tries);
     const soon = (d) => d.paused_off || d.waiting_until || d.woken_until;
     const onAll = rest.filter((d) => !d.trial && !d.off_duty && !d.unloaded && !d.tries).sort((a, b) => !soon(a) - !soon(b));
-    return this._narrowed(devices, { wrong, sick, must, off, waking, trial, on: onAll }, suggestions, held, soon);
+    return { all: { wrong, sick, must, off, waking, trial, on: onAll }, held, soon };
   }
 
   /**
@@ -3226,19 +3282,24 @@ class OffDutyPanel extends HTMLElement {
   _pinnedRow(id, lists) {
     const list = Object.keys(lists).find((key) => lists[key].some((d) => d.id === id));
     if (!list) return "";
-    const d = lists[list].find((one) => one.id === id);
     this._inPinned = true;
     try {
-      if (list === "wrong") {
-        // The alert of its cause stands for it, as in the list under that cause.
-        const shared = this._byCause(lists.wrong).some((item) => item.cause && item.members.some((one) => one.id === id));
-        return shared ? `<div data-shared>${this._wrongRow(d, true)}</div>` : this._wrongRow(d);
-      }
-      if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : this._chargeRow(d);
-      return { must: () => this._mustRow(d), off: () => this._offRow(d), waking: () => this._wakingRow(d), trial: () => this._trialRow(d), on: () => this._onRow(d) }[list]();
+      return this._rowIn(id, list, lists);
     } finally {
       this._inPinned = false;
     }
+  }
+
+  /** The row of a device as its section draws it. */
+  _rowIn(id, list, lists) {
+    const d = lists[list].find((one) => one.id === id);
+    if (list === "wrong") {
+      // The alert of its cause stands for it, as in the list under that cause.
+      const shared = this._byCause(lists.wrong).some((item) => item.cause && item.members.some((one) => one.id === id));
+      return shared ? `<div data-shared>${this._wrongRow(d, true)}</div>` : this._wrongRow(d);
+    }
+    if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : this._chargeRow(d);
+    return { must: () => this._mustRow(d), off: () => this._offRow(d), waking: () => this._wakingRow(d), trial: () => this._trialRow(d), on: () => this._onRow(d) }[list]();
   }
 
   /** Pin a device under the others, or take it out. `keep` is what must not move on the screen while the list above it grows. */
@@ -3363,7 +3424,7 @@ class OffDutyPanel extends HTMLElement {
     if (!focus) return;
     // One that is not pinned any more has the row in its own section left.
     const there = from.within && this._pins.includes(from.id);
-    this._focusAgain(there ? from : { do: this._onlyLooks() ? "pin-menu" : "edit", id: from.id });
+    this._focusAgain(there ? from : { do: "device", id: from.id });
   }
 
   /**
@@ -3996,8 +4057,7 @@ class OffDutyPanel extends HTMLElement {
     const label = kind === "label";
     const more = (list) => (list.length > 12 ? [t("{count} more", { count: list.length - 12 })] : []);
     const names = [...devices.slice(0, 12).map((one) => this._watchedName(one)), ...more(devices)].join(", ");
-    // Only what this rule says itself: a list of everything that is off would hide it.
-    const settings = this._ruleSettings(rule, false).filter(({ what }) => rule[what] !== undefined && rule[what] !== false).map(({ label: what, text }) => `<small dir="auto">${esc([what, text].filter(Boolean).join(": "))}</small>`).join("");
+    const settings = this._settingsSaid(rule);
     const differs = (id) => {
       const changes = this._ruleChanges(rule, this._ruleNow("device", id));
       // Another sentence says enough. With the same one it is a setting that is different.
@@ -4250,14 +4310,15 @@ class OffDutyPanel extends HTMLElement {
   /** The row of a device, or of a suggestion. A device can be pinned from it: see _pinMenu. */
   _row(device, text, button = "", kind = "", under = "") {
     const watched = device.off_duty !== undefined;
-    // Who may only look has nothing to open: for them the row itself is the way to the menu.
-    const looks = watched && this._onlyLooks();
     // For the mouse only, and only while it is on the row. In Pinned the menu has a button of its own.
-    const dots = watched && !looks && !this._inPinned && !this._picking ? `<span class="dots" data-do="pin-menu" data-id="${esc(device.id)}" title="${t("Pin")}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></span>` : "";
-    const menu = this._inPinned && !looks && !this._picking ? `<button class="menu" type="button" data-do="pin-menu" data-id="${esc(device.id)}"${this._within()} aria-haspopup="menu" aria-label="${t("Pinned")}: ${esc(this._name(device.id, device.name))}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></button>` : "";
-    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${looks ? "pin-menu" : "edit"}" ${looks ? 'aria-haspopup="menu"' : ""} data-id="${esc(device.id)}"${this._within()}>
+    const dots = watched && !this._inPinned && !this._picking ? `<span class="dots" data-do="pin-menu" data-id="${esc(device.id)}" title="${t("Pin")}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></span>` : "";
+    const menu = this._inPinned && !this._picking ? `<button class="menu" type="button" data-do="pin-menu" data-id="${esc(device.id)}"${this._within()} aria-haspopup="menu" aria-label="${t("Pinned")}: ${esc(this._name(device.id, device.name))}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></button>` : "";
+    const said = `<small ${device.setup_at && !device.off_duty ? `${device.waits_for?.length ? `data-names="${esc(this._namesOf(device.waits_for))}" data-back` : device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>`;
+    // On the page of the device its name is the title, and its note is with its rule.
+    if (this._onPage) return `<div class="row ${kind}"><div class="what"><span><b>${this._onPage}</b>${said}${this._planLine(device)}${under}</span></div>${button}</div>`;
+    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${watched ? "device" : "edit"}" data-id="${esc(device.id)}"${this._within()}>
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon>${dots}</span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_for?.length ? `data-names="${esc(this._namesOf(device.waits_for))}" data-back` : device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b>${said}${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
   }
 
   /** What tells the controls of the row in Pinned from the same ones in the section of the device. */
@@ -4306,7 +4367,7 @@ class OffDutyPanel extends HTMLElement {
     const icon = holiday ? "mdi:beach" : one ? this._icon(id) : "mdi:clock-outline";
     // A line about several devices leads nowhere: each has a row of its own.
     const tag = one && !holiday ? "button" : "div";
-    return `<div class="row"><${tag} class="open ${tag === "div" ? "still" : ""}" ${tag === "button" ? `data-do="edit" data-id="${esc(id)}" data-within="coming"` : ""}>
+    return `<div class="row"><${tag} class="open ${tag === "div" ? "still" : ""}" ${tag === "button" ? `data-do="device" data-id="${esc(id)}" data-within="coming"` : ""}>
       <span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span><span><b>${esc(who)}</b><small>${esc(what)}</small></span></${tag}><span class="when">${esc(this._comingAt(at, days, kind === "loan"))}</span></div>`;
   }
 
@@ -4519,6 +4580,13 @@ class OffDutyPanel extends HTMLElement {
     this._loadDiary(outage);
   }
 
+  /** The fold with the outages of a device, in its editor and on its page. Asked for when it opens. */
+  _outagesFold(device) {
+    if (!device?.diary?.count) return "";
+    return `<details class="options" data-main data-outages><summary><span>${t("Outages")} <span class="count">${device.diary.count}</span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          <div data-diary="${esc(device.id)}"></div></details>`;
+  }
+
   /** Ask for the outages of the device whose dialog is open. `outage`: the one somebody wants to write about, by when it began. */
   async _loadDiary(outage = "") {
     const box = this._dialog.querySelector("[data-diary]");
@@ -4690,6 +4758,11 @@ class OffDutyPanel extends HTMLElement {
     return changes;
   }
 
+  /** The settings of a rule under its sentence. Only what it says itself: a list of everything that is off would hide it. */
+  _settingsSaid(rule, besides = []) {
+    return this._ruleSettings(rule, false).filter(({ what }) => rule[what] !== undefined && rule[what] !== false && !besides.includes(what)).map(({ label, text }) => `<small dir="auto">${esc([label, text].filter(Boolean).join(": "))}</small>`).join("");
+  }
+
   /** Before an earlier rule is used again: what it changes, and first of all what it does to something else. */
   _askVersion(id) {
     const { key, list } = this._versions;
@@ -4823,7 +4896,8 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _mustRow(d) {
-    const [figure, days] = this._uptime(d);
+    // The page of the device has it in a part of its own.
+    const [figure, days] = this._onPage ? ["", ""] : this._uptime(d);
     if (!d.maintenance) return this._row(d, this._alerts(d.rule), this._beside(figure, this._button("work", d, t("Working on it"))), figure ? "two" : "", days);
     // "Being worked on · watching starts again at 15:40 · off since 13:38". Without an end it says since when,
     // and turns red once Off Duty has reminded of it.
@@ -4876,6 +4950,11 @@ class OffDutyPanel extends HTMLElement {
     // The filters are above the page, where an update does not draw them again.
     const seen = (this._logSeen = this._logLines());
     if (!seen.shown.length) return `<div class="card">${head}<div class="empty">${this._logDevice ? t("No problems for this device.") : t("No problems.")}</div></div>`;
+    return `<div class="card">${head}${this._logRows(seen.shown)}<div class="foot"><span class="sub">${t("The last {n} lines are kept", { n: formatNumber(this._data.log_size ?? 200) })}</span></div></div>`;
+  }
+
+  /** Lines of the log as a table. */
+  _logRows(shown) {
     const time = this._format({ hour: "2-digit", minute: "2-digit" });
     let last = "";
     // Phones show a heading for each day and only the time in each line.
@@ -4894,11 +4973,11 @@ class OffDutyPanel extends HTMLElement {
       told.add(outage);
       return `<div class="noted"><button class="btn" data-do="outage" data-id="${esc(l.device_id)}" data-outage="${esc(l.outage)}" aria-label="${t("Note")}: ${esc(this._name(l.device_id, l.name))}, ${esc(this._when(l.at))}">${l.outage_note ? t("Change") : t("Note")}</button><span>${reason}${l.outage_note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(l.outage_note)}</bdi>` })}</small>` : ""}</span></div>`;
     };
-    return `<div class="card">${head}<table>
+    return `<table>
       <thead><tr><th>${t("When")}</th><th>${t("Device")}</th><th>${t("Action")}</th><th>${t("Why")}</th></tr></thead>
-      <tbody>${seen.shown
+      <tbody>${shown
         .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(this._name(l.device_id, l.name))}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${noted(l)}</td></tr>`)
-        .join("")}</tbody></table><div class="foot"><span class="sub">${t("The last {n} lines are kept", { n: formatNumber(this._data.log_size ?? 200) })}</span></div></div>`;
+        .join("")}</tbody></table>`;
   }
 
   _settings() {
@@ -5520,13 +5599,15 @@ class OffDutyPanel extends HTMLElement {
     this._freshTemplates();
     if (this._data && Date.now() >= this._comingDue) this._loadComing();
     // A page that stays open gets its bars again every 5 minutes.
-    if (this._tab === "timeline" && this._tlAt && Date.now() - this._tlAt > 300000 && !this._dialog.open) this._loadTimeline();
-    for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
-    for (const el of this._main.querySelectorAll("[data-back]")) el.textContent = this._untilBack(el.dataset.names, el.dataset.back);
-    for (const el of this._main.querySelectorAll("[data-answer]")) el.textContent = this._untilAnswer(el.dataset.answer);
-    for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
-    for (const el of this._main.querySelectorAll("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
-    for (const el of this._main.querySelectorAll("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
+    if (this._tlAt && Date.now() - this._tlAt > 300000 && (this._pageShown() || (this._tab === "timeline" && !this._dialog.open))) this._loadTimeline();
+    const roots = this._pageShown() ? [this._main, this._dialog] : [this._main];
+    const all = (which) => roots.flatMap((root) => [...root.querySelectorAll(which)]);
+    for (const el of all("[data-until]")) el.textContent = this._countdown(el.dataset.until);
+    for (const el of all("[data-back]")) el.textContent = this._untilBack(el.dataset.names, el.dataset.back);
+    for (const el of all("[data-answer]")) el.textContent = this._untilAnswer(el.dataset.answer);
+    for (const el of all("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
+    for (const el of all("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
+    for (const el of all("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
   }
 
   /* ---------------------------------------------------------------- several devices at once */
@@ -5864,6 +5945,7 @@ class OffDutyPanel extends HTMLElement {
   /* ---------------------------------------------------------------- dialogs */
 
   _open(html, kind = "") {
+    this._overPage(kind);
     if (!this._dialog.open) this._opener = this.shadowRoot.activeElement;
     this._edited = false;
     this._dialog.className = kind;
@@ -7367,15 +7449,247 @@ class OffDutyPanel extends HTMLElement {
     this._pastBox();
   }
 
+  /* ---------------------------------------------------------------- the page of a device */
+
+  /**
+   * Everything about one device in one place, at an address of its own: /off-duty?device=<device id>. It is a dialog,
+   * and every part of it is drawn by what draws it elsewhere: its row of the overview, its bar of the timeline, its
+   * lines of the log. `_page` is the page that is open, or lies under another dialog that was opened from it (`over`).
+   *
+   * The browser knows it: opening it is a step in its history (`offDutyPage`), and so is what is opened over it
+   * (`offDutyOver`). So Back closes one of them at a time, and closing one of them is a step back.
+   */
+  _openPage(id) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("device", id);
+    window.history.pushState({ ...window.history.state, offDutyPage: true }, "", url);
+    this._showPage(id);
+  }
+
+  _showPage(id, back) {
+    this._page = { id, opener: this._page?.opener };
+    this._loadLog();
+    this._pageDraw(true);
+    this._page.opener ??= this._opener;
+    this._opener = this._page.opener;
+    this._pageLoadTimeline();
+    if (!back) return;
+    // Back from another dialog: to where somebody was.
+    this._dialog.querySelector(".body").scrollTop = back.top;
+    this._pageFocus(back.data);
+  }
+
+  /** Whether the page itself is what is seen, and not something over it. */
+  _pageShown() {
+    return Boolean(this._page && !this._page.over && this._dialog.open);
+  }
+
+  /** The device of the address, once the data and the texts are there. */
+  _followFirst() {
+    if (this._followed || !this._data || !this._translated) return;
+    this._followed = true;
+    this._followUrl();
+  }
+
+  /** Show what the address says: after Back or Forward, at the start, or for a link somebody followed here. */
+  _followUrl() {
+    if (!this._followed || !this.isConnected || this._denied) return;
+    const id = new URLSearchParams(window.location.search).get("device");
+    const over = window.history.state?.offDutyOver;
+    const page = this._page;
+    if (this._left) {
+      // A page that was closed for good, from a dialog that was over it.
+      this._left = false;
+      if (id) this._clearUrl();
+      return;
+    }
+    if (over && !page?.over) {
+      // Forward to a dialog that was over the page, or a page that was loaded again with one: it cannot be opened again.
+      window.history.back();
+      return;
+    }
+    if (id && id === page?.id) {
+      if (page.over && !over) this._showPage(id, page.over);
+      return;
+    }
+    if (id) {
+      if (this._guide) return this._clearUrl();
+      this._showPage(id);
+      return;
+    }
+    if (page) {
+      this._page = null;
+      this._dialog.close();
+    }
+    if (this._data) this._openAsked();
+  }
+
+  _clearUrl() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("device");
+    const { offDutyPage, offDutyOver, ...state } = window.history.state || {};
+    window.history.replaceState(Object.keys(state).length ? state : null, "", url);
+  }
+
+  /** Another dialog is about to be opened: over the page when that is open. */
+  _overPage(kind) {
+    if (!this._page || this._page.over || kind.includes("device")) return;
+    this._page.over = { data: { ...this.shadowRoot.activeElement?.dataset }, top: this._dialog.querySelector(".body")?.scrollTop || 0 };
+    window.history.pushState({ ...window.history.state, offDutyOver: true }, "", window.location.href);
+  }
+
+  /** The dialog was closed, however that was done. What was over the page leaves the page, and closing the page leaves its address. */
+  _pageClosed() {
+    const page = this._page;
+    if (!page || this._dialog.open) return;
+    if (page.over) {
+      if (window.history.state?.offDutyOver) window.history.back();
+      this._showPage(page.id, page.over);
+      return;
+    }
+    this._page = null;
+    if (window.history.state?.offDutyPage) window.history.back();
+    else this._clearUrl();
+  }
+
+  /** Off Duty does not watch the device any more, by what somebody chose over its page: both are closed. */
+  _leavePage() {
+    if (!this._page) return;
+    const { offDutyPage, offDutyOver } = window.history.state || {};
+    this._page = null;
+    const steps = Boolean(offDutyPage) + Boolean(offDutyOver);
+    if (!steps) return this._clearUrl();
+    this._left = true;
+    window.history.go(-steps);
+  }
+
+  _pageLoadTimeline() {
+    if (this._tl ? this._tlOf !== this._timelineOf() || Date.now() - this._tlAt > 300000 : !this._tlError) this._loadTimeline();
+  }
+
+  /** Draw the page, or only the parts of it that are not as they were. `anew`: all of it. */
+  _pageDraw(anew = false) {
+    const page = this._page;
+    if (!page || page.over || !this._data || !this._translated || !(anew || this._dialog.open)) return;
+    const d = this._data.devices.find((one) => one.id === page.id);
+    this._findSameNames();
+    const known = this._device(page.id);
+    const kind = d ? "watched" : known ? "known" : "gone";
+    if (!d) {
+      if (!anew && page.kind === kind) return;
+      page.kind = kind;
+      const name = known && (known.name_by_user || known.name || t("Unnamed device"));
+      const text = known ? t("Off Duty does not watch this device.") : t("This device is not in Home Assistant any more.");
+      const add = known && !this._onlyLooks() ? `<button class="btn fill" type="button" data-do="edit" data-id="${esc(page.id)}">${t("Add a rule")}</button>` : "";
+      this._open(`<h2 id="title" tabindex="-1">${known ? esc(this._name(page.id, name)) : t("Can't open this device")}</h2><div class="body" data-page><p>${text}</p></div>
+        <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Close")}</button>${add}</div>`, "nodevice");
+      return;
+    }
+    if (anew || page.kind !== kind) {
+      page.kind = kind;
+      page.drawn = {};
+      const where = [this._area(d.id), d.integration].filter(Boolean).join(" · ");
+      this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
+          <h2 id="title" tabindex="-1">${esc(this._name(d.id, d.name))}<small>${esc(where)}</small></h2>${this._pinButton(d.id)}</div>
+        <div class="body" data-page>${["state", "why", "uptime", "rule", "outages", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
+        <div class="acts"><button class="btn" type="button" data-do="close">${t("Close")}</button><span class="gap"></span>${this._onlyLooks() ? "" : `<button class="btn fill" type="button" data-do="edit" data-id="${esc(d.id)}">${t("Change rule")}</button>`}</div>`, "full device");
+    }
+    const parts = this._pageParts(d);
+    const focused = this.shadowRoot.activeElement;
+    for (const [part, { html, key = html }] of Object.entries(parts)) {
+      if (page.drawn[part] === key) continue;
+      const box = this._dialog.querySelector(`[data-part=${part}]`);
+      // Somebody is writing a note about an outage: that stays.
+      if (box.querySelector("textarea")) continue;
+      page.drawn[part] = key;
+      const open = box.querySelector("details")?.open;
+      const had = box.contains(focused) ? { ...focused.dataset } : null;
+      box.innerHTML = html;
+      if (open && box.querySelector("details")) box.querySelector("details").open = true;
+      if (had) this._pageFocus(had);
+    }
+    this._whyFollow();
+  }
+
+  /** The control that took the place of one that was drawn again, or the title when it is gone. */
+  _pageFocus({ do: what, id, outage }) {
+    const same = [...this._dialog.querySelectorAll("[data-do]")].find((el) => el.dataset.do === what && el.dataset.id === id && el.dataset.outage === outage);
+    (same || this._dialog.querySelector("#title")).focus({ preventScroll: true });
+  }
+
+  /** What each part of the page says now. `key` is for a part that keeps itself up to date: it is drawn again only when that changes. */
+  _pageParts(d) {
+    const looks = this._onlyLooks();
+    const head = (text) => `<h3 tabindex="-1">${text}</h3>`;
+    const { all } = this._listsOf(this._data.devices);
+    const rows = Object.keys(all).filter((list) => list !== "sick" && all[list].some((one) => one.id === d.id)).map((list) => [t(LISTS[list]), () => this._rowIn(d.id, list, all)]);
+    // What there is besides: each is a row of its own in the overview too.
+    if (this._ills(d).length) rows.push([t(LISTS.wrong), () => this._sickRow(d)]);
+    if (d.lent?.due) rows.push([t(LISTS.wrong), () => this._lentRow(d)]);
+    if (d.charge?.due) rows.push([t(LISTS.wrong), () => this._chargeRow(d)]);
+    const state = rows.map(([title, row]) => {
+      this._onPage = title;
+      try {
+        return row();
+      } finally {
+        this._onPage = "";
+      }
+    }).join("");
+    const [figure, days] = this._uptime(d);
+    const note = d.rule.note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(d.rule.note)}</bdi>` })}</small>` : "";
+    const why = looks ? "" : this._whyFold(d, false);
+    const rule = `${head(t("Rule"))}<div class="rule"><b>${esc(this._versionSaid(d.rule))}</b><small>${esc(isMust(d) ? this._alerts(d.rule) : this._from(d))}</small>${looks ? "" : this._settingsSaid(d.rule, ["note"])}${note}</div>`;
+    const outages = looks ? "" : this._outagesFold(d);
+    return {
+      state: { html: state },
+      why: { html: why, key: String(Boolean(why)) },
+      uptime: { html: figure ? `${head(t("Uptime"))}<div class="up">${figure}${days}</div>` : "" },
+      rule: { html: rule },
+      outages: { html: outages, key: outages && JSON.stringify(d.diary) },
+      week: { html: `${head(t("The last 7 days"))}${this._pageWeek(d)}` },
+      // Under the bars, whose height nobody knows before they are there: until then it would only move.
+      log: { html: this._tl || this._tlError ? `${head(t("Log"))}${this._pageLog(d)}` : "" },
+    };
+  }
+
+  _pageWeek(d) {
+    const failed = this._tlError ? `<p role="alert">${esc(t(this._tlError))}</p><button class="btn soft" type="button" data-do="timeline-retry">${t("Try again")}</button>` : "";
+    if (!this._tl) return failed || `<p>${t("Loading…")}</p>`;
+    const bars = new Map((Array.isArray(this._tl.devices) ? this._tl.devices : []).map((bar) => [bar.id, bar]));
+    // Watched since a moment ago: the bars are asked for again.
+    if (!bars.has(d.id)) return failed || `<p>${this._tlBusy ? t("Loading…") : t("No history")}</p>`;
+    return failed + (this._lanes([d], bars, true)?.lanes || "");
+  }
+
+  /** The newest lines about this device, as in the log. */
+  _pageLog(d) {
+    if (this._page.logError) return `<p role="alert">${esc(t(this._page.logError))}</p><button class="btn soft" type="button" data-do="log-retry">${t("Try again")}</button>`;
+    if (!this._log) return `<p>${t("Loading…")}</p>`;
+    const { shown } = this._logLines(d.id, false);
+    if (!shown.length) return `<p>${t("Nothing yet. Each time a device goes off duty or comes back, it is listed here with the reason.")}</p>`;
+    const some = this._page.all ? shown : shown.slice(0, PAGE_LINES);
+    return `${this._logRows(some)}${shown.length > some.length ? `<div class="foot"><button class="btn" type="button" data-do="log-all">${t("Show all {n}", { n: formatNumber(shown.length) })}</button></div>` : ""}`;
+  }
+
+  /** Write about an outage, right on the page. */
+  _pageOutage(outage) {
+    const fold = this._dialog.querySelector("[data-outages]");
+    // Loading starts here, with the field, and not by opening the fold.
+    fold.querySelector("[data-diary]").innerHTML = `<p role="status">${t("Loading…")}</p>`;
+    fold.open = true;
+    fold.scrollIntoView({ block: "nearest" });
+    this._loadDiary(outage);
+  }
+
   /* ---- why not */
 
   /**
    * "Why is it on duty?": every condition of the rule that is saved with its answer, and what goes before the rule.
    * The answers are those Off Duty itself went by on its last look (why_not.py). Nothing is judged here.
    */
-  _whyFold(device) {
+  _whyFold(device, open = device && everything(device.rule).length > 1) {
     if (this._whyGone || !device || isMust(device)) return "";
-    return `<details class="whynot" data-main data-mode="off" data-whynot="${esc(device.id)}" ${everything(device.rule).length > 1 ? "open" : ""}><summary><span>${this._whyTitle(device.off_duty)}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary><div class="reads"></div></details>`;
+    return `<details class="whynot" data-main data-mode="off" data-whynot="${esc(device.id)}" ${open ? "open" : ""}><summary><span>${this._whyTitle(device.off_duty)}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary><div class="reads"></div></details>`;
   }
 
   _whyTitle(off) {
@@ -8331,8 +8645,7 @@ class OffDutyPanel extends HTMLElement {
             <input class="field" id="stored-at" name="stored_at" maxlength="${MAX_STORED_AT}" dir="auto" autocomplete="off" aria-describedby="stored-says" value="${esc(rule.stored_at || "")}">
             <small id="stored-says">${t("For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.")}</small></div>`}
           <p data-unloads>${esc(about)}</p></details>
-        ${group || !known?.diary?.count ? "" : `<details class="options" data-main data-outages><summary><span>${t("Outages")} <span class="count">${known.diary.count}</span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
-          <div data-diary="${esc(id)}"></div></details>`}
+        ${group ? "" : this._outagesFold(known)}
         ${group ? this._versionsFold(group.key, group.earlier) : own ? "" : this._versionsFold(id, known?.earlier)}
         ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
@@ -8652,6 +8965,7 @@ class OffDutyPanel extends HTMLElement {
       case "timeline-retry":
         this._tlError = "";
         this._render();
+        this._pageDraw();
         this._loadTimeline();
         return;
       case "find-state":
@@ -8705,6 +9019,20 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "add":
         if (this._data) this._pickDevice();
+        return;
+      case "device":
+        this._openPage(id);
+        return;
+      case "log-all":
+        this._page.all = true;
+        this._pageDraw();
+        // The button is gone.
+        this._dialog.querySelector("[data-part=log] h3").focus();
+        return;
+      case "log-retry":
+        this._page.logError = "";
+        this._pageDraw();
+        this._loadLog();
         return;
       case "edit":
         await this._edit(id);
@@ -9019,7 +9347,8 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, () => service("clear"));
         return;
       case "outage":
-        this._askDiary(device, el.dataset.outage || device.diary?.now?.start);
+        if (this._pageShown() && this._dialog.querySelector("[data-outages]")) this._pageOutage(el.dataset.outage || device.diary?.now?.start);
+        else this._askDiary(device, el.dataset.outage || device.diary?.now?.start);
         return;
       case "outage-edit":
         // One at a time: what was written about another one is saved first.
@@ -9161,8 +9490,13 @@ class OffDutyPanel extends HTMLElement {
   async _remove(button, id, device) {
     const name = this._name(id, device?.name ?? "");
     // With a label or a room that has a rule, it stays watched: by that rule.
-    const text = this._groupOf(id) ? t("The rule of {name} is deleted", { name }) : t("{name} is not watched any more", { name });
-    await this._run(button, async () => this._offerUndo((await this._hass.callWS({ type: "off_duty/rule/remove", device_id: id }))?.undo, text));
+    const stays = this._groupOf(id);
+    const text = stays ? t("The rule of {name} is deleted", { name }) : t("{name} is not watched any more", { name });
+    await this._run(button, async () => {
+      this._offerUndo((await this._hass.callWS({ type: "off_duty/rule/remove", device_id: id }))?.undo, text);
+      // Nothing is left to show on its page.
+      if (!stays) this._leavePage();
+    });
   }
 
   /** Run something from a dialog's button: close on success, say why on failure. */
@@ -9170,12 +9504,16 @@ class OffDutyPanel extends HTMLElement {
     button.disabled = true;
     try {
       await action();
-      if (this._dialog.open) this._dialog.close();
+      // Something that was done on the page of a device: the page stays, and says what it is now.
+      if (this._pageShown()) this._dialog.querySelector(".error")?.remove();
+      else if (this._dialog.open) this._dialog.close();
     } catch (err) {
       if (this._dialog.open) this._fail(err);
       else this._toast(t(problem(err)));
     }
     button.disabled = false;
+    // It lost the focus while it was off.
+    if (this._pageShown() && button.isConnected && !this._dialog.contains(this.shadowRoot.activeElement)) button.focus();
   }
 
   _toast(message) {

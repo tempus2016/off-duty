@@ -2078,5 +2078,8 @@
   "{entity} is turned on by itself for an event, if it is off.": "{entity} вмикається само заради події, якщо вимкнено.",
   "For an event in the calendar": "Заради події в календарі",
   "would turn {entity} on by itself for an event in the calendar": "само вмикатиме {entity} заради події в календарі",
-  "Turned on for an event": "Вмикається заради події"
+  "Turned on for an event": "Вмикається заради події",
+  "Add a rule": "Додати правило",
+  "Off Duty does not watch this device.": "Off Duty не стежить за цим пристроєм.",
+  "This device is not in Home Assistant any more.": "Цього пристрою більше немає в Home Assistant."
 }

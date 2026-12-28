@@ -1,6 +1,6 @@
 # Rules
 
-Each watched device has one rule. Tap a device in the panel to change it.
+Each watched device has one rule. To change it, tap the device in the panel and choose **Change rule**.
 
 | Rule | Example |
 | --- | --- |
@@ -896,7 +896,7 @@ The editor lists the devices that get the rule. The Overview then has a card *Ru
 2. Otherwise the rule of a label it has. With two such labels: the one whose rule was made first.
 3. Otherwise the rule of the room it is in.
 
-To make an exception, tap the device and choose **Give it its own rule**. *Stop watching* on that device later deletes its own rule, and the device gets the rule of its label or room again. The editor of a label or a room also lists the devices that are left out, and why.
+To make an exception, tap the device, press **Change rule** and choose **Give it its own rule**. *Stop watching* on that device later deletes its own rule, and the device gets the rule of its label or room again. The editor of a label or a room also lists the devices that are left out, and why.
 
 Only devices count: the label of an entity, or of a room, does nothing. Off Duty's own device, services and disabled devices are never included.
 

@@ -1866,5 +1866,8 @@
   "{entity} is turned on by itself for an event, if it is off.": "Egy eseményhez magától bekapcsol, ha ki van kapcsolva: {entity}",
   "For an event in the calendar": "A naptár egy eseményéhez",
   "would turn {entity} on by itself for an event in the calendar": "magától bekapcsolná ezt a naptár egy eseményéhez: {entity}",
-  "Turned on for an event": "Bekapcsolás egy eseményhez"
+  "Turned on for an event": "Bekapcsolás egy eseményhez",
+  "Add a rule": "Szabály hozzáadása",
+  "Off Duty does not watch this device.": "Az Off Duty nem figyeli ezt az eszközt.",
+  "This device is not in Home Assistant any more.": "Ez az eszköz már nincs a Home Assistantban."
 }

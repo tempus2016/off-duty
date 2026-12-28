@@ -1868,5 +1868,8 @@
   "{entity} is turned on by itself for an event, if it is off.": "{entity} slås på av sig själv för en händelse, om den är av.",
   "For an event in the calendar": "För en händelse i kalendern",
   "would turn {entity} on by itself for an event in the calendar": "skulle slå på {entity} av sig själv för en händelse i kalendern",
-  "Turned on for an event": "Slås på för en händelse"
+  "Turned on for an event": "Slås på för en händelse",
+  "Add a rule": "Lägg till en regel",
+  "Off Duty does not watch this device.": "Off Duty bevakar inte den här enheten.",
+  "This device is not in Home Assistant any more.": "Den här enheten finns inte längre i Home Assistant."
 }

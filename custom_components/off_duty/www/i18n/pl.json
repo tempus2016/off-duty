@@ -2078,5 +2078,8 @@
   "{entity} is turned on by itself for an event, if it is off.": "{entity} włącza się samo z siebie na wydarzenie, jeśli jest wyłączone.",
   "For an event in the calendar": "Na wydarzenie z kalendarza",
   "would turn {entity} on by itself for an event in the calendar": "samo z siebie włączałoby {entity} na wydarzenie z kalendarza",
-  "Turned on for an event": "Włączane na wydarzenie"
+  "Turned on for an event": "Włączane na wydarzenie",
+  "Add a rule": "Dodaj regułę",
+  "Off Duty does not watch this device.": "Off Duty nie obserwuje tego urządzenia.",
+  "This device is not in Home Assistant any more.": "Tego urządzenia nie ma już w Home Assistant."
 }
