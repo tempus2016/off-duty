@@ -86,6 +86,7 @@ from .rules import (
     is_away,
     last_stands,
     minutes_of,
+    patterned,
     rule_says_off,
     to_float,
     wait_of,
@@ -584,7 +585,10 @@ def better_times(question: Question, real: Answers, old: Score, deadline: Deadli
     rule, now = question.rule, question.now.timestamp()
     members = everything(rule)
     # With an exception, other times would be a guess about both.
-    if len(members) != 1 or members[0].get(CONF_RULE) != RULE_TIMES or members[0].get(CONF_ON_DUTY):
+    if len(members) != 1 or members[0].get(CONF_RULE) != RULE_TIMES:
+        return None
+    # Nor for hours on duty, or times that do not count every week: a habit is looked for in every week.
+    if members[0].get(CONF_ON_DUTY) or patterned(members[0]):
         return None
     ends = [*(at for at, _ in real[1:]), None]
     # Only outages that begin and end on record: of the others nobody knows the times.

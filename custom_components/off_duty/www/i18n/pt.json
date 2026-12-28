@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Aumentar automaticamente",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Quando 3 dos últimos arranques demoram mais do que o atraso de arranque, este aumenta: no máximo uma vez por dia, nunca acima de {seconds} s, e nunca diminui. Não em conjunto com “Pronto assim que responde”.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Usa {seconds} s agora, porque os arranques demoraram mais do que os {start} s do início. Última alteração: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Usa {seconds} s agora, como definido: os arranques não pediram mais."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Usa {seconds} s agora, como definido: os arranques não pediram mais.",
+  "Repeat": "Repetir",
+  "Every week": "Todas as semanas",
+  "Odd weeks": "Semanas ímpares",
+  "Even weeks": "Semanas pares",
+  "Days on and off": "Dias com e dias sem",
+  "Days on": "Dias com",
+  "Days off": "Dias sem",
+  "First day on": "Primeiro dia com",
+  "{on} on, {off} off, from {date}": "{on} com, {off} sem, a partir de {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "A semana é a do dia em que o período começa. Depois de um ano com 53 semanas, há duas semanas ímpares seguidas.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "As horas contam nos dias com. O ciclo continua sem fim, e também para trás, antes do primeiro dia.",
+  "It is week {week} now, an odd week": "Agora é a semana {week}, uma semana ímpar",
+  "It is week {week} now, an even week": "Agora é a semana {week}, uma semana par",
+  "Today is day {day} of {days} with these times": "Hoje é o dia {day} de {days} com estas horas",
+  "Today is day {day} of {days} without these times": "Hoje é o dia {day} de {days} sem estas horas",
+  "Choose the first day on.": "Escolha o primeiro dia com."
 }

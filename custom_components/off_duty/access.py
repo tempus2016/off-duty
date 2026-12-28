@@ -34,6 +34,7 @@ from .const import (
     CONF_BOOT_DELAY,
     CONF_CONDITION,
     CONF_CONDITIONS,
+    CONF_CYCLE,
     CONF_DAYS,
     CONF_END,
     CONF_END_OFFSET,
@@ -68,8 +69,12 @@ from .const import (
     CONF_VALUE_MINUTES,
     CONF_WAIT,
     CONF_WATTS,
+    CONF_WEEKS,
     CONF_WHOLE,
     CONF_WORD,
+    CYCLE_FROM,
+    CYCLE_OFF,
+    CYCLE_ON,
     DOMAIN,
     RULE_ATTRIBUTE,
 )
@@ -171,6 +176,7 @@ _RULE = (
     CONF_END,
     CONF_DAYS,
     CONF_ON_DUTY,
+    CONF_WEEKS,
     CONF_START_OFFSET,
     CONF_END_OFFSET,
     CONF_ABOVE,
@@ -362,6 +368,8 @@ def _rule(rule: Any) -> Any:
             out[key] = ""
         elif key in (CONF_SECOND, CONF_CONDITIONS, CONF_CONDITION, CONF_UNLESS):
             out[key] = _rule(value)
+        elif key == CONF_CYCLE:
+            out[key] = _named(value, (CYCLE_ON, CYCLE_OFF, CYCLE_FROM))
         elif key in _RULE:
             out[key] = value
     if rule.get(CONF_RULE) == RULE_ATTRIBUTE and (CONF_STATE in out or CONF_STATES in out):

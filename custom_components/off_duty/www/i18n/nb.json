@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Gjør den lengre av seg selv",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Når 3 av de siste startene tok lengre tid enn oppstartsforsinkelsen, blir den lengre: høyst én gang om dagen, aldri over {seconds} s og aldri kortere. Ikke sammen med «Klar når den svarer».",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Bruker {seconds} s nå, fordi startene tok lengre tid enn de {start} s den begynte med. Sist endret {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Bruker {seconds} s nå, som innstilt: startene krevde ikke mer."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Bruker {seconds} s nå, som innstilt: startene krevde ikke mer.",
+  "Repeat": "Gjenta",
+  "Every week": "Hver uke",
+  "Odd weeks": "Oddetallsuker",
+  "Even weeks": "Partallsuker",
+  "Days on and off": "Dager med og dager uten",
+  "Days on": "Dager med",
+  "Days off": "Dager uten",
+  "First day on": "Første dag med",
+  "{on} on, {off} off, from {date}": "{on} med, {off} uten, fra {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Uken er den som startdagen ligger i. Etter et år med 53 uker følger to oddetallsuker etter hverandre.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Tidene gjelder på dagene med. Mønsteret fortsetter uten slutt, og også bakover før den første dagen.",
+  "It is week {week} now, an odd week": "Det er uke {week} nå, en oddetallsuke",
+  "It is week {week} now, an even week": "Det er uke {week} nå, en partallsuke",
+  "Today is day {day} of {days} with these times": "I dag er dag {day} av {days} med disse tidene",
+  "Today is day {day} of {days} without these times": "I dag er dag {day} av {days} uten disse tidene",
+  "Choose the first day on.": "Velg den første dagen med."
 }

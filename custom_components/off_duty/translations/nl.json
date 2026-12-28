@@ -58,6 +58,10 @@
           "end_time": "Tot",
           "days": "Op",
           "on_duty": "Dit zijn de uren waarop het in dienst is",
+          "weeks": "Alleen in oneven of even weken",
+          "cycle_on": "Of een patroon: dagen wel",
+          "cycle_off": "Patroon: dagen niet",
+          "cycle_from": "Patroon: eerste dag wel",
           "start_offset": "Begint, minuten na zonsondergang",
           "end_offset": "Eindigt, minuten na zonsopkomst",
           "below": "Of zolang de zon lager staat dan",
@@ -103,6 +107,8 @@
           "end_time": "Een tijd vóór het begin valt op de volgende dag.",
           "days": "De dagen waarop de periode begint.",
           "on_duty": "Uit: in rust tussen de twee tijden. Aan: in dienst tussen de twee tijden op de gekozen dagen, en in rust op elk ander moment van de week.",
+          "weeks": "Laat leeg voor elke week. De week is die van de dag waarop de periode begint.",
+          "cycle_on": "Zoveel dagen achter elkaar gelden de tijden. Daarna zoveel dagen niet, enzovoort. Vul alle drie de velden in, of geen.",
           "start_offset": "Een getal onder nul begint voor zonsondergang. 0 begint bij zonsondergang.",
           "end_offset": "Een getal onder nul eindigt voor zonsopkomst. 0 eindigt bij zonsopkomst.",
           "below": "De hoogte van de zon in graden, bijvoorbeeld -6 voor het einde van de schemering. Laat leeg om zonsondergang en zonsopkomst te gebruiken. Laat met een hoogte beide aantallen minuten op 0.",
@@ -174,6 +180,8 @@
       "state": "Vul een andere status in dan unavailable of unknown.",
       "states_too_many": "Vul hoogstens 10 statussen in.",
       "no_days": "Kies minstens één dag.",
+      "weeks_mix": "Gebruik oneven of even weken, of een patroon van dagen, niet allebei.",
+      "cycle": "Vul de dagen wel, de dagen niet (elk 1 tot 180) en de eerste dag wel in, of laat alle drie leeg.",
       "sun_mix": "Gebruik de minuten of de hoogte van de zon, niet allebei.",
       "follow_self": "Een apparaat kan zichzelf niet volgen.",
       "follow_gone": "Dit apparaat wordt niet door Off Duty bewaakt. Er is dus niets om te volgen.",
@@ -254,6 +262,12 @@
         "fri": "Vrijdag",
         "sat": "Zaterdag",
         "sun": "Zondag"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Oneven weken",
+        "even": "Even weken"
       }
     }
   },

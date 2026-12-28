@@ -260,10 +260,40 @@ const TURNABLE = ["dates", "sun_down", "entity", "number", "follows", "away", "c
 // The kinds an exception can be. As EXCEPTIONS in const.py.
 const EXCEPTIONS = [...TURNABLE, "times"];
 
+// The most days on, and off, of a pattern. As MAX_CYCLE_DAYS in const.py.
+const MAX_CYCLE = 180;
+
+/** Midnight of a day "2026-12-23" in UTC, where every day has 24 hours, or null for what is no day. As parse_day in rules.py. */
+const dayOf = (text) => {
+  const at = /^20\d\d-\d\d-\d\d$/.test(text) ? Date.parse(`${text}T00:00:00Z`) : NaN;
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(text) ? at : null;
+};
+
+/** Whether times of the kind "weeks" say in which weeks they count, in one of the two ways. As day_counts in rules.py. */
+const patterned = ({ weeks, cycle }) => {
+  if (cycle === undefined) return weeks === "odd" || weeks === "even";
+  const fits = (days) => Number.isInteger(days) && days >= 1 && days <= MAX_CYCLE;
+  return weeks === undefined && fits(cycle?.on) && fits(cycle.off) && dayOf(cycle.from) !== null;
+};
+
+/** The week of the year of a day in UTC: from Monday, and week 1 has the first Thursday. */
+const weekOf = (at) => {
+  const thursday = new Date(at + (3 - ((new Date(at).getUTCDay() + 6) % 7)) * 864e5);
+  return Math.floor((thursday - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / 6048e5) + 1;
+};
+
+/** Which day of a pattern a day is, from 0: the first days are the ones on. Before its first day it is counted back. */
+const dayIn = ({ on, off, from }, at) => {
+  const all = on + off;
+  return ((Math.round((at - dayOf(from)) / 864e5) % all) + all) % all;
+};
+
 /** A condition as everything here reads it: one that is turned round is kept inside one of the kind "not". As _opened in rules.py. */
 const opened = (c) => {
   // One that looks at an attribute is kept as a kind of its own: here it is an entity or a number condition.
   if (c.rule === "attribute") return c.attribute ? { ...c, rule: c.above !== undefined || c.below !== undefined ? "number" : "entity" } : { rule: "attribute" };
+  // Times that do not count every week as well: they are never read as times of every week.
+  if (c.rule === "weeks") return patterned(c) ? { ...c, rule: "times" } : { rule: "weeks" };
   if (c.rule !== "not") return c;
   const inner = c.condition && opened(c.condition);
   return TURNABLE.includes(inner?.rule) ? { ...inner, negate: true } : { rule: "not" };
@@ -271,7 +301,7 @@ const opened = (c) => {
 
 /** And as it is kept. As closed in rules.py. */
 const closed = ({ negate, ...c }) => {
-  const condition = c.attribute ? { ...c, rule: "attribute" } : c;
+  const condition = c.attribute ? { ...c, rule: "attribute" } : c.rule === "times" && (c.weeks || c.cycle) ? { ...c, rule: "weeks" } : c;
   return negate ? { rule: "not", condition } : condition;
 };
 
@@ -2168,6 +2198,20 @@ class OffDutyPanel extends HTMLElement {
     return row ? t("{first} to {last}", { first: this._weekday(at[0]), last: this._weekday(at.at(-1)) }) : at.map((day) => this._weekday(day)).join(", ");
   }
 
+  /** Which weeks these times count in: "odd weeks", "14 days on, 14 days off, from 23 Dec 2026". Nothing for every week. */
+  _repeats({ weeks, cycle }) {
+    if (cycle) {
+      const days = (n) => tn(n, "{n} day", "{n} days");
+      return t("{on} on, {off} off, from {date}", { on: days(cycle.on), off: days(cycle.off), date: this._date(cycle.from) });
+    }
+    return weeks ? lower(t(weeks === "odd" ? N("Odd weeks") : N("Even weeks"))) : "";
+  }
+
+  /** The days times count on: "Mon to Fri · odd weeks", or nothing for all of them. */
+  _daysSaid(rule) {
+    return [this._weekdays(rule.days), this._repeats(rule)].filter(Boolean).join(" · ");
+  }
+
   _date(iso) {
     const language = this._locale();
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00Z`));
@@ -2185,7 +2229,9 @@ class OffDutyPanel extends HTMLElement {
   _ruleSaid(rule, mine) {
     if (this._onDutyHours(rule)) {
       const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
-      return times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
+      const said = times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
+      const repeats = this._repeats(rule);
+      return repeats ? t("{text} ({repeats})", { text: said, repeats }) : said;
     }
     return t("Off duty {when}", { when: this._whenSaid(shape(rule), mine) });
   }
@@ -2221,7 +2267,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** A rule that is only the hours the device is in use: said as "On duty …", not as "Off duty outside …". Not one with exceptions: "On duty …, never …" would be the opposite. */
   _onDutyHours(rule) {
-    return rule.rule === "times" && Boolean(rule.on_duty) && !rule.second;
+    return (rule.rule === "times" || (rule.rule === "weeks" && patterned(rule))) && Boolean(rule.on_duty) && !rule.second;
   }
 
   /** How many of the 168 hours of a week the device is off duty with these on duty hours. Equal times are 24 hours. */
@@ -2250,7 +2296,7 @@ class OffDutyPanel extends HTMLElement {
       case "plug_power":
         return t("when {entity} draws less than {watts} W for {minutes} min", { ...rule, entity });
       case "times": {
-        const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
+        const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._daysSaid(rule) };
         if (rule.on_duty) return times.days ? t("outside {start} to {end} ({days})", times) : t("outside {start} to {end}", times);
         return times.days ? t("between {start} and {end} ({days})", times) : t("between {start} and {end}", times);
       }
@@ -5300,6 +5346,26 @@ class OffDutyPanel extends HTMLElement {
     return fields;
   }
 
+  /** Which weeks the times count in: every week, the odd or the even ones, or so many days on and so many off. */
+  _repeatFields({ weeks, cycle }, prefix) {
+    const chosen = cycle ? "cycle" : weeks || "";
+    const ways = [["", t("Every week")], ["odd", t("Odd weeks")], ["even", t("Even weeks")], ["cycle", t("Days on and off")]];
+    const { on, off, from } = cycle || { on: 14, off: 14, from: new Date(this._today()).toISOString().slice(0, 10) };
+    const days = (name, value, label) => `<label class="unit">${label} <input class="field" type="number" inputmode="numeric" name="${prefix}cycle_${name}" min="1" max="${MAX_CYCLE}" step="1" value="${value}"></label>`;
+    return `<label class="unit line">${t("Repeat")} <select class="field" name="${prefix}repeat">${ways.map(([value, text]) => `<option value="${value}" ${value === chosen ? "selected" : ""}>${text}</option>`).join("")}</select></label>
+        <span class="unit line" data-repeat="${prefix}repeat" data-is="cycle">${days("on", on, t("Days on"))} ${days("off", off, t("Days off"))}</span>
+        <label class="unit line" data-repeat="${prefix}repeat" data-is="cycle">${t("First day on")} <input class="field" type="date" name="${prefix}cycle_from" min="2000-01-01" max="2099-12-31" value="${esc(from)}"></label>
+        <small data-repeat="${prefix}repeat" data-is="weeks">${t("The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.")}</small>
+        <small data-repeat="${prefix}repeat" data-is="cycle">${t("The times count on the days on. The pattern goes on without an end, and also back before the first day.")}</small>`;
+  }
+
+  /** Midnight in UTC of the day it is where Home Assistant is. */
+  _today() {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: this._hass.config?.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const at = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return Date.UTC(at.year, at.month - 1, at.day);
+  }
+
   _plainFields(id, rule, prefix) {
     const is = (name) => rule.rule === name;
     // An exception does the opposite of a condition, so what the fields mean is said the other way round.
@@ -5316,6 +5382,7 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit">${t("from")} <input class="field" type="time" name="${prefix}start_time" required value="${is("times") ? esc(rule.start) : "23:00"}" aria-label="${t("From")}"></span>
         <span class="unit">${t("to")} <input class="field" type="time" name="${prefix}end_time" required value="${is("times") ? esc(rule.end) : "07:00"}" aria-label="${t("To")}"></span>
         <span class="week" role="group" aria-label="${t("Days it starts on")}">${WEEKDAYS.map((day) => `<label><input type="checkbox" name="${prefix}days" value="${day}" ${!is("times") || !rule.days || rule.days.includes(day) ? "checked" : ""}><span>${esc(this._weekday(day))}</span></label>`).join("")}</span>
+        ${this._repeatFields(is("times") ? rule : {}, prefix)}
         ${besides ? `<small>${t("The days are the ones it starts on.")}</small>` : `<small data-duty="${prefix}on_duty" data-is="">${t("The days are the ones it starts on. If the device is on at these times, it is unloaded all the same.")}</small>
         <small data-duty="${prefix}on_duty" data-is="1">${t("The days are the ones it starts on. At every other time the device is unloaded, even if it is on.")}</small>`}`,
       dates: `<span class="unit">${t("from")} ${this._monthDayFields("start", is("dates") ? rule.start : "11-01", prefix)}</span><span class="unit">${t("to")} ${this._monthDayFields("end", is("dates") ? rule.end : "03-31", prefix)}</span>`,
@@ -5509,7 +5576,7 @@ class OffDutyPanel extends HTMLElement {
       case "plug_power":
         return [t(CONDITIONS.plug_power), `${formatNumber(c.watts)} ${t("W for")} ${formatNumber(c.minutes)} ${t("min")} · ${name(c.entity)}`];
       case "times":
-        return [c.on_duty ? t("On duty between") : t(CONDITIONS.times), [t("{start} to {end}", { start: this._clock(c.start), end: this._clock(c.end) }), this._weekdays(c.days)].filter(Boolean).join(" · ")];
+        return [c.on_duty ? t("On duty between") : t(CONDITIONS.times), [t("{start} to {end}", { start: this._clock(c.start), end: this._clock(c.end) }), this._daysSaid(c)].filter(Boolean).join(" · ")];
       case "dates":
         return [t(CONDITIONS.dates), t("{start} to {end}", { start: this._monthDay(c.start), end: this._monthDay(c.end) })];
       case "sun_down":
@@ -5694,6 +5761,10 @@ class OffDutyPanel extends HTMLElement {
       find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
     }
     for (const el of this._dialog.querySelectorAll("[data-turned]")) el.hidden = !find(`[name=${el.dataset.turned}]`).checked;
+    for (const el of this._dialog.querySelectorAll("[data-repeat]")) {
+      const chosen = find(`[name=${el.dataset.repeat}]`).value;
+      el.hidden = el.dataset.is !== (chosen === "cycle" ? "cycle" : chosen && "weeks");
+    }
     this._showAttributes();
     // The unit of an entity is that of its state, not of an attribute.
     for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._dialog.querySelector(`[data-attributes=${el.dataset.unit}]`)?.value ? "" : this._unitOf(find(`[name=${el.dataset.unit}]`).value);
@@ -6318,7 +6389,8 @@ class OffDutyPanel extends HTMLElement {
     const besides = unless.map(holds);
     const holding = besides.some((one) => one.off && !one.wait);
     const later = besides.find((one) => one.off && one.wait);
-    const hours = this._onDutyHours(rule) && t("Off duty the rest: {hours} of the 168 hours in a week.", { hours: formatNumber(this._hoursOff(rule)) });
+    // Not for times that do not count every week: then no two weeks have to be the same.
+    const hours = this._onDutyHours(rule) && rule.rule === "times" && t("Off duty the rest: {hours} of the 168 hours in a week.", { hours: formatNumber(this._hoursOff(rule)) });
     // The rule's own wait, unless the device is off duty already: then nothing waits.
     const first = off && !wait && rule.wait && !this._data.devices.find((d) => d.id === id)?.off_duty;
     let result = wait || first ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait || rule.wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
@@ -6403,10 +6475,22 @@ class OffDutyPanel extends HTMLElement {
       }
       const clock = `${at.hour}:${at.minute}`;
       const today = WEEKDAYS.indexOf(at.weekday.toLowerCase());
-      const wanted = (day) => !rule.days || rule.days.includes(WEEKDAYS[(day + 7) % 7]);
-      const inside = start < end ? wanted(today) && start <= clock && clock < end : (wanted(today) && clock >= start) || (wanted(today - 1) && clock < end);
+      const { weeks, cycle } = rule;
+      const date = this._today();
+      // As day_counts in rules.py: of the day the times begin on. 0 is today, -1 yesterday.
+      const counts = (day) => (cycle ? dayIn(cycle, date + day * 864e5) < cycle.on : !weeks || weekOf(date + day * 864e5) % 2 === (weeks === "odd" ? 1 : 0));
+      const wanted = (day) => (!rule.days || rule.days.includes(WEEKDAYS[(today + day + 7) % 7])) && counts(day);
+      const inside = start < end ? start <= clock && clock < end && wanted(0) : (clock >= start && wanted(0)) || (clock < end && wanted(-1));
+      let fact = "";
+      if (cycle) {
+        const day = dayIn(cycle, date);
+        fact = day < cycle.on ? t("Today is day {day} of {days} with these times", { day: day + 1, days: cycle.on }) : t("Today is day {day} of {days} without these times", { day: day + 1 - cycle.on, days: cycle.off });
+      } else if (weeks) {
+        const week = weekOf(date);
+        fact = week % 2 ? t("It is week {week} now, an odd week", { week }) : t("It is week {week} now, an even week", { week });
+      }
       // On duty hours: off duty at every other moment.
-      return { off: rule.on_duty ? !inside : inside };
+      return { off: rule.on_duty ? !inside : inside, fact };
     }
     if (rule.rule === "sun_down") {
       const sun = this._hass.states["sun.sun"];
@@ -6919,6 +7003,11 @@ class OffDutyPanel extends HTMLElement {
       if (!days.length) throw mistake(t("Choose at least one day."), field("days"));
       if (days.length < 7) rule.days = days;
       if (this._dialog.querySelector(`[name=${prefix}on_duty]:checked`).value) rule.on_duty = true;
+      const repeat = value("repeat");
+      if (repeat === "cycle") {
+        rule.cycle = { on: number("cycle_on", t("Days on")), off: number("cycle_off", t("Days off")), from: value("cycle_from") };
+        if (dayOf(rule.cycle.from) === null) throw mistake(t("Choose the first day on."), field("cycle_from"));
+      } else if (repeat) rule.weeks = repeat;
     }
     if (kind === "sun_down") {
       if (field("sun_height").checked) rule.below = number("sun_below", t("The height of the sun"));
@@ -7352,6 +7441,7 @@ class OffDutyPanel extends HTMLElement {
         const field = (name) => this._dialog.querySelector(`[name=${name}]`);
         field("start_time").value = start;
         field("end_time").value = end;
+        field("repeat").value = "";
         for (const box of this._dialog.querySelectorAll("[name=days]")) box.checked = days.split(" ").includes(box.value);
         this._dialog.querySelector("[data-do=test-past]").focus();
         field("start_time").dispatchEvent(new Event("input", { bubbles: true }));

@@ -58,6 +58,10 @@
           "end_time": "A",
           "days": "Di",
           "on_duty": "Questi sono i suoi orari di servizio",
+          "weeks": "Solo nelle settimane dispari o pari",
+          "cycle_on": "O un ciclo: giorni con",
+          "cycle_off": "Ciclo: giorni senza",
+          "cycle_from": "Ciclo: primo giorno con",
           "start_offset": "Inizia, minuti dopo il tramonto",
           "end_offset": "Finisce, minuti dopo l'alba",
           "below": "Oppure mentre il sole è sotto",
@@ -103,6 +107,8 @@
           "end_time": "Un orario precedente all’inizio cade nel giorno successivo.",
           "days": "I giorni in cui inizia il periodo.",
           "on_duty": "Disattivato: a riposo tra i due orari. Attivato: in servizio tra i due orari nei giorni scelti, e a riposo in ogni altro momento della settimana.",
+          "weeks": "Lascia vuoto per ogni settimana. La settimana è quella del giorno in cui inizia il periodo.",
+          "cycle_on": "Il numero di giorni di fila in cui valgono gli orari. Poi i giorni senza, e così via. Compila tutti e tre i campi, o nessuno.",
           "start_offset": "Un numero sotto zero inizia prima del tramonto. 0 inizia al tramonto.",
           "end_offset": "Un numero sotto zero finisce prima dell'alba. 0 finisce all'alba.",
           "below": "L'altezza del sole in gradi, per esempio -6 per la fine del crepuscolo. Lascia vuoto per usare tramonto e alba. Con un'altezza, lascia a 0 entrambi i numeri di minuti.",
@@ -174,6 +180,8 @@
       "state": "Inserisci uno stato diverso da unavailable o unknown.",
       "states_too_many": "Inserisci al massimo 10 stati.",
       "no_days": "Scegli almeno un giorno.",
+      "weeks_mix": "Usa le settimane dispari o pari, oppure un ciclo di giorni, non entrambi.",
+      "cycle": "Indica i giorni con, i giorni senza (da 1 a 180 ciascuno) e il primo giorno con, oppure lascia vuoti tutti e tre.",
       "sun_mix": "Usa i minuti o l'altezza del sole, non entrambi.",
       "follow_self": "Un dispositivo non può seguire sé stesso.",
       "follow_gone": "Questo dispositivo non è sorvegliato da Off Duty, quindi non c’è niente da seguire.",
@@ -254,6 +262,12 @@
         "fri": "Venerdì",
         "sat": "Sabato",
         "sun": "Domenica"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Settimane dispari",
+        "even": "Settimane pari"
       }
     }
   },

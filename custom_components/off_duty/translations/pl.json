@@ -58,6 +58,10 @@
           "end_time": "Do",
           "days": "W dni",
           "on_duty": "To są godziny, w których jest w użyciu",
+          "weeks": "Tylko w tygodnie nieparzyste lub parzyste",
+          "cycle_on": "Albo wzór: dni z godzinami",
+          "cycle_off": "Wzór: dni bez",
+          "cycle_from": "Wzór: pierwszy dzień z godzinami",
           "start_offset": "Zaczyna się, minuty po zachodzie słońca",
           "end_offset": "Kończy się, minuty po wschodzie słońca",
           "below": "Albo gdy słońce jest poniżej",
@@ -103,6 +107,8 @@
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
           "days": "Dni, w których okres się zaczyna.",
           "on_duty": "Wyłączone: w spoczynku między dwiema godzinami. Włączone: w użyciu między nimi w wybrane dni, a w spoczynku w każdym innym czasie tygodnia.",
+          "weeks": "Pozostaw puste dla każdego tygodnia. Liczy się tydzień dnia, w którym okres się zaczyna.",
+          "cycle_on": "Przez tyle kolejnych dni godziny obowiązują. Potem tyle dni bez nich i tak dalej. Wypełnij wszystkie trzy pola albo żadne.",
           "start_offset": "Liczba poniżej zera zaczyna przed zachodem słońca. 0 zaczyna o zachodzie.",
           "end_offset": "Liczba poniżej zera kończy przed wschodem słońca. 0 kończy o wschodzie.",
           "below": "Wysokość słońca w stopniach, na przykład -6 dla końca zmierzchu. Zostaw puste, aby użyć zachodu i wschodu słońca. Przy wysokości zostaw obie liczby minut na 0.",
@@ -174,6 +180,8 @@
       "state": "Podaj stan inny niż unavailable lub unknown.",
       "states_too_many": "Podaj najwyżej 10 stanów.",
       "no_days": "Wybierz co najmniej jeden dzień.",
+      "weeks_mix": "Użyj tygodni nieparzystych lub parzystych albo wzoru dni, nie obu.",
+      "cycle": "Podaj dni z godzinami, dni bez (po 1 do 180) i pierwszy dzień z godzinami albo pozostaw wszystkie trzy puste.",
       "sun_mix": "Użyj minut albo wysokości słońca, nie obu naraz.",
       "follow_self": "Urządzenie nie może podążać samo za sobą.",
       "follow_gone": "Off Duty nie obserwuje tego urządzenia, więc nie ma za czym podążać.",
@@ -254,6 +262,12 @@
         "fri": "Piątek",
         "sat": "Sobota",
         "sun": "Niedziela"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Tygodnie nieparzyste",
+        "even": "Tygodnie parzyste"
       }
     }
   },

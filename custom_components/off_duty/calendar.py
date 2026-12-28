@@ -22,7 +22,6 @@ from homeassistant.util import dt as dt_util
 
 from . import OffDutyConfigEntry
 from .calendars import async_fetch
-from .const import CONF_RULE, RULE_DATES
 from .entity import OffDutyEntity
 from .manager import OffDutyManager
 from .planned import (
@@ -33,10 +32,11 @@ from .planned import (
     Device,
     Stretch,
     calendars_of,
+    seasonal,
     stretches,
     sunny,
 )
-from .rules import Planned, everything
+from .rules import Planned
 from .sun import SunEvents, sun_events
 from .trial import on_trial
 
@@ -132,8 +132,8 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
         try:
             found = await self._async_stretches(now, now + timedelta(days=NEXT_DAYS))
             if not found:
-                # A season that begins later this year.
-                found = await self._async_stretches(now, now + PAD_DATES, only_dates=True)
+                # A season that begins later this year, or a pattern of weeks.
+                found = await self._async_stretches(now, now + PAD_DATES, seasons=True)
             first = next((stretch for stretch in found if stretch.high > now and _can_be_shown(stretch)), None)
             event = _as_event(first) if first else None
         except Exception:  # noqa: BLE001 - never without a next try
@@ -160,7 +160,7 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
             self._sun = (key, sun_events(self.hass, start, days))
         return self._sun[1]
 
-    async def _async_prepare(self, start: datetime, end: datetime, only_dates: bool = False) -> tuple | None:
+    async def _async_prepare(self, start: datetime, end: datetime, seasons: bool = False) -> tuple | None:
         """What `stretches` needs for these days, or None when no device has a rule to look ahead for."""
         devices = [
             Device(state.device_id, state.name, state.rule)
@@ -168,8 +168,8 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
             # A rule on trial unloads nothing, and a device that must stay on is never off duty.
             if not state.must_stay_on and not on_trial(state.rule)
         ]
-        if only_dates:
-            devices = [d for d in devices if all(c.get(CONF_RULE) == RULE_DATES for c in everything(d.rule))]
+        if seasons:
+            devices = [d for d in devices if seasonal(d.rule)]
         if not devices:
             return None
         zone = dt_util.get_default_time_zone()
@@ -195,8 +195,8 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
             names[state.entity_id] = state.name
         return devices, start, end, zone, sun, planned, names
 
-    async def _async_stretches(self, start: datetime, end: datetime, only_dates: bool = False) -> list[Stretch]:
-        args = await self._async_prepare(start, end, only_dates)
+    async def _async_stretches(self, start: datetime, end: datetime, seasons: bool = False) -> list[Stretch]:
+        args = await self._async_prepare(start, end, seasons)
         return await self.hass.async_add_executor_job(stretches, *args) if args else []
 
     async def async_get_events(

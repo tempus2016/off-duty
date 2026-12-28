@@ -1755,5 +1755,22 @@
   "Make it longer by itself": "Увеличивать автоматически",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Если 3 из последних запусков длились дольше задержки запуска, она увеличивается: не чаще раза в день, не больше {seconds} с, и никогда не уменьшается. Нельзя вместе с «Готово, как только ответит».",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Сейчас {seconds} с, потому что запуски длились дольше начальных {start} с. Последнее изменение: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Сейчас {seconds} с, как задано: запускам не понадобилось больше."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Сейчас {seconds} с, как задано: запускам не понадобилось больше.",
+  "Repeat": "Повторять",
+  "Every week": "Каждую неделю",
+  "Odd weeks": "Нечётные недели",
+  "Even weeks": "Чётные недели",
+  "Days on and off": "Дни с часами и без них",
+  "Days on": "Дни с часами",
+  "Days off": "Дни без них",
+  "First day on": "Первый день с часами",
+  "{on} on, {off} off, from {date}": "{on} с часами, {off} без них, с {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Учитывается неделя того дня, в который период начинается. После года с 53 неделями идут подряд две нечётные недели.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Часы действуют в дни с часами. Чередование продолжается без конца, а также назад, до первого дня.",
+  "It is week {week} now, an odd week": "Сейчас неделя {week}, нечётная",
+  "It is week {week} now, an even week": "Сейчас неделя {week}, чётная",
+  "Today is day {day} of {days} with these times": "Сегодня день {day} из {days} с этими часами",
+  "Today is day {day} of {days} without these times": "Сегодня день {day} из {days} без этих часов",
+  "Choose the first day on.": "Выберите первый день с часами."
 }

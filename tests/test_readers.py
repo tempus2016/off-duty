@@ -686,11 +686,13 @@ DEVICE_KEYS = {
     "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused",
 }  # fmt: skip
 RULE_KEYS = {
-    "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "start_offset", "end_offset",
+    "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "start_offset", "end_offset",
     "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "condition", "unless", "boot_delay", "tries",
     "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
     "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes", "stuck_entity", "stuck_hours",
 }  # fmt: skip
+# Of times that do not count every week. Part of a rule, and it has keys of its own.
+CYCLE_KEYS = {"cycle", "on", "off", "from"}
 HEALTH_KEYS = {"key", "index", "entity", "since", "stuck", "shared"}
 # Exactly what a reader gets, part by part. Something new in the snapshot does not come through until it is
 # named in access.py, and then it must be named here too.
@@ -792,6 +794,9 @@ def test_only_what_is_named_reaches_a_reader_at_any_depth() -> None:
     seen = for_reader(_with_something_new(copy.deepcopy(whole)))
     assert "something_new" not in json.dumps(seen) and "private" not in json.dumps(seen)
     assert _shape(seen) == READER_SHAPE
+    cycle = {"on": 14, "off": 14, "from": "2026-12-23"}
+    kept = for_reader({"devices": [{"rule": {"rule": "weeks", "cycle": {**cycle, "something_new": "private"}}}]})
+    assert kept["devices"][0]["rule"] == {"rule": "weeks", "cycle": cycle}
     # And nothing that is named got lost on the way.
     assert _shape(for_reader(whole)) == READER_SHAPE
 
@@ -811,7 +816,7 @@ def test_every_key_a_rule_can_have_was_decided() -> None:
     )
     can_have = {str(key) for part in parts for key in part} | {"rule", "boot_delay", "tries"}
     # Only sent when a rule is saved: what is kept is `trial_until`.
-    assert can_have - RULE_KEYS == {"trial_days"}
+    assert can_have - RULE_KEYS == {"trial_days", "cycle"}
     assert set(access._RULE) | set(access._RULE_EMPTIED) == RULE_KEYS
     assert set(access._RULE_EMPTIED) == {"template", "word", "host"}
 
@@ -856,6 +861,13 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         {"rule": "entity", "entity": "sensor.mode", "states": ["away", "asleep"]},
         {"rule": "attribute", "entity": "sensor.mode", "attribute": "guest", "state": "private"},
         {"rule": "not", "condition": {"rule": "calendar", "entity": "calendar.rota", "word": "private"}},
+        {"rule": "weeks", "start": "09:00", "end": "17:00", "weeks": "odd"},
+        {
+            "rule": "weeks",
+            "start": "09:00",
+            "end": "17:00",
+            "cycle": {"on": 14, "off": 14, "from": "2026-12-23"},
+        },
     ]
     must = {
         "rule": "must_stay_on",
@@ -942,8 +954,9 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         assert path in shape, path
     for path, keys in shape.items():
         # A rule only has the keys of its kind, "seen" the alerts somebody is on, the rest every key.
-        assert keys <= READER_SHAPE[path] if path.endswith((".rule", "[].seen")) else keys == READER_SHAPE[path], path
-    assert shape["devices[].rule"] | shape["groups[].rule"] == RULE_KEYS
+        named = READER_SHAPE[path] | (CYCLE_KEYS if path.endswith(".rule") else set())
+        assert keys <= named if path.endswith((".rule", "[].seen")) else keys == named, path
+    assert shape["devices[].rule"] | shape["groups[].rule"] == RULE_KEYS | CYCLE_KEYS
     # Everything an administrator gets is given to a reader too, or kept from them on purpose.
     for path, keys in full.items():
         if (
@@ -951,7 +964,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             or path == "devices[].trial.periods[]"
         ):
             continue
-        assert keys - READER_SHAPE[path] - {"role"} == ONLY_FOR_ADMINS.get(path, set()), path
+        assert keys - READER_SHAPE[path] - CYCLE_KEYS - {"role"} == ONLY_FOR_ADMINS.get(path, set()), path
 
 
 # ---------------------------------------------------------------------- who can still look

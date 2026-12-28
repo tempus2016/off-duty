@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Hosszabbítás magától",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Ha az utolsó indulások közül 3 tovább tartott az indulási késleltetésnél, az hosszabb lesz: legfeljebb naponta egyszer, soha nem több {seconds} mp-nél, és soha nem rövidül. Nem használható a „Kész, amint válaszol” beállítással együtt.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Most {seconds} mp, mert az indulások tovább tartottak a kezdeti {start} mp-nél. Utolsó módosítás: {date}",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Most {seconds} mp, ahogy be van állítva: az indulások nem kértek többet."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Most {seconds} mp, ahogy be van állítva: az indulások nem kértek többet.",
+  "Repeat": "Ismétlés",
+  "Every week": "Minden héten",
+  "Odd weeks": "Páratlan hetek",
+  "Even weeks": "Páros hetek",
+  "Days on and off": "Napok időkkel és nélkülük",
+  "Days on": "Napok időkkel",
+  "Days off": "Napok nélkülük",
+  "First day on": "Első nap időkkel",
+  "{on} on, {off} off, from {date}": "{on} időkkel, {off} nélkülük, ettől: {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "A hét annak a napnak a hete, amelyen az időszak kezdődik. Egy 53 hetes év után két páratlan hét követi egymást.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Az idők az időkkel jelölt napokon érvényesek. A minta vég nélkül folytatódik, visszafelé is, az első nap elé.",
+  "It is week {week} now, an odd week": "Most a(z) {week}. hét van, páratlan hét",
+  "It is week {week} now, an even week": "Most a(z) {week}. hét van, páros hét",
+  "Today is day {day} of {days} with these times": "Ma a(z) {day}. nap van a(z) {days} napból, amelyen ezek az idők érvényesek",
+  "Today is day {day} of {days} without these times": "Ma a(z) {day}. nap van a(z) {days} napból, amelyen ezek az idők nem érvényesek",
+  "Choose the first day on.": "Válaszd ki az első napot időkkel."
 }

@@ -1467,5 +1467,22 @@
   "Make it longer by itself": "自動で長くする",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "直近の起動のうち 3 回が起動待ち時間より長くかかると、待ち時間を長くします。変更は 1 日 1 回まで、上限は {seconds} 秒で、短くなることはありません。「応答したら準備完了」とは併用できません。",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "現在は {seconds} 秒です。起動が最初の {start} 秒より長くかかったためです。最終変更: {date}。",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "現在は設定どおり {seconds} 秒です。これより長くかかる起動は多くありませんでした。"
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "現在は設定どおり {seconds} 秒です。これより長くかかる起動は多くありませんでした。",
+  "Repeat": "繰り返し",
+  "Every week": "毎週",
+  "Odd weeks": "奇数週",
+  "Even weeks": "偶数週",
+  "Days on and off": "有効な日と無効な日",
+  "Days on": "有効な日数",
+  "Days off": "無効な日数",
+  "First day on": "最初の有効な日",
+  "{on} on, {off} off, from {date}": "有効 {on}、無効 {off}、{date} から",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "週は、期間が始まる日の週です。53 週ある年の次は、奇数週が 2 週続きます。",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "時刻は有効な日に適用されます。このパターンは終わりなく続き、最初の日より前にもさかのぼります。",
+  "It is week {week} now, an odd week": "今は第 {week} 週で、奇数週です",
+  "It is week {week} now, an even week": "今は第 {week} 週で、偶数週です",
+  "Today is day {day} of {days} with these times": "今日はこの時刻が有効な {days} 日のうち {day} 日目です",
+  "Today is day {day} of {days} without these times": "今日はこの時刻が無効な {days} 日のうち {day} 日目です",
+  "Choose the first day on.": "最初の有効な日を選んでください。"
 }

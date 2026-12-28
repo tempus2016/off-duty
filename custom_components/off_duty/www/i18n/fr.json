@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "L’allonger automatiquement",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Quand 3 des derniers démarrages ont duré plus que le délai de démarrage, il s’allonge : une fois par jour au plus, jamais au-delà de {seconds} s, et il ne raccourcit jamais. Pas en même temps que « Prêt dès qu’il répond ».",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Utilise {seconds} s maintenant, car les démarrages ont duré plus que les {start} s du départ. Dernière modification : {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Utilise {seconds} s maintenant, comme réglé : les démarrages n’ont pas demandé plus."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Utilise {seconds} s maintenant, comme réglé : les démarrages n’ont pas demandé plus.",
+  "Repeat": "Répéter",
+  "Every week": "Chaque semaine",
+  "Odd weeks": "Semaines impaires",
+  "Even weeks": "Semaines paires",
+  "Days on and off": "Jours avec et jours sans",
+  "Days on": "Jours avec",
+  "Days off": "Jours sans",
+  "First day on": "Premier jour avec",
+  "{on} on, {off} off, from {date}": "{on} avec, {off} sans, à partir du {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "La semaine est celle du jour où la période commence. Après une année de 53 semaines, deux semaines impaires se suivent.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Les heures comptent les jours avec. Le cycle continue sans fin, et aussi en arrière avant le premier jour.",
+  "It is week {week} now, an odd week": "C’est la semaine {week}, une semaine impaire",
+  "It is week {week} now, an even week": "C’est la semaine {week}, une semaine paire",
+  "Today is day {day} of {days} with these times": "Aujourd’hui : jour {day} sur {days} avec ces heures",
+  "Today is day {day} of {days} without these times": "Aujourd’hui : jour {day} sur {days} sans ces heures",
+  "Choose the first day on.": "Choisissez le premier jour avec."
 }

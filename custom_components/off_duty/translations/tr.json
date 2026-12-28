@@ -58,6 +58,10 @@
           "end_time": "Bitiş",
           "days": "Günler",
           "on_duty": "Bunlar görevde olduğu saatlerdir",
+          "weeks": "Yalnızca tek veya çift haftalarda",
+          "cycle_on": "Veya bir düzen: saatli gün sayısı",
+          "cycle_off": "Düzen: saatsiz gün sayısı",
+          "cycle_from": "Düzen: ilk saatli gün",
           "start_offset": "Başlangıç, gün batımından sonraki dakika",
           "end_offset": "Bitiş, gün doğumundan sonraki dakika",
           "below": "Veya güneş şunun altındayken",
@@ -103,6 +107,8 @@
           "end_time": "Başlangıçtan önceki bir saat ertesi güne aittir.",
           "days": "Dönemin başladığı günler.",
           "on_duty": "Kapalı: iki saat arasında dinlenmede. Açık: seçilen günlerde bu iki saat arasında görevde, haftanın diğer tüm zamanlarında dinlenmede.",
+          "weeks": "Her hafta için boş bırakın. Hafta, dönemin başladığı günün haftasıdır.",
+          "cycle_on": "Saatlerin art arda geçerli olduğu gün sayısı. Ardından saatsiz günler gelir ve böyle sürer. Üç alanı da doldurun veya hiçbirini.",
           "start_offset": "Sıfırın altındaki bir sayı gün batımından önce başlatır. 0, gün batımında başlatır.",
           "end_offset": "Sıfırın altındaki bir sayı gün doğumundan önce bitirir. 0, gün doğumunda bitirir.",
           "below": "Güneşin derece cinsinden yüksekliği, örneğin alacakaranlığın sonu için -6. Gün batımı ve gün doğumunu kullanmak için boş bırakın. Bir yükseklik girerseniz iki dakika sayısını da 0 bırakın.",
@@ -174,6 +180,8 @@
       "state": "unavailable veya unknown dışında bir durum girin.",
       "states_too_many": "En fazla 10 durum girin.",
       "no_days": "En az bir gün seçin.",
+      "weeks_mix": "Tek veya çift haftaları ya da bir gün düzenini kullanın, ikisini birden değil.",
+      "cycle": "Saatli günleri, saatsiz günleri (her biri 1 ile 180 arası) ve ilk saatli günü girin ya da üçünü de boş bırakın.",
       "sun_mix": "Dakikaları veya güneşin yüksekliğini kullanın, ikisini birden değil.",
       "follow_self": "Bir cihaz kendini izleyemez.",
       "follow_gone": "Bu cihaz Off Duty tarafından izlenmiyor; izlenecek bir şey yok.",
@@ -254,6 +262,12 @@
         "fri": "Cuma",
         "sat": "Cumartesi",
         "sun": "Pazar"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Tek haftalar",
+        "even": "Çift haftalar"
       }
     }
   },

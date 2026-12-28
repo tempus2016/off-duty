@@ -58,6 +58,10 @@
           "end_time": "To",
           "days": "On",
           "on_duty": "These are its on duty hours",
+          "weeks": "Only in odd or even weeks",
+          "cycle_on": "Or a pattern: days on",
+          "cycle_off": "Pattern: days off",
+          "cycle_from": "Pattern: first day on",
           "start_offset": "Starts, minutes after sunset",
           "end_offset": "Ends, minutes after sunrise",
           "below": "Or while the sun is below",
@@ -103,6 +107,8 @@
           "end_time": "A time before the start is on the next day.",
           "days": "The days on which the period starts.",
           "on_duty": "Off: off duty between the two times. On: on duty between them on the chosen days, and off duty at every other time of the week.",
+          "weeks": "Leave empty for every week. The week is that of the day the period starts on.",
+          "cycle_on": "The number of days in a row on which the times count. Then so many days off, and so on. Fill in all three fields, or none.",
           "start_offset": "A number below zero starts before sunset. 0 starts at sunset.",
           "end_offset": "A number below zero ends before sunrise. 0 ends at sunrise.",
           "below": "The height of the sun in degrees, for example -6 for the end of dusk. Leave empty to use sunset and sunrise. With a height, leave both numbers of minutes at 0.",
@@ -174,6 +180,8 @@
       "state": "Enter a state other than unavailable or unknown.",
       "states_too_many": "Enter 10 states at most.",
       "no_days": "Choose at least one day.",
+      "weeks_mix": "Use odd or even weeks, or a pattern of days, not both.",
+      "cycle": "Fill in the days on, the days off (1 to 180 each) and the first day on, or leave all three empty.",
       "sun_mix": "Use the minutes or the height of the sun, not both.",
       "follow_self": "A device cannot follow itself.",
       "follow_gone": "This device is not watched by Off Duty, so there is nothing to follow.",
@@ -254,6 +262,12 @@
         "fri": "Friday",
         "sat": "Saturday",
         "sun": "Sunday"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Odd weeks",
+        "even": "Even weeks"
       }
     }
   },

@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Gør den længere af sig selv",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Når 3 af de seneste starter tog længere tid end opstartsforsinkelsen, bliver den længere: højst én gang om dagen, aldrig over {seconds} s og aldrig kortere. Ikke sammen med “Klar, når den svarer”.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Bruger {seconds} s nu, fordi starterne tog længere tid end de {start} s, den begyndte med. Sidst ændret {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Bruger {seconds} s nu, som indstillet: starterne krævede ikke mere."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Bruger {seconds} s nu, som indstillet: starterne krævede ikke mere.",
+  "Repeat": "Gentag",
+  "Every week": "Hver uge",
+  "Odd weeks": "Ulige uger",
+  "Even weeks": "Lige uger",
+  "Days on and off": "Dage med og dage uden",
+  "Days on": "Dage med",
+  "Days off": "Dage uden",
+  "First day on": "Første dag med",
+  "{on} on, {off} off, from {date}": "{on} med, {off} uden, fra {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Ugen er den, som startdagen ligger i. Efter et år med 53 uger følger to ulige uger efter hinanden.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Tiderne gælder på dagene med. Mønsteret fortsætter uden ende, og også bagud før den første dag.",
+  "It is week {week} now, an odd week": "Det er uge {week} nu, en ulige uge",
+  "It is week {week} now, an even week": "Det er uge {week} nu, en lige uge",
+  "Today is day {day} of {days} with these times": "I dag er dag {day} af {days} med disse tider",
+  "Today is day {day} of {days} without these times": "I dag er dag {day} af {days} uden disse tider",
+  "Choose the first day on.": "Vælg den første dag med."
 }

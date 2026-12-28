@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Vanzelf langer maken",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Als 3 van de laatste starts langer duurden dan de opstartvertraging, wordt die langer: hooguit één keer per dag, nooit meer dan {seconds} s, en nooit korter. Niet samen met ‘Klaar zodra het antwoordt’.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Gebruikt nu {seconds} s, omdat de starts langer duurden dan de {start} s van het begin. Laatst gewijzigd op {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Gebruikt nu {seconds} s, zoals ingesteld: de starts vroegen niet om meer."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Gebruikt nu {seconds} s, zoals ingesteld: de starts vroegen niet om meer.",
+  "Repeat": "Herhalen",
+  "Every week": "Elke week",
+  "Odd weeks": "Oneven weken",
+  "Even weeks": "Even weken",
+  "Days on and off": "Dagen wel en dagen niet",
+  "Days on": "Dagen wel",
+  "Days off": "Dagen niet",
+  "First day on": "Eerste dag wel",
+  "{on} on, {off} off, from {date}": "{on} wel, {off} niet, vanaf {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "De week is die van de dag waarop het begint. Na een jaar met 53 weken volgen twee oneven weken op elkaar.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "De tijden gelden op de dagen wel. Het patroon gaat eindeloos door, ook terug vóór de eerste dag.",
+  "It is week {week} now, an odd week": "Het is nu week {week}, een oneven week",
+  "It is week {week} now, an even week": "Het is nu week {week}, een even week",
+  "Today is day {day} of {days} with these times": "Vandaag is dag {day} van {days} met deze tijden",
+  "Today is day {day} of {days} without these times": "Vandaag is dag {day} van {days} zonder deze tijden",
+  "Choose the first day on.": "Kies de eerste dag wel."
 }

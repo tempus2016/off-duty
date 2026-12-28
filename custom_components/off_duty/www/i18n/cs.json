@@ -1752,5 +1752,22 @@
   "Make it longer by itself": "Prodlužovat automaticky",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Když 3 z posledních startů trvaly déle než prodleva po startu, prodlouží se: nejvýše jednou denně, nikdy přes {seconds} s a nikdy se nezkrátí. Nelze spolu s „Připraveno, jakmile odpoví“.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Teď používá {seconds} s, protože starty trvaly déle než {start} s, se kterými začala. Naposledy změněno {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Teď používá {seconds} s, jak je nastaveno: starty si delší nevyžádaly."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Teď používá {seconds} s, jak je nastaveno: starty si delší nevyžádaly.",
+  "Repeat": "Opakovat",
+  "Every week": "Každý týden",
+  "Odd weeks": "Liché týdny",
+  "Even weeks": "Sudé týdny",
+  "Days on and off": "Dny s časy a bez nich",
+  "Days on": "Dny s časy",
+  "Days off": "Dny bez nich",
+  "First day on": "První den s časy",
+  "{on} on, {off} off, from {date}": "{on} s časy, {off} bez nich, od {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Jde o týden dne, kdy období začíná. Po roce s 53 týdny jdou po sobě dva liché týdny.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Časy platí ve dnech s časy. Vzor pokračuje bez konce, a také zpětně před první den.",
+  "It is week {week} now, an odd week": "Teď je {week}. týden, lichý",
+  "It is week {week} now, an even week": "Teď je {week}. týden, sudý",
+  "Today is day {day} of {days} with these times": "Dnes je den {day} z {days} s těmito časy",
+  "Today is day {day} of {days} without these times": "Dnes je den {day} z {days} bez těchto časů",
+  "Choose the first day on.": "Vyberte první den s časy."
 }

@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Gör den längre av sig själv",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "När 3 av de senaste starterna tog längre tid än startfördröjningen blir den längre: högst en gång om dagen, aldrig över {seconds} s och aldrig kortare. Inte tillsammans med ”Klar när den svarar”.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Använder {seconds} s nu, eftersom starterna tog längre tid än de {start} s den började med. Senast ändrad {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Använder {seconds} s nu, som inställt: starterna krävde inte mer."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Använder {seconds} s nu, som inställt: starterna krävde inte mer.",
+  "Repeat": "Upprepa",
+  "Every week": "Varje vecka",
+  "Odd weeks": "Udda veckor",
+  "Even weeks": "Jämna veckor",
+  "Days on and off": "Dagar med och dagar utan",
+  "Days on": "Dagar med",
+  "Days off": "Dagar utan",
+  "First day on": "Första dagen med",
+  "{on} on, {off} off, from {date}": "{on} med, {off} utan, från {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Veckan är den som startdagen ligger i. Efter ett år med 53 veckor följer två udda veckor på varandra.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Tiderna gäller på dagarna med. Mönstret fortsätter utan slut, och även bakåt före den första dagen.",
+  "It is week {week} now, an odd week": "Det är vecka {week} nu, en udda vecka",
+  "It is week {week} now, an even week": "Det är vecka {week} nu, en jämn vecka",
+  "Today is day {day} of {days} with these times": "I dag är dag {day} av {days} med de här tiderna",
+  "Today is day {day} of {days} without these times": "I dag är dag {day} av {days} utan de här tiderna",
+  "Choose the first day on.": "Välj den första dagen med."
 }

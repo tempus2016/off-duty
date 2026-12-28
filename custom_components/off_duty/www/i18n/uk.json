@@ -1755,5 +1755,22 @@
   "Make it longer by itself": "Збільшувати автоматично",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Якщо 3 з останніх запусків тривали довше за затримку запуску, вона збільшується: не частіше разу на день, не більше {seconds} с, і ніколи не зменшується. Не разом із «Готово, щойно відповість».",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Зараз {seconds} с, бо запуски тривали довше за початкові {start} с. Остання зміна: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Зараз {seconds} с, як задано: запускам не знадобилося більше."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Зараз {seconds} с, як задано: запускам не знадобилося більше.",
+  "Repeat": "Повторювати",
+  "Every week": "Щотижня",
+  "Odd weeks": "Непарні тижні",
+  "Even weeks": "Парні тижні",
+  "Days on and off": "Дні з годинами й без них",
+  "Days on": "Дні з годинами",
+  "Days off": "Дні без них",
+  "First day on": "Перший день з годинами",
+  "{on} on, {off} off, from {date}": "{on} з годинами, {off} без них, з {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Враховується тиждень того дня, у який починається проміжок. Після року з 53 тижнями йдуть поспіль два непарні тижні.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Години діють у дні з годинами. Чергування триває без кінця, а також назад, до першого дня.",
+  "It is week {week} now, an odd week": "Зараз тиждень {week}, непарний",
+  "It is week {week} now, an even week": "Зараз тиждень {week}, парний",
+  "Today is day {day} of {days} with these times": "Сьогодні день {day} з {days} з цими годинами",
+  "Today is day {day} of {days} without these times": "Сьогодні день {day} з {days} без цих годин",
+  "Choose the first day on.": "Виберіть перший день з годинами."
 }
