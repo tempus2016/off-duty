@@ -1578,5 +1578,18 @@
   "It is week {week} now, an even week": "Nyt on viikko {week}, parillinen viikko",
   "Today is day {day} of {days} with these times": "Tänään on päivä {day}/{days} näillä ajoilla",
   "Today is day {day} of {days} without these times": "Tänään on päivä {day}/{days} ilman näitä aikoja",
-  "Choose the first day on.": "Valitse ensimmäinen päivä ajoilla."
+  "Choose the first day on.": "Valitse ensimmäinen päivä ajoilla.",
+  "Script started": "Skripti käynnistetty",
+  "Script failed": "Skripti epäonnistui",
+  "Before it goes off duty: {entity}": "Ennen lepoon siirtymistä: {entity}",
+  "Now that it is back: {entity}": "Nyt kun se on palannut: {entity}",
+  "Could not start {entity}": "Käynnistys ei onnistunut: {entity}",
+  "{entity} stopped with an error": "{entity} päättyi virheeseen",
+  "Before it goes off duty, run": "Suorita ennen lepoon siirtymistä",
+  "When it is back, run": "Suorita, kun se on palannut",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "Sen integraatio pysyy ladattuna, kunnes skripti on valmis, enintään 10 sekuntia. Jos laitteen pistoke on se, joka menee pois päältä, laite on silloin jo poissa.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Kun sen integraatio on käynnissä ja laite vastaa. Ilman vastausta se suoritetaan minuuttia myöhemmin. Kaikki, jotka voivat herättää laitteen tai asettaa sen lepoon, voivat käynnistää nämä skriptit näin.",
+  "No script": "Ei skriptiä",
+  "would start {entity} when the device goes off duty": "käynnistäisi kohteen {entity}, kun laite siirtyy lepoon",
+  "would start {entity} when the device is back": "käynnistäisi kohteen {entity}, kun laite on palannut"
 }

@@ -1484,5 +1484,18 @@
   "It is week {week} now, an even week": "今は第 {week} 週で、偶数週です",
   "Today is day {day} of {days} with these times": "今日はこの時刻が有効な {days} 日のうち {day} 日目です",
   "Today is day {day} of {days} without these times": "今日はこの時刻が無効な {days} 日のうち {day} 日目です",
-  "Choose the first day on.": "最初の有効な日を選んでください。"
+  "Choose the first day on.": "最初の有効な日を選んでください。",
+  "Script started": "スクリプトを開始しました",
+  "Script failed": "スクリプトが失敗しました",
+  "Before it goes off duty: {entity}": "休止に入る前: {entity}",
+  "Now that it is back: {entity}": "復帰したので: {entity}",
+  "Could not start {entity}": "{entity} を開始できませんでした",
+  "{entity} stopped with an error": "{entity} がエラーで停止しました",
+  "Before it goes off duty, run": "休止に入る前に実行",
+  "When it is back, run": "復帰したときに実行",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "スクリプトが終わるまで、最長 10 秒間、統合はロードされたままです。デバイスのプラグがオフになる場合、その時点でデバイスはもう使えません。",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "統合が動作し、デバイスが応答したときに実行します。応答がなければ 1 分後に実行します。デバイスを起こせる人や休止にできる人は誰でも、この方法でこれらのスクリプトを開始できます。",
+  "No script": "スクリプトなし",
+  "would start {entity} when the device goes off duty": "デバイスが休止に入ると {entity} を開始します",
+  "would start {entity} when the device is back": "デバイスが復帰すると {entity} を開始します"
 }

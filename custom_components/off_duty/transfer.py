@@ -95,6 +95,8 @@ from .const import (
     CONF_NOTIFY_REPEAT,
     CONF_QUIET_HOURS,
     CONF_RULE,
+    CONF_RUN_AFTER,
+    CONF_RUN_BEFORE,
     CONF_SHOW_REASON,
     CONF_STORED_AT,
     CONF_SUGGESTIONS,
@@ -132,6 +134,7 @@ from .manager import OffDutyManager
 from .migrate import ENTRY_STEPS, _run
 from .rule_health import inputs, is_gone
 from .rules import everything, followed
+from .scripts import scripts_of
 from .undo import kept, remember_import
 from .websocket import (
     _REFUSED,
@@ -208,6 +211,9 @@ REFUSED = "refused"
 ACT_TURN_ON = "turn_on"
 # It switches something on when somebody wakes the device: with "entity". Not when it does that today.
 ACT_WAKE_SWITCH = "wake_switch"
+# It starts a script when the device goes off duty, or when it is back: with "entity". Not when it does that today.
+ACT_RUN_BEFORE = "run_before"
+ACT_RUN_AFTER = "run_after"
 # It switches automations off while the device is off duty: with "entities", the ones it does not switch today.
 ACT_AUTOMATIONS = "automations"
 # It unloads the integration for the other devices on it as well: with "count", how many those are.
@@ -611,8 +617,8 @@ def _too_long(rule: Any) -> str | None:
 
 
 def _missing(hass: HomeAssistant, rule: dict[str, Any]) -> list[str]:
-    """The entities a rule uses that are not here: what it reads, and the switch a wake turns on."""
-    used = {entity for _, entity in inputs(rule)}
+    """The entities a rule uses that are not here: what it reads, the switch a wake turns on, and its scripts."""
+    used = {entity for _, entity in inputs(rule)} | set(scripts_of(rule))
     if switch := rule.get(CONF_WAKE_SWITCH):
         used.add(switch)
     return sorted(entity for entity in used if is_gone(hass, entity))
@@ -627,6 +633,9 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
         found.append({"what": ACT_TURN_ON, "entity": rule[CONF_ENTITY], "when": rule[CONF_TURN_ON]})
     if (switch := rule.get(CONF_WAKE_SWITCH)) and switch != old.get(CONF_WAKE_SWITCH):
         found.append({"what": ACT_WAKE_SWITCH, "entity": switch})
+    for what, key in ((ACT_RUN_BEFORE, CONF_RUN_BEFORE), (ACT_RUN_AFTER, CONF_RUN_AFTER)):
+        if (script := rule.get(key)) and script != old.get(key):
+            found.append({"what": what, "entity": script})
     if more := [entity for entity in rule.get(CONF_AUTOMATIONS, []) if entity not in old.get(CONF_AUTOMATIONS, [])]:
         found.append({"what": ACT_AUTOMATIONS, "entities": more})
     if rule.get(CONF_WHOLE) and not old.get(CONF_WHOLE) and (count := devices.others(entry.target)):

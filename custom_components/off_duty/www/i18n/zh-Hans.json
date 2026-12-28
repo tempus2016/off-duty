@@ -1484,5 +1484,18 @@
   "It is week {week} now, an even week": "现在是第 {week} 周，双周",
   "Today is day {day} of {days} with these times": "今天是这些时间生效的 {days} 天中的第 {day} 天",
   "Today is day {day} of {days} without these times": "今天是这些时间不生效的 {days} 天中的第 {day} 天",
-  "Choose the first day on.": "请选择首个生效日。"
+  "Choose the first day on.": "请选择首个生效日。",
+  "Script started": "脚本已启动",
+  "Script failed": "脚本失败",
+  "Before it goes off duty: {entity}": "进入休息前：{entity}",
+  "Now that it is back: {entity}": "现已恢复：{entity}",
+  "Could not start {entity}": "无法启动 {entity}",
+  "{entity} stopped with an error": "{entity} 因错误停止",
+  "Before it goes off duty, run": "进入休息前运行",
+  "When it is back, run": "恢复后运行",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "其集成会保持加载，直到脚本完成，最多 10 秒。如果关闭的是设备的插座，那时设备已经断开。",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "在其集成运行且设备有响应后运行。没有响应则在一分钟后运行。所有可以唤醒设备或让它休息的人都可以用这种方式启动这些脚本。",
+  "No script": "无脚本",
+  "would start {entity} when the device goes off duty": "会在设备进入休息时启动 {entity}",
+  "would start {entity} when the device is back": "会在设备恢复后启动 {entity}"
 }

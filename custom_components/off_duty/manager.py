@@ -40,7 +40,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, disturb, sample, unused
+from . import boot, disturb, sample, scripts, unused
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_HANDLED,
@@ -106,6 +106,8 @@ from .const import (
     CONF_PERSON,
     CONF_QUIET_HOURS,
     CONF_RULE,
+    CONF_RUN_AFTER,
+    CONF_RUN_BEFORE,
     CONF_SHOW_REASON,
     CONF_START_EARLY,
     CONF_START_OFFSET,
@@ -429,6 +431,10 @@ class DeviceState:
     boot_from: datetime | None = None
     boot_tried: datetime | None = None
     boot_failed: bool = False
+    # Whether the script of its rule for going off duty, or for coming back, is still to be started. See scripts.py.
+    # `loaded_at`: since when its integration runs while it is coming back. Never stored.
+    turn: str = scripts.HERE
+    loaded_at: datetime | None = None
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
     trial: Trial = field(default_factory=Trial)
     # While Off Duty is paused: the device would be off duty now, and why. It is on duty. Never stored.
@@ -532,6 +538,10 @@ class DeviceState:
     def mark_only(self) -> bool:
         """Its rule says: only mark it. Its integration is never unloaded for this device."""
         return bool(self.rule.get(CONF_MARK_ONLY)) and not self.must_stay_on
+
+    @property
+    def _plain_turn(self) -> str:
+        return scripts.AWAY if self.off_duty else scripts.HERE
 
     def saved(self) -> dict[str, Any]:
         """What has to survive Off Duty's own reload and a Home Assistant restart."""
@@ -662,6 +672,8 @@ class DeviceState:
                 if self.early_until or self.early_skip or self.early_started
                 else {}
             ),
+            # Only when it is not what its duty says: a store without it is one from before, or of most devices.
+            **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
             "off_since": _iso(self.off_since),
             "switch_gone": self.switch_gone,
@@ -754,6 +766,10 @@ class DeviceState:
             return
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
+        self.turn = saved.get("turn") if saved.get("turn") in scripts.TURNS else self._plain_turn
+        if self.turn == scripts.LEAVING and not reloading:
+            # Home Assistant stopped before its script was started: after a restart it is too late for that.
+            self.turn = scripts.AWAY
         # What was measured is about the device, whatever its rule is now.
         self.starts = boot.kept(saved.get("starts"))
         self.boot_ignored = _count(saved.get("boot_ignored"))
@@ -1516,6 +1532,11 @@ class OffDutyManager:
         if held_since != state.held_since:
             state.held_since = held_since
             changed = True
+        if self._started:
+            # They do not decide anything, so nothing changes for the device.
+            for script in scripts.scripts_of(state.rule):
+                if wrong := self._entity_problem(state, script, now):
+                    state.health.append(Problem(wrong[0], NO_CONDITION, script, wrong[1]))
         waits = True
         by_hand = False
 
@@ -1630,6 +1651,10 @@ class OffDutyManager:
         elif off and reason != state.reason:
             state.reason = reason
             changed = True
+        turn = scripts.next_turn(state.turn, off, state.paused_off, would)
+        if turn != state.turn:
+            state.turn, state.loaded_at = turn, None
+            changed = True
         changed |= self._look_ahead(state, by_hand, now)
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         if state.health and state.off_duty and not by_hand:
@@ -1715,8 +1740,9 @@ class OffDutyManager:
         return state.early_started and entry is not None and entry.state in (*_RETRIED, *_STUCK)
 
     def _read_entities(self) -> set[str]:
-        """Every entity a rule reads: by its id, or in a template."""
-        return {entity for device_id in self._rules for entity in self._read_by(device_id)}
+        """Every entity a rule reads: by its id, or in a template. And its scripts: what is wrong with those is told too."""
+        read = {entity for device_id in self._rules for entity in self._read_by(device_id)}
+        return read | {script for rule in self._rules.values() for script in scripts.scripts_of(rule)}
 
     def _read_by(self, device_id: str) -> set[str]:
         """The entities the rule of this device reads."""
@@ -2869,6 +2895,7 @@ class OffDutyManager:
             if entry_id and not state.must_stay_on:
                 by_entry.setdefault(entry_id, []).append(state)
 
+        changed |= await self._start_scripts(scripts.LEAVING, now)
         unloaded = unloaded_entries(self.hass)
         dev_reg = dr.async_get(self.hass)
         for entry_id, states in by_entry.items():
@@ -2918,7 +2945,7 @@ class OffDutyManager:
                     s.early_started = False
                 if entry_id in unloaded:
                     unloaded[entry_id]["setup_at"] = None
-                if entry.state in _ACTIVE and entry.disabled_by is None:
+                if entry.state in _ACTIVE and entry.disabled_by is None and not self._script_first(states):
                     if await self._unload(entry, states):
                         unloaded[entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
                         changed = True
@@ -2983,6 +3010,7 @@ class OffDutyManager:
             self._runs_again(entry_id)
             changed = True
 
+        changed |= await self._start_scripts(scripts.RETURNING, dt_util.utcnow())
         self._ask_for_answers(by_entry, dt_util.utcnow())
         for state in self.devices.values():
             changed |= self._time_start(state)
@@ -2995,6 +3023,76 @@ class OffDutyManager:
                 else:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
+
+    async def _start_scripts(self, turn: str, now: datetime) -> bool:
+        """Start the scripts of the devices that just went off duty (LEAVING), or that came back (RETURNING).
+
+        Nobody waits for one here. The integration of a device that goes off duty does, a little: `_script_first`.
+        """
+        if self._closed or self._stopping:
+            # Kept as it is: the next manager does it.
+            return False
+        due: list[tuple[DeviceState, str]] = []
+        changed = False
+        for state in self.devices.values():
+            if state.turn != turn or state.must_stay_on:
+                continue
+            if turn == scripts.RETURNING and not self._came_back(state, now):
+                continue
+            leaving = turn == scripts.LEAVING
+            state.turn = scripts.AWAY if leaving else scripts.HERE
+            changed = True
+            key = CONF_RUN_BEFORE if leaving else CONF_RUN_AFTER
+            if state.rule.get(key):
+                due.append((state, key))
+        if due:
+            # Before they start: a crash must not make one run twice.
+            await self._save_now()
+        for state, key in due:
+            script = state.rule[key]
+            if not scripts.is_there(self.hass, script):
+                _LOGGER.warning("Could not start %s for %s: it is not there", script, state.name)
+                self.log_action(state, "script_failed", f"Could not start {script}")
+                continue
+            before = key == CONF_RUN_BEFORE
+            said = f"Before it goes off duty: {script}" if before else f"Now that it is back: {script}"
+            self.log_action(state, "script_started", said)
+            scripts.async_run(self.hass, script, state.device_id, state.name, key)
+        return changed
+
+    def _script_first(self, states: list[DeviceState]) -> bool:
+        """A script that runs before one of these devices goes off duty is not done yet, and its time is not up."""
+        waiting = scripts.held(self.hass)
+        return any(s.turn == scripts.LEAVING or s.device_id in waiting for s in states)
+
+    def _came_back(self, state: DeviceState, now: datetime) -> bool:
+        """A device that is on duty again can be used: its integration runs, and it answers or had a minute for that."""
+        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+        if (
+            state.switching
+            or state.device_id in scripts.held(self.hass)
+            or (
+                entry is not None
+                and (entry.state is not ConfigEntryState.LOADED or entry.entry_id in busy_entries(self.hass))
+            )
+        ):
+            state.loaded_at = None
+            return False
+        state.loaded_at = state.loaded_at or now
+        return self._answered(state) is not None or now - state.loaded_at >= timedelta(seconds=scripts.ANSWER_SECONDS)
+
+    @callback
+    def script_failed(self, device_id: str, script: str) -> None:
+        """A script of its rule stopped with an error, perhaps long after it was started."""
+        if (state := self.devices.get(device_id)) is not None and not self._closed:
+            self.log_action(state, "script_failed", f"{script} stopped with an error")
+            self._save()
+
+    @callback
+    def look_soon(self) -> None:
+        """Something this manager waits for is over."""
+        if not self._closed:
+            self._debouncer.async_schedule_call()
 
     def _ask_for_answers(self, by_entry: dict[str, list[DeviceState]], now: datetime) -> None:
         """Ask the devices whose boot delay runs whether they answer yet, for the ones whose rule says so.

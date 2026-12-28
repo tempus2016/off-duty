@@ -1772,5 +1772,18 @@
   "It is week {week} now, an even week": "Сейчас неделя {week}, чётная",
   "Today is day {day} of {days} with these times": "Сегодня день {day} из {days} с этими часами",
   "Today is day {day} of {days} without these times": "Сегодня день {day} из {days} без этих часов",
-  "Choose the first day on.": "Выберите первый день с часами."
+  "Choose the first day on.": "Выберите первый день с часами.",
+  "Script started": "Скрипт запущен",
+  "Script failed": "Ошибка скрипта",
+  "Before it goes off duty: {entity}": "Перед уходом в покой: {entity}",
+  "Now that it is back: {entity}": "Теперь, когда оно вернулось: {entity}",
+  "Could not start {entity}": "Не удалось запустить {entity}",
+  "{entity} stopped with an error": "{entity}: остановка с ошибкой",
+  "Before it goes off duty, run": "Перед уходом в покой запустить",
+  "When it is back, run": "Когда вернётся, запустить",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "Его интеграция остаётся загруженной, пока скрипт не закончится, но не дольше 10 секунд. Если выключается розетка устройства, самого устройства в этот момент уже нет.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Когда его интеграция работает и устройство отвечает. Без ответа запускается через минуту. Каждый, кто может разбудить устройство или отправить его в покой, может так запустить эти скрипты.",
+  "No script": "Без скрипта",
+  "would start {entity} when the device goes off duty": "запускало бы {entity}, когда устройство уходит в покой",
+  "would start {entity} when the device is back": "запускало бы {entity}, когда устройство вернулось"
 }

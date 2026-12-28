@@ -236,7 +236,7 @@ const MAX_EXCEPTIONS = 3;
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -551,10 +551,13 @@ const ACTIONS = {
   automations_off: N("Automations switched off"),
   automations_on: N("Automations switched on again"),
   automation_failed: N("Automation not switched"),
+  // The scripts of its rule: one before it goes off duty, one when it is back.
+  script_started: N("Script started"),
+  script_failed: N("Script failed"),
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "notify_failed", "automation_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -642,6 +645,11 @@ const REASONS = [
   N("Its battery is no longer low"),
   N("Nothing received for {hours} h"),
   N("It sent something again"),
+  // Of the scripts of a rule.
+  N("Before it goes off duty: {entity}"),
+  N("Now that it is back: {entity}"),
+  N("Could not start {entity}"),
+  N("{entity} stopped with an error"),
   N("{entity}: {value} (limit {limit})"),
   N("Back within the limit: {value}"),
   N("{entity} has said the same for {hours} h"),
@@ -4205,6 +4213,8 @@ class OffDutyPanel extends HTMLElement {
     for (const act of item.acts || []) {
       if (act.what === "turn_on") notes.push(t(act.when === "always" ? N("would switch {entity} on again whenever it is off") : N("would switch {entity} on again after an outage"), { entity: this._entityBoth(act.entity) }));
       else if (act.what === "wake_switch") notes.push(t("would turn {entity} on when somebody wakes the device", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "run_before") notes.push(t("would start {entity} when the device goes off duty", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "run_after") notes.push(t("would start {entity} when the device is back", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "automations") notes.push(tn(act.entities.length, "would switch off the automation {names} while it is off duty", "would switch off the automations {names} while it is off duty", { names: act.entities.map((id) => this._entityBoth(id)).join(", ") }));
       else if (act.what === "whole_integration") notes.push(tn(act.count, "would unload the whole integration with {n} more device", "would unload the whole integration with {n} more devices"));
       else if (act.what === "unloads") notes.push(t("would unload its integration: today it is only marked"));
@@ -5063,6 +5073,26 @@ class OffDutyPanel extends HTMLElement {
     field.innerHTML = this._entityOptions(this._editing, field.value, isSwitch, false, t("No switch"), plugs);
   }
 
+  /** The two scripts of a rule. Without any script in this house there is nothing to choose, so nothing is shown. */
+  _scriptFields(id, rule) {
+    if (!rule.run_before && !rule.run_after && !Object.keys(this._hass.states).some((entity) => entity.startsWith("script."))) return "";
+    const field = (key, label, help) => `<div class="wakes" data-mode="off"><label for="${key}"><b>${label}</b></label>
+            <select class="field" id="${key}" name="${key}" aria-describedby="${key}-says">${this._entityOptions(id, rule[key] || "", () => false, false, t("No script"))}</select>
+            <small id="${key}-says">${help}</small></div>`;
+    return field("run_before", t("Before it goes off duty, run"), t("Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then."))
+      + field("run_after", t("When it is back, run"), t("Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way."));
+  }
+
+  /** Their lists, once More options is open. */
+  _fillScripts() {
+    for (const key of ["run_before", "run_after"]) {
+      const field = this._dialog.querySelector(`[name=${key}]`);
+      if (!field || field.dataset.filled || !field.closest("details").open || this._kind() === "must_stay_on") continue;
+      field.dataset.filled = "1";
+      field.innerHTML = this._entityOptions(this._editing, field.value, (state) => state.entity_id.startsWith("script."), true, t("No script"));
+    }
+  }
+
   _allEntities(deviceId) {
     return Object.keys(this._hass.states)
       .filter((id) => this._hass.entities?.[id]?.platform !== "off_duty" && this._hass.entities?.[id]?.device_id !== deviceId)
@@ -5820,6 +5850,7 @@ class OffDutyPanel extends HTMLElement {
     find("[data-limit]").hidden = hand || (more && groups < MAX_GROUPS);
     this._fillLists();
     this._fillWake();
+    this._fillScripts();
     find("[data-turn-on]").hidden = !find("[name=stay_entity]").value;
     this._showOnFail();
     this._say();
@@ -6856,7 +6887,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -6866,7 +6897,7 @@ class OffDutyPanel extends HTMLElement {
             <div class="holiday autolist"></div><small>${t("Only the ones Off Duty switched off are switched on again.")}</small></div>` : ""}
           ${group ? "" : `<div class="wakes" data-mode="off"><label for="wake-switch"><b>${t("Waking turns this on first")}</b></label>
             <select class="field" id="wake-switch" name="wake_switch">${this._entityOptions(id, rule.wake_switch || "", () => false, false, t("No switch"))}</select>
-            <small>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>`}
+            <small>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}`}
           <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
@@ -6898,7 +6929,7 @@ class OffDutyPanel extends HTMLElement {
     else this._bindOthers(id);
     this._bindAutos();
     this._wakeFilled = null;
-    this._dialog.querySelector("[name=wake_switch]")?.closest("details").addEventListener("toggle", () => this._fillWake());
+    this._dialog.querySelector("[name=wake_switch]")?.closest("details").addEventListener("toggle", () => (this._fillWake(), this._fillScripts()));
     this._showMembers();
     const form = this._dialog.querySelector("form");
     form.addEventListener("input", () => this._refresh());
@@ -7064,6 +7095,7 @@ class OffDutyPanel extends HTMLElement {
       rule.automations = [...this._autos];
     }
     if (kind !== "must_stay_on" && field("wake_switch")?.value) rule.wake_switch = field("wake_switch").value;
+    for (const key of ["run_before", "run_after"]) if (kind !== "must_stay_on" && field(key)?.value) rule[key] = field(key).value;
     // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));

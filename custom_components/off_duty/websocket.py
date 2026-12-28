@@ -183,6 +183,7 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
@@ -190,6 +191,7 @@ from .const import (
     RULE_TIMES,
     RULE_UNLESS,
     RULE_WEEKS,
+    SCRIPT_DOMAIN,
     SEVERAL_GROUP_RULE,
     SEVERAL_NO_BOOT_DELAY,
     SEVERAL_NOT_WATCHED,
@@ -580,6 +582,10 @@ _AUTOMATIONS = {
 # for every kind but must stay on. Which ones it can be is checked when the rule is saved.
 _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 
+# The scripts that are started when the device goes off duty and when it is back. Only a script, and only for the rule
+# of one device: one for a label or a room would start it for each of its devices.
+_SCRIPTS = {vol.Optional(key): cv.entity_domain(SCRIPT_DOMAIN) for key in RULE_SCRIPTS}
+
 # So many minutes before the rule ends its integration is set up. For the rule of one device, and only kept by one
 # whose end can be known ahead: see `_early_when_known`.
 _EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_START_EARLY))}
@@ -709,6 +715,7 @@ RULE_SCHEMA = vol.All(
                         **_TRIAL,
                         **_AUTOMATIONS,
                         **_WAKE,
+                        **_SCRIPTS,
                         **_EARLY,
                         **_STORED,
                         **_ANSWER,
@@ -717,7 +724,8 @@ RULE_SCHEMA = vol.All(
                 for kind, fields in _CONDITIONS.items()
             },
             RULE_SWITCH: _rule_schema(
-                RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED, **_ANSWER}
+                RULE_SWITCH,
+                {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_SCRIPTS, **_EARLY, **_STORED, **_ANSWER},
             ),
             RULE_COMBINED: _rule_schema(
                 RULE_COMBINED,
@@ -729,6 +737,7 @@ RULE_SCHEMA = vol.All(
                     **_TRIAL,
                     **_AUTOMATIONS,
                     **_WAKE,
+                    **_SCRIPTS,
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
@@ -744,12 +753,15 @@ RULE_SCHEMA = vol.All(
                     **_TRIAL,
                     **_AUTOMATIONS,
                     **_WAKE,
+                    **_SCRIPTS,
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
                 },
             ),
-            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_STORED, **_ANSWER}),
+            RULE_MANUAL: _rule_schema(
+                RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_SCRIPTS, **_STORED, **_ANSWER}
+            ),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
                 {
@@ -1155,7 +1167,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     "Only mark it" is copied: it unloads nothing. A device that is only marked now stays so, whatever the
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     The automations a rule switches off are never copied: they are about this device, and a copy must not
-    start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device.
+    start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device. Nor are
+    its two scripts, for the same reason as the automations.
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
@@ -1169,6 +1182,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_WHOLE,
         CONF_AUTOMATIONS,
         CONF_WAKE_SWITCH,
+        *RULE_SCRIPTS,
         CONF_START_EARLY,
         CONF_STORED_AT,
     )

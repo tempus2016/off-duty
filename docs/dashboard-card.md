@@ -74,7 +74,7 @@ The Off Duty panel is for administrators, and for the users an administrator let
 
 So on a shared dashboard, everybody who sees the card can:
 
-- **wake a device**, which sets its integration up again, and turns its plug on if an administrator [chose that for the device](rules.md#wake-turns-a-plug-on),
+- **wake a device**, which sets its integration up again, and turns its plug on if an administrator [chose that for the device](rules.md#wake-turns-a-plug-on), and starts [the script for when it is back](rules.md#scripts-before-and-after) if there is one,
 - **start and end holiday mode**, for the devices that were last chosen for a holiday in the panel.
 
 Nobody can change a rule from the card, choose other devices for a holiday, or switch anything off. If that is still too much for a dashboard, set `show_wake: false` and `show_holiday: false` on its card. That only hides them there. To leave the holiday switch and the other controls to administrators everywhere, use [Who may control it](the-panel.md#who-may-control-it): the card then shows the switch to other users, but they cannot press it.

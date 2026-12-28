@@ -96,7 +96,7 @@ PLUG_OFF = {"rule": "plug_off", "entity": "switch.plug"}
 # What another integration said when it failed. It names where alerts go, and could hold a key.
 MARKER = "POST https://api.invalid/botSECRET123/send failed"
 # The lines whose reason can be such a text: a reader gets them without it.
-NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed"}
+NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed"}
 PANEL = Path(access.__file__).parent / "www" / "off-duty-panel.js"
 
 
@@ -733,8 +733,17 @@ READER_SHAPE = {
 }
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
-    # Which switch a wake turns on, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
-    "devices[].rule": {"wake_switch", "can_wait", "boot_answer", "boot_auto", "note", "stored_at"},
+    # Which switch a wake turns on, which scripts it starts, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
+    "devices[].rule": {
+        "wake_switch",
+        "run_before",
+        "run_after",
+        "can_wait",
+        "boot_answer",
+        "boot_auto",
+        "note",
+        "stored_at",
+    },
     "groups[].rule": {"note"},
     "": {
         "not_back_minutes",
@@ -896,6 +905,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "mark_only": True,
             "automations": ["automation.sim"],
             "wake_switch": "switch.private_plug",
+            "run_before": "script.private_before",
+            "run_after": "script.private_after",
             "note": "a private note",
             "stored_at": "a private place",
             "boot_answer": True,

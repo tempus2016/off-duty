@@ -2,7 +2,7 @@
 
 ## Does Off Duty switch my devices off?
 
-No. It never switches a device off. It only switches *on* the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that, and the switch you chose for a device under [Waking turns this on first](rules.md#wake-turns-a-plug-on), when somebody wakes it. Everybody who can wake the device can turn that switch on this way. When you tick automations in a rule, it switches those off while the device is off duty, and on again afterwards.
+No. It never switches a device off. It only switches *on* the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that, and the switch you chose for a device under [Waking turns this on first](rules.md#wake-turns-a-plug-on), when somebody wakes it. Everybody who can wake the device can turn that switch on this way. When you tick automations in a rule, it switches those off while the device is off duty, and on again afterwards. It can also start [a script you chose](rules.md#scripts-before-and-after) before a device goes off duty and when it is back: what that script does is up to you.
 
 ## Why not disable the integration instead?
 

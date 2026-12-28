@@ -1578,5 +1578,18 @@
   "It is week {week} now, an even week": "Het is nu week {week}, een even week",
   "Today is day {day} of {days} with these times": "Vandaag is dag {day} van {days} met deze tijden",
   "Today is day {day} of {days} without these times": "Vandaag is dag {day} van {days} zonder deze tijden",
-  "Choose the first day on.": "Kies de eerste dag wel."
+  "Choose the first day on.": "Kies de eerste dag wel.",
+  "Script started": "Script gestart",
+  "Script failed": "Script mislukt",
+  "Before it goes off duty: {entity}": "Voordat het in rust gaat: {entity}",
+  "Now that it is back: {entity}": "Nu het terug is: {entity}",
+  "Could not start {entity}": "Kon {entity} niet starten",
+  "{entity} stopped with an error": "{entity} stopte met een fout",
+  "Before it goes off duty, run": "Voordat het in rust gaat, uitvoeren",
+  "When it is back, run": "Als het terug is, uitvoeren",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "De integratie blijft geladen tot het script klaar is, hoogstens 10 seconden. Als het de stekker van het apparaat is die uitgaat, is het apparaat dan al weg.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Zodra de integratie draait en het apparaat antwoordt. Zonder antwoord een minuut later. Iedereen die het apparaat kan wekken of in rust kan zetten, kan deze scripts zo starten.",
+  "No script": "Geen script",
+  "would start {entity} when the device goes off duty": "zou {entity} starten als het apparaat in rust gaat",
+  "would start {entity} when the device is back": "zou {entity} starten als het apparaat terug is"
 }

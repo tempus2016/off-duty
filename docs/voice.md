@@ -8,7 +8,7 @@ Ask Home Assistant's voice assistant, Assist, about your devices, or tell it to 
 > **Wake the printer**
 > Its plug is still off, so it cannot start. Turn the plug on first.
 
-Voice can ask and wake, nothing else. (A wake can [turn a plug on](rules.md#wake-turns-a-plug-on), if an administrator chose one for the device.) It cannot change or delete a rule, set a device off duty, or start holiday mode.
+Voice can ask and wake, nothing else. (A wake can [turn a plug on](rules.md#wake-turns-a-plug-on), if an administrator chose one for the device, and it starts [the script for when the device is back](rules.md#scripts-before-and-after), if there is one.) It cannot change or delete a rule, set a device off duty, or start holiday mode.
 
 ## What you can say
 

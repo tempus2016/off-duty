@@ -114,6 +114,7 @@ from .const import (
     DOMAIN,
     LOG_SIZE,
     NEVER_UNLOAD,
+    RULE_SCRIPTS,
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
@@ -270,7 +271,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
     for key, value in rule.items():
         if key in _PLAIN:
             out[key] = _plain(value)
-        elif key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_WAKE_SWITCH):
+        elif key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_WAKE_SWITCH, *RULE_SCRIPTS):
             out[key] = alias.entity(value)
         elif key == CONF_AUTOMATIONS:
             out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)

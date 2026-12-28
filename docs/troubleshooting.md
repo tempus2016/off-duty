@@ -77,6 +77,7 @@ A rule reads a plug, an entity, a person or a calendar. When that is deleted, di
 | *Its rule uses switch.office_plug, which does not exist any more* | The entity was deleted, and has been gone for 5 minutes. | That condition counts as not true. With one condition the device goes back on duty and its integration is set up again |
 | *Its rule uses Office plug, which is disabled in Home Assistant* | Somebody disabled the entity. | The same, at once |
 | *Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer* | The entity has been unavailable or unknown for more than 24 hours without a break, or its integration is not loaded. | Nothing changes: a device that was off duty stays off duty, and one that was on duty stays on duty |
+| *Its rule uses script.park_the_printer, which does not exist any more* | A [script](rules.md#scripts-before-and-after) of the rule was deleted. A disabled one is named the same way | Nothing changes: the rule goes on working, only that script does not run |
 | *Its rule does not work: …* | The rule follows a device that is not watched any more, waits for a person or a calendar that is gone, asks a host that was never found, or has a template with an error. | See that rule under [Rules](rules.md) |
 
 The row is **orange** as long as the device is on duty, or off duty for another reason. It is **red** when the device is off duty by the very condition that cannot be worked out: it is then held there by an old answer, and stays unloaded even when you switch it on.
@@ -172,7 +173,7 @@ It leaves out, or replaces:
 | What | What the file has instead |
 |---|---|
 | Names of devices, rooms, labels and integrations | Nothing. A device is its id, a random text Home Assistant made. |
-| Entity ids: plugs, sensors, people, calendars, automations | A number, the same one everywhere in the file: `switch.entity_3`. So it still shows that two rules read the same plug. |
+| Entity ids: plugs, sensors, people, calendars, automations, scripts | A number, the same one everywhere in the file: `switch.entity_3`. So it still shows that two rules read the same plug. |
 | The address or name of a *no answer* rule | `host_1`, and whether it is an address or a name. |
 | The text of a template | How long it is, and a mark that only shows whether two templates are the same. |
 | The word of a calendar rule | How long it is. |

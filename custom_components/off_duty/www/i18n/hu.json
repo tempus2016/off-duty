@@ -1578,5 +1578,18 @@
   "It is week {week} now, an even week": "Most a(z) {week}. hét van, páros hét",
   "Today is day {day} of {days} with these times": "Ma a(z) {day}. nap van a(z) {days} napból, amelyen ezek az idők érvényesek",
   "Today is day {day} of {days} without these times": "Ma a(z) {day}. nap van a(z) {days} napból, amelyen ezek az idők nem érvényesek",
-  "Choose the first day on.": "Válaszd ki az első napot időkkel."
+  "Choose the first day on.": "Válaszd ki az első napot időkkel.",
+  "Script started": "Szkript elindítva",
+  "Script failed": "A szkript hibázott",
+  "Before it goes off duty: {entity}": "Mielőtt pihenőbe megy: {entity}",
+  "Now that it is back: {entity}": "Most, hogy visszatért: {entity}",
+  "Could not start {entity}": "Nem sikerült elindítani: {entity}",
+  "{entity} stopped with an error": "{entity} hibával leállt",
+  "Before it goes off duty, run": "Futtatás, mielőtt pihenőbe megy",
+  "When it is back, run": "Futtatás, amikor visszatért",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "Az integrációja betöltve marad, amíg a szkript be nem fejeződik, legfeljebb 10 másodpercig. Ha az eszköz konnektora kapcsol ki, az eszköz ekkor már nem érhető el.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Amint az integrációja fut, és az eszköz válaszol. Válasz nélkül egy perccel később fut le. Aki felébresztheti az eszközt vagy pihenőbe teheti, így ezeket a szkripteket is elindíthatja.",
+  "No script": "Nincs szkript",
+  "would start {entity} when the device goes off duty": "elindítaná ezt, amikor az eszköz pihenőbe megy: {entity}",
+  "would start {entity} when the device is back": "elindítaná ezt, amikor az eszköz visszatért: {entity}"
 }
