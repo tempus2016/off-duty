@@ -463,7 +463,7 @@ A device with a rule of its own keeps that rule. One that must stay on keeps the
 
 Devices from different integrations often follow the same rule, such as everything in a holiday home that is off from October to May. Enter it once:
 
-1. Open one of the devices, or add it with **+**, and set its rule.
+1. Open one of the devices, or add it with **Add a device**, and set its rule.
 2. Open **Use this rule for other devices too** at the bottom of the editor.
 3. Tick the other devices, from any integration, and choose **Save**.
 
@@ -487,7 +487,7 @@ If one of the devices cannot use the rule, for example because the entity belong
 Give a label or a room a rule, and every device with that label, or in that room, gets it. A device that gets the label later joins on its own, and so does a device you move to the room. There is one rule to change, and nothing to copy.
 
 1. Give the devices a label in Home Assistant, for example *Seasonal*, or put them in a room.
-2. In the panel, choose **+** and then **Rule for a label or room**.
+2. In the panel, choose **Add a device** and then **Rule for a label or room**.
 3. Choose the label or the room, set the rule and choose **Save**.
 
 The editor lists the devices that get the rule. The Overview then has a card *Rules for labels and rooms*, and each of those devices says where its rule is from, such as *from label Seasonal*. Those devices are watched like any other: each has its `binary_sensor.off_duty_<device>`, and *Set off*, *Wake* and [holiday mode](holiday-mode.md) work for them.

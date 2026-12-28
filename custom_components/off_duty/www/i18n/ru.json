@@ -1572,5 +1572,6 @@
   "Move to the previous column": "В предыдущий столбец",
   "Move to the next column": "В следующий столбец",
   "{name}: column {column}, place {place}": "{name}: столбец {column}, место {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетащите раздел или используйте его стрелки. «Требует внимания» всегда остаётся вверху, а пустой раздел скрыт. Перемещённое здесь действует для экранов такой ширины."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетащите раздел или используйте его стрелки. «Требует внимания» всегда остаётся вверху, а пустой раздел скрыт. Перемещённое здесь действует для экранов такой ширины.",
+  "Add a place…": "Добавить получателя…"
 }

@@ -1572,5 +1572,6 @@
   "Move to the previous column": "До попереднього стовпця",
   "Move to the next column": "До наступного стовпця",
   "{name}: column {column}, place {place}": "{name}: стовпець {column}, місце {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетягніть розділ або скористайтеся його стрілками. «Потребує уваги» завжди залишається вгорі, а порожній розділ приховано. Переміщене тут діє для екранів такої ширини."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетягніть розділ або скористайтеся його стрілками. «Потребує уваги» завжди залишається вгорі, а порожній розділ приховано. Переміщене тут діє для екранів такої ширини.",
+  "Add a place…": "Додати отримувача…"
 }

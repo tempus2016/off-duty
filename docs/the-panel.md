@@ -12,7 +12,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 
 | Button | What it does |
 | --- | --- |
-| **+** | Adds a device, or a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) |
+| **Add a device** | Beside the search field. Adds a device, or a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) |
 | **Set off** | Puts a device off duty by hand, on top of its rule |
 | **Wake** | Puts it back on duty and sets its integration up straight away: until its rule next changes, for some minutes, or until a time. See [Wake for a while](rules.md#wake-for-a-while) |
 | **Longer** | On a device that was woken for a while: changes when it goes off duty again |
@@ -23,7 +23,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Turn on** | Switches the plug of a must-stay-on device back on |
 | **Working on it** | On a must-stay-on device: [no alerts and no turning on again](must-stay-on.md#working-on-it) for 30 minutes, 2 hours, or until you say it is done |
 | **Done** | On a device that is being worked on: watching starts again from now |
-| **Review** | Opens a [suggestion](suggestions.md) in the editor |
+| **Review** | Opens a [suggestion](suggestions.md) in the editor. The arrow beside it shows [what Off Duty saw](suggestions.md#show-why) |
 | **Watch it** | Gives a [suggested device](suggestions.md#a-device-that-must-stay-on) the rule Must stay on |
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |
@@ -290,6 +290,8 @@ The names of the columns and the words in `action` do not change with your langu
 ## Settings
 
 ![The Settings tab](images/settings.png)
+
+The list of sections beside the page stays in view and marks where you are. Choose one to go there. On a phone it is a row at the top that scrolls sideways.
 
 | Setting | Default | Range |
 | --- | --- | --- |

@@ -1296,5 +1296,6 @@
   "Move to the previous column": "이전 열로 이동",
   "Move to the next column": "다음 열로 이동",
   "{name}: column {column}, place {place}": "{name}: {column}열, {place}번째",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "섹션을 끌거나 화살표를 사용하세요. '확인 필요'은(는) 항상 맨 위에 있고, 빈 섹션은 숨겨집니다. 여기서 옮긴 내용은 이 너비의 화면에 적용됩니다."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "섹션을 끌거나 화살표를 사용하세요. '확인 필요'은(는) 항상 맨 위에 있고, 빈 섹션은 숨겨집니다. 여기서 옮긴 내용은 이 너비의 화면에 적용됩니다.",
+  "Add a place…": "받을 곳 추가…"
 }

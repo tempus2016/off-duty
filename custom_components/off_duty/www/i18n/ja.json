@@ -1296,5 +1296,6 @@
   "Move to the previous column": "前の列へ移動",
   "Move to the next column": "次の列へ移動",
   "{name}: column {column}, place {place}": "{name}：{column}列目、{place}番目",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "セクションをドラッグするか、矢印を使ってください。「要確認」は常に一番上に表示され、空のセクションは非表示になります。ここでの移動は、この幅の画面に適用されます。"
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "セクションをドラッグするか、矢印を使ってください。「要確認」は常に一番上に表示され、空のセクションは非表示になります。ここでの移動は、この幅の画面に適用されます。",
+  "Add a place…": "送信先を追加…"
 }

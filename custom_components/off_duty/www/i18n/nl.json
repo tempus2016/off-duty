@@ -1386,5 +1386,6 @@
   "Move to the previous column": "Naar de vorige kolom",
   "Move to the next column": "Naar de volgende kolom",
   "{name}: column {column}, place {place}": "{name}: kolom {column}, plaats {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Sleep een onderdeel of gebruik de pijlen. 'Vraagt aandacht' blijft altijd bovenaan, en een leeg onderdeel is verborgen. Wat je hier verplaatst, geldt voor schermen van deze breedte."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Sleep een onderdeel of gebruik de pijlen. 'Vraagt aandacht' blijft altijd bovenaan, en een leeg onderdeel is verborgen. Wat je hier verplaatst, geldt voor schermen van deze breedte.",
+  "Add a place…": "Bestemming toevoegen…"
 }

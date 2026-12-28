@@ -1296,5 +1296,6 @@
   "Move to the previous column": "移到上一列",
   "Move to the next column": "移到下一列",
   "{name}: column {column}, place {place}": "{name}：第 {column} 列，第 {place} 位",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "拖动某个部分，或使用它的箭头。“需要注意”始终位于顶部，空的部分会隐藏。在此处的移动适用于此宽度的屏幕。"
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "拖动某个部分，或使用它的箭头。“需要注意”始终位于顶部，空的部分会隐藏。在此处的移动适用于此宽度的屏幕。",
+  "Add a place…": "添加接收位置…"
 }

@@ -737,7 +737,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
-.finder .field.search { margin: 0; min-height: 40px; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select.field { flex: 0 1 auto; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--card-background-color); font-weight: 500; }
+.seek { display: flex; flex-wrap: wrap; gap: 8px; } .seek[hidden] { display: none; } .seek .btn { flex: none; margin-inline-start: auto; } .finder .field.search { flex: 1 1 180px; width: auto; min-width: 0; margin: 0; min-height: 40px; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select.field { flex: 0 1 auto; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--card-background-color); font-weight: 500; }
 .finder .filter .btn { margin-inline-start: 0; border: 0; background: none; color: var(--accent); } .finder .filter .ends { display: flex; flex-wrap: wrap; margin-inline-start: auto; } .finder .filter > .btn { margin-inline-start: auto; } .finder .filter .btn[disabled] { cursor: default; }
 @media (max-width: 720px) { .finder select.field { flex: 1 1 130px; } }
 .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-inline-start: 4px; color: var(--muted); } .shown span { overflow-wrap: anywhere; }
@@ -748,6 +748,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .learned { margin: 0 0 12px; } p.learned { margin-top: -4px; }
 .seen { margin: -4px 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 /* Show why: the outages of a suggested device against its plug. Time runs the way the text does. */
+.menu.fold { flex: none; margin: 0; color: var(--muted); } .menu.fold[aria-expanded=true] ha-icon { transform: rotate(180deg); }
 .why { padding-block: 0 14px; padding-inline: 64px 16px; font-size: 13px; } .body .why { padding: 0; margin: -4px 0 14px; }
 .lanes { display: grid; gap: 2px; } .lanes > span { overflow-wrap: anywhere; } .lanes .ax { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
 .lane { position: relative; height: 14px; margin-bottom: 6px; border-radius: 4px; overflow: hidden; background: var(--chip); }
@@ -778,10 +779,12 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .btn.danger { color: var(--bad); }
 .btn[disabled] { opacity: .5; cursor: default; }
 small, .lead p, .big p, .body p { text-wrap: pretty; }
-.btn, .open, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
-@media (hover: hover) and (pointer: fine) { .tl .who button:hover { color: var(--accent); } .btn:not(.fill):hover, .open:hover, summary:hover, .menu:hover, .pick:hover, .cal button:not(:disabled, [aria-pressed=true]):hover { background: color-mix(in srgb, currentColor 8%, transparent); } select.field:not(:disabled):hover { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); } .btn.fill:hover { filter: brightness(1.08); } }
-.btn:not(.fill, [disabled]):active, .open:active, summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
-.open.still, .open.still:hover, .open.still:active { cursor: default; background: none; }
+.btn, .row, .entry, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) and (pointer: fine) { .tl .who button:hover { color: var(--accent); } .btn:not(.fill):hover, summary:hover, .menu:hover, .pick:hover, .sections nav button:not([aria-current]):hover, .cal button:not(:disabled, [aria-pressed=true]):hover { background: color-mix(in srgb, currentColor 8%, transparent); } select.field:not(:disabled):hover { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); } .btn.fill:hover { filter: brightness(1.08); }
+  /* A row lights up as one, from edge to edge, with its button and what is opened under it. The button shows itself on top of that. */
+  .row:has(> .open:not(.still)):hover, .entry:hover { background: color-mix(in srgb, currentColor 5%, transparent); } .entry > .row:hover { background: none; } }
+.btn:not(.fill, [disabled]):active, .row:has(> .open:not(.still):active), summary:active, .menu:active, .pick:active, .tab:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+.open.still { cursor: default; }
 .btn.fill:not([disabled]):active { filter: brightness(.88); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .btn.fill:focus-visible { outline-offset: 2px; }
@@ -799,6 +802,18 @@ tr.bad td:nth-child(n+3) { color: var(--badtext); }
 .set small { display: block; max-width: 60ch; overflow-wrap: anywhere; }
 /* As wide as the settings of Home Assistant itself. */
 .settings { display: grid; gap: 24px; width: 100%; max-width: 720px; margin: 0 auto; }
+.sections { container-type: inline-size; } .sections > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.sections nav { position: sticky; top: 16px; display: grid; gap: 2px; max-height: calc(100dvh - 160px); padding: 8px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--ha-card-border-radius, 12px); background: var(--card-background-color); }
+.sections nav button { min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; font-weight: 500; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.sections nav button[aria-current] { background: var(--tint); color: var(--accent); }
+.sections section:focus { outline: none; } .sections section:focus-visible { outline: 2px solid var(--accent); }
+/* No room beside the page: one row above it, that scrolls sideways and stays in view. */
+@container (max-width: 819px) {
+  .sections > div { grid-template-columns: minmax(0, 1fr); gap: 16px; } .sections .settings { max-width: 720px; }
+  .sections nav { z-index: 2; top: 0; display: flex; gap: 8px; margin: -16px calc(-1 * var(--pad, 16px)) 0; padding: 10px var(--pad, 16px); overflow: auto hidden; scrollbar-width: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--primary-background-color); }
+  .sections nav button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-background-color); white-space: nowrap; } .sections nav button[aria-current] { border-color: var(--accent); }
+}
+.set.one { grid-template-columns: minmax(0, 1fr); } .set .menu { margin-block: -8px; margin-inline-end: -8px; color: var(--muted); }
 .settings > * { min-width: 0; } .set b { overflow-wrap: anywhere; }
 /* In reach wherever somebody is on the page, and only there when something changed. */
 .unsaved { position: sticky; bottom: calc(8px + var(--safe-area-inset-bottom, 0px)); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; padding-block: 8px; padding-inline: 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
@@ -939,9 +954,9 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .cal button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; font-variant-numeric: tabular-nums; cursor: pointer; }
 .cal button[aria-current] { color: var(--accent); font-weight: 500; } .cal button[aria-pressed=true] { background: var(--accent); color: var(--text-primary-color, #fff); } .cal button:disabled { opacity: .35; cursor: default; }
 .cal .btn { width: auto; margin-inline-start: auto; padding: 0 12px; border-radius: 22px; }
-@media (pointer: coarse) { .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field.code { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick { min-height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
+@media (pointer: coarse) { .sections nav button { min-height: 44px; } .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field.code { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick { min-height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
 @media (max-width: 720px) {
-  .page, .finder { padding-left: 8px; padding-right: 8px; }
+  .page, .finder { --pad: 8px; padding-left: 8px; padding-right: 8px; }
   .chosen { width: calc(100% - 16px); }
   .why { padding-inline-start: 16px; }
   thead { display: none; }
@@ -1065,7 +1080,7 @@ class Dropdown {
   open(field, how = "") {
     this.close(false);
     const typed = field.matches("input");
-    const options = [...(typed ? this._root.getElementById(field.dataset.list) : field).options];
+    const options = [...(typed ? this._root.getElementById(field.dataset.list) : field).options].filter((option) => !option.hidden);
     if (!options.length) return;
     const long = !typed && options.length >= LONG_LIST;
     const label = esc(field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || "");
@@ -1436,6 +1451,7 @@ class OffDutyPanel extends HTMLElement {
     this._wrongSeen = []; // the problems there were when Needs attention was closed: a new one opens it
     this._laidOut = false; // Home Assistant said how this user left the overview, or that it cannot
     this._arranging = false; // the sections of the overview can be moved now
+    this._whyShown = new Set(); // suggestions whose bars somebody opened
     this._shown = new Set(); // causes whose devices somebody asked to see
     this._problems = false; // the log shows only what went wrong
     this._logDevice = ""; // the log shows only the lines of this device (a `logKey`)
@@ -1567,6 +1583,7 @@ class OffDutyPanel extends HTMLElement {
     plurals = new Intl.PluralRules(PLURALS[name] || name || "en");
     this._translated = true;
     if (!this._ready) return;
+    this._finder.querySelector("[data-do=add]")?.remove();
     this._renderHeader();
     this._render();
     this._guideIfNew();
@@ -1617,11 +1634,16 @@ class OffDutyPanel extends HTMLElement {
       this._main.addEventListener("pointerdown", (ev) => this._lift(ev));
       // One column, two or three: by the room there is beside the sidebar of Home Assistant.
       new ResizeObserver(() => {
+        this._markSection(true);
         if (this._tab === "overview" && this._main.parentElement.offsetWidth && this._drawnFor && this._drawnFor !== this._room()) this._render();
       }).observe(this.shadowRoot.querySelector(".scroll"));
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
       // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
-      this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => (this._scrolled = ev.target.scrollTop), { passive: true });
+      this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => {
+        this._scrolled = ev.target.scrollTop;
+        this._markSection();
+      }, { passive: true });
+      this._main.addEventListener("change", (ev) => ev.target.name === "add_place" && ev.target.value && this._choosePlaces([...this._notifyChosen(), ev.target.value]));
       new MutationObserver(() => {
         this._drop.check();
         if (this._onlyLooks()) this._still();
@@ -2214,7 +2236,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="bar">
         ${this._narrow ? `<button class="menu" data-do="menu" aria-label="${t("Open the sidebar")}"><ha-icon aria-hidden="true" icon="mdi:menu"></ha-icon></button>` : ""}
         <h1>Off Duty</h1>
-        ${looks ? (this._denied ? "" : `<span class="chip ro">${t("Read only")}</span>`) : `<button class="menu" data-do="add" aria-label="${t("Add a device")}"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon></button>`}
+        ${looks ? (this._denied ? "" : `<span class="chip ro">${t("Read only")}</span>`) : ""}
       </div>
       <div class="tabs" role="tablist" aria-label="Off Duty" ${this._denied ? "hidden" : ""}>
         ${Object.entries(TABS)
@@ -2286,6 +2308,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._picking && !(this._tab === "overview" && !this._error && this._data?.devices.length)) this._pickMode(false, false);
     this._drawFinder();
     this._drawPicked();
+    this._markSection();
   }
 
   /* ---------------------------------------------------------------- search and filter */
@@ -2331,6 +2354,10 @@ class OffDutyPanel extends HTMLElement {
     return words.every((word) => text.includes(word));
   }
 
+  _addButton() {
+    return `<button class="btn fill" type="button" data-do="add"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a device")}</button>`;
+  }
+
   /**
    * The search field and the filters above the overview. They are outside the page, which is drawn again with
    * every update: the field keeps its focus, its caret and a word that is half typed. The filters are only
@@ -2344,13 +2371,18 @@ class OffDutyPanel extends HTMLElement {
     this._finder.hidden = !shows;
     if (!shows) return;
     if (!this._finder.firstChild) {
-      this._finder.innerHTML = `<input class="field search" type="search" name="find" autocomplete="off" autocorrect="off" spellcheck="false">
+      this._finder.innerHTML = `<div class="seek"><input class="field search" type="search" name="find" autocomplete="off" autocorrect="off" spellcheck="false"></div>
         <div class="filter" role="group"></div><div class="shown" hidden><span role="status"></span><button class="btn" type="button" data-do="find-clear"></button></div>`;
       this._finder.querySelector(".search").value = this._find.text;
     }
-    const [field, filter, shown] = this._finder.children;
+    const [seek, filter, shown] = this._finder.children;
+    const field = seek.firstChild;
     // The log has no search field: its lines are found by device and by what went wrong.
-    field.hidden = Boolean(log);
+    seek.hidden = field.hidden = Boolean(log);
+    // Beside the search on the overview, where the devices are.
+    const add = seek.querySelector("[data-do=add]");
+    if (this._tab !== "overview" || this._onlyLooks()) add?.remove();
+    else if (!add) seek.insertAdjacentHTML("beforeend", this._addButton());
     const chip = (act, id, label, n, pressed) => `<button type="button" data-do="${act}" data-id="${id}" aria-pressed="${pressed}">${label} <span class="count">${formatNumber(n)}</span></button>`;
     const option = (value, label, chosen) => `<option value="${esc(value)}" ${value === chosen ? "selected" : ""}>${esc(label)}</option>`;
     const select = (name, label, every, options, chosen) => `<select class="field" name="${name}" aria-label="${label}">${option("", every, chosen)}${options.map(([value, text]) => option(value, text, chosen)).join("")}</select>`;
@@ -2586,7 +2618,8 @@ class OffDutyPanel extends HTMLElement {
     if (!finding) this._spread = columns.length;
     const n = Math.max(columns.length, finding ? Math.min(this._room(), this._spread || 3) : 1);
     this._broad = n === 3;
-    return `${this._pauseLine()}${this._holidayLine()}
+    // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
+    return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
       ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
@@ -3113,7 +3146,12 @@ class OffDutyPanel extends HTMLElement {
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
     // What Off Duty saw itself says so in the row: nobody has to wait for the history.
-    return this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, this._button("edit", d, t("Review"))) + this._why(d);
+    // The bars are behind an arrow: the list stays short enough to read.
+    const why = this._why(d);
+    const open = this._whyShown.has(d.id);
+    const toggle = why ? `<button class="menu fold" type="button" data-do="why" data-id="${esc(d.id)}" aria-expanded="${open}" aria-controls="why-${esc(d.id)}" aria-label="${t("Timeline")}: ${esc(this._name(d.id, d.name))}" title="${t("Timeline")}"><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></button>` : "";
+    const row = this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, toggle + this._button("edit", d, t("Review")));
+    return why ? `<div class="entry">${row}<div id="why-${esc(d.id)}" ${open ? "" : "hidden"}>${open ? why : ""}</div></div>` : row;
   }
 
   /**
@@ -3576,43 +3614,107 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _settings() {
-    const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, notify_targets, never_unload, show_reason, suggestions } = this._data;
+    const { boot_delay, missing_minutes, not_back_minutes, notify, notify_repeat, never_unload, show_reason, suggestions } = this._data;
     const group_alerts = this._data.group_alerts ?? true;
-    const known = new Set(notify_targets.map((place) => place.id));
-    const places = [...notify_targets, ...notify.filter((id) => !known.has(id)).map((id) => ({ id, name: t("{name} (not found)", { name: id }) }))];
-    const card = (title, rows) => `<section class="card"><div class="head"><h2>${title}</h2></div>${rows}</section>`;
+    // Every section is in the list beside the page, in the same order.
+    const parts = [];
+    const part = (id, title, html) => {
+      parts.push([id, title]);
+      return html;
+    };
+    const card = (id, title, rows) => part(id, title, `<section class="card" id="${id}" tabindex="-1"><div class="head"><h2>${title}</h2></div>${rows}</section>`);
     const number = (id, name, label, help, value, unit, limits) => `<div class="set"><div><label for="${id}"><b>${label}</b></label><small>${help}</small></div>
         <span class="unit"><input class="field" id="${id}" name="${name}" type="number" ${limits} required value="${value}"> ${unit}</span></div>`;
     const decimal = 'inputmode="decimal" step="any"';
     // The overview has no kWh at all while no device has a figure: say why here, or the price looks broken.
     const counted = this._data.energy?.devices?.some((d) => this._data.devices.some((one) => one.id === d.id));
-    return `<form class="settings">
-      ${card(t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
+    const form = `<form class="settings">
+      ${card("s-back", t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
         number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
-      ${card(t("While a device is off duty"), `<label class="set" for="reason"><span><b>${t("Show the reason in the integration's name")}</b><small>${t("While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.")}</small></span>
+      ${card("s-off", t("While a device is off duty"), `<label class="set" for="reason"><span><b>${t("Show the reason in the integration's name")}</b><small>${t("While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.")}</small></span>
         <input id="reason" name="show_reason" type="checkbox" role="switch" ${show_reason ? "checked" : ""}></label>`)}
-      ${card(t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`) +
+      ${card("s-must", t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`) +
         `<label class="set" for="group"><span><b>${t("One alert for one cause")}</b><small>${t("When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.")}</small></span>
         <input id="group" name="group_alerts" type="checkbox" role="switch" ${group_alerts ? "checked" : ""}></label>`)}
-      ${card(t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
-        ${places.map((place) => `<label class="set"><b>${esc(t(place.name))}</b><input type="checkbox" name="notify" role="switch" value="${esc(place.id)}" ${notify.includes(place.id) ? "checked" : ""}></label>`).join("")}
+      ${card("s-alerts", t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
+        <div id="places">${this._places(notify)}</div>
         ${this._data.alert_buttons === undefined ? "" : `<label class="set" for="buttons"><span><b>${t("Buttons on phone alerts")}</b><small>${t("Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.")}</small></span>
         <input id="buttons" name="alert_buttons" type="checkbox" role="switch" ${this._data.alert_buttons ? "checked" : ""}></label>`}
         <div class="set"><small role="status" id="tested">${t("You also get a message when the device is back.")}</small><button class="btn" type="button" data-do="test-notify">${t("Send a test")}</button></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}`)}
-      <section class="card" aria-label="${t("Weekly summary")}">${this._weekly()}</section>
-      ${this._data.energy ? card(t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
-      ${card(t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
+      ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
+      ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
+      ${card("s-suggest", t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
-      ${this._data.role ? card(t("Who sees the panel"), this._who()) : ""}
-      ${this._data.admins_control === undefined ? "" : card(t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")}</small></div>
+      ${this._data.role ? card("s-who", t("Who sees the panel"), this._who()) : ""}
+      ${this._data.admins_control === undefined ? "" : card("s-control", t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")}</small></div>
         <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>`)}
-      ${card(t("Rules as a file"), this._fileRows())}
-      ${card(t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
+      ${card("s-file", t("Rules as a file"), this._fileRows())}
+      ${card("s-guide", t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
-      ${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
+      ${never_unload.length ? part("never", t("Never unloaded"), "") : ""}${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
+    return `<div class="sections"><div><nav aria-label="${t("Settings")}">${parts.map(([id, title]) => `<button type="button" data-do="jump" data-id="${id}">${title}</button>`).join("")}</nav>${form}</div></div>`;
+  }
+
+  /**
+   * Where alerts go: only the places that are chosen, and one field to add another. A house can have dozens of
+   * them, one for every phone and speaker.
+   */
+  _places(chosen) {
+    const all = this._data.notify_targets;
+    const named = new Map(all.map((place) => [place.id, t(place.name)]));
+    const rows = chosen.map((id) => {
+      const name = esc(named.get(id) ?? t("{name} (not found)", { name: id }));
+      return `<div class="set"><b>${name}</b><input type="hidden" name="notify" value="${esc(id)}"><button class="menu" type="button" data-do="place-remove" data-id="${esc(id)}" aria-label="${t("Remove")}: ${name}" title="${t("Remove")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></div>`;
+    });
+    const left = all.filter((place) => !chosen.includes(place.id));
+    const add = left.length ? `<div class="set one"><select class="field" name="add_place" aria-label="${t("Add a place…")}"><option value="" hidden>${t("Add a place…")}</option>${left.map((place) => `<option value="${esc(place.id)}">${esc(t(place.name))}</option>`).join("")}</select></div>` : "";
+    return rows.join("") + add;
+  }
+
+  /** A place is added or removed. Not saved yet, as every setting on the page. */
+  _choosePlaces(chosen) {
+    const places = this._main.querySelector("#places");
+    places.innerHTML = this._places(chosen);
+    this._countChanges();
+    // What was pressed is gone or has moved: the field to add one, or else the last place.
+    (places.querySelector("select") || [...places.querySelectorAll("button")].at(-1))?.focus({ preventScroll: true });
+  }
+
+  /** To a section of Settings. The keyboard goes there too. */
+  _jump(id) {
+    const section = this._main.querySelector(`#${CSS.escape(id)}`);
+    if (!section) return;
+    // Below the list when that is a row above the page.
+    const [page, nav] = [this._main.parentElement, this._main.querySelector(".sections nav").getBoundingClientRect()];
+    const above = nav.right > section.getBoundingClientRect().left ? nav.height : 0;
+    page.scrollTop += section.getBoundingClientRect().top - page.getBoundingClientRect().top - above - 16;
+    (section.querySelector(":scope > summary") || section).focus({ preventScroll: true });
+    // The last ones cannot come to the top: the one that was chosen is marked for as long as the page stays there.
+    this._jumped = { id, top: page.scrollTop };
+    this._markSection();
+  }
+
+  /** Marks the section that is at the top of the page, in the list beside it. */
+  _markSection(resized = false) {
+    const nav = this._tab === "settings" && this._main.querySelector(".sections nav");
+    if (!nav) return;
+    const page = this._main.parentElement;
+    if (this._jumped && Math.abs(page.scrollTop - this._jumped.top) > 2) this._jumped = null;
+    const buttons = [...nav.children];
+    const from = page.getBoundingClientRect().top + 90;
+    const reached = buttons.filter((button) => this._main.querySelector(`#${button.dataset.id}`)?.getBoundingClientRect().top <= from).at(-1) || buttons[0];
+    const end = page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 2;
+    const at = buttons.find((button) => button.dataset.id === this._jumped?.id) || (end ? buttons.at(-1) : reached);
+    if (at.hasAttribute("aria-current") && !resized) return;
+    for (const button of buttons) button.toggleAttribute("aria-current", button === at);
+    at.setAttribute("aria-current", "true");
+    // On a narrow page the list is a row that scrolls by itself: the marked one is brought into view.
+    const [row, box] = [nav.getBoundingClientRect(), at.getBoundingClientRect()];
+    if (box.left < row.left || box.right > row.right) nav.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+    if (box.top < row.top || box.bottom > row.bottom) nav.scrollTop += box.top - row.top - (row.height - box.height) / 2;
   }
 
   /**
@@ -5889,6 +5991,10 @@ class OffDutyPanel extends HTMLElement {
       case "work":
         this._askWork(device);
         return;
+      case "why":
+        if (!this._whyShown.delete(id)) this._whyShown.add(id);
+        this._render();
+        return;
       case "cause-show":
         if (!this._shown.delete(id)) this._shown.add(id);
         this._render();
@@ -6101,6 +6207,12 @@ class OffDutyPanel extends HTMLElement {
         this._dialog.close();
         if (await this._saveSettings()) this._leave(el.dataset.tab);
         return;
+      case "jump":
+        this._jump(id);
+        return;
+      case "place-remove":
+        this._choosePlaces(this._notifyChosen().filter((one) => one !== id));
+        return;
       case "discard":
         this._unsaved = 0;
         this._render();
@@ -6202,7 +6314,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _notifyChosen() {
-    return [...this._main.querySelectorAll("[name=notify]:checked")].map((box) => box.value);
+    return [...this._main.querySelectorAll("[name=notify]")].map((place) => place.value);
   }
 
   async _testNotify(button) {
