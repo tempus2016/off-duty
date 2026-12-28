@@ -2081,5 +2081,17 @@
   "This device is not in Home Assistant any more.": "Toto zařízení už v Home Assistantu není.",
   "When electricity costs more than a limit": "Když elektřina stojí víc než limit",
   "Choose the sensor with the price.": "Vyberte senzor s cenou.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty zařízení nevypíná: to dělá vaše zásuvka nebo automatizace."
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty zařízení nevypíná: to dělá vaše zásuvka nebo automatizace.",
+  "Start from an example": "Začít od příkladu",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "Vyplní pravidlo níže, abyste ho mohli zkontrolovat. Nic se neuloží, dokud nestisknete Uložit.",
+  "Still to choose: the plug": "Zbývá vybrat: zásuvku",
+  "Still to choose: the power sensor": "Zbývá vybrat: senzor výkonu",
+  "TV behind a plug": "Televize za zásuvkou",
+  "TV or console in standby": "Televize nebo konzole v pohotovosti",
+  "3D printer with all its devices": "3D tiskárna se všemi svými zařízeními",
+  "Office printer in the week": "Kancelářská tiskárna v pracovní dny",
+  "Christmas lights": "Vánoční osvětlení",
+  "Garden fountain, off in winter": "Zahradní fontána, v zimě vypnutá",
+  "Solar inverter": "Solární střídač",
+  "Games console while nobody is home": "Herní konzole, když nikdo není doma"
 }

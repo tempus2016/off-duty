@@ -2084,5 +2084,17 @@
   "This device is not in Home Assistant any more.": "Цього пристрою більше немає в Home Assistant.",
   "When electricity costs more than a limit": "Коли електрика коштує дорожче межі",
   "Choose the sensor with the price.": "Виберіть сенсор із ціною.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty не вимикає пристрій: це робить ваша розетка або автоматизація."
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty не вимикає пристрій: це робить ваша розетка або автоматизація.",
+  "Start from an example": "Почати з прикладу",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "Заповнює правило нижче, щоб ви його перевірили. Нічого не зберігається, доки ви не натиснете «Зберегти».",
+  "Still to choose: the plug": "Залишилося вибрати: розетку",
+  "Still to choose: the power sensor": "Залишилося вибрати: сенсор потужності",
+  "TV behind a plug": "Телевізор за розеткою",
+  "TV or console in standby": "Телевізор або приставка в режимі очікування",
+  "3D printer with all its devices": "3D-принтер з усіма його пристроями",
+  "Office printer in the week": "Офісний принтер у будні",
+  "Christmas lights": "Різдвяні вогні",
+  "Garden fountain, off in winter": "Садовий фонтан, узимку вимкнений",
+  "Solar inverter": "Сонячний інвертор",
+  "Games console while nobody is home": "Ігрова приставка, коли вдома нікого немає"
 }

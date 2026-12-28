@@ -35,6 +35,27 @@ A rule needs something that keeps working while the device is off. Open **How ca
 
 Nothing is saved until you press **Save**. The list is not there in the [rule of a label or a room](#a-rule-for-a-label-or-a-room), where each device can need another way.
 
+### Start from an example
+
+The editor of a **new** rule has **Start from an example**, above the choice of rules. Open it and choose **Use**: the rule is filled in for you.
+
+| Example | What it fills in |
+| --- | --- |
+| TV behind a plug | [Its plug is off](#its-plug-is-off). You choose the plug |
+| TV or console in standby | [Its plug draws less than](#its-plug-draws-less-than) 3 W for 2 minutes. You choose the power sensor |
+| 3D printer with all its devices | Its plug is off, with [Include all devices of this integration](#include-all-devices-of-an-integration) turned on. You choose the plug |
+| Office printer in the week | [On duty between](#on-duty-hours) 08:00 and 17:00, Monday to Friday |
+| Christmas lights | [Between two dates, every year](#between-two-dates-every-year): off duty from 7 January to 30 November |
+| Garden fountain, off in winter | Off duty from 1 November to 31 March, or from 1 May to 30 September south of the equator |
+| Solar inverter | [While the sun is down](#while-the-sun-is-down) |
+| Games console while nobody is home | [While somebody is away](#while-somebody-is-away): everybody, for 5 minutes |
+
+- An example is only a start. Change the times, dates and numbers to what fits you. **Nothing is saved until you press Save.**
+- What is still to be chosen is in the line of the example. After **Use** the sentence at the top asks for it, and the rule cannot be saved without it.
+- Only examples you can use are listed. The ones with a plug need a switch or a power sensor in your home, the 3D printer needs a device whose integration has more devices, the games console needs a person with a device tracker, and the fountain is left out between the tropics.
+- **Use** replaces the condition that is in the editor. A plug you chose already stays when the example needs one too. With a second condition the examples are gone, so nothing you built is thrown away.
+- A new [rule for a label or a room](#a-rule-for-a-label-or-a-room) has the examples without a plug. *Christmas lights* on a label is one rule for all of them.
+
 ## Its plug is off
 
 Off duty while the plug or switch you choose is `off`. This is the best rule for any device with a smart plug.

@@ -1775,5 +1775,17 @@
   "This device is not in Home Assistant any more.": "此设备已不在 Home Assistant 中。",
   "When electricity costs more than a limit": "当电价高于限值时",
   "Choose the sensor with the price.": "请选择显示电价的传感器。",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty 不会关闭设备：由您的插座或自动化来关闭。"
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty 不会关闭设备：由您的插座或自动化来关闭。",
+  "Start from an example": "从示例开始",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "填写下方的规则供你检查。按下“保存”之前不会保存任何内容。",
+  "Still to choose: the plug": "仍需选择：插座",
+  "Still to choose: the power sensor": "仍需选择：功率传感器",
+  "TV behind a plug": "接在插座上的电视",
+  "TV or console in standby": "待机中的电视或游戏机",
+  "3D printer with all its devices": "3D 打印机及其所有设备",
+  "Office printer in the week": "工作日的办公室打印机",
+  "Christmas lights": "圣诞灯",
+  "Garden fountain, off in winter": "花园喷泉，冬季关闭",
+  "Solar inverter": "太阳能逆变器",
+  "Games console while nobody is home": "家里没人时的游戏机"
 }

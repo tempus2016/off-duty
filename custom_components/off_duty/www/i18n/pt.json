@@ -1874,5 +1874,17 @@
   "This device is not in Home Assistant any more.": "Este dispositivo já não está no Home Assistant.",
   "When electricity costs more than a limit": "Quando a eletricidade custa mais do que um limite",
   "Choose the sensor with the price.": "Escolha o sensor com o preço.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "O Off Duty não desliga o dispositivo: quem o faz é a sua tomada ou uma automatização."
+  "Off Duty does not switch the device off: your plug or an automation does.": "O Off Duty não desliga o dispositivo: quem o faz é a sua tomada ou uma automatização.",
+  "Start from an example": "Começar com um exemplo",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "Preenche a regra abaixo para que a possa verificar. Nada é guardado até carregar em Guardar.",
+  "Still to choose: the plug": "Falta escolher: a tomada",
+  "Still to choose: the power sensor": "Falta escolher: o sensor de potência",
+  "TV behind a plug": "TV numa tomada inteligente",
+  "TV or console in standby": "TV ou consola em espera",
+  "3D printer with all its devices": "Impressora 3D com todos os seus dispositivos",
+  "Office printer in the week": "Impressora do escritório durante a semana",
+  "Christmas lights": "Luzes de Natal",
+  "Garden fountain, off in winter": "Fonte do jardim, desligada no inverno",
+  "Solar inverter": "Inversor solar",
+  "Games console while nobody is home": "Consola de jogos quando não está ninguém em casa"
 }

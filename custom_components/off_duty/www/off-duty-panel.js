@@ -1329,7 +1329,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .btn[data-do=group-new] { white-space: normal; padding-block: 6px; }
 /* One condition is being changed: the rest of the editor waits. */
 .sub [data-main] { display: none; }
-.options, .ways { border-top: 1px solid var(--line); } :is(.options, .ways, .whynot) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.options, .ways, .starts { border-top: 1px solid var(--line); } .starts .set { flex-wrap: nowrap; } .starts .set > div { flex: 1 1 0; } .starts > small { display: block; padding-bottom: 4px; color: var(--muted); } :is(.options, .ways, .starts, .whynot) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
 .week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -7042,7 +7042,7 @@ class OffDutyPanel extends HTMLElement {
     if (c.negate) return [t(CONDITIONS[c.rule]), this._condition(c, true, true)];
     switch (c.rule) {
       case "plug_power":
-        return [t(CONDITIONS.plug_power), `${formatNumber(c.watts)} ${t("W for")} ${formatNumber(c.minutes)} ${t("min")} · ${name(c.entity)}`];
+        return [t(CONDITIONS.plug_power), [`${formatNumber(c.watts)} ${t("W for")} ${formatNumber(c.minutes)} ${t("min")}`, name(c.entity)].filter(Boolean).join(" · ")];
       case "times":
         return [c.on_duty ? t("On duty between") : t(CONDITIONS.times), [t("{start} to {end}", { start: this._clock(c.start), end: this._clock(c.end) }), this._daysSaid(c)].filter(Boolean).join(" · ")];
       case "dates":
@@ -7095,6 +7095,65 @@ class OffDutyPanel extends HTMLElement {
     if (!ways.length) return "";
     return `<details class="ways"><summary>${t("How can Home Assistant tell it is off?")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
       ${ways.map(([title, text], i) => `<div class="set"><div><b>${title}</b><small>${esc(text)}</small></div><button class="btn soft" type="button" data-do="way" data-at="${i}" aria-label="${esc(t("Use: {name}", { name: title }))}">${t("Use")}</button></div>`).join("")}</details>`;
+  }
+
+  /**
+   * Ready starts for a new rule: only the ones this device and this home can use. Each is a rule as it is stored,
+   * so its line says what it fills in. `whole` also includes the other devices of the integration, and `choose`
+   * is what is left for somebody to choose. A rule for a label or a room gets none with a plug: devices rarely share one.
+   */
+  _starts() {
+    const some = (accept) =>
+      !this._group &&
+      Object.values(this._hass.states).some((s) => {
+        const entity = this._hass.entities?.[s.entity_id];
+        return accept(s) && entity?.platform !== "off_duty" && entity?.device_id !== this._editing;
+      });
+    const plug = some(isSwitch) && t("Still to choose: the plug");
+    const power = some((s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power") && t("Still to choose: the power sensor");
+    const latitude = this._hass.config?.latitude ?? 50;
+    // South of the equator the winter is in the middle of the year, and between the tropics there is none.
+    const winter = latitude < 0 ? { start: "05-01", end: "09-30" } : { start: "11-01", end: "03-31" };
+    return [
+      plug && { name: t("TV behind a plug"), icon: "television", rule: { rule: "plug_off", entity: "" }, choose: plug },
+      power && { name: t("TV or console in standby"), icon: "television-off", rule: { rule: "plug_power", entity: "", watts: 3, minutes: 2 }, choose: power },
+      plug && this._dialog.querySelector("[name=whole]") && { name: t("3D printer with all its devices"), icon: "printer-3d", rule: { rule: "plug_off", entity: "" }, whole: true, choose: plug },
+      { name: t("Office printer in the week"), icon: "printer", rule: { rule: "times", start: "08:00", end: "17:00", on_duty: true, days: ["mon", "tue", "wed", "thu", "fri"] } },
+      { name: t("Christmas lights"), icon: "string-lights", rule: { rule: "dates", start: "01-07", end: "11-30" } },
+      Math.abs(latitude) > 23.4 && { name: t("Garden fountain, off in winter"), icon: "fountain", rule: { rule: "dates", ...winter } },
+      { name: t("Solar inverter"), icon: "solar-power", rule: { rule: "sun_down" } },
+      this._people().some((p) => p.tracked) && { name: t("Games console while nobody is home"), icon: "gamepad-variant", rule: { rule: "away", minutes: 5 } },
+    ].filter(Boolean);
+  }
+
+  _startsHtml() {
+    const row = ({ name, icon, rule, whole, choose }, i) => {
+      const says = [...this._line(rule), whole && t("Include all devices of this integration"), choose].filter(Boolean).join(" · ");
+      return `<div class="set"><span class="ico"><ha-icon aria-hidden="true" icon="mdi:${icon}"></ha-icon></span><div><b>${name}</b><small>${esc(says)}</small></div><button class="btn soft" type="button" data-do="start" data-at="${i}" aria-label="${esc(t("Use: {name}", { name }))}">${t("Use")}</button></div>`;
+    };
+    return `<summary>${t("Start from an example")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+      <small>${t("Fills in the rule below, for you to check. Nothing is saved until you press Save.")}</small>${this._starts().map(row).join("")}`;
+  }
+
+  /** Fill in the editor with a ready start, in place of the one condition it shows. */
+  _useStart({ rule, whole, choose }) {
+    // A plug that is chosen already, by somebody or by a suggestion, stays.
+    const entity = choose && this._formKind() === rule.rule ? this._dialog.querySelector(`[name=${rule.rule}_entity]`).value : "";
+    this._items = [choose ? { ...rule, entity } : { ...rule }];
+    this._at = [0];
+    // Taken away again by another start, unless somebody turned it on.
+    const all = this._dialog.querySelector("[name=whole]");
+    if (whole) {
+      this._wholeGiven ||= !all.checked;
+      all.checked = true;
+    } else if (this._wholeGiven) {
+      this._wholeGiven = all.checked = false;
+    }
+    this._edited = true;
+    this._dialog.querySelector("[data-starts]").open = false;
+    this._show("[name=rule]:checked");
+    // What is left to choose is where the keyboard goes on.
+    if (choose && !entity) this._dialog.querySelector(`[name=${rule.rule}_entity]`).focus();
   }
 
   /** The choice of conditions with their fields, for the one condition the form shows. */
@@ -7289,6 +7348,9 @@ class OffDutyPanel extends HTMLElement {
     if (hours) hours.disabled = !find("[name=quiet]").checked;
     this._showValue();
     this._showStuck();
+    // A start is for the whole rule: with a second condition it would throw away what somebody made.
+    const starts = find("[data-starts]");
+    if (starts) starts.hidden = !this._single();
     const total = this._total();
     const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
     const groups = this._items.filter((item) => item.conditions).length;
@@ -7396,6 +7458,9 @@ class OffDutyPanel extends HTMLElement {
         this._show("[name=rule]:checked");
         return;
       }
+      case "start":
+        this._useStart(this._starts()[at[0]]);
+        return;
       case "add-group":
         this._addCondition("new");
         return;
@@ -8590,6 +8655,7 @@ class OffDutyPanel extends HTMLElement {
     this._unless = exceptionsOf(rule);
     this._eventSwitch = !!rule.event_switch;
     this._earlyGiven = false;
+    this._wholeGiven = false;
     // A condition that is added is joined with And until somebody chooses.
     this._join = withoutExceptions(rule).join === "or" ? "or" : "and";
     this._at = this._single() ? [0] : null;
@@ -8619,6 +8685,7 @@ class OffDutyPanel extends HTMLElement {
             <div class="lanes" aria-hidden="true"><div class="lane to"></div><span class="ax">${["00:00", "06:00", "12:00", "18:00", "00:00"].map((time) => `<span>${esc(this._clock(time))}</span>`).join("")}</span></div>
             <small aria-live="polite"></small></div>
           <div class="past" data-main data-past hidden><button class="btn soft" type="button" data-do="test-past"><ha-icon aria-hidden="true" icon="mdi:history"></ha-icon> ${t("Test on the last 10 days")}</button><div role="status"></div></div>
+          ${known || (group && !group.isNew) ? "" : `<details class="starts" data-main data-starts></details>`}
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
             <fieldset data-form></fieldset></div>
           <datalist id="all-entities"></datalist>
@@ -8708,6 +8775,8 @@ class OffDutyPanel extends HTMLElement {
       if (ev.target.name === "rule") this._showChosen();
     });
     this._drawHours();
+    const starts = this._dialog.querySelector("[data-starts]");
+    if (starts) starts.innerHTML = this._startsHtml();
     this._show();
     this._dialog.querySelector(".body").scrollTop = 0;
     if (!must) this._showChosen();
@@ -9489,6 +9558,7 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "add-condition":
       case "way":
+      case "start":
       case "add-group":
       case "add-exception":
       case "add-event":
