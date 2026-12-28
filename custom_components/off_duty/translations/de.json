@@ -455,6 +455,10 @@
       "title": "Alles ist auf einmal verschwunden",
       "description": "Alle Geräte, die an bleiben müssen, sind gleichzeitig verschwunden ({watched}): {names}. Prüfe das Netzwerk oder den Strom. Dieser eine Alarm steht für alle. Er verschwindet von selbst, wenn eines zurück ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
     },
+    "cause_internet": {
+      "title": "Das Internet ist weg",
+      "description": "Der Sensor für das Internet sagt, dass es weg ist. Geräte, die das Internet brauchen, an bleiben müssen und fehlen ({watched}): {names}. Dieser eine Alarm steht für alle. Er verschwindet von selbst, wenn das Internet wieder da ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
+    },
     "rule_entity_gone": {
       "title": "Die Regel von {name} kann nicht funktionieren",
       "description": "Die Regel von {name} in Off Duty verwendet {entity}. Diese Entität gibt es nicht mehr, daher kann dieser Teil der Regel nie funktionieren. Öffne Off Duty, drücke „Regel korrigieren“ und wähle eine andere Entität. Diese Meldung verschwindet von selbst, wenn die Regel wieder funktioniert."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Die Geräte sind wieder online",
     "cause_some_back_title": "Wieder online: {names}",
     "cause_hub_still": "{name} selbst ist noch nicht verfügbar.",
+    "cause_internet_title": "Das Internet ist weg",
+    "cause_internet": "Geräte, die an bleiben müssen und fehlen: {watched} ({names}). Ein Alarm für alle.",
+    "cause_internet_back_title": "Das Internet ist wieder da",
+    "cause_internet_still": "Der Sensor für das Internet sagt noch immer, dass es weg ist.",
     "summary_title": "Off Duty, diese Woche",
     "summary_done": "{unloaded} entladen, {set_up} wieder eingerichtet.",
     "summary_not_back": "{name} ist {day} nicht zurückgekommen.",

@@ -1686,5 +1686,14 @@
   "Report after a power cut": "Raportti sähkökatkon jälkeen",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Yksi viesti, kun Home Assistant sammui varoittamatta ja useita laitteita puuttui sen jälkeen. Se kertoo, milloin se tapahtui ja mitkä laitteet eivät ole palanneet.",
   "Between {from} and {until}, devices not back: {count}": "Välillä {from} ja {until}, palaamatta olevat laitteet: {count}",
-  "Devices not back: {count}": "Palaamatta olevat laitteet: {count}"
+  "Devices not back: {count}": "Palaamatta olevat laitteet: {count}",
+  "The internet is down": "Internet ei toimi",
+  "Sensor for the internet": "Internetin anturi",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Anturi, joka on päällä, kun yhteys toimii, esimerkiksi Pingin tai reitittimen anturi. Kun se on pois päältä, internetiä tarvitsevat laitteet saavat kadotessaan yhden yhteisen hälytyksen.",
+  "The internet is there.": "Internet toimii.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Se ei kerro nyt mitään, joten kukaan ei tiedä, toimiiko internet.",
+  "Choose a sensor that is on while there is a connection.": "Valitse anturi, joka on päällä, kun yhteys toimii.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Tuo anturi tarvitsee itse internetiä, joten se ei voisi koskaan kertoa, ettei se toimi.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty voi purkaa tuon anturin integraation latauksen. Silloin kukaan ei kertoisi, ettei internet toimi.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet ei toimi. Päällä pidettäviä laitteita kadoksissa sen mukana: {count}"
 }

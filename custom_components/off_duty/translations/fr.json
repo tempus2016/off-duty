@@ -455,6 +455,10 @@
       "title": "Tout a disparu en même temps",
       "description": "Tous les appareils qui doivent rester allumés ont disparu en même temps ({watched}) : {names}. Vérifiez le réseau ou le courant. Cette seule alerte vaut pour tous. Elle disparaît d'elle-même quand l'un d'eux revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
     },
+    "cause_internet": {
+      "title": "Internet est coupé",
+      "description": "Le capteur pour Internet dit qu'il est coupé. Appareils qui ont besoin d'Internet, doivent rester allumés et sont absents ({watched}) : {names}. Cette seule alerte vaut pour tous. Elle disparaît d'elle-même quand Internet revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
+    },
     "rule_entity_gone": {
       "title": "La règle de {name} ne peut pas fonctionner",
       "description": "La règle de {name} dans Off Duty utilise {entity}, qui n'existe plus : cette partie de la règle ne peut donc jamais fonctionner. Ouvrez Off Duty, appuyez sur « Corriger la règle » et choisissez une autre entité. Ce signalement disparaît de lui-même quand la règle fonctionne de nouveau."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Les appareils sont de nouveau en ligne",
     "cause_some_back_title": "De nouveau en ligne : {names}",
     "cause_hub_still": "{name} lui-même est toujours indisponible.",
+    "cause_internet_title": "Internet est coupé",
+    "cause_internet": "Appareils qui doivent rester allumés et sont absents : {watched} ({names}). Une alerte pour tous.",
+    "cause_internet_back_title": "Internet est revenu",
+    "cause_internet_still": "Le capteur pour Internet dit toujours qu'il est coupé.",
     "summary_title": "Off Duty, cette semaine",
     "summary_done": "{unloaded} déchargés, {set_up} reconfigurés.",
     "summary_not_back": "{name} n’est pas revenu {day}.",

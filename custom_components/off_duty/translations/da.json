@@ -455,6 +455,10 @@
       "title": "Alt forsvandt på én gang",
       "description": "Alle enheder, der skal være tændt, forsvandt på samme tid ({watched}): {names}. Tjek netværket eller strømmen. Denne ene alarm gælder for dem alle. Den forsvinder af sig selv, når en af dem er tilbage. En enhed, der stadig mangler {minutes} minutter efter det, får sin egen alarm."
     },
+    "cause_internet": {
+      "title": "Internettet er nede",
+      "description": "Sensoren for internettet siger, at det er nede. Enheder, der har brug for internettet, skal være tændt og mangler ({watched}): {names}. Denne ene alarm gælder for dem alle. Den forsvinder af sig selv, når internettet er tilbage. En enhed, der stadig mangler {minutes} minutter efter det, får sin egen alarm."
+    },
     "rule_entity_gone": {
       "title": "Reglen for {name} kan ikke virke",
       "description": "Reglen for {name} i Off Duty bruger {entity}, som ikke findes længere, så den del af reglen kan aldrig virke. Åbn Off Duty, tryk på Ret reglen, og vælg en anden entitet. Dette forsvinder af sig selv, når reglen virker igen."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Enhederne er online igen",
     "cause_some_back_title": "Online igen: {names}",
     "cause_hub_still": "{name} selv er stadig utilgængelig.",
+    "cause_internet_title": "Internettet er nede",
+    "cause_internet": "Enheder, der skal være tændt og mangler: {watched} ({names}). En alarm for dem alle.",
+    "cause_internet_back_title": "Internettet er tilbage",
+    "cause_internet_still": "Sensoren for internettet siger stadig, at det er nede.",
     "summary_title": "Off Duty, denne uge",
     "summary_done": "{unloaded} afindlæst, {set_up} sat op igen.",
     "summary_not_back": "{name} kom ikke tilbage {day}.",

@@ -455,6 +455,10 @@
       "title": "Alles is tegelijk verdwenen",
       "description": "Alle apparaten die aan moeten blijven, zijn tegelijk verdwenen ({watched}): {names}. Controleer het netwerk of de stroom. Deze ene melding staat voor allemaal. Ze verdwijnt vanzelf wanneer er één terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
     },
+    "cause_internet": {
+      "title": "Het internet is weg",
+      "description": "De sensor voor het internet zegt dat het weg is. Apparaten die het internet nodig hebben, aan moeten blijven en ontbreken ({watched}): {names}. Deze ene melding staat voor allemaal. Ze verdwijnt vanzelf wanneer het internet terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
+    },
     "rule_entity_gone": {
       "title": "De regel van {name} kan niet werken",
       "description": "De regel van {name} in Off Duty gebruikt {entity}, die niet meer bestaat. Dat deel van de regel kan dus nooit werken. Open Off Duty, druk op 'Regel herstellen' en kies een andere entiteit. Deze melding verdwijnt vanzelf als de regel weer werkt."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "De apparaten zijn weer online",
     "cause_some_back_title": "Weer online: {names}",
     "cause_hub_still": "{name} zelf is nog niet beschikbaar.",
+    "cause_internet_title": "Het internet is weg",
+    "cause_internet": "Apparaten die aan moeten blijven en ontbreken: {watched} ({names}). Eén melding voor allemaal.",
+    "cause_internet_back_title": "Het internet is terug",
+    "cause_internet_still": "De sensor voor het internet zegt nog steeds dat het weg is.",
     "summary_title": "Off Duty, deze week",
     "summary_done": "{unloaded} ontladen, {set_up} opnieuw ingesteld.",
     "summary_not_back": "{name} is {day} niet teruggekomen.",

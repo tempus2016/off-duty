@@ -1686,5 +1686,14 @@
   "Report after a power cut": "Jelentés áramszünet után",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Egyetlen üzenet, ha a Home Assistant figyelmeztetés nélkül leállt, és utána több eszköz is hiányzott. Megmondja, mikor történt, és mely eszközök nem tértek vissza.",
   "Between {from} and {until}, devices not back: {count}": "{from} és {until} között, vissza nem tért eszközök: {count}",
-  "Devices not back: {count}": "Vissza nem tért eszközök: {count}"
+  "Devices not back: {count}": "Vissza nem tért eszközök: {count}",
+  "The internet is down": "Nincs internet",
+  "Sensor for the internet": "Az internet érzékelője",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Olyan érzékelő, amely bekapcsolt állapotú, amíg van kapcsolat, például a Ping vagy a router érzékelője. Amíg ki van kapcsolva, az internetet igénylő eszközök egyetlen közös riasztást kapnak, ha eltűnnek.",
+  "The internet is there.": "Van internet.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Most nem jelez semmit, így senki sem tudja, van-e internet.",
+  "Choose a sensor that is on while there is a connection.": "Olyan érzékelőt válasszon, amely bekapcsolt állapotú, amíg van kapcsolat.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Ennek az érzékelőnek magának is internet kell, így sosem tudná jelezni, hogy nincs.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Az Off Duty leállíthatja ennek az érzékelőnek az integrációját. Akkor senki sem jelezné, hogy nincs internet.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Nincs internet. Bekapcsolva tartandó eszközök, amelyek vele együtt hiányoznak: {count}"
 }

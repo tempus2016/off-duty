@@ -1686,5 +1686,14 @@
   "Report after a power cut": "Rapport après une coupure de courant",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Un seul message quand Home Assistant s’est arrêté sans prévenir et que plusieurs appareils avaient disparu ensuite. Il dit quand c’était, et quels appareils ne sont pas revenus.",
   "Between {from} and {until}, devices not back: {count}": "Entre {from} et {until}, appareils pas revenus : {count}",
-  "Devices not back: {count}": "Appareils pas revenus : {count}"
+  "Devices not back: {count}": "Appareils pas revenus : {count}",
+  "The internet is down": "Internet est coupé",
+  "Sensor for the internet": "Capteur pour Internet",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Un capteur allumé tant qu'il y a une connexion, par exemple de Ping ou de votre routeur. Tant qu'il est éteint, les appareils qui ont besoin d'Internet partagent une seule alerte quand ils disparaissent.",
+  "The internet is there.": "Internet est là.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Il ne dit rien en ce moment, donc personne ne sait si Internet est là.",
+  "Choose a sensor that is on while there is a connection.": "Choisissez un capteur allumé tant qu'il y a une connexion.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Ce capteur a lui-même besoin d'Internet : il ne pourrait jamais dire qu'il est coupé.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty peut décharger l'intégration de ce capteur. Plus personne ne dirait alors qu'Internet est coupé.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet est coupé. Appareils qui doivent rester allumés et ont disparu avec : {count}"
 }

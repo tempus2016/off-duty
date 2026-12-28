@@ -1591,5 +1591,14 @@
   "Report after a power cut": "停電後のレポート",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Home Assistant が予告なく停止し、その後いくつかのデバイスが見つからなかったときに、1 件のメッセージを送ります。いつのことかと、戻っていないデバイスがわかります。",
   "Between {from} and {until}, devices not back: {count}": "{from} から {until} の間、戻っていないデバイス: {count} 台",
-  "Devices not back: {count}": "戻っていないデバイス: {count} 台"
+  "Devices not back: {count}": "戻っていないデバイス: {count} 台",
+  "The internet is down": "インターネットに接続できません",
+  "Sensor for the internet": "インターネットのセンサー",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "接続がある間オンになるセンサーです (Ping やルーターのものなど)。オフの間に見えなくなった、インターネットが必要なデバイスは、1 つのアラートにまとめられます。",
+  "The internet is there.": "インターネットに接続できています。",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "今は何も示していないため、インターネットに接続できるかどうかわかりません。",
+  "Choose a sensor that is on while there is a connection.": "接続がある間オンになるセンサーを選んでください。",
+  "That sensor needs the internet itself, so it could never say that it is down.": "そのセンサー自体がインターネットを必要とするため、接続できないことを示せません。",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty がそのセンサーの統合をアンロードすることがあります。そうなると、接続できないことを示すものがなくなります。",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "インターネットに接続できません。一緒に行方不明の常時オンデバイス: {count}"
 }

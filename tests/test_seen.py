@@ -12,6 +12,7 @@ from homeassistant.core import Context, CoreState, HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.loader import DATA_INTEGRATIONS
 
 from custom_components.off_duty.access import for_reader
 from custom_components.off_duty.alerts import SEEN_KINDS
@@ -27,6 +28,7 @@ SEEN, ON_PURPOSE, WORKING, TURN_ON = "I am on it", "It is off on purpose", "Work
 ALEX, SAM, MAIL = "notify.mobile_app_alex", "notify.mobile_app_sam", "notify.mail"
 PLUG = "switch.freezer_plug"
 HUB = "fake_hub"
+CLOUD = "fake_cloud"
 QUIETLY = "The alert is not repeated for 24 hours. You get a message when it is solved."
 
 
@@ -37,9 +39,16 @@ class House:
         self.hass, self.clock = hass, clock
         self.sent: dict[str, list[dict[str, Any]]] = {ALEX: [], SAM: [], MAIL: []}
 
+    # The devices whose integration works through the cloud.
+    cloud: tuple[str, ...] = ()
+
     async def start(self, rules: dict[str, dict[str, Any]], hub: bool = False, **options: Any) -> None:
         """`rules`: the rule of each device by its key. With `hub`, all of them are behind one hub."""
         install_fake(self.hass)
+        if self.cloud:
+            install_fake(self.hass, CLOUD)
+            self.hass.data[DATA_INTEGRATIONS][CLOUD].manifest["iot_class"] = "cloud_polling"
+        domain = {key: CLOUD if key in self.cloud else FAKE for key in rules}
         for place, calls in self.sent.items():
 
             async def record(call: ServiceCall, calls: list[dict[str, Any]] = calls) -> None:
@@ -47,15 +56,15 @@ class House:
 
             self.hass.services.async_register("notify", place.split(".")[1], record)
         for key in rules:
-            await add_fake_entry(self.hass, [key])
+            await add_fake_entry(self.hass, [key], domain[key])
         if hub:
             install_fake(self.hass, HUB)
             await add_fake_entry(self.hass, ["hub"], HUB)
             for key in rules:
                 dr.async_get(self.hass).async_update_device(
-                    device_id(self.hass, key), via_device_id=device_id(self.hass, "hub", HUB)
+                    device_id(self.hass, key, domain[key]), via_device_id=device_id(self.hass, "hub", HUB)
                 )
-        self.ids = {key: device_id(self.hass, key) for key in rules}
+        self.ids = {key: device_id(self.hass, key, domain[key]) for key in rules}
         self.od = await add_off_duty(
             self.hass,
             {self.ids[key]: rule for key, rule in rules.items()},

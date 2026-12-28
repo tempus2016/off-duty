@@ -72,6 +72,7 @@ from .const import (
     CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_HOURS,
+    CONF_INTERNET,
     CONF_JOIN,
     CONF_LABEL,
     CONF_MARK_ONLY,
@@ -230,6 +231,7 @@ from .groups import target as target_of
 from .health import battery, quiet_problem
 from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
 from .idle import count_for, use_shown
+from .internet import INTERNET_CLOUD, INTERNET_GONE, INTERNET_KIND, INTERNET_UNLOADS, refused_internet
 from .loans import MAX_NAME, fits
 from .manager import OffDutyManager, wake_end
 from .past import PastError, async_test
@@ -311,6 +313,10 @@ _REFUSED = {
     PUBLIC_WORKDAYS: "That calendar shows the days that are worked, not the public holidays. "
     "Choose the Workday sensor instead.",
     PUBLIC_SENSOR: "Choose a Workday sensor that is about today and does not count holidays as workdays.",
+    INTERNET_GONE: "That entity is not in Home Assistant.",
+    INTERNET_KIND: "Choose a sensor that is on while there is a connection.",
+    INTERNET_CLOUD: "That sensor needs the internet itself, so it could never say that it is down.",
+    INTERNET_UNLOADS: "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.",
     HOLIDAY_PERSON_GONE: "One of those persons is not in Home Assistant any more.",
     NO_BATTERY: "This device has no battery sensor, so Off Duty cannot watch its battery.",
     NO_LAST_SEEN: "Home Assistant only hears from this device when a value changes, "
@@ -1802,6 +1808,8 @@ SETTINGS: dict[str, Any] = {
     # Which days are public holidays: a calendar, or a sensor of the Workday integration. "" is off. See
     # public_holidays.py. Not a part of holiday mode.
     CONF_PUBLIC_FROM: vol.Any("", cv.entity_domain([CALENDAR_DOMAIN, "binary_sensor"])),
+    # What says whether the internet is there. "" is nothing. See internet.py.
+    CONF_INTERNET: vol.Any("", cv.entity_domain("binary_sensor")),
     # What a kWh costs, for the money next to the energy that was not used. 0 shows no money. See energy.py.
     CONF_ENERGY_PRICE: vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_ENERGY_PRICE)),
     # The users who may look at the panel without being an administrator, by user id. See access.py.
@@ -1813,7 +1821,8 @@ _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
 # A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
 # And the price of a kWh is the one of this house, as are its users: a file never says who may look,
-# or who may control Off Duty. Public holidays come from an entity of this house, too.
+# or who may control Off Duty. Public holidays come from an entity of this house, too,
+# and so does whether the internet is there.
 NOT_IN_A_FILE = (
     CONF_NOTIFY,
     CONF_HOLIDAY_AWAY,
@@ -1821,6 +1830,7 @@ NOT_IN_A_FILE = (
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_WORD,
     CONF_PUBLIC_FROM,
+    CONF_INTERNET,
     CONF_ENERGY_PRICE,
     CONF_READERS,
     CONF_ADMINS_CONTROL,
@@ -1860,6 +1870,10 @@ async def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConne
         source = msg.get(CONF_PUBLIC_FROM)
         # Only another one: the settings can be saved while the one from before is gone.
         refused = source and source != manager.public_holidays.source and refused_source(hass, source)
+        internet = msg.get(CONF_INTERNET)
+        if not refused and internet and internet != manager.internet:
+            unloads = {s.entry_id for s in manager.devices.values() if s.entry_id and not s.must_stay_on}
+            refused = refused_internet(hass, internet, unloads)
         if refused := refused_holiday(hass, msg) or refused:
             connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
             return

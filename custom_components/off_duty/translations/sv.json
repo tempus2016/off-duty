@@ -455,6 +455,10 @@
       "title": "Allt försvann på en gång",
       "description": "Alla enheter som måste vara på försvann samtidigt ({watched}): {names}. Kontrollera nätverket eller strömmen. Det här enda larmet gäller för alla. Det försvinner av sig självt när en av dem är tillbaka. En enhet som fortfarande saknas {minutes} minuter efter det får ett eget larm."
     },
+    "cause_internet": {
+      "title": "Internet ligger nere",
+      "description": "Sensorn för internet säger att det ligger nere. Enheter som behöver internet, måste vara på och saknas ({watched}): {names}. Det här enda larmet gäller för alla. Det försvinner av sig självt när internet är tillbaka. En enhet som fortfarande saknas {minutes} minuter efter det får ett eget larm."
+    },
     "rule_entity_gone": {
       "title": "Regeln för {name} kan inte fungera",
       "description": "Regeln för {name} i Off Duty använder {entity}, som inte längre finns, så den delen av regeln kan aldrig fungera. Öppna Off Duty, tryck på Rätta regeln och välj en annan entitet. Detta försvinner av sig självt när regeln fungerar igen."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Enheterna är online igen",
     "cause_some_back_title": "Online igen: {names}",
     "cause_hub_still": "{name} själv är fortfarande otillgänglig.",
+    "cause_internet_title": "Internet ligger nere",
+    "cause_internet": "Enheter som måste vara på och saknas: {watched} ({names}). Ett larm för alla.",
+    "cause_internet_back_title": "Internet är tillbaka",
+    "cause_internet_still": "Sensorn för internet säger fortfarande att det ligger nere.",
     "summary_title": "Off Duty, den här veckan",
     "summary_done": "{unloaded} urladdade, {set_up} startade igen.",
     "summary_not_back": "{name} kom inte tillbaka {day}.",

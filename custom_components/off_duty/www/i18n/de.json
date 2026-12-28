@@ -1686,5 +1686,14 @@
   "Report after a power cut": "Bericht nach einem Stromausfall",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Eine Meldung, wenn Home Assistant ohne Vorwarnung ausgefallen ist und danach mehrere Geräte weg waren. Sie sagt, wann das war und welche Geräte nicht zurück sind.",
   "Between {from} and {until}, devices not back: {count}": "Zwischen {from} und {until}, Geräte nicht zurück: {count}",
-  "Devices not back: {count}": "Geräte nicht zurück: {count}"
+  "Devices not back: {count}": "Geräte nicht zurück: {count}",
+  "The internet is down": "Das Internet ist weg",
+  "Sensor for the internet": "Sensor für das Internet",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Ein Sensor, der an ist, solange eine Verbindung besteht, zum Beispiel von Ping oder deinem Router. Solange er aus ist, teilen sich Geräte, die das Internet brauchen, einen Alarm, wenn sie verschwinden.",
+  "The internet is there.": "Das Internet ist da.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Er sagt gerade nichts, also weiß niemand, ob das Internet da ist.",
+  "Choose a sensor that is on while there is a connection.": "Wähle einen Sensor, der an ist, solange eine Verbindung besteht.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Dieser Sensor braucht selbst das Internet, er könnte also nie sagen, dass es weg ist.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty kann die Integration dieses Sensors entladen. Dann würde niemand sagen, dass das Internet weg ist.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Das Internet ist weg. Geräte, die an bleiben müssen und damit fehlen: {count}"
 }

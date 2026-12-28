@@ -389,12 +389,15 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Suggest devices | On | On or off |
 | Show the reason in the integration's name | Off | On or off |
 | Energy that was not used: price of a kWh | 0 (no money shown) | 0 to 1000, in the currency of Home Assistant |
+| Sensor for the internet | Not set | A binary sensor that is on while there is a connection |
 | Who sees the panel | Administrators only | For each other user: *Not shown* or *Can look* |
 | Who may control it | Everybody | *Everybody* or *Administrators only* |
 
 *Save* appears as soon as something changed.
 
 **One alert for one cause** sends one alert that names the hub or the integration when its must-stay-on devices go missing together, not one for each device. [When alerts are grouped, and when not](alerts-and-notifications.md#one-alert-for-one-cause).
+
+**Sensor for the internet** is for devices that work through the cloud. While it is off, they share the alert *The internet is down* when they go missing. Under the field you read what it says now. It is about this house, so it is not in a [file of rules](#rules-as-a-file). [Which sensor to choose, and what it changes](alerts-and-notifications.md#the-internet-is-down).
 
 **Report after a power cut** sends one message when Home Assistant went down without warning and several devices were gone after that: when it was, and which devices are not back. [When it comes, and how sure it is](alerts-and-notifications.md#after-a-power-cut).
 
@@ -433,7 +436,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | --- | --- |
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
-| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel) and [where public holidays come from](#where-public-holidays-come-from) |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) and the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 

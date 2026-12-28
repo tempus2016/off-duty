@@ -696,6 +696,7 @@ const REASONS = [
   N("All its devices are off duty"),
   N("Unavailable for {minutes} min"),
   N("Devices that must stay on and are missing with it: {count}"),
+  N("The internet is down. Devices that must stay on and are missing with it: {count}"),
   N("No device is missing with it any more"),
   N("Off for {minutes} min ({entity})"),
   N("Still unavailable {minutes} min after it should be back"),
@@ -831,6 +832,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That entity is not in Home Assistant."),
   N("That calendar shows the days that are worked, not the public holidays. Choose the Workday sensor instead."),
   N("Choose a Workday sensor that is about today and does not count holidays as workdays."),
+  // Of the setting that says whether the internet is there.
+  N("Choose a sensor that is on while there is a connection."),
+  N("That sensor needs the internet itself, so it could never say that it is down."),
+  N("Off Duty may unload the integration of that sensor. Then nobody would say that it is down."),
   N("One of those persons is not in Home Assistant any more."),
   N("This device has no battery sensor, so Off Duty cannot watch its battery."),
   N("Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled."),
@@ -3873,7 +3878,7 @@ class OffDutyPanel extends HTMLElement {
   _causeRow({ cause, members, total = members.length }) {
     const n = total;
     const open = this._shown.has(cause.key);
-    const name = cause.kind === "everything" ? t("Everything went missing at once") : cause.name;
+    const name = cause.kind === "everything" ? t("Everything went missing at once") : cause.kind === "internet" ? t("The internet is down") : cause.name;
     const since = cause.since ? t("Unavailable since {when}", { when: this._when(cause.since) }) : t("Unavailable");
     const text = cause.back
       ? [t("It is back"), tn(n, "{n} device has not followed yet", "{n} devices have not followed yet")]
@@ -3881,8 +3886,10 @@ class OffDutyPanel extends HTMLElement {
         ? [since, tn(cause.behind, "{n} device behind it is gone too", "{n} devices behind it are gone too"), tn(n, "{n} must stay on", "{n} of them must stay on")]
         : cause.kind === "integration"
           ? [since, tn(n, "{n} device that must stay on", "all {n} of its devices that must stay on")]
-          : [t("Check the network or the power"), lower(since), tn(n, "{n} device that must stay on", "{n} devices that must stay on")];
-    const icon = { hub: "mdi:router-wireless", integration: "mdi:puzzle-outline", everything: "mdi:lan-disconnect" }[cause.kind];
+          : cause.kind === "internet"
+            ? [since, tn(n, "{n} device that must stay on", "{n} devices that must stay on")]
+            : [t("Check the network or the power"), lower(since), tn(n, "{n} device that must stay on", "{n} devices that must stay on")];
+    const icon = { hub: "mdi:router-wireless", integration: "mdi:puzzle-outline", everything: "mdi:lan-disconnect", internet: "mdi:web-off" }[cause.kind];
     const label = open ? t("Hide") : tn(members.length, "Show {n}", "Show {n}");
     const list = `cause-${esc(cause.key)}`;
     if (cause.seen) text.push(this._seenSince(cause.seen));
@@ -4111,7 +4118,7 @@ class OffDutyPanel extends HTMLElement {
         <input id="reason" name="show_reason" type="checkbox" role="switch" ${show_reason ? "checked" : ""}></label>`)}
       ${card("s-must", t("Must-stay-on devices"), number("missing", "missing_minutes", t("Alert after"), t("How long it may be missing, or switched off."), missing_minutes, t("min"), `${decimal} min="1" max="1440"`) +
         `<label class="set" for="group"><span><b>${t("One alert for one cause")}</b><small>${t("When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices.")}</small></span>
-        <input id="group" name="group_alerts" type="checkbox" role="switch" ${group_alerts ? "checked" : ""}></label>`)}
+        <input id="group" name="group_alerts" type="checkbox" role="switch" ${group_alerts ? "checked" : ""}></label>${this._data.internet ? this._internetRow() : ""}`)}
       ${card("s-alerts", t("Where alerts go"), `<div class="set"><div><b>${t("Repairs")}</b><small>${t("Always")}</small></div></div>
         <div id="places">${this._places(notify)}</div>
         ${this._data.alert_buttons === undefined ? "" : `<label class="set" for="buttons"><span><b>${t("Buttons on phone alerts")}</b><small>${t("Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.")}</small></span>
@@ -4136,6 +4143,21 @@ class OffDutyPanel extends HTMLElement {
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
     return `<div class="sections"><div><nav aria-label="${t("Settings")}">${parts.map(([id, title]) => `<button type="button" data-do="jump" data-id="${id}">${title}</button>`).join("")}</nav>${form}</div></div>`;
+  }
+
+  /** The sensor that says whether the internet is there, and what it says now. */
+  _internetRow() {
+    const { entity, up } = this._data.internet;
+    const kind = (id) => this._hass.states[id].attributes?.device_class;
+    // A helper made with a template often has no class: those come last.
+    const fits = (id) => id.startsWith("binary_sensor.") && [undefined, null, "connectivity"].includes(kind(id)) && this._hass.entities?.[id]?.platform !== "off_duty";
+    const all = Object.keys(this._hass.states).filter((id) => id === entity || fits(id)).map((id) => ({ id, name: this._entityName(id), last: !kind(id) })).sort((a, b) => a.last - b.last || byName(a, b));
+    if (entity && !all.some((one) => one.id === entity)) all.push({ id: entity, name: t("{name} (not found)", { name: entity }) });
+    const options = all.map((one) => `<option value="${esc(one.id)}" ${one.id === entity ? "selected" : ""}>${esc(one.name)}</option>`).join("");
+    const said = up === null ? t("It says nothing right now, so nobody can tell whether the internet is there.") : up ? t("The internet is there.") : `${t("The internet is down")}.`;
+    return `<div class="set one"><div><b>${t("Sensor for the internet")}</b><small>${t("A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.")}</small></div>
+        <select class="field" name="internet_entity" aria-label="${t("Sensor for the internet")}"><option value="">${t("Not set")}</option>${options}</select></div>
+      ${entity ? `<div class="set one"><small id="online">${esc(said)}</small></div>` : ""}`;
   }
 
   /** The entity that says which days are public holidays, or nothing. Not about holiday mode. */
@@ -4496,6 +4518,7 @@ class OffDutyPanel extends HTMLElement {
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
       ...(form.power_report ? { power_report: form.power_report.checked } : {}),
       ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),
+      ...(form.internet_entity ? { internet_entity: form.internet_entity.value } : {}),
       ...(form.public_holidays_from ? { public_holidays_from: form.public_holidays_from.value } : {}),
       ...(form.admins_control ? { admins_control: form.admins_control.value === "admins" } : {}),
       summary: form.summary.checked,
@@ -4510,7 +4533,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
-    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, public_holidays_from: this._publicFrom(), ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
+    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, public_holidays_from: this._publicFrom(), internet_entity: this._data.internet?.entity || "", ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     const { do_not_disturb: disturb, do_not_disturb_from: from, do_not_disturb_to: to } = this._main.querySelector("form");
     to?.setCustomValidity(disturb.checked && from.value === to.value ? t("Choose two different times.") : "");

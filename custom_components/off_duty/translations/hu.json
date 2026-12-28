@@ -455,6 +455,10 @@
       "title": "Minden egyszerre tűnt el",
       "description": "Minden eszköz, amelynek bekapcsolva kell maradnia, egyszerre tűnt el ({watched}): {names}. Ellenőrizze a hálózatot vagy az áramellátást. Ez az egy riasztás mindegyikre vonatkozik. Magától megszűnik, amikor az egyikük visszatér. Az az eszköz, amely {minutes} perccel ezután is hiányzik, saját riasztást kap."
     },
+    "cause_internet": {
+      "title": "Nincs internet",
+      "description": "Az internet érzékelője azt jelzi, hogy nincs internet. Hiányzó eszközök, amelyeknek internet kell és bekapcsolva kell maradniuk ({watched}): {names}. Ez az egy riasztás mindegyikre vonatkozik. Magától megszűnik, amikor újra van internet. Az az eszköz, amely {minutes} perccel ezután is hiányzik, saját riasztást kap."
+    },
     "rule_entity_gone": {
       "title": "{name} szabálya nem működhet",
       "description": "{name} szabálya az Off Dutyban ezt használja: {entity}, amely már nem létezik, így a szabály ezen része soha nem működhet. Nyissa meg az Off Dutyt, nyomja meg a Szabály javítása gombot, és válasszon másik entitást. Ez magától megszűnik, amikor a szabály újra működik."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Az eszközök újra online",
     "cause_some_back_title": "Újra online: {names}",
     "cause_hub_still": "Maga {name} még mindig nem elérhető.",
+    "cause_internet_title": "Nincs internet",
+    "cause_internet": "Bekapcsolva tartandó, hiányzó eszközök: {watched} ({names}). Egy riasztás mindegyikre.",
+    "cause_internet_back_title": "Újra van internet",
+    "cause_internet_still": "Az internet érzékelője még mindig azt jelzi, hogy nincs internet.",
     "summary_title": "Off Duty, ezen a héten",
     "summary_done": "{unloaded} leállítva, {set_up} újra beállítva.",
     "summary_not_back": "{name} nem tért vissza {day}.",

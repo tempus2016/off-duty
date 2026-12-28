@@ -455,6 +455,10 @@
       "title": "Všechno zmizelo najednou",
       "description": "Všechna zařízení, která musí zůstat zapnutá, zmizela ve stejnou chvíli ({watched}): {names}. Zkontrolujte síť nebo napájení. Toto jedno upozornění platí za všechna. Samo zmizí, až se jedno z nich vrátí. Zařízení, které bude {minutes} minut poté stále chybět, dostane vlastní upozornění."
     },
+    "cause_internet": {
+      "title": "Internet nefunguje",
+      "description": "Senzor internetu hlásí, že nefunguje. Zařízení, která potřebují internet, musí zůstat zapnutá a chybí ({watched}): {names}. Toto jedno upozornění platí za všechna. Samo zmizí, až bude internet zase fungovat. Zařízení, které bude {minutes} minut poté stále chybět, dostane vlastní upozornění."
+    },
     "rule_entity_gone": {
       "title": "Pravidlo zařízení {name} nemůže fungovat",
       "description": "Pravidlo zařízení {name} v Off Duty používá {entity}, která už neexistuje, takže tato část pravidla nemůže nikdy fungovat. Otevřete Off Duty, stiskněte Opravit pravidlo a vyberte jinou entitu. Samo to zmizí, až bude pravidlo zase fungovat."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Zařízení jsou znovu online",
     "cause_some_back_title": "Znovu online: {names}",
     "cause_hub_still": "Samotné {name} je stále nedostupné.",
+    "cause_internet_title": "Internet nefunguje",
+    "cause_internet": "Zařízení, která musí zůstat zapnutá a chybí: {watched} ({names}). Jedno upozornění za všechna.",
+    "cause_internet_back_title": "Internet zase funguje",
+    "cause_internet_still": "Senzor internetu stále hlásí, že nefunguje.",
     "summary_title": "Off Duty, tento týden",
     "summary_done": "Uvolněno: {unloaded}, znovu nastaveno: {set_up}.",
     "summary_not_back": "{name} se {day} nevrátilo.",

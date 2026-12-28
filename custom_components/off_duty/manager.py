@@ -78,7 +78,7 @@ from .buttons import SEEN as BUTTON_SEEN
 from .buttons import TURN_ON as BUTTON_TURN_ON
 from .buttons import WORKING as BUTTON_WORKING
 from .calendars import CalendarEvents
-from .causes import HUB, Cause, Found, Group, hub_gone, is_gone
+from .causes import HUB, INTERNET, Cause, Found, Group, hub_gone, is_gone
 from .causes import find as find_causes
 from .charge import DUE, IN_USE, Charge
 from .const import (
@@ -101,6 +101,7 @@ from .const import (
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
     CONF_HOST,
+    CONF_INTERNET,
     CONF_LABEL,
     CONF_MARK_ONLY,
     CONF_MISSING_MINUTES,
@@ -201,6 +202,7 @@ from .health import battery, battery_low, fingerprint, last_heard, limit_passed,
 from .holidays import AutoHoliday
 from .hosts import find_host, find_tracker
 from .idle import IdleTrack, look_at, same_use
+from .internet import is_up, may_follow, needs_internet
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Arrival, Pings
@@ -988,6 +990,8 @@ class OffDutyManager:
         self.alerts = Alerts(hass, self)
         # The alerts about a cause that are open, by the key of the cause. See causes.py.
         self.causes: dict[str, Group] = {}
+        # The sensor that says whether the internet is there, or "". See internet.py.
+        self.internet = str(entry.options.get(CONF_INTERNET) or "")
         # What the causes are in this pass, once somebody asked.
         self._found: dict[str, Found] | None = None
         self.sun_times = SunTimes(hass)
@@ -1402,6 +1406,8 @@ class OffDutyManager:
         The options are rewritten a moment later, for all the renames of that moment at once: see renames.py.
         """
         moved = self.automations.rename(old, new) | self.public_holidays.renamed(old, new)
+        if self.internet == old:
+            self.internet = new
         for since in (self.unseen_since, self.gone_since):
             # Also of its attributes, which are kept as "old (source)".
             for key in [key for key in since if key == old or key.startswith(f"{old} (")]:
@@ -1511,6 +1517,8 @@ class OffDutyManager:
         ids.update(self.holiday.entities())
         if self.public_holidays.source:
             ids.add(self.public_holidays.source)
+        if self.internet:
+            ids.add(self.internet)
         return sorted(ids)
 
     # ------------------------------------------------------------------ evaluation
@@ -2275,6 +2283,8 @@ class OffDutyManager:
         if _state(self.hass, state.rule.get(CONF_ENTITY)) == "off":
             # It has no power: the alert about its switch says so.
             return False
+        if self._awaits_internet(state, state.unavailable_since + timedelta(minutes=self.missing_minutes), now):
+            return False
         if state.switched_off:
             # From here on it is missing: one alert at a time.
             self.alerts.replaced(state, SWITCHED_OFF)
@@ -2303,8 +2313,22 @@ class OffDutyManager:
         if not self.group_alerts:
             return {}
         if self._found is None:
-            self._found = find_causes(self.hass, self.devices, now)
+            self._found = self._find_causes(now)
         return self._found
+
+    def _find_causes(self, now: datetime, again: frozenset[str] = frozenset()) -> dict[str, Found]:
+        return find_causes(self.hass, self.devices, now, again, offline=self.internet_up is False)
+
+    @property
+    def internet_up(self) -> bool | None:
+        """Whether the internet is there, or None when nobody says: no sensor was chosen, or it says nothing."""
+        return is_up(self.hass, self.internet)
+
+    def _awaits_internet(self, state: DeviceState, due: datetime, now: datetime) -> bool:
+        """Whether the alert of this device waits a moment, because the internet may turn out to be down."""
+        if not self.group_alerts or not self.internet or not needs_internet(self.hass, state.device_id):
+            return False
+        return may_follow(self.hass, self.internet, state.unavailable_since or now, due, now)
 
     def _alert_missing(self, state: DeviceState, now: datetime) -> Cause | None:
         """Raise the alert for a device that is missing: its own, or the one of the cause it shares.
@@ -2313,6 +2337,8 @@ class OffDutyManager:
         gone with it now. The others join it without a word when their time is up.
         """
         found = self._causes_now(now).get(state.device_id)
+        if found is None and (cause := self._follows_internet(state)):
+            return cause
         if found is None:
             self.alerts.start(state, MISSING, now)
             return None
@@ -2321,7 +2347,12 @@ class OffDutyManager:
         group = self.causes.get(cause.key)
         if group is None:
             group = self.causes[cause.key] = Group(cause, list(found.members), found.behind)
-            self.log_cause(cause, "cause", f"Devices that must stay on and are missing with it: {len(found.members)}")
+            count = len(found.members)
+            reason = f"Devices that must stay on and are missing with it: {count}"
+            if cause.kind == INTERNET:
+                # The line has no name that says so.
+                reason = f"The internet is down. Devices that must stay on and are missing with it: {count}"
+            self.log_cause(cause, "cause", reason)
             self.alerts.start_cause(group, now)
             return cause
         group.over_at = None
@@ -2334,6 +2365,14 @@ class OffDutyManager:
             self.log_cause(cause, "seen_over", "Another device went missing with it")
             self.alerts.again_cause(group, now)
         return cause
+
+    def _follows_internet(self, state: DeviceState) -> Cause | None:
+        """The internet, when it is back, the alert about it named this device, and the time to follow runs."""
+        for group in self.causes.values():
+            if group.cause.kind == INTERNET and group.over_at and state.device_id in group.members:
+                state.cause = group.cause.key
+                return group.cause
+        return None
 
     def cause_members(self, group: Group) -> list[str]:
         """The devices an alert about a cause stands for now, by name: its own, and those about to join."""
@@ -2362,9 +2401,12 @@ class OffDutyManager:
             ]
             # A hub says so itself. An integration, or everything, is back when one of its devices is.
             over = not hub_gone(self.hass, cause.id) if cause.kind == HUB else bool(back)
-            if not joined:
-                # Nobody left: they are back, or somebody works on them.
-                self._end_cause(group, back, [], over, now)
+            if cause.kind == INTERNET and self.internet_up is not None:
+                over = self.internet_up
+            if not joined or (cause.kind == INTERNET and not self.internet):
+                # Nobody left: they are back, or somebody works on them. Or nobody says any more whether the
+                # internet is there, because the setting was cleared.
+                self._end_cause(group, back, joined, over, now)
                 changed = True
             elif not over:
                 if group.over_at:
@@ -2397,7 +2439,7 @@ class OffDutyManager:
             state.cause = None
         if still and self.group_alerts:
             # They may share another cause by now: a hub that came back and went again.
-            self._found = find_causes(self.hass, self.devices, now, frozenset(s.device_id for s in still))
+            self._found = self._find_causes(now, frozenset(s.device_id for s in still))
         for state in still:
             self._alert_missing(state, now)
 
@@ -3587,6 +3629,10 @@ class OffDutyManager:
         to the devices of any other integration Off Duty may unload that is read on the way.
         """
         ent_reg = er.async_get(self.hass)
+        internet = ent_reg.async_get(self.internet) if self.internet else None
+        if internet is not None and internet.config_entry_id == entry_id:
+            # Nobody would say that the internet is down.
+            return True
         for state in self.devices.values():
             # Or the value of a device that must stay on is read from it: unloaded, no alert could ever start.
             for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY):
@@ -4578,6 +4624,8 @@ class OffDutyManager:
             "holiday_auto": self.holiday.snapshot(),
             # Where public holidays come from, and what that says of today. For administrators only.
             "public_holidays": self.public_holidays.snapshot(),
+            # The sensor that says whether the internet is there, and what it says. For administrators only.
+            "internet": {"entity": self.internet, "up": self.internet_up},
         }
 
     def _cause_snapshot(self, group: Group) -> dict[str, Any]:

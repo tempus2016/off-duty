@@ -455,6 +455,10 @@
       "title": "Kaikki katosi kerralla",
       "description": "Kaikki päällä pidettävät laitteet katosivat samaan aikaan ({watched}): {names}. Tarkista verkko tai virta. Tämä yksi hälytys koskee niitä kaikkia. Se poistuu itsestään, kun yksi niistä on palannut. Laite, joka on yhä kateissa {minutes} minuuttia sen jälkeen, saa oman hälytyksen."
     },
+    "cause_internet": {
+      "title": "Internet ei toimi",
+      "description": "Internetin anturi sanoo, ettei se toimi. Internetiä tarvitsevat, päällä pidettävät laitteet, jotka ovat kateissa ({watched}): {names}. Tämä yksi hälytys koskee niitä kaikkia. Se poistuu itsestään, kun internet toimii taas. Laite, joka on yhä kateissa {minutes} minuuttia sen jälkeen, saa oman hälytyksen."
+    },
     "rule_entity_gone": {
       "title": "Laitteen {name} sääntö ei voi toimia",
       "description": "Laitteen {name} sääntö Off Dutyssa käyttää entiteettiä {entity}, jota ei enää ole, joten se osa säännöstä ei voi koskaan toimia. Avaa Off Duty, paina Korjaa sääntö ja valitse toinen entiteetti. Tämä poistuu itsestään, kun sääntö toimii taas."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Laitteet ovat taas verkossa",
     "cause_some_back_title": "Taas verkossa: {names}",
     "cause_hub_still": "{name} itse ei ole vieläkään saatavilla.",
+    "cause_internet_title": "Internet ei toimi",
+    "cause_internet": "Päällä pidettävät laitteet, jotka ovat kateissa: {watched} ({names}). Yksi hälytys kaikista.",
+    "cause_internet_back_title": "Internet toimii taas",
+    "cause_internet_still": "Internetin anturi sanoo yhä, ettei se toimi.",
     "summary_title": "Off Duty, tämä viikko",
     "summary_done": "Lataus purettu {unloaded} kertaa, otettu uudelleen käyttöön {set_up} kertaa.",
     "summary_not_back": "{name} ei palannut {day}.",

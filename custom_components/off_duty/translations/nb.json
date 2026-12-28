@@ -455,6 +455,10 @@
       "title": "Alt forsvant på én gang",
       "description": "Alle enheter som må være på, ble borte samtidig ({watched}): {names}. Sjekk nettverket eller strømmen. Dette ene varselet gjelder for alle. Det forsvinner av seg selv når en av dem er tilbake. En enhet som fortsatt mangler {minutes} minutter etter det, får sitt eget varsel."
     },
+    "cause_internet": {
+      "title": "Internett er nede",
+      "description": "Sensoren for internett sier at det er nede. Enheter som trenger internett, må være på og mangler ({watched}): {names}. Dette ene varselet gjelder for alle. Det forsvinner av seg selv når internett er tilbake. En enhet som fortsatt mangler {minutes} minutter etter det, får sitt eget varsel."
+    },
     "rule_entity_gone": {
       "title": "Regelen for {name} kan ikke virke",
       "description": "Regelen for {name} i Off Duty bruker {entity}, som ikke finnes lenger, så den delen av regelen kan aldri virke. Åpne Off Duty, trykk på Rett regelen og velg en annen entitet. Dette forsvinner av seg selv når regelen virker igjen."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Enhetene er tilkoblet igjen",
     "cause_some_back_title": "Tilkoblet igjen: {names}",
     "cause_hub_still": "{name} selv er fortsatt utilgjengelig.",
+    "cause_internet_title": "Internett er nede",
+    "cause_internet": "Enheter som må være på og mangler: {watched} ({names}). Ett varsel for alle.",
+    "cause_internet_back_title": "Internett er tilbake",
+    "cause_internet_still": "Sensoren for internett sier fortsatt at det er nede.",
     "summary_title": "Off Duty, denne uken",
     "summary_done": "{unloaded} lastet ut, {set_up} satt opp igjen.",
     "summary_not_back": "{name} kom ikke tilbake {day}.",

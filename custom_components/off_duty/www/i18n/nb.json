@@ -1686,5 +1686,14 @@
   "Report after a power cut": "Rapport etter et strømbrudd",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Én melding når Home Assistant gikk ned uten forvarsel og flere enheter var borte etterpå. Den sier når det var, og hvilke enheter som ikke er tilbake.",
   "Between {from} and {until}, devices not back: {count}": "Mellom {from} og {until}, enheter som ikke er tilbake: {count}",
-  "Devices not back: {count}": "Enheter som ikke er tilbake: {count}"
+  "Devices not back: {count}": "Enheter som ikke er tilbake: {count}",
+  "The internet is down": "Internett er nede",
+  "Sensor for the internet": "Sensor for internett",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "En sensor som er på så lenge det er forbindelse, for eksempel fra Ping eller ruteren din. Mens den er av, deler enheter som trenger internett ett varsel når de blir borte.",
+  "The internet is there.": "Internett er der.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Den sier ingenting akkurat nå, så ingen vet om internett er der.",
+  "Choose a sensor that is on while there is a connection.": "Velg en sensor som er på så lenge det er forbindelse.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Den sensoren trenger selv internett, så den kan aldri si at det er nede.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty kan laste ut integrasjonen til den sensoren. Da ville ingen si at internett er nede.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internett er nede. Enheter som må være på og mangler sammen med den: {count}"
 }

@@ -455,6 +455,10 @@
       "title": "Everything went missing at once",
       "description": "Every device that must stay on went missing at the same time ({watched}): {names}. Check the network or the power. This one alert stands for all of them. It clears itself when one of them is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
     },
+    "cause_internet": {
+      "title": "The internet is down",
+      "description": "The sensor for the internet says that it is down. Devices that need the internet, must stay on and are missing ({watched}): {names}. This one alert stands for all of them. It clears itself when the internet is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
+    },
     "rule_entity_gone": {
       "title": "The rule of {name} cannot work",
       "description": "The rule of {name} in Off Duty uses {entity}, which does not exist any more, so that part of the rule can never work. Open Off Duty, press Fix rule and choose another entity. This clears itself when the rule works again."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "The devices are back online",
     "cause_some_back_title": "Back online: {names}",
     "cause_hub_still": "{name} itself is still unavailable.",
+    "cause_internet_title": "The internet is down",
+    "cause_internet": "Devices that must stay on and are missing: {watched} ({names}). One alert for all of them.",
+    "cause_internet_back_title": "The internet is back",
+    "cause_internet_still": "The sensor for the internet still says that it is down.",
     "summary_title": "Off Duty, this week",
     "summary_done": "{unloaded} unloaded, {set_up} set up again.",
     "summary_not_back": "{name} did not come back {day}.",

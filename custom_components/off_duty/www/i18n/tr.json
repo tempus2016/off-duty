@@ -1631,5 +1631,14 @@
   "Report after a power cut": "Elektrik kesintisi sonrası rapor",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Home Assistant uyarı vermeden kapandığında ve ardından birkaç cihaz yok olduğunda tek bir mesaj. Bunun ne zaman olduğunu ve hangi cihazların geri gelmediğini söyler.",
   "Between {from} and {until}, devices not back: {count}": "{from} ile {until} arasında, geri gelmeyen cihaz: {count}",
-  "Devices not back: {count}": "Geri gelmeyen cihaz: {count}"
+  "Devices not back: {count}": "Geri gelmeyen cihaz: {count}",
+  "The internet is down": "İnternet yok",
+  "Sensor for the internet": "İnternet sensörü",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Bağlantı varken açık olan bir sensör, örneğin Ping ya da yönlendiricinizden. Kapalıyken, internete ihtiyaç duyan cihazlar kaybolduklarında tek bir uyarıyı paylaşır.",
+  "The internet is there.": "İnternet var.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Şu anda bir şey söylemiyor, bu yüzden internetin olup olmadığını kimse bilmiyor.",
+  "Choose a sensor that is on while there is a connection.": "Bağlantı varken açık olan bir sensör seçin.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Bu sensörün kendisi internete ihtiyaç duyuyor, bu yüzden internetin olmadığını asla söyleyemez.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty bu sensörün entegrasyonunu kaldırabilir. O zaman internetin olmadığını kimse söylemez.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "İnternet yok. Açık kalması gereken ve onunla birlikte kaybolan cihazlar: {count}"
 }

@@ -455,6 +455,10 @@
       "title": "Her şey aynı anda kayboldu",
       "description": "Açık kalması gereken tüm cihazlar aynı anda kayboldu ({watched}): {names}. Ağı ya da elektriği kontrol edin. Bu tek uyarı hepsi için geçerli. İçlerinden biri geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
     },
+    "cause_internet": {
+      "title": "İnternet yok",
+      "description": "İnternet sensörü internetin olmadığını söylüyor. İnternete ihtiyaç duyan, açık kalması gereken ve kayıp olan cihazlar ({watched}): {names}. Bu tek uyarı hepsi için geçerli. İnternet geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
+    },
     "rule_entity_gone": {
       "title": "{name} kuralı çalışamaz",
       "description": "Off Duty'deki {name} kuralı {entity} varlığını kullanıyor, ama bu varlık artık yok; bu yüzden kuralın o kısmı hiçbir zaman çalışamaz. Off Duty'yi açın, “Kuralı düzelt”e basın ve başka bir varlık seçin. Kural yeniden çalıştığında bu bildirim kendiliğinden kalkar."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Cihazlar yeniden çevrimiçi",
     "cause_some_back_title": "Yeniden çevrimiçi: {names}",
     "cause_hub_still": "{name} hâlâ kullanılamıyor.",
+    "cause_internet_title": "İnternet yok",
+    "cause_internet": "Açık kalması gereken ve kayıp olan cihazlar: {watched} ({names}). Hepsi için tek uyarı.",
+    "cause_internet_back_title": "İnternet geri geldi",
+    "cause_internet_still": "İnternet sensörü hâlâ internetin olmadığını söylüyor.",
     "summary_title": "Off Duty, bu hafta",
     "summary_done": "{unloaded} kaldırıldı, {set_up} yeniden kuruldu.",
     "summary_not_back": "{name} {day} geri gelmedi.",

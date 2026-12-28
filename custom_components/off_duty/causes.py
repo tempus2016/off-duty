@@ -2,6 +2,8 @@
 
 Only causes that Home Assistant's own data proves:
 
+- the internet: the sensor somebody chose for it says that it is down, and the integration of the device works
+  through the cloud (internet.py). No matter when it went, and one device is enough;
 - a hub: the device registry says a device is reached through another one (a Zigbee bridge, a Bluetooth
   proxy), and that one is gone;
 - an integration: every must-stay-on device of one config entry went missing within two minutes;
@@ -29,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CAUSE_EVERYTHING_DEVICES, CAUSE_WINDOW_SECONDS, CONF_ENTITY
 from .devices import device_name, telling_entities
+from .internet import needs_internet
 from .rules import all_unavailable
 
 if TYPE_CHECKING:
@@ -37,13 +40,14 @@ if TYPE_CHECKING:
 HUB = "hub"
 INTEGRATION = "integration"
 EVERYTHING = "everything"
-KINDS = (HUB, INTEGRATION, EVERYTHING)
+INTERNET = "internet"
+KINDS = (HUB, INTEGRATION, EVERYTHING, INTERNET)
 _CONNECTIVITY = "connectivity"
 
 
 @dataclass(frozen=True)
 class Cause:
-    """Why several devices are gone: the hub by its name, the integration by its name, or everything."""
+    """Why several devices are gone: the hub by its name, the integration by its name, everything, or the internet."""
 
     kind: str
     id: str
@@ -175,12 +179,19 @@ def _integration_name(hass: HomeAssistant, entry: ConfigEntry) -> str:
 
 
 def find(
-    hass: HomeAssistant, devices: dict[str, DeviceState], now: datetime, again: frozenset[str] = frozenset()
+    hass: HomeAssistant,
+    devices: dict[str, DeviceState],
+    now: datetime,
+    again: frozenset[str] = frozenset(),
+    offline: bool = False,
 ) -> dict[str, Found]:
     """The cause of each must-stay-on device that is gone and shares one, by device id.
 
     A device somebody works on is left out, and so is one whose switch is off: that is its own cause. A
     device that already has an alert of its own keeps it, unless it is in `again`.
+
+    `offline`: the internet is down. Then that explains every device that needs it, whatever else they share,
+    and the other causes are looked for among the devices at home alone.
     """
     dev_reg = dr.async_get(hass)
     watched: dict[str, DeviceState] = {}
@@ -205,6 +216,16 @@ def find(
 
     def ordered(ids: list[str]) -> tuple[str, ...]:
         return tuple(sorted(ids, key=lambda d: (watched[d].name.casefold(), d)))
+
+    needing: dict[str, Found] = {}
+    if offline:
+        cloud = {device_id for device_id in watched if needs_internet(hass, device_id)}
+        if members := [d for d in free if d in cloud]:
+            needing = dict.fromkeys(members, Found(Cause(INTERNET, "down", ""), ordered(members)))
+        # Only now: `ordered` reads the names of all.
+        watched = {device_id: state for device_id, state in watched.items() if device_id not in cloud}
+        down -= cloud
+        free = [d for d in free if d not in cloud]
 
     found: dict[str, Found] = {}
     # A hub: the one highest up that is gone.
@@ -261,5 +282,5 @@ def find(
         and together(free)
         and (None in explained or len(explained) > 1)
     ):
-        return dict.fromkeys(free, Found(Cause(EVERYTHING, "all", ""), ordered(free)))
-    return found
+        return needing | dict.fromkeys(free, Found(Cause(EVERYTHING, "all", ""), ordered(free)))
+    return needing | found
