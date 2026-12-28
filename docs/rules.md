@@ -587,6 +587,7 @@ Good to know:
 - **Devices that share an integration.** It starts early for the first device with this setting whose rule ends. The others stay off duty, with a running integration, until their own rules end. If a device without this setting is the first to end, the integration is set up after its boot delay, as always.
 - **By hand and on holiday** there is no early start: what you set yourself has priority, and when you do it in those minutes, the integration is unloaded at once. A [pause](pause.md) and *Wake* do what they always do.
 - [Automations that are switched off too](#switch-automations-off-too) come back when the rule ends, not when the integration starts early. Devices that [follow](#when-another-device-is-off-duty) this one also wait for that moment, and for their own boot delay.
+- The [script for when it is back](#scripts-before-and-after) runs when the rule ends, not when the integration starts early.
 - An early start is no measurement for [how long the device needs](how-it-works.md#how-long-a-device-needs).
 - It is not for a device that is only marked, one that must stay on, or a rule for a label or a room, and it is not copied to other devices.
 
@@ -675,6 +676,60 @@ For example, a 3D printer on a smart plug with the rule *Its plug is off* and th
 
 Saving is refused for an automation that is not in Home Assistant, or that is disabled there. Automations are not for a device that must stay on, and they are [not copied](#one-rule-for-several-devices) to other devices. In a [rule for a label or a room](#a-rule-for-a-label-or-a-room) each device of it holds them off, so they come back when the last one is back. Under *Settings > Devices & services > Off Duty > Configure*, the field **While it is off duty, also switch off** does the same.
 
+## Scripts before and after
+
+Some things belong to a device that goes to sleep or wakes up: park the print head, put the light in the workshop on, set the input of the receiver again. Under *More options* in the editor a rule can start one script for each:
+
+- **Before it goes off duty, run** starts a script when the device goes off duty, before its integration is unloaded. The script can still use the entities of the device.
+- **When it is back, run** starts a script once the device is really back: its integration runs, and the device answers. If its entities still read `unavailable` 60 seconds after its integration was set up, the script runs all the same.
+
+You choose from the [scripts](https://www.home-assistant.io/docs/scripts/) you have in Home Assistant, and from nothing else. Off Duty only starts the script and hands it no data, so write one script for each device if they must do different things. The two fields are not there when you have no scripts.
+
+For example, a 3D printer with the rule *Between two times of day*, 23:00 to 07:00, and the script *Printer: park and cool down* before. At 23:00 the printer goes off duty, the script moves the head aside, and 4 seconds later, when it is done, the integration is unloaded. At 07:00 the rule ends, the integration is set up after the boot delay, and as soon as the printer answers, *Workshop: morning light* runs.
+
+### At most 10 seconds before
+
+The integration stays loaded until the script before is done, for **at most 10 seconds**. A script that takes longer is **not stopped**: it goes on by itself, but the integration is unloaded meanwhile, so from then on the entities of the device read `unavailable` and its actions fail. Put what needs the device first in the script, and long waits last. Other devices do not wait: their integrations are unloaded and set up as always.
+
+When the **plug of the device** is what goes off (the rule *Its plug is off*), the device has no power any more when the script starts. Such a script can still do something with other things in the house, but not with the device. To do something with the device first, let the script or an automation switch the plug off at its end.
+
+### Once for each time
+
+Each script runs once each time the device goes off duty and comes back, whatever the reason is: its rule, *Set off*, *Wake*, or a [holiday](holiday-mode.md) that starts or ends. It does **not** run again:
+
+- after a restart of Home Assistant, a reload of Off Duty, or when you save the rule while the device is off duty;
+- when an integration that was still unloaded has to be unloaded once more, or needs [more tries to start](how-it-works.md#if-the-integration-does-not-start): the script after waits for the try that works;
+- when the integration [starts early](#start-early): the script after runs when the rule really ends;
+- for a [pause](pause.md) and its end. A pause is about Off Duty, not about the device. If the rule ended during the pause, the device is back, and the script after runs then.
+
+When things go differently:
+
+- **The device goes off duty again before it was back**, for example during the boot delay. It never came back, so neither script runs for that. The script after runs when it does come back.
+- **The rule ends while the script before runs.** The script goes on, and the integration stays loaded. The script after runs too, because the script before did.
+- **The integration does not start.** The script after does not run until it does.
+- **Home Assistant stops in the middle of a script.** The script is not started again.
+- **[Try it first](#try-a-rule-first)**: a rule on trial starts nothing. *Set off* and a holiday are real for such a device, so then the scripts run.
+- **You delete the rule**, or disable Off Duty, while the device is off duty. The script after does not run.
+- **Devices that share an integration** each start their own scripts. The integration waits for all scripts before, 10 seconds at most for each.
+- **A device that is only marked** starts both scripts too, when it goes off duty and when it is back.
+
+### Who can start them
+
+!!! warning "Everybody who can wake the device can start its scripts"
+    Only an administrator chooses the scripts. But a wake brings the device back, and that starts the script after, whoever pressed *Wake*: in the panel, with the action, the Wake button, the [dashboard card](dashboard-card.md) or by [voice](voice.md). By default everybody who is logged in can also set a device off duty, which starts the script before. The script then runs without a user, so Home Assistant does not check whether that person may control what the script controls. Do not choose a script that opens a lock, switches a heater on, or does anything else that others may not start. See [Who may control it](the-panel.md#who-may-control-it).
+
+An [import](the-panel.md#rules-as-a-file) never sets such a script by itself: a rule in a file that names one is not ticked, and says which script it would run.
+
+### When a script does not run
+
+The log says *Script started* with its name and why, and Home Assistant shows in *Activity* that Off Duty started it. If the script is gone, unavailable, or its action ends with an error, the log has one line *Script failed*, and everything else goes on as if there were no script. It is not tried again.
+
+A script that was deleted or disabled also puts the device under **Needs attention**, with a Repairs issue, as [an entity of the rule](#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable) does. The rule itself goes on working. A script you give another entity ID is followed. *Turned off* does not exist for a script in Home Assistant: `off` only means that it is not running now.
+
+If a script still runs when Off Duty starts it again, the script's own *mode* decides what happens, as always in Home Assistant.
+
+These two are for one device: not for a device that must stay on, not for a [rule for a label or a room](#a-rule-for-a-label-or-a-room), and [not copied](#one-rule-for-several-devices) to other devices. To do more than start a script, use the [triggers](actions-and-events.md#triggers-and-conditions) of Off Duty in an automation.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -699,7 +754,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -734,6 +789,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 - **[Waking turns this on first](#wake-turns-a-plug-on).** Each device has its own plug.
+- **[Scripts before and after](#scripts-before-and-after).** Each device has its own.
 - **[Start early](#start-early).** Each device needs its own time.
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself).** Each device needs its own time.
@@ -827,7 +883,7 @@ Good to know:
 
 A rule remembers the plug, the entity, the person or the calendar it reads by its entity ID.
 
-**Renamed.** When you give such an entity another entity ID in Home Assistant, Off Duty changes the rule to the new ID within a few seconds, as Home Assistant does for its own helpers. Nothing happens to the device: its waits and its state carry on. The log gets a line *Rule updated · switch.office_plug is now switch.printer_plug*. This covers every place a rule keeps an entity ID: the plug or entity of each condition, the person of *While somebody is away*, the calendar, the switch and the values of a device that must stay on, the switch [a wake turns on](#wake-turns-a-plug-on), the rules of labels and rooms, and the list of [automations to switch off](#switch-automations-off-too). When you rename several entities together, as Home Assistant offers when you rename a device, all of them are followed. The text of a [template](#while-a-template-is-true) is not changed: correct that yourself. A rename while Off Duty is not running (disabled, or Home Assistant is restarting) is not seen, and the old ID then counts as deleted.
+**Renamed.** When you give such an entity another entity ID in Home Assistant, Off Duty changes the rule to the new ID within a few seconds, as Home Assistant does for its own helpers. Nothing happens to the device: its waits and its state carry on. The log gets a line *Rule updated · switch.office_plug is now switch.printer_plug*. This covers every place a rule keeps an entity ID: the plug or entity of each condition, the person of *While somebody is away*, the calendar, the switch and the values of a device that must stay on, the switch [a wake turns on](#wake-turns-a-plug-on), the [scripts](#scripts-before-and-after) of a rule, the rules of labels and rooms, and the list of [automations to switch off](#switch-automations-off-too). When you rename several entities together, as Home Assistant offers when you rename a device, all of them are followed. The text of a [template](#while-a-template-is-true) is not changed: correct that yourself. A rename while Off Duty is not running (disabled, or Home Assistant is restarting) is not seen, and the old ID then counts as deleted.
 
 **Deleted or disabled.** The entity will never report again. That condition then counts as **not true**, so the device goes back on duty instead of staying unloaded on an answer that can never change. For a deleted entity Off Duty first waits **5 minutes**, or the boot delay of the device when that is longer: an entity can be gone for a moment, when you reload your YAML for example, and until the wait is over the last answer stands. A disabled entity counts at once. In a rule with more conditions the others go on deciding: joined by **and** the rule no longer holds, joined by **or** the other conditions still work on their own. An [exception](#exceptions) that reads such an entity keeps the device on duty.
 

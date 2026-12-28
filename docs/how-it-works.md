@@ -10,7 +10,7 @@ While it is unloaded:
 - the entities stay where they are, and read `unavailable`;
 - nothing is disabled or removed, and nothing is renamed unless you turned on [showing the reason](the-panel.md#settings) in the integration's name, so dashboards and automations keep their entities.
 
-A rule can [wait before unloading](rules.md#wait-before-unloading): it then has to hold for a number of minutes first, so a plug that drops out for a moment changes nothing.
+A rule can [wait before unloading](rules.md#wait-before-unloading): it then has to hold for a number of minutes first, so a plug that drops out for a moment changes nothing. It can also [run a script first](rules.md#scripts-before-and-after): the integration then stays loaded until the script is done, for at most 10 seconds.
 
 ## Coming back
 
