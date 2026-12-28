@@ -14,6 +14,7 @@ from homeassistant.components import conversation
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity, async_should_expose
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -374,6 +375,44 @@ async def test_wake_while_its_plug_is_off_does_nothing_and_says_why(hass: HomeAs
     assert _entry(hass) is NOT_LOADED
     state = od.runtime_data.devices[ids["workshop_printer"]]
     assert state.off_duty and not state.woken
+
+
+async def test_wake_turns_on_the_plug_an_administrator_chose_for_it(hass: HomeAssistant) -> None:
+    """Also one that is not exposed itself. Any other plug that is off is still a reason to refuse."""
+    asked: list[str] = []
+    answers = True
+
+    async def turn_on(call: Any) -> None:
+        asked.append(call.data["entity_id"])
+        if not answers:
+            raise HomeAssistantError("no route")
+        hass.states.async_set(call.data["entity_id"], "on")
+
+    rule = {**PLUG_OFF, "wake_switch": "switch.plug"}
+    second = {"rule": "plug_off", "entity": "switch.other", "join": "and", "second": {"rule": "manual"}}
+    hass.states.async_set("switch.other", "off")
+    od, ids = await _house(
+        hass, {"workshop_printer": rule, "radio": {**second, "second": PLUG_OFF, "wake_switch": "switch.plug"}}
+    )
+    hass.services.async_register("switch", "turn_on", turn_on)
+    _hide(hass, ids)
+    for device in ids.values():
+        _expose(hass, device)
+
+    response = await _ask(hass, INTENT_WAKE, "radio", assistant=ASSIST)
+    assert response.speech_slots["plug"] == "switch.other" and asked == []
+
+    answers = False
+    response = await _ask(hass, INTENT_WAKE, "the printer", assistant=ASSIST)
+    assert _said(response) == "Its plug is still off, so it cannot start. Turn the plug on first."
+    assert "plug" not in response.speech_slots
+
+    answers = True
+    await od.runtime_data.async_set([ids["workshop_printer"]], None, False)
+    response = await _ask(hass, INTENT_WAKE, "the printer", assistant=ASSIST)
+    await _settle(hass)
+    assert _said(response) == "Waking Workshop Printer." and asked == ["switch.plug"] * 2
+    assert _entry(hass) is LOADED
 
 
 async def test_wake_while_on_duty(hass: HomeAssistant) -> None:

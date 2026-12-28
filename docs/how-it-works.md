@@ -16,7 +16,7 @@ A rule can [wait before unloading](rules.md#wait-before-unloading): it then has 
 
 When the rule no longer applies, Off Duty waits for the **boot delay** and then sets the integration up. The delay gives the device time to start and join the network. It is 60 seconds by default, and each device can have its own under **More options** in the editor. The highest value is 900 seconds.
 
-*Wake* skips the boot delay.
+*Wake* skips the boot delay, unless it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first.
 
 ### If the integration does not start
 

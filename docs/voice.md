@@ -8,7 +8,7 @@ Ask Home Assistant's voice assistant, Assist, about your devices, or tell it to 
 > **Wake the printer**
 > Its plug is still off, so it cannot start. Turn the plug on first.
 
-Voice can ask and wake, nothing else. It cannot change or delete a rule, set a device off duty, or start holiday mode.
+Voice can ask and wake, nothing else. (A wake can [turn a plug on](rules.md#wake-turns-a-plug-on), if an administrator chose one for the device.) It cannot change or delete a rule, set a device off duty, or start holiday mode.
 
 ## What you can say
 
@@ -20,7 +20,7 @@ Voice can ask and wake, nothing else. It cannot change or delete a rule, set a d
 
 For a device that [must stay on](must-stay-on.md) the answer is *Freezer must stay on, and it is there*, or that it is missing and since when, that one of its [values is wrong](must-stay-on.md#a-value-that-is-wrong), or that somebody is working on it. It cannot be woken: there is nothing to wake.
 
-A wake is refused while the plug in the device's rule is still off: setting the device up would only fail. Turn the plug on first, by voice if the plug is exposed to Assist (*Turn on the workshop plug*).
+A wake is refused while the plug in the device's rule is still off: setting the device up would only fail. Turn the plug on first, by voice if the plug is exposed to Assist (*Turn on the workshop plug*). When an administrator chose that plug under [Waking turns this on first](rules.md#wake-turns-a-plug-on), the wake turns it on instead, whether the plug is exposed or not.
 
 ## Which device you mean
 

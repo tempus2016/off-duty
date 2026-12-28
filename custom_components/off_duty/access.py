@@ -8,7 +8,8 @@ fails for one that is in neither list, so a new command is for administrators un
 
 The actions and the switches are another door: anybody who is logged in can use them, unless an administrator
 chose otherwise (the option `admins_control`). Then `async_check_control` turns other users away, for all of
-them but waking a device: a wall tablet with the dashboard card keeps that.
+them but waking a device: a wall tablet with the dashboard card keeps that. Waking also turns on the switch an
+administrator chose in the rule of that device, and nothing else: whoever wakes cannot say which one.
 """
 
 from __future__ import annotations
@@ -179,6 +180,7 @@ _RULE = (
     CONF_VALUE_BELOW,
     CONF_VALUE_MINUTES,
 )
+# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH). It is nothing the overview shows.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
 _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
@@ -238,6 +240,8 @@ LOG_REASONS = frozenset(
         "automation_failed",
     }
 )
+# On a line of the log whose reason names something a reader may not know: see `log_for_reader`.
+PRIVATE = "private"
 _LOG_LINE = ("at", "device_id", "name", "action")
 
 # "printer.local does not answer", alone or as one of the reasons of a rule with several conditions.
@@ -413,12 +417,15 @@ async def async_clean_readers(hass: HomeAssistant, entry: Any) -> bool:
 def log_for_reader(log: Iterable[Any]) -> list[dict[str, Any]]:
     """The log for somebody who only looks: every line, and the reason only of the kinds in LOG_REASONS.
 
-    Done when it is read, so lines that were written before this was decided are covered too.
+    Done when it is read, so lines that were written before this was decided are covered too. A line that is
+    marked private keeps its reason for administrators, whatever its kind.
     """
     return [
         {
             **{key: line.get(key) for key in _LOG_LINE},
-            "reason": _reason(line.get("reason")) if line.get("action") in LOG_REASONS else "",
+            "reason": _reason(line.get("reason"))
+            if line.get("action") in LOG_REASONS and not line.get(PRIVATE)
+            else "",
         }
         for line in log
         if isinstance(line, dict)

@@ -244,7 +244,7 @@ actions:
       device_id: "{{ device_id('media_player.living_room_tv') }}"
 ```
 
-The wait gives the TV time to start, because *Wake* skips the boot delay.
+The wait gives the TV time to start, because *Wake* skips the boot delay. With the plug chosen under [Waking turns this on first](rules.md#wake-turns-a-plug-on) in the TV's rule, the last action alone is enough: it turns the plug on and waits by itself.
 
 ## Wake the printer before a print
 

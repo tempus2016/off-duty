@@ -66,7 +66,8 @@
           "value_entity": "Alarmer, når en værdi er forkert",
           "value_above": "Forkert, når over",
           "value_below": "Forkert, når under",
-          "value_minutes": "I mindst"
+          "value_minutes": "I mindst",
+          "wake_switch": "Vækning tænder denne først"
         },
         "data_description": {
           "entity": "Stikket eller kontakten, der giver enheden strøm. For effektreglen: dens effektsensor. For entitetsreglen: en hvilken som helst entitet. For skal være tændt: den kontakt, der skal være tændt, hvis den har en.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Til en enhed, der stadig vises som tilgængelig, men ikke har sendt noget i så mange timer, for eksempel en Zigbee-sensor med tomt batteri. Efter en genstart af Home Assistant begynder optællingen forfra. Lad stå tomt for ingen alarm.",
           "value_entity": "Til en enhed, der stadig svarer, men ikke gør sit arbejde, for eksempel en fryser, der bliver varm. Vælg dens temperatur eller et andet tal. Lad stå tomt for ingen alarm.",
           "value_above": "I værdiens enhed. En af de to grænser er nok.",
-          "value_minutes": "Hvor længe værdien skal være over eller under grænsen først. 30 minutter, når feltet er tomt."
+          "value_minutes": "Hvor længe værdien skal være over eller under grænsen først. 30 minutter, når feltet er tomt.",
+          "wake_switch": "Kun når nogen vækker enheden, og denne er slukket. Enheden får derefter sin opstartsforsinkelse til at starte. Off Duty slukker den aldrig igen. Alle, der kan vække enheden, kan tænde den på denne måde."
         }
       },
       "remove_device": {

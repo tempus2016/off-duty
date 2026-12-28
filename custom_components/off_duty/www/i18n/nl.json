@@ -1413,5 +1413,12 @@
   "under {field}": "onder {field}",
   "for {field} min": "{field} min lang",
   "Choose the value to watch.": "Kies de waarde om te bewaken.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Vul een grens in. Bij twee moet de onderste lager zijn dan de bovenste."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Vul een grens in. Bij twee moet de onderste lager zijn dan de bovenste.",
+  "Waking turns this on first": "Wekken zet dit eerst aan",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} is uit, dus Off Duty zet het eerst aan.",
+  "Then it waits the boot delay and sets up the integration.": "Daarna wacht het de opstartvertraging af en stelt het de integratie in.",
+  "would turn {entity} on when somebody wakes the device": "zou {entity} aanzetten als iemand het apparaat wekt",
+  "Its plug does not answer": "De stekker antwoordt niet",
+  "Waking also turns on the switch a rule names for it.": "Wekken zet ook de schakelaar aan die een regel daarvoor noemt."
 }

@@ -66,7 +66,8 @@
           "value_entity": "Alerter quand une valeur est anormale",
           "value_above": "Anormale au-dessus de",
           "value_below": "Anormale en dessous de",
-          "value_minutes": "Pendant au moins"
+          "value_minutes": "Pendant au moins",
+          "wake_switch": "Réveiller allume d’abord ceci"
         },
         "data_description": {
           "entity": "La prise ou l’interrupteur qui alimente l’appareil. Pour la règle de puissance, son capteur de puissance. Pour la règle d’entité, n’importe quelle entité. Pour « Doit rester allumé », l’interrupteur qui doit le rester, s’il y en a un.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Pour un appareil qui s'affiche encore comme disponible mais n'a rien envoyé pendant ce nombre d'heures, comme un capteur Zigbee dont la pile est vide. Après un redémarrage de Home Assistant, le compte repart de zéro. Laissez vide pour ne pas alerter.",
           "value_entity": "Pour un appareil qui répond encore mais ne fait pas son travail, comme un congélateur qui se réchauffe. Choisissez sa température ou un autre nombre. Laissez vide pour ne pas alerter.",
           "value_above": "Dans l'unité de la valeur. Une des deux limites suffit.",
-          "value_minutes": "Combien de temps la valeur doit d'abord être hors limite. 30 minutes si le champ est vide."
+          "value_minutes": "Combien de temps la valeur doit d'abord être hors limite. 30 minutes si le champ est vide.",
+          "wake_switch": "Seulement quand quelqu’un réveille l’appareil et que ceci est éteint. L’appareil dispose ensuite de son délai de démarrage. Off Duty ne l’éteint jamais ensuite. Toute personne qui peut réveiller l’appareil peut l’allumer ainsi."
         }
       },
       "remove_device": {

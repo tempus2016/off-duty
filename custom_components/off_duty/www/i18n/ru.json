@@ -1599,5 +1599,12 @@
   "under {field}": "ниже {field}",
   "for {field} min": "в течение {field} мин",
   "Choose the value to watch.": "Выберите значение для наблюдения.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Укажите предел. Если их два, нижний должен быть меньше верхнего."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Укажите предел. Если их два, нижний должен быть меньше верхнего.",
+  "Waking turns this on first": "Пробуждение сначала включает это",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Только когда кто-то будит устройство, а это выключено. Затем у устройства есть задержка запуска, чтобы запуститься. Off Duty никогда не выключает это снова. Каждый, кто может разбудить устройство, может так это включить.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity}: выключено, поэтому Off Duty сначала включит это.",
+  "Then it waits the boot delay and sets up the integration.": "Затем он выждет задержку запуска и настроит интеграцию.",
+  "would turn {entity} on when somebody wakes the device": "включало бы {entity}, когда кто-то будит устройство",
+  "Its plug does not answer": "Его розетка не отвечает",
+  "Waking also turns on the switch a rule names for it.": "Пробуждение также включает переключатель, который правило указывает для этого."
 }

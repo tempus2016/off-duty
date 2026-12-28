@@ -39,7 +39,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from . import boot, unused
-from .access import admins_control, readers
+from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_HANDLED,
     ASKED_OFF_DUTY,
@@ -97,6 +97,7 @@ from .const import (
     CONF_TURN_ON,
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
+    CONF_WAKE_SWITCH,
     CONF_WHOLE,
     CONF_WORD,
     DEFAULT_BOOT_DELAY,
@@ -140,6 +141,7 @@ from .const import (
     TURN_ON_PER_HOUR,
     TURN_ON_RETRY_SECONDS,
     TURN_ON_WAIT_SECONDS,
+    WAKE_SWITCH_SECONDS,
 )
 from .devices import (
     away_people,
@@ -260,6 +262,10 @@ class DeviceState:
     woken_base: bool = False
     # When a wake for a while ends, or None for one that holds until the rule next changes.
     woken_until: datetime | None = None
+    # A wake is turning its switch on at this moment: until that is over its integration is not set up, and the
+    # wake holds. And when it was turned on: its boot delay counts from there. Neither is stored.
+    switching: bool = False
+    powered_at: datetime | None = None
     missing: bool = False
     # While it is missing: the key of the cause whose alert stands for it, instead of one of its own. See
     # causes.py.
@@ -1054,7 +1060,11 @@ class OffDutyManager:
         reason = f"{old} is now {new}"
         for device_id in device_ids:
             state = self.devices.get(device_id)
-            self._log_raw(device_id, state.name if state else device_id, "rule_updated", reason)
+            # Who only looks is not told which switch a wake turns on, unless the rule reads it as well.
+            private = state is not None and new not in {entity for _, entity in inputs(state.rule)} | set(
+                wanted_of(state.rule)
+            )
+            self._log_raw(device_id, state.name if state else device_id, "rule_updated", reason, private)
         for group in groups:
             kind, group_id = target(group)
             self._log_raw(None, name_of(self.hass, kind, group_id) or group_id, "rule_updated", reason)
@@ -1236,7 +1246,7 @@ class OffDutyManager:
             elif by_hand and state.woken_until:
                 # A wake for a while only pauses a holiday or what was set by hand: it comes back at the end.
                 off, reason = False, ""
-            elif off != state.woken_base:
+            elif off != state.woken_base and not state.switching:
                 # The rule changed since the wake: it is in charge again.
                 state.end_wake()
                 changed = True
@@ -2318,6 +2328,9 @@ class OffDutyManager:
                     if await self._unload(entry, states):
                         unloaded[entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
                         changed = True
+            elif entry_id in unloaded and any(s.switching for s in states):
+                # Its plug is being turned on: what happens next is decided when that is over.
+                continue
             elif entry_id in unloaded:
                 pending = unloaded[entry_id].get("setup_at")
                 if self.paused and (pending is None or pending > now):
@@ -2331,6 +2344,8 @@ class OffDutyManager:
                     if any(s.woken for s in states):
                         # Woken while it was being unloaded: a wake skips the boot delay.
                         delay = 0
+                    # But one that has only just got its power still has to start.
+                    delay = max(delay, *(self._starting(s, now) for s in states))
                     unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
@@ -2533,14 +2548,18 @@ class OffDutyManager:
         during a pause. It ends when the device can be used again, because its automations most likely
         use its entities: for a device whose integration was unloaded that is when the integration runs
         again, after the boot delay and every try it takes. An integration that does not start keeps them
-        off until it does, or until somebody wakes the device, pauses Off Duty or stops watching it.
+        off until it does, or until somebody wakes the device, pauses Off Duty or stops watching it. A wake
+        that turned its plug on waits for the boot delay, and so do they.
         A device that is only marked is back the moment it is on duty.
         """
         if state.must_stay_on or self.paused:
             return False
         if state.off_duty:
             return True
-        if state.device_id not in self.automations.periods or state.woken or state.mark_only:
+        if state.device_id not in self.automations.periods or state.mark_only:
+            return False
+        waits = state.switching or (state.powered_at and state.entry_id in unloaded_entries(self.hass))
+        if state.woken and not waits:
             return False
         entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
         if entry is None or entry.disabled_by is not None:
@@ -2819,10 +2838,17 @@ class OffDutyManager:
 
         A wake without an end clears a holiday and what was set by hand for good. A wake for a while only
         pauses them: at its end the device is off duty again, as it was.
+
+        A rule can name a switch for this (`wake_switch`), the plug of the device. When that is off it is
+        turned on, once, and the integration is set up after the boot delay: a device without power cannot
+        answer yet. This is the only place that does it, so a rule that ends by itself never does. Nothing
+        turns it off again, not even the end of a wake for a while. The devices are on duty before the call
+        is made, and nobody waits for a switch longer than `WAKE_SWITCH_SECONDS`.
         """
         now = dt_util.utcnow()
         local = dt_util.as_local(now)
         unloaded = unloaded_entries(self.hass)
+        switches: dict[str, list[DeviceState]] = {}
         for device_id in device_ids:
             state = self.devices.get(device_id)
             if state is None or state.must_stay_on:
@@ -2830,17 +2856,113 @@ class OffDutyManager:
             if until is None:
                 self.overrides.pop(device_id, None)
             again = state.woken and not state.off_duty
+            if switch := self._switch_to_turn_on(state):
+                # Several devices can hang on one plug: it is turned on once.
+                switches.setdefault(switch, []).append(state)
+                state.switching = True
             state.woken_base, _ = self._rule_verdict(state, now, local)
             state.woken = True
             state.woken_until = until
             if again:
                 # No change of duty to log: only the end of the wake moved.
                 self.log_action(state, "wake_changed", state.woken_reason)
+            if not state.switching:
+                state.powered_at = None
             if state.entry_id in unloaded:
-                unloaded[state.entry_id]["setup_at"] = now
+                # While its plug is being turned on this is only for a reload of Off Duty in between.
+                wait = self._delay(state) if state.switching else 0
+                unloaded[state.entry_id]["setup_at"] = now + timedelta(seconds=wait)
         # The end of a wake has to outlive a restart, also when nothing else changed.
         self._save()
+        if switches:
+            await self._wake_with_power(switches)
         await self.async_evaluate()
+
+    def _switch_to_turn_on(self, state: DeviceState) -> str | None:
+        """The switch of the rule that a wake of this device has to turn on now, or None."""
+        entity = state.rule.get(CONF_WAKE_SWITCH)
+        if not entity or state.switching:
+            return None
+        if state.on_trial and not state.off_duty:
+            # A rule on trial does nothing.
+            return None
+        pending = unloaded_entries(self.hass).get(state.entry_id or "", {}).get("setup_at")
+        if pending and self._starting(state, dt_util.utcnow()):
+            # A wake did that already, and somebody does not want to wait for the boot delay.
+            return None
+        value = _state(self.hass, entity)
+        if value == "on":
+            return None
+        if value != "off":
+            # Unavailable, or not there: nobody can turn it on now, and it may well be on.
+            self.log_action(state, "turn_on_failed", "Its plug does not answer")
+            return None
+        return entity
+
+    async def _wake_with_power(self, switches: dict[str, list[DeviceState]]) -> None:
+        """Turn these switches on for the devices that were just woken. Whatever comes of it, the wake goes on."""
+        calls = [self.hass.async_create_task(self._power(entity), "off_duty wake") for entity in switches]
+        every = [state for states in switches.values() for state in states]
+        try:
+            # On duty now, also in the log. For these devices nothing is set up yet.
+            await self.async_evaluate()
+            answers = await asyncio.gather(*calls)
+        finally:
+            for state in every:
+                state.switching = False
+        unloaded = unloaded_entries(self.hass)
+        for states, (problem, powered_at) in zip(switches.values(), answers, strict=True):
+            for state in states:
+                state.powered_at = powered_at
+                self.log_action(state, "turn_on_failed" if problem else "turned_on", problem or state.woken_reason)
+                if state.entry_id in unloaded and not self._closed:
+                    # Counted anew in the pass that follows, from the moment the plug was on.
+                    unloaded[state.entry_id]["setup_at"] = None if powered_at else dt_util.utcnow()
+        self._save()
+
+    async def _power(self, entity: str) -> tuple[str, datetime | None]:
+        """Turn a switch on and wait until it says so. What went wrong, and from when on its devices have power.
+
+        One that did not say so in time may still have come on: its devices get their boot delay. Only for a
+        call that failed is there nothing to wait for. A call that hangs is ended, so it does not turn
+        something on much later, when nobody expects that any more.
+        """
+        came_on = asyncio.Event()
+
+        @callback
+        def changed(event: Event[EventStateChangedData]) -> None:
+            if (new := event.data["new_state"]) is not None and new.state == "on":
+                came_on.set()
+
+        async def turn_on() -> None:
+            await self.hass.services.async_call(
+                entity.split(".")[0], "turn_on", {ATTR_ENTITY_ID: entity}, blocking=True
+            )
+            if _state(self.hass, entity) != "on":
+                await came_on.wait()
+
+        stop = async_track_state_change_event(self.hass, entity, changed)
+        call = self.hass.async_create_task(turn_on(), "off_duty turn on")
+        try:
+            await asyncio.wait({call}, timeout=WAKE_SWITCH_SECONDS)
+            err = call.exception() if call.done() and not call.cancelled() else None
+            if _state(self.hass, entity) == "on":
+                return "", dt_util.utcnow()
+            if err is not None:
+                _LOGGER.warning("Could not turn on %s: %s", entity, err)
+                return str(err) or "Its plug does not answer", None
+            _LOGGER.warning("%s did not report on within %s s", entity, WAKE_SWITCH_SECONDS)
+            return "Its plug does not answer", dt_util.utcnow()
+        finally:
+            stop()
+            call.cancel()
+
+    def _starting(self, state: DeviceState, now: datetime) -> float:
+        """How many seconds of its boot delay a device has left that a wake gave its power. 0 for any other."""
+        if state.powered_at is None:
+            return 0
+        delay = self._delay(state)
+        return min(delay, max(0.0, delay - (now - state.powered_at).total_seconds()))
 
     async def async_pause(self, until: datetime | None = None) -> None:
         """Stop all unloading, until a moment or until somebody resumes. What is unloaded is set up at once.
@@ -3503,7 +3625,7 @@ class OffDutyManager:
     def log_action(self, state: DeviceState, action: str, reason: str) -> None:
         self._log_raw(state.device_id, state.name, action, reason)
 
-    def _log_raw(self, device_id: str | None, name: str, action: str, reason: str) -> None:
+    def _log_raw(self, device_id: str | None, name: str, action: str, reason: str, private: bool = False) -> None:
         now = dt_util.utcnow()
         self.summary.note(device_id, name, action, now)
         self.log.append(
@@ -3513,6 +3635,8 @@ class OffDutyManager:
                 "name": name,
                 "action": action,
                 "reason": reason,
+                # Its reason is for administrators only: see access.py.
+                **({PRIVATE: True} if private else {}),
             }
         )
         del self.log[:-LOG_SIZE]

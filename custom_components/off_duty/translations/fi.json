@@ -66,7 +66,8 @@
           "value_entity": "Hälytä, kun arvo on väärä",
           "value_above": "Väärä, kun yli",
           "value_below": "Väärä, kun alle",
-          "value_minutes": "Vähintään näin kauan"
+          "value_minutes": "Vähintään näin kauan",
+          "wake_switch": "Herätys kytkee tämän ensin päälle"
         },
         "data_description": {
           "entity": "Pistorasia tai kytkin, joka antaa laitteelle virran. Tehosäännössä sen tehoanturi. Entiteettisäännössä mikä tahansa entiteetti. Pidettävä päällä -säännössä kytkin, jonka on pysyttävä päällä, jos sellainen on.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Laitteelle, joka näkyy yhä saatavilla olevana mutta ei ole lähettänyt mitään näin moneen tuntiin, kuten Zigbee-anturi, jonka paristo on tyhjä. Home Assistantin uudelleenkäynnistyksen jälkeen laskenta alkaa alusta. Jätä tyhjäksi, jos et halua hälytystä.",
           "value_entity": "Laitteelle, joka vastaa yhä mutta ei tee työtään, kuten lämpenevä pakastin. Valitse sen lämpötila tai muu luku. Jätä tyhjäksi, jos et halua hälytystä.",
           "value_above": "Arvon yksikössä. Toinen rajoista riittää.",
-          "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia."
+          "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia.",
+          "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle."
         }
       },
       "remove_device": {

@@ -66,7 +66,8 @@
           "value_entity": "Bir değer yanlış olunca uyar",
           "value_above": "Bunun üstünde yanlış",
           "value_below": "Bunun altında yanlış",
-          "value_minutes": "En az bu süre"
+          "value_minutes": "En az bu süre",
+          "wake_switch": "Uyandırma önce bunu açar"
         },
         "data_description": {
           "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Hâlâ kullanılabilir görünen ama bu kadar saattir hiçbir şey göndermeyen bir cihaz için, örneğin pili bitmiş bir Zigbee sensörü. Home Assistant yeniden başlatılınca sayım baştan başlar. Uyarı istemiyorsanız boş bırakın.",
           "value_entity": "Hâlâ yanıt veren ama işini yapmayan bir cihaz için, örneğin ısınan bir dondurucu. Sıcaklığını veya başka bir sayıyı seçin. Uyarı istemiyorsanız boş bırakın.",
           "value_above": "Değerin biriminde. İki sınırdan biri yeterlidir.",
-          "value_minutes": "Değerin önce ne kadar süre sınırın dışında kalması gerektiği. Boş bırakılırsa 30 dakika."
+          "value_minutes": "Değerin önce ne kadar süre sınırın dışında kalması gerektiği. Boş bırakılırsa 30 dakika.",
+          "wake_switch": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir."
         }
       },
       "remove_device": {

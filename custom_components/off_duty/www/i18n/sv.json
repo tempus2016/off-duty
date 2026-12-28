@@ -1413,5 +1413,12 @@
   "under {field}": "under {field}",
   "for {field} min": "i {field} min",
   "Choose the value to watch.": "Välj värdet som ska bevakas.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Ange en gräns. Med två måste den undre vara lägre än den övre."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Ange en gräns. Med två måste den undre vara lägre än den övre.",
+  "Waking turns this on first": "Väckning slår på den här först",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Bara när någon väcker enheten och den här är av. Enheten får sedan sin startfördröjning på sig att starta. Off Duty stänger aldrig av den igen. Alla som kan väcka enheten kan slå på den så här.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} är av, så Off Duty slår på den först.",
+  "Then it waits the boot delay and sets up the integration.": "Sedan väntar den startfördröjningen och ställer in integrationen.",
+  "would turn {entity} on when somebody wakes the device": "skulle slå på {entity} när någon väcker enheten",
+  "Its plug does not answer": "Dess kontakt svarar inte",
+  "Waking also turns on the switch a rule names for it.": "Väckning slår också på brytaren som en regel anger för det."
 }

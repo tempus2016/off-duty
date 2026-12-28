@@ -66,7 +66,8 @@
           "value_entity": "Varsle når en verdi er feil",
           "value_above": "Feil når over",
           "value_below": "Feil når under",
-          "value_minutes": "I minst"
+          "value_minutes": "I minst",
+          "wake_switch": "Vekking slår på denne først"
         },
         "data_description": {
           "entity": "Støpselet eller bryteren som gir enheten strøm. For effektregelen: effektsensoren. For entitetsregelen: en hvilken som helst entitet. For må være på: bryteren som må være på, hvis den har en.",
@@ -98,7 +99,8 @@
           "quiet_hours": "For en enhet som fortsatt vises som tilgjengelig, men ikke har sendt noe på så mange timer, for eksempel en Zigbee-sensor med tomt batteri. Etter en omstart av Home Assistant begynner tellingen på nytt. La stå tomt for ikke noe varsel.",
           "value_entity": "For en enhet som fortsatt svarer, men ikke gjør jobben sin, for eksempel en fryser som blir varm. Velg temperaturen eller et annet tall. La stå tomt for ikke noe varsel.",
           "value_above": "I verdiens enhet. Én av de to grensene er nok.",
-          "value_minutes": "Hvor lenge verdien må være utenfor grensen først. 30 minutter når feltet er tomt."
+          "value_minutes": "Hvor lenge verdien må være utenfor grensen først. 30 minutter når feltet er tomt.",
+          "wake_switch": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik."
         }
       },
       "remove_device": {
