@@ -34,6 +34,7 @@ from .const import (
     CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
+    CONF_NEGATE,
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
@@ -121,12 +122,13 @@ from .const import (
     SWITCH_DOMAINS,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
+    TURNABLE,
     WEEKDAYS,
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .health import battery, quiet_problem
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, conditions, known_ahead, parse_clock, parse_month_day
+from .rules import UNSEEN, closed, conditions, known_ahead, parse_clock, parse_month_day
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
@@ -389,9 +391,11 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_WAKE_SWITCH] = refused
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
+            if self._rule in TURNABLE and user_input.get(CONF_NEGATE):
+                rule[CONF_NEGATE] = True
             if not errors:
                 options = self._options()
-                options[CONF_DEVICES][self._device_id] = rule
+                options[CONF_DEVICES][self._device_id] = closed(rule)
                 return self.async_create_entry(data=options)
 
         fields: dict[Any, Any] = {}
@@ -526,6 +530,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     min=MIN_SUN_BELOW, max=MAX_SUN_BELOW, step=0.5, unit_of_measurement="°", mode="box"
                 )
             )
+        if self._rule in TURNABLE:
+            fields[vol.Required(CONF_NEGATE, default=False)] = selector.BooleanSelector()
         if self._rule != RULE_MUST_STAY_ON:
             if siblings(self.hass, self._device_id):
                 fields[vol.Required(CONF_WHOLE, default=False)] = selector.BooleanSelector()

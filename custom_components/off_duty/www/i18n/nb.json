@@ -1487,5 +1487,18 @@
   "Alerted again": "Varslet igjen",
   "Not repeated for {hours} h": "Gjentas ikke på {hours} t",
   "Not solved after {hours} h": "Ikke løst etter {hours} t",
-  "Another device went missing with it": "En enhet til forsvant sammen med den"
+  "Another device went missing with it": "En enhet til forsvant sammen med den",
+  "while somebody is home": "mens noen er hjemme",
+  "when {person} is home": "når {person} er hjemme",
+  "Is or is not": "Er eller er ikke",
+  "is not": "er ikke",
+  "when {entity} is not {state}": "når {entity} ikke er {state}",
+  "whenever {device} is on duty": "når {device} er i drift",
+  "outside {start} to {end}, every year": "utenfor {start} til {end}, hvert år",
+  "except {condition}": "unntatt {condition}",
+  "not {condition}": "ikke {condition}",
+  "Not: {reason}": "Ikke: {reason}",
+  "The other way round: off duty when this is not so": "Omvendt: i hvile når dette ikke stemmer",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "Minuttene teller fortsatt for det som står over. Når de er gått, er enheten i drift.",
+  "when a condition that is turned round is met": "når en omvendt betingelse er oppfylt"
 }

@@ -46,6 +46,7 @@ from homeassistant.helpers import entity_registry as er
 from .const import (
     AWAY_OWN_TRACKER,
     CONF_AUTOMATIONS,
+    CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_ENTITY,
     CONF_PERSON,
@@ -259,8 +260,9 @@ def renamed(rule: dict, old: str, new: str) -> dict:
             out[key] = new
     if isinstance(out.get(CONF_AUTOMATIONS), list):
         out[CONF_AUTOMATIONS] = [new if entity == old else entity for entity in out[CONF_AUTOMATIONS]]
-    if isinstance(out.get(CONF_SECOND), dict):
-        out[CONF_SECOND] = renamed(out[CONF_SECOND], old, new)
+    for key in (CONF_SECOND, CONF_CONDITION):
+        if isinstance(out.get(key), dict):
+            out[key] = renamed(out[key], old, new)
     if isinstance(out.get(CONF_CONDITIONS), list):
         out[CONF_CONDITIONS] = [
             renamed(item, old, new) if isinstance(item, dict) else item for item in out[CONF_CONDITIONS]

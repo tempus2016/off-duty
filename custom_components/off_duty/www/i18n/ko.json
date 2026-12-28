@@ -1393,5 +1393,18 @@
   "Alerted again": "다시 경고함",
   "Not repeated for {hours} h": "{hours}시간 동안 반복하지 않음",
   "Not solved after {hours} h": "{hours}시간이 지나도 해결되지 않음",
-  "Another device went missing with it": "다른 기기도 함께 사라짐"
+  "Another device went missing with it": "다른 기기도 함께 사라짐",
+  "while somebody is home": "집에 누군가 있는 동안",
+  "when {person} is home": "{person}이(가) 집에 있을 때",
+  "Is or is not": "해당 또는 해당하지 않음",
+  "is not": "상태가 다음이 아님:",
+  "when {entity} is not {state}": "{entity}이(가) {state}이(가) 아닐 때",
+  "whenever {device} is on duty": "{device}이(가) 작동 중일 때마다",
+  "outside {start} to {end}, every year": "매년 {start}~{end} 이외",
+  "except {condition}": "{condition} 제외",
+  "not {condition}": "‘{condition}’ 제외",
+  "Not: {reason}": "다음이 아님: {reason}",
+  "The other way round: off duty when this is not so": "반대로: 이것이 해당하지 않을 때 휴식",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "분은 여전히 위의 조건에 대해 계산됨. 시간이 지나면 기기는 작동 중이 됨.",
+  "when a condition that is turned round is met": "반대로 설정한 조건이 충족될 때"
 }

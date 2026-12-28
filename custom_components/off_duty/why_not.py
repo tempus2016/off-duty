@@ -29,6 +29,7 @@ from .const import (
     CONF_ENTITY,
     CONF_FOLLOWED,
     CONF_HOST,
+    CONF_NEGATE,
     CONF_PERSON,
     CONF_RULE,
     CONF_WORD,
@@ -182,7 +183,9 @@ def _condition(
 ) -> dict[str, Any]:
     """One condition: what the last pass said of it, and what it reads now."""
     check = state.checks[index]
-    counts = check.how == ANSWERED and not check.off and check.track.below_since is not None
+    # Turned round, the minutes are those until it stops being true. The list is about what is not true yet.
+    counting = check.how == ANSWERED and not check.off and check.track.below_since is not None
+    counts = counting and not condition.get(CONF_NEGATE)
     problem = next((p for p in state.health if p.index == index), None)
     # When that is only that its entity is unavailable for long, what it reads says the same.
     works = check.how != CANNOT_WORK and (problem is None or problem.key == ENTITY_UNAVAILABLE)

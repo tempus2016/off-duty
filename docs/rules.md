@@ -110,6 +110,8 @@ Off duty while any entity has the state you enter. Capitals do not matter. Examp
 
 For **several states**, such as a receiver that is `off`, `standby` or `idle`, enter the first one and press **Add a state**. Any one of them has the device off duty, up to 10. The log and the sensor name the one it is in: *Receiver is standby*. Going from one of them to another changes nothing: the device stays off duty.
 
+Choose **is not** in front of the state for the opposite: off duty while the house mode is *not* `Guest`. See [The other way round](#the-other-way-round).
+
 You cannot use `unavailable` or `unknown`: while an entity has no usable state, the last answer stands.
 
 ## When a number is above or below
@@ -351,6 +353,8 @@ A rule can have up to six conditions. Choose **Add a condition** under the rule,
 - **Or**: off duty when any of them is true. *Its plug is off* or *it is between 1 November and 31 March*.
 - **And**: off duty only when all of them are true. *Its plug is off* and *nobody is home*.
 
+Most conditions can also be [turned round](#the-other-way-round): off duty when it is *not* so.
+
 **Change** opens a condition, the cross removes it, and the arrow moves it up. The sentence under the list says the whole rule in words, and what it would do right now.
 
 A condition can be any rule on this page except *I decide, by hand or with an automation*. A device set only by hand, or one that must stay on, has no other conditions.
@@ -378,6 +382,37 @@ The reason of a device that is off duty names the conditions that made it so, fo
 !!! note "Changing a rule under Settings"
 
     The steps under *Settings > Devices & services > Off Duty > Configure > Add or change a device* make rules with one condition. They do not replace a rule that has more: change that one in the panel.
+
+## The other way round
+
+Some rules are easier to say by what is *not* so: off duty while the house mode is not *Guest*, while somebody is home, or outside the events of a calendar.
+
+For [an entity](#when-another-entity-is-in-a-certain-state), choose **is not** in front of the state. With several states it means none of them. These have a tick **The other way round** instead:
+
+- *Between two dates, every year*
+- *While the sun is down*
+- *When a number is above or below*
+- *When another device is off duty*
+- *While somebody is away*
+- *During events of a calendar*
+- *While a template is true*
+
+It is one condition that is turned round, never the whole rule. Each condition has its own choice, also in a group.
+
+What to know:
+
+- **An outage is never a reason.** While an entity is `unavailable` or `unknown`, the last answer stands, as it does without the tick. A house mode that is unavailable is not *Guest* either, but nothing is unloaded for that. The same goes for a person nobody can locate and a template without an answer.
+- **What cannot work leaves the device on duty**, as ever: a calendar or an entity that was deleted, or a device that is not watched any more.
+- **Minutes belong to the condition itself.** *Nobody is home*, turned round, with 5 minutes: the device goes back on duty when everybody has been away for 5 minutes, and off duty at once when somebody comes home. For minutes before it goes off duty, use [Wait before unloading](#wait-before-unloading).
+- Just after you save such a rule, Off Duty does not know how long a number has been past its limit, or somebody away. The device stays on duty until the minutes are over.
+- The reason starts with *Not*, for example *Not: House mode is Guest*.
+- *What happens next*, the timeline, the calendar, *Start early* and *Test on the past* all go by the turned-round condition.
+
+*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know a condition that is turned round. There it never holds: such a device stays on duty until you update again. Other conditions of the rule that are joined with *or* still count.
 
 ## Wait before unloading
 

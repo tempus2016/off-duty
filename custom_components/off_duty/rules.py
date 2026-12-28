@@ -12,6 +12,7 @@ from .const import (
     CONF_AUTOMATIONS,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_DAYS,
     CONF_END_OFFSET,
@@ -20,6 +21,7 @@ from .const import (
     CONF_JOIN,
     CONF_MARK_ONLY,
     CONF_MINUTES,
+    CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PERSON,
     CONF_RULE,
@@ -57,6 +59,7 @@ from .const import (
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
+    RULE_NOT,
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -66,6 +69,7 @@ from .const import (
     RULE_TIMES,
     STATE_HOME,
     TRY_WAIT_SECONDS,
+    TURNABLE,
     WEEKDAYS,
 )
 
@@ -259,6 +263,23 @@ def last_stands(rule: dict, state: str | None) -> bool:
     return kind in (RULE_PLUG_OFF, RULE_ENTITY, RULE_CALENDAR, RULE_SUN_DOWN) and (state is None or state in UNSEEN)
 
 
+def not_told(
+    condition: dict, off: bool, known: bool, track: PowerTrack, people: list[str | None] | None = None
+) -> bool:
+    """True when the answer `off` of a condition that is turned round is no answer, so the last one stands.
+
+    Judged as it is written, a condition is not true while nobody knows where a person is, and while its minutes
+    count. Turned round, both would have a device off duty for something nobody saw. So who cannot be told
+    leaves the last answer, and until the condition had a first answer (`known`) its minutes are waited for: a number
+    that has been past its limit for hours, but that Off Duty sees for the first time, may not unload a thing.
+    """
+    if not condition.get(CONF_NEGATE):
+        return False
+    if condition.get(CONF_RULE) == RULE_AWAY and is_away(people or []) is None:
+        return True
+    return off and not known and track.below_since is not None
+
+
 def is_away(people: list[str | None]) -> bool | None:
     """Whether these people are all away, or None when that cannot be told. Each one is the state of a person.
 
@@ -354,19 +375,42 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
     A rule is kept in one of two shapes. With one or two conditions and no group, the rule is its first
     condition and has the other one under "second", as Off Duty has always kept it. With more, its "rule"
     is "combined" and its conditions and groups are under "conditions". Nothing else may tell the two apart.
+
+    A condition that is turned round is kept as one of the kind "not", with the condition itself in it. Here
+    it is that condition, with "negate": it has the kind and the settings of what it looks at.
     """
     if rule.get(CONF_RULE) == RULE_COMBINED:
         groups: list[Group] = []
         for item in rule.get(CONF_CONDITIONS) or []:
             if CONF_CONDITIONS in item:
                 if members := list(item[CONF_CONDITIONS] or []):
-                    groups.append((JOIN_OR if item.get(CONF_JOIN) == JOIN_OR else JOIN_AND, members))
+                    join = JOIN_OR if item.get(CONF_JOIN) == JOIN_OR else JOIN_AND
+                    groups.append((join, [_opened(member) for member in members]))
             else:
-                groups.append((JOIN_AND, [item]))
+                groups.append((JOIN_AND, [_opened(item)]))
         return _join_of(rule), groups
-    first = {key: value for key, value in rule.items() if key not in _NOT_OF_A_CONDITION}
+    first = _opened({key: value for key, value in rule.items() if key not in _NOT_OF_A_CONDITION})
     second = rule.get(CONF_SECOND)
-    return _join_of(rule), [(JOIN_AND, [first]), (JOIN_AND, [second])] if second else [(JOIN_AND, [first])]
+    return _join_of(rule), [(JOIN_AND, [first]), (JOIN_AND, [_opened(second)])] if second else [(JOIN_AND, [first])]
+
+
+def _opened(condition: dict) -> dict:
+    """A condition as everything reads it. One of the kind "not" that has nothing in it to turn round never holds."""
+    if condition.get(CONF_RULE) != RULE_NOT:
+        return condition
+    inner = condition.get(CONF_CONDITION)
+    if not isinstance(inner, dict) or inner.get(CONF_RULE) not in TURNABLE:
+        return {CONF_RULE: RULE_NOT}
+    return {**inner, CONF_NEGATE: True}
+
+
+def closed(condition: dict) -> dict:
+    """The other way: a condition as it is kept. Also a rule of one condition, with what it says about its device."""
+    if not condition.get(CONF_NEGATE):
+        return condition
+    own = {key: condition[key] for key in _OF_THE_RULE if key in condition}
+    inner = {key: value for key, value in condition.items() if key != CONF_NEGATE and key not in own}
+    return {CONF_RULE: RULE_NOT, CONF_CONDITION: inner, **own}
 
 
 def _join_of(rule: dict) -> str:
@@ -388,6 +432,7 @@ def stored(rule: dict) -> dict:
     if rule.get(CONF_RULE) != RULE_COMBINED:
         return rule
     join, groups = parts(rule)
+    groups = [(group_join, [closed(member) for member in members]) for group_join, members in groups]
     if len(groups) == 1:
         join, groups = groups[0][0], [(JOIN_AND, [member]) for member in groups[0][1]]
     own = {key: rule[key] for key in _OF_THE_RULE if key in rule}
@@ -413,6 +458,8 @@ def too_much(rule: dict) -> str | None:
 
 def _named(condition: dict) -> bool:
     """A reason that starts with the name of a device or a person keeps its capital."""
+    if condition.get(CONF_NEGATE):
+        return False
     kind = condition.get(CONF_RULE)
     return kind == RULE_FOLLOWS or (kind == RULE_AWAY and bool(condition.get(CONF_PERSON)))
 
@@ -573,6 +620,13 @@ def follow_order(rules: dict[str, dict]) -> list[str]:
     return list(done)
 
 
+def _said(rule: dict, holds: bool, reason: str) -> tuple[bool, str]:
+    """The answer of one condition, turned round when it says so. `reason` is why it holds, or would hold."""
+    if rule.get(CONF_NEGATE):
+        holds, reason = not holds, f"Not: {reason}"
+    return holds, reason if holds else ""
+
+
 def rule_says_off(
     rule: dict,
     *,
@@ -605,6 +659,10 @@ def rule_says_off(
     its host said, or None while that is not known. `template_true` is for a template rule: whether its
     template gives true. The template itself is too long for a reason, and may say more than a log should.
     `unit` is for a number rule: the unit of its entity, for the reason.
+
+    A condition that is turned round gives the opposite of this, in `_said`. Its minutes are those of the condition
+    itself: "not nobody is home for 5 min" ends 5 minutes after the last one left, and holds again as
+    soon as somebody is home.
     """
     kind = rule.get("rule")
     if kind == RULE_PLUG_OFF:
@@ -618,9 +676,8 @@ def rule_says_off(
             return True, f"Its plug draws under {watts:g} W for {minutes:g} min ({rule.get('entity')})"
         return False, ""
     if kind == RULE_DATES:
-        if in_date_range(local.date(), rule["start"], rule["end"]):
-            return True, f"Between {rule['start']} and {rule['end']}"
-        return False, ""
+        inside = in_date_range(local.date(), rule["start"], rule["end"])
+        return _said(rule, inside, f"Between {rule['start']} and {rule['end']}")
     if kind == RULE_TIMES:
         inside = in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS))
         if rule.get(CONF_ON_DUTY):
@@ -633,59 +690,50 @@ def rule_says_off(
         return False, ""
     if kind == RULE_SUN_DOWN:
         if CONF_BELOW in rule:
-            if sun_elevation is not None and sun_elevation < rule[CONF_BELOW]:
-                return True, f"The sun is below {rule[CONF_BELOW]:g}°"
-            return False, ""
+            low = sun_elevation is not None and sun_elevation < rule[CONF_BELOW]
+            return _said(rule, low, f"The sun is below {rule[CONF_BELOW]:g}°")
         start_offset, end_offset = rule.get(CONF_START_OFFSET, 0), rule.get(CONF_END_OFFSET, 0)
         if (start_offset or end_offset) and any(sun_events):
             window = sun_window(sun_windows(*sun_events, start_offset, end_offset), now)
-            if window is None:
-                return False, ""
-            if None in window:
-                return True, "The sun is down"
+            if window is None or None in window:
+                return _said(rule, window is not None, "The sun is down")
             start, end = (at.astimezone(local.tzinfo).strftime("%H:%M") for at in window)
-            return True, f"Between {start} and {end}"
+            return _said(rule, True, f"Between {start} and {end}")
         # Also with offsets on a day without a sunset or sunrise: there is nothing to count from.
-        if sun_state == "below_horizon":
-            return True, "The sun is down"
-        return False, ""
+        return _said(rule, sun_state == "below_horizon", "The sun is down")
     if kind == RULE_ENTITY:
-        if (wanted := state_among(rule, entity_state)) is not None:
-            return True, f"{rule.get('entity')} is {wanted}"
-        return False, ""
+        wanted = state_among(rule, entity_state)
+        # Turned round it is in none of them: then all of them.
+        said = " / ".join(states_of(rule)) if wanted is None else wanted
+        return _said(rule, wanted is not None, f"{rule.get('entity')} is {said}")
     if kind == RULE_NUMBER:
         minutes = minutes_of(rule)
-        if past_long(to_float(entity_state), rule, minutes, track, now):
-            if CONF_BELOW in rule:
-                limit = with_unit(rule[CONF_BELOW], unit)
-                return True, f"{rule.get('entity')} is under {limit} for {minutes:g} min"
-            limit = with_unit(rule[CONF_ABOVE], unit)
-            return True, f"{rule.get('entity')} is over {limit} for {minutes:g} min"
-        return False, ""
+        past = past_long(to_float(entity_state), rule, minutes, track, now)
+        if CONF_BELOW in rule:
+            limit = with_unit(rule[CONF_BELOW], unit)
+            return _said(rule, past, f"{rule.get('entity')} is under {limit} for {minutes:g} min")
+        if CONF_ABOVE not in rule:
+            return False, ""
+        limit = with_unit(rule[CONF_ABOVE], unit)
+        return _said(rule, past, f"{rule.get('entity')} is over {limit} for {minutes:g} min")
     if kind == RULE_FOLLOWS:
         is_off, name = followed_off
-        if is_off:
-            return True, f"{name} is off duty"
-        return False, ""
+        return _said(rule, is_off, f"{name} is off duty")
     if kind == RULE_AWAY:
         minutes = minutes_of(rule)
-        if away_long(people or [], minutes, track, now):
-            return True, f"{person_name} is away" if rule.get(CONF_PERSON) else "Nobody is home"
-        return False, ""
+        away = away_long(people or [], minutes, track, now)
+        return _said(rule, away, f"{person_name} is away" if rule.get(CONF_PERSON) else "Nobody is home")
     if kind == RULE_CALENDAR:
         word = rule.get(CONF_WORD)
-        if event_now(events or [], now, word) if word else entity_state == "on":
-            return True, f"During an event of {calendar_name or rule.get('entity')}"
-        return False, ""
+        going_on = event_now(events or [], now, word) is not None if word else entity_state == "on"
+        return _said(rule, going_on, f"During an event of {calendar_name or rule.get('entity')}")
     if kind == RULE_NO_ANSWER:
         minutes = minutes_of(rule)
         if silent_long(answers, minutes, track, now):
             return True, f"{rule.get(CONF_HOST)} does not answer"
         return False, ""
     if kind == RULE_TEMPLATE:
-        if template_true:
-            return True, "Its template is true"
-        return False, ""
+        return _said(rule, template_true, "Its template is true")
     if kind == RULE_SWITCH:
         if switch_on:
             return True, "Its Off Duty switch is on"
@@ -710,6 +758,19 @@ type Planned = dict[str, list[CalendarEvent]]
 
 
 def _judge(
+    condition: dict,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]],
+    planned: Planned | None = None,
+):
+    """`_judge_plain`, turned round for a condition that is."""
+    if not condition.get(CONF_NEGATE):
+        return _judge_plain(condition, zone, sun_events, planned)
+    plain = _judge_plain({key: v for key, v in condition.items() if key != CONF_NEGATE}, zone, sun_events, planned)
+    return (lambda at: not plain(at)) if plain else None
+
+
+def _judge_plain(
     condition: dict,
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]],
@@ -840,7 +901,11 @@ def ahead(
     if not any(judges):
         return None
     unknown = list(
-        dict.fromkeys(condition.get(CONF_RULE) for condition, judge in zip(members, judges, strict=True) if not judge)
+        dict.fromkeys(
+            RULE_NOT if condition.get(CONF_NEGATE) else condition.get(CONF_RULE)
+            for condition, judge in zip(members, judges, strict=True)
+            if not judge
+        )
     )
 
     def holds(assume: bool):

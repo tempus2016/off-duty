@@ -1681,5 +1681,18 @@
   "Alerted again": "Ponownie zgłoszono",
   "Not repeated for {hours} h": "Bez powtarzania przez {hours} godz.",
   "Not solved after {hours} h": "Nierozwiązane po {hours} godz.",
-  "Another device went missing with it": "Razem z nim zniknęło kolejne urządzenie"
+  "Another device went missing with it": "Razem z nim zniknęło kolejne urządzenie",
+  "while somebody is home": "gdy ktoś jest w domu",
+  "when {person} is home": "gdy {person} jest w domu",
+  "Is or is not": "Jest lub nie jest",
+  "is not": "nie ma stanu",
+  "when {entity} is not {state}": "gdy {entity} nie ma stanu {state}",
+  "whenever {device} is on duty": "zawsze gdy {device} jest w użyciu",
+  "outside {start} to {end}, every year": "co roku poza {start} – {end}",
+  "except {condition}": "zawsze, tylko nie {condition}",
+  "not {condition}": "nie {condition}",
+  "Not: {reason}": "Nie: {reason}",
+  "The other way round: off duty when this is not so": "Odwrotnie: w spoczynku, gdy to nie zachodzi",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "Minuty nadal liczą się dla tego, co jest powyżej. Gdy miną, urządzenie jest w użyciu.",
+  "when a condition that is turned round is met": "gdy odwrócony warunek jest spełniony"
 }

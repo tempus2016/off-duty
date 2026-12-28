@@ -90,6 +90,7 @@ from .const import (
     CONF_LABEL,
     CONF_MARK_ONLY,
     CONF_MISSING_MINUTES,
+    CONF_NEGATE,
     CONF_NOT_BACK_MINUTES,
     CONF_ON_FAIL,
     CONF_PERSON,
@@ -204,6 +205,7 @@ from .rules import (
     followed,
     holding,
     last_stands,
+    not_told,
     parts,
     rule_says_off,
     to_float,
@@ -1707,6 +1709,10 @@ class OffDutyManager:
                 if problem := refused_follow(self.hass, self._rules, state.device_id, target):
                     state.problem = state.problem or problem
                     broken(problem, index)
+                    if condition.get(CONF_NEGATE):
+                        # Turned round, a device that is not there to follow would be one that is on duty.
+                        check.fail(now)
+                        continue
                 else:
                     # During a pause: what the other device would be, so that this rule holds on as well.
                     other = self.devices[target]
@@ -1819,6 +1825,9 @@ class OffDutyManager:
                 template_true=template_true,
                 unit=unit_of(self.hass, entity) if kind == RULE_NUMBER else "",
             )
+            if not_told(condition, off, check.known, check.track, [person.state for person in people]):
+                check.how = ANSWERED
+                continue
             check.answer(off, reason, now)
         return state.verdict
 

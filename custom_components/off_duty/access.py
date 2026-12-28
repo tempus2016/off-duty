@@ -31,6 +31,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_DAYS,
     CONF_END,
@@ -172,6 +173,7 @@ _RULE = (
     CONF_JOIN,
     CONF_SECOND,
     CONF_CONDITIONS,
+    CONF_CONDITION,
     CONF_BOOT_DELAY,
     CONF_TRIES,
     CONF_WAIT,
@@ -344,7 +346,7 @@ def _rule(rule: Any) -> Any:
     for key, value in rule.items():
         if key in _RULE_EMPTIED:
             out[key] = ""
-        elif key in (CONF_SECOND, CONF_CONDITIONS):
+        elif key in (CONF_SECOND, CONF_CONDITIONS, CONF_CONDITION):
             out[key] = _rule(value)
         elif key in _RULE:
             out[key] = value

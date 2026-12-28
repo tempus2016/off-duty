@@ -1487,5 +1487,18 @@
   "Alerted again": "Alertado de novo",
   "Not repeated for {hours} h": "Não se repete por {hours} h",
   "Not solved after {hours} h": "Não resolvido após {hours} h",
-  "Another device went missing with it": "Outro dispositivo sumiu junto"
+  "Another device went missing with it": "Outro dispositivo sumiu junto",
+  "while somebody is home": "enquanto há alguém em casa",
+  "when {person} is home": "quando {person} está em casa",
+  "Is or is not": "Está ou não está",
+  "is not": "não está em",
+  "when {entity} is not {state}": "quando {entity} não está em {state}",
+  "whenever {device} is on duty": "sempre que {device} estiver em serviço",
+  "outside {start} to {end}, every year": "todo ano fora de {start} a {end}",
+  "except {condition}": "exceto {condition}",
+  "not {condition}": "não {condition}",
+  "Not: {reason}": "Não: {reason}",
+  "The other way round: off duty when this is not so": "Ao contrário: em repouso quando isto não for verdade",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "Os minutos continuam contando para o que está acima. Quando terminam, o dispositivo está em serviço.",
+  "when a condition that is turned round is met": "quando uma condição invertida é atendida"
 }

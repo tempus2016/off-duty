@@ -96,6 +96,8 @@ const useLanguage = async (code) => {
  * panel, which has all of them: a reason that is not here is shown as it is written.
  */
 const REASONS = [
+  // A condition that is turned round, with one of the others in it. First: the others would take its start for a name.
+  N("Not: {reason}"),
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
@@ -136,11 +138,15 @@ const VALUES = {
   degrees: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
   count: "\\d+",
+  reason: ".+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
   return [text, new RegExp(`^${pattern}$`, "i")];
 });
+
+/** A reason that begins with the name of an entity or a device keeps its capital in a sentence. As in the panel. */
+const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+ is | is (off duty|away)$/.test(reason);
 
 // What a device is, from the kinds of entities it has. As in the panel.
 const ICONS = [
@@ -414,7 +420,7 @@ class OffDutyCard extends HTMLElement {
     if (!text) return "";
     const found = this._reasons(String(text));
     if (!found) return String(text).replace(/\b[a-z_]+\.[a-z0-9_]+\b/g, (id) => this._entityName(id));
-    return found.map(([written, shown], index) => (!index || /^[a-z_]+\.\w+ is | is (off duty|away)$/.test(written) ? shown : lower(shown))).reduce((first, second) => t("{first} and {second}", { first, second }));
+    return found.map(([written, shown], index) => (!index || startsWithName(written) ? shown : lower(shown))).reduce((first, second) => t("{first} and {second}", { first, second }));
   }
 
   /** The reasons in a text, one or several joined with "and", each as written and as shown. */
@@ -434,6 +440,11 @@ class OffDutyCard extends HTMLElement {
       const match = pattern.exec(text);
       if (!match) continue;
       const shown = { ...match.groups };
+      if (shown.reason) {
+        const inner = this._knownReason(shown.reason);
+        if (!inner) continue;
+        shown.reason = startsWithName(shown.reason) ? inner : lower(inner);
+      }
       if (shown.entity) shown.entity = this._entityName(shown.entity);
       if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(Number(number)));
       if (shown.date) shown.date = this._date(shown.date);

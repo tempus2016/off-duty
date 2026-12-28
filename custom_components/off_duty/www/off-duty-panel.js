@@ -243,15 +243,24 @@ const MAX_IMPORT = 1000000;
 /** Whether it is known ahead when a condition ends. As known_ahead in rules.py. */
 const knownAhead = (c) => ["times", "dates", "calendar"].includes(c.rule) || (c.rule === "sun_down" && c.below === undefined);
 
+// The kinds of condition that can be turned round. As TURNABLE in const.py.
+const TURNABLE = ["dates", "sun_down", "entity", "number", "follows", "away", "calendar", "template"];
+
+/** A condition as everything here reads it: one that is turned round is kept inside one of the kind "not". As _opened in rules.py. */
+const opened = (c) => (c.rule !== "not" ? c : TURNABLE.includes(c.condition?.rule) ? { ...c.condition, negate: true } : { rule: "not" });
+
+/** And as it is kept. As closed in rules.py. */
+const closed = ({ negate, ...c }) => (negate ? { rule: "not", condition: c } : c);
+
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
   const join = rule?.join === "and" ? "and" : "or";
   if (!rule) return { join, items: [] };
   if (rule.rule !== "combined") {
     const first = Object.fromEntries(Object.entries(rule).filter(([key]) => !NOT_OF_A_CONDITION.includes(key)));
-    return { join, items: rule.second ? [first, rule.second] : [first] };
+    return { join, items: (rule.second ? [first, rule.second] : [first]).map(opened) };
   }
-  const items = (rule.conditions || []).map((item) => (item.conditions ? { join: item.join === "or" ? "or" : "and", conditions: [...item.conditions] } : item));
+  const items = (rule.conditions || []).map((item) => (item.conditions ? { join: item.join === "or" ? "or" : "and", conditions: item.conditions.map(opened) } : opened(item)));
   return { join, items: items.filter((item) => !item.conditions || item.conditions.length) };
 };
 
@@ -271,6 +280,7 @@ const leaves = (rule) => shape(rule).items.flatMap((item) => item.conditions || 
 const toRule = (join, items) => {
   let list = items.filter((item) => !item.conditions || item.conditions.length).map((item) => (item.conditions?.length === 1 ? item.conditions[0] : item));
   if (list.length === 1 && list[0].conditions) [join, list] = [list[0].join, list[0].conditions];
+  list = list.map((item) => (item.conditions ? { ...item, conditions: item.conditions.map(closed) } : closed(item)));
   if (list.length <= 2 && !list.some((item) => item.conditions)) return { ...list[0], ...(list[1] ? { join, second: list[1] } : {}) };
   return { rule: "combined", join, conditions: list };
 };
@@ -297,6 +307,8 @@ const NEXT_WHEN = {
   follows: N("when the device it follows is off duty"),
   template: N("when its template is true"),
   sun_down: N("when the sun is low enough"),
+  // One that is turned round, of any kind.
+  not: N("when a condition that is turned round is met"),
 };
 const NEXT_AGE = 60000;
 // What the recorder, the clock, the sun or a calendar says something about: only a rule with one of these can be tested on the past.
@@ -452,6 +464,8 @@ const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
+  // A condition that is turned round, with one of the others in it. First: the others would take its start for a name.
+  N("Not: {reason}"),
   // Before "{entity} is {state}", which would take it for a state.
   N("{old} is now {new}"),
   // Of an integration that starts before its rule ends. Before "{entity} is {state}": a device can have any name.
@@ -602,6 +616,7 @@ const VALUES = {
   count: "\\d+",
   total: "\\d+",
   automations: "[a-z0-9_., ]+",
+  reason: ".+",
   percent: "\\d+",
   level: "[\\d.e+-]+",
   below: "[\\d.e+-]+",
@@ -2123,6 +2138,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** `mine` is for the rule editor, which speaks to the one who writes the rule. `among`: it is one of several conditions. */
   _condition(rule, mine = false, among = false) {
+    if (rule.negate) return this._turned(rule, mine, among);
     const entity = rule.entity && this._entityName(rule.entity);
     switch (rule.rule) {
       case "plug_off":
@@ -2170,6 +2186,19 @@ class OffDutyPanel extends HTMLElement {
     }
   }
 
+  /**
+   * A condition that is turned round: "except while the sun is down", and beside others "not while the sun is down".
+   * Some have a text of their own: "not nobody" is hard to read, and "not every year" or "not whenever" is something else.
+   */
+  _turned({ negate, ...rule }, mine, among) {
+    if (rule.rule === "entity") return t("when {entity} is not {state}", { entity: this._entityName(rule.entity), state: this._states(rule, among) });
+    if (rule.rule === "follows") return t("whenever {device} is on duty", { device: this._watchedName(rule.device) });
+    if (rule.rule === "away") return rule.person ? t("when {person} is home", { person: this._entityName(rule.person) }) : t("while somebody is home");
+    if (rule.rule === "dates") return t("outside {start} to {end}, every year", { start: this._monthDay(rule.start), end: this._monthDay(rule.end) });
+    const condition = this._condition(rule, mine, among);
+    return among ? t("not {condition}", { condition }) : t("except {condition}", { condition });
+  }
+
   /** The limit of a number rule in the unit of its entity: "5 °C". */
   _limit(rule) {
     return withUnit(this._number(rule.below ?? rule.above, 10), this._unitOf(rule.entity));
@@ -2200,7 +2229,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
   _startsWithName(text) {
-    return /^[a-z_]+\.\w+ is /.test(text) || / is (off duty|away)$/.test(text);
+    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+ is /.test(text) || / is (off duty|away)$/.test(text));
   }
 
   _knownReason(text) {
@@ -2208,6 +2237,11 @@ class OffDutyPanel extends HTMLElement {
       const values = pattern.exec(text)?.groups;
       if (values === undefined && !pattern.test(text)) continue;
       const shown = { ...values };
+      if (shown.reason) {
+        const inner = this._knownReason(shown.reason);
+        if (!inner) continue;
+        shown.reason = this._startsWithName(shown.reason) ? inner : lower(inner);
+      }
       if (shown.entity) shown.entity = this._entityName(shown.entity);
       if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => this._number(number, 10));
       if (shown.new) shown.new = this._entityName(shown.new);
@@ -5105,8 +5139,19 @@ class OffDutyPanel extends HTMLElement {
     return [now, ...listens].filter(Boolean).join(" ");
   }
 
-  /** The fields each kind of condition needs. */
+  /** The fields each kind of condition needs, with the choice to turn it round for the kinds that can be. */
   _conditionFields(id, rule, prefix) {
+    const fields = this._plainFields(id, rule, prefix);
+    // An entity "is" or "is not": it asks that in its own line.
+    for (const kind of TURNABLE.filter((one) => one !== "entity")) {
+      const minutes = kind === "number" || kind === "away";
+      fields[kind] += `<span class="unit line"><label class="tick"><input type="checkbox" name="${prefix}${kind}_not" ${rule.rule === kind && rule.negate ? "checked" : ""}> ${t("The other way round: off duty when this is not so")}</label></span>
+        ${minutes ? `<small data-turned="${prefix}${kind}_not">${t("The minutes still count for what is above. When they are over, the device is on duty.")}</small>` : ""}`;
+    }
+    return fields;
+  }
+
+  _plainFields(id, rule, prefix) {
     const is = (name) => rule.rule === name;
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
     const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._laterOptions(`[name=${prefix}${name}_entity]`, id, is(name) ? rule.entity : "", accept)}</select>`;
@@ -5138,7 +5183,7 @@ class OffDutyPanel extends HTMLElement {
         <small>${t("A template that is true while the device is really broken hides the fault.")}</small>
         <small data-listens="${prefix}template"></small>`,
       entity: `<input class="field wide" name="${prefix}entity_entity" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <span class="unit line" data-states="${prefix}state">${t("is")} ${(is("entity") && rule.states ? rule.states : []).map(stateChip).join("")}<input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(!is("entity") ? "off" : rule.states ? "" : rule.state)}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <span class="unit line" data-states="${prefix}state"><select class="field" name="${prefix}entity_not" aria-label="${t("Is or is not")}">${[["", t("is")], ["1", t("is not")]].map(([value, text]) => `<option value="${value}" ${(is("entity") && rule.negate ? "1" : "") === value ? "selected" : ""}>${text}</option>`).join("")}</select> ${(is("entity") && rule.states ? rule.states : []).map(stateChip).join("")}<input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(!is("entity") ? "off" : rule.states ? "" : rule.state)}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           <button class="btn soft" type="button" data-do="add-state"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a state")}</button></span><datalist id="${prefix}its-states"></datalist>`,
       number: `${pick("number", isNumber, t("Sensor or number"))}
         <span class="unit"><select class="field" name="${prefix}number_side" aria-label="${t("Under or over")}">${[["below", t("under")], ["above", t("over")]].map(([value, text]) => `<option value="${value}" ${(is("number") && rule.above !== undefined ? "above" : "below") === value ? "selected" : ""}>${text}</option>`).join("")}</select>
@@ -5244,6 +5289,8 @@ class OffDutyPanel extends HTMLElement {
   /** A condition as a line in the list: what it looks at, and its own choice in a few words. */
   _line(c) {
     const name = (id) => (id ? this._entityName(id) : "");
+    // The title says what it looks at, not that it is so.
+    if (c.negate) return [t(CONDITIONS[c.rule]), this._condition(c, true, true)];
     switch (c.rule) {
       case "plug_power":
         return [t(CONDITIONS.plug_power), `${formatNumber(c.watts)} ${t("W for")} ${formatNumber(c.minutes)} ${t("min")} · ${name(c.entity)}`];
@@ -5405,6 +5452,7 @@ class OffDutyPanel extends HTMLElement {
       find("[data-do=add-state]").hidden = this._chosenStates().length >= MAX_STATES - 1;
       find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
     }
+    for (const el of this._dialog.querySelectorAll("[data-turned]")) el.hidden = !find(`[name=${el.dataset.turned}]`).checked;
     for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._unitOf(find(`[name=${el.dataset.unit}]`).value);
     this._readCalendars(id);
     this._readPings(id);
@@ -5975,7 +6023,7 @@ class OffDutyPanel extends HTMLElement {
 
   _rightNow(rule, id) {
     const { join, items } = shape(rule);
-    if (items.length === 1 && items[0].rule === "template") return this._templateNow(items[0].template);
+    if (items.length === 1 && items[0].rule === "template" && !items[0].negate) return this._templateNow(items[0].template);
     const facts = [];
     const holds = (condition) => {
       const answer = this._holds(condition, id);
@@ -5997,11 +6045,22 @@ class OffDutyPanel extends HTMLElement {
     return [hours, ...new Set(facts), result].filter(Boolean).join(" ");
   }
 
-  /** Whether a condition is true now, as rules.py works it out, or null when that is not known. */
+  /**
+   * Whether a condition is true now, as rules.py works it out, or null when that is not known.
+   *
+   * Turned round, one that cannot work is still not true, and what is not known stays that. While its minutes count
+   * it is not true either: how long this has lasted already is not known here. As not_told in rules.py.
+   */
   _holds(rule, id) {
+    const { off, fact, wait, broken } = this._plainHolds(rule, id);
+    if (!rule.negate) return { off, fact, wait };
+    return { off: off === null ? null : !off && !broken, fact };
+  }
+
+  _plainHolds(rule, id) {
     if (rule.rule === "calendar") {
       const state = this._hass.states[rule.entity];
-      if (!state) return { off: false, fact: t(BROKEN.calendar_gone) };
+      if (!state) return { off: false, broken: true, fact: t(BROKEN.calendar_gone) };
       if (["unavailable", "unknown"].includes(state.state)) return { off: null, fact: t("{entity} is {state} now", { entity: this._entityName(rule.entity), state: this._hass.formatEntityState?.(state) ?? state.state }) };
       // As has_word and event_now in rules.py. Without a word the state of the calendar says enough.
       const word = (rule.word || "").toLowerCase();
@@ -6076,7 +6135,7 @@ class OffDutyPanel extends HTMLElement {
     if (rule.rule === "follows") {
       const other = this._data.devices.find((d) => d.id === rule.device);
       const problem = this._followProblem(this._rules(), id, rule.device);
-      if (problem || !other) return { off: false, fact: t(BROKEN[problem || "follow_gone"]) };
+      if (problem || !other) return { off: false, broken: true, fact: t(BROKEN[problem || "follow_gone"]) };
       const device = this._name(other.id, other.name);
       // Waking up counts as on duty: this device starts its own boot delay at the same moment.
       if (!other.off_duty) return { off: false, fact: t("{device} is on duty now", { device }) };
@@ -6086,7 +6145,7 @@ class OffDutyPanel extends HTMLElement {
     }
     if (rule.rule === "away") {
       const problem = this._awayProblem(rule);
-      if (problem) return { off: false, fact: t(BROKEN[problem]) };
+      if (problem) return { off: false, broken: true, fact: t(BROKEN[problem]) };
       const people = this._awayPeople(rule);
       const home = people.find((p) => p.state === "home");
       if (home) return { off: false, fact: t("{person} is home now", { person: home.name }) };
@@ -6113,7 +6172,7 @@ class OffDutyPanel extends HTMLElement {
       // What the server answered when it was last asked: a template cannot be worked out here.
       const said = this._templates?.[rule.template];
       if (!said) return { off: null, fact: "" };
-      if (said.refused) return { off: false, fact: this._templateRefused(said).replace(/\.$/, "") };
+      if (said.refused) return { off: false, broken: true, fact: this._templateRefused(said).replace(/\.$/, "") };
       if (said.unseen.length) return { off: null, fact: t("{entity} has no state to go by now", { entity: this._entityName(said.unseen[0]) }) };
       return { off: said.true, fact: said.true ? t("Your template is true now") : t("Your template is false now") };
     }
@@ -6515,6 +6574,7 @@ class OffDutyPanel extends HTMLElement {
         rule[end] = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       }
     }
+    if (kind === "entity" ? value("entity_not") : TURNABLE.includes(kind) && field(`${kind}_not`).checked) rule.negate = true;
     return rule;
   }
 

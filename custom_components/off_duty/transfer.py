@@ -148,7 +148,7 @@ FORMAT_VERSION = 1
 # and a character is at most 3 bytes there (and at most 2 when it has to be escaped): this stays below it.
 # A thousand rules are about 300,000 characters.
 MAX_TEXT = 1_000_000
-# How deep the file may be nested. A rule with groups is 6 deep.
+# How deep the file may be nested. A rule with groups and conditions that are turned round is 8 deep.
 MAX_DEPTH = 10
 # How many rules for devices a file may have, and how many for labels and rooms. Far more than a house has;
 # each one is held against this Home Assistant, and that takes time.
@@ -157,8 +157,8 @@ MAX_RULES = 2000
 # A rule with a longer one is left out before it is held against a schema, which looks at every item.
 MAX_KEYS = 30
 MAX_ITEMS = MAX_AUTOMATIONS
-# The dictionaries in a rule: itself, its conditions and its groups.
-MAX_PARTS = 1 + MAX_CONDITIONS + MAX_GROUPS
+# The dictionaries in a rule: itself, its conditions (two for one that is turned round) and its groups.
+MAX_PARTS = 1 + 2 * MAX_CONDITIONS + MAX_GROUPS
 # The longest text of the file that the answer repeats: a name of something that was not found, and why a
 # rule is not one.
 MAX_NAME = 80

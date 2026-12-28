@@ -1681,5 +1681,18 @@
   "Alerted again": "Сповіщено знову",
   "Not repeated for {hours} h": "Не повторюється {hours} год",
   "Not solved after {hours} h": "Не вирішено за {hours} год",
-  "Another device went missing with it": "Разом із ним зник ще один пристрій"
+  "Another device went missing with it": "Разом із ним зник ще один пристрій",
+  "while somebody is home": "поки хтось удома",
+  "when {person} is home": "коли {person} удома",
+  "Is or is not": "Так чи ні",
+  "is not": "не у стані",
+  "when {entity} is not {state}": "коли {entity} не у стані {state}",
+  "whenever {device} is on duty": "щоразу, коли {device} у роботі",
+  "outside {start} to {end}, every year": "поза проміжком {start} – {end}, щороку",
+  "except {condition}": "завжди, тільки не {condition}",
+  "not {condition}": "не {condition}",
+  "Not: {reason}": "Не так: {reason}",
+  "The other way round: off duty when this is not so": "Навпаки: у спокої, коли це не так",
+  "The minutes still count for what is above. When they are over, the device is on duty.": "Хвилини й далі рахуються для того, що вище. Коли вони минуть, пристрій у роботі.",
+  "when a condition that is turned round is met": "коли виконано обернену умову"
 }

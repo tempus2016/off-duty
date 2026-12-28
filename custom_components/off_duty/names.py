@@ -23,6 +23,7 @@ from .const import (
     CONF_ENTITY,
     CONF_FOLLOWED,
     CONF_HOST,
+    CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PERSON,
     CONF_RULE,
@@ -57,52 +58,64 @@ _TEXTS = {
 }
 
 
+async def _text(hass: HomeAssistant, condition: dict[str, Any], language: str | None) -> str:
+    """One condition that holds."""
+    kind = condition[CONF_RULE]
+    if condition.get(CONF_NEGATE):
+        if kind == RULE_FOLLOWS:
+            # "follows" says nothing about which of the two it is.
+            device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
+            name = device_name(device) if device else condition[CONF_FOLLOWED]
+            return await message_text(hass, "why_on_duty", language, device=name)
+        plain = {key: value for key, value in condition.items() if key != CONF_NEGATE}
+        return await message_text(hass, "why_not", language, reason=await _text(hass, plain, language))
+    if kind == RULE_ENTITY:
+        state = hass.states.get(condition[CONF_ENTITY])
+        # The one of its states it is in. While it is in none, the last answer stands: then all of them.
+        said = state_among(condition, state.state if state else None) or " / ".join(states_of(condition))
+        return f"{state.name if state else condition[CONF_ENTITY]}: {said}"
+    if kind == RULE_NUMBER:
+        state = hass.states.get(condition[CONF_ENTITY])
+        name = state.name if state else condition[CONF_ENTITY]
+        under = CONF_BELOW in condition
+        limit = with_unit(condition[CONF_BELOW if under else CONF_ABOVE], unit_of(hass, condition[CONF_ENTITY]))
+        text = "why_under" if under else "why_over"
+        return await message_text(hass, text, language, entity=name, limit=limit)
+    if kind == RULE_FOLLOWS:
+        device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
+        name = device_name(device) if device else condition[CONF_FOLLOWED]
+        return await message_text(hass, "why_follows", language, device=name)
+    if kind == RULE_CALENDAR:
+        state = hass.states.get(condition[CONF_ENTITY])
+        name = state.name if state else condition[CONF_ENTITY]
+        return await message_text(hass, "why_calendar", language, calendar=name)
+    if kind == RULE_AWAY and condition.get(CONF_PERSON):
+        state = hass.states.get(condition[CONF_PERSON])
+        name = state.name if state else condition[CONF_PERSON]
+        return await message_text(hass, "why_away", language, person=name)
+    if kind == RULE_AWAY:
+        return await message_text(hass, "why_nobody_home", language)
+    if kind == RULE_NO_ANSWER:
+        return await message_text(hass, "why_no_answer", language, host=condition[CONF_HOST])
+    if kind == RULE_SUN_DOWN and CONF_BELOW in condition:
+        return await message_text(hass, "why_sun_below", language, degrees=f"{condition[CONF_BELOW]:g}")
+    if kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET)):
+        # With offsets the sun can still be up.
+        return await message_text(hass, "why_sun_offset", language)
+    if kind in _TEXTS:
+        values = {"start": condition.get(CONF_START, ""), "end": condition.get(CONF_END, "")}
+        on_duty_hours = kind == RULE_TIMES and condition.get(CONF_ON_DUTY)
+        return await message_text(hass, "why_outside" if on_duty_hours else _TEXTS[kind], language, **values)
+    return ""
+
+
 async def why(
     hass: HomeAssistant, conditions: list[dict[str, Any]], override: dict[str, Any] | None, language: str | None = None
 ) -> str:
     """Why a device is off duty, short enough for a name. `conditions` are the ones that hold."""
     if override:
         return await message_text(hass, "why_holiday" if override.get("holiday") else "why_by_hand", language)
-    texts: list[str] = []
-    for condition in conditions:
-        kind = condition[CONF_RULE]
-        if kind == RULE_ENTITY:
-            state = hass.states.get(condition[CONF_ENTITY])
-            # The one of its states it is in. While it is in none, the last answer stands: then all of them.
-            said = state_among(condition, state.state if state else None) or " / ".join(states_of(condition))
-            texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {said}")
-        elif kind == RULE_NUMBER:
-            state = hass.states.get(condition[CONF_ENTITY])
-            name = state.name if state else condition[CONF_ENTITY]
-            under = CONF_BELOW in condition
-            limit = with_unit(condition[CONF_BELOW if under else CONF_ABOVE], unit_of(hass, condition[CONF_ENTITY]))
-            text = "why_under" if under else "why_over"
-            texts.append(await message_text(hass, text, language, entity=name, limit=limit))
-        elif kind == RULE_FOLLOWS:
-            device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
-            name = device_name(device) if device else condition[CONF_FOLLOWED]
-            texts.append(await message_text(hass, "why_follows", language, device=name))
-        elif kind == RULE_CALENDAR:
-            state = hass.states.get(condition[CONF_ENTITY])
-            name = state.name if state else condition[CONF_ENTITY]
-            texts.append(await message_text(hass, "why_calendar", language, calendar=name))
-        elif kind == RULE_AWAY and condition.get(CONF_PERSON):
-            state = hass.states.get(condition[CONF_PERSON])
-            name = state.name if state else condition[CONF_PERSON]
-            texts.append(await message_text(hass, "why_away", language, person=name))
-        elif kind == RULE_AWAY:
-            texts.append(await message_text(hass, "why_nobody_home", language))
-        elif kind == RULE_NO_ANSWER:
-            texts.append(await message_text(hass, "why_no_answer", language, host=condition[CONF_HOST]))
-        elif kind == RULE_SUN_DOWN and CONF_BELOW in condition:
-            texts.append(await message_text(hass, "why_sun_below", language, degrees=f"{condition[CONF_BELOW]:g}"))
-        elif kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET)):
-            # With offsets the sun can still be up.
-            texts.append(await message_text(hass, "why_sun_offset", language))
-        elif kind in _TEXTS:
-            values = {"start": condition.get(CONF_START, ""), "end": condition.get(CONF_END, "")}
-            on_duty_hours = kind == RULE_TIMES and condition.get(CONF_ON_DUTY)
-            texts.append(await message_text(hass, "why_outside" if on_duty_hours else _TEXTS[kind], language, **values))
+    texts = [text for condition in conditions if (text := await _text(hass, condition, language))]
     if len(texts) > 2:
         # A name is no place for a list: the first one, and how many more there are.
         return await message_text(hass, "why_more", language, reason=texts[0], count=str(len(texts) - 1))
