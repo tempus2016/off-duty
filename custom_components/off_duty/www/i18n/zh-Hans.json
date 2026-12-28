@@ -1591,5 +1591,14 @@
   "Report after a power cut": "停电后的报告",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "当 Home Assistant 毫无预兆地中断、之后又有多个设备不在时，发送一条消息，说明发生的时间以及哪些设备没有恢复。",
   "Between {from} and {until}, devices not back: {count}": "{from} 至 {until} 之间，未恢复的设备：{count}",
-  "Devices not back: {count}": "未恢复的设备：{count}"
+  "Devices not back: {count}": "未恢复的设备：{count}",
+  "The internet is down": "互联网已断开",
+  "Sensor for the internet": "互联网传感器",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "有连接时处于开启状态的传感器，例如来自 Ping 或您的路由器。它关闭期间，需要互联网的设备丢失时共用一条警报。",
+  "The internet is there.": "互联网正常。",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "它现在没有给出信息，因此无法判断互联网是否正常。",
+  "Choose a sensor that is on while there is a connection.": "请选择有连接时处于开启状态的传感器。",
+  "That sensor needs the internet itself, so it could never say that it is down.": "该传感器本身需要互联网，因此永远无法报告互联网已断开。",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty 可能会卸载该传感器的集成。那样就没有东西能报告互联网已断开了。",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "互联网已断开。必须保持开启且随它一起丢失的设备：{count}"
 }

@@ -36,6 +36,7 @@ from .const import (
     CONF_GROUPS,
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_PERSONS,
+    CONF_INTERNET,
     CONF_PUBLIC_FROM,
     DOMAIN,
     SIGNAL_UPDATE,
@@ -130,14 +131,15 @@ class Renames:
         groups: list[dict] = list(entry.options.get(CONF_GROUPS, []))
         manager = entry.runtime_data if entry.state is ConfigEntryState.LOADED else None
         changed = False
-        # The calendar and the persons of holiday mode by itself follow as well (holidays.py), and so does what
-        # tells the public holidays (public_holidays.py).
+        # The calendar and the persons of holiday mode by itself follow as well (holidays.py), and so do what
+        # tells the public holidays (public_holidays.py) and what tells whether the internet is there (internet.py).
         holiday: dict[str, Any] = {}
         for old, new in pairs:
             if entry.options.get(CONF_HOLIDAY_CALENDAR) == old:
                 holiday[CONF_HOLIDAY_CALENDAR] = new
-            if holiday.get(CONF_PUBLIC_FROM, entry.options.get(CONF_PUBLIC_FROM)) == old:
-                holiday[CONF_PUBLIC_FROM] = new
+            for key in (CONF_PUBLIC_FROM, CONF_INTERNET):
+                if holiday.get(key, entry.options.get(key)) == old:
+                    holiday[key] = new
             persons = holiday.get(CONF_HOLIDAY_PERSONS, entry.options.get(CONF_HOLIDAY_PERSONS)) or []
             if old in persons:
                 holiday[CONF_HOLIDAY_PERSONS] = [new if person == old else person for person in persons]

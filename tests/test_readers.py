@@ -756,6 +756,7 @@ ONLY_FOR_ADMINS = {
     "": {
         # Where public holidays come from, and which day the next one is.
         "public_holidays",
+        "internet",
         "not_back_minutes",
         "notify",
         "notify_repeat",
@@ -985,7 +986,9 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     # Everything an administrator gets is given to a reader too, or kept from them on purpose.
     for path, keys in full.items():
         if (
-            path.startswith(("suggestions", "tests", "public_holidays", "devices[].boot", "devices[].unused"))
+            path.startswith(
+                ("suggestions", "tests", "public_holidays", "internet", "devices[].boot", "devices[].unused")
+            )
             or path == "devices[].trial.periods[]"
         ):
             continue

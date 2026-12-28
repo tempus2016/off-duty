@@ -1879,5 +1879,14 @@
   "Report after a power cut": "Zpráva po výpadku proudu",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Jedna zpráva, když Home Assistant přestal bez varování běžet a potom chybělo několik zařízení. Říká, kdy to bylo a která zařízení se nevrátila.",
   "Between {from} and {until}, devices not back: {count}": "Mezi {from} a {until}, zařízení, která se nevrátila: {count}",
-  "Devices not back: {count}": "Zařízení, která se nevrátila: {count}"
+  "Devices not back: {count}": "Zařízení, která se nevrátila: {count}",
+  "The internet is down": "Internet nefunguje",
+  "Sensor for the internet": "Senzor internetu",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Senzor, který je zapnutý, dokud je připojení, například z integrace Ping nebo z routeru. Dokud je vypnutý, mají zařízení, která potřebují internet, při zmizení jedno společné upozornění.",
+  "The internet is there.": "Internet funguje.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Teď nic nehlásí, takže nikdo neví, jestli internet funguje.",
+  "Choose a sensor that is on while there is a connection.": "Vyberte senzor, který je zapnutý, dokud je připojení.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Tento senzor sám potřebuje internet, takže by nikdy nemohl hlásit, že nefunguje.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty může integraci tohoto senzoru uvolnit. Pak by nikdo nehlásil, že internet nefunguje.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet nefunguje. Zařízení, která musí zůstat zapnutá a chybí spolu s ním: {count}"
 }

@@ -76,6 +76,8 @@ When a Zigbee hub dies, every device behind it goes missing. Off Duty then sends
 | **An integration** | Every must-stay-on device of one integration entry went missing within 2 minutes of each other, and there are at least 2 | *Shelly: its devices are missing* |
 | **Everything** | Every must-stay-on device went missing within 2 minutes, at least 3 of them, from at least 2 integrations, and no single hub or integration explains them all | *Everything went missing at once*: check the network or the power |
 
+A fourth cause, [the internet](#the-internet-is-down), needs a setting.
+
 Nothing else is grouped. Off Duty does not guess which device hangs on which router or which fuse: Home Assistant does not know that.
 
 - **Some devices of an integration are missing, others are fine:** each one gets its own alert.
@@ -106,6 +108,28 @@ Each device is still missing for itself everywhere else: its `binary_sensor.off_
 ### Turning it off
 
 Turn off **One alert for one cause** in **Settings → Must-stay-on devices** to get an alert for every device, as before. If an alert about a cause is open at that moment, each of its devices gets its own.
+
+### The internet is down
+
+A doorbell or a heat pump that works through the cloud goes missing when your internet does. Nothing is wrong with the device then. Tell Off Duty how to see that, under **Settings → Must-stay-on devices → Sensor for the internet**: a sensor that is *on* while there is a connection.
+
+| Good | Not good |
+| --- | --- |
+| [Ping](https://www.home-assistant.io/integrations/ping/) to an address on the internet, such as `1.1.1.1` | A ping to your own router: that one answers without the internet |
+| The connection sensor of your router, when its integration works at home | A sensor of a service on the internet: without the internet it says nothing. Off Duty refuses it |
+
+Off Duty itself contacts nobody. While that sensor is *off*, every must-stay-on device that goes missing and **needs the internet** shares one alert, *The internet is down*. One device is enough, and it does not matter how far apart they went.
+
+- **Which devices need the internet** is what their integration says of itself: its page in the Home Assistant documentation has *Cloud polling* or *Cloud push* at the side. Custom integrations say it too, but not all of them.
+- **Devices at home are never in it, and never wait for it.** A freezer that is missing has its own alert at its usual time, whatever the internet does. Its hub, its integration or *everything* can still be its cause, and only the devices at home count for that.
+- **The alert of a device that needs the internet can come up to a minute later.** It and the sensor rarely change at the same moment. It only waits when the sensor says *on* and had no time to look since the device went. With a sensor that asks every 30 seconds, like Ping, there is mostly no wait.
+- **A sensor that is unavailable, unknown or gone says nothing.** Then each device has its own alert, at its usual time.
+- **When the internet is back**, the devices get the usual 5 minutes to follow. One that is still missing then gets its own alert, as with any other cause.
+- **A device that is back while the sensor is still *off*** does not end the alert: some services come and go. When all of them are back, you get a message that says so.
+- **After a power cut** the [report](#after-a-power-cut) says it too when the internet is down, and the shared alert is not sent beside it when the report named all its devices.
+- There is no message when the internet is down and no must-stay-on device is missing with it.
+
+Off Duty keeps the integration of that sensor loaded. You cannot choose a sensor of an integration it may unload, and when you make such a rule later, that device is only marked off duty. When the sensor is renamed, Off Duty follows it. Clear the setting while the alert is open, and each device gets its own.
 
 ## After a power cut
 

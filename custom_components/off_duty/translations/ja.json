@@ -455,6 +455,10 @@
       "title": "すべてが同時に消えました",
       "description": "常時オンのデバイスがすべて同時に見えなくなりました ({watched} 台): {names}。ネットワークか電源を確認してください。このアラート 1 つがすべてを表します。どれか 1 台が戻ると自動的に消えます。その {minutes} 分後にもまだ見つからないデバイスには、個別のアラートが出ます。"
     },
+    "cause_internet": {
+      "title": "インターネットに接続できません",
+      "description": "インターネットのセンサーが、接続できないと示しています。インターネットが必要な常時オンのデバイスで、見つからないもの ({watched} 台): {names}。このアラート 1 つがすべてを表します。インターネットが戻ると自動的に消えます。その {minutes} 分後にもまだ見つからないデバイスには、個別のアラートが出ます。"
+    },
     "rule_entity_gone": {
       "title": "{name} のルールが機能しません",
       "description": "Off Duty の {name} のルールは {entity} を使っていますが、これはもう存在しないため、ルールのその部分は機能しません。Off Duty を開き、ルールを修正を押して別のエンティティを選んでください。ルールが再び機能すると自動的に消えます。"
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "デバイスがオンラインに戻りました",
     "cause_some_back_title": "オンラインに戻りました: {names}",
     "cause_hub_still": "{name} 自体はまだ利用不可です。",
+    "cause_internet_title": "インターネットに接続できません",
+    "cause_internet": "常時オンで見つからないデバイス: {watched} 台 ({names})。すべてをまとめた 1 つのアラートです。",
+    "cause_internet_back_title": "インターネットが戻りました",
+    "cause_internet_still": "インターネットのセンサーは、まだ接続できないと示しています。",
     "summary_title": "Off Duty、今週",
     "summary_done": "アンロード {unloaded} 回、再セットアップ {set_up} 回。",
     "summary_not_back": "{name} は{day}戻りませんでした。",

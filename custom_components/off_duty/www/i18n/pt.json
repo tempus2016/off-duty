@@ -1686,5 +1686,14 @@
   "Report after a power cut": "Relatório após uma falha de energia",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Uma só mensagem quando o Home Assistant foi abaixo sem aviso e depois faltavam vários dispositivos. Diz quando foi e que dispositivos não voltaram.",
   "Between {from} and {until}, devices not back: {count}": "Entre {from} e {until}, dispositivos que não voltaram: {count}",
-  "Devices not back: {count}": "Dispositivos que não voltaram: {count}"
+  "Devices not back: {count}": "Dispositivos que não voltaram: {count}",
+  "The internet is down": "A internet está em baixo",
+  "Sensor for the internet": "Sensor da internet",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Um sensor que está ligado enquanto há ligação, por exemplo do Ping ou do seu router. Enquanto está desligado, os dispositivos que precisam da internet partilham um único alerta quando desaparecem.",
+  "The internet is there.": "Há internet.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Neste momento não diz nada, por isso ninguém sabe se há internet.",
+  "Choose a sensor that is on while there is a connection.": "Escolha um sensor que esteja ligado enquanto há ligação.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Esse sensor precisa ele próprio da internet, por isso nunca poderia dizer que está em baixo.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "O Off Duty pode descarregar a integração desse sensor. Nesse caso ninguém diria que a internet está em baixo.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "A internet está em baixo. Dispositivos que têm de ficar ligados e estão em falta com ele: {count}"
 }

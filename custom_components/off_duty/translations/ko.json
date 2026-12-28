@@ -455,6 +455,10 @@
       "title": "모든 것이 한꺼번에 사라짐",
       "description": "항상 켜져 있어야 하는 기기가 모두 동시에 사라졌습니다({watched}개): {names}. 네트워크나 전원을 확인하세요. 이 경고 하나가 모두를 대신합니다. 그중 하나가 돌아오면 저절로 사라집니다. 그 뒤 {minutes}분이 지나도 여전히 없는 기기는 따로 경고를 받습니다."
     },
+    "cause_internet": {
+      "title": "인터넷이 끊겼습니다",
+      "description": "인터넷 센서가 끊겼다고 알리고 있습니다. 인터넷이 필요하고 항상 켜져 있어야 하는데 사라진 기기({watched}개): {names}. 이 경고 하나가 모두를 대신합니다. 인터넷이 다시 연결되면 저절로 사라집니다. 그 뒤 {minutes}분이 지나도 여전히 없는 기기는 따로 경고를 받습니다."
+    },
     "rule_entity_gone": {
       "title": "{name}의 규칙이 작동할 수 없습니다",
       "description": "Off Duty에 있는 {name}의 규칙이 {entity}을(를) 사용하는데, 이것이 더 이상 없어서 규칙의 그 부분은 작동할 수 없습니다. Off Duty를 열고 규칙 고치기를 눌러 다른 엔티티를 선택하세요. 규칙이 다시 작동하면 저절로 사라집니다."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "기기들이 다시 온라인입니다",
     "cause_some_back_title": "다시 온라인: {names}",
     "cause_hub_still": "{name} 자체는 여전히 사용할 수 없습니다.",
+    "cause_internet_title": "인터넷이 끊겼습니다",
+    "cause_internet": "항상 켜져 있어야 하는데 사라진 기기: {watched}개 ({names}). 모두를 묶은 경고 하나입니다.",
+    "cause_internet_back_title": "인터넷이 다시 연결되었습니다",
+    "cause_internet_still": "인터넷 센서는 아직 끊겼다고 알리고 있습니다.",
     "summary_title": "Off Duty, 이번 주",
     "summary_done": "언로드 {unloaded}번, 다시 설정 {set_up}번.",
     "summary_not_back": "{name}이(가) {day} 돌아오지 않았습니다.",

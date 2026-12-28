@@ -1882,5 +1882,14 @@
   "Report after a power cut": "Отчёт после отключения электричества",
   "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Одно сообщение, когда Home Assistant внезапно отключился и после этого пропало несколько устройств. В нём сказано, когда это было и какие устройства не вернулись.",
   "Between {from} and {until}, devices not back: {count}": "Между {from} и {until}, не вернулось устройств: {count}",
-  "Devices not back: {count}": "Не вернулось устройств: {count}"
+  "Devices not back: {count}": "Не вернулось устройств: {count}",
+  "The internet is down": "Интернета нет",
+  "Sensor for the internet": "Датчик интернета",
+  "A sensor that is on while there is a connection, for example from Ping or your router. While it is off, devices that need the internet share one alert when they go missing.": "Датчик, который включён, пока есть связь, например от Ping или вашего роутера. Пока он выключен, устройства, которым нужен интернет, получают при пропаже одно общее оповещение.",
+  "The internet is there.": "Интернет есть.",
+  "It says nothing right now, so nobody can tell whether the internet is there.": "Сейчас он ничего не говорит, поэтому неизвестно, есть ли интернет.",
+  "Choose a sensor that is on while there is a connection.": "Выберите датчик, который включён, пока есть связь.",
+  "That sensor needs the internet itself, so it could never say that it is down.": "Этому датчику самому нужен интернет, поэтому он никогда не скажет, что его нет.",
+  "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty может выгрузить интеграцию этого датчика. Тогда никто не скажет, что интернета нет.",
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Интернета нет. Устройства, которые должны оставаться включёнными и пропали вместе с ним: {count}"
 }

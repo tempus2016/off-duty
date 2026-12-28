@@ -455,6 +455,10 @@
       "title": "Wszystko zniknęło naraz",
       "description": "Wszystkie urządzenia, które muszą być włączone, zniknęły w tej samej chwili ({watched}): {names}. Sprawdź sieć lub zasilanie. Ten jeden alert dotyczy ich wszystkich. Zniknie sam, gdy jedno z nich wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
     },
+    "cause_internet": {
+      "title": "Nie ma internetu",
+      "description": "Czujnik internetu mówi, że go nie ma. Urządzenia, które potrzebują internetu, muszą być włączone, a ich brakuje ({watched}): {names}. Ten jeden alert dotyczy ich wszystkich. Zniknie sam, gdy internet wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
+    },
     "rule_entity_gone": {
       "title": "Reguła dla {name} nie może działać",
       "description": "Reguła dla {name} w Off Duty używa encji {entity}, która już nie istnieje, więc ta część reguły nigdy nie zadziała. Otwórz Off Duty, naciśnij „Napraw regułę” i wybierz inną encję. Zgłoszenie zniknie samo, gdy reguła znów zacznie działać."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Urządzenia są znowu online",
     "cause_some_back_title": "Znowu online: {names}",
     "cause_hub_still": "{name} nadal jest niedostępny.",
+    "cause_internet_title": "Nie ma internetu",
+    "cause_internet": "Urządzenia, które muszą być włączone, a ich brakuje: {watched} ({names}). Jeden alert dla wszystkich.",
+    "cause_internet_back_title": "Internet wrócił",
+    "cause_internet_still": "Czujnik internetu nadal mówi, że go nie ma.",
     "summary_title": "Off Duty, ten tydzień",
     "summary_done": "Wyładowano: {unloaded}, skonfigurowano ponownie: {set_up}.",
     "summary_not_back": "Urządzenie {name} nie wróciło {day}.",

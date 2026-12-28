@@ -455,6 +455,10 @@
       "title": "所有设备同时丢失",
       "description": "所有必须保持开启的设备同时丢失（{watched}）：{names}。请检查网络或电源。这一条警报代表所有这些设备。其中一个恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
     },
+    "cause_internet": {
+      "title": "互联网已断开",
+      "description": "互联网传感器显示已断开。需要互联网、必须保持开启且已丢失的设备（{watched}）：{names}。这一条警报代表所有这些设备。互联网恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
+    },
     "rule_entity_gone": {
       "title": "{name} 的规则无法生效",
       "description": "Off Duty 中 {name} 的规则使用了 {entity}，但该实体已不存在，因此规则的这一部分永远无法生效。请打开 Off Duty，点击“修复规则”并选择其他实体。规则恢复正常后，此问题会自动消失。"
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "设备已重新上线",
     "cause_some_back_title": "重新上线：{names}",
     "cause_hub_still": "{name} 本身仍不可用。",
+    "cause_internet_title": "互联网已断开",
+    "cause_internet": "必须保持开启且已丢失的设备：{watched}（{names}）。所有设备共用一条警报。",
+    "cause_internet_back_title": "互联网已恢复",
+    "cause_internet_still": "互联网传感器仍显示已断开。",
     "summary_title": "Off Duty，本周",
     "summary_done": "已卸载 {unloaded} 次，重新设置 {set_up} 次。",
     "summary_not_back": "{name} 在{day}没有恢复。",

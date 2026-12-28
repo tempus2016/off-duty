@@ -455,6 +455,10 @@
       "title": "Tudo sumiu de uma vez",
       "description": "Todos os dispositivos que devem ficar ligados sumiram ao mesmo tempo ({watched}): {names}. Verifique a rede ou a energia. Este único alerta vale para todos. Ele some sozinho quando um deles voltar. Um dispositivo que ainda estiver ausente {minutes} minutos depois recebe um alerta próprio."
     },
+    "cause_internet": {
+      "title": "A internet caiu",
+      "description": "O sensor da internet diz que ela caiu. Dispositivos que precisam da internet, devem ficar ligados e estão ausentes ({watched}): {names}. Este único alerta vale para todos. Ele some sozinho quando a internet voltar. Um dispositivo que ainda estiver ausente {minutes} minutos depois recebe um alerta próprio."
+    },
     "rule_entity_gone": {
       "title": "A regra de {name} não pode funcionar",
       "description": "A regra de {name} no Off Duty usa {entity}, que não existe mais, então essa parte da regra nunca pode funcionar. Abra o Off Duty, toque em “Corrigir regra” e escolha outra entidade. Este aviso some sozinho quando a regra voltar a funcionar."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Os dispositivos estão online de novo",
     "cause_some_back_title": "Online de novo: {names}",
     "cause_hub_still": "{name} ainda está indisponível.",
+    "cause_internet_title": "A internet caiu",
+    "cause_internet": "Dispositivos que devem ficar ligados e estão ausentes: {watched} ({names}). Um alerta para todos.",
+    "cause_internet_back_title": "A internet voltou",
+    "cause_internet_still": "O sensor da internet ainda diz que ela caiu.",
     "summary_title": "Off Duty, esta semana",
     "summary_done": "{unloaded} descarregados, {set_up} configurados de novo.",
     "summary_not_back": "{name} não voltou {day}.",

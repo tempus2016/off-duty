@@ -455,6 +455,10 @@
       "title": "Todo desapareció a la vez",
       "description": "Todos los dispositivos que deben seguir encendidos desaparecieron a la vez ({watched}): {names}. Revisa la red o la corriente. Esta única alerta vale por todos. Se borra sola cuando uno de ellos vuelve. Un dispositivo que siga faltando {minutes} minutos después recibe su propia alerta."
     },
+    "cause_internet": {
+      "title": "No hay internet",
+      "description": "El sensor de internet dice que no hay. Dispositivos que necesitan internet, deben seguir encendidos y faltan ({watched}): {names}. Esta única alerta vale por todos. Se borra sola cuando vuelve internet. Un dispositivo que siga faltando {minutes} minutos después recibe su propia alerta."
+    },
     "rule_entity_gone": {
       "title": "La regla de {name} no puede funcionar",
       "description": "La regla de {name} en Off Duty usa {entity}, que ya no existe, así que esa parte de la regla nunca puede funcionar. Abre Off Duty, pulsa «Corregir regla» y elige otra entidad. Este aviso desaparece solo cuando la regla vuelve a funcionar."
@@ -819,6 +823,10 @@
     "cause_everything_back_title": "Los dispositivos vuelven a estar en línea",
     "cause_some_back_title": "De nuevo en línea: {names}",
     "cause_hub_still": "{name} sigue sin estar disponible.",
+    "cause_internet_title": "No hay internet",
+    "cause_internet": "Dispositivos que deben seguir encendidos y faltan: {watched} ({names}). Una alerta para todos.",
+    "cause_internet_back_title": "Internet ha vuelto",
+    "cause_internet_still": "El sensor de internet sigue diciendo que no hay.",
     "summary_title": "Off Duty, esta semana",
     "summary_done": "{unloaded} descargados, {set_up} configurados de nuevo.",
     "summary_not_back": "{name} no volvió {day}.",

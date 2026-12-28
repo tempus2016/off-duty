@@ -232,6 +232,10 @@ notification, one Repairs issue, one row under *Needs attention* that opens to s
 device still has its own sensor and event. When the hub is back the devices get 5 minutes to follow,
 and one that is still missing then gets its own alert. You can turn it off in Settings.
 
+Choose a **sensor for the internet** in Settings (Ping, or the connection sensor of your router), and
+devices that work through the cloud share the alert *The internet is down* while it is off. Devices at
+home are never in it and never wait for it. Off Duty itself contacts nobody.
+
 ### Uptime
 
 Each must-stay-on device has its uptime on its row: the percentage of the last 30 days it was

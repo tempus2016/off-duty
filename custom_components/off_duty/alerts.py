@@ -30,7 +30,7 @@ from .buttons import (
     Buttons,
     buttons,
 )
-from .causes import EVERYTHING, Group
+from .causes import EVERYTHING, INTERNET, Group
 from .const import (
     ATTENTION_REPEAT_HOURS,
     BATTERY_CLEAR_MARGIN,
@@ -129,7 +129,10 @@ POWER_TAG = "off_duty_power"
 # Beside the message about the power cut, which may name devices that are still not back.
 POWER_BACK_TAG = "off_duty_power_back"
 # The titles that say a cause is over, and those about holiday mode: what a store may hold.
-_CAUSE_OVER = ("cause_some_back_title", "cause_everything_back_title", "back_title")
+_CAUSE_OVER = ("cause_some_back_title", "cause_everything_back_title", "cause_internet_back_title", "back_title")
+# What a cause without a name of its own is called.
+_NAMELESS = {EVERYTHING: "cause_everything_title", INTERNET: "cause_internet_title"}
+_BACK_TITLES = {EVERYTHING: "cause_everything_back_title", INTERNET: "cause_internet_back_title"}
 _HOLIDAY = ("holiday_started_title", "holiday_ended_title")
 # A line of that message: the key of its text, and what is filled in.
 type _Line = tuple[str, dict[str, str]]
@@ -466,15 +469,16 @@ class Alerts:
         told = group.notified_at or group.held in (ANEW, AGAIN, ON_IT)
         if not told or not (back or cause_back):
             return
-        title = "cause_everything_back_title" if group.cause.kind == EVERYTHING else "back_title"
+        title = _BACK_TITLES.get(group.cause.kind, "back_title")
         if not cause_back:
             title = "cause_some_back_title"
         if self.notify and self.answer_waits(group.notified_at):
             self.causes_over[group.cause.key] = {"title": title, "name": group.cause.name, "back": back}
             self.log_held(lambda reason: self.manager.log_cause(group.cause, "held_back", reason))
         elif not cause_back:
-            # The devices are back, although the hub is not.
-            self._send_cause(group, title, "cause_hub_still", self._names(back))
+            # The devices are back, although the hub is not. Or the sensor says that the internet is not.
+            still_gone = "cause_internet_still" if group.cause.kind == INTERNET else "cause_hub_still"
+            self._send_cause(group, title, still_gone, self._names(back))
         else:
             message = "cause_back_some" if still else "cause_back"
             self._send_cause(group, title, message, self._names(still), count=str(len(back)))
@@ -518,8 +522,8 @@ class Alerts:
             if len(names) > CAUSE_NAMES:
                 more = str(len(names) - CAUSE_NAMES)
                 listed = await message_text(self.hass, "cause_more", names=listed, count=more)
-            # "Everything" has no name of its own.
-            name = cause.name or await message_text(self.hass, "cause_everything_title")
+            # "Everything" and the internet have no name of their own.
+            name = cause.name or await message_text(self.hass, _NAMELESS.get(cause.kind, _NAMELESS[EVERYTHING]))
             about = {"name": name, "names": listed, "watched": str(len(names)), **values}
             await async_notify(
                 self.hass,
@@ -828,6 +832,9 @@ class Alerts:
         lines: list[_Line] = [("power", {}), ("power_there", there)]
         if between:
             lines.insert(1, ("power_when", {"start": between[0], "end": between[1]}))
+        if self.manager.internet_up is False:
+            # Its own alert may be about no other devices than this one, and then it is not sent.
+            lines.append(("cause_internet_title", {}))
         names = [state.name for state in fresh[:LINES]]
         told = [state.name for state in known[: LINES - len(names)]]
         if names:
@@ -1055,10 +1062,10 @@ class Alerts:
             if self._ignored(f"cause_{group.cause.key}"):
                 continue
             if what != ON_IT:
-                wrong.append((f"cause_{group.cause.kind}_title", {"name": group.cause.name}))
+                wrong.append((f"cause_{group.cause.kind}_title", {"name": group.cause.name, "kind": group.cause.kind}))
                 alone.append((partial(self._tell_cause, group, now), partial(setattr, group, "notified_at", now)))
             if group.seen_at:
-                wrong.append(("seen_title", {"name": group.cause.name}))
+                wrong.append(("seen_title", {"name": group.cause.name, "kind": group.cause.kind}))
         if not quiet:
             for over in self.causes_over.values():
                 names = self._names(over["back"])
@@ -1086,8 +1093,9 @@ class Alerts:
             texts: list[str] = []
             for key, about in lines[:LINES]:
                 if not about.get("name", "-"):
-                    # "Everything" has no name of its own.
-                    about = {**about, "name": await message_text(self.hass, "cause_everything_title")}
+                    # "Everything" and the internet have no name of their own.
+                    nameless = _NAMELESS.get(about.get("kind", ""), _NAMELESS[EVERYTHING])
+                    about = {**about, "name": await message_text(self.hass, nameless)}
                 texts.append(await message_text(self.hass, key, **about))
             if len(lines) > LINES:
                 texts.append(await message_text(self.hass, "summary_more", count=str(len(lines) - LINES)))
