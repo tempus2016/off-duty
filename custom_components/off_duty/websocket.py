@@ -134,6 +134,7 @@ from .const import (
     CONF_WAIT,
     CONF_WAIT_ELSE,
     CONF_WAITS,
+    CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WEEKS,
@@ -692,6 +693,9 @@ _AUTOMATIONS = {
 # for every kind but must stay on. Which ones it can be is checked when the rule is saved.
 _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 
+# Whether the device is started over the network. For a label or a room as well: each device has its own network card.
+_LAN = {vol.Optional(CONF_WAKE_LAN): cv.boolean}
+
 # The days off duty after which Off Duty asks to charge its battery. For a label or a room as well: each device has
 # its own count.
 _CHARGE = {vol.Optional(CONF_CHARGE): vol.All(vol.Coerce(int), vol.Range(min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS))}
@@ -803,6 +807,7 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
             CONF_BOOT_ANSWER,
             CONF_BOOT_AUTO,
             CONF_START_AFTER,
+            CONF_WAKE_LAN,
             *RULE_TEXTS,
         )
         if not rule.get(key)
@@ -856,6 +861,7 @@ RULE_SCHEMA = vol.All(
                         **_TRIAL,
                         **_AUTOMATIONS,
                         **_CHARGE,
+                        **_LAN,
                         **_WAKE,
                         **_SCRIPTS,
                         **_EARLY,
@@ -874,6 +880,7 @@ RULE_SCHEMA = vol.All(
                     **_MARK,
                     **_AUTOMATIONS,
                     **_CHARGE,
+                    **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
                     **_EARLY,
@@ -892,6 +899,7 @@ RULE_SCHEMA = vol.All(
                     **_TRIAL,
                     **_AUTOMATIONS,
                     **_CHARGE,
+                    **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
                     **_EARLY,
@@ -910,6 +918,7 @@ RULE_SCHEMA = vol.All(
                     **_TRIAL,
                     **_AUTOMATIONS,
                     **_CHARGE,
+                    **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
                     **_EARLY,
@@ -920,7 +929,18 @@ RULE_SCHEMA = vol.All(
             ),
             RULE_MANUAL: _rule_schema(
                 RULE_MANUAL,
-                {**_WHOLE, **_MARK, **_AUTOMATIONS, **_CHARGE, **_WAKE, **_SCRIPTS, **_STORED, **_ANSWER, **_ORDER},
+                {
+                    **_WHOLE,
+                    **_MARK,
+                    **_AUTOMATIONS,
+                    **_CHARGE,
+                    **_LAN,
+                    **_WAKE,
+                    **_SCRIPTS,
+                    **_STORED,
+                    **_ANSWER,
+                    **_ORDER,
+                },
             ),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
@@ -968,18 +988,23 @@ RULE_SCHEMA = vol.All(
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
 # it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
 # somebody wakes one, no early start, no address to ask, no boot delay that follows the starts, no devices to
-# wait for and no place where it is kept: those are for one device, chosen on purpose.
+# wait for and no place where it is kept: those are for one device, chosen on purpose. A signal over the network
+# is fine: it goes to the network card of each device itself.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
             **{
-                kind: _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_CHARGE, **_WAIT, **_TRIAL, **_AUTOMATIONS})
+                kind: _rule_schema(
+                    kind, {**fields, **_SECOND, **_MARK, **_CHARGE, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+                )
                 for kind, fields in _CONDITIONS.items()
             },
             RULE_COMBINED: _rule_schema(
-                RULE_COMBINED, {**_COMBINED, **_MARK, **_CHARGE, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+                RULE_COMBINED, {**_COMBINED, **_MARK, **_CHARGE, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
             ),
-            RULE_UNLESS: _rule_schema(RULE_UNLESS, {**_UNLESS, **_MARK, **_CHARGE, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
+            RULE_UNLESS: _rule_schema(
+                RULE_UNLESS, {**_UNLESS, **_MARK, **_CHARGE, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+            ),
         }
     ),
     _one_way_for_the_sun,
@@ -1416,7 +1441,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     "Only mark it" is copied: it unloads nothing. A device that is only marked now stays so, whatever the
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     The automations a rule switches off are never copied: they are about this device, and a copy must not
-    start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device. Nor are
+    start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device. Nor
+    whether it is woken over the network: that turns the other device on, and nobody chose it for that one. Nor are
     its two scripts, for the same reason as the automations.
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
@@ -1432,6 +1458,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_BOOT_AUTO,
         CONF_WHOLE,
         CONF_AUTOMATIONS,
+        CONF_WAKE_LAN,
         CONF_WAKE_SWITCH,
         *RULE_SCRIPTS,
         CONF_START_EARLY,

@@ -1844,6 +1844,17 @@
     "one": "{n} rum eller etikett utelämnat",
     "other": "{n} rum eller etiketter utelämnade"
   },
+  "Wake it over the network": "Väck den över nätverket",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Skickar en Wake-on-LAN-signal när någon väcker den. Även när den kommer tillbaka och inget säger att den är på, till exempel efter en tid eller en semester. Enheten får sedan sin startfördröjning på sig att starta. Ingen kan säga om signalen kom fram.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant känner inte till dess nätverkskort just nu, så inget skickas.",
+  "Wake-up signal sent": "Väckningssignal skickad",
+  "Wake-up signal not sent": "Väckningssignal inte skickad",
+  "Home Assistant does not know its network card": "Home Assistant känner inte till dess nätverkskort",
+  "The network did not take it": "Nätverket tog inte emot den",
+  "Its rule ends soon": "Dess regel slutar snart",
+  "would start the device over the network": "skulle starta enheten över nätverket",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty skickar först en väckningssignal till den över nätverket.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Enheter vars nätverkskort Home Assistant inte känner till får ingen signal.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "En enhet som senare förlorar den här etiketten förlorar också den här regeln, och utan en annan regel bevakas den inte längre.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "En enhet som senare lämnar det här rummet förlorar också den här regeln, och utan en annan regel bevakas den inte längre."
 }

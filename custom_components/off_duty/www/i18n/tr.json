@@ -1785,6 +1785,17 @@
   "{n} rooms or labels left out": {
     "other": "{n} oda veya etiket dışarıda bırakıldı"
   },
+  "Wake it over the network": "Ağ üzerinden uyandır",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Biri cihazı uyandırdığında Wake-on-LAN sinyali gönderir. Cihaz geri döndüğünde açık olduğunu hiçbir şey göstermiyorsa da gönderir, örneğin bir saatten ya da tatilden sonra. Cihazın başlamak için başlatma gecikmesi kadar süresi olur. Sinyalin ulaşıp ulaşmadığını kimse bilemez.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant şu anda ağ kartını bilmiyor, bu yüzden hiçbir şey gönderilmez.",
+  "Wake-up signal sent": "Uyandırma sinyali gönderildi",
+  "Wake-up signal not sent": "Uyandırma sinyali gönderilmedi",
+  "Home Assistant does not know its network card": "Home Assistant ağ kartını bilmiyor",
+  "The network did not take it": "Ağ bunu kabul etmedi",
+  "Its rule ends soon": "Kuralı yakında bitiyor",
+  "would start the device over the network": "cihazı ağ üzerinden başlatır",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty önce ona ağ üzerinden bir uyandırma sinyali gönderir.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant'ın ağ kartını bilmediği cihazlar sinyal almaz.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Sonradan bu etiketi kaybeden bir cihaz bu kuralı da kaybeder ve başka bir kuralı yoksa artık izlenmez.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Sonradan bu odadan çıkan bir cihaz bu kuralı da kaybeder ve başka bir kuralı yoksa artık izlenmez."
 }

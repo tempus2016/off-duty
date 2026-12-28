@@ -1844,6 +1844,17 @@
     "one": "{n} divisão ou etiqueta deixada de fora",
     "other": "{n} divisões ou etiquetas deixadas de fora"
   },
+  "Wake it over the network": "Acordar pela rede",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Envia um sinal Wake-on-LAN quando alguém acorda o dispositivo. Também quando ele volta e nada diz que está ligado, por exemplo depois de uma hora ou das férias. O dispositivo tem então o seu atraso de arranque para ligar. Ninguém sabe dizer se o sinal chegou.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "O Home Assistant não conhece agora a sua placa de rede, por isso nada é enviado.",
+  "Wake-up signal sent": "Sinal para acordar enviado",
+  "Wake-up signal not sent": "Sinal para acordar não enviado",
+  "Home Assistant does not know its network card": "O Home Assistant não conhece a sua placa de rede",
+  "The network did not take it": "A rede não o aceitou",
+  "Its rule ends soon": "A sua regra termina em breve",
+  "would start the device over the network": "iniciaria o dispositivo pela rede",
+  "Off Duty sends it a wake-up signal over the network first.": "O Off Duty envia-lhe primeiro um sinal pela rede para acordar.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Os dispositivos cuja placa de rede o Home Assistant não conhece não recebem sinal.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Um dispositivo que perca esta etiqueta mais tarde perde também esta regra e, sem outra, deixa de ser vigiado.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Um dispositivo que saia desta divisão mais tarde perde também esta regra e, sem outra, deixa de ser vigiado."
 }

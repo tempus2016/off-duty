@@ -1842,6 +1842,17 @@
   "{n} rooms or labels left out": {
     "other": "{n} szoba vagy címke kihagyva"
   },
+  "Wake it over the network": "Ébresztés a hálózaton át",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Wake-on-LAN jelet küld, amikor valaki felébreszti. Akkor is, amikor visszatér, és semmi sem mutatja, hogy be van kapcsolva, például egy időpont vagy nyaralás után. Az eszköznek ezután az indulási késleltetés áll rendelkezésére az induláshoz. Azt senki sem tudja, hogy a jel megérkezett-e.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "A Home Assistant most nem ismeri a hálózati kártyáját, ezért semmit sem küld.",
+  "Wake-up signal sent": "Ébresztőjel elküldve",
+  "Wake-up signal not sent": "Ébresztőjel nincs elküldve",
+  "Home Assistant does not know its network card": "A Home Assistant nem ismeri a hálózati kártyáját",
+  "The network did not take it": "A hálózat nem fogadta el",
+  "Its rule ends soon": "A szabálya hamarosan véget ér",
+  "would start the device over the network": "a hálózaton át elindítaná az eszközt",
+  "Off Duty sends it a wake-up signal over the network first.": "Az Off Duty először ébresztőjelet küld neki a hálózaton át.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Azok az eszközök, amelyek hálózati kártyáját a Home Assistant nem ismeri, nem kapnak jelet.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Az az eszköz, amely később elveszíti ezt a címkét, ezt a szabályt is elveszíti, és másik szabály nélkül már nincs figyelve.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Az az eszköz, amely később kikerül ebből a szobából, ezt a szabályt is elveszíti, és másik szabály nélkül már nincs figyelve."
 }

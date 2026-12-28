@@ -263,7 +263,7 @@ const MIN_CHARGE_DAYS = 7;
 const MAX_CHARGE_DAYS = 365;
 const MAX_AUTOMATIONS = 20;
 const MAX_WAITS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -544,6 +544,9 @@ const ACTIONS = {
   not_started: N("Did not start"),
   // It started although a device that has to be back first was not.
   not_waited: N("Not waited any longer"),
+  // Wake-on-LAN. Nothing ever says that it arrived.
+  signal_sent: N("Wake-up signal sent"),
+  signal_failed: N("Wake-up signal not sent"),
   // Its rule lets the boot delay follow the starts, and they took longer.
   boot_changed: N("Boot delay changed"),
   missing: N("Missing"),
@@ -626,7 +629,7 @@ const ACTIONS = {
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -661,6 +664,10 @@ const REASONS = [
   N("{entity} is over {limit} for {minutes} min"),
   N("{entity} was not used for {hours} h"),
   N("{device} was not back after {minutes} min"),
+  // Of a signal over the network that was sent, or not.
+  N("Its rule ends soon"),
+  N("Home Assistant does not know its network card"),
+  N("The network did not take it"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -4641,6 +4648,7 @@ class OffDutyPanel extends HTMLElement {
         ["mark_only", t("Only mark it"), yes("mark_only")],
         ["automations", t("While it is off duty, also switch off"), names(rule.automations, "–")],
         ["wake_switch", t("Waking turns this on first"), names(rule.wake_switch && [rule.wake_switch], t("No switch"))],
+        ["wake_lan", t("Wake it over the network"), yes("wake_lan")],
         ["run_before", t("Before it goes off duty, run"), names(rule.run_before && [rule.run_before], t("No script"))],
         ["run_after", t("When it is back, run"), names(rule.run_after && [rule.run_after], t("No script"))],
         ["boot_delay", t("Boot delay"), unit(rule.boot_delay ?? this._data.boot_delay, t("s"))],
@@ -5299,6 +5307,7 @@ class OffDutyPanel extends HTMLElement {
     for (const act of item.acts || []) {
       if (act.what === "turn_on") notes.push(t(act.when === "always" ? N("would switch {entity} on again whenever it is off") : N("would switch {entity} on again after an outage"), { entity: this._entityBoth(act.entity) }));
       else if (act.what === "wake_switch") notes.push(t("would turn {entity} on when somebody wakes the device", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "wake_lan") notes.push(t("would start the device over the network"));
       else if (act.what === "spare") notes.push(t("would turn {entity} on when the device is gone", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_before") notes.push(t("would start {entity} when the device goes off duty", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_after") notes.push(t("would start {entity} when the device is back", { entity: this._entityBoth(act.entity) }));
@@ -5874,7 +5883,8 @@ class OffDutyPanel extends HTMLElement {
     const { rule, entity, second, wake_switch: power } = device.rule;
     const name = esc(this._name(device.id, device.name));
     // The switch a wake turns on, when it is off: said before it happens, also by a wake that only gets another end.
-    const powered = power && this._hass.states[power]?.state === "off" ? `${t("{entity} is off, so Off Duty turns it on first.", { entity: this._entityName(power) })}${device.unloaded ? ` ${t("Then it waits the boot delay and sets up the integration.")}` : ""}` : "";
+    const first = power && this._hass.states[power]?.state === "off" ? t("{entity} is off, so Off Duty turns it on first.", { entity: this._entityName(power) }) : device.wake_lan ? t("Off Duty sends it a wake-up signal over the network first.") : "";
+    const powered = first && device.unloaded ? `${first} ${t("Then it waits the boot delay and sets up the integration.")}` : first;
     const off = rule === "plug_off" && !second && this._hass.states[entity]?.state === "off";
     const warning = off ? t("{entity} is still off, so it may show as failed until that changes.", { entity: this._entityName(entity) }) : t("If it is still off, it may show as failed until its rule next changes.");
     // The next full hour, as the clock at home shows it now.
@@ -8191,7 +8201,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -8202,6 +8212,9 @@ class OffDutyPanel extends HTMLElement {
           ${group ? "" : `<div class="wakes" data-mode="off"><label for="wake-switch"><b>${t("Waking turns this on first")}</b></label>
             <select class="field" id="wake-switch" name="wake_switch">${this._entityOptions(id, rule.wake_switch || "", () => false, false, t("No switch"))}</select>
             <small>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}`}
+          ${group || info.wake_lan || rule.wake_lan ? `<label class="set" data-mode="off"><div><b>${t("Wake it over the network")}</b><small>${t("Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.")}</small>
+            ${group ? `<small>${t("Devices whose network card Home Assistant does not know get no signal.")}</small>` : info.wake_lan ? "" : `<small>${t("Home Assistant does not know its network card now, so nothing is sent.")}</small>`}</div>
+            <input type="checkbox" name="wake_lan" role="switch" ${rule.wake_lan ? "checked" : ""}></label>` : ""}
           <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
@@ -8463,6 +8476,7 @@ class OffDutyPanel extends HTMLElement {
     // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
+    if (kind !== "must_stay_on" && field("wake_lan")?.checked) rule.wake_lan = true;
     if (kind !== "must_stay_on" && field("boot_answer")?.checked) rule.boot_answer = true;
     if (kind !== "must_stay_on" && field("boot_auto")?.checked) rule.boot_auto = true;
     if (kind !== "must_stay_on" && typed("tries")) rule.tries = this._readNumber("tries", t("The number of tries"));

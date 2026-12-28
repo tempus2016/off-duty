@@ -54,6 +54,12 @@ It needs longer to start than the boot delay plus 10 minutes, or the rule ends b
 
 The integration failed to start 4 times in 7 minutes, with an error that Home Assistant does not try again by itself. Off Duty stops there and leaves it as it is. Open **Settings → Devices & services**, read the error on the integration and reload it there once the device is on. If the device only needs more time, raise *If it does not start* under **More options** in its rule: up to 6 tries, which take 31 minutes.
 
+## The log says "Wake-up signal sent", but the device does not start
+
+The signal left Home Assistant, and nothing can say whether the device got it. Check that Wake-on-LAN is turned on in the settings of the device itself, that it is on a cable or can be woken over Wi-Fi, and that it is in the same network as Home Assistant. See [Wake it over the network](rules.md#wake-it-over-the-network).
+
+*Wake-up signal not sent* means that Home Assistant does not know the network card of the device any more, or that its network did not take the signal.
+
 ## The log says "Could not turn it on · Try 3 of 3"
 
 Off Duty asked the switch of a must-stay-on device to turn on 3 times, and the switch never reported *on*. The plug or its integration does not answer. Look at the plug in Home Assistant: can you switch it there? If a reload of its integration helps, choose [Reload its integration, then alert](must-stay-on.md#if-turning-it-on-fails) in the device's rule, and Off Duty does that for you the next time.

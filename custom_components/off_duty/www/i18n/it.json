@@ -1844,6 +1844,17 @@
     "one": "{n} stanza o etichetta esclusa",
     "other": "{n} stanze o etichette escluse"
   },
+  "Wake it over the network": "Sveglialo tramite la rete",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Invia un segnale Wake-on-LAN quando qualcuno lo sveglia. Anche quando torna e niente dice che è acceso, per esempio dopo un orario o una vacanza. Il dispositivo ha poi la sua attesa di avvio per accendersi. Nessuno può dire se il segnale è arrivato.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant ora non conosce la sua scheda di rete, quindi non viene inviato niente.",
+  "Wake-up signal sent": "Segnale di sveglia inviato",
+  "Wake-up signal not sent": "Segnale di sveglia non inviato",
+  "Home Assistant does not know its network card": "Home Assistant non conosce la sua scheda di rete",
+  "The network did not take it": "La rete non lo ha accettato",
+  "Its rule ends soon": "La sua regola finisce presto",
+  "would start the device over the network": "avvierebbe il dispositivo tramite la rete",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty prima gli invia un segnale di sveglia tramite la rete.",
+  "Devices whose network card Home Assistant does not know get no signal.": "I dispositivi di cui Home Assistant non conosce la scheda di rete non ricevono alcun segnale.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Un dispositivo che in seguito perde questa etichetta perde anche questa regola e, senza un'altra, non viene più sorvegliato.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Un dispositivo che in seguito lascia questa stanza perde anche questa regola e, senza un'altra, non viene più sorvegliato."
 }

@@ -2,7 +2,7 @@
 
 ## Does Off Duty switch my devices off?
 
-No. It never switches a device off. It only switches *on* the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that, the [spare](must-stay-on.md#a-spare-that-takes-over) you chose for one, and the switch you chose for a device under [Waking turns this on first](rules.md#wake-turns-a-plug-on), when somebody wakes it. Everybody who can wake the device can turn that switch on this way. When you tick automations in a rule, it switches those off while the device is off duty, and on again afterwards. It can also start [a script you chose](rules.md#scripts-before-and-after) before a device goes off duty and when it is back: what that script does is up to you.
+No. It never switches a device off. It only switches *on* the switch of a [must-stay-on](must-stay-on.md) device, if you ask for that, the [spare](must-stay-on.md#a-spare-that-takes-over) you chose for one, and the switch you chose for a device under [Waking turns this on first](rules.md#wake-turns-a-plug-on), when somebody wakes it. Everybody who can wake the device can turn that switch on this way. When you tick automations in a rule, it switches those off while the device is off duty, and on again afterwards. If you choose so, it also [starts a sleeping device over the network](rules.md#wake-it-over-the-network). It can also start [a script you chose](rules.md#scripts-before-and-after) before a device goes off duty and when it is back: what that script does is up to you.
 
 ## Why not disable the integration instead?
 
@@ -33,6 +33,10 @@ Yes. Give a [label or a room a rule](rules.md#a-rule-for-a-label-or-a-room): eve
 ## Can devices start in a certain order?
 
 Yes. In the editor of a device, under *More options*, **Start after** names the devices that have to be back first, such as the network switch before the NAS. And in *Settings*, **Time between two starts** keeps devices that come back together from all starting at the same moment. See [Coming back](how-it-works.md#several-devices-at-once).
+
+## Can it wake a PC or a NAS with Wake-on-LAN?
+
+Yes, when Home Assistant knows the network card of the device. Turn on **Wake it over the network** under *More options* in its editor. See [Wake it over the network](rules.md#wake-it-over-the-network) for when the signal is sent.
 
 ## What happens to the history?
 

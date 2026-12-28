@@ -2054,6 +2054,17 @@
     "many": "{n} кімнат або міток пропущено",
     "other": "{n} кімнат або міток пропущено"
   },
+  "Wake it over the network": "Будити через мережу",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Надсилає сигнал Wake-on-LAN, коли хтось будить пристрій. Також коли він повертається і ніщо не каже, що він увімкнений, наприклад після певного часу або відпустки. Потім пристрій має затримку запуску, щоб увімкнутися. Чи дійшов сигнал, ніхто не знає.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant зараз не знає його мережевої карти, тому нічого не надсилається.",
+  "Wake-up signal sent": "Сигнал пробудження надіслано",
+  "Wake-up signal not sent": "Сигнал пробудження не надіслано",
+  "Home Assistant does not know its network card": "Home Assistant не знає його мережевої карти",
+  "The network did not take it": "Мережа його не прийняла",
+  "Its rule ends soon": "Його правило скоро закінчиться",
+  "would start the device over the network": "запускатиме пристрій через мережу",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty спершу надішле йому через мережу сигнал пробудження.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Пристрої, мережевої карти яких Home Assistant не знає, сигналу не отримують.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Пристрій, який пізніше втратить цю мітку, втратить і це правило, а без іншого правила за ним більше не стежать.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Пристрій, який пізніше приберуть із цієї кімнати, втратить і це правило, а без іншого правила за ним більше не стежать."
 }

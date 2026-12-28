@@ -1844,6 +1844,17 @@
     "one": "{n} rom eller etikett utelatt",
     "other": "{n} rom eller etiketter utelatt"
   },
+  "Wake it over the network": "Vekk den over nettverket",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Sender et Wake-on-LAN-signal når noen vekker den. Også når den kommer tilbake og ingenting sier at den er på, for eksempel etter et klokkeslett eller en ferie. Enheten får deretter oppstartsforsinkelsen til å starte. Ingen kan si om signalet kom fram.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant kjenner ikke nettverkskortet akkurat nå, så ingenting sendes.",
+  "Wake-up signal sent": "Vekkesignal sendt",
+  "Wake-up signal not sent": "Vekkesignal ikke sendt",
+  "Home Assistant does not know its network card": "Home Assistant kjenner ikke nettverkskortet",
+  "The network did not take it": "Nettverket tok ikke imot det",
+  "Its rule ends soon": "Regelen slutter snart",
+  "would start the device over the network": "ville starte enheten over nettverket",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty sender den først et vekkesignal over nettverket.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Enheter med nettverkskort Home Assistant ikke kjenner, får ikke noe signal.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "En enhet som senere mister denne etiketten, mister også denne regelen, og uten en annen regel overvåkes den ikke lenger.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "En enhet som senere flyttes ut av dette rommet, mister også denne regelen, og uten en annen regel overvåkes den ikke lenger."
 }

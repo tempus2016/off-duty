@@ -1844,6 +1844,17 @@
     "one": "{n} kamer of label weggelaten",
     "other": "{n} kamers of labels weggelaten"
   },
+  "Wake it over the network": "Via het netwerk wekken",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Stuurt een Wake-on-LAN-signaal als iemand het apparaat wekt. Ook als het terugkomt en niets zegt dat het aan is, bijvoorbeeld na een tijd of een vakantie. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Niemand kan zeggen of het signaal is aangekomen.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant kent de netwerkkaart nu niet, dus er wordt niets gestuurd.",
+  "Wake-up signal sent": "Weksignaal verstuurd",
+  "Wake-up signal not sent": "Weksignaal niet verstuurd",
+  "Home Assistant does not know its network card": "Home Assistant kent de netwerkkaart niet",
+  "The network did not take it": "Het netwerk nam het niet aan",
+  "Its rule ends soon": "De regel eindigt bijna",
+  "would start the device over the network": "zou het apparaat via het netwerk starten",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty stuurt het eerst een weksignaal via het netwerk.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Apparaten waarvan Home Assistant de netwerkkaart niet kent, krijgen geen signaal.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Een apparaat dat dit label later kwijtraakt, verliest ook deze regel en wordt zonder een andere regel niet meer bewaakt.",
   "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Een apparaat dat later uit deze kamer weggaat, verliest ook deze regel en wordt zonder een andere regel niet meer bewaakt."
 }
