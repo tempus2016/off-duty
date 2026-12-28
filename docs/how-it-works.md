@@ -18,7 +18,7 @@ When the rule no longer applies, Off Duty waits for the **boot delay** and then 
 
 For a rule whose end is known ahead, such as one with times, the integration can [start a few minutes before that](rules.md#start-early) instead. The device then stays off duty until its rule ends, and is on duty at that moment, without the boot delay.
 
-*Wake* skips the boot delay, unless it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first.
+*Wake* skips the boot delay, unless it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first or [starts the device over the network](rules.md#wake-it-over-the-network).
 
 ### Ready when it answers
 
@@ -37,7 +37,7 @@ Good to know:
 - The setting is only there when Home Assistant knows the address of the device: from the settings of its integration, from a router that tracks it, or from its own web page. The editor, which is for administrators, shows that address. It is looked up each time and not stored, and it is in no log line, attribute or notification.
 - Only addresses in your own network are asked, as with the rule [*It does not answer on the network*](rules.md#it-does-not-answer-on-the-network).
 - When devices share an integration, one that has no such setting still waits its own boot delay, and the integration with it.
-- *Wake* skips the boot delay and asks nothing. When it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first, the device is asked.
+- *Wake* skips the boot delay and asks nothing. When it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first or [starts the device over the network](rules.md#wake-it-over-the-network), the device is asked.
 - It is not for a device that is [marked only](#marked-only), one that must stay on, or a rule for a label or a room, and it is not copied to other devices.
 
 ### Several devices at once

@@ -229,7 +229,7 @@ _RULE = (
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
-# (CONF_BOOT_AUTO), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE), that its alerts can wait
+# (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE), that its alerts can wait
 # (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
 # Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
@@ -253,6 +253,8 @@ LOG_REASONS = frozenset(
         "set_up_failed",
         "not_started",
         "not_waited",
+        "signal_sent",
+        "signal_failed",
         "boot_changed",
         "missing",
         "found",

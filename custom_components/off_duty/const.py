@@ -217,6 +217,10 @@ AUTOMATION_DOMAIN: Final = "automation"
 # The switch that is turned on when somebody wakes the device, when it is off. Never turned off. Not for a device
 # that must stay on (that one has a switch of its own), nor in the rule of a label or a room.
 CONF_WAKE_SWITCH: Final = "wake_switch"
+# A signal over the network that starts the device (Wake-on-LAN), when it is woken or comes back and nothing says that it
+# is on. Only on or off: its address is never kept. Not for a device that must stay on. In the rule of a label or a
+# room each device has its own. See wake_lan.py.
+CONF_WAKE_LAN: Final = "wake_lan"
 # How long a wake waits for that switch to report on, in seconds. Then it goes on without.
 WAKE_SWITCH_SECONDS: Final = 10
 # In the rule of a must-stay-on device: the switch that is turned on once when the device is gone. See spare.py.

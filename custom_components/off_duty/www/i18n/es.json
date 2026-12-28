@@ -1843,5 +1843,16 @@
   "{n} rooms or labels left out": {
     "one": "{n} habitación o etiqueta omitida",
     "other": "{n} habitaciones o etiquetas omitidas"
-  }
+  },
+  "Wake it over the network": "Despertarlo por la red",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Envía una señal Wake-on-LAN cuando alguien lo despierta. También cuando vuelve y nada indica que está encendido, por ejemplo después de una hora o de unas vacaciones. El dispositivo tiene entonces su espera de arranque para encenderse. Nadie puede saber si la señal llegó.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant no conoce ahora su tarjeta de red, así que no se envía nada.",
+  "Wake-up signal sent": "Señal para despertar enviada",
+  "Wake-up signal not sent": "Señal para despertar no enviada",
+  "Home Assistant does not know its network card": "Home Assistant no conoce su tarjeta de red",
+  "The network did not take it": "La red no la aceptó",
+  "Its rule ends soon": "Su regla termina pronto",
+  "would start the device over the network": "encendería el dispositivo por la red",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty le envía primero una señal para despertar por la red.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Los dispositivos cuya tarjeta de red no conoce Home Assistant no reciben ninguna señal."
 }

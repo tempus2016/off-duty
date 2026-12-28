@@ -13,6 +13,7 @@
   "dependencies": [
     "frontend",
     "http",
+    "network",
     "panel_custom",
     "websocket_api"
   ],

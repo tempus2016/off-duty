@@ -111,6 +111,7 @@ from .const import (
     CONF_SUMMARY_TIME,
     CONF_TRIAL_UNTIL,
     CONF_TURN_ON,
+    CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
     CONF_WHOLE,
     DEFAULT_BOOT_DELAY,
@@ -221,6 +222,8 @@ REFUSED = "refused"
 ACT_TURN_ON = "turn_on"
 # It switches something on when somebody wakes the device: with "entity". Not when it does that today.
 ACT_WAKE_SWITCH = "wake_switch"
+# It starts the device itself over the network, when somebody wakes it and when it comes back. Not when it does that today.
+ACT_WAKE_LAN = "wake_lan"
 ACT_SPARE = "spare"
 # It starts a script when the device goes off duty, or when it is back: with "entity". Not when it does that today.
 ACT_RUN_BEFORE = "run_before"
@@ -658,6 +661,8 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
         found.append({"what": ACT_TURN_ON, "entity": rule[CONF_ENTITY], "when": rule[CONF_TURN_ON]})
     if (switch := rule.get(CONF_WAKE_SWITCH)) and switch != old.get(CONF_WAKE_SWITCH):
         found.append({"what": ACT_WAKE_SWITCH, "entity": switch})
+    if rule.get(CONF_WAKE_LAN) and not old.get(CONF_WAKE_LAN):
+        found.append({"what": ACT_WAKE_LAN})
     if (spare := rule.get(CONF_SPARE)) and spare != old.get(CONF_SPARE):
         found.append({"what": ACT_SPARE, "entity": spare})
     for what, key in ((ACT_RUN_BEFORE, CONF_RUN_BEFORE), (ACT_RUN_AFTER, CONF_RUN_AFTER)):

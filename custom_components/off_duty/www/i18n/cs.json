@@ -2050,5 +2050,16 @@
     "few": "{n} místnosti nebo štítky vynechány",
     "many": "{n} místností nebo štítků vynecháno",
     "other": "{n} místností nebo štítků vynecháno"
-  }
+  },
+  "Wake it over the network": "Probudit po síti",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Když zařízení někdo probudí, pošle signál Wake-on-LAN. Také když se zařízení vrací a nic neříká, že je zapnuté, například po určitém čase nebo po dovolené. Zařízení pak má na spuštění svou prodlevu po startu. Jestli signál dorazil, nikdo nepozná.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant teď nezná jeho síťovou kartu, takže se nic neposílá.",
+  "Wake-up signal sent": "Signál k probuzení odeslán",
+  "Wake-up signal not sent": "Signál k probuzení neodeslán",
+  "Home Assistant does not know its network card": "Home Assistant nezná jeho síťovou kartu",
+  "The network did not take it": "Síť ho nepřijala",
+  "Its rule ends soon": "Jeho pravidlo brzy končí",
+  "would start the device over the network": "spustilo by zařízení po síti",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty mu nejdřív pošle po síti signál k probuzení.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Zařízení, jejichž síťovou kartu Home Assistant nezná, signál nedostanou."
 }

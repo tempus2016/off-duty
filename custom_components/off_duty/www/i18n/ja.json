@@ -1744,5 +1744,16 @@
   },
   "{n} rooms or labels left out": {
     "other": "{n} 件の部屋またはラベルを除外"
-  }
+  },
+  "Wake it over the network": "ネットワーク経由で起こす",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "誰かがデバイスを起こすときに Wake-on-LAN 信号を送ります。時刻や休暇のあとなど、デバイスが戻るときにオンかどうか分からない場合にも送ります。そのあとデバイスは起動待ち時間のあいだに起動します。信号が届いたかどうかは誰にも分かりません。",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant は現在このデバイスのネットワークカードを把握していないため、何も送りません。",
+  "Wake-up signal sent": "起動信号を送信",
+  "Wake-up signal not sent": "起動信号を送信できませんでした",
+  "Home Assistant does not know its network card": "Home Assistant がネットワークカードを把握していません",
+  "The network did not take it": "ネットワークが受け付けませんでした",
+  "Its rule ends soon": "ルールがまもなく終わります",
+  "would start the device over the network": "ネットワーク経由でデバイスを起動します",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty が先にネットワーク経由で起動信号を送ります。",
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant がネットワークカードを把握していないデバイスには信号を送りません。"
 }
