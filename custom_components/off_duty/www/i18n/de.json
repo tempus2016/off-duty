@@ -1711,5 +1711,9 @@
   "Save note": "Notiz speichern",
   "Note saved": "Notiz gespeichert",
   "This outage is not kept any more.": "Dieser Ausfall wird nicht mehr aufbewahrt.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Was war es, und was hat geholfen? Nur Administratoren sehen die Notizen. Die letzten {n} Ausfälle werden aufbewahrt, die mit einer Notiz am längsten."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Was war es, und was hat geholfen? Nur Administratoren sehen die Notizen. Die letzten {n} Ausfälle werden aufbewahrt, die mit einer Notiz am längsten.",
+  "Coming up": "Demnächst",
+  "The rule decides again": "Die Regel entscheidet wieder",
+  "Trial ends": "Die Probezeit endet",
+  "Holiday mode ends": "Der Urlaubsmodus endet"
 }

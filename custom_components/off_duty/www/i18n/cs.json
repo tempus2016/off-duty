@@ -1904,5 +1904,9 @@
   "Save note": "Uložit poznámku",
   "Note saved": "Poznámka uložena",
   "This outage is not kept any more.": "Tento výpadek se už neuchovává.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Co to bylo a co pomohlo? Poznámky vidí jen správci. Uchovává se posledních {n} výpadků, nejdéle ty s poznámkou."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Co to bylo a co pomohlo? Poznámky vidí jen správci. Uchovává se posledních {n} výpadků, nejdéle ty s poznámkou.",
+  "Coming up": "Co se chystá",
+  "The rule decides again": "Znovu rozhoduje pravidlo",
+  "Trial ends": "Zkouška končí",
+  "Holiday mode ends": "Režim dovolené končí"
 }

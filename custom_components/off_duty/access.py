@@ -174,6 +174,9 @@ _HOLIDAY = ("devices", "until", "chosen")
 # in the line about a holiday that an event started. The word it looks for is not.
 _HOLIDAY_AUTO = ("by", "since", "calendar")
 
+# The lines of what is coming up. Not when a device that is lent out should be back: they read "Set by hand".
+COMING_FOR_READERS = frozenset({"off", "on", "planned", "decides", "trial", "watched", "holiday"})
+
 # What a rule may say to somebody who only looks: what the overview puts in words. A key that is not here is
 # left out, so a new one is for administrators until it is added.
 _RULE = (

@@ -81,6 +81,7 @@ from .calendars import CalendarEvents
 from .causes import HUB, INTERNET, Cause, Found, Group, hub_gone, is_gone
 from .causes import find as find_causes
 from .charge import DUE, IN_USE, Charge
+from .coming import Coming
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_GONE,
@@ -1040,6 +1041,8 @@ class OffDutyManager:
         self.figures = Figures()
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
+        # What is going to change in the next days, worked out when the panel asks. See coming.py.
+        self.coming = Coming(hass, self)
         # About how much energy the devices did not use while off duty this month. See energy.py.
         self.energy = Energy(hass, self, self._suggestions_changed)
         # Since when each entity a rule reads says nothing: unavailable, unknown or not loaded. See rule_health.py.
@@ -3879,6 +3882,9 @@ class OffDutyManager:
     def _until_seen(self, state: DeviceState) -> bool:
         override = self.overrides.get(state.device_id)
         return bool(override and override.get("until_seen"))
+
+    def can_unload(self, state: DeviceState) -> bool:
+        return self._entry_for(state)[0] is not None
 
     def _entry_for(self, state: DeviceState) -> tuple[str | None, str]:
         """The config entry Off Duty may unload for this device, or None and why not."""

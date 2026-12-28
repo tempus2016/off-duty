@@ -1711,5 +1711,9 @@
   "Save note": "Gem note",
   "Note saved": "Noten er gemt",
   "This outage is not kept any more.": "Dette udfald gemmes ikke længere.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Hvad var det, og hvad hjalp? Kun administratorer ser noterne. De seneste {n} udfald gemmes, dem med en note længst."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Hvad var det, og hvad hjalp? Kun administratorer ser noterne. De seneste {n} udfald gemmes, dem med en note længst.",
+  "Coming up": "På vej",
+  "The rule decides again": "Reglen bestemmer igen",
+  "Trial ends": "Prøven slutter",
+  "Holiday mode ends": "Ferietilstand slutter"
 }

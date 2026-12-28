@@ -1510,6 +1510,34 @@ def windows(
     return None if could == [(start, end)] else (could, True)
 
 
+def both_ways(
+    rule: dict,
+    start: datetime,
+    end: datetime,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    planned: Planned | None = None,
+    public: PublicDays | None = None,
+) -> tuple[list[Span], list[Span]]:
+    """The stretches in which the rule holds for sure, and those in which it can hold. For what is coming up.
+
+    What nobody can know ahead is counted both ways, and so is a day of which nobody can tell whether it is a public
+    holiday. Between the two the rule does not hold, whatever happens. A stretch that goes on at `end` has no end.
+    """
+    members = everything(rule)
+    judges = [_judge(condition, zone, sun_events, planned, public) for condition in members]
+    edges = _edges(members, start, end, zone, sun_events, planned)
+
+    def spans(assume: bool) -> list[Span]:
+        def holds(at: datetime) -> bool:
+            said = [judge(at) if judge else None for judge in judges]
+            return combine(rule, [(assume if one is None else one, "") for one in said])[0]
+
+        return _spans(holds, start, edges)
+
+    return spans(False), spans(True)
+
+
 def ends_at(
     rule: dict,
     now: datetime,

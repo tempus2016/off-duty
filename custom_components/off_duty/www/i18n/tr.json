@@ -1656,5 +1656,9 @@
   "Save note": "Notu kaydet",
   "Note saved": "Not kaydedildi",
   "This outage is not kept any more.": "Bu kesinti artık saklanmıyor.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Neydi ve ne işe yaradı? Notları yalnızca yöneticiler görür. Son {n} kesinti saklanır, en uzun süre notu olanlar."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Neydi ve ne işe yaradı? Notları yalnızca yöneticiler görür. Son {n} kesinti saklanır, en uzun süre notu olanlar.",
+  "Coming up": "Sırada ne var",
+  "The rule decides again": "Yine kural karar verir",
+  "Trial ends": "Deneme biter",
+  "Holiday mode ends": "Tatil modu biter"
 }

@@ -30,8 +30,10 @@ def sun_events(hass: HomeAssistant, now: datetime, ahead: int = 2, back: int = 2
 class SunTimes:
     """Works the sunsets and sunrises out once a day, not on every tick."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, ahead: int = 2) -> None:
+        """`ahead`: how many days after today."""
         self.hass = hass
+        self._ahead = ahead
         self._for: tuple | None = None
         self._events: SunEvents = ([], [])
 
@@ -40,5 +42,5 @@ class SunTimes:
         config = self.hass.config
         key = (dt_util.as_local(now).date(), config.latitude, config.longitude, config.elevation, config.time_zone)
         if key != self._for:
-            self._for, self._events = key, sun_events(self.hass, now)
+            self._for, self._events = key, sun_events(self.hass, now, self._ahead)
         return self._events
