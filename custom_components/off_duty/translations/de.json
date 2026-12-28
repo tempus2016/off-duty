@@ -563,6 +563,16 @@
           "description": "Geräte, die anbleiben müssen und fertig sind."
         }
       }
+    },
+    "seen": {
+      "name": "Ich kümmere mich darum",
+      "description": "Sagt, dass sich jemand um die offenen Alarme dieser Geräte kümmert. Sie werden 24 Stunden nicht wiederholt, und alle, die Alarme bekommen, erhalten eine Nachricht. Die Geräte werden weiter überwacht, und ein neuer Alarm kommt wie immer.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte mit einem offenen Alarm."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "am Samstag",
     "summary_on_sun": "am Sonntag",
     "button_turn_on": "Wieder einschalten",
+    "button_seen": "Ich kümmere mich darum",
     "button_on_purpose": "Es ist absichtlich aus",
     "button_working": "Ich arbeite daran",
     "asked_still_off_title": "{name} ist noch aus",
@@ -715,6 +726,8 @@
     "asked_working": "Keine Alarme und kein Einschalten, bis du in Off Duty auf Fertig drückst.",
     "asked_handled_title": "{name}: schon erledigt",
     "asked_handled": "Dieser Knopf wurde schon benutzt, oder der Alarm ist vorbei. Es wurde nichts getan.",
+    "seen_title": "{name}: jemand kümmert sich darum",
+    "seen": "Der Alarm wird {hours} Stunden nicht wiederholt. Du bekommst eine Nachricht, wenn es gelöst ist.",
     "holiday_started_title": "Urlaubsmodus gestartet",
     "holiday_started_away": "Seit {hours} h ist niemand zu Hause. Geräte, die für den Urlaub außer Dienst sind: {count}. Beende ihn in Off Duty, wenn das nicht stimmt.",
     "holiday_started_calendar": "Ein Termin deines Urlaubskalenders hat begonnen. Geräte, die für den Urlaub außer Dienst sind: {count}. Beende ihn in Off Duty, wenn das nicht stimmt.",

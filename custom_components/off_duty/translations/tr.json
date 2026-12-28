@@ -563,6 +563,16 @@
           "description": "Açık kalması gereken ve işi biten cihazlar."
         }
       }
+    },
+    "seen": {
+      "name": "Ben ilgileniyorum",
+      "description": "Bu cihazların açık uyarılarıyla birinin ilgilendiğini bildirir. Uyarılar 24 saat tekrarlanmaz ve uyarı alan herkese bir kez haber verilir. Cihazlar izlenmeye devam eder, yeni bir uyarı her zamanki gibi gelir.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Açık uyarısı olan izlenen cihazlar."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "cumartesi günü",
     "summary_on_sun": "pazar günü",
     "button_turn_on": "Yeniden aç",
+    "button_seen": "Ben ilgileniyorum",
     "button_on_purpose": "Bilerek kapalı",
     "button_working": "Üzerinde çalışıyorum",
     "asked_still_off_title": "{name} hâlâ kapalı",
@@ -715,6 +726,8 @@
     "asked_working": "Off Duty’de Bitti’ye basana kadar uyarı yok ve açma yok.",
     "asked_handled_title": "{name}: zaten halledildi",
     "asked_handled": "Bu düğme zaten kullanıldı ya da uyarı sona erdi. Hiçbir şey yapılmadı.",
+    "seen_title": "{name}: biri ilgileniyor",
+    "seen": "Uyarı {hours} saat tekrarlanmaz. Çözüldüğünde bir mesaj alırsınız.",
     "holiday_started_title": "Tatil modu başladı",
     "holiday_started_away": "{hours} saattir evde kimse yok. Tatil için dinlenmede olan cihazlar: {count}. Bu yanlışsa Off Duty içinde sonlandırın.",
     "holiday_started_calendar": "Tatil takviminizdeki bir etkinlik başladı. Tatil için dinlenmede olan cihazlar: {count}. Bu yanlışsa Off Duty içinde sonlandırın.",

@@ -135,7 +135,9 @@ _UPTIME = (
     "days",
 )
 _GROUP = ("kind", "id", "name", "devices")
-_CAUSE = ("key", "kind", "name", "since", "behind", "devices", "back")
+_CAUSE = ("key", "kind", "name", "since", "behind", "devices", "back", "seen")
+# The alerts somebody is on, by kind, and since when. Nobody is told who: Off Duty does not keep that.
+_SEEN = ("missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck")
 _WEEK = ("unloaded", "set_up", "failed", "cut_at")
 _FIGURES = ("tries", "unloaded", "set_up", "since")
 # With the price of a kWh: the card on the overview shows the money, so somebody who looks sees it anyway.
@@ -238,6 +240,8 @@ LOG_REASONS = frozenset(
         "maintenance_ended",
         "maintenance_reminder",
         "button",
+        "seen",
+        "seen_over",
         "battery_low",
         "battery_ok",
         "quiet",
@@ -361,6 +365,7 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "health": _each(device.get("health"), _HEALTH),
         "from": _named(device.get("from"), _FROM),
         "maintenance": _named(device.get("maintenance"), _MAINTENANCE),
+        "seen": _named(device.get("seen"), _SEEN) or {},
         "trial": trial and {**trial, "periods": []},
         "uptime": _named(device.get("uptime"), _UPTIME),
         # A longer boot delay and a rule nobody needs are suggestions: things to decide.

@@ -563,6 +563,16 @@
           "description": "Dispositivos que deben seguir encendidos y ya están listos."
         }
       }
+    },
+    "seen": {
+      "name": "Yo me encargo",
+      "description": "Indica que alguien se encarga de las alertas abiertas de estos dispositivos. No se repiten durante 24 horas, y todos los que reciben alertas reciben un mensaje. Los dispositivos siguen vigilados, y una alerta nueva llega como siempre.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos vigilados con una alerta abierta."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "el sábado",
     "summary_on_sun": "el domingo",
     "button_turn_on": "Encender de nuevo",
+    "button_seen": "Yo me encargo",
     "button_on_purpose": "Está apagado a propósito",
     "button_working": "Estoy trabajando en él",
     "asked_still_off_title": "{name} sigue apagado",
@@ -715,6 +726,8 @@
     "asked_working": "Sin alertas y sin encenderlo hasta que pulses Hecho en Off Duty.",
     "asked_handled_title": "{name}: ya atendido",
     "asked_handled": "Este botón ya se ha usado, o la alerta ha terminado. No se ha hecho nada.",
+    "seen_title": "{name}: alguien se encarga",
+    "seen": "La alerta no se repite durante {hours} horas. Recibirás un mensaje cuando esté resuelto.",
     "holiday_started_title": "Modo vacaciones iniciado",
     "holiday_started_away": "Hace {hours} h que no hay nadie en casa. Dispositivos en descanso por las vacaciones: {count}. Termínalo en Off Duty si no es correcto.",
     "holiday_started_calendar": "Ha empezado un evento de tu calendario de vacaciones. Dispositivos en descanso por las vacaciones: {count}. Termínalo en Off Duty si no es correcto.",

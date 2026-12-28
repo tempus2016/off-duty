@@ -233,6 +233,8 @@ MQTT_DESCRIBES: Final = frozenset(
 )
 # Work on a must-stay-on device that has no end: Off Duty reminds of it after this long, and again every so long.
 MAINTENANCE_REMIND_HOURS: Final = 24
+# How long "I am on it" holds. When the problem is still there after that, the alert is sent again.
+SEEN_HOURS: Final = 24
 
 # As in Home Assistant's own time condition. Without the "days" key a rule counts every day.
 WEEKDAYS: Final = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -397,6 +399,7 @@ SERVICE_PAUSE: Final = "pause"
 SERVICE_RESUME: Final = "resume"
 SERVICE_START_MAINTENANCE: Final = "start_maintenance"
 SERVICE_END_MAINTENANCE: Final = "end_maintenance"
+SERVICE_SEEN: Final = "seen"
 
 ATTR_DEVICE_ID: Final = "device_id"
 ATTR_UNTIL: Final = "until"

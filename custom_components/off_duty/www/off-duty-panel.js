@@ -429,6 +429,9 @@ const ACTIONS = {
   maintenance_reminder: N("Still being worked on"),
   // Somebody pressed a button under an alert on a phone. The reason says which one.
   button: N("Button on a notification"),
+  // Somebody said "I am on it": the alert is not repeated for a day. And the end of that, while it is still open.
+  seen: N("Somebody is on it"),
+  seen_over: N("Alerted again"),
   // Of a device that must stay on and is there: two warnings, and their ends.
   battery_low: N("Battery low"),
   battery_ok: N("Battery fine again"),
@@ -515,6 +518,9 @@ const REASONS = [
   N("It is off on purpose"),
   N("Working on it"),
   N("Still marked as being worked on"),
+  N("Not repeated for {hours} h"),
+  N("Not solved after {hours} h"),
+  N("Another device went missing with it"),
   N("Battery {level}% (under {below}%)"),
   N("Battery {level}%"),
   N("Its battery sensor says low"),
@@ -3562,16 +3568,41 @@ class OffDutyPanel extends HTMLElement {
     const icon = { hub: "mdi:router-wireless", integration: "mdi:puzzle-outline", everything: "mdi:lan-disconnect" }[cause.kind];
     const label = open ? t("Hide") : tn(members.length, "Show {n}", "Show {n}");
     const list = `cause-${esc(cause.key)}`;
+    if (cause.seen) text.push(this._seenSince(cause.seen));
+    const seen = this._maySee() && !cause.seen ? `<button class="btn" data-do="cause-seen" data-id="${esc(cause.key)}" aria-label="${t("I am on it")}: ${esc(name)}">${t("I am on it")}</button>` : "";
     return `<div class="row bad two"><div class="what"><span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span>
       <span><b>${esc(name)}</b><small>${esc(text.join(" · "))}</small></span></div>
-      <button class="btn" data-do="cause-show" data-id="${esc(cause.key)}" aria-expanded="${open}" aria-controls="${list}" aria-label="${label}: ${esc(name)}">${label}</button></div>
+      <button class="btn" data-do="cause-show" data-id="${esc(cause.key)}" aria-expanded="${open}" aria-controls="${list}" aria-label="${label}: ${esc(name)}">${label}</button>${seen}</div>
       <div class="behind" id="${list}" role="group" aria-label="${esc(name)}" ${open ? "" : "hidden"}>${members.map((d) => this._wrongRow(d, true)).join("")}</div>`;
+  }
+
+  /** The alerts of a device that are open, as the server names them. `shared`: that it is missing is told by the alert of its cause. */
+  _openAlerts(d, shared) {
+    return ["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((kind) => d[kind] && !(shared && kind === "missing"));
+  }
+
+  /** Whether "I am on it" does anything here: it stops the repeats, and tells the other places alerts go to. */
+  _maySee() {
+    return !this._onlyLooks() && this._data.notify?.length > 0 && (this._data.notify_repeat > 0 || this._data.notify.length > 1);
+  }
+
+  _seenSince(iso) {
+    return t("Somebody is on it since {when}", { when: this._when(iso) });
+  }
+
+  /** "Somebody is on it since 13:44", once that is so for every open alert of the device, and a button until then. */
+  _onIt(d, shared) {
+    const open = this._openAlerts(d, shared);
+    const unseen = open.filter((kind) => !d.seen?.[kind]);
+    if (unseen.length) return ["", this._maySee() ? this._button("seen", d, t("I am on it")) : ""];
+    return [open.length ? this._seenSince(open.map((kind) => d.seen[kind]).sort().pop()) : "", ""];
   }
 
   /** A device that is not as it should be, or that will raise an alert if this goes on. `shared`: the alert of its cause stands for it. */
   _wrongRow(d, shared = false) {
+    const [seen, onIt] = this._onIt(d, shared);
     if (d.not_back) {
-      return this._row(d, [t("Did not come back"), d.expected_since && t("Expected since {when}", { when: this._when(d.expected_since) })].filter(Boolean).join(" · "), "", "bad");
+      return this._row(d, [t("Did not come back"), d.expected_since && t("Expected since {when}", { when: this._when(d.expected_since) }), seen].filter(Boolean).join(" · "), onIt, onIt ? "bad two" : "bad");
     }
     const alerted = d.missing || d.switched_off;
     // "Must stay on · Battery 9% · last heard 14 h ago": it is there, but maybe not for long.
@@ -3579,7 +3610,7 @@ class OffDutyPanel extends HTMLElement {
     // "Must stay on · Freezer temperature: −9 °C (limit −15 °C) · since 13:38": that is as urgent as a device that is gone.
     if (d.stuck) care.unshift(t("{entity}: the same since {when}", { entity: this._stuckAt(d.rule.stuck_entity), when: this._when(d.stuck_since) }));
     if (d.value_wrong) care.unshift(this._pastLimit(d), t("since {when}", { when: this._when(d.value_since) }));
-    if (care.length && !(d.missing || d.off_since || d.unavailable_since)) return this._row(d, [t("Must stay on"), ...care].join(" · "), this._button("work", d, t("Working on it")), d.value_wrong || d.stuck ? "bad" : "");
+    if (care.length && !(d.missing || d.off_since || d.unavailable_since)) return this._row(d, [t("Must stay on"), ...care, seen].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + onIt, `${d.value_wrong || d.stuck ? "bad" : ""} ${onIt ? "two" : ""}`);
     const what =
       d.off_since && !d.missing
         ? t("Off since {when}", { when: this._when(d.off_since) })
@@ -3589,7 +3620,7 @@ class OffDutyPanel extends HTMLElement {
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
     const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : shared ? "" : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
-    return this._row(d, [t("Must stay on"), what, next, ...care].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted || d.value_wrong || d.stuck ? "bad" : ""} ${turnOn ? "two" : ""}`);
+    return this._row(d, [t("Must stay on"), what, next, ...care, seen].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn + onIt, `${alerted || d.value_wrong || d.stuck ? "bad" : ""} ${turnOn || onIt ? "two" : ""}`);
   }
 
   /** "−9 °C": a number of this entity, the way the user writes numbers. */
@@ -6612,6 +6643,16 @@ class OffDutyPanel extends HTMLElement {
       case "why":
         if (!this._whyShown.delete(id)) this._whyShown.add(id);
         this._render();
+        return;
+      case "seen": {
+        // Only the alerts this row shows: one that starts meanwhile is told.
+        const shared = !!el.closest(".behind");
+        const alerts = this._openAlerts(device, shared).filter((kind) => !device.seen?.[kind]);
+        if (alerts.length) await this._run(el, () => send("seen", { device_id: id, alerts }));
+        return;
+      }
+      case "cause-seen":
+        await this._run(el, () => send("seen", { cause: id }));
         return;
       case "cause-show":
         if (!this._shown.delete(id)) this._shown.add(id);

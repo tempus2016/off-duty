@@ -1674,5 +1674,12 @@
   "{entity}: the same since {when}": "{entity}: без изменений с {when}",
   "Alert when a value is stuck": "Сообщать, когда значение застыло",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Оно отвечает, но столько времени сообщает ровно одно и то же. Не для двери или полного бака: они вправе оставаться прежними.",
-  "Add a state": "Добавить состояние"
+  "Add a state": "Добавить состояние",
+  "I am on it": "Я этим займусь",
+  "Somebody is on it": "Кто-то этим занимается",
+  "Somebody is on it since {when}": "Кто-то этим занимается с {when}",
+  "Alerted again": "Оповещено снова",
+  "Not repeated for {hours} h": "Не повторяется {hours} ч",
+  "Not solved after {hours} h": "Не решено за {hours} ч",
+  "Another device went missing with it": "Вместе с ним пропало ещё одно устройство"
 }

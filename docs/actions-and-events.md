@@ -144,6 +144,20 @@ actions:
 
 The work is done: the devices are watched again from now, with the usual time before an alert. Takes `device_id`. It does nothing for a device that is not being worked on. A device without the rule *Must stay on* gives an error.
 
+### `off_duty.seen`
+
+Somebody is on it: the alerts of these devices that are open now are not repeated for 24 hours, and every place your alerts go to gets one message that somebody is on it. See [I am on it](alerts-and-notifications.md#i-am-on-it). Takes `device_id`.
+
+- The devices stay watched, and an alert that starts later is sent as always.
+- For a device that shares [one alert with others](alerts-and-notifications.md#one-alert-for-one-cause), it is said about that shared alert.
+- It does nothing for a device without an open alert, or when it was said already.
+
+```yaml
+action: off_duty.seen
+data:
+  device_id: "{{ device_id('sensor.freezer_temperature') }}"
+```
+
 ## Triggers and conditions
 
 Off Duty adds its own triggers and conditions to the automation editor, so you do not have to type an event name. Choose *Add trigger*, then either search for *duty*, or choose *By target* and pick **Off Duty** under *Services*:

@@ -563,6 +563,16 @@
           "description": "Urządzenia, które muszą pozostać włączone i są gotowe."
         }
       }
+    },
+    "seen": {
+      "name": "Zajmę się tym",
+      "description": "Informuje, że ktoś zajmuje się otwartymi alertami tych urządzeń. Nie są powtarzane przez 24 godziny, a każdy, kto dostaje alerty, otrzyma jedną wiadomość. Urządzenia są nadal obserwowane, a nowy alert przychodzi jak zawsze.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia z otwartym alertem."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "w sobotę",
     "summary_on_sun": "w niedzielę",
     "button_turn_on": "Włącz ponownie",
+    "button_seen": "Zajmę się tym",
     "button_on_purpose": "Jest wyłączone celowo",
     "button_working": "Pracuję przy nim",
     "asked_still_off_title": "Urządzenie {name} jest nadal wyłączone",
@@ -715,6 +726,8 @@
     "asked_working": "Bez alertów i bez włączania, dopóki nie naciśniesz Gotowe w Off Duty.",
     "asked_handled_title": "{name}: już załatwione",
     "asked_handled": "Ten przycisk został już użyty albo alert się skończył. Nic nie zrobiono.",
+    "seen_title": "{name}: ktoś się tym zajmuje",
+    "seen": "Alert nie jest powtarzany przez {hours} godz. Dostaniesz wiadomość, gdy problem zostanie rozwiązany.",
     "holiday_started_title": "Tryb urlopowy włączony",
     "holiday_started_away": "Od {hours} godz. nikogo nie ma w domu. Urządzenia w spoczynku na czas urlopu: {count}. Zakończ go w Off Duty, jeśli to pomyłka.",
     "holiday_started_calendar": "Zaczęło się wydarzenie z kalendarza urlopowego. Urządzenia w spoczynku na czas urlopu: {count}. Zakończ go w Off Duty, jeśli to pomyłka.",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -46,6 +47,7 @@ from .alerts import (
     ASKED_ON,
     ASKED_ON_PURPOSE,
     ASKED_REFUSED,
+    ASKED_SEEN,
     ASKED_STILL_OFF,
     ASKED_WORKING,
     ATTENTION,
@@ -54,6 +56,7 @@ from .alerts import (
     MISSING,
     NOT_BACK,
     QUIET,
+    SEEN_KINDS,
     STUCK,
     SWITCHED_OFF,
     VALUE_WRONG,
@@ -65,6 +68,7 @@ from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
 from .buttons import ON_PURPOSE as BUTTON_ON_PURPOSE
+from .buttons import SEEN as BUTTON_SEEN
 from .buttons import TURN_ON as BUTTON_TURN_ON
 from .buttons import WORKING as BUTTON_WORKING
 from .calendars import CalendarEvents
@@ -138,6 +142,7 @@ from .const import (
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
+    SEEN_HOURS,
     SIGNAL_UPDATE,
     START_EARLY_LOST_SECONDS,
     START_EARLY_SLACK,
@@ -314,6 +319,9 @@ class DeviceState:
     expected_since: datetime | None = None  # back on duty, and not seen since
     not_back: bool = False
     notified_at: datetime | None = None
+    # The open alerts of this device somebody is on, by kind, each with the moment that was said. They are not
+    # repeated for a day. See `OffDutyManager.async_seen`.
+    seen: dict[str, datetime] = field(default_factory=dict)
     # While its integration did not start after the boot delay: how many tries there have been, and when the
     # next one is. Without a next one, Home Assistant is trying again by itself. The same for every device of
     # one integration.
@@ -551,6 +559,8 @@ class DeviceState:
             # Only while a cause's alert stands for it: a store without it is one from before, or of a device
             # with an alert of its own.
             **({"cause": self.cause} if self.cause else {}),
+            # Only while somebody is on one of its alerts: a store without it is one from before, or has none.
+            **({"seen": {kind: _iso(at) for kind, at in self.seen.items()}} if self.seen else {}),
             # Not for a must-stay-on device: its rule is never "used". A store without them is one from before.
             **(
                 {}
@@ -683,6 +693,7 @@ class DeviceState:
             # that was already missing, continues the count.
             if reloading or self.missing:
                 self.unavailable_since = _parse(saved.get("unavailable_since"))
+            self._restore_seen(saved.get("seen"))
             return
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
@@ -744,6 +755,19 @@ class DeviceState:
                 # A restart makes every device unavailable for a moment: count from here again.
                 started = reloading or self.not_back
                 self.expected_since = _parse(saved["expected_since"]) if started else dt_util.utcnow()
+        self._restore_seen(saved.get("seen"))
+
+    def _restore_seen(self, saved: Any) -> None:
+        """Somebody is still on it, for the alerts that are still open. Never for one that is not."""
+        now = dt_util.utcnow()
+        for kind, text in (saved if isinstance(saved, dict) else {}).items():
+            if kind in SEEN_KINDS and self.alert_open(kind) and isinstance(text, str) and (at := _parse(text)):
+                # A clock that was wrong must not make it last longer.
+                self.seen[kind] = min(at, now)
+
+    def alert_open(self, kind: str) -> bool:
+        """This device has an open alert of this kind of its own: not one that its cause stands for."""
+        return bool(getattr(self, kind)) and not (kind == MISSING and self.cause)
 
 
 def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
@@ -1292,6 +1316,7 @@ class OffDutyManager:
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
             changed = self._evaluate_causes(now) or changed
+            changed = self._evaluate_seen(now) or changed
             if self._started:
                 self._rule_issues()
                 changed |= await self._act(now)
@@ -1961,6 +1986,11 @@ class OffDutyManager:
         group.members += [device_id for device_id in found.members if device_id not in group.members]
         group.behind = found.behind
         self.alerts.cause_issue(group)
+        if group.seen_at and state.device_id not in group.seen_for:
+            # Whoever is on it does not know about this one.
+            group.end_seen()
+            self.log_cause(cause, "seen_over", "Another device went missing with it")
+            self.alerts.again_cause(group, now)
         return cause
 
     def cause_members(self, group: Group) -> list[str]:
@@ -2030,6 +2060,87 @@ class OffDutyManager:
     def log_cause(self, cause: Cause, action: str, reason: str) -> None:
         """A line about a cause: it has the name of the hub or the integration, and no device."""
         self._log_raw(None, cause.name or self.entry.title, action, reason)
+
+    # ------------------------------------------------------------------ somebody is on it
+
+    @callback
+    def async_seen(self, device_ids: list[str], kinds: Collection[str] = SEEN_KINDS, place: str | None = None) -> bool:
+        """Somebody is on the open alerts of these devices: they are not repeated for a day, and the others are told.
+
+        Nothing else changes: the device is watched, its Repairs issue stays, the message that it is solved
+        still comes, and an alert that starts from here on is told. Said again, it changes nothing: the day
+        counts from the first time. Returns False when there was nothing to say it about.
+
+        `kinds`: only these alerts. `place`: where the button was pressed, when that is known.
+        """
+        now, done = dt_util.utcnow(), False
+        for device_id in device_ids:
+            state = self.devices.get(device_id)
+            if state is None:
+                continue
+            for kind in SEEN_KINDS:
+                if kind not in kinds or not getattr(state, kind) or kind in state.seen:
+                    continue
+                if kind == MISSING and state.cause:
+                    # Its alert is the one of its cause.
+                    done = self.async_seen_cause(state.cause, place) or done
+                    continue
+                state.seen[kind] = now
+                self.log_action(state, "seen", f"Not repeated for {SEEN_HOURS} h")
+                self.alerts.seen(state, kind, place)
+                done = True
+        if done:
+            self._suggestions_changed()
+        return done
+
+    @callback
+    def async_seen_cause(self, key: str, place: str | None = None) -> bool:
+        """Somebody is on the alert that several devices share. It holds for the devices that are gone now."""
+        group = self.causes.get(key)
+        if group is None or group.seen_at:
+            return False
+        group.seen_at = dt_util.utcnow()
+        group.seen_for = [d for d in group.members if self._gone_with(group, d)]
+        self.log_cause(group.cause, "seen", f"Not repeated for {SEEN_HOURS} h")
+        self.alerts.seen_cause(group, place)
+        self._suggestions_changed()
+        return True
+
+    def _gone_with(self, group: Group, device_id: str) -> bool:
+        """A device a shared alert has named, and that is still gone. Not one somebody works on."""
+        state = self.devices.get(device_id)
+        if state is None or not state.must_stay_on or state.maintenance:
+            return False
+        return state.cause == group.cause.key or is_gone(self.hass, device_id)
+
+    def _evaluate_seen(self, now: datetime) -> bool:
+        """End "somebody is on it" after a day, and send an alert that is still open again. Never for a new outage."""
+        if not self._started or self._stopping:
+            return False
+        changed, day = False, timedelta(hours=SEEN_HOURS)
+        for state in self.devices.values():
+            for kind, at in list(state.seen.items()):
+                still = state.alert_open(kind)
+                if still and now - at < day:
+                    continue
+                del state.seen[kind]
+                changed = True
+                if still:
+                    self.log_action(state, "seen_over", f"Not solved after {SEEN_HOURS} h")
+                    self.alerts.again(state, kind, now)
+        for group in self.causes.values():
+            if group.seen_at is None:
+                continue
+            # One that was back and goes again is a new outage of that device.
+            gone = [device_id for device_id in group.seen_for if self._gone_with(group, device_id)]
+            changed |= gone != group.seen_for
+            group.seen_for = gone
+            if now - group.seen_at >= day:
+                group.end_seen()
+                changed = True
+                self.log_cause(group.cause, "seen_over", f"Not solved after {SEEN_HOURS} h")
+                self.alerts.again_cause(group, now)
+        return changed
 
     def _evaluate_battery(self, state: DeviceState, now: datetime) -> bool:
         """Warn when the battery of a must-stay-on device is low. See health.py."""
@@ -3522,14 +3633,19 @@ class OffDutyManager:
         self.hass.config_entries.async_update_entry(self.entry, options=options)
         return True
 
-    async def async_asked(self, device_id: str, kind: str, action: str) -> str:
+    async def async_asked(self, device_id: str, kind: str, action: str, place: str | None = None) -> str:
         """Do what a button on a notification asked for. Returns what came of it: one of `alerts.ASKED_...`.
 
         `kind` is the alert the button was under. When that alert is over, nothing is done. Nothing here
         changes a rule: a must-stay-on device stays one, whatever is pressed.
         """
         state = self.devices.get(device_id)
-        if state is None or kind not in KINDS or not getattr(state, kind):
+        if state is None or kind not in SEEN_KINDS or not getattr(state, kind):
+            return ASKED_HANDLED
+        if action == BUTTON_SEEN:
+            # A press on an older alert, or somebody was first: the line in the log is only for one that counts.
+            return ASKED_SEEN if self.async_seen([device_id], (kind,), place) else ASKED_HANDLED
+        if kind not in KINDS:
             return ASKED_HANDLED
         if action == BUTTON_ON_PURPOSE and not state.must_stay_on:
             # Did not come back, and that is fine: off duty by hand, until somebody wakes it.
@@ -3683,6 +3799,8 @@ class OffDutyManager:
             "devices": [s.device_id for s in members],
             # The cause is back, and its devices get a while to follow.
             "back": group.over_at is not None,
+            # Since when somebody is on it, or None.
+            "seen": _iso(group.seen_at),
         }
 
     def _from(self, source: Source | None) -> dict[str, str] | None:
@@ -3771,6 +3889,8 @@ class OffDutyManager:
             "battery": state.battery,
             "quiet": state.quiet,
             "last_heard": _iso(state.last_heard),
+            # Its open alerts somebody is on, by kind, and since when. Not who.
+            "seen": {kind: _iso(at) for kind, at in state.seen.items()},
             # Or a value it reports is past its limit: the number, and since when.
             "value_wrong": state.value_wrong,
             "value": state.value if state.value_wrong else None,

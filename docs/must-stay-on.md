@@ -121,6 +121,8 @@ The longest time is 24 hours. Work goes on through a restart of Home Assistant, 
 
 [Pause](pause.md) is for something else: it stops unloading, and must-stay-on devices are watched as always. *Working on it* is the way to silence one of them.
 
+Only want to stop the repeats of an alert, and tell the others that you take care of it? That is [I am on it](alerts-and-notifications.md#i-am-on-it): the device stays watched.
+
 Automations can use [`off_duty.start_maintenance`](actions-and-events.md#off_dutystart_maintenance) and `off_duty.end_maintenance`.
 
 ## Low battery and gone quiet

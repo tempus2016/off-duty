@@ -1480,5 +1480,12 @@
   "{entity}: the same since {when}": "{entity}: ennallaan alkaen {when}",
   "Alert when a value is stuck": "Hälytä, kun arvo on jumissa",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Se vastaa, mutta on ilmoittanut täsmälleen samaa näin kauan. Ei ovelle tai täydelle säiliölle: ne voivat aivan oikein pysyä samana.",
-  "Add a state": "Lisää tila"
+  "Add a state": "Lisää tila",
+  "I am on it": "Hoidan asian",
+  "Somebody is on it": "Joku hoitaa asiaa",
+  "Somebody is on it since {when}": "Joku on hoitanut asiaa alkaen {when}",
+  "Alerted again": "Hälytetty uudelleen",
+  "Not repeated for {hours} h": "Ei toisteta {hours} tuntiin",
+  "Not solved after {hours} h": "Ei ratkennut {hours} tunnissa",
+  "Another device went missing with it": "Toinenkin laite katosi sen mukana"
 }

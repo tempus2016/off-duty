@@ -70,6 +70,7 @@ class House:
             "resume": {},
             "start_maintenance": {"device_id": [self.freezer]},
             "end_maintenance": {"device_id": [self.freezer]},
+            "seen": {"device_id": [self.freezer]},
         }
 
     def switches(self) -> list[str]:

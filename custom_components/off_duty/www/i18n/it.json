@@ -1480,5 +1480,12 @@
   "{entity}: the same since {when}": "{entity}: uguale da {when}",
   "Alert when a value is stuck": "Avvisa quando un valore è bloccato",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Risponde, ma dice esattamente la stessa cosa da tutto questo tempo. Non per una porta o un serbatoio pieno: possono giustamente restare uguali.",
-  "Add a state": "Aggiungi uno stato"
+  "Add a state": "Aggiungi uno stato",
+  "I am on it": "Me ne occupo io",
+  "Somebody is on it": "Qualcuno se ne occupa",
+  "Somebody is on it since {when}": "Qualcuno se ne occupa da {when}",
+  "Alerted again": "Avvisato di nuovo",
+  "Not repeated for {hours} h": "Non ripetuto per {hours} h",
+  "Not solved after {hours} h": "Non risolto dopo {hours} h",
+  "Another device went missing with it": "Un altro dispositivo è sparito insieme"
 }

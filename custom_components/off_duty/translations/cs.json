@@ -563,6 +563,16 @@
           "description": "Zařízení, která musí zůstat zapnutá a jsou hotová."
         }
       }
+    },
+    "seen": {
+      "name": "Postarám se o to",
+      "description": "Oznámí, že se někdo stará o otevřená upozornění těchto zařízení. Neopakují se 24 hodin a všichni, kdo dostávají upozornění, dostanou jednu zprávu. Zařízení se dál sledují a nové upozornění přijde jako vždy.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení s otevřeným upozorněním."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "v sobotu",
     "summary_on_sun": "v neděli",
     "button_turn_on": "Znovu zapnout",
+    "button_seen": "Postarám se o to",
     "button_on_purpose": "Je vypnuté záměrně",
     "button_working": "Pracuji na něm",
     "asked_still_off_title": "{name} je stále vypnuté",
@@ -715,6 +726,8 @@
     "asked_working": "Žádná upozornění a žádné zapínání, dokud v Off Duty nestisknete Hotovo.",
     "asked_handled_title": "{name}: už vyřízeno",
     "asked_handled": "Toto tlačítko už bylo použito, nebo upozornění skončilo. Nic se neprovedlo.",
+    "seen_title": "{name}: někdo se o to stará",
+    "seen": "Upozornění se {hours} h neopakuje. Až se to vyřeší, dostanete zprávu.",
     "holiday_started_title": "Režim dovolené začal",
     "holiday_started_away": "Všichni jsou pryč už {hours} h. Zařízení, která jsou kvůli dovolené v klidu: {count}. Pokud je to špatně, ukončete ji v Off Duty.",
     "holiday_started_calendar": "Začala událost ve vašem kalendáři dovolených. Zařízení, která jsou kvůli dovolené v klidu: {count}. Pokud je to špatně, ukončete ji v Off Duty.",

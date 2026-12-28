@@ -1386,5 +1386,12 @@
   "{entity}: the same since {when}": "{entity}：自 {when} 起没有变化",
   "Alert when a value is stuck": "数值卡住时提醒",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "它有响应，但这么久报告的内容完全相同。不适用于门或装满的水箱：它们本来就可能保持不变。",
-  "Add a state": "添加状态"
+  "Add a state": "添加状态",
+  "I am on it": "我来处理",
+  "Somebody is on it": "有人在处理",
+  "Somebody is on it since {when}": "自 {when} 起有人在处理",
+  "Alerted again": "再次提醒",
+  "Not repeated for {hours} h": "{hours} 小时内不重复",
+  "Not solved after {hours} h": "{hours} 小时后仍未解决",
+  "Another device went missing with it": "又有设备随它一起丢失"
 }

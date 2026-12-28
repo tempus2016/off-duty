@@ -1480,5 +1480,12 @@
   "{entity}: the same since {when}": "{entity}: den samme siden {when}",
   "Alert when a value is stuck": "Varsle når en verdi henger",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarer, men har meldt nøyaktig det samme så lenge. Ikke for en dør eller en full tank: de kan med rette være uendret.",
-  "Add a state": "Legg til en tilstand"
+  "Add a state": "Legg til en tilstand",
+  "I am on it": "Jeg tar meg av det",
+  "Somebody is on it": "Noen tar seg av det",
+  "Somebody is on it since {when}": "Noen tar seg av det siden {when}",
+  "Alerted again": "Varslet igjen",
+  "Not repeated for {hours} h": "Gjentas ikke på {hours} t",
+  "Not solved after {hours} h": "Ikke løst etter {hours} t",
+  "Another device went missing with it": "En enhet til forsvant sammen med den"
 }

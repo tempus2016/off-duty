@@ -563,6 +563,16 @@
           "description": "Enheder, der skal være tændt, og som er færdige."
         }
       }
+    },
+    "seen": {
+      "name": "Jeg tager mig af det",
+      "description": "Fortæller, at nogen tager sig af de åbne alarmer for disse enheder. De gentages ikke i 24 timer, og alle, der får alarmer, får én besked. Enhederne overvåges stadig, og en ny alarm sendes som altid.",
+      "fields": {
+        "device_id": {
+          "name": "Enheder",
+          "description": "Overvågede enheder med en åben alarm."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "i lørdags",
     "summary_on_sun": "i søndags",
     "button_turn_on": "Tænd igen",
+    "button_seen": "Jeg tager mig af det",
     "button_on_purpose": "Den er slukket med vilje",
     "button_working": "Jeg arbejder på den",
     "asked_still_off_title": "{name} er stadig slukket",
@@ -715,6 +726,8 @@
     "asked_working": "Ingen alarmer og ingen tænding, før du trykker på Færdig i Off Duty.",
     "asked_handled_title": "{name}: allerede håndteret",
     "asked_handled": "Denne knap er allerede brugt, eller alarmen er forbi. Der blev ikke gjort noget.",
+    "seen_title": "{name}: nogen tager sig af det",
+    "seen": "Alarmen gentages ikke i {hours} timer. Du får en besked, når det er løst.",
     "holiday_started_title": "Ferietilstand startede",
     "holiday_started_away": "Alle har været væk i {hours} t. Enheder, der er i hvile på grund af ferien: {count}. Afslut den i Off Duty, hvis det er forkert.",
     "holiday_started_calendar": "En begivenhed i din feriekalender begyndte. Enheder, der er i hvile på grund af ferien: {count}. Afslut den i Off Duty, hvis det er forkert.",

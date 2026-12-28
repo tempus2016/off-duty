@@ -563,6 +563,16 @@
           "description": "Dispositivos que devem ficar ligados e que estão prontos."
         }
       }
+    },
+    "seen": {
+      "name": "Eu cuido disso",
+      "description": "Diz que alguém está cuidando dos alertas abertos destes dispositivos. Eles não se repetem por 24 horas, e todos que recebem alertas são avisados uma vez. Os dispositivos continuam monitorados, e um novo alerta chega como sempre.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados com um alerta aberto."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "no sábado",
     "summary_on_sun": "no domingo",
     "button_turn_on": "Ligar de novo",
+    "button_seen": "Eu cuido disso",
     "button_on_purpose": "Está desligado de propósito",
     "button_working": "Estou mexendo nele",
     "asked_still_off_title": "{name} ainda está desligado",
@@ -715,6 +726,8 @@
     "asked_working": "Sem alertas e sem ligar até você tocar em Pronto no Off Duty.",
     "asked_handled_title": "{name}: já resolvido",
     "asked_handled": "Este botão já foi usado, ou o alerta terminou. Nada foi feito.",
+    "seen_title": "{name}: alguém está cuidando disso",
+    "seen": "O alerta não se repete por {hours} horas. Você receberá uma mensagem quando estiver resolvido.",
     "holiday_started_title": "Modo férias iniciado",
     "holiday_started_away": "Não há ninguém em casa há {hours} h. Dispositivos em repouso por causa das férias: {count}. Encerre-o no Off Duty se isso não estiver certo.",
     "holiday_started_calendar": "Um evento do seu calendário de férias começou. Dispositivos em repouso por causa das férias: {count}. Encerre-o no Off Duty se isso não estiver certo.",

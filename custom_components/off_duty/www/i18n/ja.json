@@ -1386,5 +1386,12 @@
   "{entity}: the same since {when}": "{entity}: {when} から同じ値",
   "Alert when a value is stuck": "値が固まったときにアラート",
   "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "応答はあるのに、この時間まったく同じ値のとき。ドアや満水のタンクには向きません。変わらなくても正常なことがあります。",
-  "Add a state": "状態を追加"
+  "Add a state": "状態を追加",
+  "I am on it": "対応します",
+  "Somebody is on it": "誰かが対応中",
+  "Somebody is on it since {when}": "{when} から誰かが対応中",
+  "Alerted again": "再びアラート",
+  "Not repeated for {hours} h": "{hours} 時間繰り返しません",
+  "Not solved after {hours} h": "{hours} 時間後も未解決",
+  "Another device went missing with it": "別のデバイスも一緒に行方不明になりました"
 }

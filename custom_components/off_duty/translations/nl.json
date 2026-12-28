@@ -563,6 +563,16 @@
           "description": "Apparaten die aan moeten blijven en klaar zijn."
         }
       }
+    },
+    "seen": {
+      "name": "Ik regel het",
+      "description": "Zegt dat iemand de open meldingen van deze apparaten regelt. Ze worden 24 uur niet herhaald, en iedereen die meldingen krijgt, krijgt één bericht. De apparaten blijven bewaakt, en een nieuwe melding komt zoals altijd.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten met een open melding."
+        }
+      }
     }
   },
   "triggers": {
@@ -701,6 +711,7 @@
     "summary_on_sat": "op zaterdag",
     "summary_on_sun": "op zondag",
     "button_turn_on": "Weer aanzetten",
+    "button_seen": "Ik regel het",
     "button_on_purpose": "Het is expres uit",
     "button_working": "Ik werk eraan",
     "asked_still_off_title": "{name} is nog uit",
@@ -715,6 +726,8 @@
     "asked_working": "Geen meldingen en niet aanzetten tot je in Off Duty op Klaar drukt.",
     "asked_handled_title": "{name}: al afgehandeld",
     "asked_handled": "Deze knop is al gebruikt, of de melding is voorbij. Er is niets gedaan.",
+    "seen_title": "{name}: iemand regelt het",
+    "seen": "De melding wordt {hours} uur niet herhaald. Je krijgt een bericht als het is opgelost.",
     "holiday_started_title": "Vakantiemodus gestart",
     "holiday_started_away": "Er is al {hours} uur niemand thuis. Apparaten die voor de vakantie in rust zijn: {count}. Beëindig hem in Off Duty als dat niet klopt.",
     "holiday_started_calendar": "Een afspraak in je vakantieagenda is begonnen. Apparaten die voor de vakantie in rust zijn: {count}. Beëindig hem in Off Duty als dat niet klopt.",

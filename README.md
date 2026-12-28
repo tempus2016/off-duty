@@ -129,6 +129,10 @@ On a phone with the Home Assistant app the alerts have buttons as well: *Turn on
 of a must-stay-on device, with the same limit of 3 tries an hour), *It is off on purpose* (no alerts
 until it is back) and *Working on it*. A button works once, and never changes a rule.
 
+When alerts are repeated or go to several people there is also *I am on it*, on the phone and in the
+panel: that one alert is not repeated for 24 hours, and the others are told that somebody is on it.
+The device stays watched.
+
 What can wait comes once a week, if you turn on **Weekly summary** in the settings: one notification
 on the day and at the time you choose, with how often something was unloaded and set up again, the
 devices that did not come back, the rules that cannot work or were not used, and how many suggestions
@@ -383,8 +387,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   together), `off_duty_switched_off`, `off_duty_not_back`, `off_duty_battery_low`,
   `off_duty_quiet`, `off_duty_value` and `off_duty_stuck`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
-  `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance` and
-  `off_duty.end_maintenance`.
+  `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance`,
+  `off_duty.end_maintenance` and `off_duty.seen`.
 
 ## Languages
 

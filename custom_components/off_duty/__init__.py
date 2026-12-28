@@ -35,6 +35,7 @@ from .const import (
     SERVICE_END_MAINTENANCE,
     SERVICE_PAUSE,
     SERVICE_RESUME,
+    SERVICE_SEEN,
     SERVICE_SET,
     SERVICE_START_HOLIDAY,
     SERVICE_START_MAINTENANCE,
@@ -146,6 +147,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         mgr = manager()
         await mgr.async_end_maintenance(must_stay_on(mgr, call.data[ATTR_DEVICE_ID]))
 
+    async def handle_seen(call: ServiceCall) -> None:
+        mgr = manager()
+        mgr.async_seen(watched(mgr, call.data[ATTR_DEVICE_ID]))
+
     async def handle_start_holiday(call: ServiceCall) -> None:
         mgr = manager()
         if ATTR_DEVICE_ID in call.data:
@@ -180,6 +185,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         (SERVICE_RESUME, controls(handle_resume), vol.Schema({})),
         (SERVICE_START_MAINTENANCE, controls(handle_start_maintenance), WAKE_SCHEMA),
         (SERVICE_END_MAINTENANCE, controls(handle_end_maintenance), DEVICES_SCHEMA),
+        (SERVICE_SEEN, controls(handle_seen), DEVICES_SCHEMA),
     ):
         hass.services.async_register(DOMAIN, service, handler, schema=schema)
     return True
