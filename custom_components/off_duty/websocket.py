@@ -98,6 +98,7 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_UNLESS,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -108,6 +109,7 @@ from .const import (
     CONF_WHOLE,
     CONF_WORD,
     DOMAIN,
+    EXCEPTIONS,
     FOLLOW_GONE,
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
@@ -123,6 +125,7 @@ from .const import (
     MAX_BATTERY_BELOW,
     MAX_CONDITIONS,
     MAX_ENERGY_PRICE,
+    MAX_EXCEPTIONS,
     MAX_HOLIDAY_DEVICES,
     MAX_HOLIDAY_HOURS,
     MAX_HOLIDAY_PERSONS,
@@ -169,6 +172,7 @@ from .const import (
     RULE_SWITCH,
     RULE_TEMPLATE,
     RULE_TIMES,
+    RULE_UNLESS,
     SEVERAL_GROUP_RULE,
     SEVERAL_NO_BOOT_DELAY,
     SEVERAL_NOT_WATCHED,
@@ -203,6 +207,7 @@ from .rules import (
     ahead,
     ahead_days,
     conditions,
+    everything,
     followed,
     known_ahead,
     parse_clock,
@@ -296,7 +301,7 @@ _SUN_OFFSET = vol.All(vol.Coerce(int), vol.Range(min=-MAX_SUN_OFFSET, max=MAX_SU
 
 def _one_way_for_the_sun(rule: dict[str, Any]) -> dict[str, Any]:
     """The sun rule counts from sunset and sunrise, or looks at the height of the sun: not both."""
-    for condition in conditions(rule):
+    for condition in everything(rule):
         if CONF_BELOW in condition and (CONF_START_OFFSET in condition or CONF_END_OFFSET in condition):
             raise vol.Invalid("use the minutes or the height of the sun, not both")
     return rule
@@ -317,7 +322,7 @@ def _limit(value: Any) -> float:
 
 def _one_limit(rule: dict[str, Any]) -> dict[str, Any]:
     """A number rule has a number to stay under or one to stay over: not both, and not neither."""
-    for condition in conditions(rule):
+    for condition in everything(rule):
         if condition[CONF_RULE] == RULE_NUMBER and (CONF_ABOVE in condition) == (CONF_BELOW in condition):
             raise vol.Invalid("use above or below, one of the two")
     return rule
@@ -325,7 +330,7 @@ def _one_limit(rule: dict[str, Any]) -> dict[str, Any]:
 
 def _one_or_several_states(rule: dict[str, Any]) -> dict[str, Any]:
     """An entity rule has one state or a list of them: not both, not neither, and none of them twice."""
-    for condition in conditions(rule):
+    for condition in everything(rule):
         if condition[CONF_RULE] != RULE_ENTITY:
             continue
         if (CONF_STATE in condition) == (CONF_STATES in condition):
@@ -338,7 +343,7 @@ def _one_or_several_states(rule: dict[str, Any]) -> dict[str, Any]:
 
 def _one_kind_of_attribute(rule: dict[str, Any]) -> dict[str, Any]:
     """What an attribute is held against is a text or a limit. The minutes belong to a limit."""
-    for condition in conditions(rule):
+    for condition in everything(rule):
         numbers = condition[CONF_RULE] == RULE_NUMBER
         wrong = (CONF_STATE, CONF_STATES) if numbers else (CONF_MINUTES,)
         if CONF_ATTRIBUTE in condition and any(key in condition for key in wrong):
@@ -468,6 +473,32 @@ _COMBINED = {
 }
 
 
+# A rule with exceptions has the rule itself in it. Not one with a switch, by hand or for a device that must stay on:
+# what somebody does on purpose has no exceptions. See `EXCEPTIONS` for what one can look at.
+_UNLESS = {
+    vol.Required(CONF_CONDITION): _of_its_kind(
+        {
+            **{
+                kind: vol.Schema({vol.Required(CONF_RULE): kind, **fields, **_SECOND})
+                for kind, fields in _CONDITIONS.items()
+            },
+            RULE_COMBINED: vol.Schema({vol.Required(CONF_RULE): RULE_COMBINED, **_COMBINED}),
+        }
+    ),
+    vol.Required(CONF_UNLESS): vol.All(
+        vol.Length(min=1, max=MAX_EXCEPTIONS),
+        [
+            _of_its_kind(
+                {
+                    kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
+                    for kind in sorted({*EXCEPTIONS, RULE_ATTRIBUTE, RULE_NOT})
+                }
+            )
+        ],
+    ),
+}
+
+
 def _not_too_much(rule: dict[str, Any]) -> dict[str, Any]:
     if problem := too_much(rule):
         raise vol.Invalid(problem)
@@ -578,7 +609,7 @@ def _fails_only_when_turned_on(rule: dict[str, Any]) -> dict[str, Any]:
 
 def _early_when_known(rule: dict[str, Any]) -> dict[str, Any]:
     """Nobody knows ahead when a plug goes on or somebody comes home: such a rule has no early start."""
-    if CONF_START_EARLY in rule and not any(known_ahead(condition) for condition in conditions(rule)):
+    if CONF_START_EARLY in rule and not any(known_ahead(condition) for condition in everything(rule)):
         return {k: v for k, v in rule.items() if k != CONF_START_EARLY}
     return rule
 
@@ -596,6 +627,9 @@ RULE_SCHEMA = vol.All(
             RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY}),
             RULE_COMBINED: _rule_schema(
                 RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY}
+            ),
+            RULE_UNLESS: _rule_schema(
+                RULE_UNLESS, {**_UNLESS, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY}
             ),
             RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE}),
             RULE_MUST_STAY_ON: _rule_schema(
@@ -647,6 +681,7 @@ GROUP_RULE_SCHEMA = vol.All(
                 for kind, fields in _CONDITIONS.items()
             },
             RULE_COMBINED: _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
+            RULE_UNLESS: _rule_schema(RULE_UNLESS, {**_UNLESS, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
         }
     ),
     _one_way_for_the_sun,
@@ -838,7 +873,7 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     """
     rule = msg["rule"]
     now = dt_util.utcnow()
-    sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in conditions(rule))
+    sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in everything(rule))
     events = sun_events(hass, now, ahead_days(rule) + 2) if sunny else ([], [])
     connection.send_result(msg["id"], ahead(rule, now, dt_util.get_default_time_zone(), events))
 
@@ -909,7 +944,7 @@ async def _checked(hass: HomeAssistant, rule: dict[str, Any]) -> dict[str, tuple
     """Each template of a rule, worked out once. What it read is then held against every device that gets the rule."""
     return {
         condition[CONF_TEMPLATE]: await async_check(hass, condition[CONF_TEMPLATE])
-        for condition in conditions(rule)
+        for condition in everything(rule)
         if condition[CONF_RULE] == RULE_TEMPLATE
     }
 
@@ -922,7 +957,7 @@ def _refused(
         # Only a must-stay-on rule has these, and there the device's own entity is what they are for.
         if (watched := rule.get(key)) and (refused := refused_entity(hass, target, watched, unloads=False)):
             return refused, {}
-    for condition in conditions(rule):
+    for condition in everything(rule):
         refused = None
         about: dict[str, str] = {}
         if condition[CONF_RULE] == RULE_TEMPLATE:

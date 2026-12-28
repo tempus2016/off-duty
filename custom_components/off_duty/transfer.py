@@ -115,6 +115,7 @@ from .const import (
     FOLLOW_GONE,
     MAX_AUTOMATIONS,
     MAX_CONDITIONS,
+    MAX_EXCEPTIONS,
     MAX_GROUPS,
     NO_BATTERY,
     RULE_FOLLOWS,
@@ -128,7 +129,7 @@ from .health import battery, quiet_problem
 from .manager import OffDutyManager
 from .migrate import ENTRY_STEPS, _run
 from .rule_health import inputs, is_gone
-from .rules import conditions, followed
+from .rules import everything, followed
 from .undo import kept, remember_import
 from .websocket import (
     _REFUSED,
@@ -162,8 +163,9 @@ MAX_RULES = 2000
 # A rule with a longer one is left out before it is held against a schema, which looks at every item.
 MAX_KEYS = 30
 MAX_ITEMS = MAX_AUTOMATIONS
-# The dictionaries in a rule: itself, its conditions (two for one that is turned round) and its groups.
-MAX_PARTS = 1 + 2 * MAX_CONDITIONS + MAX_GROUPS
+# The dictionaries in a rule: itself, its conditions (two for one that is turned round) and its groups. With
+# exceptions the rule is inside another one, and they are as its conditions.
+MAX_PARTS = 2 + 2 * (MAX_CONDITIONS + MAX_EXCEPTIONS) + MAX_GROUPS
 # The longest text of the file that the answer repeats: a name of something that was not found, and why a
 # rule is not one.
 MAX_NAME = 80
@@ -559,7 +561,7 @@ def _here(rule: Any, ids: dict[str, str]) -> Any:
 
 
 def _has_template(rule: dict[str, Any]) -> bool:
-    return any(condition.get(CONF_RULE) == RULE_TEMPLATE for condition in conditions(rule))
+    return any(condition.get(CONF_RULE) == RULE_TEMPLATE for condition in everything(rule))
 
 
 def _invalid(err: vol.Invalid | str) -> dict[str, str]:
@@ -579,7 +581,7 @@ def _too_long(rule: Any) -> str | None:
         if isinstance(item, dict):
             count += 1
             if count > MAX_PARTS:
-                return "a rule has no more than six conditions"
+                return "a rule has no more than six conditions and three exceptions"
             if len(item) > MAX_KEYS:
                 return "a rule has no dictionary this long"
             todo.extend(value for value in item.values() if isinstance(value, dict | list))

@@ -24,7 +24,7 @@ Yes. Turn on [Only mark it](rules.md#only-mark-it) under *More options* in the d
 
 ## Can a device have two rules?
 
-One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both. For anything more complicated, use the rule [*While a template is true*](rules.md#while-a-template-is-true), or let an automation flip an Off Duty switch.
+One rule, with up to [six conditions](rules.md#more-than-one-condition), joined by *And* or *Or* and in groups when you need both, and up to three [exceptions](rules.md#exceptions) that keep the device on duty whatever the conditions say. For anything more complicated, use the rule [*While a template is true*](rules.md#while-a-template-is-true), or let an automation flip an Off Duty switch.
 
 ## Can several devices share one rule?
 

@@ -80,6 +80,10 @@ off, **or** it is night **and** nobody is home.
 Most conditions can be **turned round**: off duty while the house mode is *not* Guest, or while
 somebody is home. While something is unavailable the last answer stands, so an outage is never a reason.
 
+A rule can have up to three **exceptions**: off duty between 23:00 and 07:00, *never* while the printer draws
+over 40 W. While one of them holds, the device is on duty whatever the conditions say. Only what you set by
+hand and holiday mode go before it.
+
 ## How it keeps things quiet
 
 Off Duty unloads the device's integration entry, the same as Home Assistant does when you reload an

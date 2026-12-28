@@ -223,9 +223,9 @@ What stays empty or striped:
 
 - **Empty** is time that is not on record: Home Assistant was not running, the entity is left out of the recorder, the device was not there yet, or the recorder already deleted it.
 - While Off Duty had the integration of the device unloaded, its entities are always unavailable, so nobody can tell whether the device was really off. Those hours are empty too, and the text says how many there were. A device that is watched already therefore has fewer hours to test on than a new one. The minutes in which an integration [started early](rules.md#start-early) count with them.
-- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
+- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too, and so is the time an [exception](rules.md#exceptions) like that could have changed. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
 
-For a rule that is only [times of day](rules.md#between-two-times-of-day), the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
+For a rule that is only [times of day](rules.md#between-two-times-of-day), without exceptions, the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
 
 What you should know:
 
@@ -247,11 +247,13 @@ Each condition has a tick when it holds and a cross when it does not. Under it s
 - Since when the answer is what it is, when Off Duty saw it change.
 - **Next change**: when it begins or stops to hold, for times of day, dates, sunset and sunrise, and for a calendar in the next 24 hours. Nobody knows that of a plug.
 
+The [exceptions](rules.md#exceptions) of the rule stand below them, under **Never off duty**. There a tick means the exception holds, and that keeps the device on duty.
+
 **Still missing** then names the conditions that have to come true for the whole rule to hold. With *or* one of them is enough, with *and* it takes all of them.
 
 A rule is not all that counts. Below the conditions stands what goes before the rule or keeps the integration loaded, when there is such a thing:
 
-- The device was woken, was set off duty by hand, or is on holiday. These go before the rule.
+- The device was woken, was set off duty by hand, or is on holiday, or an exception of its rule holds. These go before the rule, in [this order](rules.md#what-goes-first).
 - The [wait before unloading](rules.md#wait-before-unloading) is still running, the rule is [on trial](rules.md#try-a-rule-first), or Off Duty is [paused](pause.md).
 - The integration is being set up again, or did not start and is tried again.
 - The integration [starts early](rules.md#start-early): it runs already although the device is still off duty, it did not start yet, or the early start was called off because the rule no longer seemed to end then.

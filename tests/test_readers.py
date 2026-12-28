@@ -687,7 +687,7 @@ DEVICE_KEYS = {
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "start", "end", "days", "on_duty", "start_offset", "end_offset",
-    "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "condition", "boot_delay", "tries",
+    "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "condition", "unless", "boot_delay", "tries",
     "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
     "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes", "stuck_entity", "stuck_hours",
 }  # fmt: skip
@@ -776,7 +776,12 @@ def _every_part() -> dict[str, Any]:
 
     whole = part("")
     for owner in (whole["devices"][0], whole["groups"][0]):
-        owner["rule"] = {**owner["rule"], "second": dict(owner["rule"]), "conditions": [dict(owner["rule"])]}
+        owner["rule"] = {
+            **owner["rule"],
+            "second": dict(owner["rule"]),
+            "conditions": [dict(owner["rule"])],
+            "unless": [dict(owner["rule"])],
+        }
     return whole
 
 
@@ -801,6 +806,7 @@ def test_every_key_a_rule_can_have_was_decided() -> None:
         ws._TRIAL,
         ws._AUTOMATIONS,
         ws._COMBINED,
+        ws._UNLESS,
     )
     can_have = {str(key) for part in parts for key in part} | {"rule", "boot_delay", "tries"}
     # Only sent when a rule is saved: what is kept is `trial_until`.
@@ -886,11 +892,15 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     groups = [
         {
             "label": label,
-            "rule": "dates",
-            "start": "06-01",
-            "end": "08-31",
-            "join": "or",
-            "second": several[5]["conditions"][0],
+            "rule": "unless",
+            "condition": {
+                "rule": "dates",
+                "start": "06-01",
+                "end": "08-31",
+                "join": "or",
+                "second": several[5]["conditions"][0],
+            },
+            "unless": [several[-1], template],
         }
     ]
     od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3)

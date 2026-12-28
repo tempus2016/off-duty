@@ -93,6 +93,7 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_UNLESS,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -282,7 +283,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = alias.of(key, value)
         elif key in (CONF_SECOND, CONF_CONDITION):
             out[key] = redacted_rule(value, alias)
-        elif key == CONF_CONDITIONS:
+        elif key in (CONF_CONDITIONS, CONF_UNLESS):
             out[key] = [redacted_rule(item, alias) for item in value] if isinstance(value, list) else None
         else:
             left_out.append(alias.of("key", key) if not _WORD.fullmatch(str(key)) else str(key))

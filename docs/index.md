@@ -54,6 +54,8 @@ You choose [a rule](rules.md) for each device:
 - a template you write is true
 - you say so, by hand or from an automation
 
+A rule can have several of these, and exceptions: *never while it is still printing*.
+
 Not sure which devices need one? Off Duty looks through your history and [suggests them](suggestions.md), with a rule that fits.
 
 ## Find your way

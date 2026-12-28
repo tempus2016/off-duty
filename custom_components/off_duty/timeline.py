@@ -43,7 +43,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_RULE, DOMAIN, RULE_SUN_DOWN
-from .rules import conditions, windows
+from .rules import everything, windows
 from .suggestions import Change, read_history
 from .sun import SunEvents, sun_events
 
@@ -356,7 +356,7 @@ class Timeline:
             sunny = any(
                 condition.get(CONF_RULE) == RULE_SUN_DOWN
                 for device in devices
-                for condition in conditions(device["rule"])
+                for condition in everything(device["rule"])
             )
             sun = sun_events(self.hass, dt_util.utc_from_timestamp(start), DAYS + 3) if sunny else ([], [])
             answer = await self.hass.async_add_executor_job(build, devices, history, runs, now, zone, sun)
