@@ -38,6 +38,7 @@ from .const import (
     CONF_ADMINS_CONTROL,
     CONF_ALERT_BUTTONS,
     CONF_AREA,
+    CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -115,6 +116,7 @@ from .const import (
     JOIN_AND,
     JOIN_OR,
     MAX_ACCEPTED,
+    MAX_ATTRIBUTE_LENGTH,
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
@@ -148,6 +150,7 @@ from .const import (
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
+    RULE_ATTRIBUTE,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_COMBINED,
@@ -332,6 +335,16 @@ def _one_or_several_states(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _one_kind_of_attribute(rule: dict[str, Any]) -> dict[str, Any]:
+    """What an attribute is held against is a text or a limit. The minutes belong to a limit."""
+    for condition in conditions(rule):
+        numbers = condition[CONF_RULE] == RULE_NUMBER
+        wrong = (CONF_STATE, CONF_STATES) if numbers else (CONF_MINUTES,)
+        if CONF_ATTRIBUTE in condition and any(key in condition for key in wrong):
+            raise vol.Invalid("an attribute has a state or a limit, not both")
+    return rule
+
+
 _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
 # How many times an integration that does not start is set up, the first try included.
 _TRIES = vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_TRIES))
@@ -416,10 +429,20 @@ def _of_its_kind(schemas: dict[str, vol.Schema]) -> Any:
     return check
 
 
+# An entity or a number condition that looks at an attribute of any entity: see `_one_kind_of_attribute`.
+_CONDITIONS[RULE_ATTRIBUTE] = {
+    **_CONDITIONS[RULE_ENTITY],
+    **_CONDITIONS[RULE_NUMBER],
+    vol.Required(CONF_ENTITY): cv.entity_id,
+    vol.Required(CONF_ATTRIBUTE): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_ATTRIBUTE_LENGTH)),
+}
 # One of those turned round: it has the condition itself in it. That is never one of the kind "not" again.
 _CONDITIONS[RULE_NOT] = {
     vol.Required(CONF_CONDITION): _of_its_kind(
-        {kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]}) for kind in sorted(TURNABLE)}
+        {
+            kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
+            for kind in sorted({*TURNABLE, RULE_ATTRIBUTE})
+        }
     )
 }
 _CONDITION = _of_its_kind(
@@ -600,6 +623,7 @@ RULE_SCHEMA = vol.All(
     _one_way_for_the_sun,
     _one_limit,
     _one_or_several_states,
+    _one_kind_of_attribute,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,
@@ -627,6 +651,7 @@ GROUP_RULE_SCHEMA = vol.All(
     _one_way_for_the_sun,
     _one_limit,
     _one_or_several_states,
+    _one_kind_of_attribute,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,

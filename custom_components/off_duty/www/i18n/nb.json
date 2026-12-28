@@ -1507,5 +1507,7 @@
   "Its alerts can wait": "Varslene kan vente",
   "During Do not disturb they come at the end, also when the device is gone.": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",
   "Message held back": "Melding holdt tilbake",
-  "Do not disturb until {time}": "Ikke forstyrr til {time}"
+  "Do not disturb until {time}": "Ikke forstyrr til {time}",
+  "What to look at": "Hva det skal ses på",
+  "Its state": "Tilstanden"
 }

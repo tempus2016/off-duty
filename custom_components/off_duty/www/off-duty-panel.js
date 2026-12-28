@@ -250,10 +250,19 @@ const knownAhead = (c) => ["times", "dates", "calendar"].includes(c.rule) || (c.
 const TURNABLE = ["dates", "sun_down", "entity", "number", "follows", "away", "calendar", "template"];
 
 /** A condition as everything here reads it: one that is turned round is kept inside one of the kind "not". As _opened in rules.py. */
-const opened = (c) => (c.rule !== "not" ? c : TURNABLE.includes(c.condition?.rule) ? { ...c.condition, negate: true } : { rule: "not" });
+const opened = (c) => {
+  // One that looks at an attribute is kept as a kind of its own: here it is an entity or a number condition.
+  if (c.rule === "attribute") return c.attribute ? { ...c, rule: c.above !== undefined || c.below !== undefined ? "number" : "entity" } : { rule: "attribute" };
+  if (c.rule !== "not") return c;
+  const inner = c.condition && opened(c.condition);
+  return TURNABLE.includes(inner?.rule) ? { ...inner, negate: true } : { rule: "not" };
+};
 
 /** And as it is kept. As closed in rules.py. */
-const closed = ({ negate, ...c }) => (negate ? { rule: "not", condition: c } : c);
+const closed = ({ negate, ...c }) => {
+  const condition = c.attribute ? { ...c, rule: "attribute" } : c;
+  return negate ? { rule: "not", condition } : condition;
+};
 
 /** The items of a rule, each a condition or a group { join, conditions }, and how they are joined. As parts in rules.py. */
 const shape = (rule) => {
@@ -269,6 +278,29 @@ const shape = (rule) => {
 
 /** The states an entity condition waits for: one, or a list. As states_of in rules.py. */
 const statesOf = (rule) => rule.states || [rule.state];
+
+/** What a condition looks at, as reasons write it: "sensor.x", or "media_player.x (source)" for an attribute. As reads_of in rules.py. */
+const readsOf = (rule) => (rule.attribute && rule.entity ? `${rule.entity} (${rule.attribute})` : rule.entity);
+const ENTITY_ATTRIBUTE = /^([a-z_]+\.[a-z0-9_]+) \((.+)\)$/;
+
+/** The value of an attribute as text, a list of texts, or null for one that says nothing. As attribute_says in rules.py. */
+const attributeSays = (value) => {
+  if (Array.isArray(value)) return value.map((item) => (Array.isArray(item) ? null : attributeSays(item))).filter((item) => item !== null);
+  if (value === null || value === undefined || typeof value === "object") return null;
+  const said = String(value).trim();
+  return said && !["unavailable", "unknown"].includes(said) ? said : null;
+};
+
+/** What the entity of a condition says, as text, a list of texts or null: its state, or the attribute the condition looks at. As reading in devices.py. */
+const reading = (state, attribute) => (!state || ["unavailable", "unknown"].includes(state.state) ? null : attribute ? attributeSays(state.attributes[attribute]) : state.state);
+
+/** Attributes that say how Home Assistant shows an entity, or that hold a key. Nobody waits for one of those. */
+const NOT_OFFERED = ["friendly_name", "icon", "entity_picture", "entity_picture_local", "access_token", "supported_features", "supported_color_modes", "unit_of_measurement", "device_class", "state_class", "attribution", "assumed_state", "restored", "editable", "options", "min", "max", "step", "initial"];
+/** What has numbers in its attributes that say nothing about a device: how many runs an automation may have, where a zone is. */
+const isListed = (s) => !/^(automation|script|scene|zone|person)\./.test(s.entity_id);
+
+/** Its beginning says enough. As MAX_SAID_LENGTH in const.py. */
+const cut = (text) => (text.length > 50 ? `${text.slice(0, 49)}…` : text);
 
 /** One of several states in the form, with the button that takes it away. */
 const stateChip = (state) => `<span class="chip state" data-state="${esc(state)}"><span>${esc(state)}</span><button type="button" data-do="drop-state" aria-label="${esc(t("Remove: {name}", { name: state }))}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></span>`;
@@ -599,7 +631,8 @@ const REASONS = [
   N("Rules and settings from version {old} to {new} · {count} rules kept, a copy of the old ones is saved"),
 ];
 const VALUES = {
-  entity: "[a-z_]+\\.[a-z0-9_]+",
+  // With the attribute a rule looks at: "media_player.x (source)".
+  entity: "[a-z_]+\\.[a-z0-9_]+(?: \\([^()]+\\))?",
   state: ".+",
   device: ".+",
   person: ".+",
@@ -1951,8 +1984,16 @@ class OffDutyPanel extends HTMLElement {
     return this._hass.areas?.[this._device(id)?.area_id]?.name || "";
   }
 
+  /** The name of an entity. Of one of its attributes, written as "media_player.x (source)": "Receiver (Source)". */
   _entityName(id) {
-    return this._hass.states[id]?.attributes.friendly_name || id;
+    const state = this._hass.states[id];
+    if (state) return state.attributes.friendly_name || id;
+    const [, entity, attribute] = ENTITY_ATTRIBUTE.exec(id || "") || [];
+    return entity ? `${this._entityName(entity)} (${this._attributeName(this._hass.states[entity], attribute)})` : id;
+  }
+
+  _attributeName(state, attribute) {
+    return (state && this._hass.formatEntityAttributeName?.(state, attribute)) || attribute;
   }
 
   _entitiesOf(deviceId) {
@@ -2135,7 +2176,8 @@ class OffDutyPanel extends HTMLElement {
 
   /** The states of an entity condition in words: "off, standby or idle". `among`: beside other conditions, so brackets say where the list begins and ends. */
   _states(rule, among) {
-    const states = statesOf(rule);
+    // Somebody who only looks is not sent what an attribute has to say.
+    const states = rule.attribute ? statesOf(rule).map((state) => (state ? cut(state) : "…")) : statesOf(rule);
     if (states.length < 2) return states[0];
     const said = t("{first} or {second}", { first: states.slice(0, -1).reduce((first, second) => t("{first}, {second}", { first, second })), second: states.at(-1) });
     return among ? `(${said})` : said;
@@ -2144,7 +2186,7 @@ class OffDutyPanel extends HTMLElement {
   /** `mine` is for the rule editor, which speaks to the one who writes the rule. `among`: it is one of several conditions. */
   _condition(rule, mine = false, among = false) {
     if (rule.negate) return this._turned(rule, mine, among);
-    const entity = rule.entity && this._entityName(rule.entity);
+    const entity = rule.entity && this._entityName(readsOf(rule));
     switch (rule.rule) {
       case "plug_off":
         return t("when {entity} is off", { entity });
@@ -2196,7 +2238,7 @@ class OffDutyPanel extends HTMLElement {
    * Some have a text of their own: "not nobody" is hard to read, and "not every year" or "not whenever" is something else.
    */
   _turned({ negate, ...rule }, mine, among) {
-    if (rule.rule === "entity") return t("when {entity} is not {state}", { entity: this._entityName(rule.entity), state: this._states(rule, among) });
+    if (rule.rule === "entity") return t("when {entity} is not {state}", { entity: this._entityName(readsOf(rule)), state: this._states(rule, among) });
     if (rule.rule === "follows") return t("whenever {device} is on duty", { device: this._watchedName(rule.device) });
     if (rule.rule === "away") return rule.person ? t("when {person} is home", { person: this._entityName(rule.person) }) : t("while somebody is home");
     if (rule.rule === "dates") return t("outside {start} to {end}, every year", { start: this._monthDay(rule.start), end: this._monthDay(rule.end) });
@@ -2204,9 +2246,9 @@ class OffDutyPanel extends HTMLElement {
     return among ? t("not {condition}", { condition }) : t("except {condition}", { condition });
   }
 
-  /** The limit of a number rule in the unit of its entity: "5 °C". */
+  /** The limit of a number rule in the unit of its entity: "5 °C". That is the unit of its state: an attribute has none. */
   _limit(rule) {
-    return withUnit(this._number(rule.below ?? rule.above, 10), this._unitOf(rule.entity));
+    return withUnit(this._number(rule.below ?? rule.above, 10), rule.attribute ? "" : this._unitOf(rule.entity));
   }
 
   _unitOf(id) {
@@ -2234,7 +2276,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
   _startsWithName(text) {
-    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+ is /.test(text) || / is (off duty|away)$/.test(text));
+    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? is /.test(text) || / is (off duty|away)$/.test(text));
   }
 
   _knownReason(text) {
@@ -5210,14 +5252,54 @@ class OffDutyPanel extends HTMLElement {
         <small>${t("A template that is true while the device is really broken hides the fault.")}</small>
         <small data-listens="${prefix}template"></small>`,
       entity: `<input class="field wide" name="${prefix}entity_entity" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        ${this._attributeField("entity", is("entity") ? rule : {}, prefix)}
         <span class="unit line" data-states="${prefix}state"><select class="field" name="${prefix}entity_not" aria-label="${t("Is or is not")}">${[["", t("is")], ["1", t("is not")]].map(([value, text]) => `<option value="${value}" ${(is("entity") && rule.negate ? "1" : "") === value ? "selected" : ""}>${text}</option>`).join("")}</select> ${(is("entity") && rule.states ? rule.states : []).map(stateChip).join("")}<input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(!is("entity") ? "off" : rule.states ? "" : rule.state)}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           <button class="btn soft" type="button" data-do="add-state"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a state")}</button></span><datalist id="${prefix}its-states"></datalist>`,
-      number: `${pick("number", isNumber, t("Sensor or number"))}
+      number: `${pick("number", (s) => isNumber(s) || (isListed(s) && this._attributesOf(s, true).length > 0), t("Sensor or number"))}${this._attributeField("number", is("number") ? rule : {}, prefix)}
         <span class="unit"><select class="field" name="${prefix}number_side" aria-label="${t("Under or over")}">${[["below", t("under")], ["above", t("over")]].map(([value, text]) => `<option value="${value}" ${(is("number") && rule.above !== undefined ? "above" : "below") === value ? "selected" : ""}>${text}</option>`).join("")}</select>
           <input class="field" type="number" name="${prefix}number_limit" step="any" value="${(is("number") ? (rule.below ?? rule.above) : undefined) ?? ""}" aria-label="${t("Limit")}"> <span data-unit="${prefix}number_entity"></span></span>
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}number_minutes" min="0" max="1440" step="any" value="${(is("number") ? rule.minutes : undefined) ?? 5}" aria-label="${t("Minutes")}"> ${t("min")}</span>
         <small>${t("While the number is unavailable, the last answer stands.")}</small>`,
     };
+  }
+
+  /** The attributes an entity has now that a condition can go by, each with what it says. `numbers`: only those that are a number. */
+  _attributesOf(state, numbers) {
+    return Object.keys(state?.attributes || {})
+      .filter((name) => !NOT_OFFERED.includes(name))
+      .map((name) => ({ name, says: attributeSays(state.attributes[name]) }))
+      .filter(({ says }) => says !== null && (!numbers || toNumber(says) !== null));
+  }
+
+  /** Look at the state of the entity, or at one of its attributes. Filled in by _showAttributes, once there is an entity. */
+  _attributeField(kind, rule, prefix) {
+    return `<select class="field wide" name="${prefix}${kind}_attribute" data-attributes="${prefix}${kind}_entity" aria-label="${t("What to look at")}" hidden><option value="${esc(rule.attribute || "")}" selected></option></select>`;
+  }
+
+  /** The choices of that field: the state, and the attributes the entity has now with what they say. Hidden when there is only the state. */
+  _showAttributes() {
+    for (const field of this._dialog.querySelectorAll("[data-attributes]")) {
+      const entity = this._dialog.querySelector(`[name=${field.dataset.attributes}]`).value.trim();
+      const state = this._hass.states[entity];
+      const numbers = field.dataset.attributes.endsWith("number_entity");
+      const key = `${entity} ${Boolean(state)}`;
+      if (field.dataset.filled === key) continue;
+      // The one of the rule stays, also when it is not there now. Another entity has other attributes.
+      const found = this._attributesOf(state, numbers);
+      const first = field.dataset.filled === undefined;
+      const chosen = first || found.some(({ name }) => name === field.value) ? field.value : "";
+      field.dataset.filled = key;
+      if (chosen && !found.some(({ name }) => name === chosen)) found.unshift({ name: chosen });
+      const options = found
+        .map(({ name, says }) => ({ name, text: says === undefined ? t("{name} (not found)", { name: this._attributeName(state, name) }) : `${this._attributeName(state, name)}: ${cut([says].flat().join(", "))}` }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      // Of an entity whose state is no number there is only an attribute to look at.
+      const stateToo = !numbers || !state || isNumber(state);
+      field.innerHTML = `${stateToo ? `<option value="">${t("Its state")}</option>` : ""}${options.map(({ name, text }) => `<option value="${esc(name)}">${esc(text)}</option>`).join("")}`;
+      field.value = chosen || (stateToo ? "" : options[0]?.name ?? "");
+      field.hidden = !options.length;
+      if (!numbers) this._offerStates?.();
+    }
   }
 
   /** The watched devices this one can follow: not one that must stay on, and not one that follows this one. */
@@ -5328,9 +5410,9 @@ class OffDutyPanel extends HTMLElement {
       case "sun_down":
         return [t(CONDITIONS.sun_down), c.below !== undefined || c.start_offset || c.end_offset ? this._condition(c) : ""];
       case "entity":
-        return [t(CONDITIONS.entity), `${name(c.entity)}: ${statesOf(c).join(", ")}`];
+        return [t(CONDITIONS.entity), `${name(readsOf(c))}: ${statesOf(c).join(", ")}`];
       case "number":
-        return [t(CONDITIONS.number), `${name(c.entity)} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
+        return [t(CONDITIONS.number), `${name(readsOf(c))} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
       case "follows":
         return [t(CONDITIONS.follows), this._watchedName(c.device)];
       case "away":
@@ -5480,7 +5562,9 @@ class OffDutyPanel extends HTMLElement {
       find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
     }
     for (const el of this._dialog.querySelectorAll("[data-turned]")) el.hidden = !find(`[name=${el.dataset.turned}]`).checked;
-    for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._unitOf(find(`[name=${el.dataset.unit}]`).value);
+    this._showAttributes();
+    // The unit of an entity is that of its state, not of an attribute.
+    for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._dialog.querySelector(`[data-attributes=${el.dataset.unit}]`)?.value ? "" : this._unitOf(find(`[name=${el.dataset.unit}]`).value);
     this._readCalendars(id);
     this._readPings(id);
     this._readTemplates(id);
@@ -6103,8 +6187,13 @@ class OffDutyPanel extends HTMLElement {
     }
     if (rule.entity) {
       const state = this._hass.states[rule.entity];
-      const fact = state ? t("{entity} is {state} now", { entity: this._entityName(rule.entity), state: this._hass.formatEntityState?.(state) ?? state.state }) : "";
-      if (!state || ["unavailable", "unknown"].includes(state.state)) return { off: null, fact };
+      let fact = state ? t("{entity} is {state} now", { entity: this._entityName(rule.entity), state: this._hass.formatEntityState?.(state) ?? state.state }) : "";
+      const said = reading(state, rule.attribute);
+      if (rule.attribute) {
+        const name = this._entityName(readsOf(rule));
+        fact = said === null ? t("{entity} has no state to go by now", { entity: name }) : t("{entity} is {state} now", { entity: name, state: cut([said].flat().join(", ")) || "[]" });
+      }
+      if (said === null) return { off: null, fact };
       if (rule.rule === "plug_power") {
         const watts = Number(state.state);
         if (Number.isNaN(watts)) return { off: null, fact };
@@ -6113,14 +6202,14 @@ class OffDutyPanel extends HTMLElement {
         return { off: watts < rule.watts, fact, wait: watts < rule.watts && wait };
       }
       if (rule.rule === "number") {
-        const number = toNumber(state.state);
+        const number = Array.isArray(said) ? null : toNumber(said);
         if (number === null) return { off: null, fact };
         const off = rule.below !== undefined ? number < rule.below : number > rule.above;
         // Past the limit since the last reading at least: how long before that is not known here.
         const minutes = rule.minutes ?? 5;
-        return { off, fact, wait: off && Date.now() - new Date(state.last_changed) < minutes * 60000 && minutes };
+        return { off, fact, wait: off && Date.now() - new Date((rule.attribute && state.last_updated) || state.last_changed) < minutes * 60000 && minutes };
       }
-      return { off: (rule.rule === "plug_off" ? ["off"] : statesOf(rule)).some((wanted) => wanted.toLowerCase() === state.state.toLowerCase()), fact };
+      return { off: (rule.rule === "plug_off" ? ["off"] : statesOf(rule)).some((wanted) => [said].flat().some((one) => wanted.toLowerCase() === one.toLowerCase())), fact };
     }
     if (rule.rule === "times" || rule.rule === "dates") {
       // In the time zone of Home Assistant, which can be another one than this device's.
@@ -6218,13 +6307,23 @@ class OffDutyPanel extends HTMLElement {
       const state = this._hass.states[entity.value.trim()];
       const domain = entity.value.split(".")[0];
       const known = { person: ["home", "not_home"], device_tracker: ["home", "not_home"] }[domain] || ["on", "off"];
-      const states = state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
+      const attribute = this._dialog.querySelector(`[name=${prefix}entity_attribute]`).value;
+      // Of an attribute what it says now, and of some Home Assistant keeps the list beside it: source and source_list, preset_mode and preset_modes.
+      const list = attribute && [state?.attributes[`${attribute}_list`], state?.attributes[`${attribute}s`]].find(Array.isArray);
+      const says = attribute && [reading(state, attribute) ?? []].flat();
+      const states = attribute ? [...new Set([...(attributeSays(list || []) || []), ...says])] : state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
       const chosen = this._chosenStates().map((s) => s.toLowerCase());
       this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.filter((s) => !chosen.includes(s.toLowerCase())).map((s) => `<option value="${esc(s)}"></option>`).join("");
     };
     entity.addEventListener("input", show);
     show();
     this._offerStates = show;
+    // What is typed below was for something else.
+    this._dialog.querySelector(`[name=${prefix}entity_attribute]`).addEventListener("change", (ev) => {
+      for (const chip of this._dialog.querySelectorAll("[data-state]")) chip.remove();
+      this._dialog.querySelector(`[name=${prefix}state]`).value = ev.target.value ? "" : "off";
+      show();
+    });
     // With a list there, Enter adds to it. With one state it saves, as in every other field.
     this._dialog.querySelector(`[name=${prefix}state]`).addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter" || ev.defaultPrevented || ev.isComposing || !ev.target.value.trim() || !this._chosenStates().length) return;
@@ -6532,6 +6631,7 @@ class OffDutyPanel extends HTMLElement {
       rule.entity = value("entity_entity");
       const states = eachOnce([...this._chosenStates(), value("state")].filter(Boolean));
       if (!this._hass.states[rule.entity]) throw mistake(t("Choose an entity from the list."), field("entity_entity"));
+      if (value("entity_attribute")) rule.attribute = value("entity_attribute");
       if (!states.length) throw mistake(t("Enter the state that means off duty."), field("state"));
       // One state is kept as ever.
       if (states.length > 1) rule.states = states;
@@ -6540,6 +6640,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "number") {
       rule.entity = value("number_entity");
       if (!rule.entity) throw mistake(t("Choose the sensor or number."), field("number_entity"));
+      if (value("number_attribute")) rule.attribute = value("number_attribute");
       const limit = toNumber(value("number_limit"));
       if (limit === null) throw mistake(t("Enter the limit."), field("number_limit"));
       rule[value("number_side")] = limit;

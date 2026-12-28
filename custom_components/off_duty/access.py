@@ -27,6 +27,7 @@ from homeassistant.exceptions import ServiceValidationError
 from .const import (
     CONF_ABOVE,
     CONF_ADMINS_CONTROL,
+    CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -68,6 +69,7 @@ from .const import (
     CONF_WHOLE,
     CONF_WORD,
     DOMAIN,
+    RULE_ATTRIBUTE,
 )
 
 ADMIN = "admin"
@@ -156,6 +158,7 @@ _HOLIDAY_AUTO = ("by", "since", "calendar")
 _RULE = (
     CONF_RULE,
     CONF_ENTITY,
+    CONF_ATTRIBUTE,
     CONF_STATE,
     CONF_STATES,
     CONF_WATTS,
@@ -265,6 +268,8 @@ _LOG_LINE = ("at", "device_id", "name", "action")
 # "printer.local does not answer", alone or as one of the reasons of a rule with several conditions.
 _HOST_SILENT = re.compile(r"(?:^|(?<= and ))\S+ does not answer(?=$| and )")
 NO_HOST = "Its address does not answer"
+# "media_player.x (source) is “TV”": what an attribute says is always written between these. See `rules._quoted`.
+_ATTRIBUTE_SAYS = re.compile(r"(\([^()]+\) is )“[^”]*”")
 
 
 @callback
@@ -351,12 +356,16 @@ def _rule(rule: Any) -> Any:
             out[key] = _rule(value)
         elif key in _RULE:
             out[key] = value
+    if rule.get(CONF_RULE) == RULE_ATTRIBUTE and (CONF_STATE in out or CONF_STATES in out):
+        # An attribute can say something private: which one is told, not what the rule waits for.
+        out.pop(CONF_STATES, None)
+        out[CONF_STATE] = ""
     return out
 
 
 def _reason(text: Any) -> str:
-    """A reason Off Duty wrote, without the address of a rule that asks one for an answer."""
-    return _HOST_SILENT.sub(NO_HOST, text) if isinstance(text, str) else ""
+    """A reason Off Duty wrote, without the address of a rule that asks one for an answer or what an attribute says."""
+    return _ATTRIBUTE_SAYS.sub(r"\1…", _HOST_SILENT.sub(NO_HOST, text)) if isinstance(text, str) else ""
 
 
 def _device(device: dict[str, Any]) -> dict[str, Any]:

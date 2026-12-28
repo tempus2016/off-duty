@@ -5,10 +5,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
+from enum import Enum
 from math import isfinite
+from typing import Any
 
 from .const import (
     CONF_ABOVE,
+    CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BELOW,
     CONF_BOOT_DELAY,
@@ -48,8 +51,10 @@ from .const import (
     JOIN_OR,
     MAX_CONDITIONS,
     MAX_GROUPS,
+    MAX_SAID_LENGTH,
     MAX_START_EARLY,
     MAX_TRIES,
+    RULE_ATTRIBUTE,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_COMBINED,
@@ -154,7 +159,44 @@ def sun_window(windows: list[SunWindow], now: datetime) -> SunWindow | None:
     return None
 
 
-def to_float(state: str | None) -> float | None:
+# What a condition reads: a state, or what an attribute says. One that is a list says several things.
+type Said = str | tuple[str, ...] | None
+
+
+def attribute_says(value: Any) -> Said:
+    """The value of an attribute as text, to hold against what a rule waits for. Written as in JSON: true, 21, TV.
+
+    "unavailable" for one that is not there, is empty or is no text, number, yes or no, or list of those: as with an
+    entity that is unavailable, the last answer stands. A list with nothing in it does say something.
+    """
+    if isinstance(value, list | tuple | set | frozenset):
+        return tuple(said for item in value if isinstance(said := attribute_says(item), str) and said not in UNSEEN)
+    if isinstance(value, Enum):
+        value = value.value
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, date | time):
+        return value.isoformat()
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
+        value = int(value)
+    if not isinstance(value, str | int | float) or not (said := str(value).strip()):
+        return "unavailable"
+    return said
+
+
+def reads_of(condition: dict) -> str:
+    """What a condition looks at, as reasons write it: "sensor.x", or "media_player.x (source)" for an attribute."""
+    entity, attribute = condition.get("entity"), condition.get(CONF_ATTRIBUTE)
+    # The panel takes it apart again, so no brackets inside the brackets.
+    return f"{entity} ({attribute.replace('(', '[').replace(')', ']')})" if attribute else str(entity)
+
+
+def _quoted(said: str) -> str:
+    """What an attribute has to say, for a reason. Between quotes, so it can be taken out for who may not read it."""
+    return "…" if len(said) > MAX_SAID_LENGTH else f"“{said.replace('“', '').replace('”', '')}”"
+
+
+def to_float(state: Said) -> float | None:
     """A state as a number, or None when it is not one."""
     if state is None or state in UNSEEN:
         return None
@@ -234,11 +276,15 @@ def states_of(rule: dict) -> list[str]:
     return [str(state) for state in rule.get(CONF_STATES) or [rule.get(CONF_STATE)]]
 
 
-def state_among(rule: dict, state: str | None) -> str | None:
-    """Which of the states of an entity condition this is, as the rule writes it, or None. Capitals do not matter."""
+def state_among(rule: dict, state: Said) -> str | None:
+    """Which of the states of an entity condition this is, as the rule writes it, or None. Capitals do not matter.
+
+    Of an attribute that is a list, one item that is equal is enough.
+    """
     if state is None:
         return None
-    return next((wanted for wanted in states_of(rule) if wanted.casefold() == state.casefold()), None)
+    said = {item.casefold() for item in ((state,) if isinstance(state, str) else state)}
+    return next((wanted for wanted in states_of(rule) if wanted.casefold() in said), None)
 
 
 def minutes_of(rule: dict) -> float:
@@ -250,7 +296,7 @@ def minutes_of(rule: dict) -> float:
     return float(rule.get(CONF_MINUTES, usual[kind])) if kind in usual else 0.0
 
 
-def last_stands(rule: dict, state: str | None) -> bool:
+def last_stands(rule: dict, state: Said) -> bool:
     """True when this state of the entity a condition reads is nothing to go by: the last answer stands.
 
     Not for the kinds that wait for some minutes with a state that is not there: `power_low` and `away_long`
@@ -377,7 +423,8 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
     is "combined" and its conditions and groups are under "conditions". Nothing else may tell the two apart.
 
     A condition that is turned round is kept as one of the kind "not", with the condition itself in it. Here
-    it is that condition, with "negate": it has the kind and the settings of what it looks at.
+    it is that condition, with "negate": it has the kind and the settings of what it looks at. One that looks at an
+    attribute is kept as one of the kind "attribute", and is an entity or a number condition here.
     """
     if rule.get(CONF_RULE) == RULE_COMBINED:
         groups: list[Group] = []
@@ -396,9 +443,16 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
 
 def _opened(condition: dict) -> dict:
     """A condition as everything reads it. One of the kind "not" that has nothing in it to turn round never holds."""
+    if condition.get(CONF_RULE) == RULE_ATTRIBUTE:
+        if not isinstance(condition.get(CONF_ATTRIBUTE), str) or not condition[CONF_ATTRIBUTE]:
+            return {CONF_RULE: RULE_ATTRIBUTE}
+        numbers = CONF_ABOVE in condition or CONF_BELOW in condition
+        return {**condition, CONF_RULE: RULE_NUMBER if numbers else RULE_ENTITY}
     if condition.get(CONF_RULE) != RULE_NOT:
         return condition
     inner = condition.get(CONF_CONDITION)
+    if isinstance(inner, dict) and inner.get(CONF_RULE) == RULE_ATTRIBUTE:
+        inner = _opened(inner)
     if not isinstance(inner, dict) or inner.get(CONF_RULE) not in TURNABLE:
         return {CONF_RULE: RULE_NOT}
     return {**inner, CONF_NEGATE: True}
@@ -406,6 +460,8 @@ def _opened(condition: dict) -> dict:
 
 def closed(condition: dict) -> dict:
     """The other way: a condition as it is kept. Also a rule of one condition, with what it says about its device."""
+    if condition.get(CONF_ATTRIBUTE):
+        condition = {**condition, CONF_RULE: RULE_ATTRIBUTE}
     if not condition.get(CONF_NEGATE):
         return condition
     own = {key: condition[key] for key in _OF_THE_RULE if key in condition}
@@ -630,7 +686,7 @@ def _said(rule: dict, holds: bool, reason: str) -> tuple[bool, str]:
 def rule_says_off(
     rule: dict,
     *,
-    entity_state: str | None,
+    entity_state: Said,
     sun_state: str | None,
     switch_on: bool,
     local: datetime,
@@ -658,7 +714,8 @@ def rule_says_off(
     `calendar_name` is the name of that calendar. `answers` is for a no_answer rule: what the last ping to
     its host said, or None while that is not known. `template_true` is for a template rule: whether its
     template gives true. The template itself is too long for a reason, and may say more than a log should.
-    `unit` is for a number rule: the unit of its entity, for the reason.
+    `unit` is for a number rule: the unit of its entity, for the reason. `entity_state` is what the condition reads:
+    of one that looks at an attribute, what `attribute_says` makes of that.
 
     A condition that is turned round gives the opposite of this, in `_said`. Its minutes are those of the condition
     itself: "not nobody is home for 5 min" ends 5 minutes after the last one left, and holds again as
@@ -705,17 +762,19 @@ def rule_says_off(
         wanted = state_among(rule, entity_state)
         # Turned round it is in none of them: then all of them.
         said = " / ".join(states_of(rule)) if wanted is None else wanted
-        return _said(rule, wanted is not None, f"{rule.get('entity')} is {said}")
+        if rule.get(CONF_ATTRIBUTE):
+            said = _quoted(said)
+        return _said(rule, wanted is not None, f"{reads_of(rule)} is {said}")
     if kind == RULE_NUMBER:
         minutes = minutes_of(rule)
         past = past_long(to_float(entity_state), rule, minutes, track, now)
         if CONF_BELOW in rule:
             limit = with_unit(rule[CONF_BELOW], unit)
-            return _said(rule, past, f"{rule.get('entity')} is under {limit} for {minutes:g} min")
+            return _said(rule, past, f"{reads_of(rule)} is under {limit} for {minutes:g} min")
         if CONF_ABOVE not in rule:
             return False, ""
         limit = with_unit(rule[CONF_ABOVE], unit)
-        return _said(rule, past, f"{rule.get('entity')} is over {limit} for {minutes:g} min")
+        return _said(rule, past, f"{reads_of(rule)} is over {limit} for {minutes:g} min")
     if kind == RULE_FOLLOWS:
         is_off, name = followed_off
         return _said(rule, is_off, f"{name} is off duty")

@@ -17,6 +17,7 @@ from homeassistant.helpers import device_registry as dr
 from .alerts import message_text
 from .const import (
     CONF_ABOVE,
+    CONF_ATTRIBUTE,
     CONF_BELOW,
     CONF_END,
     CONF_END_OFFSET,
@@ -43,7 +44,7 @@ from .const import (
     RULE_TEMPLATE,
     RULE_TIMES,
 )
-from .devices import device_name, unit_of
+from .devices import condition_unit, device_name
 from .rules import state_among, states_of, with_unit
 
 _TEXTS = {
@@ -71,14 +72,19 @@ async def _text(hass: HomeAssistant, condition: dict[str, Any], language: str | 
         return await message_text(hass, "why_not", language, reason=await _text(hass, plain, language))
     if kind == RULE_ENTITY:
         state = hass.states.get(condition[CONF_ENTITY])
+        if attribute := condition.get(CONF_ATTRIBUTE):
+            # Not what it says: that can be private, and everybody sees this name or can hear it.
+            return f"{state.name if state else condition[CONF_ENTITY]} ({attribute})"
         # The one of its states it is in. While it is in none, the last answer stands: then all of them.
         said = state_among(condition, state.state if state else None) or " / ".join(states_of(condition))
         return f"{state.name if state else condition[CONF_ENTITY]}: {said}"
     if kind == RULE_NUMBER:
         state = hass.states.get(condition[CONF_ENTITY])
         name = state.name if state else condition[CONF_ENTITY]
+        if attribute := condition.get(CONF_ATTRIBUTE):
+            name = f"{name} ({attribute})"
         under = CONF_BELOW in condition
-        limit = with_unit(condition[CONF_BELOW if under else CONF_ABOVE], unit_of(hass, condition[CONF_ENTITY]))
+        limit = with_unit(condition[CONF_BELOW if under else CONF_ABOVE], condition_unit(hass, condition))
         text = "why_under" if under else "why_over"
         return await message_text(hass, text, language, entity=name, limit=limit)
     if kind == RULE_FOLLOWS:

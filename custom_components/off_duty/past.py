@@ -30,6 +30,7 @@ import logging
 import time as clock
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta, tzinfo
 from typing import TYPE_CHECKING, Any
@@ -43,6 +44,7 @@ from homeassistant.util.unit_conversion import PowerConverter
 
 from .calendars import async_fetch
 from .const import (
+    CONF_ATTRIBUTE,
     CONF_BELOW,
     CONF_BOOT_DELAY,
     CONF_DAYS,
@@ -68,12 +70,15 @@ from .const import (
     RULE_TIMES,
     STATE_HOME,
 )
-from .devices import away_people
+from .devices import away_people, reading
 from .manager import unloaded_entries
 from .planned import MAX_SOURCE_EVENTS, calendars_of, sunny
 from .rules import (
+    UNSEEN,
     Planned,
     PowerTrack,
+    Said,
+    attribute_says,
     combine,
     conditions,
     is_away,
@@ -99,6 +104,9 @@ DAY = 86400
 LEAD = timedelta(minutes=max(MAX_NUMBER_MINUTES, MAX_AWAY_MINUTES) + MAX_WAIT)
 # One entity: the newest states. A meter that writes every second is known for a day, and the bar says so.
 MAX_STATES = 100_000
+# An attribute: fewer, because with each state all the attributes of that moment are read.
+MAX_ATTRIBUTE_STATES = 20_000
+ATTRIBUTES_AT_ONCE = 200
 # All entities of the rule together.
 MAX_ALL_STATES = 300_000
 # The rule reads 6 entities at most, but "everybody is away" reads every person.
@@ -137,6 +145,8 @@ _WORKED_OUT = (RULE_TIMES, RULE_DATES, RULE_SUN_DOWN, RULE_CALENDAR)
 type Answers = list[tuple[float, Any]]
 # (at, state): a state, the states of several persons, or None for "not on record".
 type Points = list[tuple[float, Any]]
+# What a condition reads: an entity, or an entity and the name of its attribute.
+type Source = str | tuple[str, str]
 
 
 class PastError(Exception):
@@ -177,9 +187,9 @@ class Question:
     zone: tzinfo
     boot_delay: float
     # Of each condition, the entities it reads. None for one the past does not tell.
-    reads: list[list[str] | None]
+    reads: list[list[Source] | None]
     # What each of those entities says now, and since when. None for one that is not there.
-    current: dict[str, tuple[float, str] | None] = field(default_factory=dict)
+    current: dict[Source, tuple[float, Said] | None] = field(default_factory=dict)
     # What a reading of a power sensor is in W.
     watts: dict[str, float] = field(default_factory=dict)
     sun: SunEvents = field(default_factory=lambda: ([], []))
@@ -302,7 +312,7 @@ def replay(condition: dict, points: Points, begin: datetime, now: datetime, dead
     return found
 
 
-def points_of(changes: list[Change], current: tuple[float, str] | None) -> Points:
+def points_of(changes: list[Change], current: tuple[float, Said] | None) -> Points:
     """The states of an entity, oldest first, and the one it has now. The recorder writes some seconds late."""
     found: Points = [(change.at, change.state) for change in changes if current is None or change.at < current[0]]
     if current and (not found or found[-1][1] != current[1]):
@@ -332,7 +342,7 @@ def _sun_heights(question: Question, condition: dict, deadline: Deadline) -> Ans
     return found
 
 
-def answers_of(question: Question, history: dict[str, list[Change]], deadline: Deadline) -> list[Answers | None]:
+def answers_of(question: Question, history: dict[Source, list[Change]], deadline: Deadline) -> list[Answers | None]:
     """What each condition of the rule said, or None for one the past does not tell."""
     found: list[Answers | None] = []
     for condition, reads in zip(conditions(question.rule), question.reads, strict=True):
@@ -350,6 +360,9 @@ def answers_of(question: Question, history: dict[str, list[Change]], deadline: D
                     ((low.timestamp(), high.timestamp()) for low, high in known[0]), question.begin.timestamp()
                 )
             )
+        elif isinstance(reads[0], tuple) and all(change.state == UNAVAILABLE for change in history.get(reads[0], [])):
+            # Home Assistant leaves some attributes out of its records, and all of them when they are very long.
+            found.append(None)
         else:
             series = [points_of(history.get(entity, []), question.current.get(entity)) for entity in reads]
             if kind == RULE_PLUG_POWER and (factor := question.watts.get(reads[0], 1)) != 1:
@@ -526,7 +539,7 @@ def better_times(question: Question, real: Answers, old: Score, deadline: Deadli
 
 def result(
     question: Question,
-    history: dict[str, list[Change]],
+    history: dict[Source, list[Change]],
     mine: dict[str, list[Change]],
     sensors: dict[str, list[tuple[float, bool]]],
     runs: Runs | None,
@@ -627,6 +640,45 @@ def read_newest(hass: Any, entities: list[str], begin: float, deadline: Deadline
     return history
 
 
+def read_attribute(hass: Any, source: tuple[str, str], begin: float, most: int, deadline: Deadline) -> list[Change]:
+    """What an attribute said since `begin`, as `read_newest` reads a state: "unavailable" while it was not there.
+
+    Many rows share one text with all the attributes of that moment: each is read once, and only the value is kept.
+    """
+    from homeassistant.components.recorder.db_schema import StateAttributes, States, StatesMeta
+    from homeassistant.helpers.recorder import session_scope
+    from sqlalchemy import select
+
+    entity, attribute = source
+    rows = (
+        select(States.last_updated_ts, States.state, States.attributes_id)
+        .join(StatesMeta, StatesMeta.metadata_id == States.metadata_id)
+        .where(StatesMeta.entity_id == entity, States.state.is_not(None))
+        .order_by(States.last_updated_ts.desc())
+    )
+    with session_scope(hass=hass, read_only=True) as session:
+        found = session.execute(rows.where(States.last_updated_ts >= begin).limit(most)).all() if most else []
+        if len(found) < most:
+            found += session.execute(rows.where(States.last_updated_ts < begin).limit(1)).all()
+        ids = list({row[2] for row in found if row[2] is not None and row[1] not in UNSEEN})
+        said: dict[int, Said] = {}
+        for first in range(0, len(ids), ATTRIBUTES_AT_ONCE):
+            deadline.look()
+            some = ids[first : first + ATTRIBUTES_AT_ONCE]
+            texts = select(StateAttributes.attributes_id, StateAttributes.shared_attrs)
+            for number, text in session.execute(texts.where(StateAttributes.attributes_id.in_(some))):
+                deadline.tick()
+                with suppress(ValueError, AttributeError):
+                    said[number] = attribute_says(json.loads(text or "{}").get(attribute))
+    changes: list[Change] = []
+    for at, _, number in reversed(found):
+        deadline.tick()
+        now = said.get(number, UNAVAILABLE)
+        if not changes or changes[-1].state != now:
+            changes.append(Change(at, now, changes[-1].state if changes else None))
+    return changes
+
+
 def read_unloaded(hass: Any, sensors: list[str], start: float, deadline: Deadline) -> dict[str, list]:
     """When Off Duty's sensors said that the integration of their device was unloaded."""
     from homeassistant.components.recorder.db_schema import StateAttributes, States, StatesMeta
@@ -668,8 +720,15 @@ def read_unloaded(hass: Any, sensors: list[str], start: float, deadline: Deadlin
 
 def look(hass: Any, question: Question, deadline: Deadline) -> dict[str, Any]:
     """The whole test. Runs in the recorder's executor."""
-    entities = list(dict.fromkeys(entity for reads in question.reads for entity in reads or []))
-    history = read_newest(hass, entities, question.begin.timestamp(), deadline)
+    sources = list(dict.fromkeys(source for reads in question.reads for source in reads or []))
+    begin = question.begin.timestamp()
+    history: dict[Source, list[Change]] = dict(
+        read_newest(hass, [source for source in sources if isinstance(source, str)], begin, deadline)
+    )
+    for source in sources:
+        if isinstance(source, tuple):
+            deadline.look()
+            history[source] = read_attribute(hass, source, begin, MAX_ATTRIBUTE_STATES, deadline)
     deadline.look()
     mine = read_history(hass, question.own, [], question.start, unknown=True) if question.own else {}
     sensors = read_unloaded(hass, question.sensors, question.start, deadline)
@@ -686,12 +745,19 @@ async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: st
     now = dt_util.utcnow()
     delay = 0 if rule.get(CONF_MARK_ONLY) else rule.get(CONF_BOOT_DELAY, manager.boot_delay)
     question = Question(rule, now, days, dt_util.get_default_time_zone(), delay, [])
-    entities: set[str] = set()
+    entities: set[Source] = set()
     for condition in conditions(rule):
         kind = condition.get(CONF_RULE)
-        reads: list[str] | None = None
+        reads: list[Source] | None = None
         if kind in _RECORDED:
-            reads = [condition[CONF_ENTITY]]
+            entity, attribute = condition[CONF_ENTITY], condition.get(CONF_ATTRIBUTE)
+            reads = [(entity, attribute) if attribute else entity]
+            if attribute:
+                # Since when it says that is not kept, only when anything about the entity last changed.
+                state = hass.states.get(entity)
+                question.current[entity, attribute] = (
+                    (state.last_updated_timestamp, reading(hass, condition)) if state else None
+                )
         elif kind == RULE_AWAY:
             reads = [person.entity_id for person in away_people(hass, condition)]
             if not reads or len(entities.union(reads)) > MAX_ENTITIES:
@@ -706,7 +772,7 @@ async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: st
         question.sun = sun_events(hass, now, back=days + LEAD.days + 3)
 
     question.own = list(manager.scanner.judged_by(device_id))
-    for entity in entities.union(question.own):
+    for entity in {entity for entity in entities if isinstance(entity, str)}.union(question.own):
         state = hass.states.get(entity)
         question.current[entity] = (state.last_changed_timestamp, state.state) if state else None
         unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None

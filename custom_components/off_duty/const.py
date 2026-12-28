@@ -84,6 +84,10 @@ CONF_ENTITY: Final = "entity"
 CONF_STATE: Final = "state"
 # Instead of that one state: a list of them, any of which will do. Read both through `states_of` in rules.py.
 CONF_STATES: Final = "states"
+# Of an entity or number condition: look at this attribute of the entity, and not at its state.
+CONF_ATTRIBUTE: Final = "attribute"
+MAX_ATTRIBUTE_LENGTH: Final = 100
+MAX_SAID_LENGTH: Final = 50  # what an attribute has to say is not in a reason when it is longer
 CONF_WATTS: Final = "watts"
 CONF_MINUTES: Final = "minutes"
 # How long a rule has to hold before its device goes off duty, in minutes. Without it: at once.
@@ -278,6 +282,10 @@ RULE_COMBINED: Final = "combined"
 # versions: 1.0.1 would leave a key it does not know out and do the opposite, while a kind it does not know never
 # holds, so the device stays on duty.
 RULE_NOT: Final = "not"
+# The "rule" of a condition that looks at an attribute, for the same reason: 1.0.1 would look at the state of the
+# entity instead. With "above" or "below" it is a number condition, and else an entity condition: `conditions`
+# gives it as that, with "attribute" in it.
+RULE_ATTRIBUTE: Final = "attribute"
 
 RULES: Final = [
     RULE_PLUG_OFF,

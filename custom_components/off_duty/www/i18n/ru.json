@@ -1701,5 +1701,7 @@
   "Its alerts can wait": "Его оповещения могут подождать",
   "During Do not disturb they come at the end, also when the device is gone.": "В режиме Не беспокоить они приходят в конце, даже если устройство пропало.",
   "Message held back": "Сообщение задержано",
-  "Do not disturb until {time}": "Не беспокоить до {time}"
+  "Do not disturb until {time}": "Не беспокоить до {time}",
+  "What to look at": "На что смотреть",
+  "Its state": "Его состояние"
 }

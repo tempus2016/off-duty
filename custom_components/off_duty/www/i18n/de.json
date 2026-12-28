@@ -1507,5 +1507,7 @@
   "Its alerts can wait": "Seine Meldungen können warten",
   "During Do not disturb they come at the end, also when the device is gone.": "Während Nicht stören kommen sie erst am Ende, auch wenn das Gerät fehlt.",
   "Message held back": "Nachricht zurückgehalten",
-  "Do not disturb until {time}": "Nicht stören bis {time}"
+  "Do not disturb until {time}": "Nicht stören bis {time}",
+  "What to look at": "Worauf geachtet wird",
+  "Its state": "Der Zustand"
 }

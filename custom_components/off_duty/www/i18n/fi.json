@@ -1507,5 +1507,7 @@
   "Its alerts can wait": "Sen hälytykset voivat odottaa",
   "During Do not disturb they come at the end, also when the device is gone.": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
   "Message held back": "Viesti pidätetty",
-  "Do not disturb until {time}": "Älä häiritse {time} asti"
+  "Do not disturb until {time}": "Älä häiritse {time} asti",
+  "What to look at": "Mitä katsotaan",
+  "Its state": "Sen tila"
 }

@@ -23,6 +23,7 @@ from datetime import date, datetime, timedelta, tzinfo
 
 from .const import (
     CONF_ABOVE,
+    CONF_ATTRIBUTE,
     CONF_BELOW,
     CONF_DAYS,
     CONF_END_OFFSET,
@@ -56,6 +57,7 @@ from .rules import (
     not_known_ahead,
     parse_month_day,
     parts,
+    reads_of,
     states_of,
     wait_of,
     windows,
@@ -147,13 +149,16 @@ def _words(condition: dict, names: dict[str, str]) -> str:
     if kind == RULE_PLUG_POWER:
         return f"its plug draws under {float(condition.get('watts', 0)):g} W ({entity})"
     if kind == RULE_ENTITY:
+        if condition.get(CONF_ATTRIBUTE):
+            # Every user can read this calendar, so not what an attribute has to say.
+            return f"{reads_of(condition)} is as asked"
         *first, last = states_of(condition)
         return f"{entity} is {', '.join(first)} or {last}" if first else f"{entity} is {last}"
     if kind == RULE_NUMBER:
         # Without its unit: this is worked out away from the states.
         minutes = float(condition.get(CONF_MINUTES, DEFAULT_NUMBER_MINUTES))
         side, limit = ("under", CONF_BELOW) if CONF_BELOW in condition else ("over", CONF_ABOVE)
-        return f"{entity} is {side} {with_unit(condition[limit])} for {minutes:g} min"
+        return f"{reads_of(condition)} is {side} {with_unit(condition[limit])} for {minutes:g} min"
     if kind == RULE_FOLLOWS:
         return f"{names.get(condition.get(CONF_FOLLOWED)) or 'the device it follows'} is off duty"
     if kind == RULE_AWAY:

@@ -14,6 +14,8 @@ from .const import (
     AWAY_OWN_TRACKER,
     AWAY_UNTRACKED,
     CALENDAR_GONE,
+    CONF_ATTRIBUTE,
+    CONF_ENTITY,
     CONF_PERSON,
     DOMAIN,
     FOLLOW_GONE,
@@ -24,7 +26,7 @@ from .const import (
     NO_RELOAD_NO_ENTRY,
     PERSON_DOMAIN,
 )
-from .rules import follow_problem
+from .rules import UNSEEN, Said, attribute_says, follow_problem
 
 
 def device_name(device: dr.DeviceEntry) -> str:
@@ -35,6 +37,24 @@ def unit_of(hass: HomeAssistant, entity_id: str | None) -> str:
     """The unit of an entity, or nothing. No longer than a unit is: an integration can write anything there."""
     state = hass.states.get(entity_id) if entity_id else None
     return str(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or "")[:20] if state else ""
+
+
+def reading(hass: HomeAssistant, condition: dict) -> Said:
+    """What the entity of a condition says: its state, or the attribute the condition looks at.
+
+    An entity that is unavailable or unknown says nothing in its attributes either.
+    """
+    entity_id, attribute = condition.get(CONF_ENTITY), condition.get(CONF_ATTRIBUTE)
+    if (state := hass.states.get(entity_id) if entity_id else None) is None:
+        return None
+    if not attribute or state.state in UNSEEN:
+        return state.state
+    return attribute_says(state.attributes.get(attribute))
+
+
+def condition_unit(hass: HomeAssistant, condition: dict) -> str:
+    """The unit of the number a condition reads. An attribute has none: the unit of an entity is that of its state."""
+    return "" if condition.get(CONF_ATTRIBUTE) else unit_of(hass, condition.get(CONF_ENTITY))
 
 
 def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:

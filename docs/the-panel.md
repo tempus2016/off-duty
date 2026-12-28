@@ -223,7 +223,7 @@ What stays empty or striped:
 
 - **Empty** is time that is not on record: Home Assistant was not running, the entity is left out of the recorder, the device was not there yet, or the recorder already deleted it.
 - While Off Duty had the integration of the device unloaded, its entities are always unavailable, so nobody can tell whether the device was really off. Those hours are empty too, and the text says how many there were. A device that is watched already therefore has fewer hours to test on than a new one. The minutes in which an integration [started early](rules.md#start-early) count with them.
-- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
+- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
 
 For a rule that is only [times of day](rules.md#between-two-times-of-day), the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
 
@@ -232,7 +232,7 @@ What you should know:
 - The recorder keeps 10 days unless you changed that. With fewer days, the bars begin later and the text says so.
 - Only the rule is tested. *Set off*, *Wake*, holiday mode and a pause in those days play no part, and with *Include all devices of this integration* only the device you are editing is looked at.
 - Calendar events are read as they are in the calendar now. An event that was moved or deleted since then counts as it is today.
-- Of an entity with very many changes, only the newest 100,000 are read, and the time before them stays empty.
+- Of an entity with very many changes, only the newest 100,000 are read, and the time before them stays empty. For [an attribute](rules.md#an-attribute-of-the-entity) it is the newest 20,000.
 - Each open panel runs one test at a time, and one that takes longer than 30 seconds is stopped without an answer. Only administrators can run one.
 
 ### Why is it on duty?
@@ -465,7 +465,7 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
-- Three things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, and the address a rule asks for an answer. The overview then says *during events of Shift rota* and *when its address does not answer for 3 min*.
+- Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. Every other line reads as it does for you.
 
 **What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Saved this month* shows the money too when you gave the price of a kWh, so they can work out that price.

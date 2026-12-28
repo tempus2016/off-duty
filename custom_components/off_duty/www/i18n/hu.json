@@ -1507,5 +1507,7 @@
   "Its alerts can wait": "A riasztásai várhatnak",
   "During Do not disturb they come at the end, also when the device is gone.": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",
   "Message held back": "Üzenet visszatartva",
-  "Do not disturb until {time}": "Ne zavarjanak eddig: {time}"
+  "Do not disturb until {time}": "Ne zavarjanak eddig: {time}",
+  "What to look at": "Mit figyeljen",
+  "Its state": "Az állapota"
 }

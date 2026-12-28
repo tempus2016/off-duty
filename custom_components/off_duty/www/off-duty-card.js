@@ -124,7 +124,8 @@ const REASONS = [
   N("On holiday until {date}"),
 ];
 const VALUES = {
-  entity: "[a-z_]+\\.[a-z0-9_]+",
+  // With the attribute a rule looks at: "media_player.x (source)".
+  entity: "[a-z_]+\\.[a-z0-9_]+(?: \\([^()]+\\))?",
   state: ".+",
   device: ".+",
   person: ".+",
@@ -146,7 +147,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
 });
 
 /** A reason that begins with the name of an entity or a device keeps its capital in a sentence. As in the panel. */
-const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+ is | is (off duty|away)$/.test(reason);
+const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+(?: \([^()]+\))? is | is (off duty|away)$/.test(reason);
 
 // What a device is, from the kinds of entities it has. As in the panel.
 const ICONS = [
@@ -411,8 +412,14 @@ class OffDutyCard extends HTMLElement {
     return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit", hourCycle, timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, hour, minute));
   }
 
+  /** The name of an entity. Of one of its attributes, written as "media_player.x (source)": "Receiver (Source)". As in the panel. */
   _entityName(id) {
-    return this._hass.states[id]?.attributes.friendly_name || id;
+    const state = this._hass.states[id];
+    if (state) return state.attributes.friendly_name || id;
+    const [, entity, attribute] = /^([a-z_]+\.[a-z0-9_]+) \((.+)\)$/.exec(id || "") || [];
+    if (!entity) return id;
+    const of = this._hass.states[entity];
+    return `${this._entityName(entity)} (${(of && this._hass.formatEntityAttributeName?.(of, attribute)) || attribute})`;
   }
 
   /** A reason of Off Duty in the user's language, with names for entity ids and dates as people write them. */

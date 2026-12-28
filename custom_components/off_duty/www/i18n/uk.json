@@ -1701,5 +1701,7 @@
   "Its alerts can wait": "Його сповіщення можуть зачекати",
   "During Do not disturb they come at the end, also when the device is gone.": "У режимі Не турбувати вони надходять наприкінці, навіть якщо пристрій зник.",
   "Message held back": "Повідомлення затримано",
-  "Do not disturb until {time}": "Не турбувати до {time}"
+  "Do not disturb until {time}": "Не турбувати до {time}",
+  "What to look at": "На що дивитися",
+  "Its state": "Її стан"
 }

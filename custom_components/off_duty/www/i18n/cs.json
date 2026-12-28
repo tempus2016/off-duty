@@ -1698,5 +1698,7 @@
   "Its alerts can wait": "Jeho upozornění mohou počkat",
   "During Do not disturb they come at the end, also when the device is gone.": "Během režimu Nerušit přijdou až na konci, i když zařízení zmizí.",
   "Message held back": "Zpráva pozdržena",
-  "Do not disturb until {time}": "Nerušit do {time}"
+  "Do not disturb until {time}": "Nerušit do {time}",
+  "What to look at": "Na co se dívat",
+  "Its state": "Jeho stav"
 }
