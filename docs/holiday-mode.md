@@ -37,7 +37,7 @@ While such a holiday runs, the Overview says *Started by itself*, with since whe
 
 A house that unloads its devices by itself must not surprise you. So:
 
-- **You are told.** When holiday mode starts or ends by itself, a notification goes to [where alerts go](alerts-and-notifications.md), and the Log has a line with the reason. Without a place for alerts there is only the line in the Log.
+- **You are told.** When holiday mode starts or ends by itself, a notification goes to [where alerts go](alerts-and-notifications.md), and the Log has a line with the reason. During [Do not disturb](alerts-and-notifications.md#do-not-disturb) the notification waits until the hours are over. Without a place for alerts there is only the line in the Log.
 - **A holiday you start, or change, is yours.** It is never ended by this, whoever comes home and whatever the calendar says.
 - **Ended is ended.** When you end a holiday that started by itself, it does not start again while the same people are still away, or during the same calendar event. The next one can start after somebody was home, or with the next event.
 - **Coming home during an event** ends the holiday, and that event does not start it again when you leave once more.

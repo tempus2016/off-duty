@@ -11,6 +11,8 @@ You get an [alert](alerts-and-notifications.md) when, for 5 minutes:
 
 You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unknown` entity does not count as missing.
 
+The alert comes at night too, also during [Do not disturb](alerts-and-notifications.md#do-not-disturb). For a device that is not that urgent, turn on [**Its alerts can wait**](alerts-and-notifications.md#let-the-alerts-of-one-device-wait) in its rule.
+
 When several must-stay-on devices go missing with their hub or their integration, or all of them at once, they share [one alert that names the cause](alerts-and-notifications.md#one-alert-for-one-cause).
 
 A device can also answer and still not do its work, like a freezer at −9 °C. For that, set [a limit for one of its values](#a-value-that-is-wrong). Or it can hang, like a thermometer that has shown 21.3 °C since Tuesday: for that there is an alert when [a value is stuck](#a-value-that-is-stuck).

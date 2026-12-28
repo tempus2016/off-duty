@@ -273,9 +273,10 @@ async def test_the_fixture_of_the_first_export_still_imports(
         home["spool"]: {"rule": "follows", "device": home["lounge_tv"], "mark_only": True},
     }
     assert od.options["groups"] == [{"label": home["label"], **TIMES}]
-    # The buttons on phone alerts came later: a file without a setting leaves it as it is.
-    in_file = {key: value for key, value in SETTINGS.items() if key != "alert_buttons"}
-    assert "alert_buttons" not in od.options
+    # The buttons on phone alerts and Do not disturb came later: a file without a setting leaves it as it is.
+    later = {"alert_buttons", "do_not_disturb", "do_not_disturb_from", "do_not_disturb_to"}
+    in_file = {key: value for key, value in SETTINGS.items() if key not in later}
+    assert not later & set(od.options)
     assert {key: od.options[key] for key in in_file} == in_file
     assert od.state is ConfigEntryState.LOADED
 
