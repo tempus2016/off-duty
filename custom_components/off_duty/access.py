@@ -278,6 +278,7 @@ LOG_REASONS = frozenset(
         "charge_due",
         "charge_over",
         "held_back",
+        "power_cut",
         "battery_low",
         "battery_ok",
         "quiet",

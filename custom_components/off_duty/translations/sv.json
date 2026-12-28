@@ -159,6 +159,7 @@
           "show_reason": "Visa orsaken i integrationens namn",
           "group_alerts": "Ett larm för en orsak",
           "alert_buttons": "Knappar på larm i telefonen",
+          "power_report": "Rapport efter ett strömavbrott",
           "do_not_disturb": "Stör ej",
           "do_not_disturb_from": "Stör ej: från",
           "do_not_disturb_to": "Stör ej: till",
@@ -176,6 +177,7 @@
           "show_reason": "Medan en integration är urladdad står orsaken efter dess namn i Home Assistants inställningar. Den får tillbaka sitt eget namn innan den laddas igen.",
           "group_alerts": "När en hubb eller en integration går ner, eller allt på en gång, skickas ett larm som anger orsaken, inte ett för var och en av dess enheter som måste vara på.",
           "alert_buttons": "Slå på enheten igen, eller säg att den är av med flit, direkt från aviseringen. På Android före 12 fungerar det även på en låst telefon.",
+          "power_report": "Ett meddelande när Home Assistant gick ner utan förvarning och flera enheter var borta efteråt. Det säger när det var och vilka enheter som inte är tillbaka.",
           "do_not_disturb": "Varningar och andra meddelanden väntar till slutet och kommer sedan som ett. När en enhet som måste vara på är borta, eller ett värde från den är fel eller har fastnat, får du fortfarande veta det direkt. Två likadana tider håller inte tillbaka något.",
           "summary": "En avisering i veckan med nya förslag, regler som gick fel och enheter som inte kom tillbaka. Till samma ställen som larmen. En vecka utan innehåll skickar ingenting."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: i vila i {days} dagar.",
     "lent_title": "Ska vara tillbaka",
     "lent": "Utlånad, och ska vara tillbaka nu:\n{names}",
+    "power_title": "Troligen ett strömavbrott",
+    "power": "Home Assistant gick ner utan förvarning, och flera enheter var borta när det var tillbaka.",
+    "power_when": "När: mellan {start} och {end}.",
+    "power_there": "Enheter som är på plats: {there} av {total}.",
+    "power_not_back": "Inte tillbaka än: {names}.",
+    "power_told": "Redan meddelat: {names}.",
     "quiet_title": "{name} har tystnat",
     "quiet": "Inget har tagits emot från den på {lasted}, trots att den visas som tillgänglig.",
     "heard_again_title": "{name} hörs igen",

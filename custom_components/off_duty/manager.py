@@ -24,7 +24,7 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     UnitOfPower,
 )
-from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.core import CoreState, Event, EventStateChangedData, HassJob, HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
@@ -108,6 +108,7 @@ from .const import (
     CONF_NOT_BACK_MINUTES,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_POWER_REPORT,
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_RULE,
@@ -204,6 +205,7 @@ from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Arrival, Pings
 from .planned_off import PlannedOff
+from .power import Power, async_power
 from .public_holidays import PublicHolidays
 from .rule_health import (
     ENTITY_UNAVAILABLE,
@@ -992,6 +994,8 @@ class OffDutyManager:
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
         self._word_calendars: set[str] = set()
         self.public_holidays = PublicHolidays(hass, entry, self._calendar_changed)
+        # Whether there was a power cut before this start of Home Assistant. See power.py.
+        self.power = Power(hass, "")
         # The conditions that wait for an entity nobody uses, with their count, by that entity. See idle.py.
         self._idles: dict[str, list[tuple[dict, IdleTrack]]] = {}
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
@@ -1037,6 +1041,11 @@ class OffDutyManager:
     def group_alerts(self) -> bool:
         """One alert for one cause, unless somebody wants one for every device."""
         return bool(self.entry.options.get(CONF_GROUP_ALERTS, True))
+
+    @property
+    def power_report(self) -> bool:
+        """One message after a power cut, unless somebody turned it off."""
+        return bool(self.entry.options.get(CONF_POWER_REPORT, True))
 
     @property
     def show_reason(self) -> bool:
@@ -1118,6 +1127,8 @@ class OffDutyManager:
             self.names.restore(entry_id)
         reloading = self.hass.state is CoreState.running
         self._restarted = not reloading
+        # A store from before power cuts were looked for has no such key: then nothing is known, and nothing is told.
+        self.power = await async_power(self.hass, reloading, stored.get("power"))
 
         dev_reg = dr.async_get(self.hass)
         own: dict[str, tuple[dict, Source | None]] = {k: (rule, None) for k, rule in self.watched.items()}
@@ -1189,7 +1200,20 @@ class OffDutyManager:
         if self.groups:
             self._unsubs.append(self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._registry_changed))
         self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._entity_changed))
+        self._unsubs.append(self.hass.async_add_shutdown_job(HassJob(self._leaving, "off_duty orderly stop")))
         self.failing.async_start()
+        # Until this is written, a power cut would look like an orderly stop.
+        self._save()
+
+    async def _leaving(self) -> None:
+        """Home Assistant is about to stop. Written now: whoever stops it may not wait for the last writes."""
+        self.power.leaving = True
+        await self._save_now()
+
+    async def async_backing_up(self, backing_up: bool) -> None:
+        """A backup is about to be made, or is made. What it has of the store must not look like a power cut."""
+        self.power.backing_up = backing_up
+        await self._save_now()
 
     async def async_stop(self, restore: bool) -> None:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
@@ -1219,6 +1243,9 @@ class OffDutyManager:
                 for key in self.causes:
                     self.alerts.delete_issue(key, "cause")
                 self.alerts.rule_issues({})
+                # What happens from here on is not watched, and what waited is nobody's any more.
+                self.power.cut = self.power.told = None
+            self.power.leaving = True
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
 
@@ -1270,7 +1297,7 @@ class OffDutyManager:
     @callback
     def _stop_cb(self, _event: Event) -> None:
         """Every integration is set up at the next start, with its own name."""
-        self._stopping = True
+        self._stopping = self.power.leaving = True
         self.pings.stop_arrivals()
         self.names.restore_all()
         # For the figures: what is unloaded ends here. The time Home Assistant is down is not counted.
@@ -1287,6 +1314,7 @@ class OffDutyManager:
     @callback
     def _started_cb(self, _hass: HomeAssistant) -> None:
         self._started = True
+        self.power.started()
         if self._restarted:
             self._settled_at = dt_util.utcnow() + timedelta(minutes=QUIET_RESTART_MINUTES)
         self.scanner.async_start()
@@ -1519,6 +1547,9 @@ class OffDutyManager:
             changed = self._evaluate_charges(now) or changed
             changed = self._evaluate_loans(now) or changed
             changed = self._evaluate_forgotten(now) or changed
+            if self._started and not self._stopping:
+                # After the causes, and before what waited for the end of Do not disturb: it may say the same.
+                changed = self.power.look(self, now) or changed
             if self._started and not self._stopping and not (self._settled_at and now < self._settled_at):
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
@@ -2359,6 +2390,8 @@ class OffDutyManager:
         """End the alert about a cause. A device that is missing all the same is a fault of its own now."""
         del self.causes[group.cause.key]
         self.alerts.end_cause(group, back, [s.device_id for s in still], over)
+        # Whoever was told of a power cut now reads that each of these gets an alert of its own.
+        self.power.uncover([s.device_id for s in still])
         self.log_cause(group.cause, "cause_over", "Back online" if over else "No device is missing with it any more")
         for state in still:
             state.cause = None
@@ -4502,6 +4535,7 @@ class OffDutyManager:
             "show_reason": self.show_reason,
             "group_alerts": self.group_alerts,
             "alert_buttons": self.alerts.with_buttons,
+            "power_report": self.power_report,
             # The last test alert of each place, and whether somebody pressed a button under it. See sample.py.
             "tests": sample.shown(self.hass, dt_util.utcnow()),
             # Do not disturb: on or off, and its two times of day (local).
@@ -5000,6 +5034,7 @@ class OffDutyManager:
             "holiday_auto": self.holiday.saved(),
             "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),
+            "power": self.power.saved(self),
             "figures": self.figures.saved(),
             "energy": self.energy.saved(),
             "names": self.names.added,

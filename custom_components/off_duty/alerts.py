@@ -125,6 +125,9 @@ WAITED_TAG = "off_duty_waited"
 TEST_TAG = "off_duty_test"
 CHARGE_TAG = "off_duty_charge"
 LENT_TAG = "off_duty_lent"
+POWER_TAG = "off_duty_power"
+# Beside the message about the power cut, which may name devices that are still not back.
+POWER_BACK_TAG = "off_duty_power_back"
 # The titles that say a cause is over, and those about holiday mode: what a store may hold.
 _CAUSE_OVER = ("cause_some_back_title", "cause_everything_back_title", "back_title")
 _HOLIDAY = ("holiday_started_title", "holiday_ended_title")
@@ -291,6 +294,10 @@ class Alerts:
     @callback
     def start(self, state: DeviceState, kind: str, now: datetime) -> None:
         self.create_issue(state, kind)
+        if kind == MISSING and self.manager.power.covers([state.device_id], now):
+            # The message about the power cut has just said it. From here on it is an alert as any other.
+            self._note_told(state, kind, self.manager.power.told.at)
+            return
         if not self._first_waits(state, kind):
             self._tell(state, kind, now)
 
@@ -315,7 +322,7 @@ class Alerts:
     @callback
     def turned_on(self, state: DeviceState) -> None:
         """Tell that Off Duty switched the device on again."""
-        if self.notify and self._answer_waits(state.notified_at, state.device_id):
+        if self.notify and self.answer_waits(state.notified_at, state.device_id):
             self._hold(state, SWITCHED_OFF, OVER)
             return
         self._send(state, "on_again_title", "turned_on_after_outage" if state.was_on else "turned_on")
@@ -415,7 +422,9 @@ class Alerts:
         self.cause_issue(group)
         # The last alert about it was over, and nobody was told: this one goes on where that left them.
         unsaid = self.causes_over.pop(group.cause.key, None)
-        if self.notify and self._cause_waits(group):
+        if self.manager.power.covers(self.manager.cause_members(group), now):
+            group.notified_at = self.manager.power.told.at
+        elif self.notify and self._cause_waits(group):
             self._hold_cause(group, ANEW if unsaid else NEW)
         else:
             self._tell_cause(group, now)
@@ -460,9 +469,9 @@ class Alerts:
         title = "cause_everything_back_title" if group.cause.kind == EVERYTHING else "back_title"
         if not cause_back:
             title = "cause_some_back_title"
-        if self.notify and self._answer_waits(group.notified_at):
+        if self.notify and self.answer_waits(group.notified_at):
             self.causes_over[group.cause.key] = {"title": title, "name": group.cause.name, "back": back}
-            self._log_held(lambda reason: self.manager.log_cause(group.cause, "held_back", reason))
+            self.log_held(lambda reason: self.manager.log_cause(group.cause, "held_back", reason))
         elif not cause_back:
             # The devices are back, although the hub is not.
             self._send_cause(group, title, "cause_hub_still", self._names(back))
@@ -656,7 +665,7 @@ class Alerts:
         if state.held.get(kind) == AGAIN:
             # It is not told again while somebody is on it.
             del state.held[kind]
-        if self._others(place) and self._answer_waits(self._told_at(state, kind), state.device_id):
+        if self._others(place) and self.answer_waits(self._told_at(state, kind), state.device_id):
             if state.held.get(kind) not in _FIRST:
                 self._hold(state, kind, ON_IT)
             return
@@ -667,7 +676,7 @@ class Alerts:
     def seen_cause(self, group: Group, place: str | None) -> None:
         if group.held == AGAIN:
             group.held = ""
-        if self._others(place) and self._answer_waits(group.notified_at):
+        if self._others(place) and self.answer_waits(group.notified_at):
             if group.held not in _FIRST:
                 self._hold_cause(group, ON_IT)
             return
@@ -787,6 +796,69 @@ class Alerts:
         for target in self.notify:
             self.hass.async_create_task(self._take_away(target, LENT_TAG), "off_duty notify")
 
+    # ------------------------------------------------------------------ a power cut
+
+    def knows_missing(self, state: DeviceState) -> bool:
+        """Whether somebody was told already that this device is gone: by itself, or with others."""
+        group = self.manager.causes.get(state.cause or "")
+        return bool(state.notified_at or (group and group.notified_at))
+
+    @callback
+    def power_cut(
+        self,
+        between: tuple[str, str] | None,
+        total: int,
+        fresh: list[DeviceState],
+        known: list[DeviceState],
+        now: datetime,
+    ) -> None:
+        """Tell that there was a power cut, and which devices are not back. See power.py.
+
+        `known`: those of them somebody was told of before. For the others that are missing already, and only
+        waited to be told, this is the alert.
+        """
+        for state in fresh:
+            if state.missing and not state.cause:
+                self._note_told(state, MISSING, now)
+        named = {state.device_id for state in (*fresh, *known)}
+        for group in self.manager.causes.values():
+            if not group.notified_at and named.issuperset(self.manager.cause_members(group)):
+                group.notified_at, group.held = now, ""
+        there = {"there": str(total - len(named)), "total": str(total)}
+        lines: list[_Line] = [("power", {}), ("power_there", there)]
+        if between:
+            lines.insert(1, ("power_when", {"start": between[0], "end": between[1]}))
+        names = [state.name for state in fresh[:LINES]]
+        told = [state.name for state in known[: LINES - len(names)]]
+        if names:
+            lines.append(("power_not_back", {"names": ", ".join(names)}))
+        if told:
+            lines.append(("power_told", {"names": ", ".join(told)}))
+        if more := len(named) - len(names) - len(told):
+            lines.append(("summary_more", {"count": str(more)}))
+        for target in self.notify:
+            self.hass.async_create_task(self._send_lines(target, "power_title", lines, POWER_TAG), "off_duty notify")
+
+    @callback
+    def power_back(self, names: list[str]) -> None:
+        """Devices that were named in the message about a power cut are back, before they had an alert of their own."""
+        shown = ", ".join(names[:LINES])
+        lines: list[_Line] = [("cause_some_back_title", {"names": shown})]
+        if len(names) > LINES:
+            lines.append(("summary_more", {"count": str(len(names) - LINES)}))
+        for target in self.notify if names else []:
+            self.hass.async_create_task(
+                self._send_lines(target, "cause_everything_back_title", lines, POWER_BACK_TAG), "off_duty notify"
+            )
+
+    async def _send_lines(self, target: str, title: str, lines: list[_Line], tag: str) -> None:
+        try:
+            texts = [await message_text(self.hass, key, **about) for key, about in lines]
+            await async_notify(self.hass, target, await message_text(self.hass, title), "\n".join(texts), tag)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_summary("notify_failed", f"{target}: {err}")
+
     async def _take_away(self, target: str, tag: str) -> None:
         """Remove a notification, where that can be done: on a phone, and in Home Assistant itself."""
         service = target.removeprefix(f"{NOTIFY}.")
@@ -841,7 +913,7 @@ class Alerts:
         devices = self.manager.devices
         return all(devices[d].rule.get(CONF_CAN_WAIT) for d in self.manager.cause_members(group))
 
-    def _answer_waits(self, told_at: datetime | None, device_id: str = "") -> bool:
+    def answer_waits(self, told_at: datetime | None, device_id: str = "") -> bool:
         """Whether what came of an alert has to wait: that it is solved, or that somebody is on it.
 
         Not when the alert itself was sent in these hours, or somebody pressed "Turn on again" in them: whoever
@@ -873,24 +945,24 @@ class Alerts:
 
     def _over_waits(self, state: DeviceState, kind: str) -> bool:
         """Hold back that an alert is solved, when that has to wait. Returns whether it does."""
-        if not self.notify or not self._answer_waits(self._told_at(state, kind), state.device_id):
+        if not self.notify or not self.answer_waits(self._told_at(state, kind), state.device_id):
             return False
         self._hold(state, kind, OVER)
         return True
 
-    def _log_held(self, log: Callable[[str], None]) -> None:
+    def log_held(self, log: Callable[[str], None]) -> None:
         if going_on := self.quiet_window:
             log(f"Do not disturb until {dt_util.as_local(going_on.ends).strftime('%H:%M')}")
 
     def _hold(self, state: DeviceState, kind: str, what: str) -> None:
         """Keep it for the end. In the log once, not for each thing that happens to it until then."""
         if kind not in state.held:
-            self._log_held(partial(self.manager.log_action, state, "held_back"))
+            self.log_held(partial(self.manager.log_action, state, "held_back"))
         state.held[kind] = what
 
     def _hold_cause(self, group: Group, what: str) -> None:
         if not group.held:
-            self._log_held(partial(self.manager.log_cause, group.cause, "held_back"))
+            self.log_held(partial(self.manager.log_cause, group.cause, "held_back"))
         group.held = what
 
     @callback
@@ -906,7 +978,7 @@ class Alerts:
             self.holiday_held = ""
         else:
             self.holiday_held = title
-            self._log_held(partial(self.manager.log_holiday, "held_back"))
+            self.log_held(partial(self.manager.log_holiday, "held_back"))
         return True
 
     def saved(self) -> dict[str, Any]:

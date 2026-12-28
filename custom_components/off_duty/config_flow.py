@@ -53,6 +53,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_POWER_REPORT,
     CONF_PUBLIC_FROM,
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
@@ -741,6 +742,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_SHOW_REASON] = user_input[CONF_SHOW_REASON]
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
             options[CONF_ALERT_BUTTONS] = user_input[CONF_ALERT_BUTTONS]
+            options[CONF_POWER_REPORT] = user_input[CONF_POWER_REPORT]
             options[CONF_DND] = user_input[CONF_DND]
             for key in (CONF_DND_FROM, CONF_DND_TO):
                 options[key] = str(user_input[key])[:5]
@@ -776,6 +778,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(
                     CONF_ALERT_BUTTONS, default=current.get(CONF_ALERT_BUTTONS, True)
+                ): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_POWER_REPORT, default=current.get(CONF_POWER_REPORT, True)
                 ): selector.BooleanSelector(),
                 vol.Required(CONF_DND, default=current.get(CONF_DND, False)): selector.BooleanSelector(),
                 vol.Required(CONF_DND_FROM, default=f"{dnd_from}:00"): selector.TimeSelector(),

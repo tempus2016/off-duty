@@ -77,6 +77,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_POWER_REPORT,
     CONF_PUBLIC_FROM,
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
@@ -178,6 +179,7 @@ _SETTINGS = {
     CONF_SUGGESTIONS,
     CONF_SHOW_REASON,
     CONF_ALERT_BUTTONS,
+    CONF_POWER_REPORT,
     CONF_DND,
     CONF_DND_FROM,
     CONF_DND_TO,
@@ -623,6 +625,14 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             }
             for group in manager.causes.values()
         ],
+        # A power cut that is still to be told, and whether a message about one named devices. See power.py.
+        "power": {
+            "pending": manager.power.cut is not None,
+            "proven": bool(manager.power.cut and manager.power.cut.proven),
+            "boot_known": bool(manager.power.boot),
+            "gone_before": len(manager.power.gone),
+            "told_at": _iso(manager.power.told.at) if manager.power.told else None,
+        },
         "suggestions": {
             "on": scanner.enabled,
             "at": _iso(scanner.at),

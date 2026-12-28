@@ -84,6 +84,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_POWER_REPORT,
     CONF_PUBLIC_FROM,
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
@@ -1774,6 +1775,8 @@ SETTINGS: dict[str, Any] = {
     CONF_GROUP_ALERTS: cv.boolean,
     # Buttons under the alerts that go to a phone. See buttons.py.
     CONF_ALERT_BUTTONS: cv.boolean,
+    # One message after a power cut. See power.py.
+    CONF_POWER_REPORT: cv.boolean,
     # Do not disturb: on or off, and from when until when ("HH:MM", local time). Two equal times are no time at all.
     CONF_DND: cv.boolean,
     CONF_DND_FROM: _clock,

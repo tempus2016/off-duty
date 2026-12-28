@@ -159,6 +159,7 @@
           "show_reason": "Den Grund im Namen der Integration zeigen",
           "group_alerts": "Ein Alarm für eine Ursache",
           "alert_buttons": "Schaltflächen auf Handy-Meldungen",
+          "power_report": "Bericht nach einem Stromausfall",
           "do_not_disturb": "Nicht stören",
           "do_not_disturb_from": "Nicht stören: von",
           "do_not_disturb_to": "Nicht stören: bis",
@@ -176,6 +177,7 @@
           "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück.",
           "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss.",
           "alert_buttons": "Das Gerät wieder einschalten oder sagen, dass es absichtlich aus ist, direkt aus der Benachrichtigung. Auf Android vor 12 geht das auch bei gesperrtem Handy.",
+          "power_report": "Eine Meldung, wenn Home Assistant ohne Vorwarnung ausgefallen ist und danach mehrere Geräte weg waren. Sie sagt, wann das war und welche Geräte nicht zurück sind.",
           "do_not_disturb": "Warnungen und andere Nachrichten warten bis zum Ende und kommen dann als eine. Fehlt ein Gerät, das anbleiben muss, oder ist ein Wert davon falsch oder hängt er, erfährst du es weiterhin sofort. Zwei gleiche Uhrzeiten halten nichts zurück.",
           "summary": "Eine Benachrichtigung pro Woche mit neuen Vorschlägen, Regeln, bei denen etwas schiefging, und Geräten, die nicht zurückgekommen sind. An dieselben Empfänger wie die Alarme. Eine Woche, in der nichts war, sendet nichts."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: seit {days} Tagen außer Dienst.",
     "lent_title": "Rückgabe fällig",
     "lent": "Verliehen, und sollte jetzt zurück sein:\n{names}",
+    "power_title": "Wahrscheinlich ein Stromausfall",
+    "power": "Home Assistant ist ohne Vorwarnung ausgefallen, und als es wieder lief, waren mehrere Geräte weg.",
+    "power_when": "Wann: zwischen {start} und {end}.",
+    "power_there": "Geräte, die da sind: {there} von {total}.",
+    "power_not_back": "Noch nicht zurück: {names}.",
+    "power_told": "Schon gemeldet: {names}.",
     "quiet_title": "{name} meldet sich nicht mehr",
     "quiet": "Seit {lasted} wurde nichts von ihm empfangen, obwohl es als verfügbar angezeigt wird.",
     "heard_again_title": "{name} meldet sich wieder",

@@ -144,6 +144,10 @@ The device stays watched.
 **Send a test** beside a phone or another place in the settings sends it a sample of an alert, marked as
 a test. Its buttons do nothing to a device, but a press tells Off Duty that it arrived.
 
+After a **power cut** that took Home Assistant down as well there is one message: between which times it
+was, how many devices are there again and which are not, what must stay on first. It says "probably",
+because Home Assistant can only see what is left behind.
+
 At night, **Do not disturb** in the settings keeps what can wait, such as a low battery or the
 news that something is solved, and sends it in one message in the morning. A must-stay-on device that
 is gone, or that has a value that is wrong or stuck, still gets through at once, repeats included,

@@ -1877,5 +1877,10 @@
   "planned once": "запланировано один раз",
   "{name} has 5 planned times already. Remove one first.": "У {name} уже 5 запланированных периодов. Сначала удалите один.",
   "{name} is planned to be off duty then already.": "Для {name} на это время покой уже запланирован.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} должно быть включено, поэтому оно никогда не бывает в покое. Ничего не запланировано."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} должно быть включено, поэтому оно никогда не бывает в покое. Ничего не запланировано.",
+  "Probably a power cut": "Вероятно, отключение электричества",
+  "Report after a power cut": "Отчёт после отключения электричества",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Одно сообщение, когда Home Assistant внезапно отключился и после этого пропало несколько устройств. В нём сказано, когда это было и какие устройства не вернулись.",
+  "Between {from} and {until}, devices not back: {count}": "Между {from} и {until}, не вернулось устройств: {count}",
+  "Devices not back: {count}": "Не вернулось устройств: {count}"
 }

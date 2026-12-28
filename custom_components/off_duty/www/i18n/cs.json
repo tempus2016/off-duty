@@ -1874,5 +1874,10 @@
   "planned once": "naplánováno jednorázově",
   "{name} has 5 planned times already. Remove one first.": "{name} už má 5 naplánovaných dob. Nejprve jednu odeberte.",
   "{name} is planned to be off duty then already.": "{name} už má na tu dobu naplánovaný klid.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} musí zůstat zapnuté, takže nikdy není v klidu. Nic se nenaplánovalo."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} musí zůstat zapnuté, takže nikdy není v klidu. Nic se nenaplánovalo.",
+  "Probably a power cut": "Pravděpodobně výpadek proudu",
+  "Report after a power cut": "Zpráva po výpadku proudu",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Jedna zpráva, když Home Assistant přestal bez varování běžet a potom chybělo několik zařízení. Říká, kdy to bylo a která zařízení se nevrátila.",
+  "Between {from} and {until}, devices not back: {count}": "Mezi {from} a {until}, zařízení, která se nevrátila: {count}",
+  "Devices not back: {count}": "Zařízení, která se nevrátila: {count}"
 }

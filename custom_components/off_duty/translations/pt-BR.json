@@ -159,6 +159,7 @@
           "show_reason": "Mostrar o motivo no nome da integração",
           "group_alerts": "Um alerta para cada causa",
           "alert_buttons": "Botões nos alertas do celular",
+          "power_report": "Relatório após uma queda de energia",
           "do_not_disturb": "Não perturbe",
           "do_not_disturb_from": "Não perturbe: de",
           "do_not_disturb_to": "Não perturbe: até",
@@ -176,6 +177,7 @@
           "show_reason": "Enquanto uma integração está descarregada, o motivo aparece depois do nome dela nas configurações do Home Assistant. Ela recupera o próprio nome antes de ser carregada de novo.",
           "group_alerts": "Quando um hub ou uma integração cai, ou tudo de uma vez, chega um alerta que diz a causa, e não um para cada dispositivo que deve ficar ligado.",
           "alert_buttons": "Ligar o dispositivo de novo, ou dizer que está desligado de propósito, direto da notificação. No Android anterior ao 12, também funcionam com o celular bloqueado.",
+          "power_report": "Uma única mensagem quando o Home Assistant caiu sem aviso e depois faltavam vários dispositivos. Ela diz quando foi e quais dispositivos não voltaram.",
           "do_not_disturb": "Avisos e outras mensagens esperam até o fim e chegam em uma só. Quando some um dispositivo que deve ficar ligado, ou um valor dele está errado ou travado, você ainda é avisado na hora. Dois horários iguais não retêm nada.",
           "summary": "Uma notificação por semana com as novas sugestões, as regras que deram errado e os dispositivos que não voltaram. Para os mesmos destinos dos alertas. Uma semana sem nada não envia nada."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: em repouso há {days} dias.",
     "lent_title": "Devolução prevista",
     "lent": "Emprestado, e já deveria ter voltado:\n{names}",
+    "power_title": "Provavelmente uma queda de energia",
+    "power": "O Home Assistant caiu sem aviso e, quando voltou, faltavam vários dispositivos.",
+    "power_when": "Quando: entre {start} e {end}.",
+    "power_there": "Dispositivos presentes: {there} de {total}.",
+    "power_not_back": "Ainda não voltaram: {names}.",
+    "power_told": "Já avisados: {names}.",
     "quiet_title": "{name} parou de se comunicar",
     "quiet": "Nada foi recebido dele há {lasted}, embora apareça como disponível.",
     "heard_again_title": "{name} voltou a se comunicar",

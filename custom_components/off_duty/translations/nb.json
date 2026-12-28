@@ -159,6 +159,7 @@
           "show_reason": "Vis årsaken i navnet på integrasjonen",
           "group_alerts": "Ett varsel for én årsak",
           "alert_buttons": "Knapper på varsler på telefonen",
+          "power_report": "Rapport etter et strømbrudd",
           "do_not_disturb": "Ikke forstyrr",
           "do_not_disturb_from": "Ikke forstyrr: fra",
           "do_not_disturb_to": "Ikke forstyrr: til",
@@ -176,6 +177,7 @@
           "show_reason": "Mens en integrasjon er lastet ut, står årsaken bak navnet i innstillingene til Home Assistant. Den får sitt eget navn tilbake før den lastes igjen.",
           "group_alerts": "Når en hub eller en integrasjon går ned, eller alt på en gang, sendes ett varsel som nevner årsaken, ikke ett for hver av enhetene som må være på.",
           "alert_buttons": "Slå på enheten igjen, eller si at den er av med vilje, rett fra varselet. På Android før 12 virker det også på en låst telefon.",
+          "power_report": "Én melding når Home Assistant gikk ned uten forvarsel og flere enheter var borte etterpå. Den sier når det var, og hvilke enheter som ikke er tilbake.",
           "do_not_disturb": "Advarsler og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang. To like tidspunkter holder ingenting tilbake.",
           "summary": "Ett varsel i uken med nye forslag, regler som gikk galt, og enheter som ikke kom tilbake. Til de samme stedene som varslene. En uke uten innhold sender ingenting."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: i hvile i {days} dager.",
     "lent_title": "Skal være tilbake",
     "lent": "Lånt ut, og skal være tilbake nå:\n{names}",
+    "power_title": "Sannsynligvis et strømbrudd",
+    "power": "Home Assistant gikk ned uten forvarsel, og flere enheter var borte da den var tilbake.",
+    "power_when": "Når: mellom {start} og {end}.",
+    "power_there": "Enheter som er der: {there} av {total}.",
+    "power_not_back": "Ikke tilbake ennå: {names}.",
+    "power_told": "Allerede meldt: {names}.",
     "quiet_title": "{name} har blitt stille",
     "quiet": "Ingenting er mottatt fra den på {lasted}, selv om den vises som tilgjengelig.",
     "heard_again_title": "{name} høres igjen",

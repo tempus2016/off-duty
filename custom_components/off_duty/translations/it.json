@@ -159,6 +159,7 @@
           "show_reason": "Mostra il motivo nel nome dell’integrazione",
           "group_alerts": "Un avviso per ogni causa",
           "alert_buttons": "Pulsanti sugli avvisi del telefono",
+          "power_report": "Resoconto dopo un blackout",
           "do_not_disturb": "Non disturbare",
           "do_not_disturb_from": "Non disturbare: dalle",
           "do_not_disturb_to": "Non disturbare: alle",
@@ -176,6 +177,7 @@
           "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata.",
           "group_alerts": "Quando un hub o un'integrazione cade, o tutto insieme, arriva un solo avviso che nomina la causa, non uno per ogni dispositivo che deve restare acceso.",
           "alert_buttons": "Riaccendere il dispositivo, o dire che è spento apposta, direttamente dalla notifica. Su Android precedente alla 12 funzionano anche con il telefono bloccato.",
+          "power_report": "Un solo messaggio quando Home Assistant si è spento senza preavviso e dopo mancavano diversi dispositivi. Dice quando è successo e quali dispositivi non sono tornati.",
           "do_not_disturb": "Avvertimenti e altri messaggi aspettano la fine e poi arrivano in uno solo. Se manca un dispositivo che deve restare acceso, o un suo valore non va bene o è bloccato, vieni avvisato comunque subito. Due orari uguali non trattengono nulla.",
           "summary": "Una notifica alla settimana con i nuovi suggerimenti, le regole andate male e i dispositivi che non sono tornati. Agli stessi destinatari degli avvisi. Una settimana senza niente non invia niente."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: a riposo da {days} giorni.",
     "lent_title": "Da restituire",
     "lent": "Prestato, e ormai dovrebbe essere tornato:\n{names}",
+    "power_title": "Probabilmente un blackout",
+    "power": "Home Assistant si è spento senza preavviso, e al suo ritorno mancavano diversi dispositivi.",
+    "power_when": "Quando: tra {start} e {end}.",
+    "power_there": "Dispositivi presenti: {there} su {total}.",
+    "power_not_back": "Non ancora tornati: {names}.",
+    "power_told": "Già segnalati: {names}.",
     "quiet_title": "{name} non si fa più sentire",
     "quiet": "Da {lasted} non arriva nulla, anche se risulta disponibile.",
     "heard_again_title": "{name} si fa di nuovo sentire",
