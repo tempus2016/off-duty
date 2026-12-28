@@ -255,6 +255,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "start_early": 3,
         "note": "SECRETNAME bought it",
         "stored_at": "SECRETNAME attic",
+        "boot_answer": True,
     }
     printer = {
         "rule": "plug_off",
@@ -370,6 +371,7 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert tv["rule"]["wait"] == 5
     assert tv["rule"]["boot_delay"] == 90
     assert tv["rule"]["start_early"] == 3
+    assert tv["rule"]["boot_answer"] is True
     assert [c.get("rule") for c in tv["rule"]["conditions"]] == ["plug_off", "entity", "away", None]
     assert inner[1]["minutes"] == 3
     # What somebody wrote about a device: that there is something, and no more.

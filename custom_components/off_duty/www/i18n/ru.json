@@ -1734,5 +1734,11 @@
   "Where it is kept": "Где хранится",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Для устройства, которое убрано, например: чердак, синяя коробка. Видно в его строке, пока оно в покое, и только администраторам.",
   "Note: {note}": "Заметка: {note}",
-  "Kept in: {place}": "Хранится: {place}"
+  "Kept in: {place}": "Хранится: {place}",
+  "Ready when it answers": "Готово, как только ответит",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Завершает задержку запуска, как только устройство ответит в сети. Если оно не отвечает или отвечало всё время, ожидается вся задержка.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant сейчас не знает его адреса, поэтому ожидается вся задержка запуска.",
+  "Waiting for an answer · {time} at most": "Ожидание ответа · не дольше {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Ответ через {seconds} с, на {sooner} с раньше",
+  "Tried again when its boot delay is over": "Повторная попытка, когда закончится его задержка запуска"
 }

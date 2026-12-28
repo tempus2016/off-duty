@@ -74,6 +74,7 @@
           "can_wait": "Varslene kan vente",
           "wake_switch": "Vekking slår på denne først",
           "start_early": "Start tidlig",
+          "boot_answer": "Klar når den svarer",
           "note": "Notat",
           "stored_at": "Hvor den oppbevares"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",
           "wake_switch": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik.",
           "start_early": "Integrasjonen starter så lenge før regelen slutter. Enheten forblir i hvile til da. La stå tomt for å starte den når regelen slutter.",
+          "boot_answer": "Avslutter oppstartsforsinkelsen så snart enheten svarer på nettverket. En som ikke svarer, eller som svarte hele tiden, venter hele forsinkelsen.",
           "note": "For eksempel hvorfor regelen finnes. Vises på raden i oversikten, og bare for administratorer.",
           "stored_at": "For en enhet som er pakket bort, for eksempel: loftet, blå eske. Vises på raden mens den er i hvile, og bare for administratorer."
         }

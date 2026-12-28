@@ -74,6 +74,7 @@
           "can_wait": "Jeho upozornění mohou počkat",
           "wake_switch": "Probuzení nejdřív zapne toto",
           "start_early": "Spustit dříve",
+          "boot_answer": "Připraveno, jakmile odpoví",
           "note": "Poznámka",
           "stored_at": "Kde je uloženo"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Během režimu Nerušit přijdou až na konci, i když zařízení zmizí.",
           "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
           "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla.",
+          "boot_answer": "Ukončí prodlevu po startu, jakmile zařízení odpoví v síti. Zařízení, které neodpovídá nebo odpovídalo celou dobu, čeká celou prodlevu.",
           "note": "Například proč tu pravidlo je. Zobrazuje se v jeho řádku v přehledu, a jen správcům.",
           "stored_at": "Pro zařízení, které je uklizené, například: půda, modrá krabice. Zobrazuje se v jeho řádku, dokud je v klidu, a jen správcům."
         }

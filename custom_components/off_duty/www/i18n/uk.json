@@ -1734,5 +1734,11 @@
   "Where it is kept": "Де зберігається",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Для пристрою, який прибрано, наприклад: горище, синя коробка. Видно в його рядку, поки він у спокої, і лише адміністраторам.",
   "Note: {note}": "Нотатка: {note}",
-  "Kept in: {place}": "Зберігається: {place}"
+  "Kept in: {place}": "Зберігається: {place}",
+  "Ready when it answers": "Готово, щойно відповість",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Завершує затримку запуску, щойно пристрій відповість у мережі. Якщо він не відповідає або відповідав увесь час, очікується вся затримка.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant зараз не знає його адреси, тому очікується вся затримка запуску.",
+  "Waiting for an answer · {time} at most": "Очікування відповіді · не довше {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Відповідь через {seconds} с, на {sooner} с раніше",
+  "Tried again when its boot delay is over": "Повторна спроба, коли закінчиться його затримка запуску"
 }

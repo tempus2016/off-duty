@@ -74,6 +74,7 @@
           "can_wait": "Jego powiadomienia mogą poczekać",
           "wake_switch": "Wybudzenie najpierw włącza to",
           "start_early": "Uruchom wcześniej",
+          "boot_answer": "Gotowe, gdy odpowie",
           "note": "Notatka",
           "stored_at": "Gdzie jest przechowywane"
         },
@@ -115,6 +116,7 @@
           "can_wait": "W trybie Nie przeszkadzać przychodzą na końcu, także gdy urządzenie zniknie.",
           "wake_switch": "Tylko gdy ktoś wybudza urządzenie, a to jest wyłączone. Urządzenie ma potem swoje opóźnienie startu na uruchomienie. Off Duty nigdy tego ponownie nie wyłącza. Każdy, kto może wybudzić urządzenie, może to w ten sposób włączyć.",
           "start_early": "Jego integracja uruchamia się tyle przed końcem reguły. Urządzenie pozostaje do tego czasu w spoczynku. Zostaw puste, aby uruchomić ją na końcu reguły.",
+          "boot_answer": "Kończy opóźnienie startu, gdy tylko urządzenie odpowie w sieci. Takie, które nie odpowiada albo odpowiadało cały czas, czeka przez całe opóźnienie.",
           "note": "Na przykład dlaczego ta reguła istnieje. Widoczna w jej wierszu w przeglądzie, i tylko dla administratorów.",
           "stored_at": "Dla urządzenia, które jest schowane, na przykład: strych, niebieskie pudełko. Widoczne w jego wierszu, gdy jest w spoczynku, i tylko dla administratorów."
         }

@@ -24,6 +24,7 @@ from .const import (
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
+    CONF_BOOT_ANSWER,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_DAYS,
@@ -138,6 +139,7 @@ from .const import (
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .health import battery, quiet_problem
+from .hosts import find_host
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, closed, everything, known_ahead, parse_clock, parse_month_day
 from .templates import async_check, refused_template
@@ -409,6 +411,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_SWITCH] = user_input[CONF_WAKE_SWITCH]
                 if refused := refused_entity(self.hass, self._device_id, rule[CONF_WAKE_SWITCH]):
                     errors[CONF_WAKE_SWITCH] = refused
+            if user_input.get(CONF_BOOT_ANSWER):
+                rule[CONF_BOOT_ANSWER] = True
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
             for key, longest in self._texts().items():
@@ -558,6 +562,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                     min=MIN_SUN_BELOW, max=MAX_SUN_BELOW, step=0.5, unit_of_measurement="°", mode="box"
                 )
             )
+        written = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {})
         if self._rule in TURNABLE:
             fields[vol.Required(CONF_NEGATE, default=False)] = selector.BooleanSelector()
         if self._rule != RULE_MUST_STAY_ON:
@@ -574,6 +579,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                 fields.update(_wait_field())
                 fields.update(_trial_field())
             fields.update(_boot_delay_field())
+            # Also without an address now, when the rule has it: a rule that is changed here keeps it.
+            answer = bool(written.get(CONF_BOOT_ANSWER))
+            if answer or find_host(self.hass, self._device_id):
+                fields[vol.Required(CONF_BOOT_ANSWER, default=answer)] = selector.BooleanSelector()
             if known_ahead({CONF_RULE: self._rule}):
                 fields[vol.Optional(CONF_START_EARLY)] = selector.NumberSelector(
                     selector.NumberSelectorConfig(
@@ -582,7 +591,6 @@ class OffDutyOptionsFlow(OptionsFlow):
                 )
             fields.update(_tries_field())
         # What somebody wrote about the device: a rule that is changed here keeps it, unless it is emptied.
-        written = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {})
         for key in self._texts():
             text = {"suggested_value": (written if user_input is None else user_input).get(key)}
             fields[vol.Optional(key, description=text)] = selector.TextSelector(

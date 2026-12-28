@@ -38,6 +38,7 @@ from .const import (
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
+    CONF_BOOT_ANSWER,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_CONDITION,
@@ -149,6 +150,7 @@ _PLAIN = {
     CONF_STUCK_HOURS,
     CONF_CAN_WAIT,
     CONF_BOOT_DELAY,
+    CONF_BOOT_ANSWER,
 }
 # Settings of the same kind.
 _SETTINGS = {
@@ -402,6 +404,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "mark_only": state.mark_only,
         "not_back": state.not_back,
         "expected_since": _iso(state.expected_since),
+        # Its boot delay runs and may end sooner: it did not answer yet. Never which address is asked.
+        "waits_answer": manager.waits_answer(state),
         "tries": state.tries,
         "try_at": _iso(state.try_at),
         "early": {

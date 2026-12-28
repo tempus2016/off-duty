@@ -235,7 +235,7 @@ const MAX_EXCEPTIONS = 3;
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -532,6 +532,9 @@ const REASONS = [
   N("Its rule ends at {time}"),
   N("Together with {device}"),
   N("Tried again when its rule ends"),
+  // And of one that starts before its boot delay is over, because its device answered.
+  N("It answered after {seconds} s, {sooner} s sooner"),
+  N("Tried again when its boot delay is over"),
   N("Running early: its rule ends at {time}"),
   N("Not started yet: its rule ends at {time}"),
   N("Its plug is off ({entity})"),
@@ -673,6 +676,8 @@ const VALUES = {
   limit: "-?[\\d.]+(?:e[+-]?\\d+)?.*",
   degrees: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
+  seconds: "\\d+",
+  sooner: "\\d+",
   domain: "\\w+",
   old: "[\\d.]+",
   new: "[\\d.]+",
@@ -2433,6 +2438,13 @@ class OffDutyPanel extends HTMLElement {
     return left < 120 ? t("Setting up in {n} s", { n: left }) : t("Setting up in {n} min", { n: Math.round(left / 60) });
   }
 
+  /** A device whose boot delay ends when it answers: "Waiting for an answer · 49 s at most". */
+  _untilAnswer(iso) {
+    const left = this._seconds(iso);
+    if (!left) return t("Setting up now");
+    return t("Waiting for an answer · {time} at most", { time: left < 120 ? `${formatNumber(left)} ${t("s")}` : this._duration(Math.round(left / 60)) });
+  }
+
   /** A device whose integration did not start: "Did not start · try 3 of 4 in 2 min". Without a next try, Home Assistant is trying. */
   _trying(done, total, iso) {
     const left = iso ? this._seconds(iso) : 0;
@@ -3572,7 +3584,7 @@ class OffDutyPanel extends HTMLElement {
   _row(device, text, button = "", kind = "", under = "") {
     return `<div class="row ${kind}">${this._pickBox(device)}<button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${under}</span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${under}</span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label, kind = "") {
@@ -3592,7 +3604,7 @@ class OffDutyPanel extends HTMLElement {
 
   _wakingRow(d) {
     if (d.tries && !d.unloaded) return this._row(d, this._trying(d.tries, d.tries_of, d.try_at), d.try_at ? this._button("try-now", d, t("Now"), t("Try now")) : "", "tries");
-    return this._row(d, d.setup_at ? this._countdown(d.setup_at) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
+    return this._row(d, d.setup_at ? (d.waits_answer ? this._untilAnswer(d.setup_at) : this._countdown(d.setup_at)) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
   }
 
   /** How long a trial still runs: "4 days left", or the hours on its last day. */
@@ -4332,6 +4344,7 @@ class OffDutyPanel extends HTMLElement {
     // A page that stays open gets its bars again every 5 minutes.
     if (this._tab === "timeline" && this._tlAt && Date.now() - this._tlAt > 300000 && !this._dialog.open) this._loadTimeline();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
+    for (const el of this._main.querySelectorAll("[data-answer]")) el.textContent = this._untilAnswer(el.dataset.answer);
     for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
     for (const el of this._main.querySelectorAll("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
     for (const el of this._main.querySelectorAll("[data-wake]")) el.textContent = this._woken(el.dataset.wake, el.dataset.rest);
@@ -6026,7 +6039,7 @@ class OffDutyPanel extends HTMLElement {
       case "paused":
         return [t("Off Duty is paused"), lower(found.until ? t("Until {time}", { time: this._when(found.until) }) : t("Until you resume")), reason && lower(t("Would be off duty now"))].filter(Boolean).join(" · ");
       case "starts":
-        return found.tries ? this._trying(found.tries, found.of, found.try_at) : this._countdown(found.at);
+        return found.tries ? this._trying(found.tries, found.of, found.try_at) : found.waits_answer ? this._untilAnswer(found.at) : this._countdown(found.at);
       case "early": {
         const time = this._clockAt(new Date(found.until));
         const said = found.runs ? t("Running early: its rule ends at {time}", { time }) : t("Not started yet: its rule ends at {time}", { time });
@@ -6685,7 +6698,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !rule.boot_answer && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -6699,6 +6712,9 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
+          ${group || !(this._host && !info.never_unloaded || rule.boot_answer) ? "" : `<label class="set" data-mode="off" data-unloads><div><b>${t("Ready when it answers")}</b><small>${t("Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.")}</small>
+            <small>${this._host ? `<bdi>${esc(this._host)}</bdi>` : t("Home Assistant does not know its address now, so it waits the whole boot delay.")}</small></div>
+            <input type="checkbox" name="boot_answer" role="switch" ${rule.boot_answer ? "checked" : ""}></label>`}
           ${group || (info.never_unloaded && !rule.start_early) ? "" : `<div class="set" data-mode="off" data-unloads><div><label for="early"><b>${t("Start early")}</b></label><small data-early></small></div>
             <span class="unit"><input class="field" id="early" name="start_early" type="number" inputmode="numeric" min="0" max="${MAX_START_EARLY}" step="1" value="${esc(rule.start_early ?? "")}" placeholder="0"> ${t("min")}</span></div>`}
           <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
@@ -6875,6 +6891,7 @@ class OffDutyPanel extends HTMLElement {
     // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
+    if (kind !== "must_stay_on" && field("boot_answer")?.checked) rule.boot_answer = true;
     if (kind !== "must_stay_on" && typed("tries")) rule.tries = this._readNumber("tries", t("The number of tries"));
     if (kind !== "must_stay_on" && field("start_early") && everything(rule).some(knownAhead) && typed("start_early")) {
       const early = this._readNumber("start_early", t("The minutes to start early"));

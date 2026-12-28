@@ -20,6 +20,26 @@ For a rule whose end is known ahead, such as one with times, the integration can
 
 *Wake* skips the boot delay, unless it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first.
 
+### Ready when it answers
+
+A boot delay has to fit the slowest start, so most of the time a device is ready long before it is over. Under **More options** in the editor, **Ready when it answers** ends the boot delay as soon as the device answers on the network. It is off at first, and each device has its own.
+
+While the boot delay runs, Off Duty sends the device a ping every 5 seconds. When it answers, and still does 3 seconds later, its integration is set up. The Overview shows *Waiting for an answer · 49 s at most*, and the log says what it saved: *Set up again · It answered after 11 s, 46 s sooner*.
+
+**The boot delay is still the longest it waits.** An answer can only make the wait shorter, so choose a boot delay that is long enough without it. The whole delay counts when:
+
+- **the device does not answer**, or no ping can be sent. Some devices never answer a ping;
+- **it answered all the time.** Off Duty has to see it silent first. A device that is just being switched off, or that restarts, still answers for a moment, and that says nothing about being ready;
+- **the integration does not start yet**, although the device answers. That try does not count: the integration is unloaded again, waits for the end of the boot delay, and then gets all its [tries](#if-the-integration-does-not-start). The log says *Did not start · Tried again when its boot delay is over*.
+
+Good to know:
+
+- The setting is only there when Home Assistant knows the address of the device: from the settings of its integration, from a router that tracks it, or from its own web page. The editor, which is for administrators, shows that address. It is looked up each time and not stored, and it is in no log line, attribute or notification.
+- Only addresses in your own network are asked, as with the rule [*It does not answer on the network*](rules.md#it-does-not-answer-on-the-network).
+- When devices share an integration, one that has no such setting still waits its own boot delay, and the integration with it.
+- *Wake* skips the boot delay and asks nothing. When it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first, the device is asked.
+- It is not for a device that is [marked only](#marked-only), one that must stay on, or a rule for a label or a room, and it is not copied to other devices.
+
 ### If the integration does not start
 
 A device can need longer than its boot delay, or answer with an error the first time. What happens then depends on how the integration fails:
@@ -40,7 +60,7 @@ The number of tries is under **More options** in the editor, as *If it does not 
 
 Off Duty times every start: from the moment the rule ends, which is the moment the boot delay starts, to the moment the device answers. It has answered when its integration is loaded and one of its entities is available again. Diagnostic entities, such as an uptime, only count when the device has no others. The last 8 starts of each device are kept.
 
-- **The first try worked.** The device was ready within the boot delay. How long it really took is not known, so this is no measurement.
+- **The first try worked.** The device was ready within the boot delay, or within the shorter wait when it [answered sooner](#ready-when-it-answers). How long it really took is not known, so this is no measurement.
 - **The first try failed, or the integration started before the device answered.** The time until the device answered is a measurement. Home Assistant and Off Duty try again at set moments, so it can be a little more than the device needed.
 
 When at least 3 of those starts took longer than the boot delay, the editor shows what the device needs under **More options**, with a longer delay to use:

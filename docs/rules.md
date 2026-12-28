@@ -637,7 +637,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -673,6 +673,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 - **[Waking turns this on first](#wake-turns-a-plug-on).** Each device has its own plug.
 - **[Start early](#start-early).** Each device needs its own time.
+- **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.

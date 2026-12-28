@@ -74,6 +74,7 @@
           "can_wait": "Uyarıları bekleyebilir",
           "wake_switch": "Uyandırma önce bunu açar",
           "start_early": "Erken başlat",
+          "boot_answer": "Yanıt verince hazır",
           "note": "Not",
           "stored_at": "Nerede saklandığı"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Rahatsız etmeyin sırasında, cihaz kaybolduğunda bile sonda gelirler.",
           "wake_switch": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir.",
           "start_early": "Entegrasyonu, kural bitmeden bu kadar önce başlar. Cihaz o zamana kadar dinlenmede kalır. Kural bitince başlaması için boş bırakın.",
+          "boot_answer": "Cihaz ağda yanıt verir vermez başlatma gecikmesini bitirir. Yanıt vermeyen ya da baştan beri yanıt veren bir cihaz gecikmenin tamamını bekler.",
           "note": "Örneğin kuralın neden var olduğu. Genel bakıştaki satırında ve yalnızca yöneticilere gösterilir.",
           "stored_at": "Kaldırılmış bir cihaz için, örneğin: tavan arası, mavi kutu. Dinlenmedeyken satırında ve yalnızca yöneticilere gösterilir."
         }

@@ -1486,5 +1486,11 @@
   "Where it is kept": "Nerede saklandığı",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Kaldırılmış bir cihaz için, örneğin: tavan arası, mavi kutu. Dinlenmedeyken satırında ve yalnızca yöneticilere gösterilir.",
   "Note: {note}": "Not: {note}",
-  "Kept in: {place}": "Saklandığı yer: {place}"
+  "Kept in: {place}": "Saklandığı yer: {place}",
+  "Ready when it answers": "Yanıt verince hazır",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Cihaz ağda yanıt verir vermez başlatma gecikmesini bitirir. Yanıt vermeyen ya da baştan beri yanıt veren bir cihaz gecikmenin tamamını bekler.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant şu anda adresini bilmiyor, bu yüzden başlatma gecikmesinin tamamı beklenir.",
+  "Waiting for an answer · {time} at most": "Yanıt bekleniyor · en fazla {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "{seconds} sn sonra yanıt verdi, {sooner} sn daha erken",
+  "Tried again when its boot delay is over": "Başlatma gecikmesi bitince yeniden denenecek"
 }

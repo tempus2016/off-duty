@@ -1540,5 +1540,11 @@
   "Where it is kept": "Dove è conservato",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Per un dispositivo che è stato riposto, per esempio: soffitta, scatola blu. Mostrato nella sua riga mentre è a riposo, e solo agli amministratori.",
   "Note: {note}": "Nota: {note}",
-  "Kept in: {place}": "Conservato in: {place}"
+  "Kept in: {place}": "Conservato in: {place}",
+  "Ready when it answers": "Pronto appena risponde",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Termina l’attesa di avvio appena il dispositivo risponde sulla rete. Uno che non risponde, o che rispondeva già da prima, aspetta tutto il tempo.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant ora non conosce il suo indirizzo, quindi aspetta tutta l’attesa di avvio.",
+  "Waiting for an answer · {time} at most": "In attesa di una risposta · al massimo {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Ha risposto dopo {seconds} s, {sooner} s prima",
+  "Tried again when its boot delay is over": "Nuovo tentativo quando finisce la sua attesa di avvio"
 }

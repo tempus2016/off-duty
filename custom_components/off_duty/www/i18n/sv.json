@@ -1540,5 +1540,11 @@
   "Where it is kept": "Var den förvaras",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "För en enhet som är undanstoppad, till exempel: vinden, blå låda. Visas på dess rad medan den är i vila, och bara för administratörer.",
   "Note: {note}": "Anteckning: {note}",
-  "Kept in: {place}": "Förvaras: {place}"
+  "Kept in: {place}": "Förvaras: {place}",
+  "Ready when it answers": "Klar när den svarar",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Avslutar startfördröjningen så snart enheten svarar på nätverket. En som inte svarar, eller som svarade hela tiden, väntar hela fördröjningen.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant känner inte till dess adress just nu, så hela startfördröjningen avvaktas.",
+  "Waiting for an answer · {time} at most": "Väntar på svar · högst {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Svarade efter {seconds} s, {sooner} s tidigare",
+  "Tried again when its boot delay is over": "Nytt försök när dess startfördröjning är över"
 }
