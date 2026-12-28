@@ -2001,5 +2001,19 @@
   "Another check is still running. Try again in a moment.": "Інша перевірка правил ще триває. Спробуйте за мить ще раз.",
   "The rules could not be checked. The Home Assistant log says why.": "Не вдалося перевірити правила. Причина є в журналі Home Assistant.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Поки {name} у спокої, Off Duty може вивантажити інтеграцію, до якої належить {entity}. Це перемикач цього пристрою, і тоді ніхто не бачить, чи він увімкнений.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Поки {name} у спокої, Off Duty може вивантажити інтеграцію, до якої належить {entity}. Це заміна для цього пристрою, і тоді її не можна ввімкнути."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Поки {name} у спокої, Off Duty може вивантажити інтеграцію, до якої належить {entity}. Це заміна для цього пристрою, і тоді її не можна ввімкнути.",
+  "No device": "Без пристрою",
+  "No other device": "Без іншого пристрою",
+  "Not waited any longer": "Довше не чекали",
+  "Start after": "Запускати після",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Off Duty не відстежує той пристрій, тож ніхто не знає, коли він повернувся.",
+  "That device starts together with this one: they share an integration.": "Той пристрій запускається разом із цим: у них спільна інтеграція.",
+  "That device waits for this one, so the two would wait for each other.": "Той пристрій чекає на цей, тож вони чекали б один на одного.",
+  "Time between two starts": "Час між двома запусками",
+  "Waiting for {names}": "Очікування: {names}",
+  "Waiting for {names} · {time} at most": "Очікування: {names} · не довше {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Чекає, доки повернуться ці пристрої, наприклад мережевий комутатор, не довше {minutes} хв. Потім усе одно запускається. Коли хтось будить цей пристрій, він нікого не чекає.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Коли кілька пристроїв повертаються одночасно, їхні інтеграції запускаються одна за одною з таким проміжком. За 0 вони запускаються разом.",
+  "{device} was not back after {minutes} min": "{device}: немає повернення через {minutes} хв",
+  "{name} (not watched any more)": "{name} (більше не відстежується)"
 }

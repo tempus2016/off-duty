@@ -90,7 +90,9 @@ from .const import (
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_SPARE,
+    CONF_STAGGER,
     CONF_START,
+    CONF_START_AFTER,
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
@@ -124,6 +126,7 @@ from .const import (
     CYCLE_ON,
     DOMAIN,
     LOG_SIZE,
+    MAX_START_AFTER,
     MAX_WAITS,
     NEVER_UNLOAD,
     RULE_SCRIPTS,
@@ -186,6 +189,7 @@ _PLAIN = {
 # Settings of the same kind.
 _SETTINGS = {
     CONF_BOOT_DELAY,
+    CONF_STAGGER,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY_REPEAT,
@@ -308,6 +312,8 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)
         elif key == CONF_FOLLOWED:
             out[key] = alias.id(value)
+        elif key == CONF_START_AFTER:
+            out[key] = [alias.id(item) for item in value[:MAX_START_AFTER]] if isinstance(value, list) else _plain(None)
         elif key == CONF_ATTRIBUTE:
             out[key] = alias.of("attribute", value)
         elif key == CONF_STATE:
@@ -661,6 +667,11 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
                 "state": target.state.value if target else None,
                 "since": _iso(about.get("since")),
                 "setup_at": _iso(about.get("setup_at")),
+                # When it really starts, which other devices it waits for, and since when it was held up.
+                "starts_at": _iso(manager.order.shown(entry_id)[0]),
+                "waits_for": [alias.id(device_id) for device_id in manager.order.shown(entry_id)[1]],
+                "held_since": _iso(about["turn"].since) if about.get("turn") else None,
+                "by_hand": bool(about.get("by_hand")),
             }
             for entry_id, about in unloaded_entries(hass).items()
         ],
@@ -707,6 +718,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "wake": _timers(manager._wake_timers, alias),  # noqa: SLF001
             "try": _timers(manager._try_timers, alias),  # noqa: SLF001
             "early": _timers(manager._early_timers, alias),  # noqa: SLF001
+            "order": _timers(manager._order_timers, alias),  # noqa: SLF001
             "pause": _timers(manager._pause_timers, alias),  # noqa: SLF001
             "maintenance": _timers(manager._maintenance_timers, alias),  # noqa: SLF001
         },

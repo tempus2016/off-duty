@@ -123,6 +123,15 @@ CONF_BOOT_ANSWER: Final = "boot_answer"
 # Optional on such a rule: its boot delay grows by itself when the device needs longer. `boot_delay` is what it
 # begins with. Not together with the one above. See boot.py.
 CONF_BOOT_AUTO: Final = "boot_auto"
+# The devices that have to be back before this one starts, by device id. Not of a rule for a label or a room.
+CONF_START_AFTER: Final = "start_after"
+MAX_START_AFTER: Final = 3
+# How long an integration waits for them at most. Then it starts anyway.
+START_AFTER_MINUTES: Final = 10
+# The setting: how many seconds there are at least between two starts. 0: they may start at the same moment.
+CONF_STAGGER: Final = "stagger"
+DEFAULT_STAGGER: Final = 0
+MAX_STAGGER: Final = 30
 # A rule on trial: until when. While the key is there nothing is unloaded for the rule, also after that moment:
 # somebody has to make the rule real. `trial_days` is only how the panel asks for a trial of so many days.
 CONF_TRIAL_UNTIL: Final = "trial_until"
@@ -435,6 +444,11 @@ FOLLOW_SELF: Final = "follow_self"
 FOLLOW_GONE: Final = "follow_gone"
 FOLLOW_MUST_STAY_ON: Final = "follow_must_stay_on"
 FOLLOW_LOOP: Final = "follow_loop"
+
+# Why a device cannot start after another one. Refused when a rule is saved; one that breaks later does not wait.
+ORDER_GONE: Final = "order_gone"
+ORDER_TOGETHER: Final = "order_together"
+ORDER_LOOP: Final = "order_loop"
 
 # Why an away rule cannot work. Refused when a rule is saved; one that breaks later leaves its device on duty.
 AWAY_GONE: Final = "away_gone"

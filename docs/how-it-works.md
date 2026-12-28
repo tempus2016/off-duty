@@ -40,6 +40,43 @@ Good to know:
 - *Wake* skips the boot delay and asks nothing. When it had to [turn the plug on](rules.md#wake-turns-a-plug-on) first, the device is asked.
 - It is not for a device that is [marked only](#marked-only), one that must stay on, or a rule for a label or a room, and it is not copied to other devices.
 
+### Several devices at once
+
+When the power is back, or a rule for many devices ends, their integrations are set up at the same moment. On a small computer, or behind one router, that can be a lot at once. Under **Settings → When a device comes back**, **Time between two starts** puts some seconds between them: 0 to 30, and 0, the default, starts them together.
+
+With 8 seconds and four devices that are due at the same moment, the Overview shows *Setting up in 5 s*, *13 s*, *21 s* and *29 s*. Those are the real moments, also in the `setup_at` attribute.
+
+- Devices that share an integration are one start.
+- A device that you **wake** goes first and is not held up. The others then wait from that moment.
+- A [pause](pause.md), deleting a rule and turning Off Duty off set everything up at once, as ever.
+- The time also counts for an [early start](rules.md#start-early) and for the next [tries](#if-the-integration-does-not-start) of Off Duty.
+- After a restart, Home Assistant sets up all integrations by itself. Off Duty does not change that.
+
+### One device after another
+
+Some devices need another one first: the NAS needs the network switch, and the cameras need the NAS. Under **More options** in the editor, **Start after** names up to 3 devices that have to be back before this one starts.
+
+The integration then waits for its own boot delay, and after that until all of those devices are **back**: on duty, with an integration that runs, and answering. One that says nothing for a minute after its integration runs counts as back too. The Overview says what a device waits for: *Waiting for NAS · 9 min at most*.
+
+**It never waits longer than 10 minutes** after its own boot delay. Then it starts anyway, and the log says *Not waited any longer · NAS was not back after 10 min*.
+
+It does not wait for a device that will not come:
+
+- one that is off duty for longer. If the times, dates or events of its rule say that it is back within those 10 minutes, it is waited for;
+- one that Off Duty already raised an alert about, that must stay on and is switched off, or that is [being worked on](must-stay-on.md#working-on-it);
+- one whose integration is disabled, or did not start and is not tried again;
+- one that Off Duty does not watch any more.
+
+Good to know:
+
+- Only devices that Off Duty watches can be chosen, also ones that must stay on. A device that is always on and not watched needs no place here.
+- Two devices cannot wait for each other, also not by way of a third one. The editor does not offer such a device, and an import or an [earlier rule](the-panel.md#earlier-rules) that would do it is refused.
+- When you **wake** a device, it waits for nobody. If that turns its plug on first, it still gets its boot delay.
+- When both are set, the order goes first, and then the time between two starts.
+- An [early start](rules.md#start-early) waits as well. If the other device is not back before the rule ends, the integration starts as without an early start.
+- The *did not come back* alert and the [script for when it is back](rules.md#scripts-before-and-after) count from the moment the integration really starts.
+- It is not for a rule for a label or a room, and it is not copied to other devices.
+
 ### If the integration does not start
 
 A device can need longer than its boot delay, or answer with an error the first time. What happens then depends on how the integration fails:
@@ -79,6 +116,7 @@ These starts are not timed, because they say nothing about how long the device n
 - A start that was going on while Home Assistant restarted or Off Duty reloaded, for example because you saved a rule.
 - A device that went off duty again before it answered.
 - A start that was tried before the boot delay was over, because the device [answered on the network](#ready-when-it-answers) or somebody woke it, and that did not work at once. The later tries then came sooner too.
+- A start that had to wait [for another device](#one-device-after-another), or for the [time between two starts](#several-devices-at-once) and then worked at once. The device had more time than its boot delay, so that says nothing about the delay.
 - A start that took longer than 15 minutes, ended in the [did not come back](alerts-and-notifications.md) alert, or that Off Duty gave up on: somebody switched the device on later.
 - A device that is [marked only](#marked-only): its integration was never unloaded.
 

@@ -386,7 +386,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - **Rules as a file**: in *Settings*, *Export* saves every rule and the settings as a JSON file, and *Import* loads one again. You see what would change before anything is saved, rules that are not in the file stay, and a rule whose device is not found is left out. The file names your entities and addresses: read it before you post it.
 - **Timeline**: a bar for each device over the last 7 days, blue while it was on duty and grey while it was off duty, with the hours of its rule under it, so you see on which night a rule did not do what you expected. Red is an alert of a device that must stay on. Time nobody knows about, such as before the recorder's oldest line, stays empty.
 - **Log**: the last 500 things Off Duty did, each with the reason. *Problems* shows only what went wrong, the list of devices shows the lines of one device, and *CSV* downloads the lines you see as a file for a spreadsheet.
-- **Settings**: the default boot delay, the alerts and who gets them, the hours not to disturb you, the weekly summary, suggestions (on or off, *Look now*,
+- **One after the other**: a setting puts some seconds between the starts of devices that come back together, and a rule can name devices that have to be back first, such as the network switch before the NAS. The overview says what a device waits for, and for how long at most.
+- **Settings**: the default boot delay, the time between two starts, the alerts and who gets them, the hours not to disturb you, the weekly summary, suggestions (on or off, *Look now*,
   and bringing back ignored devices), and the integrations that are never unloaded. One setting, off by
   default, shows why an integration is not loaded in its name under *Devices & services*, for example
   *Living room TV (off duty: its plug is off)*. *Save* appears as soon as something changed.

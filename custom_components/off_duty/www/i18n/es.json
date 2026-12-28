@@ -1801,5 +1801,19 @@
   "Another check is still running. Try again in a moment.": "Todavía hay otra revisión en marcha. Inténtalo de nuevo en un momento.",
   "The rules could not be checked. The Home Assistant log says why.": "No se han podido revisar las reglas. El registro de Home Assistant dice por qué.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Mientras {name} está en descanso, Off Duty puede descargar la integración de {entity}. Ese es el interruptor de este dispositivo, y entonces nadie ve si está encendido.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Mientras {name} está en descanso, Off Duty puede descargar la integración de {entity}. Ese es el repuesto de este dispositivo, y entonces no se puede encender."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Mientras {name} está en descanso, Off Duty puede descargar la integración de {entity}. Ese es el repuesto de este dispositivo, y entonces no se puede encender.",
+  "No device": "Ningún dispositivo",
+  "No other device": "Ningún otro dispositivo",
+  "Not waited any longer": "Ya no se esperó más",
+  "Start after": "Arrancar después de",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Off Duty no vigila ese dispositivo, así que nadie puede decir cuándo ha vuelto.",
+  "That device starts together with this one: they share an integration.": "Ese dispositivo arranca junto con este: comparten una integración.",
+  "That device waits for this one, so the two would wait for each other.": "Ese dispositivo espera a este, así que los dos se esperarían el uno al otro.",
+  "Time between two starts": "Tiempo entre dos arranques",
+  "Waiting for {names}": "Esperando a {names}",
+  "Waiting for {names} · {time} at most": "Esperando a {names} · {time} como máximo",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Espera a que vuelvan estos dispositivos, por ejemplo un switch de red, {minutes} min como máximo. Después arranca de todos modos. Cuando alguien despierta este dispositivo, no espera a ninguno.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Cuando varios dispositivos vuelven a la vez, sus integraciones arrancan una tras otra con este tiempo entre ellas. Con 0 arrancan juntas.",
+  "{device} was not back after {minutes} min": "{device} no había vuelto después de {minutes} min",
+  "{name} (not watched any more)": "{name} (ya no se vigila)"
 }

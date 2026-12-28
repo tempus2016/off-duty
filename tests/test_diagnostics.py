@@ -259,6 +259,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "note": "SECRETNAME bought it",
         "stored_at": "SECRETNAME attic",
         "boot_answer": True,
+        "start_after": [ids["secretname_printer"], "SECRETNAME device"],
     }
     printer = {
         "rule": "plug_off",
@@ -300,6 +301,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         ],
         notify=["notify.mobile_app_secretname_phone", "notify.secretname_group"],
         future_option="SECRETNAME",
+        stagger=8,
         summary=True,
         summary_day="sun",
         summary_time="18:00",
@@ -376,6 +378,8 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert tv["rule"]["boot_delay"] == 90
     assert tv["rule"]["start_early"] == 3
     assert tv["rule"]["boot_answer"] is True
+    assert tv["rule"]["start_after"][0] == ids["secretname_printer"]
+    assert data["settings"]["stagger"] == 8
     assert tv["boot_learned"] == {"seconds": 0, "start": 0, "at": None}
     assert [c.get("rule") for c in tv["rule"]["conditions"]] == ["plug_off", "entity", "away", None]
     assert inner[1]["minutes"] == 3
@@ -426,7 +430,7 @@ async def test_what_is_in_the_download(hass: HomeAssistant) -> None:
     assert data["last_error"]["action"] == "missing"
     assert data["suggestions"]["found"] == {"plug": 1}
     assert data["suggestions"]["ignored"] == 1
-    assert set(data["timers"]) == {"wait", "wake", "try", "early", "pause", "maintenance"}
+    assert set(data["timers"]) == {"wait", "wake", "try", "early", "order", "pause", "maintenance"}
 
     freezer = next(d for d in data["devices"] if d["id"] == ids["secretname_freezer"])
     assert freezer["rule"]["turn_on"] == "always"

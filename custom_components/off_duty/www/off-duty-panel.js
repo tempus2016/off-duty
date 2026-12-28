@@ -73,6 +73,7 @@ const visible = (text) =>
 /** The settings a file of rules can change, as the Settings tab names them, and what their numbers count. */
 const SETTING_NAMES = {
   boot_delay: [N("Boot delay")],
+  stagger: [N("Time between two starts")],
   not_back_minutes: [N("Alert if it is still unavailable after")],
   show_reason: [N("Show the reason in the integration's name")],
   missing_minutes: [N("Must-stay-on devices"), N("Alert after")],
@@ -93,7 +94,7 @@ const SETTING_NAMES = {
   holiday_hours: [N("Holiday mode"), N("When everybody has been away for")],
   holiday_end_home: [N("Holiday mode"), N("End when the first person is home")],
 };
-const SETTING_UNITS = { boot_delay: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), escalate_minutes: N("min"), holiday_hours: N("h") };
+const SETTING_UNITS = { boot_delay: N("s"), stagger: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), escalate_minutes: N("min"), holiday_hours: N("h") };
 
 /**
  * A rule of a file that is imported, as text to read before it is saved: every key it has, one on a line.
@@ -262,12 +263,15 @@ const MIN_CHARGE_DAYS = 7;
 const MAX_CHARGE_DAYS = 365;
 const MAX_AUTOMATIONS = 20;
 const MAX_WAITS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "charge_reminder", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
 // The most minutes an integration starts before its rule ends. As in const.py.
 const MAX_START_EARLY = 60;
+// How many devices one can wait for, and for how many minutes at most. As in const.py.
+const MAX_START_AFTER = 3;
+const START_AFTER_MINUTES = 10;
 // The longest file of rules that is imported, in characters. The server refuses a longer one as well.
 const MAX_IMPORT = 1000000;
 
@@ -538,6 +542,8 @@ const ACTIONS = {
   set_up: N("Set up again"),
   set_up_failed: N("Set-up failed"),
   not_started: N("Did not start"),
+  // It started although a device that has to be back first was not.
+  not_waited: N("Not waited any longer"),
   // Its rule lets the boot delay follow the starts, and they took longer.
   boot_changed: N("Boot delay changed"),
   missing: N("Missing"),
@@ -654,6 +660,7 @@ const REASONS = [
   N("{entity} is under {limit} for {minutes} min"),
   N("{entity} is over {limit} for {minutes} min"),
   N("{entity} was not used for {hours} h"),
+  N("{device} was not back after {minutes} min"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -759,6 +766,8 @@ const REASONS = [
   N("It started without another try"),
   N("Integration unloaded"),
   N("Setting up again at {time}"),
+  // While other devices have to be back first.
+  N("Waiting for {names}"),
   N("Device not found"),
   N("Integration not found"),
   N("Off Duty's own device: marked only"),
@@ -875,6 +884,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That device is not watched by Off Duty, so there is nothing to follow."),
   N("That device must stay on, so it is never off duty."),
   N("That device follows this one, so the two would wait for each other."),
+  // Of the devices that have to be back first.
+  N("That device is not watched by Off Duty, so nobody can say when it is back."),
+  N("That device starts together with this one: they share an integration."),
+  N("That device waits for this one, so the two would wait for each other."),
   N("That person is not in Home Assistant any more."),
   N("Home Assistant cannot tell where that person is: the person has no device tracker."),
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
@@ -2740,6 +2753,18 @@ class OffDutyPanel extends HTMLElement {
     return t("Waiting for an answer · {time} at most", { time: left < 120 ? `${formatNumber(left)} ${t("s")}` : this._duration(Math.round(left / 60)) });
   }
 
+  /** A device whose integration starts after others: "Waiting for NAS · 9 min at most". */
+  _untilBack(names, iso) {
+    const left = this._seconds(iso);
+    if (!left) return t("Setting up now");
+    return t("Waiting for {names} · {time} at most", { names, time: left < 120 ? `${formatNumber(left)} ${t("s")}` : this._duration(Math.round(left / 60)) });
+  }
+
+  /** Several devices by name, in one line. */
+  _namesOf(ids) {
+    return new Intl.ListFormat(this._locale(), { type: "conjunction" }).format(ids.map((id) => this._watchedName(id)));
+  }
+
   /** A device whose integration did not start: "Did not start · try 3 of 4 in 2 min". Without a next try, Home Assistant is trying. */
   _trying(done, total, iso) {
     const left = iso ? this._seconds(iso) : 0;
@@ -4151,7 +4176,7 @@ class OffDutyPanel extends HTMLElement {
     const menu = this._inPinned && !looks && !this._picking ? `<button class="menu" type="button" data-do="pin-menu" data-id="${esc(device.id)}"${this._within()} aria-haspopup="menu" aria-label="${t("Pinned")}: ${esc(this._name(device.id, device.name))}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></button>` : "";
     return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${looks ? "pin-menu" : "edit"}" ${looks ? 'aria-haspopup="menu"' : ""} data-id="${esc(device.id)}"${this._within()}>
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon>${dots}</span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_for?.length ? `data-names="${esc(this._namesOf(device.waits_for))}" data-back` : device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
   }
 
   /** What tells the controls of the row in Pinned from the same ones in the section of the device. */
@@ -4177,7 +4202,8 @@ class OffDutyPanel extends HTMLElement {
 
   _wakingRow(d) {
     if (d.tries && !d.unloaded) return this._row(d, this._trying(d.tries, d.tries_of, d.try_at), d.try_at ? this._button("try-now", d, t("Now"), t("Try now")) : "", "tries");
-    return this._row(d, d.setup_at ? (d.waits_answer ? this._untilAnswer(d.setup_at) : this._countdown(d.setup_at)) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
+    const text = !d.setup_at ? t("Back on duty") : d.waits_for?.length ? this._untilBack(this._namesOf(d.waits_for), d.setup_at) : d.waits_answer ? this._untilAnswer(d.setup_at) : this._countdown(d.setup_at);
+    return this._row(d, text, this._button("wake-now", d, t("Now"), t("Set up now")));
   }
 
   /** The next changes, soonest first. Only what Off Duty is certain of: coming.py works it out. */
@@ -4548,6 +4574,7 @@ class OffDutyPanel extends HTMLElement {
         ["boot_auto", t("Make it longer by itself"), yes("boot_auto")],
         ["boot_answer", t("Ready when it answers"), yes("boot_answer")],
         ["start_early", t("Start early"), unit(rule.start_early ?? 0, t("min"))],
+        ["start_after", t("Start after"), rule.start_after?.length ? this._namesOf(rule.start_after) : t("No device")],
         ["tries", t("If it does not start"), t("try {field} times", { field: formatNumber(rule.tries ?? DEFAULT_TRIES) })],
         ["charge_reminder", t("Remind me to charge its battery"), rule.charge_reminder ? t("every {field} days", { field: formatNumber(rule.charge_reminder) }) : t("off")],
         note,
@@ -4804,6 +4831,7 @@ class OffDutyPanel extends HTMLElement {
     const counted = this._data.energy?.devices?.some((d) => this._data.devices.some((one) => one.id === d.id));
     const form = `<form class="settings">
       ${card("s-back", t("When a device comes back"), number("boot", "boot_delay", t("Boot delay"), t("How long to wait before setting up its integration. A device can have its own."), boot_delay, t("s"), 'inputmode="numeric" step="1" min="0" max="900"') +
+        (this._data.stagger === undefined ? "" : number("stagger", "stagger", t("Time between two starts"), t("When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together."), this._data.stagger, t("s"), 'inputmode="numeric" step="1" min="0" max="30"')) +
         number("notback", "not_back_minutes", t("Alert if it is still unavailable after"), t("0 turns this alert off."), not_back_minutes, t("min"), `${decimal} min="0" max="1440"`))}
       ${card("s-off", t("While a device is off duty"), `<label class="set" for="reason"><span><b>${t("Show the reason in the integration's name")}</b><small>${t("While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.")}</small></span>
         <input id="reason" name="show_reason" type="checkbox" role="switch" ${show_reason ? "checked" : ""}></label>`)}
@@ -5327,6 +5355,8 @@ class OffDutyPanel extends HTMLElement {
     const number = (name) => form[name].valueAsNumber;
     return {
       boot_delay: number("boot_delay"),
+      // Not with an Off Duty from before it, until Home Assistant has restarted.
+      ...(form.stagger ? { stagger: number("stagger") } : {}),
       missing_minutes: number("missing_minutes"),
       not_back_minutes: number("not_back_minutes"),
       notify: this._notifyChosen(),
@@ -5403,6 +5433,7 @@ class OffDutyPanel extends HTMLElement {
     // A page that stays open gets its bars again every 5 minutes.
     if (this._tab === "timeline" && this._tlAt && Date.now() - this._tlAt > 300000 && !this._dialog.open) this._loadTimeline();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);
+    for (const el of this._main.querySelectorAll("[data-back]")) el.textContent = this._untilBack(el.dataset.names, el.dataset.back);
     for (const el of this._main.querySelectorAll("[data-answer]")) el.textContent = this._untilAnswer(el.dataset.answer);
     for (const el of this._main.querySelectorAll("[data-wait]")) el.textContent = this._waiting(el.dataset.reason, el.dataset.held, el.dataset.wait);
     for (const el of this._main.querySelectorAll("[data-try]")) el.textContent = this._trying(el.dataset.done, el.dataset.of, el.dataset.try);
@@ -6639,6 +6670,19 @@ class OffDutyPanel extends HTMLElement {
       ${broken ? `<small class="bad">${t(BROKEN[broken])}</small>` : ""}${this._atException() ? "" : `<small>${t("Wakes with it too, after this device's own boot delay.")}</small>`}`;
   }
 
+  /** The devices that have to be back before this one starts. The server says which can: not one that waits for this one. */
+  _afterFields(rule, info) {
+    const chosen = rule.start_after || [];
+    const can = info.can_be_first || [];
+    if (!chosen.length && (!can.length || info.never_unloaded)) return "";
+    // One that is gone, or not watched any more, is there as long as somebody leaves it.
+    const choices = [...new Set([...can, ...chosen])].map((id) => ({ id, name: this._data.devices.some((d) => d.id === id) ? this._watchedName(id) : t("{name} (not watched any more)", { name: this._watchedName(id) }) })).sort(byName);
+    const field = (_, i) => `<select class="field" ${i ? `aria-label="${t("Start after")} (${formatNumber(i + 1)})"` : 'id="after"'} name="start_after" aria-describedby="after-says"><option value="">${i ? t("No other device") : t("No device")}</option>${choices.map((d) => `<option value="${esc(d.id)}" ${d.id === chosen[i] ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>`;
+    return `<div class="wakes" data-mode="off" data-unloads><label for="after"><b>${t("Start after")}</b></label>
+            ${Array.from({ length: MAX_START_AFTER }, field).join("")}
+            <small id="after-says">${t("Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.", { minutes: START_AFTER_MINUTES })}</small></div>`;
+  }
+
   /** Who has to be away, and for how long first. A new rule starts with the first person; without one it is everybody. */
   _awayFields(rule, prefix) {
     const people = this._people();
@@ -6962,6 +7006,8 @@ class OffDutyPanel extends HTMLElement {
     // Nor is there anything to try out about it.
     find("[data-trial]").hidden = hand || kind === "must_stay_on";
     find("[name=trial_days]").disabled = !find("[name=trial]").checked;
+    // The next field for a device to wait for comes when the one before has one.
+    this._dialog.querySelectorAll("[name=start_after]").forEach((el, i, all) => (el.hidden = i > 0 && !all[i - 1].value && !el.value));
     // To start early, somebody has to know when the rule ends.
     const early = find("[name=start_early]");
     if (early && kind !== "must_stay_on") {
@@ -7313,7 +7359,7 @@ class OffDutyPanel extends HTMLElement {
       case "paused":
         return [t("Off Duty is paused"), lower(found.until ? t("Until {time}", { time: this._when(found.until) }) : t("Until you resume")), reason && lower(t("Would be off duty now"))].filter(Boolean).join(" · ");
       case "starts":
-        return found.tries ? this._trying(found.tries, found.of, found.try_at) : found.waits_answer ? this._untilAnswer(found.at) : this._countdown(found.at);
+        return found.tries ? this._trying(found.tries, found.of, found.try_at) : found.waits_for ? this._untilBack(new Intl.ListFormat(this._locale(), { type: "conjunction" }).format(found.waits_for), found.at) : found.waits_answer ? this._untilAnswer(found.at) : this._countdown(found.at);
       case "early": {
         const time = this._clockAt(new Date(found.until));
         const said = found.runs ? t("Running early: its rule ends at {time}", { time }) : t("Not started yet: its rule ends at {time}", { time });
@@ -8068,7 +8114,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -8090,6 +8136,7 @@ class OffDutyPanel extends HTMLElement {
             <input type="checkbox" name="boot_answer" role="switch" ${rule.boot_answer ? "checked" : ""}></label>`}
           ${group || (info.never_unloaded && !rule.start_early) ? "" : `<div class="set" data-mode="off" data-unloads><div><label for="early"><b>${t("Start early")}</b></label><small data-early></small></div>
             <span class="unit"><input class="field" id="early" name="start_early" type="number" inputmode="numeric" min="0" max="${MAX_START_EARLY}" step="1" value="${esc(rule.start_early ?? "")}" placeholder="0"> ${t("min")}</span></div>`}
+          ${group ? "" : this._afterFields(rule, info)}
           <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
           <div class="set" data-mode="off"><div><label for="charge"><b>${t("Remind me to charge its battery")}</b></label><small>${t("Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.")}</small>
@@ -8346,6 +8393,8 @@ class OffDutyPanel extends HTMLElement {
       const early = this._readNumber("start_early", t("The minutes to start early"));
       if (early) rule.start_early = early;
     }
+    const first = new Set([...this._dialog.querySelectorAll("[name=start_after]")].map((el) => el.value).filter(Boolean));
+    if (kind !== "must_stay_on" && first.size) rule.start_after = [...first];
     if (kind !== "must_stay_on" && (field("charge_reminder").value !== "" || !field("charge_reminder").checkValidity())) rule.charge_reminder = this._readNumber("charge_reminder", t("The days until a reminder"));
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.

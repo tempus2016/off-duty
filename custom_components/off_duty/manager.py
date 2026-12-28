@@ -119,6 +119,7 @@ from .const import (
     CONF_RUN_BEFORE,
     CONF_SHOW_REASON,
     CONF_SPARE,
+    CONF_STAGGER,
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STUCK_ENTITY,
@@ -262,6 +263,7 @@ from .rules import (
 )
 from .scanner import SuggestionScanner
 from .spare import Spare, Spares, key_of
+from .start_order import StartOrder, can_be_first
 from .summary import Summary
 from .sun import SunTimes
 from .templates import Templates, refused_listens
@@ -984,7 +986,9 @@ class Boot:
 def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     """Entries Off Duty has unloaded: entry_id -> {"setup_at": datetime | None, "since": datetime}.
 
-    And "boot" (`Boot`) once its boot delay began.
+    And "boot" (`Boot`) once its boot delay began. "setup_at" is the end of that. When it starts later, because of
+    another device or the time between two starts, start_order.py keeps that here ("turn", "shown"), and that somebody
+    asked for it ("by_hand").
 
     Kept in hass.data so it survives Off Duty's own reload (after an options change), when the
     entries it unloaded must stay unloaded.
@@ -1073,6 +1077,9 @@ class OffDutyManager:
         self.forecast = BatteryForecast(hass, self)
         self.escalation = Escalation(self)
         self.spares = Spares(self, self._save_now)
+        # Which integration starts first when several devices come back, and how far apart. See start_order.py.
+        self.order = StartOrder(self)
+        self._order_timers: dict[str, tuple[datetime, Any]] = {}
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
         # What is going to change in the next days, worked out when the panel asks. See coming.py.
@@ -1332,6 +1339,7 @@ class OffDutyManager:
             self._wait_timers,
             self._wake_timers,
             self._try_timers,
+            self._order_timers,
             self._early_timers,
             self._planned_timers,
             self._pause_timers,
@@ -3306,6 +3314,9 @@ class OffDutyManager:
         if state.try_at:
             # Off Duty will try to start its integration again: the alert comes after the last try.
             return False
+        if self.order.held(state):
+            # Its integration waits for its turn. The time counts from when it really starts.
+            return False
         wait = timedelta(seconds=self._delay(state), minutes=self.not_back_minutes)
         if now - state.expected_since < wait:
             return False
@@ -3369,7 +3380,8 @@ class OffDutyManager:
         changed |= await self._start_scripts(scripts.LEAVING, now)
         unloaded = unloaded_entries(self.hass)
         dev_reg = dr.async_get(self.hass)
-        for entry_id, states in by_entry.items():
+        self.order.begin(now)
+        for entry_id, states in self.order.in_order(by_entry):
             entry = self.hass.config_entries.async_get_entry(entry_id)
             if entry is None:
                 continue
@@ -3416,6 +3428,7 @@ class OffDutyManager:
                     s.early_started = False
                 if entry_id in unloaded:
                     unloaded[entry_id]["setup_at"] = None
+                    self.order.forget(unloaded[entry_id])
                 if entry.state in _ACTIVE and entry.disabled_by is None and not self._script_first(states):
                     if await self._unload(entry, states):
                         unloaded[entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
@@ -3440,19 +3453,31 @@ class OffDutyManager:
                     waits = {s.device_id: max(self._delay(s) if delay else 0, self._starting(s, now)) for s in states}
                     delay = max(waits.values())
                     due = now + timedelta(seconds=delay)
+                    self.order.forget(unloaded[entry_id], by_hand=False)
                     unloaded[entry_id] |= {"setup_at": due, "boot": Boot(now, due, waits)}
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
-                elif now >= pending:
-                    sooner = _sooner(unloaded[entry_id], now)
+                elif now >= pending and self.order.may_start(entry_id, states):
+                    sooner, kept = _sooner(unloaded[entry_id], now), self.order.kept(unloaded[entry_id])
+                    turn = kept.get("turn")
+                    waited = (dt_util.utcnow() - pending).total_seconds() if turn else 0
+                    if turn:
+                        for s in states:
+                            if s.expected_since:
+                                # It could not be back before now.
+                                s.expected_since = dt_util.utcnow() - timedelta(seconds=self._delay(s))
                     started = await self._start(entry_id)
                     self._runs_again(entry_id)
                     if started and sooner and await self._answered_too_soon(entry, states, sooner):
                         # The device answers, its integration does not start yet: the rest of the boot delay.
+                        unloaded[entry_id] |= kept
                         changed = True
                         continue
                     for s in states:
                         if started and s.boot_from:
                             s.boot_tried, s.boot_failed = dt_util.utcnow(), entry.state is not ConfigEntryState.LOADED
+                            if waited >= 3 and (turn.waited or not s.boot_failed):
+                                # It had more time than its boot delay: that says nothing about the delay.
+                                s.end_timing()
                         else:
                             # Somebody else set it up meanwhile: when the device was ready is not known.
                             s.end_timing()
@@ -3474,6 +3499,8 @@ class OffDutyManager:
             self._plan(self._try_timers, entry_id, next((s.try_at for s in states if s.try_at), None), now)
         for entry_id in [e for e in self._try_timers if e not in by_entry]:
             self._try_timers.pop(entry_id)[1]()
+        self.order.plan(by_entry)
+        self._plan(self._order_timers, "next", self.order.look_at, dt_util.utcnow())
 
         # Entries unloaded for devices that are no longer watched (or no longer on that entry).
         for entry_id in [e for e in unloaded if e not in by_entry]:
@@ -3488,9 +3515,11 @@ class OffDutyManager:
             changed |= self._learn(state, dt_util.utcnow())
             state.unloaded = state.entry_id in unloaded
             if state.unloaded:
-                setup_at = unloaded[state.entry_id].get("setup_at")
+                setup_at, waits_for = self.order.shown(state.entry_id)
                 if setup_at is None:
                     state.note = "Integration unloaded"
+                elif waits_for:
+                    state.note = f"Waiting for {', '.join(self.devices[d].name for d in waits_for)}"
                 else:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
@@ -3538,19 +3567,20 @@ class OffDutyManager:
 
     def _came_back(self, state: DeviceState, now: datetime) -> bool:
         """A device that is on duty again can be used: its integration runs, and it answers or had a minute for that."""
-        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
-        if (
-            state.switching
-            or state.device_id in scripts.held(self.hass)
-            or (
-                entry is not None
-                and (entry.state is not ConfigEntryState.LOADED or entry.entry_id in busy_entries(self.hass))
-            )
-        ):
+        if not self._runs(state):
             state.loaded_at = None
             return False
         state.loaded_at = state.loaded_at or now
         return self._answered(state) is not None or now - state.loaded_at >= timedelta(seconds=scripts.ANSWER_SECONDS)
+
+    def _runs(self, state: DeviceState) -> bool:
+        """Nothing of this device is still to be started: not its plug, not its script, not its integration."""
+        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+        if state.switching or state.device_id in scripts.held(self.hass):
+            return False
+        return entry is None or (
+            entry.state is ConfigEntryState.LOADED and entry.entry_id not in busy_entries(self.hass)
+        )
 
     @callback
     def script_failed(self, device_id: str, script: str) -> None:
@@ -3667,9 +3697,12 @@ class OffDutyManager:
     async def _run_early(self, entry: ConfigEntry, states: list[DeviceState], now: datetime) -> bool:
         """Have an integration running although its devices are off duty: the rule of one of them ends soon.
 
-        One that was unloaded is set up, once. One that is loaded, because its device only just went off duty or
-        because Home Assistant was restarted, stays so. A start that fails is tried again as any other.
+        One that was unloaded is set up, once, when it is its turn. One that is loaded, because its device only just
+        went off duty or because Home Assistant was restarted, stays so. A start that fails is tried again as any other.
         """
+        if entry.entry_id in unloaded_entries(self.hass) and not self.order.may_start(entry.entry_id, states):
+            # Still waiting when the rule ends: then it starts as without an early start.
+            return False
         changed = not all(s.early_started for s in states)
         for s in states:
             s.early_started = True
@@ -4032,6 +4065,7 @@ class OffDutyManager:
         entry = self.hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.disabled_by is not None or entry.state is not ConfigEntryState.NOT_LOADED:
             return False
+        self.order.started(dt_util.utcnow())
         try:
             await async_in_time(self.hass, entry_id, self.hass.config_entries.async_setup(entry_id))
         except Exception as err:  # noqa: BLE001
@@ -4112,6 +4146,10 @@ class OffDutyManager:
             for s in states:
                 s.tries, s.try_at = done, try_at
             return True
+        if later := self.order.later_try(entry.entry_id, states):
+            for s in states:
+                s.tries, s.try_at = done, later
+            return True
         if entry.state is ConfigEntryState.SETUP_ERROR:
             try:
                 # Nothing of it runs: this only makes it an entry that can be set up.
@@ -4130,6 +4168,7 @@ class OffDutyManager:
         ended = any(s.tries or s.try_at for s in states)
         for s in states:
             s.tries, s.try_at = 0, None
+            self.order.asked.discard(s.entry_id)
         return ended
 
     async def _setup(self, entry_id: str, reason: str, states: list[DeviceState] | None) -> None:
@@ -4328,7 +4367,8 @@ class OffDutyManager:
             if state.entry_id in unloaded:
                 # While its plug is being turned on this is only for a reload of Off Duty in between.
                 wait = self._delay(state) if state.switching else 0
-                unloaded[state.entry_id]["setup_at"] = now + timedelta(seconds=wait)
+                # By hand: it waits for no other device, whatever the wake itself does until then.
+                unloaded[state.entry_id] |= {"setup_at": now + timedelta(seconds=wait), "by_hand": True}
         # The end of a wake has to outlive a restart, also when nothing else changed.
         self._save()
         if switches:
@@ -4540,6 +4580,7 @@ class OffDutyManager:
         for state in self.devices.values():
             if state.try_at and state.entry_id in entries:
                 state.try_at = now
+                self.order.asked.add(state.entry_id)
         await self.async_evaluate()
 
     async def async_start_again(self, device_id: str) -> str:
@@ -4689,6 +4730,7 @@ class OffDutyManager:
         return sum(1 for s in self.devices.values() if s.missing or s.switched_off)
 
     def attributes(self, state: DeviceState) -> dict[str, Any]:
+        setup_at, waits_for = self.order.shown(state.entry_id)
         return {
             "device_id": state.device_id,
             # Of a rule with several conditions: what the first one looks at.
@@ -4707,8 +4749,10 @@ class OffDutyManager:
             "trial": state.on_trial,
             # Off Duty is paused, and without that this device would be off duty now.
             "paused": state.paused_off,
-            # On duty again, and its integration is set up at this moment: the boot delay. None otherwise.
-            "setup_at": _iso(unloaded_entries(self.hass).get(state.entry_id or "", {}).get("setup_at")),
+            # On duty again, and its integration is set up at this moment: the boot delay. None otherwise. With
+            # devices it waits for (by device id) that is the latest moment.
+            "setup_at": _iso(setup_at),
+            "waits_for": waits_for,
             # The automations Off Duty switched off for this device, and will switch on again.
             "automations_off": self.automations.held_by(state.device_id),
         }
@@ -4733,6 +4777,7 @@ class OffDutyManager:
             "group_alerts": self.group_alerts,
             "alert_buttons": self.alerts.with_buttons,
             "power_report": self.power_report,
+            CONF_STAGGER: int(self.order.gap.total_seconds()),
             "battery_forecast": self.forecast.enabled,
             "escalate_to": self.escalation.chosen,
             "escalate_minutes": self.escalation.minutes,
@@ -4824,7 +4869,7 @@ class OffDutyManager:
         }
 
     def _device_snapshot(self, state: DeviceState) -> dict[str, Any]:
-        pending = unloaded_entries(self.hass).get(state.entry_id or "", {}).get("setup_at")
+        pending, waits_for = self.order.shown(state.entry_id)
         return {
             "id": state.device_id,
             "name": state.name,
@@ -4847,6 +4892,8 @@ class OffDutyManager:
             "setup_at": _iso(pending),
             # That is the latest moment: it is set up as soon as the device answers. Never where it is asked.
             "waits_answer": self.waits_answer(state),
+            # The devices that have to be back first. With any, that is the latest moment too.
+            "waits_for": waits_for,
             # Its integration did not start: the tries so far, of how many, and when the next one is. Without a
             # next one Home Assistant is trying again by itself.
             "tries": state.tries,
@@ -5113,6 +5160,8 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # The watched devices that can be back before this one starts.
+            "can_be_first": can_be_first(self.hass, self._rules, device_id),
             # Filled in when somebody chooses the no_answer rule. None: Home Assistant does not know it.
             "host": find_host(self.hass, device_id),
             # A router that sees it: one of the ways to tell that it is off, in the editor's help.

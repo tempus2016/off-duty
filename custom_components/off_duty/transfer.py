@@ -102,6 +102,8 @@ from .const import (
     CONF_RUN_BEFORE,
     CONF_SHOW_REASON,
     CONF_SPARE,
+    CONF_STAGGER,
+    CONF_START_AFTER,
     CONF_STORED_AT,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
@@ -118,6 +120,7 @@ from .const import (
     DEFAULT_HOLIDAY_HOURS,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
+    DEFAULT_STAGGER,
     DEFAULT_SUMMARY_DAY,
     DEFAULT_SUMMARY_TIME,
     DOMAIN,
@@ -141,6 +144,7 @@ from .rule_health import inputs, is_gone
 from .rules import everything, followed
 from .scripts import scripts_of
 from .spare import refused_spare
+from .start_order import first_of, refused_order
 from .undo import kept, remember_import
 from .websocket import (
     _REFUSED,
@@ -235,6 +239,7 @@ ACT_STAY_ON = "stay_on"
 # What a setting is when the options do not have it: for showing what an import would change.
 _DEFAULTS: dict[str, Any] = {
     CONF_BOOT_DELAY: DEFAULT_BOOT_DELAY,
+    CONF_STAGGER: DEFAULT_STAGGER,
     CONF_MISSING_MINUTES: DEFAULT_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES: DEFAULT_NOT_BACK_MINUTES,
     CONF_NOTIFY_REPEAT: 0,
@@ -324,6 +329,15 @@ def _for_a_file(rule: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in rule.items() if key != CONF_STORED_AT}
 
 
+def _without_gone(rule: dict[str, Any], every: dict[str, Any]) -> dict[str, Any]:
+    """The rule without the devices it waits for that are not watched any more: with one, it could not be imported."""
+    if CONF_START_AFTER not in rule:
+        return rule
+    first = [device_id for device_id in first_of(rule) if device_id in every]
+    rest = {key: value for key, value in rule.items() if key != CONF_START_AFTER}
+    return rest | ({CONF_START_AFTER: first} if first else {})
+
+
 def _kept_where(rule: dict[str, Any], old: dict[str, Any] | None) -> dict[str, Any]:
     """A rule of the file with the place its device has here. The file never says one, so an import ends none."""
     rule = _for_a_file(rule)
@@ -348,7 +362,7 @@ async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]
         "options_version": list(_version()),
         "exported": dt_util.utcnow().replace(microsecond=0).isoformat(),
         "rules": [
-            {"device": _described(hass, device_id), "rule": _for_a_file(rule)}
+            {"device": _described(hass, device_id), "rule": _without_gone(_for_a_file(rule), manager.rules)}
             for device_id, rule in manager.watched.items()
         ],
         "groups": groups,
@@ -583,12 +597,14 @@ def _find_group(hass: HomeAssistant, group: dict[str, Any], taken: set[tuple[str
 
 
 def _here(rule: Any, ids: dict[str, str]) -> Any:
-    """The rule with the devices it follows as they are called here. One that is not known stays, and is refused."""
+    """The rule with the devices it follows or waits for as they are called here. One that is not known stays, and is refused."""
     if isinstance(rule, list):
         return [_here(item, ids) for item in rule]
     if not isinstance(rule, dict):
         return rule
     changed = {key: _here(value, ids) if isinstance(value, dict | list) else value for key, value in rule.items()}
+    if first := first_of(rule):
+        changed[CONF_START_AFTER] = [ids.get(device_id, device_id) for device_id in first]
     if rule.get(CONF_RULE) == RULE_FOLLOWS and isinstance(rule.get(CONF_FOLLOWED), str):
         changed[CONF_FOLLOWED] = ids.get(rule[CONF_FOLLOWED], rule[CONF_FOLLOWED])
     return changed
@@ -874,6 +890,8 @@ def _problem(
                 return FOLLOW_GONE, names
             if refused := refused_follow(hass, every, target, other):
                 return refused, names
+        if entry.kind == "device" and (refused := refused_order(hass, every, target, first_of(old))):
+            return refused, names
     return None
 
 

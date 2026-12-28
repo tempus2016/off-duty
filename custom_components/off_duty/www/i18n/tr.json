@@ -1744,5 +1744,19 @@
   "Another check is still running. Try again in a moment.": "Başka bir denetim hâlâ sürüyor. Biraz sonra yeniden deneyin.",
   "The rules could not be checked. The Home Assistant log says why.": "Kurallar denetlenemedi. Nedeni Home Assistant günlüğünde yazıyor.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "{name} dinlenmedeyken Off Duty, {entity} öğesinin entegrasyonunu kaldırabilir. Bu, bu cihazın anahtarıdır ve o zaman açık olup olmadığını kimse göremez.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "{name} dinlenmedeyken Off Duty, {entity} öğesinin entegrasyonunu kaldırabilir. Bu, bu cihazın yedeğidir ve o zaman açılamaz."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "{name} dinlenmedeyken Off Duty, {entity} öğesinin entegrasyonunu kaldırabilir. Bu, bu cihazın yedeğidir ve o zaman açılamaz.",
+  "No device": "Cihaz yok",
+  "No other device": "Başka cihaz yok",
+  "Not waited any longer": "Daha fazla beklenmedi",
+  "Start after": "Şunlardan sonra başlat",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "O cihaz Off Duty tarafından izlenmiyor; ne zaman döndüğünü kimse bilemez.",
+  "That device starts together with this one: they share an integration.": "O cihaz bununla birlikte başlıyor: aynı entegrasyonu paylaşıyorlar.",
+  "That device waits for this one, so the two would wait for each other.": "O cihaz bunu bekliyor; ikisi birbirini beklerdi.",
+  "Time between two starts": "İki başlatma arasındaki süre",
+  "Waiting for {names}": "Bekleniyor: {names}",
+  "Waiting for {names} · {time} at most": "Bekleniyor: {names} · en fazla {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Ağ anahtarı gibi bu cihazlar dönene kadar en fazla {minutes} dakika bekler. Sonra yine de başlar. Biri bu cihazı uyandırdığında hiçbirini beklemez.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Birkaç cihaz aynı anda döndüğünde entegrasyonları aralarında bu kadar süreyle art arda başlar. 0 hepsini birlikte başlatır.",
+  "{device} was not back after {minutes} min": "{device} {minutes} dakika sonra dönmemişti",
+  "{name} (not watched any more)": "{name} (artık izlenmiyor)"
 }

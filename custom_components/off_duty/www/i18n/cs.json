@@ -1998,5 +1998,19 @@
   "Another check is still running. Try again in a moment.": "Jiná kontrola ještě běží. Zkuste to za chvíli znovu.",
   "The rules could not be checked. The Home Assistant log says why.": "Pravidla se nepodařilo zkontrolovat. Důvod najdete v protokolu Home Assistanta.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Když je {name} v klidu, může Off Duty uvolnit integraci, do které patří {entity}. To je spínač tohoto zařízení a pak nikdo nevidí, zda je zapnutý.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Když je {name} v klidu, může Off Duty uvolnit integraci, do které patří {entity}. To je náhrada za toto zařízení a pak ji nelze zapnout."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Když je {name} v klidu, může Off Duty uvolnit integraci, do které patří {entity}. To je náhrada za toto zařízení a pak ji nelze zapnout.",
+  "No device": "Žádné zařízení",
+  "No other device": "Žádné další zařízení",
+  "Not waited any longer": "Dál se nečekalo",
+  "Start after": "Spustit po",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Toto zařízení Off Duty nesleduje, takže nikdo neví, kdy je zpět.",
+  "That device starts together with this one: they share an integration.": "Toto zařízení se spouští zároveň s tímto: mají společnou integraci.",
+  "That device waits for this one, so the two would wait for each other.": "Toto zařízení čeká na tohle, takže by na sebe obě čekala.",
+  "Time between two starts": "Čas mezi dvěma spuštěními",
+  "Waiting for {names}": "Čeká na: {names}",
+  "Waiting for {names} · {time} at most": "Čeká na: {names} · nejvýše {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Čeká, až budou zpět tato zařízení, například síťový přepínač, nejvýše {minutes} min. Pak se spustí i tak. Když někdo toto zařízení probudí, na nic nečeká.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Když se vrátí několik zařízení najednou, jejich integrace se spouštějí jedna po druhé s tímto odstupem. 0 je spustí zároveň.",
+  "{device} was not back after {minutes} min": "{device} se po {minutes} min ještě nevrátilo",
+  "{name} (not watched any more)": "{name} (už se nesleduje)"
 }

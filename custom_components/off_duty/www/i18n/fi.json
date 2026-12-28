@@ -1801,5 +1801,19 @@
   "Another check is still running. Try again in a moment.": "Toinen tarkistus on vielä käynnissä. Yritä hetken kuluttua uudelleen.",
   "The rules could not be checked. The Home Assistant log says why.": "Sääntöjä ei voitu tarkistaa. Syy näkyy Home Assistantin lokissa.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Kun {name} on levossa, Off Duty voi purkaa kohteen {entity} integraation latauksen. Se on tämän laitteen kytkin, eikä kukaan silloin näe, onko se päällä.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Kun {name} on levossa, Off Duty voi purkaa kohteen {entity} integraation latauksen. Se on tämän laitteen varalaite, eikä sitä silloin voi kytkeä päälle."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Kun {name} on levossa, Off Duty voi purkaa kohteen {entity} integraation latauksen. Se on tämän laitteen varalaite, eikä sitä silloin voi kytkeä päälle.",
+  "No device": "Ei laitetta",
+  "No other device": "Ei muuta laitetta",
+  "Not waited any longer": "Ei odotettu enää",
+  "Start after": "Käynnistä näiden jälkeen",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Off Duty ei valvo tuota laitetta, joten kukaan ei tiedä, milloin se on palannut.",
+  "That device starts together with this one: they share an integration.": "Tuo laite käynnistyy yhdessä tämän kanssa: niillä on sama integraatio.",
+  "That device waits for this one, so the two would wait for each other.": "Tuo laite odottaa tätä, joten ne odottaisivat toisiaan.",
+  "Time between two starts": "Kahden käynnistyksen väli",
+  "Waiting for {names}": "Odottaa: {names}",
+  "Waiting for {names} · {time} at most": "Odottaa: {names} · enintään {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Odottaa, että nämä laitteet, esimerkiksi verkkokytkin, ovat palanneet, enintään {minutes} min. Sitten se käynnistyy joka tapauksessa. Kun joku herättää tämän laitteen, se ei odota mitään.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Kun useita laitteita palaa yhtä aikaa, niiden integraatiot käynnistyvät peräkkäin tällä välillä. 0 käynnistää ne yhdessä.",
+  "{device} was not back after {minutes} min": "{device} ei ollut palannut {minutes} minuutissa",
+  "{name} (not watched any more)": "{name} (ei enää valvota)"
 }

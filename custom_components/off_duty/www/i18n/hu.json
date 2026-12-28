@@ -1801,5 +1801,19 @@
   "Another check is still running. Try again in a moment.": "Egy másik ellenőrzés még fut. Próbálja újra kicsit később.",
   "The rules could not be checked. The Home Assistant log says why.": "A szabályokat nem sikerült ellenőrizni. Az okot a Home Assistant naplója mutatja.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Amíg {name} pihenőben van, az Off Duty leállíthatja az integrációt, amelyhez {entity} tartozik. Ez ennek az eszköznek a kapcsolója, és akkor senki sem látja, hogy be van-e kapcsolva.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Amíg {name} pihenőben van, az Off Duty leállíthatja az integrációt, amelyhez {entity} tartozik. Ez ennek az eszköznek a tartaléka, és akkor nem lehet bekapcsolni."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Amíg {name} pihenőben van, az Off Duty leállíthatja az integrációt, amelyhez {entity} tartozik. Ez ennek az eszköznek a tartaléka, és akkor nem lehet bekapcsolni.",
+  "No device": "Nincs eszköz",
+  "No other device": "Nincs másik eszköz",
+  "Not waited any longer": "Nem várt tovább",
+  "Start after": "Indítás ezek után",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Azt az eszközt az Off Duty nem figyeli, így senki sem tudja, mikor tér vissza.",
+  "That device starts together with this one: they share an integration.": "Az az eszköz ezzel együtt indul: közös az integrációjuk.",
+  "That device waits for this one, so the two would wait for each other.": "Az az eszköz erre vár, így a kettő egymásra várna.",
+  "Time between two starts": "Két indítás közötti idő",
+  "Waiting for {names}": "Erre vár: {names}",
+  "Waiting for {names} · {time} at most": "Erre vár: {names} · legfeljebb {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Megvárja, amíg ezek az eszközök visszatérnek, például egy hálózati switch, de legfeljebb {minutes} percig. Utána mindenképp elindul. Ha valaki felébreszti ezt az eszközt, semmire sem vár.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Ha több eszköz egyszerre tér vissza, az integrációik egymás után indulnak, ennyi idővel közöttük. A 0 egyszerre indítja őket.",
+  "{device} was not back after {minutes} min": "{device} {minutes} perc után sem tért vissza",
+  "{name} (not watched any more)": "{name} (már nincs figyelve)"
 }

@@ -64,7 +64,9 @@ from .const import (
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_SPARE,
+    CONF_STAGGER,
     CONF_START,
+    CONF_START_AFTER,
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
@@ -103,6 +105,7 @@ from .const import (
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_NUMBER_MINUTES,
+    DEFAULT_STAGGER,
     DEFAULT_STUCK_HOURS,
     DEFAULT_SUMMARY_DAY,
     DEFAULT_SUMMARY_TIME,
@@ -121,6 +124,8 @@ from .const import (
     MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
+    MAX_STAGGER,
+    MAX_START_AFTER,
     MAX_START_EARLY,
     MAX_STATES,
     MAX_STORED_AT_LENGTH,
@@ -188,6 +193,7 @@ from .rules import (
     with_waits,
 )
 from .spare import refused_spare
+from .start_order import can_be_first, first_of, refused_order
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
@@ -311,6 +317,10 @@ class OffDutyOptionsFlow(OptionsFlow):
         options = self.config_entry.options
         found = members(self.hass, options.get(CONF_DEVICES, {}), options.get(CONF_GROUPS, []))
         return {**options.get(CONF_DEVICES, {}), **{device_id: rule for device_id, (rule, _) in found.items()}}
+
+    def _waited_for(self) -> list[str]:
+        """The devices this one's rule waits for now. One of them may be gone meanwhile: that is no reason to refuse."""
+        return first_of(self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {}))
 
     def _other_waits(self) -> list[dict[str, Any]]:
         """The waits at other hours this device's rule has now. The panel sets them, and nothing here may drop them."""
@@ -522,6 +532,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_BOOT_AUTO] = "answer_and_auto"
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
+            if self._rule != RULE_MUST_STAY_ON and (first := user_input.get(CONF_START_AFTER)):
+                rule[CONF_START_AFTER] = first
+                every = {**self._every_rule(), self._device_id: rule}
+                if len(first) > MAX_START_AFTER:
+                    errors[CONF_START_AFTER] = "start_after_too_many"
+                elif refused := refused_order(self.hass, every, self._device_id, self._waited_for()):
+                    errors[CONF_START_AFTER] = refused
             for key, longest in self._texts().items():
                 if text := (user_input.get(key) or "").strip():
                     rule[key] = text
@@ -731,6 +748,17 @@ class OffDutyOptionsFlow(OptionsFlow):
                         min=1, max=MAX_START_EARLY, step=1, unit_of_measurement="min", mode="box"
                     )
                 )
+            every = self._every_rule()
+            can = can_be_first(self.hass, {**every, self._device_id: written}, self._device_id)
+            if can or self._waited_for():
+                first = {"suggested_value": (written if user_input is None else user_input).get(CONF_START_AFTER)}
+                choices = [
+                    selector.SelectOptionDict(value=other, label=self._device_name(other))
+                    for other in dict.fromkeys([*can, *self._waited_for()])
+                ]
+                fields[vol.Optional(CONF_START_AFTER, description=first)] = selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=choices, multiple=True, mode="dropdown")
+                )
             fields.update(_tries_field())
             charge = {"suggested_value": (written if user_input is None else user_input).get(CONF_CHARGE)}
             fields[vol.Optional(CONF_CHARGE, description=charge)] = selector.NumberSelector(
@@ -774,6 +802,7 @@ class OffDutyOptionsFlow(OptionsFlow):
         if user_input is not None:
             options = self._options()
             options[CONF_BOOT_DELAY] = int(user_input[CONF_BOOT_DELAY])
+            options[CONF_STAGGER] = int(user_input[CONF_STAGGER])
             options[CONF_MISSING_MINUTES] = float(user_input[CONF_MISSING_MINUTES])
             options[CONF_NOT_BACK_MINUTES] = float(user_input[CONF_NOT_BACK_MINUTES])
             options[CONF_NOTIFY] = user_input[CONF_NOTIFY]
@@ -802,6 +831,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                     CONF_BOOT_DELAY, default=current.get(CONF_BOOT_DELAY, DEFAULT_BOOT_DELAY)
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=900, step=5, unit_of_measurement="s", mode="box")
+                ),
+                vol.Required(CONF_STAGGER, default=current.get(CONF_STAGGER, DEFAULT_STAGGER)): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=MAX_STAGGER, step=1, unit_of_measurement="s", mode="box")
                 ),
                 vol.Required(
                     CONF_MISSING_MINUTES, default=current.get(CONF_MISSING_MINUTES, DEFAULT_MISSING_MINUTES)
