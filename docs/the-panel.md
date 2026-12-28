@@ -422,6 +422,26 @@ A gap shorter than 2 minutes between two times the sensor said the same is close
 
 **An alert is not an outage.** The red of a device that must stay on begins when the alert was raised, after the minutes you set, not at the second the device went. The [uptime figures](must-stay-on.md#uptime) count from the first second.
 
+### What if it were another time
+
+Above the bars you can ask which devices are off duty at another time: choose a date and a time, up to a year ahead, and press **Show**. The time is the time where Home Assistant is. Nothing is changed by asking.
+
+| | |
+| --- | --- |
+| **Off duty** | Certain, from what is known now. Under the name is why: its rule, *Set by hand*, *Holiday mode* or *Off duty once*. |
+| **It depends** | Nobody can know it ahead. Under the name is what it hangs on, such as *Depends on: TV plug*. |
+| **On duty** | Certain as well. This list is folded. Under the name is its rule, or what keeps it on duty: *Its wait is not over then*, *Woken by hand*, *Its rule is on trial* or *Off Duty is paused*. |
+
+Only what decides at that moment counts. A device with the rule *between 23:00 and 07:00 and its plug is off* depends on the plug at 23:30, and is on duty for certain at noon.
+
+**What is known ahead** is the clock, dates, the sun, the events that are in a calendar now, public holidays as far as your source knows them, and what was done by hand: a wake, a pause, [holiday mode](holiday-mode.md), a time that is [planned once](rules.md#off-duty-once), or a device set off duty, each until the end that was given. The exceptions and the wait of a rule are counted in, and a device that follows another one goes by what that one does. A plug, a person, a number, a template or an address is never known ahead.
+
+**What is not counted** is what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. A pause, or a device set off duty, without an end is taken to go on. A holiday that [started by itself](holiday-mode.md#start-by-itself) ends when somebody is home, so its devices are under *It depends*. Devices that must stay on are left out, because they are never off duty.
+
+**When the clocks change**, a time can be missing on that day, or come twice. For a missing time you see the moment the clocks change. Of a time that comes twice you see the first, with a button for the second.
+
+The answer stays until you ask again. When a rule was changed since, or somebody did something, it says so. The search and the filters above the page narrow it down as they do the bars.
+
 ## Log
 
 ![The Log tab](images/log.png)
@@ -638,7 +658,7 @@ Choose *Can look* for a user and press *Save*.
 
 **What somebody who can look sees.** The **Overview**, the **Timeline** and the **Log**, with *Read only* at the top. The search, the filters and the CSV file of the log work. That is all:
 
-- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens [its page](#the-page-of-a-device) with its state, uptime, rule, timeline and log, and without **Change rule**, *Why is it on duty?*, the settings of the rule and the outages. They can [pin](#pinned-devices) devices for themselves.
+- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens [its page](#the-page-of-a-device) with its state, uptime, rule, timeline and log, and without **Change rule**, *Why is it on duty?*, the settings of the rule and the outages. They can [pin](#pinned-devices) devices for themselves, and ask [which devices are off duty at another time](#what-if-it-were-another-time). That answer has nothing they do not see elsewhere: a device that is lent out is *Set by hand* there too.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.

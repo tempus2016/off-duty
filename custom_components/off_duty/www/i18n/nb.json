@@ -1886,5 +1886,22 @@
   "Christmas lights": "Julelys",
   "Garden fountain, off in winter": "Hagefontene, av om vinteren",
   "Solar inverter": "Solcelleinverter",
-  "Games console while nobody is home": "Spillkonsoll når ingen er hjemme"
+  "Games console while nobody is home": "Spillkonsoll når ingen er hjemme",
+  "What if it were another time?": "Hva om det var et annet tidspunkt?",
+  "Which devices are off duty then, up to a year ahead.": "Hvilke enheter som er i hvile da, opptil ett år frem.",
+  "Show": "Vis",
+  "It depends": "Det kommer an på",
+  "Depends on: {what}": "Avhenger av: {what}",
+  "Its wait is not over then": "Ventetiden er ikke over da",
+  "Its rule does not work": "Regelen virker ikke",
+  "That is over. Choose a later time.": "Det er over. Velg et senere tidspunkt.",
+  "That is too far away. Choose a time within a year from now.": "Det er for langt unna. Velg et tidspunkt innen ett år fra nå.",
+  "That could not be worked out. The Home Assistant log says why.": "Det kunne ikke regnes ut. Loggen i Home Assistant sier hvorfor.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Klokken stilles frem den dagen, så {time} finnes ikke. Dette er øyeblikket den stilles.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Klokken stilles tilbake den dagen, så {time} kommer to ganger. Dette er den første gangen.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Klokken stilles tilbake den dagen, så {time} kommer to ganger. Dette er den andre gangen.",
+  "Show the second time": "Vis den andre gangen",
+  "Show the first time": "Vis den første gangen",
+  "Something changed since then. Show it again.": "Noe er endret siden da. Vis det på nytt.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Ut fra det som er kjent nå. Ikke regnet med: hva noen gjør innen da, regler og hendelser som endres, en ferie som starter av seg selv, et utfall og oppstartsforsinkelsen. Enheter som må være på, er utelatt."
 }

@@ -1886,5 +1886,22 @@
   "Christmas lights": "Luci di Natale",
   "Garden fountain, off in winter": "Fontana da giardino, spenta d’inverno",
   "Solar inverter": "Inverter solare",
-  "Games console while nobody is home": "Console di gioco quando nessuno è in casa"
+  "Games console while nobody is home": "Console di gioco quando nessuno è in casa",
+  "What if it were another time?": "E se fosse un altro momento?",
+  "Which devices are off duty then, up to a year ahead.": "Quali dispositivi sono a riposo allora, fino a un anno avanti.",
+  "Show": "Mostra",
+  "It depends": "Dipende",
+  "Depends on: {what}": "Dipende da: {what}",
+  "Its wait is not over then": "La sua attesa allora non è ancora finita",
+  "Its rule does not work": "La sua regola non funziona",
+  "That is over. Choose a later time.": "È già passato. Scegli un momento successivo.",
+  "That is too far away. Choose a time within a year from now.": "È troppo lontano. Scegli un momento entro un anno da adesso.",
+  "That could not be worked out. The Home Assistant log says why.": "Non è stato possibile calcolarlo. Il registro di Home Assistant dice perché.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Quel giorno l’orologio va avanti, quindi l’ora {time} non esiste. Questo è il momento del cambio.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Quel giorno l’orologio torna indietro, quindi l’ora {time} arriva due volte. Questa è la prima volta.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Quel giorno l’orologio torna indietro, quindi l’ora {time} arriva due volte. Questa è la seconda volta.",
+  "Show the second time": "Mostra la seconda volta",
+  "Show the first time": "Mostra la prima volta",
+  "Something changed since then. Show it again.": "Da allora qualcosa è cambiato. Mostralo di nuovo.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "In base a ciò che si sa ora. Non contati: ciò che qualcuno fa fino ad allora, regole ed eventi modificati, una vacanza che inizia da sola, un’interruzione e l’attesa di avvio. I dispositivi che devono restare accesi non sono indicati."
 }

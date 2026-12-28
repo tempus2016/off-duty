@@ -1884,5 +1884,22 @@
   "Christmas lights": "Karácsonyi fények",
   "Garden fountain, off in winter": "Kerti szökőkút, télen kikapcsolva",
   "Solar inverter": "Napelemes inverter",
-  "Games console while nobody is home": "Játékkonzol, amikor senki sincs otthon"
+  "Games console while nobody is home": "Játékkonzol, amikor senki sincs otthon",
+  "What if it were another time?": "Mi lenne egy másik időpontban?",
+  "Which devices are off duty then, up to a year ahead.": "Mely eszközök pihennek akkor, legfeljebb egy évre előre.",
+  "Show": "Mutatás",
+  "It depends": "Attól függ",
+  "Depends on: {what}": "Ettől függ: {what}",
+  "Its wait is not over then": "A várakozása akkor még nem ért véget",
+  "Its rule does not work": "A szabálya nem működik",
+  "That is over. Choose a later time.": "Ez már elmúlt. Válasszon későbbi időpontot.",
+  "That is too far away. Choose a time within a year from now.": "Ez túl messze van. Válasszon egy éven belüli időpontot.",
+  "That could not be worked out. The Home Assistant log says why.": "Ezt nem sikerült kiszámítani. Az okot a Home Assistant naplója mutatja.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Aznap előreállítják az órát, ezért {time} nem létezik. Ez az átállítás pillanata.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Aznap visszaállítják az órát, ezért {time} kétszer fordul elő. Ez az első alkalom.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Aznap visszaállítják az órát, ezért {time} kétszer fordul elő. Ez a második alkalom.",
+  "Show the second time": "A második alkalom mutatása",
+  "Show the first time": "Az első alkalom mutatása",
+  "Something changed since then. Show it again.": "Azóta valami megváltozott. Mutassa meg újra.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "A most ismert adatok alapján. Nem számít bele: amit addig valaki tesz, a módosított szabályok és események, a magától induló szabadság, egy kiesés és az indulási késleltetés. Azok az eszközök, amelyeknek bekapcsolva kell maradniuk, nem szerepelnek."
 }

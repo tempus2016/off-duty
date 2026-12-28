@@ -1886,5 +1886,22 @@
   "Christmas lights": "Guirlandes de Noël",
   "Garden fountain, off in winter": "Fontaine de jardin, éteinte en hiver",
   "Solar inverter": "Onduleur solaire",
-  "Games console while nobody is home": "Console de jeux quand personne n’est à la maison"
+  "Games console while nobody is home": "Console de jeux quand personne n’est à la maison",
+  "What if it were another time?": "Et si c’était un autre moment ?",
+  "Which devices are off duty then, up to a year ahead.": "Quels appareils sont alors au repos, jusqu’à un an à l’avance.",
+  "Show": "Afficher",
+  "It depends": "Cela dépend",
+  "Depends on: {what}": "Dépend de : {what}",
+  "Its wait is not over then": "Son attente n’est pas encore finie à ce moment-là",
+  "Its rule does not work": "Sa règle ne fonctionne pas",
+  "That is over. Choose a later time.": "C’est passé. Choisissez un moment plus tard.",
+  "That is too far away. Choose a time within a year from now.": "C’est trop loin. Choisissez un moment dans l’année qui vient.",
+  "That could not be worked out. The Home Assistant log says why.": "Impossible de le calculer. Le journal de Home Assistant dit pourquoi.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Ce jour-là, on avance l’heure : {time} n’existe pas. Voici le moment du changement.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Ce jour-là, on recule l’heure : {time} arrive deux fois. Voici la première fois.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Ce jour-là, on recule l’heure : {time} arrive deux fois. Voici la deuxième fois.",
+  "Show the second time": "Afficher la deuxième fois",
+  "Show the first time": "Afficher la première fois",
+  "Something changed since then. Show it again.": "Quelque chose a changé depuis. Affichez-le de nouveau.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "D’après ce qui est connu maintenant. Non compté : ce que quelqu’un fait d’ici là, les règles et les événements modifiés, des vacances qui commencent d’elles-mêmes, une panne et le délai de démarrage. Les appareils qui doivent rester allumés ne sont pas indiqués."
 }

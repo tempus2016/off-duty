@@ -1787,5 +1787,22 @@
   "Christmas lights": "크리스마스 조명",
   "Garden fountain, off in winter": "정원 분수, 겨울에는 꺼짐",
   "Solar inverter": "태양광 인버터",
-  "Games console while nobody is home": "집에 아무도 없을 때의 게임기"
+  "Games console while nobody is home": "집에 아무도 없을 때의 게임기",
+  "What if it were another time?": "다른 시각이라면?",
+  "Which devices are off duty then, up to a year ahead.": "그때 휴식 중인 기기를 최대 1년 뒤까지 보여 줍니다.",
+  "Show": "보기",
+  "It depends": "상황에 따라 다름",
+  "Depends on: {what}": "다음에 따라 다름: {what}",
+  "Its wait is not over then": "그때는 대기 시간이 아직 끝나지 않음",
+  "Its rule does not work": "규칙이 작동하지 않음",
+  "That is over. Choose a later time.": "이미 지난 시각입니다. 더 늦은 시각을 선택하세요.",
+  "That is too far away. Choose a time within a year from now.": "너무 먼 시각입니다. 지금부터 1년 이내의 시각을 선택하세요.",
+  "That could not be worked out. The Home Assistant log says why.": "계산하지 못했습니다. 이유는 Home Assistant 로그에 있습니다.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "그날은 시계가 앞당겨져 {time}이(가) 없습니다. 이것은 시계가 바뀌는 순간입니다.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "그날은 시계가 늦춰져 {time}이(가) 두 번 있습니다. 이것은 첫 번째입니다.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "그날은 시계가 늦춰져 {time}이(가) 두 번 있습니다. 이것은 두 번째입니다.",
+  "Show the second time": "두 번째 보기",
+  "Show the first time": "첫 번째 보기",
+  "Something changed since then. Show it again.": "그 후에 변경된 것이 있습니다. 다시 보세요.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "지금 알려진 것을 기준으로 합니다. 포함되지 않음: 그때까지 누군가 하는 일, 바뀌는 규칙과 일정, 저절로 시작되는 휴가, 장애, 부팅 지연. 항상 켜져 있어야 하는 기기는 빠져 있습니다."
 }

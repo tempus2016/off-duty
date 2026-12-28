@@ -2096,5 +2096,22 @@
   "Christmas lights": "Різдвяні вогні",
   "Garden fountain, off in winter": "Садовий фонтан, узимку вимкнений",
   "Solar inverter": "Сонячний інвертор",
-  "Games console while nobody is home": "Ігрова приставка, коли вдома нікого немає"
+  "Games console while nobody is home": "Ігрова приставка, коли вдома нікого немає",
+  "What if it were another time?": "А якби був інший час?",
+  "Which devices are off duty then, up to a year ahead.": "Які пристрої будуть у спокої в цей час, до року наперед.",
+  "Show": "Показати",
+  "It depends": "Залежить від умов",
+  "Depends on: {what}": "Залежить від: {what}",
+  "Its wait is not over then": "Очікування до того часу ще не закінчиться",
+  "Its rule does not work": "Його правило не працює",
+  "That is over. Choose a later time.": "Цей час уже минув. Виберіть пізніший.",
+  "That is too far away. Choose a time within a year from now.": "Це надто далеко. Виберіть час у межах року від сьогодні.",
+  "That could not be worked out. The Home Assistant log says why.": "Не вдалося обчислити. Причину вказано в журналі Home Assistant.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Цього дня годинник переводять уперед, тому часу {time} немає. Це момент переведення.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Цього дня годинник переводять назад, тому час {time} настає двічі. Це перший раз.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Цього дня годинник переводять назад, тому час {time} настає двічі. Це другий раз.",
+  "Show the second time": "Показати другий раз",
+  "Show the first time": "Показати перший раз",
+  "Something changed since then. Show it again.": "Відтоді щось змінилося. Покажіть ще раз.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "За тим, що відомо зараз. Не враховано: що хтось зробить до того часу, змінені правила й події, відпустка, яка почнеться сама, збій і затримка запуску. Пристрої, які мають бути ввімкнені, не показано."
 }

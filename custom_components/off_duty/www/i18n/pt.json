@@ -1886,5 +1886,22 @@
   "Christmas lights": "Luzes de Natal",
   "Garden fountain, off in winter": "Fonte do jardim, desligada no inverno",
   "Solar inverter": "Inversor solar",
-  "Games console while nobody is home": "Consola de jogos quando não está ninguém em casa"
+  "Games console while nobody is home": "Consola de jogos quando não está ninguém em casa",
+  "What if it were another time?": "E se fosse outro momento?",
+  "Which devices are off duty then, up to a year ahead.": "Que dispositivos estão em repouso nesse momento, até um ano à frente.",
+  "Show": "Mostrar",
+  "It depends": "Depende",
+  "Depends on: {what}": "Depende de: {what}",
+  "Its wait is not over then": "A espera ainda não terminou nesse momento",
+  "Its rule does not work": "A regra não funciona",
+  "That is over. Choose a later time.": "Isso já passou. Escolha um momento posterior.",
+  "That is too far away. Choose a time within a year from now.": "Isso está demasiado longe. Escolha um momento dentro de um ano a partir de agora.",
+  "That could not be worked out. The Home Assistant log says why.": "Não foi possível calcular. O registo do Home Assistant diz porquê.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Nesse dia o relógio é adiantado, por isso {time} não existe. Este é o momento da mudança.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Nesse dia o relógio é atrasado, por isso {time} acontece duas vezes. Esta é a primeira vez.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Nesse dia o relógio é atrasado, por isso {time} acontece duas vezes. Esta é a segunda vez.",
+  "Show the second time": "Mostrar a segunda vez",
+  "Show the first time": "Mostrar a primeira vez",
+  "Something changed since then. Show it again.": "Algo mudou desde então. Mostre outra vez.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Com base no que se sabe agora. Não são contados: o que alguém fizer até lá, regras e eventos alterados, férias que começam sozinhas, uma falha e o atraso de arranque. Os dispositivos que têm de ficar ligados não aparecem."
 }

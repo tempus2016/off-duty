@@ -1886,5 +1886,22 @@
   "Christmas lights": "Weihnachtsbeleuchtung",
   "Garden fountain, off in winter": "Gartenbrunnen, im Winter aus",
   "Solar inverter": "Solarwechselrichter",
-  "Games console while nobody is home": "Spielkonsole, wenn niemand zu Hause ist"
+  "Games console while nobody is home": "Spielkonsole, wenn niemand zu Hause ist",
+  "What if it were another time?": "Was wäre zu einer anderen Zeit?",
+  "Which devices are off duty then, up to a year ahead.": "Welche Geräte dann außer Dienst sind, bis zu ein Jahr voraus.",
+  "Show": "Anzeigen",
+  "It depends": "Kommt darauf an",
+  "Depends on: {what}": "Hängt ab von: {what}",
+  "Its wait is not over then": "Die Wartezeit ist dann noch nicht vorbei",
+  "Its rule does not work": "Seine Regel funktioniert nicht",
+  "That is over. Choose a later time.": "Das ist vorbei. Wähle eine spätere Zeit.",
+  "That is too far away. Choose a time within a year from now.": "Das ist zu weit weg. Wähle eine Zeit innerhalb eines Jahres ab jetzt.",
+  "That could not be worked out. The Home Assistant log says why.": "Das ließ sich nicht ermitteln. Der Grund steht im Protokoll von Home Assistant.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "An dem Tag wird die Uhr vorgestellt, deshalb gibt es {time} nicht. Das hier ist der Moment der Umstellung.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "An dem Tag wird die Uhr zurückgestellt, deshalb kommt {time} zweimal vor. Das hier ist das erste Mal.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "An dem Tag wird die Uhr zurückgestellt, deshalb kommt {time} zweimal vor. Das hier ist das zweite Mal.",
+  "Show the second time": "Das zweite Mal anzeigen",
+  "Show the first time": "Das erste Mal anzeigen",
+  "Something changed since then. Show it again.": "Seitdem hat sich etwas geändert. Lass es noch einmal anzeigen.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Nach dem, was jetzt bekannt ist. Nicht mitgezählt: was jemand bis dahin tut, geänderte Regeln und Termine, ein Urlaub, der von selbst beginnt, ein Ausfall und die Startverzögerung. Geräte, die anbleiben müssen, fehlen hier."
 }

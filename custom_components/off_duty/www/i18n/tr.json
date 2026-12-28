@@ -1827,5 +1827,22 @@
   "Christmas lights": "Noel ışıkları",
   "Garden fountain, off in winter": "Bahçe çeşmesi, kışın kapalı",
   "Solar inverter": "Güneş enerjisi invertörü",
-  "Games console while nobody is home": "Evde kimse yokken oyun konsolu"
+  "Games console while nobody is home": "Evde kimse yokken oyun konsolu",
+  "What if it were another time?": "Başka bir zaman olsaydı?",
+  "Which devices are off duty then, up to a year ahead.": "O zaman hangi cihazların dinlenmede olduğu, en çok bir yıl sonrasına kadar.",
+  "Show": "Göster",
+  "It depends": "Duruma bağlı",
+  "Depends on: {what}": "Şuna bağlı: {what}",
+  "Its wait is not over then": "O zaman bekleme süresi henüz bitmemiş olur",
+  "Its rule does not work": "Kuralı çalışmıyor",
+  "That is over. Choose a later time.": "Bu zaman geçti. Daha sonraki bir zaman seçin.",
+  "That is too far away. Choose a time within a year from now.": "Bu çok uzak. Şu andan itibaren bir yıl içinde bir zaman seçin.",
+  "That could not be worked out. The Home Assistant log says why.": "Bu hesaplanamadı. Nedeni Home Assistant günlüğünde yazıyor.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "O gün saatler ileri alınır, bu yüzden {time} yoktur. Bu, saatlerin değiştiği andır.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "O gün saatler geri alınır, bu yüzden {time} iki kez gelir. Bu birincisi.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "O gün saatler geri alınır, bu yüzden {time} iki kez gelir. Bu ikincisi.",
+  "Show the second time": "İkincisini göster",
+  "Show the first time": "Birincisini göster",
+  "Something changed since then. Show it again.": "O zamandan beri bir şey değişti. Yeniden gösterin.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Şu anda bilinenlere göre. Sayılmayanlar: o zamana kadar birinin yaptıkları, değiştirilen kurallar ve etkinlikler, kendiliğinden başlayan bir tatil, bir kesinti ve başlatma gecikmesi. Açık kalması gereken cihazlar gösterilmez."
 }

@@ -2096,5 +2096,22 @@
   "Christmas lights": "Рождественские огни",
   "Garden fountain, off in winter": "Садовый фонтан, зимой выключен",
   "Solar inverter": "Солнечный инвертор",
-  "Games console while nobody is home": "Игровая приставка, когда никого нет дома"
+  "Games console while nobody is home": "Игровая приставка, когда никого нет дома",
+  "What if it were another time?": "А если бы было другое время?",
+  "Which devices are off duty then, up to a year ahead.": "Какие устройства будут в покое в это время, до года вперёд.",
+  "Show": "Показать",
+  "It depends": "Зависит от условий",
+  "Depends on: {what}": "Зависит от: {what}",
+  "Its wait is not over then": "Ожидание к этому времени ещё не закончится",
+  "Its rule does not work": "Правило не работает",
+  "That is over. Choose a later time.": "Это время уже прошло. Выберите более позднее.",
+  "That is too far away. Choose a time within a year from now.": "Это слишком далеко. Выберите время в пределах года от сегодняшнего дня.",
+  "That could not be worked out. The Home Assistant log says why.": "Не удалось вычислить. Причина указана в журнале Home Assistant.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "В этот день часы переводят вперёд, поэтому времени {time} нет. Это момент перевода часов.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "В этот день часы переводят назад, поэтому время {time} наступает дважды. Это первый раз.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "В этот день часы переводят назад, поэтому время {time} наступает дважды. Это второй раз.",
+  "Show the second time": "Показать второй раз",
+  "Show the first time": "Показать первый раз",
+  "Something changed since then. Show it again.": "С тех пор что-то изменилось. Покажите ещё раз.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "По тому, что известно сейчас. Не учитывается: что кто-то сделает до этого времени, изменённые правила и события, отпуск, который начнётся сам, сбой и задержка запуска. Устройства, которые должны быть включены, не показаны."
 }
