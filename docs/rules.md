@@ -395,6 +395,8 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 
 ## Try a rule first
 
+To see at once what a rule would have done, without waiting, use [Test on the last 10 days](the-panel.md#test-on-the-past) in the editor. A trial is for what the past cannot tell.
+
 A rule that is wrong unloads an integration you are using. So a new rule can start **on trial**: Off Duty works the rule out as always, but does nothing. It only notes what the rule would have done.
 
 Turn on **Try it first** in the editor and say for how many days, from 1 to 30. A week shows both working days and a weekend.

@@ -5516,7 +5516,7 @@ class OffDutyPanel extends HTMLElement {
       : "";
     return `<div class="lanes" aria-hidden="true"><span class="ax"><span>${esc(this._dayAt(start * 1000, false))}</span><span>${esc(this._dayAt((start + now) * 1000, false))}</span></span>
         <span>${t("Off duty with this rule")}</span>${lane(found.rule, "")}<span>${t("It was really off")}</span>${lane(found.real, "real")}</div>
-      <p><b>${esc(said.filter(Boolean).join(" "))}</b></p>${notes.filter(Boolean).map((note) => `<p>${esc(note)}</p>`).join("")}${offer}`;
+      ${said.some(Boolean) ? `<p><b>${esc(said.filter(Boolean).join(" "))}</b></p>` : ""}${notes.filter(Boolean).map((note) => `<p>${esc(note)}</p>`).join("")}${offer}`;
   }
 
   /**

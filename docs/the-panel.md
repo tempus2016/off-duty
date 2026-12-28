@@ -202,6 +202,38 @@ On the bar, hours in which the rule only holds if such a condition does are stri
 
 The editor of a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) is the same, without *Must stay on* and the choices that are for one device. On top it lists the devices that get the rule and the ones that are left out. **Delete rule** stops watching all of them.
 
+### Test on the past
+
+**Test on the last 10 days** answers the question *would this rule have been right?* for the rule in the editor, before you save it. Off Duty reads the history that Home Assistant kept and shows two bars from 10 days ago to now:
+
+- **Off duty with this rule**: when the rule would have had the device off duty.
+- **It was really off**: when every entity of the device was unavailable.
+
+Under the bars it says how well the two fit, such as *Right 7 of 9 times. 2 times it was still on. 1 time it was off while the rule had it on duty.* A test saves nothing and changes nothing: no rule, no line in the log, no device that goes off duty. When you change the rule, the answer goes away until you test again.
+
+How the times are counted:
+
+- **Right**: a period in which the rule has the device off duty, and it was off. The first or last 5 minutes do not have to fit, because many integrations notice an outage late.
+- **Still on**: the device was there for more than 5 minutes of such a period (half of it, for a period shorter than 10 minutes).
+- **Off while the rule had it on duty**: an outage of 10 minutes or more outside those periods. The boot delay after a period is not counted.
+- **Cannot be told**: for part of such a period nobody knows whether the device was on.
+
+What stays empty or striped:
+
+- **Empty** is time that is not on record: Home Assistant was not running, the entity is left out of the recorder, the device was not there yet, or the recorder already deleted it.
+- While Off Duty had the integration of the device unloaded, its entities are always unavailable, so nobody can tell whether the device was really off. Those hours are empty too, and the text says how many there were. A device that is watched already therefore has fewer hours to test on than a new one.
+- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
+
+For a rule that is only [times of day](rules.md#between-two-times-of-day), the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
+
+What you should know:
+
+- The recorder keeps 10 days unless you changed that. With fewer days, the bars begin later and the text says so.
+- Only the rule is tested. *Set off*, *Wake*, holiday mode and a pause in those days play no part, and with *Include all devices of this integration* only the device you are editing is looked at.
+- Calendar events are read as they are in the calendar now. An event that was moved or deleted since then counts as it is today.
+- Of an entity with very many changes, only the newest 100,000 are read, and the time before them stays empty.
+- Each open panel runs one test at a time, and one that takes longer than 30 seconds is stopped without an answer. Only administrators can run one.
+
 ### Undo after deleting a rule
 
 After **Stop watching**, **Delete rule** or **Remove**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
