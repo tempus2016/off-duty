@@ -250,6 +250,8 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         ],
         "automations": ["automation.secretname_done"],
         "wake_switch": "switch.secretname_wake_plug",
+        "run_before": "script.secretname_before",
+        "run_after": "script.secretname_after",
         "wait": 5,
         "boot_delay": 90,
         "start_early": 3,

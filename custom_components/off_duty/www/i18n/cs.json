@@ -1769,5 +1769,18 @@
   "It is week {week} now, an even week": "Teď je {week}. týden, sudý",
   "Today is day {day} of {days} with these times": "Dnes je den {day} z {days} s těmito časy",
   "Today is day {day} of {days} without these times": "Dnes je den {day} z {days} bez těchto časů",
-  "Choose the first day on.": "Vyberte první den s časy."
+  "Choose the first day on.": "Vyberte první den s časy.",
+  "Script started": "Skript spuštěn",
+  "Script failed": "Skript selhal",
+  "Before it goes off duty: {entity}": "Než přejde do klidu: {entity}",
+  "Now that it is back: {entity}": "Teď, když je zpět: {entity}",
+  "Could not start {entity}": "Nepodařilo se spustit {entity}",
+  "{entity} stopped with an error": "{entity} skončil s chybou",
+  "Before it goes off duty, run": "Než přejde do klidu, spustit",
+  "When it is back, run": "Až bude zpět, spustit",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "Jeho integrace zůstane načtená, dokud skript neskončí, nejvýše 10 sekund. Když se vypíná zásuvka zařízení, je už v tu chvíli zařízení pryč.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Jakmile jeho integrace běží a zařízení odpovídá. Bez odpovědi se spustí o minutu později. Každý, kdo může zařízení probudit nebo ho dát do klidu, může tyto skripty takto spustit.",
+  "No script": "Žádný skript",
+  "would start {entity} when the device goes off duty": "spustilo by {entity}, když zařízení přejde do klidu",
+  "would start {entity} when the device is back": "spustilo by {entity}, když je zařízení zpět"
 }

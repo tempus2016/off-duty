@@ -1578,5 +1578,18 @@
   "It is week {week} now, an even week": "Ora è la settimana {week}, una settimana pari",
   "Today is day {day} of {days} with these times": "Oggi è il giorno {day} di {days} con questi orari",
   "Today is day {day} of {days} without these times": "Oggi è il giorno {day} di {days} senza questi orari",
-  "Choose the first day on.": "Scegli il primo giorno con."
+  "Choose the first day on.": "Scegli il primo giorno con.",
+  "Script started": "Script avviato",
+  "Script failed": "Script non riuscito",
+  "Before it goes off duty: {entity}": "Prima di andare a riposo: {entity}",
+  "Now that it is back: {entity}": "Ora che è tornato: {entity}",
+  "Could not start {entity}": "Impossibile avviare {entity}",
+  "{entity} stopped with an error": "{entity} si è fermato con un errore",
+  "Before it goes off duty, run": "Prima di andare a riposo, esegui",
+  "When it is back, run": "Quando è tornato, esegui",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "La sua integrazione resta caricata finché lo script non è finito, per 10 secondi al massimo. Se a spegnersi è la presa del dispositivo, a quel punto il dispositivo non c’è già più.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Appena la sua integrazione funziona e il dispositivo risponde. Senza risposta viene eseguito un minuto dopo. Chiunque possa svegliare il dispositivo o metterlo a riposo può avviare questi script in questo modo.",
+  "No script": "Nessuno script",
+  "would start {entity} when the device goes off duty": "avvierebbe {entity} quando il dispositivo va a riposo",
+  "would start {entity} when the device is back": "avvierebbe {entity} quando il dispositivo è tornato"
 }

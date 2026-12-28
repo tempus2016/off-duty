@@ -30,6 +30,7 @@ from custom_components.off_duty.websocket import GROUP_RULE_SCHEMA, RULE_SCHEMA,
 
 from .conftest import FAKE, add_fake_entry, add_off_duty, device_id, install_fake
 from .test_is_not import _version
+from .test_transfer import _file
 
 NOW = dt_util.utcnow()
 LOADED, NOT_LOADED = ConfigEntryState.LOADED, ConfigEntryState.NOT_LOADED
@@ -629,7 +630,7 @@ async def test_an_import_says_what_it_would_start(house: House, hass: HomeAssist
 
     async def look(rule: dict) -> dict[str, Any]:
         device = {"id": house.ids[0], "name": "Lounge Tv", "integration": FAKE}
-        content = {"format": "off_duty_rules", "version": 1, "rules": [{"device": device, "rule": rule}], "groups": [], "settings": {}}
+        content = _file([(device, rule)])
         await client.send_json_auto_id({"type": "off_duty/import/check", "text": json.dumps(content)})
         answer = await client.receive_json()
         assert answer["success"], answer

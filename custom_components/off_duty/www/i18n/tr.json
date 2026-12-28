@@ -1524,5 +1524,18 @@
   "It is week {week} now, an even week": "Şu an {week}. hafta, çift hafta",
   "Today is day {day} of {days} with these times": "Bugün bu saatlerin geçerli olduğu {days} günün {day}. günü",
   "Today is day {day} of {days} without these times": "Bugün bu saatlerin geçerli olmadığı {days} günün {day}. günü",
-  "Choose the first day on.": "İlk saatli günü seçin."
+  "Choose the first day on.": "İlk saatli günü seçin.",
+  "Script started": "Betik başlatıldı",
+  "Script failed": "Betik başarısız oldu",
+  "Before it goes off duty: {entity}": "Dinlenmeye geçmeden önce: {entity}",
+  "Now that it is back: {entity}": "Geri döndüğü için: {entity}",
+  "Could not start {entity}": "{entity} başlatılamadı",
+  "{entity} stopped with an error": "{entity} bir hatayla durdu",
+  "Before it goes off duty, run": "Dinlenmeye geçmeden önce çalıştır",
+  "When it is back, run": "Geri döndüğünde çalıştır",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "Betik bitene kadar, en fazla 10 saniye, entegrasyonu yüklü kalır. Kapanan şey cihazın prizi ise cihaz o anda zaten yoktur.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Entegrasyonu çalışıp cihaz yanıt verdiğinde. Yanıt yoksa bir dakika sonra çalışır. Cihazı uyandırabilen veya dinlenmeye alabilen herkes bu betikleri bu yolla başlatabilir.",
+  "No script": "Betik yok",
+  "would start {entity} when the device goes off duty": "cihaz dinlenmeye geçtiğinde {entity} öğesini başlatır",
+  "would start {entity} when the device is back": "cihaz geri döndüğünde {entity} öğesini başlatır"
 }

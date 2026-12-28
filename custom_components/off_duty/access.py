@@ -221,7 +221,8 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # its own texts and what the overview shows anyway (an entity, a person, a calendar, a label or a room by
 # name). Every other line keeps its time, device and action, and loses its reason. So do the three that are
 # left out on purpose, because their reason can be what another integration said when it failed (and for
-# `notify_failed` where the alert was going): `notify_failed`, `unload_failed`, `turn_on_failed`. A new kind
+# `notify_failed` where the alert was going): `notify_failed`, `unload_failed`, `turn_on_failed`. And the two about
+# the scripts of a rule, because their reason names one: `script_started`, `script_failed`. A new kind
 # of line is not here, so its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(
     {

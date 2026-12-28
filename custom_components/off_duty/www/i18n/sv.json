@@ -1578,5 +1578,18 @@
   "It is week {week} now, an even week": "Det är vecka {week} nu, en jämn vecka",
   "Today is day {day} of {days} with these times": "I dag är dag {day} av {days} med de här tiderna",
   "Today is day {day} of {days} without these times": "I dag är dag {day} av {days} utan de här tiderna",
-  "Choose the first day on.": "Välj den första dagen med."
+  "Choose the first day on.": "Välj den första dagen med.",
+  "Script started": "Skript startat",
+  "Script failed": "Skriptet misslyckades",
+  "Before it goes off duty: {entity}": "Innan den går i vila: {entity}",
+  "Now that it is back: {entity}": "Nu när den är tillbaka: {entity}",
+  "Could not start {entity}": "Kunde inte starta {entity}",
+  "{entity} stopped with an error": "{entity} stoppade med ett fel",
+  "Before it goes off duty, run": "Kör innan den går i vila",
+  "When it is back, run": "Kör när den är tillbaka",
+  "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.": "Integrationen förblir laddad tills skriptet är klart, i högst 10 sekunder. När det är enhetens plugg som stängs av är enheten redan borta då.",
+  "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "När integrationen körs och enheten svarar. Utan svar körs det en minut senare. Alla som kan väcka enheten eller sätta den i vila kan starta de här skripten så.",
+  "No script": "Inget skript",
+  "would start {entity} when the device goes off duty": "skulle starta {entity} när enheten går i vila",
+  "would start {entity} when the device is back": "skulle starta {entity} när enheten är tillbaka"
 }
