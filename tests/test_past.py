@@ -222,7 +222,7 @@ def test_what_is_not_on_record_does_not_matter_when_the_other_condition_decides(
     "other",
     [
         {"rule": "template", "template": "{{ true }}"},
-        {"rule": "no_answer", "host": "192.168.1.5"},
+        {"rule": "no_answer", "host": "192.0.2.5"},
         {"rule": "follows", "device": "x"},
         {"rule": "switch"},
     ],
