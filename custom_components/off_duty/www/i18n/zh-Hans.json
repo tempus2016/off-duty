@@ -1633,5 +1633,13 @@
   "Pinned": "已置顶",
   "Pin": "置顶",
   "Unpin": "取消置顶",
-  "{n} devices are pinned, which is the most. Unpin one first.": "已置顶 {n} 台设备，这是上限。请先取消置顶其中一台。"
+  "{n} devices are pinned, which is the most. Unpin one first.": "已置顶 {n} 台设备，这是上限。请先取消置顶其中一台。",
+  "When nobody reacts": "无人回应时",
+  "Send it on after": "多久后转发",
+  "Alert sent on": "提醒已转发",
+  "Nobody reacted for {minutes} min": "{minutes} 分钟内无人回应",
+  "Gets every alert at once already.": "已经会立即收到所有提醒。",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "关于必须保持开启的设备的提醒，如果无人回应，也会发送到这里。每次故障只发一次，电量低之类的警告不会转发。",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "没有人最先收到提醒，因此不会转发。请先在上面选择一个位置。",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "回应是指“{seen}”、“{working}”、“{off}”，或在“修复”中选择忽略。"
 }

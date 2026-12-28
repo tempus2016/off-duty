@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta
 from functools import partial
 from typing import TYPE_CHECKING, Any
@@ -53,6 +54,7 @@ from .const import (
     TURN_ON_PER_HOUR,
 )
 from .disturb import Window, window
+from .escalation import Step
 from .health import stuck_text, value_texts
 from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Problem
 from .sample import samples
@@ -302,6 +304,7 @@ class Alerts:
         if kind == MISSING and self.manager.power.covers([state.device_id], now):
             # The message about the power cut has just said it. From here on it is an alert as any other.
             self._note_told(state, kind, self.manager.power.told.at)
+            state.steps[kind] = Step(report=True)
             return
         if not self._first_waits(state, kind):
             self._tell(state, kind, now)
@@ -313,30 +316,33 @@ class Alerts:
         self.buttons.close(state.device_id, kind)
         # The next time is a new alert, that nobody has seen.
         state.seen.pop(kind, None)
+        to = self.everybody(state, kind)
         told = self._was_told(state, kind)
         if state.held.get(kind) != OVER:
             # What waited is over with it. That Off Duty turned it on again still waits: see `turned_on`.
             state.held.pop(kind, None)
         if told and back and not self._over_waits(state, kind):
             if kind == SWITCHED_OFF:
-                self._send(state, "on_again_title", "on_again")
+                self._send(state, "on_again_title", "on_again", to=to)
             else:
-                self._send(state, "back_title", "back")
+                self._send(state, "back_title", "back", to=to)
         self._note_told(state, kind, None)
+        self._end_step(state, kind)
 
     @callback
     def turned_on(self, state: DeviceState) -> None:
         """Tell that Off Duty switched the device on again."""
-        if self.notify and self.answer_waits(state.notified_at, state.device_id):
+        if self.notify and self.answer_waits(self._last_told(state, SWITCHED_OFF), state.device_id):
             self._hold(state, SWITCHED_OFF, OVER)
             return
-        self._send(state, "on_again_title", "turned_on_after_outage" if state.was_on else "turned_on")
+        text = "turned_on_after_outage" if state.was_on else "turned_on"
+        self._send(state, "on_again_title", text, to=self.everybody(state, SWITCHED_OFF))
 
     @callback
     def still_worked_on(self, state: DeviceState, now: datetime) -> None:
         """Remind that nobody said the work on this device is done: it is not watched all that time."""
         self._create_worked_on(state)
-        if self.notify and self._waits(state, WORKED_ON):
+        if self.notify and self.waits(state, WORKED_ON):
             self._hold(state, WORKED_ON, NEW)
             return
         self._tell_worked_on(state, now)
@@ -427,9 +433,12 @@ class Alerts:
         self.cause_issue(group)
         # The last alert about it was over, and nobody was told: this one goes on where that left them.
         unsaid = self.causes_over.pop(group.cause.key, None)
+        if unsaid and unsaid.get("to"):
+            group.step = Step(to=unsaid["to"])
         if self.manager.power.covers(self.manager.cause_members(group), now):
             group.notified_at = self.manager.power.told.at
-        elif self.notify and self._cause_waits(group):
+            group.step = Step(to=group.step.to if group.step else [], report=True)
+        elif self.notify and self.cause_waits(group):
             self._hold_cause(group, ANEW if unsaid else NEW)
         else:
             self._tell_cause(group, now)
@@ -441,9 +450,9 @@ class Alerts:
             return False
         if group.notified_at and now - group.notified_at < timedelta(hours=self.repeat_hours):
             return False
-        if group.seen_at or self._ignored(f"cause_{group.cause.key}"):
+        if self.reacted_cause(group):
             return False
-        if self._cause_waits(group):
+        if self.cause_waits(group):
             # Nobody was told when there was no place to send it to.
             self._hold_cause(group, AGAIN if group.notified_at else NEW)
         else:
@@ -451,14 +460,30 @@ class Alerts:
         return True
 
     @callback
-    def _tell_cause(self, group: Group, now: datetime) -> None:
+    def _tell_cause(self, group: Group, now: datetime, unanswered: int = 0) -> None:
+        """Tell of it. With `unanswered` minutes: only the second places, that nobody reacted for so long."""
         if not self.notify:
             return
-        group.notified_at, group.held = now, ""
+        if not unanswered:
+            group.notified_at, group.held = now, ""
         kind = group.cause.kind
         names = self._names(self.manager.cause_members(group))
-        ids = self._buttons(group.cause.key, CAUSE, self._seen_button(), now)
-        self._send_cause(group, f"cause_{kind}_title", f"cause_{kind}", names, buttons=ids, count=str(group.behind))
+        second = self.manager.escalation.got(group.step)
+        ids = self._buttons(group.cause.key, CAUSE, self._seen_button(urgent=True), now, second)
+        self._send_cause(
+            group,
+            f"cause_{kind}_title",
+            f"cause_{kind}",
+            names,
+            buttons=ids,
+            to=second if unanswered else None,
+            unanswered=unanswered,
+            count=str(group.behind),
+        )
+
+    @callback
+    def send_on_cause(self, group: Group, now: datetime, minutes: int) -> None:
+        self._tell_cause(group, now, max(minutes, 1))
 
     @callback
     def end_cause(self, group: Group, back: list[str], still: list[str], cause_back: bool) -> None:
@@ -471,19 +496,23 @@ class Alerts:
         told = group.notified_at or group.held in (ANEW, AGAIN, ON_IT)
         if not told or not (back or cause_back):
             return
+        second = self.manager.escalation.got(group.step)
+        to = [*self.notify, *second]
         title = _BACK_TITLES.get(group.cause.kind, "back_title")
         if not cause_back:
             title = "cause_some_back_title"
-        if self.notify and self.answer_waits(group.notified_at):
+        if self.notify and self.answer_waits(self._cause_last_told(group)):
             self.causes_over[group.cause.key] = {"title": title, "name": group.cause.name, "back": back}
+            if second:
+                self.causes_over[group.cause.key]["to"] = second
             self.log_held(lambda reason: self.manager.log_cause(group.cause, "held_back", reason))
         elif not cause_back:
             # The devices are back, although the hub is not. Or the sensor says that the internet is not.
             still_gone = "cause_internet_still" if group.cause.kind == INTERNET else "cause_hub_still"
-            self._send_cause(group, title, still_gone, self._names(back))
+            self._send_cause(group, title, still_gone, self._names(back), to=to)
         else:
             message = "cause_back_some" if still else "cause_back"
-            self._send_cause(group, title, message, self._names(still), count=str(len(back)))
+            self._send_cause(group, title, message, self._names(still), to=to, count=str(len(back)))
 
     @callback
     def _send_cause(
@@ -495,15 +524,16 @@ class Alerts:
         tag: str = "",
         buttons: dict[str, str] | None = None,
         to: list[str] | None = None,
+        unanswered: int = 0,
         **values: str,
     ) -> None:
-        """Send the texts with these keys about a cause, to everybody or `to` some of them.
+        """Send the texts with these keys about a cause, to every place alerts go to or `to` these.
 
-        At most a few `names` are written out.
+        At most a few `names` are written out. `unanswered`: say that nobody reacted for so many minutes.
         """
         for target in self.notify if to is None else to:
             self.hass.async_create_task(
-                self._send_cause_one(group, target, title, message, names, tag, values, buttons or {}),
+                self._send_cause_one(group, target, title, message, names, tag, values, buttons or {}, unanswered),
                 "off_duty notify",
             )
 
@@ -517,6 +547,7 @@ class Alerts:
         tag: str,
         values: dict[str, str],
         buttons: dict[str, str],
+        unanswered: int,
     ) -> None:
         cause = group.cause
         try:
@@ -531,7 +562,7 @@ class Alerts:
                 self.hass,
                 target,
                 await message_text(self.hass, title, **about),
-                await message_text(self.hass, message, **about),
+                await message_text(self.hass, message, **about) + await self._unanswered(unanswered),
                 f"off_duty_cause_{cause.key}{f'_{tag}' if tag else ''}",
                 await self._actions(buttons, target),
             )
@@ -582,6 +613,7 @@ class Alerts:
         self.delete_issue(state.device_id, kind)
         self.buttons.close(state.device_id, kind)
         state.seen.pop(kind, None)
+        to = self.everybody(state, kind)
         told = self._was_told(state, kind)
         if state.held.get(kind) != OVER:
             # What waited is over with it. That Off Duty turned it on again still waits: see `turned_on`.
@@ -590,12 +622,14 @@ class Alerts:
             if kind == BATTERY_LOW:
                 self._send(state, "battery_ok_title", "battery_ok", tag=kind)
             elif kind == VALUE_WRONG:
-                self._send(state, "value_ok_title", "value_ok", tag=kind, **self._value(state))
+                self._send(state, "value_ok_title", "value_ok", tag=kind, to=to, **self._value(state))
             elif kind == STUCK:
-                self._send(state, "stuck_ok_title", "stuck_ok", tag=kind, entity=stuck_text(self.hass, state.rule))
+                entity = stuck_text(self.hass, state.rule)
+                self._send(state, "stuck_ok_title", "stuck_ok", tag=kind, to=to, entity=entity)
             else:
                 self._send(state, "heard_again_title", "heard_again", tag=kind)
         self._note_told(state, kind, None)
+        self._end_step(state, kind)
 
     @callback
     def repeat_attention(self, state: DeviceState, kind: str, now: datetime) -> bool:
@@ -605,33 +639,36 @@ class Alerts:
         """
         if not self.repeat_hours or not self.notify or kind in state.held:
             return False
-        told = self._told_at(state, kind)
+        told = self.told_at(state, kind)
         hours = self.repeat_hours if kind in URGENT else max(self.repeat_hours, ATTENTION_REPEAT_HOURS)
         if told and now - told < timedelta(hours=hours):
             return False
-        if kind in state.seen or self._ignored(f"{kind}_{state.device_id}"):
+        if self.reacted(state, kind):
             return False
         if not self._repeat_waits(state, kind):
             self._tell_attention(state, kind, now)
         return True
 
     @callback
-    def _tell_attention(self, state: DeviceState, kind: str, now: datetime) -> None:
+    def _tell_attention(self, state: DeviceState, kind: str, now: datetime, unanswered: int = 0) -> None:
         if not self.notify:
             return
-        self._note_told(state, kind, now)
-        ids = self._buttons(state.device_id, kind, self._seen_button(), now)
+        if not unanswered:
+            self._note_told(state, kind, now)
+        second = self.manager.escalation.got(state.steps.get(kind))
+        ids = self._buttons(state.device_id, kind, self._seen_button(kind in URGENT), now, second)
+        on: dict[str, Any] = {"to": second, "unanswered": unanswered} if unanswered else {}
         if kind == QUIET:
             minutes = round((now - state.last_heard).total_seconds() / 60) if state.last_heard else 0
             self._send(state, "quiet_title", "quiet", minutes, tag=kind, buttons=ids)
         elif kind == VALUE_WRONG:
             minutes = round((now - state.value_since).total_seconds() / 60) if state.value_since else 0
             about = self._value(state)
-            self._send(state, "value_wrong_title", "value_wrong", minutes, tag=kind, buttons=ids, **about)
+            self._send(state, "value_wrong_title", "value_wrong", minutes, tag=kind, buttons=ids, **on, **about)
         elif kind == STUCK:
             minutes = round((now - state.stuck_since).total_seconds() / 60) if state.stuck_since else 0
             entity = stuck_text(self.hass, state.rule)
-            self._send(state, "stuck_title", "stuck", minutes, tag=kind, buttons=ids, entity=entity)
+            self._send(state, "stuck_title", "stuck", minutes, tag=kind, buttons=ids, **on, entity=entity)
         elif state.battery is None:
             self._send(state, "battery_low_title", "battery_low_no_level", tag=kind, buttons=ids)
         else:
@@ -648,7 +685,7 @@ class Alerts:
             return False
         if state.notified_at and now - state.notified_at < timedelta(hours=self.repeat_hours):
             return False
-        if kind in state.seen or self._ignored(f"{kind}_{state.device_id}"):
+        if self.reacted(state, kind):
             return False
         if not self._repeat_waits(state, kind):
             self._tell(state, kind, now)
@@ -659,6 +696,56 @@ class Alerts:
         """Whether somebody chose Ignore on this Repairs issue."""
         issue = ir.async_get(self.hass).async_get_issue(DOMAIN, issue_id)
         return issue is not None and issue.dismissed_version is not None
+
+    # ------------------------------------------------------------------ nobody reacts
+
+    def reacted(self, state: DeviceState, kind: str) -> bool:
+        """Whether somebody is on this alert, or chose Ignore on its Repairs issue."""
+        return kind in state.seen or self._ignored(f"{kind}_{state.device_id}")
+
+    def reacted_cause(self, group: Group) -> bool:
+        return group.seen_at is not None or self._ignored(f"cause_{group.cause.key}")
+
+    @callback
+    def send_on(self, state: DeviceState, kind: str, now: datetime, minutes: int) -> None:
+        """Send an alert to the second places, with the same buttons. See escalation.py."""
+        tell = self._tell_attention if kind in ATTENTION else self._tell
+        tell(state, kind, now, max(minutes, 1))
+
+    @callback
+    def send_on_report(self, device_ids: list[str], minutes: int) -> None:
+        """Send the message after a power cut to the second places, with the devices that are still gone."""
+        names = sorted(self._names(device_ids), key=str.casefold)
+        lines: list[_Line] = [("power", {}), ("power_not_back", {"names": ", ".join(names[:LINES])})]
+        if len(names) > LINES:
+            lines.append(("summary_more", {"count": str(len(names) - LINES)}))
+        for target in self.manager.escalation.places:
+            self.hass.async_create_task(
+                self._send_lines(target, "power_title", lines, POWER_TAG, max(minutes, 1)), "off_duty notify"
+            )
+
+    async def _unanswered(self, minutes: int) -> str:
+        """The line under an alert that was sent on, or nothing."""
+        if not minutes:
+            return ""
+        return "\n" + await message_text(self.hass, "sent_on", lasted=await lasted_text(self.hass, minutes))
+
+    def everybody(self, state: DeviceState, kind: str) -> list[str]:
+        """Where what comes of an alert goes to: every place that got the alert."""
+        return [*self.notify, *self.manager.escalation.got(state.steps.get(kind))]
+
+    def _last_told(self, state: DeviceState, kind: str) -> datetime | None:
+        """When somebody last got this alert, also when it was sent on."""
+        step = state.steps.get(kind)
+        return max((at for at in (self.told_at(state, kind), step and step.at) if at), default=None)
+
+    def _cause_last_told(self, group: Group) -> datetime | None:
+        return max((at for at in (group.notified_at, group.step and group.step.at) if at), default=None)
+
+    def _end_step(self, state: DeviceState, kind: str) -> None:
+        """The alert is over. Where it was sent on to is kept while they still have to be told so."""
+        if state.held.get(kind) != OVER:
+            state.steps.pop(kind, None)
 
     # ------------------------------------------------------------------ somebody is on it
 
@@ -671,32 +758,32 @@ class Alerts:
         if state.held.get(kind) == AGAIN:
             # It is not told again while somebody is on it.
             del state.held[kind]
-        if self._others(place) and self.answer_waits(self._told_at(state, kind), state.device_id):
+        to = [target for target in self.everybody(state, kind) if target != place]
+        if to and self.answer_waits(self._last_told(state, kind), state.device_id):
             if state.held.get(kind) not in _FIRST:
                 self._hold(state, kind, ON_IT)
             return
         tag = kind if kind in ATTENTION else ""
-        self._send(state, "seen_title", "seen", tag=tag, to=self._others(place), hours=str(SEEN_HOURS))
+        self._send(state, "seen_title", "seen", tag=tag, to=to, hours=str(SEEN_HOURS))
 
     @callback
     def seen_cause(self, group: Group, place: str | None) -> None:
         if group.held == AGAIN:
             group.held = ""
-        if self._others(place) and self.answer_waits(group.notified_at):
+        everybody = [*self.notify, *self.manager.escalation.got(group.step)]
+        to = [target for target in everybody if target != place]
+        if to and self.answer_waits(self._cause_last_told(group)):
             if group.held not in _FIRST:
                 self._hold_cause(group, ON_IT)
             return
-        self._send_cause(group, "seen_title", "seen", [], to=self._others(place), hours=str(SEEN_HOURS))
-
-    def _others(self, place: str | None) -> list[str]:
-        return [target for target in self.notify if target != place]
+        self._send_cause(group, "seen_title", "seen", [], to=to, hours=str(SEEN_HOURS))
 
     @callback
     def again(self, state: DeviceState, kind: str, now: datetime) -> None:
         """Somebody was on it, and it is not solved: send the alert once more, also when alerts are not repeated."""
         if self._ignored(f"{kind}_{state.device_id}"):
             return
-        if self.notify and self._waits(state, kind):
+        if self.notify and self.waits(state, kind):
             if state.held.get(kind) not in _FIRST:
                 self._hold(state, kind, AGAIN)
         elif kind in ATTENTION:
@@ -709,29 +796,33 @@ class Alerts:
         """The same for a shared alert, and for one that another device joined."""
         if self._ignored(f"cause_{group.cause.key}"):
             return
-        if self.notify and self._cause_waits(group):
+        if self.notify and self.cause_waits(group):
             if group.held not in _FIRST:
                 self._hold_cause(group, AGAIN)
         else:
             self._tell_cause(group, now)
 
     @callback
-    def _tell(self, state: DeviceState, kind: str, now: datetime) -> None:
+    def _tell(self, state: DeviceState, kind: str, now: datetime, unanswered: int = 0) -> None:
+        """Tell of it. With `unanswered` minutes: only the second places, that nobody reacted for so long."""
         if not self.notify:
             return
-        self._note_told(state, kind, now)
+        if not unanswered:
+            self._note_told(state, kind, now)
         since = {MISSING: state.unavailable_since, NOT_BACK: state.expected_since}.get(kind, state.off_since)
         minutes = round((now - since).total_seconds() / 60) if since else 0
-        ids = self._buttons(state.device_id, kind, self._offered(state, kind), now)
+        second = self.manager.escalation.got(state.steps.get(kind))
+        ids = self._buttons(state.device_id, kind, self._offered(state, kind), now, second)
+        on: dict[str, Any] = {"to": second, "unanswered": unanswered} if unanswered else {}
         if kind == MISSING:
-            self._send(state, "missing_title", "missing", minutes, buttons=ids)
+            self._send(state, "missing_title", "missing", minutes, buttons=ids, **on)
         elif kind == SWITCHED_OFF:
             key = "switched_off_tried" if state.tried_turning_on else "switched_off"
             if state.reload_tried:
                 key = "switched_off_reloaded"
-            self._send(state, "switched_off_title", key, minutes, buttons=ids)
+            self._send(state, "switched_off_title", key, minutes, buttons=ids, **on)
         else:
-            self._send(state, "not_back_title", "not_back", minutes, buttons=ids)
+            self._send(state, "not_back_title", "not_back", minutes, buttons=ids, **on)
 
     # ------------------------------------------------------------------ a battery to charge
 
@@ -853,10 +944,11 @@ class Alerts:
         for state in fresh:
             if state.missing and not state.cause:
                 self._note_told(state, MISSING, now)
+                state.steps[MISSING] = Step(report=True)
         named = {state.device_id for state in (*fresh, *known)}
         for group in self.manager.causes.values():
             if not group.notified_at and named.issuperset(self.manager.cause_members(group)):
-                group.notified_at, group.held = now, ""
+                group.notified_at, group.held, group.step = now, "", Step(report=True)
         there = {"there": str(total - len(named)), "total": str(total)}
         lines: list[_Line] = [("power", {}), ("power_there", there)]
         if between:
@@ -876,21 +968,25 @@ class Alerts:
             self.hass.async_create_task(self._send_lines(target, "power_title", lines, POWER_TAG), "off_duty notify")
 
     @callback
-    def power_back(self, names: list[str]) -> None:
-        """Devices that were named in the message about a power cut are back, before they had an alert of their own."""
-        shown = ", ".join(names[:LINES])
-        lines: list[_Line] = [("cause_some_back_title", {"names": shown})]
-        if len(names) > LINES:
-            lines.append(("summary_more", {"count": str(len(names) - LINES)}))
-        for target in self.notify if names else []:
-            self.hass.async_create_task(
-                self._send_lines(target, "cause_everything_back_title", lines, POWER_BACK_TAG), "off_duty notify"
-            )
+    def power_back(self, names: list[str], named: list[str], second: list[str]) -> None:
+        """Devices that were named in the message about a power cut are back, before they had an alert of their own.
 
-    async def _send_lines(self, target: str, title: str, lines: list[_Line], tag: str) -> None:
+        `named`: those of them the `second` places were told of.
+        """
+        for places, back in ((self.notify, names), (second, named)):
+            lines: list[_Line] = [("cause_some_back_title", {"names": ", ".join(back[:LINES])})]
+            if len(back) > LINES:
+                lines.append(("summary_more", {"count": str(len(back) - LINES)}))
+            for target in places if back else []:
+                self.hass.async_create_task(
+                    self._send_lines(target, "cause_everything_back_title", lines, POWER_BACK_TAG), "off_duty notify"
+                )
+
+    async def _send_lines(self, target: str, title: str, lines: list[_Line], tag: str, unanswered: int = 0) -> None:
         try:
             texts = [await message_text(self.hass, key, **about) for key, about in lines]
-            await async_notify(self.hass, target, await message_text(self.hass, title), "\n".join(texts), tag)
+            message = "\n".join(texts) + await self._unanswered(unanswered)
+            await async_notify(self.hass, target, await message_text(self.hass, title), message, tag)
         except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
             _LOGGER.warning("Could not send a notification to %s: %s", target, err)
             self.manager.log_summary("notify_failed", f"{target}: {err}")
@@ -909,7 +1005,7 @@ class Alerts:
 
     # ------------------------------------------------------------------ do not disturb
 
-    def _told_at(self, state: DeviceState, kind: str) -> datetime | None:
+    def told_at(self, state: DeviceState, kind: str) -> datetime | None:
         """When this alert was last sent, or None when nobody was told."""
         return getattr(state, f"{kind}_told_at" if kind in ATTENTION else "notified_at")
 
@@ -927,12 +1023,15 @@ class Alerts:
         """
         if self.quiet_window and self._was_told(state, kind):
             state.held[kind] = OVER
+        if step := state.steps.get(kind):
+            # The same outage: who got it, and since when nobody reacts.
+            state.steps[MISSING] = replace(step, to=list(step.to))
 
     def _was_told(self, state: DeviceState, kind: str) -> bool:
         """Whether somebody got a message that this is wrong, and none that it is solved."""
-        return bool(self._told_at(state, kind)) or state.held.get(kind) in (ANEW, AGAIN, ON_IT)
+        return bool(self.told_at(state, kind)) or state.held.get(kind) in (ANEW, AGAIN, ON_IT)
 
-    def _waits(self, state: DeviceState, kind: str) -> bool:
+    def waits(self, state: DeviceState, kind: str) -> bool:
         """Whether an alert has to wait now, the first time as well as a repeat.
 
         A device that must stay on and is gone, or reports a value that is wrong or stuck, never waits, unless its
@@ -942,7 +1041,7 @@ class Alerts:
             return False
         return kind not in CRITICAL or bool(state.rule.get(CONF_CAN_WAIT))
 
-    def _cause_waits(self, group: Group) -> bool:
+    def cause_waits(self, group: Group) -> bool:
         """The same for a shared alert: it waits when every device it names can."""
         if self.quiet_window is None:
             return False
@@ -965,23 +1064,26 @@ class Alerts:
         """Hold a new alert back when it has to wait. Returns whether it does."""
         unsaid = [k for k in (KINDS if kind in KINDS else (kind,)) if state.held.get(k) == OVER]
         for old in unsaid:
-            # That it was solved is no longer so.
+            # That it was solved is no longer so. Who got it is still to hear when it is.
             del state.held[old]
-        if not self.notify or not self._waits(state, kind):
+            if before := state.steps.pop(old, None):
+                step = state.steps.setdefault(kind, Step())
+                step.to += [place for place in before.to if place not in step.to]
+        if not self.notify or not self.waits(state, kind):
             return False
         self._hold(state, kind, ANEW if unsaid else NEW)
         return True
 
     def _repeat_waits(self, state: DeviceState, kind: str) -> bool:
-        if not self._waits(state, kind):
+        if not self.waits(state, kind):
             return False
         # Nobody was told when there was no place to send it to.
-        self._hold(state, kind, AGAIN if self._told_at(state, kind) else NEW)
+        self._hold(state, kind, AGAIN if self.told_at(state, kind) else NEW)
         return True
 
     def _over_waits(self, state: DeviceState, kind: str) -> bool:
         """Hold back that an alert is solved, when that has to wait. Returns whether it does."""
-        if not self.notify or not self.answer_waits(self._told_at(state, kind), state.device_id):
+        if not self.notify or not self.answer_waits(self._last_told(state, kind), state.device_id):
             return False
         self._hold(state, kind, OVER)
         return True
@@ -1028,6 +1130,8 @@ class Alerts:
         for key, over in (causes if isinstance(causes, dict) else {}).items():
             if isinstance(over, dict) and over.get("title") in _CAUSE_OVER and isinstance(over.get("back"), list):
                 self.causes_over[key] = {**over, "name": str(over.get("name") or "")}
+                to = over.get("to")
+                self.causes_over[key]["to"] = [p for p in to if isinstance(p, str)] if isinstance(to, list) else []
         holiday = saved.get("holiday")
         self.holiday_held = holiday if holiday in _HOLIDAY else ""
 
@@ -1055,6 +1159,13 @@ class Alerts:
         wrong: list[_Line] = []
         alone: list[tuple[Callable[[], None], Callable[[], None]]] = []
         solved: list[_Line] = []
+        # What the second places that got an alert are told of it.
+        second: dict[str, list[_Line]] = {}
+
+        def tell_second(step: Step | None, line: _Line) -> None:
+            for place in self.manager.escalation.got(step):
+                second.setdefault(place, []).append(line)
+
         changed = False
         for state in devices:
             about = {"name": state.name}
@@ -1063,11 +1174,12 @@ class Alerts:
                     if not quiet and not self._unsure(state, kind):
                         del state.held[kind]
                         solved.append((_OVER_TITLES[kind], about))
+                        tell_second(state.steps.pop(kind, None), solved[-1])
                         changed = True
                     continue
                 still = state.maintenance if kind == WORKED_ON else state.alert_open(kind)
                 # That somebody is on it is an answer, and waits also for an alert that does not.
-                if still and ((quiet and what == ON_IT) or self._waits(state, kind)):
+                if still and ((quiet and what == ON_IT) or self.waits(state, kind)):
                     continue
                 del state.held[kind]
                 changed = True
@@ -1083,8 +1195,9 @@ class Alerts:
                         alone.append((partial(tell, state, kind, now), note))
                 if kind in state.seen:
                     wrong.append(("seen_title", about))
+                    tell_second(state.steps.get(kind), wrong[-1])
         for group in groups:
-            if not group.held or (quiet and group.held == ON_IT) or self._cause_waits(group):
+            if not group.held or (quiet and group.held == ON_IT) or self.cause_waits(group):
                 continue
             what, group.held = group.held, ""
             changed = True
@@ -1095,17 +1208,21 @@ class Alerts:
                 alone.append((partial(self._tell_cause, group, now), partial(setattr, group, "notified_at", now)))
             if group.seen_at:
                 wrong.append(("seen_title", {"name": group.cause.name, "kind": group.cause.kind}))
+                tell_second(group.step, wrong[-1])
         if not quiet:
             for over in self.causes_over.values():
                 names = self._names(over["back"])
                 if over["title"] != _CAUSE_OVER[0] or names:
                     solved.append((over["title"], {"name": over["name"], "names": ", ".join(names[:CAUSE_NAMES])}))
+                    tell_second(Step(to=over.get("to") or []), solved[-1])
             changed |= bool(self.causes_over or self.holiday_held)
             self.causes_over = {}
             # Somebody may have ended it, or started another one, by hand.
             if self.holiday_held and (self.holiday_held == _HOLIDAY[0]) == bool(self.manager.on_holiday):
                 solved.append((self.holiday_held, {}))
             self.holiday_held = ""
+        for target, lines in second.items():
+            self.hass.async_create_task(self._send_waited(target, lines), "off_duty notify")
         if not self.notify or not (wrong or solved):
             return changed
         if len(alone) == len(wrong) == 1 and not solved:
@@ -1136,14 +1253,25 @@ class Alerts:
 
     # ------------------------------------------------------------------ buttons on a phone
 
-    def _buttons(self, about: str, kind: str, actions: list[str], now: datetime) -> dict[str, str]:
-        """New buttons for an alert, by what they do: none when no phone is told, since nothing else shows them."""
-        to_phone = self.with_buttons and any(target.startswith(f"{NOTIFY}.{_PHONE}") for target in self.notify)
-        return self.buttons.offer(about, kind, actions if to_phone else [], now, tuple(self.notify))
+    def _buttons(
+        self, about: str, kind: str, actions: list[str], now: datetime, second: list[str] | None = None
+    ) -> dict[str, str]:
+        """New buttons for an alert, by what they do: none when no phone is told, since nothing else shows them.
 
-    def _seen_button(self) -> list[str]:
-        """ "I am on it" stops the repeats and tells the others: only where there is one or the other."""
-        return [SEEN] if self.repeat_hours or len(self.notify) > 1 else []
+        `second`: where it was sent on to. The buttons that are out there already go on working then, on every phone.
+        """
+        places = (*self.notify, *(second or ()))
+        to_phone = self.with_buttons and any(target.startswith(f"{NOTIFY}.{_PHONE}") for target in places)
+        give = self.buttons.share if second else self.buttons.offer
+        return give(about, kind, actions if to_phone else [], now, places)
+
+    def _seen_button(self, urgent: bool = False) -> list[str]:
+        """ "I am on it" stops the repeats, tells the others and keeps an `urgent` alert from being sent on.
+
+        Only where there is one of these.
+        """
+        others = len(self.notify) > 1 or (urgent and self.manager.escalation.places)
+        return [SEEN] if self.repeat_hours or others else []
 
     def _offered(self, state: DeviceState, kind: str) -> list[str]:
         """The buttons an alert about a device that is gone gets. See buttons.py."""
@@ -1153,7 +1281,7 @@ class Alerts:
         # Turning it on only where Off Duty can: the rule names its switch, and that switch says "off".
         switch = self.hass.states.get(state.rule.get(CONF_ENTITY) or "")
         can_turn_on = switch is not None and switch.state == "off"
-        without = {TURN_ON: not can_turn_on, SEEN: not self._seen_button()}
+        without = {TURN_ON: not can_turn_on, SEEN: not self._seen_button(urgent=True)}
         return [action for action in ACTIONS if not without.get(action)][:MOST]
 
     async def _actions(self, ids: dict[str, str], target: str) -> list[dict[str, Any]]:
@@ -1178,20 +1306,22 @@ class Alerts:
         `fresh`: the button was not used before and its time is not over. Otherwise nothing is done. `place`: on
         which phone, for a button that differs from phone to phone.
         """
-        # An answer that nothing was done is for whoever pressed. Not known which phone that was: for all.
-        here = [place] if place in self.notify else None
         if kind == CAUSE:
             # Its one button is "I am on it".
             group = self.manager.causes.get(device_id)
             if group is None:
                 return
             _LOGGER.info("Button %s on the alert about %s, pressed by user %s", action, group.cause.name, user_id)
+            told = [*self.notify, *self.manager.escalation.got(group.step)]
+            here = [place] if place in told else told
             if not fresh or not self.manager.async_seen_cause(device_id, place):
                 self._send_cause(group, "asked_handled_title", "asked_handled", [], tag="button", to=here)
             return
         state = self.manager.devices.get(device_id)
         if state is None:
             return
+        # Who got the alert, before the press ends it.
+        told = self.everybody(state, kind)
         if fresh and action == TURN_ON:
             self._asked[device_id] = dt_util.utcnow()
         done = await self.manager.async_asked(device_id, kind, action, place) if fresh else ASKED_HANDLED
@@ -1204,12 +1334,17 @@ class Alerts:
             return
         if done == ASKED_HANDLED:
             # Beside whatever is shown about the device now: it may be a newer alert, which must stay.
+            # An answer that nothing was done is for whoever pressed. Not known which phone that was: for all.
+            here = [place] if place in told else told
             self._send(state, "asked_handled_title", "asked_handled", tag="button", to=here)
             return
         # In the place of the alert, on every phone that got it. After a try to turn it on, with the buttons
         # that are left: when the switch stays off, "working on it" is still the next thing to say.
         ids = self.buttons.left(device_id, kind, dt_util.utcnow()) if done in (ASKED_STILL_OFF, ASKED_REFUSED) else {}
-        self._send(state, f"asked_{done}_title", f"asked_{done}", buttons=ids, count=str(TURN_ON_PER_HOUR))
+        if done in (ASKED_STILL_OFF, ASKED_REFUSED) and (step := state.steps.get(kind)) and step.since:
+            # Whoever pressed is told now. When nothing more happens, the alert is sent on as many minutes later.
+            step.since = dt_util.utcnow()
+        self._send(state, f"asked_{done}_title", f"asked_{done}", buttons=ids, to=told, count=str(TURN_ON_PER_HOUR))
 
     # ------------------------------------------------------------------ a test
 
@@ -1223,7 +1358,7 @@ class Alerts:
         sample = samples(self.hass)[place]
         actions: list[str] = []
         if self.with_buttons and place.startswith(f"{NOTIFY}.{_PHONE}"):
-            real = [action for action in ACTIONS if action != SEEN or self._seen_button()]
+            real = [action for action in ACTIONS if action != SEEN or self._seen_button(urgent=True)]
             actions = [ARRIVED, *real][:MOST]
         sample.buttons = bool(actions)
         ids = self.buttons.offer(place, TEST, actions, now, (place,))
@@ -1266,16 +1401,20 @@ class Alerts:
         tag: str = "",
         buttons: dict[str, str] | None = None,
         to: list[str] | None = None,
+        unanswered: int = 0,
         **values: str,
     ) -> None:
-        """Send the texts with these keys, to everybody or `to` some of them. `minutes` is how long it has lasted.
+        """Send the texts with these keys, to every place alerts go to or `to` these.
+
+        `minutes` is how long it has lasted, and `unanswered` for how many of them nobody reacted.
 
         A notification replaces the one before it with the same tag: the warnings have their own, so that
         one about a battery does not take the place of one that says the device is missing.
         """
         for target in self.notify if to is None else to:
             self.hass.async_create_task(
-                self._send_one(state, target, title, message, minutes, tag, values, buttons or {}), "off_duty notify"
+                self._send_one(state, target, title, message, minutes, tag, values, buttons or {}, unanswered),
+                "off_duty notify",
             )
 
     async def _send_one(
@@ -1288,6 +1427,7 @@ class Alerts:
         tag: str,
         values: dict[str, str],
         buttons: dict[str, str],
+        unanswered: int,
     ) -> None:
         name = state.name
         try:
@@ -1296,7 +1436,7 @@ class Alerts:
                 self.hass,
                 target,
                 await message_text(self.hass, title, name=name),
-                await message_text(self.hass, message, lasted=lasted, **values),
+                await message_text(self.hass, message, lasted=lasted, **values) + await self._unanswered(unanswered),
                 f"off_duty_{state.device_id}{f'_{tag}' if tag else ''}",
                 await self._actions(buttons, target),
             )

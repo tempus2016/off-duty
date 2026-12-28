@@ -54,6 +54,7 @@ from .alerts import (
     ASKED_WORKING,
     ATTENTION,
     BATTERY_LOW,
+    CRITICAL,
     HELD,
     KINDS,
     MISSING,
@@ -201,6 +202,7 @@ from .diary import Diary
 from .diary import merged as merged_diary
 from .energy import Energy
 from .entries import async_in_time, busy_entries
+from .escalation import Escalation, Step
 from .failing import FailingEntries
 from .figures import Figures
 from .forecast import BatteryForecast
@@ -493,6 +495,8 @@ class DeviceState:
 
     # What waits for the end of Do not disturb, by the kind of the alert. See `Alerts.release`.
     held: dict[str, str] = field(default_factory=dict)
+    # How far each alert is on its way to the second places. See escalation.py.
+    steps: dict[str, Step] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.checks = [_check(condition) for condition in everything(self.rule)]
@@ -666,6 +670,8 @@ class DeviceState:
             **({"seen": {kind: _iso(at) for kind, at in self.seen.items()}} if self.seen else {}),
             # Only while something waits for the end of Do not disturb.
             **({"held": dict(self.held)} if self.held else {}),
+            # Only while an alert is open that is sent on when nobody reacts, or was.
+            **({"steps": steps} if (steps := self._steps_saved()) else {}),
             # Not for a must-stay-on device: its rule is never "used". A store without them is one from before.
             **(
                 {}
@@ -822,6 +828,7 @@ class DeviceState:
                 self.unavailable_since = _parse(saved.get("unavailable_since"))
             self._restore_seen(saved.get("seen"))
             self._restore_held(saved.get("held"))
+            self._restore_steps(saved.get("steps"))
             return
         self.off_duty = bool(saved.get("off_duty"))
         self.reason = saved.get("reason") or ""
@@ -910,6 +917,19 @@ class DeviceState:
                 self.expected_since = _parse(saved["expected_since"]) if started else dt_util.utcnow()
         self._restore_seen(saved.get("seen"))
         self._restore_held(saved.get("held"))
+
+    def over_held(self, kind: str) -> bool:
+        """That this alert is over is still to be told, at the end of Do not disturb."""
+        return self.held.get(kind) == OVER
+
+    def _steps_saved(self) -> dict[str, Any]:
+        return {kind: step.saved() for kind, step in self.steps.items() if step != Step()}
+
+    def _restore_steps(self, saved: Any) -> None:
+        """An alert that is still open goes on where it was: the minutes do not begin again, and it is sent on once."""
+        for kind, about in (saved if isinstance(saved, dict) else {}).items():
+            if kind in CRITICAL and (self.alert_open(kind) or self.over_held(kind)) and (step := Step.restored(about)):
+                self.steps[kind] = step
 
     def _restore_seen(self, saved: Any) -> None:
         """Somebody is still on it, for the alerts that are still open. Never for one that is not."""
@@ -1042,6 +1062,7 @@ class OffDutyManager:
         self.figures = Figures()
         # About how long the batteries last. See forecast.py.
         self.forecast = BatteryForecast(hass, self)
+        self.escalation = Escalation(self)
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
         # What is going to change in the next days, worked out when the panel asks. See coming.py.
@@ -1595,6 +1616,11 @@ class OffDutyManager:
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
                 changed = self.forecast.look(now) or changed
+            if self._started and not self._stopping:
+                # Last: it counts from when somebody was told, also in this pass.
+                changed = (
+                    self.escalation.look(now, settled=not (self._settled_at and now < self._settled_at)) or changed
+                )
             if self._started:
                 self._rule_issues()
                 changed |= await self._act(now)
@@ -4652,6 +4678,8 @@ class OffDutyManager:
             "alert_buttons": self.alerts.with_buttons,
             "power_report": self.power_report,
             "battery_forecast": self.forecast.enabled,
+            "escalate_to": self.escalation.chosen,
+            "escalate_minutes": self.escalation.minutes,
             # The last test alert of each place, and whether somebody pressed a button under it. See sample.py.
             "tests": sample.shown(self.hass, dt_util.utcnow()),
             # Do not disturb: on or off, and its two times of day (local).

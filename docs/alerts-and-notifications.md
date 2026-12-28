@@ -171,6 +171,7 @@ So a power cut after which everything is back sooner than Home Assistant is not 
 - **Nothing comes later because of it.** With the usual 5 minutes, a freezer that is not back is named in this message sooner than its own alert would come. If you chose less than 4 minutes, its own alert comes first as always, and the message then says that you were told of it already.
 - **You are not told twice.** A must-stay-on device that is named gets no first alert of its own on the phone, unless that is due more than an hour later. The same goes for a [shared alert](#one-alert-for-one-cause) when all its devices are named.
 - **All the rest is as always**: its Repairs issue, its [event](actions-and-events.md#events), the line in the Log, the [repeats](#repeating) with their buttons, and the message that it is back.
+- When nobody reacts, the message is [sent on](#when-nobody-reacts) once, with the devices that are still not back. Not once for each of them.
 - During [Do not disturb](#do-not-disturb) the message waits, unless a must-stay-on device that cannot wait is not back.
 
 The Log has a line *Probably a power cut* with the times and the number of devices. To have none of this, turn off **Report after a power cut** in **Settings → Where alerts go**. Then each device gets its own alert again.
@@ -179,7 +180,7 @@ The Log has a line *Probably a power cut* with the times and the number of devic
 
 When an alert goes to several people, two of them may drive home for the same freezer. **I am on it** says that somebody takes care of it:
 
-- **This alert is not repeated** for 24 hours, for everybody.
+- **This alert is not repeated** for 24 hours, for everybody, and it is not [sent on](#when-nobody-reacts).
 - **The others get one message**, in the place of the alert: *Freezer: somebody is on it*. It does not say who. The phone it was pressed on gets none, because whoever pressed knows.
 - **Everything else stays as it was.** The device is still watched, still red under **Needs attention**, and its Repairs issue stays. Its switch is still turned on again if you chose that. You still get the message that it is solved.
 
@@ -191,7 +192,7 @@ You find it in three places:
 - **On the Overview**, as a button under **Needs attention**. It is for every alert that row shows. After that the row says *Somebody is on it since 13:44*. Users who [may only look](the-panel.md#who-sees-the-panel) read that too.
 - **In automations**, as the action [`off_duty.seen`](actions-and-events.md#off_dutyseen).
 
-The buttons are there for every alert and warning, but only when they do something: alerts are [repeated](#repeating), or they go to more than one place.
+The buttons are there for every alert and warning, but only when they do something: alerts are [repeated](#repeating), they go to more than one place, or this one is sent on [when nobody reacts](#when-nobody-reacts).
 
 ### It ends after 24 hours
 
@@ -228,6 +229,7 @@ In **Settings → Where alerts go**, choose the phones and other notifiers that 
 - A new message about the same device replaces the old one.
 - Devices that went missing with their hub or their integration [share one message](#one-alert-for-one-cause).
 - You get one more message when the device is back.
+- Other places can get an alert only [when nobody reacts](#when-nobody-reacts) to it.
 - What can wait does not have to come at night: see [Do not disturb](#do-not-disturb).
 
 ## Send a test
@@ -265,7 +267,7 @@ An alert that goes to a phone with the Home Assistant app has buttons under it, 
 | Alert | Button | What it does |
 | --- | --- | --- |
 | **Is switched off** | Turn on again | Off Duty turns the switch of the device on, now. It is a try like the ones Off Duty [makes by itself](must-stay-on.md#turning-it-on-again), and counts toward the same 3 an hour. The button is only there when the rule names the switch and that switch is off |
-| **Every alert and warning**, also a [shared one](#one-alert-for-one-cause) | I am on it | This alert is not repeated for 24 hours, and the others are told that somebody is on it: see [I am on it](#i-am-on-it). The button is only there when alerts are repeated or go to more than one place |
+| **Every alert and warning**, also a [shared one](#one-alert-for-one-cause) | I am on it | This alert is not repeated for 24 hours, and the others are told that somebody is on it: see [I am on it](#i-am-on-it). The button is only there when alerts are repeated, go to more than one place, or are sent on [when nobody reacts](#when-nobody-reacts) |
 | **Is switched off**, **Is missing** | It is off on purpose | No alerts and no turning on **until the device is back**: its switch is on again and it is available. From then on it is watched as before. Its rule is not changed: it stays a must-stay-on device |
 | | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
 | **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
@@ -306,6 +308,38 @@ During [Do not disturb](#do-not-disturb) an alert that does not wait is repeated
 
 The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
 
+## When nobody reacts
+
+Your phone is on silent, and the freezer is off. Under **Settings → Where alerts go → When nobody reacts** you choose other places, such as the phone of somebody else or a speaker, and after how many minutes: 5 to 240, and 15 to begin with. When nobody has reacted to an alert by then, these places get it too, with the line *Nobody has reacted to this for 15 min*. It is off until you choose a place.
+
+**Which alerts:** a must-stay-on device is missing or switched off, or a value of it is wrong or stuck, and the [one alert for one cause](#one-alert-for-one-cause). Never a warning such as a low battery, and not a device that did not come back.
+
+**What counts as a reaction:**
+
+| Reaction | What happens |
+| --- | --- |
+| [I am on it](#i-am-on-it), on a phone, in the panel or as an action | Nothing is sent on. When it is not solved after 24 hours, the alert comes again and the minutes begin again |
+| *It is off on purpose* or [Working on it](must-stay-on.md#working-on-it) | The alert is over |
+| *Ignore* on the issue in Repairs | Nothing is sent on |
+| *Turn on again* | When the switch comes on, the alert is over. When it stays off, the minutes begin again |
+| The device is back | The alert is over |
+
+Swiping the notification away is no reaction: Off Duty does not hear of that.
+
+**Once for each outage.** The second places do not get the [repeats](#repeating), which go to the first ones as always. What comes of the alert goes to everybody who got it: that somebody is on it, and that the device is back. The buttons work on every phone.
+
+**Several devices, one message.** An alert that devices share is sent on once. So is the message [after a power cut](#after-a-power-cut), with the devices that are still not back and that nobody has reacted to.
+
+Things to know:
+
+- The minutes count from the first message. They go on while Home Assistant restarts, but nothing is sent on in the first 5 minutes after a start, because the device may be on its way.
+- When you turn it on during an outage, the minutes begin at that moment.
+- During [Do not disturb](#do-not-disturb) these alerts are sent on as well. One whose [rule lets it wait](#let-the-alerts-of-one-device-wait) is not sent on before the hours are over.
+- A place that is in both lists gets the alert once, at the start. While nobody is in the first list, nothing is sent on.
+- How loud it is depends on the place. A phone that is on silent stays silent for this message too.
+- The Log has a line *Alert sent on*. It does not say where to.
+- **Send a test** is there for these places as well.
+
 ## Do not disturb
 
 A thermometer with a low battery does not have to wake you at 3 in the morning. A freezer that is gone does. Turn on **Do not disturb** in **Settings → Where alerts go** and choose its two times, such as 22:30 to 07:00. It is off until you do.
@@ -323,6 +357,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | --- | --- |
 | A must-stay-on device **is missing**, **is switched off**, or **a value of it is wrong or stuck** | Sent at once, and [repeated](#repeating) as always. It waits only when [its own rule says so](#let-the-alerts-of-one-device-wait) |
 | [One alert for one cause](#one-alert-for-one-cause) | Sent at once and repeated as always, unless every device it names can wait. When a device that cannot wait joins one that is waiting, it is sent at that moment |
+| An alert that is sent on [because nobody reacts](#when-nobody-reacts) | Sent on as always, unless the alert can wait |
 | The message [after a power cut](#after-a-power-cut) | Sent at once when a must-stay-on device that cannot wait is not back. Otherwise it waits, and comes as its own message |
 | **Has a low battery**, **has gone quiet**, **did not come back** | Waits, and so do its repeats |
 | An alert that is sent again 24 hours after [*I am on it*](#i-am-on-it), or a shared one because another device went missing | Like the alert itself: sent at once, or it waits |

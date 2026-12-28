@@ -72,6 +72,8 @@ from .const import (
     CONF_END_OFFSET,
     CONF_ENERGY_PRICE,
     CONF_ENTITY,
+    CONF_ESCALATE_MINUTES,
+    CONF_ESCALATE_TO,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -155,6 +157,7 @@ from .const import (
     MAX_CHARGE_DAYS,
     MAX_CONDITIONS,
     MAX_ENERGY_PRICE,
+    MAX_ESCALATE_MINUTES,
     MAX_EXCEPTIONS,
     MAX_HOLIDAY_DEVICES,
     MAX_HOLIDAY_HOURS,
@@ -180,6 +183,7 @@ from .const import (
     MAX_WAITS,
     MAX_WORD_LENGTH,
     MIN_CHARGE_DAYS,
+    MIN_ESCALATE_MINUTES,
     MIN_HOLIDAY_HOURS,
     MIN_IDLE_HOURS,
     MIN_SUN_BELOW,
@@ -1915,6 +1919,9 @@ SETTINGS: dict[str, Any] = {
     CONF_NOTIFY: _NOTIFY,
     # In hours. 0 sends an alert once.
     CONF_NOTIFY_REPEAT: vol.All(vol.Coerce(float), vol.Range(min=0, max=168)),
+    # Where an alert goes as well when nobody reacts, and after how many minutes. See escalation.py.
+    CONF_ESCALATE_TO: _NOTIFY,
+    CONF_ESCALATE_MINUTES: vol.All(vol.Coerce(float), vol.Range(min=MIN_ESCALATE_MINUTES, max=MAX_ESCALATE_MINUTES)),
     # The weekly summary: on or off, its weekday and its time of day ("HH:MM"), in local time.
     CONF_SUMMARY: cv.boolean,
     CONF_SUMMARY_DAY: vol.In(WEEKDAYS),
@@ -1948,6 +1955,7 @@ _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # and so does whether the internet is there.
 NOT_IN_A_FILE = (
     CONF_NOTIFY,
+    CONF_ESCALATE_TO,
     CONF_HOLIDAY_AWAY,
     CONF_HOLIDAY_PERSONS,
     CONF_HOLIDAY_CALENDAR,

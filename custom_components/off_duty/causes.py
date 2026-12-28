@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CAUSE_EVERYTHING_DEVICES, CAUSE_WINDOW_SECONDS, CONF_ENTITY
 from .devices import device_name, telling_entities
+from .escalation import Step
 from .internet import needs_internet
 from .rules import all_unavailable
 
@@ -89,6 +90,8 @@ class Group:
     seen_for: list[str] = field(default_factory=list)
     # A message about it waits for the end of Do not disturb: which, or "". See `Alerts.release`.
     held: str = ""
+    # Whether it was sent on, because nobody reacted. See escalation.py.
+    step: Step | None = None
 
     def end_seen(self) -> None:
         self.seen_at, self.seen_for = None, []
@@ -105,6 +108,7 @@ class Group:
             # Only when it is so: a store without it is one from before, or of an alert nobody has seen.
             **({"seen": {"at": self.seen_at.isoformat(), "for": self.seen_for}} if self.seen_at else {}),
             **({"held": self.held} if self.held else {}),
+            **({"step": self.step.saved()} if self.step and self.step != Step() else {}),
         }
 
     @classmethod
@@ -126,6 +130,7 @@ class Group:
             seen_at=_parse(seen.get("at")),
             seen_for=[m for m in seen_for if isinstance(m, str)],
             held=held if isinstance(held := saved.get("held"), str) else "",
+            step=Step.restored(saved.get("step")),
         )
 
 

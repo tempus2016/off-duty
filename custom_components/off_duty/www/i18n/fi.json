@@ -1730,5 +1730,13 @@
   "Pinned": "Kiinnitetyt",
   "Pin": "Kiinnitä",
   "Unpin": "Poista kiinnitys",
-  "{n} devices are pinned, which is the most. Unpin one first.": "{n} laitetta on kiinnitetty, eikä enempää voi olla. Poista ensin yhden kiinnitys."
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} laitetta on kiinnitetty, eikä enempää voi olla. Poista ensin yhden kiinnitys.",
+  "When nobody reacts": "Kun kukaan ei reagoi",
+  "Send it on after": "Lähetä eteenpäin, kun on kulunut",
+  "Alert sent on": "Hälytys lähetetty eteenpäin",
+  "Nobody reacted for {minutes} min": "Kukaan ei reagoinut {minutes} minuuttiin",
+  "Gets every alert at once already.": "Saa jo kaikki hälytykset heti.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "Hälytys laitteesta, jonka on pysyttävä päällä, lähetetään myös tänne, kun kukaan ei reagoi siihen. Kerran jokaisesta katkoksesta, ei koskaan varoituksesta, kuten akun vähyydestä.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "Kukaan ei saa hälytystä ensin, joten mitään ei lähetetä eteenpäin. Valitse kohde yltä.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "Reaktio on ”{seen}”, ”{working}”, ”{off}” tai Ohita Korjauksissa."
 }

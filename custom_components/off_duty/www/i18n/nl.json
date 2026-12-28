@@ -1730,5 +1730,13 @@
   "Pinned": "Vastgezet",
   "Pin": "Vastzetten",
   "Unpin": "Losmaken",
-  "{n} devices are pinned, which is the most. Unpin one first.": "Er zijn {n} apparaten vastgezet, meer kan niet. Maak er eerst een los."
+  "{n} devices are pinned, which is the most. Unpin one first.": "Er zijn {n} apparaten vastgezet, meer kan niet. Maak er eerst een los.",
+  "When nobody reacts": "Als niemand reageert",
+  "Send it on after": "Doorsturen na",
+  "Alert sent on": "Melding doorgestuurd",
+  "Nobody reacted for {minutes} min": "{minutes} min lang reageerde niemand",
+  "Gets every alert at once already.": "Krijgt al elke melding meteen.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "Een melding over een apparaat dat aan moet blijven gaat ook hierheen als niemand erop reageert. Eén keer per storing, en nooit voor een waarschuwing zoals een bijna lege batterij.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "Niemand krijgt de melding als eerste, dus er wordt niets doorgestuurd. Kies hierboven een plek.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "Een reactie is “{seen}”, “{working}”, “{off}” of Negeren bij Reparaties."
 }

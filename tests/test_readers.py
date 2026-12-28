@@ -783,6 +783,8 @@ ONLY_FOR_ADMINS = {
         "admins_control",
         "power_report",
         "battery_forecast",
+        "escalate_to",
+        "escalate_minutes",
     },  # fmt: skip
     "holiday_auto": {"away", "hours", "persons", "word", "end_home"},
 }

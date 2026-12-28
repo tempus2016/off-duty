@@ -40,6 +40,7 @@ from homeassistant.util import dt as dt_util
 from .causes import is_gone
 from .const import CONF_CAN_WAIT, DOMAIN
 from .devices import telling_entities
+from .escalation import Step
 
 if TYPE_CHECKING:
     from .manager import DeviceState, OffDutyManager
@@ -132,6 +133,9 @@ class Told:
     quiet: set[str] = field(default_factory=set)
     back: set[str] = field(default_factory=set)
     back_at: datetime | None = None
+    # Whether the message was sent on, because nobody reacted, and the devices it named then. See escalation.py.
+    step: Step = field(default_factory=Step)
+    named: set[str] = field(default_factory=set)
 
     def saved(self) -> dict[str, Any]:
         return {
@@ -140,6 +144,7 @@ class Told:
             "quiet": sorted(self.quiet),
             "back": sorted(self.back),
             "back_at": self.back_at.isoformat() if self.back_at else None,
+            **({"step": self.step.saved(), "named": sorted(self.named)} if self.step != Step() else {}),
         }
 
     @classmethod
@@ -147,7 +152,13 @@ class Told:
         if not isinstance(saved, dict) or (at := _parse(saved.get("at"))) is None:
             return None
         lists = (_ids(saved.get(key)) for key in ("devices", "quiet", "back"))
-        return cls(at, *lists, back_at=_parse(saved.get("back_at")))
+        return cls(
+            at,
+            *lists,
+            back_at=_parse(saved.get("back_at")),
+            step=Step.restored(saved.get("step")) or Step(),
+            named=_ids(saved.get("named")),
+        )
 
 
 class Power:
@@ -336,6 +347,10 @@ class Power:
         """Whether the message about the power cut told of all of these a moment ago."""
         return bool(self.told and device_ids and now - self.told.at < TOLD and self.told.devices.issuperset(device_ids))
 
+    def still_gone(self, manager: OffDutyManager) -> set[str]:
+        """The devices the message named that are not back."""
+        return {d for d in self.told.devices if d in manager.devices and is_gone(self.hass, d)} if self.told else set()
+
     def uncover(self, device_ids: list[str]) -> None:
         """From here on these have alerts of their own, whatever was told."""
         if self.told:
@@ -362,7 +377,12 @@ class Power:
                 self.uncover([device_id])
         if told.back and (not told.quiet or now - told.back_at >= TOGETHER):
             if not manager.alerts.answer_waits(told.at):
-                manager.alerts.power_back(sorted(manager.devices[d].name for d in told.back if d in manager.devices))
+                back = [d for d in told.back if d in manager.devices]
+                manager.alerts.power_back(
+                    sorted(manager.devices[d].name for d in back),
+                    sorted(manager.devices[d].name for d in back if d in told.named),
+                    manager.escalation.got(told.step),
+                )
                 told.back, told.back_at = set(), None
         if not told.devices and not told.back:
             self.told = None

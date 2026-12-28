@@ -1730,5 +1730,13 @@
   "Pinned": "Fijados",
   "Pin": "Fijar",
   "Unpin": "Dejar de fijar",
-  "{n} devices are pinned, which is the most. Unpin one first.": "Hay {n} dispositivos fijados, que es el máximo. Deja de fijar uno primero."
+  "{n} devices are pinned, which is the most. Unpin one first.": "Hay {n} dispositivos fijados, que es el máximo. Deja de fijar uno primero.",
+  "When nobody reacts": "Cuando nadie reacciona",
+  "Send it on after": "Reenviar después de",
+  "Alert sent on": "Alerta reenviada",
+  "Nobody reacted for {minutes} min": "Nadie reaccionó durante {minutes} min",
+  "Gets every alert at once already.": "Ya recibe todas las alertas al momento.",
+  "An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.": "Una alerta sobre un dispositivo que debe seguir encendido llega también aquí cuando nadie reacciona. Una vez por cada fallo, y nunca por un aviso como el de batería baja.",
+  "Nobody gets the alert first, so nothing is sent on. Choose a place above.": "Nadie recibe la alerta primero, así que no se reenvía nada. Elige un destino más arriba.",
+  "A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.": "Una reacción es «{seen}», «{working}», «{off}» o Ignorar en Reparaciones."
 }

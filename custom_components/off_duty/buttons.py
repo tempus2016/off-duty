@@ -121,6 +121,30 @@ class Buttons:
         return made
 
     @callback
+    def share(
+        self, device_id: str, kind: str, actions: list[str], now: datetime, places: tuple[str, ...]
+    ) -> dict[str, str]:
+        """The tickets for these buttons of an alert that is out already, now for these places too.
+
+        What still works goes on working where the alert went before, and works longer. Only a button that is
+        missing, pressed or too old gets a new ticket.
+        """
+        out = {
+            ticket.action: (text, ticket)
+            for text, ticket in self._tickets.items()
+            if (ticket.device_id, ticket.kind) == (device_id, kind) and not ticket.spent and ticket.until > now
+        }
+        made: dict[str, str] = {}
+        for action in actions:
+            text, ticket = out.get(action) or (secrets.token_hex(16), Ticket(device_id, kind, action, now))
+            ticket.until = now + KEEP
+            # At the end: the number under a message that went out before stays the one of its place.
+            ticket.places += tuple(place for place in places if place not in ticket.places)
+            self._tickets[text] = ticket
+            made[action] = f"{PREFIX}{text}"
+        return made
+
+    @callback
     def left(self, device_id: str, kind: str, now: datetime) -> dict[str, str]:
         """The buttons of an alert that still work: the text of each, in the order of the buttons."""
         found = {
