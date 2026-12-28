@@ -141,6 +141,9 @@ CONF_CONDITIONS: Final = "conditions"
 # A condition that is turned round: its "rule" is "not" and the condition itself is under "condition". Everything
 # that reads a rule through `conditions` gets the condition itself with "negate" in it instead.
 CONF_CONDITION: Final = "condition"
+# The exceptions of a rule: a list of conditions. See RULE_UNLESS.
+CONF_UNLESS: Final = "unless"
+MAX_EXCEPTIONS: Final = 3
 CONF_NEGATE: Final = "negate"
 MAX_STATES: Final = 10  # that one entity condition waits for
 MAX_CONDITIONS: Final = 6
@@ -286,6 +289,10 @@ RULE_NOT: Final = "not"
 # entity instead. With "above" or "below" it is a number condition, and else an entity condition: `conditions`
 # gives it as that, with "attribute" in it.
 RULE_ATTRIBUTE: Final = "attribute"
+# The "rule" of a rule with exceptions, for the same reason: 1.0.1 would leave a key it does not know out, and unload
+# during an exception. The rule itself is under "condition", in one of the shapes above, and under "unless" are one to
+# three conditions. While one of those holds, the device is on duty whatever the rule says.
+RULE_UNLESS: Final = "unless"
 
 RULES: Final = [
     RULE_PLUG_OFF,
@@ -319,6 +326,10 @@ TURNABLE: Final = frozenset(
         RULE_TEMPLATE,
     }
 )
+
+# What an exception can look at: what can be turned round, and the times of day. Not a plug, its power or a ping, for
+# the same reason.
+EXCEPTIONS: Final = TURNABLE | {RULE_TIMES}
 
 # Why a deleted rule cannot be put back. See undo.py.
 UNDO_GONE: Final = "undo_gone"

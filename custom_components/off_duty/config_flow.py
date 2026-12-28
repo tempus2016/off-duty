@@ -135,7 +135,7 @@ from .const import (
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .health import battery, quiet_problem
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, closed, conditions, known_ahead, parse_clock, parse_month_day
+from .rules import UNSEEN, closed, everything, known_ahead, parse_clock, parse_month_day
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
@@ -228,7 +228,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             self._device_id = user_input[CONF_DEVICE]
             self._rule = user_input[CONF_RULE]
             old = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id)
-            if old and len(conditions(old)) > 1:
+            if old and len(everything(old)) > 1:
                 # A rule made here has one condition: replacing this one would throw the others away.
                 errors[CONF_DEVICE] = "several_conditions"
             elif self._rule != RULE_FOLLOWS or self._can_follow():

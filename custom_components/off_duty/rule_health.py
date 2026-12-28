@@ -56,6 +56,7 @@ from .const import (
     CONF_RULE,
     CONF_SECOND,
     CONF_STUCK_ENTITY,
+    CONF_UNLESS,
     CONF_VALUE_ENTITY,
     CONF_WAKE_SWITCH,
     FOLLOW_LOOP,
@@ -73,7 +74,7 @@ from .const import (
     TEMPLATE_OWN_ENTITY,
 )
 from .devices import reading
-from .rules import UNSEEN, conditions, reads_of
+from .rules import UNSEEN, everything, reads_of
 
 ENTITY_GONE = "entity_gone"
 ENTITY_DISABLED = "entity_disabled"
@@ -119,7 +120,7 @@ class Problem:
 
     # ENTITY_GONE, ENTITY_DISABLED, ENTITY_UNAVAILABLE, or a key from const.py (FOLLOW_GONE, CALENDAR_GONE, ...).
     key: str
-    # Which condition, in the order of `conditions(rule)`, or NO_CONDITION.
+    # Which condition, in the order of `everything(rule)`, or NO_CONDITION.
     index: int = NO_CONDITION
     # The entity it is about, when it is about one.
     entity: str = ""
@@ -151,7 +152,7 @@ def inputs(rule: dict) -> list[tuple[int, str]]:
         # Once, also when both alerts about a value watch the same entity.
         return [(NO_CONDITION, entity) for entity in dict.fromkeys(rule.get(key) for key in keys) if entity]
     found: list[tuple[int, str]] = []
-    for index, condition in enumerate(conditions(rule)):
+    for index, condition in enumerate(everything(rule)):
         kind = condition.get(CONF_RULE)
         if kind == RULE_SUN_DOWN:
             found.append((index, SUN_ENTITY))
@@ -190,7 +191,7 @@ def is_unseen(hass: HomeAssistant, entity_id: str, resting: Collection[str] = ()
 
 def attributes_of(rule: dict) -> dict[str, dict]:
     """The conditions of a rule that look at an attribute, by what `reads_of` calls that."""
-    return {reads_of(condition): condition for condition in conditions(rule) if condition.get(CONF_ATTRIBUTE)}
+    return {reads_of(condition): condition for condition in everything(rule) if condition.get(CONF_ATTRIBUTE)}
 
 
 def _says_nothing(hass: HomeAssistant, condition: dict, resting: Collection[str]) -> bool:
@@ -306,8 +307,7 @@ def renamed(rule: dict, old: str, new: str) -> dict:
     for key in (CONF_SECOND, CONF_CONDITION):
         if isinstance(out.get(key), dict):
             out[key] = renamed(out[key], old, new)
-    if isinstance(out.get(CONF_CONDITIONS), list):
-        out[CONF_CONDITIONS] = [
-            renamed(item, old, new) if isinstance(item, dict) else item for item in out[CONF_CONDITIONS]
-        ]
+    for key in (CONF_CONDITIONS, CONF_UNLESS):
+        if isinstance(out.get(key), list):
+            out[key] = [renamed(item, old, new) if isinstance(item, dict) else item for item in out[key]]
     return out

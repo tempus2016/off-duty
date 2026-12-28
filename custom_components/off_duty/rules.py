@@ -35,6 +35,7 @@ from .const import (
     CONF_STATES,
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
+    CONF_UNLESS,
     CONF_WAIT,
     CONF_WAKE_SWITCH,
     CONF_WHOLE,
@@ -43,6 +44,7 @@ from .const import (
     DEFAULT_MINUTES,
     DEFAULT_NUMBER_MINUTES,
     DEFAULT_TRIES,
+    EXCEPTIONS,
     FOLLOW_GONE,
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
@@ -72,6 +74,7 @@ from .const import (
     RULE_SWITCH,
     RULE_TEMPLATE,
     RULE_TIMES,
+    RULE_UNLESS,
     STATE_HOME,
     TRY_WAIT_SECONDS,
     TURNABLE,
@@ -425,7 +428,11 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
     A condition that is turned round is kept as one of the kind "not", with the condition itself in it. Here
     it is that condition, with "negate": it has the kind and the settings of what it looks at. One that looks at an
     attribute is kept as one of the kind "attribute", and is an entity or a number condition here.
+
+    The exceptions of a rule are not in here, because they do the opposite: see `exceptions` and `everything`.
     """
+    if rule.get(CONF_RULE) == RULE_UNLESS:
+        return parts(_without_exceptions(rule))
     if rule.get(CONF_RULE) == RULE_COMBINED:
         groups: list[Group] = []
         for item in rule.get(CONF_CONDITIONS) or []:
@@ -469,13 +476,56 @@ def closed(condition: dict) -> dict:
     return {CONF_RULE: RULE_NOT, CONF_CONDITION: inner, **own}
 
 
+def _without_exceptions(rule: dict) -> dict:
+    """What a rule with exceptions says apart from those. Nothing for one that has no rule in it: that never holds."""
+    inner = rule.get(CONF_CONDITION)
+    return inner if isinstance(inner, dict) and inner.get(CONF_RULE) != RULE_UNLESS else {}
+
+
 def _join_of(rule: dict) -> str:
     return JOIN_AND if rule.get(CONF_JOIN) == JOIN_AND else JOIN_OR
 
 
 def conditions(rule: dict) -> list[dict]:
-    """Every condition of the rule, in the order they are written in. Each one has only its own settings."""
+    """Every condition of the rule, in the order they are written in. Each one has only its own settings.
+
+    Without its exceptions. This is for who wants to know what the rule is about: its kind, its reason, its plug. Who
+    wants to work the rule out, or to know what it reads, needs `everything`.
+    """
     return [condition for _, members in parts(rule)[1] for condition in members]
+
+
+def exceptions(rule: dict) -> list[dict]:
+    """The exceptions of the rule, as they are written: while one of them holds, the device is on duty."""
+    found = rule.get(CONF_UNLESS) if rule.get(CONF_RULE) == RULE_UNLESS else None
+    return [_opened(item) for item in found if isinstance(item, dict)] if isinstance(found, list) else []
+
+
+def everything(rule: dict) -> list[dict]:
+    """Every condition that is worked out for the rule: its own, and then its exceptions, each turned round.
+
+    So all of them say the same: true means that nothing stands in the way of going off duty. That makes an exception
+    follow the same rules as any condition that is turned round. While it has nothing to go by, the last answer
+    stands. Until it had a first answer, and when it cannot work, the device stays on duty. `combine` takes the
+    answers in this order, and refuses a list of another length.
+    """
+    return [*conditions(rule), *(_turned(exception) for exception in exceptions(rule))]
+
+
+def _turned(condition: dict) -> dict:
+    """The condition that holds while this one does not. One that cannot be turned round never holds."""
+    if condition.get(CONF_RULE) not in EXCEPTIONS:
+        return {CONF_RULE: RULE_NOT}
+    # Outside the times instead of between them: those have a key of their own for that.
+    key = CONF_ON_DUTY if condition[CONF_RULE] == RULE_TIMES else CONF_NEGATE
+    if condition.get(key):
+        return {name: value for name, value in condition.items() if name != key}
+    return {**condition, key: True}
+
+
+def exception_holds(rule: dict, offs: list[bool]) -> bool:
+    """Whether an exception keeps the device on duty now, for the answers in the order of `everything`."""
+    return not all(offs[len(conditions(rule)) :])
 
 
 def stored(rule: dict) -> dict:
@@ -485,6 +535,13 @@ def stored(rule: dict) -> dict:
     an older Off Duty reads it after a downgrade as it always did. A group of one is that one condition,
     and one group alone is the whole rule.
     """
+    if rule.get(CONF_RULE) == RULE_UNLESS:
+        return {
+            CONF_RULE: RULE_UNLESS,
+            CONF_CONDITION: stored(_without_exceptions(rule)),
+            CONF_UNLESS: [closed(exception) for exception in exceptions(rule)],
+            **{key: rule[key] for key in _OF_THE_RULE if key in rule},
+        }
     if rule.get(CONF_RULE) != RULE_COMBINED:
         return rule
     join, groups = parts(rule)
@@ -530,12 +587,19 @@ def _joined(join: str, answers: list[tuple[bool, list]]) -> tuple[bool, list]:
 
 
 def combine(rule: dict, answers: list[tuple[bool, str]]) -> tuple[bool, str]:
-    """One answer from the answers of the rule's conditions, which come in the order of `conditions`.
+    """One answer from the answers of the rule's conditions and exceptions, which come in the order of `everything`.
 
     A group is the "and" or the "or" of its conditions, and the rule that of its groups. The reason names
     the conditions that made it true: joined by "and" all of them, joined by "or" the first one that holds.
+
+    An exception goes before all of that, and is no part of the reason: that it does not hold is as it always is.
     """
     join, groups = parts(rule)
+    own = sum(len(members) for _, members in groups)
+    if len(answers) != own + len(exceptions(rule)):
+        raise ValueError("a rule needs an answer for each of its conditions and exceptions")
+    if not all(off for off, _ in answers[own:]):
+        return False, ""
     said: list[tuple[bool, list]] = []
     at = 0
     for group_join, members in groups:
@@ -561,10 +625,13 @@ def combine(rule: dict, answers: list[tuple[bool, str]]) -> tuple[bool, str]:
 
 
 def holding(rule: dict, offs: list[bool]) -> list[dict]:
-    """The conditions that hold and count towards the rule being true, for the answers in the order of `conditions`.
+    """The conditions that hold and count towards the rule being true, for the answers in the order of `everything`.
 
-    A condition that holds in a group that does not, says nothing about why the device is off duty.
+    A condition that holds in a group that does not, says nothing about why the device is off duty. An exception
+    never is in here, and while one holds nothing is.
     """
+    if exception_holds(rule, offs):
+        return []
     join, groups = parts(rule)
     found: list[list[dict]] = []
     at = 0
@@ -618,7 +685,7 @@ def early_of(rule: dict) -> timedelta:
 
     Nor for a rule that only marks its device, or one without anything that is known ahead.
     """
-    if rule.get(CONF_MARK_ONLY) or not any(known_ahead(condition) for condition in conditions(rule)):
+    if rule.get(CONF_MARK_ONLY) or not any(known_ahead(condition) for condition in everything(rule)):
         return timedelta()
     try:
         return timedelta(minutes=min(MAX_START_EARLY, max(0, int(rule.get(CONF_START_EARLY) or 0))))
@@ -630,7 +697,7 @@ def followed(rule: dict) -> list[str]:
     """The devices this rule follows, by device id."""
     return [
         condition[CONF_FOLLOWED]
-        for condition in conditions(rule)
+        for condition in everything(rule)
         if condition.get("rule") == RULE_FOLLOWS and condition.get(CONF_FOLLOWED)
     ]
 
@@ -809,7 +876,7 @@ AHEAD_DAYS_DATES = 372
 
 def ahead_days(rule: dict) -> int:
     """How many days ahead `ahead` looks for this rule."""
-    dated = any(condition.get(CONF_RULE) == RULE_DATES for condition in conditions(rule))
+    dated = any(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
     return AHEAD_DAYS_DATES if dated else AHEAD_DAYS
 
 
@@ -929,6 +996,16 @@ def _spans(holds, start: datetime, edges: list[datetime]) -> list[Span]:
     return spans
 
 
+def _unknown(rule: dict, judges: list) -> list[str | None]:
+    """What each condition is that nobody can know ahead: its kind, "not" for one that is turned round, or "unless"."""
+    own = len(conditions(rule))
+    return [
+        RULE_UNLESS if index >= own else RULE_NOT if condition.get(CONF_NEGATE) else condition.get(CONF_RULE)
+        for index, (condition, judge) in enumerate(zip(everything(rule), judges, strict=True))
+        if not judge
+    ]
+
+
 def ahead(
     rule: dict,
     now: datetime,
@@ -955,17 +1032,11 @@ def ahead(
     on which no stretch begins, unless the whole day is one: only for a rule that is all known and has
     no dates.
     """
-    members = conditions(rule)
+    members = everything(rule)
     judges = [_judge(condition, zone, sun_events) for condition in members]
     if not any(judges):
         return None
-    unknown = list(
-        dict.fromkeys(
-            RULE_NOT if condition.get(CONF_NEGATE) else condition.get(CONF_RULE)
-            for condition, judge in zip(members, judges, strict=True)
-            if not judge
-        )
-    )
+    unknown = list(dict.fromkeys(_unknown(rule, judges)))
 
     def holds(assume: bool):
         return lambda at: combine(rule, [(judge(at) if judge else assume, "") for judge in judges])[0]
@@ -1059,10 +1130,10 @@ def windows(
     a rule with nothing known ahead, or one whose known part leaves every hour open. `planned` has the events
     of calendars that were read for these days: a calendar condition with events in it is known ahead too.
 
-    With `answers`, what each condition says now in the order of `conditions`, a condition nobody can know
+    With `answers`, what each condition says now in the order of `everything`, a condition nobody can know
     ahead counts as that all along, and the stretches are those in which the rule holds then.
     """
-    members = conditions(rule)
+    members = everything(rule)
     judges = [_judge(condition, zone, sun_events, planned) for condition in members]
     if not any(judges):
         return None
@@ -1112,7 +1183,7 @@ def not_known_ahead(
     planned: Planned | None = None,
 ) -> list[dict]:
     """The conditions of a rule that `windows` cannot look ahead for: a plug, a person, a template."""
-    return [condition for condition in conditions(rule) if _judge(condition, zone, sun_events, planned) is None]
+    return [condition for condition in everything(rule) if _judge(condition, zone, sun_events, planned) is None]
 
 
 def all_unavailable(states: list[str | None]) -> bool:

@@ -379,7 +379,7 @@ A rule can have up to six conditions. Choose **Add a condition** under the rule,
 - **Or**: off duty when any of them is true. *Its plug is off* or *it is between 1 November and 31 March*.
 - **And**: off duty only when all of them are true. *Its plug is off* and *nobody is home*.
 
-Most conditions can also be [turned round](#the-other-way-round): off duty when it is *not* so.
+Most conditions can also be [turned round](#the-other-way-round): off duty when it is *not* so. For something that must keep the device on duty whatever the rest says, use an [exception](#exceptions).
 
 **Change** opens a condition, the cross removes it, and the arrow moves it up. The sentence under the list says the whole rule in words, and what it would do right now.
 
@@ -407,7 +407,7 @@ The reason of a device that is off duty names the conditions that made it so, fo
 
 !!! note "Changing a rule under Settings"
 
-    The steps under *Settings > Devices & services > Off Duty > Configure > Add or change a device* make rules with one condition. They do not replace a rule that has more: change that one in the panel.
+    The steps under *Settings > Devices & services > Off Duty > Configure > Add or change a device* make rules with one condition. They do not replace a rule that has more, or that has [exceptions](#exceptions): change that one in the panel.
 
 ## The other way round
 
@@ -439,6 +439,54 @@ What to know:
 !!! note "After going back to an older version"
 
     Off Duty 1.0.1 and older do not know a condition that is turned round. There it never holds: such a device stays on duty until you update again. Other conditions of the rule that are joined with *or* still count.
+
+## Exceptions
+
+An exception keeps the device on duty, whatever its rule says: a printer that is off duty between 23:00 and 07:00, but never while it is still printing. Choose **Add an exception** below the condition, pick what it looks at, and choose **Done**. The editor lists it under **Never off duty**, and the sentence at the top reads "Off duty between 23:00 and 07:00, never when Printer draw is over 40 W".
+
+A rule can have three exceptions, besides its conditions. One of them is enough to keep the device on duty.
+
+An exception can look at:
+
+- *Between two times of day*, where you choose **Between** or **Outside**
+- *Between two dates, every year*
+- *While the sun is down*
+- *When another entity is in a certain state*, or an [attribute](#an-attribute-of-the-entity) of it
+- *When a number is above or below*
+- *When another device is off duty*
+- *While somebody is away*
+- *During events of a calendar*
+- *While a template is true*
+
+Each can be [turned round](#the-other-way-round), as in a condition. The sentence then says *only*: "Off duty between 23:00 and 07:00, only while the sun is down".
+
+A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins.
+
+### What goes first
+
+Several things can decide about a device. The first of these that has something to say wins:
+
+1. [Wake](#set-off-and-wake): on duty, until the rule next changes or for the time you chose.
+2. *Set off* by hand, or [holiday mode](holiday-mode.md): off duty.
+3. An exception that holds: on duty.
+4. The conditions of the rule: off duty while they hold.
+5. [Wait before unloading](#wait-before-unloading): on duty until the wait is over.
+
+So an exception does not stop you from setting the device off yourself, and it does not keep a device on duty that is on holiday. While Off Duty is [paused](pause.md), nothing is unloaded at all. [Why is it on duty?](the-panel.md#why-is-it-on-duty) shows the exceptions apart from the conditions, and says when one of them is the reason.
+
+### What to know about exceptions
+
+- When an exception begins while the device is off duty, the device comes back as it always does, with its [boot delay](how-it-works.md#coming-back). The log says *An exception of its rule holds*.
+- When it ends and the conditions still hold, the device goes off duty again. A [wait](#wait-before-unloading) begins to count at that moment.
+- **Minutes** of an exception are how long it has to hold before it counts. For a number they start at 0, so it counts at once. When the exception ends, that counts at once too.
+- **While what it looks at is unavailable, the last answer stands**, as in a condition. Until there has been a first answer, the device stays on duty.
+- **An exception that cannot work leaves the device on duty**: nobody can say whether it holds. When its entity was deleted, the device is listed under [Needs attention](#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable).
+- *What happens next*, the timeline, [the calendar](entities.md#the-calendar), [Start early](#start-early) and [Test on the past](the-panel.md#test-on-the-past) take exceptions into account. An exception that begins at a known time can start the integration early, just as the end of the rule can.
+- A rule for [a label or a room](#a-rule-for-a-label-or-a-room) can have exceptions too. Rules **by hand** and **with a switch** have none, and neither has a device that must stay on.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know exceptions. There, a rule that has one never holds: the device stays on duty until you update again.
 
 ## Wait before unloading
 
@@ -618,7 +666,7 @@ Only devices count: the label of an entity, or of a room, does nothing. Off Duty
 
 ### What such a rule can be
 
-Every condition, and [more than one](#more-than-one-condition). Not these, which you choose for one device on purpose:
+Every condition, [more than one](#more-than-one-condition), and [exceptions](#exceptions). Not these, which you choose for one device on purpose:
 
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
@@ -694,7 +742,7 @@ A rule remembers the plug, the entity, the person or the calendar it reads by it
 
 **Renamed.** When you give such an entity another entity ID in Home Assistant, Off Duty changes the rule to the new ID within a few seconds, as Home Assistant does for its own helpers. Nothing happens to the device: its waits and its state carry on. The log gets a line *Rule updated · switch.office_plug is now switch.printer_plug*. This covers every place a rule keeps an entity ID: the plug or entity of each condition, the person of *While somebody is away*, the calendar, the switch and the values of a device that must stay on, the switch [a wake turns on](#wake-turns-a-plug-on), the rules of labels and rooms, and the list of [automations to switch off](#switch-automations-off-too). When you rename several entities together, as Home Assistant offers when you rename a device, all of them are followed. The text of a [template](#while-a-template-is-true) is not changed: correct that yourself. A rename while Off Duty is not running (disabled, or Home Assistant is restarting) is not seen, and the old ID then counts as deleted.
 
-**Deleted or disabled.** The entity will never report again. That condition then counts as **not true**, so the device goes back on duty instead of staying unloaded on an answer that can never change. For a deleted entity Off Duty first waits **5 minutes**, or the boot delay of the device when that is longer: an entity can be gone for a moment, when you reload your YAML for example, and until the wait is over the last answer stands. A disabled entity counts at once. In a rule with more conditions the others go on deciding: joined by **and** the rule no longer holds, joined by **or** the other conditions still work on their own.
+**Deleted or disabled.** The entity will never report again. That condition then counts as **not true**, so the device goes back on duty instead of staying unloaded on an answer that can never change. For a deleted entity Off Duty first waits **5 minutes**, or the boot delay of the device when that is longer: an entity can be gone for a moment, when you reload your YAML for example, and until the wait is over the last answer stands. A disabled entity counts at once. In a rule with more conditions the others go on deciding: joined by **and** the rule no longer holds, joined by **or** the other conditions still work on their own. An [exception](#exceptions) that reads such an entity keeps the device on duty.
 
 **Unavailable.** The last answer stands, as described under [How it works](how-it-works.md#when-something-is-unavailable). After **24 hours** without a break Off Duty points the rule out, because by then the last answer may be far from the truth.
 

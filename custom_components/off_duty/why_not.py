@@ -61,7 +61,19 @@ from .manager import (
     unloaded_entries,
 )
 from .rule_health import ENTITY_UNAVAILABLE
-from .rules import UNSEEN, ahead, ahead_days, is_away, minutes_of, parts, reads_of, to_float, windows
+from .rules import (
+    UNSEEN,
+    ahead,
+    ahead_days,
+    everything,
+    exceptions,
+    is_away,
+    minutes_of,
+    parts,
+    reads_of,
+    to_float,
+    windows,
+)
 from .sun import sun_events
 from .trial import is_over as trial_is_over
 
@@ -99,19 +111,25 @@ class WhyNot:
             at += len(members)
             offs.append([condition["off"] for condition in shown])
             items.append({"join": group_join, "conditions": shown})
+        # As they are written, so one that holds is one that keeps the device on duty. The pass has them turned round.
+        besides = [
+            {**_condition(self.hass, manager, state, at + i, exception, turned=True), "next": moments[at + i]}
+            for i, exception in enumerate(exceptions(state.rule))
+        ]
         return {
             "off_duty": state.off_duty,
             "since": _iso(state.since),
             "holds": state.verdict[0],
             "join": join,
             "items": items,
+            "unless": besides,
             "needs": needs(join, [(group_join, mine) for (group_join, _), mine in zip(groups, offs, strict=True)]),
             "besides": _besides(self.hass, manager, state),
         }
 
     def _next(self, manager: OffDutyManager, state: DeviceState, now: datetime) -> list[dict[str, Any] | None]:
         """When the answer of each condition changes next, as far as that is known ahead."""
-        members = [condition for _, group in parts(state.rule)[1] for condition in group]
+        members = everything(state.rule)
         offs = [check.off for check in state.checks]
         events = {
             c[CONF_ENTITY]: found
@@ -181,12 +199,16 @@ def _changes(
 
 
 def _condition(
-    hass: HomeAssistant, manager: OffDutyManager, state: DeviceState, index: int, condition: dict
+    hass: HomeAssistant, manager: OffDutyManager, state: DeviceState, index: int, condition: dict, turned: bool = False
 ) -> dict[str, Any]:
-    """One condition: what the last pass said of it, and what it reads now."""
+    """One condition: what the last pass said of it, and what it reads now.
+
+    `turned` is for an exception: what the pass said is the opposite of what is written.
+    """
     check = state.checks[index]
+    off = check.off != turned
     # Turned round, the minutes are those until it stops being true. The list is about what is not true yet.
-    counting = check.how == ANSWERED and not check.off and check.track.below_since is not None
+    counting = check.how == ANSWERED and not off and check.track.below_since is not None
     counts = counting and not condition.get(CONF_NEGATE)
     problem = next((p for p in state.health if p.index == index), None)
     # When that is only that its entity is unavailable for long, what it reads says the same.
@@ -196,7 +218,7 @@ def _condition(
     unread = now is not None and (now.get("state", "") in (None, *UNSEEN) or now.get("away", True) is None)
     return {
         "rule": condition,
-        "off": check.off,
+        "off": off,
         # Whether that is an answer of the last pass, the one from before that stands, or no answer at all.
         "how": LAST_STANDS if unread and check.how == ANSWERED else check.how,
         "since": _iso(check.since),

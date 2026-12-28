@@ -23,7 +23,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from .const import CONF_RULE, RULE_DATES, RULE_MANUAL, RULE_MUST_STAY_ON, RULE_PLUG_OFF, RULE_SWITCH
-from .rules import conditions
+from .rules import conditions, everything
 from .trial import on_trial
 
 # A rule that was not used for this many days is pointed out.
@@ -42,13 +42,14 @@ def judged(rule: dict) -> bool:
 
 def days_needed(rule: dict) -> int:
     """How many days without use it takes before this rule is pointed out."""
-    seasonal = any(condition.get(CONF_RULE) == RULE_DATES for condition in conditions(rule))
+    # Also when the dates are an exception: it may have been that all the time.
+    seasonal = any(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
     return DATES_DAYS if seasonal else UNUSED_DAYS
 
 
 def only_plug(rule: dict) -> dict | None:
-    """The one condition of a rule that is nothing but "its plug is off", or None."""
-    found = conditions(rule)
+    """The one condition of a rule that is nothing but "its plug is off", without exceptions, or None."""
+    found = everything(rule)
     return found[0] if len(found) == 1 and found[0].get(CONF_RULE) == RULE_PLUG_OFF else None
 
 

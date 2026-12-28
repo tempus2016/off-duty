@@ -60,6 +60,7 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_UNLESS,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -177,6 +178,7 @@ _RULE = (
     CONF_SECOND,
     CONF_CONDITIONS,
     CONF_CONDITION,
+    CONF_UNLESS,
     CONF_BOOT_DELAY,
     CONF_TRIES,
     CONF_WAIT,
@@ -352,7 +354,7 @@ def _rule(rule: Any) -> Any:
     for key, value in rule.items():
         if key in _RULE_EMPTIED:
             out[key] = ""
-        elif key in (CONF_SECOND, CONF_CONDITIONS, CONF_CONDITION):
+        elif key in (CONF_SECOND, CONF_CONDITIONS, CONF_CONDITION, CONF_UNLESS):
             out[key] = _rule(value)
         elif key in _RULE:
             out[key] = value

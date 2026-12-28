@@ -211,6 +211,9 @@ from .rules import (
     conditions,
     early_of,
     ends_at,
+    everything,
+    exception_holds,
+    exceptions,
     follow_order,
     followed,
     holding,
@@ -431,13 +434,13 @@ class DeviceState:
     unused_held: bool = False
     # Off duty by its rule right now, not by hand or for a holiday. Never stored.
     by_rule: bool = False
-    checks: list[Check] = field(init=False)  # one for each condition of the rule
+    checks: list[Check] = field(init=False)  # one for each of `everything(rule)`: its conditions, then its exceptions
 
     # What waits for the end of Do not disturb, by the kind of the alert. See `Alerts.release`.
     held: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        self.checks = [Check() for _ in conditions(self.rule)]
+        self.checks = [Check() for _ in everything(self.rule)]
 
     @property
     def verdict(self) -> tuple[bool, str]:
@@ -732,9 +735,9 @@ class DeviceState:
             self.early_started = early.get("started") is True
         # Each condition carries on from what the same condition last said, wherever it is in the rule now: a
         # condition that was added, moved or taken away leaves the waits of the others as they were. The
-        # stored answers are in the order of the conditions of the stored rule.
-        before = list(zip(conditions(saved.get("rule") or {}), saved.get("checks") or [], strict=False))
-        for condition, check in zip(conditions(self.rule), self.checks, strict=True):
+        # stored answers are in the order of the stored rule. An exception is one of them, turned round.
+        before = list(zip(everything(saved.get("rule") or {}), saved.get("checks") or [], strict=False))
+        for condition, check in zip(everything(self.rule), self.checks, strict=True):
             at = next((index for index, (old, _) in enumerate(before) if old == condition), None)
             if at is None:
                 continue
@@ -746,7 +749,8 @@ class DeviceState:
             check.since, check.known = _parse(old.get("since")), old.get("known") is True
         # The wait of the rule goes on through a reload and a restart, as long as the rule says the same things.
         # How long it has to hold, the boot delay and the like may change meanwhile.
-        if parts(saved.get("rule") or {}) == parts(self.rule):
+        old_rule = saved.get("rule") or {}
+        if parts(old_rule) == parts(self.rule) and exceptions(old_rule) == exceptions(self.rule):
             self.held_since = _parse(saved.get("held_since"))
             # What a trial has seen is about these conditions: with others it starts again.
             if self.on_trial and on_trial(saved.get("rule") or {}):
@@ -1008,7 +1012,7 @@ class OffDutyManager:
         self._word_calendars = {
             condition[CONF_ENTITY]
             for rule in self._rules.values()
-            for condition in conditions(rule)
+            for condition in everything(rule)
             if condition.get(CONF_RULE) == RULE_CALENDAR
             and condition.get(CONF_ENTITY)
             # Without a word its state says enough, but not when the event ends that is going on.
@@ -1023,7 +1027,7 @@ class OffDutyManager:
             {
                 condition[CONF_HOST]
                 for rule in self._rules.values()
-                for condition in conditions(rule)
+                for condition in everything(rule)
                 if condition.get(CONF_RULE) == RULE_NO_ANSWER and condition.get(CONF_HOST)
             }
         )
@@ -1032,7 +1036,7 @@ class OffDutyManager:
             {
                 (device_id, index): condition[CONF_TEMPLATE]
                 for device_id, rule in self._rules.items()
-                for index, condition in enumerate(conditions(rule))
+                for index, condition in enumerate(everything(rule))
                 if condition.get(CONF_RULE) == RULE_TEMPLATE and condition.get(CONF_TEMPLATE)
             }
         )
@@ -1306,8 +1310,8 @@ class OffDutyManager:
         ent_reg = er.async_get(self.hass)
         ids: set[str] = {SUN_ENTITY}
         for device_id, state in self.devices.items():
-            ids.update(c[CONF_ENTITY] for c in conditions(state.rule) if c.get(CONF_ENTITY))
-            for condition in conditions(state.rule):
+            ids.update(c[CONF_ENTITY] for c in everything(state.rule) if c.get(CONF_ENTITY))
+            for condition in everything(state.rule):
                 if condition.get(CONF_RULE) == RULE_AWAY:
                     # Everybody: a person who is added later is seen on the next tick.
                     named = [condition[CONF_PERSON]] if condition.get(CONF_PERSON) else []
@@ -1368,7 +1372,18 @@ class OffDutyManager:
             async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
     def _evaluate_device(self, state: DeviceState, now: datetime, local: datetime) -> bool:
-        """Work out whether the device is off duty now. Returns True when something changed."""
+        """Work out whether the device is off duty now. Returns True when something changed.
+
+        What decides, the first that has something to say:
+
+        1. A wake: on duty. Until the rule next changes, or for a while.
+        2. Set by hand or a holiday: off duty, at once.
+        3. An exception of the rule that holds: on duty (`combine` in rules.py).
+        4. The conditions of the rule: off duty while they hold.
+        5. The wait of the rule: on duty until it is over.
+
+        Only a pause goes before all of these, and only for what is unloaded.
+        """
         changed = False
         # Only the entities that tell whether the device is there: one somebody disabled has no state, and one
         # that another tool added to the device stays available when the device is dead.
@@ -1496,7 +1511,9 @@ class OffDutyManager:
             # hand that ended, the device may have been on or off for hours.
             state.end_timing()
             unloaded = state.unloaded or self._early_failed(state)
-            if not off and rule_ended and unloaded and self._started and not state.mark_only:
+            excepted = exception_holds(state.rule, [check.off for check in state.checks])
+            # Not for an exception: the device may have been on for hours before that began.
+            if not off and rule_ended and not excepted and unloaded and self._started and not state.mark_only:
                 state.boot_from = now
             ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and state.paused_off:
@@ -1505,6 +1522,8 @@ class OffDutyManager:
                 ended = "Its rule no longer works"
             elif not off and not state.woken and would:
                 ended = "Its rule is on trial"
+            elif not off and not state.woken and excepted:
+                ended = "An exception of its rule holds"
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
             # For the weekly summary: this is a change. Unloading it again after a restart is not.
             self.summary.changed(state.device_id, off)
@@ -1521,7 +1540,7 @@ class OffDutyManager:
         if state.health and state.off_duty and not by_hand:
             # Off duty by a condition that cannot be worked out now: it is held there by an old answer.
             held = holding(state.rule, [check.off for check in state.checks])
-            found = conditions(state.rule)
+            found = everything(state.rule)
             state.health = [
                 Problem(p.key, p.index, p.entity, p.since, p.index != NO_CONDITION and found[p.index] in held)
                 for p in state.health
@@ -1535,7 +1554,7 @@ class OffDutyManager:
         a person, another device) counts as it is at this moment, so this is asked again on every pass. It cannot
         be told while the events of one of its calendars were not read yet.
         """
-        members = conditions(state.rule)
+        members = everything(state.rule)
         calendars = {c[CONF_ENTITY] for c in members if c.get(CONF_RULE) == RULE_CALENDAR and c.get(CONF_ENTITY)}
         planned = {entity: self.calendars.events(entity, now) for entity in calendars}
         known = {entity: events for entity, events in planned.items() if events is not None}
@@ -1608,7 +1627,7 @@ class OffDutyManager:
         """The entities the rule of this device reads."""
         rule = self._rules[device_id]
         found = {entity for _, entity in inputs(rule)}
-        for index, condition in enumerate(conditions(rule)):
+        for index, condition in enumerate(everything(rule)):
             if condition.get(CONF_RULE) == RULE_TEMPLATE and (said := self.templates.answer(device_id, index)):
                 found |= said.listens.entities
         return found
@@ -1697,6 +1716,9 @@ class OffDutyManager:
     def _rule_verdict(self, state: DeviceState, now: datetime, local: datetime) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
 
+        Its exceptions are worked out with its conditions, turned round (`everything`), so all of the below goes for
+        them as well: what says nothing leaves the last answer, and what cannot work leaves the device on duty.
+
         A condition that looks at an attribute goes by that as another by a state: while the attribute is not there,
         its entity counts as unavailable (`reading`).
 
@@ -1737,7 +1759,7 @@ class OffDutyManager:
             for check in state.checks:
                 check.fail(now)
             return False, ""
-        for index, (condition, check) in enumerate(zip(conditions(state.rule), state.checks, strict=True)):
+        for index, (condition, check) in enumerate(zip(everything(state.rule), state.checks, strict=True)):
             kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
             # Until it is judged below. Whatever goes on to the next condition before that leaves the last answer.
             check.how = LAST_STANDS
@@ -1946,7 +1968,7 @@ class OffDutyManager:
         label or moved to the room, so it may read an entity of the very integration Off Duty would unload
         for it. Such a device stays on duty: unloaded, that entity could never say "back on".
         """
-        for index, condition in enumerate(conditions(state.rule)):
+        for index, condition in enumerate(everything(state.rule)):
             if entity := condition.get(CONF_ENTITY):
                 if refused := refused_entity(self.hass, state.device_id, entity):
                     return refused, index, entity
@@ -4114,7 +4136,7 @@ class OffDutyManager:
         """Whether these hosts answer now, for the rule editor. `since` is from when on that counts for this device."""
         state = self.devices.get(device_id)
         waits = (
-            dict(zip((c.get(CONF_HOST) for c in conditions(state.rule)), state.checks, strict=True)) if state else {}
+            dict(zip((c.get(CONF_HOST) for c in everything(state.rule)), state.checks, strict=True)) if state else {}
         )
         found: dict[str, dict[str, Any]] = {}
         for host in hosts:

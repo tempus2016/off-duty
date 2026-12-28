@@ -36,7 +36,7 @@ from .planned import (
     stretches,
     sunny,
 )
-from .rules import Planned, conditions
+from .rules import Planned, everything
 from .sun import SunEvents, sun_events
 from .trial import on_trial
 
@@ -169,7 +169,7 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
             if not state.must_stay_on and not on_trial(state.rule)
         ]
         if only_dates:
-            devices = [d for d in devices if all(c.get(CONF_RULE) == RULE_DATES for c in conditions(d.rule))]
+            devices = [d for d in devices if all(c.get(CONF_RULE) == RULE_DATES for c in everything(d.rule))]
         if not devices:
             return None
         zone = dt_util.get_default_time_zone()

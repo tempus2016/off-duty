@@ -38,6 +38,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 | *While the sun is down*, with or without minutes before or after | An event from each sunset to the next sunrise, for where Home Assistant is |
 | *During events of a calendar* | An event for each event of that calendar that counts, named `<device> · <calendar>`. The name of the event itself is never copied |
 | Hours, dates, sun or calendar **and** something nobody knows ahead, such as a plug | The hours, named `<device> · if its plug is off`, or `· if the rest of its rule holds`. Not a promise |
+| Any of these with [exceptions](rules.md#exceptions) | Without the hours of an exception that is known ahead. With one that is not, the event is named `<device> · if no exception holds` |
 | Hours, dates, sun or calendar **or** something nobody knows ahead | The hours that are certain. The description names the rest |
 | Only what nobody knows ahead: a plug, its power, another entity, a number, a person who is away, a host that does not answer, a template, another device, how low the sun stands, a switch, by hand | Nothing |
 

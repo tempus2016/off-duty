@@ -81,6 +81,7 @@ from .rules import (
     attribute_says,
     combine,
     conditions,
+    everything,
     is_away,
     last_stands,
     minutes_of,
@@ -186,7 +187,7 @@ class Question:
     days: int
     zone: tzinfo
     boot_delay: float
-    # Of each condition, the entities it reads. None for one the past does not tell.
+    # Of each condition and exception, the entities it reads. None for one the past does not tell.
     reads: list[list[Source] | None]
     # What each of those entities says now, and since when. None for one that is not there.
     current: dict[Source, tuple[float, Said] | None] = field(default_factory=dict)
@@ -343,9 +344,9 @@ def _sun_heights(question: Question, condition: dict, deadline: Deadline) -> Ans
 
 
 def answers_of(question: Question, history: dict[Source, list[Change]], deadline: Deadline) -> list[Answers | None]:
-    """What each condition of the rule said, or None for one the past does not tell."""
+    """What each condition and exception of the rule said, or None for one the past does not tell."""
     found: list[Answers | None] = []
-    for condition, reads in zip(conditions(question.rule), question.reads, strict=True):
+    for condition, reads in zip(everything(question.rule), question.reads, strict=True):
         kind = condition.get(CONF_RULE)
         if reads is None:
             found.append(None)
@@ -510,7 +511,8 @@ def score(rule_lane: Answers, real: Answers, now: float, boot_delay: float, dead
 def better_times(question: Question, real: Answers, old: Score, deadline: Deadline) -> dict[str, Any] | None:
     """Times that fit better, for a rule that is one time of day. They are only shown: nothing is saved."""
     rule, now = question.rule, question.now.timestamp()
-    members = conditions(rule)
+    members = everything(rule)
+    # With an exception, other times would be a guess about both.
     if len(members) != 1 or members[0].get(CONF_RULE) != RULE_TIMES or members[0].get(CONF_ON_DUTY):
         return None
     ends = [*(at for at, _ in real[1:]), None]
@@ -594,7 +596,7 @@ def result(
         "not_told": list(
             dict.fromkeys(
                 condition.get(CONF_RULE)
-                for condition, answer in zip(conditions(question.rule), answers, strict=True)
+                for condition, answer in zip(everything(question.rule), answers, strict=True)
                 if answer is None
             )
         ),
@@ -746,7 +748,7 @@ async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: st
     delay = 0 if rule.get(CONF_MARK_ONLY) else rule.get(CONF_BOOT_DELAY, manager.boot_delay)
     question = Question(rule, now, days, dt_util.get_default_time_zone(), delay, [])
     entities: set[Source] = set()
-    for condition in conditions(rule):
+    for condition in everything(rule):
         kind = condition.get(CONF_RULE)
         reads: list[Source] | None = None
         if kind in _RECORDED:
@@ -832,7 +834,7 @@ def _note_unloaded(hass: HomeAssistant, manager: OffDutyManager, device_id: str,
 
 
 def can_tell(rule: dict) -> bool:
-    """Whether the past says anything about this rule."""
+    """Whether the past says anything about this rule. Not for one of which it only knows the exceptions."""
     return any(c.get(CONF_RULE) in (*_RECORDED, *_WORKED_OUT, RULE_AWAY) for c in conditions(rule))
 
 

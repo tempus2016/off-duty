@@ -54,6 +54,8 @@ from .const import (
 from .rules import (
     Planned,
     conditions,
+    everything,
+    exceptions,
     not_known_ahead,
     parse_month_day,
     parts,
@@ -80,6 +82,7 @@ _DAY_NAMES = {"mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fr
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _IF = {RULE_PLUG_OFF: "if its plug is off", RULE_PLUG_POWER: "if its plug draws little"}
 IF_THE_REST = "if the rest of its rule holds"
+IF_NO_EXCEPTION = "if no exception holds"
 
 
 @dataclass(frozen=True)
@@ -181,6 +184,8 @@ def describe(rule: dict, names: dict[str, str]) -> str:
         text = f" {group_join} ".join(_words(member, names) for member in members)
         texts.append(f"({text})" if len(members) > 1 and len(groups) > 1 else text)
     sentence = f"Off duty {(' and ' if join == JOIN_AND else ', or ').join(texts)}."
+    if besides := exceptions(rule):
+        sentence += f" Not while {', or '.join(_words(exception, names) for exception in besides)}."
     if wait := wait_of(rule):
         sentence += f" After a wait of {wait.total_seconds() / 60:g} min."
     return sentence
@@ -196,7 +201,7 @@ def _spans(
 ) -> tuple[list[tuple[datetime, datetime]], bool, bool] | None:
     """The stretches of a rule that touch the days asked, whether the rest of the rule has to hold, and all-day."""
     wait = wait_of(rule)
-    dated = all(condition.get(CONF_RULE) == RULE_DATES for condition in conditions(rule))
+    dated = all(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
     found = windows(rule, start - PAD, end + PAD, zone, sun, planned)
     if found is None:
         return None
@@ -210,7 +215,10 @@ def _spans(
 
 
 def _suffix(rule: dict, zone: tzinfo, sun, planned: Planned) -> str:
-    kinds = {condition.get(CONF_RULE) for condition in not_known_ahead(rule, zone, sun, planned)}
+    known = not_known_ahead(rule, zone, sun, planned)
+    if known and all(condition not in conditions(rule) for condition in known):
+        return IF_NO_EXCEPTION
+    kinds = {condition.get(CONF_RULE) for condition in known}
     return _IF.get(next(iter(kinds)), IF_THE_REST) if len(kinds) == 1 else IF_THE_REST
 
 
@@ -233,7 +241,11 @@ def stretches(
     found: list[Stretch] = []
     for device in devices:
         # Only what says when: two rules that differ in their boot delay have the same hours.
-        key = json.dumps([parts(device.rule), wait_of(device.rule).total_seconds()], sort_keys=True, default=str)
+        key = json.dumps(
+            [parts(device.rule), exceptions(device.rule), wait_of(device.rule).total_seconds()],
+            sort_keys=True,
+            default=str,
+        )
         if key not in same:
             try:
                 spans = _spans(device.rule, start, end, zone, sun, planned)
@@ -280,9 +292,9 @@ def stretches(
 
 def sunny(rule: dict) -> bool:
     """True for a rule with a sunset or sunrise in it: the sun's times are needed to look ahead."""
-    return any(c.get(CONF_RULE) == RULE_SUN_DOWN and CONF_BELOW not in c for c in conditions(rule))
+    return any(c.get(CONF_RULE) == RULE_SUN_DOWN and CONF_BELOW not in c for c in everything(rule))
 
 
 def calendars_of(rule: dict) -> set[str]:
-    """The calendars the rule reads."""
-    return {c["entity"] for c in conditions(rule) if c.get(CONF_RULE) == RULE_CALENDAR and c.get("entity")}
+    """The calendars the rule and its exceptions read."""
+    return {c["entity"] for c in everything(rule) if c.get(CONF_RULE) == RULE_CALENDAR and c.get("entity")}
