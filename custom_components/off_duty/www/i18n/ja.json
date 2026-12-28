@@ -1440,5 +1440,11 @@
   "while {device} is off duty": "{device} が休止している間",
   "while {device} is on duty": "{device} が稼働している間",
   "{rule}, never {when}": "{rule}（例外: {when}）",
-  "{rule}, only {when}": "{rule}（次の場合のみ: {when}）"
+  "{rule}, only {when}": "{rule}（次の場合のみ: {when}）",
+  "Note": "メモ",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "たとえば、このルールがある理由。概要の行に、管理者にだけ表示されます。",
+  "Where it is kept": "保管場所",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "片付けてあるデバイス用です。例: 屋根裏、青い箱。休止中のあいだ、その行に、管理者にだけ表示されます。",
+  "Note: {note}": "メモ: {note}",
+  "Kept in: {place}": "保管場所: {place}"
 }

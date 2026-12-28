@@ -226,6 +226,7 @@ from .rules import (
     tries_of,
     try_wait,
     wait_of,
+    without_texts,
 )
 from .scanner import SuggestionScanner
 from .summary import Summary
@@ -768,7 +769,8 @@ class DeviceState:
                 self.unused_kept_paused = _seconds(saved.get("unused_kept_paused"))
                 self.unused_paused = _seconds(saved.get("unused_paused"))
                 self.unused_held = bool(saved.get("unused_held"))
-        if saved.get("rule") == self.rule:
+        # A note about the device is no other rule: writing one does not end a wake.
+        if without_texts(saved.get("rule") or {}) == without_texts(self.rule):
             self.woken = bool(saved.get("woken"))
             self.woken_base = bool(saved.get("woken_base"))
             self.woken_until = _parse(saved.get("woken_until")) if self.woken else None

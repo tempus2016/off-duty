@@ -1440,5 +1440,11 @@
   "while {device} is off duty": "{device} 休息期间",
   "while {device} is on duty": "{device} 工作期间",
   "{rule}, never {when}": "{rule}（例外：{when}）",
-  "{rule}, only {when}": "{rule}（仅限：{when}）"
+  "{rule}, only {when}": "{rule}（仅限：{when}）",
+  "Note": "备注",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "例如这条规则存在的原因。显示在概览中它的那一行，仅管理员可见。",
+  "Where it is kept": "存放位置",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "用于已收起来的设备，例如：阁楼，蓝色箱子。休息中时显示在它的那一行，仅管理员可见。",
+  "Note: {note}": "备注：{note}",
+  "Kept in: {place}": "存放于：{place}"
 }

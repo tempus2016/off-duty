@@ -116,6 +116,8 @@ from .system_health import counts, last_error
 # How many lines of the log go in the download, each as a moment, a device id and a code.
 LOG_LINES = 100
 
+# The two texts somebody wrote about a device (RULE_TEXTS) are in none of these lists on purpose: the download says
+# that the rule has one (under "left_out"), and nothing about it.
 # Rule keys whose value is a number, yes or no, a time of day, a date or one word out of a fixed list.
 _PLAIN = {
     CONF_RULE,

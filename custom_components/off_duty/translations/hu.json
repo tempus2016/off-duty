@@ -73,7 +73,9 @@
           "stuck_hours": "Ugyanaz ennyi ideig",
           "can_wait": "A riasztásai várhatnak",
           "wake_switch": "Az ébresztés először ezt kapcsolja be",
-          "start_early": "Korábbi indítás"
+          "start_early": "Korábbi indítás",
+          "note": "Megjegyzés",
+          "stored_at": "Hol van eltéve"
         },
         "data_description": {
           "entity": "Az eszközt tápláló konnektor vagy kapcsoló. A teljesítményszabálynál a teljesítményérzékelője. Az entitásszabálynál bármely entitás. A bekapcsolva kell maradnia szabálynál az a kapcsoló, amelynek bekapcsolva kell maradnia, ha van ilyen.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Mennyi ideig kell előbb pontosan ugyanazt jeleznie. Üresen hagyva 48 óra.",
           "can_wait": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",
           "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
-          "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon."
+          "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon.",
+          "note": "Például hogy miért van a szabály. Az áttekintésben a sorában látszik, és csak az adminisztrátoroknak.",
+          "stored_at": "Elpakolt eszközhöz, például: padlás, kék doboz. A sorában látszik, amíg pihenőben van, és csak az adminisztrátoroknak."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Ezen automatizmusok egyike le van tiltva a Home Assistantban, így nincs mit kikapcsolni.",
       "automations_too_many": "Legfeljebb 20 automatizmust válasszon.",
       "value_limits": "Adjon meg egy határt. Ha kettő van, az alsónak kisebbnek kell lennie a felsőnél.",
-      "value_entity": "Válassza ki a figyelendő értéket."
+      "value_entity": "Válassza ki a figyelendő értéket.",
+      "text_long": "Legfeljebb 500 karakteres megjegyzést és legfeljebb 100 karakteres helyet adjon meg."
     }
   },
   "selector": {

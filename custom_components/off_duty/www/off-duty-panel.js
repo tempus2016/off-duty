@@ -235,7 +235,7 @@ const MAX_EXCEPTIONS = 3;
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -243,6 +243,12 @@ const MAX_TRIAL_DAYS = 30;
 const MAX_START_EARLY = 60;
 // The longest file of rules that is imported, in characters. The server refuses a longer one as well.
 const MAX_IMPORT = 1000000;
+
+// The longest texts somebody can write about a device. As in const.py.
+const MAX_NOTE = 500;
+const MAX_STORED_AT = 100;
+/** The rule without them: they change nothing about when it holds, and nobody has to ask the server again. */
+const withoutTexts = ({ note, stored_at: place, ...rule }) => rule;
 
 /** Whether it is known ahead when a condition ends. As known_ahead in rules.py. */
 const knownAhead = (c) => ["times", "dates", "calendar"].includes(c.rule) || (c.rule === "sun_down" && c.below === undefined);
@@ -969,6 +975,8 @@ tr.bad td:nth-child(n+3) { color: var(--badtext); }
 .others label, .autolist label { min-height: 44px; }
 .autos { padding-block: 12px; border-top: 1px solid var(--line); } .autos > b { display: block; font-weight: 500; margin-bottom: 4px; overflow-wrap: anywhere; }
 .wakes { padding-block: 12px; border-top: 1px solid var(--line); } .wakes b { font-weight: 500; overflow-wrap: anywhere; } .wakes .field { display: block; width: 100%; margin: 8px 0; }
+textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dvh; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; overflow-wrap: anywhere; }
+.row small.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
 .holiday b { display: block; font-weight: 400; }
 /* The field goes below its label when large text leaves the label no room. */
@@ -1105,7 +1113,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .cal button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; font-variant-numeric: tabular-nums; cursor: pointer; }
 .cal button[aria-current] { color: var(--accent); font-weight: 500; } .cal button[aria-pressed=true] { background: var(--accent); color: var(--text-primary-color, #fff); } .cal button:disabled { opacity: .35; cursor: default; }
 .cal .btn { width: auto; margin-inline-start: auto; padding: 0 12px; border-radius: 22px; }
-@media (pointer: coarse) { .sections nav button { min-height: 44px; } .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field.code { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick, .chip.state { min-height: 44px; } .chip.state button { width: 44px; height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
+@media (pointer: coarse) { .sections nav button { min-height: 44px; } .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick, .chip.state { min-height: 44px; } .chip.state button { width: 44px; height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page, .finder { --pad: 8px; padding-left: 8px; padding-right: 8px; }
   .chosen { width: calc(100% - 16px); }
@@ -2572,7 +2580,7 @@ class OffDutyPanel extends HTMLElement {
     // What somebody sees of it, in their language, and where it is.
     const said = device.rule.rule === "must_stay_on" ? "" : this._rule(device.rule);
     const reason = device.off_duty && device.reason ? this._reason(device.reason) : "";
-    const text = plain([this._name(device.id, device.name), this._area(device.id), device.integration, said, reason, this._from(device), t(LISTS[list])].filter(Boolean).join("\n"));
+    const text = plain([this._name(device.id, device.name), this._area(device.id), device.integration, said, reason, this._from(device), device.from ? "" : device.rule.note, list === "off" ? device.rule.stored_at : "", t(LISTS[list])].filter(Boolean).join("\n"));
     return words.every((word) => text.includes(word));
   }
 
@@ -3161,7 +3169,7 @@ class OffDutyPanel extends HTMLElement {
         : `<button class="btn" data-do="group-edit" data-id="${esc(key)}" aria-label="${edit}: ${esc(title)}">${edit}</button>`;
       return `<div class="row ${g.name === null ? "bad" : ""}"><${g.name === null ? "div" : `button data-do="group-edit" data-id="${esc(key)}"`} class="open">
         <span class="ico"><ha-icon aria-hidden="true" icon="${g.kind === "label" ? "mdi:label-outline" : "mdi:sofa-outline"}"></ha-icon></span>
-        <span><b>${esc(title)}</b><small>${esc(text)}</small></span></${g.name === null ? "div" : "button"}>${button}</div>`;
+        <span><b>${esc(title)}</b><small>${esc(text)}</small>${this._noteLine(g.rule)}</span></${g.name === null ? "div" : "button"}>${button}</div>`;
     };
     const mark = groups.some((g) => g.name !== null && g.health?.length) ? MARKS.warn : "";
     return this._card("groups", `<h2>${mark}${t("Rules for labels and rooms")} <span class="count">${groups.length}</span></h2>`, `${groups.map(row).join("")}
@@ -3555,10 +3563,16 @@ class OffDutyPanel extends HTMLElement {
     return `<details class="card" ${["off", "must", "on"].includes(id) ? "" : `id="${id}"`} data-fold="${fold}" ${this._folds[fold] ?? (open || fold !== id) ? "open" : ""}><summary><div class="head ${kind}">${head}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${body}</details>`;
   }
 
+  /** What somebody wrote about a rule, on a line of its own: at most two lines of it, the editor has all of it. Readers do not get it, and a suggestion has no rule. */
+  _noteLine(rule) {
+    const note = rule?.note;
+    return note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(note)}</bdi>` })}</small>` : "";
+  }
+
   _row(device, text, button = "", kind = "", under = "") {
     return `<div class="row ${kind}">${this._pickBox(device)}<button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${under}</span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `data-until="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${under}</span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label, kind = "") {
@@ -3571,7 +3585,9 @@ class OffDutyPanel extends HTMLElement {
     const note = d.unloaded ? "" : d.note === MARKED_ONLY ? lower(t("Marked only, integration stays loaded")) : this._reason(d.note);
     // The automations of its rule that Off Duty switched off, and will switch on again.
     const autos = d.automations_off?.length ? tn(d.automations_off.length, "{n} automation switched off", "{n} automations switched off") : "";
-    return this._row(d, [this._reason(d.reason), since, note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")));
+    const place = d.rule.stored_at;
+    const kept = place ? `<small class="about">${t("Kept in: {place}", { place: `<bdi>${esc(place)}</bdi>` })}</small>` : "";
+    return this._row(d, [this._reason(d.reason), since, note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
   }
 
   _wakingRow(d) {
@@ -5647,7 +5663,7 @@ class OffDutyPanel extends HTMLElement {
     this._readPings(id);
     this._readTemplates(id);
     // As high as its text. One that is not shown has no height to measure.
-    for (const el of this._dialog.querySelectorAll("textarea.code")) {
+    for (const el of this._dialog.querySelectorAll("textarea.code, textarea.note")) {
       if (!el.offsetParent) continue;
       el.style.height = "auto";
       el.style.height = `${el.scrollHeight + 2}px`;
@@ -5903,7 +5919,7 @@ class OffDutyPanel extends HTMLElement {
   /** The rule in the editor, to see whether somebody changed it. Nothing while a field is not filled in. */
   _ruleKey() {
     try {
-      return JSON.stringify(this._readRule().rule);
+      return JSON.stringify(withoutTexts(this._readRule().rule));
     } catch {
       return null;
     }
@@ -6040,7 +6056,7 @@ class OffDutyPanel extends HTMLElement {
     let key = "";
     let kinds;
     try {
-      const { rule } = this._readRule();
+      const rule = withoutTexts(this._readRule().rule);
       key = JSON.stringify(rule);
       kinds = leaves(rule).map((c) => c.rule);
     } catch {
@@ -6061,7 +6077,7 @@ class OffDutyPanel extends HTMLElement {
     const say = (text) => (says.innerHTML = `<p>${esc(text)}</p>`);
     let rule;
     try {
-      ({ rule } = this._readRule());
+      rule = withoutTexts(this._readRule().rule);
     } catch (err) {
       say(err.message);
       box.dataset.key = "";
@@ -6136,7 +6152,7 @@ class OffDutyPanel extends HTMLElement {
     if (!box) return;
     let rule = null;
     try {
-      rule = this._readRule().rule;
+      rule = withoutTexts(this._readRule().rule);
     } catch {
       // The sentence above says what is wrong.
     }
@@ -6669,7 +6685,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -6687,6 +6703,12 @@ class OffDutyPanel extends HTMLElement {
             <span class="unit"><input class="field" id="early" name="start_early" type="number" inputmode="numeric" min="0" max="${MAX_START_EARLY}" step="1" value="${esc(rule.start_early ?? "")}" placeholder="0"> ${t("min")}</span></div>`}
           <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
+          <div class="wakes"><label for="note"><b>${t("Note")}</b></label>
+            <textarea class="field note" id="note" name="note" rows="2" maxlength="${MAX_NOTE}" dir="auto" aria-describedby="note-says">${esc(rule.note || "")}</textarea>
+            <small id="note-says">${t("Why the rule is there, for example. Shown on its row in the overview, and only to administrators.")}</small></div>
+          ${group ? "" : `<div class="wakes" data-mode="off"><label for="stored-at"><b>${t("Where it is kept")}</b></label>
+            <input class="field" id="stored-at" name="stored_at" maxlength="${MAX_STORED_AT}" dir="auto" autocomplete="off" aria-describedby="stored-says" value="${esc(rule.stored_at || "")}">
+            <small id="stored-says">${t("For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.")}</small></div>`}
           <p data-unloads>${esc(about)}</p></details>
         ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
@@ -6869,6 +6891,8 @@ class OffDutyPanel extends HTMLElement {
       if (this._trialUntil && days.value === days.defaultValue) rule.trial_until = this._trialUntil;
       else rule.trial_days = this._readNumber("trial_days", t("The days of the trial"));
     }
+    if (field("note").value.trim()) rule.note = field("note").value.trim();
+    if (kind !== "must_stay_on" && field("stored_at")?.value.trim()) rule.stored_at = field("stored_at").value.trim();
     const message = { rule };
     if (kind !== "must_stay_on" && this._also.size) message.also = [...this._also];
     if (rule.rule === "manual" && field("until").value) message.set = this._readUntil();

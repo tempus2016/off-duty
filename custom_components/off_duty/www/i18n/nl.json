@@ -1534,5 +1534,11 @@
   "while {device} is off duty": "zolang {device} in rust is",
   "while {device} is on duty": "zolang {device} in dienst is",
   "{rule}, never {when}": "{rule}, nooit {when}",
-  "{rule}, only {when}": "{rule}, alleen {when}"
+  "{rule}, only {when}": "{rule}, alleen {when}",
+  "Note": "Notitie",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Bijvoorbeeld waarom de regel er is. Staat op de rij in het overzicht, en alleen voor beheerders.",
+  "Where it is kept": "Waar het bewaard wordt",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Voor een apparaat dat is opgeborgen, bijvoorbeeld: zolder, blauwe doos. Staat op de rij zolang het in rust is, en alleen voor beheerders.",
+  "Note: {note}": "Notitie: {note}",
+  "Kept in: {place}": "Bewaard: {place}"
 }

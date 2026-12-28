@@ -168,6 +168,14 @@ MAX_START_EARLY: Final = 60
 START_EARLY_SLACK: Final = 10
 # And one that is not certain any more has this many seconds to be so again: a plug that drops out for a moment.
 START_EARLY_LOST_SECONDS: Final = 60
+# Two texts somebody wrote about the device: why it has this rule, and where it is kept while it is packed away.
+# They are for administrators who look at the panel, and for nothing else: never in a reason, the log, a calendar,
+# an answer by voice, the diagnostics or what a reader gets. Only the note is in a file of rules.
+CONF_NOTE: Final = "note"
+CONF_STORED_AT: Final = "stored_at"
+RULE_TEXTS: Final = (CONF_NOTE, CONF_STORED_AT)
+MAX_NOTE_LENGTH: Final = 500
+MAX_STORED_AT_LENGTH: Final = 100
 MAX_AUTOMATIONS: Final = 20
 # Why a rule cannot name an automation.
 AUTOMATION_GONE: Final = "automation_gone"

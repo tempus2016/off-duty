@@ -637,7 +637,8 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on) and for [Start early](#start-early).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on), for [Start early](#start-early) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
 - With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
@@ -672,6 +673,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 - **[Waking turns this on first](#wake-turns-a-plug-on).** Each device has its own plug.
 - **[Start early](#start-early).** Each device needs its own time.
+- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
@@ -687,6 +689,27 @@ If you delete the label or the room in Home Assistant, its rule stays, and match
 
 !!! note "Home Assistant's own settings"
     The steps under *Settings > Devices & services > Off Duty > Configure* do not show or change the rules for labels and rooms. They leave them as they are.
+
+## A note, and where the device is kept
+
+Why does this rule exist? And in which box is that thing? Under *More options* in the editor are two fields for your own words. Off Duty never acts on them.
+
+- **Note** is for the reason behind a rule, or anything else worth remembering: *the timer of the fence stops the Wi-Fi at night*. At most 500 characters. The first two lines are on the device's row in the Overview, and the editor has all of it. A device that [must stay on](must-stay-on.md) can have one too, and so can the rule of [a label or a room](#a-rule-for-a-label-or-a-room), where it is shown on the row of that rule.
+- **Where it is kept** is for a device that is packed away, such as the Christmas lights: *loft, blue box*. At most 100 characters. The row says *Kept in: loft, blue box* while the device is off duty, and nothing while it is on duty. It is not for a device that must stay on, and not for a label or a room: each device has its own place.
+
+The [search](the-panel.md#search-and-filter) finds both, as far as the Overview shows them.
+
+**Only administrators see them**, in the panel and nowhere else. They are not in the log, a reason, the name of an integration, the calendar, a notification, an entity or the dashboard card, voice does not say them, and the [diagnostics](troubleshooting.md) only tell that a rule has them. Somebody who [can look](the-panel.md#who-sees-the-panel) does not get them.
+
+| When you | The note | Where it is kept |
+| --- | --- | --- |
+| Use the rule [for other devices too](#one-rule-for-several-devices) | Goes along, unless the other device has a note of its own | Stays with this device |
+| [Export](the-panel.md#rules-as-a-file) your rules | Is in the file, so read it before you post it | Is not in the file |
+| Import a rule over this one | Becomes the one of the file, or goes when the file has none | Stays, unless the device must stay on from then |
+| Change the rule under *Configure* | Is in the form, to keep or change | The same |
+| Delete the rule and choose *Undo* | Comes back | Comes back |
+
+Writing a note changes nothing about the device: a wait goes on, and a device you woke stays awake.
 
 ## Set off and Wake
 

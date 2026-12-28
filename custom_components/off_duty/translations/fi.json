@@ -73,7 +73,9 @@
           "stuck_hours": "Sama näin kauan",
           "can_wait": "Sen hälytykset voivat odottaa",
           "wake_switch": "Herätys kytkee tämän ensin päälle",
-          "start_early": "Käynnistä etuajassa"
+          "start_early": "Käynnistä etuajassa",
+          "note": "Muistiinpano",
+          "stored_at": "Missä sitä säilytetään"
         },
         "data_description": {
           "entity": "Pistorasia tai kytkin, joka antaa laitteelle virran. Tehosäännössä sen tehoanturi. Entiteettisäännössä mikä tahansa entiteetti. Pidettävä päällä -säännössä kytkin, jonka on pysyttävä päällä, jos sellainen on.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Kuinka kauan sen on ensin ilmoitettava täsmälleen samaa. 48 tuntia, jos kenttä on tyhjä.",
           "can_wait": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
           "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
-          "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä."
+          "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä.",
+          "note": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
+          "stored_at": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Yksi näistä automaatioista on poistettu käytöstä Home Assistantissa, joten pois kytkettävää ei ole.",
       "automations_too_many": "Valitse enintään 20 automaatiota.",
       "value_limits": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi.",
-      "value_entity": "Valitse seurattava arvo."
+      "value_entity": "Valitse seurattava arvo.",
+      "text_long": "Anna enintään 500 merkin muistiinpano ja enintään 100 merkin paikka."
     }
   },
   "selector": {

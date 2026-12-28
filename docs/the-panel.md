@@ -127,7 +127,7 @@ A device whose rule has no plug in it, such as a rule with times only, is not on
 
 ### Search and filter
 
-Above the lists is a search field. Type a part of a name, a room, an integration, a rule (*plug*, *sun*, the name of the plug a rule reads) or a state (*off duty*, *must stay on*). Capitals and accents do not matter, and every word you type must be found, in any order: *office printer* finds the printer in the office. The key **/** puts the cursor in the field, and **Escape** empties it.
+Above the lists is a search field. Type a part of a name, a room, an integration, a rule (*plug*, *sun*, the name of the plug a rule reads) a state (*off duty*, *must stay on*) or a word of your [note](rules.md#a-note-and-where-the-device-is-kept). Capitals and accents do not matter, and every word you type must be found, in any order: *office printer* finds the printer in the office. The key **/** puts the cursor in the field, and **Escape** empties it.
 
 Under the field are the filters. The buttons show one list at a time: *Needs attention*, *Off duty*, *Waking up*, *On trial*, *On duty* or *Must stay on*. Each has the number of devices the search leaves in it. The two lists next to them narrow it to one room, or to rules of one kind. A filter is only there when the house has something to choose from: with all devices in one room there is no list of rooms. The search and the filters work together.
 
@@ -197,7 +197,7 @@ On the bar, hours in which the rule only holds if such a condition does are stri
 - **Alert when a value is wrong** is for a must-stay-on device that answers but does not do its work, such as [a freezer that gets warm](must-stay-on.md#a-value-that-is-wrong). **Alert when a value is stuck** under it is for one that [says the same for days](must-stay-on.md#a-value-that-is-stuck), such as a thermometer that hangs.
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
 - **Try it first** puts the rule [on trial](rules.md#try-a-rule-first) for a number of days: Off Duty notes what the rule would do and unloads nothing. For a rule on trial it shows what was seen so far.
-- **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). [Only mark it](rules.md#only-mark-it) keeps the integration loaded: the boot delay and the tries then go, because nothing is set up again. [Start early](rules.md#start-early) sets the integration up some minutes before a rule with times, dates, the sun or a calendar ends. [While it is off duty, also switch off](rules.md#switch-automations-off-too) is a list of automations that are switched off with the device and on again when it is back. It also says whether Off Duty can unload its integration or only mark the device.
+- **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). [Only mark it](rules.md#only-mark-it) keeps the integration loaded: the boot delay and the tries then go, because nothing is set up again. [Start early](rules.md#start-early) sets the integration up some minutes before a rule with times, dates, the sun or a calendar ends. [While it is off duty, also switch off](rules.md#switch-automations-off-too) is a list of automations that are switched off with the device and on again when it is back. [Note and Where it is kept](rules.md#a-note-and-where-the-device-is-kept) are for your own words. It also says whether Off Duty can unload its integration or only mark the device.
 - **Use this rule for other devices too** saves the rule for more devices at once. See [Rules](rules.md#one-rule-for-several-devices).
 - **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again. A device with a label or in a room that has a rule gets that rule instead, and stays watched.
 
@@ -397,14 +397,14 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 
 | In the file | Not in the file |
 | --- | --- |
-| Every rule of a device, exactly as it is saved | Serial numbers, MAC and IP addresses of a device |
+| Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
 | The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), and [who sees the panel](#who-sees-the-panel) |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 
 !!! warning "Read the file before you post it"
-    A rule is exported as it is. So the file names the **entities** your rules read (`switch.tv_plug`, `person.anna`, a calendar), the **automations** they switch off, the **address** a *does not answer* rule asks, and the full text of your **templates**. Device names are in it too. Open the file in a text editor and take out what you do not want others to see before you put it on a forum.
+    A rule is exported as it is. So the file names the **entities** your rules read (`switch.tv_plug`, `person.anna`, a calendar), the **automations** they switch off, the **address** a *does not answer* rule asks, and the full text of your **templates** and **notes**. Device names are in it too. Open the file in a text editor and take out what you do not want others to see before you put it on a forum.
 
 **Import** asks for a file and then shows what it would do. Nothing is saved before you press the button in that dialog.
 
@@ -431,7 +431,7 @@ The rules you can import are shown under the ticks as text, to read. Characters 
 What an import does, and does not do:
 
 - Rules that are **not in the file** stay as they are. An import never deletes a rule.
-- A rule of the file **replaces** the rule the same device, label or room has now.
+- A rule of the file **replaces** the rule the same device, label or room has now. [Where the device is kept](rules.md#a-note-and-where-the-device-is-kept) stays as you wrote it here.
 - A device is found by its ID (the same Home Assistant, also after a restore), and else by its **name and integration**, when exactly one device here has both. Two devices with the same name are told apart by manufacturer and model. If that still leaves a doubt, the rule is left out: Off Duty does not guess.
 - Every rule is checked as if you had made it in the editor. A rule that reads an entity of the integration it would unload, a calendar or a person that is not here, an automation that is not here, or an address outside your network is left out, with the reason.
 - Everything you ticked is saved **together**, or nothing is. If one rule is refused at that moment (a template that does not work, for example), the dialog says which, and nothing was changed.
@@ -467,6 +467,7 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
+- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent.
 - Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. Every other line reads as it does for you.
 

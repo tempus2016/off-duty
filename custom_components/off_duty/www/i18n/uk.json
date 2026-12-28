@@ -1728,5 +1728,11 @@
   "while {device} is off duty": "поки {device} у спокої",
   "while {device} is on duty": "поки {device} у роботі",
   "{rule}, never {when}": "{rule}, ніколи {when}",
-  "{rule}, only {when}": "{rule}, лише {when}"
+  "{rule}, only {when}": "{rule}, лише {when}",
+  "Note": "Нотатка",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Наприклад, навіщо це правило. Видно в його рядку в огляді, і лише адміністраторам.",
+  "Where it is kept": "Де зберігається",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Для пристрою, який прибрано, наприклад: горище, синя коробка. Видно в його рядку, поки він у спокої, і лише адміністраторам.",
+  "Note: {note}": "Нотатка: {note}",
+  "Kept in: {place}": "Зберігається: {place}"
 }

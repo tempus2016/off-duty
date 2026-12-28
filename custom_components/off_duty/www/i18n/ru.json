@@ -1728,5 +1728,11 @@
   "while {device} is off duty": "пока {device} в покое",
   "while {device} is on duty": "пока {device} в работе",
   "{rule}, never {when}": "{rule}, но никогда {when}",
-  "{rule}, only {when}": "{rule}, но только {when}"
+  "{rule}, only {when}": "{rule}, но только {when}",
+  "Note": "Заметка",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Например, зачем нужно это правило. Видна в его строке в обзоре, и только администраторам.",
+  "Where it is kept": "Где хранится",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Для устройства, которое убрано, например: чердак, синяя коробка. Видно в его строке, пока оно в покое, и только администраторам.",
+  "Note: {note}": "Заметка: {note}",
+  "Kept in: {place}": "Хранится: {place}"
 }

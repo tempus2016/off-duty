@@ -73,7 +73,9 @@
           "stuck_hours": "O mesmo durante",
           "can_wait": "Os alertas dele podem esperar",
           "wake_switch": "Acordar liga isto primeiro",
-          "start_early": "Arrancar antes"
+          "start_early": "Arrancar antes",
+          "note": "Nota",
+          "stored_at": "Onde está guardado"
         },
         "data_description": {
           "entity": "A tomada ou o interruptor que alimenta o dispositivo. Para a regra de potência, o seu sensor de potência. Para a regra de entidade, qualquer entidade. Para tem de ficar ligado, o interruptor que tem de ficar ligado, se existir.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Quanto tempo tem de dizer primeiro exatamente o mesmo. 48 horas se ficar vazio.",
           "can_wait": "Durante Não incomodar chegam no fim, também quando o dispositivo desaparece.",
           "wake_switch": "Só quando alguém acorda o dispositivo e isto está desligado. O dispositivo tem então o seu atraso de arranque para arrancar. O Off Duty nunca volta a desligar isto. Todos os que podem acordar o dispositivo podem ligar isto desta forma.",
-          "start_early": "A integração dele arranca este tempo antes de a regra terminar. O dispositivo continua em repouso até lá. Deixe vazio para arrancar quando a regra terminar."
+          "start_early": "A integração dele arranca este tempo antes de a regra terminar. O dispositivo continua em repouso até lá. Deixe vazio para arrancar quando a regra terminar.",
+          "note": "Por exemplo, porque existe a regra. Aparece na linha dela na vista geral, e só para administradores.",
+          "stored_at": "Para um dispositivo que está arrumado, por exemplo: sótão, caixa azul. Aparece na linha dele enquanto está em repouso, e só para administradores."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Uma destas automatizações está desativada no Home Assistant, por isso não há nada para desligar.",
       "automations_too_many": "Escolha 20 automatizações no máximo.",
       "value_limits": "Introduza um limite. Com dois, o inferior tem de ser menor do que o superior.",
-      "value_entity": "Escolha o valor a vigiar."
+      "value_entity": "Escolha o valor a vigiar.",
+      "text_long": "Introduza uma nota com 500 caracteres no máximo e um lugar com 100 no máximo."
     }
   },
   "selector": {

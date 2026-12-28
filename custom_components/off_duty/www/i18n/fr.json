@@ -1534,5 +1534,11 @@
   "while {device} is off duty": "tant que {device} est au repos",
   "while {device} is on duty": "tant que {device} est en service",
   "{rule}, never {when}": "{rule}, jamais {when}",
-  "{rule}, only {when}": "{rule}, seulement {when}"
+  "{rule}, only {when}": "{rule}, seulement {when}",
+  "Note": "Note",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Par exemple, pourquoi la règle existe. Affichée sur sa ligne dans l’aperçu, et seulement aux administrateurs.",
+  "Where it is kept": "Où il est rangé",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Pour un appareil qui est rangé, par exemple : grenier, boîte bleue. Affiché sur sa ligne tant qu’il est au repos, et seulement aux administrateurs.",
+  "Note: {note}": "Note : {note}",
+  "Kept in: {place}": "Rangé : {place}"
 }

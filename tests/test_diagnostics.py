@@ -253,6 +253,8 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "wait": 5,
         "boot_delay": 90,
         "start_early": 3,
+        "note": "SECRETNAME bought it",
+        "stored_at": "SECRETNAME attic",
     }
     printer = {
         "rule": "plug_off",
@@ -275,6 +277,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "stuck_entity": "sensor.secretname_freezer_mode",
         "stuck_hours": 48,
         "can_wait": True,
+        "note": "SECRETNAME bought it",
     }
     for rule in (tv, freezer):
         RULE_SCHEMA(deepcopy(rule))
@@ -286,7 +289,10 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
             ids["secretname_freezer"]: freezer,
             "SECRETNAME not an id": {"rule": "follows", "device": "SECRETNAME device"},
         },
-        groups=[{"label": label, "rule": "plug_off", "entity": PLUG}, {"area": area, "rule": "manual"}],
+        groups=[
+            {"label": label, "rule": "plug_off", "entity": PLUG, "note": "SECRETNAME bought it"},
+            {"area": area, "rule": "manual"},
+        ],
         notify=["notify.mobile_app_secretname_phone", "notify.secretname_group"],
         future_option="SECRETNAME",
         summary=True,
@@ -366,6 +372,8 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert tv["rule"]["start_early"] == 3
     assert [c.get("rule") for c in tv["rule"]["conditions"]] == ["plug_off", "entity", "away", None]
     assert inner[1]["minutes"] == 3
+    # What somebody wrote about a device: that there is something, and no more.
+    assert tv["rule"]["left_out"] == ["note", "stored_at"]
     # A key this code does not know is named, and its value is left out.
     assert printer["rule"]["left_out"] == ["future_key"]
     assert data["settings"]["left_out"] == ["future_option"]

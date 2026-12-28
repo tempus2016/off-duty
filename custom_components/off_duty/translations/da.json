@@ -73,7 +73,9 @@
           "stuck_hours": "Den samme i",
           "can_wait": "Dens alarmer kan vente",
           "wake_switch": "Vækning tænder denne først",
-          "start_early": "Start tidligt"
+          "start_early": "Start tidligt",
+          "note": "Note",
+          "stored_at": "Hvor den opbevares"
         },
         "data_description": {
           "entity": "Stikket eller kontakten, der giver enheden strøm. For effektreglen: dens effektsensor. For entitetsreglen: en hvilken som helst entitet. For skal være tændt: den kontakt, der skal være tændt, hvis den har en.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Hvor længe den først skal melde præcis det samme. 48 timer, hvis feltet er tomt.",
           "can_wait": "Under Forstyr ikke kommer de til slut, også når enheden er væk.",
           "wake_switch": "Kun når nogen vækker enheden, og denne er slukket. Enheden får derefter sin opstartsforsinkelse til at starte. Off Duty slukker den aldrig igen. Alle, der kan vække enheden, kan tænde den på denne måde.",
-          "start_early": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da. Lad feltet være tomt for at starte den, når reglen slutter."
+          "start_early": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da. Lad feltet være tomt for at starte den, når reglen slutter.",
+          "note": "For eksempel hvorfor reglen er der. Vises på dens række i oversigten, og kun for administratorer.",
+          "stored_at": "For en enhed, der er pakket væk, for eksempel: loftet, blå kasse. Vises på dens række, mens den er i hvile, og kun for administratorer."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "En af disse automatiseringer er deaktiveret i Home Assistant, så der er ikke noget at slå fra.",
       "automations_too_many": "Vælg højst 20 automatiseringer.",
       "value_limits": "Angiv en grænse. Med to skal den nederste være lavere end den øverste.",
-      "value_entity": "Vælg den værdi, der skal overvåges."
+      "value_entity": "Vælg den værdi, der skal overvåges.",
+      "text_long": "Angiv en note på højst 500 tegn og et sted på højst 100."
     }
   },
   "selector": {

@@ -73,7 +73,9 @@
           "stuck_hours": "Stejná po dobu",
           "can_wait": "Jeho upozornění mohou počkat",
           "wake_switch": "Probuzení nejdřív zapne toto",
-          "start_early": "Spustit dříve"
+          "start_early": "Spustit dříve",
+          "note": "Poznámka",
+          "stored_at": "Kde je uloženo"
         },
         "data_description": {
           "entity": "Zásuvka nebo spínač, který zařízení napájí. U pravidla podle příkonu její senzor výkonu. U pravidla podle entity jakákoli entita. U musí zůstat zapnuté spínač, který musí zůstat zapnutý, pokud nějaký má.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Jak dlouho musí nejdřív hlásit přesně totéž. Prázdné znamená 48 hodin.",
           "can_wait": "Během režimu Nerušit přijdou až na konci, i když zařízení zmizí.",
           "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
-          "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla."
+          "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla.",
+          "note": "Například proč tu pravidlo je. Zobrazuje se v jeho řádku v přehledu, a jen správcům.",
+          "stored_at": "Pro zařízení, které je uklizené, například: půda, modrá krabice. Zobrazuje se v jeho řádku, dokud je v klidu, a jen správcům."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Jedna z těchto automatizací je v Home Assistant zakázaná, takže není co vypínat.",
       "automations_too_many": "Vyberte nejvýše 20 automatizací.",
       "value_limits": "Zadejte limit. Při dvou musí být spodní limit nižší než horní.",
-      "value_entity": "Vyberte hodnotu, která se má sledovat."
+      "value_entity": "Vyberte hodnotu, která se má sledovat.",
+      "text_long": "Zadejte poznámku o nejvýše 500 znacích a místo o nejvýše 100."
     }
   },
   "selector": {

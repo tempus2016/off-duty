@@ -731,8 +731,9 @@ READER_SHAPE = {
 }
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
-    # Which switch a wake turns on.
-    "devices[].rule": {"wake_switch", "can_wait"},
+    # Which switch a wake turns on, and what somebody wrote about the device.
+    "devices[].rule": {"wake_switch", "can_wait", "note", "stored_at"},
+    "groups[].rule": {"note"},
     "": {
         "not_back_minutes",
         "notify",
@@ -882,6 +883,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "mark_only": True,
             "automations": ["automation.sim"],
             "wake_switch": "switch.private_plug",
+            "note": "a private note",
+            "stored_at": "a private place",
         },  # fmt: skip
         ids["printer"]: {**PLUG_OFF, "trial_until": (dt_util.utcnow() + timedelta(days=3)).isoformat()},
         ids["freezer"]: must,
@@ -901,6 +904,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
                 "second": several[5]["conditions"][0],
             },
             "unless": [several[-1], template],
+            "note": "a private note",
         }
     ]
     od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3)

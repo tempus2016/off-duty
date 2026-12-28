@@ -1440,5 +1440,11 @@
   "while {device} is off duty": "{device}이(가) 휴식 중인 동안",
   "while {device} is on duty": "{device}이(가) 작동 중인 동안",
   "{rule}, never {when}": "{rule} (예외: {when})",
-  "{rule}, only {when}": "{rule} (다음 경우에만: {when})"
+  "{rule}, only {when}": "{rule} (다음 경우에만: {when})",
+  "Note": "메모",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "예를 들어 이 규칙이 있는 이유. 개요의 해당 줄에 관리자에게만 표시됩니다.",
+  "Where it is kept": "보관 장소",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "치워 둔 기기용입니다. 예: 다락, 파란 상자. 휴식 중인 동안 해당 줄에 관리자에게만 표시됩니다.",
+  "Note: {note}": "메모: {note}",
+  "Kept in: {place}": "보관 장소: {place}"
 }
