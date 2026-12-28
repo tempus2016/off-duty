@@ -32,7 +32,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass, field
-from datetime import datetime, time, timedelta, tzinfo
+from datetime import date, datetime, time, timedelta, tzinfo
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
@@ -52,6 +52,7 @@ from .const import (
     CONF_MARK_ONLY,
     CONF_NEGATE,
     CONF_ON_DUTY,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_RULE,
     CONF_START,
     DOMAIN,
@@ -78,6 +79,7 @@ from .rules import (
     UNSEEN,
     Planned,
     PowerTrack,
+    PublicDays,
     Said,
     attribute_says,
     combine,
@@ -199,6 +201,8 @@ class Question:
     planned: Planned = field(default_factory=dict)
     # The height of the sun at a moment, for a rule that goes by it.
     height: Callable[[datetime], float] | None = None
+    # Which days were public holidays, as far as that is known.
+    public: PublicDays | None = None
     # The entities the device is judged by, and when Off Duty had its integration unloaded: what its log says
     # (the end is None for one without a line for that), and the sensors that say it.
     own: list[str] = field(default_factory=list)
@@ -410,6 +414,32 @@ def _sun_heights(question: Question, condition: dict, deadline: Deadline) -> Ans
     return found
 
 
+def _worked_out(question: Question, condition: dict, deadline: Deadline) -> Answers | None:
+    """What the clock, the sun or a calendar made of a condition. None for a calendar that was not read.
+
+    A day nobody knows of whether it was a public holiday is counted both ways: where that makes a difference, the
+    answer is not known.
+    """
+    public, begin = question.public, question.begin
+
+    def said(untold: bool) -> Answers | None:
+        def days(day: date) -> bool:
+            known = public(day)
+            return untold if known is None else known
+
+        known = windows(
+            condition, begin, question.now, question.zone, question.sun, question.planned, public=public and days
+        )
+        if known is None:
+            return None
+        return series_of(((low.timestamp(), high.timestamp()) for low, high in known[0]), begin.timestamp())
+
+    usual = said(False)
+    if usual is None or not public or CONF_PUBLIC_HOLIDAYS not in condition:
+        return usual
+    return merged([usual, said(True)], lambda answers: answers[0] if answers[0] == answers[1] else None, deadline)
+
+
 def answers_of(
     question: Question, history: dict[Source, list[Change]], deadline: Deadline, runs: Runs | None = None
 ) -> list[Answers | None]:
@@ -422,14 +452,7 @@ def answers_of(
         elif kind == RULE_SUN_DOWN and CONF_BELOW in condition:
             found.append(_sun_heights(question, condition, deadline))
         elif kind in _WORKED_OUT:
-            known = windows(condition, question.begin, question.now, question.zone, question.sun, question.planned)
-            found.append(
-                None
-                if known is None
-                else series_of(
-                    ((low.timestamp(), high.timestamp()) for low, high in known[0]), question.begin.timestamp()
-                )
-            )
+            found.append(_worked_out(question, condition, deadline))
         elif kind == RULE_IDLE:
             points = with_gaps(points_of(history.get(reads[0], []), question.current.get(reads[0])), runs)
             found.append(replay_idle(condition, points, question.begin, question.now, deadline))
@@ -587,7 +610,7 @@ def better_times(question: Question, real: Answers, old: Score, deadline: Deadli
     # With an exception, other times would be a guess about both.
     if len(members) != 1 or members[0].get(CONF_RULE) != RULE_TIMES:
         return None
-    # Nor for hours on duty, or times that do not count every week: a habit is looked for in every week.
+    # Nor for hours on duty, or times that are not the same every week: a habit is looked for in every week.
     if members[0].get(CONF_ON_DUTY) or patterned(members[0]):
         return None
     ends = [*(at for at, _ in real[1:]), None]
@@ -822,6 +845,7 @@ async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: st
     now = dt_util.utcnow()
     delay = 0 if rule.get(CONF_MARK_ONLY) else manager.delay_of(device_id, rule)
     question = Question(rule, now, days, dt_util.get_default_time_zone(), delay, [])
+    question.public = manager.public_holidays.days
     entities: set[Source] = set()
     for condition in everything(rule):
         kind = condition.get(CONF_RULE)

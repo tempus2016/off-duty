@@ -77,6 +77,8 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_PUBLIC_FROM,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_READERS,
     CONF_RULE,
@@ -144,6 +146,7 @@ _PLAIN = {
     CONF_DAYS,
     CONF_ON_DUTY,
     CONF_WEEKS,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_START_OFFSET,
     CONF_END_OFFSET,
     CONF_ABOVE,
@@ -327,6 +330,10 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     if CONF_HOLIDAY_CALENDAR in options:
         calendar = options[CONF_HOLIDAY_CALENDAR]
         out[CONF_HOLIDAY_CALENDAR] = alias.entity(calendar) if calendar else None
+    # The same for what tells the public holidays.
+    if CONF_PUBLIC_FROM in options:
+        source = options[CONF_PUBLIC_FROM]
+        out[CONF_PUBLIC_FROM] = alias.entity(source) if source else None
     if CONF_HOLIDAY_PERSONS in options:
         persons = options[CONF_HOLIDAY_PERSONS]
         out[CONF_HOLIDAY_PERSONS] = (
@@ -342,7 +349,7 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         chosen = options[CONF_READERS]
         out[CONF_READERS] = len(chosen) if isinstance(chosen, list) else None
     known = _SETTINGS | {CONF_NOTIFY, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE, CONF_READERS}
-    known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD}
+    known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD, CONF_PUBLIC_FROM}
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:
         out["left_out"] = other

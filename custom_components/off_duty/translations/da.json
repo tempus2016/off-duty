@@ -62,6 +62,7 @@
           "cycle_on": "Eller et mønster: dage med",
           "cycle_off": "Mønster: dage uden",
           "cycle_from": "Mønster: første dag med",
+          "public_holidays": "På en helligdag",
           "start_offset": "Starter, minutter efter solnedgang",
           "end_offset": "Slutter, minutter efter solopgang",
           "below": "Eller mens solen står under",
@@ -112,6 +113,7 @@
           "on_duty": "Fra: i hvile mellem de to tidspunkter. Til: i drift mellem dem på de valgte dage og i hvile på alle andre tidspunkter i ugen.",
           "weeks": "Lad feltet være tomt for hver uge. Ugen er den, som startdagen ligger i.",
           "cycle_on": "Så mange dage i træk gælder tiderne. Derefter så mange dage uden, og så videre. Udfyld alle tre felter eller ingen.",
+          "public_holidays": "Lad feltet være tomt for at behandle den som alle andre dage. Fanen Indstillinger i Off Duty-panelet siger, hvor helligdagene kommer fra.",
           "start_offset": "Et tal under nul starter før solnedgang. 0 starter ved solnedgang.",
           "end_offset": "Et tal under nul slutter før solopgang. 0 slutter ved solopgang.",
           "below": "Solens højde i grader, for eksempel -6 for tusmørkets slutning. Lad stå tomt for at bruge solnedgang og solopgang. Med en højde skal begge minuttal stå på 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Ulige uger",
         "even": "Lige uger"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Som en søndag",
+        "skip": "Disse tider tæller ikke"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "Reglen for {name} virker måske ikke",
       "description": "Reglen for {name} i Off Duty bruger {entity}, som har været utilgængelig siden {since}. Indtil den melder sig igen, beholder reglen sit seneste svar. Tjek entiteten, eller åbn Off Duty, tryk på Ret reglen, og vælg en anden. Dette forsvinder af sig selv, når entiteten melder sig igen."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "Reglen for {name} virker måske ikke",
+      "description": "Reglen for {name} i Off Duty behandler en helligdag på sin egen måde, men intet siger, hvilke dage det er. Indtil da tæller alle dage som almindelige dage. Åbn Off Duty, og se Helligdage i Indstillinger. Dette forsvinder af sig selv, når dagene er kendt igen."
     },
     "rule_broken": {
       "title": "Reglen for {name} kan ikke virke",
@@ -691,6 +703,7 @@
     "why_plug_power": "dens stik trækker kun lidt strøm",
     "why_between": "mellem {start} og {end}",
     "why_outside": "uden for {start} til {end}",
+    "why_public_holiday": "helligdag",
     "why_sun_down": "solen er nede",
     "why_sun_below": "solen står under {degrees}°",
     "why_sun_offset": "mellem solnedgang og solopgang",

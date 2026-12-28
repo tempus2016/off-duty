@@ -34,6 +34,7 @@ from .const import (
     CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PERSON,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_RULE,
     CONF_START_OFFSET,
     CONF_WEEKS,
@@ -41,6 +42,8 @@ from .const import (
     DEFAULT_IDLE_HOURS,
     DEFAULT_NUMBER_MINUTES,
     JOIN_AND,
+    PUBLIC_AS_SUNDAY,
+    PUBLIC_SKIP,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_DATES,
@@ -58,6 +61,8 @@ from .const import (
 )
 from .rules import (
     Planned,
+    PublicDays,
+    by_public_holidays,
     conditions,
     everything,
     exceptions,
@@ -68,6 +73,7 @@ from .rules import (
     patterned,
     reads_of,
     states_of,
+    unsure,
     wait_of,
     windows,
     with_unit,
@@ -90,6 +96,7 @@ _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 _IF = {RULE_PLUG_OFF: "if its plug is off", RULE_PLUG_POWER: "if its plug draws little"}
 IF_THE_REST = "if the rest of its rule holds"
 IF_NO_EXCEPTION = "if no exception holds"
+NOT_KNOWN = "It is not known yet which of these days are public holidays, so they count as ordinary days."
 
 
 @dataclass(frozen=True)
@@ -131,7 +138,12 @@ def _offset(minutes: float, event: str) -> str:
 
 
 def _pattern(condition: dict) -> str:
-    """Which weeks the times of a condition count in, in words. Nothing for every week."""
+    """Which weeks the times of a condition count in, and what a public holiday is to them. Nothing for every week."""
+    besides = {PUBLIC_AS_SUNDAY: ", public holidays as a Sunday", PUBLIC_SKIP: ", not on public holidays"}
+    return _weeks(condition) + besides.get(condition.get(CONF_PUBLIC_HOLIDAYS), "")
+
+
+def _weeks(condition: dict) -> str:
     if CONF_CYCLE in condition:
         on, off, first = parse_cycle(condition[CONF_CYCLE])
         return f", {on} days on and {off} days off from {first.day} {_MONTHS[first.month - 1]} {first.year}"
@@ -216,11 +228,12 @@ def _spans(
     zone: tzinfo,
     sun: tuple[list[datetime], list[datetime]],
     planned: Planned,
+    public: PublicDays | None = None,
 ) -> tuple[list[tuple[datetime, datetime]], bool, bool] | None:
     """The stretches of a rule that touch the days asked, whether the rest of the rule has to hold, and all-day."""
     wait = wait_of(rule)
     dated = all(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
-    found = windows(rule, start - PAD, end + PAD, zone, sun, planned)
+    found = windows(rule, start - PAD, end + PAD, zone, sun, planned, public=public)
     if found is None:
         return None
     spans, may = found
@@ -230,7 +243,7 @@ def _spans(
         and (spans[0][0] <= start - PAD or spans[-1][1] >= end + PAD)
     ):
         # A season or a pattern of weeks that is going on: where it really begins and ends.
-        spans, may = windows(rule, start - PAD_DATES, end + PAD_DATES, zone, sun, planned)
+        spans, may = windows(rule, start - PAD_DATES, end + PAD_DATES, zone, sun, planned, public=public)
     # A stretch that is over before the wait is, never has the device off duty.
     waited = [(low + wait, high) for low, high in spans if high - low > wait]
     return [(low, high) for low, high in waited if low < end and high > start], may, dated and not wait
@@ -252,12 +265,14 @@ def stretches(
     sun: tuple[list[datetime], list[datetime]],
     planned: Planned,
     names: dict[str, str],
+    public: PublicDays | None = None,
 ) -> list[Stretch]:
     """Every planned stretch of off duty that touches the time from `start` to `end`, oldest first.
 
     `sun` has the sunsets and sunrises from before `start - PAD` to after `end + PAD`, `planned` the events
     of the calendars that rules read for the same days, and `names` the names of those calendars, of persons
-    and of devices by their id. Devices with the same rule are worked out once.
+    and of devices by their id. `public` tells the public holidays; a stretch that touches a day it does not know,
+    counts that as an ordinary day and says so. Devices with the same rule are worked out once.
     """
     same: dict[str, tuple | None] = {}
     found: list[Stretch] = []
@@ -270,7 +285,7 @@ def stretches(
         )
         if key not in same:
             try:
-                spans = _spans(device.rule, start, end, zone, sun, planned)
+                spans = _spans(device.rule, start, end, zone, sun, planned, public)
             except (KeyError, TypeError, ValueError):
                 # A rule from edited storage that cannot be read: the manager says so, the calendar leaves it out.
                 spans = None
@@ -288,9 +303,13 @@ def stretches(
                 same[key] = (*spans, more, describe(device.rule, names))
         if same[key] is None:
             continue
-        spans, _, all_day, more, description = same[key]
+        spans, _, all_day, more, _ = same[key]
         summary = " · ".join([device.name, *more])
+        about = public if by_public_holidays(device.rule) else None
         for low, high in spans:
+            description = same[key][-1]
+            if about and unsure(about, low.astimezone(zone), high.astimezone(zone)):
+                description += f" {NOT_KNOWN}"
             if all_day:
                 first, last = low.astimezone(zone).date(), high.astimezone(zone).date()
                 found.append(

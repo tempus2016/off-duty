@@ -69,8 +69,23 @@ async def async_fetch(hass: HomeAssistant, entity_id: str, start: datetime, end:
 class CalendarEvents:
     """Keeps the coming events of the calendars that rules with a word look at."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, changed: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        changed: Callable[[], None],
+        *,
+        back: timedelta = timedelta(0),
+        ahead: timedelta = AHEAD,
+        refresh: timedelta = REFRESH,
+    ) -> None:
+        """`back` and `ahead` are the days that are read, and `refresh` how often.
+
+        However far ahead that is, what was read is trusted for AHEAD.
+        """
         self.hass = hass
+        self._span = back, ahead
+        self._every = refresh
         self._entry = entry
         self._changed = changed
         self._known: dict[str, tuple[datetime, list[CalendarEvent]]] = {}  # entity id -> (read up to, events)
@@ -100,7 +115,7 @@ class CalendarEvents:
             if state is None or state.state in UNSEEN:
                 continue
             tried = self._tried.get(entity_id)
-            if tried is None or entity_id in self._stale or now - tried >= REFRESH:
+            if tried is None or entity_id in self._stale or now - tried >= self._every:
                 self._tried[entity_id] = now
                 self._stale.discard(entity_id)
                 self._reading.add(entity_id)
@@ -111,7 +126,8 @@ class CalendarEvents:
 
     async def _read(self, entity_id: str, now: datetime) -> None:
         try:
-            events = await async_fetch(self.hass, entity_id, now, now + AHEAD)
+            back, ahead = self._span
+            events = await async_fetch(self.hass, entity_id, now - back, now + ahead)
         except Exception as err:  # noqa: BLE001 - whatever a calendar raises: the events it gave before stand
             _LOGGER.debug("Could not read the events of %s: %s", entity_id, err)
             return

@@ -1,6 +1,6 @@
 # Holiday mode
 
-Holiday mode puts several devices off duty until you are back.
+Holiday mode puts several devices off duty until you are back. For rules that are different on a public holiday, see [Public holidays](rules.md#public-holidays).
 
 ![The holiday mode dialog: a last day away and a list of devices](images/holiday.png)
 

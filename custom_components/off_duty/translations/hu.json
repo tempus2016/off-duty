@@ -62,6 +62,7 @@
           "cycle_on": "Vagy egy minta: napok időkkel",
           "cycle_off": "Minta: napok nélkülük",
           "cycle_from": "Minta: első nap időkkel",
+          "public_holidays": "Ünnepnapon",
           "start_offset": "Kezdés, perccel napnyugta után",
           "end_offset": "Befejezés, perccel napkelte után",
           "below": "Vagy amíg a nap ez alatt van",
@@ -112,6 +113,7 @@
           "on_duty": "Ki: pihenőben a két időpont között. Be: a kiválasztott napokon a kettő között üzemben, a hét minden más idejében pihenőben.",
           "weeks": "Hagyd üresen, ha minden héten. A hét annak a napnak a hete, amelyen az időszak kezdődik.",
           "cycle_on": "Ennyi egymást követő napon érvényesek az idők. Utána a megadott számú nap nélkülük, és így tovább. Töltsd ki mindhárom mezőt, vagy egyiket se.",
+          "public_holidays": "Hagyja üresen, ha olyan legyen, mint bármely más nap. Az Off Duty panel Beállítások lapja mondja meg, honnan jönnek az ünnepnapok.",
           "start_offset": "A nulla alatti szám napnyugta előtt kezd. A 0 napnyugtakor kezd.",
           "end_offset": "A nulla alatti szám napkelte előtt fejez be. A 0 napkeltekor fejez be.",
           "below": "A nap magassága fokban, például -6 a szürkület végéhez. Üresen hagyva a napnyugta és a napkelte számít. Magasság megadásakor mindkét percérték maradjon 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Páratlan hetek",
         "even": "Páros hetek"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Mint egy vasárnap",
+        "skip": "Ezek az időpontok nem számítanak"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "{name} szabálya lehet, hogy nem működik",
       "description": "{name} szabálya az Off Dutyban ezt használja: {entity}, amely {since} óta nem elérhető. Amíg újra nem jelentkezik, a szabály megtartja az utolsó válaszát. Ellenőrizze az entitást, vagy nyissa meg az Off Dutyt, nyomja meg a Szabály javítása gombot, és válasszon másikat. Ez magától megszűnik, amikor az entitás újra jelentkezik."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "{name} szabálya lehet, hogy nem működik",
+      "description": "A(z) {name} szabálya az Off Dutyban külön kezeli az ünnepnapokat, de semmi sem mondja meg, melyek ezek. Addig minden nap hétköznapi napnak számít. Nyissa meg az Off Dutyt, és ellenőrizze az Ünnepnapok részt a Beállításokban. Ez magától megszűnik, amikor a napok újra ismertek."
     },
     "rule_broken": {
       "title": "{name} szabálya nem működhet",
@@ -691,6 +703,7 @@
     "why_plug_power": "a konnektora kevés áramot vesz fel",
     "why_between": "{start} és {end} között",
     "why_outside": "{start} és {end} közötti időn kívül",
+    "why_public_holiday": "ünnepnap",
     "why_sun_down": "a nap lement",
     "why_sun_below": "a nap {degrees}° alatt van",
     "why_sun_offset": "napnyugta és napkelte között",

@@ -47,6 +47,7 @@ from .const import (
     DEFAULT_VALUE_MINUTES,
     DOMAIN,
     PANEL_URL_PATH,
+    PUBLIC_UNKNOWN,
     SEEN_HOURS,
     SIGNAL_UPDATE,
     TURN_ON_PER_HOUR,
@@ -362,6 +363,8 @@ class Alerts:
                 key = f"rule_{problem.key}"
                 # By its name when it still has one: the id says little.
                 about["entity"] = f"{state.name} ({problem.entity})" if state else problem.entity
+            if problem.key == PUBLIC_UNKNOWN:
+                key = f"rule_{PUBLIC_UNKNOWN}"
             if key == f"rule_{ENTITY_UNAVAILABLE}":
                 since = dt_util.as_local(problem.since) if problem.since else None
                 about["since"] = since.strftime("%Y-%m-%d %H:%M") if since else "?"

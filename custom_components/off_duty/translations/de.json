@@ -62,6 +62,7 @@
           "cycle_on": "Oder ein Muster: Tage mit",
           "cycle_off": "Muster: Tage ohne",
           "cycle_from": "Muster: erster Tag mit",
+          "public_holidays": "An einem Feiertag",
           "start_offset": "Beginnt, Minuten nach Sonnenuntergang",
           "end_offset": "Endet, Minuten nach Sonnenaufgang",
           "below": "Oder solange die Sonne unter diesem Stand steht",
@@ -112,6 +113,7 @@
           "on_duty": "Aus: außer Dienst zwischen den beiden Uhrzeiten. An: an den gewählten Tagen zwischen ihnen im Dienst und zu jeder anderen Zeit der Woche außer Dienst.",
           "weeks": "Leer lassen für jede Woche. Es zählt die Woche des Tages, an dem der Zeitraum beginnt.",
           "cycle_on": "So viele Tage hintereinander gelten die Zeiten. Danach so viele Tage ohne, und so weiter. Alle drei Felder ausfüllen oder keines.",
+          "public_holidays": "Leer lassen, um ihn wie jeden anderen Tag zu behandeln. Im Tab „Einstellungen“ des Off-Duty-Panels steht, woher die Feiertage kommen.",
           "start_offset": "Eine Zahl unter null beginnt vor Sonnenuntergang. 0 beginnt bei Sonnenuntergang.",
           "end_offset": "Eine Zahl unter null endet vor Sonnenaufgang. 0 endet bei Sonnenaufgang.",
           "below": "Der Sonnenstand in Grad, zum Beispiel -6 für das Ende der Dämmerung. Leer lassen, um Sonnenuntergang und Sonnenaufgang zu verwenden. Mit einem Sonnenstand beide Minutenzahlen auf 0 lassen.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Ungerade Wochen",
         "even": "Gerade Wochen"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Wie ein Sonntag",
+        "skip": "Diese Zeiten zählen nicht"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "Die Regel von {name} funktioniert vielleicht nicht",
       "description": "Die Regel von {name} in Off Duty verwendet {entity}. Diese Entität ist seit {since} nicht verfügbar. Bis sie sich wieder meldet, behält die Regel ihre letzte Antwort. Prüfe die Entität, oder öffne Off Duty, drücke „Regel korrigieren“ und wähle eine andere. Diese Meldung verschwindet von selbst, wenn sich die Entität wieder meldet."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "Die Regel von {name} funktioniert vielleicht nicht",
+      "description": "Die Regel von {name} in Off Duty behandelt Feiertage auf eigene Weise, aber nichts sagt, welche Tage das sind. Bis dahin zählt jeder Tag als gewöhnlicher Tag. Öffne Off Duty und prüfe „Feiertage“ in den Einstellungen. Diese Meldung verschwindet von selbst, wenn die Tage wieder bekannt sind."
     },
     "rule_broken": {
       "title": "Die Regel von {name} kann nicht funktionieren",
@@ -691,6 +703,7 @@
     "why_plug_power": "die Steckdose zieht kaum Strom",
     "why_between": "zwischen {start} und {end}",
     "why_outside": "außerhalb von {start} bis {end}",
+    "why_public_holiday": "Feiertag",
     "why_sun_down": "die Sonne ist untergegangen",
     "why_sun_below": "die Sonne steht unter {degrees}°",
     "why_sun_offset": "zwischen Sonnenuntergang und Sonnenaufgang",

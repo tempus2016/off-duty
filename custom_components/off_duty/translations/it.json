@@ -62,6 +62,7 @@
           "cycle_on": "O un ciclo: giorni con",
           "cycle_off": "Ciclo: giorni senza",
           "cycle_from": "Ciclo: primo giorno con",
+          "public_holidays": "In un giorno festivo",
           "start_offset": "Inizia, minuti dopo il tramonto",
           "end_offset": "Finisce, minuti dopo l'alba",
           "below": "Oppure mentre il sole è sotto",
@@ -112,6 +113,7 @@
           "on_duty": "Disattivato: a riposo tra i due orari. Attivato: in servizio tra i due orari nei giorni scelti, e a riposo in ogni altro momento della settimana.",
           "weeks": "Lascia vuoto per ogni settimana. La settimana è quella del giorno in cui inizia il periodo.",
           "cycle_on": "Il numero di giorni di fila in cui valgono gli orari. Poi i giorni senza, e così via. Compila tutti e tre i campi, o nessuno.",
+          "public_holidays": "Lascia vuoto per trattarlo come un altro giorno. La scheda Impostazioni del pannello Off Duty dice da dove vengono i giorni festivi.",
           "start_offset": "Un numero sotto zero inizia prima del tramonto. 0 inizia al tramonto.",
           "end_offset": "Un numero sotto zero finisce prima dell'alba. 0 finisce all'alba.",
           "below": "L'altezza del sole in gradi, per esempio -6 per la fine del crepuscolo. Lascia vuoto per usare tramonto e alba. Con un'altezza, lascia a 0 entrambi i numeri di minuti.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Settimane dispari",
         "even": "Settimane pari"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Come una domenica",
+        "skip": "Questi orari non contano"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "La regola di {name} potrebbe non funzionare",
       "description": "La regola di {name} in Off Duty usa {entity}, che non è disponibile dal {since}. Finché non risponde di nuovo, la regola mantiene l'ultima risposta. Controlla l'entità, oppure apri Off Duty, premi «Correggi regola» e scegline un'altra. La segnalazione scompare da sola quando l'entità risponde di nuovo."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "La regola di {name} potrebbe non funzionare",
+      "description": "La regola di {name} in Off Duty tratta un giorno festivo a modo suo, ma nulla dice quali siano questi giorni. Fino ad allora ogni giorno conta come un giorno normale. Apri Off Duty e controlla Giorni festivi nelle Impostazioni. L'avviso scompare da solo quando i giorni sono di nuovo noti."
     },
     "rule_broken": {
       "title": "La regola di {name} non può funzionare",
@@ -691,6 +703,7 @@
     "why_plug_power": "la sua presa assorbe pochissimo",
     "why_between": "tra {start} e {end}",
     "why_outside": "fuori da {start} – {end}",
+    "why_public_holiday": "giorno festivo",
     "why_sun_down": "il sole è tramontato",
     "why_sun_below": "il sole è sotto {degrees}°",
     "why_sun_offset": "tra il tramonto e l'alba",

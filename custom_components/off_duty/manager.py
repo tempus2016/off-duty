@@ -108,6 +108,7 @@ from .const import (
     CONF_NOT_BACK_MINUTES,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_RUN_AFTER,
@@ -144,6 +145,7 @@ from .const import (
     NEVER_UNLOAD,
     ON_FAIL_RELOAD,
     PING_FAILED,
+    PUBLIC_UNKNOWN,
     QUIET_RESTART_MINUTES,
     RELOAD_EVERY_MINUTES,
     RELOAD_WAIT_SECONDS,
@@ -200,6 +202,7 @@ from .idle import IdleTrack, look_at, same_use
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Arrival, Pings
+from .public_holidays import PublicHolidays
 from .rule_health import (
     ENTITY_UNAVAILABLE,
     NEVER_AGAIN,
@@ -961,6 +964,7 @@ class OffDutyManager:
         self.sun_times = SunTimes(hass)
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
         self._word_calendars: set[str] = set()
+        self.public_holidays = PublicHolidays(hass, entry, self._calendar_changed)
         # The conditions that wait for an entity nobody uses, with their count, by that entity. See idle.py.
         self._idles: dict[str, list[tuple[dict, IdleTrack]]] = {}
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
@@ -1061,6 +1065,8 @@ class OffDutyManager:
         self.summary.restore(stored.get("summary"))
         # A store from before holiday mode could start by itself has no such key.
         self.holiday.restore(stored.get("holiday_auto"))
+        # A store from before public holidays has no such key.
+        self.public_holidays.restore(stored.get("public_holidays"))
         # A store from before the figures has no such key.
         self.figures.restore(stored.get("figures"))
         # A store from before the energy that was not used has no such key.
@@ -1287,6 +1293,7 @@ class OffDutyManager:
         if event.data["entity_id"] in self._word_calendars:
             # An event was added, changed or removed, or one began or ended.
             self.calendars.stale(event.data["entity_id"])
+        self.public_holidays.stale(event.data["entity_id"])
         self._debouncer.async_schedule_call()
 
     @callback
@@ -1336,7 +1343,7 @@ class OffDutyManager:
         manager holds them, so that the waits and answers that are saved on the way to the reload carry on.
         The options are rewritten a moment later, for all the renames of that moment at once: see renames.py.
         """
-        moved = self.automations.rename(old, new)
+        moved = self.automations.rename(old, new) | self.public_holidays.renamed(old, new)
         for since in (self.unseen_since, self.gone_since):
             # Also of its attributes, which are kept as "old (source)".
             for key in [key for key in since if key == old or key.startswith(f"{old} (")]:
@@ -1444,6 +1451,8 @@ class OffDutyManager:
         ids.update(self.automations.remembered)
         # Somebody who comes home ends a holiday that started by itself at once, not on the next tick.
         ids.update(self.holiday.entities())
+        if self.public_holidays.source:
+            ids.add(self.public_holidays.source)
         return sorted(ids)
 
     # ------------------------------------------------------------------ evaluation
@@ -1461,6 +1470,7 @@ class OffDutyManager:
                 changed = True
             self._plan(self._pause_timers, "pause", self.paused_until if self.paused else None, now)
             self.calendars.refresh(self._word_calendars, now)
+            changed |= self.public_holidays.look(now, self._started)
             self._found = None
             if self._started and not self._stopping:
                 # Before the devices: a holiday that starts or ends now is done in this pass.
@@ -1672,12 +1682,12 @@ class OffDutyManager:
         changed |= self._look_ahead(state, by_hand, now)
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         if state.health and state.off_duty and not by_hand:
-            # Off duty by a condition that cannot be worked out now: it is held there by an old answer.
+            # Off duty by a condition that cannot be worked out now: it is held there by an old answer. Not one that
+            # takes a public holiday for an ordinary day: its answer is of now.
             held = holding(state.rule, [check.off for check in state.checks])
             found = everything(state.rule)
             state.health = [
-                Problem(p.key, p.index, p.entity, p.since, p.index != NO_CONDITION and found[p.index] in held)
-                for p in state.health
+                Problem(p.key, p.index, p.entity, p.since, _stuck(p) and found[p.index] in held) for p in state.health
             ]
         return self._evaluate_return(state, entity_states, now) or changed
 
@@ -1701,6 +1711,7 @@ class OffDutyManager:
             [check.off for check in state.checks],
             self.sun_times.events(now) if sunny else ([], []),
             known,
+            self.public_holidays.days,
         )
         return len(known) == len(planned), end
 
@@ -1884,6 +1895,11 @@ class OffDutyManager:
         unknown, the last answer stands, so a new rule leaves its device on duty. A template that has come
         to read an entity of the integration Off Duty would unload, or every entity in the house, leaves the
         device on duty: unloaded, that integration could never make it false again.
+
+        Times that treat public holidays in their own way need to know which days those are (public_holidays.py).
+        After a start, and after midnight, the source of that gets five minutes to answer: until then the last
+        answer stands. When nobody says it then, or the setting is empty, every day is an ordinary day, and the
+        rule is pointed out.
         """
         state.problem = ""
         state.health = []
@@ -1915,6 +1931,11 @@ class OffDutyManager:
                     # During a pause: what the other device would be, so that this rule holds on as well.
                     other = self.devices[target]
                     followed_off = (other.off_duty or other.paused_off, other.name)
+            if CONF_PUBLIC_HOLIDAYS in condition:
+                if not self._started or self.public_holidays.waiting(now):
+                    continue
+                if self.public_holidays.unknown(now):
+                    broken(PUBLIC_UNKNOWN, index)
             people: list[State] = []
             if kind == RULE_AWAY:
                 if problem := refused_away(self.hass, state.device_id, condition):
@@ -2034,6 +2055,7 @@ class OffDutyManager:
                 answers=answers,
                 template_true=template_true,
                 unit=condition_unit(self.hass, condition) if kind == RULE_NUMBER else "",
+                public=self.public_holidays.days if CONF_PUBLIC_HOLIDAYS in condition else None,
             )
             if not_told(condition, off, check.known, check.track, [person.state for person in people]):
                 check.how = ANSWERED
@@ -3454,6 +3476,7 @@ class OffDutyManager:
                     self.hass,
                     holding(s.rule, [check.off for check in s.checks]),
                     self.overrides.get(s.device_id),
+                    public=self.public_holidays.days,
                 )
                 for s in self.devices.values()
                 if s.entry_id == entry_id and s.off_duty
@@ -4281,6 +4304,8 @@ class OffDutyManager:
             },
             # Holiday mode by itself: its settings, and what started the holiday that runs.
             "holiday_auto": self.holiday.snapshot(),
+            # Where public holidays come from, and what that says of today. For administrators only.
+            "public_holidays": self.public_holidays.snapshot(),
         }
 
     def _cause_snapshot(self, group: Group) -> dict[str, Any]:
@@ -4723,6 +4748,7 @@ class OffDutyManager:
             "failing": self.failing.saved(),
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
+            "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),
             "figures": self.figures.saved(),
             "energy": self.energy.saved(),
@@ -4760,6 +4786,11 @@ def _override_reason(override: dict[str, Any]) -> str:
     if override.get("until"):
         return f"{who} until {override['until']}"
     return f"{who} until it is seen again" if override.get("until_seen") else who
+
+
+def _stuck(problem: Problem) -> bool:
+    """Whether the condition this problem is about has an answer that cannot change."""
+    return problem.index != NO_CONDITION and problem.key != PUBLIC_UNKNOWN
 
 
 def _early(states: list[DeviceState]) -> DeviceState | None:

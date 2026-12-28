@@ -193,7 +193,7 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
                 planned[entity_id] = events
         for state in self.hass.states.async_all("person"):
             names[state.entity_id] = state.name
-        return devices, start, end, zone, sun, planned, names
+        return devices, start, end, zone, sun, planned, names, self.manager.public_holidays.days
 
     async def _async_stretches(self, start: datetime, end: datetime, seasons: bool = False) -> list[Stretch]:
         args = await self._async_prepare(start, end, seasons)

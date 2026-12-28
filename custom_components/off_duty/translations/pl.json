@@ -62,6 +62,7 @@
           "cycle_on": "Albo wzór: dni z godzinami",
           "cycle_off": "Wzór: dni bez",
           "cycle_from": "Wzór: pierwszy dzień z godzinami",
+          "public_holidays": "W święto",
           "start_offset": "Zaczyna się, minuty po zachodzie słońca",
           "end_offset": "Kończy się, minuty po wschodzie słońca",
           "below": "Albo gdy słońce jest poniżej",
@@ -112,6 +113,7 @@
           "on_duty": "Wyłączone: w spoczynku między dwiema godzinami. Włączone: w użyciu między nimi w wybrane dni, a w spoczynku w każdym innym czasie tygodnia.",
           "weeks": "Pozostaw puste dla każdego tygodnia. Liczy się tydzień dnia, w którym okres się zaczyna.",
           "cycle_on": "Przez tyle kolejnych dni godziny obowiązują. Potem tyle dni bez nich i tak dalej. Wypełnij wszystkie trzy pola albo żadne.",
+          "public_holidays": "Zostaw puste, aby traktować je jak każdy inny dzień. Karta Ustawienia w panelu Off Duty mówi, skąd pochodzą święta.",
           "start_offset": "Liczba poniżej zera zaczyna przed zachodem słońca. 0 zaczyna o zachodzie.",
           "end_offset": "Liczba poniżej zera kończy przed wschodem słońca. 0 kończy o wschodzie.",
           "below": "Wysokość słońca w stopniach, na przykład -6 dla końca zmierzchu. Zostaw puste, aby użyć zachodu i wschodu słońca. Przy wysokości zostaw obie liczby minut na 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Tygodnie nieparzyste",
         "even": "Tygodnie parzyste"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Jak niedziela",
+        "skip": "Te godziny się nie liczą"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "Reguła dla {name} może nie działać",
       "description": "Reguła dla {name} w Off Duty używa encji {entity}, która jest niedostępna od {since}. Dopóki encja znów się nie zgłosi, reguła zachowuje ostatnią odpowiedź. Sprawdź encję albo otwórz Off Duty, naciśnij „Napraw regułę” i wybierz inną. Zgłoszenie zniknie samo, gdy encja znów się zgłosi."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "Reguła dla {name} może nie działać",
+      "description": "Reguła {name} w Off Duty traktuje święta w szczególny sposób, ale nic nie mówi, które to dni. Do tego czasu każdy dzień liczy się jak zwykły dzień. Otwórz Off Duty i sprawdź Święta w Ustawieniach. Zgłoszenie zniknie samo, gdy te dni będą znów znane."
     },
     "rule_broken": {
       "title": "Reguła dla {name} nie może działać",
@@ -691,6 +703,7 @@
     "why_plug_power": "gniazdko pobiera bardzo mało prądu",
     "why_between": "między {start} a {end}",
     "why_outside": "poza {start} – {end}",
+    "why_public_holiday": "święto",
     "why_sun_down": "słońce jest za horyzontem",
     "why_sun_below": "słońce jest poniżej {degrees}°",
     "why_sun_offset": "między zachodem a wschodem słońca",

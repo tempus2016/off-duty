@@ -62,6 +62,7 @@
           "cycle_on": "또는 패턴: 적용 일수",
           "cycle_off": "패턴: 미적용 일수",
           "cycle_from": "패턴: 첫 적용일",
+          "public_holidays": "공휴일에는",
           "start_offset": "시작, 일몰 후 몇 분",
           "end_offset": "종료, 일출 후 몇 분",
           "below": "또는 해가 다음 고도보다 낮은 동안",
@@ -112,6 +113,7 @@
           "on_duty": "끔: 두 시각 사이에 휴식 중. 켬: 선택한 요일의 두 시각 사이에 작동 중이고, 주중 그 밖의 모든 시간에는 휴식 중.",
           "weeks": "매주라면 비워 두세요. 주는 기간이 시작되는 날이 속한 주입니다.",
           "cycle_on": "시간을 연속으로 적용하는 일수입니다. 그다음 미적용 일수가 이어지고 반복됩니다. 세 칸을 모두 채우거나 모두 비워 두세요.",
+          "public_holidays": "다른 날과 같게 처리하려면 비워 두세요. 공휴일을 어디에서 가져올지는 Off Duty 패널의 설정 탭에 있습니다.",
           "start_offset": "0보다 작은 수는 일몰 전에 시작합니다. 0은 일몰에 시작합니다.",
           "end_offset": "0보다 작은 수는 일출 전에 끝납니다. 0은 일출에 끝납니다.",
           "below": "해의 고도(도)입니다. 예: 박명이 끝나는 -6. 비워 두면 일몰과 일출을 씁니다. 고도를 쓸 때는 두 분 값을 모두 0으로 두세요.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "홀수 주",
         "even": "짝수 주"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "일요일처럼",
+        "skip": "이 시간을 적용하지 않음"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "{name}의 규칙이 작동하지 않을 수 있습니다",
       "description": "Off Duty에 있는 {name}의 규칙이 {entity}을(를) 사용하는데, 이것이 {since}부터 사용할 수 없는 상태입니다. 다시 보고할 때까지 규칙은 마지막 답을 유지합니다. 엔티티를 확인하거나, Off Duty를 열고 규칙 고치기를 눌러 다른 것을 선택하세요. 엔티티가 다시 보고하면 저절로 사라집니다."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "{name}의 규칙이 작동하지 않을 수 있습니다",
+      "description": "Off Duty의 {name} 규칙은 공휴일을 따로 처리하는데, 어느 날이 공휴일인지 알 수 없습니다. 알 수 있을 때까지 모든 날을 보통 날로 처리합니다. Off Duty를 열고 설정의 공휴일을 확인하세요. 공휴일을 다시 알 수 있게 되면 저절로 사라집니다."
     },
     "rule_broken": {
       "title": "{name}의 규칙이 작동할 수 없습니다",
@@ -691,6 +703,7 @@
     "why_plug_power": "플러그의 소비 전력이 낮음",
     "why_between": "{start}~{end} 사이",
     "why_outside": "{start}~{end} 이외",
+    "why_public_holiday": "공휴일",
     "why_sun_down": "해가 져 있음",
     "why_sun_below": "해가 {degrees}°보다 낮음",
     "why_sun_offset": "일몰과 일출 사이",

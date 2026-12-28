@@ -53,6 +53,8 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_PUBLIC_FROM,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SHOW_REASON,
@@ -129,6 +131,8 @@ from .const import (
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
+    PUBLIC_AS_SUNDAY,
+    PUBLIC_SKIP,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_DATES,
@@ -423,6 +427,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                         rule[CONF_CYCLE] = whole
                     except ValueError:
                         errors[CYCLE_FIELDS[CYCLE_ON]] = "cycle"
+                if user_input.get(CONF_PUBLIC_HOLIDAYS):
+                    rule[CONF_PUBLIC_HOLIDAYS] = user_input[CONF_PUBLIC_HOLIDAYS]
                 if CONF_WEEKS in rule and CONF_CYCLE in rule:
                     errors[CONF_WEEKS] = "weeks_mix"
             if self._rule == RULE_DATES:
@@ -628,6 +634,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                     selector.NumberSelectorConfig(min=1, max=MAX_CYCLE_DAYS, step=1, mode="box")
                 )
             fields[vol.Optional(CYCLE_FIELDS[CYCLE_FROM])] = selector.DateSelector()
+            if self.config_entry.options.get(CONF_PUBLIC_FROM):
+                # Nobody says which days those are without the setting.
+                ways = selector.SelectSelectorConfig(
+                    options=[PUBLIC_AS_SUNDAY, PUBLIC_SKIP], translation_key="public_holidays", mode="dropdown"
+                )
+                fields[vol.Optional(CONF_PUBLIC_HOLIDAYS)] = selector.SelectSelector(ways)
         elif self._rule == RULE_DATES:
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()

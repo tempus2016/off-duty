@@ -62,6 +62,7 @@
           "cycle_on": "Veya bir düzen: saatli gün sayısı",
           "cycle_off": "Düzen: saatsiz gün sayısı",
           "cycle_from": "Düzen: ilk saatli gün",
+          "public_holidays": "Resmî tatilde",
           "start_offset": "Başlangıç, gün batımından sonraki dakika",
           "end_offset": "Bitiş, gün doğumundan sonraki dakika",
           "below": "Veya güneş şunun altındayken",
@@ -112,6 +113,7 @@
           "on_duty": "Kapalı: iki saat arasında dinlenmede. Açık: seçilen günlerde bu iki saat arasında görevde, haftanın diğer tüm zamanlarında dinlenmede.",
           "weeks": "Her hafta için boş bırakın. Hafta, dönemin başladığı günün haftasıdır.",
           "cycle_on": "Saatlerin art arda geçerli olduğu gün sayısı. Ardından saatsiz günler gelir ve böyle sürer. Üç alanı da doldurun veya hiçbirini.",
+          "public_holidays": "Diğer günler gibi sayılması için boş bırakın. Off Duty panelinin Ayarlar sekmesi resmî tatillerin nereden alındığını söyler.",
           "start_offset": "Sıfırın altındaki bir sayı gün batımından önce başlatır. 0, gün batımında başlatır.",
           "end_offset": "Sıfırın altındaki bir sayı gün doğumundan önce bitirir. 0, gün doğumunda bitirir.",
           "below": "Güneşin derece cinsinden yüksekliği, örneğin alacakaranlığın sonu için -6. Gün batımı ve gün doğumunu kullanmak için boş bırakın. Bir yükseklik girerseniz iki dakika sayısını da 0 bırakın.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Tek haftalar",
         "even": "Çift haftalar"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Pazar günü gibi",
+        "skip": "Bu saatler geçerli olmaz"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "{name} kuralı çalışmıyor olabilir",
       "description": "Off Duty'deki {name} kuralı {entity} varlığını kullanıyor, ama bu varlık {since} tarihinden beri kullanım dışı. Yeniden bildirim yapana kadar kural son yanıtını korur. Varlığı kontrol edin ya da Off Duty'yi açın, “Kuralı düzelt”e basın ve başka birini seçin. Varlık yeniden bildirim yaptığında bu bildirim kendiliğinden kalkar."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "{name} kuralı çalışmıyor olabilir",
+      "description": "Off Duty'deki {name} kuralı resmî tatili kendine göre ele alıyor, ama bunların hangi günler olduğunu söyleyen yok. O zamana kadar her gün sıradan bir gün sayılır. Off Duty'yi açın ve Ayarlar'da Resmî tatiller bölümünü kontrol edin. Günler yeniden bilindiğinde bu bildirim kendiliğinden kalkar."
     },
     "rule_broken": {
       "title": "{name} kuralı çalışamaz",
@@ -691,6 +703,7 @@
     "why_plug_power": "prizi çok az güç çekiyor",
     "why_between": "{start} ile {end} arasında",
     "why_outside": "{start} – {end} dışında",
+    "why_public_holiday": "resmî tatil",
     "why_sun_down": "güneş battı",
     "why_sun_below": "güneş {degrees}° altında",
     "why_sun_offset": "gün batımı ile gün doğumu arasında",

@@ -33,6 +33,7 @@ from .const import (
     CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PERSON,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_RULE,
     CONF_SECOND,
     CONF_START_EARLY,
@@ -68,6 +69,8 @@ from .const import (
     MAX_SAID_LENGTH,
     MAX_START_EARLY,
     MAX_TRIES,
+    PUBLIC_AS_SUNDAY,
+    PUBLIC_SKIP,
     RULE_ATTRIBUTE,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -154,19 +157,61 @@ def parse_cycle(cycle: Any) -> tuple[int, int, date]:
     return on, off, parse_day(cycle[CYCLE_FROM])
 
 
+# Whether a day is a public holiday, or None when nobody can tell.
+type PublicDays = Callable[[date], bool | None]
+
+
 def patterned(condition: dict) -> bool:
-    """Whether these times do not count every week."""
-    return CONF_WEEKS in condition or CONF_CYCLE in condition
+    """Whether these times are not the same every week."""
+    return CONF_WEEKS in condition or CONF_CYCLE in condition or CONF_PUBLIC_HOLIDAYS in condition
+
+
+def by_public_holidays(rule: dict) -> bool:
+    """Whether a condition or an exception of the rule needs to know which days are public holidays."""
+    return any(CONF_PUBLIC_HOLIDAYS in condition for condition in everything(rule))
+
+
+def unsure(public: PublicDays, first: datetime, last: datetime) -> bool:
+    """Whether nobody can tell of a day between two local moments, or of the one before, if it is a public holiday."""
+    start = first.date() - timedelta(days=1)
+    return any(public(start + timedelta(days=ahead)) is None for ahead in range((last.date() - start).days + 1))
+
+
+def ordinary(public: PublicDays | None) -> PublicDays | None:
+    """The same days, with one nobody can tell anything about as an ordinary day."""
+    return public and (lambda day: bool(public(day)))
+
+
+def day_begins(condition: dict, public: PublicDays | None = None) -> Callable[[date], bool]:
+    """Whether the times of a condition begin on a day: by its weekday, its weeks or pattern, and the public holidays.
+
+    A public holiday counts as a Sunday of that same week, or not at all. A day nobody can tell anything about is an
+    ordinary day, and so is every day without `public`. Raises ValueError for a condition that cannot be read.
+    """
+    wanted, counts = condition.get(CONF_DAYS) or WEEKDAYS, day_counts(condition)
+    way = condition.get(CONF_PUBLIC_HOLIDAYS)
+
+    def begins(day: date) -> bool:
+        weekday = WEEKDAYS[day.weekday()]
+        if way and public and public(day):
+            if way == PUBLIC_SKIP:
+                return False
+            weekday = WEEKDAYS[-1]
+        return weekday in wanted and (counts is None or counts(day))
+
+    return begins
 
 
 def day_counts(condition: dict) -> Callable[[date], bool] | None:
-    """Which days the times of a condition count on, or None for every week. Raises ValueError for what is neither.
+    """Which days the weeks or the pattern of a condition has, or None for every week. Raises ValueError for neither.
 
     A week is one of the calendar: from Monday, and week 1 has the first Thursday of the year. A year of 53 weeks
     ends with an odd week, and the next begins with one. A pattern of days on and off goes on for ever, and also
     back: before its first day it counts as if it had begun long ago. So a day has one answer, whenever it is asked.
     """
-    if not patterned(condition):
+    if CONF_PUBLIC_HOLIDAYS in condition and condition[CONF_PUBLIC_HOLIDAYS] not in (PUBLIC_AS_SUNDAY, PUBLIC_SKIP):
+        raise ValueError("not a way to treat a public holiday")
+    if CONF_WEEKS not in condition and CONF_CYCLE not in condition:
         return None
     if CONF_CYCLE in condition:
         if CONF_WEEKS in condition:
@@ -184,24 +229,30 @@ def in_time_window(
     start: str,
     end: str,
     days: list[str] | None = None,
-    counts: Callable[[date], bool] | None = None,
+    begins: Callable[[date], bool] | None = None,
 ) -> bool:
     """True from start up to end ("HH:MM") on the given weekdays, in local time.
 
-    `counts` says of the day a window begins on whether it is one of a pattern: see `day_counts`.
+    `begins` says of a day whether a window begins on it, instead of the weekdays: see `day_begins`.
 
     A window whose end is not after its start runs into the next day, and belongs to the day it
     starts on: 23:00 to 07:00 on "fri" ends on Saturday morning. Equal times make 24 hours.
     """
     first, last, clock = parse_clock(start), parse_clock(end), local.time()
-    wanted, today = days or WEEKDAYS, local.date()
-
-    def begins(day: date) -> bool:
-        return WEEKDAYS[day.weekday()] in wanted and (counts is None or counts(day))
-
+    today, begins = local.date(), begins or day_begins({CONF_DAYS: days})
     if first < last:
         return first <= clock < last and begins(today)
     return (clock >= first and begins(today)) or (clock < last and begins(today - timedelta(days=1)))
+
+
+def off_for_public_holiday(rule: dict, local: datetime, public: PublicDays | None) -> bool:
+    """Whether hours on duty are not there now because of a public holiday: on an ordinary day they would be."""
+    if not public or CONF_PUBLIC_HOLIDAYS not in rule or not rule.get(CONF_ON_DUTY):
+        return False
+    hours = local, rule["start"], rule["end"]
+    return not in_time_window(*hours, begins=day_begins(rule, public)) and in_time_window(
+        *hours, begins=day_begins(rule)
+    )
 
 
 type SunWindow = tuple[datetime | None, datetime | None]
@@ -513,8 +564,8 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
 
     A condition that is turned round is kept as one of the kind "not", with the condition itself in it. Here
     it is that condition, with "negate": it has the kind and the settings of what it looks at. One that looks at an
-    attribute is kept as one of the kind "attribute", and is an entity or a number condition here. Times that do not
-    count every week are kept as one of the kind "weeks", and are a times condition here.
+    attribute is kept as one of the kind "attribute", and is an entity or a number condition here. Times that are not
+    the same every week are kept as one of the kind "weeks", and are a times condition here.
 
     The exceptions of a rule are not in here, because they do the opposite: see `exceptions` and `everything`.
     """
@@ -544,7 +595,8 @@ def _opened(condition: dict) -> dict:
         return {**condition, CONF_RULE: RULE_NUMBER if numbers else RULE_ENTITY}
     if condition.get(CONF_RULE) == RULE_WEEKS:
         try:
-            broken = day_counts(condition) is None
+            day_counts(condition)
+            broken = not patterned(condition)
         except ValueError:
             broken = True
         # Never as times of every week: those would unload the device in the wrong one.
@@ -870,6 +922,7 @@ def rule_says_off(
     answers: bool | None = None,
     template_true: bool = False,
     unit: str = "",
+    public: PublicDays | None = None,
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -883,7 +936,8 @@ def rule_says_off(
     its host said, or None while that is not known. `template_true` is for a template rule: whether its
     template gives true. The template itself is too long for a reason, and may say more than a log should.
     `unit` is for a number rule: the unit of its entity, for the reason. `entity_state` is what the condition reads:
-    of one that looks at an attribute, what `attribute_says` makes of that.
+    of one that looks at an attribute, what `attribute_says` makes of that. `public` tells the public holidays, for
+    times that treat those in their own way.
 
     A condition that is turned round gives the opposite of this, in `_said`. Its minutes are those of the condition
     itself: "not nobody is home for 5 min" ends 5 minutes after the last one left, and holds again as
@@ -904,10 +958,12 @@ def rule_says_off(
         inside = in_date_range(local.date(), rule["start"], rule["end"])
         return _said(rule, inside, f"Between {rule['start']} and {rule['end']}")
     if kind == RULE_TIMES:
-        inside = in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS), day_counts(rule))
+        inside = in_time_window(local, rule["start"], rule["end"], begins=day_begins(rule, public))
         if rule.get(CONF_ON_DUTY):
             # The times say when the device is in use: off duty at every other moment of the week.
             if not inside:
+                if off_for_public_holiday(rule, local, public):
+                    return True, "Public holiday"
                 return True, f"Outside {rule['start']} to {rule['end']}"
             return False, ""
         if inside:
@@ -995,12 +1051,30 @@ def _judge(
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]],
     planned: Planned | None = None,
+    public: PublicDays | None = None,
 ):
-    """`_judge_plain`, turned round for a condition that is."""
-    if not condition.get(CONF_NEGATE):
+    """`_judge_plain`, turned round for a condition that is, and None at a moment that hangs on a day nobody knows.
+
+    That is a day of which `public` cannot say whether it is a public holiday, when it makes a difference for the times
+    of this condition. A Sunday that counts as a Sunday either way is known.
+    """
+    if condition.get(CONF_NEGATE):
+        plain = _judge_plain({key: v for key, v in condition.items() if key != CONF_NEGATE}, zone, sun_events, planned)
+        return (lambda at: not plain(at)) if plain else None
+    if CONF_PUBLIC_HOLIDAYS not in condition or public is None:
         return _judge_plain(condition, zone, sun_events, planned)
-    plain = _judge_plain({key: v for key, v in condition.items() if key != CONF_NEGATE}, zone, sun_events, planned)
-    return (lambda at: not plain(at)) if plain else None
+
+    def known(day: date) -> bool:
+        return public(day) is not False
+
+    usual = _judge_plain(condition, zone, sun_events, planned, ordinary(public))
+    other = _judge_plain(condition, zone, sun_events, planned, known)
+
+    def judge(at: datetime) -> bool | None:
+        said = usual(at)
+        return said if said == other(at) else None
+
+    return judge if usual and other else None
 
 
 def _judge_plain(
@@ -1008,6 +1082,7 @@ def _judge_plain(
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]],
     planned: Planned | None = None,
+    public: PublicDays | None = None,
 ):
     """What tells whether a condition holds at a moment to come, or None when nobody can know that.
 
@@ -1030,6 +1105,7 @@ def _judge_plain(
             local=at.astimezone(zone),
             now=at,
             track=PowerTrack(),
+            public=public,
         )[0]
     if kind == RULE_SUN_DOWN and CONF_BELOW not in condition and any(sun_events):
         windows = sun_windows(*sun_events, condition.get(CONF_START_OFFSET, 0), condition.get(CONF_END_OFFSET, 0))
@@ -1119,6 +1195,7 @@ def ahead(
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     earliest: list[datetime | None] | None = None,
+    public: PublicDays | None = None,
 ) -> dict | None:
     """When a device with this rule next goes off duty and comes back, for the preview in the editor.
 
@@ -1137,6 +1214,9 @@ def ahead(
     hold, where there is one: an entity that was used an hour ago cannot have gone unused for three. So a
     rule with such a condition has an `off_at` at the earliest, also when nothing else in it is known.
 
+    `public` tells the public holidays. When it does not know a day in the days looked at and that makes a difference,
+    the condition is counted both ways there, and `unknown` has "public_holidays" for it.
+
     For a rule that starts its integration early, `early_at` is when that is, or None when the end is not known.
     `early_short` is for one that goes off duty so shortly before its end that nothing is unloaded.
 
@@ -1145,15 +1225,22 @@ def ahead(
     same every week.
     """
     members = everything(rule)
-    judges = [_judge(condition, zone, sun_events) for condition in members]
+    judges = [_judge(condition, zone, sun_events, public=public) for condition in members]
     not_before = earliest or [None] * len(members)
     if not any(judges) and not any(not_before):
         return None
     unknown = list(dict.fromkeys(_unknown(rule, judges)))
+    days = ahead_days(rule)
+    if public and by_public_holidays(rule):
+        seen = _edges(members, now, now + timedelta(days=days), zone, sun_events)
+        treats = [judge for condition, judge in zip(members, judges, strict=True) if CONF_PUBLIC_HOLIDAYS in condition]
+        if any(judge(at) is None for judge in treats for at in [now, *seen]):
+            unknown.append(CONF_PUBLIC_HOLIDAYS)
 
     def holds(assume: bool):
         def may(judge, first: datetime | None, at: datetime) -> bool:
-            return judge(at) if judge else assume and (first is None or first <= at)
+            said = judge(at) if judge else None
+            return said if said is not None else assume and (first is None or first <= at)
 
         return lambda at: combine(rule, [(may(*one, at), "") for one in zip(judges, not_before, strict=True)])[0]
 
@@ -1163,7 +1250,6 @@ def ahead(
         sure = _spans(holds(False), start, edges)
         return sure, _spans(holds(True), start, edges) if unknown else sure
 
-    days = ahead_days(rule)
     sure, could = spans(now, now + timedelta(days=days))
     wait = wait_of(rule)
 
@@ -1237,6 +1323,7 @@ def windows(
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     planned: Planned | None = None,
     answers: list[bool] | None = None,
+    public: PublicDays | None = None,
 ) -> tuple[list[tuple[datetime, datetime]], bool] | None:
     """The hours of a rule between two moments, looking back as well: for the timeline and the calendar.
 
@@ -1249,9 +1336,12 @@ def windows(
 
     With `answers`, what each condition says now in the order of `everything`, a condition nobody can know
     ahead counts as that all along, and the stretches are those in which the rule holds then.
+
+    `public` tells the public holidays. A day it does not know counts as an ordinary day here: whoever shows the
+    stretches has to say so.
     """
     members = everything(rule)
-    judges = [_judge(condition, zone, sun_events, planned) for condition in members]
+    judges = [_judge(condition, zone, sun_events, planned, ordinary(public)) for condition in members]
     if not any(judges):
         return None
     edges = _edges(members, start, end, zone, sun_events, planned)
@@ -1281,12 +1371,13 @@ def ends_at(
     answers: list[bool],
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     planned: Planned | None = None,
+    public: PublicDays | None = None,
 ) -> datetime | None:
     """When a rule that holds now stops holding, if that is before `until` and nothing changes that nobody can know.
 
     None when it goes on for longer, does not hold, or has nothing that is known ahead.
     """
-    found = windows(rule, now, until, zone, sun_events, planned, answers)
+    found = windows(rule, now, until, zone, sun_events, planned, answers, public)
     if not found or not found[0]:
         return None
     start, end = found[0][0]

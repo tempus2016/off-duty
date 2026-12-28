@@ -62,6 +62,7 @@
           "cycle_on": "或循环：生效天数",
           "cycle_off": "循环：间隔天数",
           "cycle_from": "循环：首个生效日",
+          "public_holidays": "法定假日",
           "start_offset": "开始：日落后的分钟数",
           "end_offset": "结束：日出后的分钟数",
           "below": "或者太阳低于",
@@ -112,6 +113,7 @@
           "on_duty": "关闭：两个时间之间休息。打开：所选日子的两个时间之间工作，一周中的其他时间休息。",
           "weeks": "留空表示每周。所属的周以时段开始的那天为准。",
           "cycle_on": "时间连续生效的天数。之后是间隔天数，如此循环。三个字段要么全部填写，要么全部留空。",
+          "public_holidays": "留空则与其他日子一样处理。法定假日的来源在 Off Duty 面板的“设置”标签页中选择。",
           "start_offset": "小于零的数表示在日落前开始。0 表示在日落时开始。",
           "end_offset": "小于零的数表示在日出前结束。0 表示在日出时结束。",
           "below": "太阳高度（度），例如 -6 表示黄昏结束。留空则使用日落和日出。填写高度时，请将两个分钟数都保持为 0。",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "单周",
         "even": "双周"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "按周日处理",
+        "skip": "这些时间不生效"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "{name} 的规则可能无法生效",
       "description": "Off Duty 中 {name} 的规则使用了 {entity}，该实体自 {since} 起一直不可用。在它再次上报之前，规则保留上一次的结果。请检查该实体，或打开 Off Duty，点击“修复规则”并选择其他实体。实体再次上报后，此问题会自动消失。"
+    },
+    "rule_public_holidays_unknown": {
+      "title": "{name} 的规则可能无法生效",
+      "description": "Off Duty 中 {name} 的规则对法定假日有单独的处理，但不知道是哪些日子。在此之前，每天都按普通日处理。请打开 Off Duty，检查设置中的“法定假日”。这些日子再次可知后，此问题会自动消失。"
     },
     "rule_broken": {
       "title": "{name} 的规则无法生效",
@@ -691,6 +703,7 @@
     "why_plug_power": "插座功率很低",
     "why_between": "{start} 至 {end} 之间",
     "why_outside": "{start} 至 {end} 之外",
+    "why_public_holiday": "法定假日",
     "why_sun_down": "太阳已落山",
     "why_sun_below": "太阳低于 {degrees}°",
     "why_sun_offset": "日落至日出之间",
