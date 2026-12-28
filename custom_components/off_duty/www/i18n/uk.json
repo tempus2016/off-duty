@@ -1926,5 +1926,9 @@
     "many": "Розрядиться приблизно через {n} тижнів",
     "other": "Розрядиться приблизно через {n} тижня"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Оцінка за показниками, починаючи з {date}: заряд батареї знизився з {from} % до {to} %. На холоді або за частішого використання це станеться раніше."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Оцінка за показниками, починаючи з {date}: заряд батареї знизився з {from} % до {to} %. На холоді або за частішого використання це станеться раніше.",
+  "Pinned": "Закріплені",
+  "Pin": "Закріпити",
+  "Unpin": "Відкріпити",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Закріплено пристроїв: {n}, більше не можна. Спершу відкріпіть один із них."
 }

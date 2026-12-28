@@ -1926,5 +1926,9 @@
     "many": "Pusta za około {n} tygodni",
     "other": "Pusta za około {n} tygodnia"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Szacunek na podstawie odczytów od {date}: poziom baterii spadł z {from}% do {to}%. Zimno lub częstsze używanie to przyspiesza."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Szacunek na podstawie odczytów od {date}: poziom baterii spadł z {from}% do {to}%. Zimno lub częstsze używanie to przyspiesza.",
+  "Pinned": "Przypięte",
+  "Pin": "Przypnij",
+  "Unpin": "Odepnij",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Przypięte urządzenia: {n}, więcej nie można. Najpierw odepnij jedno z nich."
 }

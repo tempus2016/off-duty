@@ -1629,5 +1629,9 @@
   "Empty in about {n} weeks": {
     "other": "約 {n} 週間後に空"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "{date} 以降の測定値からの推定です。バッテリーは {from}% から {to}% に減りました。寒さや使用量の増加で早まります。"
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "{date} 以降の測定値からの推定です。バッテリーは {from}% から {to}% に減りました。寒さや使用量の増加で早まります。",
+  "Pinned": "ピン留め",
+  "Pin": "ピン留めする",
+  "Unpin": "ピン留めを外す",
+  "{n} devices are pinned, which is the most. Unpin one first.": "ピン留めできるのは{n}台までです。先にどれか1台のピン留めを外してください。"
 }

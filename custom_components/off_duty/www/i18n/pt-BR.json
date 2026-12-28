@@ -1726,5 +1726,9 @@
     "one": "Vazia em cerca de {n} semana",
     "other": "Vazia em cerca de {n} semanas"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Uma estimativa a partir das leituras desde {date}: a bateria foi de {from}% para {to}%. Com frio ou mais uso, acontece antes."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Uma estimativa a partir das leituras desde {date}: a bateria foi de {from}% para {to}%. Com frio ou mais uso, acontece antes.",
+  "Pinned": "Fixados",
+  "Pin": "Fixar",
+  "Unpin": "Desafixar",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Há {n} dispositivos fixados, que é o máximo. Desafixe um primeiro."
 }

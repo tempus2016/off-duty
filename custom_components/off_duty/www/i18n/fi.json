@@ -1726,5 +1726,9 @@
     "one": "Tyhjä noin {n} viikon kuluttua",
     "other": "Tyhjä noin {n} viikon kuluttua"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Arvio lukemista, alkaen {date}: akun taso laski {from} prosentista {to} prosenttiin. Kylmyys tai runsaampi käyttö nopeuttaa sitä."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Arvio lukemista, alkaen {date}: akun taso laski {from} prosentista {to} prosenttiin. Kylmyys tai runsaampi käyttö nopeuttaa sitä.",
+  "Pinned": "Kiinnitetyt",
+  "Pin": "Kiinnitä",
+  "Unpin": "Poista kiinnitys",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} laitetta on kiinnitetty, eikä enempää voi olla. Poista ensin yhden kiinnitys."
 }

@@ -1726,5 +1726,9 @@
     "one": "Tomt om omtrent {n} uke",
     "other": "Tomt om omtrent {n} uker"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Et anslag fra målingene siden {date}: Batteriet gikk fra {from} % til {to} %. Kulde eller mer bruk gjør at det går fortere."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Et anslag fra målingene siden {date}: Batteriet gikk fra {from} % til {to} %. Kulde eller mer bruk gjør at det går fortere.",
+  "Pinned": "Festet",
+  "Pin": "Fest",
+  "Unpin": "Løsne",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} enheter er festet, og flere kan det ikke være. Løsne en først."
 }

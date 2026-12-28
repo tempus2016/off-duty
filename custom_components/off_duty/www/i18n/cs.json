@@ -1923,5 +1923,9 @@
     "many": "Vybitá asi za {n} týdne",
     "other": "Vybitá asi za {n} týdnů"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Odhad z měření od {date}: baterie klesla z {from} % na {to} %. V chladu nebo při častějším používání to bude dřív."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Odhad z měření od {date}: baterie klesla z {from} % na {to} %. V chladu nebo při častějším používání to bude dřív.",
+  "Pinned": "Připnuté",
+  "Pin": "Připnout",
+  "Unpin": "Odepnout",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Připnutých zařízení je {n}, víc jich být nemůže. Nejdřív jedno odepněte."
 }

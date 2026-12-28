@@ -1726,5 +1726,9 @@
     "one": "Leeg over ongeveer {n} week",
     "other": "Leeg over ongeveer {n} weken"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Een schatting op basis van de metingen sinds {date}: de batterij ging van {from}% naar {to}%. Bij kou of meer gebruik gaat het sneller."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Een schatting op basis van de metingen sinds {date}: de batterij ging van {from}% naar {to}%. Bij kou of meer gebruik gaat het sneller.",
+  "Pinned": "Vastgezet",
+  "Pin": "Vastzetten",
+  "Unpin": "Losmaken",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Er zijn {n} apparaten vastgezet, meer kan niet. Maak er eerst een los."
 }

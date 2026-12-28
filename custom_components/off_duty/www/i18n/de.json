@@ -1726,5 +1726,9 @@
     "one": "In etwa {n} Woche leer",
     "other": "In etwa {n} Wochen leer"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Eine Schätzung aus den Messwerten seit {date}: Die Batterie ging von {from} % auf {to} % zurück. Bei Kälte oder mehr Nutzung geht es schneller."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Eine Schätzung aus den Messwerten seit {date}: Die Batterie ging von {from} % auf {to} % zurück. Bei Kälte oder mehr Nutzung geht es schneller.",
+  "Pinned": "Angeheftet",
+  "Pin": "Anheften",
+  "Unpin": "Lösen",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} Geräte sind angeheftet, mehr geht nicht. Zuerst eines davon lösen."
 }
