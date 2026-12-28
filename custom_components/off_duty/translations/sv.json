@@ -74,6 +74,7 @@
           "can_wait": "Dess larm kan vänta",
           "wake_switch": "Väckning slår på den här först",
           "start_early": "Starta tidigt",
+          "boot_answer": "Klar när den svarar",
           "note": "Anteckning",
           "stored_at": "Var den förvaras"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Under Stör ej kommer de i slutet, även när enheten är borta.",
           "wake_switch": "Bara när någon väcker enheten och den här är av. Enheten får sedan sin startfördröjning på sig att starta. Off Duty stänger aldrig av den igen. Alla som kan väcka enheten kan slå på den så här.",
           "start_early": "Dess integration startar så här länge innan regeln slutar. Enheten förblir i vila till dess. Lämna tomt för att starta den när regeln slutar.",
+          "boot_answer": "Avslutar startfördröjningen så snart enheten svarar på nätverket. En som inte svarar, eller som svarade hela tiden, väntar hela fördröjningen.",
           "note": "Till exempel varför regeln finns. Visas på dess rad i översikten, och bara för administratörer.",
           "stored_at": "För en enhet som är undanstoppad, till exempel: vinden, blå låda. Visas på dess rad medan den är i vila, och bara för administratörer."
         }

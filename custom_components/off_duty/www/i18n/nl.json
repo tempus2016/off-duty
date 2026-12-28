@@ -1540,5 +1540,11 @@
   "Where it is kept": "Waar het bewaard wordt",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Voor een apparaat dat is opgeborgen, bijvoorbeeld: zolder, blauwe doos. Staat op de rij zolang het in rust is, en alleen voor beheerders.",
   "Note: {note}": "Notitie: {note}",
-  "Kept in: {place}": "Bewaard: {place}"
+  "Kept in: {place}": "Bewaard: {place}",
+  "Ready when it answers": "Klaar zodra het antwoordt",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Beëindigt de opstartvertraging zodra het apparaat op het netwerk antwoordt. Een apparaat dat niet antwoordt, of de hele tijd al antwoordde, wacht de hele vertraging af.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant kent het adres nu niet, dus de hele opstartvertraging wordt afgewacht.",
+  "Waiting for an answer · {time} at most": "Wacht op antwoord · hoogstens {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Antwoordde na {seconds} s, {sooner} s eerder",
+  "Tried again when its boot delay is over": "Nieuwe poging als de opstartvertraging voorbij is"
 }

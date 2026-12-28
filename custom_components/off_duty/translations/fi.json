@@ -74,6 +74,7 @@
           "can_wait": "Sen hälytykset voivat odottaa",
           "wake_switch": "Herätys kytkee tämän ensin päälle",
           "start_early": "Käynnistä etuajassa",
+          "boot_answer": "Valmis, kun se vastaa",
           "note": "Muistiinpano",
           "stored_at": "Missä sitä säilytetään"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
           "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
           "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä.",
+          "boot_answer": "Päättää käynnistysviiveen heti, kun laite vastaa verkossa. Laite, joka ei vastaa tai joka vastasi koko ajan, odottaa koko viiveen.",
           "note": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
           "stored_at": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille."
         }

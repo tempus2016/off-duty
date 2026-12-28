@@ -99,6 +99,9 @@ CONF_TRIES: Final = "tries"
 DEFAULT_TRIES: Final = 4
 MAX_TRIES: Final = 6
 TRY_WAIT_SECONDS: Final = 60
+# The boot delay ends as soon as the device answers on its address. The boot delay itself is the longest it waits.
+# Without the key, or while nobody knows the address: the whole boot delay. See `Arrival` in pings.py.
+CONF_BOOT_ANSWER: Final = "boot_answer"
 # A rule on trial: until when. While the key is there nothing is unloaded for the rule, also after that moment:
 # somebody has to make the rule real. `trial_days` is only how the panel asks for a trial of so many days.
 CONF_TRIAL_UNTIL: Final = "trial_until"

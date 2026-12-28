@@ -74,6 +74,7 @@
           "can_wait": "A riasztásai várhatnak",
           "wake_switch": "Az ébresztés először ezt kapcsolja be",
           "start_early": "Korábbi indítás",
+          "boot_answer": "Kész, amint válaszol",
           "note": "Megjegyzés",
           "stored_at": "Hol van eltéve"
         },
@@ -115,6 +116,7 @@
           "can_wait": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",
           "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
           "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon.",
+          "boot_answer": "Véget vet az indulási késleltetésnek, amint az eszköz válaszol a hálózaton. Amelyik nem válaszol, vagy végig válaszolt, a teljes késleltetést kivárja.",
           "note": "Például hogy miért van a szabály. Az áttekintésben a sorában látszik, és csak az adminisztrátoroknak.",
           "stored_at": "Elpakolt eszközhöz, például: padlás, kék doboz. A sorában látszik, amíg pihenőben van, és csak az adminisztrátoroknak."
         }

@@ -1446,5 +1446,11 @@
   "Where it is kept": "保管場所",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "片付けてあるデバイス用です。例: 屋根裏、青い箱。休止中のあいだ、その行に、管理者にだけ表示されます。",
   "Note: {note}": "メモ: {note}",
-  "Kept in: {place}": "保管場所: {place}"
+  "Kept in: {place}": "保管場所: {place}",
+  "Ready when it answers": "応答したら準備完了",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "デバイスがネットワークで応答すると、すぐに起動待ち時間を終えます。応答しないデバイスや、最初からずっと応答しているデバイスは、待ち時間の最後まで待ちます。",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant は現在このデバイスのアドレスを把握していないため、起動待ち時間の最後まで待ちます。",
+  "Waiting for an answer · {time} at most": "応答を待っています · 最長 {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "{seconds} 秒後に応答、{sooner} 秒早くセットアップ",
+  "Tried again when its boot delay is over": "起動待ち時間が終わるときに再試行"
 }

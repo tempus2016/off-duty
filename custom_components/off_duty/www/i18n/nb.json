@@ -1540,5 +1540,11 @@
   "Where it is kept": "Hvor den oppbevares",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "For en enhet som er pakket bort, for eksempel: loftet, blå eske. Vises på raden mens den er i hvile, og bare for administratorer.",
   "Note: {note}": "Notat: {note}",
-  "Kept in: {place}": "Oppbevares: {place}"
+  "Kept in: {place}": "Oppbevares: {place}",
+  "Ready when it answers": "Klar når den svarer",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Avslutter oppstartsforsinkelsen så snart enheten svarer på nettverket. En som ikke svarer, eller som svarte hele tiden, venter hele forsinkelsen.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant kjenner ikke adressen akkurat nå, så hele oppstartsforsinkelsen ventes ut.",
+  "Waiting for an answer · {time} at most": "Venter på svar · høyst {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Svarte etter {seconds} s, {sooner} s tidligere",
+  "Tried again when its boot delay is over": "Prøves igjen når oppstartsforsinkelsen er over"
 }

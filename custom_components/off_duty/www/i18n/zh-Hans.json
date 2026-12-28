@@ -1446,5 +1446,11 @@
   "Where it is kept": "存放位置",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "用于已收起来的设备，例如：阁楼，蓝色箱子。休息中时显示在它的那一行，仅管理员可见。",
   "Note: {note}": "备注：{note}",
-  "Kept in: {place}": "存放于：{place}"
+  "Kept in: {place}": "存放于：{place}",
+  "Ready when it answers": "应答后即就绪",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "设备在网络上应答后，立即结束启动延迟。没有应答或一直都有应答的设备会等满整个延迟。",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant 目前不知道其地址，因此会等满整个启动延迟。",
+  "Waiting for an answer · {time} at most": "正在等待应答 · 最多 {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "{seconds} 秒后应答，提前 {sooner} 秒",
+  "Tried again when its boot delay is over": "启动延迟结束时重试"
 }

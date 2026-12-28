@@ -74,6 +74,7 @@
           "can_wait": "Dens alarmer kan vente",
           "wake_switch": "Vækning tænder denne først",
           "start_early": "Start tidligt",
+          "boot_answer": "Klar, når den svarer",
           "note": "Note",
           "stored_at": "Hvor den opbevares"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Under Forstyr ikke kommer de til slut, også når enheden er væk.",
           "wake_switch": "Kun når nogen vækker enheden, og denne er slukket. Enheden får derefter sin opstartsforsinkelse til at starte. Off Duty slukker den aldrig igen. Alle, der kan vække enheden, kan tænde den på denne måde.",
           "start_early": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da. Lad feltet være tomt for at starte den, når reglen slutter.",
+          "boot_answer": "Afslutter opstartsforsinkelsen, så snart enheden svarer på netværket. En, der ikke svarer, eller som svarede hele tiden, venter hele forsinkelsen.",
           "note": "For eksempel hvorfor reglen er der. Vises på dens række i oversigten, og kun for administratorer.",
           "stored_at": "For en enhed, der er pakket væk, for eksempel: loftet, blå kasse. Vises på dens række, mens den er i hvile, og kun for administratorer."
         }

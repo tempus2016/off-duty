@@ -35,7 +35,7 @@ one shows up as a failed integration, retries its connection over and over and f
 Off Duty knows which devices are off on purpose. While a device is off duty, Off Duty unloads its
 integration, so nothing retries, nothing logs errors and nothing shows as failed. The device's
 entities stay where they are and read `unavailable`. When the device should be back, Off Duty sets
-the integration up again after a short boot delay.
+the integration up again after a short boot delay, or as soon as the device answers on the network if you like.
 
 It also does the reverse: mark a device **must stay on** (a freezer plug, a leak sensor) and Off Duty
 raises a Repairs issue when it goes missing, and can tell your phone.

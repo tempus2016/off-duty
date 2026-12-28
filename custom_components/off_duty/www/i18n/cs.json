@@ -1731,5 +1731,11 @@
   "Where it is kept": "Kde je uloženo",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Pro zařízení, které je uklizené, například: půda, modrá krabice. Zobrazuje se v jeho řádku, dokud je v klidu, a jen správcům.",
   "Note: {note}": "Poznámka: {note}",
-  "Kept in: {place}": "Uloženo: {place}"
+  "Kept in: {place}": "Uloženo: {place}",
+  "Ready when it answers": "Připraveno, jakmile odpoví",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Ukončí prodlevu po startu, jakmile zařízení odpoví v síti. Zařízení, které neodpovídá nebo odpovídalo celou dobu, čeká celou prodlevu.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant teď nezná jeho adresu, takže se čeká celá prodleva po startu.",
+  "Waiting for an answer · {time} at most": "Čeká na odpověď · nejvýše {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "Odpověď po {seconds} s, o {sooner} s dříve",
+  "Tried again when its boot delay is over": "Další pokus, až jeho prodleva po startu skončí"
 }

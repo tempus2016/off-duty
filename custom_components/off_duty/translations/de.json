@@ -74,6 +74,7 @@
           "can_wait": "Seine Meldungen können warten",
           "wake_switch": "Wecken schaltet das zuerst ein",
           "start_early": "Früher starten",
+          "boot_answer": "Bereit, sobald es antwortet",
           "note": "Notiz",
           "stored_at": "Wo es aufbewahrt wird"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Während Nicht stören kommen sie erst am Ende, auch wenn das Gerät fehlt.",
           "wake_switch": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten.",
           "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet.",
+          "boot_answer": "Beendet die Startverzögerung, sobald das Gerät im Netzwerk antwortet. Eines, das nicht antwortet oder die ganze Zeit geantwortet hat, wartet die volle Verzögerung ab.",
           "note": "Zum Beispiel, warum es die Regel gibt. Steht in ihrer Zeile in der Übersicht, und nur für Administratoren.",
           "stored_at": "Für ein Gerät, das weggeräumt ist, zum Beispiel: Dachboden, blaue Kiste. Steht in seiner Zeile, solange es außer Dienst ist, und nur für Administratoren."
         }

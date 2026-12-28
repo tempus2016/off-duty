@@ -24,6 +24,7 @@ from .const import (
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
+    CONF_BOOT_ANSWER,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_DAYS,
@@ -138,6 +139,7 @@ from .const import (
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .health import battery, quiet_problem
+from .hosts import find_host
 from .pings import clean_host, refused_host
 from .rules import UNSEEN, closed, everything, known_ahead, parse_clock, parse_month_day
 from .templates import async_check, refused_template
@@ -409,6 +411,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_SWITCH] = user_input[CONF_WAKE_SWITCH]
                 if refused := refused_entity(self.hass, self._device_id, rule[CONF_WAKE_SWITCH]):
                     errors[CONF_WAKE_SWITCH] = refused
+            if user_input.get(CONF_BOOT_ANSWER):
+                rule[CONF_BOOT_ANSWER] = True
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
             for key, longest in self._texts().items():
@@ -574,6 +578,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 fields.update(_wait_field())
                 fields.update(_trial_field())
             fields.update(_boot_delay_field())
+            if find_host(self.hass, self._device_id):
+                fields[vol.Required(CONF_BOOT_ANSWER, default=False)] = selector.BooleanSelector()
             if known_ahead({CONF_RULE: self._rule}):
                 fields[vol.Optional(CONF_START_EARLY)] = selector.NumberSelector(
                     selector.NumberSelectorConfig(

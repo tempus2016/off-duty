@@ -74,6 +74,7 @@
           "can_wait": "Ses alertes peuvent attendre",
           "wake_switch": "Réveiller allume d’abord ceci",
           "start_early": "Démarrer en avance",
+          "boot_answer": "Prêt dès qu’il répond",
           "note": "Note",
           "stored_at": "Où il est rangé"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Pendant Ne pas déranger, elles arrivent à la fin, même quand l’appareil a disparu.",
           "wake_switch": "Seulement quand quelqu’un réveille l’appareil et que ceci est éteint. L’appareil dispose ensuite de son délai de démarrage. Off Duty ne l’éteint jamais ensuite. Toute personne qui peut réveiller l’appareil peut l’allumer ainsi.",
           "start_early": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là. Laissez vide pour la démarrer à la fin de la règle.",
+          "boot_answer": "Met fin au délai de démarrage dès que l’appareil répond sur le réseau. Un appareil qui ne répond pas, ou qui répondait depuis le début, attend tout le délai.",
           "note": "Par exemple, pourquoi la règle existe. Affichée sur sa ligne dans l’aperçu, et seulement aux administrateurs.",
           "stored_at": "Pour un appareil qui est rangé, par exemple : grenier, boîte bleue. Affiché sur sa ligne tant qu’il est au repos, et seulement aux administrateurs."
         }

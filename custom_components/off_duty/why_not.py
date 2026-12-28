@@ -314,8 +314,9 @@ def _besides(hass: HomeAssistant, manager: OffDutyManager, state: DeviceState) -
     if not state.off_duty:
         pending = unloaded_entries(hass).get(state.entry_id or "", {}).get("setup_at")
         if pending or state.tries:
+            answer = {"waits_answer": True} if manager.waits_answer(state) else {}
             tries = {"tries": state.tries, "of": manager._tries_of(state), "try_at": _iso(state.try_at)}
-            add("starts", at=_iso(pending), **(tries if state.tries else {"tries": 0}))
+            add("starts", at=_iso(pending), **answer, **(tries if state.tries else {"tries": 0}))
     elif early := _runs_early(manager, state):
         entry = hass.config_entries.async_get_entry(state.entry_id)
         add(

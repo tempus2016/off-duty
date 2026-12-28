@@ -74,6 +74,7 @@
           "can_wait": "Os alertas dele podem esperar",
           "wake_switch": "Acordar liga isto primeiro",
           "start_early": "Iniciar antes",
+          "boot_answer": "Pronto assim que responde",
           "note": "Nota",
           "stored_at": "Onde fica guardado"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Durante o Não perturbe eles chegam no fim, também quando o dispositivo some.",
           "wake_switch": "Só quando alguém acorda o dispositivo e isto está desligado. O dispositivo tem então o seu atraso de inicialização para iniciar. O Off Duty nunca desliga isto de novo. Todos que podem acordar o dispositivo podem ligar isto assim.",
           "start_early": "A integração dele inicia este tempo antes de a regra terminar. O dispositivo continua em repouso até lá. Deixe vazio para iniciar quando a regra terminar.",
+          "boot_answer": "Encerra o atraso de inicialização assim que o dispositivo responde na rede. Um que não responde, ou que respondeu o tempo todo, espera o atraso inteiro.",
           "note": "Por exemplo, por que a regra existe. Aparece na linha dela na visão geral, e só para administradores.",
           "stored_at": "Para um dispositivo que está guardado, por exemplo: sótão, caixa azul. Aparece na linha dele enquanto está em repouso, e só para administradores."
         }

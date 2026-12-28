@@ -25,7 +25,7 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 
 Open the rule of the device: [Why is it off duty?](the-panel.md#why-is-it-on-duty) shows which condition holds and what it reads now.
 
-- The Overview shows it as waking up: the boot delay is still running. Choose **Wake** to skip it.
+- The Overview shows it as waking up: the boot delay is still running. Choose **Wake** to skip it. [Ready when it answers](how-it-works.md#ready-when-it-answers) ends it by itself once the device answers on the network.
 - The Overview shows it as waking up with *Did not start*: its integration failed to start after the boot delay, and Off Duty or Home Assistant is [trying again](how-it-works.md#if-the-integration-does-not-start). **Now** makes the next try at once. If that happens every day, give the device a longer boot delay.
 - It is still off duty: the reason says which rule or setting holds it. The [time of day](rules.md#between-two-times-of-day), date and sun rules do not look at whether the device is on.
 - It is on duty: reload its integration in **Settings → Devices & services** and read the error there.

@@ -7,6 +7,7 @@ import logging
 from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from functools import partial
 from typing import Any
 
 from homeassistant.config_entries import (
@@ -83,6 +84,7 @@ from .const import (
     CONF_ATTRIBUTE,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
+    CONF_BOOT_ANSWER,
     CONF_BOOT_DELAY,
     CONF_DEVICES,
     CONF_DND,
@@ -188,7 +190,7 @@ from .holidays import AutoHoliday
 from .hosts import find_host, find_tracker
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
-from .pings import Pings
+from .pings import Arrival, Pings
 from .rule_health import (
     ENTITY_UNAVAILABLE,
     NEVER_AGAIN,
@@ -806,8 +808,30 @@ class DeviceState:
         return bool(getattr(self, kind)) and not (kind == MISSING and self.cause)
 
 
+@dataclass
+class Boot:
+    """The boot delay of an integration that runs now, for the devices that may end it sooner by answering."""
+
+    # When it began, when it ends if no device answers, and the seconds each of its devices has to wait. One that
+    # answered is not in the last any more.
+    begun: datetime
+    due: datetime
+    waits: dict[str, float]
+    # The devices that did not answer since it began.
+    silent: set[str] = field(default_factory=set)
+    # When each device answered that was silent before, and the moment the integration is set up because of that.
+    answers: dict[str, datetime] = field(default_factory=dict)
+    ready: datetime | None = None
+
+    @property
+    def end(self) -> datetime:
+        return self.begun + timedelta(seconds=max(self.waits.values(), default=0))
+
+
 def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     """Entries Off Duty has unloaded: entry_id -> {"setup_at": datetime | None, "since": datetime}.
+
+    And "boot" (`Boot`) once its boot delay began.
 
     Kept in hass.data so it survives Off Duty's own reload (after an options change), when the
     entries it unloaded must stay unloaded.
@@ -1138,6 +1162,7 @@ class OffDutyManager:
     def _stop_cb(self, _event: Event) -> None:
         """Every integration is set up at the next start, with its own name."""
         self._stopping = True
+        self.pings.stop_arrivals()
         self.names.restore_all()
         # For the figures: what is unloaded ends here. The time Home Assistant is down is not counted.
         for entry_id in list(unloaded_entries(self.hass)):
@@ -2807,12 +2832,19 @@ class OffDutyManager:
                         # Woken while it was being unloaded: a wake skips the boot delay.
                         delay = 0
                     # But one that has only just got its power still has to start.
-                    delay = max(delay, *(self._starting(s, now) for s in states))
-                    unloaded[entry_id]["setup_at"] = now + timedelta(seconds=delay)
+                    waits = {s.device_id: max(self._delay(s) if delay else 0, self._starting(s, now)) for s in states}
+                    delay = max(waits.values())
+                    due = now + timedelta(seconds=delay)
+                    unloaded[entry_id] |= {"setup_at": due, "boot": Boot(now, due, waits)}
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
                 elif now >= pending:
+                    sooner = _sooner(unloaded[entry_id], now)
                     started = await self._start(entry_id)
                     self._runs_again(entry_id)
+                    if started and sooner and await self._answered_too_soon(entry, states, sooner):
+                        # The device answers, its integration does not start yet: the rest of the boot delay.
+                        changed = True
+                        continue
                     for s in states:
                         if started and s.boot_from:
                             s.boot_tried, s.boot_failed = dt_util.utcnow(), entry.state is not ConfigEntryState.LOADED
@@ -2828,7 +2860,7 @@ class OffDutyManager:
                             self.log_action(s, "set_up" if ok else "not_started", "Off Duty is paused")
                         self._end_tries(states)
                     elif started:
-                        self._tried(entry, states, 1, now)
+                        self._tried(entry, states, 1, now, sooner)
                     changed = True
             elif any(s.tries for s in states):
                 changed |= await self._try_again(entry, states, now)
@@ -2844,6 +2876,7 @@ class OffDutyManager:
             self._runs_again(entry_id)
             changed = True
 
+        self._ask_for_answers(by_entry, dt_util.utcnow())
         for state in self.devices.values():
             changed |= self._time_start(state)
             state.unloaded = state.entry_id in unloaded
@@ -2854,6 +2887,105 @@ class OffDutyManager:
                 else:
                     state.note = f"Setting up again at {dt_util.as_local(setup_at).strftime('%H:%M:%S')}"
         return changed
+
+    def _ask_for_answers(self, by_entry: dict[str, list[DeviceState]], now: datetime) -> None:
+        """Ask the devices whose boot delay runs whether they answer yet, for the ones whose rule says so.
+
+        Only a device whose answer changes something: not while another one on the same integration, which is not
+        asked, has to wait as long. Every other device is not asked (any more).
+        """
+        wanted: set[str] = set()
+        for entry_id, states in by_entry.items():
+            info = unloaded_entries(self.hass).get(entry_id, {})
+            boot, setup_at = info.get("boot"), info.get("setup_at")
+            if boot is None or setup_at is None or setup_at <= now or setup_at != boot.end or self._stopping:
+                continue
+            asked = {
+                s.device_id: s
+                for s in states
+                if s.rule.get(CONF_BOOT_ANSWER) and not s.off_duty and boot.waits.get(s.device_id)
+            }
+            rest = max((wait for device_id, wait in boot.waits.items() if device_id not in asked), default=0)
+            for device_id in asked:
+                if boot.waits[device_id] <= rest:
+                    continue
+                wanted.add(device_id)
+                old = self.pings.arrivals.get(device_id)
+                if old is None or old.about is not boot:
+                    if old:
+                        old.stop()
+                    arrival = Arrival(
+                        self.pings,
+                        boot,
+                        partial(find_host, self.hass, device_id),
+                        device_id in boot.silent,
+                        partial(self._went_silent, boot, device_id),
+                        partial(self._arrived, entry_id, boot, device_id),
+                    )
+                    self.pings.arrivals[device_id] = arrival
+                    arrival.start()
+        self.pings.stop_arrivals(wanted)
+
+    def waits_answer(self, state: DeviceState) -> bool:
+        """Its boot delay runs, and ends as soon as this device answers. Not for one that answers all the time."""
+        arrival = self.pings.arrivals.get(state.device_id)
+        return arrival is not None and arrival.silent
+
+    @callback
+    def _went_silent(self, boot: Boot, device_id: str) -> None:
+        """It does not answer: from now on an answer counts. Kept with the boot delay, so also through a reload."""
+        boot.silent.add(device_id)
+        self._debouncer.async_schedule_call()
+
+    @callback
+    def _arrived(self, entry_id: str, boot: Boot, device_id: str, answered: datetime) -> None:
+        """A device answers that did not before: the boot delay does not have to wait for it any longer."""
+        info = unloaded_entries(self.hass).get(entry_id)
+        if self._closed or self._stopping or info is None or info.get("boot") is not boot or not info.get("setup_at"):
+            # It came too late: that boot delay is over, or its rule holds again.
+            return
+        boot.answers[device_id] = answered
+        boot.waits.pop(device_id, None)
+        now = dt_util.utcnow()
+        ready = max(now, boot.end)
+        if ready < info["setup_at"]:
+            info["setup_at"] = boot.ready = ready
+            if ready > now:
+                wait = (ready - now).total_seconds()
+                self._unsubs.append(async_call_later(self.hass, wait + 0.5, self._setup_due))
+        self._debouncer.async_schedule_call()
+
+    async def _answered_too_soon(self, entry: ConfigEntry, states: list[DeviceState], boot: Boot) -> bool:
+        """An integration that was set up sooner because its device answered did not start: it waits after all.
+
+        Many devices answer on the network before the rest of them is ready. This was a try nobody asked for, so it
+        counts for nothing: the integration rests until the boot delay would have ended, and then everything goes as
+        without an answer, with all its tries. Home Assistant's own next try could be later than that. False when
+        there is nothing to wait for: it runs, it is still starting, or somebody has to sign in.
+        """
+        if (
+            entry.state in (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
+            or entry.disabled_by is not None
+            or entry.entry_id in busy_entries(self.hass)
+            or self._asks_to_sign_in(entry)
+        ):
+            return False
+        if entry.state is not ConfigEntryState.NOT_LOADED:
+            try:
+                # Nothing of it runs: this only ends the wait for Home Assistant's own next try.
+                await async_in_time(self.hass, entry.entry_id, self.hass.config_entries.async_unload(entry.entry_id))
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Could not set up %s (%s) again: %s", entry.title, entry.domain, err)
+            if entry.state is not ConfigEntryState.NOT_LOADED:
+                return False
+        now = dt_util.utcnow()
+        # Without a `Boot`: nobody is asked a second time in the same boot delay.
+        unloaded_entries(self.hass)[entry.entry_id] = {"setup_at": boot.due, "since": now}
+        wait = max(0.0, (boot.due - now).total_seconds())
+        self._unsubs.append(async_call_later(self.hass, wait + 0.5, self._setup_due))
+        for s in states:
+            self.log_action(s, "not_started", "Tried again when its boot delay is over")
+        return True
 
     async def _run_early(self, entry: ConfigEntry, states: list[DeviceState], now: datetime) -> bool:
         """Have an integration running although its devices are off duty: the rule of one of them ends soon.
@@ -3201,12 +3333,16 @@ class OffDutyManager:
             _LOGGER.warning("Could not set up %s (%s): %s", entry.title, entry.domain, err)
         return True
 
-    def _tried(self, entry: ConfigEntry, states: list[DeviceState], done: int, now: datetime) -> None:
+    def _tried(
+        self, entry: ConfigEntry, states: list[DeviceState], done: int, now: datetime, boot: Boot | None = None
+    ) -> None:
         """Log how try number `done` to start an integration went, and plan the next one if there is one.
 
         Only a start that ended in a state Home Assistant leaves alone is tried again: after 1 minute, then
         after 2, then after 4. An integration that asks to sign in again is not: every try would be one
         more login with a password that is wrong.
+
+        With `boot` it was set up before the end of its boot delay, because a device answered.
 
         Before the end of the rule (an early start) nothing has failed yet: the end brings a start as any other.
         """
@@ -3214,7 +3350,8 @@ class OffDutyManager:
         if entry.state is ConfigEntryState.LOADED:
             reason = "Back on duty" if done == 1 else f"On try {done}"
             for s in states:
-                self.log_action(s, "set_up", _early_reason(s, early) if early else reason)
+                said = _answer_reason(s, states, boot, now) if boot else reason
+                self.log_action(s, "set_up", _early_reason(s, early) if early else said)
             self._end_tries(states)
             return
         if entry.state in _RETRIED:
@@ -3929,6 +4066,8 @@ class OffDutyManager:
             "waiting_reason": state.waiting_reason,
             "unloaded": state.unloaded,
             "setup_at": _iso(pending),
+            # That is the latest moment: it is set up as soon as the device answers. Never where it is asked.
+            "waits_answer": self.waits_answer(state),
             # Its integration did not start: the tries so far, of how many, and when the next one is. Without a
             # next one Home Assistant is trying again by itself.
             "tries": state.tries,
@@ -4342,6 +4481,25 @@ def _early_reason(state: DeviceState, first: DeviceState) -> str:
     if state.early_until is None:
         return f"Together with {first.name}"
     return f"Its rule ends at {dt_util.as_local(state.early_until).strftime('%H:%M')}"
+
+
+def _sooner(info: dict[str, Any], now: datetime) -> Boot | None:
+    """The boot delay of an unloaded entry, when it ends now because a device answered. None when it just ends."""
+    boot = info.get("boot")
+    ended = boot is not None and boot.ready == info.get("setup_at") and (boot.due - now).total_seconds() >= 1
+    return boot if ended else None
+
+
+def _answer_reason(state: DeviceState, states: list[DeviceState], boot: Boot, now: datetime) -> str:
+    """What the log says of a device whose integration was set up before its boot delay was over."""
+    if (at := boot.answers.get(state.device_id)) is None:
+        answered = [s for s in states if s.device_id in boot.answers]
+        if not answered:
+            return "Back on duty"
+        last = max(answered, key=lambda s: boot.answers[s.device_id])
+        return f"Together with {last.name}"
+    after, sooner = (at - boot.begun).total_seconds(), (boot.due - now).total_seconds()
+    return f"It answered after {after:.0f} s, {sooner:.0f} s sooner"
 
 
 def _iso(value: datetime | None) -> str | None:

@@ -1540,5 +1540,11 @@
   "Where it is kept": "Hol van eltéve",
   "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Elpakolt eszközhöz, például: padlás, kék doboz. A sorában látszik, amíg pihenőben van, és csak az adminisztrátoroknak.",
   "Note: {note}": "Megjegyzés: {note}",
-  "Kept in: {place}": "Eltéve: {place}"
+  "Kept in: {place}": "Eltéve: {place}",
+  "Ready when it answers": "Kész, amint válaszol",
+  "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.": "Véget vet az indulási késleltetésnek, amint az eszköz válaszol a hálózaton. Amelyik nem válaszol, vagy végig válaszolt, a teljes késleltetést kivárja.",
+  "Home Assistant does not know its address now, so it waits the whole boot delay.": "A Home Assistant most nem ismeri a címét, ezért a teljes indulási késleltetést kivárja.",
+  "Waiting for an answer · {time} at most": "Válaszra vár · legfeljebb {time}",
+  "It answered after {seconds} s, {sooner} s sooner": "{seconds} mp után válaszolt, {sooner} mp-cel hamarabb",
+  "Tried again when its boot delay is over": "Újabb próba, amikor az indulási késleltetése letelik"
 }

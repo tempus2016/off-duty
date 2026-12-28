@@ -143,7 +143,7 @@ Everybody who can control this switch can start and end a holiday, unless you le
 | `unloaded` | `true` while its integration is unloaded. `false` while the sensor is on means that the device is [marked only](how-it-works.md#marked-only), or that its integration [started early](rules.md#start-early) and its rule has not ended yet |
 | `note` | What Off Duty is doing, such as `Integration unloaded`, or why the device is marked only, such as `Marked only, integration stays loaded` for a rule with [Only mark it](rules.md#only-mark-it). After an [early start](rules.md#start-early) it says when the rule ends: `Running early: its rule ends at 07:00` |
 | `not_back` | `true` while the *did not come back* alert is active |
-| `setup_at` | While the device is on duty again and waits for its boot delay: when its integration is set up. Empty otherwise |
+| `setup_at` | While the device is on duty again and waits for its boot delay: when its integration is set up. With [Ready when it answers](how-it-works.md#ready-when-it-answers) it can be sooner. Empty otherwise |
 | `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
 | `trial` | `true` while the rule is [on trial](rules.md#try-a-rule-first). The sensor then stays `off` whatever the rule says, and only turns `on` for something set by hand or a holiday |

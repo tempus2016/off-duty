@@ -74,6 +74,7 @@
           "can_wait": "Sus avisos pueden esperar",
           "wake_switch": "Al despertar, primero se enciende esto",
           "start_early": "Arrancar antes",
+          "boot_answer": "Listo en cuanto responde",
           "note": "Nota",
           "stored_at": "Dónde se guarda"
         },
@@ -115,6 +116,7 @@
           "can_wait": "Durante No molestar llegan al final, también cuando el dispositivo falta.",
           "wake_switch": "Solo cuando alguien despierta el dispositivo y esto está apagado. El dispositivo tiene entonces su espera de arranque para arrancar. Off Duty nunca lo vuelve a apagar. Todos los que pueden despertar el dispositivo pueden encenderlo así.",
           "start_early": "Su integración arranca este tiempo antes de que termine la regla. El dispositivo sigue en descanso hasta entonces. Déjalo vacío para que arranque cuando termine la regla.",
+          "boot_answer": "Termina la espera de arranque en cuanto el dispositivo responde en la red. Uno que no responde, o que respondía todo el tiempo, espera el tiempo completo.",
           "note": "Por ejemplo, por qué existe la regla. Se muestra en su fila del resumen, y solo a los administradores.",
           "stored_at": "Para un dispositivo que está guardado, por ejemplo: desván, caja azul. Se muestra en su fila mientras está en descanso, y solo a los administradores."
         }

@@ -43,6 +43,7 @@ from .const import (
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
+    CONF_BOOT_ANSWER,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_CONDITION,
@@ -536,6 +537,9 @@ _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 # whose end can be known ahead: see `_early_when_known`.
 _EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_START_EARLY))}
 
+# The boot delay ends when the device answers on its address. For the rule of one device: only that has an address.
+_ANSWER = {vol.Optional(CONF_BOOT_ANSWER): cv.boolean}
+
 
 def _text(longest: int) -> vol.All:
     """A text somebody wrote, without the space around it. An empty one is not kept: see `_marked_or_not`."""
@@ -613,7 +617,11 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
 
 def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
     """Only a rule that is mark only has the key, and so on: one that is off or empty is not kept."""
-    empty = [key for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT, *RULE_TEXTS) if not rule.get(key)]
+    empty = [
+        key
+        for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT, CONF_BOOT_ANSWER, *RULE_TEXTS)
+        if not rule.get(key)
+    ]
     return {k: v for k, v in rule.items() if k not in empty}
 
 
@@ -648,22 +656,45 @@ RULE_SCHEMA = vol.All(
                         **_WAKE,
                         **_EARLY,
                         **_STORED,
+                        **_ANSWER,
                     },
                 )
                 for kind, fields in _CONDITIONS.items()
             },
             RULE_SWITCH: _rule_schema(
-                RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED}
+                RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED, **_ANSWER}
             ),
             RULE_COMBINED: _rule_schema(
                 RULE_COMBINED,
-                {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED},
+                {
+                    **_COMBINED,
+                    **_WHOLE,
+                    **_MARK,
+                    **_WAIT,
+                    **_TRIAL,
+                    **_AUTOMATIONS,
+                    **_WAKE,
+                    **_EARLY,
+                    **_STORED,
+                    **_ANSWER,
+                },
             ),
             RULE_UNLESS: _rule_schema(
                 RULE_UNLESS,
-                {**_UNLESS, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED},
+                {
+                    **_UNLESS,
+                    **_WHOLE,
+                    **_MARK,
+                    **_WAIT,
+                    **_TRIAL,
+                    **_AUTOMATIONS,
+                    **_WAKE,
+                    **_EARLY,
+                    **_STORED,
+                    **_ANSWER,
+                },
             ),
-            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_STORED}),
+            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_STORED, **_ANSWER}),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
                 {
@@ -704,7 +735,8 @@ RULE_SCHEMA = vol.All(
 
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
 # it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
-# somebody wakes one, no early start and no place where it is kept: those are for one device, chosen on purpose.
+# somebody wakes one, no early start, no address to ask and no place where it is kept: those are for one device,
+# chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -1045,11 +1077,20 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     The automations a rule switches off are never copied: they are about this device, and a copy must not
     start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device.
-    How early its integration starts is about how long this device takes, as the boot delay is.
+    How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
+    delay ends when the device answers: the other one may have no address, or answer long before it is ready.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
     """
-    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS, CONF_WAKE_SWITCH, CONF_START_EARLY, CONF_STORED_AT)
+    own = (
+        CONF_BOOT_DELAY,
+        CONF_BOOT_ANSWER,
+        CONF_WHOLE,
+        CONF_AUTOMATIONS,
+        CONF_WAKE_SWITCH,
+        CONF_START_EARLY,
+        CONF_STORED_AT,
+    )
     kept = {k: v for k, v in old.items() if k in own or (k in (CONF_MARK_ONLY, CONF_NOTE) and v)}
     return _early_when_known({k: v for k, v in rule.items() if k not in own} | kept)
 
