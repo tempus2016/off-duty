@@ -1666,5 +1666,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant ще запускається. Доки він не закінчить, нічого не вивантажується.",
   "Holds": "Виконано",
   "Does not hold": "Не виконано",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Цього разу не запущено завчасно: схоже, його правило вже не закінчиться о {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Цього разу не запущено завчасно: схоже, його правило вже не закінчиться о {time}",
+  "Value stuck": "Значення застигло",
+  "Value changes again": "Значення знову змінюється",
+  "{entity} has said the same for {hours} h": "{entity}: те саме вже {hours} год",
+  "{entity} says something else again": "{entity}: знову інше значення",
+  "{entity}: the same since {when}": "{entity}: без змін з {when}",
+  "Alert when a value is stuck": "Сповіщати, коли значення застигло",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Він відповідає, але стільки часу повідомляє точно те саме. Не для дверей чи повного бака: вони цілком можуть лишатися незмінними."
 }

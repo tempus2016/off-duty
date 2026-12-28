@@ -27,12 +27,20 @@ the check late after a restart, never early.
 The value is any number: the temperature in a freezer, the pressure of a boiler. A rule names the entity and one
 or two limits. A value ON a limit is fine, one past it is wrong. An entity that gives no number now (unavailable,
 unknown, gone) says nothing: no alert starts or ends by it, and the time the value has been wrong goes on.
+
+Stuck is any entity that has said exactly the same for hours or days: a thermometer that hangs still answers, and
+its value may be a good one. Since when is kept by Off Duty itself, because `last_changed` starts again when Home
+Assistant starts and when the entity was unavailable for a moment. Neither is a change: the same before and after is
+the same all along. Of what it said only a fingerprint is kept. That is enough to compare with, and what an entity
+says can be long or private.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Context, Decimal
+from hashlib import sha256
 
 from homeassistant.const import PERCENTAGE, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -43,6 +51,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     BATTERY_CLEAR_MARGIN,
     CHANGES_ONLY,
+    CONF_STUCK_ENTITY,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -54,6 +63,10 @@ from .rules import UNSEEN, to_float, with_unit
 _BATTERY = "battery"
 _TIMESTAMP = "timestamp"
 _LAST_SEEN = "last_seen"
+# No more of what an entity says is shown than this.
+_SHOWN = 50
+# A state has 255 characters at most, so no digit of a number is ever rounded away.
+_EXACT = Context(prec=255)
 
 
 @dataclass
@@ -138,6 +151,36 @@ def value_texts(hass: HomeAssistant, rule: dict, value: float | None) -> dict[st
         "value": "?" if value is None else with_unit(value, unit),
         "limit": with_unit(limit, unit),
     }
+
+
+def fingerprint(said: str | None) -> str:
+    """What stands for a state that is compared with a later one, or nothing for one that says nothing.
+
+    "21" and "21.0" are the same: after a restart an integration may write the number it had in the other way.
+    """
+    if said is None or said.casefold() in UNSEEN:
+        return ""
+    try:
+        number = Decimal(said)
+        said = str(number.normalize(_EXACT)) if number.is_finite() else said
+    except ArithmeticError:
+        pass
+    return sha256(said.encode()).hexdigest()[:16]
+
+
+def stuck_text(hass: HomeAssistant, rule: dict, value: bool = True) -> str:
+    """The entity that is watched for saying the same, with what it says now: "Loft temperature (21.3 °C)"."""
+    entity_id = rule[CONF_STUCK_ENTITY]
+    state = hass.states.get(entity_id)
+    if state is None:
+        return entity_id
+    if not value or state.state.casefold() in UNSEEN:
+        return state.name
+    number = to_float(state.state)
+    said = " ".join(state.state.split()) if number is None else with_unit(number, unit_of(hass, entity_id))
+    if len(said) > _SHOWN:
+        said = f"{said[: _SHOWN - 1]}…"
+    return f"{state.name} ({said})" if said else state.name
 
 
 def last_heard(hass: HomeAssistant, device_id: str, now: datetime) -> datetime | None:

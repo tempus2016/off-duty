@@ -426,13 +426,15 @@ const ACTIONS = {
   // And an alert: a number it gives is past its limit.
   value_wrong: N("Value wrong"),
   value_ok: N("Value fine again"),
+  stuck: N("Value stuck"),
+  stuck_ok: N("Value changes again"),
   automations_off: N("Automations switched off"),
   automations_on: N("Automations switched on again"),
   automation_failed: N("Automation not switched"),
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "turn_on_failed", "notify_failed", "automation_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "notify_failed", "automation_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -510,6 +512,8 @@ const REASONS = [
   N("It sent something again"),
   N("{entity}: {value} (limit {limit})"),
   N("Back within the limit: {value}"),
+  N("{entity} has said the same for {hours} h"),
+  N("{entity} says something else again"),
   N("Another alert says more"),
   N("Its Last seen sensor is gone"),
   N("By hand"),
@@ -2600,7 +2604,7 @@ class OffDutyPanel extends HTMLElement {
     const isMust = (d) => d.rule.rule === "must_stay_on";
     // One that somebody is working on is not watched: whatever its state, it is no problem for now.
     // A low battery, or nothing heard for hours, is a warning: the device is there, so the section is orange for it.
-    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since || d.battery_low || d.quiet || d.value_wrong) : d.not_back);
+    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since || d.battery_low || d.quiet || d.value_wrong || d.stuck) : d.not_back);
     const wrong = devices.filter(isWrong);
     // A rule that cannot work, or reads something that says nothing: a warning of its own, whatever else the
     // device is doing. Red only when that holds the device off duty.
@@ -2692,7 +2696,7 @@ class OffDutyPanel extends HTMLElement {
     this._broad = n === 3;
     // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong) || sick.some(held) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
@@ -2758,7 +2762,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
-    const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
+    const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
     this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|")))];
     if (this._folds.wrong !== false) return;
     if (this._wrongNow.some((one) => !this._wrongSeen.includes(one))) {
@@ -2892,8 +2896,8 @@ class OffDutyPanel extends HTMLElement {
     if (!figures) return "";
     const wrong = all.wrong.filter((d) => d.rule.rule === "must_stay_on");
     const [ill, must] = [wrong.length, wrong.length + all.must.length];
-    // Red when the mark of Needs attention is red for one of them: gone, switched off or with a wrong value, not only on its way to an alert.
-    const gone = wrong.some((d) => d.missing || d.switched_off || d.value_wrong);
+    // Red when the mark of Needs attention is red for one of them: gone, switched off or with a value that is wrong or stuck, not only on its way to an alert.
+    const gone = wrong.some((d) => d.missing || d.switched_off || d.value_wrong || d.stuck);
     const again = { n: figures.set_up, when: figures.since ? this._when(figures.since) : "" };
     const tiles = [
       [figures.tries, t("failed tries to connect that were not made today (about)")],
@@ -3551,8 +3555,9 @@ class OffDutyPanel extends HTMLElement {
     // "Must stay on · Battery 9% · last heard 14 h ago": it is there, but maybe not for long.
     const care = [d.battery_low && this._battery(d.battery), d.quiet && d.last_heard && lower(this._heard(d.last_heard))].filter(Boolean);
     // "Must stay on · Freezer temperature: −9 °C (limit −15 °C) · since 13:38": that is as urgent as a device that is gone.
+    if (d.stuck) care.unshift(t("{entity}: the same since {when}", { entity: this._stuckAt(d.rule.stuck_entity), when: this._when(d.stuck_since) }));
     if (d.value_wrong) care.unshift(this._pastLimit(d), t("since {when}", { when: this._when(d.value_since) }));
-    if (care.length && !(d.missing || d.off_since || d.unavailable_since)) return this._row(d, [t("Must stay on"), ...care].join(" · "), this._button("work", d, t("Working on it")), d.value_wrong ? "bad" : "");
+    if (care.length && !(d.missing || d.off_since || d.unavailable_since)) return this._row(d, [t("Must stay on"), ...care].join(" · "), this._button("work", d, t("Working on it")), d.value_wrong || d.stuck ? "bad" : "");
     const what =
       d.off_since && !d.missing
         ? t("Off since {when}", { when: this._when(d.off_since) })
@@ -3562,7 +3567,7 @@ class OffDutyPanel extends HTMLElement {
     const failed = d.switched_off && d.rule.turn_on === "always" ? t("Off Duty could not keep it on") : "";
     const next = d.reloading ? t("Reloading its integration…") : alerted ? failed : shared ? "" : t("Alerts after {time}", { time: this._duration(this._data.missing_minutes) });
     const turnOn = d.off_since && !d.missing && d.rule.entity ? this._button("turn-on", d, t("Turn on")) : "";
-    return this._row(d, [t("Must stay on"), what, next, ...care].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted || d.value_wrong ? "bad" : ""} ${turnOn ? "two" : ""}`);
+    return this._row(d, [t("Must stay on"), what, next, ...care].filter(Boolean).join(" · "), this._button("work", d, t("Working on it")) + turnOn, `${alerted || d.value_wrong || d.stuck ? "bad" : ""} ${turnOn ? "two" : ""}`);
   }
 
   /** "−9 °C": a number of this entity, the way the user writes numbers. */
@@ -3575,6 +3580,21 @@ class OffDutyPanel extends HTMLElement {
     const { value_entity: entity, value_above: above, value_below: below } = rule;
     const limit = above !== undefined && (value > above || below === undefined) ? above : below;
     return t("{entity}: {value} (limit {limit})", { entity: this._entityName(entity), value: this._valueOf(entity, value), limit: this._valueOf(entity, limit) });
+  }
+
+  /** What an entity says now, the way the user reads it and never too long. Nothing while it says nothing. */
+  _saysNow(entity) {
+    const state = this._hass.states[entity];
+    if (!state || ["unavailable", "unknown"].includes(state.state)) return "";
+    const number = toNumber(state.state);
+    const said = Array.from(number !== null ? this._valueOf(entity, number) : String(this._hass.formatEntityState?.(state) ?? state.state));
+    return said.length > 50 ? `${said.slice(0, 49).join("")}…` : said.join("");
+  }
+
+  /** "Loft temperature (21.3 °C)". Without what it says for somebody who only looks: that can be any text. */
+  _stuckAt(entity) {
+    const said = this._onlyLooks() ? "" : this._saysNow(entity);
+    return said ? `${this._entityName(entity)} (${said})` : this._entityName(entity);
   }
 
   /** "Battery 9%", or "Battery low" for a device whose sensor only says that. */
@@ -4749,7 +4769,7 @@ class OffDutyPanel extends HTMLElement {
   _fillLists() {
     const kind = this._kind();
     const shown = [`[name=${kind}_entity]`];
-    if (kind === "must_stay_on") shown.push("[name=stay_entity]", "[name=value_entity]");
+    if (kind === "must_stay_on") shown.push("[name=stay_entity]", "[name=value_entity]", "[name=stuck_entity]");
     if (kind === "entity") shown.push("#all-entities");
     for (const selector of shown) {
       const options = this._lists.get(selector);
@@ -4796,7 +4816,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="set" data-on-fail hidden><div><label for="on_fail"><b>${t("If turning it on fails")}</b></label><small data-on-fail-help></small></div>
         <select class="field" id="on_fail" name="on_fail">
           ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
-      ${this._careFields(rule, info)}${this._valueFields(id, rule)}`;
+      ${this._careFields(rule, info)}${this._valueFields(id, rule)}${this._stuckFields(id, rule)}`;
   }
 
   /**
@@ -4839,14 +4859,9 @@ class OffDutyPanel extends HTMLElement {
    */
   _valueFields(id, rule) {
     const kept = rule.rule === "must_stay_on" && rule.value_entity ? rule : {};
-    const own = Object.values(this._hass.states).filter((s) => isNumber(s) && this._hass.entities?.[s.entity_id]?.device_id === id && this._hass.entities[s.entity_id].platform !== "off_duty");
+    const own = this._ownStates(id, isNumber);
     const first = kept.value_entity || (own.length === 1 ? own[0].entity_id : "");
-    this._lists.set("[name=value_entity]", () => {
-      const option = (s) => `<option value="${esc(s.entity_id)}" ${s.entity_id === first ? "selected" : ""}>${esc(this._entityName(s.entity_id))} (${esc(s.entity_id)})</option>`;
-      const mine = own.sort((a, b) => this._entityName(a.entity_id).localeCompare(this._entityName(b.entity_id))).map(option).join("");
-      const others = this._entityOptions(id, own.some((s) => s.entity_id === first) ? "" : first, isNumber);
-      return mine ? others.replace("</option>", () => `</option><optgroup label="${esc(this._name(id))}">${mine}</optgroup>`) : others;
-    });
+    this._ownFirst("[name=value_entity]", id, first, isNumber);
     const limit = (name) => `<input class="field" name="${name}" type="number" step="any" value="${esc(kept[name] ?? "")}">`;
     const minutes = `<input class="field" name="value_minutes" type="number" inputmode="numeric" step="1" min="1" max="1440" value="${esc(kept.value_minutes ?? 30)}">`;
     return `<div class="set"><div><label for="value" id="value-label"><b>${t("Alert when a value is wrong")}</b></label><small>${t("It answers, but a number it gives is not right, such as the temperature in a freezer.")} <span data-value-now></span></small></div>
@@ -4855,6 +4870,50 @@ class OffDutyPanel extends HTMLElement {
         <label class="unit">${t("over {field}", { field: limit("value_above") })} <span data-unit="value_entity"></span></label>
         <label class="unit">${t("under {field}", { field: limit("value_below") })} <span data-unit="value_entity"></span></label>
         <label class="unit">${t("for {field} min", { field: minutes })}</label></div>`;
+  }
+
+  /** The states of the device itself that will do, without those Off Duty made for it. */
+  _ownStates(id, accept) {
+    return Object.values(this._hass.states).filter((s) => accept(s) && this._hass.entities?.[s.entity_id]?.device_id === id && this._hass.entities[s.entity_id].platform !== "off_duty");
+  }
+
+  /** Fill this list once it is shown: the entities of the device itself, and then all the others. */
+  _ownFirst(selector, id, first, accept) {
+    this._lists.set(selector, () => {
+      const own = this._ownStates(id, accept);
+      const option = (s) => `<option value="${esc(s.entity_id)}" ${s.entity_id === first ? "selected" : ""}>${esc(this._entityName(s.entity_id))} (${esc(s.entity_id)})</option>`;
+      const mine = own.sort((a, b) => this._entityName(a.entity_id).localeCompare(this._entityName(b.entity_id))).map(option).join("");
+      const others = this._entityOptions(id, own.some((s) => s.entity_id === first) ? "" : first, accept);
+      return mine ? others.replace("</option>", () => `</option><optgroup label="${esc(this._name(id))}">${mine}</optgroup>`) : others;
+    });
+  }
+
+  /** An alert about an entity, of any kind, that says the same all the time: a thermometer that hangs. */
+  _stuckFields(id, rule) {
+    const kept = rule.rule === "must_stay_on" && rule.stuck_entity ? rule : {};
+    const any = () => true;
+    this._ownFirst("[name=stuck_entity]", id, kept.stuck_entity || "", any);
+    return `<div class="set"><div><label for="stuck" id="stuck-label"><b>${t("Alert when a value is stuck")}</b></label><small>${t("It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.")} <span data-stuck-now></span></small></div>
+        <span class="unit"><input type="checkbox" id="stuck" role="switch" name="stuck" ${kept.stuck_entity ? "checked" : ""}> <input class="field" name="stuck_hours" type="number" inputmode="numeric" step="1" min="1" max="720" value="${esc(kept.stuck_hours ?? 48)}" aria-label="${t("The number of hours")}"> ${t("h")}</span></div>
+      <div class="more limits" data-stuck hidden><select class="field wide" name="stuck_entity" aria-labelledby="stuck-label">${this._entityOptions(id, kept.stuck_entity || "", () => false)}</select></div>`;
+  }
+
+  /** Its fields follow its switch too. The entity chosen for a wrong value is the likely one here. */
+  _showStuck() {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const on = find("[name=stuck]").checked;
+    const [row, field] = [find("[data-stuck]"), find("[name=stuck_entity]")];
+    if (on && row.hidden && !field.value) field.value = find("[name=value_entity]").value;
+    row.hidden = !on;
+    find("[name=stuck_hours]").disabled = !on;
+    const said = on ? this._saysNow(field.value) : "";
+    find("[data-stuck-now]").textContent = said ? t("Now {value}.", { value: said }) : "";
+  }
+
+  _readStuck() {
+    const field = this._dialog.querySelector("[name=stuck_entity]");
+    if (!field.value) throw mistake(t("Choose the value to watch."), field);
+    return { stuck_entity: field.value, stuck_hours: this._readNumber("stuck_hours", t("The number of hours")) };
   }
 
   /** The fields of the value follow its switch, and say what the chosen entity gives now. */
@@ -5333,6 +5392,7 @@ class OffDutyPanel extends HTMLElement {
     const hours = find("[name=quiet_hours]");
     if (hours) hours.disabled = !find("[name=quiet]").checked;
     this._showValue();
+    this._showStuck();
     const total = this._total();
     const more = total < (first === "manual" ? 1 : hand ? 2 : MAX_CONDITIONS);
     const groups = this._items.filter((item) => item.conditions).length;
@@ -6382,6 +6442,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "must_stay_on" && field("battery")?.checked) rule.battery_below = this._readNumber("battery_below", t("The battery limit"));
     if (kind === "must_stay_on" && field("quiet")?.checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
     if (kind === "must_stay_on" && field("value").checked) Object.assign(rule, this._readValue());
+    if (kind === "must_stay_on" && field("stuck").checked) Object.assign(rule, this._readStuck());
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;
     if (kind !== "must_stay_on" && this._autos.size) {

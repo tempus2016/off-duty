@@ -1378,5 +1378,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant가 아직 시작 중입니다. 끝날 때까지 아무것도 언로드하지 않습니다.",
   "Holds": "충족",
   "Does not hold": "충족 안 됨",
-  "Not started early this time: its rule no longer seemed to end at {time}": "이번에는 미리 시작하지 않음: 규칙이 더 이상 {time}에 끝나지 않을 것으로 보였음"
+  "Not started early this time: its rule no longer seemed to end at {time}": "이번에는 미리 시작하지 않음: 규칙이 더 이상 {time}에 끝나지 않을 것으로 보였음",
+  "Value stuck": "값 멈춤",
+  "Value changes again": "값이 다시 바뀜",
+  "{entity} has said the same for {hours} h": "{entity} 값이 {hours}시간 동안 같음",
+  "{entity} says something else again": "{entity} 값이 다시 바뀌었음",
+  "{entity}: the same since {when}": "{entity}: {when}부터 같은 값",
+  "Alert when a value is stuck": "값이 멈추면 경고",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "응답하지만 이 시간 동안 값이 똑같은 경우입니다. 문이나 가득 찬 탱크에는 맞지 않습니다. 그대로인 것이 정상일 수 있습니다."
 }

@@ -67,6 +67,8 @@
           "value_above": "高于此值为异常",
           "value_below": "低于此值为异常",
           "value_minutes": "至少持续",
+          "stuck_entity": "数值卡住时提醒",
+          "stuck_hours": "保持不变的时间",
           "wake_switch": "唤醒时先打开此项",
           "start_early": "提前启动"
         },
@@ -101,6 +103,8 @@
           "value_entity": "适用于仍有响应但没有正常工作的设备，例如正在变暖的冰柜。请选择它的温度或其他数值。留空则不提醒。",
           "value_above": "使用该数值的单位。两个限值填一个即可。",
           "value_minutes": "数值需要先超出限值多久。留空则为 30 分钟。",
+          "stuck_entity": "适用于仍有响应但已卡住的设备，例如连续几天显示同一温度的温度计。不适用于本来就可能保持不变的东西，例如门或装满的水箱。留空则不提醒。",
+          "stuck_hours": "需要先连续多久报告完全相同的内容。留空则为 48 小时。",
           "wake_switch": "仅当有人唤醒设备且此项关闭时。随后设备有启动延迟的时间来启动。Off Duty 绝不会再将其关闭。所有可以唤醒设备的人都可以用这种方式打开它。",
           "start_early": "在规则结束前这么久启动其集成。在此之前设备保持休息中。留空则在规则结束时启动。"
         }
@@ -380,6 +384,10 @@
       "title": "{name}：数值异常",
       "description": "{name} 必须保持开启。它仍有响应，但 {entity} 超出限值 {limit} 已达 {minutes} 分钟或更久。请检查设备。数值回到限值以内后，此问题会自动消失。"
     },
+    "stuck": {
+      "title": "{name}：数值卡住",
+      "description": "{name} 必须保持开启。它仍有响应，但 {entity} 报告完全相同的内容已达 {hours} 小时或更久。请检查设备。数值变化后，此问题会自动消失。"
+    },
     "cause_hub": {
       "title": "{name} 不可用",
       "description": "{name} 不见了，它后面的设备也跟着掉线。它后面不可用的设备：{count}。必须保持开启的设备（{watched}）：{names}。这一条警报代表所有这些设备。{name} 恢复后它会自动消失。此后 {minutes} 分钟仍未恢复的设备会收到自己的警报。"
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}：{value}。限值为 {limit}，已超出 {lasted}。",
     "value_ok_title": "{name}：数值已恢复正常",
     "value_ok": "{entity}：{value}。",
+    "stuck_title": "{name}：数值卡住",
+    "stuck": "{entity} 已有 {lasted} 报告完全相同的内容。",
+    "stuck_ok_title": "{name}：数值又有变化",
+    "stuck_ok": "{entity} 又报告了不同的内容。",
     "cause_hub_title": "{name} 不可用",
     "cause_hub": "它后面同样掉线的设备：{count}。必须保持开启：{watched}（{names}）。所有设备共用一条警报。",
     "cause_integration_title": "{name}：设备丢失",

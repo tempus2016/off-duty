@@ -67,6 +67,8 @@
           "value_above": "Zła, gdy powyżej",
           "value_below": "Zła, gdy poniżej",
           "value_minutes": "Przez co najmniej",
+          "stuck_entity": "Powiadom, gdy wartość się zatnie",
+          "stuck_hours": "Taka sama przez",
           "wake_switch": "Wybudzenie najpierw włącza to",
           "start_early": "Uruchom wcześniej"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Dla urządzenia, które nadal odpowiada, ale nie robi tego, co powinno, na przykład zamrażarki, która się nagrzewa. Wybierz jej temperaturę lub inną liczbę. Zostaw puste, aby nie powiadamiać.",
           "value_above": "W jednostce wartości. Wystarczy jeden z dwóch limitów.",
           "value_minutes": "Jak długo wartość musi najpierw być poza limitem. Puste oznacza 30 minut.",
+          "stuck_entity": "Dla urządzenia, które nadal odpowiada, ale się zacięło, na przykład termometru, który od kilku dni pokazuje tę samą temperaturę. Nie dla czegoś, co słusznie może się nie zmieniać, jak drzwi albo pełny zbiornik. Zostaw puste, aby nie powiadamiać.",
+          "stuck_hours": "Jak długo musi najpierw podawać dokładnie to samo. 48 godzin, jeśli puste.",
           "wake_switch": "Tylko gdy ktoś wybudza urządzenie, a to jest wyłączone. Urządzenie ma potem swoje opóźnienie startu na uruchomienie. Off Duty nigdy tego ponownie nie wyłącza. Każdy, kto może wybudzić urządzenie, może to w ten sposób włączyć.",
           "start_early": "Jego integracja uruchamia się tyle przed końcem reguły. Urządzenie pozostaje do tego czasu w spoczynku. Zostaw puste, aby uruchomić ją na końcu reguły."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: wartość jest zła",
       "description": "Urządzenie {name} musi pozostać włączone. Nadal odpowiada, ale {entity} jest poza limitem {limit} od co najmniej {minutes} min. Sprawdź urządzenie. Zgłoszenie zniknie samo, gdy wartość wróci w granice."
     },
+    "stuck": {
+      "title": "{name}: wartość się zacięła",
+      "description": "Urządzenie {name} musi pozostać włączone. Nadal odpowiada, ale {entity} podaje dokładnie to samo od co najmniej {hours} godz. Sprawdź urządzenie. Zgłoszenie zniknie samo, gdy wartość się zmieni."
+    },
     "cause_hub": {
       "title": "{name} jest niedostępny",
       "description": "{name} zniknął, a razem z nim urządzenia za nim. Niedostępne urządzenia za nim: {count}. Urządzenia, które muszą być włączone ({watched}): {names}. Ten jeden alert dotyczy ich wszystkich. Zniknie sam, gdy {name} wróci. Urządzenie, którego nadal brakuje {minutes} min później, dostaje własny alert."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Limit to {limit}, wartość jest poza nim od {lasted}.",
     "value_ok_title": "{name}: wartość znów w porządku",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: wartość się zacięła",
+    "stuck": "{entity} podaje dokładnie to samo od {lasted}",
+    "stuck_ok_title": "{name}: wartość znów się zmienia",
+    "stuck_ok": "{entity} znów podaje coś innego.",
     "cause_hub_title": "{name} jest niedostępny",
     "cause_hub": "Urządzenia za nim, które też zniknęły: {count}. Muszą być włączone: {watched} ({names}). Jeden alert dla wszystkich.",
     "cause_integration_title": "{name}: brakuje urządzeń",

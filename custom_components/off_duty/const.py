@@ -192,6 +192,12 @@ CONF_VALUE_BELOW: Final = "value_below"
 CONF_VALUE_MINUTES: Final = "value_minutes"
 DEFAULT_VALUE_MINUTES: Final = 30
 MAX_VALUE_MINUTES: Final = 1440
+# An alert about a must-stay-on device that answers, but whose entity has said exactly the same for so many hours:
+# a thermometer that hangs. Any entity will do. Without the entity: no alert.
+CONF_STUCK_ENTITY: Final = "stuck_entity"
+CONF_STUCK_HOURS: Final = "stuck_hours"
+DEFAULT_STUCK_HOURS: Final = 48
+MAX_STUCK_HOURS: Final = 720
 # The two warnings above are told again once a day at most, however often the other alerts are repeated.
 ATTENTION_REPEAT_HOURS: Final = 24
 # When Home Assistant starts it writes every state again, and a Zigbee hub sends the last values it has. For
@@ -377,6 +383,7 @@ EVENT_NOT_BACK: Final = f"{DOMAIN}_not_back"
 EVENT_BATTERY_LOW: Final = f"{DOMAIN}_battery_low"
 EVENT_QUIET: Final = f"{DOMAIN}_quiet"
 EVENT_VALUE: Final = f"{DOMAIN}_value"
+EVENT_STUCK: Final = f"{DOMAIN}_stuck"
 
 SERVICE_SET: Final = "set"
 SERVICE_CLEAR: Final = "clear"

@@ -67,6 +67,8 @@
           "value_above": "Fel när över",
           "value_below": "Fel när under",
           "value_minutes": "I minst",
+          "stuck_entity": "Larma när ett värde har fastnat",
+          "stuck_hours": "Detsamma i",
           "wake_switch": "Väckning slår på den här först",
           "start_early": "Starta tidigt"
         },
@@ -101,6 +103,8 @@
           "value_entity": "För en enhet som fortfarande svarar men inte gör sitt jobb, till exempel en frys som blir varm. Välj dess temperatur eller ett annat tal. Lämna tomt för inget larm.",
           "value_above": "I värdets enhet. En av de två gränserna räcker.",
           "value_minutes": "Hur länge värdet först måste vara utanför gränsen. 30 minuter om fältet är tomt.",
+          "stuck_entity": "För en enhet som fortfarande svarar men har hängt sig, till exempel en termometer som visar samma temperatur i flera dagar. Inte för något som med rätta kan vara oförändrat, som en dörr eller en full tank. Lämna tomt för inget larm.",
+          "stuck_hours": "Hur länge den först måste säga exakt detsamma. 48 timmar om fältet är tomt.",
           "wake_switch": "Bara när någon väcker enheten och den här är av. Enheten får sedan sin startfördröjning på sig att starta. Off Duty stänger aldrig av den igen. Alla som kan väcka enheten kan slå på den så här.",
           "start_early": "Dess integration startar så här länge innan regeln slutar. Enheten förblir i vila till dess. Lämna tomt för att starta den när regeln slutar."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: ett värde är fel",
       "description": "{name} måste vara på. Den svarar fortfarande, men {entity} har varit utanför gränsen på {limit} i {minutes} minuter eller mer. Kontrollera enheten. Detta försvinner av sig självt när värdet är tillbaka inom gränsen."
     },
+    "stuck": {
+      "title": "{name}: ett värde har fastnat",
+      "description": "{name} måste vara på. Den svarar fortfarande, men {entity} har sagt exakt detsamma i {hours} timmar eller mer. Kontrollera enheten. Detta försvinner av sig självt när värdet ändras."
+    },
     "cause_hub": {
       "title": "{name} är otillgänglig",
       "description": "{name} är borta, och enheterna bakom den försvann med den. Otillgängliga enheter bakom den: {count}. Enheter som måste vara på ({watched}): {names}. Det här enda larmet gäller för alla. Det försvinner av sig självt när {name} är tillbaka. En enhet som fortfarande saknas {minutes} minuter efter det får ett eget larm."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Gränsen är {limit}, och värdet har varit utanför den i {lasted}.",
     "value_ok_title": "{name}: värdet är bra igen",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: ett värde har fastnat",
+    "stuck": "{entity} har sagt exakt detsamma i {lasted}.",
+    "stuck_ok_title": "{name}: värdet ändras igen",
+    "stuck_ok": "{entity} säger något annat igen.",
     "cause_hub_title": "{name} är otillgänglig",
     "cause_hub": "Enheter bakom den som också är borta: {count}. Måste vara på: {watched} ({names}). Ett larm för alla.",
     "cause_integration_title": "{name}: dess enheter saknas",

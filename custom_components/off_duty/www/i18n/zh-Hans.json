@@ -1378,5 +1378,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant 仍在启动。完成之前不会卸载任何内容。",
   "Holds": "满足",
   "Does not hold": "不满足",
-  "Not started early this time: its rule no longer seemed to end at {time}": "本次未提前启动：其规则似乎不再于 {time} 结束"
+  "Not started early this time: its rule no longer seemed to end at {time}": "本次未提前启动：其规则似乎不再于 {time} 结束",
+  "Value stuck": "数值卡住",
+  "Value changes again": "数值又有变化",
+  "{entity} has said the same for {hours} h": "{entity} 已有 {hours} 小时报告相同的内容",
+  "{entity} says something else again": "{entity} 又报告了不同的内容",
+  "{entity}: the same since {when}": "{entity}：自 {when} 起没有变化",
+  "Alert when a value is stuck": "数值卡住时提醒",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "它有响应，但这么久报告的内容完全相同。不适用于门或装满的水箱：它们本来就可能保持不变。"
 }

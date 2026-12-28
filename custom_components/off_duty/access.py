@@ -51,6 +51,8 @@ from .const import (
     CONF_START,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STUCK_ENTITY,
+    CONF_STUCK_HOURS,
     CONF_TEMPLATE,
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
@@ -110,6 +112,8 @@ _DEVICE = (
     "value_wrong",
     "value",
     "value_since",
+    "stuck",
+    "stuck_since",
 )
 # What a device says about why: written by Off Duty, and shown without the address of a rule that asks one.
 _DEVICE_REASONS = ("reason", "waiting_reason", "paused_reason")
@@ -179,6 +183,8 @@ _RULE = (
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_MINUTES,
+    CONF_STUCK_ENTITY,
+    CONF_STUCK_HOURS,
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), and how early an integration
 # starts (CONF_START_EARLY). They are nothing the overview shows.
@@ -236,6 +242,8 @@ LOG_REASONS = frozenset(
         "heard_again",
         "value_wrong",
         "value_ok",
+        "stuck",
+        "stuck_ok",
         "automations_off",
         "automations_on",
         "automation_failed",

@@ -1418,5 +1418,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant hâlâ başlıyor. Bitene kadar hiçbir şey kaldırılmaz.",
   "Holds": "Sağlanıyor",
   "Does not hold": "Sağlanmıyor",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Bu kez erken başlatılmadı: kuralı artık {time} saatinde bitecek gibi görünmüyordu"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Bu kez erken başlatılmadı: kuralı artık {time} saatinde bitecek gibi görünmüyordu",
+  "Value stuck": "Değer takılı kaldı",
+  "Value changes again": "Değer yeniden değişiyor",
+  "{entity} has said the same for {hours} h": "{entity} {hours} saattir aynı şeyi bildiriyor",
+  "{entity} says something else again": "{entity} yeniden başka bir şey bildiriyor",
+  "{entity}: the same since {when}": "{entity}: değişmedi, başlangıç: {when}",
+  "Alert when a value is stuck": "Bir değer takılı kalınca uyar",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Yanıt veriyor ama bu kadar süredir tam olarak aynı şeyi bildiriyor. Kapı ya da dolu bir depo için değil: onlar haklı olarak aynı kalabilir."
 }

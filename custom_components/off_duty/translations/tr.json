@@ -67,6 +67,8 @@
           "value_above": "Bunun üstünde yanlış",
           "value_below": "Bunun altında yanlış",
           "value_minutes": "En az bu süre",
+          "stuck_entity": "Bir değer takılı kalınca uyar",
+          "stuck_hours": "Bu kadar süre aynı",
           "wake_switch": "Uyandırma önce bunu açar",
           "start_early": "Erken başlat"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Hâlâ yanıt veren ama işini yapmayan bir cihaz için, örneğin ısınan bir dondurucu. Sıcaklığını veya başka bir sayıyı seçin. Uyarı istemiyorsanız boş bırakın.",
           "value_above": "Değerin biriminde. İki sınırdan biri yeterlidir.",
           "value_minutes": "Değerin önce ne kadar süre sınırın dışında kalması gerektiği. Boş bırakılırsa 30 dakika.",
+          "stuck_entity": "Hâlâ yanıt veren ama takılmış bir cihaz için, örneğin günlerce aynı sıcaklığı gösteren bir termometre. Kapı ya da dolu bir depo gibi haklı olarak aynı kalabilecek şeyler için değil. Uyarı istemiyorsanız boş bırakın.",
+          "stuck_hours": "Önce ne kadar süre tam olarak aynı şeyi bildirmesi gerektiği. Boş bırakılırsa 48 saat.",
           "wake_switch": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir.",
           "start_early": "Entegrasyonu, kural bitmeden bu kadar önce başlar. Cihaz o zamana kadar dinlenmede kalır. Kural bitince başlaması için boş bırakın."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: bir değer yanlış",
       "description": "{name} açık kalmalı. Hâlâ yanıt veriyor ama {entity} en az {minutes} dakikadır sınırın dışında (sınır: {limit}). Cihazı kontrol edin. Değer yeniden sınırın içine girdiğinde bu bildirim kendiliğinden kalkar."
     },
+    "stuck": {
+      "title": "{name}: bir değer takılı kaldı",
+      "description": "{name} açık kalmalı. Hâlâ yanıt veriyor ama {entity} en az {hours} saattir tam olarak aynı şeyi bildiriyor. Cihazı kontrol edin. Değer değiştiğinde bu bildirim kendiliğinden kalkar."
+    },
     "cause_hub": {
       "title": "{name} kullanılamıyor",
       "description": "{name} gitti, arkasındaki cihazlar da onunla birlikte. Arkasındaki kullanılamayan cihazlar: {count}. Açık kalması gereken cihazlar ({watched}): {names}. Bu tek uyarı hepsi için geçerli. {name} geri gelince kendiliğinden kalkar. Ondan {minutes} dakika sonra hâlâ kayıp olan cihaz kendi uyarısını alır."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Sınır {limit}, değer {lasted} süredir sınırın dışında.",
     "value_ok_title": "{name}: değer yeniden iyi",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: bir değer takılı kaldı",
+    "stuck": "{entity} {lasted} süredir tam olarak aynı şeyi bildiriyor.",
+    "stuck_ok_title": "{name}: değer yeniden değişiyor",
+    "stuck_ok": "{entity} yeniden başka bir şey bildiriyor.",
     "cause_hub_title": "{name} kullanılamıyor",
     "cause_hub": "Arkasında olup giden cihazlar: {count}. Açık kalması gerekenler: {watched} ({names}). Hepsi için tek uyarı.",
     "cause_integration_title": "{name}: cihazları kayıp",

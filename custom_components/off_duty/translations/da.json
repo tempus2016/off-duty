@@ -67,6 +67,8 @@
           "value_above": "Forkert, når over",
           "value_below": "Forkert, når under",
           "value_minutes": "I mindst",
+          "stuck_entity": "Alarmer, når en værdi sidder fast",
+          "stuck_hours": "Den samme i",
           "wake_switch": "Vækning tænder denne først",
           "start_early": "Start tidligt"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Til en enhed, der stadig svarer, men ikke gør sit arbejde, for eksempel en fryser, der bliver varm. Vælg dens temperatur eller et andet tal. Lad stå tomt for ingen alarm.",
           "value_above": "I værdiens enhed. En af de to grænser er nok.",
           "value_minutes": "Hvor længe værdien skal være over eller under grænsen først. 30 minutter, når feltet er tomt.",
+          "stuck_entity": "Til en enhed, der stadig svarer, men hænger, for eksempel et termometer, der viser den samme temperatur i dagevis. Ikke til noget, der med rette kan være uændret, som en dør eller en fuld tank. Lad stå tomt for ingen alarm.",
+          "stuck_hours": "Hvor længe den først skal melde præcis det samme. 48 timer, hvis feltet er tomt.",
           "wake_switch": "Kun når nogen vækker enheden, og denne er slukket. Enheden får derefter sin opstartsforsinkelse til at starte. Off Duty slukker den aldrig igen. Alle, der kan vække enheden, kan tænde den på denne måde.",
           "start_early": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da. Lad feltet være tomt for at starte den, når reglen slutter."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: en værdi er forkert",
       "description": "{name} skal være tændt. Den svarer stadig, men {entity} har været uden for grænsen på {limit} i {minutes} minutter eller mere. Tjek enheden. Dette forsvinder af sig selv, når værdien er tilbage inden for grænsen."
     },
+    "stuck": {
+      "title": "{name}: en værdi sidder fast",
+      "description": "{name} skal være tændt. Den svarer stadig, men {entity} har meldt præcis det samme i {hours} timer eller mere. Tjek enheden. Dette forsvinder af sig selv, når værdien ændrer sig."
+    },
     "cause_hub": {
       "title": "{name} er utilgængelig",
       "description": "{name} er væk, og enhederne bag den forsvandt med den. Utilgængelige enheder bag den: {count}. Enheder, der skal være tændt ({watched}): {names}. Denne ene alarm gælder for dem alle. Den forsvinder af sig selv, når {name} er tilbage. En enhed, der stadig mangler {minutes} minutter efter det, får sin egen alarm."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Grænsen er {limit}, og værdien har været uden for den i {lasted}.",
     "value_ok_title": "{name}: værdien er fin igen",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: en værdi sidder fast",
+    "stuck": "{entity} har meldt præcis det samme i {lasted}.",
+    "stuck_ok_title": "{name}: værdien ændrer sig igen",
+    "stuck_ok": "{entity} melder noget andet igen.",
     "cause_hub_title": "{name} er utilgængelig",
     "cause_hub": "Enheder bag den, der også er væk: {count}. Skal være tændt: {watched} ({names}). En alarm for dem alle.",
     "cause_integration_title": "{name}: dens enheder mangler",

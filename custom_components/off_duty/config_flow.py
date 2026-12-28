@@ -47,6 +47,8 @@ from .const import (
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STUCK_ENTITY,
+    CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
@@ -71,6 +73,7 @@ from .const import (
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_NUMBER_MINUTES,
+    DEFAULT_STUCK_HOURS,
     DEFAULT_SUMMARY_DAY,
     DEFAULT_SUMMARY_TIME,
     DEFAULT_VALUE_MINUTES,
@@ -83,6 +86,7 @@ from .const import (
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_START_EARLY,
+    MAX_STUCK_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -275,6 +279,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                 elif limits:
                     # Without the entity it would be an alert somebody counts on and never gets.
                     errors[CONF_VALUE_ENTITY] = "value_entity"
+                if user_input.get(CONF_STUCK_ENTITY):
+                    rule[CONF_STUCK_ENTITY] = user_input[CONF_STUCK_ENTITY]
+                    rule[CONF_STUCK_HOURS] = int(user_input.get(CONF_STUCK_HOURS) or DEFAULT_STUCK_HOURS)
+                    if refused := refused_entity(self.hass, self._device_id, rule[CONF_STUCK_ENTITY], unloads=False):
+                        errors[CONF_STUCK_ENTITY] = refused
+                elif user_input.get(CONF_STUCK_HOURS):
+                    errors[CONF_STUCK_ENTITY] = "value_entity"
             if self._rule == RULE_ENTITY:
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
@@ -417,6 +428,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                 selector.NumberSelectorConfig(
                     min=1, max=MAX_VALUE_MINUTES, step=1, unit_of_measurement="min", mode="box"
                 )
+            )
+            fields[vol.Optional(CONF_STUCK_ENTITY)] = selector.EntitySelector()
+            fields[vol.Optional(CONF_STUCK_HOURS)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=MAX_STUCK_HOURS, step=1, unit_of_measurement="h", mode="box")
             )
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(

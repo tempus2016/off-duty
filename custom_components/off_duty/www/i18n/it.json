@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant si sta ancora avviando. Nulla viene scaricato finché non ha finito.",
   "Holds": "Soddisfatta",
   "Does not hold": "Non soddisfatta",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Questa volta non avviato in anticipo: la sua regola non sembrava più finire alle {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Questa volta non avviato in anticipo: la sua regola non sembrava più finire alle {time}",
+  "Value stuck": "Valore bloccato",
+  "Value changes again": "Il valore cambia di nuovo",
+  "{entity} has said the same for {hours} h": "{entity} dice la stessa cosa da {hours} h",
+  "{entity} says something else again": "{entity} dice di nuovo qualcos'altro",
+  "{entity}: the same since {when}": "{entity}: uguale da {when}",
+  "Alert when a value is stuck": "Avvisa quando un valore è bloccato",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Risponde, ma dice esattamente la stessa cosa da tutto questo tempo. Non per una porta o un serbatoio pieno: possono giustamente restare uguali."
 }

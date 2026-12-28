@@ -1378,5 +1378,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant はまだ起動中です。終わるまで何もアンロードされません。",
   "Holds": "成立",
   "Does not hold": "不成立",
-  "Not started early this time: its rule no longer seemed to end at {time}": "今回は早めに起動しません：ルールが {time} に終了しない見込みになりました"
+  "Not started early this time: its rule no longer seemed to end at {time}": "今回は早めに起動しません：ルールが {time} に終了しない見込みになりました",
+  "Value stuck": "値の固まり",
+  "Value changes again": "値が再び変化",
+  "{entity} has said the same for {hours} h": "{entity} は {hours} 時間同じ値のままです",
+  "{entity} says something else again": "{entity} の値が再び変わりました",
+  "{entity}: the same since {when}": "{entity}: {when} から同じ値",
+  "Alert when a value is stuck": "値が固まったときにアラート",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "応答はあるのに、この時間まったく同じ値のとき。ドアや満水のタンクには向きません。変わらなくても正常なことがあります。"
 }

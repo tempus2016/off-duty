@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant käynnistyy vielä. Mitään ei pureta ennen kuin se on valmis.",
   "Holds": "Täyttyy",
   "Does not hold": "Ei täyty",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Tällä kertaa ei käynnistetty etuajassa: sen sääntö ei näyttänyt enää päättyvän klo {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Tällä kertaa ei käynnistetty etuajassa: sen sääntö ei näyttänyt enää päättyvän klo {time}",
+  "Value stuck": "Arvo jumissa",
+  "Value changes again": "Arvo muuttuu taas",
+  "{entity} has said the same for {hours} h": "{entity} on ilmoittanut samaa {hours} tuntia",
+  "{entity} says something else again": "{entity} ilmoittaa taas jotain muuta",
+  "{entity}: the same since {when}": "{entity}: ennallaan alkaen {when}",
+  "Alert when a value is stuck": "Hälytä, kun arvo on jumissa",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Se vastaa, mutta on ilmoittanut täsmälleen samaa näin kauan. Ei ovelle tai täydelle säiliölle: ne voivat aivan oikein pysyä samana."
 }

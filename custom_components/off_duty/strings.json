@@ -67,6 +67,8 @@
           "value_above": "Wrong when over",
           "value_below": "Wrong when under",
           "value_minutes": "For at least",
+          "stuck_entity": "Alert when a value is stuck",
+          "stuck_hours": "The same for",
           "wake_switch": "Waking turns this on first",
           "start_early": "Start early"
         },
@@ -101,6 +103,8 @@
           "value_entity": "For a device that still answers but does not do its work, such as a freezer that gets warm. Choose its temperature, or any other number. Leave empty for no alert.",
           "value_above": "In the unit of the value. One of the two limits is enough.",
           "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty.",
+          "stuck_entity": "For a device that still answers but hangs, such as a thermometer that shows the same temperature for days. Not for something that may rightly stay the same, such as a door or a full tank. Leave empty for no alert.",
+          "stuck_hours": "How long it has to say exactly the same first. 48 hours when left empty.",
           "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.",
           "start_early": "Its integration starts this long before the rule ends. The device stays off duty until then. Leave empty to start it when the rule ends."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: a value is wrong",
       "description": "{name} must stay on. It still answers, but {entity} has been past its limit of {limit} for {minutes} minutes or more. Check the device. This clears itself when the value is back within the limit."
     },
+    "stuck": {
+      "title": "{name}: a value is stuck",
+      "description": "{name} must stay on. It still answers, but {entity} has said exactly the same for {hours} hours or more. Check the device. This clears itself when the value changes."
+    },
     "cause_hub": {
       "title": "{name} is unavailable",
       "description": "{name} is gone, and the devices behind it went with it. Unavailable devices behind it: {count}. Devices that must stay on ({watched}): {names}. This one alert stands for all of them. It clears itself when {name} is back. A device that is still missing {minutes} minutes after that gets an alert of its own."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. The limit is {limit}, and it has been past it for {lasted}.",
     "value_ok_title": "{name}: the value is fine again",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: a value is stuck",
+    "stuck": "{entity} has said exactly the same for {lasted}.",
+    "stuck_ok_title": "{name}: the value changes again",
+    "stuck_ok": "{entity} says something else again.",
     "cause_hub_title": "{name} is unavailable",
     "cause_hub": "Devices behind it that are gone too: {count}. Must stay on: {watched} ({names}). One alert for all of them.",
     "cause_integration_title": "{name}: its devices are missing",

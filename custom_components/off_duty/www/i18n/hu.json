@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "A Home Assistant még indul. Amíg nem végzett, semmi sem áll le.",
   "Holds": "Teljesül",
   "Does not hold": "Nem teljesül",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Most nem indult korábban: úgy tűnt, hogy a szabálya már nem ekkor ér véget: {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Most nem indult korábban: úgy tűnt, hogy a szabálya már nem ekkor ér véget: {time}",
+  "Value stuck": "Beragadt érték",
+  "Value changes again": "Az érték újra változik",
+  "{entity} has said the same for {hours} h": "{entity} {hours} órája ugyanazt jelzi",
+  "{entity} says something else again": "{entity} újra mást jelez",
+  "{entity}: the same since {when}": "{entity}: {when} óta változatlan",
+  "Alert when a value is stuck": "Riasztás, ha egy érték beragadt",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Válaszol, de ennyi ideje pontosan ugyanazt jelzi. Nem ajtóhoz vagy tele tartályhoz: azok joggal maradhatnak ugyanolyanok."
 }

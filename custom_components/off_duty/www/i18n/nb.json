@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant starter fortsatt. Ingenting lastes ut før det er ferdig.",
   "Holds": "Oppfylt",
   "Does not hold": "Ikke oppfylt",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Ikke startet før tiden denne gangen: regelen så ikke lenger ut til å slutte kl. {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Ikke startet før tiden denne gangen: regelen så ikke lenger ut til å slutte kl. {time}",
+  "Value stuck": "Verdi henger",
+  "Value changes again": "Verdien endrer seg igjen",
+  "{entity} has said the same for {hours} h": "{entity} har meldt det samme i {hours} t",
+  "{entity} says something else again": "{entity} melder noe annet igjen",
+  "{entity}: the same since {when}": "{entity}: den samme siden {when}",
+  "Alert when a value is stuck": "Varsle når en verdi henger",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarer, men har meldt nøyaktig det samme så lenge. Ikke for en dør eller en full tank: de kan med rette være uendret."
 }

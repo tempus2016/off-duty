@@ -67,6 +67,8 @@
           "value_above": "Falsch, wenn über",
           "value_below": "Falsch, wenn unter",
           "value_minutes": "Mindestens so lange",
+          "stuck_entity": "Melden, wenn ein Wert hängt",
+          "stuck_hours": "Gleich seit mindestens",
           "wake_switch": "Wecken schaltet das zuerst ein",
           "start_early": "Früher starten"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Für ein Gerät, das noch antwortet, aber seine Arbeit nicht macht, etwa ein Gefrierschrank, der warm wird. Wähle seine Temperatur oder eine andere Zahl. Leer lassen für keine Meldung.",
           "value_above": "In der Einheit des Werts. Eine der beiden Grenzen genügt.",
           "value_minutes": "Wie lange der Wert vorher außerhalb der Grenze sein muss. 30 Minuten, wenn das Feld leer bleibt.",
+          "stuck_entity": "Für ein Gerät, das noch antwortet, aber hängt, etwa ein Thermometer, das tagelang dieselbe Temperatur zeigt. Nicht für etwas, das zu Recht gleich bleiben kann, wie eine Tür oder ein voller Tank. Leer lassen für keine Meldung.",
+          "stuck_hours": "Wie lange es zuerst genau dasselbe melden muss. 48 Stunden, wenn leer.",
           "wake_switch": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten.",
           "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: ein Wert stimmt nicht",
       "description": "{name} muss anbleiben. Das Gerät antwortet noch, aber {entity} ist seit {minutes} Minuten oder länger außerhalb der Grenze von {limit}. Prüfe das Gerät. Diese Meldung verschwindet von selbst, wenn der Wert wieder innerhalb der Grenze ist."
     },
+    "stuck": {
+      "title": "{name}: ein Wert hängt",
+      "description": "{name} muss anbleiben. Das Gerät antwortet noch, aber {entity} meldet seit {hours} Stunden oder länger genau dasselbe. Prüfe das Gerät. Diese Meldung verschwindet von selbst, wenn sich der Wert ändert."
+    },
     "cause_hub": {
       "title": "{name} ist nicht verfügbar",
       "description": "{name} ist weg, und mit ihm die Geräte dahinter. Nicht verfügbare Geräte dahinter: {count}. Geräte, die an bleiben müssen ({watched}): {names}. Dieser eine Alarm steht für alle. Er verschwindet von selbst, wenn {name} zurück ist. Ein Gerät, das {minutes} Minuten danach noch fehlt, bekommt einen eigenen Alarm."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Die Grenze ist {limit}, und der Wert liegt seit {lasted} außerhalb.",
     "value_ok_title": "{name}: der Wert ist wieder in Ordnung",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: ein Wert hängt",
+    "stuck": "{entity} meldet seit {lasted} genau dasselbe.",
+    "stuck_ok_title": "{name}: der Wert ändert sich wieder",
+    "stuck_ok": "{entity} meldet wieder etwas anderes.",
     "cause_hub_title": "{name} ist nicht verfügbar",
     "cause_hub": "Geräte dahinter, die auch weg sind: {count}. Müssen an bleiben: {watched} ({names}). Ein Alarm für alle.",
     "cause_integration_title": "{name}: die Geräte fehlen",

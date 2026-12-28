@@ -67,6 +67,8 @@
           "value_above": "Errado se acima de",
           "value_below": "Errado se abaixo de",
           "value_minutes": "Durante pelo menos",
+          "stuck_entity": "Alertar quando um valor está preso",
+          "stuck_hours": "O mesmo durante",
           "wake_switch": "Acordar liga isto primeiro",
           "start_early": "Arrancar antes"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Para um dispositivo que ainda responde mas não faz o seu trabalho, como um congelador que aquece. Escolha a sua temperatura ou outro número. Deixe vazio para não alertar.",
           "value_above": "Na unidade do valor. Basta um dos dois limites.",
           "value_minutes": "Durante quanto tempo o valor tem de estar primeiro fora do limite. 30 minutos se ficar vazio.",
+          "stuck_entity": "Para um dispositivo que ainda responde mas está bloqueado, como um termómetro que mostra a mesma temperatura durante dias. Não para algo que pode, com razão, ficar igual, como uma porta ou um depósito cheio. Deixe vazio para não alertar.",
+          "stuck_hours": "Quanto tempo tem de dizer primeiro exatamente o mesmo. 48 horas se ficar vazio.",
           "wake_switch": "Só quando alguém acorda o dispositivo e isto está desligado. O dispositivo tem então o seu atraso de arranque para arrancar. O Off Duty nunca volta a desligar isto. Todos os que podem acordar o dispositivo podem ligar isto desta forma.",
           "start_early": "A integração dele arranca este tempo antes de a regra terminar. O dispositivo continua em repouso até lá. Deixe vazio para arrancar quando a regra terminar."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: um valor está errado",
       "description": "{name} tem de ficar ligado. Ainda responde, mas {entity} está fora do limite de {limit} há {minutes} minutos ou mais. Verifique o dispositivo. Isto desaparece sozinho quando o valor voltar a estar dentro do limite."
     },
+    "stuck": {
+      "title": "{name}: um valor está preso",
+      "description": "{name} tem de ficar ligado. Ainda responde, mas {entity} diz exatamente o mesmo há {hours} horas ou mais. Verifique o dispositivo. Isto desaparece sozinho quando o valor mudar."
+    },
     "cause_hub": {
       "title": "{name} está indisponível",
       "description": "{name} desapareceu, e os dispositivos atrás dele foram com ele. Dispositivos indisponíveis atrás dele: {count}. Dispositivos que têm de ficar ligados ({watched}): {names}. Este único alerta vale por todos. Desaparece sozinho quando {name} voltar. Um dispositivo que continue em falta {minutes} minutos depois disso recebe um alerta próprio."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. O limite é {limit}, e o valor está fora dele há {lasted}.",
     "value_ok_title": "{name}: o valor está bem de novo",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: um valor está preso",
+    "stuck": "{entity} diz exatamente o mesmo há {lasted}.",
+    "stuck_ok_title": "{name}: o valor voltou a mudar",
+    "stuck_ok": "{entity} voltou a dizer outra coisa.",
     "cause_hub_title": "{name} está indisponível",
     "cause_hub": "Dispositivos atrás dele que também desapareceram: {count}. Têm de ficar ligados: {watched} ({names}). Um alerta para todos.",
     "cause_integration_title": "{name}: os seus dispositivos estão em falta",

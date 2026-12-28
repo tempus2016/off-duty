@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant startar fortfarande. Inget laddas ur förrän det är klart.",
   "Holds": "Uppfyllt",
   "Does not hold": "Inte uppfyllt",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Inte startad i förväg den här gången: dess regel verkade inte längre sluta kl. {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Inte startad i förväg den här gången: dess regel verkade inte längre sluta kl. {time}",
+  "Value stuck": "Värde har fastnat",
+  "Value changes again": "Värdet ändras igen",
+  "{entity} has said the same for {hours} h": "{entity} har sagt detsamma i {hours} h",
+  "{entity} says something else again": "{entity} säger något annat igen",
+  "{entity}: the same since {when}": "{entity}: detsamma sedan {when}",
+  "Alert when a value is stuck": "Larma när ett värde har fastnat",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarar men har sagt exakt detsamma så här länge. Inte för en dörr eller en full tank: de kan med rätta vara oförändrade."
 }
