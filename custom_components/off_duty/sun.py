@@ -27,6 +27,16 @@ def sun_events(hass: HomeAssistant, now: datetime, ahead: int = 2, back: int = 2
     return times(SUN_EVENT_SUNSET), times(SUN_EVENT_SUNRISE)
 
 
+@callback
+def sun_every_day(hass: HomeAssistant, now: datetime, ahead: int, back: int) -> SunEvents:
+    """The same for a long time, or nothing at all where the sun does not go down or come up on one of those days.
+
+    What a rule with the sun does there is then not known ahead.
+    """
+    found = sun_events(hass, now, ahead, back)
+    return ([], []) if any(len(events) != ahead + back + 1 for events in found) else found
+
+
 class SunTimes:
     """Works the sunsets and sunrises out once a day, not on every tick."""
 

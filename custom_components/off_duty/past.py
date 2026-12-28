@@ -29,7 +29,7 @@ import json
 import logging
 import time as clock
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, tzinfo
@@ -935,6 +935,32 @@ def _note_unloaded(hass: HomeAssistant, manager: OffDutyManager, device_id: str,
     # And right now. Off Duty keeps this one through its own reload.
     if since := unloaded_entries(hass).get(device.config_entry_id, {}).get("since"):
         question.unloaded.append(Span(since.timestamp(), question.now.timestamp()))
+
+
+async def async_alone[T](hass: HomeAssistant, name: str, prepare: Callable[[], Awaitable[Callable[[], T]]]) -> T:
+    """Do long work in a thread, one of its name at a time for the whole house. `prepare` gives the work.
+
+    Work that took too long goes on in its thread until it notices (`Deadline`), and counts until then.
+    """
+    data = hass.data.setdefault(DOMAIN, {})
+    if data.get(name):
+        raise PastError(BUSY)
+    data[name] = True
+
+    try:
+        work = await prepare()
+
+        def alone() -> T:
+            try:
+                return work()
+            finally:
+                data[name] = False
+
+        job = hass.async_add_executor_job(alone)
+    except BaseException:
+        data[name] = False
+        raise
+    return await job
 
 
 def can_tell(rule: dict) -> bool:

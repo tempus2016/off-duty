@@ -55,7 +55,6 @@ from .const import (
     CONF_NEGATE,
     CONF_RULE,
     CONF_SPARE,
-    DOMAIN,
     JOIN_AND,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -68,7 +67,7 @@ from .const import (
     WEEKDAYS,
 )
 from .groups import name_of, rule_of, target
-from .past import BUSY, Deadline, PastError
+from .past import Deadline, PastError, async_alone
 from .rules import (
     PublicDays,
     Span,
@@ -87,7 +86,7 @@ from .rules import (
     wait_of,
 )
 from .rules import _judge as judge_of  # what tells whether one condition holds at a moment to come
-from .sun import SunEvents, sun_events
+from .sun import SunEvents, sun_every_day
 from .trial import on_trial
 from .websocket import _require_manager
 
@@ -610,34 +609,19 @@ def _ask(hass: HomeAssistant, manager: OffDutyManager) -> Question:
     sun: SunEvents = ([], [])
     if any(condition.get(CONF_RULE) == RULE_SUN_DOWN for rule in rules for condition in everything(rule)):
         around = YEAR.days + 2
-        sun = sun_events(hass, now, around, around)
-        # Where the sun does not go down or come up on some day, its hours are not what is worked out here.
-        if any(len(events) != 2 * around + 1 for events in sun):
-            sun = ([], [])
+        sun = sun_every_day(hass, now, around, around)
     zone = dt_util.get_default_time_zone()
     return Question(now, zone, tuple(subjects), automations(hass, named), manager.public_holidays.days, sun)
 
 
 async def async_check(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]:
     """Look at every rule. One check at a time: one that took too long counts until its thread noticed."""
-    data = hass.data.setdefault(DOMAIN, {})
-    if data.get("checking"):
-        raise PastError(BUSY)
     question = _ask(hass, manager)
-    data["checking"] = True
 
-    def work() -> list[dict[str, Any]]:
-        try:
-            return check(question, Deadline(LIMIT))
-        finally:
-            data["checking"] = False
+    async def prepare() -> Callable[[], list[dict[str, Any]]]:
+        return lambda: check(question, Deadline(LIMIT))
 
-    try:
-        job = hass.async_add_executor_job(work)
-    except BaseException:
-        data["checking"] = False
-        raise
-    findings = await job
+    findings = await async_alone(hass, "checking", prepare)
     looked = [subject for subject in question.subjects if not subject.skipped]
     return {
         "at": question.now.isoformat(),

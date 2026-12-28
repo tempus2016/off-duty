@@ -12,8 +12,9 @@ What somebody did by hand is counted in, as far as its end is known: a wake for 
 holiday, a pause, a rule on trial and what is planned once. When such a time ends and nobody knows what the rule says
 then, the line is that the rule decides again.
 
-`changes` follows one device through the coming days, in the order `OffDutyManager._evaluate_device` decides in. It
-asks `rules.both_ways` for the hours of the rule, and never judges a rule itself.
+`walk` follows one device through the time to come, in the order `OffDutyManager._evaluate_device` decides in, and
+`changes` makes the lines of it. The hours of the rule come from `rules.both_ways`: nothing judges a rule here.
+`what_if.py` uses `walk` as well.
 
 The list is short on purpose. Of each device only the next time it goes off duty and the next time it is back are in
 it, or the rest of the week would be the same two lines again and again: the calendar has all of them. What several
@@ -27,9 +28,10 @@ import asyncio
 import json
 import logging
 import time as clock
-from collections.abc import Collection
-from dataclasses import dataclass, field, replace
+from collections.abc import Collection, Iterator
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
+from heapq import heappop, heappush
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant, callback
@@ -41,7 +43,7 @@ from .calendars import async_fetch
 from .const import CONF_RULE, DOMAIN, RULE_MANUAL, RULE_SWITCH
 from .planned import MAX_SOURCE_EVENTS, calendars_of, sunny
 from .planned_off import PlannedOff
-from .rules import UNSEEN, CalendarEvent, PublicDays, Span, both_ways, exceptions, latest_off, parts
+from .rules import UNSEEN, CalendarEvent, Hours, PublicDays, both_ways, exceptions, latest_off, parts
 from .sun import SunEvents, SunTimes
 
 if TYPE_CHECKING:
@@ -61,22 +63,6 @@ SOONEST, LATEST = 30, 3600
 OFF, ON, PLANNED, DECIDES = "off", "on", "planned", "decides"
 TRIAL, WATCHED, HOLIDAY, LOAN = "trial", "watched", "holiday", "loan"
 KINDS = frozenset({OFF, ON, PLANNED, DECIDES, TRIAL, WATCHED, HOLIDAY, LOAN})
-
-
-@dataclass(frozen=True)
-class Hours:
-    """When a rule holds for sure, and when it can hold. Nothing in either: it never does."""
-
-    sure: list[Span] = field(default_factory=list)
-    could: list[Span] = field(default_factory=list)
-
-    def at(self, moment: datetime) -> bool | None:
-        """Whether it holds at this moment. None when nobody knows."""
-
-        def within(spans: list[Span]) -> bool:
-            return any(low <= moment and (high is None or moment < high) for low, high in spans)
-
-        return True if within(self.sure) else None if within(self.could) else False
 
 
 # Of a rule nobody can know ahead, and of one that cannot be read.
@@ -119,26 +105,39 @@ class Change:
     until: datetime | None = None
 
 
-def changes(device: Device, now: datetime, end: datetime, zone: tzinfo) -> list[Change]:
-    """What is certain to change for this device after `now` and before `end`: only the first of each kind, and every
-    time that is planned once. The end of a planned time is on the line of its start, so it has none of its own then.
-    """
-    hours = device.hours or NOBODY_KNOWS
-    todo = {at for span in (*hours.sure, *hours.could) for at in span if at}
-    todo |= {at for one in device.planned for at in (one.start, one.end)}
-    todo |= {at for at in (device.hand_until, device.woken_until, device.paused_until) if at}
-    # A wait that begins on the way adds the moment it is over.
-    todo = {at for at in todo if now < at < end} | {now}
+@dataclass(frozen=True)
+class Step:
+    """What a device does from `at` on, until the next step. None in any of these: nobody knows."""
 
-    found: dict[Any, Change] = {}
-    listed: set[datetime] = set()  # the ends of the planned times that have a line
+    at: datetime
+    off: bool | None
+    # The same without a pause: what a device that follows this one goes by.
+    would: bool | None
+    # What it comes from: its rule without the wait, a wake, what was set by hand or is planned.
+    holds: bool | None
+    woken: bool | None
+    hand: bool | None
+    planned: PlannedOff | None
+
+
+def walk(device: Device, now: datetime, end: datetime, zone: tzinfo) -> Iterator[Step]:
+    """Follow the device from `now` to `end`, in the order `OffDutyManager._evaluate_device` decides in."""
+    hours = device.hours or NOBODY_KNOWS
+    todo = hours.edges() | {at for one in device.planned for at in (one.start, one.end)}
+    todo |= {at for at in (device.hand_until, device.woken_until, device.paused_until) if at}
+    # In order, and a wait that begins on the way adds the moment it is over.
+    ahead = [now, *sorted(at for at in todo if now < at < end)]
+
     began: datetime | None = None  # the first moment the rule can have begun to hold, without a break since
     sure: datetime | None = None  # since when it holds for sure
     woken: bool | None = device.woken
     before: bool | None = device.off
-    while todo:
-        at = min(todo)
-        todo.remove(at)
+    last: datetime | None = None
+    while ahead:
+        at = heappop(ahead)
+        if at == last:
+            continue
+        last = at
         holds = hours.at(at)
         if holds is False:
             began = sure = None
@@ -153,7 +152,7 @@ def changes(device: Device, now: datetime, end: datetime, zone: tzinfo) -> list[
                 # Not long enough. When it can have begun earlier, or can be off duty already, nobody knows.
                 rule = None if before is None or began < sure else False
                 if waited < end:
-                    todo.add(waited)
+                    heappush(ahead, waited)
         planned = next((one for one in device.planned if one.covers(at)), None)
         by_hand = device.by_hand and (device.hand_until is None or at < device.hand_until)
         hand: bool | None = True if planned else by_hand
@@ -175,8 +174,22 @@ def changes(device: Device, now: datetime, end: datetime, zone: tzinfo) -> list[
             off = False
         elif woken is None and off:
             off = None
+        would = off
         if device.paused and (device.paused_until is None or at < device.paused_until):
             off = False
+        yield Step(at, off, would, holds, woken, hand, planned)
+        before = off
+
+
+def changes(device: Device, now: datetime, end: datetime, zone: tzinfo) -> list[Change]:
+    """What is certain to change for this device after `now` and before `end`: only the first of each kind, and every
+    time that is planned once. The end of a planned time is on the line of its start, so it has none of its own then.
+    """
+    found: dict[Any, Change] = {}
+    listed: set[datetime] = set()  # the ends of the planned times that have a line
+    before: bool | None = device.off
+    for step in walk(device, now, end, zone):
+        at, off, planned = step.at, step.off, step.planned
         if at > now:
             hand_ends = device.by_hand and at == device.hand_until
             if planned and planned.start == at and off and (before is not True or at in listed):
@@ -240,6 +253,61 @@ def build(
     return together([one for one in changed if one[1].kind in kinds], now, zone)
 
 
+@callback
+def device_of(manager: OffDutyManager, state: DeviceState, zone: tzinfo) -> Device:
+    """What is known now of this device. Not for one that must stay on."""
+    kind = state.rule.get(CONF_RULE)
+    override = manager.overrides.get(state.device_id) or {}
+    until = override.get("until")
+    hours = None
+    if state.on_trial or kind == RULE_MANUAL:
+        hours = NEVER
+    elif state.problem or kind == RULE_SWITCH:
+        # A switch is somebody's to turn, and a rule that cannot work now can again.
+        hours = NOBODY_KNOWS
+    return Device(
+        state.device_id,
+        state.rule,
+        hours,
+        off=state.off_duty,
+        held_since=state.held_since,
+        wait=state.wait,
+        by_hand=bool(override),
+        # Its last day is the whole day.
+        hand_until=_utc(date.fromisoformat(until) + timedelta(days=1), 0, zone) if until else None,
+        until_seen=bool(override.get("until_seen")),
+        holiday=bool(override.get("holiday")),
+        planned=tuple(state.planned),
+        woken=state.woken,
+        woken_until=state.woken_until,
+        woken_base=state.woken_base,
+        # A pause does nothing for a device whose integration is never unloaded.
+        paused=manager.paused and manager.can_unload(state),
+        paused_until=manager.paused_until,
+    )
+
+
+def _silent(hass: HomeAssistant, entity: str) -> bool:
+    """Whether a calendar is not there. Home Assistant answers for such a one as if it had no events."""
+    state = hass.states.get(entity)
+    return state is None or state.state in UNSEEN
+
+
+async def async_events(hass: HomeAssistant, entity: str, start: datetime, end: datetime) -> list[CalendarEvent] | None:
+    """The events of a calendar in this time, or None when they cannot be read now, or are too many."""
+    own = er.async_get(hass).async_get(entity)
+    # Off Duty's own calendar is refused when a rule is saved: only edited storage can have it.
+    if _silent(hass, entity) or (own is not None and own.platform == DOMAIN):
+        return None
+    try:
+        async with asyncio.timeout(CALENDAR_TIMEOUT):
+            events = await async_fetch(hass, entity, start, end)
+    except Exception as err:  # noqa: BLE001 - whatever a calendar raises
+        _LOGGER.debug("Could not read the events of %s: %s", entity, err)
+        return None
+    return events if len(events) <= MAX_SOURCE_EVENTS else None
+
+
 class Coming:
     """Gathers what the list is made of, and keeps the events of the calendars for some minutes."""
 
@@ -292,7 +360,7 @@ class Coming:
                     # When it is back before that, it is watched from then on.
                     note(state.device_id, WATCHED, state.maintenance_until)
                 continue
-            device = self._device(state, zone)
+            device = device_of(self.manager, state, zone)
             devices.append(device)
             if device.holiday:
                 # One line for all of them: what each device does then is not said.
@@ -304,38 +372,6 @@ class Coming:
                 note(state.device_id, LOAN, _utc(back, loans.HOUR, zone))
         return devices, others
 
-    def _device(self, state: DeviceState, zone: tzinfo) -> Device:
-        manager = self.manager
-        kind = state.rule.get(CONF_RULE)
-        override = manager.overrides.get(state.device_id) or {}
-        until = override.get("until")
-        hours = None
-        if state.on_trial or kind == RULE_MANUAL:
-            hours = NEVER
-        elif state.problem or kind == RULE_SWITCH:
-            # A switch is somebody's to turn, and a rule that cannot work now can again.
-            hours = NOBODY_KNOWS
-        return Device(
-            state.device_id,
-            state.rule,
-            hours,
-            off=state.off_duty,
-            held_since=state.held_since,
-            wait=state.wait,
-            by_hand=bool(override),
-            # Its last day is the whole day.
-            hand_until=_utc(date.fromisoformat(until) + timedelta(days=1), 0, zone) if until else None,
-            until_seen=bool(override.get("until_seen")),
-            holiday=bool(override.get("holiday")),
-            planned=tuple(state.planned),
-            woken=state.woken,
-            woken_until=state.woken_until,
-            woken_base=state.woken_base,
-            # A pause does nothing for a device whose integration is never unloaded.
-            paused=manager.paused and manager.can_unload(state),
-            paused_until=manager.paused_until,
-        )
-
     async def _events(self, wanted: set[str], now: datetime, end: datetime) -> dict[str, list[CalendarEvent] | None]:
         """The events of these calendars. None for one that cannot be read now: its rules are then not known ahead."""
         self._calendars = {entity: kept for entity, kept in self._calendars.items() if entity in wanted}
@@ -343,29 +379,13 @@ class Coming:
         return {entity: self._calendars[entity][1] for entity in wanted}
 
     async def _read(self, entity: str, now: datetime, end: datetime) -> None:
-        state = self.hass.states.get(entity)
-        gone = state is None or state.state in UNSEEN
         read, events = self._calendars.get(entity, (None, None))
         # One that did not answer is asked again sooner, but not on every change of a device.
         for_now = CALENDAR_SECONDS if events is not None else SOONEST
-        if not gone and read is not None and clock.monotonic() - read < for_now:
+        if not _silent(self.hass, entity) and read is not None and clock.monotonic() - read < for_now:
             return
-        events = None
-        # Home Assistant answers for one that is not there as if it had no events.
-        if not gone and not self._own(entity):
-            try:
-                async with asyncio.timeout(CALENDAR_TIMEOUT):
-                    events = await async_fetch(self.hass, entity, now - timedelta(days=1), end + timedelta(days=1))
-            except Exception as err:  # noqa: BLE001 - whatever a calendar raises
-                _LOGGER.debug("Could not read the events of %s: %s", entity, err)
-        if events is not None and len(events) > MAX_SOURCE_EVENTS:
-            events = None
+        events = await async_events(self.hass, entity, now - timedelta(days=1), end + timedelta(days=1))
         self._calendars[entity] = clock.monotonic(), events
-
-    def _own(self, entity: str) -> bool:
-        """Off Duty's own calendar. Refused when a rule is saved: only edited storage can have it."""
-        found = er.async_get(self.hass).async_get(entity)
-        return found is not None and found.platform == DOMAIN
 
 
 def _utc(day: date, hour: int, zone: tzinfo) -> datetime:

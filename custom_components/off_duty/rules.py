@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import re
 from bisect import bisect_right
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from enum import Enum
+from functools import cached_property
+from itertools import product
 from math import isfinite
 from typing import Any
 
@@ -1332,6 +1334,35 @@ def _clock_edges(clocks: set[time], start: datetime, end: datetime, zone: tzinfo
 type Span = tuple[datetime, datetime | None]
 
 
+@dataclass(frozen=True)
+class Hours:
+    """When something is so for sure, and when it can be: a rule that holds, or a device that is off duty.
+
+    Both are in order and do not touch. Nothing in either: it never is.
+    """
+
+    sure: list[Span] = field(default_factory=list)
+    could: list[Span] = field(default_factory=list)
+
+    @cached_property
+    def _starts(self) -> tuple[list[datetime], list[datetime]]:
+        return [low for low, _ in self.sure], [low for low, _ in self.could]
+
+    def at(self, moment: datetime) -> bool | None:
+        """Whether it is so at this moment. None when nobody knows."""
+
+        def within(spans: list[Span], starts: list[datetime]) -> bool:
+            last = bisect_right(starts, moment) - 1
+            return last >= 0 and ((high := spans[last][1]) is None or moment < high)
+
+        sure, could = self._starts
+        return True if within(self.sure, sure) else None if within(self.could, could) else False
+
+    def edges(self) -> set[datetime]:
+        """Every moment at which the answer may change."""
+        return {at for span in (*self.sure, *self.could) for at in span if at}
+
+
 def _spans(holds, start: datetime, edges: list[datetime]) -> list[Span]:
     """The stretches from `start` on in which `holds` is true. One that has not ended at the last edge has no end."""
     spans: list[Span] = []
@@ -1546,18 +1577,24 @@ def both_ways(
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     planned: Planned | None = None,
     public: PublicDays | None = None,
+    others: Mapping[str, Hours] | None = None,
 ) -> tuple[list[Span], list[Span]]:
     """The stretches in which the rule holds for sure, and those in which it can hold. For what is coming up.
 
     What nobody can know ahead is counted both ways, and so is a day of which nobody can tell whether it is a public
     holiday. Between the two the rule does not hold, whatever happens. A stretch that goes on at `end` has no end.
+
+    `others` has when the devices it follows are off duty, by device id. One that is not in it is not known.
     """
     members = everything(rule)
-    judges = [_judge(condition, zone, sun_events, planned, public) for condition in members]
+    judges = _judges(rule, zone, sun_events, planned, public, others)
     edges = _edges(members, start, end, zone, sun_events, planned)
+    told = {at for target in followed(rule) if target in (others or {}) for at in others[target].edges()}
+    if told:
+        edges = sorted({*edges, *(at for at in told if start < at < end)})
 
     # With nothing unknown both are the same, and need to be worked out once.
-    known = all(judges) and not any(CONF_PUBLIC_HOLIDAYS in condition for condition in members)
+    known = all(judges) and not told and not any(CONF_PUBLIC_HOLIDAYS in condition for condition in members)
 
     def spans(assume: bool) -> list[Span]:
         def holds(at: datetime) -> bool:
@@ -1568,6 +1605,63 @@ def both_ways(
 
     sure = spans(False)
     return sure, [*sure] if known else spans(True)
+
+
+def _judges(
+    rule: dict,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]],
+    planned: Planned | None,
+    public: PublicDays | None,
+    others: Mapping[str, Hours] | None,
+) -> list[Callable[[datetime], bool | None] | None]:
+    """`_judge` for each condition of a rule, and for a device it follows what `others` says of that device."""
+
+    def follow(condition: dict, hours: Hours) -> Callable[[datetime], bool | None]:
+        if not condition.get(CONF_NEGATE):
+            return hours.at
+        return lambda at: None if (said := hours.at(at)) is None else not said
+
+    return [
+        follow(condition, others[condition[CONF_FOLLOWED]])
+        if condition.get(CONF_RULE) == RULE_FOLLOWS and condition.get(CONF_FOLLOWED) in (others or {})
+        else _judge(condition, zone, sun_events, planned, public)
+        for condition in everything(rule)
+    ]
+
+
+def hangs_on(
+    rule: dict,
+    at: datetime,
+    zone: tzinfo,
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    planned: Planned | None = None,
+    public: PublicDays | None = None,
+    others: Mapping[str, Hours] | None = None,
+) -> list[int]:
+    """Which conditions decide whether the rule holds at this moment, of the ones nobody knows ahead.
+
+    As their places in `everything`. Of "between 23:00 and 07:00 and its plug is off" that is the plug at night, and
+    nothing at noon: then the rule does not hold, whatever the plug says.
+    """
+    judges = _judges(rule, zone, sun_events, planned, public, others)
+    said = [judge(at) if judge else None for judge in judges]
+    unknown = [index for index, one in enumerate(said) if one is None]
+
+    def holds(answers: tuple[bool, ...]) -> bool:
+        assumed = dict(zip(unknown, answers, strict=True))
+        return combine(rule, [(assumed.get(index, one), "") for index, one in enumerate(said)])[0]
+
+    # Every way the unknown ones can turn out, and which of them would change what comes of it by saying the opposite.
+    results = {answers: holds(answers) for answers in product((False, True), repeat=len(unknown))}
+    return [
+        index
+        for place, index in enumerate(unknown)
+        if any(
+            result != results[(*answers[:place], not answers[place], *answers[place + 1 :])]
+            for answers, result in results.items()
+        )
+    ]
 
 
 def ends_at(
