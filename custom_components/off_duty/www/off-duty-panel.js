@@ -1170,7 +1170,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .tlkey i { flex: none; width: 14px; height: 10px; border-radius: 3px; } .tlkey i.k0 { box-shadow: inset 0 0 0 1px var(--line); }
 /* The what-if clock: a day and a time, and what each device does then. */
 .asks { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; } .asks .field { flex: 1 1 130px; max-width: 200px; min-width: 0; } .asks .btn { min-height: 44px; }
-.then > p { margin: 0; padding: 0 16px 12px; max-width: 70ch; overflow-wrap: anywhere; } .then > p.about { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; } .then > p > .btn { margin-inline-start: 8px; }
+.then p { margin: 0; padding: 0 16px 12px; max-width: 70ch; overflow-wrap: anywhere; } .then p.about { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; } .then p > .btn { display: block; margin-inline-start: -12px; }
 .then .counted summary { color: inherit; font-weight: 500; } .then .count { margin-inline-start: 6px; }
 .tlnote { margin: 0; padding: 0 16px 12px; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 720px) { .tl .lanes { grid-template-columns: minmax(0, 1fr); } .tl .lanes > span:empty { display: none; } .tl .who { margin-top: 12px; } .tl .who ~ .ax { display: none; } }
@@ -2440,7 +2440,7 @@ class OffDutyPanel extends HTMLElement {
     const stale = this._then.of !== this._whatIfOf() ? `<p><b>${t("Something changed since then. Show it again.")}</b></p>` : "";
     const row = ({ id, name, off, why, hangs_on: places }) => {
       const rule = rules.get(id);
-      const says = why === "rule" ? (off === null ? t("Depends on: {what}", { what: this._hangsOn(rule, places) }) : upper(this._rule(rule))) : t(WHAT_IF[why] || WHAT_IF.problem);
+      const says = why === "rule" ? (off === null ? t("Depends on: {what}", { what: this._hangsOn(rule, places) }) : upper(t("its rule: {rule}", { rule: lower(this._rule(rule)) }))) : t(WHAT_IF[why] || WHAT_IF.problem);
       return `<div class="row"><button class="open" type="button" data-do="device" data-id="${esc(id)}" data-within="then"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(id)}"></ha-icon></span><span><b>${esc(this._name(id, name))}</b><small>${esc(says)}</small></span></button></div>`;
     };
     // A name that starts with "find-" is not kept with the user: see _folded.
