@@ -1886,5 +1886,22 @@
   "Christmas lights": "Julbelysning",
   "Garden fountain, off in winter": "Trädgårdsfontän, av på vintern",
   "Solar inverter": "Solcellsväxelriktare",
-  "Games console while nobody is home": "Spelkonsol när ingen är hemma"
+  "Games console while nobody is home": "Spelkonsol när ingen är hemma",
+  "What if it were another time?": "Tänk om det vore en annan tid?",
+  "Which devices are off duty then, up to a year ahead.": "Vilka enheter som är i vila då, upp till ett år framåt.",
+  "Show": "Visa",
+  "It depends": "Det beror på",
+  "Depends on: {what}": "Beror på: {what}",
+  "Its wait is not over then": "Väntetiden är inte över då",
+  "Its rule does not work": "Dess regel fungerar inte",
+  "That is over. Choose a later time.": "Det är över. Välj en senare tid.",
+  "That is too far away. Choose a time within a year from now.": "Det är för långt bort. Välj en tid inom ett år från nu.",
+  "That could not be worked out. The Home Assistant log says why.": "Det gick inte att räkna ut. Loggen i Home Assistant säger varför.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Klockan ställs fram den dagen, så {time} finns inte. Detta är ögonblicket då den ställs om.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Klockan ställs tillbaka den dagen, så {time} kommer två gånger. Detta är den första gången.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Klockan ställs tillbaka den dagen, så {time} kommer två gånger. Detta är den andra gången.",
+  "Show the second time": "Visa den andra gången",
+  "Show the first time": "Visa den första gången",
+  "Something changed since then. Show it again.": "Något har ändrats sedan dess. Visa det igen.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Utifrån det som är känt nu. Räknas inte: vad någon gör fram till dess, regler och händelser som ändras, en semester som börjar av sig själv, ett avbrott och startfördröjningen. Enheter som måste vara på är utelämnade."
 }

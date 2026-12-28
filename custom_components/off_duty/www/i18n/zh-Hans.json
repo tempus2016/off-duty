@@ -1787,5 +1787,22 @@
   "Christmas lights": "圣诞灯",
   "Garden fountain, off in winter": "花园喷泉，冬季关闭",
   "Solar inverter": "太阳能逆变器",
-  "Games console while nobody is home": "家里没人时的游戏机"
+  "Games console while nobody is home": "家里没人时的游戏机",
+  "What if it were another time?": "如果是另一个时间呢？",
+  "Which devices are off duty then, up to a year ahead.": "届时哪些设备在休息，最多可看一年后。",
+  "Show": "显示",
+  "It depends": "视情况而定",
+  "Depends on: {what}": "取决于：{what}",
+  "Its wait is not over then": "届时等待时间尚未结束",
+  "Its rule does not work": "其规则无法生效",
+  "That is over. Choose a later time.": "该时间已过。请选择更晚的时间。",
+  "That is too far away. Choose a time within a year from now.": "时间太远。请选择从现在起一年内的时间。",
+  "That could not be worked out. The Home Assistant log says why.": "无法计算。原因见 Home Assistant 日志。",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "当天时钟拨快，因此 {time} 不存在。这是时钟变化的时刻。",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "当天时钟拨慢，因此 {time} 会出现两次。这是第一次。",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "当天时钟拨慢，因此 {time} 会出现两次。这是第二次。",
+  "Show the second time": "显示第二次",
+  "Show the first time": "显示第一次",
+  "Something changed since then. Show it again.": "此后有内容发生了变化。请重新显示。",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "根据目前已知的情况。未计入：在此之前有人进行的操作、更改的规则和日程、自动开始的假期、故障以及启动延迟。必须保持开启的设备不在其中。"
 }

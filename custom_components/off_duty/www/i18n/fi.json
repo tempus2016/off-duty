@@ -1886,5 +1886,22 @@
   "Christmas lights": "Jouluvalot",
   "Garden fountain, off in winter": "Puutarhan suihkulähde, talvella pois päältä",
   "Solar inverter": "Aurinkoinvertteri",
-  "Games console while nobody is home": "Pelikonsoli, kun ketään ei ole kotona"
+  "Games console while nobody is home": "Pelikonsoli, kun ketään ei ole kotona",
+  "What if it were another time?": "Entä jos aika olisi toinen?",
+  "Which devices are off duty then, up to a year ahead.": "Mitkä laitteet ovat silloin levossa, enintään vuoden päähän.",
+  "Show": "Näytä",
+  "It depends": "Se riippuu",
+  "Depends on: {what}": "Riippuu näistä: {what}",
+  "Its wait is not over then": "Sen odotusaika ei ole silloin vielä ohi",
+  "Its rule does not work": "Sen sääntö ei toimi",
+  "That is over. Choose a later time.": "Se on jo ohi. Valitse myöhempi aika.",
+  "That is too far away. Choose a time within a year from now.": "Se on liian kaukana. Valitse aika vuoden sisällä tästä hetkestä.",
+  "That could not be worked out. The Home Assistant log says why.": "Sitä ei saatu selville. Syy on Home Assistantin lokissa.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Kelloja siirretään sinä päivänä eteenpäin, joten aikaa {time} ei ole. Tämä on siirron hetki.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Kelloja siirretään sinä päivänä taaksepäin, joten {time} tulee kahdesti. Tämä on ensimmäinen kerta.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Kelloja siirretään sinä päivänä taaksepäin, joten {time} tulee kahdesti. Tämä on toinen kerta.",
+  "Show the second time": "Näytä toinen kerta",
+  "Show the first time": "Näytä ensimmäinen kerta",
+  "Something changed since then. Show it again.": "Jokin on muuttunut sen jälkeen. Näytä uudelleen.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Sen perusteella, mitä nyt tiedetään. Ei laskettu mukaan: mitä joku tekee siihen mennessä, muutetut säännöt ja tapahtumat, itsestään alkava loma, katkos ja käynnistysviive. Laitteet, jotka on pidettävä päällä, on jätetty pois."
 }

@@ -2096,5 +2096,22 @@
   "Christmas lights": "Lampki świąteczne",
   "Garden fountain, off in winter": "Fontanna ogrodowa, wyłączona zimą",
   "Solar inverter": "Falownik solarny",
-  "Games console while nobody is home": "Konsola do gier, gdy nikogo nie ma w domu"
+  "Games console while nobody is home": "Konsola do gier, gdy nikogo nie ma w domu",
+  "What if it were another time?": "A gdyby była inna pora?",
+  "Which devices are off duty then, up to a year ahead.": "Które urządzenia są wtedy w spoczynku, do roku naprzód.",
+  "Show": "Pokaż",
+  "It depends": "To zależy",
+  "Depends on: {what}": "Zależy od: {what}",
+  "Its wait is not over then": "Czas oczekiwania jeszcze wtedy nie minął",
+  "Its rule does not work": "Reguła nie działa",
+  "That is over. Choose a later time.": "To już minęło. Wybierz późniejszy czas.",
+  "That is too far away. Choose a time within a year from now.": "To zbyt odległy czas. Wybierz moment w ciągu roku od teraz.",
+  "That could not be worked out. The Home Assistant log says why.": "Nie udało się tego ustalić. Powód jest w dzienniku Home Assistant.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Tego dnia zegar przesuwa się do przodu, więc godzina {time} nie istnieje. To jest moment zmiany.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Tego dnia zegar cofa się, więc godzina {time} wypada dwa razy. To jest pierwszy raz.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Tego dnia zegar cofa się, więc godzina {time} wypada dwa razy. To jest drugi raz.",
+  "Show the second time": "Pokaż drugi raz",
+  "Show the first time": "Pokaż pierwszy raz",
+  "Something changed since then. Show it again.": "Od tego czasu coś się zmieniło. Pokaż to ponownie.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Na podstawie tego, co wiadomo teraz. Nie uwzględniono: co ktoś zrobi do tego czasu, zmienionych reguł i wydarzeń, wakacji, które zaczną się same, awarii i opóźnienia startu. Urządzenia, które muszą pozostać włączone, pominięto."
 }

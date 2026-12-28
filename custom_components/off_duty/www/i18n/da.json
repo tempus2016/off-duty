@@ -1886,5 +1886,22 @@
   "Christmas lights": "Julelys",
   "Garden fountain, off in winter": "Havespringvand, slukket om vinteren",
   "Solar inverter": "Solcelleinverter",
-  "Games console while nobody is home": "Spillekonsol, når ingen er hjemme"
+  "Games console while nobody is home": "Spillekonsol, når ingen er hjemme",
+  "What if it were another time?": "Hvad hvis det var et andet tidspunkt?",
+  "Which devices are off duty then, up to a year ahead.": "Hvilke enheder der er i hvile på det tidspunkt, op til et år frem.",
+  "Show": "Vis",
+  "It depends": "Det kommer an på",
+  "Depends on: {what}": "Afhænger af: {what}",
+  "Its wait is not over then": "Ventetiden er ikke forbi på det tidspunkt",
+  "Its rule does not work": "Dens regel virker ikke",
+  "That is over. Choose a later time.": "Det er forbi. Vælg et senere tidspunkt.",
+  "That is too far away. Choose a time within a year from now.": "Det er for langt væk. Vælg et tidspunkt inden for et år fra nu.",
+  "That could not be worked out. The Home Assistant log says why.": "Det kunne ikke regnes ud. Loggen i Home Assistant siger hvorfor.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Urene stilles frem den dag, så {time} findes ikke. Dette er øjeblikket, hvor de skifter.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Urene stilles tilbage den dag, så {time} kommer to gange. Dette er den første gang.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Urene stilles tilbage den dag, så {time} kommer to gange. Dette er den anden gang.",
+  "Show the second time": "Vis den anden gang",
+  "Show the first time": "Vis den første gang",
+  "Something changed since then. Show it again.": "Noget er ændret siden da. Vis det igen.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Ud fra det, der vides nu. Ikke medregnet: hvad nogen gør inden da, regler og begivenheder, der ændres, en ferie, der starter af sig selv, et udfald og opstartsforsinkelsen. Enheder, der skal være tændt, er udeladt."
 }

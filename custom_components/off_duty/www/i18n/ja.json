@@ -1787,5 +1787,22 @@
   "Christmas lights": "クリスマスライト",
   "Garden fountain, off in winter": "庭の噴水 (冬はオフ)",
   "Solar inverter": "太陽光発電のインバーター",
-  "Games console while nobody is home": "だれも在宅していないときのゲーム機"
+  "Games console while nobody is home": "だれも在宅していないときのゲーム機",
+  "What if it were another time?": "別の時刻だったら？",
+  "Which devices are off duty then, up to a year ahead.": "その時に休止中のデバイスを、1 年先まで表示します。",
+  "Show": "表示",
+  "It depends": "条件による",
+  "Depends on: {what}": "次によって決まります: {what}",
+  "Its wait is not over then": "その時点では待ち時間が終わっていません",
+  "Its rule does not work": "ルールが機能しません",
+  "That is over. Choose a later time.": "その時刻は過ぎています。もっと後の時刻を選んでください。",
+  "That is too far away. Choose a time within a year from now.": "先すぎます。今から 1 年以内の時刻を選んでください。",
+  "That could not be worked out. The Home Assistant log says why.": "計算できませんでした。理由は Home Assistant のログにあります。",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "この日は時計が進むため、{time} は存在しません。これは時計が変わる瞬間です。",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "この日は時計が戻るため、{time} が 2 回あります。これは 1 回目です。",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "この日は時計が戻るため、{time} が 2 回あります。これは 2 回目です。",
+  "Show the second time": "2 回目を表示",
+  "Show the first time": "1 回目を表示",
+  "Something changed since then. Show it again.": "その後に変更がありました。もう一度表示してください。",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "今わかっていることに基づきます。含まれないもの: それまでに誰かが行う操作、変更されるルールや予定、自動で始まる休暇、停止、起動待ち時間。常時オンのデバイスは含まれません。"
 }

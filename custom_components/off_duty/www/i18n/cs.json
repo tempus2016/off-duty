@@ -2093,5 +2093,22 @@
   "Christmas lights": "Vánoční osvětlení",
   "Garden fountain, off in winter": "Zahradní fontána, v zimě vypnutá",
   "Solar inverter": "Solární střídač",
-  "Games console while nobody is home": "Herní konzole, když nikdo není doma"
+  "Games console while nobody is home": "Herní konzole, když nikdo není doma",
+  "What if it were another time?": "Co kdyby byl jiný čas?",
+  "Which devices are off duty then, up to a year ahead.": "Která zařízení jsou pak v klidu, až rok dopředu.",
+  "Show": "Zobrazit",
+  "It depends": "Záleží",
+  "Depends on: {what}": "Závisí na: {what}",
+  "Its wait is not over then": "Její čekání pak ještě neskončilo",
+  "Its rule does not work": "Jeho pravidlo nefunguje",
+  "That is over. Choose a later time.": "To už je minulost. Zvolte pozdější čas.",
+  "That is too far away. Choose a time within a year from now.": "To je příliš daleko. Zvolte čas do jednoho roku od teď.",
+  "That could not be worked out. The Home Assistant log says why.": "To se nepodařilo zjistit. Důvod je v protokolu Home Assistant.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Ten den se hodiny posouvají dopředu, takže čas {time} neexistuje. Toto je okamžik změny.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Ten den se hodiny vracejí zpět, takže čas {time} nastane dvakrát. Toto je poprvé.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Ten den se hodiny vracejí zpět, takže čas {time} nastane dvakrát. Toto je podruhé.",
+  "Show the second time": "Zobrazit podruhé",
+  "Show the first time": "Zobrazit poprvé",
+  "Something changed since then. Show it again.": "Od té doby se něco změnilo. Zobrazte to znovu.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Podle toho, co je známo teď. Nepočítá se: co někdo do té doby udělá, změněná pravidla a události, prázdninový režim, který začne sám, výpadek a prodleva po startu. Zařízení, která musí zůstat zapnutá, zde nejsou."
 }

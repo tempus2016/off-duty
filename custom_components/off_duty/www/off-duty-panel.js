@@ -176,7 +176,7 @@ const WATCH = {
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 // What somebody who may only look can press: nothing here changes anything. Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second"]);
 
 /**
  * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
@@ -964,6 +964,26 @@ const CHECK_FAILED = {
   too_slow: PAST_FAILED.too_slow,
   check_failed: N("The rules could not be checked. The Home Assistant log says why."),
 };
+// What the what-if clock says of a device, by the word the server gives for it (what_if.py). Of the ones its rule decides about, the rule is shown.
+const WHAT_IF = {
+  hand: N("Set by hand"),
+  seen: N("Set by hand until it is seen again"),
+  holiday: N("Holiday mode"),
+  planned: N("Off duty once"),
+  woken: N("Woken by hand"),
+  paused: N("Off Duty is paused"),
+  trial: N("Its rule is on trial"),
+  wait: N("Its wait is not over then"),
+  problem: N("Its rule does not work"),
+};
+const WHAT_IF_FAILED = {
+  busy: CHECK_FAILED.busy,
+  too_slow: PAST_FAILED.too_slow,
+  what_if_past: N("That is over. Choose a later time."),
+  what_if_far: N("That is too far away. Choose a time within a year from now."),
+  what_if_time: N("Choose a date and a time."),
+  what_if_failed: N("That could not be worked out. The Home Assistant log says why."),
+};
 // So many findings are shown at first.
 const FINDINGS_SHOWN = 10;
 const MARKS = { off: mark(""), waking: mark("wait"), on: mark("on"), must: mark("good"), warn: mark("warn"), bad: mark("bad") };
@@ -1148,6 +1168,10 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .lane.hrs i.once, .tlkey i.once { background: var(--accent); }
 .tlkey { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 16px 12px; color: var(--muted); font-size: 12px; } .tlkey span { display: inline-flex; gap: 6px; align-items: center; }
 .tlkey i { flex: none; width: 14px; height: 10px; border-radius: 3px; } .tlkey i.k0 { box-shadow: inset 0 0 0 1px var(--line); }
+/* The what-if clock: a day and a time, and what each device does then. */
+.asks { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; } .asks .field { flex: 1 1 130px; max-width: 200px; min-width: 0; } .asks .btn { min-height: 44px; }
+.then p { margin: 0; padding: 0 16px 12px; max-width: 70ch; overflow-wrap: anywhere; } .then p.about { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; } .then p > .btn { display: block; margin-inline-start: -12px; }
+.then .counted summary { color: inherit; font-weight: 500; } .then .count { margin-inline-start: 6px; }
 .tlnote { margin: 0; padding: 0 16px 12px; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 720px) { .tl .lanes { grid-template-columns: minmax(0, 1fr); } .tl .lanes > span:empty { display: none; } .tl .who { margin-top: 12px; } .tl .who ~ .ax { display: none; } }
 .sure { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; } .sure .chip { display: inline-block; margin-inline-end: 6px; color: var(--primary-text-color); vertical-align: middle; }
@@ -1905,14 +1929,14 @@ class OffDutyPanel extends HTMLElement {
         el.replaceWith(words);
       } else el.remove();
     }
-    // Fields are for the search and the filters only. The one for a file to import is hidden and never opened.
-    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder") && !el.closest(".picks") && !el.matches(".upload")) (el.closest("label") || el).remove();
+    // Fields are for the search, the filters and the what-if clock only. The one for a file to import is hidden and never opened.
+    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder, .picks, .asks") && !el.matches(".upload")) (el.closest("label") || el).remove();
   }
 
   /** The server said this user may not see Off Duty, at the start or while the panel was open: nothing is kept. */
   _noAccess() {
     this._denied = true;
-    this._data = this._log = this._tl = this._users = this._page = null;
+    this._data = this._log = this._tl = this._users = this._page = this._then = null;
     this._tlError = this._error = "";
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
@@ -2051,6 +2075,7 @@ class OffDutyPanel extends HTMLElement {
         this._tabKey(ev);
         // Enter in a field saves, as in any form.
         if (ev.key === "Enter" && ev.target.matches?.("input:not(.search)")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
+        if (ev.key === "Enter" && ev.target.name === "ask_time") this._whatIf();
       });
       // A tap next to the dialog closes it, but does not throw away what somebody filled in. With a list open it closes that.
       this._dialog.addEventListener("click", (ev) => ev.target === this._dialog && !this._edited && !this._drop.was && !this._drop.field && this._dialog.close());
@@ -2075,6 +2100,7 @@ class OffDutyPanel extends HTMLElement {
         if (this._tab === "overview" && this._main.parentElement.offsetWidth && this._drawnFor && this._drawnFor !== this._room()) this._render();
       }).observe(this.shadowRoot.querySelector(".scroll"));
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
+      this._main.addEventListener("input", (ev) => ["ask_date", "ask_time"].forEach((name, at) => ev.target.name === name && (this._askFor[at] = ev.target.value)));
       // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
       this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => {
         this._scrolled = ev.target.scrollTop;
@@ -2148,7 +2174,10 @@ class OffDutyPanel extends HTMLElement {
       if (this._tab !== "timeline") this._pageLoadTimeline();
     }
     if (this._tab === "timeline") {
-      if (this._timelineStill()) return this._drawFinder();
+      if (this._timelineStill()) {
+        this._drawThen();
+        return this._drawFinder();
+      }
       // Asked while Off Duty was reloading: this is the update that says it is back.
       if (!this._tl && !this._tlError) this._loadTimeline();
     }
@@ -2260,6 +2289,12 @@ class OffDutyPanel extends HTMLElement {
    * time is worked out here but where on the bar a second is.
    */
   _timeline() {
+    const bars = this._bars();
+    return `${this._whatIfCard()}${bars}`;
+  }
+
+  _bars() {
+    this._tlShown = null;
     const tl = this._tl;
     const failed = this._tlError ? `<div class="card"><div class="lead"><p role="alert">${esc(t(this._tlError))}</p><button class="btn" data-do="timeline-retry">${t("Try again")}</button></div></div>` : "";
     if (!tl) {
@@ -2285,6 +2320,7 @@ class OffDutyPanel extends HTMLElement {
       rooms: [...rooms].sort((a, b) => (a[0] === "-") - (b[0] === "-") || a[1].localeCompare(b[1])),
       kinds: [...kinds].map((kind) => [kind, this._kindName(kind)]).sort((a, b) => a[1].localeCompare(b[1])),
     };
+    this._tlShown = new Set(shown.map((d) => d.id));
     if (!shown.length) return `${failed}<div class="card big" id="nothing"><p>${t("No device matches.")}</p><button class="btn" data-do="find-clear">${t("Show all devices")}</button></div>`;
     const { lanes, sub } = this._lanes(shown, bars) || {};
     if (!lanes) return failed;
@@ -2349,6 +2385,118 @@ class OffDutyPanel extends HTMLElement {
     const lanes = `<div class="tl ${alone ? "alone" : ""}"><div class="lanes">${alone ? "" : "<span></span>"}<span class="ax" aria-hidden="true">${axis}</span>${rows}</div></div>
       ${legend}${notes.map((note) => `<p class="tlnote">${esc(note)}</p>`).join("")}`;
     return { lanes, sub };
+  }
+
+  /* ---------------------------------------------------------------- the what-if clock */
+
+  /** Which devices would be off duty at another time. Home Assistant works it out (what_if.py): nothing about rules is judged here. */
+  _whatIfCard() {
+    if (!this._data.devices.some((d) => d.rule.rule !== "must_stay_on")) return "";
+    this._askFor ??= this._hourFrom(1);
+    const [date, time] = this._askFor;
+    const [first, last] = [this._today(), this._today() + 366 * 864e5].map((day) => new Date(day).toISOString().slice(0, 10));
+    this._thenDrawn = this._thenHtml();
+    return `<div class="card" id="what-if"><div class="head"><h2>${t("What if it were another time?")}</h2><span class="sub">${t("Which devices are off duty then, up to a year ahead.")}</span></div>
+      <div class="asks" role="group" aria-label="${t("What if it were another time?")}"><input class="field" type="date" name="ask_date" min="${first}" max="${last}" value="${esc(date)}" aria-label="${t("Date")}"><input class="field" type="time" name="ask_time" value="${esc(time)}" aria-label="${t("Time")}">
+        <button class="btn soft" type="button" data-do="what-if">${t("Show")}</button></div>
+      <div class="then"><p role="status" ${this._thenSaid() ? "" : "hidden"}>${esc(this._thenSaid())}</p><div>${this._thenDrawn}</div></div></div>`;
+  }
+
+  /** What the answer hangs on, as far as an update tells. Not whether a device is off duty now: that changes all day. */
+  _whatIfOf() {
+    const { devices, pause, holiday, public_holidays: from } = this._data;
+    return JSON.stringify([devices.map((d) => [d.id, d.rule, d.by_hand, d.woken, d.woken_until, d.planned, d.problem]), pause?.on, pause?.until, holiday?.until, holiday?.devices, from]);
+  }
+
+  /** The devices of the answer that are still watched, and that the search asks for. */
+  _thenRows() {
+    const watched = new Map(this._data.devices.map((d) => [d.id, d]));
+    return this._then.devices.filter((one) => watched.has(one.id) && (!this._tlShown || this._tlShown.has(one.id))).map((one) => ({ ...one, name: watched.get(one.id).name })).sort(byName);
+  }
+
+  _thenGroups() {
+    const rows = this._thenRows();
+    return [["off", t("Off duty"), true], ["maybe", t("It depends"), null], ["on", t("On duty"), false]].map(([id, title, off]) => ({ id, title, rows: rows.filter((one) => one.off === off) }));
+  }
+
+  _thenSaid() {
+    if (this._asking) return t("Checking…");
+    if (this._askFailed) return this._askFailed;
+    if (!this._then) return "";
+    return [upper(this._dayAt(this._then.at)), ...this._thenGroups().map(({ title, rows }) => `${title}: ${formatNumber(rows.length)}`)].join(" · ");
+  }
+
+  _thenHtml() {
+    // While it is worked out the last answer stays: somebody may be on one of its buttons.
+    if (!this._then || this._askFailed) return "";
+    const { clocks, asked, rules } = this._then;
+    const time = this._clock(asked[1]);
+    const other = (label) => `<button class="btn" type="button" data-do="what-if-second">${label}</button>`;
+    const change = {
+      skipped: () => esc(t("The clocks go forward that day, so {time} does not exist. This is the moment they change.", { time })),
+      first: () => `${esc(t("The clocks go back that day, so {time} comes twice. This is the first time.", { time }))} ${other(t("Show the second time"))}`,
+      second: () => `${esc(t("The clocks go back that day, so {time} comes twice. This is the second time.", { time }))} ${other(t("Show the first time"))}`,
+    }[clocks]?.();
+    const stale = this._then.of !== this._whatIfOf() ? `<p><b>${t("Something changed since then. Show it again.")}</b></p>` : "";
+    const row = ({ id, name, off, why, hangs_on: places }) => {
+      const rule = rules.get(id);
+      const says = why === "rule" ? (off === null ? t("Depends on: {what}", { what: this._hangsOn(rule, places) }) : upper(t("its rule: {rule}", { rule: lower(this._rule(rule)) }))) : t(WHAT_IF[why] || WHAT_IF.problem);
+      return `<div class="row"><button class="open" type="button" data-do="device" data-id="${esc(id)}" data-within="then"><span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(id)}"></ha-icon></span><span><b>${esc(this._name(id, name))}</b><small>${esc(says)}</small></span></button></div>`;
+    };
+    // A name that starts with "find-" is not kept with the user: see _folded.
+    const open = (id) => this._folds[`find-then-${id}`] ?? id !== "on";
+    const groups = this._thenGroups().filter(({ rows }) => rows.length);
+    return `${change ? `<p>${change}</p>` : ""}${stale}${groups.map(({ id, title, rows }) => `<details class="counted" data-fold="find-then-${id}" ${open(id) ? "open" : ""}><summary>${title}<span class="count">${formatNumber(rows.length)}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${rows.map(row).join("")}</details>`).join("")}
+      <p class="about">${t("From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.")}</p>`;
+  }
+
+  /** The conditions nobody knows ahead, by their places in the rule: "TV plug", or in words when it has no name. */
+  _hangsOn(rule, places) {
+    const all = everything(rule);
+    const names = places.map((place) => all[place]).filter(Boolean).map((c) =>
+      c.entity ? this._entityName(readsOf(c)) : c.person ? this._entityName(c.person) : c.rule === "follows" ? this._watchedName(c.device) : c.rule in CONDITIONS || c.rule === "switch" ? this._condition(c, false, true) : t("not known"));
+    return [...new Set(names)].join(" · ") || t("not known");
+  }
+
+  /** Only what changed: it is read out, and somebody may be on one of its buttons or in one of the two fields. */
+  _drawThen() {
+    const [said, box] = this._main.querySelector(".then")?.children || [];
+    if (!said) return;
+    const text = this._thenSaid();
+    if (said.textContent !== text) said.textContent = text;
+    said.hidden = !text;
+    const html = this._thenHtml();
+    if (this._thenDrawn === html) return;
+    this._thenDrawn = html;
+    const focused = box.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
+    const fold = focused?.matches("summary") ? focused.parentElement.dataset.fold : "";
+    box.innerHTML = html;
+    if (fold) box.querySelector(`[data-fold="${CSS.escape(fold)}"] > summary`)?.focus({ preventScroll: true });
+    else if (focused) this._focusAgain(focused.dataset);
+  }
+
+  async _whatIf(second = false) {
+    if (this._asking) return;
+    const asked = second === null ? this._then.asked : ["ask_date", "ask_time"].map((name) => this._main.querySelector(`[name=${name}]`).value);
+    const later = second === null ? this._then.clocks === "first" : false;
+    this._askFailed = "";
+    if (!asked[0] || !asked[1]) {
+      this._askFailed = t(WHAT_IF_FAILED.what_if_time);
+      return this._drawThen();
+    }
+    this._asking = true;
+    this._drawThen();
+    const of = this._whatIfOf();
+    const rules = new Map(this._data.devices.map((d) => [d.id, d.rule]));
+    try {
+      const found = await this._hass.callWS({ type: "off_duty/what_if", at: asked.join("T").slice(0, 16), ...(later ? { second: true } : {}) });
+      this._then = { ...found, asked, of, rules };
+    } catch (err) {
+      this._then = null;
+      this._askFailed = t(WHAT_IF_FAILED[err?.code] || problem(err));
+    }
+    this._asking = false;
+    if (this._data) this._drawThen();
   }
 
   /* ---------------------------------------------------------------- texts */
@@ -2924,6 +3072,8 @@ class OffDutyPanel extends HTMLElement {
     this._drawnFor = this._room();
     this._broad = false;
     this._tlSeen = null;
+    // The two fields of the what-if clock stay the same ones: somebody may be typing in them.
+    const asks = this._tab === "timeline" ? this._main.querySelector(".asks") : null;
     this._main.innerHTML = this._denied
       ? `<div class="card big"><h2>${t("You have no access to Off Duty")}</h2><p>${t("An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.")}</p><button class="btn" data-do="retry">${t("Try again")}</button></div>`
       : this._error
@@ -2933,7 +3083,9 @@ class OffDutyPanel extends HTMLElement {
         ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
         : { overview: () => (this._arranging ? this._arrange() : this._overview()), timeline: () => this._timeline(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
     this._main.parentElement.parentElement.toggleAttribute("data-wide", this._broad);
-    this._focusAgain(active);
+    if (asks) this._main.querySelector(".asks")?.replaceWith(asks);
+    if (focused?.closest(".asks")) focused.focus({ preventScroll: true });
+    else this._focusAgain(active);
     if (fold) this._main.querySelector(`[data-fold="${CSS.escape(fold)}"] > summary`)?.focus({ preventScroll: true });
     // Nothing to choose from: no overview, or no device on it.
     if (this._picking && !(this._tab === "overview" && !this._error && this._data?.devices.length)) this._pickMode(false, false);
@@ -9340,6 +9492,12 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "guide-use":
         await this._guideUse(el);
+        return;
+      case "what-if":
+        await this._whatIf();
+        return;
+      case "what-if-second":
+        await this._whatIf(null);
         return;
       case "check-rules":
         await this._checkRules();

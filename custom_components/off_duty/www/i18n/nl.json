@@ -1886,5 +1886,22 @@
   "Christmas lights": "Kerstverlichting",
   "Garden fountain, off in winter": "Tuinfontein, uit in de winter",
   "Solar inverter": "Zonne-omvormer",
-  "Games console while nobody is home": "Spelcomputer als er niemand thuis is"
+  "Games console while nobody is home": "Spelcomputer als er niemand thuis is",
+  "What if it were another time?": "Wat als het een ander moment was?",
+  "Which devices are off duty then, up to a year ahead.": "Welke apparaten dan in rust zijn, tot een jaar vooruit.",
+  "Show": "Tonen",
+  "It depends": "Het hangt ervan af",
+  "Depends on: {what}": "Hangt af van: {what}",
+  "Its wait is not over then": "De wachttijd is dan nog niet voorbij",
+  "Its rule does not work": "De regel werkt niet",
+  "That is over. Choose a later time.": "Dat is voorbij. Kies een later moment.",
+  "That is too far away. Choose a time within a year from now.": "Dat is te ver weg. Kies een moment binnen een jaar vanaf nu.",
+  "That could not be worked out. The Home Assistant log says why.": "Dat kon niet worden uitgezocht. In het logboek van Home Assistant staat waarom.",
+  "The clocks go forward that day, so {time} does not exist. This is the moment they change.": "Die dag gaat de klok vooruit, dus {time} bestaat niet. Dit is het moment waarop de klok verspringt.",
+  "The clocks go back that day, so {time} comes twice. This is the first time.": "Die dag gaat de klok terug, dus {time} komt twee keer voor. Dit is de eerste keer.",
+  "The clocks go back that day, so {time} comes twice. This is the second time.": "Die dag gaat de klok terug, dus {time} komt twee keer voor. Dit is de tweede keer.",
+  "Show the second time": "De tweede keer tonen",
+  "Show the first time": "De eerste keer tonen",
+  "Something changed since then. Show it again.": "Er is sindsdien iets veranderd. Toon het opnieuw.",
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Op basis van wat nu bekend is. Niet meegeteld: wat iemand tot die tijd doet, gewijzigde regels en afspraken, een vakantie die vanzelf begint, een storing en de opstartvertraging. Apparaten die aan moeten blijven staan er niet bij."
 }
