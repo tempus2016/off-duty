@@ -1385,5 +1385,6 @@
   "{entity} says something else again": "{entity} の値が再び変わりました",
   "{entity}: the same since {when}": "{entity}: {when} から同じ値",
   "Alert when a value is stuck": "値が固まったときにアラート",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "応答はあるのに、この時間まったく同じ値のとき。ドアや満水のタンクには向きません。変わらなくても正常なことがあります。"
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "応答はあるのに、この時間まったく同じ値のとき。ドアや満水のタンクには向きません。変わらなくても正常なことがあります。",
+  "Add a state": "状態を追加"
 }

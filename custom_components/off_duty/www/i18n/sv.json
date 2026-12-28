@@ -1479,5 +1479,6 @@
   "{entity} says something else again": "{entity} säger något annat igen",
   "{entity}: the same since {when}": "{entity}: detsamma sedan {when}",
   "Alert when a value is stuck": "Larma när ett värde har fastnat",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarar men har sagt exakt detsamma så här länge. Inte för en dörr eller en full tank: de kan med rätta vara oförändrade."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarar men har sagt exakt detsamma så här länge. Inte för en dörr eller en full tank: de kan med rätta vara oförändrade.",
+  "Add a state": "Lägg till ett tillstånd"
 }

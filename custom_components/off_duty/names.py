@@ -28,7 +28,6 @@ from .const import (
     CONF_RULE,
     CONF_START,
     CONF_START_OFFSET,
-    CONF_STATE,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_DATES,
@@ -44,7 +43,7 @@ from .const import (
     RULE_TIMES,
 )
 from .devices import device_name, unit_of
-from .rules import with_unit
+from .rules import state_among, states_of, with_unit
 
 _TEXTS = {
     RULE_PLUG_OFF: "why_plug_off",
@@ -69,7 +68,9 @@ async def why(
         kind = condition[CONF_RULE]
         if kind == RULE_ENTITY:
             state = hass.states.get(condition[CONF_ENTITY])
-            texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {condition[CONF_STATE]}")
+            # The one of its states it is in. While it is in none, the last answer stands: then all of them.
+            said = state_among(condition, state.state if state else None) or " / ".join(states_of(condition))
+            texts.append(f"{state.name if state else condition[CONF_ENTITY]}: {said}")
         elif kind == RULE_NUMBER:
             state = hass.states.get(condition[CONF_ENTITY])
             name = state.name if state else condition[CONF_ENTITY]

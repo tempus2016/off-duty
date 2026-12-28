@@ -75,6 +75,8 @@ CONF_AREA: Final = "area"
 CONF_RULE: Final = "rule"
 CONF_ENTITY: Final = "entity"
 CONF_STATE: Final = "state"
+# Instead of that one state: a list of them, any of which will do. Read both through `states_of` in rules.py.
+CONF_STATES: Final = "states"
 CONF_WATTS: Final = "watts"
 CONF_MINUTES: Final = "minutes"
 # How long a rule has to hold before its device goes off duty, in minutes. Without it: at once.
@@ -125,6 +127,7 @@ CONF_SECOND: Final = "second"
 # A rule with more than two conditions, or with groups: its items, each a condition or a group. A group has
 # its own "join" and "conditions", and no group inside it.
 CONF_CONDITIONS: Final = "conditions"
+MAX_STATES: Final = 10  # that one entity condition waits for
 MAX_CONDITIONS: Final = 6
 MAX_GROUPS: Final = 3
 CONF_TURN_ON: Final = "turn_on"

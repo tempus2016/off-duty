@@ -237,7 +237,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "join": "or",
         "conditions": [
             {"rule": "plug_off", "entity": PLUG},
-            {"rule": "entity", "entity": "sensor.secretname_mode", "state": "SECRETNAME mode"},
+            {"rule": "entity", "entity": "sensor.secretname_mode", "states": ["SECRETNAME mode", "SECRETNAME x"]},
             {"rule": "away", "person": "person.secretperson", "minutes": 10},
             {
                 "join": "and",

@@ -108,6 +108,8 @@ Off duty while any entity has the state you enter. Capitals do not matter. Examp
 - `calendar.away` is `on`
 - `person.sam` is `not_home`
 
+For **several states**, such as a receiver that is `off`, `standby` or `idle`, enter the first one and press **Add a state**. Any one of them has the device off duty, up to 10. The log and the sensor name the one it is in: *Receiver is standby*. Going from one of them to another changes nothing: the device stays off duty.
+
 You cannot use `unavailable` or `unknown`: while an entity has no usable state, the last answer stands.
 
 ## When a number is above or below

@@ -79,6 +79,7 @@ from .const import (
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STATES,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
@@ -123,6 +124,7 @@ from .const import (
     MAX_QUIET_HOURS,
     MAX_READERS,
     MAX_START_EARLY,
+    MAX_STATES,
     MAX_STUCK_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
@@ -194,6 +196,7 @@ from .rules import (
     known_ahead,
     parse_clock,
     parse_month_day,
+    states_of,
     stored,
     too_much,
 )
@@ -309,6 +312,19 @@ def _one_limit(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _one_or_several_states(rule: dict[str, Any]) -> dict[str, Any]:
+    """An entity rule has one state or a list of them: not both, not neither, and none of them twice."""
+    for condition in conditions(rule):
+        if condition[CONF_RULE] != RULE_ENTITY:
+            continue
+        if (CONF_STATE in condition) == (CONF_STATES in condition):
+            raise vol.Invalid("use state or states, one of the two")
+        wanted = states_of(condition)
+        if len({state.casefold() for state in wanted}) != len(wanted):
+            raise vol.Invalid("a state is in the list twice")
+    return rule
+
+
 _BOOT_DELAY = vol.All(vol.Coerce(int), vol.Range(min=0, max=900))
 # How many times an integration that does not start is set up, the first try included.
 _TRIES = vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_TRIES))
@@ -339,7 +355,12 @@ _CONDITIONS: dict[str, dict] = {
         # Instead of those: off duty while the sun is lower than this, in degrees.
         vol.Optional(CONF_BELOW): vol.All(vol.Coerce(float), vol.Range(min=MIN_SUN_BELOW, max=MAX_SUN_BELOW)),
     },
-    RULE_ENTITY: {vol.Required(CONF_ENTITY): cv.entity_id, vol.Required(CONF_STATE): _wanted_state},
+    # One state, or a list of several: see `_one_or_several_states`.
+    RULE_ENTITY: {
+        vol.Required(CONF_ENTITY): cv.entity_id,
+        vol.Optional(CONF_STATE): _wanted_state,
+        vol.Optional(CONF_STATES): vol.All(vol.Length(min=2, max=MAX_STATES), [_wanted_state]),
+    },
     # A number that is under or over a limit, in the unit of its entity. One of the two: see `_one_limit`. The
     # minutes are how long it has to stay there first.
     RULE_NUMBER: {
@@ -563,6 +584,7 @@ RULE_SCHEMA = vol.All(
     ),
     _one_way_for_the_sun,
     _one_limit,
+    _one_or_several_states,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,
@@ -589,6 +611,7 @@ GROUP_RULE_SCHEMA = vol.All(
     ),
     _one_way_for_the_sun,
     _one_limit,
+    _one_or_several_states,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,

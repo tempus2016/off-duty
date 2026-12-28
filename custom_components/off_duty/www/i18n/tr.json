@@ -1425,5 +1425,6 @@
   "{entity} says something else again": "{entity} yeniden başka bir şey bildiriyor",
   "{entity}: the same since {when}": "{entity}: değişmedi, başlangıç: {when}",
   "Alert when a value is stuck": "Bir değer takılı kalınca uyar",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Yanıt veriyor ama bu kadar süredir tam olarak aynı şeyi bildiriyor. Kapı ya da dolu bir depo için değil: onlar haklı olarak aynı kalabilir."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Yanıt veriyor ama bu kadar süredir tam olarak aynı şeyi bildiriyor. Kapı ya da dolu bir depo için değil: onlar haklı olarak aynı kalabilir.",
+  "Add a state": "Durum ekle"
 }

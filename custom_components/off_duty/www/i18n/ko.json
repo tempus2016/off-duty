@@ -1385,5 +1385,6 @@
   "{entity} says something else again": "{entity} 값이 다시 바뀌었음",
   "{entity}: the same since {when}": "{entity}: {when}부터 같은 값",
   "Alert when a value is stuck": "값이 멈추면 경고",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "응답하지만 이 시간 동안 값이 똑같은 경우입니다. 문이나 가득 찬 탱크에는 맞지 않습니다. 그대로인 것이 정상일 수 있습니다."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "응답하지만 이 시간 동안 값이 똑같은 경우입니다. 문이나 가득 찬 탱크에는 맞지 않습니다. 그대로인 것이 정상일 수 있습니다.",
+  "Add a state": "상태 추가"
 }

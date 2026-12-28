@@ -49,7 +49,17 @@ from .const import (
     RULE_TIMES,
     WEEKDAYS,
 )
-from .rules import Planned, conditions, not_known_ahead, parse_month_day, parts, wait_of, windows, with_unit
+from .rules import (
+    Planned,
+    conditions,
+    not_known_ahead,
+    parse_month_day,
+    parts,
+    states_of,
+    wait_of,
+    windows,
+    with_unit,
+)
 
 # How many days one question may cover. Home Assistant asks for what its calendar shows: a month at most.
 MAX_DAYS = 100
@@ -134,7 +144,8 @@ def _words(condition: dict, names: dict[str, str]) -> str:
     if kind == RULE_PLUG_POWER:
         return f"its plug draws under {float(condition.get('watts', 0)):g} W ({entity})"
     if kind == RULE_ENTITY:
-        return f"{entity} is {condition.get('state')}"
+        *first, last = states_of(condition)
+        return f"{entity} is {', '.join(first)} or {last}" if first else f"{entity} is {last}"
     if kind == RULE_NUMBER:
         # Without its unit: this is worked out away from the states.
         minutes = float(condition.get(CONF_MINUTES, DEFAULT_NUMBER_MINUTES))
