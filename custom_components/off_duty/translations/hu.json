@@ -67,7 +67,8 @@
           "value_above": "Hibás, ha nagyobb, mint",
           "value_below": "Hibás, ha kisebb, mint",
           "value_minutes": "Legalább ennyi ideig",
-          "wake_switch": "Az ébresztés először ezt kapcsolja be"
+          "wake_switch": "Az ébresztés először ezt kapcsolja be",
+          "start_early": "Korábbi indítás"
         },
         "data_description": {
           "entity": "Az eszközt tápláló konnektor vagy kapcsoló. A teljesítményszabálynál a teljesítményérzékelője. Az entitásszabálynál bármely entitás. A bekapcsolva kell maradnia szabálynál az a kapcsoló, amelynek bekapcsolva kell maradnia, ha van ilyen.",
@@ -100,7 +101,8 @@
           "value_entity": "Olyan eszközhöz, amely még válaszol, de nem végzi a dolgát, például egy melegedő fagyasztó. Válassza ki a hőmérsékletét vagy más számot. Üresen hagyva nincs riasztás.",
           "value_above": "Az érték mértékegységében. A két határ közül egy is elég.",
           "value_minutes": "Mennyi ideig kell előbb a határon kívül lennie az értéknek. Üresen hagyva 30 perc.",
-          "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja."
+          "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
+          "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon."
         }
       },
       "remove_device": {

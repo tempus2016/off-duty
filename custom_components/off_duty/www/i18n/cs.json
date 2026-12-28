@@ -1638,5 +1638,17 @@
     "few": "{n}krát to nelze říct.",
     "many": "{n}krát to nelze říct.",
     "other": "{n}krát to nelze říct."
-  }
+  },
+  "Its rule ends at {time}": "Jeho pravidlo končí v {time}",
+  "Together with {device}": "Společně s: {device}",
+  "Tried again when its rule ends": "Další pokus, až jeho pravidlo skončí",
+  "Running early: its rule ends at {time}": "Běží předem: jeho pravidlo končí v {time}",
+  "Not started yet: its rule ends at {time}": "Ještě se nespustilo: jeho pravidlo končí v {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "S tímto pravidlem ne: nikdo předem neví, kdy skončí. Funguje s časy, daty, kalendářem a sluncem.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "Co nikdo předem neví, třeba zásuvka nebo osoba, se počítá tak, jak je teď.",
+  "Start early": "Spustit dříve",
+  "The minutes to start early": "Počet minut dřívějšího spuštění",
+  "{text} (set up at {time})": "{text} (nastaví se v {time})",
+  "{text} (too short to unload)": "{text} (příliš krátké na uvolnění)"
 }

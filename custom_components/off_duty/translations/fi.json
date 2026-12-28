@@ -67,7 +67,8 @@
           "value_above": "Väärä, kun yli",
           "value_below": "Väärä, kun alle",
           "value_minutes": "Vähintään näin kauan",
-          "wake_switch": "Herätys kytkee tämän ensin päälle"
+          "wake_switch": "Herätys kytkee tämän ensin päälle",
+          "start_early": "Käynnistä etuajassa"
         },
         "data_description": {
           "entity": "Pistorasia tai kytkin, joka antaa laitteelle virran. Tehosäännössä sen tehoanturi. Entiteettisäännössä mikä tahansa entiteetti. Pidettävä päällä -säännössä kytkin, jonka on pysyttävä päällä, jos sellainen on.",
@@ -100,7 +101,8 @@
           "value_entity": "Laitteelle, joka vastaa yhä mutta ei tee työtään, kuten lämpenevä pakastin. Valitse sen lämpötila tai muu luku. Jätä tyhjäksi, jos et halua hälytystä.",
           "value_above": "Arvon yksikössä. Toinen rajoista riittää.",
           "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia.",
-          "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle."
+          "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
+          "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä."
         }
       },
       "remove_device": {

@@ -1447,5 +1447,17 @@
   "{n} times cannot be told.": {
     "one": "{n} keer is het niet te zeggen.",
     "other": "{n} keer is het niet te zeggen."
-  }
+  },
+  "Its rule ends at {time}": "De regel eindigt om {time}",
+  "Together with {device}": "Samen met {device}",
+  "Tried again when its rule ends": "Nieuwe poging als de regel eindigt",
+  "Running early: its rule ends at {time}": "Draait alvast: de regel eindigt om {time}",
+  "Not started yet: its rule ends at {time}": "Nog niet gestart: de regel eindigt om {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Niet met deze regel: niemand weet vooraf wanneer die eindigt. Het werkt met tijden, datums, een agenda en de zon.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "De integratie start zo lang voordat de regel eindigt. Het apparaat blijft tot dan in rust.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "Wat niemand vooraf weet, zoals een stekker of een persoon, telt zoals het nu is.",
+  "Start early": "Eerder starten",
+  "The minutes to start early": "Het aantal minuten eerder starten",
+  "{text} (set up at {time})": "{text} (ingesteld om {time})",
+  "{text} (too short to unload)": "{text} (te kort om te ontladen)"
 }

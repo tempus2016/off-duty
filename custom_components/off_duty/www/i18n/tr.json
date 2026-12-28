@@ -1393,5 +1393,17 @@
   "{n} times cannot be told.": {
     "one": "{n} sefer için bir şey söylenemez.",
     "other": "{n} sefer için bir şey söylenemez."
-  }
+  },
+  "Its rule ends at {time}": "Kuralının bitiş saati: {time}",
+  "Together with {device}": "Birlikte: {device}",
+  "Tried again when its rule ends": "Kuralı bitince yeniden denenecek",
+  "Running early: its rule ends at {time}": "Erken çalışıyor: kuralının bitiş saati {time}",
+  "Not started yet: its rule ends at {time}": "Henüz başlamadı: kuralının bitiş saati {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Bu kuralla olmaz: ne zaman biteceğini kimse önceden bilemez. Saatler, tarihler, takvim ve güneş ile çalışır.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Entegrasyonu, kural bitmeden bu kadar önce başlar. Cihaz o zamana kadar dinlenmede kalır.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "Priz veya kişi gibi kimsenin önceden bilemeyeceği şeyler şu anki haliyle sayılır.",
+  "Start early": "Erken başlat",
+  "The minutes to start early": "Erken başlatma dakikası",
+  "{text} (set up at {time})": "{text} (kurulma saati: {time})",
+  "{text} (too short to unload)": "{text} (kaldırmak için çok kısa)"
 }

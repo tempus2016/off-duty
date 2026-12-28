@@ -67,7 +67,8 @@
           "value_above": "Niet goed als boven",
           "value_below": "Niet goed als onder",
           "value_minutes": "Minstens zo lang",
-          "wake_switch": "Wekken zet dit eerst aan"
+          "wake_switch": "Wekken zet dit eerst aan",
+          "start_early": "Eerder starten"
         },
         "data_description": {
           "entity": "De stekker of schakelaar die het apparaat van stroom voorziet. Voor de vermogensregel de vermogenssensor. Voor de entiteitsregel een willekeurige entiteit. Voor ‘Moet aan blijven’ de schakelaar die aan moet blijven, als die er is.",
@@ -100,7 +101,8 @@
           "value_entity": "Voor een apparaat dat nog antwoordt maar zijn werk niet doet, zoals een vriezer die warm wordt. Kies de temperatuur ervan of een ander getal. Laat leeg voor geen melding.",
           "value_above": "In de eenheid van de waarde. Een van de twee grenzen is genoeg.",
           "value_minutes": "Hoe lang de waarde eerst buiten de grens moet zijn. 30 minuten als dit leeg is.",
-          "wake_switch": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten."
+          "wake_switch": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten.",
+          "start_early": "De integratie start zo lang voordat de regel eindigt. Het apparaat blijft tot dan in rust. Laat leeg om te starten als de regel eindigt."
         }
       },
       "remove_device": {

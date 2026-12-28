@@ -140,6 +140,13 @@ AUTOMATION_DOMAIN: Final = "automation"
 CONF_WAKE_SWITCH: Final = "wake_switch"
 # How long a wake waits for that switch to report on, in seconds. Then it goes on without.
 WAKE_SWITCH_SECONDS: Final = 10
+# So many minutes before the known end of the rule its integration is set up. The device stays off duty until then.
+CONF_START_EARLY: Final = "start_early"
+MAX_START_EARLY: Final = 60
+# An end that moves up to this many minutes further away than that does not unload the integration again.
+START_EARLY_SLACK: Final = 10
+# And one that is not certain any more has this many seconds to be so again: a plug that drops out for a moment.
+START_EARLY_LOST_SECONDS: Final = 60
 MAX_AUTOMATIONS: Final = 20
 # Why a rule cannot name an automation.
 AUTOMATION_GONE: Final = "automation_gone"

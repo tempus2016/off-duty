@@ -24,6 +24,7 @@ from .const import (
     CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
+    CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
@@ -43,6 +44,7 @@ from .const import (
     JOIN_OR,
     MAX_CONDITIONS,
     MAX_GROUPS,
+    MAX_START_EARLY,
     MAX_TRIES,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -321,6 +323,7 @@ _OF_THE_RULE = (
     CONF_TRIAL_UNTIL,
     CONF_AUTOMATIONS,
     CONF_WAKE_SWITCH,
+    CONF_START_EARLY,
 )
 _NOT_OF_A_CONDITION = (CONF_JOIN, CONF_SECOND, CONF_CONDITIONS, *_OF_THE_RULE)
 
@@ -480,6 +483,28 @@ def wait_of(rule: dict) -> timedelta:
         return timedelta()
     try:
         return timedelta(minutes=max(0.0, float(rule.get(CONF_WAIT) or 0)))
+    except (TypeError, ValueError):
+        return timedelta()
+
+
+def known_ahead(condition: dict) -> bool:
+    """Whether the end of this condition can be known ahead: the clock, a date, the sunset, an event of a calendar.
+
+    `_judge` works it out, and may still not know it: near the poles, or while a calendar was not read.
+    """
+    kind = condition.get(CONF_RULE)
+    return kind in (RULE_TIMES, RULE_DATES, RULE_CALENDAR) or (kind == RULE_SUN_DOWN and CONF_BELOW not in condition)
+
+
+def early_of(rule: dict) -> timedelta:
+    """How long before the known end of the rule its integration is set up. Nothing without the setting.
+
+    Nor for a rule that only marks its device, or one without anything that is known ahead.
+    """
+    if rule.get(CONF_MARK_ONLY) or not any(known_ahead(condition) for condition in conditions(rule)):
+        return timedelta()
+    try:
+        return timedelta(minutes=min(MAX_START_EARLY, max(0, int(rule.get(CONF_START_EARLY) or 0))))
     except (TypeError, ValueError):
         return timedelta()
 
@@ -790,6 +815,9 @@ def ahead(
     for a rule that holds already. Without `off_at` the rule does not hold in the days looked at, and
     without `on_at` it does not end in them.
 
+    For a rule that starts its integration early, `early_at` is when that is, or None when the end is not known.
+    `early_short` is for one that goes off duty so shortly before its end that nothing is unloaded.
+
     `day` has the stretches of today, from midnight to midnight, for a drawing. `quiet` are the weekdays
     on which no stretch begins, unless the whole day is one: only for a rule that is all known and has
     no dates.
@@ -853,7 +881,13 @@ def ahead(
     def closed(found: list[Span]) -> list[list[datetime]]:
         return [[start, end or high] for start, end in found]
 
+    more: dict = {}
+    if early := early_of(rule):
+        short = bool(on_at and off_at > now and off_how != "sooner" and on_at - off_at <= early)
+        more = {"early_at": on_at - early if on_at else None, "early_short": short}
+
     return {
+        **more,
         "now": now,
         "days": days,
         "unknown": unknown,
@@ -877,6 +911,7 @@ def windows(
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     planned: Planned | None = None,
+    answers: list[bool] | None = None,
 ) -> tuple[list[tuple[datetime, datetime]], bool] | None:
     """The hours of a rule between two moments, looking back as well: for the timeline and the calendar.
 
@@ -886,6 +921,9 @@ def windows(
     in which it holds if the others do, and the second answer is True. None when there is nothing to draw:
     a rule with nothing known ahead, or one whose known part leaves every hour open. `planned` has the events
     of calendars that were read for these days: a calendar condition with events in it is known ahead too.
+
+    With `answers`, what each condition says now in the order of `conditions`, a condition nobody can know
+    ahead counts as that all along, and the stretches are those in which the rule holds then.
     """
     members = conditions(rule)
     judges = [_judge(condition, zone, sun_events, planned) for condition in members]
@@ -894,16 +932,40 @@ def windows(
     edges = _edges(members, start, end, zone, sun_events, planned)
 
     def spans(assume: bool) -> list[tuple[datetime, datetime]]:
+        rest = answers or [assume] * len(judges)
+
         def holds(at: datetime) -> bool:
-            return combine(rule, [(judge(at) if judge else assume, "") for judge in judges])[0]
+            return combine(
+                rule, [(judge(at) if judge else said, "") for judge, said in zip(judges, rest, strict=True)]
+            )[0]
 
         return [(low, high or end) for low, high in _spans(holds, start, edges)]
 
     sure = spans(False)
-    if sure or all(judges):
+    if sure or all(judges) or answers:
         return sure, False
     could = spans(True)
     return None if could == [(start, end)] else (could, True)
+
+
+def ends_at(
+    rule: dict,
+    now: datetime,
+    until: datetime,
+    zone: tzinfo,
+    answers: list[bool],
+    sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    planned: Planned | None = None,
+) -> datetime | None:
+    """When a rule that holds now stops holding, if that is before `until` and nothing changes that nobody can know.
+
+    None when it goes on for longer, does not hold, or has nothing that is known ahead.
+    """
+    found = windows(rule, now, until, zone, sun_events, planned, answers)
+    if not found or not found[0]:
+        return None
+    start, end = found[0][0]
+    return end if start == now and end < until else None
 
 
 def not_known_ahead(

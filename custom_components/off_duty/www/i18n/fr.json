@@ -1447,5 +1447,17 @@
   "{n} times cannot be told.": {
     "one": "{n} fois, on ne peut pas le dire.",
     "other": "{n} fois, on ne peut pas le dire."
-  }
+  },
+  "Its rule ends at {time}": "Sa règle se termine à {time}",
+  "Together with {device}": "En même temps que {device}",
+  "Tried again when its rule ends": "Nouvel essai à la fin de sa règle",
+  "Running early: its rule ends at {time}": "Démarré en avance : sa règle se termine à {time}",
+  "Not started yet: its rule ends at {time}": "Pas encore démarré : sa règle se termine à {time}",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "Pas avec cette règle : personne ne sait d’avance quand elle se termine. Cela marche avec des heures, des dates, un calendrier et le soleil.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "Ce que personne ne sait d’avance, comme une prise ou une personne, compte tel qu’il est maintenant.",
+  "Start early": "Démarrer en avance",
+  "The minutes to start early": "Le nombre de minutes d’avance",
+  "{text} (set up at {time})": "{text} (configuré à {time})",
+  "{text} (too short to unload)": "{text} (trop court pour décharger)"
 }

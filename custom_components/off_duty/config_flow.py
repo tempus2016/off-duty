@@ -44,6 +44,7 @@ from .const import (
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_START,
+    CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
@@ -81,6 +82,7 @@ from .const import (
     MAX_NO_ANSWER_MINUTES,
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
+    MAX_START_EARLY,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -118,7 +120,7 @@ from .const import (
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .health import battery, quiet_problem
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, conditions, parse_clock, parse_month_day
+from .rules import UNSEEN, conditions, known_ahead, parse_clock, parse_month_day
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
@@ -365,6 +367,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_SWITCH] = user_input[CONF_WAKE_SWITCH]
                 if refused := refused_entity(self.hass, self._device_id, rule[CONF_WAKE_SWITCH]):
                     errors[CONF_WAKE_SWITCH] = refused
+            if user_input.get(CONF_START_EARLY) and known_ahead(rule):
+                rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
             if not errors:
                 options = self._options()
                 options[CONF_DEVICES][self._device_id] = rule
@@ -510,6 +514,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                 fields.update(_wait_field())
                 fields.update(_trial_field())
             fields.update(_boot_delay_field())
+            if known_ahead({CONF_RULE: self._rule}):
+                fields[vol.Optional(CONF_START_EARLY)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1, max=MAX_START_EARLY, step=1, unit_of_measurement="min", mode="box"
+                    )
+                )
             fields.update(_tries_field())
         return self.async_show_form(
             step_id="rule",

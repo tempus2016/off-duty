@@ -1353,5 +1353,17 @@
   },
   "{n} times cannot be told.": {
     "other": "{n} 次无法判断。"
-  }
+  },
+  "Its rule ends at {time}": "其规则于 {time} 结束",
+  "Together with {device}": "与 {device} 一起",
+  "Tried again when its rule ends": "规则结束时重试",
+  "Running early: its rule ends at {time}": "已提前运行：其规则于 {time} 结束",
+  "Not started yet: its rule ends at {time}": "尚未启动：其规则于 {time} 结束",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "此规则不适用：没人能提前知道它何时结束。适用于时间、日期、日历和太阳。",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "在规则结束前这么久启动其集成。在此之前设备保持休息中。",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "没人能提前知道的，例如插座或人员，按现在的状态计算。",
+  "Start early": "提前启动",
+  "The minutes to start early": "提前启动的分钟数",
+  "{text} (set up at {time})": "{text}（于 {time} 设置）",
+  "{text} (too short to unload)": "{text}（时间太短，不卸载）"
 }

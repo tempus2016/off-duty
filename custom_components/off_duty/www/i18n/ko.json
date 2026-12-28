@@ -1353,5 +1353,17 @@
   },
   "{n} times cannot be told.": {
     "other": "{n}번은 알 수 없습니다."
-  }
+  },
+  "Its rule ends at {time}": "규칙이 {time}에 끝남",
+  "Together with {device}": "{device}와(과) 함께",
+  "Tried again when its rule ends": "규칙이 끝날 때 다시 시도",
+  "Running early: its rule ends at {time}": "미리 실행 중: 규칙이 {time}에 끝남",
+  "Not started yet: its rule ends at {time}": "아직 시작되지 않음: 규칙이 {time}에 끝남",
+  "Not with this rule: nobody knows ahead when it ends. It works with times, dates, a calendar and the sun.": "이 규칙에서는 사용할 수 없습니다. 언제 끝나는지 미리 알 수 없기 때문입니다. 시간, 날짜, 캘린더, 태양 규칙에서 작동합니다.",
+  "Its integration starts this long before the rule ends. The device stays off duty until then.": "규칙이 끝나기 이만큼 전에 통합구성요소가 시작됩니다. 기기는 그때까지 휴식 중으로 남습니다.",
+  "What nobody knows ahead, such as a plug or a person, counts as it is now.": "플러그나 사람처럼 미리 알 수 없는 것은 지금 상태 그대로 계산합니다.",
+  "Start early": "미리 시작",
+  "The minutes to start early": "미리 시작할 시간(분)",
+  "{text} (set up at {time})": "{text} ({time}에 설정)",
+  "{text} (too short to unload)": "{text} (언로드하기에는 너무 짧음)"
 }

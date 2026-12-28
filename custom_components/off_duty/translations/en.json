@@ -67,7 +67,8 @@
           "value_above": "Wrong when over",
           "value_below": "Wrong when under",
           "value_minutes": "For at least",
-          "wake_switch": "Waking turns this on first"
+          "wake_switch": "Waking turns this on first",
+          "start_early": "Start early"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -100,7 +101,8 @@
           "value_entity": "For a device that still answers but does not do its work, such as a freezer that gets warm. Choose its temperature, or any other number. Leave empty for no alert.",
           "value_above": "In the unit of the value. One of the two limits is enough.",
           "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty.",
-          "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way."
+          "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.",
+          "start_early": "Its integration starts this long before the rule ends. The device stays off duty until then. Leave empty to start it when the rule ends."
         }
       },
       "remove_device": {

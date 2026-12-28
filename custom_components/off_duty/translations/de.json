@@ -67,7 +67,8 @@
           "value_above": "Falsch, wenn über",
           "value_below": "Falsch, wenn unter",
           "value_minutes": "Mindestens so lange",
-          "wake_switch": "Wecken schaltet das zuerst ein"
+          "wake_switch": "Wecken schaltet das zuerst ein",
+          "start_early": "Früher starten"
         },
         "data_description": {
           "entity": "Die Steckdose oder der Schalter, der das Gerät versorgt. Für die Leistungsregel ihr Leistungssensor. Für die Entitätsregel eine beliebige Entität. Für „Muss anbleiben“ der Schalter, der anbleiben muss, falls es einen gibt.",
@@ -100,7 +101,8 @@
           "value_entity": "Für ein Gerät, das noch antwortet, aber seine Arbeit nicht macht, etwa ein Gefrierschrank, der warm wird. Wähle seine Temperatur oder eine andere Zahl. Leer lassen für keine Meldung.",
           "value_above": "In der Einheit des Werts. Eine der beiden Grenzen genügt.",
           "value_minutes": "Wie lange der Wert vorher außerhalb der Grenze sein muss. 30 Minuten, wenn das Feld leer bleibt.",
-          "wake_switch": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten."
+          "wake_switch": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten.",
+          "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet."
         }
       },
       "remove_device": {

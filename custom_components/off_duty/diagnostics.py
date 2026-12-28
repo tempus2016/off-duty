@@ -72,6 +72,7 @@ from .const import (
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_START,
+    CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_SUGGESTIONS,
@@ -112,6 +113,7 @@ _PLAIN = {
     CONF_MINUTES,
     CONF_WAIT,
     CONF_TRIES,
+    CONF_START_EARLY,
     CONF_TRIAL_UNTIL,
     CONF_TRIAL_DAYS,
     CONF_START,
@@ -363,6 +365,12 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "expected_since": _iso(state.expected_since),
         "tries": state.tries,
         "try_at": _iso(state.try_at),
+        "early": {
+            "until": _iso(state.early_until),
+            "lost": _iso(state.early_lost),
+            "skip": _iso(state.early_skip),
+            "started": state.early_started,
+        },
         "notified_at": _iso(state.notified_at),
         "problem": _plain(state.problem),
         "health": [
@@ -538,6 +546,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "wait": _timers(manager._wait_timers, alias),  # noqa: SLF001
             "wake": _timers(manager._wake_timers, alias),  # noqa: SLF001
             "try": _timers(manager._try_timers, alias),  # noqa: SLF001
+            "early": _timers(manager._early_timers, alias),  # noqa: SLF001
             "pause": _timers(manager._pause_timers, alias),  # noqa: SLF001
             "maintenance": _timers(manager._maintenance_timers, alias),  # noqa: SLF001
         },
