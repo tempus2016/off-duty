@@ -12,6 +12,7 @@ The devices are off duty whatever their rule says. On the day after your last da
 
 - **Change** lets you alter the day or the devices while it is on.
 - A device you had already set off duty by hand keeps its own end date.
+- A time you [planned once](rules.md#off-duty-once) stays planned. When the holiday ends before it does, the device stays off duty until the planned end.
 - [Must-stay-on](must-stay-on.md) devices cannot be chosen, and keep their alerts.
 - **Wake** on one device takes it out of the holiday. [Wake for a while](rules.md#wake-for-a-while) only pauses the holiday for that device: at the end it is off duty again.
 

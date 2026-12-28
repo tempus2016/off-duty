@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Collection
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from functools import partial
 from typing import Any
@@ -40,7 +40,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, disturb, loans, sample, scripts, unused
+from . import boot, disturb, loans, planned_off, sample, scripts, unused
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -203,6 +203,7 @@ from .idle import IdleTrack, look_at, same_use
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Arrival, Pings
+from .planned_off import PlannedOff
 from .public_holidays import PublicHolidays
 from .rule_health import (
     ENTITY_UNAVAILABLE,
@@ -447,6 +448,8 @@ class DeviceState:
     charge: Charge = field(default_factory=Charge)
     # Since when it is off duty without a break, and what was said about that. See forgotten.py.
     forgotten: Forgotten = field(default_factory=Forgotten)
+    # The off duty times that are planned once, beside its rule, the first one first. See planned_off.py.
+    planned: list[PlannedOff] = field(default_factory=list)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
     trial: Trial = field(default_factory=Trial)
     # While Off Duty is paused: the device would be off duty now, and why. It is on duty. Never stored.
@@ -541,6 +544,15 @@ class DeviceState:
         if self.woken_until is None:
             return "Woken by hand"
         return f"Woken by hand until {dt_util.as_local(self.woken_until).strftime('%H:%M')}"
+
+    @property
+    def planned_now(self) -> PlannedOff | None:
+        """The planned time that is going on, as of the last pass."""
+        return next((one for one in self.planned if one.begun), None)
+
+    def end_planned(self, now: datetime) -> None:
+        """Somebody wants the device back: what is planned for now goes, also when no pass has seen it begin."""
+        self.planned = [one for one in self.planned if not (one.begun or one.covers(now))]
 
     @property
     def on_trial(self) -> bool:
@@ -689,6 +701,8 @@ class DeviceState:
             **({"charge": self.charge.saved()} if CONF_CHARGE in self.rule else {}),
             # Only when there is something to know. A store from before this has when it last went off duty.
             **({"forgotten": found} if not self.must_stay_on and (found := self.forgotten.saved()) else {}),
+            # Only when something is planned. A device that must stay on has nothing.
+            **({"planned_off": [one.saved() for one in self.planned]} if self.planned else {}),
             # Only when it is not what its duty says: a store without it is one from before, or of most devices.
             **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
@@ -791,6 +805,9 @@ class DeviceState:
             # About the device as well: with other days, or another condition, the count goes on.
             self.charge = Charge.restored(saved.get("charge"))
         self.forgotten = Forgotten.restored(saved.get("forgotten"))
+        if not self.must_stay_on:
+            # About the device, whatever its rule is now. What was missed goes on the first pass.
+            self.planned = planned_off.restored(saved.get("planned_off"))
         # What was measured is about the device, whatever its rule is now.
         self.starts = boot.kept(saved.get("starts"))
         self.boot_ignored = _count(saved.get("boot_ignored"))
@@ -958,6 +975,8 @@ class OffDutyManager:
         self._try_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each device whose integration starts early: when it starts, and when its rule ends.
         self._early_timers: dict[str, tuple[datetime, Any]] = {}
+        # And for each device with something planned: when the next of it begins or ends.
+        self._planned_timers: dict[str, tuple[datetime, Any]] = {}
         # And for the end of a pause.
         self._pause_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each must-stay-on device somebody is working on for a while.
@@ -1213,6 +1232,7 @@ class OffDutyManager:
             self._wake_timers,
             self._try_timers,
             self._early_timers,
+            self._planned_timers,
             self._pause_timers,
             self._maintenance_timers,
         ):
@@ -1522,11 +1542,22 @@ class OffDutyManager:
 
         1. A wake: on duty. Until the rule next changes, or for a while.
         2. Set by hand or a holiday: off duty, at once.
-        3. An exception of the rule that holds: on duty (`combine` in rules.py).
-        4. The conditions of the rule: off duty while they hold.
-        5. The wait of the rule: on duty until it is over.
+        3. A time that is planned once (planned_off.py) and is going on: off duty, at once.
+        4. An exception of the rule that holds: on duty (`combine` in rules.py).
+        5. The conditions of the rule: off duty while they hold.
+        6. The wait of the rule: on duty until it is over.
 
         Only a pause goes before all of these, and only for what is unloaded.
+
+        2 and 3 both say off duty, so the device stays off duty until the last of them is over, and the first
+        one gives the reason. A holiday that ends leaves a planned time as it is.
+        A device that is lent out (loans.py) is set by hand: a planned time changes nothing about the loan.
+
+        A planned time and a wake: the last thing somebody asked for wins.
+        - A wake without an end during a planned time ends that time (`async_wake`), so no later pass can undo it.
+        - A wake for a while only pauses it. What is left of it goes on at the end of the wake.
+        - A planned time that begins while the device was woken without an end is a change like one of the rule, and
+          ends that wake. One that was woken for a while stays awake for as long as was said.
         """
         changed = False
         # Only the entities that tell whether the device is there: one somebody disabled has no state, and one
@@ -1593,6 +1624,13 @@ class OffDutyManager:
                 # Set by hand, or on holiday: at once.
                 waits = False
                 by_hand = True
+        changed |= self._look_at_planned(state, now)
+        # When it ends is known, unlike when something set by hand does.
+        only_planned = not by_hand and state.planned_now is not None
+        if only_planned:
+            off, reason = True, _planned_until(state.planned_now.end)
+            waits = False
+            by_hand = True
 
         if state.woken:
             if state.woken_until and now >= state.woken_until:
@@ -1605,6 +1643,10 @@ class OffDutyManager:
             elif by_hand and state.woken_until:
                 # A wake for a while only pauses a holiday or what was set by hand: it comes back at the end.
                 off, reason = False, ""
+            elif state.planned_now:
+                # It began after the wake: a wake without an end during one ends it.
+                state.end_wake()
+                changed = True
             elif off != state.woken_base and not state.switching:
                 # The rule changed since the wake: it is in charge again.
                 state.end_wake()
@@ -1691,7 +1733,7 @@ class OffDutyManager:
         if turn != state.turn:
             state.turn, state.loaded_at = turn, None
             changed = True
-        changed |= self._look_ahead(state, by_hand, now)
+        changed |= self._look_ahead(state, by_hand and not only_planned, now)
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         if state.health and state.off_duty and not by_hand:
             # Off duty by a condition that cannot be worked out now: it is held there by an old answer. Not one that
@@ -1703,8 +1745,21 @@ class OffDutyManager:
             ]
         return self._evaluate_return(state, entity_states, now) or changed
 
+    def _look_at_planned(self, state: DeviceState, now: datetime) -> bool:
+        """Delete the planned times that are over, and note the one that goes on. True when something changed."""
+        before = state.planned
+        for one in before:
+            if one.end <= now:
+                missed = "Home Assistant or Off Duty was off all that time"
+                self.log_action(state, "plan_ended", _planned_until(one.end) if one.begun else missed)
+        state.planned = [replace(one, begun=one.start <= now) for one in before if one.end > now]
+        self._plan(self._planned_timers, state.device_id, planned_off.next_change(state.planned, now), now)
+        return state.planned != before
+
     def _rule_end(self, state: DeviceState, now: datetime, until: datetime) -> tuple[bool, datetime | None]:
         """When the rule of this device ends, if that is before `until`: (whether that can be told now, the end).
+
+        What is planned once counts as well: the end is when neither has the device off duty any more.
 
         By the clock, the dates, the sunsets and the events of its calendars. What nobody can know ahead (a plug,
         a person, another device) counts as it is at this moment, so this is asked again on every pass. It cannot
@@ -1724,6 +1779,7 @@ class OffDutyManager:
             self.sun_times.events(now) if sunny else ([], []),
             known,
             self.public_holidays.days,
+            planned_off.clipped(state.planned, now, until),
         )
         return len(known) == len(planned), end
 
@@ -1738,7 +1794,8 @@ class OffDutyManager:
         most one start and one unloading for each end of a rule, whatever the plug does. An end that moved a
         little further away changes nothing.
 
-        Not for a device that is off duty by hand or for a holiday: when that ends its rule says nothing about.
+        Not for a device that is off duty by hand or for a holiday: when that ends its rule says nothing about. The end
+        of a planned time is known, so there it does, unless the rule has the device off duty then as well.
         """
         before = state.early_until, state.early_lost, state.early_skip
         early = early_of(state.rule)
@@ -1866,7 +1923,7 @@ class OffDutyManager:
     def _last_use_logged(self, device_id: str) -> datetime | None:
         """When the log last has this device going off duty by its rule, for a rule from before `used_at` was kept."""
         for line in reversed(self.log):
-            by_hand = str(line.get("reason") or "").startswith(("Set by hand", "On holiday"))
+            by_hand = str(line.get("reason") or "").startswith(("Set by hand", "On holiday", "Planned until"))
             if line.get("device_id") == device_id and line.get("action") == "off_duty" and not by_hand:
                 return _parse(line.get("at"))
         return None
@@ -2110,7 +2167,7 @@ class OffDutyManager:
         if would:
             return False
         period = trial.end(now)
-        if state.device_id in self.overrides:
+        if self.by_hand(state):
             # Off duty for real from here, by hand or for a holiday: the log has that line.
             return True
         share = period["off"] if period else None
@@ -2443,6 +2500,9 @@ class OffDutyManager:
             return None
         override = self.overrides.get(state.device_id) or {}
         if override.get("holiday") or loans.loan(override) or state.health or seasonal(state.rule):
+            return None
+        if state.planned_now:
+            # Somebody said until when: it comes back by itself.
             return None
         if CONF_CHARGE in state.rule and charge_near(state.charge, state.rule[CONF_CHARGE], now):
             return None
@@ -3592,7 +3652,7 @@ class OffDutyManager:
                 await why(
                     self.hass,
                     holding(s.rule, [check.off for check in s.checks]),
-                    self.overrides.get(s.device_id),
+                    self.by_hand(s),
                     public=self.public_holidays.days,
                 )
                 for s in self.devices.values()
@@ -3906,8 +3966,10 @@ class OffDutyManager:
         """Let the rules decide again for every device that is off duty for the holiday."""
         # Ended by hand: one that started by itself does not start again for the same absence or event.
         self.holiday.by_hand(dt_util.utcnow())
+        # Not `async_clear`: a planned time that is going on has nothing to do with the holiday.
+        self.finish_holiday()
         self._save()
-        await self.async_clear(self.on_holiday)
+        await self.async_evaluate()
 
     @callback
     def remember_holiday_devices(self, device_ids: list[str]) -> None:
@@ -3938,17 +4000,70 @@ class OffDutyManager:
         return [device_id for device_id, override in self.overrides.items() if override.get("holiday")]
 
     async def async_clear(self, device_ids: list[str]) -> None:
+        """Let the rule decide again. A planned time that is going on ends too; what is planned for later stays."""
+        now = dt_util.utcnow()
         for device_id in device_ids:
             self.overrides.pop(device_id, None)
             if device_id in self.devices:
                 self.devices[device_id].end_wake()
+                self.devices[device_id].end_planned(now)
+        self._save()
         await self.async_evaluate()
+
+    def by_hand(self, state: DeviceState) -> dict[str, Any] | None:
+        """What has this device off duty whatever its rule says: set by hand, a holiday or a planned time. Or None.
+
+        Everything that wants to know whether the rule is in charge asks this, not `overrides`.
+        """
+        if (found := self.overrides.get(state.device_id)) is not None:
+            return found
+        if (one := state.planned_now) is None:
+            return None
+        return {"until": None, "until_seen": False, "planned": one.end.isoformat()}
+
+    # ------------------------------------------------------------------ planned once
+
+    def refused_plan(self, device_ids: list[str], start: datetime, end: datetime) -> tuple[str, str] | None:
+        """Why this time cannot be planned for all of these devices: the key, and the device it is about. Or None."""
+        now = dt_util.utcnow()
+        for device_id in device_ids:
+            state = self.devices[device_id]
+            if state.must_stay_on:
+                return planned_off.PLAN_MUST_STAY_ON, state.name
+            if key := planned_off.refused(state.planned, start, end, now):
+                return key, state.name
+        return None
+
+    async def async_plan(self, device_ids: list[str], start: datetime, end: datetime) -> None:
+        """Off duty from one moment to another, once. `refused_plan` was asked first."""
+        for device_id in device_ids:
+            state = self.devices[device_id]
+            one = PlannedOff(start, end)
+            state.planned = sorted([*state.planned, one], key=lambda planned: planned.start)
+            self.log_action(state, "planned", _planned_span(one))
+        self._save()
+        await self.async_evaluate()
+
+    async def async_cancel_plan(self, device_ids: list[str], start: datetime | None = None) -> bool:
+        """Take back what is planned: the one that begins then, or everything. False when there was nothing like it."""
+        found = False
+        for device_id in device_ids:
+            state = self.devices[device_id]
+            gone = [one for one in state.planned if start is None or one.start == start]
+            for one in gone:
+                self.log_action(state, "plan_removed", _planned_span(one))
+            state.planned = [one for one in state.planned if one not in gone]
+            found |= bool(gone)
+        if found:
+            self._save()
+            await self.async_evaluate()
+        return found
 
     async def async_wake(self, device_ids: list[str], until: datetime | None = None) -> None:
         """Back on duty now, skipping the boot delay, until the device's rule next changes or until a moment.
 
-        A wake without an end clears a holiday and what was set by hand for good. A wake for a while only
-        pauses them: at its end the device is off duty again, as it was.
+        A wake without an end clears a holiday, what was set by hand and the planned time that is going on, for
+        good. A wake for a while only pauses them: at its end the device is off duty again, as it was.
 
         A rule can name a switch for this (`wake_switch`), the plug of the device. When that is off it is
         turned on, once, and the integration is set up after the boot delay: a device without power cannot
@@ -3966,6 +4081,7 @@ class OffDutyManager:
                 continue
             if until is None:
                 self.overrides.pop(device_id, None)
+                state.end_planned(now)
             again = state.woken and not state.off_duty
             if switch := self._switch_to_turn_on(state):
                 # Several devices can hang on one plug: it is turned on once.
@@ -4478,7 +4594,9 @@ class OffDutyManager:
             "rule": state.rule,
             "integration": self.integration(state.device_id)[0],
             "off_duty": state.off_duty,
-            "by_hand": state.device_id in self.overrides,
+            "by_hand": self.by_hand(state) is not None,
+            # The off duty times that are planned once, also the one that is going on.
+            "planned": [one.shown() for one in state.planned],
             # Still held awake against its rule, not just woken once.
             "woken": self._held_awake(state),
             "woken_until": _iso(state.woken_until) if self._held_awake(state) else None,
@@ -4681,9 +4799,7 @@ class OffDutyManager:
 
     def _held_awake(self, state: DeviceState) -> bool:
         """Woken, and its rule, a holiday or something set by hand would have it off duty."""
-        return state.woken and (
-            state.verdict[0] or (state.woken_until is not None and state.device_id in self.overrides)
-        )
+        return state.woken and (state.verdict[0] or (state.woken_until is not None and self.by_hand(state) is not None))
 
     def _figures(self) -> dict[str, Any]:
         """The figures at the top of the overview that the lists of devices do not give.
@@ -4856,9 +4972,14 @@ class OffDutyManager:
         when it stops, and the manager of the reload that follows carries on from there.
 
         Work on a device that must stay on now is as it is now, never as the copy has it: it may have been
-        started since, and then somebody has their hands in the device.
+        started since, and then somebody has their hands in the device. So is what is planned once for a device
+        that is watched now: somebody may have planned something since, or taken it back.
         """
         for device_id, state in self.devices.items():
+            if device_id in states and not state.must_stay_on:
+                rest = {key: value for key, value in states[device_id].items() if key != "planned_off"}
+                planned = [one.saved() for one in state.planned]
+                states[device_id] = rest | ({"planned_off": planned} if planned else {})
             if device_id in states and state.must_stay_on:
                 work = state.saved().get("maintenance")
                 rest = {key: value for key, value in states[device_id].items() if key != "maintenance"}
@@ -4910,7 +5031,19 @@ def wake_end(now: datetime, minutes: int | None, at: time | None) -> datetime | 
     return now + timedelta(days=1)
 
 
+def _planned_until(end: datetime) -> str:
+    """By the clock where Home Assistant is, as every reason with a time in it."""
+    return f"Planned until {dt_util.as_local(end).strftime('%Y-%m-%d, %H:%M')}"
+
+
+def _planned_span(one: PlannedOff) -> str:
+    start, end = dt_util.as_local(one.start), dt_util.as_local(one.end)
+    return f"From {start.strftime('%Y-%m-%d, %H:%M')} until {end.strftime('%Y-%m-%d, %H:%M')}"
+
+
 def _override_reason(override: dict[str, Any]) -> str:
+    if until := override.get("planned"):
+        return _planned_until(_parse(until))
     who = "On holiday" if override.get("holiday") else "Set by hand"
     if override.get("until"):
         return f"{who} until {override['until']}"

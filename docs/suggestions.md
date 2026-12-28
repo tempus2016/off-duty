@@ -215,7 +215,7 @@ Off Duty never removes a rule by itself. What counts and what does not:
 
 - A [rule that cannot work](troubleshooting.md#a-rule-that-cannot-work), because its plug was deleted for example, is pointed out as that, and not here as well.
 
-- Only the rule counts. Off duty because you set it by hand, or for a [holiday](holiday-mode.md), is not a use.
+- Only the rule counts. Off duty because you set it by hand, because you [planned it once](rules.md#off-duty-once), or for a [holiday](holiday-mode.md), is not a use.
 - The time Off Duty was [paused](pause.md) does not count: the rule could not be used then.
 - A rule with [dates](rules.md#between-two-dates-every-year) in it is for a season, so it gets a full year instead of 60 days.
 - Changing the conditions of a rule starts the count again. So does making a rule on trial real.
@@ -237,7 +237,7 @@ The days are the ones Off Duty saw itself, counted from when it put the device o
 Off Duty does not ask about:
 
 - a device with a rule that has [dates](rules.md#between-two-dates-every-year) in it: that is a season, and it comes back by itself;
-- a device that is [lent out](rules.md#lent-out), or that is off duty for a [holiday](holiday-mode.md);
+- a device that is [lent out](rules.md#lent-out), off duty for a time you [planned once](rules.md#off-duty-once), or off duty for a [holiday](holiday-mode.md);
 - a device with the rule of a label or a room, because it has no rule of its own to delete;
 - a device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work): that is pointed out already.
 

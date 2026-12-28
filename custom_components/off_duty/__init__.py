@@ -23,6 +23,7 @@ from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_MINUTES,
+    ATTR_START,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
     ATTR_UNTIL_TIME,
@@ -30,10 +31,12 @@ from .const import (
     DOMAIN,
     PLATFORMS,
     RULE_SWITCH,
+    SERVICE_CANCEL_PLAN,
     SERVICE_CLEAR,
     SERVICE_END_HOLIDAY,
     SERVICE_END_MAINTENANCE,
     SERVICE_PAUSE,
+    SERVICE_PLAN,
     SERVICE_RESUME,
     SERVICE_SEEN,
     SERVICE_SET,
@@ -46,6 +49,7 @@ from .entries import async_in_time
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_card, async_add_panel, async_remove_card, async_remove_panel, async_serve_panel
+from .planned_off import PLAN_NONE, moment
 from .renames import Renames
 from .websocket import async_register_commands
 
@@ -62,6 +66,15 @@ SET_SCHEMA = vol.Schema(
         vol.Optional(ATTR_UNTIL_SEEN, default=False): cv.boolean,
     }
 )
+# By the clock where Home Assistant is, unless the time says another zone.
+PLAN_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_DEVICE_ID): _DEVICES,
+        vol.Required(ATTR_START): cv.datetime,
+        vol.Required(ATTR_UNTIL): cv.datetime,
+    }
+)
+CANCEL_PLAN_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES, vol.Optional(ATTR_START): cv.datetime})
 HOLIDAY_SCHEMA = vol.Schema({vol.Optional(ATTR_DEVICE_ID): _DEVICES, vol.Optional(ATTR_UNTIL): cv.date})
 DEVICES_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): _DEVICES})
 _FOR_A_WHILE = {
@@ -108,6 +121,24 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def handle_clear(call: ServiceCall) -> None:
         mgr = manager()
         await mgr.async_clear(watched(mgr, call.data[ATTR_DEVICE_ID]))
+
+    async def handle_plan(call: ServiceCall) -> None:
+        mgr = manager()
+        devices = list(dict.fromkeys(watched(mgr, call.data[ATTR_DEVICE_ID])))
+        start, until = moment(call.data[ATTR_START]), moment(call.data[ATTR_UNTIL])
+        if found := mgr.refused_plan(devices, start, until):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key=found[0], translation_placeholders={"name": found[1]}
+            )
+        await mgr.async_plan(devices, start, until)
+
+    async def handle_cancel_plan(call: ServiceCall) -> None:
+        mgr = manager()
+        start = moment(call.data[ATTR_START]) if ATTR_START in call.data else None
+        found = await mgr.async_cancel_plan(watched(mgr, call.data[ATTR_DEVICE_ID]), start)
+        if start is not None and not found:
+            # A time that was typed wrong, most likely. Without a time there is nothing to get wrong.
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=PLAN_NONE)
 
     def end(call: ServiceCall) -> datetime | None:
         """When a wake or a pause ends: after some minutes, at a time, or not by itself."""
@@ -179,6 +210,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         (SERVICE_START_HOLIDAY, controls(handle_start_holiday), HOLIDAY_SCHEMA),
         (SERVICE_END_HOLIDAY, controls(handle_end_holiday), vol.Schema({})),
         (SERVICE_SET, controls(handle_set), SET_SCHEMA),
+        (SERVICE_PLAN, controls(handle_plan), PLAN_SCHEMA),
+        (SERVICE_CANCEL_PLAN, controls(handle_cancel_plan), CANCEL_PLAN_SCHEMA),
         (SERVICE_CLEAR, controls(handle_clear), DEVICES_SCHEMA),
         (SERVICE_WAKE, handle_wake, WAKE_SCHEMA),
         (SERVICE_PAUSE, controls(handle_pause), PAUSE_SCHEMA),

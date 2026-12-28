@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Only an administrator can do this. An administrator can allow it for everybody in the Off Duty panel."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} must stay on, so it is never off duty. Nothing was planned."
+    },
+    "plan_end_first": {
+      "message": "The end has to be after the start."
+    },
+    "plan_past": {
+      "message": "That time has passed. Choose a later one."
+    },
+    "plan_too_far": {
+      "message": "Choose an end within the next 2 years."
+    },
+    "plan_overlap": {
+      "message": "{name} is planned to be off duty then already."
+    },
+    "plan_too_many": {
+      "message": "{name} has 5 planned times already. Remove one first."
+    },
+    "plan_none": {
+      "message": "Nothing is planned for then."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Until seen again",
           "description": "Off duty until the device reports again. Its integration keeps running, so it can be seen."
+        }
+      }
+    },
+    "plan": {
+      "name": "Plan off duty once",
+      "description": "Puts devices off duty from one moment to another, once, whatever their rule says. A device can have 5 planned times.",
+      "fields": {
+        "device_id": {
+          "name": "Devices",
+          "description": "Watched devices to put off duty."
+        },
+        "start": {
+          "name": "Start",
+          "description": "When they go off duty, by the clock of Home Assistant."
+        },
+        "until": {
+          "name": "End",
+          "description": "When their rule decides again. Within the next 2 years."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Remove planned times",
+      "description": "Takes back what was planned. A planned time that is going on ends at once.",
+      "fields": {
+        "device_id": {
+          "name": "Devices",
+          "description": "Watched devices to clear."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Only the time that starts at this moment. Leave empty to remove everything that is planned."
         }
       }
     },

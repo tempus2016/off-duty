@@ -109,6 +109,6 @@ For your own sentences, an [intent script](https://www.home-assistant.io/integra
 ## Good to know
 
 - A device on [trial](rules.md), and one that is on duty only because Off Duty is [paused](pause.md), is on duty: that is what the answer says.
-- A wake by voice ends what was set by hand for that device, and its part in a holiday, as the Wake button does.
+- A wake by voice ends what was set by hand for that device, a [planned time](rules.md#off-duty-once) that is going on, and its part in a holiday, as the Wake button does.
 - *Since* is a time for today (*since 00:02*), *since yesterday 23:10*, or a number of days.
 - At most 5 names are read out; after that the answer says how many more there are.

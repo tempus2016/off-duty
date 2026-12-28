@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Toto smí jen správce. Správce to může v panelu Off Duty povolit všem."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} musí zůstat zapnuté, takže nikdy není v klidu. Nic se nenaplánovalo."
+    },
+    "plan_end_first": {
+      "message": "Konec musí být po začátku."
+    },
+    "plan_past": {
+      "message": "Ten okamžik už minul. Vyberte pozdější."
+    },
+    "plan_too_far": {
+      "message": "Vyberte konec během příštích 2 let."
+    },
+    "plan_overlap": {
+      "message": "{name} už má na tu dobu naplánovaný klid."
+    },
+    "plan_too_many": {
+      "message": "{name} už má 5 naplánovaných dob. Nejprve jednu odeberte."
+    },
+    "plan_none": {
+      "message": "Na tu dobu není nic naplánováno."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Dokud se znovu neobjeví",
           "description": "V klidu, dokud se zařízení znovu neohlásí. Jeho integrace běží dál, aby ho bylo vidět."
+        }
+      }
+    },
+    "plan": {
+      "name": "Naplánovat jednorázový klid",
+      "description": "Jednorázově uvede zařízení do klidu od jednoho okamžiku do druhého, ať jejich pravidlo říká cokoli. Zařízení může mít 5 naplánovaných dob.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení, která se mají uvést do klidu."
+        },
+        "start": {
+          "name": "Začátek",
+          "description": "Kdy přejdou do klidu, podle hodin Home Assistantu."
+        },
+        "until": {
+          "name": "Konec",
+          "description": "Kdy znovu rozhoduje jejich pravidlo. Během příštích 2 let."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Odebrat naplánované doby",
+      "description": "Zruší, co bylo naplánováno. Naplánovaná doba, která právě probíhá, hned skončí.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Sledovaná zařízení, u kterých se má klid zrušit."
+        },
+        "start": {
+          "name": "Začátek",
+          "description": "Jen doba, která začíná v tomto okamžiku. Nechte prázdné, chcete-li odebrat vše naplánované."
         }
       }
     },

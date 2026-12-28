@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "この操作は管理者だけができます。管理者は Off Duty パネルで全員に許可できます。"
+    },
+    "plan_must_stay_on": {
+      "message": "{name} は常時オンなので、休止することがありません。何も予定していません。"
+    },
+    "plan_end_first": {
+      "message": "終了は開始よりあとにしてください。"
+    },
+    "plan_past": {
+      "message": "その時刻は過ぎています。もっとあとの時刻を選んでください。"
+    },
+    "plan_too_far": {
+      "message": "今後 2 年以内の終了日時を選んでください。"
+    },
+    "plan_overlap": {
+      "message": "{name} はその時間にすでに休止の予定があります。"
+    },
+    "plan_too_many": {
+      "message": "{name} にはすでに予定が 5 件あります。先に 1 件削除してください。"
+    },
+    "plan_none": {
+      "message": "その時刻に予定はありません。"
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "再び検出されるまで",
           "description": "デバイスが再び報告するまで休止。検出できるよう、統合は動かしたままにします。"
+        }
+      }
+    },
+    "plan": {
+      "name": "一度だけの休止を予定",
+      "description": "ルールに関係なく、ある時点から別の時点まで一度だけデバイスを休止にします。1 台につき予定は 5 件までです。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "休止にする監視中のデバイス。"
+        },
+        "start": {
+          "name": "開始",
+          "description": "休止に入る日時。Home Assistant の時計に従います。"
+        },
+        "until": {
+          "name": "終了",
+          "description": "ルールが再び判断する日時。今後 2 年以内。"
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "予定した時間を削除",
+      "description": "予定を取り消します。進行中の予定はすぐに終了します。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "解除する監視中のデバイス。"
+        },
+        "start": {
+          "name": "開始",
+          "description": "この時点に始まる予定だけ。空欄にすると、すべての予定を削除します。"
         }
       }
     },

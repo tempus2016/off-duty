@@ -61,6 +61,7 @@ from .manager import (
     OffDutyManager,
     _early,
     _override_reason,
+    _planned_until,
     unloaded_entries,
 )
 from .rule_health import ENTITY_UNAVAILABLE
@@ -318,10 +319,15 @@ def _besides(hass: HomeAssistant, manager: OffDutyManager, state: DeviceState) -
         add("starting")
     if state.woken:
         add("woken", until=_iso(state.woken_until))
-    override = manager.overrides.get(state.device_id)
+    override = manager.by_hand(state)
     if override:
         # A date: it is the last day. Of a wake for a while and this, the wake goes first and this comes back.
         add("holiday" if override.get("holiday") else "hand", reason=_override_reason(override))
+        if (going := state.planned_now) and "planned" not in override:
+            # Both have it off duty: it stays so until the last of them is over.
+            add("hand", reason=_planned_until(going.end))
+    if later := next((one for one in state.planned if not one.begun), None):
+        add("planned", **later.shown())
     if state.waiting_until:
         add("wait", since=_iso(state.held_since), until=_iso(state.waiting_until), reason=state.waiting_reason)
     if state.on_trial and not override:

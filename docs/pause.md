@@ -8,7 +8,7 @@ A pause stops all unloading while you are fault finding. Everything loads as nor
 
 While Off Duty is paused:
 
-- Nothing gets unloaded, whatever the reason: a rule, a rule for a label or a room, something set by hand, or [holiday mode](holiday-mode.md).
+- Nothing gets unloaded, whatever the reason: a rule, a rule for a label or a room, something set by hand or [planned once](rules.md#off-duty-once), or [holiday mode](holiday-mode.md).
 - What is unloaded now is set up again at once, without the boot delay.
 - The Overview says until when, and how many devices would be off duty now. Those devices are in **On duty**, with the reason they would be off duty.
 - The [binary sensor](entities.md) of such a device is `off`, as for any device on duty, so you see its errors. Its `paused` attribute is `true`.

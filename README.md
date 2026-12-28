@@ -67,7 +67,7 @@ Each watched device has a rule:
 | It does not answer on the network | A printer at `192.168.1.40` that has not answered a ping for 2 min. Best together with *its plug is off*, so a real fault is not hidden |
 | A template is true | Anything the other rules cannot say: a garden fountain while `input_select.house_mode` is `Away` and it is colder than 2 °C outside |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
-| By hand | *Set off* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
+| By hand | *Set off* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again. Or once, planned ahead: from Friday 18:00 to Sunday 12:00 |
 | Must stay on | Never off duty. Raises a Repairs issue when it goes missing, or when a value such as its temperature is wrong or stuck |
 
 Between two times of day, the device is off duty whether it is on or not: switched on early, it stays
@@ -412,7 +412,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
   together), `off_duty_switched_off`, `off_duty_not_back`, `off_duty_battery_low`,
   `off_duty_quiet`, `off_duty_value` and `off_duty_stuck`.
-- Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
+- Actions `off_duty.set`, `off_duty.plan`, `off_duty.cancel_plan`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
   `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance`,
   `off_duty.end_maintenance` and `off_duty.seen`.
 

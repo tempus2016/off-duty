@@ -31,9 +31,38 @@ data:
   until: "2027-01-05"
 ```
 
+### `off_duty.plan`
+
+Plans devices off duty [once, from one moment to another](rules.md#off-duty-once), whatever their rule says. Then the planned time deletes itself.
+
+| Field | Needed | Meaning |
+| --- | --- | --- |
+| `device_id` | Yes | One or more devices. If one of them cannot have it, none gets it |
+| `start` | Yes | When they go off duty, such as `"2027-01-05 18:00"` |
+| `until` | Yes | When their rule decides again |
+
+Both are by the clock of Home Assistant, unless you add a time zone. You get an error for a device that must stay on, a start that has passed, an end before the start or more than 2 years ahead, a time that overlaps another one of the same device, and a sixth planned time.
+
+```yaml
+action: off_duty.plan
+data:
+  device_id: "{{ device_id('light.garden_party') }}"
+  start: "2027-06-12 18:00"
+  until: "2027-06-13 01:00"
+```
+
+### `off_duty.cancel_plan`
+
+Takes back what is planned. One that is going on ends at once.
+
+| Field | Needed | Meaning |
+| --- | --- | --- |
+| `device_id` | Yes | One or more devices |
+| `start` | No | Only the planned time that starts at this moment. You get an error when there is none. Without it, everything that is planned for these devices |
+
 ### `off_duty.clear`
 
-Removes what was set by hand, and any wake, so the rule decides again. It also takes the device out of a running holiday. Takes `device_id`. The boot delay applies.
+Removes what was set by hand, and any wake, so the rule decides again. It also takes the device out of a running holiday, and ends a [planned time](rules.md#off-duty-once) that is going on. Takes `device_id`. The boot delay applies.
 
 ### `off_duty.wake`
 

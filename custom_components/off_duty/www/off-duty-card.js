@@ -122,6 +122,7 @@ const REASONS = [
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
   N("Set by hand until seen again"),
+  N("Planned until {date}, {time}"),
   N("On holiday"),
   N("On holiday until {date}"),
 ];
@@ -136,6 +137,7 @@ const VALUES = {
   start: "\\d\\d[-:]\\d\\d",
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
+  time: "\\d\\d:\\d\\d",
   watts: "[\\d.e+-]+",
   limit: "-?[\\d.]+(?:e[+-]?\\d+)?.*",
   degrees: "[\\d.e+-]+",
@@ -458,6 +460,7 @@ class OffDutyCard extends HTMLElement {
       if (shown.entity) shown.entity = this._entityName(shown.entity);
       if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(Number(number)));
       if (shown.date) shown.date = this._date(shown.date);
+      if (shown.time) shown.time = this._clock(shown.time);
       for (const key of ["watts", "minutes", "degrees", "hours"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
       return t(reason, shown);

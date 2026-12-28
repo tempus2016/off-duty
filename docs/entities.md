@@ -29,7 +29,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 
 ## The calendar of planned off duty times { #the-calendar }
 
-`calendar.off_duty` shows when your rules will have devices off duty: one event for each device and each stretch. Open **Calendar** in Home Assistant's sidebar and tick *Off Duty*, or put it on a dashboard with the calendar card. Nothing can be added or changed in it: it only shows what the rules say.
+`calendar.off_duty` shows when your rules will have devices off duty: one event for each device and each stretch. Open **Calendar** in Home Assistant's sidebar and tick *Off Duty*, or put it on a dashboard with the calendar card. Nothing can be added or changed in it: it only shows what the rules say, and what you [planned once](rules.md#off-duty-once).
 
 | Rule | In the calendar |
 |---|---|
@@ -40,6 +40,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 | Hours, dates, sun or calendar **and** something nobody knows ahead, such as a plug | The hours, named `<device> · if its plug is off`, or `· if the rest of its rule holds`. Not a promise |
 | Any of these with [exceptions](rules.md#exceptions) | Without the hours of an exception that is known ahead. With one that is not, the event is named `<device> · if no exception holds` |
 | Hours, dates, sun or calendar **or** something nobody knows ahead | The hours that are certain. The description names the rest |
+| Whatever the rule is, a time that is [planned once](rules.md#off-duty-once) | An event of its own, named after the device, also at hours its rule has an event for |
 | Only what nobody knows ahead: a plug, its power, another entity, a number, an entity nobody uses, a person who is away, a host that does not answer, a template, another device, how low the sun stands, a switch, by hand | Nothing |
 
 For a rule with [public holidays](rules.md#public-holidays), a day nobody can tell anything about is an ordinary day, and the description says that. With a Workday sensor that is every day to come.
@@ -48,13 +49,13 @@ The description of an event is its rule in a sentence, for example *Off duty bet
 
 Not in it:
 
-- Devices that must stay on, and rules [on trial](rules.md#try-a-rule-first): those unload nothing.
-- What somebody does by hand: [holiday mode](holiday-mode.md), a [pause](pause.md), a wake, off duty by hand. The calendar shows the plan of the rules, also while one of these overrules it.
+- Devices that must stay on, and rules [on trial](rules.md#try-a-rule-first): those unload nothing. What you planned once for a device with a rule on trial is in it.
+- What somebody does by hand: [holiday mode](holiday-mode.md), a [pause](pause.md), a wake, off duty by hand without a planned time. The calendar shows the plan of the rules, also while one of these overrules it.
 - A calendar that a rule reads and that cannot be read at that moment, or that has more than 500 events in the weeks asked for. Its rule then counts as something nobody knows ahead.
 
 A device with a rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room) has its own events, as any other device.
 
-The state of `calendar.off_duty` is `on` during a planned stretch. Its attributes `message`, `start_time`, `end_time`, `all_day` and `description` are those of the current stretch, or else of the next one. That is worked out when a rule changes, when a stretch ends, and once an hour. With several stretches at once, it is the one that began first.
+The state of `calendar.off_duty` is `on` during a planned stretch. Its attributes `message`, `start_time`, `end_time`, `all_day` and `description` are those of the current stretch, or else of the next one. That is worked out when a rule changes, when somebody plans a time or takes it back, when a stretch ends, and once an hour. With several stretches at once, it is the one that began first.
 
 **Limits.** One question to the calendar covers 100 days at most, and gets 10,000 events at most, the earliest ones. Home Assistant's own calendar asks for a month at a time, which stays far below both. A rule cannot read `calendar.off_duty` itself: Off Duty refuses to save a rule that reads one of its own entities.
 
@@ -73,7 +74,7 @@ Every device with an off-duty rule has both, so that you can put them on a dashb
 | Turn it on | [`off_duty.set`](actions-and-events.md#off_dutyset) without an end | The device is off duty at once, whatever its rule says, until you turn the switch off or wake the device |
 | Turn it off | [`off_duty.clear`](actions-and-events.md#off_dutyclear) | The rule decides again. If it says on duty, the integration is set up after the boot delay |
 
-The switch only tells what was set by hand. While the device is off duty by its rule, or for a [holiday](holiday-mode.md), the switch is `off`: `binary_sensor.off_duty_<device>` tells whether the device is off duty, and its `reason` tells why. So turning the switch off never wakes a device whose rule says off duty, and never ends a holiday. Turned on during a holiday, the device stays off duty after the holiday ends.
+The switch only tells what was set by hand, and a time you [planned once](rules.md#off-duty-once) while it is going on: turning the switch off ends it. While the device is off duty by its rule, or for a [holiday](holiday-mode.md), the switch is `off`: `binary_sensor.off_duty_<device>` tells whether the device is off duty, and its `reason` tells why. So turning the switch off never wakes a device whose rule says off duty, and never ends a holiday. Turned on during a holiday, the device stays off duty after the holiday ends.
 
 It stays `on` while a [wake for a while](rules.md#wake-for-a-while) pauses what was set by hand: at the end of that wake the device is off duty again.
 
@@ -82,6 +83,7 @@ It stays `on` while a [wake for a while](rules.md#wake-for-a-while) pauses what 
 | `device_id` | Both | The watched device |
 | `until` | Switch | The last day, when it was set by hand with an end in the panel or with `off_duty.set`. Empty otherwise. Turning the switch on again keeps it |
 | `until_seen` | Switch | `true` when it was set by hand until the device is seen again |
+| `planned_until` | Switch | The moment a time that is [planned once](rules.md#off-duty-once) ends, while it is going on. Empty otherwise |
 
 A button for a dashboard, shown only while the printer is off duty:
 

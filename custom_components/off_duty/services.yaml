@@ -12,6 +12,31 @@ set:
       default: false
       selector:
         boolean:
+plan:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+    start:
+      required: true
+      selector:
+        datetime:
+    until:
+      required: true
+      selector:
+        datetime:
+cancel_plan:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+    start:
+      selector:
+        datetime:
 clear:
   fields:
     device_id:

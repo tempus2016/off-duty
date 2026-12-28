@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Das dürfen nur Administratoren. Ein Administrator kann es im Off-Duty-Panel für alle erlauben."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} muss anbleiben und ist deshalb nie außer Dienst. Es wurde nichts geplant."
+    },
+    "plan_end_first": {
+      "message": "Das Ende muss nach dem Beginn liegen."
+    },
+    "plan_past": {
+      "message": "Dieser Zeitpunkt ist vorbei. Wähle einen späteren."
+    },
+    "plan_too_far": {
+      "message": "Wähle ein Ende innerhalb der nächsten 2 Jahre."
+    },
+    "plan_overlap": {
+      "message": "{name} ist für diese Zeit schon außer Dienst geplant."
+    },
+    "plan_too_many": {
+      "message": "{name} hat schon 5 geplante Zeiten. Entferne zuerst eine."
+    },
+    "plan_none": {
+      "message": "Für diese Zeit ist nichts geplant."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Bis es wieder gesehen wird",
           "description": "Außer Dienst, bis sich das Gerät wieder meldet. Die Integration läuft weiter, damit es gesehen werden kann."
+        }
+      }
+    },
+    "plan": {
+      "name": "Einmalig außer Dienst planen",
+      "description": "Setzt Geräte einmalig von einem Zeitpunkt bis zu einem anderen außer Dienst, egal was ihre Regel sagt. Ein Gerät kann 5 geplante Zeiten haben.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte, die außer Dienst gesetzt werden."
+        },
+        "start": {
+          "name": "Beginn",
+          "description": "Wann sie außer Dienst gehen, nach der Uhr von Home Assistant."
+        },
+        "until": {
+          "name": "Ende",
+          "description": "Wann ihre Regel wieder entscheidet. Innerhalb der nächsten 2 Jahre."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Geplante Zeiten entfernen",
+      "description": "Nimmt zurück, was geplant war. Eine geplante Zeit, die gerade läuft, endet sofort.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte",
+          "description": "Überwachte Geräte, für die es aufgehoben wird."
+        },
+        "start": {
+          "name": "Beginn",
+          "description": "Nur die Zeit, die zu diesem Zeitpunkt beginnt. Leer lassen, um alles Geplante zu entfernen."
         }
       }
     },

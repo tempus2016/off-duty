@@ -248,6 +248,7 @@ async def test_on_keeps_an_end_that_was_set_elsewhere(hass: HomeAssistant) -> No
         "device_id": state.device_id,
         "until": None,
         "until_seen": True,
+        "planned_until": None,
         "friendly_name": "Off Duty Lounge Tv off duty by hand",
     }
 

@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Bunu yalnızca yöneticiler yapabilir. Bir yönetici, Off Duty panelinde buna herkes için izin verebilir."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} açık kalmalı, bu yüzden hiç dinlenmede olmaz. Hiçbir şey planlanmadı."
+    },
+    "plan_end_first": {
+      "message": "Bitiş, başlangıçtan sonra olmalı."
+    },
+    "plan_past": {
+      "message": "O zaman geçti. Daha sonrasını seçin."
+    },
+    "plan_too_far": {
+      "message": "Önümüzdeki 2 yıl içinde bir bitiş seçin."
+    },
+    "plan_overlap": {
+      "message": "{name} için o zamana zaten dinlenme planlandı."
+    },
+    "plan_too_many": {
+      "message": "{name} için zaten 5 planlanan süre var. Önce birini kaldırın."
+    },
+    "plan_none": {
+      "message": "O zaman için planlanan bir şey yok."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Yeniden görülene kadar",
           "description": "Cihaz yeniden bildirimde bulunana kadar dinlenmede. Görülebilmesi için entegrasyonu çalışmaya devam eder."
+        }
+      }
+    },
+    "plan": {
+      "name": "Bir kezlik dinlenme planla",
+      "description": "Kuralları ne derse desin, cihazları bir andan başka bir ana kadar bir kez dinlenmeye alır. Bir cihazın 5 planlanan süresi olabilir.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "Dinlenmeye alınacak izlenen cihazlar."
+        },
+        "start": {
+          "name": "Başlangıç",
+          "description": "Home Assistant saatine göre ne zaman dinlenmeye geçecekleri."
+        },
+        "until": {
+          "name": "Bitiş",
+          "description": "Kurallarının ne zaman yeniden karar vereceği. Önümüzdeki 2 yıl içinde."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Planlanan süreleri kaldır",
+      "description": "Planlananı geri alır. Devam eden bir planlanan süre hemen biter.",
+      "fields": {
+        "device_id": {
+          "name": "Cihazlar",
+          "description": "İptal edilecek izlenen cihazlar."
+        },
+        "start": {
+          "name": "Başlangıç",
+          "description": "Yalnızca bu anda başlayan süre. Planlanan her şeyi kaldırmak için boş bırakın."
         }
       }
     },

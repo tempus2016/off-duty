@@ -134,7 +134,7 @@ An entity that was **deleted or disabled** is different: it will never report ag
 
 ## Restarts
 
-Rules, the log, holiday mode, a [pause](pause.md) and anything set by hand survive a restart. Home Assistant sets up every integration when it starts. Off Duty unloads the ones that are off duty once the start has finished, so a few errors in the log during the start are normal.
+Rules, the log, holiday mode, a [pause](pause.md) and anything set by hand or [planned once](rules.md#off-duty-once) survive a restart. Home Assistant sets up every integration when it starts. Off Duty unloads the ones that are off duty once the start has finished, so a few errors in the log during the start are normal.
 
 ## Privacy
 

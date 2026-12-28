@@ -305,7 +305,7 @@ class StatusHandler(_Handler):
                 text = await say("stay_fine", name=state.name)
         elif state.off_duty:
             conditions = _holding(manager, state)
-            override = manager.overrides.get(state.device_id)
+            override = manager.by_hand(state)
             reason = await why(intent_obj.hass, conditions, override, intent_obj.language, manager.public_holidays.days)
             since = await say.since(state.since)
             sentence = not override and len(conditions) == 1 and conditions[0][CONF_RULE] in _BECAUSE
