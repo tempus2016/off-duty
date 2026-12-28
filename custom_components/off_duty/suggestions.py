@@ -848,8 +848,12 @@ def _watch(
     return {"device_id": device.device_id, "kind": "watch", "signal": device.watch, "days": int(known_days)}
 
 
-def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) -> dict[str, list[Change]]:
+def read_history(
+    hass: Any, devices: list[str], plugs: list[str], start: float, unknown: bool = False
+) -> dict[str, list[Change]]:
     """State changes since `start`: in and out of unavailable for `devices`, all of them for `plugs`.
+
+    With `unknown`, that state is read as well: a button that was never pressed is unknown while it is there.
 
     Each list begins with the last state from before `start`, when the recorder still has it. Without it,
     an outage that was going on already would seem to begin at the next restart.
@@ -861,6 +865,9 @@ def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) 
     from homeassistant.helpers.recorder import session_scope
     from sqlalchemy import and_, func, or_, select
     from sqlalchemy.orm import aliased
+
+    def said(table: Any) -> list[Any]:
+        return [table.state.is_not(None), *([] if unknown else [table.state != "unknown"])]
 
     earlier = aliased(States)
     history: dict[str, list[Change]] = {}
@@ -880,7 +887,7 @@ def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) 
                     .where(StatesMeta.entity_id.in_(entities[first : first + _CHUNK]))
                     .where(States.last_updated_ts >= start)
                     # Neither says whether the device is there.
-                    .where(States.state.is_not(None), States.state != "unknown")
+                    .where(*said(States))
                     .subquery()
                 )
                 changed = rows.c.state != rows.c.prev
@@ -896,7 +903,7 @@ def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) 
                 last = (
                     select(func.max(earlier.last_updated_ts))
                     .where(earlier.metadata_id == StatesMeta.metadata_id, earlier.last_updated_ts < start)
-                    .where(earlier.state.is_not(None), earlier.state != "unknown")
+                    .where(*said(earlier))
                     .correlate(StatesMeta)
                     .scalar_subquery()
                 )
@@ -904,7 +911,7 @@ def read_history(hass: Any, devices: list[str], plugs: list[str], start: float) 
                     select(StatesMeta.entity_id, States.last_updated_ts, States.state)
                     .join(States, and_(States.metadata_id == StatesMeta.metadata_id, States.last_updated_ts == last))
                     .where(StatesMeta.entity_id.in_(entities[first : first + _CHUNK]))
-                    .where(States.state.is_not(None), States.state != "unknown")
+                    .where(*said(States))
                 )
                 for entity_id, at, state in session.execute(before):
                     history[entity_id] = _join(Change(at, state, None), history.get(entity_id, []))

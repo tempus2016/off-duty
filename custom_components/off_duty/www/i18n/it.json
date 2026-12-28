@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Poi rispetta l’attesa di avvio e configura l’integrazione.",
   "would turn {entity} on when somebody wakes the device": "accenderebbe {entity} quando qualcuno sveglia il dispositivo",
   "Its plug does not answer": "La sua presa non risponde",
-  "Waking also turns on the switch a rule names for it.": "Svegliare accende anche l’interruttore che una regola indica per questo."
+  "Waking also turns on the switch a rule names for it.": "Svegliare accende anche l’interruttore che una regola indica per questo.",
+  "Test on the last 10 days": "Prova sugli ultimi 10 giorni",
+  "Off duty with this rule": "A riposo con questa regola",
+  "It was really off": "Era davvero spento",
+  "With this rule it would not have been off duty.": "Con questa regola non sarebbe stato a riposo.",
+  "Nothing is on record about this device in these days.": "Non c'è nulla di registrato su questo dispositivo in questi giorni.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Il passato non dice: {what}. Le ore a strisce dipendono da questo.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty ha tenuto scaricata l'integrazione per {time}. Quelle ore restano vuote.",
+  "Not on record: {time}.": "Non registrato: {time}.",
+  "Use these times": "Usa questi orari",
+  "Another test is still running. Try again in a moment.": "Un'altra prova è ancora in corso. Riprova tra un momento.",
+  "That took too long, so there is no answer.": "Ci è voluto troppo tempo, quindi non c'è risposta.",
+  "Right {right} of {n} times.": {
+    "one": "Giusta {right} volta su {n}.",
+    "other": "Giusta {right} volte su {n}."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} volta era ancora acceso.",
+    "other": "{n} volte era ancora acceso."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} volta era spento mentre per la regola era in servizio.",
+    "other": "{n} volte era spento mentre per la regola era in servizio."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} volta non si può dire.",
+    "other": "{n} volte non si può dire."
+  }
 }

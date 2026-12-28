@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Depois ele espera o atraso de inicialização e configura a integração.",
   "would turn {entity} on when somebody wakes the device": "ligaria {entity} quando alguém acorda o dispositivo",
   "Its plug does not answer": "A tomada não responde",
-  "Waking also turns on the switch a rule names for it.": "Acordar também liga o interruptor que uma regra indica para isso."
+  "Waking also turns on the switch a rule names for it.": "Acordar também liga o interruptor que uma regra indica para isso.",
+  "Test on the last 10 days": "Testar nos últimos 10 dias",
+  "Off duty with this rule": "Em repouso com esta regra",
+  "It was really off": "Estava mesmo desligado",
+  "With this rule it would not have been off duty.": "Com esta regra ele não teria ficado em repouso.",
+  "Nothing is on record about this device in these days.": "Não há nada registrado sobre este dispositivo nestes dias.",
+  "The past does not tell: {what}. Striped hours depend on it.": "O passado não diz: {what}. As horas listradas dependem disso.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "O Off Duty deixou a integração descarregada por {time}. Essas horas ficam vazias.",
+  "Not on record: {time}.": "Sem registro: {time}.",
+  "Use these times": "Usar estes horários",
+  "Another test is still running. Try again in a moment.": "Outro teste ainda está em andamento. Tente de novo daqui a pouco.",
+  "That took too long, so there is no answer.": "Demorou demais, então não há resposta.",
+  "Right {right} of {n} times.": {
+    "one": "Certa {right} de {n} vez.",
+    "other": "Certa {right} de {n} vezes."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} vez ainda estava ligado.",
+    "other": "{n} vezes ainda estava ligado."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} vez estava desligado enquanto a regra o tinha em serviço.",
+    "other": "{n} vezes estava desligado enquanto a regra o tinha em serviço."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} vez não dá para dizer.",
+    "other": "{n} vezes não dá para dizer."
+  }
 }

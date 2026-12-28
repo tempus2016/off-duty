@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Deretter venter den oppstartsforsinkelsen og setter opp integrasjonen.",
   "would turn {entity} on when somebody wakes the device": "ville slå på {entity} når noen vekker enheten",
   "Its plug does not answer": "Støpselet svarer ikke",
-  "Waking also turns on the switch a rule names for it.": "Vekking slår også på bryteren en regel angir for det."
+  "Waking also turns on the switch a rule names for it.": "Vekking slår også på bryteren en regel angir for det.",
+  "Test on the last 10 days": "Test på de siste 10 dagene",
+  "Off duty with this rule": "I hvile med denne regelen",
+  "It was really off": "Den var virkelig av",
+  "With this rule it would not have been off duty.": "Med denne regelen ville den ikke ha vært i hvile.",
+  "Nothing is on record about this device in these days.": "Ingenting er registrert om denne enheten i disse dagene.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Fortiden forteller ikke: {what}. Stripete timer avhenger av det.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty hadde integrasjonen lastet ut i {time}. De timene står tomme.",
+  "Not on record: {time}.": "Ikke registrert: {time}.",
+  "Use these times": "Bruk disse tidene",
+  "Another test is still running. Try again in a moment.": "En annen test kjører fortsatt. Prøv igjen om litt.",
+  "That took too long, so there is no answer.": "Det tok for lang tid, så det finnes ikke noe svar.",
+  "Right {right} of {n} times.": {
+    "one": "Riktig {right} av {n} gang.",
+    "other": "Riktig {right} av {n} ganger."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} gang var den fortsatt på.",
+    "other": "{n} ganger var den fortsatt på."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} gang var den av mens den ifølge regelen var i drift.",
+    "other": "{n} ganger var den av mens den ifølge regelen var i drift."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} gang kan ikke avgjøres.",
+    "other": "{n} ganger kan ikke avgjøres."
+  }
 }

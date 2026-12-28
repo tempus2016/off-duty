@@ -1330,5 +1330,28 @@
   "Then it waits the boot delay and sets up the integration.": "そのあと起動待ち時間を待って、統合をセットアップします。",
   "would turn {entity} on when somebody wakes the device": "誰かがデバイスを起こすと {entity} をオンにします",
   "Its plug does not answer": "プラグが応答しません",
-  "Waking also turns on the switch a rule names for it.": "起こすと、ルールがそのために指定したスイッチもオンになります。"
+  "Waking also turns on the switch a rule names for it.": "起こすと、ルールがそのために指定したスイッチもオンになります。",
+  "Test on the last 10 days": "過去 10 日間で試す",
+  "Off duty with this rule": "このルールでの休止中",
+  "It was really off": "実際にオフだった時間",
+  "With this rule it would not have been off duty.": "このルールでは休止中になりませんでした。",
+  "Nothing is on record about this device in these days.": "この期間、このデバイスの記録がありません。",
+  "The past does not tell: {what}. Striped hours depend on it.": "過去からは分かりません: {what}。しま模様の時間はこれによって変わります。",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty が {time} の間、統合をアンロードしていました。その時間は空白です。",
+  "Not on record: {time}.": "記録なし: {time}。",
+  "Use these times": "この時刻を使う",
+  "Another test is still running. Try again in a moment.": "別のテストがまだ実行中です。少し待ってからもう一度お試しください。",
+  "That took too long, so there is no answer.": "時間がかかりすぎたため、結果はありません。",
+  "Right {right} of {n} times.": {
+    "other": "{n} 回中 {right} 回正解。"
+  },
+  "{n} times it was still on.": {
+    "other": "{n} 回はまだオンでした。"
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "other": "{n} 回はルールでは稼働中なのにオフでした。"
+  },
+  "{n} times cannot be told.": {
+    "other": "{n} 回は判断できません。"
+  }
 }

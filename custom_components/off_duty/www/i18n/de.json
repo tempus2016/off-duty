@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Danach wartet es die Startverzögerung ab und richtet die Integration ein.",
   "would turn {entity} on when somebody wakes the device": "würde {entity} einschalten, wenn jemand das Gerät weckt",
   "Its plug does not answer": "Die Steckdose antwortet nicht",
-  "Waking also turns on the switch a rule names for it.": "Wecken schaltet auch den Schalter ein, den eine Regel dafür nennt."
+  "Waking also turns on the switch a rule names for it.": "Wecken schaltet auch den Schalter ein, den eine Regel dafür nennt.",
+  "Test on the last 10 days": "An den letzten 10 Tagen testen",
+  "Off duty with this rule": "Außer Dienst mit dieser Regel",
+  "It was really off": "Es war wirklich aus",
+  "With this rule it would not have been off duty.": "Mit dieser Regel wäre es nicht außer Dienst gewesen.",
+  "Nothing is on record about this device in these days.": "Zu diesem Gerät ist für diese Tage nichts aufgezeichnet.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Die Vergangenheit verrät nicht: {what}. Gestreifte Stunden hängen davon ab.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty hatte die Integration {time} lang entladen. Diese Stunden bleiben leer.",
+  "Not on record: {time}.": "Nicht aufgezeichnet: {time}.",
+  "Use these times": "Diese Zeiten verwenden",
+  "Another test is still running. Try again in a moment.": "Ein anderer Test läuft noch. Versuche es gleich noch einmal.",
+  "That took too long, so there is no answer.": "Das hat zu lange gedauert, daher gibt es keine Antwort.",
+  "Right {right} of {n} times.": {
+    "one": "{right} von {n} Mal richtig.",
+    "other": "{right} von {n} Malen richtig."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} Mal war es noch an.",
+    "other": "{n} Mal war es noch an."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} Mal war es aus, während es laut Regel im Dienst war.",
+    "other": "{n} Mal war es aus, während es laut Regel im Dienst war."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} Mal lässt es sich nicht sagen.",
+    "other": "{n} Mal lässt es sich nicht sagen."
+  }
 }

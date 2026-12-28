@@ -1330,5 +1330,28 @@
   "Then it waits the boot delay and sets up the integration.": "그런 다음 부팅 지연을 기다렸다가 통합구성요소를 설정합니다.",
   "would turn {entity} on when somebody wakes the device": "누군가 기기를 깨우면 {entity}을(를) 켭니다",
   "Its plug does not answer": "플러그가 응답하지 않음",
-  "Waking also turns on the switch a rule names for it.": "깨우기는 규칙이 이를 위해 지정한 스위치도 켭니다."
+  "Waking also turns on the switch a rule names for it.": "깨우기는 규칙이 이를 위해 지정한 스위치도 켭니다.",
+  "Test on the last 10 days": "지난 10일로 테스트",
+  "Off duty with this rule": "이 규칙에서의 휴식 시간",
+  "It was really off": "실제로 꺼져 있던 시간",
+  "With this rule it would not have been off duty.": "이 규칙으로는 휴식 상태가 되지 않았을 것입니다.",
+  "Nothing is on record about this device in these days.": "이 기간에는 이 기기의 기록이 없습니다.",
+  "The past does not tell: {what}. Striped hours depend on it.": "과거 기록으로 알 수 없음: {what}. 줄무늬 시간은 이에 따라 달라집니다.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty가 {time} 동안 통합구성요소를 언로드했습니다. 그 시간은 비워 둡니다.",
+  "Not on record: {time}.": "기록 없음: {time}.",
+  "Use these times": "이 시간 사용",
+  "Another test is still running. Try again in a moment.": "다른 테스트가 아직 실행 중입니다. 잠시 후 다시 시도하세요.",
+  "That took too long, so there is no answer.": "너무 오래 걸려서 결과가 없습니다.",
+  "Right {right} of {n} times.": {
+    "other": "{n}번 중 {right}번 맞았습니다."
+  },
+  "{n} times it was still on.": {
+    "other": "{n}번은 아직 켜져 있었습니다."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "other": "{n}번은 규칙상 작동 중일 때 꺼져 있었습니다."
+  },
+  "{n} times cannot be told.": {
+    "other": "{n}번은 알 수 없습니다."
+  }
 }

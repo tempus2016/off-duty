@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Daarna wacht het de opstartvertraging af en stelt het de integratie in.",
   "would turn {entity} on when somebody wakes the device": "zou {entity} aanzetten als iemand het apparaat wekt",
   "Its plug does not answer": "De stekker antwoordt niet",
-  "Waking also turns on the switch a rule names for it.": "Wekken zet ook de schakelaar aan die een regel daarvoor noemt."
+  "Waking also turns on the switch a rule names for it.": "Wekken zet ook de schakelaar aan die een regel daarvoor noemt.",
+  "Test on the last 10 days": "Testen op de laatste 10 dagen",
+  "Off duty with this rule": "In rust met deze regel",
+  "It was really off": "Het was echt uit",
+  "With this rule it would not have been off duty.": "Met deze regel was het niet in rust geweest.",
+  "Nothing is on record about this device in these days.": "Over dit apparaat is in deze dagen niets vastgelegd.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Het verleden zegt niets over: {what}. Gestreepte uren hangen daarvan af.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty had de integratie {time} ontladen. Die uren blijven leeg.",
+  "Not on record: {time}.": "Niet vastgelegd: {time}.",
+  "Use these times": "Deze tijden gebruiken",
+  "Another test is still running. Try again in a moment.": "Er loopt nog een andere test. Probeer het zo opnieuw.",
+  "That took too long, so there is no answer.": "Dat duurde te lang, dus er is geen antwoord.",
+  "Right {right} of {n} times.": {
+    "one": "{right} van de {n} keer goed.",
+    "other": "{right} van de {n} keer goed."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} keer stond het nog aan.",
+    "other": "{n} keer stond het nog aan."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} keer was het uit terwijl het volgens de regel in dienst was.",
+    "other": "{n} keer was het uit terwijl het volgens de regel in dienst was."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} keer is het niet te zeggen.",
+    "other": "{n} keer is het niet te zeggen."
+  }
 }

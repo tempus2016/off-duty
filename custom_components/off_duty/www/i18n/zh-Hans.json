@@ -1330,5 +1330,28 @@
   "Then it waits the boot delay and sets up the integration.": "然后等待启动延迟并设置集成。",
   "would turn {entity} on when somebody wakes the device": "会在有人唤醒设备时打开 {entity}",
   "Its plug does not answer": "其插座没有应答",
-  "Waking also turns on the switch a rule names for it.": "唤醒还会打开规则为此指定的开关。"
+  "Waking also turns on the switch a rule names for it.": "唤醒还会打开规则为此指定的开关。",
+  "Test on the last 10 days": "用过去 10 天测试",
+  "Off duty with this rule": "按此规则休息",
+  "It was really off": "实际关闭",
+  "With this rule it would not have been off duty.": "按此规则，它不会进入休息。",
+  "Nothing is on record about this device in these days.": "这些天没有此设备的记录。",
+  "The past does not tell: {what}. Striped hours depend on it.": "过去的记录无法说明：{what}。条纹时段取决于它。",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty 将其集成卸载了 {time}。这些时段留空。",
+  "Not on record: {time}.": "没有记录：{time}。",
+  "Use these times": "使用这些时间",
+  "Another test is still running. Try again in a moment.": "另一个测试仍在进行。请稍后再试。",
+  "That took too long, so there is no answer.": "耗时过长，因此没有结果。",
+  "Right {right} of {n} times.": {
+    "other": "{n} 次中有 {right} 次正确。"
+  },
+  "{n} times it was still on.": {
+    "other": "{n} 次它仍然开着。"
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "other": "{n} 次它已关闭，而规则认为它在工作。"
+  },
+  "{n} times cannot be told.": {
+    "other": "{n} 次无法判断。"
+  }
 }

@@ -375,13 +375,13 @@ async def test_the_start_is_timed_by_the_device_itself(
 async def test_suggestions_judge_the_device_by_its_own_entities(hass: HomeAssistant, helped: Helped) -> None:
     await helped.start({})
     scanner = helped.od.runtime_data.scanner
-    judged = scanner._judged_by(helped.dev)
+    judged = scanner.judged_by(helped.dev)
     assert set(judged) == {helped.own}
     # Gone only when what tells is gone: the helper alone going away says nothing about the device.
     await helped.set(helped.linked, "unavailable")
-    assert scanner._judged_by(helped.dev) == {helped.own: None}
+    assert scanner.judged_by(helped.dev) == {helped.own: None}
     await helped.set(helped.own, "unavailable")
-    assert scanner._judged_by(helped.dev)[helped.own] is not None
+    assert scanner.judged_by(helped.dev)[helped.own] is not None
 
 
 # ---------------------------------------------------------------------- what somebody can see of it

@@ -178,6 +178,7 @@ from .groups import target as target_of
 from .health import battery, quiet_problem
 from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
 from .manager import OffDutyManager, wake_end
+from .past import PastError, async_test
 from .pings import clean_host, refused_host
 from .rules import (
     UNSEEN,
@@ -576,6 +577,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_timeline,
         ws_device,
         ws_preview,
+        ws_test,
         ws_rule_set,
         ws_rule_remove,
         ws_rules_boot_delay,
@@ -742,6 +744,35 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in conditions(rule))
     events = sun_events(hass, now, ahead_days(rule) + 2) if sunny else ([], [])
     connection.send_result(msg["id"], ahead(rule, now, dt_util.get_default_time_zone(), events))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/test", vol.Required(ATTR_DEVICE_ID): str, vol.Required("rule"): RULE_SCHEMA}
+)
+@websocket_api.async_response
+async def ws_test(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """What a rule that is being edited would have done in the last days, and what the device did. See past.py.
+
+    Nothing is saved or changed. None for a rule the past says nothing about. A rule this device cannot have is
+    refused as it is when it is saved, but for its templates, which are not worked out.
+    """
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    device_id, rule = msg[ATTR_DEVICE_ID], msg["rule"]
+    if dr.async_get(hass).async_get(device_id) is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
+        return
+    if found := _refused(hass, device_id, rule, {}, rule[CONF_RULE] != RULE_MUST_STAY_ON):
+        refused, about = found
+        connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN, about or None)
+        return
+    try:
+        answer = await async_test(hass, manager, connection, device_id, rule)
+    except PastError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"], answer)
 
 
 async def _checked(hass: HomeAssistant, rule: dict[str, Any]) -> dict[str, tuple[Answer, str]]:

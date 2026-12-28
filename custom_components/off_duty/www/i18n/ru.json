@@ -1606,5 +1606,40 @@
   "Then it waits the boot delay and sets up the integration.": "Затем он выждет задержку запуска и настроит интеграцию.",
   "would turn {entity} on when somebody wakes the device": "включало бы {entity}, когда кто-то будит устройство",
   "Its plug does not answer": "Его розетка не отвечает",
-  "Waking also turns on the switch a rule names for it.": "Пробуждение также включает переключатель, который правило указывает для этого."
+  "Waking also turns on the switch a rule names for it.": "Пробуждение также включает переключатель, который правило указывает для этого.",
+  "Test on the last 10 days": "Проверить на последних 10 днях",
+  "Off duty with this rule": "В покое по этому правилу",
+  "It was really off": "Действительно было выключено",
+  "With this rule it would not have been off duty.": "По этому правилу оно не было бы в покое.",
+  "Nothing is on record about this device in these days.": "За эти дни об этом устройстве ничего не записано.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Прошлое не говорит: {what}. От этого зависят часы в полоску.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty держал интеграцию выгруженной {time}. Эти часы оставлены пустыми.",
+  "Not on record: {time}.": "Не записано: {time}.",
+  "Use these times": "Взять это время",
+  "Another test is still running. Try again in a moment.": "Другая проверка ещё идёт. Повторите через минуту.",
+  "That took too long, so there is no answer.": "Это заняло слишком много времени, поэтому ответа нет.",
+  "Right {right} of {n} times.": {
+    "one": "Верно {right} из {n} раза.",
+    "few": "Верно {right} из {n} раз.",
+    "many": "Верно {right} из {n} раз.",
+    "other": "Верно {right} из {n} раза."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} раз оно было ещё включено.",
+    "few": "{n} раза оно было ещё включено.",
+    "many": "{n} раз оно было ещё включено.",
+    "other": "{n} раза оно было ещё включено."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} раз оно было выключено, хотя по правилу было в работе.",
+    "few": "{n} раза оно было выключено, хотя по правилу было в работе.",
+    "many": "{n} раз оно было выключено, хотя по правилу было в работе.",
+    "other": "{n} раза оно было выключено, хотя по правилу было в работе."
+  },
+  "{n} times cannot be told.": {
+    "one": "О {n} разе сказать нельзя.",
+    "few": "О {n} разах сказать нельзя.",
+    "many": "О {n} разах сказать нельзя.",
+    "other": "О {n} раза сказать нельзя."
+  }
 }

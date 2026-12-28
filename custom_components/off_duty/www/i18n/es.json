@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Después espera el arranque y configura la integración.",
   "would turn {entity} on when somebody wakes the device": "encendería {entity} cuando alguien despierta el dispositivo",
   "Its plug does not answer": "Su enchufe no responde",
-  "Waking also turns on the switch a rule names for it.": "Despertar también enciende el interruptor que una regla indica para ello."
+  "Waking also turns on the switch a rule names for it.": "Despertar también enciende el interruptor que una regla indica para ello.",
+  "Test on the last 10 days": "Probar con los últimos 10 días",
+  "Off duty with this rule": "En descanso con esta regla",
+  "It was really off": "Estuvo apagado de verdad",
+  "With this rule it would not have been off duty.": "Con esta regla no habría estado en descanso.",
+  "Nothing is on record about this device in these days.": "No hay nada registrado de este dispositivo en estos días.",
+  "The past does not tell: {what}. Striped hours depend on it.": "El pasado no dice: {what}. Las horas rayadas dependen de ello.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty tuvo la integración descargada durante {time}. Esas horas quedan vacías.",
+  "Not on record: {time}.": "Sin registro: {time}.",
+  "Use these times": "Usar estas horas",
+  "Another test is still running. Try again in a moment.": "Todavía hay otra prueba en marcha. Inténtalo de nuevo en un momento.",
+  "That took too long, so there is no answer.": "Ha tardado demasiado, así que no hay respuesta.",
+  "Right {right} of {n} times.": {
+    "one": "Acierta {right} de {n} vez.",
+    "other": "Acierta {right} de {n} veces."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} vez seguía encendido.",
+    "other": "{n} veces seguía encendido."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} vez estuvo apagado mientras la regla lo tenía en servicio.",
+    "other": "{n} veces estuvo apagado mientras la regla lo tenía en servicio."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} vez no se puede saber.",
+    "other": "{n} veces no se puede saber."
+  }
 }
