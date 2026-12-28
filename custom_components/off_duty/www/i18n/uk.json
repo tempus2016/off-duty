@@ -1877,5 +1877,10 @@
   "planned once": "заплановано один раз",
   "{name} has 5 planned times already. Remove one first.": "{name} уже має 5 запланованих періодів. Спершу вилучіть один.",
   "{name} is planned to be off duty then already.": "{name} уже має запланований спокій на цей час.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} має бути ввімкнений, тож він ніколи не буває у спокої. Нічого не заплановано."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} має бути ввімкнений, тож він ніколи не буває у спокої. Нічого не заплановано.",
+  "Probably a power cut": "Імовірно, відключення електроенергії",
+  "Report after a power cut": "Звіт після відключення електроенергії",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Одне повідомлення, коли Home Assistant раптово вимкнувся і після цього зникло кілька пристроїв. У ньому сказано, коли це було і які пристрої не повернулися.",
+  "Between {from} and {until}, devices not back: {count}": "Між {from} і {until}, не повернулося пристроїв: {count}",
+  "Devices not back: {count}": "Не повернулося пристроїв: {count}"
 }

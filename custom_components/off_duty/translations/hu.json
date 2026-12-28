@@ -159,6 +159,7 @@
           "show_reason": "Az ok megjelenítése az integráció nevében",
           "group_alerts": "Egy riasztás egy okra",
           "alert_buttons": "Gombok a telefonos riasztásokon",
+          "power_report": "Jelentés áramszünet után",
           "do_not_disturb": "Ne zavarjanak",
           "do_not_disturb_from": "Ne zavarjanak: ettől",
           "do_not_disturb_to": "Ne zavarjanak: eddig",
@@ -176,6 +177,7 @@
           "show_reason": "Amíg egy integráció le van állítva, az ok a neve mögött áll a Home Assistant beállításaiban. Az újbóli betöltés előtt visszakapja a saját nevét.",
           "group_alerts": "Ha egy hub vagy egy integráció leáll, vagy minden egyszerre, egyetlen riasztás megy, amely megnevezi az okot, nem pedig egy-egy minden olyan eszközéről, amelynek bekapcsolva kell maradnia.",
           "alert_buttons": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik.",
+          "power_report": "Egyetlen üzenet, ha a Home Assistant figyelmeztetés nélkül leállt, és utána több eszköz is hiányzott. Megmondja, mikor történt, és mely eszközök nem tértek vissza.",
           "do_not_disturb": "A figyelmeztetések és a többi üzenet megvárja a végét, majd egyben érkezik. Ha egy bekapcsolva tartandó eszköz eltűnik, vagy egy értéke hibás vagy beragadt, arról továbbra is azonnal értesül. Két egyforma időpont semmit sem tart vissza.",
           "summary": "Hetente egy értesítés az új javaslatokról, a hibásan működő szabályokról és a vissza nem tért eszközökről. Ugyanoda megy, ahová a riasztások. Ha a héten nincs semmi, nem megy semmi."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: {days} napja pihenőben.",
     "lent_title": "Vissza kell kapni",
     "lent": "Kölcsönadva, és már vissza kellene kapnia:\n{names}",
+    "power_title": "Valószínűleg áramszünet volt",
+    "power": "A Home Assistant figyelmeztetés nélkül leállt, és amikor visszatért, több eszköz is hiányzott.",
+    "power_when": "Mikor: {start} és {end} között.",
+    "power_there": "Elérhető eszközök: {there} / {total}.",
+    "power_not_back": "Még nem tért vissza: {names}.",
+    "power_told": "Ezekről már kaptál üzenetet: {names}.",
     "quiet_title": "{name} elhallgatott",
     "quiet": "{lasted} óta semmi sem érkezett tőle, pedig elérhetőnek látszik.",
     "heard_again_title": "{name} újra hallat magáról",

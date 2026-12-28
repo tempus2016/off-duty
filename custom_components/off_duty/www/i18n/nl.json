@@ -1681,5 +1681,10 @@
   "planned once": "eenmalig gepland",
   "{name} has 5 planned times already. Remove one first.": "{name} heeft al 5 geplande tijden. Verwijder er eerst een.",
   "{name} is planned to be off duty then already.": "{name} staat voor dan al in rust gepland.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} moet aan blijven en is dus nooit in rust. Er is niets gepland."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} moet aan blijven en is dus nooit in rust. Er is niets gepland.",
+  "Probably a power cut": "Waarschijnlijk een stroomstoring",
+  "Report after a power cut": "Bericht na een stroomstoring",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Eén bericht als Home Assistant zonder waarschuwing uitviel en er daarna meerdere apparaten weg waren. Het zegt wanneer dat was en welke apparaten niet terug zijn.",
+  "Between {from} and {until}, devices not back: {count}": "Tussen {from} en {until}, apparaten niet terug: {count}",
+  "Devices not back: {count}": "Apparaten niet terug: {count}"
 }

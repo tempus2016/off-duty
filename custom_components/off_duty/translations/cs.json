@@ -159,6 +159,7 @@
           "show_reason": "Zobrazit důvod v názvu integrace",
           "group_alerts": "Jedno upozornění na jednu příčinu",
           "alert_buttons": "Tlačítka u upozornění v telefonu",
+          "power_report": "Zpráva po výpadku proudu",
           "do_not_disturb": "Nerušit",
           "do_not_disturb_from": "Nerušit: od",
           "do_not_disturb_to": "Nerušit: do",
@@ -176,6 +177,7 @@
           "show_reason": "Dokud je integrace uvolněná, je důvod za jejím názvem v nastavení Home Assistanta. Před opětovným načtením dostane svůj název zpět.",
           "group_alerts": "Když vypadne rozbočovač nebo integrace, nebo všechno najednou, pošle se jedno upozornění, které uvádí příčinu, ne jedno za každé jejich zařízení, které musí zůstat zapnuté.",
           "alert_buttons": "Znovu zapnout zařízení nebo říct, že je vypnuté schválně, přímo z oznámení. Na Androidu starším než 12 to funguje i na zamčeném telefonu.",
+          "power_report": "Jedna zpráva, když Home Assistant přestal bez varování běžet a potom chybělo několik zařízení. Říká, kdy to bylo a která zařízení se nevrátila.",
           "do_not_disturb": "Varování a ostatní zprávy počkají do konce a pak přijdou jako jedna. Když zmizí zařízení, které musí zůstat zapnuté, nebo je jeho hodnota špatná či zaseklá, dozvíte se to hned. Dva stejné časy nepozdrží nic.",
           "summary": "Jedno oznámení týdně s novými návrhy, pravidly, která selhala, a zařízeními, která se nevrátila. Na stejná místa jako upozornění. Za týden, ve kterém nic není, se nepošle nic."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: v klidu {days} dní.",
     "lent_title": "Má být zpět",
     "lent": "Půjčeno, a teď to má být zpět:\n{names}",
+    "power_title": "Pravděpodobně výpadek proudu",
+    "power": "Home Assistant přestal bez varování běžet, a když se vrátil, několik zařízení chybělo.",
+    "power_when": "Kdy: mezi {start} a {end}.",
+    "power_there": "Přítomná zařízení: {there} z {total}.",
+    "power_not_back": "Ještě se nevrátila: {names}.",
+    "power_told": "Už nahlášeno: {names}.",
     "quiet_title": "{name} se odmlčelo",
     "quiet": "Už {lasted} od něj nic nepřišlo, přestože se zobrazuje jako dostupné.",
     "heard_again_title": "{name} se znovu ozývá",

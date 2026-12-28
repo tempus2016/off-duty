@@ -1626,5 +1626,10 @@
   "planned once": "bir kez planlandı",
   "{name} has 5 planned times already. Remove one first.": "{name} için zaten 5 planlanan süre var. Önce birini kaldırın.",
   "{name} is planned to be off duty then already.": "{name} için o zamana zaten dinlenme planlandı.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} açık kalmalı, bu yüzden hiç dinlenmede olmaz. Hiçbir şey planlanmadı."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} açık kalmalı, bu yüzden hiç dinlenmede olmaz. Hiçbir şey planlanmadı.",
+  "Probably a power cut": "Muhtemelen elektrik kesintisi",
+  "Report after a power cut": "Elektrik kesintisi sonrası rapor",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Home Assistant uyarı vermeden kapandığında ve ardından birkaç cihaz yok olduğunda tek bir mesaj. Bunun ne zaman olduğunu ve hangi cihazların geri gelmediğini söyler.",
+  "Between {from} and {until}, devices not back: {count}": "{from} ile {until} arasında, geri gelmeyen cihaz: {count}",
+  "Devices not back: {count}": "Geri gelmeyen cihaz: {count}"
 }

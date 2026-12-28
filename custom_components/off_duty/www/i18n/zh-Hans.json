@@ -1586,5 +1586,10 @@
   "planned once": "计划一次",
   "{name} has 5 planned times already. Remove one first.": "{name} 已有 5 个计划时段。请先移除一个。",
   "{name} is planned to be off duty then already.": "{name} 在该时间已计划休息。",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} 必须保持开启，因此永远不会休息。未作任何计划。"
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} 必须保持开启，因此永远不会休息。未作任何计划。",
+  "Probably a power cut": "可能停电了",
+  "Report after a power cut": "停电后的报告",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "当 Home Assistant 毫无预兆地中断、之后又有多个设备不在时，发送一条消息，说明发生的时间以及哪些设备没有恢复。",
+  "Between {from} and {until}, devices not back: {count}": "{from} 至 {until} 之间，未恢复的设备：{count}",
+  "Devices not back: {count}": "未恢复的设备：{count}"
 }

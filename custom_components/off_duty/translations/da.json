@@ -159,6 +159,7 @@
           "show_reason": "Vis årsagen i integrationens navn",
           "group_alerts": "Én alarm for én årsag",
           "alert_buttons": "Knapper på alarmer på telefonen",
+          "power_report": "Rapport efter en strømafbrydelse",
           "do_not_disturb": "Forstyr ikke",
           "do_not_disturb_from": "Forstyr ikke: fra",
           "do_not_disturb_to": "Forstyr ikke: til",
@@ -176,6 +177,7 @@
           "show_reason": "Mens en integration er afindlæst, står årsagen efter dens navn i Home Assistants indstillinger. Den får sit eget navn tilbage, før den indlæses igen.",
           "group_alerts": "Når en hub eller en integration går ned, eller alt på en gang, sendes en alarm, der nævner årsagen, ikke en for hver af dens enheder, der skal være tændt.",
           "alert_buttons": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon.",
+          "power_report": "Én besked, når Home Assistant gik ned uden varsel, og flere enheder var væk bagefter. Den siger, hvornår det var, og hvilke enheder der ikke er tilbage.",
           "do_not_disturb": "Advarsler og andre beskeder venter til slut og kommer så som én. Når en enhed, der skal være tændt, er væk, eller en værdi fra den er forkert eller sidder fast, får du stadig besked med det samme. To ens tidspunkter holder intet tilbage.",
           "summary": "En notifikation om ugen med nye forslag, regler, der gik galt, og enheder, der ikke kom tilbage. Til de samme steder som alarmerne. En uge uden noget sender ingenting."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: i hvile i {days} dage.",
     "lent_title": "Skal være tilbage",
     "lent": "Udlånt, og skal være tilbage nu:\n{names}",
+    "power_title": "Sandsynligvis en strømafbrydelse",
+    "power": "Home Assistant gik ned uden varsel, og flere enheder var væk, da den var tilbage.",
+    "power_when": "Hvornår: mellem {start} og {end}.",
+    "power_there": "Enheder, der er der: {there} af {total}.",
+    "power_not_back": "Ikke tilbage endnu: {names}.",
+    "power_told": "Allerede meldt: {names}.",
     "quiet_title": "{name} er blevet tavs",
     "quiet": "Der er ikke modtaget noget fra den i {lasted}, selv om den vises som tilgængelig.",
     "heard_again_title": "{name} høres igen",

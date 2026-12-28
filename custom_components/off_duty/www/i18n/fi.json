@@ -1681,5 +1681,10 @@
   "planned once": "kerran suunniteltu",
   "{name} has 5 planned times already. Remove one first.": "Laitteella {name} on jo 5 suunniteltua aikaa. Poista ensin yksi.",
   "{name} is planned to be off duty then already.": "Laitteelle {name} on jo suunniteltu lepo siihen aikaan.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} on pidettävä päällä, joten se ei ole koskaan levossa. Mitään ei suunniteltu."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} on pidettävä päällä, joten se ei ole koskaan levossa. Mitään ei suunniteltu.",
+  "Probably a power cut": "Todennäköisesti sähkökatko",
+  "Report after a power cut": "Raportti sähkökatkon jälkeen",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Yksi viesti, kun Home Assistant sammui varoittamatta ja useita laitteita puuttui sen jälkeen. Se kertoo, milloin se tapahtui ja mitkä laitteet eivät ole palanneet.",
+  "Between {from} and {until}, devices not back: {count}": "Välillä {from} ja {until}, palaamatta olevat laitteet: {count}",
+  "Devices not back: {count}": "Palaamatta olevat laitteet: {count}"
 }

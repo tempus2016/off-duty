@@ -159,6 +159,7 @@
           "show_reason": "통합구성요소 이름에 이유 표시",
           "group_alerts": "원인 하나에 경고 하나",
           "alert_buttons": "휴대전화 알림의 버튼",
+          "power_report": "정전 후 보고",
           "do_not_disturb": "방해 금지",
           "do_not_disturb_from": "방해 금지: 시작",
           "do_not_disturb_to": "방해 금지: 종료",
@@ -176,6 +177,7 @@
           "show_reason": "통합구성요소가 언로드된 동안 Home Assistant 설정에서 이름 뒤에 이유가 붙습니다. 다시 로드되기 전에 원래 이름으로 돌아갑니다.",
           "group_alerts": "허브나 통합구성요소가 내려가거나 모든 것이 한꺼번에 내려가면, 항상 켜져 있어야 하는 기기마다 하나씩이 아니라 원인을 알려 주는 경고 하나만 보냅니다.",
           "alert_buttons": "알림에서 바로 기기를 다시 켜거나 일부러 꺼 둔 것이라고 알릴 수 있습니다. Android 12 이전 버전에서는 잠긴 휴대전화에서도 작동합니다.",
+          "power_report": "Home Assistant가 예고 없이 꺼졌고 그 뒤 여러 기기가 사라졌을 때 메시지를 한 번 보냅니다. 언제였는지, 어떤 기기가 돌아오지 않았는지 알려 줍니다.",
           "do_not_disturb": "주의 및 기타 메시지는 끝날 때까지 기다렸다가 하나로 옵니다. 항상 켜짐 기기가 사라지거나 그 값이 잘못되거나 멈추면 그대로 바로 알려 줍니다. 두 시간이 같으면 아무것도 보류하지 않습니다.",
           "summary": "새 제안, 잘못된 규칙, 돌아오지 않은 기기를 일주일에 한 번 알림으로 보냅니다. 경고와 같은 곳으로 보냅니다. 아무 일도 없던 주에는 보내지 않습니다."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: {days}일 동안 휴식 중.",
     "lent_title": "반납 예정일",
     "lent": "빌려준 기기의 반납 예정일입니다:\n{names}",
+    "power_title": "정전으로 보임",
+    "power": "Home Assistant가 예고 없이 꺼졌고, 다시 켜졌을 때 여러 기기가 없었습니다.",
+    "power_when": "시간: {start}~{end} 사이.",
+    "power_there": "응답하는 기기: {total}대 중 {there}대.",
+    "power_not_back": "아직 돌아오지 않음: {names}.",
+    "power_told": "이미 알린 기기: {names}.",
     "quiet_title": "{name}에서 소식이 없습니다",
     "quiet": "사용 가능으로 표시되지만 {lasted} 동안 아무것도 받지 못했습니다.",
     "heard_again_title": "{name}에서 다시 소식이 왔습니다",

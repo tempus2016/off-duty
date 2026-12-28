@@ -30,6 +30,8 @@ CONF_SHOW_REASON: Final = "show_reason"
 # unless the options say otherwise. See causes.py.
 CONF_GROUP_ALERTS: Final = "group_alerts"
 CONF_ALERT_BUTTONS: Final = "alert_buttons"
+# One message after a power cut that took Home Assistant down as well. On unless the options say otherwise. See power.py.
+CONF_POWER_REPORT: Final = "power_report"
 # Do not disturb: between two times of day ("HH:MM", local time, the end may be on the next day) only what cannot
 # wait is sent. Off without the key. See disturb.py. Not CONF_QUIET_HOURS, which is about a silent device.
 CONF_DND: Final = "do_not_disturb"

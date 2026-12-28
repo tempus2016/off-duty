@@ -159,6 +159,7 @@
           "show_reason": "Nedeni entegrasyonun adında göster",
           "group_alerts": "Bir neden için tek uyarı",
           "alert_buttons": "Telefon uyarılarında düğmeler",
+          "power_report": "Elektrik kesintisi sonrası rapor",
           "do_not_disturb": "Rahatsız etmeyin",
           "do_not_disturb_from": "Rahatsız etmeyin: başlangıç",
           "do_not_disturb_to": "Rahatsız etmeyin: bitiş",
@@ -176,6 +177,7 @@
           "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
           "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
           "alert_buttons": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır.",
+          "power_report": "Home Assistant uyarı vermeden kapandığında ve ardından birkaç cihaz yok olduğunda tek bir mesaj. Bunun ne zaman olduğunu ve hangi cihazların geri gelmediğini söyler.",
           "do_not_disturb": "Uyarılar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız. İki aynı saat hiçbir şeyi bekletmez.",
           "summary": "Haftada bir bildirim: yeni öneriler, ters giden kurallar ve geri gelmeyen cihazlar. Uyarıların gittiği yerlere gönderilir. Hiçbir şey olmayan haftada bir şey gönderilmez."
         }
@@ -787,6 +789,12 @@
     "charge": "{name}: {days} gündür dinlenmede.",
     "lent_title": "Geri gelmeli",
     "lent": "Ödünç verildi ve artık geri gelmeli:\n{names}",
+    "power_title": "Muhtemelen elektrik kesintisi",
+    "power": "Home Assistant uyarı vermeden kapandı ve geri geldiğinde birkaç cihaz yoktu.",
+    "power_when": "Ne zaman: {start} ile {end} arasında.",
+    "power_there": "Yerinde olan cihazlar: {there}/{total}.",
+    "power_not_back": "Henüz geri gelmedi: {names}.",
+    "power_told": "Bunlar zaten bildirildi: {names}.",
     "quiet_title": "{name} sessizleşti",
     "quiet": "Kullanılabilir görünmesine rağmen {lasted} süredir ondan hiçbir şey alınmadı.",
     "heard_again_title": "{name} yeniden duyuldu",

@@ -1681,5 +1681,10 @@
   "planned once": "planlagt én gang",
   "{name} has 5 planned times already. Remove one first.": "{name} har allerede 5 planlagte tider. Fjern en først.",
   "{name} is planned to be off duty then already.": "{name} er allerede planlagt til at være i hvile på det tidspunkt.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} skal være tændt, så den er aldrig i hvile. Intet blev planlagt."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} skal være tændt, så den er aldrig i hvile. Intet blev planlagt.",
+  "Probably a power cut": "Sandsynligvis en strømafbrydelse",
+  "Report after a power cut": "Rapport efter en strømafbrydelse",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Én besked, når Home Assistant gik ned uden varsel, og flere enheder var væk bagefter. Den siger, hvornår det var, og hvilke enheder der ikke er tilbage.",
+  "Between {from} and {until}, devices not back: {count}": "Mellem {from} og {until}, enheder ikke tilbage: {count}",
+  "Devices not back: {count}": "Enheder ikke tilbage: {count}"
 }

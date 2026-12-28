@@ -1586,5 +1586,10 @@
   "planned once": "한 번 예약됨",
   "{name} has 5 planned times already. Remove one first.": "{name}에는 이미 예약이 5개 있습니다. 먼저 하나를 제거하세요.",
   "{name} is planned to be off duty then already.": "{name}은(는) 그 시간에 이미 휴식이 예약되어 있습니다.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name}은(는) 항상 켜짐이라 휴식하는 일이 없습니다. 아무것도 예약하지 않았습니다."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name}은(는) 항상 켜짐이라 휴식하는 일이 없습니다. 아무것도 예약하지 않았습니다.",
+  "Probably a power cut": "정전으로 보임",
+  "Report after a power cut": "정전 후 보고",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Home Assistant가 예고 없이 꺼졌고 그 뒤 여러 기기가 사라졌을 때 메시지를 한 번 보냅니다. 언제였는지, 어떤 기기가 돌아오지 않았는지 알려 줍니다.",
+  "Between {from} and {until}, devices not back: {count}": "{from}~{until} 사이, 돌아오지 않은 기기: {count}대",
+  "Devices not back: {count}": "돌아오지 않은 기기: {count}대"
 }

@@ -78,6 +78,7 @@ const SETTING_NAMES = {
   missing_minutes: [N("Must-stay-on devices"), N("Alert after")],
   group_alerts: [N("One alert for one cause")],
   alert_buttons: [N("Buttons on phone alerts")],
+  power_report: [N("Report after a power cut")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
   do_not_disturb: [N("Do not disturb")],
   do_not_disturb_from: [N("Do not disturb"), N("From")],
@@ -552,6 +553,8 @@ const ACTIONS = {
   seen: N("Somebody is on it"),
   seen_over: N("Alerted again"),
   held_back: N("Message held back"),
+  // Of the house: Home Assistant went down without warning, and devices were gone after it. See power.py.
+  power_cut: N("Probably a power cut"),
   // Of the battery of a device that has been off duty for a long time.
   charge_due: N("Charge reminder"),
   charge_over: N("Charge reminder over"),
@@ -576,7 +579,7 @@ const ACTIONS = {
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -597,6 +600,9 @@ const REASONS = [
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
+  // Of a power cut.
+  N("Between {from} and {until}, devices not back: {count}"),
+  N("Devices not back: {count}"),
   N("Outside {start} to {end}"),
   // Of hours on duty that are not there on such a day.
   N("Public holiday"),
@@ -744,6 +750,9 @@ const VALUES = {
   start: "\\d\\d[-:]\\d\\d",
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
+  // With the day when it was another one.
+  from: "(?:\\d{4}-\\d\\d-\\d\\d )?\\d\\d:\\d\\d",
+  until: "(?:\\d{4}-\\d\\d-\\d\\d )?\\d\\d:\\d\\d",
   time: "[\\d:]+",
   // The days a planned time begins and ends on.
   first: "\\d{4}-\\d\\d-\\d\\d",
@@ -4109,6 +4118,8 @@ class OffDutyPanel extends HTMLElement {
         <input id="buttons" name="alert_buttons" type="checkbox" role="switch" ${this._data.alert_buttons ? "checked" : ""}></label>`}
         <div class="set one"><small>${this._data.tests ? `${t("A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.")} ` : ""}${t("You also get a message when the device is back.")}</small></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}
+        ${this._data.power_report === undefined ? "" : `<label class="set" for="power"><span><b>${t("Report after a power cut")}</b><small>${t("One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.")}</small></span>
+        <input id="power" name="power_report" type="checkbox" role="switch" ${this._data.power_report ? "checked" : ""}></label>`}
         ${this._disturb()}`)}
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
@@ -4483,6 +4494,7 @@ class OffDutyPanel extends HTMLElement {
       group_alerts: form.group_alerts.checked,
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
+      ...(form.power_report ? { power_report: form.power_report.checked } : {}),
       ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),
       ...(form.public_holidays_from ? { public_holidays_from: form.public_holidays_from.value } : {}),
       ...(form.admins_control ? { admins_control: form.admins_control.value === "admins" } : {}),

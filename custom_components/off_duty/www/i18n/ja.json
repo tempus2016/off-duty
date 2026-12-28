@@ -1586,5 +1586,10 @@
   "planned once": "一度だけの予定",
   "{name} has 5 planned times already. Remove one first.": "{name} にはすでに予定が 5 件あります。先に 1 件削除してください。",
   "{name} is planned to be off duty then already.": "{name} はその時間にすでに休止の予定があります。",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} は常時オンなので、休止することがありません。何も予定していません。"
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} は常時オンなので、休止することがありません。何も予定していません。",
+  "Probably a power cut": "おそらく停電",
+  "Report after a power cut": "停電後のレポート",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Home Assistant が予告なく停止し、その後いくつかのデバイスが見つからなかったときに、1 件のメッセージを送ります。いつのことかと、戻っていないデバイスがわかります。",
+  "Between {from} and {until}, devices not back: {count}": "{from} から {until} の間、戻っていないデバイス: {count} 台",
+  "Devices not back: {count}": "戻っていないデバイス: {count} 台"
 }

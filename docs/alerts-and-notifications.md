@@ -107,6 +107,37 @@ Each device is still missing for itself everywhere else: its `binary_sensor.off_
 
 Turn off **One alert for one cause** in **Settings → Must-stay-on devices** to get an alert for every device, as before. If an alert about a cause is open at that moment, each of its devices gets its own.
 
+## After a power cut
+
+When the power was off, Home Assistant was off too, so it cannot have seen it. It can see what is left behind. After such a start you get one message instead of one for every device that is still missing:
+
+> **Probably a power cut**
+> Home Assistant went down without warning, and several devices were gone when it was back.
+> When: between 02:10 and 02:55.
+> Devices that are there: 22 of 24.
+> Not back yet: Freezer, Office printer.
+
+It comes a little over 4 minutes after Home Assistant has started, so that everything had time to start as well. What must stay on is named first. It names 10 devices at most, then *And 3 more*.
+
+**Probably**, because nobody can be sure. It is only sent when all of this is so:
+
+- **Home Assistant did not stop in an orderly way.** After a restart, an update or a normal shutdown there is no message.
+- **The machine itself was started again**, where Off Duty can tell. On Linux it can, so a crash of Home Assistant alone, or a container that was killed, is no power cut.
+- **Several devices were gone** half a minute after the start: 3 or more, or a third of them if that is at least 2. Only devices you watch count, and only those that should be there: must stay on, or on duty. One that was gone before does not count.
+
+So a power cut after which everything is back sooner than Home Assistant is not reported, and neither is one that a UPS turned into a normal shutdown. A machine that hangs and is switched off and on can look like a power cut.
+
+**When it was** is only known as a time in between. The first time is the last sign of life of Home Assistant, from the recorder when it runs, the second is when it was back. When the clock of the machine was wrong at the start, there are no times. After more than 7 days there is no message, because then it is more likely an old copy of the machine that you put back.
+
+### The alerts of the devices that are not back
+
+- **Nothing comes later because of it.** With the usual 5 minutes, a freezer that is not back is named in this message sooner than its own alert would come. If you chose less than 4 minutes, its own alert comes first as always, and the message then says that you were told of it already.
+- **You are not told twice.** A must-stay-on device that is named gets no first alert of its own on the phone, unless that is due more than an hour later. The same goes for a [shared alert](#one-alert-for-one-cause) when all its devices are named.
+- **All the rest is as always**: its Repairs issue, its [event](actions-and-events.md#events), the line in the Log, the [repeats](#repeating) with their buttons, and the message that it is back.
+- During [Do not disturb](#do-not-disturb) the message waits, unless a must-stay-on device that cannot wait is not back.
+
+The Log has a line *Probably a power cut* with the times and the number of devices. To have none of this, turn off **Report after a power cut** in **Settings → Where alerts go**. Then each device gets its own alert again.
+
 ## I am on it
 
 When an alert goes to several people, two of them may drive home for the same freezer. **I am on it** says that somebody takes care of it:
@@ -255,6 +286,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | --- | --- |
 | A must-stay-on device **is missing**, **is switched off**, or **a value of it is wrong or stuck** | Sent at once, and [repeated](#repeating) as always. It waits only when [its own rule says so](#let-the-alerts-of-one-device-wait) |
 | [One alert for one cause](#one-alert-for-one-cause) | Sent at once and repeated as always, unless every device it names can wait. When a device that cannot wait joins one that is waiting, it is sent at that moment |
+| The message [after a power cut](#after-a-power-cut) | Sent at once when a must-stay-on device that cannot wait is not back. Otherwise it waits, and comes as its own message |
 | **Has a low battery**, **has gone quiet**, **did not come back** | Waits, and so do its repeats |
 | An alert that is sent again 24 hours after [*I am on it*](#i-am-on-it), or a shared one because another device went missing | Like the alert itself: sent at once, or it waits |
 | It is **solved**, or Off Duty turned it on again | Sent at once when the alert itself came during these hours, or somebody pressed *Turn on again* in them. Otherwise it waits |

@@ -1877,5 +1877,10 @@
   "planned once": "zaplanowane jednorazowo",
   "{name} has 5 planned times already. Remove one first.": "{name} ma już 5 zaplanowanych czasów. Najpierw usuń jeden.",
   "{name} is planned to be off duty then already.": "{name} ma już wtedy zaplanowany spoczynek.",
-  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} musi pozostać włączone, więc nigdy nie jest w spoczynku. Nic nie zaplanowano."
+  "{name} must stay on, so it is never off duty. Nothing was planned.": "{name} musi pozostać włączone, więc nigdy nie jest w spoczynku. Nic nie zaplanowano.",
+  "Probably a power cut": "Prawdopodobnie przerwa w dostawie prądu",
+  "Report after a power cut": "Raport po przerwie w dostawie prądu",
+  "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.": "Jedna wiadomość, gdy Home Assistant przestał działać bez ostrzeżenia, a potem brakowało kilku urządzeń. Podaje, kiedy to było i które urządzenia nie wróciły.",
+  "Between {from} and {until}, devices not back: {count}": "Między {from} a {until}, urządzenia, które nie wróciły: {count}",
+  "Devices not back: {count}": "Urządzenia, które nie wróciły: {count}"
 }
