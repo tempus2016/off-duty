@@ -1843,5 +1843,7 @@
   "{n} rooms or labels left out": {
     "one": "{n} pièce ou étiquette laissée de côté",
     "other": "{n} pièces ou étiquettes laissées de côté"
-  }
+  },
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Un appareil qui perd cette étiquette plus tard perd aussi cette règle et, sans autre règle, n’est plus surveillé.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Un appareil qui quitte cette pièce plus tard perd aussi cette règle et, sans autre règle, n’est plus surveillé."
 }

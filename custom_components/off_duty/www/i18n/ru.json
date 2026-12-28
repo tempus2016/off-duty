@@ -2053,5 +2053,7 @@
     "few": "{n} комнаты или ярлыка пропущено",
     "many": "{n} комнат или ярлыков пропущено",
     "other": "{n} комнат или ярлыков пропущено"
-  }
+  },
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Устройство, которое позже лишится этого ярлыка, лишится и этого правила, а без другого правила за ним больше не наблюдают.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Устройство, которое позже уберут из этой комнаты, лишится и этого правила, а без другого правила за ним больше не наблюдают."
 }

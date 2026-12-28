@@ -1843,5 +1843,7 @@
   "{n} rooms or labels left out": {
     "one": "{n} rum eller label udeladt",
     "other": "{n} rum eller labels udeladt"
-  }
+  },
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "En enhed, der senere mister denne label, mister også denne regel, og uden en anden regel overvåges den ikke længere.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "En enhed, der senere flyttes ud af dette rum, mister også denne regel, og uden en anden regel overvåges den ikke længere."
 }

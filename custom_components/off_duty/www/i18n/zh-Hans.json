@@ -1744,5 +1744,7 @@
   },
   "{n} rooms or labels left out": {
     "other": "已排除 {n} 个房间或标签"
-  }
+  },
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "以后失去此标签的设备也会失去此规则；如果没有其他规则，将不再受到监视。",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "以后离开此房间的设备也会失去此规则；如果没有其他规则，将不再受到监视。"
 }

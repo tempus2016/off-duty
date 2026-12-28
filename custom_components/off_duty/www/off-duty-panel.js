@@ -3999,10 +3999,11 @@ class OffDutyPanel extends HTMLElement {
     const kept = [...others.slice(0, 12).map((one) => `<div class="change"><b>${esc(this._watchedName(one))}</b><small dir="auto">${esc(differs(one))}</small></div>`), ...more(others).map((text) => `<div class="change">${text}</div>`)].join("");
     const gets = label ? t("These devices lose their own rule and get it from the label: {names}", { names }) : t("These devices lose their own rule and get it from the room: {names}", { names });
     const joins = label ? t("A device that gets this label later joins on its own.") : t("A device that is moved to this room later joins on its own.");
+    const leaves = label ? t("A device that loses this label later loses this rule too, and without another one it is not watched any more.") : t("A device that leaves this room later loses this rule too, and without another one it is not watched any more.");
     this._open(`<h2 id="title" tabindex="-1">${t("One rule for all of them?")}<small class="whose">${esc(this._groupTitle(advice))}</small></h2>
       <div class="body tidy"><div class="change"><b>${esc(this._rule(rule))}</b>${settings}</div>
         <p>${esc(gets)}</p>
-        <p>${t("Nothing goes on or off duty because of this.")} ${joins}</p>
+        <p>${t("Nothing goes on or off duty because of this.")} ${joins} ${leaves}</p>
         ${kept ? `<h3>${t("These keep their own rule")}</h3>${kept}` : ""}
         ${stayOn ? `<p>${esc(tn(stayOn, "{n} device that must stay on keeps its rule.", "{n} devices that must stay on keep their rules."))}</p>` : ""}
         <p>${t("The earlier versions of their own rules are deleted as well.")} ${t("You can undo this for a few seconds.")}</p></div>

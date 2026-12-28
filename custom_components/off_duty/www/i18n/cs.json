@@ -2050,5 +2050,7 @@
     "few": "{n} místnosti nebo štítky vynechány",
     "many": "{n} místností nebo štítků vynecháno",
     "other": "{n} místností nebo štítků vynecháno"
-  }
+  },
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Zařízení, které o tento štítek později přijde, přijde i o toto pravidlo a bez jiného pravidla už nebude sledováno.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Zařízení, které tuto místnost později opustí, přijde i o toto pravidlo a bez jiného pravidla už nebude sledováno."
 }
