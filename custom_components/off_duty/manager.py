@@ -125,6 +125,9 @@ from .const import (
     CONF_TURN_ON,
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
+    CONF_WAIT,
+    CONF_WAIT_ELSE,
+    CONF_WAITS,
     CONF_WAKE_SWITCH,
     CONF_WHOLE,
     CONF_WORD,
@@ -144,6 +147,7 @@ from .const import (
     EVENT_VALUE,
     LOG_SIZE,
     MAINTENANCE_REMIND_HOURS,
+    MAX_WAIT,
     NEVER_UNLOAD,
     ON_FAIL_RELOAD,
     PING_FAILED,
@@ -245,6 +249,7 @@ from .rules import (
     to_float,
     tries_of,
     try_wait,
+    wait_at,
     wait_of,
     without_texts,
 )
@@ -343,6 +348,8 @@ class DeviceState:
     switch_on: bool = False
     # Since when the rule has said "off duty" without a break, whatever was set by hand. For the rule's wait.
     held_since: datetime | None = None
+    # How many seconds the wait that began then lasts. It is kept, because a rule can have another one by now.
+    held_wait: float | None = None
     # While the rule holds but not long enough yet: when the device goes off duty, and why. Never stored.
     waiting_until: datetime | None = None
     waiting_reason: str = ""
@@ -515,6 +522,11 @@ class DeviceState:
         self.turn_on_fails, self.reload_tried, self.reload_step, self.fail_told = 0, False, "", False
 
     @property
+    def wait(self) -> timedelta:
+        """How long the wait that goes on lasts."""
+        return wait_of(self.rule) if self.held_wait is None else timedelta(seconds=self.held_wait)
+
+    @property
     def must_stay_on(self) -> bool:
         return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
 
@@ -677,6 +689,7 @@ class DeviceState:
                 for c in self.checks
             ],
             "held_since": _iso(self.held_since),
+            **({"held_wait": self.held_wait} if self.held_wait is not None else {}),
             "woken": self.woken,
             "woken_base": self.woken_base,
             "woken_until": _iso(self.woken_until),
@@ -854,6 +867,9 @@ class DeviceState:
         old_rule = saved.get("rule") or {}
         if parts(old_rule) == parts(self.rule) and exceptions(old_rule) == exceptions(self.rule):
             self.held_since = _parse(saved.get("held_since"))
+            # A wait that began keeps its minutes, unless somebody changed what the rule says about them.
+            if all(old_rule.get(key) == self.rule.get(key) for key in (CONF_WAIT, CONF_WAITS, CONF_WAIT_ELSE)):
+                self.held_wait = _held_wait(saved.get("held_wait"))
             # What a trial has seen is about these conditions: with others it starts again.
             if self.on_trial and on_trial(saved.get("rule") or {}):
                 self.trial = Trial.restored(saved.get("trial"), reloading)
@@ -1637,6 +1653,10 @@ class OffDutyManager:
         held_since = (state.held_since or now) if off else None
         if held_since != state.held_since:
             state.held_since = held_since
+            state.held_wait = None
+            changed = True
+        if held_since and state.held_wait is None and CONF_WAITS in state.rule:
+            state.held_wait = wait_at(state.rule, held_since, dt_util.get_default_time_zone()).total_seconds()
             changed = True
         if self._started:
             # They do not decide anything, so nothing changes for the device.
@@ -1699,7 +1719,7 @@ class OffDutyManager:
         # whose integration is still unloaded goes off duty again at once: there is nothing to unload.
         state.waiting_until, state.waiting_reason = None, ""
         if off and waits and not state.off_duty and not state.unloaded and state.held_since:
-            until = state.held_since + wait_of(state.rule)
+            until = state.held_since + state.wait
             if now < until:
                 state.waiting_until, state.waiting_reason = until, reason
                 off, reason = False, ""
@@ -4379,7 +4399,7 @@ class OffDutyManager:
             state = self.devices.get(device_id)
             if state is not None and state.waiting_until:
                 # As if the rule had held all that time. A rule that stops holding starts the count again.
-                state.held_since = now - wait_of(state.rule)
+                state.held_since = now - state.wait
         await self.async_evaluate()
 
     async def async_try_now(self, device_ids: list[str]) -> None:
@@ -5188,6 +5208,13 @@ def _seconds(value: Any) -> float:
     """A number of seconds out of whatever the store has."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
         return 0.0
+    return float(value)
+
+
+def _held_wait(value: Any) -> float | None:
+    """How long a wait lasts, out of whatever the store has. Without a number that can be, it is worked out again."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= MAX_WAIT * 60:
+        return None
     return float(value)
 
 

@@ -1695,5 +1695,12 @@
   "Choose a sensor that is on while there is a connection.": "Vælg en sensor, der er tændt, så længe der er forbindelse.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Den sensor har selv brug for internettet, så den kan aldrig sige, at det er nede.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty kan afindlæse integrationen for den sensor. Så ville ingen sige, at internettet er nede.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internettet er nede. Enheder, der skal være tændt og mangler sammen med den: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internettet er nede. Enheder, der skal være tændt og mangler sammen med den: {count}",
+  "Another wait at other hours": "En anden ventetid på andre tidspunkter",
+  "Other hours": "Andre tidspunkter",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Tidspunktet, hvor reglen begynder at gælde, afgør det. En ventetid, der er begyndt, beholder sine minutter.",
+  "These hours overlap.": "Tidspunkterne overlapper.",
+  "{hours}: after {time}": "{hours}: efter {time}",
+  "{hours}: at once": "{hours}: med det samme",
+  "{when} at the latest, if a wait began earlier": "senest {when}, hvis en ventetid begyndte tidligere"
 }

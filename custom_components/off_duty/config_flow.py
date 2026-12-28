@@ -81,6 +81,7 @@ from .const import (
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
     CONF_WAIT,
+    CONF_WAITS,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WEEKS,
@@ -173,6 +174,9 @@ from .rules import (
     parse_clock,
     parse_cycle,
     parse_month_day,
+    parse_waits,
+    plain_wait,
+    with_waits,
 )
 from .templates import async_check, refused_template
 
@@ -223,9 +227,9 @@ def _tries_field() -> dict:
     }
 
 
-def _wait_field() -> dict:
+def _wait_field(plain: float | None = None) -> dict:
     return {
-        vol.Optional(CONF_WAIT): selector.NumberSelector(
+        vol.Optional(CONF_WAIT, description={"suggested_value": plain}): selector.NumberSelector(
             selector.NumberSelectorConfig(min=0, max=MAX_WAIT, step=1, unit_of_measurement="min", mode="box")
         )
     }
@@ -291,6 +295,15 @@ class OffDutyOptionsFlow(OptionsFlow):
         assert self._device_id
         rules = self.config_entry.options.get(CONF_DEVICES, {})
         return [other for other in rules if not refused_follow(self.hass, rules, self._device_id, other)]
+
+    def _other_waits(self) -> list[dict[str, Any]]:
+        """The waits at other hours this device's rule has now. The panel sets them, and nothing here may drop them."""
+        found = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {}).get(CONF_WAITS) or []
+        try:
+            parse_waits(found)
+        except ValueError:
+            return []
+        return found
 
     def _texts(self) -> dict[str, int]:
         """The texts this rule can have, and how long they can be. A device that must stay on is never packed away."""
@@ -455,6 +468,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_TRIES] = int(user_input[CONF_TRIES])
             if self._rule not in _NO_WAIT and user_input.get(CONF_WAIT):
                 rule[CONF_WAIT] = float(user_input[CONF_WAIT])
+            if self._rule not in _NO_WAIT and (others := self._other_waits()):
+                rule = with_waits({**rule, CONF_WAITS: others})
             if self._rule not in _NO_WAIT and user_input.get(CONF_TRIAL_DAYS):
                 # On trial: nothing is unloaded for this rule until somebody makes it real in the panel.
                 until = dt_util.utcnow().replace(microsecond=0) + timedelta(days=int(user_input[CONF_TRIAL_DAYS]))
@@ -676,7 +691,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     selector.EntitySelectorConfig(domain=SCRIPT_DOMAIN)
                 )
             if self._rule not in _NO_WAIT:
-                fields.update(_wait_field())
+                # A rule with other waits at some hours keeps those, so the one that is asked for here is shown.
+                fields.update(_wait_field(plain_wait(written) if self._other_waits() else None))
                 fields.update(_trial_field())
             fields.update(_boot_delay_field())
             # Also without an address now, when the rule has it: a rule that is changed here keeps it.

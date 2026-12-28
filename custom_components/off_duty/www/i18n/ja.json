@@ -1600,5 +1600,12 @@
   "Choose a sensor that is on while there is a connection.": "接続がある間オンになるセンサーを選んでください。",
   "That sensor needs the internet itself, so it could never say that it is down.": "そのセンサー自体がインターネットを必要とするため、接続できないことを示せません。",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty がそのセンサーの統合をアンロードすることがあります。そうなると、接続できないことを示すものがなくなります。",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "インターネットに接続できません。一緒に行方不明の常時オンデバイス: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "インターネットに接続できません。一緒に行方不明の常時オンデバイス: {count}",
+  "Another wait at other hours": "ほかの時間帯の待ち時間を追加",
+  "Other hours": "ほかの時間帯",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "ルールが成立し始めた時刻で決まります。始まった待ち時間の分数は変わりません。",
+  "These hours overlap.": "時間帯が重なっています。",
+  "{hours}: after {time}": "{hours}：{time} 後",
+  "{hours}: at once": "{hours}：すぐに",
+  "{when} at the latest, if a wait began earlier": "待ち時間がその前に始まっていた場合は遅くとも {when}"
 }

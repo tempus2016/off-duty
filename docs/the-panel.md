@@ -182,7 +182,7 @@ A rule with times of day, dates or the sun shows **What happens next** under the
 It follows what you type, and nothing is saved until you press **Save**.
 
 - The times are in the time zone of Home Assistant, not of the phone or computer you look at it with. Sunset and sunrise come from Home Assistant too.
-- A [wait before unloading](rules.md#wait-before-unloading) is counted in: with a wait of 30 minutes, a window from 23:00 gives *today at 23:30 (after waiting 30 min)*. A window that is shorter than the wait never has the device off duty.
+- A [wait before unloading](rules.md#wait-before-unloading) is counted in: with a wait of 30 minutes, a window from 23:00 gives *today at 23:30 (after waiting 30 min)*. A window that is shorter than the wait never has the device off duty. With [another wait at other hours](rules.md#another-wait-at-other-hours) it is the wait of the hour the rule begins to hold.
 - The boot delay is named and not added: the rule ends at 07:00, and the integration is set up that many seconds later. With [Start early](rules.md#start-early) it says when the integration starts instead: *(set up at 06:57)*.
 - *nothing on Sat, Sun* names the days on which no off-duty period begins. A day that is off duty from start to end is not named.
 - On the two nights a year the clocks change, a time that is skipped begins when the clocks jump, and a time that comes twice begins twice.
@@ -195,6 +195,8 @@ Nobody can know ahead when a plug is switched off, a number passes its limit, so
 |---|---|
 | A time **or** a plug | *Off duty today at 23:00, or sooner when its plug is off · back on duty tomorrow at 07:00 at the earliest* |
 | A time **and** a plug | *Off duty today at 23:00 at the earliest, and only when its plug is off · back on duty tomorrow at 07:00 at the latest* |
+
+With another wait at other hours, a plug that goes off shortly before 23:00 can have begun a longer wait than the one that starts at 23:00. The line then adds the last moment that is possible: *tomorrow at 00:00 at the latest, if a wait began earlier*.
 
 A rule for [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) says when its hours are over if nobody uses the entity until then: *Off duty today at 21:40 at the earliest*. Nobody knows when it is used again, so the timeline and the calendar leave it out.
 

@@ -95,6 +95,14 @@ CONF_MINUTES: Final = "minutes"
 # How long a rule has to hold before its device goes off duty, in minutes. Without it: at once.
 CONF_WAIT: Final = "wait"
 MAX_WAIT: Final = 120
+# Other minutes at some hours: a list of {"from", "to", "minutes"} in local time. What `wait` and `wait_else` are for a
+# rule that has it: see `with_waits` in rules.py.
+CONF_WAITS: Final = "waits"
+CONF_WAIT_ELSE: Final = "wait_else"
+WAIT_FROM: Final = "from"
+WAIT_TO: Final = "to"
+WAIT_MINUTES: Final = "minutes"
+MAX_WAITS: Final = 3
 # How many times Off Duty tries to set up an integration that does not start, the first try included. 1: no more
 # tries. Before the second try it waits a minute, and before each next one twice as long as before.
 CONF_TRIES: Final = "tries"

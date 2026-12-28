@@ -239,7 +239,8 @@ const MAX_TRIES = 6;
 const MIN_CHARGE_DAYS = 7;
 const MAX_CHARGE_DAYS = 365;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "charge_reminder", "note", "stored_at"];
+const MAX_WAITS = 3;
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "run_before", "run_after", "start_early", "charge_reminder", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -330,6 +331,13 @@ const shape = (whole) => {
   const items = (rule.conditions || []).map((item) => (item.conditions ? { join: item.join === "or" ? "or" : "and", conditions: item.conditions.map(opened) } : opened(item)));
   return { join, items: items.filter((item) => !item.conditions || item.conditions.length) };
 };
+
+/** The minutes a rule waits at the hours without a wait of their own. As plain_wait in rules.py: `wait` is the longest one when there are others. */
+const plainWait = (rule) => rule.wait_else ?? rule.wait ?? 0;
+/** The hours with another wait. What cannot be read is left out. */
+const waitsOf = (rule) => (Array.isArray(rule.waits) ? rule.waits.filter((one) => [one?.from, one?.to].every((clock) => /^\d\d:\d\d$/.test(clock)) && Number.isFinite(one.minutes)) : []);
+/** Whether a time of day is in these hours, which can go over midnight. */
+const inHours = (clock, { from, to }) => (from < to ? from <= clock && clock < to : clock >= from || clock < to);
 
 /** The states an entity condition waits for: one, or a list. As states_of in rules.py. */
 const statesOf = (rule) => rule.states || [rule.state];
@@ -1156,7 +1164,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .byitself .who { display: flex; flex-wrap: wrap; gap: 0 16px; flex-basis: 100%; } .byitself .who .tick { min-width: 0; } .byitself .tick input { flex: none; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; }
-.opt .more { padding: 0 0 12px; } .moment { flex-wrap: wrap; flex-basis: 100%; } .moment > span { min-width: 3em; } @media (max-width: 480px) { .moment > span { flex-basis: 100%; } }
+.opt .more { padding: 0 0 12px; } .body .set > .hours { flex: 1 1 100%; } .hours > .unit { display: flex; flex-wrap: wrap; margin-bottom: 8px; } .hours .menu { margin-inline-end: 0; } .hours > .btn { max-width: 100%; height: auto; min-height: 40px; white-space: normal; text-align: start; } .moment { flex-wrap: wrap; flex-basis: 100%; } .moment > span { min-width: 3em; } @media (max-width: 480px) { .moment > span { flex-basis: 100%; } }
 .plans { padding: 12px 0 0; border-top: 1px solid var(--line); } .opt small { display: block; font-weight: 400; } .opt .more small { flex-basis: 100%; }
 /* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
 .opt:not(:has(> input:checked)) > .more { display: none; } .limits { padding: 0 0 12px; } .more.limits > .wide { flex-basis: 100%; } .limits .field[type=number] { width: 92px; }
@@ -2299,9 +2307,26 @@ class OffDutyPanel extends HTMLElement {
   _rule(rule, mine = false) {
     const said = this._ruleSaid(rule, mine);
     // Its on duty hours are said the other way round, and "after 3 min" would read as part of those.
-    const waits = rule.wait && !this._onDutyHours(rule) ? t("{rule}, after {time}", { rule: said, time: this._duration(rule.wait) }) : said;
+    const waits = this._onDutyHours(rule) ? said : this._waitsSaid(said, rule);
     // Each with a word of its own: "never when A, never while B" cannot be read as a part of the rule.
     return exceptionsOf(rule).reduce((text, exception) => this._besides(text, exception, mine), waits);
+  }
+
+  /** A rule with its wait, and the waits at other hours: "…, after 10 min (23:00 to 07:00: at once)". */
+  _waitsSaid(text, rule) {
+    const plain = plainWait(rule);
+    const said = plain ? t("{rule}, after {time}", { rule: text, time: this._duration(plain) }) : text;
+    const others = waitsOf(rule).map(({ from, to, minutes }) => {
+      const hours = t("{start} to {end}", { start: this._clock(from), end: this._clock(to) });
+      return minutes ? t("{hours}: after {time}", { hours, time: this._duration(minutes) }) : t("{hours}: at once", { hours });
+    });
+    return others.length ? t("{text} ({repeats})", { text: said, repeats: others.join(", ") }) : said;
+  }
+
+  /** The minutes of a wait that begins now, going by the clock of Home Assistant. As wait_at in rules.py. */
+  _waitNow(rule) {
+    const clock = new Intl.DateTimeFormat("en-GB", { timeZone: this._hass.config?.time_zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+    return waitsOf(rule).find((one) => inHours(clock, one))?.minutes ?? plainWait(rule);
   }
 
   _ruleSaid(rule, mine) {
@@ -6668,6 +6693,7 @@ class OffDutyPanel extends HTMLElement {
     else if (found.off_how === "earliest") first = t("Off duty {when} at the earliest, and only {what}", { when: off, what });
     else first = t("Off duty {when}", { when: off });
     if (!found.off_now && found.wait > 0) first = t("{text} (after waiting {minutes} min)", { text: first, minutes: formatNumber(found.wait) });
+    const latest = found.off_latest && t("{when} at the latest, if a wait began earlier", { when: when(found.off_latest, found.off_latest_days) });
     const on = when(found.on_at, found.on_days);
     let then = "";
     if (on) {
@@ -6684,7 +6710,7 @@ class OffDutyPanel extends HTMLElement {
     } else if (found.off_how === "exact") then = t("it stays off duty");
     const quiet = this._weekdays(found.quiet || []);
     const open = (found.unknown || []).includes("public_holidays") && t("the public holidays to come are not known");
-    return [first, then, open, quiet && t("nothing on {days}", { days: quiet })].filter(Boolean).join(" · ");
+    return [first, latest, then, open, quiet && t("nothing on {days}", { days: quiet })].filter(Boolean).join(" · ");
   }
 
   _rightNow(rule, id) {
@@ -6713,8 +6739,9 @@ class OffDutyPanel extends HTMLElement {
     // Not for times that do not count every week: then no two weeks have to be the same.
     const hours = this._onDutyHours(rule) && rule.rule === "times" && t("Off duty the rest: {hours} of the 168 hours in a week.", { hours: formatNumber(this._hoursOff(rule)) });
     // The rule's own wait, unless the device is off duty already: then nothing waits.
-    const first = off && !wait && rule.wait && !this._data.devices.find((d) => d.id === id)?.off_duty;
-    let result = wait || first ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait || rule.wait }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
+    const own = this._waitNow(rule);
+    const first = off && !wait && own && !this._data.devices.find((d) => d.id === id)?.off_duty;
+    let result = wait || first ? t("It would be off duty once this has lasted {minutes} min.", { minutes: wait || own }) : off === null ? t("That can't be told right now.") : off ? t("Right now it would be off duty.") : t("Right now it would be on duty.");
     if (holding) result = t("An exception holds, so right now it would be on duty.");
     else if (off !== false && besides.some((one) => one.off === null)) result = t("That can't be told right now.");
     else if (off && later) result = t("It would be on duty once this has lasted {minutes} min.", { minutes: later.wait });
@@ -7144,6 +7171,7 @@ class OffDutyPanel extends HTMLElement {
     const trialNote = rule.trial_until && !this._trialUntil ? t("Saving starts a new trial. With the switch off the rule is real.") : "";
     this._autoChoices = info.automations || [];
     this._autos = new Set(rule.automations || []);
+    this._otherWaits = waitsOf(rule);
     this._autosAll = false;
     this._items = must ? [{ rule: "plug_off" }] : shape(rule).items;
     this._unless = exceptionsOf(rule);
@@ -7189,9 +7217,9 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.run_before && !rule.run_after && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
-            <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
+            <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
             <input type="checkbox" name="mark_only" role="switch" ${rule.mark_only ? "checked" : ""}></label>`}
           ${this._autoChoices.length || this._autos.size ? `<div class="autos" data-mode="off" role="group" aria-labelledby="autos-title"><b id="autos-title">${t("While it is off duty, also switch off")}</b>
@@ -7255,6 +7283,7 @@ class OffDutyPanel extends HTMLElement {
       this._refresh();
       if (ev.target.name === "rule") this._showChosen();
     });
+    this._drawHours();
     this._show();
     this._dialog.querySelector(".body").scrollTop = 0;
     if (!must) this._showChosen();
@@ -7370,6 +7399,51 @@ class OffDutyPanel extends HTMLElement {
     return rule;
   }
 
+  /** The hours with another wait, each with its fields, and the button for one more. */
+  _drawHours() {
+    const row = ({ from, to, minutes }, i) => `<div class="unit" role="group" aria-label="${t("Other hours")} ${formatNumber(i + 1)}">
+        <span class="unit">${t("from")} <input class="field" type="time" name="wait_from_${i}" required value="${esc(from)}" aria-label="${t("From")}"></span>
+        <span class="unit">${t("to")} <input class="field" type="time" name="wait_to_${i}" required value="${esc(to)}" aria-label="${t("To")}"></span>
+        <span class="unit"><input class="field" name="wait_minutes_${i}" type="number" inputmode="numeric" min="0" max="120" step="1" required value="${esc(minutes)}" aria-label="${t("Minutes")}"> ${t("min")}
+          <button class="menu" type="button" data-do="drop-hours" data-at="${i}" aria-label="${t("Remove")}" title="${t("Remove")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></span></div>`;
+    this._dialog.querySelector(".hours").innerHTML = `${this._otherWaits.map(row).join("")}${this._otherWaits.length ? `<small>${t("The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.")}</small>` : ""}
+      ${this._otherWaits.length < MAX_WAITS ? `<button class="btn" type="button" data-do="add-hours"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Another wait at other hours")}</button>` : ""}`;
+  }
+
+  /** What the fields of these hours hold now, right or wrong. */
+  _hoursNow() {
+    const value = (name, i) => this._dialog.querySelector(`[name=wait_${name}_${i}]`).value;
+    return this._otherWaits.map((_, i) => ({ from: value("from", i), to: value("to", i), minutes: value("minutes", i) }));
+  }
+
+  /** One more, or one less (`at`). */
+  _changeHours(at) {
+    this._otherWaits = this._hoursNow();
+    const last = this._otherWaits.at(-1);
+    // The first one is the night at once. The next one begins where the last one ends.
+    if (at === undefined) this._otherWaits.push(last ? { from: last.to, to: "", minutes: "" } : { from: "23:00", to: "07:00", minutes: 0 });
+    else this._otherWaits.splice(at, 1);
+    this._edited = true;
+    this._drawHours();
+    const focus = at === undefined ? `[name=wait_from_${this._otherWaits.length - 1}]` : this._otherWaits.length ? `[data-do=drop-hours][data-at="${Math.min(at, this._otherWaits.length - 1)}"]` : "[data-do=add-hours]";
+    this._dialog.querySelector(focus).focus();
+    this._refresh();
+  }
+
+  /** As parse_waits in rules.py: two may touch, and may not overlap. */
+  _readHours() {
+    const field = (name, i) => this._dialog.querySelector(`[name=wait_${name}_${i}]`);
+    const found = this._hoursNow().map(({ from, to }, i) => {
+      if (!from || !to) throw mistake(t("Enter both times."), field(from ? "to" : "from", i));
+      if (from === to) throw mistake(t("Choose two different times."), field("to", i));
+      return { from, to, minutes: this._readNumber(`wait_minutes_${i}`, t("The wait")) };
+    });
+    found.forEach((one, i) => {
+      if (found.slice(0, i).some((other) => inHours(one.from, other) || inHours(other.from, one))) throw mistake(t("These hours overlap."), field("from", i));
+    });
+    return found;
+  }
+
   _canWait(rule) {
     return !["must_stay_on", "switch", "manual"].includes(rule.rule);
   }
@@ -7422,6 +7496,7 @@ class OffDutyPanel extends HTMLElement {
       const wait = this._readNumber("wait", t("The wait"));
       if (wait) rule.wait = wait;
     }
+    if (this._canWait(rule) && this._otherWaits.length) rule.waits = this._readHours();
     if (this._canWait(rule) && field("trial").checked) {
       const days = field("trial_days");
       if (this._trialUntil && days.value === days.defaultValue) rule.trial_until = this._trialUntil;
@@ -7822,6 +7897,10 @@ class OffDutyPanel extends HTMLElement {
         (search.hidden ? this._dialog.querySelector(".autolist input") : search)?.focus();
         return;
       }
+      case "add-hours":
+      case "drop-hours":
+        this._changeHours(el.dataset.at === undefined ? undefined : Number(el.dataset.at));
+        return;
       case "add-state":
         this._addState();
         return;

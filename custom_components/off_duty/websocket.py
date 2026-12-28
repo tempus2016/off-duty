@@ -116,6 +116,8 @@ from .const import (
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
     CONF_WAIT,
+    CONF_WAIT_ELSE,
+    CONF_WAITS,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WEEKS,
@@ -164,6 +166,7 @@ from .const import (
     MAX_TRIES,
     MAX_VALUE_MINUTES,
     MAX_WAIT,
+    MAX_WAITS,
     MAX_WORD_LENGTH,
     MIN_CHARGE_DAYS,
     MIN_HOLIDAY_HOURS,
@@ -221,6 +224,9 @@ from .const import (
     UNDO_DEVICE_GONE,
     UNDO_GONE,
     UNDO_OTHER_RULE,
+    WAIT_FROM,
+    WAIT_MINUTES,
+    WAIT_TO,
     WEEKDAYS,
     WEEKS_EVEN,
     WEEKS_ODD,
@@ -262,6 +268,7 @@ from .rules import (
     states_of,
     stored,
     too_much,
+    with_waits,
 )
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
@@ -609,7 +616,23 @@ _WHOLE = {vol.Optional(CONF_WHOLE): cv.boolean}
 _MARK = {vol.Optional(CONF_MARK_ONLY): cv.boolean}
 # How long the rule has to hold before the device goes off duty, in minutes. Not for a rule with a switch or by
 # hand: what somebody does on purpose counts at once.
-_WAIT = {vol.Optional(CONF_WAIT): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_WAIT))}
+_MINUTES_OF_WAIT = vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_WAIT))
+_WAIT = {
+    vol.Optional(CONF_WAIT): _MINUTES_OF_WAIT,
+    # Other minutes at some hours, and the minutes at the rest of them. Whether they fit together: `_hours_that_fit`.
+    vol.Optional(CONF_WAITS): vol.All(
+        list,
+        vol.Length(max=MAX_WAITS),
+        [
+            {
+                vol.Required(WAIT_FROM): _clock,
+                vol.Required(WAIT_TO): _clock,
+                vol.Required(WAIT_MINUTES): _MINUTES_OF_WAIT,
+            }
+        ],
+    ),
+    vol.Optional(CONF_WAIT_ELSE): _MINUTES_OF_WAIT,
+}
 
 
 # Automations that are switched off while the device is off duty. Which ones is checked when the rule is saved.
@@ -738,6 +761,16 @@ def _fails_only_when_turned_on(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _hours_that_fit(rule: dict[str, Any]) -> dict[str, Any]:
+    """The waits at other hours as they are kept. Two that overlap are refused: nobody can say which one was meant."""
+    if CONF_WAITS not in rule and CONF_WAIT_ELSE not in rule:
+        return rule
+    try:
+        return with_waits(rule)
+    except ValueError as err:
+        raise vol.Invalid(str(err)) from err
+
+
 def _early_when_known(rule: dict[str, Any]) -> dict[str, Any]:
     """Nobody knows ahead when a plug goes on or somebody comes home: such a rule has no early start."""
     if CONF_START_EARLY in rule and not any(known_ahead(condition) for condition in everything(rule)):
@@ -851,6 +884,7 @@ RULE_SCHEMA = vol.All(
     _one_pattern,
     _not_too_much,
     _trial_from_now,
+    _hours_that_fit,
     _marked_or_not,
     _answer_or_learn,
     _fails_only_when_turned_on,
@@ -885,6 +919,7 @@ GROUP_RULE_SCHEMA = vol.All(
     _one_pattern,
     _not_too_much,
     _trial_from_now,
+    _hours_that_fit,
     _marked_or_not,
     stored,
 )

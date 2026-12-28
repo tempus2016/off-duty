@@ -95,7 +95,7 @@
           "end": "Bis einschließlich dieses Tages, zum Beispiel 03-31. Ein Zeitraum kann über den Jahreswechsel gehen.",
           "boot_delay": "Wie lange gewartet wird, nachdem das Gerät zurück sein müsste, bevor die Integration eingerichtet wird.",
           "tries": "Wie oft Off Duty die Integration einrichtet, wenn sie nicht startet, der erste Versuch zählt mit. Vor dem zweiten Versuch wartet es 1 Minute, dann 2, dann 4. Die Meldung kommt erst nach dem letzten. Leer lassen für 4; 1 bedeutet keine weiteren Versuche.",
-          "wait": "So lange muss die Regel zuerst gelten. Eine Steckdose, die kurz ausfällt, ändert nichts. Leer lassen für keine Wartezeit.",
+          "wait": "So lange muss die Regel zuerst gelten. Eine Steckdose, die kurz ausfällt, ändert nichts. Leer lassen für keine Wartezeit. Wartezeiten zu anderen Zeiten, im Panel eingestellt, bleiben erhalten.",
           "trial_days": "Leer lassen, und die Regel gilt sofort. Mit einer Anzahl Tage ist die Regel auf Probe: Off Duty schreibt nur ins Protokoll, was die Regel tun würde, und nichts wird entladen, bis du die Regel im Off-Duty-Panel scharf schaltest.",
           "attribute": "Leer lassen, um auf den Zustand zu achten. Oder den Namen eines Attributs der Entität eingeben, zum Beispiel source. Solange die Entität es nicht hat, gilt die letzte Antwort.",
           "state": "Der Zustand, der außer Dienst bedeutet, zum Beispiel off oder not_home. Bei mehreren genügt einer davon.",

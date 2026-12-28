@@ -95,7 +95,7 @@
           "end": "Bu gün dahil, örneğin 03-31. Dönem yılbaşını aşabilir.",
           "boot_delay": "Cihazın dönmesi gereken zamandan sonra entegrasyonu kurulmadan önce ne kadar bekleneceği.",
           "tries": "Entegrasyon başlamadığında Off Duty’nin onu kaç kez kuracağı, ilk deneme dahil. İkinci denemeden önce 1 dakika, sonra 2, sonra 4 dakika bekler. Uyarı yalnızca sonuncusundan sonra gelir. 4 için boş bırakın; 1, başka deneme yok demektir.",
-          "wait": "Kural önce bu kadar süre geçerli olmalı. Bir anlığına düşen priz hiçbir şeyi değiştirmez. Beklememek için boş bırakın.",
+          "wait": "Kural önce bu kadar süre geçerli olmalı. Bir anlığına düşen priz hiçbir şeyi değiştirmez. Beklememek için boş bırakın. Panelde ayarlanan başka saatlerdeki bekleme süreleri korunur.",
           "trial_days": "Boş bırakırsanız kural hemen geçerli olur. Gün sayısı verirseniz kural denemededir: Off Duty yalnızca kuralın ne yapacağını günlüğe yazar ve siz Off Duty panelinde kuralı gerçek yapana kadar hiçbir şey kaldırılmaz.",
           "attribute": "Duruma bakmak için boş bırakın. Ya da varlığın bir özniteliğinin adını girin, örneğin source. Varlıkta bu öznitelik yokken son yanıt geçerli kalır.",
           "state": "Dinlenmede anlamına gelen durum, örneğin off veya not_home. Birden fazla eklerseniz herhangi biri yeterlidir.",

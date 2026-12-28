@@ -108,6 +108,8 @@ from .const import (
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
     CONF_WAIT,
+    CONF_WAIT_ELSE,
+    CONF_WAITS,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WEEKS,
@@ -118,10 +120,14 @@ from .const import (
     CYCLE_ON,
     DOMAIN,
     LOG_SIZE,
+    MAX_WAITS,
     NEVER_UNLOAD,
     RULE_SCRIPTS,
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
+    WAIT_FROM,
+    WAIT_MINUTES,
+    WAIT_TO,
 )
 from .devices import device_entities, telling_entities
 from .loans import loan
@@ -140,6 +146,7 @@ _PLAIN = {
     CONF_MINUTES,
     CONF_HOURS,
     CONF_WAIT,
+    CONF_WAIT_ELSE,
     CONF_TRIES,
     CONF_START_EARLY,
     CONF_TRIAL_UNTIL,
@@ -305,6 +312,17 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             # Two numbers and a day, each by name.
             named = (CYCLE_ON, CYCLE_OFF, CYCLE_FROM)
             out[key] = {name: _plain(value.get(name)) for name in named} if isinstance(value, dict) else _plain(value)
+        elif key == CONF_WAITS:
+            # Two times of day and a number, each by name.
+            out[key] = (
+                [
+                    {name: _plain(item.get(name)) for name in (WAIT_FROM, WAIT_TO, WAIT_MINUTES)}
+                    for item in value[:MAX_WAITS]
+                    if isinstance(item, dict)
+                ]
+                if isinstance(value, list)
+                else None
+            )
         elif key == CONF_WORD:
             out[key] = _text(value)
         elif key in (CONF_LABEL, CONF_AREA):
@@ -428,6 +446,7 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             for check in state.checks
         ],
         "held_since": _iso(state.held_since),
+        "held_wait": state.held_wait,
         "waiting_until": _iso(state.waiting_until),
         "woken": state.woken,
         "woken_until": _iso(state.woken_until),

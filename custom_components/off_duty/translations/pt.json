@@ -95,7 +95,7 @@
           "end": "Até este dia, inclusive, por exemplo 03-31. Um intervalo pode passar pelo ano novo.",
           "boot_delay": "Quanto tempo esperar, depois de o dispositivo dever estar de volta, antes de configurar a sua integração.",
           "tries": "Quantas vezes o Off Duty configura a integração quando ela não arranca, incluindo a primeira tentativa. Espera 1 minuto antes da segunda tentativa, depois 2, depois 4. O alerta só chega depois da última. Deixe vazio para 4; 1 significa sem mais tentativas.",
-          "wait": "A regra tem primeiro de se verificar durante este tempo. Uma tomada que falha por um instante não altera nada. Deixe vazio para não esperar.",
+          "wait": "A regra tem primeiro de se verificar durante este tempo. Uma tomada que falha por um instante não altera nada. Deixe vazio para não esperar. As esperas a outras horas, definidas no painel, mantêm-se.",
           "trial_days": "Deixe vazio e a regra é efetiva de imediato. Com um número de dias, a regra fica à experiência: o Off Duty só escreve no registo o que a regra faria, e nada é descarregado até tornar a regra efetiva no painel do Off Duty.",
           "attribute": "Deixe vazio para observar o estado. Ou introduza o nome de um atributo da entidade, por exemplo source. Enquanto a entidade não o tiver, vale a última resposta.",
           "state": "O estado que significa em repouso, por exemplo off ou not_home. Se adicionar vários, basta um deles.",

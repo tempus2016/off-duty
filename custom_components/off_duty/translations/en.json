@@ -95,7 +95,7 @@
           "end": "Up to and including this day, for example 03-31. A range can run over the new year.",
           "boot_delay": "How long to wait after the device should be back before setting up its integration.",
           "tries": "How many times Off Duty sets up the integration when it does not start, the first try included. It waits 1 minute before the second try, then 2, then 4. The alert comes only after the last one. Leave empty for 4; 1 means no more tries.",
-          "wait": "The rule has to hold this long first. A plug that drops out for a moment changes nothing. Leave empty for no wait.",
+          "wait": "The rule has to hold this long first. A plug that drops out for a moment changes nothing. Leave empty for no wait. Waits at other hours, set in the panel, are kept.",
           "trial_days": "Leave empty and the rule is real at once. With a number of days the rule is on trial: Off Duty only writes in the log what the rule would do, and nothing is unloaded until you make the rule real in the Off Duty panel.",
           "attribute": "Leave empty to look at the state. Or enter the name of an attribute of the entity, for example source. While the entity does not have it, the last answer stands.",
           "state": "The state that means off duty, for example off or not_home. Add several, and any one of them counts.",

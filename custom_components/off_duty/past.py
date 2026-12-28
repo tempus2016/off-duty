@@ -2,7 +2,7 @@
 
 Nothing here changes anything. It reads what the recorder kept and works the rule out over it, with the same
 functions the manager asks on every pass: `rule_says_off` for each condition with its minutes (`PowerTrack`),
-`last_stands` for a state that says nothing, `combine` for the groups with "and" and "or", `wait_of` for the
+`last_stands` for a state that says nothing, `combine` for the groups with "and" and "or", `wait_at` for the
 wait before unloading, and `windows` for what the clock, the sun and the events of a calendar say. A condition is
 looked at when its entity changed and at the moment its minutes are over. The manager does that too, but for the
 last one it may be up to 15 seconds late.
@@ -91,7 +91,7 @@ from .rules import (
     patterned,
     rule_says_off,
     to_float,
-    wait_of,
+    wait_at,
     windows,
 )
 from .suggestions import MIN_STATE, UNAVAILABLE, Change, Span, match_times, read_history
@@ -477,7 +477,10 @@ def lane(question: Question, answers: list[Answers | None], deadline: Deadline) 
     What is not known is counted both ways. When it makes no difference, the rule is known all the same.
     """
     rule, now = question.rule, question.now.timestamp()
-    wait = wait_of(rule).total_seconds()
+
+    def waited(low: float) -> float:
+        return low + wait_at(rule, dt_util.utc_from_timestamp(low), question.zone).total_seconds()
+
     told = [answer is not None for answer in answers]
     series = [answer if answer is not None else [(question.begin.timestamp(), None)] for answer in answers]
 
@@ -495,13 +498,15 @@ def lane(question: Question, answers: list[Answers | None], deadline: Deadline) 
 
         # A stretch that is over before the wait is, never has the device off duty.
         spans = spans_of(merged(series, judge, deadline), True, now)
-        return series_of(((low + wait, high) for low, high in spans if high - low > wait), question.begin.timestamp())
+        begun = ((waited(low), high) for low, high in spans)
+        return series_of(((low, high) for low, high in begun if low < high), question.begin.timestamp())
 
     def kind(values: tuple) -> int:
         no, no_unseen, yes, yes_unseen = values
         if no != no_unseen or yes != yes_unseen:
             return UNKNOWN
-        return OFF if no else MAYBE if yes else ON
+        # With another wait at some hours, one that began sooner can end later: then that is not known either.
+        return OFF if no and yes else MAYBE if no or yes else ON
 
     sure = [holds(False, unseen) for unseen in (False, True)]
     could = sure if all(told) else [holds(True, unseen) for unseen in (False, True)]

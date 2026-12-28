@@ -1501,7 +1501,7 @@
   "when a condition that is turned round is met": "kun käännetty ehto täyttyy",
   "Do not disturb": "Älä häiritse",
   "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Varoitukset ja muut viestit odottavat loppuun ja tulevat sitten yhtenä. Kun päällä pidettävä laite katoaa tai sen arvo on väärä tai jumissa, saat silti tiedon heti.",
-  "Choose two different times.": "Valitse kaksi eri aikaa.",
+  "Choose two different times.": "Valitse kaksi eri kellonaikaa.",
   "Its alerts can wait": "Sen hälytykset voivat odottaa",
   "During Do not disturb they come at the end, also when the device is gone.": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
   "Message held back": "Viesti pidätetty",
@@ -1695,5 +1695,12 @@
   "Choose a sensor that is on while there is a connection.": "Valitse anturi, joka on päällä, kun yhteys toimii.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Tuo anturi tarvitsee itse internetiä, joten se ei voisi koskaan kertoa, ettei se toimi.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty voi purkaa tuon anturin integraation latauksen. Silloin kukaan ei kertoisi, ettei internet toimi.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet ei toimi. Päällä pidettäviä laitteita kadoksissa sen mukana: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet ei toimi. Päällä pidettäviä laitteita kadoksissa sen mukana: {count}",
+  "Another wait at other hours": "Eri odotusaika muina aikoina",
+  "Other hours": "Muut ajat",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Ratkaisevaa on kellonaika, jolloin sääntö alkaa päteä. Jo alkanut odotus pitää minuuttinsa.",
+  "These hours overlap.": "Nämä ajat menevät päällekkäin.",
+  "{hours}: after {time}": "{hours}: {time} jälkeen",
+  "{hours}: at once": "{hours}: heti",
+  "{when} at the latest, if a wait began earlier": "viimeistään {when}, jos odotus alkoi aiemmin"
 }

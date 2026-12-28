@@ -95,7 +95,7 @@
           "end": "Tot en met deze dag, bijvoorbeeld 03-31. Een periode kan over de jaarwisseling heen lopen.",
           "boot_delay": "Hoelang er wordt gewacht vanaf het moment dat het apparaat terug zou moeten zijn, voordat de integratie wordt ingesteld.",
           "tries": "Hoe vaak Off Duty de integratie instelt als die niet start, de eerste poging meegeteld. Het wacht 1 minuut voor de tweede poging, dan 2, dan 4. De melding komt pas na de laatste. Laat leeg voor 4; 1 betekent geen verdere pogingen.",
-          "wait": "Zo lang moet de regel eerst gelden. Een stekker die even wegvalt, verandert niets. Laat leeg om niet te wachten.",
+          "wait": "Zo lang moet de regel eerst gelden. Een stekker die even wegvalt, verandert niets. Laat leeg om niet te wachten. Wachttijden op andere uren, ingesteld in het paneel, blijven behouden.",
           "trial_days": "Laat leeg en de regel geldt meteen. Met een aantal dagen is de regel op proef: Off Duty schrijft alleen in het logboek wat de regel zou doen, en er wordt niets ontladen tot je de regel in het Off Duty-paneel echt maakt.",
           "attribute": "Laat leeg om op de status te letten. Of vul de naam van een attribuut van de entiteit in, bijvoorbeeld source. Zolang de entiteit het niet heeft, blijft het laatste antwoord staan.",
           "state": "De status die in rust betekent, bijvoorbeeld off of not_home. Bij meerdere is één ervan genoeg.",

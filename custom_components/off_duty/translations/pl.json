@@ -95,7 +95,7 @@
           "end": "Do tego dnia włącznie, na przykład 03-31. Okres może obejmować Nowy Rok.",
           "boot_delay": "Ile czekać od chwili, gdy urządzenie powinno wrócić, do skonfigurowania integracji.",
           "tries": "Ile razy Off Duty konfiguruje integrację, gdy się nie uruchamia, licząc pierwszą próbę. Przed drugą próbą czeka 1 minutę, potem 2, potem 4. Powiadomienie przychodzi dopiero po ostatniej. Zostaw puste dla 4; 1 oznacza brak kolejnych prób.",
-          "wait": "Tyle reguła musi najpierw obowiązywać. Gniazdko, które zniknie na chwilę, niczego nie zmienia. Zostaw puste, aby nie czekać.",
+          "wait": "Tyle reguła musi najpierw obowiązywać. Gniazdko, które zniknie na chwilę, niczego nie zmienia. Zostaw puste, aby nie czekać. Czasy oczekiwania o innych porach, ustawione w panelu, zostają.",
           "trial_days": "Zostaw puste, a reguła działa od razu. Z liczbą dni reguła jest na próbę: Off Duty tylko zapisuje w dzienniku, co reguła by zrobiła, i nic nie jest wyładowywane, dopóki nie włączysz reguły na dobre w panelu Off Duty.",
           "attribute": "Zostaw puste, aby patrzeć na stan. Albo wpisz nazwę atrybutu encji, na przykład source. Dopóki encja go nie ma, obowiązuje ostatnia odpowiedź.",
           "state": "Stan, który oznacza spoczynek, na przykład off lub not_home. Gdy dodasz ich kilka, wystarczy jeden z nich.",

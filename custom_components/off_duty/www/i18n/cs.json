@@ -1888,5 +1888,12 @@
   "Choose a sensor that is on while there is a connection.": "Vyberte senzor, který je zapnutý, dokud je připojení.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Tento senzor sám potřebuje internet, takže by nikdy nemohl hlásit, že nefunguje.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty může integraci tohoto senzoru uvolnit. Pak by nikdo nehlásil, že internet nefunguje.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet nefunguje. Zařízení, která musí zůstat zapnutá a chybí spolu s ním: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internet nefunguje. Zařízení, která musí zůstat zapnutá a chybí spolu s ním: {count}",
+  "Another wait at other hours": "Jiné čekání v jiných hodinách",
+  "Other hours": "Jiné hodiny",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Rozhoduje hodina, kdy pravidlo začne platit. Čekání, které už začalo, si své minuty ponechá.",
+  "These hours overlap.": "Tyto hodiny se překrývají.",
+  "{hours}: after {time}": "{hours}: po {time}",
+  "{hours}: at once": "{hours}: hned",
+  "{when} at the latest, if a wait began earlier": "nejpozději {when}, pokud čekání začalo dříve"
 }

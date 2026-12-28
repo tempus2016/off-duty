@@ -1640,5 +1640,12 @@
   "Choose a sensor that is on while there is a connection.": "Bağlantı varken açık olan bir sensör seçin.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Bu sensörün kendisi internete ihtiyaç duyuyor, bu yüzden internetin olmadığını asla söyleyemez.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty bu sensörün entegrasyonunu kaldırabilir. O zaman internetin olmadığını kimse söylemez.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "İnternet yok. Açık kalması gereken ve onunla birlikte kaybolan cihazlar: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "İnternet yok. Açık kalması gereken ve onunla birlikte kaybolan cihazlar: {count}",
+  "Another wait at other hours": "Başka saatlerde başka bekleme",
+  "Other hours": "Başka saatler",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Kuralın geçerli olmaya başladığı saat belirler. Başlamış bir bekleme dakikalarını korur.",
+  "These hours overlap.": "Bu saatler çakışıyor.",
+  "{hours}: after {time}": "{hours}: {time} sonra",
+  "{hours}: at once": "{hours}: hemen",
+  "{when} at the latest, if a wait began earlier": "bir bekleme daha önce başladıysa en geç {when}"
 }
