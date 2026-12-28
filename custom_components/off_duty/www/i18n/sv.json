@@ -1459,5 +1459,18 @@
   "Start early": "Starta tidigt",
   "The minutes to start early": "Antalet minuter för tidig start",
   "{text} (set up at {time})": "{text} (konfigureras kl. {time})",
-  "{text} (too short to unload)": "{text} (för kort för att ladda ur)"
+  "{text} (too short to unload)": "{text} (för kort för att ladda ur)",
+  "Why is it on duty?": "Varför är den i drift?",
+  "Why is it off duty?": "Varför är den i vila?",
+  "This goes before its rule.": "Detta går före dess regel.",
+  "Still missing: {what}": "Saknas fortfarande: {what}",
+  "This is about the saved rule, without your changes.": "Detta gäller den sparade regeln, utan dina ändringar.",
+  "Next change: {when}": "Nästa ändring: {when}",
+  "Holds in {time} if this lasts": "Uppfyllt om {time} om det håller i sig",
+  "Not off duty on the same integration: {names}": "Inte i vila på samma integration: {names}",
+  "Its integration is disabled in Home Assistant": "Dess integration är inaktiverad i Home Assistant",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant startar fortfarande. Inget laddas ur förrän det är klart.",
+  "Holds": "Uppfyllt",
+  "Does not hold": "Inte uppfyllt",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Inte startad i förväg den här gången: dess regel verkade inte längre sluta kl. {time}"
 }

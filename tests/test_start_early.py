@@ -30,6 +30,7 @@ from custom_components.off_duty.diagnostics import async_get_config_entry_diagno
 from custom_components.off_duty.figures import tries
 from custom_components.off_duty.rules import CalendarEvent, ahead, conditions, early_of, ends_at, parts, stored
 from custom_components.off_duty.websocket import GROUP_RULE_SCHEMA, RULE_SCHEMA, _copied_rule
+from custom_components.off_duty.why_not import WhyNot
 
 from .conftest import FAKE, add_fake_entry, add_off_duty, device_id, evaluate, install_fake
 
@@ -802,3 +803,44 @@ async def test_the_panel_is_told(house: House, hass: HomeAssistant) -> None:
     async_dispatcher_connect(hass, manager_module.SIGNAL_UPDATE, lambda: told.append(True))
     await house.to(at("06:55:05"))
     assert told
+
+
+# ---------------------------------------------------------------------- why is it off duty?
+
+
+def _besides(house: House, key: str = "lounge_tv") -> list[dict[str, Any]]:
+    return WhyNot(house.hass, device_id(house.hass, key)).answer(house.od.runtime_data)["besides"]
+
+
+async def test_the_answer_names_an_early_start(house: House) -> None:
+    await house.start({"lounge_tv": EARLY, "tv_remote": {**NIGHT, "end": "09:00"}})
+    assert _besides(house) == []
+    await house.to(at("06:56"))
+    assert house.tv.state is LOADED
+    said = {"key": "early", "until": at("07:00").astimezone(UTC).isoformat(), "runs": True, "name": None}
+    assert _besides(house) == [said]
+    # The other device is off duty for hours yet: it says whose rule it is.
+    (other,) = _besides(house, "tv_remote")
+    assert other["name"] and other == {**said, "name": other["name"]}
+    await house.to(at("07:01"))
+    assert "early" not in [x["key"] for x in _besides(house)]
+
+
+async def test_the_answer_names_an_early_start_that_failed(house: House, hass: HomeAssistant) -> None:
+    await house.start({"lounge_tv": EARLY})
+    hass.data[FAIL] = "retry"
+    await house.to(at("06:56"))
+    assert [(x["key"], x["runs"]) for x in _besides(house)] == [("early", False)]
+
+
+async def test_the_answer_names_an_early_start_that_was_called_off(house: House, hass: HomeAssistant) -> None:
+    hass.states.async_set("switch.plug", "on")
+    await house.start({"lounge_tv": OR_PLUG})
+    await house.to(at("06:56"))
+    assert [x["key"] for x in _besides(house)] == ["early"]
+    hass.states.async_set("switch.plug", "off")
+    await house.to(at("06:58"))
+    assert _besides(house) == [{"key": "not_early", "until": at("07:00").astimezone(UTC).isoformat()}]
+    # Only until the end it was called off for.
+    await house.to(at("07:01"))
+    assert _besides(house) == []

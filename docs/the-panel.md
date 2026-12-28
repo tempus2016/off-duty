@@ -234,6 +234,37 @@ What you should know:
 - Of an entity with very many changes, only the newest 100,000 are read, and the time before them stays empty.
 - Each open panel runs one test at a time, and one that takes longer than 30 seconds is stopped without an answer. Only administrators can run one.
 
+### Why is it on duty?
+
+For a device that has a rule already, the editor also has **Why is it on duty?**, or **Why is it off duty?** when it is. Open it to see every condition of the rule with its own answer. For a rule with more than one condition it is open by itself.
+
+Each condition has a tick when it holds and a cross when it does not. Under it stands what Off Duty goes by:
+
+- What it reads now: *TV plug is on now*, *Alex is home now*, *192.168.1.40 answers now*.
+- **Holds in 4 min if this lasts**: it is true already, but has to last some minutes. Off Duty's own count is shown, so it also is right after a restart.
+- **The rule keeps its last answer**: what it reads is unavailable. The tick or cross is the answer from before that.
+- Since when the answer is what it is, when Off Duty saw it change.
+- **Next change**: when it begins or stops to hold, for times of day, dates, sunset and sunrise, and for a calendar in the next 24 hours. Nobody knows that of a plug.
+
+**Still missing** then names the conditions that have to come true for the whole rule to hold. With *or* one of them is enough, with *and* it takes all of them.
+
+A rule is not all that counts. Below the conditions stands what goes before the rule or keeps the integration loaded, when there is such a thing:
+
+- The device was woken, was set off duty by hand, or is on holiday. These go before the rule.
+- The [wait before unloading](rules.md#wait-before-unloading) is still running, the rule is [on trial](rules.md#try-a-rule-first), or Off Duty is [paused](pause.md).
+- The integration is being set up again, or did not start and is tried again.
+- The integration [starts early](rules.md#start-early): it runs already although the device is still off duty, it did not start yet, or the early start was called off because the rule no longer seemed to end then.
+- The device is off duty, but its integration stays loaded: another device on it is in use (it is named), the device is only marked, the integration is a hub that is never unloaded, a rule reads one of its entities, it is disabled, or unloading it failed.
+- Home Assistant is still starting.
+
+What you should know:
+
+- It is about the rule as it is **saved**. Once you change something in the editor, a line says so. The sentence at the top is the one that follows what you type.
+- It follows what happens while it is open. Looking changes nothing: no wait begins or ends.
+- A device that has its rule from a label or a room shows the same when you click it in the overview.
+- A device that must stay on has no conditions, so there is nothing to explain. What is wrong with it is in the overview.
+- Only administrators see it, because it shows states of other entities.
+
 ### Undo after deleting a rule
 
 After **Stop watching**, **Delete rule** or **Remove**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.

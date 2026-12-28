@@ -1459,5 +1459,18 @@
   "Start early": "Käynnistä etuajassa",
   "The minutes to start early": "Etuajassa käynnistämisen minuutit",
   "{text} (set up at {time})": "{text} (määritetään klo {time})",
-  "{text} (too short to unload)": "{text} (liian lyhyt lataamisen purkamiseen)"
+  "{text} (too short to unload)": "{text} (liian lyhyt lataamisen purkamiseen)",
+  "Why is it on duty?": "Miksi se on käytössä?",
+  "Why is it off duty?": "Miksi se on levossa?",
+  "This goes before its rule.": "Tämä menee sen säännön edelle.",
+  "Still missing: {what}": "Vielä puuttuu: {what}",
+  "This is about the saved rule, without your changes.": "Tämä koskee tallennettua sääntöä ilman muutoksiasi.",
+  "Next change: {when}": "Seuraava muutos: {when}",
+  "Holds in {time} if this lasts": "Täyttyy {time} kuluttua, jos tilanne jatkuu",
+  "Not off duty on the same integration: {names}": "Ei levossa samassa integraatiossa: {names}",
+  "Its integration is disabled in Home Assistant": "Sen integraatio on poistettu käytöstä Home Assistantissa",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant käynnistyy vielä. Mitään ei pureta ennen kuin se on valmis.",
+  "Holds": "Täyttyy",
+  "Does not hold": "Ei täyty",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Tällä kertaa ei käynnistetty etuajassa: sen sääntö ei näyttänyt enää päättyvän klo {time}"
 }

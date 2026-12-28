@@ -37,6 +37,7 @@ const tn = (n, one, many, values = {}) => {
 const N = (text) => text;
 
 /** For the second half of a sentence. */
+const upper = (text) => text.charAt(0).toLocaleUpperCase(plurals.resolvedOptions().locale) + text.slice(1);
 const lower = (text) => text.charAt(0).toLocaleLowerCase(plurals.resolvedOptions().locale) + text.slice(1);
 
 /** The translation to use for a language: the same one, or another variant of it. */
@@ -795,6 +796,11 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 /* What happens next, in the editor. Its text has room for two lines, so nothing jumps while somebody types. */
 .next { margin-bottom: 12px; font-size: 13px; } .next > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; } .next .lane { margin-bottom: 2px; }
 .next small { display: block; min-height: 2.9em; margin-top: 6px; overflow-wrap: anywhere; } .lane.to i.may { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 2px, transparent 2px 6px); }
+/* Why is it on duty: a line for each condition of the saved rule, and what goes before the rule. */
+.whynot { margin-bottom: 12px; border-block: 1px solid var(--line); } .whynot + [data-main] { margin-top: 0; } .whynot summary > span { min-width: 0; overflow-wrap: anywhere; }
+.reads { display: grid; gap: 8px; padding-bottom: 12px; font-size: 13px; } .whynot .reads p { margin: 0; overflow-wrap: anywhere; } .reads b { color: var(--primary-text-color); font-weight: 500; }
+.read, .reads .over { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; --mdc-icon-size: 20px; } .read > span { overflow-wrap: anywhere; } .read small { display: block; }
+.reads ha-icon { color: var(--muted); } .read.holds > ha-icon { color: var(--good); } .read.broken > ha-icon { color: var(--warn); } .reads .also { padding-inline-start: 28px; }
 /* Test on the past: the rule above, what the device did below. Coloured is off, an empty stretch is time nobody knows about. */
 .past { margin-bottom: 12px; font-size: 13px; } .past .lanes { margin-top: 8px; } .past p { margin: 6px 0 0; overflow-wrap: anywhere; } .past .btn { max-width: 100%; white-space: normal; }
 .lane.was { background: none; box-shadow: inset 0 0 0 1px var(--line); } .lane.was i { min-width: 0; } .lane.was i.k1 { background: var(--chip); }
@@ -968,7 +974,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .btn[data-do=group-new] { white-space: normal; padding-block: 6px; }
 /* One condition is being changed: the rest of the editor waits. */
 .sub [data-main] { display: none; }
-.options, .ways { border-top: 1px solid var(--line); } :is(.options, .ways) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.options, .ways { border-top: 1px solid var(--line); } :is(.options, .ways, .whynot) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
 .week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -1576,6 +1582,7 @@ class OffDutyPanel extends HTMLElement {
 
   connectedCallback() {
     if (this._hass) this._start();
+    this._whyFollow();
     // "/" goes to the search field, as on many pages. Home Assistant has no use for that key.
     this._slash ??= (ev) => {
       // A box to tick is no place to type: the key works from there too.
@@ -1599,6 +1606,7 @@ class OffDutyPanel extends HTMLElement {
     this._layoutUnsub?.then((unsub) => unsub()).catch(() => {});
     this._layoutUnsub = null;
     clearInterval(this._timer);
+    this._whyFollow();
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
   }
@@ -1671,6 +1679,9 @@ class OffDutyPanel extends HTMLElement {
       this._dialog.addEventListener("close", () => this._opener && !this._opener.isConnected && this._focusAgain(this._opener.dataset));
       // However the first time guide is closed (Skip, Done, Escape, a tap next to it): it was seen.
       this._dialog.addEventListener("close", () => this._guide && this._guideClosed());
+      this._dialog.addEventListener("close", () => this._whyFollow());
+      // Of a fold: this event does not bubble.
+      this._dialog.addEventListener("toggle", (ev) => ev.target.matches?.("[data-whynot]") && this._whyFollow(), true);
       this._main.addEventListener("click", (ev) => {
         const fold = ev.target.closest("summary")?.parentElement;
         if (fold) this._folded(fold.dataset.fold, !fold.open);
@@ -2043,15 +2054,18 @@ class OffDutyPanel extends HTMLElement {
       const times = { start: this._clock(rule.start), end: this._clock(rule.end), days: this._weekdays(rule.days) };
       return times.days ? t("On duty {days} from {start} to {end}", times) : t("On duty every day from {start} to {end}", times);
     }
-    const { join, items } = shape(rule);
+    return t("Off duty {when}", { when: this._whenSaid(shape(rule), mine) });
+  }
+
+  /** Conditions and groups as one clause: "when TV plug is off and while nobody is home". */
+  _whenSaid({ join, items }, mine) {
     const say = (condition) => this._condition(condition, mine);
     const chain = (said, text) => said.reduce((first, second) => t(text, { first, second }));
     const plain = { and: N("{first} and {second}"), or: N("{first} or {second}") };
     if (!items.some((item) => item.conditions)) {
       // "A or B", and with more: "A, B or C".
       const said = items.map(say);
-      const when = said.length < 3 ? chain(said, plain[join]) : t(plain[join], { first: chain(said.slice(0, -1), N("{first}, {second}")), second: said.at(-1) });
-      return t("Off duty {when}", { when });
+      return said.length < 3 ? chain(said, plain[join]) : t(plain[join], { first: chain(said.slice(0, -1), N("{first}, {second}")), second: said.at(-1) });
     }
     // With groups: a comma where one item ends, so "A, or B and C" is A, or both B and C. A group of "or" in
     // a rule of "and" would still read two ways, so it starts with "either".
@@ -2060,7 +2074,7 @@ class OffDutyPanel extends HTMLElement {
       const inside = chain(item.conditions.map(say), plain[item.join]);
       return item.join === "or" && join === "and" && item.conditions.length > 1 ? t("either {conditions}", { conditions: inside }) : inside;
     });
-    return t("Off duty {when}", { when: chain(said, join === "and" ? N("{first}, and {second}") : N("{first}, or {second}")) });
+    return chain(said, join === "and" ? N("{first}, and {second}") : N("{first}, or {second}"));
   }
 
   /** A rule that is only the hours the device is in use: said as "On duty …", not as "Off duty outside …". */
@@ -4443,6 +4457,7 @@ class OffDutyPanel extends HTMLElement {
     if (!this._dialog.open) this._dialog.showModal();
     // Not the first field: that would put the focus on a rule that is not the chosen one.
     this._dialog.querySelector("#title").focus();
+    this._whyFollow();
   }
 
   _fail(err) {
@@ -5429,6 +5444,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The sentence on top of the editor: what the rule does, and what it would do right now. */
   _say() {
+    this._whyDraw();
     const box = this._dialog.querySelector(".say[data-id]");
     if (!box) return;
     let text;
@@ -5458,6 +5474,188 @@ class OffDutyPanel extends HTMLElement {
     }
     this._next();
     this._pastBox();
+  }
+
+  /* ---- why not */
+
+  /**
+   * "Why is it on duty?": every condition of the rule that is saved with its answer, and what goes before the rule.
+   * The answers are those Off Duty itself went by on its last look (why_not.py). Nothing is judged here.
+   */
+  _whyFold(device) {
+    if (this._whyGone || !device || isMust(device)) return "";
+    return `<details class="whynot" data-main data-mode="off" data-whynot="${esc(device.id)}" ${leaves(device.rule).length > 1 ? "open" : ""}><summary><span>${this._whyTitle(device.off_duty)}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary><div class="reads"></div></details>`;
+  }
+
+  _whyTitle(off) {
+    return off ? t("Why is it off duty?") : t("Why is it on duty?");
+  }
+
+  /** Listen for the answer while the fold is open, and only then. The server sends it again when it changes. */
+  _whyFollow() {
+    const fold = this.isConnected && this._dialog?.open ? this._dialog.querySelector("[data-whynot]") : null;
+    const open = fold?.open ? fold : null;
+    if ((this._whyNot?.fold || null) === open) return;
+    this._whyNot?.unsub?.then((unsub) => unsub()).catch(() => {});
+    this._whyNot = null;
+    if (!open) return;
+    const mine = (this._whyNot = { fold });
+    const gone = () => {
+      if (fold.contains(this.shadowRoot.activeElement)) this._dialog.querySelector("#title")?.focus();
+      fold.remove();
+      this._whyFollow();
+    };
+    const heard = (answer) => {
+      if (this._whyNot !== mine) return;
+      // No rule any more, or one that has no conditions.
+      if (!answer?.items) return gone();
+      mine.answer = answer;
+      this._whyDraw();
+    };
+    mine.unsub = this._hass.connection.subscribeMessage(heard, { type: "off_duty/why", device_id: fold.dataset.whynot });
+    if (this._whyNot !== mine) mine.unsub.then((unsub) => unsub()).catch(() => {});
+    mine.unsub.catch((err) => {
+      if (this._whyNot !== mine) return;
+      if (err?.code === "unknown_command") {
+        // A server from before this answer.
+        this._whyGone = true;
+        gone();
+        return;
+      }
+      mine.failed = t(problem(err));
+      this._whyDraw();
+    });
+    this._whyDraw();
+  }
+
+  /** The rule in the editor, to see whether somebody changed it. Nothing while a field is not filled in. */
+  _ruleKey() {
+    try {
+      return JSON.stringify(this._readRule().rule);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Each second, because some of it counts down. Only what changed is drawn. */
+  _whyDraw() {
+    const fold = this._dialog?.open && this._dialog.querySelector("[data-whynot]");
+    if (!fold) return;
+    const mine = this._whyNot;
+    const off = mine?.answer?.off_duty ?? this._data?.devices.find((d) => d.id === fold.dataset.whynot)?.off_duty;
+    const title = fold.querySelector("summary > span");
+    if (title.textContent !== this._whyTitle(off)) title.textContent = this._whyTitle(off);
+    if (!mine) return;
+    // Not in the dialog that only asks which rule to change.
+    const changed = Boolean(this._dialog.querySelector(".say[data-id]")) && this._ruleKey() !== this._whyBase;
+    const html = mine.failed ? `<p>${esc(mine.failed)}</p>` : mine.answer ? this._whyHtml(mine.answer, changed) : `<p>${t("Loading…")}</p>`;
+    if (mine.html === html) return;
+    mine.html = html;
+    fold.lastElementChild.innerHTML = html;
+  }
+
+  _whyHtml(answer, changed) {
+    const chain = (join, parts) => parts.join(`<div class="also">${join === "and" ? t("And") : t("Or")}</div>`);
+    const group = ({ join, conditions }) => {
+      const lines = conditions.map((condition) => this._whyLine(condition));
+      return lines.length > 1 ? `<div class="grp">${chain(join, lines)}</div>` : lines[0];
+    };
+    const all = answer.items.flatMap((item) => item.conditions.map((condition) => condition.rule));
+    const rules = ({ join, items }) => ({ join, items: items.map((item) => (typeof item === "number" ? all[item] : { join: item.join, conditions: rules(item).items })) });
+    const needs = !answer.holds && all.length > 1 && answer.needs ? t("Still missing: {what}", { what: this._whenSaid(rules(answer.needs), true) }) : "";
+    // One group and nothing beside it needs no box around it.
+    const lines = answer.items.length > 1 ? chain(answer.join, answer.items.map(group)) : chain(answer.items[0].join, answer.items[0].conditions.map((condition) => this._whyLine(condition)));
+    const besides = answer.besides.map((found) => this._whyBeside(found)).filter(Boolean);
+    return `${changed ? `<p>${t("This is about the saved rule, without your changes.")}</p>` : ""}${lines}${needs ? `<p><b>${esc(needs)}</b></p>` : ""}${besides.map((text) => `<p class="over"><ha-icon aria-hidden="true" icon="mdi:information-outline"></ha-icon><span>${esc(text)}</span></p>`).join("")}`;
+  }
+
+  /** One condition: whether it holds, what it reads now, since when, and when that changes. */
+  _whyLine({ rule, off, how, since, counts_until: until, problem: ill, now, next }) {
+    const said = this._condition(rule, true);
+    // A name keeps its own first letter.
+    const title = [rule.entity, rule.person].some((id) => id && said.startsWith(this._entityName(id))) ? said : upper(said);
+    const seconds = until ? Math.max(1, this._seconds(until)) : 0;
+    const time = seconds < 120 ? `${seconds} ${t("s")}` : this._duration(Math.round(seconds / 60));
+    const change = next && this._momentSaid(next.at, next.days);
+    const facts = [
+      ill ? this._ailment(ill) : this._whyReads(rule, now),
+      how === "stands" && !ill ? t("The rule keeps its last answer") : "",
+      until ? t("Holds in {time} if this lasts", { time }) : "",
+    ].filter(Boolean);
+    const long = since ? t("since {when}", { when: this._when(since) }) : "";
+    const pieces = [...facts, facts.length ? long : upper(long), change ? t("Next change: {when}", { when: change }) : ""].filter(Boolean);
+    const sub = pieces.length ? `<small>${esc(pieces.join(" · "))}</small>` : "";
+    return `<div class="read ${how === "broken" ? "broken" : off ? "holds" : ""}"><ha-icon role="img" aria-label="${off ? t("Holds") : t("Does not hold")}" icon="mdi:${off ? "check" : "close"}"></ha-icon><span><b>${esc(title)}</b>${sub}</span></div>`;
+  }
+
+  /** What a condition reads at this moment, as the server saw it: "TV plug is on now". */
+  _whyReads(rule, now) {
+    if (!now) return "";
+    if ("degrees" in now) return t("The sun is at {degrees}° now", { degrees: formatNumber(now.degrees) });
+    if ("away" in now) {
+      const person = now.person && this._entityName(now.person);
+      if (now.away === null) return person ? t("Home Assistant does not know where {person} is now", { person }) : "";
+      if (!now.away) return person ? t("{person} is home now", { person }) : "";
+      return rule.person ? t("{person} is away now", { person }) : t("Nobody is home now");
+    }
+    if (now.device) {
+      const device = this._watchedName(now.device);
+      if (!now.off_duty) return t("{device} is on duty now", { device });
+      if (!now.reason) return t("{device} is off duty now", { device });
+      const reason = this._reason(now.reason);
+      return t("{device} is off duty now: {reason}", { device, reason: this._startsWithName(now.reason) ? reason : lower(reason) });
+    }
+    if ("answers" in now) return now.answers === null ? "" : now.answers ? t("{host} answers now", { host: rule.host }) : t("{host} does not answer now", { host: rule.host });
+    if ("true" in now) {
+      if (now.unseen) return t("{entity} has no state to go by now", { entity: this._entityName(now.unseen) });
+      return now.true ? t("Your template is true now") : t("Your template is false now");
+    }
+    const entity = this._entityName(now.entity);
+    if (now.state === null) return t("{entity} has no state to go by now", { entity });
+    const state = this._hass.states[now.entity];
+    return t("{entity} is {state} now", { entity, state: (state && this._hass.formatEntityState?.(state, now.state)) ?? now.state });
+  }
+
+  /** What decides besides the conditions. */
+  _whyBeside(found) {
+    const reason = found.reason ? this._reason(found.reason) : "";
+    const first = (text) => `${text}. ${t("This goes before its rule.")}`;
+    switch (found.key) {
+      case "starting":
+        return t("Home Assistant is still starting. Nothing is unloaded until it is done.");
+      case "woken":
+        return first(found.until ? this._woken(found.until) : t("Woken by hand, until its rule next changes"));
+      case "hand":
+      case "holiday":
+        return first(reason);
+      case "wait":
+        return `${t("Wait before unloading")}: ${this._startsWithName(found.reason) ? this._waiting(reason, found.since, found.until) : lower(this._waiting(reason, found.since, found.until))}`;
+      case "trial":
+        return found.over ? `${t("The trial is over")}. ${t("Nothing is unloaded until you decide")}.` : `${t("On trial")}: ${lower(t("Only write in the log what the rule would do. Nothing is unloaded."))}`;
+      case "paused":
+        return [t("Off Duty is paused"), lower(found.until ? t("Until {time}", { time: this._when(found.until) }) : t("Until you resume")), reason && lower(t("Would be off duty now"))].filter(Boolean).join(" · ");
+      case "starts":
+        return found.tries ? this._trying(found.tries, found.of, found.try_at) : this._countdown(found.at);
+      case "early": {
+        const time = this._clockAt(new Date(found.until));
+        const said = found.runs ? t("Running early: its rule ends at {time}", { time }) : t("Not started yet: its rule ends at {time}", { time });
+        return found.name ? `${t("Together with {device}", { device: found.name })} · ${lower(said)}` : said;
+      }
+      case "not_early":
+        return t("Not started early this time: its rule no longer seemed to end at {time}", { time: this._clockAt(new Date(found.until)) });
+      case "loaded": {
+        const names = (found.names || []).join(", ") + (found.more ? `, ${t("{count} more", { count: found.more })}` : "");
+        const note = found.note ? this._reason(found.note) : "";
+        return [
+          note && names && !found.in_use ? `${note} (${names})` : note,
+          found.in_use && names ? t("Not off duty on the same integration: {names}", { names }) : "",
+          found.disabled ? t("Its integration is disabled in Home Assistant") : "",
+          found.failed ? t("Unload failed") : "",
+        ].filter(Boolean).join(" · ");
+      }
+      default:
+        return "";
+    }
   }
 
   /** The test on the past is offered for a rule the past says something about. An answer goes when the rule changes. */
@@ -5620,18 +5818,21 @@ class OffDutyPanel extends HTMLElement {
     if (said.textContent !== text) said.textContent = text;
   }
 
+  /** A moment that is `days` midnights away where Home Assistant is: "today at 23:00", "Saturday at 07:00", "1 Nov at 00:00". */
+  _momentSaid(moment, days) {
+    const zone = this._hass.config?.time_zone;
+    const at = new Date(moment);
+    if (Number.isNaN(at.getTime()) || !Number.isInteger(days)) return "";
+    const time = this._clockAt(at);
+    if (days === 0) return t("today at {time}", { time });
+    if (days === 1) return t("tomorrow at {time}", { time });
+    const day = new Intl.DateTimeFormat(this._locale(), days < 7 ? { weekday: "long", timeZone: zone } : { day: "numeric", month: "short", ...(days > 300 ? { year: "numeric" } : {}), timeZone: zone }).format(at);
+    return t("{day} at {time}", { day, time });
+  }
+
   /** "Off duty today at 23:00 · back on duty tomorrow at 07:00 (+ 60 s boot delay) · nothing on Sat, Sun" */
   _nextSaid(rule, found) {
-    const zone = this._hass.config?.time_zone;
-    const when = (moment, days) => {
-      const at = new Date(moment);
-      if (Number.isNaN(at.getTime()) || !Number.isInteger(days)) return "";
-      const time = this._clockAt(at);
-      if (days === 0) return t("today at {time}", { time });
-      if (days === 1) return t("tomorrow at {time}", { time });
-      const day = new Intl.DateTimeFormat(this._locale(), days < 7 ? { weekday: "long", timeZone: zone } : { day: "numeric", month: "short", ...(days > 300 ? { year: "numeric" } : {}), timeZone: zone }).format(at);
-      return t("{day} at {time}", { day, time });
-    };
+    const when = (moment, days) => this._momentSaid(moment, days);
     const what = new Intl.ListFormat(this._locale(), { type: "unit" }).format([...new Set((found.unknown || []).map((kind) => t(NEXT_WHEN[kind] || NEXT_WHEN.entity)))]);
     const off = when(found.off_at, found.off_days);
     if (!off) return found.days > 31 ? t("With this rule it does not go off duty in the next 12 months.") : t("With this rule it does not go off duty in the next 7 days.");
@@ -5836,7 +6037,7 @@ class OffDutyPanel extends HTMLElement {
     const whose = device.from.kind === "label" ? t("This device has the rule of the label {name}.", device.from) : t("This device has the rule of the room {name}.", device.from);
     this._open(`<h2 id="title" tabindex="-1">${esc(this._name(device.id, device.name))}</h2>
       <div class="body"><p><b>${esc(whose)}</b> ${esc(this._rule(device.rule))}.</p>
-        <p>${t("Change that rule for all its devices, or give this device a rule of its own. With its own rule it is an exception: it no longer follows the label or the room.")}</p></div>
+        <p>${t("Change that rule for all its devices, or give this device a rule of its own. With its own rule it is an exception: it no longer follows the label or the room.")}</p>${this._whyFold(device)}</div>
       <div class="acts"><button class="btn" type="button" data-do="own-rule" data-id="${esc(device.id)}">${t("Give it its own rule")}</button><span class="gap"></span>
         <button class="btn fill" type="button" data-do="group-edit" data-id="${esc(key)}">${device.from.kind === "label" ? t("Edit the rule of the label") : t("Edit the rule of the room")}</button></div>`);
   }
@@ -6001,7 +6202,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2></div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}
+      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}${group ? "" : this._whyFold(known)}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div class="next" data-next hidden><b>${t("What happens next")}</b>
@@ -6069,6 +6270,8 @@ class OffDutyPanel extends HTMLElement {
     this._show();
     this._dialog.querySelector(".body").scrollTop = 0;
     if (!must) this._showChosen();
+    this._whyBase = this._ruleKey();
+    this._whyDraw();
   }
 
   _readNumber(name, label) {

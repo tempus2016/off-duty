@@ -8,6 +8,8 @@ Choose **Pause** on the Overview. Nothing is unloaded until the pause ends, and 
 
 ## The device is off duty, but its integration still shows as failed
 
+Open the rule of the device: [Why is it off duty?](the-panel.md#why-is-it-on-duty) says why its integration is still loaded.
+
 It is probably [marked only](how-it-works.md#marked-only). Open the device and look under **More options**, or read the `note` attribute of its binary sensor:
 
 | Note | What to do |
@@ -20,6 +22,8 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 | *Marked only, integration stays loaded* | The rule says **Only mark it**. Turn that off if you want the integration unloaded |
 
 ## The device stays unavailable although it is on
+
+Open the rule of the device: [Why is it off duty?](the-panel.md#why-is-it-on-duty) shows which condition holds and what it reads now.
 
 - The Overview shows it as waking up: the boot delay is still running. Choose **Wake** to skip it.
 - The Overview shows it as waking up with *Did not start*: its integration failed to start after the boot delay, and Off Duty or Home Assistant is [trying again](how-it-works.md#if-the-integration-does-not-start). **Now** makes the next try at once. If that happens every day, give the device a longer boot delay.

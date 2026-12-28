@@ -197,6 +197,7 @@ from .rules import (
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
 from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
+from .why_not import WhyNot
 
 
 def _month_day(value: Any) -> str:
@@ -594,6 +595,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_device,
         ws_preview,
         ws_test,
+        ws_why,
         ws_rule_set,
         ws_rule_remove,
         ws_rules_boot_delay,
@@ -789,6 +791,39 @@ async def ws_test(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         connection.send_error(msg["id"], err.code, str(err))
         return
     connection.send_result(msg["id"], answer)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/why", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_why(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Why a device is on duty or off duty by the rule that is saved, now and each time that changes. See why_not.py.
+
+    Looked at after every pass, which is once a second at most, and only sent when it is another answer: the
+    editor asks once and gets the changes. None for a device without a rule, and for one that must stay on.
+    Somebody who is no administrator any more gets nothing after that.
+    """
+    why = WhyNot(hass, msg[ATTR_DEVICE_ID])
+    last: Any = msg
+
+    @callback
+    def send() -> None:
+        nonlocal last
+        if role(hass, connection.user) != ADMIN:
+            if unsubscribe := connection.subscriptions.pop(msg["id"], None):
+                unsubscribe()
+            return
+        # Looked up each time: saving a rule reloads Off Duty, which makes a new manager.
+        if (manager := _manager(hass)) is None:
+            return
+        answer = why.answer(manager)
+        if answer != last:
+            last = answer
+            connection.send_event(msg["id"], answer)
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, send)
+    connection.send_result(msg["id"])
+    send()
 
 
 async def _checked(hass: HomeAssistant, rule: dict[str, Any]) -> dict[str, tuple[Answer, str]]:

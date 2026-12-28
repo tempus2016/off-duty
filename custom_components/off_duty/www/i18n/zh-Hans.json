@@ -1365,5 +1365,18 @@
   "Start early": "提前启动",
   "The minutes to start early": "提前启动的分钟数",
   "{text} (set up at {time})": "{text}（于 {time} 设置）",
-  "{text} (too short to unload)": "{text}（时间太短，不卸载）"
+  "{text} (too short to unload)": "{text}（时间太短，不卸载）",
+  "Why is it on duty?": "为什么在工作？",
+  "Why is it off duty?": "为什么在休息？",
+  "This goes before its rule.": "这优先于它的规则。",
+  "Still missing: {what}": "仍缺少：{what}",
+  "This is about the saved rule, without your changes.": "这说明的是已保存的规则，不含你的更改。",
+  "Next change: {when}": "下次变化：{when}",
+  "Holds in {time} if this lasts": "若保持不变，{time}后满足",
+  "Not off duty on the same integration: {names}": "同一集成中未休息的设备：{names}",
+  "Its integration is disabled in Home Assistant": "其集成已在 Home Assistant 中禁用",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant 仍在启动。完成之前不会卸载任何内容。",
+  "Holds": "满足",
+  "Does not hold": "不满足",
+  "Not started early this time: its rule no longer seemed to end at {time}": "本次未提前启动：其规则似乎不再于 {time} 结束"
 }

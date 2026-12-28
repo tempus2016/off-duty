@@ -1653,5 +1653,18 @@
   "Start early": "Запускати завчасно",
   "The minutes to start early": "Кількість хвилин для завчасного запуску",
   "{text} (set up at {time})": "{text} (налаштування о {time})",
-  "{text} (too short to unload)": "{text} (закоротко для вивантаження)"
+  "{text} (too short to unload)": "{text} (закоротко для вивантаження)",
+  "Why is it on duty?": "Чому він у роботі?",
+  "Why is it off duty?": "Чому він у спокої?",
+  "This goes before its rule.": "Це важливіше за його правило.",
+  "Still missing: {what}": "Ще не виконано: {what}",
+  "This is about the saved rule, without your changes.": "Це про збережене правило, без ваших змін.",
+  "Next change: {when}": "Наступна зміна: {when}",
+  "Holds in {time} if this lasts": "Виконається через {time}, якщо це триватиме",
+  "Not off duty on the same integration: {names}": "Не у спокої в тій самій інтеграції: {names}",
+  "Its integration is disabled in Home Assistant": "Його інтеграцію вимкнено в Home Assistant",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant ще запускається. Доки він не закінчить, нічого не вивантажується.",
+  "Holds": "Виконано",
+  "Does not hold": "Не виконано",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Цього разу не запущено завчасно: схоже, його правило вже не закінчиться о {time}"
 }

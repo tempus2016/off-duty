@@ -1405,5 +1405,18 @@
   "Start early": "Erken başlat",
   "The minutes to start early": "Erken başlatma dakikası",
   "{text} (set up at {time})": "{text} (kurulma saati: {time})",
-  "{text} (too short to unload)": "{text} (kaldırmak için çok kısa)"
+  "{text} (too short to unload)": "{text} (kaldırmak için çok kısa)",
+  "Why is it on duty?": "Neden görevde?",
+  "Why is it off duty?": "Neden dinlenmede?",
+  "This goes before its rule.": "Bu, kuralından önce gelir.",
+  "Still missing: {what}": "Hâlâ eksik: {what}",
+  "This is about the saved rule, without your changes.": "Bu, değişiklikleriniz olmadan kayıtlı kural hakkındadır.",
+  "Next change: {when}": "Sonraki değişiklik: {when}",
+  "Holds in {time} if this lasts": "Böyle sürerse {time} sonra sağlanır",
+  "Not off duty on the same integration: {names}": "Aynı entegrasyonda dinlenmede olmayanlar: {names}",
+  "Its integration is disabled in Home Assistant": "Entegrasyonu Home Assistant'ta devre dışı",
+  "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant hâlâ başlıyor. Bitene kadar hiçbir şey kaldırılmaz.",
+  "Holds": "Sağlanıyor",
+  "Does not hold": "Sağlanmıyor",
+  "Not started early this time: its rule no longer seemed to end at {time}": "Bu kez erken başlatılmadı: kuralı artık {time} saatinde bitecek gibi görünmüyordu"
 }
