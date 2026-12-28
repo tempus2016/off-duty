@@ -1775,5 +1775,17 @@
   "This device is not in Home Assistant any more.": "このデバイスはもう Home Assistant にありません。",
   "When electricity costs more than a limit": "電気料金がしきい値を超えるとき",
   "Choose the sensor with the price.": "価格のセンサーを選んでください。",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty はデバイスの電源を切りません。電源を切るのはプラグまたはオートメーションです。"
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty はデバイスの電源を切りません。電源を切るのはプラグまたはオートメーションです。",
+  "Start from an example": "例から始める",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "下のルールに入力します。内容を確認してください。「保存」を押すまで何も保存されません。",
+  "Still to choose: the plug": "まだ選ぶもの: プラグ",
+  "Still to choose: the power sensor": "まだ選ぶもの: 電力センサー",
+  "TV behind a plug": "プラグにつないだテレビ",
+  "TV or console in standby": "待機中のテレビやゲーム機",
+  "3D printer with all its devices": "3D プリンターとそのすべてのデバイス",
+  "Office printer in the week": "平日のオフィスプリンター",
+  "Christmas lights": "クリスマスライト",
+  "Garden fountain, off in winter": "庭の噴水 (冬はオフ)",
+  "Solar inverter": "太陽光発電のインバーター",
+  "Games console while nobody is home": "だれも在宅していないときのゲーム機"
 }

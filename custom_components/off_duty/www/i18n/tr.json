@@ -1815,5 +1815,17 @@
   "This device is not in Home Assistant any more.": "Bu cihaz artık Home Assistant’ta yok.",
   "When electricity costs more than a limit": "Elektrik bir sınırdan pahalı olduğunda",
   "Choose the sensor with the price.": "Fiyatı gösteren sensörü seçin.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty cihazı kapatmaz: bunu priziniz veya bir otomasyon yapar."
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty cihazı kapatmaz: bunu priziniz veya bir otomasyon yapar.",
+  "Start from an example": "Bir örnekle başla",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "Kontrol etmeniz için aşağıdaki kuralı doldurur. Kaydet’e basana kadar hiçbir şey kaydedilmez.",
+  "Still to choose: the plug": "Seçilecek: priz",
+  "Still to choose: the power sensor": "Seçilecek: güç sensörü",
+  "TV behind a plug": "Prize bağlı TV",
+  "TV or console in standby": "Beklemedeki TV veya konsol",
+  "3D printer with all its devices": "Tüm cihazlarıyla 3D yazıcı",
+  "Office printer in the week": "Hafta içi ofis yazıcısı",
+  "Christmas lights": "Noel ışıkları",
+  "Garden fountain, off in winter": "Bahçe çeşmesi, kışın kapalı",
+  "Solar inverter": "Güneş enerjisi invertörü",
+  "Games console while nobody is home": "Evde kimse yokken oyun konsolu"
 }

@@ -27,6 +27,6 @@ Turn the plug on again. The printer shows as waking up for the length of the boo
 
 ## Then
 
-- No smart plug? See the other [rules](rules.md).
+- No smart plug? [Start from an example](rules.md#start-from-an-example), or see the other [rules](rules.md).
 - Add your freezer as a [must-stay-on](must-stay-on.md) device.
 - Choose which phones get [alerts](alerts-and-notifications.md).

@@ -1775,5 +1775,17 @@
   "This device is not in Home Assistant any more.": "이 기기는 더 이상 Home Assistant에 없습니다.",
   "When electricity costs more than a limit": "전기 요금이 한도보다 비쌀 때",
   "Choose the sensor with the price.": "가격 센서를 선택하세요.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty는 기기를 끄지 않습니다. 기기는 플러그나 자동화가 끕니다."
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty는 기기를 끄지 않습니다. 기기는 플러그나 자동화가 끕니다.",
+  "Start from an example": "예시로 시작하기",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "아래 규칙을 채워 주므로 확인하면 됩니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다.",
+  "Still to choose: the plug": "아직 선택할 것: 플러그",
+  "Still to choose: the power sensor": "아직 선택할 것: 전력 센서",
+  "TV behind a plug": "플러그에 연결된 TV",
+  "TV or console in standby": "대기 중인 TV 또는 게임기",
+  "3D printer with all its devices": "3D 프린터와 모든 관련 기기",
+  "Office printer in the week": "평일의 사무실 프린터",
+  "Christmas lights": "크리스마스 조명",
+  "Garden fountain, off in winter": "정원 분수, 겨울에는 꺼짐",
+  "Solar inverter": "태양광 인버터",
+  "Games console while nobody is home": "집에 아무도 없을 때의 게임기"
 }

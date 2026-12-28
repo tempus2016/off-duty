@@ -1874,5 +1874,17 @@
   "This device is not in Home Assistant any more.": "Dit apparaat staat niet meer in Home Assistant.",
   "When electricity costs more than a limit": "Als stroom meer kost dan een grens",
   "Choose the sensor with the price.": "Kies de sensor met de prijs.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty zet het apparaat niet uit: dat doet je stekker of een automatisering."
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty zet het apparaat niet uit: dat doet je stekker of een automatisering.",
+  "Start from an example": "Beginnen met een voorbeeld",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "Vult de regel hieronder in, zodat je die kunt nakijken. Er wordt niets opgeslagen tot je op Opslaan drukt.",
+  "Still to choose: the plug": "Nog te kiezen: de stekker",
+  "Still to choose: the power sensor": "Nog te kiezen: de vermogenssensor",
+  "TV behind a plug": "Tv achter een stekker",
+  "TV or console in standby": "Tv of console in stand-by",
+  "3D printer with all its devices": "3D-printer met al zijn apparaten",
+  "Office printer in the week": "Kantoorprinter door de week",
+  "Christmas lights": "Kerstverlichting",
+  "Garden fountain, off in winter": "Tuinfontein, uit in de winter",
+  "Solar inverter": "Zonne-omvormer",
+  "Games console while nobody is home": "Spelcomputer als er niemand thuis is"
 }

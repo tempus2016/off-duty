@@ -1874,5 +1874,17 @@
   "This device is not in Home Assistant any more.": "Den här enheten finns inte längre i Home Assistant.",
   "When electricity costs more than a limit": "När elen kostar mer än en gräns",
   "Choose the sensor with the price.": "Välj sensorn med priset.",
-  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty stänger inte av enheten: det gör din kontakt eller en automatisering."
+  "Off Duty does not switch the device off: your plug or an automation does.": "Off Duty stänger inte av enheten: det gör din kontakt eller en automatisering.",
+  "Start from an example": "Börja med ett exempel",
+  "Fills in the rule below, for you to check. Nothing is saved until you press Save.": "Fyller i regeln nedan så att du kan kontrollera den. Inget sparas förrän du trycker på Spara.",
+  "Still to choose: the plug": "Kvar att välja: kontakten",
+  "Still to choose: the power sensor": "Kvar att välja: effektsensorn",
+  "TV behind a plug": "TV bakom en kontakt",
+  "TV or console in standby": "TV eller konsol i standby",
+  "3D printer with all its devices": "3D-skrivare med alla sina enheter",
+  "Office printer in the week": "Kontorsskrivare på vardagar",
+  "Christmas lights": "Julbelysning",
+  "Garden fountain, off in winter": "Trädgårdsfontän, av på vintern",
+  "Solar inverter": "Solcellsväxelriktare",
+  "Games console while nobody is home": "Spelkonsol när ingen är hemma"
 }
