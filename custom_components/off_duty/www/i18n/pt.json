@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "O Home Assistant ainda está a arrancar. Nada é descarregado até terminar.",
   "Holds": "Cumprida",
   "Does not hold": "Não cumprida",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Desta vez não arrancou antes: a regra dele já não parecia terminar às {time}"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Desta vez não arrancou antes: a regra dele já não parecia terminar às {time}",
+  "Value stuck": "Valor preso",
+  "Value changes again": "O valor voltou a mudar",
+  "{entity} has said the same for {hours} h": "{entity} diz o mesmo há {hours} h",
+  "{entity} says something else again": "{entity} voltou a dizer outra coisa",
+  "{entity}: the same since {when}": "{entity}: igual desde {when}",
+  "Alert when a value is stuck": "Alertar quando um valor está preso",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Responde, mas diz exatamente o mesmo há todo este tempo. Não para uma porta ou um depósito cheio: podem, com razão, ficar iguais."
 }

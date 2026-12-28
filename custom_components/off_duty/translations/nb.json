@@ -67,6 +67,8 @@
           "value_above": "Feil når over",
           "value_below": "Feil når under",
           "value_minutes": "I minst",
+          "stuck_entity": "Varsle når en verdi henger",
+          "stuck_hours": "Den samme i",
           "wake_switch": "Vekking slår på denne først",
           "start_early": "Start tidlig"
         },
@@ -101,6 +103,8 @@
           "value_entity": "For en enhet som fortsatt svarer, men ikke gjør jobben sin, for eksempel en fryser som blir varm. Velg temperaturen eller et annet tall. La stå tomt for ikke noe varsel.",
           "value_above": "I verdiens enhet. Én av de to grensene er nok.",
           "value_minutes": "Hvor lenge verdien må være utenfor grensen først. 30 minutter når feltet er tomt.",
+          "stuck_entity": "For en enhet som fortsatt svarer, men henger, for eksempel et termometer som viser samme temperatur i dagevis. Ikke for noe som med rette kan være uendret, som en dør eller en full tank. La stå tomt for ikke noe varsel.",
+          "stuck_hours": "Hvor lenge den først må melde nøyaktig det samme. 48 timer hvis feltet er tomt.",
           "wake_switch": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik.",
           "start_early": "Integrasjonen starter så lenge før regelen slutter. Enheten forblir i hvile til da. La stå tomt for å starte den når regelen slutter."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: en verdi er feil",
       "description": "{name} må være på. Den svarer fortsatt, men {entity} har vært utenfor grensen på {limit} i {minutes} minutter eller mer. Sjekk enheten. Dette forsvinner av seg selv når verdien er tilbake innenfor grensen."
     },
+    "stuck": {
+      "title": "{name}: en verdi henger",
+      "description": "{name} må være på. Den svarer fortsatt, men {entity} har meldt nøyaktig det samme i {hours} timer eller mer. Sjekk enheten. Dette forsvinner av seg selv når verdien endrer seg."
+    },
     "cause_hub": {
       "title": "{name} er utilgjengelig",
       "description": "{name} er borte, og enhetene bak den ble borte med den. Utilgjengelige enheter bak den: {count}. Enheter som må være på ({watched}): {names}. Dette ene varselet gjelder for alle. Det forsvinner av seg selv når {name} er tilbake. En enhet som fortsatt mangler {minutes} minutter etter det, får sitt eget varsel."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Grensen er {limit}, og verdien har vært utenfor i {lasted}.",
     "value_ok_title": "{name}: verdien er bra igjen",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: en verdi henger",
+    "stuck": "{entity} har meldt nøyaktig det samme i {lasted}.",
+    "stuck_ok_title": "{name}: verdien endrer seg igjen",
+    "stuck_ok": "{entity} melder noe annet igjen.",
     "cause_hub_title": "{name} er utilgjengelig",
     "cause_hub": "Enheter bak den som også er borte: {count}. Må være på: {watched} ({names}). Ett varsel for alle.",
     "cause_integration_title": "{name}: enhetene mangler",

@@ -67,6 +67,8 @@
           "value_above": "Anormale au-dessus de",
           "value_below": "Anormale en dessous de",
           "value_minutes": "Pendant au moins",
+          "stuck_entity": "Alerter quand une valeur est figée",
+          "stuck_hours": "Identique pendant",
           "wake_switch": "Réveiller allume d’abord ceci",
           "start_early": "Démarrer en avance"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Pour un appareil qui répond encore mais ne fait pas son travail, comme un congélateur qui se réchauffe. Choisissez sa température ou un autre nombre. Laissez vide pour ne pas alerter.",
           "value_above": "Dans l'unité de la valeur. Une des deux limites suffit.",
           "value_minutes": "Combien de temps la valeur doit d'abord être hors limite. 30 minutes si le champ est vide.",
+          "stuck_entity": "Pour un appareil qui répond encore mais qui est bloqué, comme un thermomètre qui affiche la même température pendant des jours. Pas pour ce qui peut à juste titre rester identique, comme une porte ou un réservoir plein. Laissez vide pour ne pas alerter.",
+          "stuck_hours": "Combien de temps il doit d'abord indiquer exactement la même chose. 48 heures si le champ est vide.",
           "wake_switch": "Seulement quand quelqu’un réveille l’appareil et que ceci est éteint. L’appareil dispose ensuite de son délai de démarrage. Off Duty ne l’éteint jamais ensuite. Toute personne qui peut réveiller l’appareil peut l’allumer ainsi.",
           "start_early": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là. Laissez vide pour la démarrer à la fin de la règle."
         }
@@ -380,6 +384,10 @@
       "title": "{name} : une valeur est anormale",
       "description": "{name} doit rester allumé. Il répond encore, mais {entity} est hors de sa limite de {limit} depuis {minutes} minutes ou plus. Vérifiez l'appareil. Ce signalement disparaît de lui-même quand la valeur est de nouveau dans la limite."
     },
+    "stuck": {
+      "title": "{name} : une valeur est figée",
+      "description": "{name} doit rester allumé. Il répond encore, mais {entity} indique exactement la même chose depuis {hours} heures ou plus. Vérifiez l'appareil. Ce signalement disparaît de lui-même quand la valeur change."
+    },
     "cause_hub": {
       "title": "{name} est indisponible",
       "description": "{name} a disparu, et avec lui les appareils qui en dépendent. Appareils indisponibles derrière lui : {count}. Appareils qui doivent rester allumés ({watched}) : {names}. Cette seule alerte vaut pour tous. Elle disparaît d'elle-même quand {name} revient. Un appareil encore absent {minutes} minutes plus tard reçoit sa propre alerte."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity} : {value}. La limite est {limit}, et la valeur est hors limite depuis {lasted}.",
     "value_ok_title": "{name} : la valeur est de nouveau bonne",
     "value_ok": "{entity} : {value}.",
+    "stuck_title": "{name} : une valeur est figée",
+    "stuck": "{entity} indique exactement la même chose depuis {lasted}.",
+    "stuck_ok_title": "{name} : la valeur change de nouveau",
+    "stuck_ok": "{entity} indique de nouveau autre chose.",
     "cause_hub_title": "{name} est indisponible",
     "cause_hub": "Appareils derrière lui qui ont aussi disparu : {count}. Doivent rester allumés : {watched} ({names}). Une alerte pour tous.",
     "cause_integration_title": "{name} : ses appareils sont absents",

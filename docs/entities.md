@@ -171,8 +171,10 @@ Reasons and notes are always in English, so automations can rely on them.
 | `value_wrong` | `true` while a [value is past its limit](must-stay-on.md#a-value-that-is-wrong). The sensor itself stays `off` for it |
 | `value` | The number, as last read. Only filled while `value_wrong` is `true` |
 | `value_since` | Since when it is past the limit. Only filled while `value_wrong` is `true` |
+| `stuck` | `true` while an entity [has said the same for too long](must-stay-on.md#a-value-that-is-stuck). The sensor itself stays `off` for it |
+| `stuck_since` | Since when it says the same. Only filled while `stuck` is `true` |
 
-This sensor is for a device that is gone, so the two warnings and a wrong value do not turn it on. To act on them, use the attributes in a state trigger, or the [events](actions-and-events.md#events) `off_duty_battery_low`, `off_duty_quiet` and `off_duty_value`.
+This sensor is for a device that is gone, so the two warnings and a value that is wrong or stuck do not turn it on. To act on them, use the attributes in a state trigger, or the [events](actions-and-events.md#events) `off_duty_battery_low`, `off_duty_quiet`, `off_duty_value` and `off_duty_stuck`.
 
 ## Attributes of `sensor.off_duty_<device>_uptime` { #uptime-sensor }
 

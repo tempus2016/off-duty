@@ -29,8 +29,8 @@ change of the options starts Off Duty again.
 
 When somebody gives an entity another id, the rules that use it are rewritten to the new id (`renamed`):
 that is what Home Assistant does for its own helpers. Only the places where a rule keeps an entity id are
-rewritten: `entity` and `person` of each condition, the list `automations`, and `value_entity`. The text of a template is
-never touched.
+rewritten: `entity` and `person` of each condition, the list `automations`, `value_entity` and
+`stuck_entity`. The text of a template is never touched.
 """
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ from .const import (
     CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
+    CONF_STUCK_ENTITY,
     CONF_VALUE_ENTITY,
     CONF_WAKE_SWITCH,
     FOLLOW_LOOP,
@@ -137,7 +138,9 @@ class Problem:
 def inputs(rule: dict) -> list[tuple[int, str]]:
     """Every entity the rule reads by id, with the condition that reads it. Not what a template reads."""
     if rule.get(CONF_RULE) == RULE_MUST_STAY_ON:
-        return [(NO_CONDITION, rule[key]) for key in (CONF_ENTITY, CONF_VALUE_ENTITY) if rule.get(key)]
+        keys = (CONF_ENTITY, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY)
+        # Once, also when both alerts about a value watch the same entity.
+        return [(NO_CONDITION, entity) for entity in dict.fromkeys(rule.get(key) for key in keys) if entity]
     found: list[tuple[int, str]] = []
     for index, condition in enumerate(conditions(rule)):
         kind = condition.get(CONF_RULE)
@@ -251,7 +254,7 @@ def renamed(rule: dict, old: str, new: str) -> dict:
     Works for a rule in either shape it is kept in, and for the rule of a label or a room.
     """
     out = dict(rule)
-    for key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_WAKE_SWITCH):
+    for key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_WAKE_SWITCH):
         if out.get(key) == old:
             out[key] = new
     if isinstance(out.get(CONF_AUTOMATIONS), list):

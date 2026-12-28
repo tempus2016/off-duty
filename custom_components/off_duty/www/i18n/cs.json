@@ -1663,5 +1663,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant se ještě spouští. Dokud neskončí, nic se neuvolní.",
   "Holds": "Splněno",
   "Does not hold": "Nesplněno",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Tentokrát nespuštěno předem: zdálo se, že jeho pravidlo už v {time} neskončí"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Tentokrát nespuštěno předem: zdálo se, že jeho pravidlo už v {time} neskončí",
+  "Value stuck": "Hodnota se zasekla",
+  "Value changes again": "Hodnota se zase mění",
+  "{entity} has said the same for {hours} h": "{entity} hlásí totéž už {hours} h",
+  "{entity} says something else again": "{entity} zase hlásí něco jiného",
+  "{entity}: the same since {when}": "{entity}: beze změny od {when}",
+  "Alert when a value is stuck": "Upozornit, když se hodnota zasekne",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Odpovídá, ale takto dlouho hlásí přesně totéž. Ne pro dveře nebo plnou nádrž: ty mohou právem zůstat stejné."
 }

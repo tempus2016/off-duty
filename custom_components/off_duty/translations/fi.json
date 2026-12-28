@@ -67,6 +67,8 @@
           "value_above": "Väärä, kun yli",
           "value_below": "Väärä, kun alle",
           "value_minutes": "Vähintään näin kauan",
+          "stuck_entity": "Hälytä, kun arvo on jumissa",
+          "stuck_hours": "Sama näin kauan",
           "wake_switch": "Herätys kytkee tämän ensin päälle",
           "start_early": "Käynnistä etuajassa"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Laitteelle, joka vastaa yhä mutta ei tee työtään, kuten lämpenevä pakastin. Valitse sen lämpötila tai muu luku. Jätä tyhjäksi, jos et halua hälytystä.",
           "value_above": "Arvon yksikössä. Toinen rajoista riittää.",
           "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia.",
+          "stuck_entity": "Laitteelle, joka vastaa yhä mutta on jumissa, kuten lämpömittari, joka näyttää samaa lämpötilaa päiväkausia. Ei sellaiselle, joka voi aivan oikein pysyä samana, kuten ovi tai täysi säiliö. Jätä tyhjäksi, jos et halua hälytystä.",
+          "stuck_hours": "Kuinka kauan sen on ensin ilmoitettava täsmälleen samaa. 48 tuntia, jos kenttä on tyhjä.",
           "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
           "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: arvo on väärä",
       "description": "{name} on pidettävä päällä. Se vastaa yhä, mutta {entity} on ollut rajansa {limit} ulkopuolella vähintään {minutes} minuuttia. Tarkista laite. Tämä poistuu itsestään, kun arvo on taas rajan sisällä."
     },
+    "stuck": {
+      "title": "{name}: arvo on jumissa",
+      "description": "{name} on pidettävä päällä. Se vastaa yhä, mutta {entity} on ilmoittanut täsmälleen samaa vähintään {hours} tuntia. Tarkista laite. Tämä poistuu itsestään, kun arvo muuttuu."
+    },
     "cause_hub": {
       "title": "{name} ei ole saatavilla",
       "description": "{name} on poissa, ja sen takana olevat laitteet katosivat sen mukana. Poissa olevia laitteita sen takana: {count}. Päällä pidettävät laitteet ({watched}): {names}. Tämä yksi hälytys koskee niitä kaikkia. Se poistuu itsestään, kun {name} on palannut. Laite, joka on yhä kateissa {minutes} minuuttia sen jälkeen, saa oman hälytyksen."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Raja on {limit}, ja arvo on ollut sen ulkopuolella {lasted}.",
     "value_ok_title": "{name}: arvo on taas kunnossa",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: arvo on jumissa",
+    "stuck": "{entity} on ilmoittanut täsmälleen samaa {lasted}.",
+    "stuck_ok_title": "{name}: arvo muuttuu taas",
+    "stuck_ok": "{entity} ilmoittaa taas jotain muuta.",
     "cause_hub_title": "{name} ei ole saatavilla",
     "cause_hub": "Sen takana olevia laitteita, jotka ovat myös poissa: {count}. Pidettävä päällä: {watched} ({names}). Yksi hälytys kaikista.",
     "cause_integration_title": "{name}: sen laitteet ovat kateissa",

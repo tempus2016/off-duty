@@ -54,6 +54,7 @@ from .alerts import (
     MISSING,
     NOT_BACK,
     QUIET,
+    STUCK,
     SWITCHED_OFF,
     VALUE_WRONG,
     WORKED_ON,
@@ -93,6 +94,8 @@ from .const import (
     CONF_SHOW_REASON,
     CONF_START_EARLY,
     CONF_START_OFFSET,
+    CONF_STUCK_ENTITY,
+    CONF_STUCK_HOURS,
     CONF_TEMPLATE,
     CONF_TRIAL_UNTIL,
     CONF_TURN_ON,
@@ -104,6 +107,7 @@ from .const import (
     DEFAULT_BOOT_DELAY,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
+    DEFAULT_STUCK_HOURS,
     DEFAULT_VALUE_MINUTES,
     DOMAIN,
     EVENT_BATTERY_LOW,
@@ -111,6 +115,7 @@ from .const import (
     EVENT_MISSING,
     EVENT_NOT_BACK,
     EVENT_QUIET,
+    EVENT_STUCK,
     EVENT_SWITCHED_OFF,
     EVENT_VALUE,
     LOG_SIZE,
@@ -164,7 +169,7 @@ from .entries import async_in_time, busy_entries
 from .failing import FailingEntries
 from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
-from .health import battery, battery_low, last_heard, limit_passed, quiet_problem, value_texts
+from .health import battery, battery_low, fingerprint, last_heard, limit_passed, quiet_problem, value_texts
 from .holidays import AutoHoliday
 from .hosts import find_host, find_tracker
 from .migrate import OPTIONS, OffDutyStore, updates
@@ -212,6 +217,12 @@ from .trial import until_of as trial_until
 from .uptime import Uptime
 
 _LOGGER = logging.getLogger(__name__)
+
+# An entity that has said the same for this long is written to the store. Before that it may be one that changes
+# every few seconds.
+STUCK_KEPT = timedelta(minutes=10)
+# Off for longer than this is no restart. While nothing happens the last look is written to the store once an hour.
+STUCK_AWAY = timedelta(hours=2)
 
 # Where the reload of a switch's integration is. See `DeviceState.reload_step`.
 _RELOADING = "reloading"
@@ -358,6 +369,16 @@ class DeviceState:
     value: float | None = None
     value_since: datetime | None = None
     value_wrong_told_at: datetime | None = None
+    # An entity of it says the same all the time: the alert, a fingerprint of what it says, since when it says
+    # that, not counted before `stuck_from` (somebody worked on it until then), and when the alert was last told.
+    stuck: bool = False
+    stuck_mark: str = ""
+    stuck_since: datetime | None = None
+    stuck_from: datetime | None = None
+    stuck_told_at: datetime | None = None
+    # It said something else since the last pass, and whether the store may still have what it said before.
+    stuck_moved: bool = False
+    stuck_unsaved: bool = False
     # How its last starts went, for the boot delay it seems to need. See boot.py.
     starts: list[dict[str, Any]] = field(default_factory=list)
     # The suggested boot delay somebody did not want to hear of again, or 0.
@@ -512,6 +533,21 @@ class DeviceState:
                 if self.value_since
                 else {}
             ),
+            # Since when an entity says the same. Not one that has just changed: many change all the time, and
+            # for so short a time Home Assistant's own `last_changed` does.
+            **(
+                {
+                    "stuck": {
+                        "alert": self.stuck,
+                        "mark": self.stuck_mark,
+                        "since": _iso(self.stuck_since),
+                        "from": _iso(self.stuck_from),
+                        "told_at": _iso(self.stuck_told_at),
+                    }
+                }
+                if self.stuck_from or (self.stuck_since and dt_util.utcnow() - self.stuck_since >= STUCK_KEPT)
+                else {}
+            ),
             # Only while a cause's alert stands for it: a store without it is one from before, or of a device
             # with an alert of its own.
             **({"cause": self.cause} if self.cause else {}),
@@ -612,6 +648,22 @@ class DeviceState:
                     self.value_since = since
                     self.value_wrong = past.get("wrong") is True
                     self.value_wrong_told_at = _parse(past.get("told_at")) if self.value_wrong else None
+            same = saved.get("stuck")
+            entity = self.rule.get(CONF_STUCK_ENTITY)
+            if entity and isinstance(same, dict) and (saved.get("rule") or {}).get(CONF_STUCK_ENTITY) == entity:
+                self.stuck_from = _parse(same.get("from"))
+                mark, since = same.get("mark"), _parse(same.get("since"))
+                if mark and isinstance(mark, str) and since:
+                    self.stuck_mark = mark
+                    # Nobody knows what it said while Home Assistant was off. Over a restart that is the same,
+                    # but days are not counted.
+                    tally = saved.get("uptime")
+                    looked = _parse(tally.get("at")) if isinstance(tally, dict) else None
+                    away = dt_util.utcnow() - looked if looked else timedelta(0)
+                    self.stuck_since = since + away if away > STUCK_AWAY else since
+                    # More hours in the rule do not end an alert: only another value does.
+                    self.stuck = same.get("alert") is True
+                    self.stuck_told_at = _parse(same.get("told_at")) if self.stuck else None
             self.missing = bool(saved.get("missing"))
             cause = saved.get("cause")
             self.cause = cause if self.missing and isinstance(cause, str) else None
@@ -1063,6 +1115,10 @@ class OffDutyManager:
             for state in self.devices.values():
                 if state.must_stay_on and state.rule.get(CONF_ENTITY) == new.entity_id and state.turn_on_fails:
                     state.turn_on_fails = 0
+        for state in self.devices.values():
+            # Here and now as well: a value that changes and changes back would look the same in the next pass.
+            if state.rule.get(CONF_STUCK_ENTITY) == event.data["entity_id"]:
+                self._note_said(state, new, dt_util.utcnow())
         if event.data["entity_id"] in self._word_calendars:
             # An event was added, changed or removed, or one began or ended.
             self.calendars.stale(event.data["entity_id"])
@@ -1200,8 +1256,7 @@ class OffDutyManager:
                     named = [condition[CONF_PERSON]] if condition.get(CONF_PERSON) else []
                     ids.update(named or (person.entity_id for person in away_people(self.hass, condition)))
             ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
-            if state.rule.get(CONF_VALUE_ENTITY):
-                ids.add(state.rule[CONF_VALUE_ENTITY])
+            ids.update(state.rule[key] for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY) if state.rule.get(key))
             # To see at once when somebody switches one on that Off Duty switched off.
             ids.update(wanted_of(state.rule))
         ids.update(self.automations.remembered)
@@ -1275,6 +1330,7 @@ class OffDutyManager:
                 changed = self._evaluate_battery(state, now) or changed
                 changed = self._evaluate_quiet(state, entity_states, now) or changed
                 changed = self._evaluate_value(state, now) or changed
+                changed = self._evaluate_stuck(state, now) or changed
             # While somebody works on it, its switch may be pulled out as well: nothing is pointed out.
             state.health = [] if state.maintenance else self._switch_health(state, now)
             return self._note_uptime(state, entity_states, now) or changed
@@ -1496,15 +1552,15 @@ class OffDutyManager:
         return found
 
     def _switch_health(self, state: DeviceState, now: datetime) -> list[Problem]:
-        """What is wrong with the rule of a must-stay-on device: its switch, its value, or its Last seen sensor."""
+        """What is wrong with the rule of a must-stay-on device: its switch, a value, or its Last seen sensor."""
         found: list[Problem] = []
         if not self._started:
             return found
-        value = state.rule.get(CONF_VALUE_ENTITY)
-        own = {e.entity_id for e in device_entities(er.async_get(self.hass), state.device_id)} if value else set()
+        values = {state.rule[key] for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY) if state.rule.get(key)}
+        own = {e.entity_id for e in device_entities(er.async_get(self.hass), state.device_id)} if values else set()
         for index, entity in inputs(state.rule):
             wrong = self._entity_problem(state, entity, now)
-            if wrong and wrong[0] == ENTITY_UNAVAILABLE and state.missing and entity == value and entity in own:
+            if wrong and wrong[0] == ENTITY_UNAVAILABLE and state.missing and entity in values & own:
                 # The device itself is gone, and has an alert that says so.
                 continue
             if wrong:
@@ -2147,6 +2203,70 @@ class OffDutyManager:
             },
         )
 
+    @callback
+    def _note_said(self, state: DeviceState, said: State | None, now: datetime) -> None:
+        """Remember since when the entity of a stuck alert says what it says now. See health.py.
+
+        `last_changed` is never too long ago, so that is where the count begins. While the entity says nothing, what
+        it said last stands.
+        """
+        if said is None or state.maintenance or not self._started or self._stopping:
+            return
+        mark = fingerprint(said.state)
+        if not mark or mark == state.stuck_mark:
+            return
+        if state.stuck_mark:
+            state.stuck_moved = True
+            state.stuck_unsaved |= state.stuck_since is not None and now - state.stuck_since >= STUCK_KEPT
+        state.stuck_mark = mark
+        since = min(said.last_changed, now)
+        state.stuck_since = max(since, state.stuck_from) if state.stuck_from else since
+
+    def _evaluate_stuck(self, state: DeviceState, now: datetime) -> bool:
+        """Alert when an entity of a must-stay-on device has said exactly the same for so many hours. See health.py."""
+        entity = state.rule.get(CONF_STUCK_ENTITY)
+        if not entity or not self._started or self._stopping:
+            return False
+        self._note_said(state, self.hass.states.get(entity), now)
+        # The store must not go on saying that it was the same all along.
+        changed, state.stuck_unsaved = state.stuck_unsaved, False
+        moved, state.stuck_moved = state.stuck_moved, False
+        if state.stuck and moved:
+            self.log_action(state, "stuck_ok", f"{entity} says something else again")
+            self._end_stuck(state, back=True)
+            return True
+        if state.stuck:
+            return self.alerts.repeat_attention(state, STUCK, now)
+        if state.stuck_since is None or not fingerprint(_state(self.hass, entity)):
+            # It says nothing now, and that is another problem.
+            return changed
+        lasted = now - state.stuck_since
+        if lasted < timedelta(hours=state.rule.get(CONF_STUCK_HOURS, DEFAULT_STUCK_HOURS)):
+            return changed
+        state.stuck = True
+        # Without what it says: the log is kept in the store, and readers see it.
+        self.log_action(state, "stuck", f"{entity} has said the same for {lasted // timedelta(hours=1)} h")
+        self.alerts.start_attention(state, STUCK, now)
+        self._fire_stuck(state)
+        return True
+
+    def _end_stuck(self, state: DeviceState, back: bool) -> None:
+        state.stuck = False
+        self.alerts.end_attention(state, STUCK, back=back)
+        self._fire_stuck(state)
+
+    def _fire_stuck(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_STUCK,
+            {
+                "device_id": state.device_id,
+                "name": state.name,
+                "stuck": state.stuck,
+                "entity_id": state.rule[CONF_STUCK_ENTITY],
+                "since": _iso(state.stuck_since),
+            },
+        )
+
     def _note_uptime(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Add the time since the last look to the uptime of a must-stay-on device. See uptime.py.
 
@@ -2213,6 +2333,8 @@ class OffDutyManager:
             state.unavailable_since = now
         if CONF_QUIET_HOURS in state.rule:
             state.quiet_from = now
+        if CONF_STUCK_ENTITY in state.rule:
+            state.stuck_from = now
         self.log_action(state, "maintenance_ended", reason)
 
     def _evaluate_switch(self, state: DeviceState, now: datetime) -> bool:
@@ -2639,9 +2761,10 @@ class OffDutyManager:
         ent_reg = er.async_get(self.hass)
         for state in self.devices.values():
             # Or the value of a device that must stay on is read from it: unloaded, no alert could ever start.
-            watched = ent_reg.async_get(state.rule.get(CONF_VALUE_ENTITY) or "")
-            if watched is not None and watched.config_entry_id == entry_id:
-                return True
+            for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY):
+                watched = ent_reg.async_get(state.rule.get(key) or "")
+                if watched is not None and watched.config_entry_id == entry_id:
+                    return True
         todo, seen = [s.device_id for s in states], set()
         while todo:
             device_id = todo.pop()
@@ -3280,6 +3403,10 @@ class OffDutyManager:
                 self._end_value(state, back=False)
             # Afterwards the value gets its minutes again.
             state.value_since = None
+            if state.stuck:
+                self._end_stuck(state, back=False)
+            # And its hours: see `_end_maintenance`.
+            state.stuck_mark, state.stuck_since, state.stuck_moved = "", None, False
             # Whoever works on it knows more than a count of tries: afterwards everything starts anew.
             state.answered()
             state.maintenance_since = state.maintenance_since or now
@@ -3648,6 +3775,9 @@ class OffDutyManager:
             "value_wrong": state.value_wrong,
             "value": state.value if state.value_wrong else None,
             "value_since": _iso(state.value_since) if state.value_wrong else None,
+            # Or an entity has said the same for too long, and since when. Never what it says.
+            "stuck": state.stuck,
+            "stuck_since": _iso(state.stuck_since) if state.stuck else None,
             # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
             "uptime": state.uptime.figures if state.must_stay_on else None,
             # Its rule was not used for a long time, and is suggested for a look. None for every other device.

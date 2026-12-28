@@ -79,6 +79,8 @@ from .const import (
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STUCK_ENTITY,
+    CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
@@ -121,6 +123,7 @@ from .const import (
     MAX_QUIET_HOURS,
     MAX_READERS,
     MAX_START_EARLY,
+    MAX_STUCK_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
     MAX_TEMPLATE_LENGTH,
@@ -484,6 +487,13 @@ def _limits_that_fit(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _hours_of_something(rule: dict[str, Any]) -> dict[str, Any]:
+    """Hours without the entity they are about would be an alert somebody counts on and never gets."""
+    if CONF_STUCK_HOURS in rule and CONF_STUCK_ENTITY not in rule:
+        raise vol.Invalid("the hours need the entity that says the same")
+    return rule
+
+
 def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     return vol.Schema(
         {
@@ -544,6 +554,9 @@ RULE_SCHEMA = vol.All(
                     vol.Optional(CONF_VALUE_ABOVE): _limit,
                     vol.Optional(CONF_VALUE_BELOW): _limit,
                     vol.Optional(CONF_VALUE_MINUTES): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_VALUE_MINUTES)),
+                    # And one for an entity, of any kind, that has said the same for so many hours.
+                    vol.Optional(CONF_STUCK_ENTITY): cv.entity_id,
+                    vol.Optional(CONF_STUCK_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_STUCK_HOURS)),
                 },
             ),
         }
@@ -555,6 +568,7 @@ RULE_SCHEMA = vol.All(
     _marked_or_not,
     _fails_only_when_turned_on,
     _limits_that_fit,
+    _hours_of_something,
     _early_when_known,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
@@ -839,9 +853,9 @@ def _refused(
     hass: HomeAssistant, target: str, rule: dict[str, Any], checked: dict[str, tuple[Answer, str]], unloads: bool = True
 ) -> tuple[str, dict[str, str]] | None:
     """Why this device cannot have this rule: the key, and the entity or the error it is about. Or None."""
-    if value := rule.get(CONF_VALUE_ENTITY):
-        # Only a must-stay-on rule has one, and there the device's own entity is what it is for.
-        if refused := refused_entity(hass, target, value, unloads=False):
+    for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY):
+        # Only a must-stay-on rule has these, and there the device's own entity is what they are for.
+        if (watched := rule.get(key)) and (refused := refused_entity(hass, target, watched, unloads=False)):
             return refused, {}
     for condition in conditions(rule):
         refused = None

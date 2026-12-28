@@ -46,7 +46,7 @@ from .const import (
     RULE_TEMPLATE,
 )
 from .devices import device_entities, device_name
-from .health import value_texts
+from .health import stuck_text, value_texts
 from .manager import DeviceState, OffDutyManager
 from .names import why
 from .rules import holding
@@ -257,7 +257,8 @@ def _facts(state: DeviceState) -> dict[str, Any]:
     facts: dict[str, Any] = {"device": state.name, "device_id": state.device_id}
     if state.must_stay_on:
         facts |= {"must_stay_on": True, "missing": state.missing, "worked_on": state.maintenance}
-        return facts | ({"value_wrong": True, "value": state.value} if state.value_wrong else {})
+        facts |= {"value_wrong": True, "value": state.value} if state.value_wrong else {}
+        return facts | ({"stuck": True} if state.stuck else {})
     facts |= {"off_duty": state.off_duty}
     if state.off_duty and state.since:
         facts["since"] = state.since.isoformat()
@@ -291,6 +292,14 @@ class StatusHandler(_Handler):
                 )
                 title = await message_text(hass, "value_wrong_title", language, name=state.name)
                 text = f"{title}. {await message_text(hass, 'value_wrong', language, **about)}"
+            elif state.stuck:
+                # Without what the entity says: that can be any text, and this is said out loud.
+                hass, language = intent_obj.hass, intent_obj.language
+                since = state.stuck_since or dt_util.utcnow()
+                lasted = await lasted_text(hass, round((dt_util.utcnow() - since).total_seconds() / 60), language)
+                about = {"entity": stuck_text(hass, state.rule, value=False), "lasted": lasted}
+                title = await message_text(hass, "stuck_title", language, name=state.name)
+                text = f"{title}. {await message_text(hass, 'stuck', language, **about)}"
             else:
                 text = await say("stay_fine", name=state.name)
         elif state.off_duty:

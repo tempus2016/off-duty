@@ -221,7 +221,7 @@ conditions:
 
 ## Events
 
-The [triggers](#triggers-and-conditions) above are the easy way to use the first four in an automation. The events stay as they are, for automations you already have, for the two warnings, for a wrong value, and for the end of an alert (`false`), which has no trigger.
+The [triggers](#triggers-and-conditions) above are the easy way to use the first four in an automation. The events stay as they are, for automations you already have, for the two warnings, for a value that is wrong or stuck, and for the end of an alert (`false`), which has no trigger.
 
 Every event has `device_id` and `name`. While somebody is [working on](must-stay-on.md#working-on-it) a must-stay-on device, no event is fired for it, except the `false` that ends an alert that was open when the work started. A pause that starts or ends fires `off_duty_changed` for each device it puts back on duty or off duty again.
 
@@ -234,3 +234,4 @@ Every event has `device_id` and `name`. While somebody is [working on](must-stay
 | `off_duty_battery_low` | `battery_low`, `battery` | The [battery of a must-stay-on device](must-stay-on.md#low-battery-and-gone-quiet) is low (`true`), or fine again (`false`). `battery` is the percentage, or empty when its sensor only says *low* |
 | `off_duty_quiet` | `quiet`, `last_heard` | A must-stay-on device [has gone quiet](must-stay-on.md#gone-quiet) (`true`), or is heard again (`false`). `last_heard` is when it last sent something |
 | `off_duty_value` | `value_wrong`, `entity_id`, `value` | A [value of a must-stay-on device](must-stay-on.md#a-value-that-is-wrong) has been past its limit for too long (`true`), or the alert is over (`false`): the value is fine again, or somebody started to work on the device. `entity_id` is what gives the value, and `value` the last number it gave |
+| `off_duty_stuck` | `stuck`, `entity_id`, `since` | An [entity of a must-stay-on device](must-stay-on.md#a-value-that-is-stuck) has said exactly the same for too long (`true`), or the alert is over (`false`): it says something else, or somebody started to work on the device. `since` is when it began to say what it says now. What it says is left out |

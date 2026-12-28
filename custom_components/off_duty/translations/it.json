@@ -67,6 +67,8 @@
           "value_above": "Errato se sopra",
           "value_below": "Errato se sotto",
           "value_minutes": "Per almeno",
+          "stuck_entity": "Avvisa quando un valore è bloccato",
+          "stuck_hours": "Uguale per",
           "wake_switch": "La sveglia accende prima questo",
           "start_early": "Avvia in anticipo"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Per un dispositivo che risponde ancora ma non fa il suo lavoro, come un congelatore che si scalda. Scegli la sua temperatura o un altro numero. Lascia vuoto per nessun avviso.",
           "value_above": "Nell'unità del valore. Basta uno dei due limiti.",
           "value_minutes": "Per quanto tempo il valore deve prima essere fuori dal limite. 30 minuti se lasciato vuoto.",
+          "stuck_entity": "Per un dispositivo che risponde ancora ma è bloccato, come un termometro che mostra la stessa temperatura per giorni. Non per qualcosa che può giustamente restare uguale, come una porta o un serbatoio pieno. Lascia vuoto per nessun avviso.",
+          "stuck_hours": "Per quanto tempo deve prima dire esattamente la stessa cosa. 48 ore se lasciato vuoto.",
           "wake_switch": "Solo quando qualcuno sveglia il dispositivo e questo è spento. Il dispositivo ha poi la sua attesa di avvio per partire. Off Duty non lo spegne mai di nuovo. Chiunque possa svegliare il dispositivo può accenderlo in questo modo.",
           "start_early": "La sua integrazione si avvia questo tempo prima che la regola finisca. Il dispositivo resta a riposo fino ad allora. Lascia vuoto per avviarla quando la regola finisce."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: un valore non va bene",
       "description": "{name} deve restare acceso. Risponde ancora, ma {entity} è fuori dal limite di {limit} da {minutes} minuti o più. Controlla il dispositivo. La segnalazione scompare da sola quando il valore torna entro il limite."
     },
+    "stuck": {
+      "title": "{name}: un valore è bloccato",
+      "description": "{name} deve restare acceso. Risponde ancora, ma {entity} dice esattamente la stessa cosa da {hours} ore o più. Controlla il dispositivo. La segnalazione scompare da sola quando il valore cambia."
+    },
     "cause_hub": {
       "title": "{name} non è disponibile",
       "description": "{name} è sparito, e con lui i dispositivi che ne dipendono. Dispositivi non disponibili dietro di lui: {count}. Dispositivi che devono restare accesi ({watched}): {names}. Questo unico avviso vale per tutti. Sparisce da solo quando {name} torna. Un dispositivo che manca ancora {minutes} minuti dopo riceve un avviso tutto suo."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Il limite è {limit} e il valore ne è fuori da {lasted}.",
     "value_ok_title": "{name}: il valore è di nuovo a posto",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: un valore è bloccato",
+    "stuck": "{entity} dice esattamente la stessa cosa da {lasted}.",
+    "stuck_ok_title": "{name}: il valore cambia di nuovo",
+    "stuck_ok": "{entity} dice di nuovo qualcos'altro.",
     "cause_hub_title": "{name} non è disponibile",
     "cause_hub": "Dispositivi dietro di lui spariti anch'essi: {count}. Devono restare accesi: {watched} ({names}). Un avviso per tutti.",
     "cause_integration_title": "{name}: mancano i suoi dispositivi",

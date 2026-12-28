@@ -70,6 +70,7 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
         heard = self._state.last_heard
         off_since = self._state.off_since
         past = self._state.value_since
+        same = self._state.stuck_since
         return {
             "device_id": self._state.device_id,
             "rule": "must_stay_on",
@@ -96,6 +97,10 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
             "value_wrong": self._state.value_wrong,
             "value": self._state.value if self._state.value_wrong else None,
             "value_since": past.isoformat() if self._state.value_wrong and past else None,
+            # And one about an entity that has said the same for too long. What it says is left out: that can be
+            # any text, and every attribute is kept in the history.
+            "stuck": self._state.stuck,
+            "stuck_since": same.isoformat() if self._state.stuck and same else None,
         }
 
 

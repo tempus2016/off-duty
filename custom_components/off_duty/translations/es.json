@@ -67,6 +67,8 @@
           "value_above": "Incorrecto por encima de",
           "value_below": "Incorrecto por debajo de",
           "value_minutes": "Durante al menos",
+          "stuck_entity": "Avisar cuando un valor se quede atascado",
+          "stuck_hours": "El mismo durante",
           "wake_switch": "Al despertar, primero se enciende esto",
           "start_early": "Arrancar antes"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Para un dispositivo que sigue respondiendo pero no hace su trabajo, como un congelador que se calienta. Elige su temperatura u otro número. Déjalo vacío para no avisar.",
           "value_above": "En la unidad del valor. Basta con uno de los dos límites.",
           "value_minutes": "Cuánto tiempo debe estar antes el valor fuera del límite. 30 minutos si se deja vacío.",
+          "stuck_entity": "Para un dispositivo que sigue respondiendo pero está colgado, como un termómetro que muestra la misma temperatura durante días. No para algo que puede seguir igual con razón, como una puerta o un depósito lleno. Déjalo vacío para no avisar.",
+          "stuck_hours": "Cuánto tiempo tiene que decir antes exactamente lo mismo. 48 horas si se deja vacío.",
           "wake_switch": "Solo cuando alguien despierta el dispositivo y esto está apagado. El dispositivo tiene entonces su espera de arranque para arrancar. Off Duty nunca lo vuelve a apagar. Todos los que pueden despertar el dispositivo pueden encenderlo así.",
           "start_early": "Su integración arranca este tiempo antes de que termine la regla. El dispositivo sigue en descanso hasta entonces. Déjalo vacío para que arranque cuando termine la regla."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: un valor no es correcto",
       "description": "{name} debe seguir encendido. Sigue respondiendo, pero {entity} lleva {minutes} minutos o más fuera de su límite de {limit}. Comprueba el dispositivo. Este aviso desaparece solo cuando el valor vuelve a estar dentro del límite."
     },
+    "stuck": {
+      "title": "{name}: un valor está atascado",
+      "description": "{name} debe seguir encendido. Sigue respondiendo, pero {entity} lleva {hours} horas o más diciendo exactamente lo mismo. Comprueba el dispositivo. Este aviso desaparece solo cuando el valor cambia."
+    },
     "cause_hub": {
       "title": "{name} no está disponible",
       "description": "{name} ha desaparecido, y con él los dispositivos que dependen de él. Dispositivos no disponibles detrás: {count}. Dispositivos que deben seguir encendidos ({watched}): {names}. Esta única alerta vale por todos. Se borra sola cuando {name} vuelve. Un dispositivo que siga faltando {minutes} minutos después recibe su propia alerta."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. El límite es {limit} y lleva {lasted} fuera de él.",
     "value_ok_title": "{name}: el valor vuelve a estar bien",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: un valor está atascado",
+    "stuck": "{entity} dice exactamente lo mismo desde hace {lasted}.",
+    "stuck_ok_title": "{name}: el valor vuelve a cambiar",
+    "stuck_ok": "{entity} vuelve a decir otra cosa.",
     "cause_hub_title": "{name} no está disponible",
     "cause_hub": "Dispositivos detrás que también faltan: {count}. Deben seguir encendidos: {watched} ({names}). Una alerta para todos.",
     "cause_integration_title": "{name}: faltan sus dispositivos",

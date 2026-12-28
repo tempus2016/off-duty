@@ -67,6 +67,8 @@
           "value_above": "Špatná, když je nad",
           "value_below": "Špatná, když je pod",
           "value_minutes": "Po dobu alespoň",
+          "stuck_entity": "Upozornit, když se hodnota zasekne",
+          "stuck_hours": "Stejná po dobu",
           "wake_switch": "Probuzení nejdřív zapne toto",
           "start_early": "Spustit dříve"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Pro zařízení, které odpovídá, ale nedělá svou práci, například mrazák, který se ohřívá. Vyberte jeho teplotu nebo jiné číslo. Prázdné znamená bez upozornění.",
           "value_above": "V jednotce hodnoty. Stačí jeden z obou limitů.",
           "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut.",
+          "stuck_entity": "Pro zařízení, které stále odpovídá, ale zaseklo se, například teploměr, který celé dny ukazuje stejnou teplotu. Ne pro něco, co může právem zůstat stejné, jako dveře nebo plná nádrž. Prázdné znamená bez upozornění.",
+          "stuck_hours": "Jak dlouho musí nejdřív hlásit přesně totéž. Prázdné znamená 48 hodin.",
           "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
           "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: hodnota je mimo limit",
       "description": "{name} musí zůstat zapnuté. Stále odpovídá, ale {entity} je už {minutes} minut nebo déle mimo limit {limit}. Zkontrolujte zařízení. Samo to zmizí, až se hodnota vrátí do mezí."
     },
+    "stuck": {
+      "title": "{name}: hodnota se zasekla",
+      "description": "{name} musí zůstat zapnuté. Stále odpovídá, ale {entity} už {hours} hodin nebo déle hlásí přesně totéž. Zkontrolujte zařízení. Samo to zmizí, až se hodnota změní."
+    },
     "cause_hub": {
       "title": "{name} je nedostupné",
       "description": "{name} je pryč a zařízení za ním zmizela s ním. Nedostupná zařízení za ním: {count}. Zařízení, která musí zůstat zapnutá ({watched}): {names}. Toto jedno upozornění platí za všechna. Samo zmizí, až se {name} vrátí. Zařízení, které bude {minutes} minut poté stále chybět, dostane vlastní upozornění."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. Limit je {limit}, hodnota je mimo něj už {lasted}.",
     "value_ok_title": "{name}: hodnota je zase v pořádku",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: hodnota se zasekla",
+    "stuck": "{entity} hlásí přesně totéž už {lasted}.",
+    "stuck_ok_title": "{name}: hodnota se zase mění",
+    "stuck_ok": "{entity} zase hlásí něco jiného.",
     "cause_hub_title": "{name} je nedostupné",
     "cause_hub": "Zařízení za ním, která jsou také pryč: {count}. Musí zůstat zapnutá: {watched} ({names}). Jedno upozornění za všechna.",
     "cause_integration_title": "{name}: jeho zařízení chybí",

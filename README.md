@@ -67,7 +67,7 @@ Each watched device has a rule:
 | A template is true | Anything the other rules cannot say: a garden fountain while `input_select.house_mode` is `Away` and it is colder than 2 °C outside |
 | A switch Off Duty creates for you | `switch.off_duty_guest_room_tv`, flipped by your automations |
 | By hand | *Set off* in the panel or the `off_duty.set` action: until a date, until you wake it, or until the device is seen again |
-| Must stay on | Never off duty. Raises a Repairs issue when it goes missing, or when a value such as its temperature is wrong |
+| Must stay on | Never off duty. Raises a Repairs issue when it goes missing, or when a value such as its temperature is wrong or stuck |
 
 Between two times of day, the device is off duty whether it is on or not: switched on early, it stays
 unavailable until the period ends or you choose *Wake*. If it is not back 10 minutes after the period, you
@@ -170,6 +170,13 @@ editor of a must-stay-on device, and choose its temperature (or any other number
 *over −15 °C for 30 min*. The device is then listed under *Needs attention* in red, with a Repairs issue and a
 notification, until the value is within the limit again. A sensor that drops out, or a restart of Home
 Assistant, does not end the alert.
+
+### A value that is stuck
+
+A thermometer that hangs still answers, with a temperature that looks fine. Turn on **Alert when a value is
+stuck**, and choose an entity and a number of hours (48 to begin with). When it has said exactly the same for that
+long, you get the same red alert, until it says something else. Choose something that always moves a little, such
+as a temperature with a decimal: a closed door or a full tank may rightly say the same for days.
 
 ### Low battery and gone quiet
 
@@ -347,7 +354,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device, and
   `binary_sensor.off_duty_<device>`, which is on while somebody is working on it. The first has the
   attributes `battery_low`, `battery`, `quiet` and `last_heard` for the two warnings, `value_wrong`,
-  `value` and `value_since` for a value past its limit, and `cause` while it shares one alert with other devices.
+  `value` and `value_since` for a value past its limit, `stuck` and `stuck_since` for one that says the
+  same all the time, and `cause` while it shares one alert with other devices.
 - `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
   it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
   `since`.
@@ -373,7 +381,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   sentences are one file to copy; an assistant with a language model gets the same as tools.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
   together), `off_duty_switched_off`, `off_duty_not_back`, `off_duty_battery_low`,
-  `off_duty_quiet` and `off_duty_value`.
+  `off_duty_quiet`, `off_duty_value` and `off_duty_stuck`.
 - Actions `off_duty.set`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
   `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance` and
   `off_duty.end_maintenance`.

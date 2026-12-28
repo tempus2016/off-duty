@@ -75,6 +75,8 @@ from .const import (
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STUCK_ENTITY,
+    CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
@@ -134,6 +136,7 @@ _PLAIN = {
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_MINUTES,
+    CONF_STUCK_HOURS,
     CONF_BOOT_DELAY,
 }
 # Settings of the same kind.
@@ -236,7 +239,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
     for key, value in rule.items():
         if key in _PLAIN:
             out[key] = _plain(value)
-        elif key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_WAKE_SWITCH):
+        elif key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_WAKE_SWITCH):
             out[key] = alias.entity(value)
         elif key == CONF_AUTOMATIONS:
             out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)
@@ -430,6 +433,9 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             "value_wrong": state.value_wrong,
             "value": state.value,
             "value_since": _iso(state.value_since),
+            # Not what it says: that can be any text.
+            "stuck": state.stuck,
+            "stuck_since": _iso(state.stuck_since),
         }
     return about
 

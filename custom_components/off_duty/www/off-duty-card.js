@@ -334,8 +334,8 @@ class OffDutyCard extends HTMLElement {
       if (!this._wanted(id, about.device_id)) continue;
       const device = { id: about.device_id, entity: id, about, on: state.state === "on" };
       if (about.rule === "must_stay_on") {
-        // Its sensor is about a device that is gone. One with a wrong value is there, and needs somebody as much.
-        if (device.on || about.value_wrong) found.problems.push(device);
+        // Its sensor is about a device that is gone. One with a value that is wrong or stuck is there, and needs somebody as much.
+        if (device.on || about.value_wrong || about.stuck) found.problems.push(device);
       } else if (device.on) found.off.push(device);
       else if (about.not_back) found.problems.push(device);
       else if (about.unloaded) found.waking.push(device);
@@ -529,8 +529,9 @@ class OffDutyCard extends HTMLElement {
     const about = device.about;
     if (about.rule !== "must_stay_on") return this._row(device, t("Did not come back"), "", "bad");
     if (!device.on) {
-      const since = about.value_since && t("since {when}", { when: this._when(about.value_since) });
-      return this._row(device, [t("Must stay on"), t("Value wrong"), since].filter(Boolean).join(" · "), "", "bad");
+      const from = about.value_wrong ? about.value_since : about.stuck_since;
+      const since = from && t("since {when}", { when: this._when(from) });
+      return this._row(device, [t("Must stay on"), about.value_wrong ? t("Value wrong") : t("Value stuck"), since].filter(Boolean).join(" · "), "", "bad");
     }
     const what =
       about.switched_off && about.off_since

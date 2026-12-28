@@ -23,13 +23,15 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_QUIET_HOURS,
+    CONF_STUCK_HOURS,
     CONF_VALUE_MINUTES,
+    DEFAULT_STUCK_HOURS,
     DEFAULT_VALUE_MINUTES,
     DOMAIN,
     PANEL_URL_PATH,
     TURN_ON_PER_HOUR,
 )
-from .health import value_texts
+from .health import stuck_text, value_texts
 from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Problem
 
 if TYPE_CHECKING:
@@ -53,7 +55,10 @@ BATTERY_LOW = "battery_low"
 QUIET = "quiet"
 # It is there, but a value it reports is past its limit. As urgent as the first three, so repeated as they are.
 VALUE_WRONG = "value_wrong"
-ATTENTION = (BATTERY_LOW, QUIET, VALUE_WRONG)
+STUCK = "stuck"
+ATTENTION = (BATTERY_LOW, QUIET, VALUE_WRONG, STUCK)
+# As urgent as a device that is gone. The other two are warnings, and are told once a day at most.
+URGENT = (VALUE_WRONG, STUCK)
 # What a press of a button led to, as `OffDutyManager.async_asked` returns it. Each but the first has a text
 # `asked_<this>` and a title `asked_<this>_title` that go back to the phones.
 ASKED_ON = "on"  # the switch is on: the usual message about that says so
@@ -406,6 +411,10 @@ class Alerts:
             about |= value_texts(self.hass, state.rule, state.value)
             about["minutes"] = f"{state.rule.get(CONF_VALUE_MINUTES, DEFAULT_VALUE_MINUTES):g}"
             used = ("name", "entity", "limit", "minutes")
+        elif kind == STUCK:
+            about["entity"] = stuck_text(self.hass, state.rule, value=False)
+            about["hours"] = f"{state.rule.get(CONF_STUCK_HOURS, DEFAULT_STUCK_HOURS):g}"
+            used = ("name", "entity", "hours")
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -431,6 +440,8 @@ class Alerts:
                 self._send(state, "battery_ok_title", "battery_ok", tag=kind)
             elif kind == VALUE_WRONG:
                 self._send(state, "value_ok_title", "value_ok", tag=kind, **self._value(state))
+            elif kind == STUCK:
+                self._send(state, "stuck_ok_title", "stuck_ok", tag=kind, entity=stuck_text(self.hass, state.rule))
             else:
                 self._send(state, "heard_again_title", "heard_again", tag=kind)
         setattr(state, f"{kind}_told_at", None)
@@ -439,12 +450,12 @@ class Alerts:
     def repeat_attention(self, state: DeviceState, kind: str, now: datetime) -> bool:
         """Tell again when the alerts are repeated at all, but once a day at most: a low battery is no emergency.
 
-        A wrong value is one: that is told again as often as the other alerts.
+        A value that is wrong or stuck is one: that is told again as often as the other alerts.
         """
         if not self.repeat_hours or not self.notify:
             return False
         told = getattr(state, f"{kind}_told_at")
-        hours = self.repeat_hours if kind == VALUE_WRONG else max(self.repeat_hours, ATTENTION_REPEAT_HOURS)
+        hours = self.repeat_hours if kind in URGENT else max(self.repeat_hours, ATTENTION_REPEAT_HOURS)
         if told and now - told < timedelta(hours=hours):
             return False
         issue = ir.async_get(self.hass).async_get_issue(DOMAIN, f"{kind}_{state.device_id}")
@@ -464,6 +475,9 @@ class Alerts:
         elif kind == VALUE_WRONG:
             minutes = round((now - state.value_since).total_seconds() / 60) if state.value_since else 0
             self._send(state, "value_wrong_title", "value_wrong", minutes, tag=kind, **self._value(state))
+        elif kind == STUCK:
+            minutes = round((now - state.stuck_since).total_seconds() / 60) if state.stuck_since else 0
+            self._send(state, "stuck_title", "stuck", minutes, tag=kind, entity=stuck_text(self.hass, state.rule))
         elif state.battery is None:
             self._send(state, "battery_low_title", "battery_low_no_level", tag=kind)
         else:

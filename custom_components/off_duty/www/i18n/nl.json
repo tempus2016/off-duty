@@ -1472,5 +1472,12 @@
   "Home Assistant is still starting. Nothing is unloaded until it is done.": "Home Assistant is nog aan het opstarten. Tot dat klaar is wordt er niets ontladen.",
   "Holds": "Klopt",
   "Does not hold": "Klopt niet",
-  "Not started early this time: its rule no longer seemed to end at {time}": "Deze keer niet eerder gestart: de regel leek niet meer om {time} te eindigen"
+  "Not started early this time: its rule no longer seemed to end at {time}": "Deze keer niet eerder gestart: de regel leek niet meer om {time} te eindigen",
+  "Value stuck": "Waarde zit vast",
+  "Value changes again": "Waarde verandert weer",
+  "{entity} has said the same for {hours} h": "{entity} zegt al {hours} u hetzelfde",
+  "{entity} says something else again": "{entity} zegt weer iets anders",
+  "{entity}: the same since {when}": "{entity}: hetzelfde sinds {when}",
+  "Alert when a value is stuck": "Melden als een waarde vastzit",
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Het antwoordt, maar zegt al zo lang precies hetzelfde. Niet voor een deur of een volle tank: die kunnen terecht hetzelfde blijven."
 }

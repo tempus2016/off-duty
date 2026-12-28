@@ -67,6 +67,8 @@
           "value_above": "Hibás, ha nagyobb, mint",
           "value_below": "Hibás, ha kisebb, mint",
           "value_minutes": "Legalább ennyi ideig",
+          "stuck_entity": "Riasztás, ha egy érték beragadt",
+          "stuck_hours": "Ugyanaz ennyi ideig",
           "wake_switch": "Az ébresztés először ezt kapcsolja be",
           "start_early": "Korábbi indítás"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Olyan eszközhöz, amely még válaszol, de nem végzi a dolgát, például egy melegedő fagyasztó. Válassza ki a hőmérsékletét vagy más számot. Üresen hagyva nincs riasztás.",
           "value_above": "Az érték mértékegységében. A két határ közül egy is elég.",
           "value_minutes": "Mennyi ideig kell előbb a határon kívül lennie az értéknek. Üresen hagyva 30 perc.",
+          "stuck_entity": "Olyan eszközhöz, amely még válaszol, de lefagyott, például egy hőmérőhöz, amely napokig ugyanazt a hőmérsékletet mutatja. Nem olyasmihez, ami joggal maradhat ugyanaz, mint egy ajtó vagy egy tele tartály. Üresen hagyva nincs riasztás.",
+          "stuck_hours": "Mennyi ideig kell előbb pontosan ugyanazt jeleznie. Üresen hagyva 48 óra.",
           "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
           "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: egy érték hibás",
       "description": "{name} eszköznek bekapcsolva kell maradnia. Még válaszol, de {entity} legalább {minutes} perce a határon kívül van (határ: {limit}). Ellenőrizze az eszközt. Ez magától megszűnik, amikor az érték újra a határon belül van."
     },
+    "stuck": {
+      "title": "{name}: egy érték beragadt",
+      "description": "{name} eszköznek bekapcsolva kell maradnia. Még válaszol, de {entity} legalább {hours} órája pontosan ugyanazt jelzi. Ellenőrizze az eszközt. Ez magától megszűnik, amikor az érték megváltozik."
+    },
     "cause_hub": {
       "title": "{name} nem elérhető",
       "description": "{name} eltűnt, és vele együtt a mögötte lévő eszközök is. Nem elérhető eszközök mögötte: {count}. Eszközök, amelyeknek bekapcsolva kell maradniuk ({watched}): {names}. Ez az egy riasztás mindegyikre vonatkozik. Magától megszűnik, amikor {name} visszatér. Az az eszköz, amely {minutes} perccel ezután is hiányzik, saját riasztást kap."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. A határ {limit}, az érték {lasted} óta kívül van rajta.",
     "value_ok_title": "{name}: az érték újra rendben",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: egy érték beragadt",
+    "stuck": "{entity} pontosan ugyanazt jelzi, ennyi ideje: {lasted}.",
+    "stuck_ok_title": "{name}: az érték újra változik",
+    "stuck_ok": "{entity} újra mást jelez.",
     "cause_hub_title": "{name} nem elérhető",
     "cause_hub": "Mögötte lévő eszközök, amelyek szintén eltűntek: {count}. Bekapcsolva kell maradnia: {watched} ({names}). Egy riasztás mindegyikre.",
     "cause_integration_title": "{name}: az eszközei hiányoznak",

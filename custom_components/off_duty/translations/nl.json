@@ -67,6 +67,8 @@
           "value_above": "Niet goed als boven",
           "value_below": "Niet goed als onder",
           "value_minutes": "Minstens zo lang",
+          "stuck_entity": "Melden als een waarde vastzit",
+          "stuck_hours": "Hetzelfde gedurende",
           "wake_switch": "Wekken zet dit eerst aan",
           "start_early": "Eerder starten"
         },
@@ -101,6 +103,8 @@
           "value_entity": "Voor een apparaat dat nog antwoordt maar zijn werk niet doet, zoals een vriezer die warm wordt. Kies de temperatuur ervan of een ander getal. Laat leeg voor geen melding.",
           "value_above": "In de eenheid van de waarde. Een van de twee grenzen is genoeg.",
           "value_minutes": "Hoe lang de waarde eerst buiten de grens moet zijn. 30 minuten als dit leeg is.",
+          "stuck_entity": "Voor een apparaat dat nog antwoordt maar vastzit, zoals een thermometer die dagenlang dezelfde temperatuur toont. Niet voor iets dat terecht hetzelfde kan blijven, zoals een deur of een volle tank. Laat leeg voor geen melding.",
+          "stuck_hours": "Hoelang het eerst precies hetzelfde moet zeggen. 48 uur als dit leeg is.",
           "wake_switch": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten.",
           "start_early": "De integratie start zo lang voordat de regel eindigt. Het apparaat blijft tot dan in rust. Laat leeg om te starten als de regel eindigt."
         }
@@ -380,6 +384,10 @@
       "title": "{name}: een waarde is niet goed",
       "description": "{name} moet aan blijven. Het antwoordt nog, maar {entity} is al {minutes} minuten of langer buiten de grens van {limit}. Controleer het apparaat. Deze melding verdwijnt vanzelf als de waarde weer binnen de grens is."
     },
+    "stuck": {
+      "title": "{name}: een waarde zit vast",
+      "description": "{name} moet aan blijven. Het antwoordt nog, maar {entity} zegt al {hours} uur of langer precies hetzelfde. Controleer het apparaat. Deze melding verdwijnt vanzelf als de waarde verandert."
+    },
     "cause_hub": {
       "title": "{name} is niet beschikbaar",
       "description": "{name} is weg, en de apparaten erachter ook. Niet-beschikbare apparaten erachter: {count}. Apparaten die aan moeten blijven ({watched}): {names}. Deze ene melding staat voor allemaal. Ze verdwijnt vanzelf wanneer {name} terug is. Een apparaat dat {minutes} minuten daarna nog ontbreekt, krijgt een eigen melding."
@@ -654,6 +662,10 @@
     "value_wrong": "{entity}: {value}. De grens is {limit}, en de waarde is er al {lasted} buiten.",
     "value_ok_title": "{name}: de waarde is weer in orde",
     "value_ok": "{entity}: {value}.",
+    "stuck_title": "{name}: een waarde zit vast",
+    "stuck": "{entity} zegt al {lasted} precies hetzelfde.",
+    "stuck_ok_title": "{name}: de waarde verandert weer",
+    "stuck_ok": "{entity} zegt weer iets anders.",
     "cause_hub_title": "{name} is niet beschikbaar",
     "cause_hub": "Apparaten erachter die ook weg zijn: {count}. Moeten aan blijven: {watched} ({names}). Eén melding voor allemaal.",
     "cause_integration_title": "{name}: de apparaten ontbreken",

@@ -681,13 +681,13 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "uptime", "unused",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "uptime", "unused",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "state", "watts", "minutes", "start", "end", "days", "on_duty", "start_offset", "end_offset",
     "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "boot_delay", "tries",
     "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
-    "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes",
+    "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes", "stuck_entity", "stuck_hours",
 }  # fmt: skip
 HEALTH_KEYS = {"key", "index", "entity", "since", "stuck", "shared"}
 # Exactly what a reader gets, part by part. Something new in the snapshot does not come through until it is
@@ -849,6 +849,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         "value_above": -15.0,
         "value_below": -30.0,
         "value_minutes": 30,
+        "stuck_entity": "sensor.freezer_mode",
+        "stuck_hours": 48,
     }
     devices = {
         ids["lounge_tv"]: {

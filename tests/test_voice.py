@@ -447,6 +447,22 @@ async def test_a_device_with_a_wrong_value_is_not_called_fine(hass: HomeAssistan
     assert response.speech_slots["value_wrong"] is True and response.speech_slots["value"] == -9.0
 
 
+async def test_a_device_with_a_stuck_value_is_not_called_fine(hass: HomeAssistant) -> None:
+    od, ids = await _house(hass, {"freezer": {**STAY_ON, "stuck_entity": "sensor.freezer_mode"}})
+    hass.states.async_set("sensor.freezer_mode", "door code 1234")
+    await evaluate(hass, od)
+    state = od.runtime_data.devices[ids["freezer"]]
+    state.stuck_since = dt_util.utcnow() - timedelta(hours=49)
+    await evaluate(hass, od)
+    assert state.stuck
+
+    response = await _ask(hass, INTENT_STATUS, "the freezer")
+
+    # Never what it says: that can be any text, and it is said out loud.
+    assert _said(response) == "Freezer: a value is stuck. freezer mode has said exactly the same for 49 hours."
+    assert response.speech_slots["stuck"] is True and "1234" not in str(response.speech_slots)
+
+
 async def test_a_device_that_must_stay_on(hass: HomeAssistant) -> None:
     od, ids = await _house(hass, {"freezer": STAY_ON})
     state = od.runtime_data.devices[ids["freezer"]]
