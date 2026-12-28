@@ -1502,7 +1502,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "Minuttene teller fortsatt for det som står over. Når de er gått, er enheten i drift.",
   "when a condition that is turned round is met": "når en omvendt betingelse er oppfylt",
   "Do not disturb": "Ikke forstyrr",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Advarsler, gjentakelser og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang.",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Advarsler og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang.",
   "Choose two different times.": "Velg to forskjellige tidspunkter.",
   "Its alerts can wait": "Varslene kan vente",
   "During Do not disturb they come at the end, also when the device is gone.": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",

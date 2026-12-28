@@ -98,7 +98,7 @@ _OVER_TITLES = {
     VALUE_WRONG: "value_ok_title",
     STUCK: "stuck_ok_title",
 }
-# Only of a must-stay-on device, and these do not wait unless its rule says that they can.
+# Only of a must-stay-on device, and these do not wait, nor do their repeats, unless its rule says that they can.
 CRITICAL = (MISSING, SWITCHED_OFF, *URGENT)
 # How many lines the one message about all that waited has. A phone shows no more, and the panel has them all.
 LINES = 10
@@ -302,7 +302,7 @@ class Alerts:
     def still_worked_on(self, state: DeviceState, now: datetime) -> None:
         """Remind that nobody said the work on this device is done: it is not watched all that time."""
         self._create_worked_on(state)
-        if self.notify and self._waits(state, WORKED_ON, first=True):
+        if self.notify and self._waits(state, WORKED_ON):
             self._hold(state, WORKED_ON, NEW)
             return
         self._tell_worked_on(state, now)
@@ -391,7 +391,7 @@ class Alerts:
         self.cause_issue(group)
         # The last alert about it was over, and nobody was told: this one goes on where that left them.
         unsaid = self.causes_over.pop(group.cause.key, None)
-        if self.notify and self._cause_waits(group, first=True):
+        if self.notify and self._cause_waits(group):
             self._hold_cause(group, ANEW if unsaid else NEW)
         else:
             self._tell_cause(group, now)
@@ -405,9 +405,9 @@ class Alerts:
             return False
         if group.seen_at or self._ignored(f"cause_{group.cause.key}"):
             return False
-        first = group.notified_at is None
-        if self._cause_waits(group, first):
-            self._hold_cause(group, NEW if first else AGAIN)
+        if self._cause_waits(group):
+            # Nobody was told when there was no place to send it to.
+            self._hold_cause(group, AGAIN if group.notified_at else NEW)
         else:
             self._tell_cause(group, now)
         return True
@@ -657,7 +657,7 @@ class Alerts:
         """Somebody was on it, and it is not solved: send the alert once more, also when alerts are not repeated."""
         if self._ignored(f"{kind}_{state.device_id}"):
             return
-        if self.notify and self._waits(state, kind, first=False):
+        if self.notify and self._waits(state, kind):
             if state.held.get(kind) not in _FIRST:
                 self._hold(state, kind, AGAIN)
         elif kind in ATTENTION:
@@ -666,12 +666,11 @@ class Alerts:
             self._tell(state, kind, now)
 
     @callback
-    def again_cause(self, group: Group, now: datetime, joined: DeviceState | None = None) -> None:
-        """The same for a shared alert. `joined`: because this device went missing with it, which is news."""
+    def again_cause(self, group: Group, now: datetime) -> None:
+        """The same for a shared alert, and for one that another device joined."""
         if self._ignored(f"cause_{group.cause.key}"):
             return
-        waits = self._waits(joined, MISSING, first=True) if joined else self._cause_waits(group, first=False)
-        if self.notify and waits:
+        if self.notify and self._cause_waits(group):
             if group.held not in _FIRST:
                 self._hold_cause(group, AGAIN)
         else:
@@ -720,22 +719,22 @@ class Alerts:
         """Whether somebody got a message that this is wrong, and none that it is solved."""
         return bool(self._told_at(state, kind)) or state.held.get(kind) in (ANEW, AGAIN, ON_IT)
 
-    def _waits(self, state: DeviceState, kind: str, first: bool) -> bool:
-        """Whether an alert has to wait now. `first`: nobody was told yet that this is wrong.
+    def _waits(self, state: DeviceState, kind: str) -> bool:
+        """Whether an alert has to wait now, the first time as well as a repeat.
 
-        A device that must stay on and is gone, or reports a value that is wrong or stuck, never waits the first
-        time, unless its own rule says that it can. Told again it waits: whoever it woke knows.
+        A device that must stay on and is gone, or reports a value that is wrong or stuck, never waits, unless its
+        own rule says that it can. Nor do its repeats: nobody may have heard the first one.
         """
         if self.quiet_window is None:
             return False
-        return not first or kind not in CRITICAL or bool(state.rule.get(CONF_CAN_WAIT))
+        return kind not in CRITICAL or bool(state.rule.get(CONF_CAN_WAIT))
 
-    def _cause_waits(self, group: Group, first: bool) -> bool:
+    def _cause_waits(self, group: Group) -> bool:
         """The same for a shared alert: it waits when every device it names can."""
         if self.quiet_window is None:
             return False
         devices = self.manager.devices
-        return not first or all(devices[d].rule.get(CONF_CAN_WAIT) for d in self.manager.cause_members(group))
+        return all(devices[d].rule.get(CONF_CAN_WAIT) for d in self.manager.cause_members(group))
 
     def _answer_waits(self, told_at: datetime | None, device_id: str = "") -> bool:
         """Whether what came of an alert has to wait: that it is solved, or that somebody is on it.
@@ -755,17 +754,16 @@ class Alerts:
         for old in unsaid:
             # That it was solved is no longer so.
             del state.held[old]
-        if not self.notify or not self._waits(state, kind, first=True):
+        if not self.notify or not self._waits(state, kind):
             return False
         self._hold(state, kind, ANEW if unsaid else NEW)
         return True
 
     def _repeat_waits(self, state: DeviceState, kind: str) -> bool:
-        # Nobody was told when there was no place to send it to.
-        first = self._told_at(state, kind) is None
-        if not self._waits(state, kind, first):
+        if not self._waits(state, kind):
             return False
-        self._hold(state, kind, NEW if first else AGAIN)
+        # Nobody was told when there was no place to send it to.
+        self._hold(state, kind, AGAIN if self._told_at(state, kind) else NEW)
         return True
 
     def _over_waits(self, state: DeviceState, kind: str) -> bool:
@@ -855,7 +853,8 @@ class Alerts:
                         changed = True
                     continue
                 still = state.maintenance if kind == WORKED_ON else state.alert_open(kind)
-                if still and self._waits(state, kind, first=what in _FIRST):
+                # That somebody is on it is an answer, and waits also for an alert that does not.
+                if still and ((quiet and what == ON_IT) or self._waits(state, kind)):
                     continue
                 del state.held[kind]
                 changed = True
@@ -872,7 +871,7 @@ class Alerts:
                 if kind in state.seen:
                     wrong.append(("seen_title", about))
         for group in groups:
-            if not group.held or self._cause_waits(group, first=group.held in _FIRST):
+            if not group.held or (quiet and group.held == ON_IT) or self._cause_waits(group):
                 continue
             what, group.held = group.held, ""
             changed = True

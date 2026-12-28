@@ -1696,7 +1696,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "Хвилини й далі рахуються для того, що вище. Коли вони минуть, пристрій у роботі.",
   "when a condition that is turned round is met": "коли виконано обернену умову",
   "Do not disturb": "Не турбувати",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Попередження, повтори та інші повідомлення чекають до кінця, а потім надходять одним. Якщо зник пристрій, який має бути ввімкнено, або його значення не в нормі чи застигло, ви й далі дізнаєтеся одразу.",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Попередження та інші повідомлення чекають до кінця, а потім надходять одним. Якщо зник пристрій, який має бути ввімкнено, або його значення не в нормі чи застигло, ви й далі дізнаєтеся одразу.",
   "Choose two different times.": "Виберіть два різні часи.",
   "Its alerts can wait": "Його сповіщення можуть зачекати",
   "During Do not disturb they come at the end, also when the device is gone.": "У режимі Не турбувати вони надходять наприкінці, навіть якщо пристрій зник.",

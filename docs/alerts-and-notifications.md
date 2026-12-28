@@ -191,7 +191,7 @@ Things to know:
 
 **Repeat every** sends the alert again every so many hours until it is solved. `0` sends it once. To stop the repeats for one problem, choose *Ignore* on its issue in Repairs, or [**I am on it**](#i-am-on-it) to stop them for 24 hours and tell the others.
 
-During [Do not disturb](#do-not-disturb) nothing is repeated.
+During [Do not disturb](#do-not-disturb) an alert that does not wait is repeated as well, because nobody may have heard the first one. An alert that waits is not repeated until the hours are over.
 
 The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
 
@@ -210,11 +210,10 @@ During those hours, what can wait is kept. When they are over you get it in **on
 
 | Message | During Do not disturb |
 | --- | --- |
-| A must-stay-on device **is missing**, **is switched off**, or **a value of it is wrong or stuck** | Sent at once. It waits only when [its own rule says so](#let-the-alerts-of-one-device-wait) |
-| [One alert for one cause](#one-alert-for-one-cause) | Sent at once, unless every device it names can wait. When a device that cannot wait joins one that is waiting, it is sent at that moment |
-| **Has a low battery**, **has gone quiet**, **did not come back** | Waits |
-| Every [repeat](#repeating), also of an alert that was sent at once, and the alert that is sent again 24 hours after *I am on it* | Waits |
-| A shared alert that is sent again because another device went missing after *I am on it* | Sent at once, unless that device can wait |
+| A must-stay-on device **is missing**, **is switched off**, or **a value of it is wrong or stuck** | Sent at once, and [repeated](#repeating) as always. It waits only when [its own rule says so](#let-the-alerts-of-one-device-wait) |
+| [One alert for one cause](#one-alert-for-one-cause) | Sent at once and repeated as always, unless every device it names can wait. When a device that cannot wait joins one that is waiting, it is sent at that moment |
+| **Has a low battery**, **has gone quiet**, **did not come back** | Waits, and so do its repeats |
+| An alert that is sent again 24 hours after [*I am on it*](#i-am-on-it), or a shared one because another device went missing | Like the alert itself: sent at once, or it waits |
 | It is **solved**, or Off Duty turned it on again | Sent at once when the alert itself came during these hours, or somebody pressed *Turn on again* in them. Otherwise it waits |
 | **Somebody is on it** | Sent at once when the alert itself came during these hours. Otherwise it waits |
 | The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
@@ -231,11 +230,11 @@ Only notifications wait. The Repairs issue, the Overview, the [events](actions-a
 - **One open alert alone** comes as its normal notification, with its text and its buttons.
 - **What was wrong and solved itself** before anybody was told is left out. The Log has it.
 - **An issue you chose *Ignore* for** in Repairs is left out.
-- From that moment **Repeat every** counts again.
+- What waited is repeated from that moment on, as you chose under **Repeat every**.
 
 ### Let the alerts of one device wait
 
-Not every must-stay-on device is a freezer. In the editor of a must-stay-on device, turn on **Its alerts can wait** under the other alerts: then its alerts come at the end as well, also when the device is gone. The switch is only there while Do not disturb is on, or when the rule has it already. It does nothing outside the hours.
+Not every must-stay-on device is a freezer. In the editor of a must-stay-on device, turn on **Its alerts can wait** under the other alerts: then its alerts come at the end as well, also when the device is gone, and are not repeated before that. The switch is only there while Do not disturb is on, or when the rule has it already. It does nothing outside the hours.
 
 ### Things to know
 

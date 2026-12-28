@@ -149,7 +149,7 @@
           "show_reason": "Medan en integration är urladdad står orsaken efter dess namn i Home Assistants inställningar. Den får tillbaka sitt eget namn innan den laddas igen.",
           "group_alerts": "När en hubb eller en integration går ner, eller allt på en gång, skickas ett larm som anger orsaken, inte ett för var och en av dess enheter som måste vara på.",
           "alert_buttons": "Slå på enheten igen, eller säg att den är av med flit, direkt från aviseringen. På Android före 12 fungerar det även på en låst telefon.",
-          "do_not_disturb": "Varningar, upprepningar och andra meddelanden väntar till slutet och kommer sedan som ett. När en enhet som måste vara på är borta, eller ett värde från den är fel eller har fastnat, får du fortfarande veta det direkt. Två likadana tider håller inte tillbaka något.",
+          "do_not_disturb": "Varningar och andra meddelanden väntar till slutet och kommer sedan som ett. När en enhet som måste vara på är borta, eller ett värde från den är fel eller har fastnat, får du fortfarande veta det direkt. Två likadana tider håller inte tillbaka något.",
           "summary": "En avisering i veckan med nya förslag, regler som gick fel och enheter som inte kom tillbaka. Till samma ställen som larmen. En vecka utan innehåll skickar ingenting."
         }
       }

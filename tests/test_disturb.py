@@ -308,17 +308,84 @@ async def test_a_device_that_did_not_come_back_waits(night: Night) -> None:
     assert (await night.morning())["title"] == "Tv did not come back"
 
 
-async def test_repeats_wait_also_of_a_device_that_must_stay_on(night: Night) -> None:
-    await night.begin({"freezer": MUST}, notify_repeat=1)
+async def test_a_critical_alert_is_repeated_in_the_hours(night: Night) -> None:
+    """Nobody may have heard the first one."""
+    rule = {"value_entity": TEMP, "value_above": 10, "value_minutes": 5}
+    night.hass.states.async_set(TEMP, "4")
+    await night.begin({"freezer": MUST, "fridge": {**MUST, **rule}}, notify_repeat=1)
     await night.at("23:00")
-    await night.set("sensor.freezer", "unavailable", 5)
-    assert night.titles(ALEX) == ["Freezer is missing"]
+    night.hass.states.async_set("sensor.freezer", "unavailable")
+    await night.set(TEMP, "20", 5)
+    assert sorted(night.titles(ALEX)) == ["Freezer is missing", "Fridge: a value is wrong"]
     night.clear()
     await night.hours(4)
-    assert night.sent[ALEX] == [] and night.held == {"freezer": {"missing": AGAIN}}
-    assert (await night.morning())["title"] == "Freezer is missing"
+    assert sorted(night.titles(ALEX)) == ["Freezer is missing"] * 4 + ["Fridge: a value is wrong"] * 4
+    assert night.titles(ALEX) == night.titles(SAM) and night.held == {} and night.waits == []
+
+
+@pytest.mark.parametrize("quiet", ["seen", "ignored"])
+async def test_a_critical_alert_somebody_answered_is_not_repeated(night: Night, quiet: str) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    await night.begin({"freezer": MUST}, at="23:00", notify_repeat=1)
+    await night.set("sensor.freezer", "unavailable", 5)
+    if quiet == "seen":
+        await night.press(ALEX)
+    else:
+        ir.async_ignore_issue(night.hass, DOMAIN, f"missing_{night.ids['freezer']}", True)
+    night.clear()
+    await night.hours(4)
+    assert night.sent[ALEX] == night.sent[SAM] == [] and night.held == {}
+
+
+async def test_what_can_wait_is_not_repeated_in_the_hours(night: Night) -> None:
+    await night.begin({"lamp": CAN_WAIT, "leak": {**MUST, "battery_below": 15}}, notify_repeat=1)
+    night.battery("leak")
+    await night.set("sensor.leak_battery", "5")
+    await night.set("sensor.lamp", "unavailable", 5)
+    assert night.titles(ALEX) == ["Leak has a low battery", "Lamp is missing"]
+    await night.at("23:00")
+    night.clear()
+    await night.hours(4)
+    # A battery is told again after a day, whatever the hours are.
+    assert night.sent[ALEX] == [] and night.held == {"lamp": {"missing": AGAIN}}
+    assert (await night.morning())["title"] == "Lamp is missing"
     await night.hours(1)
-    assert night.titles(ALEX) == ["Freezer is missing"] * 2
+    assert night.titles(ALEX) == ["Lamp is missing"] * 2
+
+
+async def test_a_warning_is_not_repeated_in_the_hours(night: Night) -> None:
+    await night.begin({"leak": {**MUST, "battery_below": 15}}, at="23:00", do_not_disturb=False, notify_repeat=1)
+    night.battery("leak")
+    await night.set("sensor.leak_battery", "5")
+    assert night.titles(ALEX) == ["Leak has a low battery"]
+    await night.options(do_not_disturb=True)
+    night.clear()
+    # It is told again after a day, which is in the hours of the next night.
+    await night.at("22:59")
+    await night.at("23:05")
+    assert night.sent[ALEX] == [] and night.held == {"leak": {"battery_low": AGAIN}}
+    assert (await night.morning())["title"] == "Leak has a low battery"
+
+
+@pytest.mark.parametrize("held", [AGAIN, ON_IT, NEW, "something newer"])
+async def test_a_store_in_which_a_critical_alert_waits(night: Night, held: str) -> None:
+    """One that can wait and was told of, whose rule was changed while Home Assistant was off, for example."""
+    await night.begin({"freezer": MUST}, notify_repeat=6)
+    await night.set("sensor.freezer", "unavailable", 5)
+    await night.at("23:00")
+    night.clear()
+    night.state("freezer").held["missing"] = held
+    await night.restart()
+    assert night.held == ({} if held == "something newer" else {"freezer": {"missing": held}})
+    await night.wait(6)
+    if held in (AGAIN, NEW):
+        assert night.titles(ALEX) == ["Freezer is missing"] and night.held == {}
+    elif held == ON_IT:
+        # An answer to an alert of the evening: that waits.
+        assert night.sent[ALEX] == [] and night.held == {"freezer": {"missing": ON_IT}}
+    else:
+        assert night.sent[ALEX] == []
 
 
 async def test_an_alert_nobody_was_told_of_is_no_repeat(night: Night) -> None:
@@ -440,21 +507,40 @@ async def test_somebody_is_on_an_alert_of_this_night(night: Night) -> None:
     await night.press(ALEX)
     assert night.titles(SAM) == ["Freezer is missing", "Freezer: somebody is on it"]
     assert night.held == {}
-    # 24 hours later it is night again: that waits.
+    # 24 hours later it is night again: it is still wrong, so it gets through.
+    night.clear()
+    await night.at("22:00")
+    assert night.sent[ALEX] == []
+    await night.at("23:06")
+    await night.wait()
+    assert night.titles(ALEX) == ["Freezer is missing"] and night.held == {}
+
+
+async def test_somebody_was_on_one_that_can_wait(night: Night) -> None:
+    await night.begin({"lamp": CAN_WAIT}, at="23:00", do_not_disturb=False, notify_repeat=0)
+    await night.set("sensor.lamp", "unavailable", 5)
+    await night.press(ALEX)
+    await night.options(do_not_disturb=True)
     night.clear()
     await night.at("22:00")
     await night.at("23:06")
     await night.wait()
-    assert night.sent[ALEX] == [] and night.held == {"freezer": {"missing": AGAIN}}
-    assert (await night.morning())["title"] == "Freezer is missing"
+    assert night.sent[ALEX] == [] and night.held == {"lamp": {"missing": AGAIN}}
+    assert (await night.morning())["title"] == "Lamp is missing"
 
 
 async def test_somebody_is_on_an_alert_of_the_evening(night: Night) -> None:
     await night.begin({"freezer": MUST}, notify_repeat=1)
     await night.at("21:00")
     await night.set("sensor.freezer", "unavailable", 5)
-    await night.at("23:00")
-    assert night.held == {"freezer": {"missing": AGAIN}}
+    await night.at("22:29")
+    night.clear()
+    night.manager.async_seen([night.ids["freezer"]])
+    await night.wait()
+    assert night.titles(SAM) == ["Freezer: somebody is on it"]
+    # The same in the hours, for an alert that was last told before them.
+    night.state("freezer").seen.clear()
+    night.clock.move_to("2026-12-01T22:31:00+00:00")
     night.clear()
     night.manager.async_seen([night.ids["freezer"]])
     await night.wait()
@@ -488,8 +574,44 @@ async def test_a_shared_alert_gets_through_when_one_of_its_devices_cannot_wait(n
     await night.wait(5)
     assert night.titles(ALEX) == ["Hub is unavailable"]
     await night.hours(2)
-    assert night.titles(ALEX) == ["Hub is unavailable"] and night.group.held == AGAIN
+    assert night.titles(ALEX) == ["Hub is unavailable"] * 3 and night.group.held == ""
+    # Somebody is on it: no repeats, and a day later, at night again, it is told once more.
+    night.manager.async_seen_cause(night.group.cause.key)
+    await night.wait()
+    night.clear()
+    await night.hours(2)
+    await night.at("22:35")
+    assert night.sent[ALEX] == []
+    await night.at("01:10")
+    assert night.titles(ALEX) == ["Hub is unavailable"] and night.group.held == ""
+
+
+async def test_a_shared_alert_is_not_repeated_when_all_its_devices_can_wait(night: Night) -> None:
+    await night.begin({"door": CAN_WAIT, "lamp": CAN_WAIT}, hub=True, notify_repeat=1)
+    await _hub(night, "unavailable")
+    await night.wait(5)
+    await night.at("22:35")
+    night.clear()
+    await night.hours(3)
+    assert night.sent[ALEX] == [] and night.group.held == AGAIN
     assert (await night.morning())["title"] == "Hub is unavailable"
+
+
+@pytest.mark.parametrize("rule", [MUST, CAN_WAIT])
+async def test_a_device_joins_while_somebody_is_on_it(night: Night, rule: dict[str, Any]) -> None:
+    await night.begin({"freezer": rule, "door": CAN_WAIT, "lamp": CAN_WAIT}, hub=True)
+    for key in ("hub", "door", "lamp"):
+        night.hass.states.async_set(f"sensor.{key}", "unavailable")
+    await night.wait()
+    await night.wait(5)
+    await night.at("23:00")
+    night.manager.async_seen_cause(night.group.cause.key)
+    await night.wait()
+    night.clear()
+    await night.set("sensor.freezer", "unavailable", 5)
+    waits = rule == CAN_WAIT
+    assert night.titles(ALEX) == ([] if waits else ["Hub is unavailable"])
+    assert night.group.held == (AGAIN if waits else "")
 
 
 async def test_a_shared_alert_waits_when_all_its_devices_can(night: Night) -> None:

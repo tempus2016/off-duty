@@ -149,7 +149,7 @@
           "show_reason": "Solange eine Integration entladen ist, steht der Grund in den Einstellungen von Home Assistant hinter ihrem Namen. Vor dem Laden bekommt sie ihren eigenen Namen zurück.",
           "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss.",
           "alert_buttons": "Das Gerät wieder einschalten oder sagen, dass es absichtlich aus ist, direkt aus der Benachrichtigung. Auf Android vor 12 geht das auch bei gesperrtem Handy.",
-          "do_not_disturb": "Warnungen, Wiederholungen und andere Nachrichten warten bis zum Ende und kommen dann als eine. Fehlt ein Gerät, das anbleiben muss, oder ist ein Wert davon falsch oder hängt er, erfährst du es weiterhin sofort. Zwei gleiche Uhrzeiten halten nichts zurück.",
+          "do_not_disturb": "Warnungen und andere Nachrichten warten bis zum Ende und kommen dann als eine. Fehlt ein Gerät, das anbleiben muss, oder ist ein Wert davon falsch oder hängt er, erfährst du es weiterhin sofort. Zwei gleiche Uhrzeiten halten nichts zurück.",
           "summary": "Eine Benachrichtigung pro Woche mit neuen Vorschlägen, Regeln, bei denen etwas schiefging, und Geräten, die nicht zurückgekommen sind. An dieselben Empfänger wie die Alarme. Eine Woche, in der nichts war, sendet nichts."
         }
       }

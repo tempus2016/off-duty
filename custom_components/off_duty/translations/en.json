@@ -149,7 +149,7 @@
           "show_reason": "While an integration is unloaded, the reason is behind its name in Home Assistant's settings. It gets its own name back before it is loaded again.",
           "group_alerts": "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices that must stay on.",
           "alert_buttons": "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.",
-          "do_not_disturb": "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once. Two equal times hold nothing back.",
+          "do_not_disturb": "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once. Two equal times hold nothing back.",
           "summary": "One notification a week with new suggestions, rules that went wrong and devices that did not come back. To the same places as the alerts. A week with nothing in it sends nothing."
         }
       }

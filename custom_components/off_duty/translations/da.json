@@ -149,7 +149,7 @@
           "show_reason": "Mens en integration er afindlæst, står årsagen efter dens navn i Home Assistants indstillinger. Den får sit eget navn tilbage, før den indlæses igen.",
           "group_alerts": "Når en hub eller en integration går ned, eller alt på en gang, sendes en alarm, der nævner årsagen, ikke en for hver af dens enheder, der skal være tændt.",
           "alert_buttons": "Tænd enheden igen, eller sig, at den er slukket med vilje, direkte fra notifikationen. På Android før 12 virker det også på en låst telefon.",
-          "do_not_disturb": "Advarsler, gentagelser og andre beskeder venter til slut og kommer så som én. Når en enhed, der skal være tændt, er væk, eller en værdi fra den er forkert eller sidder fast, får du stadig besked med det samme. To ens tidspunkter holder intet tilbage.",
+          "do_not_disturb": "Advarsler og andre beskeder venter til slut og kommer så som én. Når en enhed, der skal være tændt, er væk, eller en værdi fra den er forkert eller sidder fast, får du stadig besked med det samme. To ens tidspunkter holder intet tilbage.",
           "summary": "En notifikation om ugen med nye forslag, regler, der gik galt, og enheder, der ikke kom tilbage. Til de samme steder som alarmerne. En uge uden noget sender ingenting."
         }
       }

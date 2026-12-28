@@ -1408,7 +1408,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "分数は上の条件について数えます。経過すると、デバイスは稼働中になります。",
   "when a condition that is turned round is met": "逆にした条件が成り立つとき",
   "Do not disturb": "おやすみモード",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "警告、繰り返し、その他のメッセージは終了まで待ち、1 通にまとめて届きます。常時オンのデバイスが見つからないときや、その値がおかしい、または変わらないときは、これまでどおりすぐに届きます。",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "警告やその他のメッセージは終了まで待ち、1 通にまとめて届きます。常時オンのデバイスが見つからないときや、その値がおかしい、または変わらないときは、これまでどおりすぐに届きます。",
   "Choose two different times.": "異なる 2 つの時刻を選んでください。",
   "Its alerts can wait": "このデバイスのアラートは待てる",
   "During Do not disturb they come at the end, also when the device is gone.": "おやすみモードの間は、デバイスが見つからないときも、終了時に届きます。",

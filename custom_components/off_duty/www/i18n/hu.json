@@ -1502,7 +1502,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "A percek továbbra is a fentire vonatkoznak. Ha leteltek, az eszköz üzemben van.",
   "when a condition that is turned round is met": "amikor egy megfordított feltétel teljesül",
   "Do not disturb": "Ne zavarjanak",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "A figyelmeztetések, az ismétlések és a többi üzenet megvárja a végét, majd egyben érkezik. Ha egy bekapcsolva tartandó eszköz eltűnik, vagy egy értéke hibás vagy beragadt, arról továbbra is azonnal értesül.",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "A figyelmeztetések és a többi üzenet megvárja a végét, majd egyben érkezik. Ha egy bekapcsolva tartandó eszköz eltűnik, vagy egy értéke hibás vagy beragadt, arról továbbra is azonnal értesül.",
   "Choose two different times.": "Válasszon két különböző időpontot.",
   "Its alerts can wait": "A riasztásai várhatnak",
   "During Do not disturb they come at the end, also when the device is gone.": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",

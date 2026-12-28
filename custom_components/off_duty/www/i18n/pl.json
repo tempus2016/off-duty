@@ -1696,7 +1696,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "Minuty nadal liczą się dla tego, co jest powyżej. Gdy miną, urządzenie jest w użyciu.",
   "when a condition that is turned round is met": "gdy odwrócony warunek jest spełniony",
   "Do not disturb": "Nie przeszkadzać",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Ostrzeżenia, powtórzenia i inne wiadomości czekają do końca, a potem przychodzą jako jedna. Gdy zniknie urządzenie, które musi pozostać włączone, albo jego wartość jest zła lub się zacięła, nadal dowiesz się od razu.",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Ostrzeżenia i inne wiadomości czekają do końca, a potem przychodzą jako jedna. Gdy zniknie urządzenie, które musi pozostać włączone, albo jego wartość jest zła lub się zacięła, nadal dowiesz się od razu.",
   "Choose two different times.": "Wybierz dwie różne godziny.",
   "Its alerts can wait": "Jego powiadomienia mogą poczekać",
   "During Do not disturb they come at the end, also when the device is gone.": "W trybie Nie przeszkadzać przychodzą na końcu, także gdy urządzenie zniknie.",

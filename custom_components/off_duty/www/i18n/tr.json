@@ -1448,7 +1448,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "Dakikalar yine yukarıdaki için sayılır. Dolduğunda cihaz görevdedir.",
   "when a condition that is turned round is met": "tersine çevrilmiş bir koşul sağlandığında",
   "Do not disturb": "Rahatsız etmeyin",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Uyarılar, tekrarlar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız.",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Uyarılar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız.",
   "Choose two different times.": "İki farklı saat seçin.",
   "Its alerts can wait": "Uyarıları bekleyebilir",
   "During Do not disturb they come at the end, also when the device is gone.": "Rahatsız etmeyin sırasında, cihaz kaybolduğunda bile sonda gelirler.",

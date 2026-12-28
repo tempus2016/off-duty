@@ -2028,7 +2028,7 @@ class OffDutyManager:
             # Whoever is on it does not know about this one.
             group.end_seen()
             self.log_cause(cause, "seen_over", "Another device went missing with it")
-            self.alerts.again_cause(group, now, joined=state)
+            self.alerts.again_cause(group, now)
         return cause
 
     def cause_members(self, group: Group) -> list[str]:

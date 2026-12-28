@@ -149,7 +149,7 @@
           "show_reason": "Finché un’integrazione è scaricata, il motivo compare dopo il suo nome nelle impostazioni di Home Assistant. Riprende il suo nome prima di essere ricaricata.",
           "group_alerts": "Quando un hub o un'integrazione cade, o tutto insieme, arriva un solo avviso che nomina la causa, non uno per ogni dispositivo che deve restare acceso.",
           "alert_buttons": "Riaccendere il dispositivo, o dire che è spento apposta, direttamente dalla notifica. Su Android precedente alla 12 funzionano anche con il telefono bloccato.",
-          "do_not_disturb": "Avvertimenti, ripetizioni e altri messaggi aspettano la fine e poi arrivano in uno solo. Se manca un dispositivo che deve restare acceso, o un suo valore non va bene o è bloccato, vieni avvisato comunque subito. Due orari uguali non trattengono nulla.",
+          "do_not_disturb": "Avvertimenti e altri messaggi aspettano la fine e poi arrivano in uno solo. Se manca un dispositivo che deve restare acceso, o un suo valore non va bene o è bloccato, vieni avvisato comunque subito. Due orari uguali non trattengono nulla.",
           "summary": "Una notifica alla settimana con i nuovi suggerimenti, le regole andate male e i dispositivi che non sono tornati. Agli stessi destinatari degli avvisi. Una settimana senza niente non invia niente."
         }
       }

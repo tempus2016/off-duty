@@ -136,10 +136,10 @@ When alerts are repeated or go to several people there is also *I am on it*, on 
 panel: that one alert is not repeated for 24 hours, and the others are told that somebody is on it.
 The device stays watched.
 
-At night, **Do not disturb** in the settings keeps what can wait, such as a low battery, a repeat or
-the news that something is solved, and sends it in one message in the morning. A must-stay-on device
-that is gone, or that has a value that is wrong or stuck, still gets through at once, unless you say
-in its rule that its alerts can wait.
+At night, **Do not disturb** in the settings keeps what can wait, such as a low battery or the
+news that something is solved, and sends it in one message in the morning. A must-stay-on device that
+is gone, or that has a value that is wrong or stuck, still gets through at once, repeats included,
+unless you say in its rule that its alerts can wait.
 
 What is not urgent comes once a week, if you turn on **Weekly summary** in the settings: one notification
 on the day and at the time you choose, with how often something was unloaded and set up again, the

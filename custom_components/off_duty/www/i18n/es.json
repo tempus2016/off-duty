@@ -1502,7 +1502,7 @@
   "The minutes still count for what is above. When they are over, the device is on duty.": "Los minutos siguen contando para lo de arriba. Cuando pasan, el dispositivo está en servicio.",
   "when a condition that is turned round is met": "cuando se cumple una condición invertida",
   "Do not disturb": "No molestar",
-  "Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Las advertencias, las repeticiones y los demás mensajes esperan hasta el final y llegan en uno solo. Si falta un dispositivo que debe seguir encendido, o un valor suyo no es correcto o está atascado, se te avisa al momento.",
+  "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Las advertencias y los demás mensajes esperan hasta el final y llegan en uno solo. Si falta un dispositivo que debe seguir encendido, o un valor suyo no es correcto o está atascado, se te avisa al momento.",
   "Choose two different times.": "Elige dos horas distintas.",
   "Its alerts can wait": "Sus avisos pueden esperar",
   "During Do not disturb they come at the end, also when the device is gone.": "Durante No molestar llegan al final, también cuando el dispositivo falta.",

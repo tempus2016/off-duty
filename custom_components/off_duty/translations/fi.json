@@ -149,7 +149,7 @@
           "show_reason": "Kun integraation lataus on purettu, syy näkyy sen nimen perässä Home Assistantin asetuksissa. Se saa oman nimensä takaisin ennen kuin se ladataan uudelleen.",
           "group_alerts": "Kun keskitin tai integraatio kaatuu tai kaikki katoaa kerralla, lähetetään yksi hälytys, joka nimeää syyn, eikä yhtä jokaisesta sen päällä pidettävästä laitteesta.",
           "alert_buttons": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa.",
-          "do_not_disturb": "Varoitukset, toistot ja muut viestit odottavat loppuun ja tulevat sitten yhtenä. Kun päällä pidettävä laite katoaa tai sen arvo on väärä tai jumissa, saat silti tiedon heti. Kaksi samaa aikaa ei pidätä mitään.",
+          "do_not_disturb": "Varoitukset ja muut viestit odottavat loppuun ja tulevat sitten yhtenä. Kun päällä pidettävä laite katoaa tai sen arvo on väärä tai jumissa, saat silti tiedon heti. Kaksi samaa aikaa ei pidätä mitään.",
           "summary": "Yksi ilmoitus viikossa: uudet ehdotukset, pieleen menneet säännöt ja laitteet, jotka eivät palanneet. Samoihin paikkoihin kuin hälytykset. Tyhjältä viikolta ei lähetetä mitään."
         }
       }

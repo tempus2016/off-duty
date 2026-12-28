@@ -149,7 +149,7 @@
           "show_reason": "Bir entegrasyon yüklü değilken, neden Home Assistant ayarlarında adının arkasında görünür. Yeniden yüklenmeden önce kendi adını geri alır.",
           "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
           "alert_buttons": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır.",
-          "do_not_disturb": "Uyarılar, tekrarlar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız. İki aynı saat hiçbir şeyi bekletmez.",
+          "do_not_disturb": "Uyarılar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız. İki aynı saat hiçbir şeyi bekletmez.",
           "summary": "Haftada bir bildirim: yeni öneriler, ters giden kurallar ve geri gelmeyen cihazlar. Uyarıların gittiği yerlere gönderilir. Hiçbir şey olmayan haftada bir şey gönderilmez."
         }
       }

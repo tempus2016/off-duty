@@ -379,7 +379,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 
 **One alert for one cause** sends one alert that names the hub or the integration when its must-stay-on devices go missing together, not one for each device. [When alerts are grouped, and when not](alerts-and-notifications.md#one-alert-for-one-cause).
 
-**Do not disturb** keeps warnings, repeats and other messages that can wait until the hours are over, and then sends them as one. A must-stay-on device that is gone, or that has a value that is wrong or stuck, is still told at once. [What waits and what does not](alerts-and-notifications.md#do-not-disturb).
+**Do not disturb** keeps warnings and other messages that can wait until the hours are over, and then sends them as one. A must-stay-on device that is gone, or that has a value that is wrong or stuck, is still told at once, and repeated as you chose. [What waits and what does not](alerts-and-notifications.md#do-not-disturb).
 
 **Weekly summary** sends one notification a week, to the places the alerts go to, with what Off Duty did and what needs a look: new suggestions, rules that cannot work or were not used, and devices that did not come back. [What is in it](alerts-and-notifications.md#a-summary-once-a-week).
 

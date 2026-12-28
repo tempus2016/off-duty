@@ -4135,7 +4135,7 @@ class OffDutyPanel extends HTMLElement {
     const { do_not_disturb, do_not_disturb_from, do_not_disturb_to } = this._data;
     if (do_not_disturb === undefined) return "";
     const time = (name, value, label) => `<input class="field" type="time" name="${name}" required value="${esc(value)}" aria-label="${t("Do not disturb")}: ${label}">`;
-    return `<div class="set weekly"><div><label for="disturb"><b>${t("Do not disturb")}</b></label><small>${t("Warnings, repeats and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.")}</small></div>
+    return `<div class="set weekly"><div><label for="disturb"><b>${t("Do not disturb")}</b></label><small>${t("Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.")}</small></div>
         <span class="day"><input id="disturb" name="do_not_disturb" type="checkbox" role="switch" ${do_not_disturb ? "checked" : ""}>
           ${time("do_not_disturb_from", do_not_disturb_from, t("From"))} ${t("to")} ${time("do_not_disturb_to", do_not_disturb_to, t("To"))}</span></div>`;
   }

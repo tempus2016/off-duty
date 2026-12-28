@@ -149,7 +149,7 @@
           "show_reason": "Dopóki integracja jest wyładowana, powód widnieje za jej nazwą w ustawieniach Home Assistanta. Przed ponownym załadowaniem odzyskuje własną nazwę.",
           "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone.",
           "alert_buttons": "Włącz urządzenie ponownie albo zaznacz, że jest wyłączone celowo, prosto z powiadomienia. Na Androidzie starszym niż 12 działa to też na zablokowanym telefonie.",
-          "do_not_disturb": "Ostrzeżenia, powtórzenia i inne wiadomości czekają do końca, a potem przychodzą jako jedna. Gdy zniknie urządzenie, które musi pozostać włączone, albo jego wartość jest zła lub się zacięła, nadal dowiesz się od razu. Dwie takie same godziny niczego nie wstrzymują.",
+          "do_not_disturb": "Ostrzeżenia i inne wiadomości czekają do końca, a potem przychodzą jako jedna. Gdy zniknie urządzenie, które musi pozostać włączone, albo jego wartość jest zła lub się zacięła, nadal dowiesz się od razu. Dwie takie same godziny niczego nie wstrzymują.",
           "summary": "Jedno powiadomienie w tygodniu z nowymi sugestiami, regułami, przy których coś poszło nie tak, i urządzeniami, które nie wróciły. Do tych samych odbiorców co alerty. Tydzień, w którym nic się nie działo, niczego nie wysyła."
         }
       }

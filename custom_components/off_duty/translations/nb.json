@@ -149,7 +149,7 @@
           "show_reason": "Mens en integrasjon er lastet ut, står årsaken bak navnet i innstillingene til Home Assistant. Den får sitt eget navn tilbake før den lastes igjen.",
           "group_alerts": "Når en hub eller en integrasjon går ned, eller alt på en gang, sendes ett varsel som nevner årsaken, ikke ett for hver av enhetene som må være på.",
           "alert_buttons": "Slå på enheten igjen, eller si at den er av med vilje, rett fra varselet. På Android før 12 virker det også på en låst telefon.",
-          "do_not_disturb": "Advarsler, gjentakelser og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang. To like tidspunkter holder ingenting tilbake.",
+          "do_not_disturb": "Advarsler og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang. To like tidspunkter holder ingenting tilbake.",
           "summary": "Ett varsel i uken med nye forslag, regler som gikk galt, og enheter som ikke kom tilbake. Til de samme stedene som varslene. En uke uten innhold sender ingenting."
         }
       }
