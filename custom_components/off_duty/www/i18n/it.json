@@ -1726,5 +1726,9 @@
     "one": "Scarica tra circa {n} settimana",
     "other": "Scarica tra circa {n} settimane"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Una stima dalle letture a partire da {date}: la batteria è passata dal {from} % al {to} %. Con il freddo o un uso maggiore succede prima."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Una stima dalle letture a partire da {date}: la batteria è passata dal {from} % al {to} %. Con il freddo o un uso maggiore succede prima.",
+  "Pinned": "In evidenza",
+  "Pin": "Metti in evidenza",
+  "Unpin": "Togli da In evidenza",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Ci sono {n} dispositivi in evidenza, il massimo. Prima toglierne uno."
 }

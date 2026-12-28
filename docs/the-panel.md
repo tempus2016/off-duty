@@ -46,6 +46,23 @@ A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the
 
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
 
+### Pinned devices
+
+Pin the few devices you look at most, and they are together in a section **Pinned**, at the top of the first column. Each has the same row there as in its own section, with the same button, and it stays in its own section too. The numbers on the page do not count it twice.
+
+To pin a device, or to unpin it:
+
+- **with a mouse**, move over its row. The icon at the start turns into three dots: press them and choose **Pin**;
+- **on a touch screen**, hold your finger on its row until the menu opens;
+- **with the keyboard**, go to its row and press the menu key, or Shift and F10;
+- **in any case**, open the device and press the pin at the top right.
+
+In **Pinned** every row has the three dots, also on a phone. They open a menu with **Unpin**, **Move up** and **Move down**. A new pin goes to the end of the list.
+
+You can pin 12 devices. When a device is no longer watched it leaves the list, and it is back in its place when you undo that. After you change a pin, its place is free for another device.
+
+The pins are yours, like [your layout](#your-own-layout): the same in every browser where you log in, and other users have their own. Users who [may only look](#who-sees-the-panel) can pin too, by pressing a row. A search and the filters work in **Pinned** as in the other sections, and without pins the section is not there.
+
 ### Coming up
 
 The next changes of the coming 7 days, soonest first, for example:
@@ -75,7 +92,7 @@ With nothing to tell, the section is not there. It is not shown while you search
 ![Edit layout: the sections as tiles in three columns](images/layout.png)
 
 - drag a tile to where you want it (on a touch screen by its handle), or use its arrows, which also work with the keyboard;
-- **Reset layout** puts every section back in its usual place, for all screens. What you closed stays closed;
+- **Reset layout** puts every section back in its usual place, for all screens. What you closed stays closed, and what you pinned stays pinned;
 - **Done** shows the Overview again. Each move is saved at once.
 
 **Needs attention** cannot be moved. A section with nothing in it is hidden, and is back in its place when it has something to show. While you search, the sections with a match are open, and closing one then is not remembered.
@@ -530,7 +547,7 @@ Choose *Can look* for a user and press *Save*.
 
 **What somebody who can look sees.** The **Overview**, the **Timeline** and the **Log**, with *Read only* at the top. The search, the filters and the CSV file of the log work. That is all:
 
-- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens nothing, so there is no editor.
+- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens a small menu to [pin it](#pinned-devices) for themselves, not the editor.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.

@@ -1726,5 +1726,9 @@
     "one": "Tomt om cirka {n} uge",
     "other": "Tomt om cirka {n} uger"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Et skøn ud fra målingerne siden {date}: Batteriet gik fra {from} % til {to} %. Kulde eller mere brug gør, at det går hurtigere."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Et skøn ud fra målingerne siden {date}: Batteriet gik fra {from} % til {to} %. Kulde eller mere brug gør, at det går hurtigere.",
+  "Pinned": "Fastgjort",
+  "Pin": "Fastgør",
+  "Unpin": "Frigør",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} enheder er fastgjort, og flere kan der ikke være. Frigør en først."
 }

@@ -1726,5 +1726,9 @@
     "one": "Vide dans environ {n} semaine",
     "other": "Vide dans environ {n} semaines"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Une estimation d’après les mesures depuis le {date} : la batterie est passée de {from} % à {to} %. Le froid ou un usage plus intense raccourcit ce délai."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Une estimation d’après les mesures depuis le {date} : la batterie est passée de {from} % à {to} %. Le froid ou un usage plus intense raccourcit ce délai.",
+  "Pinned": "Épinglés",
+  "Pin": "Épingler",
+  "Unpin": "Ne plus épingler",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} appareils sont épinglés, c’est le maximum. Retirez-en un d’abord."
 }

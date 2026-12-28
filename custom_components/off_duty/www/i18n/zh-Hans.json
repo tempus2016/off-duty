@@ -1629,5 +1629,9 @@
   "Empty in about {n} weeks": {
     "other": "约 {n} 周后耗尽"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "根据 {date} 以来的读数估算：电量从 {from}% 降到 {to}%。天气寒冷或使用更多时会更快。"
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "根据 {date} 以来的读数估算：电量从 {from}% 降到 {to}%。天气寒冷或使用更多时会更快。",
+  "Pinned": "已置顶",
+  "Pin": "置顶",
+  "Unpin": "取消置顶",
+  "{n} devices are pinned, which is the most. Unpin one first.": "已置顶 {n} 台设备，这是上限。请先取消置顶其中一台。"
 }

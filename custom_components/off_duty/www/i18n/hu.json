@@ -1726,5 +1726,9 @@
     "one": "Körülbelül {n} hét múlva lemerül",
     "other": "Körülbelül {n} hét múlva lemerül"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Becslés a mérések alapján, ettől a naptól: {date}. Az akkumulátor töltöttsége {from}%-ról {to}%-ra csökkent. Hidegben vagy több használat mellett ez hamarabb bekövetkezik."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Becslés a mérések alapján, ettől a naptól: {date}. Az akkumulátor töltöttsége {from}%-ról {to}%-ra csökkent. Hidegben vagy több használat mellett ez hamarabb bekövetkezik.",
+  "Pinned": "Kitűzve",
+  "Pin": "Kitűzés",
+  "Unpin": "Kitűzés megszüntetése",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} eszköz van kitűzve, több nem lehet. Előbb szüntesd meg az egyik kitűzését."
 }

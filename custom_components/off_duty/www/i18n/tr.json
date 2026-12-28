@@ -1669,5 +1669,9 @@
   "Empty in about {n} weeks": {
     "other": "Yaklaşık {n} hafta içinde biter"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Şu tarihten beri alınan ölçümlere dayanan bir tahmin: {date}. Pil %{from} seviyesinden %{to} seviyesine indi. Soğuk hava veya daha çok kullanım bunu hızlandırır."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Şu tarihten beri alınan ölçümlere dayanan bir tahmin: {date}. Pil %{from} seviyesinden %{to} seviyesine indi. Soğuk hava veya daha çok kullanım bunu hızlandırır.",
+  "Pinned": "Sabitlenenler",
+  "Pin": "Sabitle",
+  "Unpin": "Sabitlemeyi kaldır",
+  "{n} devices are pinned, which is the most. Unpin one first.": "{n} cihaz sabitlendi, daha fazlası olamaz. Önce birinin sabitlemesini kaldırın."
 }

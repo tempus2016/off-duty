@@ -1726,5 +1726,9 @@
     "one": "Agotada en aproximadamente {n} semana",
     "other": "Agotada en aproximadamente {n} semanas"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Una estimación con las lecturas desde el {date}: la batería pasó del {from} % al {to} %. Con frío o más uso será antes."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Una estimación con las lecturas desde el {date}: la batería pasó del {from} % al {to} %. Con frío o más uso será antes.",
+  "Pinned": "Fijados",
+  "Pin": "Fijar",
+  "Unpin": "Dejar de fijar",
+  "{n} devices are pinned, which is the most. Unpin one first.": "Hay {n} dispositivos fijados, que es el máximo. Deja de fijar uno primero."
 }

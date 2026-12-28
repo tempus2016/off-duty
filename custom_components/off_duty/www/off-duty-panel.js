@@ -172,29 +172,47 @@ const WATCH = {
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 // What somebody who may only look can press: nothing here changes anything. Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "close"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close"]);
 
 /**
  * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
  * is not one of them: it is always at the top. A new section goes in all three, and in SECTIONS.
  */
 const PLACES = {
-  3: [["off", "waking", "trial", "coming"], ["must", "suggestions"], ["on", "groups", "energy"]],
-  2: [["off", "waking", "trial", "coming", "suggestions"], ["must", "on", "groups", "energy"]],
-  1: [["off", "must", "on", "waking", "trial", "coming", "suggestions", "groups", "energy"]],
+  3: [["pinned", "off", "waking", "trial", "coming"], ["must", "suggestions"], ["on", "groups", "energy"]],
+  2: [["pinned", "off", "waking", "trial", "coming", "suggestions"], ["must", "on", "groups", "energy"]],
+  1: [["pinned", "off", "must", "on", "waking", "trial", "coming", "suggestions", "groups", "energy"]],
 };
-const SECTIONS = { off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
+const SECTIONS = { pinned: N("Pinned"), off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
 /** What a line of Coming up says of its devices. The kinds are of coming.py. */
 const COMING = { off: N("Off duty"), on: N("Back on duty"), planned: N("Planned off duty: {time}"), decides: N("The rule decides again"), trial: N("Trial ends"), watched: N("Watched again"), holiday: N("Holiday mode ends"), loan: N("Due back") };
 /** Where Home Assistant keeps the layout: with the user, so it is the same in every browser. */
 const LAYOUT_KEY = "off_duty_overview";
+/** The most devices one user can pin. With more it is the whole list again. */
+const MAX_PINS = 12;
 
-/** Saved columns made whole: every section once. One it does not know is dropped, a new one goes to the end of its own column. */
+/** What is kept there, whatever somebody else wrote. What a newer Off Duty keeps beside it is left in. */
+function layoutOf(value) {
+  const { columns, folds, wrong_seen: seen, pins, ...rest } = value && typeof value === "object" && !Array.isArray(value) ? JSON.parse(JSON.stringify(value)) : {};
+  const entries = (part) => (part && typeof part === "object" ? Object.entries(part) : []);
+  return {
+    ...rest,
+    columns: Object.fromEntries(entries(columns).filter(([n, list]) => PLACES[n] && Array.isArray(list))),
+    folds: Object.fromEntries(entries(folds).filter(([, open]) => typeof open === "boolean")),
+    wrong_seen: Array.isArray(seen) ? seen : [],
+    pins: Array.isArray(pins) ? [...new Set(pins.filter((id) => typeof id === "string"))].slice(0, MAX_PINS) : [],
+  };
+}
+
+/** Saved columns made whole: every section once. One it does not know is dropped, a new one goes to the end of its own column, or to the top when that is its place. */
 function wholeColumns(saved, base) {
   if (!Array.isArray(saved) || saved.length !== base.length) return base.map((column) => [...column]);
   const seen = new Set();
   const columns = saved.map((column) => (Array.isArray(column) ? column : []).filter((id) => typeof id === "string" && Object.hasOwn(SECTIONS, id) && !seen.has(id) && seen.add(id)));
-  base.forEach((column, i) => columns[i].push(...column.filter((id) => !seen.has(id))));
+  base.forEach((column, i) => {
+    if (!seen.has(column[0])) columns[i].unshift(column[0]);
+    columns[i].push(...column.slice(1).filter((id) => !seen.has(id)));
+  });
   return columns;
 }
 
@@ -981,6 +999,14 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .days { display: flex; gap: 2px; max-width: 208px; margin-top: 4px; } .days i { flex: 1 1 5px; height: 14px; border-radius: 1px; background: var(--good); } .days i.b { background: var(--bad); } .days i.n { background: var(--line); }
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--badtext); }
+/* The menu of a row, see _pinMenu: dots in place of the icon under the mouse, and a button in Pinned. */
+.dots { display: none; } .pins > .menu { flex: none; margin: 0; color: var(--muted); }
+/* With one button more, the buttons go below the text as soon as that gets narrow. */
+.row:has(> .pins) { flex-wrap: wrap; justify-content: flex-end; } .row:has(> .pins) > .open { flex: 1 1 200px; } .side.pins { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; } .pins > .btn.soft { max-width: 100%; padding-block: 6px; color: var(--accent); white-space: normal; }
+ .row.chosenrow { background: color-mix(in srgb, currentColor 8%, transparent); }
+@media (hover: hover) and (pointer: fine) { .row:hover .ico:has(> .dots) > ha-icon { display: none; } .row:hover .dots { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px; border-radius: 50%; } .dots:hover { background: color-mix(in srgb, currentColor 14%, transparent); } }
+.acting { min-width: 200px; max-width: min(320px, calc(100vw - 16px)); z-index: 5; } .acting button { display: flex; gap: 16px; align-items: center; width: 100%; min-height: 48px; padding: 7px 14px; border: 0; border-radius: 4px; background: none; text-align: start; cursor: pointer; }
+.acting ha-icon { flex: none; color: var(--muted); } .acting span { min-width: 0; overflow-wrap: anywhere; } .acting small { display: block; } .acting button:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 10%, transparent); } .acting button:focus-visible { outline-offset: -2px; }
 .count { color: var(--muted); font-weight: 400; }
 .when { flex: none; max-width: 34%; margin-inline: 4px 16px; color: var(--muted); font-size: 13px; text-align: end; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* The state of a section: a ring is off, half is waking up, filled is on. */
@@ -1187,7 +1213,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 .top { display: flex; gap: 8px; align-items: center; padding-block: 12px 8px; padding-inline: 12px 24px; }
-.top h2 { flex: 1; min-width: 0; padding: 0; } .top small { display: block; line-height: 1.3; } .top .menu { flex: none; margin: 0; }
+.top h2 { flex: 1; min-width: 0; padding: 0; } .top small { display: block; line-height: 1.3; } .top .menu { flex: none; margin: 0; } .top.ask { padding-inline: 24px 12px; }
 /* What the rule does, in a sentence that follows the fields. */
 .say { max-height: 30dvh; overflow-y: auto; margin: 0 16px 12px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); overflow-wrap: anywhere; }
 .say b { display: block; font-size: 15px; font-weight: 500; } .say span { color: var(--muted); }
@@ -1745,6 +1771,11 @@ class OffDutyPanel extends HTMLElement {
     this._folds = {}; // sections somebody opened or closed, kept with the user
     this._placed = {}; // the columns somebody made, by how many there are; kept with the user
     this._wrongSeen = []; // the problems there were when Needs attention was closed: a new one opens it
+    this._pins = []; // the devices this user pinned, in their order; kept with the user
+    this._kept = null; // all that as Home Assistant has it now
+    this._changes = []; // what was changed here and is not saved yet
+    this._inPinned = false; // the rows that are made now are those of Pinned
+    this._menu = null; // the open menu of a row
     this._laidOut = false; // Home Assistant said how this user left the overview, or that it cannot
     this._arranging = false; // the sections of the overview can be moved now
     this._whyShown = new Set(); // suggestions whose bars somebody opened
@@ -1852,6 +1883,7 @@ class OffDutyPanel extends HTMLElement {
     window.removeEventListener("keydown", this._slash);
     this._drop?.disconnect();
     this._letGo?.(false);
+    this._closeMenu(false);
     this._layoutUnsub?.then((unsub) => unsub()).catch(() => {});
     this._layoutUnsub = null;
     clearInterval(this._timer);
@@ -1936,6 +1968,7 @@ class OffDutyPanel extends HTMLElement {
         if (fold) this._folded(fold.dataset.fold, !fold.open);
       });
       this._main.addEventListener("pointerdown", (ev) => this._lift(ev));
+      this._holdRow();
       // One column, two or three: by the room there is beside the sidebar of Home Assistant.
       new ResizeObserver(() => {
         this._markSection(true);
@@ -2743,6 +2776,7 @@ class OffDutyPanel extends HTMLElement {
     // Nothing is drawn again under a section that is being dragged: that happens when it is let go.
     if (!this._translated || this._letGo) return;
     this._findSameNames();
+    if (this._menu && (this._tab !== "overview" || this._arranging || !this._data?.devices.some((d) => d.id === this._menu.id))) this._closeMenu(false);
     // Keep the keyboard focus where it was: an update redraws the buttons.
     const focused = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
     const active = focused?.dataset;
@@ -2963,9 +2997,10 @@ class OffDutyPanel extends HTMLElement {
   _focusAgain(data) {
     if (!data?.do) return;
     const id = data.id ? `[data-id="${CSS.escape(data.id)}"]` : "";
-    // A device can have a row in Coming up as well as its own.
-    const within = data.within ? `[data-within="${data.within}"]` : ":not([data-within])";
-    this._main.querySelector(`[data-do="${data.do}"]${id}${within}`)?.focus({ preventScroll: true });
+    // A device can have a row in Pinned and in Coming up as well as its own.
+    const find = (within) => this._main.querySelector(`[data-do="${data.do}"]${id}${within}`);
+    // A row that is gone from there, for example unpinned in another browser, leaves the one in its own section.
+    ((data.within && find(`[data-within="${data.within}"]`)) || find(":not([data-within], .dots)"))?.focus({ preventScroll: true });
   }
 
   _overview() {
@@ -3062,6 +3097,7 @@ class OffDutyPanel extends HTMLElement {
     // Each section by its name; one with nothing in it is empty. Coming up, suggestions, the rules of labels and
     // rooms and the energy are of the whole house: not while somebody looks for a device.
     const cards = {
+      pinned: this._pinnedCard({ wrong, must, off, waking, trial, on, sick }),
       off: holiday
         ? alone + this._fold("off", t("Off duty"), off, offRows + start)
         : finding && !off.length
@@ -3087,6 +3123,206 @@ class OffDutyPanel extends HTMLElement {
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
+  /* ---------------------------------------------------------------- pinned devices */
+
+  /** The devices this user pinned that Off Duty still watches. The id of another stays until a pin is changed: its rule may come back with Undo. */
+  _pinsNow() {
+    const watched = new Set(this._data.devices.map((d) => d.id));
+    return this._pins.filter((id) => watched.has(id));
+  }
+
+  /**
+   * The rows of the pinned devices, each as it is in its own section, where it stays as well. So nothing is counted
+   * here: the numbers of the page are of those sections. `lists` has what the search left of them.
+   */
+  _pinnedCard(lists) {
+    const rows = this._pinsNow().map((id) => this._pinnedRow(id, lists)).filter(Boolean);
+    return rows.length ? this._card("pinned", `<h2>${t("Pinned")} <span class="count">${rows.length}</span></h2>`, rows.join("")) : "";
+  }
+
+  _pinnedRow(id, lists) {
+    const list = Object.keys(lists).find((key) => lists[key].some((d) => d.id === id));
+    if (!list) return "";
+    const d = lists[list].find((one) => one.id === id);
+    this._inPinned = true;
+    try {
+      if (list === "wrong") {
+        // The alert of its cause stands for it, as in the list under that cause.
+        const shared = this._byCause(lists.wrong).some((item) => item.cause && item.members.some((one) => one.id === id));
+        return shared ? `<div data-shared>${this._wrongRow(d, true)}</div>` : this._wrongRow(d);
+      }
+      if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : this._chargeRow(d);
+      return { must: () => this._mustRow(d), off: () => this._offRow(d), waking: () => this._wakingRow(d), trial: () => this._trialRow(d), on: () => this._onRow(d) }[list]();
+    } finally {
+      this._inPinned = false;
+    }
+  }
+
+  /** Pin a device under the others, or take it out. `keep` is what must not move on the screen while the list above it grows. */
+  _pin(id, on, keep) {
+    const pins = this._pinsNow();
+    if (on && !pins.includes(id) && pins.length >= MAX_PINS) return this._toast(this._pinsFull());
+    const top = keep?.isConnected ? keep.getBoundingClientRect().top : null;
+    this._changePins((list) => (on ? (list.includes(id) || list.length >= MAX_PINS ? list : [...list, id]) : list.filter((one) => one !== id)));
+    const row = top !== null && [...this._main.querySelectorAll("[data-row]")].find((one) => one.dataset.row === id && !one.querySelector('[data-within="pinned"]'));
+    if (row) this._main.parentElement.scrollTop += row.getBoundingClientRect().top - top;
+    const device = this._data.devices.find((d) => d.id === id);
+    // The list may be out of sight. A device that is taken out is seen to go, or was never in sight.
+    if (on && device) this._toast(`${t("Pinned")}: ${this._name(id, device.name)}`);
+  }
+
+  _pinsFull() {
+    return t("{n} devices are pinned, which is the most. Unpin one first.", { n: MAX_PINS });
+  }
+
+  /** One place up or down among the pins that are shown. */
+  _movePin(id, step) {
+    const pins = this._pinsNow();
+    const at = pins.indexOf(id);
+    const other = pins[at + step];
+    if (at < 0 || !other) return;
+    this._changePins((list) => {
+      if (!list.includes(id) || !list.includes(other)) return list;
+      const rest = list.filter((one) => one !== id);
+      rest.splice(rest.indexOf(other) + (step > 0 ? 1 : 0), 0, id);
+      return rest;
+    });
+    this.shadowRoot.querySelector(".heard").textContent = `${this._name(id, this._data.devices.find((d) => d.id === id).name)}: ${this._pinsNow().indexOf(id) + 1}`;
+  }
+
+  /** Every change of the pins also frees the places of the devices that are not watched any more. */
+  _changePins(change) {
+    const watched = new Set(this._data.devices.map((d) => d.id));
+    this._layoutChange((layout) => (layout.pins = change(layout.pins.filter((id) => watched.has(id)))));
+    this._render();
+  }
+
+  /** The pin in the head of the dialog of a device. */
+  _pinButton(id) {
+    const on = this._pins.includes(id);
+    return `<button class="menu" type="button" data-do="${on ? "unpin" : "pin"}" data-id="${esc(id)}" aria-label="${on ? t("Unpin") : t("Pin")}" title="${on ? t("Unpin") : t("Pin")}"><ha-icon aria-hidden="true" icon="mdi:${on ? "pin" : "pin-outline"}"></ha-icon></button>`;
+  }
+
+  /**
+   * The menu of a row. A row shows no button for it until somebody pinned the device, so the list is as calm as it
+   * was: the mouse gets dots in place of the icon, a finger holds the row, and the keyboard has its menu key
+   * (or Shift+F10). The dialog of the device has a pin as well. `from` is what gets the focus back.
+   */
+  _pinMenu(id, from) {
+    this._closeMenu(false);
+    const device = this._data?.devices.find((d) => d.id === id);
+    if (!device || this._picking) return;
+    const pins = this._pinsNow();
+    const at = pins.indexOf(id);
+    const full = at < 0 && pins.length >= MAX_PINS;
+    const item = (what, step, icon, label, can = true, why = "") => `<button type="button" role="menuitem" tabindex="-1" data-do="${what}" data-id="${esc(id)}" ${step ? `data-step="${step}"` : ""} ${can ? "" : 'aria-disabled="true"'}><ha-icon aria-hidden="true" icon="mdi:${icon}"></ha-icon><span>${label}${why ? `<small>${esc(why)}</small>` : ""}</span></button>`;
+    const box = document.createElement("div");
+    box.className = "picks acting";
+    box.popover = "manual"; // above everything, where the browser can
+    box.setAttribute("role", "menu");
+    box.setAttribute("aria-label", this._name(id, device.name));
+    box.innerHTML = at < 0 ? item("pin", 0, "pin-outline", t("Pin"), !full, full ? this._pinsFull() : "") : item("unpin", 0, "pin-off-outline", t("Unpin")) + (pins.length > 1 ? item("pin-move", -1, "arrow-up", t("Move up"), at > 0) + item("pin-move", 1, "arrow-down", t("Move down"), at < pins.length - 1) : "");
+    this.shadowRoot.querySelector(".app").append(box);
+    box.dataset.open = "";
+    box.showPopover?.();
+    const stop = new AbortController();
+    this._menu = { box, stop, id, from: { ...from.dataset } };
+    from.closest(".row")?.classList.add("chosenrow");
+    this._placeMenu(from);
+    const items = [...box.children];
+    items[0].focus({ preventScroll: true });
+    box.addEventListener("keydown", (ev) => {
+      const now = items.indexOf(this.shadowRoot.activeElement);
+      const to = { ArrowDown: (now + 1) % items.length, ArrowUp: (now - 1 + items.length) % items.length, Home: 0, End: items.length - 1 }[ev.key];
+      if (to !== undefined) items[to].focus();
+      else if (ev.key === "Escape" || ev.key === "Tab") this._closeMenu();
+      else return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    const { signal } = stop;
+    this._menuWas = null;
+    const gone = (ev) => {
+      if (ev.composedPath().includes(box)) return;
+      // A press on what opened it closes it: the click that follows does not open it again.
+      this._menuWas = ev.composedPath().some((el) => el.dataset?.do === "pin-menu" && el.dataset.id === id) ? id : null;
+      this._closeMenu(false);
+    };
+    window.addEventListener("pointerdown", gone, { signal, capture: true });
+    window.addEventListener("resize", () => this._closeMenu(), { signal });
+    // The browser tells of a scroll a moment later: one from before the menu opened leaves it open.
+    const scroll = this._main.parentElement;
+    const before = scroll.scrollTop;
+    scroll.addEventListener("scroll", () => Math.abs(scroll.scrollTop - before) > 4 && this._closeMenu(), { signal, passive: true });
+  }
+
+  /** Under the icon of the row, or above it when there is no room, and always whole on the screen. */
+  _placeMenu(from) {
+    const { box } = this._menu;
+    const at = (from.matches(".open") ? from.querySelector(".ico") : from).getBoundingClientRect();
+    const [width, height] = [document.documentElement.clientWidth, document.documentElement.clientHeight];
+    const style = getComputedStyle(box);
+    const [north, east, south, west] = ["Top", "Right", "Bottom", "Left"].map((side) => 8 + (parseFloat(style[`scrollPadding${side}`]) || 0));
+    const wide = Math.ceil(box.getBoundingClientRect().width);
+    const under = at.bottom + box.offsetHeight <= height - south;
+    box.style.top = `${Math.max(north, under ? at.bottom : at.top - box.offsetHeight)}px`;
+    const start = style.direction === "rtl" ? at.right - wide : at.left;
+    box.style.left = `${Math.max(west, Math.min(start, width - east - wide))}px`;
+  }
+
+  _closeMenu(focus = true) {
+    if (!this._menu) return;
+    const { box, stop, from } = this._menu;
+    this._menu = null;
+    stop.abort();
+    box.remove();
+    for (const row of this._main.querySelectorAll(".chosenrow")) row.classList.remove("chosenrow");
+    if (!focus) return;
+    // One that is not pinned any more has the row in its own section left.
+    const there = from.within && this._pins.includes(from.id);
+    this._focusAgain(there ? from : { do: this._onlyLooks() ? "pin-menu" : "edit", id: from.id });
+  }
+
+  /**
+   * A finger that stays on a row opens its menu. Android tells that itself (contextmenu, which is also the menu key of
+   * a keyboard), an iPhone does not. A mouse keeps the menu of the browser under its right button.
+   */
+  _holdRow() {
+    let timer = 0;
+    let held = false;
+    let start = null;
+    const open = (target) => {
+      const row = target.closest?.("[data-row]");
+      if (!row || this._picking || (target.closest("button") && !target.closest(".open"))) return false;
+      if (this._menu?.id !== row.dataset.row) this._pinMenu(row.dataset.row, row.querySelector(".open"));
+      return true;
+    };
+    const stop = () => clearTimeout(timer);
+    this._main.addEventListener("pointerdown", (ev) => {
+      held = false;
+      stop();
+      if (ev.pointerType !== "touch" || !ev.isPrimary) return;
+      start = ev;
+      const { target } = ev; // later the event only knows the panel
+      timer = setTimeout(() => (held = open(target)), 500);
+    });
+    this._main.addEventListener("pointermove", (ev) => start && Math.hypot(ev.clientX - start.clientX, ev.clientY - start.clientY) > 10 && stop());
+    for (const end of ["pointerup", "pointercancel"]) this._main.addEventListener(end, stop);
+    this._main.addEventListener("contextmenu", (ev) => {
+      if (ev.pointerType === "mouse" || !open(ev.target)) return;
+      stop();
+      held = ev.pointerType === "touch";
+      ev.preventDefault();
+    });
+    // Letting go is no tap.
+    this._main.addEventListener("click", (ev) => {
+      if (!held) return;
+      held = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+    }, true);
+  }
+
   /* ---------------------------------------------------------------- the layout of the overview */
 
   /** How many columns there is room for. */
@@ -3101,13 +3337,12 @@ class OffDutyPanel extends HTMLElement {
 
   /** How this user left the overview, now and whenever it is changed in another browser. */
   _layoutCame(value) {
-    // What was changed here a moment ago is on its way: this is from before it.
-    if (this._saving) return;
-    const part = (key) => (value?.[key] && typeof value[key] === "object" ? value[key] : {});
+    // While something is saved here: see _saveLayout.
+    if (this._saving) return void this._came.push(value);
+    this._kept = value;
+    this._changes = [];
     const before = JSON.stringify(this._layoutNow());
-    this._placed = Object.fromEntries(Object.entries(part("columns")).filter(([n, columns]) => PLACES[n] && Array.isArray(columns)));
-    this._folds = Object.fromEntries(Object.entries(part("folds")).filter(([, open]) => typeof open === "boolean"));
-    this._wrongSeen = Array.isArray(value?.wrong_seen) ? value.wrong_seen : [];
+    this._layoutTake(layoutOf(value));
     if (this._laidOut && before === JSON.stringify(this._layoutNow())) return;
     this._laidOut = true;
     if (this._tab !== "overview") return;
@@ -3118,33 +3353,69 @@ class OffDutyPanel extends HTMLElement {
     }
   }
 
-  /** What is saved. What was opened or closed while searching is not. */
+  /** How it is here. What was opened or closed while searching is not in it. */
   _layoutNow() {
-    return { columns: this._placed, folds: Object.fromEntries(Object.entries(this._folds).filter(([id]) => !id.startsWith("find-"))), wrong_seen: this._wrongSeen };
+    return { columns: this._placed, folds: Object.fromEntries(Object.entries(this._folds).filter(([id]) => !id.startsWith("find-"))), wrong_seen: this._wrongSeen, pins: this._pins };
   }
 
-  /** One at a time, and the last one wins. */
+  _layoutTake({ columns, folds, wrong_seen: seen, pins }) {
+    this._placed = columns;
+    this._folds = { ...folds, ...Object.fromEntries(Object.entries(this._folds).filter(([id]) => id.startsWith("find-"))) };
+    this._wrongSeen = seen;
+    this._pins = pins;
+  }
+
+  /** Change the layout or the pins, here at once and then with the user. `change` gets the layout, and may be done twice: the second time must change nothing. */
+  _layoutChange(change) {
+    const now = layoutOf(this._layoutNow());
+    change(now);
+    this._layoutTake(now);
+    this._changes.push(change);
+    this._saveLayout();
+  }
+
+  /**
+   * Home Assistant keeps the layout as one value, so whoever writes last would undo what another browser changed a
+   * moment before. So a change is made in the value that is there, not in the one on this page, and when another
+   * browser turns out to have written meanwhile, it is made again in theirs. One write at a time.
+   */
   async _saveLayout() {
-    this._saveAgain = true;
     if (this._saving) return;
     this._saving = true;
+    const done = (value) => {
+      const layout = layoutOf(value);
+      for (const change of this._changes) change(layout);
+      return layout;
+    };
+    let last = this._kept;
     try {
-      while (this._saveAgain) {
-        this._saveAgain = false;
-        await this._hass.callWS({ type: "frontend/set_user_data", key: LAYOUT_KEY, value: this._layoutNow() });
+      for (let again = 5, base = last; again > 0; ) {
+        this._came = [];
+        const n = this._changes.length;
+        const value = done(base);
+        await this._hass.callWS({ type: "frontend/set_user_data", key: LAYOUT_KEY, value });
+        const mine = JSON.stringify(value);
+        last = this._came.at(-1) ?? value;
+        base = this._came.filter((one) => JSON.stringify(one) !== mine).at(-1) ?? value;
+        if (this._changes.length > n) continue;
+        again = JSON.stringify(done(base)) === JSON.stringify(last) ? 0 : again - 1;
       }
+      this._saving = false;
+      this._layoutCame(last);
     } catch (err) {
+      this._saving = false;
       this._toast(t("Not saved: {error}", { error: t(problem(err)) }));
     }
-    this._saving = false;
   }
 
   /** Somebody opened or closed a section. */
   _folded(id, open) {
-    this._folds[id] = open;
-    if (id.startsWith("find-")) return;
-    if (id === "wrong") this._wrongSeen = open ? [] : this._wrongNow;
-    this._saveLayout();
+    if (id.startsWith("find-")) return void (this._folds[id] = open);
+    const seen = open ? [] : this._wrongNow;
+    this._layoutChange((layout) => {
+      layout.folds[id] = open;
+      if (id === "wrong") layout.wrong_seen = seen;
+    });
   }
 
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
@@ -3152,12 +3423,13 @@ class OffDutyPanel extends HTMLElement {
     const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
     this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`)];
     if (this._folds.wrong !== false) return;
-    if (this._wrongNow.some((one) => !this._wrongSeen.includes(one))) {
-      delete this._folds.wrong;
-      this._wrongSeen = [];
-    } else if (this._wrongNow.length < this._wrongSeen.length) this._wrongSeen = this._wrongNow; // solved: should it come back, it is new
-    else return;
-    this._saveLayout();
+    const now = this._wrongNow;
+    if (now.some((one) => !this._wrongSeen.includes(one))) {
+      this._layoutChange((layout) => {
+        delete layout.folds.wrong;
+        layout.wrong_seen = [];
+      });
+    } else if (now.length < this._wrongSeen.length) this._layoutChange((layout) => (layout.wrong_seen = now)); // solved: should it come back, it is new
   }
 
   /** The sections somebody can move. One who may only look has no suggestions. */
@@ -3193,8 +3465,8 @@ class OffDutyPanel extends HTMLElement {
 
   /** The columns as somebody made them, for this width: saved, drawn, and said to a screen reader. */
   _putTiles(columns, id) {
-    this._placed[columns.length] = wholeColumns(columns, PLACES[columns.length]);
-    this._saveLayout();
+    const whole = wholeColumns(columns, PLACES[columns.length]);
+    this._layoutChange((layout) => (layout.columns[columns.length] = [...whole]));
     this._render();
     const column = columns.findIndex((ids) => ids.includes(id));
     this.shadowRoot.querySelector(".heard").textContent = t("{name}: column {column}, place {place}", { name: t(SECTIONS[id]), column: column + 1, place: columns[column].indexOf(id) + 1 });
@@ -3821,14 +4093,26 @@ class OffDutyPanel extends HTMLElement {
     return said ? `<small class="about">${esc(said)}</small>` : "";
   }
 
+  /** The row of a device, or of a suggestion. A device can be pinned from it: see _pinMenu. */
   _row(device, text, button = "", kind = "", under = "") {
-    return `<div class="row ${kind}">${this._pickBox(device)}<button class="open" data-do="edit" data-id="${esc(device.id)}">
-      <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${button}</div>`;
+    const watched = device.off_duty !== undefined;
+    // Who may only look has nothing to open: for them the row itself is the way to the menu.
+    const looks = watched && this._onlyLooks();
+    // For the mouse only, and only while it is on the row. In Pinned the menu has a button of its own.
+    const dots = watched && !looks && !this._inPinned && !this._picking ? `<span class="dots" data-do="pin-menu" data-id="${esc(device.id)}" title="${t("Pin")}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></span>` : "";
+    const menu = this._inPinned && !looks && !this._picking ? `<button class="menu" type="button" data-do="pin-menu" data-id="${esc(device.id)}"${this._within()} aria-haspopup="menu" aria-label="${t("Pinned")}: ${esc(this._name(device.id, device.name))}"><ha-icon aria-hidden="true" icon="mdi:dots-vertical"></ha-icon></button>` : "";
+    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${looks ? "pin-menu" : "edit"}" ${looks ? 'aria-haspopup="menu"' : ""} data-id="${esc(device.id)}"${this._within()}>
+      <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon>${dots}</span>
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
+  }
+
+  /** What tells the controls of the row in Pinned from the same ones in the section of the device. */
+  _within() {
+    return this._inPinned ? ' data-within="pinned"' : "";
   }
 
   _button(what, device, label, full = label, kind = "") {
-    return `<button class="btn ${kind}" data-do="${what}" data-id="${esc(device.id)}" aria-label="${full}: ${esc(this._name(device.id, device.name))}">${label}</button>`;
+    return `<button class="btn ${kind}" data-do="${what}" data-id="${esc(device.id)}"${this._within()} aria-label="${full}: ${esc(this._name(device.id, device.name))}">${label}</button>`;
   }
 
   _offRow(d) {
@@ -4808,7 +5092,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The box of a watched device. A suggestion has a row too, but no rule yet: nothing to tick. */
   _pickBox(device) {
-    if (!this._picking || device.off_duty === undefined) return "";
+    if (!this._picking || this._inPinned || device.off_duty === undefined) return "";
     return `<label class="choose"><input type="checkbox" data-do="pick" data-id="${esc(device.id)}" aria-label="${t("Select")}: ${esc(this._name(device.id, device.name))}" ${this._picked.has(device.id) ? "checked" : ""}></label>`;
   }
 
@@ -7232,7 +7516,7 @@ class OffDutyPanel extends HTMLElement {
   _askMember(device) {
     const key = `${device.from.kind}:${device.from.id}`;
     const whose = device.from.kind === "label" ? t("This device has the rule of the label {name}.", device.from) : t("This device has the rule of the room {name}.", device.from);
-    this._open(`<h2 id="title" tabindex="-1">${esc(this._name(device.id, device.name))}</h2>
+    this._open(`<div class="top ask"><h2 id="title" tabindex="-1">${esc(this._name(device.id, device.name))}</h2>${this._pinButton(device.id)}</div>
       <div class="body"><p><b>${esc(whose)}</b> ${esc(this._rule(device.rule))}.</p>
         <p>${t("Change that rule for all its devices, or give this device a rule of its own. With its own rule it is an exception: it no longer follows the label or the room.")}</p>${this._whyFold(device)}</div>
       <div class="acts"><button class="btn" type="button" data-do="own-rule" data-id="${esc(device.id)}">${t("Give it its own rule")}</button><span class="gap"></span>
@@ -7408,7 +7692,7 @@ class OffDutyPanel extends HTMLElement {
     const exception = own && known?.from ? `<p><b>${known.from.kind === "label" ? t("Saving gives this device a rule of its own. It then no longer follows the label {name}.", { name: esc(known.from.name) }) : t("Saving gives this device a rule of its own. It then no longer follows the room {name}.", { name: esc(known.from.name) })}</b></p>` : "";
 
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
-        <h2 id="title" tabindex="-1">${heading}</h2></div>
+        <h2 id="title" tabindex="-1">${heading}</h2>${known && !group ? this._pinButton(id) : ""}</div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
       <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}${group ? "" : this._whyFold(known)}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
@@ -7801,7 +8085,7 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "seen": {
         // Only the alerts this row shows: one that starts meanwhile is told.
-        const shared = !!el.closest(".behind");
+        const shared = !!el.closest(".behind, [data-shared]");
         const alerts = this._openAlerts(device, shared).filter((kind) => !device.seen?.[kind]);
         if (alerts.length) await this._run(el, () => send("seen", { device_id: id, alerts }));
         return;
@@ -7885,9 +8169,35 @@ class OffDutyPanel extends HTMLElement {
         this._moveTile(id);
         return;
       case "layout-reset":
-        this._placed = {};
-        this._saveLayout();
+        this._layoutChange((layout) => (layout.columns = {}));
         this._render();
+        return;
+      case "pin-menu":
+        if (this._menuWas !== id) this._pinMenu(id, el.matches(".dots") ? el.closest(".open") : el);
+        this._menuWas = null;
+        return;
+      case "pin":
+      case "unpin": {
+        const on = el.dataset.do === "pin";
+        if (this._dialog.contains(el)) {
+          this._dialog.querySelector(".error")?.remove();
+          if (on && this._pinsNow().length >= MAX_PINS) return this._fail(new Error(this._pinsFull()));
+          this._pin(id, on);
+          el.outerHTML = this._pinButton(id);
+          this._dialog.querySelector(`[data-do$="pin"][data-id="${CSS.escape(id)}"]`).focus();
+          return;
+        }
+        if (el.ariaDisabled === "true") return this._toast(this._pinsFull());
+        const { from } = this._menu;
+        const row = !from.within && [...this._main.querySelectorAll(".chosenrow")][0];
+        this._pin(id, on, row);
+        this._closeMenu();
+        return;
+      }
+      case "pin-move":
+        if (el.ariaDisabled === "true") return;
+        this._movePin(id, Number(el.dataset.step));
+        this._closeMenu();
         return;
       case "pick-mode":
         this._pickMode(!this._picking);

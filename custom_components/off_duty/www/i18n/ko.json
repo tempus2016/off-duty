@@ -1629,5 +1629,9 @@
   "Empty in about {n} weeks": {
     "other": "약 {n}주 후 방전"
   },
-  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "{date}부터의 측정값으로 계산한 추정입니다. 배터리가 {from}%에서 {to}%로 줄었습니다. 날씨가 춥거나 더 많이 사용하면 빨라집니다."
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "{date}부터의 측정값으로 계산한 추정입니다. 배터리가 {from}%에서 {to}%로 줄었습니다. 날씨가 춥거나 더 많이 사용하면 빨라집니다.",
+  "Pinned": "고정됨",
+  "Pin": "고정",
+  "Unpin": "고정 해제",
+  "{n} devices are pinned, which is the most. Unpin one first.": "고정할 수 있는 기기는 {n}개까지입니다. 먼저 하나를 고정 해제하세요."
 }
