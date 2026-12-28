@@ -1744,5 +1744,16 @@
   },
   "{n} rooms or labels left out": {
     "other": "방 또는 레이블 {n}개 제외됨"
-  }
+  },
+  "Wake it over the network": "네트워크로 깨우기",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "누군가 기기를 깨우면 Wake-on-LAN 신호를 보냅니다. 특정 시각이나 휴가가 끝난 뒤처럼 기기가 돌아올 때 켜져 있는지 알 수 없는 경우에도 보냅니다. 그런 다음 기기는 부팅 지연 동안 시작합니다. 신호가 도착했는지는 아무도 알 수 없습니다.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant가 지금 네트워크 카드를 알지 못하므로 아무것도 보내지 않습니다.",
+  "Wake-up signal sent": "깨우기 신호 보냄",
+  "Wake-up signal not sent": "깨우기 신호를 보내지 못함",
+  "Home Assistant does not know its network card": "Home Assistant가 네트워크 카드를 알지 못함",
+  "The network did not take it": "네트워크가 받아들이지 않음",
+  "Its rule ends soon": "규칙이 곧 끝남",
+  "would start the device over the network": "네트워크로 기기를 시작합니다",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty가 먼저 네트워크로 깨우기 신호를 보냅니다.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant가 네트워크 카드를 알지 못하는 기기에는 신호를 보내지 않습니다."
 }

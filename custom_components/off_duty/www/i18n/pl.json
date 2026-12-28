@@ -2053,5 +2053,16 @@
     "few": "{n} pomieszczenia lub etykiety pominięte",
     "many": "{n} pomieszczeń lub etykiet pominiętych",
     "other": "{n} pomieszczeń lub etykiet pominiętych"
-  }
+  },
+  "Wake it over the network": "Wybudź przez sieć",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Wysyła sygnał Wake-on-LAN, gdy ktoś wybudza urządzenie. Także wtedy, gdy urządzenie wraca i nic nie mówi, że jest włączone, na przykład po określonej godzinie albo po urlopie. Urządzenie ma potem na uruchomienie swoje opóźnienie startu. Nikt nie wie, czy sygnał dotarł.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant nie zna teraz jego karty sieciowej, więc nic nie jest wysyłane.",
+  "Wake-up signal sent": "Wysłano sygnał wybudzenia",
+  "Wake-up signal not sent": "Nie wysłano sygnału wybudzenia",
+  "Home Assistant does not know its network card": "Home Assistant nie zna jego karty sieciowej",
+  "The network did not take it": "Sieć go nie przyjęła",
+  "Its rule ends soon": "Jego reguła wkrótce się kończy",
+  "would start the device over the network": "uruchamiałaby urządzenie przez sieć",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty najpierw wysyła mu przez sieć sygnał wybudzenia.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Urządzenia, których karty sieciowej Home Assistant nie zna, nie dostają sygnału."
 }

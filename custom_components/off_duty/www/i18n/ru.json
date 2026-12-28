@@ -2053,5 +2053,16 @@
     "few": "{n} комнаты или ярлыка пропущено",
     "many": "{n} комнат или ярлыков пропущено",
     "other": "{n} комнат или ярлыков пропущено"
-  }
+  },
+  "Wake it over the network": "Будить по сети",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "Отправляет сигнал Wake-on-LAN, когда кто-то будит устройство. Также когда оно возвращается и ничто не говорит, что оно включено, например после заданного времени или отпуска. Затем у устройства есть задержка запуска, чтобы включиться. Дошёл ли сигнал, никто сказать не может.",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant сейчас не знает его сетевую карту, поэтому ничего не отправляется.",
+  "Wake-up signal sent": "Сигнал пробуждения отправлен",
+  "Wake-up signal not sent": "Сигнал пробуждения не отправлен",
+  "Home Assistant does not know its network card": "Home Assistant не знает его сетевую карту",
+  "The network did not take it": "Сеть его не приняла",
+  "Its rule ends soon": "Его правило скоро закончится",
+  "would start the device over the network": "запускало бы устройство по сети",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty сначала отправит ему по сети сигнал пробуждения.",
+  "Devices whose network card Home Assistant does not know get no signal.": "Устройства, сетевую карту которых Home Assistant не знает, сигнал не получают."
 }

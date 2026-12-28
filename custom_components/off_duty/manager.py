@@ -40,7 +40,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, disturb, loans, planned_off, sample, scripts, unused
+from . import boot, disturb, loans, planned_off, sample, scripts, unused, wake_lan
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -132,6 +132,7 @@ from .const import (
     CONF_WAIT,
     CONF_WAIT_ELSE,
     CONF_WAITS,
+    CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
     CONF_WHOLE,
     CONF_WORD,
@@ -372,6 +373,8 @@ class DeviceState:
     # wake holds. And when it was turned on: its boot delay counts from there. Neither is stored.
     switching: bool = False
     powered_at: datetime | None = None
+    # A signal over the network was sent for the return that is going on (wake_lan.py). Not stored.
+    called: bool = False
     missing: bool = False
     # While it is missing: the key of the cause whose alert stands for it, instead of one of its own. See
     # causes.py.
@@ -1748,6 +1751,7 @@ class OffDutyManager:
             elif override.get("until_seen") and any_seen(entity_states):
                 self.overrides.pop(state.device_id)
                 self.log_action(state, "seen_again", "Set by hand until seen again")
+                state.called = True
                 changed = True
             else:
                 off = True
@@ -1826,7 +1830,7 @@ class OffDutyManager:
 
         if off != state.off_duty:
             state.off_duty = off
-            state.reason = reason
+            before, state.reason = state.reason, reason
             state.since = now
             # Somebody who wakes a device by hand may know that it is still off.
             if not off and not state.woken:
@@ -1850,6 +1854,10 @@ class OffDutyManager:
             elif not off and not state.woken and excepted:
                 ended = "An exception of its rule holds"
             self.log_action(state, "off_duty" if off else "on_duty", reason or ended)
+            if off:
+                state.called = False
+            elif not state.woken and self._calls_for(state, before, excepted, would):
+                self._call(state, "Back on duty")
             # For the weekly summary: this is a change. Unloading it again after a restart is not.
             self.summary.changed(state.device_id, off)
             self.hass.bus.async_fire(
@@ -1864,7 +1872,11 @@ class OffDutyManager:
         if turn != state.turn:
             state.turn, state.loaded_at = turn, None
             changed = True
+        early = state.early_until
         changed |= self._look_ahead(state, by_hand and not only_planned, now)
+        if early is None and state.early_until is not None and self._calls_for(state, state.reason):
+            # The device needs its time as well, so it is woken together with its integration.
+            self._call(state, "Its rule ends soon")
         changed |= self._note_use(state, state.off_duty and not by_hand, rule_off, now)
         if state.health and state.off_duty and not by_hand:
             # Off duty by a condition that cannot be worked out now: it is held there by an old answer. Not one that
@@ -2058,7 +2070,7 @@ class OffDutyManager:
     def _last_use_logged(self, device_id: str) -> datetime | None:
         """When the log last has this device going off duty by its rule, for a rule from before `used_at` was kept."""
         for line in reversed(self.log):
-            by_hand = str(line.get("reason") or "").startswith(("Set by hand", "On holiday", "Planned until"))
+            by_hand = str(line.get("reason") or "").startswith(_BY_HAND)
             if line.get("device_id") == device_id and line.get("action") == "off_duty" and not by_hand:
                 return _parse(line.get("at"))
         return None
@@ -3466,6 +3478,9 @@ class OffDutyManager:
                             if s.expected_since:
                                 # It could not be back before now.
                                 s.expected_since = dt_util.utcnow() - timedelta(seconds=self._delay(s))
+                            if turn.waited and s.called and s.rule.get(CONF_WAKE_LAN) and not s.off_duty:
+                                # The first signal was lost if the network switch it waited for was still off.
+                                self._call(s, "Back on duty")
                     started = await self._start(entry_id)
                     self._runs_again(entry_id)
                     if started and sooner and await self._answered_too_soon(entry, states, sooner):
@@ -4335,9 +4350,12 @@ class OffDutyManager:
         A wake without an end clears a holiday, what was set by hand and the planned time that is going on, for
         good. A wake for a while only pauses them: at its end the device is off duty again, as it was.
 
+        A rule can also have a signal sent over the network (`wake_lan`), which gives the device its boot delay as well.
+        Whether it was sent or not, the wake goes on.
+
         A rule can name a switch for this (`wake_switch`), the plug of the device. When that is off it is
         turned on, once, and the integration is set up after the boot delay: a device without power cannot
-        answer yet. This is the only place that does it, so a rule that ends by itself never does. Nothing
+        answer yet. This is the only place that turns it on, so a rule that ends by itself never does. Nothing
         turns it off again, not even the end of a wake for a while. The devices are on duty before the call
         is made, and nobody waits for a switch longer than `WAKE_SWITCH_SECONDS`.
         """
@@ -4353,6 +4371,7 @@ class OffDutyManager:
                 self.overrides.pop(device_id, None)
                 state.end_planned(now)
             again = state.woken and not state.off_duty
+            calls = self._calls_now(state)
             if switch := self._switch_to_turn_on(state):
                 # Several devices can hang on one plug: it is turned on once.
                 switches.setdefault(switch, []).append(state)
@@ -4363,9 +4382,14 @@ class OffDutyManager:
             if again:
                 # No change of duty to log: only the end of the wake moved.
                 self.log_action(state, "wake_changed", state.woken_reason)
+            called = calls and not state.switching and self._call(state, state.woken_reason)
             if not state.switching:
-                state.powered_at = None
-            if state.entry_id in unloaded:
+                # One that is started over the network needs its boot delay, as one that gets its power does.
+                state.powered_at = now if called else None
+            if state.entry_id in unloaded and called:
+                # Counted anew in the pass that follows.
+                unloaded[state.entry_id] |= {"setup_at": None, "by_hand": True}
+            elif state.entry_id in unloaded:
                 # While its plug is being turned on this is only for a reload of Off Duty in between.
                 wait = self._delay(state) if state.switching else 0
                 # By hand: it waits for no other device, whatever the wake itself does until then.
@@ -4397,6 +4421,52 @@ class OffDutyManager:
             return None
         return entity
 
+    def _calls_now(self, state: DeviceState) -> bool:
+        """Whether a wake of this device sends a signal over the network, by itself or once its plug is on."""
+        if not state.rule.get(CONF_WAKE_LAN) or state.switching or (state.on_trial and not state.off_duty):
+            return False
+        pending = unloaded_entries(self.hass).get(state.entry_id or "", {}).get("setup_at")
+        # Not again for somebody who only does not want to wait for the boot delay.
+        return not (pending and self._starting(state, dt_util.utcnow()))
+
+    def _calls_for(self, state: DeviceState, before: str, excepted: bool = False, would: bool = False) -> bool:
+        """Whether a device that comes back by itself is woken over the network: nothing says whether it is on.
+
+        `before` is why it was off duty until now. What was set by hand, a holiday and a planned time say nothing
+        about the device when they end, unless they ended because it was seen (`called` is set for that).
+        A rule says nothing when it only goes by the clock, a person or another device. One that reads a plug or an
+        entity ends when that comes on, and mostly the device with it.
+        """
+        if not state.rule.get(CONF_WAKE_LAN) or state.called or state.paused_off or state.problem or would:
+            return False
+        if before.startswith(_BY_HAND):
+            return True
+        if excepted:
+            count = len(conditions(state.rule))
+            found = [e for e, check in zip(exceptions(state.rule), state.checks[count:], strict=False) if not check.off]
+        else:
+            found = conditions(state.rule)
+        return all(condition.get(CONF_RULE) in wake_lan.UNSEEN for condition in found)
+
+    def _call(self, state: DeviceState, reason: str, wait: float = 0) -> bool:
+        """Send a device the signal that starts it. False when Home Assistant does not know where to: the log says so.
+
+        Not for a rule of a label or a room: that is meant for the devices that can be started this way.
+        """
+        state.called = True
+        if state.source and not wake_lan.addresses(self.hass, state.device_id):
+            return False
+        wake_lan.async_call(self.hass, state.device_id, reason, wait)
+        return bool(wake_lan.addresses(self.hass, state.device_id))
+
+    @callback
+    def called(self, device_id: str, problem: str, reason: str) -> None:
+        """A signal was sent to a device, or not. Whether it arrived nobody knows."""
+        if (state := self.devices.get(device_id)) is not None and not self._closed:
+            self.log_action(state, "signal_failed" if problem else "signal_sent", problem or reason)
+            self._save()
+            async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
     async def _wake_with_power(self, switches: dict[str, list[DeviceState]]) -> None:
         """Turn these switches on for the devices that were just woken. Whatever comes of it, the wake goes on."""
         calls = [self.hass.async_create_task(self.power_on(entity), "off_duty wake") for entity in switches]
@@ -4413,6 +4483,8 @@ class OffDutyManager:
             for state in states:
                 state.powered_at = powered_at
                 self.log_action(state, "turn_on_failed" if problem else "turned_on", problem or state.woken_reason)
+                if powered_at and state.rule.get(CONF_WAKE_LAN):
+                    self._call(state, state.woken_reason, min(wake_lan.POWER_SECONDS, self._delay(state) / 2))
                 if state.entry_id in unloaded and not self._closed:
                     # Counted anew in the pass that follows, from the moment the plug was on.
                     unloaded[state.entry_id]["setup_at"] = None if powered_at else dt_util.utcnow()
@@ -4895,6 +4967,8 @@ class OffDutyManager:
             "waits_answer": self.waits_answer(state),
             # The devices that have to be back first. With any, that is the latest moment too.
             "waits_for": waits_for,
+            # A wake starts it over the network: its rule says so, and there is somewhere to send it.
+            "wake_lan": bool(state.rule.get(CONF_WAKE_LAN) and wake_lan.addresses(self.hass, state.device_id)),
             # Its integration did not start: the tries so far, of how many, and when the next one is. Without a
             # next one Home Assistant is trying again by itself.
             "tries": state.tries,
@@ -5165,6 +5239,8 @@ class OffDutyManager:
             "can_be_first": can_be_first(self.hass, self._rules, device_id),
             # Filled in when somebody chooses the no_answer rule. None: Home Assistant does not know it.
             "host": find_host(self.hass, device_id),
+            # Whether it can be woken over the network. The address itself stays here.
+            "wake_lan": bool(wake_lan.addresses(self.hass, device_id)),
             # A router that sees it: one of the ways to tell that it is off, in the editor's help.
             "tracker": find_tracker(self.hass, device_id),
             # For the two warnings of a must-stay-on device: its battery now (None: it has no battery sensor),
@@ -5337,6 +5413,10 @@ def _planned_until(end: datetime) -> str:
 def _planned_span(one: PlannedOff) -> str:
     start, end = dt_util.as_local(one.start), dt_util.as_local(one.end)
     return f"From {start.strftime('%Y-%m-%d, %H:%M')} until {end.strftime('%Y-%m-%d, %H:%M')}"
+
+
+# How the reason of a device begins that is off duty whatever its rule says.
+_BY_HAND = ("Set by hand", "On holiday", "Planned until")
 
 
 def _override_reason(override: dict[str, Any]) -> str:

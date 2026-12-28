@@ -1744,5 +1744,16 @@
   },
   "{n} rooms or labels left out": {
     "other": "已排除 {n} 个房间或标签"
-  }
+  },
+  "Wake it over the network": "通过网络唤醒",
+  "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.": "有人唤醒设备时发送 Wake-on-LAN 信号。设备恢复而无法得知它是否已开机时也会发送，例如在某个时间或假期之后。随后设备有启动延迟的时间来启动。没有人能知道信号是否送达。",
+  "Home Assistant does not know its network card now, so nothing is sent.": "Home Assistant 目前不知道其网卡，因此不会发送任何内容。",
+  "Wake-up signal sent": "已发送唤醒信号",
+  "Wake-up signal not sent": "未发送唤醒信号",
+  "Home Assistant does not know its network card": "Home Assistant 不知道其网卡",
+  "The network did not take it": "网络没有接受",
+  "Its rule ends soon": "其规则即将结束",
+  "would start the device over the network": "会通过网络启动设备",
+  "Off Duty sends it a wake-up signal over the network first.": "Off Duty 会先通过网络向其发送唤醒信号。",
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant 不知道其网卡的设备不会收到信号。"
 }

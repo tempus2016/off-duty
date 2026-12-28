@@ -837,7 +837,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for [the reminder to charge its battery](#remind-me-to-charge-its-battery) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for [the reminder to charge its battery](#remind-me-to-charge-its-battery) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -879,7 +879,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Start after](how-it-works.md#one-device-after-another).** Its devices would have to wait for each other.
 - **[Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself).** Each device needs its own time.
-- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine, and so is [Remind me to charge its battery](#remind-me-to-charge-its-battery): each device has its own count.
+- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine, and so is [Remind me to charge its battery](#remind-me-to-charge-its-battery): each device has its own count. [Wake it over the network](#wake-it-over-the-network) is fine too: each device has its own network card.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
@@ -924,7 +924,7 @@ You can overrule any rule, from the panel or with an [action](actions-and-events
 
 - **Set off** puts a device off duty on top of its rule: until you wake it, until a date (that day included), until it is seen again, or because it is [lent out](#lent-out).
 - **Set off**, *Later, once* plans that ahead, [from one moment to another](#off-duty-once).
-- **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again. If you like, it [turns the plug on first](#wake-turns-a-plug-on).
+- **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again. If you like, it [turns the plug on first](#wake-turns-a-plug-on) or [starts the device over the network](#wake-it-over-the-network).
 
 ### Off duty once, from one moment to another { #off-duty-once }
 
@@ -1021,6 +1021,30 @@ Good to know:
 - **A plug that does not do it.** Off Duty waits 10 seconds at most for the plug to say that it is on. If it is unavailable, gone, or the switching fails, the log says *Could not turn it on* with the reason, and the wake goes on without it.
 - A device that [follows](#when-another-device-is-off-duty) the one you wake comes back too, but only the switch of the device you woke is turned on.
 - The switch may not belong to the integration that is unloaded. It is not for a device that must stay on, which has [its own way](must-stay-on.md) to be turned on again, not for a rule of a label or a room, and it is not copied to other devices.
+
+### Wake it over the network
+
+A PC, a NAS or a TV that sleeps can be started by a signal over the network, if the device supports it: Wake-on-LAN. Under *More options* in the editor, **Wake it over the network** has Off Duty send that signal. It is off by default. The choice is only there when Home Assistant knows the network card of the device, which it does when the integration of the device tells it.
+
+The signal is sent, three times within two seconds:
+
+- **When the device is woken**: by *Wake* in the panel, the action, the Wake button, the [dashboard card](dashboard-card.md), [voice](voice.md) or an automation. The device then gets its **boot delay** to start, instead of being set up straight away. **Now** skips the rest of that wait.
+- **When the device comes back by itself and nothing says that it is on.** That is when a time, a date, sunset or sunrise, a calendar event, somebody coming home or another device it follows ends the rule, when a holiday or a [planned time](#off-duty-once) ends, and when what was set by hand ends. With [Start early](#start-early) it is sent at that earlier moment.
+
+It is **not** sent when the rule reads a plug, a power value, an entity, a template or the address of the device, also as one of several conditions. When such a rule ends, the device has just been seen coming on. Nor is it sent for a pause, a [rule on trial](#try-a-rule-first), a reload of Off Duty or a restart of Home Assistant.
+
+So with a rule such as *off duty from 23:00 to 07:00*, a sleeping NAS is started every morning at 07:00, and so is a TV. If you only want that when somebody asks for it, leave this off and use a script under [When it is back, run](#scripts-before-and-after) or an automation instead.
+
+Good to know:
+
+- **Nobody can tell whether it arrived.** A device does not answer this signal. The log says *Wake-up signal sent*, which means that it left Home Assistant. If the device does not start, check that Wake-on-LAN is turned on in its own settings. Many devices only listen on a cable, not on Wi-Fi, and some only when they were shut down properly.
+- **It stays in your own network.** The signal goes to every network that is turned on for Home Assistant under *Settings > System > Network*, and routers do not pass it on. A device in another network does not hear it. Nor does one when Home Assistant runs in a container without the network of its host.
+- **With a plug.** When the wake also has to [turn a plug on](#wake-turns-a-plug-on), the plug goes first. The signal follows 10 seconds later, or after half the boot delay if that is shorter, because a network card without power hears nothing. If the plug could not be turned on, no signal is sent.
+- **With [Start after](how-it-works.md#one-device-after-another).** A device that is woken waits for nobody. One that comes back by itself gets the signal at once, and once more when the devices it waited for are back, because the first one may have got lost while the network switch was still starting.
+- **If it cannot be sent**, the log says *Wake-up signal not sent* with the reason, and everything goes on without it.
+- **The address of the network card is private.** Off Duty reads it from Home Assistant each time, and does not store or show it. It is in no log line, attribute, export or diagnostics file.
+- **In a rule for a label or a room** each device gets its own signal. One whose network card Home Assistant does not know gets none, and is woken as without this.
+- It is not for a device that must stay on, and it is not copied to other devices.
 
 *Until it is seen again* keeps the integration loaded, because that is how Off Duty sees the device return. It may therefore show as failed in the meantime.
 

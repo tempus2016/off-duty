@@ -755,9 +755,12 @@ READER_SHAPE = {
 }
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
+    # That a wake sends it a signal over the network: its rule says so and an address is known. Never the address.
+    "devices[]": {"wake_lan"},
     # Which switch a wake turns on, which scripts it starts, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
     "devices[].rule": {
         "wake_switch",
+        "wake_lan",
         "spare",
         "run_before",
         "run_after",
@@ -769,7 +772,7 @@ ONLY_FOR_ADMINS = {
         "note",
         "stored_at",
     },
-    "groups[].rule": {"note"},
+    "groups[].rule": {"note", "wake_lan"},
     "": {
         # Where public holidays come from, and which day the next one is.
         "public_holidays",
@@ -947,6 +950,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "stored_at": "a private place",
             "boot_answer": True,
             "start_after": [ids["printer"]],
+            "wake_lan": True,
             "charge_reminder": 90,
         },  # fmt: skip
         ids["printer"]: {
@@ -972,6 +976,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             },
             "unless": [several[-1], template],
             "note": "a private note",
+            "wake_lan": True,
         }
     ]
     od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3)

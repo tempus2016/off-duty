@@ -116,6 +116,7 @@ from .const import (
     CONF_WAIT,
     CONF_WAIT_ELSE,
     CONF_WAITS,
+    CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WEEKS,
@@ -185,6 +186,7 @@ _PLAIN = {
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
     CONF_CHARGE,
+    CONF_WAKE_LAN,
 }
 # Settings of the same kind.
 _SETTINGS = {

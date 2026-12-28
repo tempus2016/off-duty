@@ -82,6 +82,8 @@ Calling the action again for a device that is awake moves the end.
 
 If the device's rule names a switch under [Waking turns this on first](rules.md#wake-turns-a-plug-on) and that switch is off, the action turns it on. The integration is then set up after the boot delay. The action cannot name a switch itself.
 
+If the rule has [Wake it over the network](rules.md#wake-it-over-the-network) turned on, the action sends the signal, and the integration is set up after the boot delay as well.
+
 If the rule names a script under [When it is back, run](rules.md#scripts-before-and-after), that script runs once the device is back, whoever called the action.
 
 Wake the printer for two hours when a print is sent:

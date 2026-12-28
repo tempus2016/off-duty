@@ -89,6 +89,7 @@ from .const import (
     CONF_VALUE_MINUTES,
     CONF_WAIT,
     CONF_WAITS,
+    CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WEEKS,
@@ -195,6 +196,7 @@ from .rules import (
 from .spare import refused_spare
 from .start_order import can_be_first, first_of, refused_order
 from .templates import async_check, refused_template
+from .wake_lan import addresses
 
 CONF_DEVICE = "device"
 # The rule keeps these as start and end. The form needs its own names: their labels are about dates.
@@ -520,6 +522,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_SWITCH] = user_input[CONF_WAKE_SWITCH]
                 if refused := refused_entity(self.hass, self._device_id, rule[CONF_WAKE_SWITCH]):
                     errors[CONF_WAKE_SWITCH] = refused
+            if user_input.get(CONF_WAKE_LAN):
+                rule[CONF_WAKE_LAN] = True
             if self._rule != RULE_MUST_STAY_ON:
                 rule.update({key: user_input[key] for key in RULE_SCRIPTS if user_input.get(key)})
             if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_CHARGE):
@@ -725,6 +729,10 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Optional(CONF_WAKE_SWITCH)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=SWITCH_DOMAINS)
             )
+            # Also without an address now, when the rule has it: a rule that is changed here keeps it.
+            wakes = bool(written.get(CONF_WAKE_LAN))
+            if wakes or addresses(self.hass, self._device_id):
+                fields[vol.Required(CONF_WAKE_LAN, default=wakes)] = selector.BooleanSelector()
             for key in RULE_SCRIPTS:
                 # With the one of now: a rule that is changed here keeps it, unless it is emptied.
                 script = {"suggested_value": (written if user_input is None else user_input).get(key)}
