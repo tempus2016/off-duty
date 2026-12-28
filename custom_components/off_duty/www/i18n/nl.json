@@ -1378,5 +1378,13 @@
   "Next month": "Volgende maand",
   "Clear": "Wissen",
   "Saving starts a new trial. With the switch off the rule is real.": "Opslaan start een nieuwe proef. Met de schakelaar uit is de regel echt.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Nog geen apparaat heeft een cijfer voor deze maand. Daarvoor is een regel nodig met een stekker die vermogen meet, en een paar gemeten uren in dienst en in rust."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Nog geen apparaat heeft een cijfer voor deze maand. Daarvoor is een regel nodig met een stekker die vermogen meet, en een paar gemeten uren in dienst en in rust.",
+  "Edit layout": "Indeling bewerken",
+  "Reset layout": "Indeling herstellen",
+  "Move up": "Omhoog",
+  "Move down": "Omlaag",
+  "Move to the previous column": "Naar de vorige kolom",
+  "Move to the next column": "Naar de volgende kolom",
+  "{name}: column {column}, place {place}": "{name}: kolom {column}, plaats {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Sleep een onderdeel of gebruik de pijlen. 'Vraagt aandacht' blijft altijd bovenaan, en een leeg onderdeel is verborgen. Wat je hier verplaatst, geldt voor schermen van deze breedte."
 }

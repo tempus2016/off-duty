@@ -1288,5 +1288,13 @@
   "Next month": "下个月",
   "Clear": "清除",
   "Saving starts a new trial. With the switch off the rule is real.": "保存会开始新的试用。关闭开关则规则正式生效。",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "本月还没有设备有数据。需要一条使用可测量功率的插座的规则，并在工作和休息期间各测量几个小时。"
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "本月还没有设备有数据。需要一条使用可测量功率的插座的规则，并在工作和休息期间各测量几个小时。",
+  "Edit layout": "编辑布局",
+  "Reset layout": "重置布局",
+  "Move up": "上移",
+  "Move down": "下移",
+  "Move to the previous column": "移到上一列",
+  "Move to the next column": "移到下一列",
+  "{name}: column {column}, place {place}": "{name}：第 {column} 列，第 {place} 位",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "拖动某个部分，或使用它的箭头。“需要注意”始终位于顶部，空的部分会隐藏。在此处的移动适用于此宽度的屏幕。"
 }

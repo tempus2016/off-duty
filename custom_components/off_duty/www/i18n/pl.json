@@ -1564,5 +1564,13 @@
   "Next month": "Następny miesiąc",
   "Clear": "Wyczyść",
   "Saving starts a new trial. With the switch off the rule is real.": "Zapisanie rozpoczyna nową próbę. Przy wyłączonym przełączniku reguła działa na dobre.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Żadne urządzenie nie ma jeszcze wyniku w tym miesiącu. Potrzebna jest reguła z gniazdkiem, które mierzy moc, oraz kilka godzin pomiaru w użyciu i w spoczynku."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Żadne urządzenie nie ma jeszcze wyniku w tym miesiącu. Potrzebna jest reguła z gniazdkiem, które mierzy moc, oraz kilka godzin pomiaru w użyciu i w spoczynku.",
+  "Edit layout": "Edytuj układ",
+  "Reset layout": "Przywróć układ",
+  "Move up": "Przesuń w górę",
+  "Move down": "Przesuń w dół",
+  "Move to the previous column": "Przenieś do poprzedniej kolumny",
+  "Move to the next column": "Przenieś do następnej kolumny",
+  "{name}: column {column}, place {place}": "{name}: kolumna {column}, miejsce {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Przeciągnij sekcję lub użyj jej strzałek. „Wymaga uwagi” zawsze zostaje na górze, a pusta sekcja jest ukryta. To, co tu przesuniesz, dotyczy ekranów o tej szerokości."
 }

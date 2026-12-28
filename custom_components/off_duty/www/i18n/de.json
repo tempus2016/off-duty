@@ -1378,5 +1378,13 @@
   "Next month": "Nächster Monat",
   "Clear": "Leeren",
   "Saving starts a new trial. With the switch off the rule is real.": "Speichern startet eine neue Probezeit. Bei ausgeschaltetem Schalter ist die Regel scharf.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Für diesen Monat hat noch kein Gerät einen Wert. Dafür braucht es eine Regel mit einer Steckdose, die Leistung misst, und einige gemessene Stunden im Dienst und außer Dienst."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Für diesen Monat hat noch kein Gerät einen Wert. Dafür braucht es eine Regel mit einer Steckdose, die Leistung misst, und einige gemessene Stunden im Dienst und außer Dienst.",
+  "Edit layout": "Layout bearbeiten",
+  "Reset layout": "Layout zurücksetzen",
+  "Move up": "Nach oben",
+  "Move down": "Nach unten",
+  "Move to the previous column": "In die vorige Spalte",
+  "Move to the next column": "In die nächste Spalte",
+  "{name}: column {column}, place {place}": "{name}: Spalte {column}, Platz {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Zieh einen Abschnitt oder nutze seine Pfeile. „Braucht Aufmerksamkeit“ bleibt immer oben, und ein leerer Abschnitt ist ausgeblendet. Was du hier verschiebst, gilt für Bildschirme dieser Breite."
 }

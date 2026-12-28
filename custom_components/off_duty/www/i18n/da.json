@@ -1378,5 +1378,13 @@
   "Next month": "Næste måned",
   "Clear": "Ryd",
   "Saving starts a new trial. With the switch off the rule is real.": "Når du gemmer, starter en ny prøve. Når kontakten er slået fra, er reglen i kraft.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ingen enhed har et tal for denne måned endnu. Det kræver en regel med et stik, der måler effekt, og nogle timers måling i drift og i hvile."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ingen enhed har et tal for denne måned endnu. Det kræver en regel med et stik, der måler effekt, og nogle timers måling i drift og i hvile.",
+  "Edit layout": "Rediger layout",
+  "Reset layout": "Nulstil layout",
+  "Move up": "Flyt op",
+  "Move down": "Flyt ned",
+  "Move to the previous column": "Flyt til forrige kolonne",
+  "Move to the next column": "Flyt til næste kolonne",
+  "{name}: column {column}, place {place}": "{name}: kolonne {column}, plads {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Træk en sektion, eller brug dens pile. ”Kræver opmærksomhed” bliver altid øverst, og en tom sektion er skjult. Det, du flytter her, gælder for skærme i denne bredde."
 }

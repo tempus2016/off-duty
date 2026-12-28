@@ -1324,5 +1324,13 @@
   "Next month": "Sonraki ay",
   "Clear": "Temizle",
   "Saving starts a new trial. With the switch off the rule is real.": "Kaydetmek yeni bir deneme başlatır. Anahtar kapalıyken kural gerçektir.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Bu ay henüz hiçbir cihazın değeri yok. Bunun için güç ölçen bir prizi olan bir kural ve görevde ve dinlenmede ölçülmüş birkaç saat gerekir."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Bu ay henüz hiçbir cihazın değeri yok. Bunun için güç ölçen bir prizi olan bir kural ve görevde ve dinlenmede ölçülmüş birkaç saat gerekir.",
+  "Edit layout": "Düzeni düzenle",
+  "Reset layout": "Düzeni sıfırla",
+  "Move up": "Yukarı taşı",
+  "Move down": "Aşağı taşı",
+  "Move to the previous column": "Önceki sütuna taşı",
+  "Move to the next column": "Sonraki sütuna taşı",
+  "{name}: column {column}, place {place}": "{name}: sütun {column}, sıra {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Bir bölümü sürükleyin ya da oklarını kullanın. “İlgi gerekiyor” her zaman en üstte kalır, boş bir bölüm gizlenir. Burada taşıdıklarınız bu genişlikteki ekranlar içindir."
 }

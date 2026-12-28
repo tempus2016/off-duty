@@ -1378,5 +1378,13 @@
   "Next month": "Következő hónap",
   "Clear": "Törlés",
   "Saving starts a new trial. With the switch off the rule is real.": "A mentés új próbát indít. Kikapcsolt kapcsolóval a szabály éles.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ebben a hónapban még egyik eszköznek sincs adata. Ehhez olyan szabály kell, amelynek konnektora teljesítményt mér, és néhány mért óra üzemben és pihenőben."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ebben a hónapban még egyik eszköznek sincs adata. Ehhez olyan szabály kell, amelynek konnektora teljesítményt mér, és néhány mért óra üzemben és pihenőben.",
+  "Edit layout": "Elrendezés szerkesztése",
+  "Reset layout": "Elrendezés visszaállítása",
+  "Move up": "Mozgatás felfelé",
+  "Move down": "Mozgatás lefelé",
+  "Move to the previous column": "Áthelyezés az előző oszlopba",
+  "Move to the next column": "Áthelyezés a következő oszlopba",
+  "{name}: column {column}, place {place}": "{name}: {column}. oszlop, {place}. hely",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Húzz át egy szakaszt, vagy használd a nyilait. A(z) „Figyelmet igényel” mindig felül marad, az üres szakasz pedig rejtett. Amit itt áthelyezel, az ilyen széles képernyőkre érvényes."
 }
