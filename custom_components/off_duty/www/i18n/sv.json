@@ -1854,5 +1854,7 @@
   "Its rule ends soon": "Dess regel slutar snart",
   "would start the device over the network": "skulle starta enheten över nätverket",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty skickar först en väckningssignal till den över nätverket.",
-  "Devices whose network card Home Assistant does not know get no signal.": "Enheter vars nätverkskort Home Assistant inte känner till får ingen signal."
+  "Devices whose network card Home Assistant does not know get no signal.": "Enheter vars nätverkskort Home Assistant inte känner till får ingen signal.",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "En enhet som senare förlorar den här etiketten förlorar också den här regeln, och utan en annan regel bevakas den inte längre.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "En enhet som senare lämnar det här rummet förlorar också den här regeln, och utan en annan regel bevakas den inte längre."
 }

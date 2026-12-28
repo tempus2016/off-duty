@@ -2064,5 +2064,7 @@
   "Its rule ends soon": "Його правило скоро закінчиться",
   "would start the device over the network": "запускатиме пристрій через мережу",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty спершу надішле йому через мережу сигнал пробудження.",
-  "Devices whose network card Home Assistant does not know get no signal.": "Пристрої, мережевої карти яких Home Assistant не знає, сигналу не отримують."
+  "Devices whose network card Home Assistant does not know get no signal.": "Пристрої, мережевої карти яких Home Assistant не знає, сигналу не отримують.",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Пристрій, який пізніше втратить цю мітку, втратить і це правило, а без іншого правила за ним більше не стежать.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Пристрій, який пізніше приберуть із цієї кімнати, втратить і це правило, а без іншого правила за ним більше не стежать."
 }

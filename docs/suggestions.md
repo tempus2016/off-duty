@@ -264,7 +264,7 @@ It is only suggested when no device gets another rule by it. So you do not see i
 
 - A device that gets the label or is moved to the room later gets the rule too.
 - The [earlier rules](the-panel.md#earlier-rules) of those devices are deleted. The rule of the room or label starts its own list.
-- A device that leaves the room or loses the label has no rule any more, and is not watched.
+- A device that leaves the room or loses the label later loses the rule too. Without another rule it is not watched any more.
 - Off Duty no longer points out a [longer boot delay](#a-longer-boot-delay) or a [rule that is not used](#a-rule-that-is-not-used) for them: it does that for rules of single devices only.
 
 **Ignore**, in the same question, stops it for that room or label for good, also after you rename it. *Suggest again* in the settings brings it back.

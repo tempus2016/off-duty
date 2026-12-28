@@ -1795,5 +1795,7 @@
   "Its rule ends soon": "Kuralı yakında bitiyor",
   "would start the device over the network": "cihazı ağ üzerinden başlatır",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty önce ona ağ üzerinden bir uyandırma sinyali gönderir.",
-  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant'ın ağ kartını bilmediği cihazlar sinyal almaz."
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant'ın ağ kartını bilmediği cihazlar sinyal almaz.",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Sonradan bu etiketi kaybeden bir cihaz bu kuralı da kaybeder ve başka bir kuralı yoksa artık izlenmez.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Sonradan bu odadan çıkan bir cihaz bu kuralı da kaybeder ve başka bir kuralı yoksa artık izlenmez."
 }

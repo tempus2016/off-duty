@@ -1755,5 +1755,7 @@
   "Its rule ends soon": "其规则即将结束",
   "would start the device over the network": "会通过网络启动设备",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty 会先通过网络向其发送唤醒信号。",
-  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant 不知道其网卡的设备不会收到信号。"
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant 不知道其网卡的设备不会收到信号。",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "以后失去此标签的设备也会失去此规则；如果没有其他规则，将不再受到监视。",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "以后离开此房间的设备也会失去此规则；如果没有其他规则，将不再受到监视。"
 }

@@ -2061,5 +2061,7 @@
   "Its rule ends soon": "Jeho pravidlo brzy končí",
   "would start the device over the network": "spustilo by zařízení po síti",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty mu nejdřív pošle po síti signál k probuzení.",
-  "Devices whose network card Home Assistant does not know get no signal.": "Zařízení, jejichž síťovou kartu Home Assistant nezná, signál nedostanou."
+  "Devices whose network card Home Assistant does not know get no signal.": "Zařízení, jejichž síťovou kartu Home Assistant nezná, signál nedostanou.",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Zařízení, které o tento štítek později přijde, přijde i o toto pravidlo a bez jiného pravidla už nebude sledováno.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Zařízení, které tuto místnost později opustí, přijde i o toto pravidlo a bez jiného pravidla už nebude sledováno."
 }

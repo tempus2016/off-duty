@@ -1854,5 +1854,7 @@
   "Its rule ends soon": "Seine Regel endet bald",
   "would start the device over the network": "würde das Gerät über das Netzwerk starten",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty sendet ihm zuerst ein Wecksignal über das Netzwerk.",
-  "Devices whose network card Home Assistant does not know get no signal.": "Geräte, deren Netzwerkkarte Home Assistant nicht kennt, bekommen kein Signal."
+  "Devices whose network card Home Assistant does not know get no signal.": "Geräte, deren Netzwerkkarte Home Assistant nicht kennt, bekommen kein Signal.",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Ein Gerät, das dieses Label später verliert, verliert auch diese Regel und wird ohne eine andere nicht mehr überwacht.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Ein Gerät, das diesen Raum später verlässt, verliert auch diese Regel und wird ohne eine andere nicht mehr überwacht."
 }

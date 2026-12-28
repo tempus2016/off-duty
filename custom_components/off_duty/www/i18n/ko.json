@@ -1755,5 +1755,7 @@
   "Its rule ends soon": "규칙이 곧 끝남",
   "would start the device over the network": "네트워크로 기기를 시작합니다",
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty가 먼저 네트워크로 깨우기 신호를 보냅니다.",
-  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant가 네트워크 카드를 알지 못하는 기기에는 신호를 보내지 않습니다."
+  "Devices whose network card Home Assistant does not know get no signal.": "Home Assistant가 네트워크 카드를 알지 못하는 기기에는 신호를 보내지 않습니다.",
+  "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "나중에 이 레이블이 없어진 기기는 이 규칙도 없어지며, 다른 규칙이 없으면 더 이상 감시되지 않습니다.",
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "나중에 이 방을 떠난 기기는 이 규칙도 없어지며, 다른 규칙이 없으면 더 이상 감시되지 않습니다."
 }
