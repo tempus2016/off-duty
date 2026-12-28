@@ -101,7 +101,7 @@ Work without an end is the one thing Off Duty reminds you of: after 24 hours, an
 
 ![The Settings tab: boot delay, alert times, where alerts go, and suggestions](images/settings.png)
 
-In **Settings → Where alerts go**, turn on the phones and other notifiers that should get a message as well. **Send a test** uses the ones that are turned on, saved or not.
+In **Settings → Where alerts go**, choose the phones and other notifiers that should get a message as well: **Add a place** lists the ones your Home Assistant has, with a search field when there are many. The cross behind a place takes it away. **Send a test** uses the ones in the list, saved or not.
 
 - Tapping the notification on a phone opens Off Duty.
 - On a phone the alerts have [buttons](#buttons-on-a-phone): *Turn on again*, *It is off on purpose*, *Working on it*.

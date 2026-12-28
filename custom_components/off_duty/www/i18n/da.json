@@ -1386,5 +1386,6 @@
   "Move to the previous column": "Flyt til forrige kolonne",
   "Move to the next column": "Flyt til næste kolonne",
   "{name}: column {column}, place {place}": "{name}: kolonne {column}, plads {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Træk en sektion, eller brug dens pile. ”Kræver opmærksomhed” bliver altid øverst, og en tom sektion er skjult. Det, du flytter her, gælder for skærme i denne bredde."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Træk en sektion, eller brug dens pile. ”Kræver opmærksomhed” bliver altid øverst, og en tom sektion er skjult. Det, du flytter her, gælder for skærme i denne bredde.",
+  "Add a place…": "Tilføj en modtager…"
 }

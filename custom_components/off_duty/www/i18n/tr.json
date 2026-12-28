@@ -1332,5 +1332,6 @@
   "Move to the previous column": "Önceki sütuna taşı",
   "Move to the next column": "Sonraki sütuna taşı",
   "{name}: column {column}, place {place}": "{name}: sütun {column}, sıra {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Bir bölümü sürükleyin ya da oklarını kullanın. “İlgi gerekiyor” her zaman en üstte kalır, boş bir bölüm gizlenir. Burada taşıdıklarınız bu genişlikteki ekranlar içindir."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Bir bölümü sürükleyin ya da oklarını kullanın. “İlgi gerekiyor” her zaman en üstte kalır, boş bir bölüm gizlenir. Burada taşıdıklarınız bu genişlikteki ekranlar içindir.",
+  "Add a place…": "Hedef ekle…"
 }

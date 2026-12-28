@@ -1386,5 +1386,6 @@
   "Move to the previous column": "Mover a la columna anterior",
   "Move to the next column": "Mover a la columna siguiente",
   "{name}: column {column}, place {place}": "{name}: columna {column}, posición {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Arrastra una sección o usa sus flechas. «Requiere atención» se queda siempre arriba, y una sección vacía está oculta. Lo que muevas aquí vale para pantallas de este ancho."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Arrastra una sección o usa sus flechas. «Requiere atención» se queda siempre arriba, y una sección vacía está oculta. Lo que muevas aquí vale para pantallas de este ancho.",
+  "Add a place…": "Añadir un destino…"
 }

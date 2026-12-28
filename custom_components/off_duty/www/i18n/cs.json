@@ -1569,5 +1569,6 @@
   "Move to the previous column": "Přesunout do předchozího sloupce",
   "Move to the next column": "Přesunout do dalšího sloupce",
   "{name}: column {column}, place {place}": "{name}: sloupec {column}, místo {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Přetáhněte sekci nebo použijte její šipky. „Vyžaduje pozornost“ zůstává vždy nahoře a prázdná sekce je skrytá. Co tu přesunete, platí pro obrazovky této šířky."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Přetáhněte sekci nebo použijte její šipky. „Vyžaduje pozornost“ zůstává vždy nahoře a prázdná sekce je skrytá. Co tu přesunete, platí pro obrazovky této šířky.",
+  "Add a place…": "Přidat cíl…"
 }

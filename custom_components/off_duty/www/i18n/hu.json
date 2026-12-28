@@ -1386,5 +1386,6 @@
   "Move to the previous column": "Áthelyezés az előző oszlopba",
   "Move to the next column": "Áthelyezés a következő oszlopba",
   "{name}: column {column}, place {place}": "{name}: {column}. oszlop, {place}. hely",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Húzz át egy szakaszt, vagy használd a nyilait. A(z) „Figyelmet igényel” mindig felül marad, az üres szakasz pedig rejtett. Amit itt áthelyezel, az ilyen széles képernyőkre érvényes."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Húzz át egy szakaszt, vagy használd a nyilait. A(z) „Figyelmet igényel” mindig felül marad, az üres szakasz pedig rejtett. Amit itt áthelyezel, az ilyen széles képernyőkre érvényes.",
+  "Add a place…": "Cél hozzáadása…"
 }

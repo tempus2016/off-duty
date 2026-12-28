@@ -1386,5 +1386,6 @@
   "Move to the previous column": "Flytta till föregående kolumn",
   "Move to the next column": "Flytta till nästa kolumn",
   "{name}: column {column}, place {place}": "{name}: kolumn {column}, plats {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Dra en sektion eller använd dess pilar. ”Kräver uppmärksamhet” ligger alltid överst, och en tom sektion är dold. Det du flyttar här gäller för skärmar med den här bredden."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Dra en sektion eller använd dess pilar. ”Kräver uppmärksamhet” ligger alltid överst, och en tom sektion är dold. Det du flyttar här gäller för skärmar med den här bredden.",
+  "Add a place…": "Lägg till en mottagare…"
 }

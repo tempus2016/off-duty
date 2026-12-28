@@ -1572,5 +1572,6 @@
   "Move to the previous column": "Przenieś do poprzedniej kolumny",
   "Move to the next column": "Przenieś do następnej kolumny",
   "{name}: column {column}, place {place}": "{name}: kolumna {column}, miejsce {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Przeciągnij sekcję lub użyj jej strzałek. „Wymaga uwagi” zawsze zostaje na górze, a pusta sekcja jest ukryta. To, co tu przesuniesz, dotyczy ekranów o tej szerokości."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Przeciągnij sekcję lub użyj jej strzałek. „Wymaga uwagi” zawsze zostaje na górze, a pusta sekcja jest ukryta. To, co tu przesuniesz, dotyczy ekranów o tej szerokości.",
+  "Add a place…": "Dodaj odbiorcę…"
 }

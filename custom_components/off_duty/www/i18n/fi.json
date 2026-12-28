@@ -1386,5 +1386,6 @@
   "Move to the previous column": "Siirrä edelliseen sarakkeeseen",
   "Move to the next column": "Siirrä seuraavaan sarakkeeseen",
   "{name}: column {column}, place {place}": "{name}: sarake {column}, paikka {place}",
-  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Vedä osiota tai käytä sen nuolia. ”Vaatii huomiota” pysyy aina ylimpänä, ja tyhjä osio on piilotettu. Tässä tehdyt siirrot koskevat tämän levyisiä näyttöjä."
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Vedä osiota tai käytä sen nuolia. ”Vaatii huomiota” pysyy aina ylimpänä, ja tyhjä osio on piilotettu. Tässä tehdyt siirrot koskevat tämän levyisiä näyttöjä.",
+  "Add a place…": "Lisää kohde…"
 }

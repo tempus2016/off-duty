@@ -35,7 +35,7 @@ Devices that follow another device's rule are not suggested.
 
 ## Show why
 
-Under a suggestion that comes from the history is a small chart of what Off Duty saw. The editor shows the same chart.
+A suggestion that comes from the history has an arrow. It opens a small chart of what Off Duty saw. The editor shows the same chart.
 
 - The lower bar is the device: each mark is a time it was offline.
 - The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, the suggested hours, the time the sun was down, or the times the other thing was off. When the marks sit above each other, the suggestion fits.
