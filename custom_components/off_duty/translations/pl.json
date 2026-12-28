@@ -66,7 +66,8 @@
           "value_entity": "Powiadom, gdy wartość jest zła",
           "value_above": "Zła, gdy powyżej",
           "value_below": "Zła, gdy poniżej",
-          "value_minutes": "Przez co najmniej"
+          "value_minutes": "Przez co najmniej",
+          "wake_switch": "Wybudzenie najpierw włącza to"
         },
         "data_description": {
           "entity": "Gniazdko lub przełącznik, który zasila urządzenie. Dla reguły mocy jego czujnik mocy. Dla reguły encji dowolna encja. Dla „Musi pozostać włączone” przełącznik, który musi pozostać włączony, jeśli jest.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Dla urządzenia, które nadal jest pokazywane jako dostępne, ale nic nie wysłało przez tyle godzin, na przykład czujnik Zigbee z wyczerpaną baterią. Po restarcie Home Assistant liczenie zaczyna się od nowa. Zostaw puste, aby nie powiadamiać.",
           "value_entity": "Dla urządzenia, które nadal odpowiada, ale nie robi tego, co powinno, na przykład zamrażarki, która się nagrzewa. Wybierz jej temperaturę lub inną liczbę. Zostaw puste, aby nie powiadamiać.",
           "value_above": "W jednostce wartości. Wystarczy jeden z dwóch limitów.",
-          "value_minutes": "Jak długo wartość musi najpierw być poza limitem. Puste oznacza 30 minut."
+          "value_minutes": "Jak długo wartość musi najpierw być poza limitem. Puste oznacza 30 minut.",
+          "wake_switch": "Tylko gdy ktoś wybudza urządzenie, a to jest wyłączone. Urządzenie ma potem swoje opóźnienie startu na uruchomienie. Off Duty nigdy tego ponownie nie wyłącza. Każdy, kto może wybudzić urządzenie, może to w ten sposób włączyć."
         }
       },
       "remove_device": {

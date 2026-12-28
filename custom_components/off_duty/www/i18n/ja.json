@@ -1323,5 +1323,12 @@
   "under {field}": "{field} 未満",
   "for {field} min": "{field} 分間",
   "Choose the value to watch.": "監視する値を選んでください。",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "上限または下限を入力してください。両方の場合、下限は上限より小さくしてください。"
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "上限または下限を入力してください。両方の場合、下限は上限より小さくしてください。",
+  "Waking turns this on first": "起こすとき先にこれをオンにする",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "誰かがデバイスを起こし、これがオフのときだけです。そのあとデバイスは起動待ち時間のあいだに起動します。Off Duty がこれを再びオフにすることはありません。デバイスを起こせる人は誰でも、この方法でオンにできます。",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} がオフなので、Off Duty が先にオンにします。",
+  "Then it waits the boot delay and sets up the integration.": "そのあと起動待ち時間を待って、統合をセットアップします。",
+  "would turn {entity} on when somebody wakes the device": "誰かがデバイスを起こすと {entity} をオンにします",
+  "Its plug does not answer": "プラグが応答しません",
+  "Waking also turns on the switch a rule names for it.": "起こすと、ルールがそのために指定したスイッチもオンになります。"
 }

@@ -66,7 +66,8 @@
           "value_entity": "Avisar cuando un valor no sea correcto",
           "value_above": "Incorrecto por encima de",
           "value_below": "Incorrecto por debajo de",
-          "value_minutes": "Durante al menos"
+          "value_minutes": "Durante al menos",
+          "wake_switch": "Al despertar, primero se enciende esto"
         },
         "data_description": {
           "entity": "El enchufe o interruptor que alimenta el dispositivo. Para la regla de potencia, su sensor de potencia. Para la regla de entidad, cualquier entidad. Para «Debe seguir encendido», el interruptor que debe seguir encendido, si lo hay.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Para un dispositivo que sigue apareciendo como disponible pero no ha enviado nada durante estas horas, como un sensor Zigbee con la batería agotada. Tras reiniciar Home Assistant la cuenta empieza de nuevo. Déjalo vacío para no avisar.",
           "value_entity": "Para un dispositivo que sigue respondiendo pero no hace su trabajo, como un congelador que se calienta. Elige su temperatura u otro número. Déjalo vacío para no avisar.",
           "value_above": "En la unidad del valor. Basta con uno de los dos límites.",
-          "value_minutes": "Cuánto tiempo debe estar antes el valor fuera del límite. 30 minutos si se deja vacío."
+          "value_minutes": "Cuánto tiempo debe estar antes el valor fuera del límite. 30 minutos si se deja vacío.",
+          "wake_switch": "Solo cuando alguien despierta el dispositivo y esto está apagado. El dispositivo tiene entonces su espera de arranque para arrancar. Off Duty nunca lo vuelve a apagar. Todos los que pueden despertar el dispositivo pueden encenderlo así."
         }
       },
       "remove_device": {

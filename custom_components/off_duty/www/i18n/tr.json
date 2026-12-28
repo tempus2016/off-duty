@@ -1359,5 +1359,12 @@
   "under {field}": "{field} altında",
   "for {field} min": "{field} dk boyunca",
   "Choose the value to watch.": "İzlenecek değeri seçin.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Bir sınır girin. İki sınır varsa alt sınır üst sınırdan küçük olmalı."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Bir sınır girin. İki sınır varsa alt sınır üst sınırdan küçük olmalı.",
+  "Waking turns this on first": "Uyandırma önce bunu açar",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} kapalı, bu yüzden Off Duty önce onu açar.",
+  "Then it waits the boot delay and sets up the integration.": "Ardından başlatma gecikmesini bekler ve entegrasyonu kurar.",
+  "would turn {entity} on when somebody wakes the device": "biri cihazı uyandırdığında {entity} öğesini açar",
+  "Its plug does not answer": "Prizi yanıt vermiyor",
+  "Waking also turns on the switch a rule names for it.": "Uyandırma, bir kuralın bunun için belirttiği anahtarı da açar."
 }

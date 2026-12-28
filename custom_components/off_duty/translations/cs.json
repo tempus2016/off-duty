@@ -66,7 +66,8 @@
           "value_entity": "Upozornit, když je hodnota špatná",
           "value_above": "Špatná, když je nad",
           "value_below": "Špatná, když je pod",
-          "value_minutes": "Po dobu alespoň"
+          "value_minutes": "Po dobu alespoň",
+          "wake_switch": "Probuzení nejdřív zapne toto"
         },
         "data_description": {
           "entity": "Zásuvka nebo spínač, který zařízení napájí. U pravidla podle příkonu její senzor výkonu. U pravidla podle entity jakákoli entita. U musí zůstat zapnuté spínač, který musí zůstat zapnutý, pokud nějaký má.",
@@ -98,7 +99,8 @@
           "quiet_hours": "Pro zařízení, které se stále zobrazuje jako dostupné, ale tolik hodin nic neposlalo, například senzor Zigbee s vybitou baterií. Po restartu Home Assistant začíná počítání znovu. Prázdné znamená bez upozornění.",
           "value_entity": "Pro zařízení, které odpovídá, ale nedělá svou práci, například mrazák, který se ohřívá. Vyberte jeho teplotu nebo jiné číslo. Prázdné znamená bez upozornění.",
           "value_above": "V jednotce hodnoty. Stačí jeden z obou limitů.",
-          "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut."
+          "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut.",
+          "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout."
         }
       },
       "remove_device": {

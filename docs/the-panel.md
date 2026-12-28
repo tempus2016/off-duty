@@ -14,7 +14,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | --- | --- |
 | **Add a device** | Beside the search field. Adds a device, or a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) |
 | **Set off** | Puts a device off duty by hand, on top of its rule |
-| **Wake** | Puts it back on duty and sets its integration up straight away: until its rule next changes, for some minutes, or until a time. See [Wake for a while](rules.md#wake-for-a-while) |
+| **Wake** | Puts it back on duty and sets its integration up straight away: until its rule next changes, for some minutes, or until a time. See [Wake for a while](rules.md#wake-for-a-while). It can [turn its plug on first](rules.md#wake-turns-a-plug-on) |
 | **Longer** | On a device that was woken for a while: changes when it goes off duty again |
 | **Now** | Sets up a device that is waking up without waiting for the rest of the boot delay. On a device that is [waiting before unloading](rules.md#wait-before-unloading): puts it off duty without waiting for the rest. On a device whose integration [did not start](how-it-works.md#if-the-integration-does-not-start): makes the next try at once |
 | **Make it real** | On a device whose rule is [on trial](rules.md#try-a-rule-first): ends the trial, after asking. From then on the rule unloads |
@@ -343,6 +343,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 - **Rules for labels and rooms** are ticked too, when they are plain in the same way.
 - **Rules that do more than take their device off duty** are not ticked, and each one says what it would do. Tick this only when you want Off Duty to do that:
     - *would switch … on again whenever it is off* (or *after an outage*): a must-stay-on rule with a switch. The switch is named, with its entity ID.
+    - *would turn … on when somebody wakes the device*: a rule with a [switch for a wake](rules.md#wake-turns-a-plug-on) that the device's rule does not have already. The switch is named, with its entity ID.
     - *would switch off the automation … while it is off duty*: the automations are named. Ones the device's rule switches off already are not counted.
     - *would unload the whole integration with N more devices*: the rule includes the other devices of the integration.
     - *would unload its integration: today it is only marked*: the rule you have now only marks the device.
@@ -398,7 +399,7 @@ Choose *Can look* for a user and press *Save*.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
 - Three things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, and the address a rule asks for an answer. The overview then says *during events of Shift rota* and *when its address does not answer for 3 min*.
-- In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. Every other line reads as it does for you.
+- In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. Every other line reads as it does for you.
 
 **What they do see** is what the overview says in words. That names the entities, people, calendars, labels and rooms your rules use, and the automations Off Duty switched off. The card *Saved this month* shows the money too when you gave the price of a kWh, so they can work out that price.
 
@@ -424,6 +425,9 @@ Only administrators can change rules and settings. The [actions](actions-and-eve
 | Pause and resume, start and end a holiday, start and end work on a must-stay-on device, set a device off duty by hand and clear that | Every user | Administrators |
 | All switches of Off Duty: paused, holiday, by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
 | Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user |
+| Turn on the switch a rule names for that, by waking the device | Every user | Every user |
+
+The last line is only there for devices where an administrator chose a switch under [Waking turns this on first](rules.md#wake-turns-a-plug-on). Everybody who can wake such a device then turns that switch on, also a user whom Home Assistant does not let control the switch itself. They can turn on no other switch, and never turn one off. Do not choose a switch there that others may not turn on, such as one for a heater.
 
 Somebody who is refused reads that only an administrator can do this, and nothing changes. On the dashboard card the holiday switch cannot be pressed by them, and says *Administrators only*.
 

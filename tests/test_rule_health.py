@@ -776,6 +776,7 @@ def test_every_place_a_rule_keeps_an_entity_id_is_rewritten() -> None:
                     template,
                 ],
                 "automations": ["automation.a", old],
+                "wake_switch": old,
             },
             {
                 "rule": "combined",
@@ -789,6 +790,7 @@ def test_every_place_a_rule_keeps_an_entity_id_is_rewritten() -> None:
                     template,
                 ],
                 "automations": ["automation.a", new],
+                "wake_switch": new,
             },
         ),
         (

@@ -1596,5 +1596,12 @@
   "under {field}": "pod {field}",
   "for {field} min": "po dobu {field} min",
   "Choose the value to watch.": "Vyberte hodnotu, která se má sledovat.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Zadejte limit. Při dvou musí být spodní limit nižší než horní."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Zadejte limit. Při dvou musí být spodní limit nižší než horní.",
+  "Waking turns this on first": "Probuzení nejdřív zapne toto",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} je vypnuté, takže to Off Duty nejdřív zapne.",
+  "Then it waits the boot delay and sets up the integration.": "Pak počká prodlevu po startu a nastaví integraci.",
+  "would turn {entity} on when somebody wakes the device": "zapnulo by {entity}, když někdo zařízení probudí",
+  "Its plug does not answer": "Jeho zásuvka neodpovídá",
+  "Waking also turns on the switch a rule names for it.": "Probuzení také zapne spínač, který pro něj pravidlo uvádí."
 }

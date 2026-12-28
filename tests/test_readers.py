@@ -723,6 +723,8 @@ READER_SHAPE = {
 }
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
+    # Which switch a wake turns on.
+    "devices[].rule": {"wake_switch"},
     "": {
         "not_back_minutes",
         "notify",
@@ -855,6 +857,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "whole_integration": True,
             "mark_only": True,
             "automations": ["automation.sim"],
+            "wake_switch": "switch.private_plug",
         },  # fmt: skip
         ids["printer"]: {**PLUG_OFF, "trial_until": (dt_util.utcnow() + timedelta(days=3)).isoformat()},
         ids["freezer"]: must,

@@ -463,7 +463,7 @@ This is the one place where Off Duty changes something you set up outside it, so
 - **Off Duty remembers which ones it switched off**, through a reload and a restart of Home Assistant. An automation that is off stays off through a restart, so this must not be forgotten either.
 - **A run that is going on may finish.** Off Duty calls `automation.turn_off` with `stop_actions: false`.
 - **What you switch on by hand stays on.** If you switch one of them on while the device is off duty, it is yours again: Off Duty does not switch it off a second time in that period, and does not switch it on later if you switch it off again. The next time the device goes off duty counts anew.
-- **They come back when the device can be used again**, not at the moment its rule ends: after the boot delay, when its integration runs. The automations most likely use the device's entities, which are not there before. If the integration does not start, they stay off until it does, also after the last [try](how-it-works.md#if-the-integration-does-not-start). **Wake** switches them on at once. For a device that is [only marked](#only-mark-it), or [marked only](how-it-works.md#marked-only) because of its integration, they come back the moment it is on duty.
+- **They come back when the device can be used again**, not at the moment its rule ends: after the boot delay, when its integration runs. The automations most likely use the device's entities, which are not there before. If the integration does not start, they stay off until it does, also after the last [try](how-it-works.md#if-the-integration-does-not-start). **Wake** switches them on at once, or when the integration runs if the wake had to [turn the plug on](#wake-turns-a-plug-on). For a device that is [only marked](#only-mark-it), or [marked only](how-it-works.md#marked-only) because of its integration, they come back the moment it is on duty.
 - **An automation in the rules of two devices** stays off until both devices are back.
 - **Nothing is switched off** by a rule that is [on trial](#try-a-rule-first), while a rule still [waits](#wait-before-unloading), or while Off Duty is [paused](pause.md). A pause also switches on again what was off. *Set off* and [holiday mode](holiday-mode.md) switch them off like the rule does.
 - **When you change things**: taking an automation out of the rule, stopping to watch the device, or changing it to *must stay on* switches on again what Off Duty had switched off for it. Adding one while the device is off duty switches it off at once. Disabling or removing Off Duty switches them all on again. Stopping Home Assistant does not.
@@ -500,7 +500,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them.
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on).
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
 - With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
@@ -533,6 +533,7 @@ Every condition, and [more than one](#more-than-one-condition). Not these, which
 
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
+- **[Waking turns this on first](#wake-turns-a-plug-on).** Each device has its own plug.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
@@ -554,7 +555,7 @@ If you delete the label or the room in Home Assistant, its rule stays, and match
 You can overrule any rule, from the panel or with an [action](actions-and-events.md):
 
 - **Set off** puts a device off duty on top of its rule: until you wake it, until a date (that day included), or until it is seen again.
-- **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again.
+- **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again. If you like, it [turns the plug on first](#wake-turns-a-plug-on).
 
 ### Wake for a while
 
@@ -575,13 +576,33 @@ With the last two, the device goes off duty again by itself, if its rule still s
 - If the device is still off, its integration may show as failed while it is awake. Off Duty raises no *did not come back* alert for a device you woke by hand.
 - Waking one device of an integration that several devices share sets up the integration for all of them. At the end it is unloaded again, if all its devices are off duty.
 
+### Wake turns a plug on
+
+A device without power cannot answer, so waking it while its plug is off only gives you an integration that fails. Under *More options* in the editor, **Waking turns this on first** lets a wake turn the plug on for you. It is off until you choose a switch, for one device at a time. The plugs the rule reads come first in the list, but it can be any switch, light or toggle helper.
+
+When somebody wakes the device and that switch is off, Off Duty turns it on, once. The device is on duty at once, and its integration is set up after the **boot delay** instead of straight away, because the device still has to start. **Now** skips the rest of that wait. When the switch is on already, the wake is as ever. The question *Wake* asks in the panel says when it will turn something on.
+
+It never does more than that:
+
+- **It only turns on.** Off Duty never switches the plug off, also not at the end of a [wake for a while](#wake-for-a-while).
+- **Only for a wake.** A rule that ends by itself, a holiday that ends, [`off_duty.clear`](actions-and-events.md#off_dutyclear) and the tries of an integration that did not start switch nothing. A device you only [try a rule on](#try-a-rule-first) is not switched on either.
+- **Every wake of that device does it**: *Wake*, *Longer* and *Now* in the panel, the action, the Wake button, the [dashboard card](dashboard-card.md), [voice](voice.md) and the blueprint that wakes a device. Everybody who can wake the device can therefore turn on this switch, and no other one. See [Who may control it](the-panel.md#who-may-control-it). The buttons under an alert on a phone never wake a device, so they never do it.
+
+Good to know:
+
+- **Devices on one plug.** Everything on that plug gets power. Another device whose own rule is *its plug is off* comes back by itself, after its own boot delay. When you wake several devices on one plug in one action, the plug is turned on once.
+- **With the rule *its plug is off*** the wake is over as soon as the plug is on, because the rule no longer holds. A wake for 30 minutes then has nothing to go back to: the device stays on duty until its plug is off again.
+- **A plug that does not do it.** Off Duty waits 10 seconds at most for the plug to say that it is on. If it is unavailable, gone, or the switching fails, the log says *Could not turn it on* with the reason, and the wake goes on without it.
+- A device that [follows](#when-another-device-is-off-duty) the one you wake comes back too, but only the switch of the device you woke is turned on.
+- The switch may not belong to the integration that is unloaded. It is not for a device that must stay on, which has [its own way](must-stay-on.md) to be turned on again, not for a rule of a label or a room, and it is not copied to other devices.
+
 *Until it is seen again* keeps the integration loaded, because that is how Off Duty sees the device return. It may therefore show as failed in the meantime.
 
 ## When an entity of a rule is renamed, deleted or unavailable
 
 A rule remembers the plug, the entity, the person or the calendar it reads by its entity ID.
 
-**Renamed.** When you give such an entity another entity ID in Home Assistant, Off Duty changes the rule to the new ID within a few seconds, as Home Assistant does for its own helpers. Nothing happens to the device: its waits and its state carry on. The log gets a line *Rule updated · switch.office_plug is now switch.printer_plug*. This covers every place a rule keeps an entity ID: the plug or entity of each condition, the person of *While somebody is away*, the calendar, the switch and the value of a device that must stay on, the rules of labels and rooms, and the list of [automations to switch off](#switch-automations-off-too). When you rename several entities together, as Home Assistant offers when you rename a device, all of them are followed. The text of a [template](#while-a-template-is-true) is not changed: correct that yourself. A rename while Off Duty is not running (disabled, or Home Assistant is restarting) is not seen, and the old ID then counts as deleted.
+**Renamed.** When you give such an entity another entity ID in Home Assistant, Off Duty changes the rule to the new ID within a few seconds, as Home Assistant does for its own helpers. Nothing happens to the device: its waits and its state carry on. The log gets a line *Rule updated · switch.office_plug is now switch.printer_plug*. This covers every place a rule keeps an entity ID: the plug or entity of each condition, the person of *While somebody is away*, the calendar, the switch and the value of a device that must stay on, the switch [a wake turns on](#wake-turns-a-plug-on), the rules of labels and rooms, and the list of [automations to switch off](#switch-automations-off-too). When you rename several entities together, as Home Assistant offers when you rename a device, all of them are followed. The text of a [template](#while-a-template-is-true) is not changed: correct that yourself. A rename while Off Duty is not running (disabled, or Home Assistant is restarting) is not seen, and the old ID then counts as deleted.
 
 **Deleted or disabled.** The entity will never report again. That condition then counts as **not true**, so the device goes back on duty instead of staying unloaded on an answer that can never change. For a deleted entity Off Duty first waits **5 minutes**, or the boot delay of the device when that is longer: an entity can be gone for a moment, when you reload your YAML for example, and until the wait is over the last answer stands. A disabled entity counts at once. In a rule with more conditions the others go on deciding: joined by **and** the rule no longer holds, joined by **or** the other conditions still work on their own.
 

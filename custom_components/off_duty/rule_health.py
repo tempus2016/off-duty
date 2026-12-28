@@ -52,6 +52,7 @@ from .const import (
     CONF_RULE,
     CONF_SECOND,
     CONF_VALUE_ENTITY,
+    CONF_WAKE_SWITCH,
     FOLLOW_LOOP,
     FOLLOW_SELF,
     RULE_AWAY,
@@ -250,7 +251,7 @@ def renamed(rule: dict, old: str, new: str) -> dict:
     Works for a rule in either shape it is kept in, and for the rule of a label or a room.
     """
     out = dict(rule)
-    for key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY):
+    for key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_WAKE_SWITCH):
         if out.get(key) == old:
             out[key] = new
     if isinstance(out.get(CONF_AUTOMATIONS), list):

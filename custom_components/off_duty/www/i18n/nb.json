@@ -1413,5 +1413,12 @@
   "under {field}": "under {field}",
   "for {field} min": "i {field} min",
   "Choose the value to watch.": "Velg verdien som skal overvåkes.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Angi en grense. Med to må den nederste være lavere enn den øverste."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Angi en grense. Med to må den nederste være lavere enn den øverste.",
+  "Waking turns this on first": "Vekking slår på denne først",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} er av, så Off Duty slår den på først.",
+  "Then it waits the boot delay and sets up the integration.": "Deretter venter den oppstartsforsinkelsen og setter opp integrasjonen.",
+  "would turn {entity} on when somebody wakes the device": "ville slå på {entity} når noen vekker enheten",
+  "Its plug does not answer": "Støpselet svarer ikke",
+  "Waking also turns on the switch a rule names for it.": "Vekking slår også på bryteren en regel angir for det."
 }

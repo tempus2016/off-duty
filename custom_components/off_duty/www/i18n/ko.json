@@ -1323,5 +1323,12 @@
   "under {field}": "{field} 미만",
   "for {field} min": "{field}분 동안",
   "Choose the value to watch.": "감시할 값을 선택하세요.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "한계를 입력하세요. 둘 다 입력하면 하한이 상한보다 낮아야 합니다."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "한계를 입력하세요. 둘 다 입력하면 하한이 상한보다 낮아야 합니다.",
+  "Waking turns this on first": "깨울 때 먼저 켤 스위치",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "누군가 기기를 깨우고 이것이 꺼져 있을 때만 켭니다. 그런 다음 기기는 부팅 지연 동안 시작합니다. Off Duty는 이것을 다시 끄지 않습니다. 기기를 깨울 수 있는 사람은 누구나 이렇게 켤 수 있습니다.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity}이(가) 꺼져 있어 Off Duty가 먼저 켭니다.",
+  "Then it waits the boot delay and sets up the integration.": "그런 다음 부팅 지연을 기다렸다가 통합구성요소를 설정합니다.",
+  "would turn {entity} on when somebody wakes the device": "누군가 기기를 깨우면 {entity}을(를) 켭니다",
+  "Its plug does not answer": "플러그가 응답하지 않음",
+  "Waking also turns on the switch a rule names for it.": "깨우기는 규칙이 이를 위해 지정한 스위치도 켭니다."
 }

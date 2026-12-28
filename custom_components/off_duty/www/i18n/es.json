@@ -1413,5 +1413,12 @@
   "under {field}": "por debajo de {field}",
   "for {field} min": "durante {field} min",
   "Choose the value to watch.": "Elige el valor que se vigila.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Introduce un límite. Si son dos, el inferior debe ser menor que el superior."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Introduce un límite. Si son dos, el inferior debe ser menor que el superior.",
+  "Waking turns this on first": "Al despertar, primero se enciende esto",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Solo cuando alguien despierta el dispositivo y esto está apagado. El dispositivo tiene entonces su espera de arranque para arrancar. Off Duty nunca lo vuelve a apagar. Todos los que pueden despertar el dispositivo pueden encenderlo así.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} está apagado, así que Off Duty lo enciende primero.",
+  "Then it waits the boot delay and sets up the integration.": "Después espera el arranque y configura la integración.",
+  "would turn {entity} on when somebody wakes the device": "encendería {entity} cuando alguien despierta el dispositivo",
+  "Its plug does not answer": "Su enchufe no responde",
+  "Waking also turns on the switch a rule names for it.": "Despertar también enciende el interruptor que una regla indica para ello."
 }

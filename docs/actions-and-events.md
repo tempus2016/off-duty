@@ -51,6 +51,8 @@ With one of them, the wake ends by itself. The rule then decides again: if it st
 
 Calling the action again for a device that is awake moves the end.
 
+If the device's rule names a switch under [Waking turns this on first](rules.md#wake-turns-a-plug-on) and that switch is off, the action turns it on. The integration is then set up after the boot delay. The action cannot name a switch itself.
+
 Wake the printer for two hours when a print is sent:
 
 ```yaml

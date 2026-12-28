@@ -308,7 +308,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - **Overview**: what needs attention, what is off duty and why, what is waking up, which devices are
   suggested, what must stay on and what is on duty. Devices whose rule is on trial have their own list,
   with what the rule would have done and *Make it real*.
-  *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. *Set off* puts a device off duty by hand, on
+  *Wake* sets a device's integration up straight away, if you like only for some minutes or until a time. If you choose so for a device, it turns the plug on first and waits the boot delay. *Set off* puts a device off duty by hand, on
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Working on it* silences one must-stay-on device while you work on it. *Pause* stops all unloading while you are fault finding.
 - **Figures at the top**: about how many failed tries to connect were not made today (worked out from the time integrations were unloaded, not measured), how often devices were unloaded and set up again in the last 7 days, and how many must-stay-on devices have a problem.
 - **Saved this month**: about how many kWh each device did not use while it was off duty, for devices behind a plug that measures power. An estimate from the plug's own figures (the least the device draws while on, times the hours it was off), with the watts and hours shown, and money only when you give a price. Off Duty switches nothing off, so it does not claim to have saved it.
@@ -328,7 +328,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   default, shows why an integration is not loaded in its name under *Devices & services*, for example
   *Living room TV (off duty: its plug is off)*. *Save* appears as soon as something changed.
 - **Who sees the panel**: in *Settings*, an administrator can let other users look: they see the overview, the timeline and the log, read only, and Home Assistant refuses every panel command that would change something. While somebody can look, Off Duty is in the sidebar of every user (Home Assistant cannot show it to some only); the ones who were not chosen read that they have no access. See the [documentation](https://tempus2016.github.io/off-duty/the-panel/#who-sees-the-panel).
-- **Who may control it**: by default every user can use Off Duty's actions and switches, as with most integrations. *Administrators only* leaves pause, holiday mode, maintenance and setting a device off duty to administrators. Everybody can still wake a device, and automations keep working. See the [documentation](https://tempus2016.github.io/off-duty/the-panel/#who-may-control-it).
+- **Who may control it**: by default every user can use Off Duty's actions and switches, as with most integrations. *Administrators only* leaves pause, holiday mode, maintenance and setting a device off duty to administrators. Everybody can still wake a device (and so turn on the plug a rule names for that), and automations keep working. See the [documentation](https://tempus2016.github.io/off-duty/the-panel/#who-may-control-it).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/editor.png" alt="The rule editor for one device" width="500">

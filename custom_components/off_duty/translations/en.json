@@ -66,7 +66,8 @@
           "value_entity": "Alert when a value is wrong",
           "value_above": "Wrong when over",
           "value_below": "Wrong when under",
-          "value_minutes": "For at least"
+          "value_minutes": "For at least",
+          "wake_switch": "Waking turns this on first"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -98,7 +99,8 @@
           "quiet_hours": "For a device that still shows as available but has sent nothing for this many hours, such as a Zigbee sensor with an empty battery. After a restart of Home Assistant the count starts again. Leave empty for no alert.",
           "value_entity": "For a device that still answers but does not do its work, such as a freezer that gets warm. Choose its temperature, or any other number. Leave empty for no alert.",
           "value_above": "In the unit of the value. One of the two limits is enough.",
-          "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty."
+          "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty.",
+          "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way."
         }
       },
       "remove_device": {

@@ -1323,5 +1323,12 @@
   "under {field}": "低于 {field}",
   "for {field} min": "持续 {field} 分钟",
   "Choose the value to watch.": "请选择要监视的数值。",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "请输入限值。如果填写两个，下限必须低于上限。"
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "请输入限值。如果填写两个，下限必须低于上限。",
+  "Waking turns this on first": "唤醒时先打开此项",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "仅当有人唤醒设备且此项关闭时。随后设备有启动延迟的时间来启动。Off Duty 绝不会再将其关闭。所有可以唤醒设备的人都可以用这种方式打开它。",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} 已关闭，因此 Off Duty 会先将其打开。",
+  "Then it waits the boot delay and sets up the integration.": "然后等待启动延迟并设置集成。",
+  "would turn {entity} on when somebody wakes the device": "会在有人唤醒设备时打开 {entity}",
+  "Its plug does not answer": "其插座没有应答",
+  "Waking also turns on the switch a rule names for it.": "唤醒还会打开规则为此指定的开关。"
 }

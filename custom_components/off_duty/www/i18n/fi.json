@@ -1413,5 +1413,12 @@
   "under {field}": "alle {field}",
   "for {field} min": "{field} min ajan",
   "Choose the value to watch.": "Valitse seurattava arvo.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi.",
+  "Waking turns this on first": "Herätys kytkee tämän ensin päälle",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} on pois päältä, joten Off Duty kytkee sen ensin päälle.",
+  "Then it waits the boot delay and sets up the integration.": "Sitten se odottaa käynnistysviiveen ja ottaa integraation käyttöön.",
+  "would turn {entity} on when somebody wakes the device": "kytkisi kohteen {entity} päälle, kun joku herättää laitteen",
+  "Its plug does not answer": "Sen pistorasia ei vastaa",
+  "Waking also turns on the switch a rule names for it.": "Herätys kytkee päälle myös kytkimen, jonka sääntö nimeää sitä varten."
 }

@@ -54,6 +54,7 @@ Good to know:
 
 - A wake skips the boot delay of the rule. So when the blueprint turns the plug on, give the device time under *Then wait*, or its integration starts before the device answers and has to try again.
 - With the rule *Its plug is off* a device comes back by itself once its plug is on, after its boot delay. The blueprint is for when you do not want to wait for that, or when the rule is another one, such as hours of the day.
+- If the rule of a device has a switch under [Waking turns this on first](rules.md#wake-turns-a-plug-on), the wake turns the plug on and waits the boot delay by itself. The blueprint then needs no plug and no wait.
 - A second trigger while the devices are starting changes nothing.
 - Devices that must stay on have no *Wake* button: they are never off duty.
 

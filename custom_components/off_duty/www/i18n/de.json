@@ -1413,5 +1413,12 @@
   "under {field}": "unter {field}",
   "for {field} min": "{field} min lang",
   "Choose the value to watch.": "Wähle den Wert, der überwacht werden soll.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Gib eine Grenze ein. Bei zweien muss die untere kleiner sein als die obere."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Gib eine Grenze ein. Bei zweien muss die untere kleiner sein als die obere.",
+  "Waking turns this on first": "Wecken schaltet das zuerst ein",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} ist aus, deshalb schaltet Off Duty es zuerst ein.",
+  "Then it waits the boot delay and sets up the integration.": "Danach wartet es die Startverzögerung ab und richtet die Integration ein.",
+  "would turn {entity} on when somebody wakes the device": "würde {entity} einschalten, wenn jemand das Gerät weckt",
+  "Its plug does not answer": "Die Steckdose antwortet nicht",
+  "Waking also turns on the switch a rule names for it.": "Wecken schaltet auch den Schalter ein, den eine Regel dafür nennt."
 }

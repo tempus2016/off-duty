@@ -1413,5 +1413,12 @@
   "under {field}": "{field} alatt",
   "for {field} min": "{field} percig",
   "Choose the value to watch.": "Válassza ki a figyelendő értéket.",
-  "Enter a limit. With two, the one for under must be lower than the one for over.": "Adjon meg egy határt. Ha kettő van, az alsónak kisebbnek kell lennie a felsőnél."
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Adjon meg egy határt. Ha kettő van, az alsónak kisebbnek kell lennie a felsőnél.",
+  "Waking turns this on first": "Az ébresztés először ezt kapcsolja be",
+  "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
+  "{entity} is off, so Off Duty turns it on first.": "{entity} ki van kapcsolva, ezért az Off Duty először bekapcsolja.",
+  "Then it waits the boot delay and sets up the integration.": "Ezután kivárja az indulási késleltetést, és beállítja az integrációt.",
+  "would turn {entity} on when somebody wakes the device": "bekapcsolná ezt, amikor valaki felébreszti az eszközt: {entity}",
+  "Its plug does not answer": "A konnektora nem válaszol",
+  "Waking also turns on the switch a rule names for it.": "Az ébresztés azt a kapcsolót is bekapcsolja, amelyet egy szabály ehhez megad."
 }

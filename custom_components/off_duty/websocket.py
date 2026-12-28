@@ -92,6 +92,7 @@ from .const import (
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
     CONF_WAIT,
+    CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WHOLE,
     CONF_WORD,
@@ -425,6 +426,10 @@ _AUTOMATIONS = {
     )
 }
 
+# The switch that is turned on when somebody wakes the device. For the rule of one device, chosen on purpose, and
+# for every kind but must stay on. Which ones it can be is checked when the rule is saved.
+_WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
+
 
 def _trial_until(value: Any) -> str:
     """The moment a trial ends, as it is kept. One that has passed is fine: that trial is over, not real."""
@@ -498,14 +503,16 @@ RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
             **{
-                kind: _rule_schema(kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
+                kind: _rule_schema(
+                    kind, {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE}
+                )
                 for kind, fields in _CONDITIONS.items()
             },
-            RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS}),
+            RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE}),
             RULE_COMBINED: _rule_schema(
-                RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+                RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE}
             ),
-            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS}),
+            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE}),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
                 {
@@ -536,8 +543,8 @@ RULE_SCHEMA = vol.All(
 )
 
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
-# it is set up again. Not must stay on, a switch or by hand, and not a whole integration: those are for one
-# device, chosen on purpose.
+# it is set up again. Not must stay on, a switch or by hand, not a whole integration and no switch to turn on when
+# somebody wakes one: those are for one device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -789,6 +796,16 @@ def _refused_automation(hass: HomeAssistant, rule: dict[str, Any], old: dict[str
     return None
 
 
+def _refused_wake(hass: HomeAssistant, device_id: str, rule: dict[str, Any]) -> str | None:
+    """Why this device cannot turn on this switch when it is woken, as an error key, or None.
+
+    Not one of the integration Off Duty unloads for it: that switch is not there when it is needed. And not one
+    of Off Duty itself, which would set another device off duty, or stop all of it.
+    """
+    entity_id = rule.get(CONF_WAKE_SWITCH)
+    return refused_entity(hass, device_id, entity_id) if entity_id else None
+
+
 def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     """A rule for another device: when it is off duty is copied, how its integration is handled is its own.
 
@@ -799,9 +816,9 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     "Only mark it" is copied: it unloads nothing. A device that is only marked now stays so, whatever the
     rule that is copied says: a copy must not start to unload an integration somebody wanted left alone.
     The automations a rule switches off are never copied: they are about this device, and a copy must not
-    start to switch other things off.
+    start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device.
     """
-    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS)
+    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS, CONF_WAKE_SWITCH)
     kept = {k: v for k, v in old.items() if k in own or (k == CONF_MARK_ONLY and v)}
     return {k: v for k, v in rule.items() if k not in own} | kept
 
@@ -837,6 +854,9 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
             rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
     if found := _refused_automation(hass, rule, manager.watched.get(device_id, {})):
         connection.send_error(msg["id"], found[0], _REFUSED[found[0]], found[0], DOMAIN, {"entity": found[1]})
+        return
+    if refused := _refused_wake(hass, device_id, rule):
+        connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
         return
     checked = await _checked(hass, rule)
     for target in rules:

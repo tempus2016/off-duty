@@ -407,7 +407,7 @@ async def test_a_rule_that_ends_a_trial_is_not_ticked(
 def test_the_panel_ticks_nothing_that_switches_something() -> None:
     from .test_transfer import PANEL
 
-    for what in ("turn_on", "automations", "whole_integration", "unloads", "trial", "stay_on"):
+    for what in ("turn_on", "wake_switch", "automations", "whole_integration", "unloads", "trial", "stay_on"):
         assert f'"{what}"' in PANEL or f"{what}:" in PANEL, what
     assert 'row("acts", false' in PANEL
     assert f'N("{FILE_REFUSED[TOO_MANY]}")' in PANEL

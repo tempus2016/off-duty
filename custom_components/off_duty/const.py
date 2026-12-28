@@ -135,6 +135,11 @@ CONF_MARK_ONLY: Final = "mark_only"
 # Automations that are switched off while the device is off duty, and on again when it is back. See automations.py.
 CONF_AUTOMATIONS: Final = "automations"
 AUTOMATION_DOMAIN: Final = "automation"
+# The switch that is turned on when somebody wakes the device, when it is off. Never turned off. Not for a device
+# that must stay on (that one has a switch of its own), nor in the rule of a label or a room.
+CONF_WAKE_SWITCH: Final = "wake_switch"
+# How long a wake waits for that switch to report on, in seconds. Then it goes on without.
+WAKE_SWITCH_SECONDS: Final = 10
 MAX_AUTOMATIONS: Final = 20
 # Why a rule cannot name an automation.
 AUTOMATION_GONE: Final = "automation_gone"

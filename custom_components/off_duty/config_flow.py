@@ -60,6 +60,7 @@ from .const import (
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
     CONF_WAIT,
+    CONF_WAKE_SWITCH,
     CONF_WATTS,
     CONF_WHOLE,
     CONF_WORD,
@@ -360,6 +361,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_AUTOMATIONS] = refused
                 else:
                     rule[CONF_AUTOMATIONS] = list(dict.fromkeys(wanted))
+            if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_WAKE_SWITCH):
+                rule[CONF_WAKE_SWITCH] = user_input[CONF_WAKE_SWITCH]
+                if refused := refused_entity(self.hass, self._device_id, rule[CONF_WAKE_SWITCH]):
+                    errors[CONF_WAKE_SWITCH] = refused
             if not errors:
                 options = self._options()
                 options[CONF_DEVICES][self._device_id] = rule
@@ -497,6 +502,9 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_MARK_ONLY, default=False)] = selector.BooleanSelector()
             fields[vol.Optional(CONF_AUTOMATIONS)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=AUTOMATION_DOMAIN, multiple=True)
+            )
+            fields[vol.Optional(CONF_WAKE_SWITCH)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=SWITCH_DOMAINS)
             )
             if self._rule not in _NO_WAIT:
                 fields.update(_wait_field())

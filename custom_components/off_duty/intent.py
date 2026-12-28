@@ -35,6 +35,7 @@ from .const import (
     CONF_ENTITY,
     CONF_RULE,
     CONF_START_OFFSET,
+    CONF_WAKE_SWITCH,
     DOMAIN,
     RULE_AWAY,
     RULE_NO_ANSWER,
@@ -327,7 +328,7 @@ class WakeHandler(_Handler):
     description = (
         "Wakes a device that Off Duty has off duty: its integration is set up again now, until its rule next "
         "changes. Refused for a device that must stay on, and while the plug in its rule is still off: turn "
-        "that plug on first."
+        "that plug on first. When its rule says so, waking turns that plug on by itself."
     )
 
     async def answer(self, intent_obj, response, say, manager, state):  # type: ignore[no-untyped-def]
@@ -349,13 +350,23 @@ class WakeHandler(_Handler):
             and (plug := hass.states.get(condition[CONF_ENTITY])) is not None
             and plug.state == STATE_OFF
         ]
+        # The one a wake turns on is no reason to refuse, but it has to come on.
+        own = state.rule.get(CONF_WAKE_SWITCH)
+        needs_own = own in plugs
+        plugs = [plug for plug in plugs if plug != own]
         if plugs:
             # Setting it up now would only fail and, after the tries, raise "did not come back". The
-            # plug is the user's own entity: Assist turns it on if it is exposed, Off Duty does not.
+            # plug is the user's own entity: Assist turns it on if it is exposed. Off Duty only does that
+            # for the one an administrator chose for it in the rule.
             response.async_set_speech_slots(facts | {"plug": plugs[0]})
             response.async_set_error(refused, await say("wake_plug", name=state.name))
             return response
         await manager.async_wake([state.device_id])
+        if needs_own and (plug := hass.states.get(own)) is not None and plug.state == STATE_OFF:
+            # It was woken, but the plug did not come on.
+            response.async_set_speech_slots(facts | {"off_duty": False, "woken": True})
+            response.async_set_error(refused, await say("wake_plug", name=state.name))
+            return response
         response.async_set_speech_slots(facts | {"off_duty": False, "woken": True})
         response.async_set_speech(await say("wake", name=state.name))
         return response
