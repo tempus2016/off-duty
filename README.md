@@ -136,6 +136,9 @@ When alerts are repeated or go to several people there is also *I am on it*, on 
 panel: that one alert is not repeated for 24 hours, and the others are told that somebody is on it.
 The device stays watched.
 
+**Send a test** beside a phone or another place in the settings sends it a sample of an alert, marked as
+a test. Its buttons do nothing to a device, but a press tells Off Duty that it arrived.
+
 At night, **Do not disturb** in the settings keeps what can wait, such as a low battery or the
 news that something is solved, and sends it in one message in the morning. A must-stay-on device that
 is gone, or that has a value that is wrong or stuck, still gets through at once, repeats included,

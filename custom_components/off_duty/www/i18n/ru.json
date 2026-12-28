@@ -264,7 +264,6 @@
   "The boot delay": "Задержка запуска",
   "Ignored. Settings can suggest it again.": "Игнорируется. В настройках можно снова включить предложение.",
   "Choose where to send alerts first.": "Сначала выберите, куда отправлять оповещения.",
-  "Test sent. Save to keep your choice.": "Тест отправлен. Сохраните, чтобы оставить выбор.",
   "Not sent: {error}": "Не отправлено: {error}",
   "Saved": "Сохранено",
   "Not saved: {error}": "Не сохранено: {error}",
@@ -1703,5 +1702,10 @@
   "Message held back": "Сообщение задержано",
   "Do not disturb until {time}": "Не беспокоить до {time}",
   "What to look at": "На что смотреть",
-  "Its state": "Его состояние"
+  "Its state": "Его состояние",
+  "Sent at {time}": "Отправлено: {time}",
+  "Sent at {time} · no button pressed yet": "Отправлено: {time} · кнопку пока не нажали",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Отправлено: {time} · дошло: кнопку нажали через {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Тест выглядит как настоящее оповещение, но его кнопки ничего не делают. Нажмите одну на телефоне, и здесь будет видно, что тест дошёл.",
+  "Wait 10 seconds between two tests.": "Подождите 10 секунд между двумя тестами."
 }

@@ -262,7 +262,6 @@
   "The boot delay": "Prodleva po startu",
   "Ignored. Settings can suggest it again.": "Ignorováno. V Nastavení je lze nechat navrhnout znovu.",
   "Choose where to send alerts first.": "Nejprve vyberte, kam se mají upozornění posílat.",
-  "Test sent. Save to keep your choice.": "Test odeslán. Uložením svou volbu zachováte.",
   "Not sent: {error}": "Neodesláno: {error}",
   "Saved": "Uloženo",
   "Not saved: {error}": "Neuloženo: {error}",
@@ -1700,5 +1699,10 @@
   "Message held back": "Zpráva pozdržena",
   "Do not disturb until {time}": "Nerušit do {time}",
   "What to look at": "Na co se dívat",
-  "Its state": "Jeho stav"
+  "Its state": "Jeho stav",
+  "Sent at {time}": "Odesláno: {time}",
+  "Sent at {time} · no button pressed yet": "Odesláno: {time} · zatím nikdo nestiskl tlačítko",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Odesláno: {time} · dorazilo: tlačítko stisknuto po {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Test vypadá jako skutečné upozornění, ale jeho tlačítka nic nedělají. Stiskněte jedno v telefonu a uvidíte zde, že dorazilo.",
+  "Wait 10 seconds between two tests.": "Mezi dvěma testy počkejte 10 sekund."
 }

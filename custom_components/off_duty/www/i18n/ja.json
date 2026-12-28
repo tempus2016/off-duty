@@ -237,7 +237,6 @@
   "The boot delay": "起動待ち時間",
   "Ignored. Settings can suggest it again.": "無視しました。設定から再び提案できます。",
   "Choose where to send alerts first.": "先にアラートの送信先を選んでください。",
-  "Test sent. Save to keep your choice.": "テストを送信しました。選択を残すには保存してください。",
   "Not sent: {error}": "送信できません: {error}",
   "Saved": "保存しました",
   "Not saved: {error}": "保存できません: {error}",
@@ -1415,5 +1414,10 @@
   "Message held back": "メッセージを保留",
   "Do not disturb until {time}": "おやすみモード {time} まで",
   "What to look at": "何を見るか",
-  "Its state": "その状態"
+  "Its state": "その状態",
+  "Sent at {time}": "送信: {time}",
+  "Sent at {time} · no button pressed yet": "送信: {time} · ボタンはまだ押されていません",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "送信: {time} · 届きました: {duration}後にボタンが押されました",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "テストは本物のアラートと同じ見た目ですが、ボタンを押しても何も起こりません。スマートフォンでどれかを押すと、届いたことがここに表示されます。",
+  "Wait 10 seconds between two tests.": "次のテストまで 10 秒お待ちください。"
 }

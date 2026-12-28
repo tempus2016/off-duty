@@ -237,7 +237,6 @@
   "The boot delay": "启动延迟",
   "Ignored. Settings can suggest it again.": "已忽略。可在“设置”中重新建议。",
   "Choose where to send alerts first.": "请先选择提醒发送到哪里。",
-  "Test sent. Save to keep your choice.": "测试已发送。保存以保留您的选择。",
   "Not sent: {error}": "未发送：{error}",
   "Saved": "已保存",
   "Not saved: {error}": "未保存：{error}",
@@ -1415,5 +1414,10 @@
   "Message held back": "消息已暂缓",
   "Do not disturb until {time}": "勿扰至 {time}",
   "What to look at": "查看什么",
-  "Its state": "它的状态"
+  "Its state": "它的状态",
+  "Sent at {time}": "发送时间：{time}",
+  "Sent at {time} · no button pressed yet": "发送时间：{time} · 尚未有人按下按钮",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "发送时间：{time} · 已送达：{duration}后按下了按钮",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "测试看起来和真正的提醒一样，但其按钮不起任何作用。在手机上按下其中一个，这里就会显示已送达。",
+  "Wait 10 seconds between two tests.": "两次测试之间请等待 10 秒。"
 }

@@ -237,7 +237,6 @@
   "The boot delay": "부팅 지연",
   "Ignored. Settings can suggest it again.": "무시했습니다. 설정에서 다시 제안받을 수 있습니다.",
   "Choose where to send alerts first.": "먼저 경고를 보낼 곳을 선택하세요.",
-  "Test sent. Save to keep your choice.": "테스트를 보냈습니다. 선택을 유지하려면 저장하세요.",
   "Not sent: {error}": "보내지 못함: {error}",
   "Saved": "저장됨",
   "Not saved: {error}": "저장하지 못함: {error}",
@@ -1415,5 +1414,10 @@
   "Message held back": "메시지 보류됨",
   "Do not disturb until {time}": "{time}까지 방해 금지",
   "What to look at": "확인할 항목",
-  "Its state": "상태"
+  "Its state": "상태",
+  "Sent at {time}": "보냄: {time}",
+  "Sent at {time} · no button pressed yet": "보냄: {time} · 아직 버튼을 누르지 않음",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "보냄: {time} · 도착함: {duration} 후 버튼을 누름",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "테스트는 실제 경고와 똑같이 보이지만 버튼은 아무 일도 하지 않습니다. 휴대폰에서 하나를 누르면 도착했다는 것이 여기에 표시됩니다.",
+  "Wait 10 seconds between two tests.": "테스트 사이에 10초를 기다리세요."
 }

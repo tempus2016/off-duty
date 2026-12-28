@@ -11,10 +11,11 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .buttons import ACTIONS, CAUSE, MOST, ON_PURPOSE, SEEN, TURN_ON, UNLOCKED, Buttons, buttons
+from .buttons import ACTIONS, ARRIVED, CAUSE, MOST, ON_PURPOSE, SEEN, TEST, TURN_ON, UNLOCKED, Buttons, buttons
 from .causes import EVERYTHING, Group
 from .const import (
     ATTENTION_REPEAT_HOURS,
@@ -33,11 +34,13 @@ from .const import (
     DOMAIN,
     PANEL_URL_PATH,
     SEEN_HOURS,
+    SIGNAL_UPDATE,
     TURN_ON_PER_HOUR,
 )
 from .disturb import Window, window
 from .health import stuck_text, value_texts
 from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Problem
+from .sample import samples
 
 if TYPE_CHECKING:
     from .manager import DeviceState, OffDutyManager
@@ -103,6 +106,7 @@ CRITICAL = (MISSING, SWITCHED_OFF, *URGENT)
 # How many lines the one message about all that waited has. A phone shows no more, and the panel has them all.
 LINES = 10
 WAITED_TAG = "off_duty_waited"
+TEST_TAG = "off_duty_test"
 # The titles that say a cause is over, and those about holiday mode: what a store may hold.
 _CAUSE_OVER = ("cause_some_back_title", "cause_everything_back_title", "back_title")
 _HOLIDAY = ("holiday_started_title", "holiday_ended_title")
@@ -996,6 +1000,51 @@ class Alerts:
         # that are left: when the switch stays off, "working on it" is still the next thing to say.
         ids = self.buttons.left(device_id, kind, dt_util.utcnow()) if done in (ASKED_STILL_OFF, ASKED_REFUSED) else {}
         self._send(state, f"asked_{done}_title", f"asked_{done}", buttons=ids, count=str(TURN_ON_PER_HOUR))
+
+    # ------------------------------------------------------------------ a test
+
+    async def async_send_test(self, place: str) -> None:
+        """Send one place a sample of an alert, as a real one goes out, with "TEST" before it.
+
+        Its buttons are the ones a real one has, behind one that says it arrived. They have tickets of their own
+        kind, so no press can do anything to a device. Raises what the notifier raises.
+        """
+        now = dt_util.utcnow()
+        sample = samples(self.hass)[place]
+        actions: list[str] = []
+        if self.with_buttons and place.startswith(f"{NOTIFY}.{_PHONE}"):
+            real = [action for action in ACTIONS if action != SEEN or self._seen_button()]
+            actions = [ARRIVED, *real][:MOST]
+        sample.buttons = bool(actions)
+        ids = self.buttons.offer(place, TEST, actions, now, (place,))
+        title = await message_text(self.hass, "switched_off_title", name=await message_text(self.hass, "test_name"))
+        lasted = await lasted_text(self.hass, round(self.manager.missing_minutes))
+        message = await message_text(self.hass, "switched_off", lasted=lasted)
+        try:
+            await async_notify(
+                self.hass,
+                place,
+                await message_text(self.hass, "test_title", title=title),
+                f"{message}\n{await message_text(self.hass, 'test')}",
+                TEST_TAG,
+                await self._actions(ids, place),
+            )
+        except Exception:
+            self.buttons.close(place, TEST)
+            raise
+        sample.sent = True
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    async def async_test_pressed(self, place: str) -> None:
+        """A button under a test was pressed: so it arrived. Say so in the panel, and in its place on the phone."""
+        if sample := samples(self.hass).get(place):
+            sample.seen_after = max(0.0, round((dt_util.utcnow() - sample.at).total_seconds(), 1))
+            async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+        try:
+            title, message = [await message_text(self.hass, key) for key in ("test_seen_title", "test_seen")]
+            await async_notify(self.hass, place, title, message, TEST_TAG)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not answer a test on %s: %s", place, err)
 
     @callback
     def _send(

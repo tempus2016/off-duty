@@ -245,7 +245,6 @@
   "The boot delay": "Opstartvertraging",
   "Ignored. Settings can suggest it again.": "Genegeerd. In Instellingen kun je het opnieuw laten voorstellen.",
   "Choose where to send alerts first.": "Kies eerst waar meldingen naartoe gaan.",
-  "Test sent. Save to keep your choice.": "Test verstuurd. Sla op om je keuze te bewaren.",
   "Not sent: {error}": "Niet verstuurd: {error}",
   "Saved": "Opgeslagen",
   "Not saved: {error}": "Niet opgeslagen: {error}",
@@ -1509,5 +1508,10 @@
   "Message held back": "Bericht vastgehouden",
   "Do not disturb until {time}": "Niet storen tot {time}",
   "What to look at": "Waar op gelet wordt",
-  "Its state": "De status"
+  "Its state": "De status",
+  "Sent at {time}": "Verstuurd: {time}",
+  "Sent at {time} · no button pressed yet": "Verstuurd: {time} · nog geen knop ingedrukt",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Verstuurd: {time} · aangekomen: knop ingedrukt na {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Een test ziet eruit als een echte melding, maar de knoppen doen niets. Druk er een in op de telefoon en je ziet hier dat hij is aangekomen.",
+  "Wait 10 seconds between two tests.": "Wacht 10 seconden tussen twee tests."
 }

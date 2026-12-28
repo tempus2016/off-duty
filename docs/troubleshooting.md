@@ -113,7 +113,7 @@ Once unloaded, that entity could never say that the device is back. Choose the s
 
 ## Notifications do not arrive
 
-Use **Send a test** in the settings. The log has a line *Alert not sent* with the error when a notifier fails.
+Use [**Send a test**](alerts-and-notifications.md#send-a-test) beside the place in the settings, and press **It arrived** on the phone. The log has a line *Alert not sent* with the error when a notifier fails.
 
 ## Off Duty is not in the sidebar
 

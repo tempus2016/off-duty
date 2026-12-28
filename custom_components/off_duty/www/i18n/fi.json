@@ -246,7 +246,6 @@
   "The boot delay": "Käynnistysviive",
   "Ignored. Settings can suggest it again.": "Ohitettu. Asetuksista sen voi ehdottaa uudelleen.",
   "Choose where to send alerts first.": "Valitse ensin, minne hälytykset lähetetään.",
-  "Test sent. Save to keep your choice.": "Testi lähetetty. Tallenna, jotta valintasi säilyy.",
   "Not sent: {error}": "Ei lähetetty: {error}",
   "Saved": "Tallennettu",
   "Not saved: {error}": "Ei tallennettu: {error}",
@@ -1509,5 +1508,10 @@
   "Message held back": "Viesti pidätetty",
   "Do not disturb until {time}": "Älä häiritse {time} asti",
   "What to look at": "Mitä katsotaan",
-  "Its state": "Sen tila"
+  "Its state": "Sen tila",
+  "Sent at {time}": "Lähetetty: {time}",
+  "Sent at {time} · no button pressed yet": "Lähetetty: {time} · mitään painiketta ei ole vielä painettu",
+  "Sent at {time} · it arrived: a button was pressed after {duration}": "Lähetetty: {time} · perillä: painiketta painettiin, viive {duration}",
+  "A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.": "Testi näyttää oikealta hälytykseltä, mutta sen painikkeet eivät tee mitään. Paina yhtä puhelimessa, niin näet täällä, että se tuli perille.",
+  "Wait 10 seconds between two tests.": "Odota 10 sekuntia kahden testin välillä."
 }
