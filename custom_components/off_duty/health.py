@@ -1,6 +1,6 @@
-"""Two things a device can say about itself while it still shows as available: its battery, and when it last spoke.
+"""What a device can say about itself while it still shows as available: its battery, when it last spoke, a value.
 
-Both are for devices that must stay on and run on a battery, such as a Zigbee leak sensor. Such a device
+The first two are for devices that must stay on and run on a battery, such as a Zigbee leak sensor. Such a device
 shows as available for hours or days after it stopped: nothing in Home Assistant makes it unavailable until
 its hub gives up on it, and some hubs never do.
 
@@ -23,6 +23,10 @@ the rule is refused when it is saved, and one that loses its sensor later says s
 Home Assistant keeps none of this over a restart: every entity is written again when it starts, so after a
 restart "last heard" is at best the moment of the restart, unless there is a "Last seen" sensor. That makes
 the check late after a restart, never early.
+
+The value is any number: the temperature in a freezer, the pressure of a boiler. A rule names the entity and one
+or two limits. A value ON a limit is fine, one past it is wrong. An entity that gives no number now (unavailable,
+unknown, gone) says nothing: no alert starts or ends by it, and the time the value has been wrong goes on.
 """
 
 from __future__ import annotations
@@ -36,9 +40,16 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import BATTERY_CLEAR_MARGIN, CHANGES_ONLY, NO_LAST_SEEN
-from .devices import device_entities
-from .rules import UNSEEN, to_float
+from .const import (
+    BATTERY_CLEAR_MARGIN,
+    CHANGES_ONLY,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_ENTITY,
+    NO_LAST_SEEN,
+)
+from .devices import device_entities, unit_of
+from .rules import UNSEEN, to_float, with_unit
 
 _BATTERY = "battery"
 _TIMESTAMP = "timestamp"
@@ -103,6 +114,30 @@ def battery_low(read: Battery, below: float, was_low: bool) -> bool | None:
     if not read.complete:
         return None
     return was_low and read.level is not None and read.level < min(below + BATTERY_CLEAR_MARGIN, 100)
+
+
+def limit_passed(rule: dict, value: float) -> float | None:
+    """The limit of the rule this value is past, or None for a value that is fine. On the limit is fine."""
+    above, below = rule.get(CONF_VALUE_ABOVE), rule.get(CONF_VALUE_BELOW)
+    if above is not None and value > above:
+        return above
+    return below if below is not None and value < below else None
+
+
+def value_texts(hass: HomeAssistant, rule: dict, value: float | None) -> dict[str, str]:
+    """The value a rule watches in words: the name of its entity, the value, and the limit it is past."""
+    entity_id = rule[CONF_VALUE_ENTITY]
+    state = hass.states.get(entity_id)
+    unit = unit_of(hass, entity_id)
+    limit = limit_passed(rule, value) if value is not None else None
+    if limit is None:
+        # The limits were changed since the value was read.
+        limit = rule.get(CONF_VALUE_ABOVE, rule.get(CONF_VALUE_BELOW))
+    return {
+        "entity": state.name if state else entity_id,
+        "value": "?" if value is None else with_unit(value, unit),
+        "limit": with_unit(limit, unit),
+    }
 
 
 def last_heard(hass: HomeAssistant, device_id: str, now: datetime) -> datetime | None:

@@ -41,7 +41,7 @@ Every option can be left out.
 | `devices` | all | Show only these devices. A list of their `binary_sensor.off_duty_…` entities, or of device ids |
 | `areas` | all | Show only devices in these rooms. A list of area ids |
 | `show_off_duty` | `true` | The devices that are off duty |
-| `show_problems` | `true` | The must-stay-on devices with a problem, and devices that did not come back |
+| `show_problems` | `true` | The must-stay-on devices with a problem (missing, switched off or [a value that is wrong](must-stay-on.md#a-value-that-is-wrong)), and devices that did not come back |
 | `show_waking` | `true` | The devices that are waking up |
 | `show_wake` | `true` | The **Wake** button on each device that is off duty |
 | `show_holiday` | `true` | The holiday switch |

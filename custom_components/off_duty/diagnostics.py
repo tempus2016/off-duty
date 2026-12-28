@@ -83,6 +83,10 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_ENTITY,
+    CONF_VALUE_MINUTES,
     CONF_WAIT,
     CONF_WATTS,
     CONF_WHOLE,
@@ -124,6 +128,9 @@ _PLAIN = {
     CONF_ON_FAIL,
     CONF_BATTERY_BELOW,
     CONF_QUIET_HOURS,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_MINUTES,
     CONF_BOOT_DELAY,
 }
 # Settings of the same kind.
@@ -226,7 +233,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
     for key, value in rule.items():
         if key in _PLAIN:
             out[key] = _plain(value)
-        elif key in (CONF_ENTITY, CONF_PERSON):
+        elif key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY):
             out[key] = alias.entity(value)
         elif key == CONF_AUTOMATIONS:
             out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)
@@ -403,6 +410,9 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             "battery": state.battery,
             "quiet": state.quiet,
             "last_heard": _iso(state.last_heard),
+            "value_wrong": state.value_wrong,
+            "value": state.value,
+            "value_since": _iso(state.value_since),
         }
     return about
 

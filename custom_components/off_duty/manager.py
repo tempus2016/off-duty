@@ -55,6 +55,7 @@ from .alerts import (
     NOT_BACK,
     QUIET,
     SWITCHED_OFF,
+    VALUE_WRONG,
     WORKED_ON,
     Alerts,
     targets,
@@ -94,11 +95,14 @@ from .const import (
     CONF_TEMPLATE,
     CONF_TRIAL_UNTIL,
     CONF_TURN_ON,
+    CONF_VALUE_ENTITY,
+    CONF_VALUE_MINUTES,
     CONF_WHOLE,
     CONF_WORD,
     DEFAULT_BOOT_DELAY,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
+    DEFAULT_VALUE_MINUTES,
     DOMAIN,
     EVENT_BATTERY_LOW,
     EVENT_CHANGED,
@@ -106,6 +110,7 @@ from .const import (
     EVENT_NOT_BACK,
     EVENT_QUIET,
     EVENT_SWITCHED_OFF,
+    EVENT_VALUE,
     LOG_SIZE,
     MAINTENANCE_REMIND_HOURS,
     NEVER_UNLOAD,
@@ -154,13 +159,14 @@ from .entries import async_in_time, busy_entries
 from .failing import FailingEntries
 from .figures import Figures
 from .groups import Source, members, name_of, rule_of, target
-from .health import battery, battery_low, last_heard, quiet_problem
+from .health import battery, battery_low, last_heard, limit_passed, quiet_problem, value_texts
 from .holidays import AutoHoliday
 from .hosts import find_host, find_tracker
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Pings
 from .rule_health import (
+    ENTITY_UNAVAILABLE,
     NEVER_AGAIN,
     NO_CONDITION,
     Problem,
@@ -301,6 +307,12 @@ class DeviceState:
     last_heard: datetime | None = None
     quiet_told_at: datetime | None = None
     quiet_from: datetime | None = None
+    # A value it reports is past its limit: since when, also before the alert, the last number it gave, and when
+    # the alert was last told. See health.py.
+    value_wrong: bool = False
+    value: float | None = None
+    value_since: datetime | None = None
+    value_wrong_told_at: datetime | None = None
     # How its last starts went, for the boot delay it seems to need. See boot.py.
     starts: list[dict[str, Any]] = field(default_factory=list)
     # The suggested boot delay somebody did not want to hear of again, or 0.
@@ -442,6 +454,19 @@ class DeviceState:
                 if self.battery_low or self.quiet or self.quiet_from
                 else {}
             ),
+            # Only while its value is past a limit, also before the alert: the time goes on through a restart.
+            **(
+                {
+                    "value": {
+                        "wrong": self.value_wrong,
+                        "last": self.value,
+                        "since": _iso(self.value_since),
+                        "told_at": _iso(self.value_wrong_told_at),
+                    }
+                }
+                if self.value_since
+                else {}
+            ),
             # Only while a cause's alert stands for it: a store without it is one from before, or of a device
             # with an alert of its own.
             **({"cause": self.cause} if self.cause else {}),
@@ -513,6 +538,15 @@ class DeviceState:
                 self.quiet_told_at = _parse(care.get("quiet_told_at")) if self.quiet else None
                 self.last_heard = _parse(care.get("last_heard")) if self.quiet else None
                 self.quiet_from = _parse(care.get("quiet_from"))
+            past = saved.get("value")
+            entity = self.rule.get(CONF_VALUE_ENTITY)
+            if entity and isinstance(past, dict) and (saved.get("rule") or {}).get(CONF_VALUE_ENTITY) == entity:
+                # With other limits as well: the next number decides, and a longer wait does not end an alert.
+                self.value = to_float(str(past.get("last")))
+                if self.value is not None and (since := _parse(past.get("since"))):
+                    self.value_since = since
+                    self.value_wrong = past.get("wrong") is True
+                    self.value_wrong_told_at = _parse(past.get("told_at")) if self.value_wrong else None
             self.missing = bool(saved.get("missing"))
             cause = saved.get("cause")
             self.cause = cause if self.missing and isinstance(cause, str) else None
@@ -1082,6 +1116,8 @@ class OffDutyManager:
                     named = [condition[CONF_PERSON]] if condition.get(CONF_PERSON) else []
                     ids.update(named or (person.entity_id for person in away_people(self.hass, condition)))
             ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
+            if state.rule.get(CONF_VALUE_ENTITY):
+                ids.add(state.rule[CONF_VALUE_ENTITY])
             # To see at once when somebody switches one on that Off Duty switched off.
             ids.update(wanted_of(state.rule))
         ids.update(self.automations.remembered)
@@ -1154,6 +1190,7 @@ class OffDutyManager:
                 changed = self._evaluate_missing(state, entity_states, now) or changed
                 changed = self._evaluate_battery(state, now) or changed
                 changed = self._evaluate_quiet(state, entity_states, now) or changed
+                changed = self._evaluate_value(state, now) or changed
             # While somebody works on it, its switch may be pulled out as well: nothing is pointed out.
             state.health = [] if state.maintenance else self._switch_health(state, now)
             return self._note_uptime(state, entity_states, now) or changed
@@ -1301,12 +1338,18 @@ class OffDutyManager:
         return found
 
     def _switch_health(self, state: DeviceState, now: datetime) -> list[Problem]:
-        """What is wrong with the rule of a must-stay-on device: its switch, or its Last seen sensor."""
+        """What is wrong with the rule of a must-stay-on device: its switch, its value, or its Last seen sensor."""
         found: list[Problem] = []
         if not self._started:
             return found
+        value = state.rule.get(CONF_VALUE_ENTITY)
+        own = {e.entity_id for e in device_entities(er.async_get(self.hass), state.device_id)} if value else set()
         for index, entity in inputs(state.rule):
-            if wrong := self._entity_problem(state, entity, now):
+            wrong = self._entity_problem(state, entity, now)
+            if wrong and wrong[0] == ENTITY_UNAVAILABLE and state.missing and entity == value and entity in own:
+                # The device itself is gone, and has an alert that says so.
+                continue
+            if wrong:
                 found.append(Problem(wrong[0], index, entity, wrong[1]))
         if state.problem:
             found.append(Problem(state.problem))
@@ -1896,6 +1939,58 @@ class OffDutyManager:
             },
         )
 
+    def _evaluate_value(self, state: DeviceState, now: datetime) -> bool:
+        """Alert when a value of a must-stay-on device has been past its limit for so many minutes. See health.py.
+
+        Whatever else is wrong with the device: one that goes missing while its value is wrong keeps this alert,
+        because nothing says that the value is right again.
+        """
+        entity = state.rule.get(CONF_VALUE_ENTITY)
+        if not entity or not self._started or self._stopping:
+            return False
+        value = to_float(_state(self.hass, entity))
+        if value is None:
+            # It says nothing: no alert starts by it and none ends, and the time goes on.
+            return state.value_wrong and self.alerts.repeat_attention(state, VALUE_WRONG, now)
+        state.value = value
+        if limit_passed(state.rule, value) is None:
+            began, state.value_since = state.value_since, None
+            if state.value_wrong:
+                text = value_texts(self.hass, state.rule, value)["value"]
+                self.log_action(state, "value_ok", f"Back within the limit: {text}")
+                self._end_value(state, back=True)
+            return began is not None
+        began = state.value_since is None
+        state.value_since = state.value_since or now
+        if state.value_wrong:
+            return self.alerts.repeat_attention(state, VALUE_WRONG, now)
+        if now - state.value_since < timedelta(minutes=state.rule.get(CONF_VALUE_MINUTES, DEFAULT_VALUE_MINUTES)):
+            # Kept at once: a restart does not start the count again.
+            return began
+        state.value_wrong = True
+        about = value_texts(self.hass, state.rule, value)
+        self.log_action(state, "value_wrong", f"{entity}: {about['value']} (limit {about['limit']})")
+        self.alerts.start_attention(state, VALUE_WRONG, now)
+        self._fire_value(state)
+        return True
+
+    def _end_value(self, state: DeviceState, back: bool) -> None:
+        state.value_wrong = False
+        self.alerts.end_attention(state, VALUE_WRONG, back=back)
+        self._fire_value(state)
+
+    def _fire_value(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_VALUE,
+            {
+                "device_id": state.device_id,
+                "name": state.name,
+                "value_wrong": state.value_wrong,
+                "entity_id": state.rule[CONF_VALUE_ENTITY],
+                "value": state.value,
+            },
+        )
+
     def _note_uptime(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Add the time since the last look to the uptime of a must-stay-on device. See uptime.py.
 
@@ -2292,6 +2387,11 @@ class OffDutyManager:
         to the devices of any other integration Off Duty may unload that is read on the way.
         """
         ent_reg = er.async_get(self.hass)
+        for state in self.devices.values():
+            # Or the value of a device that must stay on is read from it: unloaded, no alert could ever start.
+            watched = ent_reg.async_get(state.rule.get(CONF_VALUE_ENTITY) or "")
+            if watched is not None and watched.config_entry_id == entry_id:
+                return True
         todo, seen = [s.device_id for s in states], set()
         while todo:
             device_id = todo.pop()
@@ -2813,6 +2913,10 @@ class OffDutyManager:
                 self._end_battery(state, back=False)
             if state.quiet:
                 self._end_quiet(state, back=False)
+            if state.value_wrong:
+                self._end_value(state, back=False)
+            # Afterwards the value gets its minutes again.
+            state.value_since = None
             # Whoever works on it knows more than a count of tries: afterwards everything starts anew.
             state.answered()
             state.maintenance_since = state.maintenance_since or now
@@ -3177,6 +3281,10 @@ class OffDutyManager:
             "battery": state.battery,
             "quiet": state.quiet,
             "last_heard": _iso(state.last_heard),
+            # Or a value it reports is past its limit: the number, and since when.
+            "value_wrong": state.value_wrong,
+            "value": state.value if state.value_wrong else None,
+            "value_since": _iso(state.value_since) if state.value_wrong else None,
             # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
             "uptime": state.uptime.figures if state.must_stay_on else None,
             # Its rule was not used for a long time, and is suggested for a look. None for every other device.

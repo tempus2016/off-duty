@@ -62,7 +62,11 @@
           "automations": "Pendant qu'il est au repos, désactiver aussi",
           "template": "Modèle",
           "battery_below": "Alerter quand sa batterie passe sous",
-          "quiet_hours": "Alerter quand rien n'est reçu pendant"
+          "quiet_hours": "Alerter quand rien n'est reçu pendant",
+          "value_entity": "Alerter quand une valeur est anormale",
+          "value_above": "Anormale au-dessus de",
+          "value_below": "Anormale en dessous de",
+          "value_minutes": "Pendant au moins"
         },
         "data_description": {
           "entity": "La prise ou l’interrupteur qui alimente l’appareil. Pour la règle de puissance, son capteur de puissance. Pour la règle d’entité, n’importe quelle entité. Pour « Doit rester allumé », l’interrupteur qui doit le rester, s’il y en a un.",
@@ -91,7 +95,10 @@
           "automations": "Automatisations désactivées tant que l'appareil est au repos. Seules celles qu'Off Duty a désactivées sont réactivées au retour de l'appareil.",
           "template": "Pour la règle par modèle. L’appareil est au repos tant que le modèle donne vrai. Il ne doit lire aucune entité de l’intégration qu’Off Duty déchargerait, ni toutes les entités de Home Assistant.",
           "battery_below": "Utilise le capteur de batterie de l'appareil. L'alerte se termine d'elle-même quand la batterie repasse 5 % au-dessus. Laissez vide pour ne pas alerter.",
-          "quiet_hours": "Pour un appareil qui s'affiche encore comme disponible mais n'a rien envoyé pendant ce nombre d'heures, comme un capteur Zigbee dont la pile est vide. Après un redémarrage de Home Assistant, le compte repart de zéro. Laissez vide pour ne pas alerter."
+          "quiet_hours": "Pour un appareil qui s'affiche encore comme disponible mais n'a rien envoyé pendant ce nombre d'heures, comme un capteur Zigbee dont la pile est vide. Après un redémarrage de Home Assistant, le compte repart de zéro. Laissez vide pour ne pas alerter.",
+          "value_entity": "Pour un appareil qui répond encore mais ne fait pas son travail, comme un congélateur qui se réchauffe. Choisissez sa température ou un autre nombre. Laissez vide pour ne pas alerter.",
+          "value_above": "Dans l'unité de la valeur. Une des deux limites suffit.",
+          "value_minutes": "Combien de temps la valeur doit d'abord être hors limite. 30 minutes si le champ est vide."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Le calcul de votre modèle prend trop de temps.",
       "automation_gone": "L'une de ces automatisations n'est pas dans Home Assistant, Off Duty ne peut donc pas la désactiver.",
       "automation_disabled": "L'une de ces automatisations est désactivée dans Home Assistant, il n'y a donc rien à désactiver.",
-      "automations_too_many": "Choisissez 20 automatisations au maximum."
+      "automations_too_many": "Choisissez 20 automatisations au maximum.",
+      "value_limits": "Saisissez une limite. S'il y en a deux, la limite basse doit être inférieure à la limite haute.",
+      "value_entity": "Choisissez la valeur à surveiller."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} ne donne plus de nouvelles",
       "description": "{name} doit rester allumé. Il s'affiche encore comme disponible, mais Home Assistant n'a rien reçu de lui depuis plus de {hours} heures. Vérifiez sa batterie et sa connexion. Ce signalement disparaît de lui-même quand il envoie de nouveau quelque chose."
+    },
+    "value_wrong": {
+      "title": "{name} : une valeur est anormale",
+      "description": "{name} doit rester allumé. Il répond encore, mais {entity} est hors de sa limite de {limit} depuis {minutes} minutes ou plus. Vérifiez l'appareil. Ce signalement disparaît de lui-même quand la valeur est de nouveau dans la limite."
     },
     "cause_hub": {
       "title": "{name} est indisponible",
@@ -633,6 +646,10 @@
     "quiet": "Rien n'a été reçu de lui depuis {lasted}, bien qu'il s'affiche comme disponible.",
     "heard_again_title": "{name} donne de nouveau des nouvelles",
     "heard_again": "Il a de nouveau envoyé quelque chose.",
+    "value_wrong_title": "{name} : une valeur est anormale",
+    "value_wrong": "{entity} : {value}. La limite est {limit}, et la valeur est hors limite depuis {lasted}.",
+    "value_ok_title": "{name} : la valeur est de nouveau bonne",
+    "value_ok": "{entity} : {value}.",
     "cause_hub_title": "{name} est indisponible",
     "cause_hub": "Appareils derrière lui qui ont aussi disparu : {count}. Doivent rester allumés : {watched} ({names}). Une alerte pour tous.",
     "cause_integration_title": "{name} : ses appareils sont absents",

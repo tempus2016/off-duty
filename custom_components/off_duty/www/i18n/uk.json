@@ -1587,5 +1587,17 @@
   "Sensor or number": "Сенсор або число",
   "Choose the sensor or number.": "Виберіть сенсор або число.",
   "Enter the limit.": "Введіть межу.",
-  "While the number is unavailable, the last answer stands.": "Поки число недоступне, чинна остання відповідь."
+  "While the number is unavailable, the last answer stands.": "Поки число недоступне, чинна остання відповідь.",
+  "Value wrong": "Хибне значення",
+  "Value fine again": "Значення знову в нормі",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (межа {limit})",
+  "Back within the limit: {value}": "Знову в межах норми: {value}",
+  "Alert when a value is wrong": "Сповіщати, коли значення не в нормі",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Він відповідає, але одне з його чисел не в нормі, як-от температура в морозильнику.",
+  "Now {value}.": "Зараз {value}.",
+  "over {field}": "вище {field}",
+  "under {field}": "нижче {field}",
+  "for {field} min": "протягом {field} хв",
+  "Choose the value to watch.": "Виберіть значення для спостереження.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Укажіть межу. Якщо їх дві, нижня має бути меншою за верхню."
 }

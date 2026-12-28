@@ -62,7 +62,11 @@
           "automations": "休息期间同时关闭",
           "template": "模板",
           "battery_below": "电量低于此值时提醒",
-          "quiet_hours": "这么久没有收到任何消息时提醒"
+          "quiet_hours": "这么久没有收到任何消息时提醒",
+          "value_entity": "数值异常时提醒",
+          "value_above": "高于此值为异常",
+          "value_below": "低于此值为异常",
+          "value_minutes": "至少持续"
         },
         "data_description": {
           "entity": "为设备供电的插座或开关。功率规则请选择其功率传感器。实体规则可选择任意实体。“必须保持开启”请选择必须保持打开的开关（如果有）。",
@@ -91,7 +95,10 @@
           "automations": "设备休息期间会被关闭的自动化。设备恢复后，只有 Off Duty 关闭的那些会重新开启。",
           "template": "用于模板规则。模板结果为真期间，设备处于休息。模板不能读取 Off Duty 将要卸载的集成的实体，也不能读取 Home Assistant 中的所有实体。",
           "battery_below": "使用设备的电池传感器。电量回到高于此值 5% 时，提醒会自动结束。留空则不提醒。",
-          "quiet_hours": "适用于仍显示为可用、但这么多小时没有发送任何消息的设备，例如电池耗尽的 Zigbee 传感器。Home Assistant 重启后重新计时。留空则不提醒。"
+          "quiet_hours": "适用于仍显示为可用、但这么多小时没有发送任何消息的设备，例如电池耗尽的 Zigbee 传感器。Home Assistant 重启后重新计时。留空则不提醒。",
+          "value_entity": "适用于仍有响应但没有正常工作的设备，例如正在变暖的冰柜。请选择它的温度或其他数值。留空则不提醒。",
+          "value_above": "使用该数值的单位。两个限值填一个即可。",
+          "value_minutes": "数值需要先超出限值多久。留空则为 30 分钟。"
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "您的模板计算时间过长。",
       "automation_gone": "其中一个自动化不在 Home Assistant 中，因此 Off Duty 无法关闭它。",
       "automation_disabled": "其中一个自动化已在 Home Assistant 中禁用，因此没有可关闭的内容。",
-      "automations_too_many": "最多选择 20 个自动化。"
+      "automations_too_many": "最多选择 20 个自动化。",
+      "value_limits": "请输入限值。如果填写两个，下限必须低于上限。",
+      "value_entity": "请选择要监视的数值。"
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} 没有动静了",
       "description": "{name} 必须保持开启。它仍显示为可用，但 Home Assistant 已超过 {hours} 小时没有收到它的任何消息。请检查电池和连接。它再次发送消息后，此问题会自动消失。"
+    },
+    "value_wrong": {
+      "title": "{name}：数值异常",
+      "description": "{name} 必须保持开启。它仍有响应，但 {entity} 超出限值 {limit} 已达 {minutes} 分钟或更久。请检查设备。数值回到限值以内后，此问题会自动消失。"
     },
     "cause_hub": {
       "title": "{name} 不可用",
@@ -633,6 +646,10 @@
     "quiet": "虽然它显示为可用，但已有 {lasted} 没有收到它的任何消息。",
     "heard_again_title": "{name} 又有消息了",
     "heard_again": "它又发送了消息。",
+    "value_wrong_title": "{name}：数值异常",
+    "value_wrong": "{entity}：{value}。限值为 {limit}，已超出 {lasted}。",
+    "value_ok_title": "{name}：数值已恢复正常",
+    "value_ok": "{entity}：{value}。",
     "cause_hub_title": "{name} 不可用",
     "cause_hub": "它后面同样掉线的设备：{count}。必须保持开启：{watched}（{names}）。所有设备共用一条警报。",
     "cause_integration_title": "{name}：设备丢失",

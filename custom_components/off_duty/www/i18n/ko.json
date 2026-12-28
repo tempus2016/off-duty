@@ -1311,5 +1311,17 @@
   "Sensor or number": "센서 또는 숫자",
   "Choose the sensor or number.": "센서 또는 숫자를 선택하세요.",
   "Enter the limit.": "한도를 입력하세요.",
-  "While the number is unavailable, the last answer stands.": "숫자를 사용할 수 없는 동안에는 마지막 결과를 유지합니다."
+  "While the number is unavailable, the last answer stands.": "숫자를 사용할 수 없는 동안에는 마지막 결과를 유지합니다.",
+  "Value wrong": "값 이상",
+  "Value fine again": "값 정상 복귀",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (한계 {limit})",
+  "Back within the limit: {value}": "다시 한계 이내: {value}",
+  "Alert when a value is wrong": "값이 잘못되면 경고",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "응답은 하지만 냉동고 온도처럼 숫자가 올바르지 않은 경우입니다.",
+  "Now {value}.": "지금 {value}.",
+  "over {field}": "{field} 초과",
+  "under {field}": "{field} 미만",
+  "for {field} min": "{field}분 동안",
+  "Choose the value to watch.": "감시할 값을 선택하세요.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "한계를 입력하세요. 둘 다 입력하면 하한이 상한보다 낮아야 합니다."
 }

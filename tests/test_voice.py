@@ -390,6 +390,24 @@ async def test_wake_while_on_duty(hass: HomeAssistant) -> None:
 # --- must stay on ------------------------------------------------------------------------------------
 
 
+async def test_a_device_with_a_wrong_value_is_not_called_fine(hass: HomeAssistant) -> None:
+    rule = {**STAY_ON, "value_entity": "sensor.freezer_temperature", "value_above": -15.0}
+    od, ids = await _house(hass, {"freezer": rule})
+    hass.states.async_set("sensor.freezer_temperature", "-9", {"unit_of_measurement": "°C"})
+    state = od.runtime_data.devices[ids["freezer"]]
+    state.value_since = dt_util.utcnow() - timedelta(minutes=40)
+    await evaluate(hass, od)
+    assert state.value_wrong
+
+    response = await _ask(hass, INTENT_STATUS, "the freezer")
+
+    assert _said(response) == (
+        "Freezer: a value is wrong. freezer temperature: -9 °C. "
+        "The limit is -15 °C, and it has been past it for 40 min."
+    )
+    assert response.speech_slots["value_wrong"] is True and response.speech_slots["value"] == -9.0
+
+
 async def test_a_device_that_must_stay_on(hass: HomeAssistant) -> None:
     od, ids = await _house(hass, {"freezer": STAY_ON})
     state = od.runtime_data.devices[ids["freezer"]]

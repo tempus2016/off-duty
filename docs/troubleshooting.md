@@ -133,7 +133,7 @@ The copies are in the `.storage` folder of Home Assistant's configuration, and t
 |---|---|
 | Devices watched | How many devices have a rule, their own or the one of a label or a room. |
 | Off duty now | How many are off duty, and for how many of them the integration is unloaded. |
-| Must stay on | How many, and whether any of them needs attention: missing, switched off, a low battery or quiet. |
+| Must stay on | How many, and whether any of them needs attention: missing, switched off, a wrong value, a low battery or quiet. |
 | Last look for suggestions | When Off Duty last went through the history, how long that took and how many suggestions it found. |
 | Last error | When something last went wrong, and what kind of thing: an integration that did not start or could not be unloaded, a device that did not come back or went missing, a switch that could not be turned on, a notification that could not be sent. It is the last such line of the [log](the-panel.md). *None* when the log has no such line. |
 | Turned on again this week | How often Off Duty turned the switch of a must-stay-on device on again in the last 7 days. |

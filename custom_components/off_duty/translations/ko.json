@@ -62,7 +62,11 @@
           "automations": "휴식 중에는 다음도 끄기",
           "template": "템플릿",
           "battery_below": "배터리가 다음 값 미만이면 경고",
-          "quiet_hours": "다음 시간 동안 아무것도 수신하지 못하면 경고"
+          "quiet_hours": "다음 시간 동안 아무것도 수신하지 못하면 경고",
+          "value_entity": "값이 잘못되면 경고",
+          "value_above": "이보다 높으면 이상",
+          "value_below": "이보다 낮으면 이상",
+          "value_minutes": "최소 지속 시간"
         },
         "data_description": {
           "entity": "기기에 전원을 공급하는 플러그 또는 스위치입니다. 전력 규칙에서는 그 전력 센서, 엔티티 규칙에서는 아무 엔티티나 됩니다. 항상 켜짐에서는 켜져 있어야 하는 스위치입니다(있는 경우).",
@@ -91,7 +95,10 @@
           "automations": "기기가 휴식 중인 동안 꺼 둘 자동화입니다. 기기가 돌아오면 Off Duty가 끈 것만 다시 켭니다.",
           "template": "템플릿 규칙용입니다. 템플릿이 true를 주는 동안 기기는 휴식 중입니다. Off Duty가 언로드할 통합구성요소의 엔티티나 Home Assistant의 모든 엔티티를 읽으면 안 됩니다.",
           "battery_below": "기기의 배터리 센서를 사용합니다. 배터리가 이 값보다 5% 위로 돌아오면 경고가 저절로 끝납니다. 비워 두면 경고하지 않습니다.",
-          "quiet_hours": "여전히 사용 가능으로 표시되지만 이 시간 동안 아무것도 보내지 않은 기기용입니다. 예: 배터리가 다 된 Zigbee 센서. Home Assistant를 다시 시작하면 처음부터 다시 셉니다. 비워 두면 경고하지 않습니다."
+          "quiet_hours": "여전히 사용 가능으로 표시되지만 이 시간 동안 아무것도 보내지 않은 기기용입니다. 예: 배터리가 다 된 Zigbee 센서. Home Assistant를 다시 시작하면 처음부터 다시 셉니다. 비워 두면 경고하지 않습니다.",
+          "value_entity": "응답은 하지만 제 역할을 못 하는 기기용입니다. 예: 따뜻해지는 냉동고. 그 온도나 다른 숫자를 선택하세요. 비워 두면 경고하지 않습니다.",
+          "value_above": "값의 단위로 입력합니다. 두 한계 중 하나면 충분합니다.",
+          "value_minutes": "값이 먼저 한계를 벗어나 있어야 하는 시간입니다. 비워 두면 30분입니다."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "템플릿 계산에 시간이 너무 오래 걸립니다.",
       "automation_gone": "이 자동화 중 하나가 Home Assistant에 없어서 Off Duty가 끌 수 없습니다.",
       "automation_disabled": "이 자동화 중 하나가 Home Assistant에서 비활성화되어 있어서 끌 것이 없습니다.",
-      "automations_too_many": "자동화는 20개까지 선택하세요."
+      "automations_too_many": "자동화는 20개까지 선택하세요.",
+      "value_limits": "한계를 입력하세요. 둘 다 입력하면 하한이 상한보다 낮아야 합니다.",
+      "value_entity": "감시할 값을 선택하세요."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name}에서 소식이 없습니다",
       "description": "{name}은(는) 항상 켜져 있어야 합니다. 여전히 사용 가능으로 표시되지만 Home Assistant가 {hours}시간 넘게 아무것도 받지 못했습니다. 배터리와 연결을 확인하세요. 다시 무언가를 보내면 저절로 사라집니다."
+    },
+    "value_wrong": {
+      "title": "{name}: 값이 올바르지 않습니다",
+      "description": "{name}은(는) 항상 켜져 있어야 합니다. 아직 응답하지만 {entity} 값이 {minutes}분 이상 한계 {limit}을(를) 벗어나 있습니다. 기기를 확인하세요. 값이 다시 한계 이내로 돌아오면 저절로 사라집니다."
     },
     "cause_hub": {
       "title": "{name}을(를) 사용할 수 없습니다",
@@ -633,6 +646,10 @@
     "quiet": "사용 가능으로 표시되지만 {lasted} 동안 아무것도 받지 못했습니다.",
     "heard_again_title": "{name}에서 다시 소식이 왔습니다",
     "heard_again": "다시 무언가를 보냈습니다.",
+    "value_wrong_title": "{name}: 값이 올바르지 않습니다",
+    "value_wrong": "{entity}: {value}. 한계는 {limit}이며 {lasted} 동안 벗어나 있습니다.",
+    "value_ok_title": "{name}: 값이 다시 정상입니다",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name}을(를) 사용할 수 없습니다",
     "cause_hub": "그 뒤에서 함께 사라진 기기: {count}개. 항상 켜짐: {watched}개 ({names}). 모두를 묶은 경고 하나입니다.",
     "cause_integration_title": "{name}: 기기들이 사라졌습니다",

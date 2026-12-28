@@ -1311,5 +1311,17 @@
   "Sensor or number": "センサーまたは数値",
   "Choose the sensor or number.": "センサーまたは数値を選んでください。",
   "Enter the limit.": "しきい値を入力してください。",
-  "While the number is unavailable, the last answer stands.": "数値が利用不可の間は、直前の結果を使います。"
+  "While the number is unavailable, the last answer stands.": "数値が利用不可の間は、直前の結果を使います。",
+  "Value wrong": "値の異常",
+  "Value fine again": "値が正常に回復",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (上下限 {limit})",
+  "Back within the limit: {value}": "範囲内に回復: {value}",
+  "Alert when a value is wrong": "値がおかしいときにアラート",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "応答はあるものの、冷凍庫の温度のように、値が正しくない場合です。",
+  "Now {value}.": "現在 {value}。",
+  "over {field}": "{field} 超",
+  "under {field}": "{field} 未満",
+  "for {field} min": "{field} 分間",
+  "Choose the value to watch.": "監視する値を選んでください。",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "上限または下限を入力してください。両方の場合、下限は上限より小さくしてください。"
 }

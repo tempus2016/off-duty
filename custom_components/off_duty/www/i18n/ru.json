@@ -1587,5 +1587,17 @@
   "Sensor or number": "Датчик или число",
   "Choose the sensor or number.": "Выберите датчик или число.",
   "Enter the limit.": "Введите предел.",
-  "While the number is unavailable, the last answer stands.": "Пока число недоступно, действует последний ответ."
+  "While the number is unavailable, the last answer stands.": "Пока число недоступно, действует последний ответ.",
+  "Value wrong": "Неверное значение",
+  "Value fine again": "Значение снова в норме",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (предел {limit})",
+  "Back within the limit: {value}": "Снова в пределах нормы: {value}",
+  "Alert when a value is wrong": "Сообщать, когда значение не в норме",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Устройство отвечает, но одно из его чисел не в норме, например температура в морозильнике.",
+  "Now {value}.": "Сейчас {value}.",
+  "over {field}": "выше {field}",
+  "under {field}": "ниже {field}",
+  "for {field} min": "в течение {field} мин",
+  "Choose the value to watch.": "Выберите значение для наблюдения.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Укажите предел. Если их два, нижний должен быть меньше верхнего."
 }

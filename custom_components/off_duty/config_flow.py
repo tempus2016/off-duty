@@ -55,6 +55,10 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_ENTITY,
+    CONF_VALUE_MINUTES,
     CONF_WAIT,
     CONF_WATTS,
     CONF_WHOLE,
@@ -67,6 +71,7 @@ from .const import (
     DEFAULT_NUMBER_MINUTES,
     DEFAULT_SUMMARY_DAY,
     DEFAULT_SUMMARY_TIME,
+    DEFAULT_VALUE_MINUTES,
     DEFAULT_WATTS,
     DOMAIN,
     MAX_AUTOMATIONS,
@@ -80,6 +85,7 @@ from .const import (
     MAX_TEMPLATE_LENGTH,
     MAX_TRIAL_DAYS,
     MAX_TRIES,
+    MAX_VALUE_MINUTES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_SUN_BELOW,
@@ -253,6 +259,19 @@ class OffDutyOptionsFlow(OptionsFlow):
                 for key in (CONF_BATTERY_BELOW, CONF_QUIET_HOURS):
                     if user_input.get(key):
                         rule[key] = int(user_input[key])
+                # 0 is a limit too.
+                keys = (CONF_VALUE_ABOVE, CONF_VALUE_BELOW)
+                limits = {key: float(user_input[key]) for key in keys if user_input.get(key) is not None}
+                if user_input.get(CONF_VALUE_ENTITY):
+                    rule |= {CONF_VALUE_ENTITY: user_input[CONF_VALUE_ENTITY], **limits}
+                    rule[CONF_VALUE_MINUTES] = int(user_input.get(CONF_VALUE_MINUTES) or DEFAULT_VALUE_MINUTES)
+                    if refused := refused_entity(self.hass, self._device_id, rule[CONF_VALUE_ENTITY], unloads=False):
+                        errors[CONF_VALUE_ENTITY] = refused
+                    if not limits or (len(limits) == 2 and limits[CONF_VALUE_BELOW] >= limits[CONF_VALUE_ABOVE]):
+                        errors[CONF_VALUE_ABOVE] = "value_limits"
+                elif limits:
+                    # Without the entity it would be an alert somebody counts on and never gets.
+                    errors[CONF_VALUE_ENTITY] = "value_entity"
             if self._rule == RULE_ENTITY:
                 rule[CONF_STATE] = user_input[CONF_STATE].strip()
                 if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
@@ -378,6 +397,18 @@ class OffDutyOptionsFlow(OptionsFlow):
                         min=1, max=MAX_QUIET_HOURS, step=1, unit_of_measurement="h", mode="box"
                     )
                 )
+            fields[vol.Optional(CONF_VALUE_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=NUMBER_DOMAINS)
+            )
+            for key in (CONF_VALUE_ABOVE, CONF_VALUE_BELOW):
+                fields[vol.Optional(key)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(step="any", mode="box")
+                )
+            fields[vol.Optional(CONF_VALUE_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=1, max=MAX_VALUE_MINUTES, step=1, unit_of_measurement="min", mode="box"
+                )
+            )
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="power")
