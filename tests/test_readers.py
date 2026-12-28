@@ -686,7 +686,7 @@ DEVICE_KEYS = {
     "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused",
 }  # fmt: skip
 RULE_KEYS = {
-    "rule", "entity", "attribute", "state", "states", "watts", "minutes", "start", "end", "days", "on_duty", "start_offset", "end_offset",
+    "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "start_offset", "end_offset",
     "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "condition", "unless", "boot_delay", "tries",
     "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
     "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes", "stuck_entity", "stuck_hours",
@@ -852,6 +852,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             ],
         },
         {"rule": "number", "entity": "sensor.outside", "above": 25},
+        {"rule": "idle", "entity": "sensor.mode", "hours": 3, "states": ["home"]},
         {"rule": "entity", "entity": "sensor.mode", "states": ["away", "asleep"]},
         {"rule": "attribute", "entity": "sensor.mode", "attribute": "guest", "state": "private"},
         {"rule": "not", "condition": {"rule": "calendar", "entity": "calendar.rota", "word": "private"}},

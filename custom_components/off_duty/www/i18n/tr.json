@@ -1492,5 +1492,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant şu anda adresini bilmiyor, bu yüzden başlatma gecikmesinin tamamı beklenir.",
   "Waiting for an answer · {time} at most": "Yanıt bekleniyor · en fazla {time}",
   "It answered after {seconds} s, {sooner} s sooner": "{seconds} sn sonra yanıt verdi, {sooner} sn daha erken",
-  "Tried again when its boot delay is over": "Başlatma gecikmesi bitince yeniden denenecek"
+  "Tried again when its boot delay is over": "Başlatma gecikmesi bitince yeniden denenecek",
+  "When an entity was not used for a while": "Bir varlık bir süredir kullanılmadığında",
+  "while it is not used": "kullanılmadığı sürece",
+  "{entity} was not used for {hours} h": "{entity} {hours} saattir kullanılmadı",
+  "when {entity} was not used for {hours} h": "{entity} {hours} saattir kullanılmamışken",
+  "when {entity} was not {state} for {hours} h": "{entity} {hours} saattir {state} değilken",
+  "In use while it is": "Şu durumdayken kullanımda",
+  "Any change": "Her değişiklik",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Durum seçilmezse varlığın her değişikliği kullanım sayılır. Cihazın kendi varlığı seçilemez: entegrasyonla birlikte kaybolur.",
+  "No use seen since {time}": "Kullanım yok, şu zamandan beri: {time}"
 }

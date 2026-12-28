@@ -144,6 +144,7 @@ from .const import (
     RULE_CALENDAR,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
     RULE_NUMBER,
@@ -188,6 +189,7 @@ from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, fingerprint, last_heard, limit_passed, quiet_problem, value_texts
 from .holidays import AutoHoliday
 from .hosts import find_host, find_tracker
+from .idle import IdleTrack, look_at, same_use
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
 from .pings import Arrival, Pings
@@ -293,7 +295,13 @@ class Check:
     def fail(self, now: datetime) -> None:
         """It cannot work, so it counts as not true."""
         self.answer(False, "", now)
-        self.track.below_since, self.how = None, CANNOT_WORK
+        self.track.reset()
+        self.how = CANNOT_WORK
+
+
+def _check(condition: dict) -> Check:
+    """A condition that was not looked at yet. An idle one has more to remember than the others."""
+    return Check(track=IdleTrack()) if condition.get(CONF_RULE) == RULE_IDLE else Check()
 
 
 @dataclass
@@ -443,7 +451,13 @@ class DeviceState:
     held: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        self.checks = [Check() for _ in everything(self.rule)]
+        self.checks = [_check(condition) for condition in everything(self.rule)]
+
+    @property
+    def idles(self) -> list[tuple[dict, IdleTrack]]:
+        """The conditions of its rule that wait for an entity nobody uses, each with its count. See idle.py."""
+        found = zip(everything(self.rule), self.checks, strict=True)
+        return [(condition, check.track) for condition, check in found if isinstance(check.track, IdleTrack)]
 
     @property
     def verdict(self) -> tuple[bool, str]:
@@ -610,6 +624,8 @@ class DeviceState:
                     "below_since": _iso(c.track.below_since),
                     "since": _iso(c.since),
                     "known": c.known,
+                    # Only for a condition that waits for an entity nobody uses, once that lasted a while.
+                    **_idle_saved(c.track),
                 }
                 for c in self.checks
             ],
@@ -740,6 +756,10 @@ class DeviceState:
         # condition that was added, moved or taken away leaves the waits of the others as they were. The
         # stored answers are in the order of the stored rule. An exception is one of them, turned round.
         before = list(zip(everything(saved.get("rule") or {}), saved.get("checks") or [], strict=False))
+        # Of an entity nobody used the count goes on with other hours too: it is about the entity.
+        counts = [(old, one["idle"]) for old, one in before if one.get("idle")]
+        for condition, track in self.idles:
+            track.restore(next((count for old, count in counts if same_use(old, condition)), None), reloading)
         for condition, check in zip(everything(self.rule), self.checks, strict=True):
             at = next((index for index, (old, _) in enumerate(before) if old == condition), None)
             if at is None:
@@ -747,7 +767,8 @@ class DeviceState:
             old = before.pop(at)[1]
             check.off = bool(old.get("off"))
             check.reason = old.get("reason") or ""
-            check.track.below_since = _parse(old.get("below_since"))
+            if not isinstance(check.track, IdleTrack):
+                check.track.below_since = _parse(old.get("below_since"))
             # A store from before these were kept has neither: since when is not known until it changes.
             check.since, check.known = _parse(old.get("since")), old.get("known") is True
         # The wait of the rule goes on through a reload and a restart, as long as the rule says the same things.
@@ -892,6 +913,8 @@ class OffDutyManager:
         self.sun_times = SunTimes(hass)
         self.calendars = CalendarEvents(hass, entry, self._calendar_changed)
         self._word_calendars: set[str] = set()
+        # The conditions that wait for an entity nobody uses, with their count, by that entity. See idle.py.
+        self._idles: dict[str, list[tuple[dict, IdleTrack]]] = {}
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
         self.templates = Templates(hass, self._calendar_changed)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
@@ -1066,6 +1089,7 @@ class OffDutyManager:
                 if condition.get(CONF_RULE) == RULE_TEMPLATE and condition.get(CONF_TEMPLATE)
             }
         )
+        self._read_idles()
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
         # A store from before Do not disturb has no such key.
@@ -1097,6 +1121,7 @@ class OffDutyManager:
         async with self._lock:
             # A pass that was still going on may have planned another one.
             self._cancel_timers()
+            self._stop_idles()
             if restore:
                 for entry_id in list(unloaded_entries(self.hass)):
                     await self._setup(entry_id, "Off Duty was turned off", None)
@@ -1167,6 +1192,7 @@ class OffDutyManager:
         # For the figures: what is unloaded ends here. The time Home Assistant is down is not counted.
         for entry_id in list(unloaded_entries(self.hass)):
             self._runs_again(entry_id, keep=True)
+        self._stop_idles()
         # An entity that was gone for a moment only begins again after the start: it may be one whose
         # integration is slow then, and the time Home Assistant is down says nothing.
         now = dt_util.utcnow()
@@ -1206,6 +1232,10 @@ class OffDutyManager:
             # Here and now as well: a value that changes and changes back would look the same in the next pass.
             if state.rule.get(CONF_STUCK_ENTITY) == event.data["entity_id"]:
                 self._note_said(state, new, dt_util.utcnow())
+        if self._started and not self._stopping:
+            # The same for one that waits for an entity nobody uses: a short use is use.
+            for condition, track in self._idles.get(event.data["entity_id"], ()):
+                look_at(track, condition, new, dt_util.utcnow())
         if event.data["entity_id"] in self._word_calendars:
             # An event was added, changed or removed, or one began or ended.
             self.calendars.stale(event.data["entity_id"])
@@ -1270,7 +1300,23 @@ class OffDutyManager:
                 state.rule = self._rules[device_id] = rule
                 moved = True
         if moved:
+            self._read_idles()
             self._save()
+
+    @callback
+    def _read_idles(self) -> None:
+        """Which counts of an entity nobody uses each entity is for. Asked on every change of an entity."""
+        self._idles = {}
+        for state in self.devices.values():
+            for condition, track in state.idles:
+                self._idles.setdefault(condition.get(CONF_ENTITY, ""), []).append((condition, track))
+
+    @callback
+    def _stop_idles(self) -> None:
+        now = dt_util.utcnow()
+        for state in self.devices.values():
+            for _, track in state.idles:
+                track.stop(now)
 
     @callback
     def log_rename(self, old: str, new: str, device_ids: list[str], groups: list[dict]) -> None:
@@ -1440,6 +1486,8 @@ class OffDutyManager:
             return self._note_uptime(state, entity_states, now) or changed
 
         off, reason = self._rule_verdict(state, now, local)
+        for condition, track in state.idles:
+            changed |= track.worth_saving(condition, now)
         rule_off = off
         # The rule itself has just stopped holding: the plug went on, the time is up.
         rule_ended = state.held_since is not None and not off and not state.problem
@@ -1754,6 +1802,9 @@ class OffDutyManager:
         a calendar, and for a calendar rule with a word while the events of its calendar are not known.
         A calendar that is not in Home Assistant any more leaves the device on duty.
 
+        An idle rule has its count of how long nobody used its entity in `check.track` (idle.py). While the entity
+        has no usable state the count stands still.
+
         A follows rule takes the answer the other device got just before, in the same pass (`_order`). That
         device counts as on duty from the moment its rule ends, so while it is still waiting for its boot
         delay: this one starts its own delay at the same time. A follows rule that cannot work (the other
@@ -1827,6 +1878,7 @@ class OffDutyManager:
                 RULE_PLUG_POWER: entity,
                 RULE_ENTITY: entity,
                 RULE_NUMBER: entity,
+                RULE_IDLE: entity,
                 RULE_CALENDAR: entity,
                 RULE_AWAY: condition.get(CONF_PERSON),
                 RULE_SUN_DOWN: SUN_ENTITY,
@@ -1846,6 +1898,11 @@ class OffDutyManager:
                 resting = unloaded_entries(self.hass)
                 if missing := attribute_problem(self.hass, condition, self.unseen_since, now, resting):
                     broken(ENTITY_UNAVAILABLE, index, reads_of(condition), missing)
+            if isinstance(check.track, IdleTrack):
+                if not self._started or self._stopping:
+                    # An entity that is still to come would look as if somebody used it.
+                    continue
+                look_at(check.track, condition, self.hass.states.get(entity) if entity else None, now)
             answers: bool | None = None
             if kind == RULE_NO_ANSWER:
                 if (answer := self.pings.answer(condition.get(CONF_HOST, ""))) is None:
@@ -4504,6 +4561,11 @@ def _answer_reason(state: DeviceState, states: list[DeviceState], boot: Boot, no
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _idle_saved(track: PowerTrack) -> dict[str, Any]:
+    found = track.saved(dt_util.utcnow()) if isinstance(track, IdleTrack) else None
+    return {"idle": found} if found else {}
 
 
 def _seconds(value: Any) -> float:

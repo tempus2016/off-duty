@@ -11,6 +11,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
 | [When a number is above or below](#when-a-number-is-above-or-below) | A garden fountain while it freezes outside |
+| [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while) | The TV in a study where nobody has moved for 3 hours |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
@@ -163,6 +164,42 @@ Use [Its plug draws less than](#its-plug-draws-less-than) for the power of the d
 !!! warning "A number can hide a real fault"
 
     While the number is past the limit, Off Duty unloads the integration whether the device is off or broken. Choose a number that says why the device is **off on purpose**, not one that also changes when it fails.
+
+## When an entity was not used for a while
+
+Off duty once nobody has used an entity for some hours, and back on duty as soon as somebody does. Choose the entity and the number of **hours**, from half an hour to 720 (30 days). The editor begins with 3. Examples:
+
+- the motion sensor in the study saw nobody for 3 h: the TV there
+- the light of the hobby room was not switched for 12 h: the devices in that room
+- a speaker was not *playing* for 2 h: its amplifier, on a plug that is switched off with it
+
+What counts as use:
+
+- **Without a state, every change of the entity.** A motion sensor that goes on, and off again, was used twice. The count begins at the last change.
+- **With a state under *In use while it is*, only that state.** For something that is used for a long time without a change, such as a player that is *playing* or a light that is `on`. The device stays on duty for as long as the entity has that state, and the count begins when it leaves it. You can add up to 10 states.
+- Only the state counts, never an attribute.
+
+How it works:
+
+- **The count is never longer than what is known.** While the entity is `unavailable` or `unknown`, and while Home Assistant is off, the count stands still, and the last answer stands. When the entity comes back with the same state, the count goes on where it was. When it comes back with another state, somebody used it at a moment nobody saw, and the count begins when it came back.
+- A reload of Off Duty, another number of hours and [a new entity ID](#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable) leave the count as it is.
+- A new rule starts with what Home Assistant knows, which is at most the time since its last start.
+- To spare your disk, Off Duty writes the count down once an hour, and when Home Assistant stops. After a power cut up to an hour of it can be missing, so the device goes off duty later, never sooner.
+- An entity that never had a state, such as a button that was never pressed, was not used as far as anybody knows. Nothing is counted, and the device stays on duty.
+- When somebody uses the entity, the device is back on duty **at once**, and its integration is set up after the boot delay.
+- The log and the sensor say *Study motion was not used for 3 h*.
+
+The entity cannot be one [of the device itself](#entities-you-cannot-choose): it goes away with the integration, so nobody would see that it is used again. Choose a sensor in the same room, its plug, or a light.
+
+It has no [other way round](#the-other-way-round), and it is no [exception](#exceptions). A count that begins again keeps a device on duty here. Turned round, it would take one off duty that nobody used. For *off duty at night, but never within an hour of use*, use two conditions with **and**: *Between two times of day*, and this one with 1 hour.
+
+!!! warning "Not used is not the same as off"
+
+    The rule says that nobody needs the device, not that it is off. If it breaks in those hours, you do not hear about it. When the device has a plug, add [Its plug is off](#its-plug-is-off) as a second condition.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know this rule. There it never holds: such a device stays on duty until you update again.
 
 ## When another device is off duty
 
@@ -434,7 +471,7 @@ What to know:
 - The reason starts with *Not*, for example *Not: House mode is Guest*.
 - *What happens next*, the timeline, the calendar, *Start early* and *Test on the past* all go by the turned-round condition.
 
-*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration.
+*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration. Nor has [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while), and there it says why.
 
 !!! note "After going back to an older version"
 
@@ -460,7 +497,7 @@ An exception can look at:
 
 Each can be [turned round](#the-other-way-round), as in a condition. The sentence then says *only*: "Off duty between 23:00 and 07:00, only while the sun is down".
 
-A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins.
+A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins. *When an entity was not used for a while* is not in it either: join that to the rule [with **and**](#when-an-entity-was-not-used-for-a-while).
 
 ### What goes first
 
@@ -497,7 +534,7 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - The whole rule counts, after all its conditions are put together. If it stops holding in between, the count starts again.
 - While it counts, the device is **on duty** in every way: its integration is loaded and its Off Duty sensor is off. The Overview shows it at the top of *On duty*, with what the rule says and how long is left. Nothing is written in the log for a wait that did not finish. If the device is really off, its integration retries for as long as the wait lasts, so keep the wait short: a few minutes is enough for a plug that drops out.
 - **Now** on that row ends the wait: the device goes off duty at once.
-- Conditions with minutes of their own (plug power, a number, away, no answer) wait their own time first, and then this one.
+- Conditions with minutes of their own (plug power, a number, not used, away, no answer) wait their own time first, and then this one.
 - Going **back on duty is not delayed**. That is what the boot delay is for.
 - A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
 - *Set off*, the `off_duty.set` action and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.

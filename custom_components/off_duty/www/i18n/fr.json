@@ -1546,5 +1546,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant ne connaît pas son adresse pour l’instant : tout le délai de démarrage est attendu.",
   "Waiting for an answer · {time} at most": "En attente d’une réponse · {time} au maximum",
   "It answered after {seconds} s, {sooner} s sooner": "A répondu après {seconds} s, {sooner} s plus tôt",
-  "Tried again when its boot delay is over": "Nouvel essai à la fin de son délai de démarrage"
+  "Tried again when its boot delay is over": "Nouvel essai à la fin de son délai de démarrage",
+  "When an entity was not used for a while": "Quand une entité n’a pas été utilisée depuis un moment",
+  "while it is not used": "tant qu’elle n’est pas utilisée",
+  "{entity} was not used for {hours} h": "{entity} n’a pas été utilisé pendant {hours} h",
+  "when {entity} was not used for {hours} h": "quand {entity} n’a pas été utilisé pendant {hours} h",
+  "when {entity} was not {state} for {hours} h": "quand {entity} n’a pas été {state} pendant {hours} h",
+  "In use while it is": "En cours d’utilisation quand l’état est",
+  "Any change": "Tout changement",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Sans état, tout changement de l’entité compte comme une utilisation. Une entité de l’appareil lui-même ne peut pas être choisie : elle disparaît avec l’intégration.",
+  "No use seen since {time}": "Aucune utilisation vue depuis {time}"
 }

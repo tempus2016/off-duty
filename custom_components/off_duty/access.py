@@ -40,6 +40,7 @@ from .const import (
     CONF_ENTITY,
     CONF_FOLLOWED,
     CONF_HOST,
+    CONF_HOURS,
     CONF_JOIN,
     CONF_MARK_ONLY,
     CONF_MINUTES,
@@ -160,6 +161,7 @@ _HOLIDAY_AUTO = ("by", "since", "calendar")
 _RULE = (
     CONF_RULE,
     CONF_ENTITY,
+    CONF_HOURS,
     CONF_ATTRIBUTE,
     CONF_STATE,
     CONF_STATES,

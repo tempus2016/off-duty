@@ -108,6 +108,7 @@ const REASONS = [
   // Before "{entity} is {state}", which would take the rest for a state.
   N("{entity} is under {limit} for {minutes} min"),
   N("{entity} is over {limit} for {minutes} min"),
+  N("{entity} was not used for {hours} h"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -138,6 +139,7 @@ const VALUES = {
   limit: "-?[\\d.]+(?:e[+-]?\\d+)?.*",
   degrees: "[\\d.e+-]+",
   minutes: "[\\d.e+-]+",
+  hours: "[\\d.e+-]+",
   count: "\\d+",
   reason: ".+",
 };
@@ -147,7 +149,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
 });
 
 /** A reason that begins with the name of an entity or a device keeps its capital in a sentence. As in the panel. */
-const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+(?: \([^()]+\))? is | is (off duty|away)$/.test(reason);
+const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) | is (off duty|away)$/.test(reason);
 
 // What a device is, from the kinds of entities it has. As in the panel.
 const ICONS = [
@@ -455,7 +457,7 @@ class OffDutyCard extends HTMLElement {
       if (shown.entity) shown.entity = this._entityName(shown.entity);
       if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(Number(number)));
       if (shown.date) shown.date = this._date(shown.date);
-      for (const key of ["watts", "minutes", "degrees"]) if (shown[key]) shown[key] = Number(shown[key]);
+      for (const key of ["watts", "minutes", "degrees", "hours"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
       return t(reason, shown);
     }

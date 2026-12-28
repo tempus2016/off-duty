@@ -179,7 +179,8 @@ def test_the_schema() -> None:
                 schema(wrong)
             assert type(raised.value).__name__ in ("MultipleInvalid", "Invalid"), wrong
     # What can be an exception was decided for each kind.
-    assert set(RULES) - EXCEPTIONS == {"plug_off", "plug_power", "no_answer", "switch", "manual", "must_stay_on"}
+    never = {"plug_off", "plug_power", "no_answer", "idle", "switch", "manual", "must_stay_on"}
+    assert set(RULES) - EXCEPTIONS == never
     assert EXCEPTIONS - TURNABLE == {"times"}
 
 

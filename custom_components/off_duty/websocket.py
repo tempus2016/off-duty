@@ -67,6 +67,7 @@ from .const import (
     CONF_HOLIDAY_PERSONS,
     CONF_HOLIDAY_WORD,
     CONF_HOST,
+    CONF_HOURS,
     CONF_JOIN,
     CONF_LABEL,
     CONF_MARK_ONLY,
@@ -133,6 +134,7 @@ from .const import (
     MAX_HOLIDAY_HOURS,
     MAX_HOLIDAY_PERSONS,
     MAX_HOST_LENGTH,
+    MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
@@ -151,6 +153,7 @@ from .const import (
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_HOLIDAY_HOURS,
+    MIN_IDLE_HOURS,
     MIN_SUN_BELOW,
     NO_BATTERY,
     NO_LAST_SEEN,
@@ -166,6 +169,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
@@ -205,6 +209,7 @@ from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
 from .health import battery, quiet_problem
 from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
+from .idle import count_for, use_shown
 from .manager import OffDutyManager, wake_end
 from .past import PastError, async_test
 from .pings import clean_host, refused_host
@@ -335,11 +340,14 @@ def _one_limit(rule: dict[str, Any]) -> dict[str, Any]:
 
 
 def _one_or_several_states(rule: dict[str, Any]) -> dict[str, Any]:
-    """An entity rule has one state or a list of them: not both, not neither, and none of them twice."""
+    """An entity rule has one state or a list of them: not both, not neither, and none of them twice.
+
+    An idle rule can do without: then every change of its entity is use.
+    """
     for condition in everything(rule):
-        if condition[CONF_RULE] != RULE_ENTITY:
+        if condition[CONF_RULE] not in (RULE_ENTITY, RULE_IDLE):
             continue
-        if (CONF_STATE in condition) == (CONF_STATES in condition):
+        if condition[CONF_RULE] == RULE_ENTITY and (CONF_STATE in condition) == (CONF_STATES in condition):
             raise vol.Invalid("use state or states, one of the two")
         wanted = states_of(condition)
         if len({state.casefold() for state in wanted}) != len(wanted):
@@ -400,6 +408,12 @@ _CONDITIONS: dict[str, dict] = {
         vol.Optional(CONF_ABOVE): _limit,
         vol.Optional(CONF_BELOW): _limit,
         vol.Optional(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_NUMBER_MINUTES)),
+    },
+    # An entity nobody has used for so many hours: it did not change, or with states was in none of them. See idle.py.
+    RULE_IDLE: {
+        vol.Required(CONF_ENTITY): cv.entity_id,
+        vol.Required(CONF_HOURS): vol.All(vol.Coerce(float), vol.Range(min=MIN_IDLE_HOURS, max=MAX_IDLE_HOURS)),
+        vol.Optional(CONF_STATES): vol.All(vol.Length(min=1, max=MAX_STATES), [_wanted_state]),
     },
     # The id of another watched device. Which ones can be followed is checked when the rule is saved.
     RULE_FOLLOWS: {vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1))},
@@ -927,7 +941,14 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "off_duty/preview", vol.Required("rule"): RULE_SCHEMA})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/preview",
+        vol.Required("rule"): RULE_SCHEMA,
+        # The device the rule is for: Off Duty may know longer than Home Assistant that nobody used an entity.
+        vol.Optional(ATTR_DEVICE_ID): str,
+    }
+)
 @callback
 def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """When a rule that is being edited would next have its device off duty and back. Nothing is saved.
@@ -939,7 +960,21 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     now = dt_util.utcnow()
     sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in everything(rule))
     events = sun_events(hass, now, ahead_days(rule) + 2) if sunny else ([], [])
-    connection.send_result(msg["id"], ahead(rule, now, dt_util.get_default_time_zone(), events))
+    manager = _manager(hass)
+    state = manager.devices.get(msg.get(ATTR_DEVICE_ID, "")) if manager else None
+    members = everything(rule)
+    counts = [
+        count_for(hass, state.idles if state else [], condition, now) if condition[CONF_RULE] == RULE_IDLE else None
+        for condition in members
+    ]
+    earliest = [track and track.due(condition, now) for condition, track in zip(members, counts, strict=True)]
+    found = ahead(rule, now, dt_util.get_default_time_zone(), events, earliest)
+    if found and any(counts):
+        # For what the editor says of right now.
+        found["idle"] = [
+            use_shown(condition, track, now) for condition, track in zip(members, counts, strict=True) if track
+        ]
+    connection.send_result(msg["id"], found)
 
 
 @websocket_api.require_admin

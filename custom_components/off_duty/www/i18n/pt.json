@@ -1546,5 +1546,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "O Home Assistant não sabe agora o seu endereço, por isso espera todo o atraso de arranque.",
   "Waiting for an answer · {time} at most": "À espera de uma resposta · {time} no máximo",
   "It answered after {seconds} s, {sooner} s sooner": "Respondeu após {seconds} s, {sooner} s mais cedo",
-  "Tried again when its boot delay is over": "Nova tentativa quando o atraso de arranque dele terminar"
+  "Tried again when its boot delay is over": "Nova tentativa quando o atraso de arranque dele terminar",
+  "When an entity was not used for a while": "Quando uma entidade não é usada há algum tempo",
+  "while it is not used": "enquanto não é usada",
+  "{entity} was not used for {hours} h": "{entity} não foi usada durante {hours} h",
+  "when {entity} was not used for {hours} h": "quando {entity} não foi usada durante {hours} h",
+  "when {entity} was not {state} for {hours} h": "quando {entity} não esteve {state} durante {hours} h",
+  "In use while it is": "Em uso enquanto está",
+  "Any change": "Qualquer alteração",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Sem um estado, qualquer alteração da entidade conta como uso. Uma entidade do próprio dispositivo não pode ser escolhida: desaparece com a integração.",
+  "No use seen since {time}": "Nenhum uso visto desde {time}"
 }

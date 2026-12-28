@@ -1452,5 +1452,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant は現在このデバイスのアドレスを把握していないため、起動待ち時間の最後まで待ちます。",
   "Waiting for an answer · {time} at most": "応答を待っています · 最長 {time}",
   "It answered after {seconds} s, {sooner} s sooner": "{seconds} 秒後に応答、{sooner} 秒早くセットアップ",
-  "Tried again when its boot delay is over": "起動待ち時間が終わるときに再試行"
+  "Tried again when its boot delay is over": "起動待ち時間が終わるときに再試行",
+  "When an entity was not used for a while": "エンティティがしばらく使われていないとき",
+  "while it is not used": "使われていない間",
+  "{entity} was not used for {hours} h": "{entity} が {hours} 時間使われていない",
+  "when {entity} was not used for {hours} h": "{entity} が {hours} 時間使われていないとき",
+  "when {entity} was not {state} for {hours} h": "{entity} が {hours} 時間 {state} になっていないとき",
+  "In use while it is": "使用中とみなす状態",
+  "Any change": "すべての変化",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "状態を選ばない場合、エンティティのどの変化も使用とみなします。デバイス自身のエンティティは選べません。統合と一緒に消えてしまうためです。",
+  "No use seen since {time}": "{time} から使用なし"
 }

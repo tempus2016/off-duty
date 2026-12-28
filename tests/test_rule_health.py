@@ -57,6 +57,7 @@ READS = {
         "sensor.outside",
         "8.4",
     ),
+    "idle": ({"rule": "idle", "entity": "sensor.motion", "hours": 1}, "sensor.motion", "on"),
     "sun_down": ({"rule": "sun_down"}, "sun.sun", "above_horizon"),
     "must_stay_on": ({"rule": "must_stay_on", "entity": PLUG}, PLUG, "on"),
 }

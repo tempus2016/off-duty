@@ -1452,5 +1452,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant 目前不知道其地址，因此会等满整个启动延迟。",
   "Waiting for an answer · {time} at most": "正在等待应答 · 最多 {time}",
   "It answered after {seconds} s, {sooner} s sooner": "{seconds} 秒后应答，提前 {sooner} 秒",
-  "Tried again when its boot delay is over": "启动延迟结束时重试"
+  "Tried again when its boot delay is over": "启动延迟结束时重试",
+  "When an entity was not used for a while": "当实体一段时间未被使用时",
+  "while it is not used": "在它未被使用期间",
+  "{entity} was not used for {hours} h": "{entity} 已 {hours} 小时未使用",
+  "when {entity} was not used for {hours} h": "当 {entity} 已 {hours} 小时未使用时",
+  "when {entity} was not {state} for {hours} h": "当 {entity} 已 {hours} 小时不为 {state} 时",
+  "In use while it is": "处于以下状态时算使用中",
+  "Any change": "任何变化",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "不选状态时，实体的任何变化都算使用。不能选择设备自身的实体：它会随集成一起消失。",
+  "No use seen since {time}": "自 {time} 起未见使用"
 }

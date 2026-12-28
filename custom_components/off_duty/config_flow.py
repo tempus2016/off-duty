@@ -38,6 +38,7 @@ from .const import (
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_HOST,
+    CONF_HOURS,
     CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
@@ -80,6 +81,7 @@ from .const import (
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_BOOT_DELAY,
+    DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
@@ -94,6 +96,7 @@ from .const import (
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
+    MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
@@ -110,6 +113,7 @@ from .const import (
     MAX_VALUE_MINUTES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
+    MIN_IDLE_HOURS,
     MIN_SUN_BELOW,
     NUMBER_DOMAINS,
     ON_FAIL_ALERT,
@@ -120,6 +124,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
@@ -208,6 +213,8 @@ def _trial_field() -> dict:
 
 # What somebody does on purpose counts at once: these rules have no wait.
 _NO_WAIT = (RULE_MUST_STAY_ON, RULE_SWITCH, RULE_MANUAL)
+# These ask for one entity of something else.
+_READS_ENTITY = (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_NUMBER, RULE_IDLE, RULE_CALENDAR)
 
 
 class OffDutyOptionsFlow(OptionsFlow):
@@ -270,7 +277,7 @@ class OffDutyOptionsFlow(OptionsFlow):
         about = {"error": "", "entity": ""}
         if user_input is not None:
             rule: dict[str, Any] = {CONF_RULE: self._rule}
-            if self._rule in (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_NUMBER, RULE_CALENDAR):
+            if self._rule in _READS_ENTITY:
                 rule[CONF_ENTITY] = user_input[CONF_ENTITY]
                 check = refused_calendar if self._rule == RULE_CALENDAR else refused_entity
                 if refused := check(self.hass, self._device_id, rule[CONF_ENTITY]):
@@ -321,6 +328,17 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[CONF_STATES] = states
                 else:
                     rule[CONF_STATE] = states[0]
+            if self._rule == RULE_IDLE:
+                rule[CONF_HOURS] = float(user_input[CONF_HOURS])
+                # Empty: every change is use.
+                wanted = {state.strip().casefold(): state.strip() for state in reversed(user_input.get("used", []))}
+                states = [state for state in reversed(wanted.values()) if state]
+                if not wanted.keys().isdisjoint(UNSEEN):
+                    errors["used"] = "state"
+                elif len(states) > MAX_STATES:
+                    errors["used"] = "states_too_many"
+                elif states:
+                    rule[CONF_STATES] = states
             if self._rule == RULE_NUMBER:
                 # The sun rule has a field "below" with a label of its own, so this form asks in another way.
                 rule[CONF_BELOW if user_input["number_is"] == "under" else CONF_ABOVE] = float(user_input["limit"])
@@ -508,6 +526,14 @@ class OffDutyOptionsFlow(OptionsFlow):
                     min=0, max=MAX_NUMBER_MINUTES, step=1, unit_of_measurement="min", mode="box"
                 )
             )
+        elif self._rule == RULE_IDLE:
+            fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
+            fields[vol.Required(CONF_HOURS, default=DEFAULT_IDLE_HOURS)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_IDLE_HOURS, max=MAX_IDLE_HOURS, step=0.5, unit_of_measurement="h", mode="box"
+                )
+            )
+            fields[vol.Optional("used")] = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
         elif self._rule == RULE_CALENDAR:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=CALENDAR_DOMAIN)

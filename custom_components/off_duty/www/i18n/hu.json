@@ -1546,5 +1546,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "A Home Assistant most nem ismeri a címét, ezért a teljes indulási késleltetést kivárja.",
   "Waiting for an answer · {time} at most": "Válaszra vár · legfeljebb {time}",
   "It answered after {seconds} s, {sooner} s sooner": "{seconds} mp után válaszolt, {sooner} mp-cel hamarabb",
-  "Tried again when its boot delay is over": "Újabb próba, amikor az indulási késleltetése letelik"
+  "Tried again when its boot delay is over": "Újabb próba, amikor az indulási késleltetése letelik",
+  "When an entity was not used for a while": "Amikor egy entitást egy ideje nem használtak",
+  "while it is not used": "amíg nem használják",
+  "{entity} was not used for {hours} h": "{entity}: {hours} órája nem használták",
+  "when {entity} was not used for {hours} h": "amikor {entity} {hours} órája nincs használatban",
+  "when {entity} was not {state} for {hours} h": "amikor {entity} állapota {hours} órája nem {state}",
+  "In use while it is": "Használatban van, amíg az állapota",
+  "Any change": "Bármilyen változás",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Állapot nélkül az entitás minden változása használatnak számít. Az eszköz saját entitása nem választható: az integrációval együtt eltűnik.",
+  "No use seen since {time}": "Nem láttunk használatot {time} óta"
 }

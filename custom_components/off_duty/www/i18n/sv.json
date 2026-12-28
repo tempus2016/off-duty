@@ -1546,5 +1546,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant känner inte till dess adress just nu, så hela startfördröjningen avvaktas.",
   "Waiting for an answer · {time} at most": "Väntar på svar · högst {time}",
   "It answered after {seconds} s, {sooner} s sooner": "Svarade efter {seconds} s, {sooner} s tidigare",
-  "Tried again when its boot delay is over": "Nytt försök när dess startfördröjning är över"
+  "Tried again when its boot delay is over": "Nytt försök när dess startfördröjning är över",
+  "When an entity was not used for a while": "När en entitet inte har använts på ett tag",
+  "while it is not used": "medan den inte används",
+  "{entity} was not used for {hours} h": "{entity} har inte använts på {hours} h",
+  "when {entity} was not used for {hours} h": "när {entity} inte har använts på {hours} h",
+  "when {entity} was not {state} for {hours} h": "när {entity} inte har varit {state} på {hours} h",
+  "In use while it is": "Används medan den är",
+  "Any change": "Varje ändring",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Utan ett tillstånd räknas varje ändring av entiteten som användning. En entitet från enheten själv kan inte väljas: den försvinner tillsammans med integrationen.",
+  "No use seen since {time}": "Ingen användning sedd sedan {time}"
 }

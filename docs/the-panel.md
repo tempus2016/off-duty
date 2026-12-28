@@ -183,12 +183,14 @@ It follows what you type, and nothing is saved until you press **Save**.
 - On the two nights a year the clocks change, a time that is skipped begins when the clocks jump, and a time that comes twice begins twice.
 - Dates are looked for up to a year ahead, everything else for a week.
 
-Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts or a template turns true. A rule that has such a condition next to a time says what it can:
+Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity. A rule that has such a condition next to a time says what it can:
 
 | The rule | It says |
 |---|---|
 | A time **or** a plug | *Off duty today at 23:00, or sooner when its plug is off · back on duty tomorrow at 07:00 at the earliest* |
 | A time **and** a plug | *Off duty today at 23:00 at the earliest, and only when its plug is off · back on duty tomorrow at 07:00 at the latest* |
+
+A rule for [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) says when its hours are over if nobody uses the entity until then: *Off duty today at 21:40 at the earliest*. Nobody knows when it is used again, so the timeline and the calendar leave it out.
 
 On the bar, hours in which the rule only holds if such a condition does are striped. A rule without any time, date or sun condition has no preview, and neither has the sun rule with a height: how high the sun will stand is not worked out ahead.
 
@@ -230,6 +232,7 @@ For a rule that is only [times of day](rules.md#between-two-times-of-day), witho
 What you should know:
 
 - The recorder keeps 10 days unless you changed that. With fewer days, the bars begin later and the text says so.
+- For [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) the count begins at the first state on record. Until those hours are over or somebody used it, the bar is empty. The time Home Assistant was off is not counted, except after a crash: the recorder does not know then how long that was.
 - Only the rule is tested. *Set off*, *Wake*, holiday mode and a pause in those days play no part, and with *Include all devices of this integration* only the device you are editing is looked at.
 - Calendar events are read as they are in the calendar now. An event that was moved or deleted since then counts as it is today.
 - Of an entity with very many changes, only the newest 100,000 are read, and the time before them stays empty. For [an attribute](rules.md#an-attribute-of-the-entity) it is the newest 20,000.
