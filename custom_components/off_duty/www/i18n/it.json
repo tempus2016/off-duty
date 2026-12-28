@@ -325,7 +325,6 @@
   "Until I wake it": "Finché non lo sveglio",
   "Its rule waits until then": "La sua regola aspetta fino ad allora",
   "Until a date": "Fino a una data",
-  "Including that day": "Compreso quel giorno",
   "Until it is seen again": "Finché non viene rivisto",
   "Its integration stays loaded, because that is how Off Duty sees it": "La sua integrazione resta caricata, perché è così che Off Duty lo vede",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} è ancora spento, quindi può risultare in errore finché non cambia.",
@@ -1633,5 +1632,28 @@
   "As a Sunday": "Come una domenica",
   "These times do not count": "Questi orari non contano",
   "Settings do not say where public holidays come from, so every day counts as an ordinary day.": "Le Impostazioni non dicono da dove vengono i giorni festivi, quindi ogni giorno conta come un giorno normale.",
-  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Non si sa, o non per tutti questi giorni, se fossero festivi. Contano come giorni normali nelle ore di una regola."
+  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Non si sa, o non per tutti questi giorni, se fossero festivi. Contano come giorni normali nelle ore di una regola.",
+  "Due back": "Da restituire",
+  "Off duty for {n} days without a break": {
+    "one": "A riposo da {n} giorni senza interruzione",
+    "other": "A riposo da {n} giorni senza interruzione"
+  },
+  "do you still have it?": "ce l’hai ancora?",
+  "Lent to {name}": "Prestato a {name}",
+  "Lent out": "Prestato",
+  "due back on {date}": "rientro il {date}",
+  "Still lent": "Ancora prestato",
+  "Including that day. Then the rule decides again": "Compreso quel giorno. Poi decide di nuovo la regola",
+  "Until you say so. Off Duty reminds you on the day": "Finché non lo dici tu. Off Duty te lo ricorda quel giorno",
+  "To whom (optional)": "A chi (facoltativo)",
+  "Back on": "Rientro il",
+  "Only administrators see the name, and only here.": "Solo gli amministratori vedono il nome, e solo qui.",
+  "Choose the day it should be back.": "Scegli il giorno in cui deve tornare.",
+  "{name} is still lent out": "{name} è ancora in prestito",
+  "Do you still have {name}?": "Hai ancora {name}?",
+  "Yes, ask again in 6 months": "Sì, chiedi di nuovo tra 6 mesi",
+  "Its rule stays as it is.": "La sua regola resta com’è.",
+  "Yes, do not ask again": "Sì, non chiedere più",
+  "No, stop watching it": "No, smetti di sorvegliarlo",
+  "OK": "OK"
 }

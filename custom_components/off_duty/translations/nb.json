@@ -732,6 +732,8 @@
     "charge_title": "Lad batteriet i {name}",
     "charges_title": "Lad {count} batterier",
     "charge": "{name}: i hvile i {days} dager.",
+    "lent_title": "Skal være tilbake",
+    "lent": "Lånt ut, og skal være tilbake nå:\n{names}",
     "quiet_title": "{name} har blitt stille",
     "quiet": "Ingenting er mottatt fra den på {lasted}, selv om den vises som tilgjengelig.",
     "heard_again_title": "{name} høres igjen",

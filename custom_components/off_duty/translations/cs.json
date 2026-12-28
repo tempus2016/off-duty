@@ -732,6 +732,8 @@
     "charge_title": "Nabijte baterii: {name}",
     "charges_title": "Baterie k nabití: {count}",
     "charge": "{name}: v klidu {days} dní.",
+    "lent_title": "Má být zpět",
+    "lent": "Půjčeno, a teď to má být zpět:\n{names}",
     "quiet_title": "{name} se odmlčelo",
     "quiet": "Už {lasted} od něj nic nepřišlo, přestože se zobrazuje jako dostupné.",
     "heard_again_title": "{name} se znovu ozývá",

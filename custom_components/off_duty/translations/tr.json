@@ -732,6 +732,8 @@
     "charge_title": "{name} pilini şarj edin",
     "charges_title": "{count} pili şarj edin",
     "charge": "{name}: {days} gündür dinlenmede.",
+    "lent_title": "Geri gelmeli",
+    "lent": "Ödünç verildi ve artık geri gelmeli:\n{names}",
     "quiet_title": "{name} sessizleşti",
     "quiet": "Kullanılabilir görünmesine rağmen {lasted} süredir ondan hiçbir şey alınmadı.",
     "heard_again_title": "{name} yeniden duyuldu",

@@ -732,6 +732,8 @@
     "charge_title": "Ladda batteriet i {name}",
     "charges_title": "Ladda {count} batterier",
     "charge": "{name}: i vila i {days} dagar.",
+    "lent_title": "Ska vara tillbaka",
+    "lent": "Utlånad, och ska vara tillbaka nu:\n{names}",
     "quiet_title": "{name} har tystnat",
     "quiet": "Inget har tagits emot från den på {lasted}, trots att den visas som tillgänglig.",
     "heard_again_title": "{name} hörs igen",

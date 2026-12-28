@@ -389,8 +389,11 @@ class SuggestionScanner:
             "enabled": self.enabled,
             "at": self.at.isoformat() if self.at else None,
             # With the devices whose suggested boot delay was ignored: "Suggest again" brings those back too.
-            # And the rules somebody kept when they were suggested for a look.
-            "ignored": len(self.ignored) + self.manager.boot_ignored + self.manager.unused_kept,
+            # And the rules somebody kept when they were suggested for a look, and the devices somebody still has.
+            "ignored": len(self.ignored)
+            + self.manager.boot_ignored
+            + self.manager.unused_kept
+            + self.manager.forgotten_kept,
             "items": [self._describe(item) for item in items.values()],
         }
 
@@ -427,4 +430,5 @@ class SuggestionScanner:
         self.ignored.clear()
         self.manager.forget_boot_ignored()
         self.manager.forget_unused_kept()
+        self.manager.forget_forgotten_kept()
         self._changed()

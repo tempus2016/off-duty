@@ -124,6 +124,7 @@ LINES = 10
 WAITED_TAG = "off_duty_waited"
 TEST_TAG = "off_duty_test"
 CHARGE_TAG = "off_duty_charge"
+LENT_TAG = "off_duty_lent"
 # The titles that say a cause is over, and those about holiday mode: what a store may hold.
 _CAUSE_OVER = ("cause_some_back_title", "cause_everything_back_title", "back_title")
 _HOLIDAY = ("holiday_started_title", "holiday_ended_title")
@@ -757,6 +758,34 @@ class Alerts:
         if not left:
             for target in self.notify:
                 self.hass.async_create_task(self._take_away(target, CHARGE_TAG), "off_duty notify")
+
+    @callback
+    def lent(self, names: list[str]) -> None:
+        """Remind of the devices that should be back from a loan today: one message, in the place of the last one.
+
+        With the names of the devices only. To whom they are lent stays in the panel (loans.py), and a phone shows
+        this on its lock screen.
+        """
+        for target in self.notify:
+            self.hass.async_create_task(self._send_lent(target, names), "off_duty notify")
+
+    async def _send_lent(self, target: str, names: list[str]) -> None:
+        try:
+            lines = names[:LINES]
+            if len(names) > LINES:
+                lines.append(await message_text(self.hass, "summary_more", count=str(len(names) - LINES)))
+            title = await message_text(self.hass, "lent_title")
+            message = await message_text(self.hass, "lent", names="\n".join(lines))
+            await async_notify(self.hass, target, title, message, LENT_TAG)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_summary("notify_failed", f"{target}: {err}")
+
+    @callback
+    def lent_over(self) -> None:
+        """Every device is back, or lent for longer: take the message away."""
+        for target in self.notify:
+            self.hass.async_create_task(self._take_away(target, LENT_TAG), "off_duty notify")
 
     async def _take_away(self, target: str, tag: str) -> None:
         """Remove a notification, where that can be done: on a phone, and in Home Assistant itself."""

@@ -250,6 +250,9 @@ const MAX_IMPORT = 1000000;
 // The longest texts somebody can write about a device. As in const.py.
 const MAX_NOTE = 500;
 const MAX_STORED_AT = 100;
+// To whom a device is lent, and for how many days at most. As in loans.py.
+const MAX_LENT_NAME = 50;
+const MAX_LENT_DAYS = 730;
 /** The rule without them: they change nothing about when it holds, and nobody has to ask the server again. */
 const withoutTexts = ({ note, stored_at: place, ...rule }) => rule;
 
@@ -548,6 +551,8 @@ const ACTIONS = {
   // Of the battery of a device that has been off duty for a long time.
   charge_due: N("Charge reminder"),
   charge_over: N("Charge reminder over"),
+  // Of a device that is lent out, on the day it should be back.
+  lent_due: N("Due back"),
   // Of a device that must stay on and is there: two warnings, and their ends.
   battery_low: N("Battery low"),
   battery_ok: N("Battery fine again"),
@@ -1163,7 +1168,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
 .week input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more .wide { flex: 1 1 260px; min-width: 0; }
-.more .line { flex: 1 1 100%; flex-wrap: wrap; } .field:disabled { opacity: .5; }
+.more label.wide { display: flex; flex-direction: column; gap: 4px; flex-basis: 160px; } .more.lent { padding: 0; } .more .line { flex: 1 1 100%; flex-wrap: wrap; } .field:disabled { opacity: .5; }
 .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
 .more .seg { flex: 1 1 100%; margin: 0; } .more .seg input:checked + span { color: var(--primary-text-color); }
 .acts:has(.error) { flex-wrap: wrap; }
@@ -2683,7 +2688,7 @@ class OffDutyPanel extends HTMLElement {
     // What somebody sees of it, in their language, and where it is.
     const said = device.rule.rule === "must_stay_on" ? "" : this._rule(device.rule);
     const reason = device.off_duty && device.reason ? this._reason(device.reason) : "";
-    const text = plain([this._name(device.id, device.name), this._area(device.id), device.integration, said, reason, this._from(device), device.from ? "" : device.rule.note, list === "off" ? device.rule.stored_at : "", t(LISTS[list])].filter(Boolean).join("\n"));
+    const text = plain([this._name(device.id, device.name), this._area(device.id), device.integration, said, reason, this._from(device), device.from ? "" : device.rule.note, list === "off" ? device.rule.stored_at : "", list === "off" && device.lent ? this._lentSaid(device.lent) : "", t(LISTS[list])].filter(Boolean).join("\n"));
     return words.every((word) => text.includes(word));
   }
 
@@ -2850,8 +2855,10 @@ class OffDutyPanel extends HTMLElement {
     const slow = devices.filter((d) => d.boot?.card).map((d) => ({ ...d.boot, id: d.id, name: d.name, kind: "boot" }));
     // And the rules nobody has needed for a long time. A device has one row: the boot delay goes first.
     const idle = devices.filter((d) => d.unused && !d.boot?.card).map((d) => ({ ...d.unused, id: d.id, name: d.name, kind: "unused" }));
+    // And the devices that have been off duty for half a year. They have a rule that is used, so never one of the above.
+    const gone = devices.filter((d) => d.forgotten && !d.boot?.card).map((d) => ({ ...d.forgotten, id: d.id, name: d.name, kind: "forgotten" }));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle, ...gone]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -2866,8 +2873,8 @@ class OffDutyPanel extends HTMLElement {
     // A rule that cannot work, or reads something that says nothing: a warning of its own, whatever else the
     // device is doing. Red only when that holds the device off duty.
     const held = (d) => this._ills(d).some((p) => p.stuck);
-    // So is a battery that is to be charged: a device can have both, each in a row of its own.
-    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due).sort((a, b) => held(b) - held(a));
+    // So is a battery that is to be charged, and a loan that is over: a device can have all of them, each in a row of its own.
+    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.lent?.due).sort((a, b) => held(b) - held(a));
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -2918,7 +2925,7 @@ class OffDutyPanel extends HTMLElement {
     }
     // A cause says how many devices it has in all, also when the search shows only some of them.
     const whole = new Map(this._byCause(all.wrong).filter((item) => item.cause).map((item) => [item.cause.key, item.members.length]));
-    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.charge?.due && { charge: d }].filter(Boolean))];
+    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }].filter(Boolean))];
     const isMust = (d) => d.rule.rule === "must_stay_on";
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
@@ -2954,7 +2961,7 @@ class OffDutyPanel extends HTMLElement {
     this._broad = n === 3;
     // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.lent ? this._lentRow(item.lent) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
@@ -3021,7 +3028,7 @@ class OffDutyPanel extends HTMLElement {
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
     const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
-    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`)];
+    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`)];
     if (this._folds.wrong !== false) return;
     if (this._wrongNow.some((one) => !this._wrongSeen.includes(one))) {
       delete this._folds.wrong;
@@ -3463,8 +3470,8 @@ class OffDutyPanel extends HTMLElement {
     // Devices to watch are advice, so they come after what saves noise now, with the strongest reason first.
     const rank = (d) => Object.keys(WATCH).indexOf(d.signal);
     // A rule to tidy away is the least urgent of all: last.
-    const later = ["watch", "unused"];
-    const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => d.kind === "unused").sort(byName)];
+    const later = ["watch", "unused", "forgotten"];
+    const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => ["unused", "forgotten"].includes(d.kind)).sort(byName)];
     const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
     // One button for the ones in view, never for ones nobody has seen.
     this._toWatch = shown.filter((d) => d.kind === "watch").map((d) => d.id);
@@ -3479,6 +3486,7 @@ class OffDutyPanel extends HTMLElement {
   _suggestionRow(d) {
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
+    if (d.kind === "forgotten") return this._row(d, text, this._button("still", d, t("Decide")));
     // What Off Duty saw itself says so in the row: nobody has to wait for the history.
     // The bars are behind an arrow: the list stays short enough to read.
     const why = this._why(d);
@@ -3579,6 +3587,7 @@ class OffDutyPanel extends HTMLElement {
   /** Why a device is suggested, and what that is based on. */
   _evidence(d) {
     if (d.kind === "unused") return [this._unusedSaid(d), ""];
+    if (d.kind === "forgotten") return [`${tn(d.days, "", "Off duty for {n} days without a break")} · ${t("do you still have it?")}`, ""];
     if (d.kind === "boot") return [t("Needs longer to start: about {n} s, its boot delay is {seconds} s", { n: d.about, seconds: d.delay }), ""];
     if (d.kind === "failing") {
       // "Found today" for a day after the first time: by then it is no longer news.
@@ -3691,6 +3700,7 @@ class OffDutyPanel extends HTMLElement {
     const autos = d.automations_off?.length ? tn(d.automations_off.length, "{n} automation switched off", "{n} automations switched off") : "";
     const place = d.rule.stored_at;
     const kept = place ? `<small class="about">${t("Kept in: {place}", { place: `<bdi>${esc(place)}</bdi>` })}</small>` : "";
+    if (d.lent) return this._row(d, [this._lentSaid(d.lent), note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("lent-back", d, t("It is back")), "", kept);
     return this._row(d, [this._reason(d.reason), since, note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
   }
 
@@ -3773,6 +3783,17 @@ class OffDutyPanel extends HTMLElement {
   _chargeRow(d) {
     const time = tn(d.charge.days, "{n} day", "{n} days");
     return this._row(d, `${t("Charge its battery")} · ${t("off duty for {time}", { time })}`, this._onlyLooks() ? "" : this._button("charged", d, t("Done"), t("Its battery is charged")));
+  }
+
+  /** "Lent to Sam since 27 Dec · due back on 10 Jan". To whom is for administrators only: the server sends it to nobody else. */
+  _lentSaid({ to, since, back }) {
+    // The name is somebody's own words, in whatever direction they are written.
+    const who = to ? t("Lent to {name}", { name: `\u2068${to}\u2069` }) : t("Lent out");
+    return [who, since && t("since {when}", { when: this._dayAt(since, false) }), t("due back on {date}", { date: this._date(back) })].filter(Boolean).join(" · ");
+  }
+
+  _lentRow(d) {
+    return this._row(d, this._lentSaid(d.lent), this._button("lent", d, t("Still lent")) + this._button("lent-back", d, t("It is back")), "two");
   }
 
   /**
@@ -4873,7 +4894,8 @@ class OffDutyPanel extends HTMLElement {
     return {};
   }
 
-  _confirmRemove(id, name) {
+  /** What else happens when the rule of a device is deleted: to the devices that follow it, and with a label or a room. */
+  _removeSays(id) {
     // Their rules are left as they are: the overview shows that they do not work any more.
     const followers = this._data.devices.filter((d) => followed(d.rule).includes(id));
     const names = followers.map((d) => this._name(d.id, d.name)).join(", ");
@@ -4882,8 +4904,12 @@ class OffDutyPanel extends HTMLElement {
       : "";
     const group = this._groupOf(id);
     const back = !group ? "" : group.kind === "label" ? t("It has the label {name}, so it gets the rule of that label and stays watched.", group) : t("It is in the room {name}, so it gets the rule of that room and stays watched.", group);
+    return [warning, back].filter(Boolean);
+  }
+
+  _confirmRemove(id, name) {
     this._open(`<h2 id="title" tabindex="-1">${t("Stop watching {name}?", { name: esc(name) })}</h2>
-      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p>${warning ? `<p>${esc(warning)}</p>` : ""}${back ? `<p>${esc(back)}</p>` : ""}</div>
+      <div class="body"><p>${t("Its rule is deleted. The device and its entities stay in Home Assistant.")}</p>${this._removeSays(id).map((text) => `<p>${esc(text)}</p>`).join("")}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn danger" type="button" data-do="remove" data-id="${esc(id)}">${t("Stop watching")}</button></div>`);
   }
@@ -4958,10 +4984,46 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<h2 id="title" tabindex="-1">${several ? tn(n, "Set {n} device off duty", "Set {n} devices off duty") : t("Set {name} off duty", { name: esc(this._name(device.id, device.name)) })}</h2>
       <div class="body">${several}<fieldset aria-label="${t("Off duty until")}">
         ${opt("clear", n > 1 ? t("Until I wake them") : t("Until I wake it"), n > 1 ? t("Their rules wait until then") : t("Its rule waits until then"))}
-        ${opt("date", t("Until a date"), t("Including that day"), this._lastDay())}
-        ${opt("seen", n > 1 ? t("Until they are seen again") : t("Until it is seen again"), n > 1 ? t("Their integrations stay loaded, because that is how Off Duty sees them") : t("Its integration stays loaded, because that is how Off Duty sees it"))}</fieldset></div>
+        ${opt("date", t("Until a date"), t("Including that day. Then the rule decides again"), this._lastDay())}
+        ${opt("seen", n > 1 ? t("Until they are seen again") : t("Until it is seen again"), n > 1 ? t("Their integrations stay loaded, because that is how Off Duty sees them") : t("Its integration stays loaded, because that is how Off Duty sees it"))}
+        ${opt("lent", t("Lent out"), t("Until you say so. Off Duty reminds you on the day"), this._lentFields())}</fieldset></div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" ${several ? 'data-do="several-set-now"' : `data-do="set-now" data-id="${esc(device.id)}"`}>${t("Set off duty")}</button></div>`);
+  }
+
+  /** To whom a device is lent, and when it should be back. */
+  _lentFields(lent) {
+    const day = (days) => new Date(Date.now() + days * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    return `<label class="wide" for="lent-to">${t("To whom (optional)")}<input class="field" id="lent-to" name="lent_to" type="text" maxlength="${MAX_LENT_NAME}" dir="auto" autocomplete="off" aria-describedby="lent-says" value="${esc(lent?.to || "")}"></label>
+      <label class="wide" for="lent-until">${t("Back on")}<input class="field" id="lent-until" name="lent_back" type="date" min="${day(1)}" max="${day(MAX_LENT_DAYS)}" value=""></label>
+      <small id="lent-says">${t("Only administrators see the name, and only here.")}</small>`;
+  }
+
+  _readLent() {
+    const back = this._dialog.querySelector("[name=lent_back]");
+    if (!back.value || !back.checkValidity()) throw mistake(t("Choose the day it should be back."), back);
+    return { to: this._dialog.querySelector("[name=lent_to]").value.trim(), back: back.value };
+  }
+
+  /** The day has come, and the device is not back yet: another day. */
+  _askLent(device) {
+    this._open(`<h2 id="title" tabindex="-1">${t("{name} is still lent out", { name: esc(this._name(device.id, device.name)) })}</h2>
+      <div class="body"><div class="more lent">${this._lentFields(device.lent)}</div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="lent-now" data-id="${esc(device.id)}">${t("Save")}</button></div>`);
+  }
+
+  /** Off duty for half a year: does anybody still have it? */
+  _askStill(device) {
+    const opt = (value, label, help) => `<div class="opt"><input type="radio" name="still" id="s-${value}" value="${value}" ${value === "later" ? "checked" : ""}>
+      <label for="s-${value}">${label}<small>${help}</small></label></div>`;
+    this._open(`<h2 id="title" tabindex="-1">${t("Do you still have {name}?", { name: esc(this._name(device.id, device.name)) })}</h2>
+      <div class="body"><p>${tn(device.forgotten?.days || 0, "", "Off duty for {n} days without a break")}.</p><fieldset aria-label="${t("do you still have it?")}">
+        ${opt("later", t("Yes, ask again in 6 months"), t("Its rule stays as it is."))}
+        ${opt("keep", t("Yes, do not ask again"), t("Its rule stays as it is."))}
+        ${opt("stop", t("No, stop watching it"), [t("Its rule is deleted. The device and its entities stay in Home Assistant."), ...this._removeSays(device.id)].map(esc).join(" "))}</fieldset></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="still-now" data-id="${esc(device.id)}">${t("OK")}</button></div>`);
   }
 
   /** Every device a rule can be for: by room, the ones without a room last. */
@@ -7412,7 +7474,7 @@ class OffDutyPanel extends HTMLElement {
         });
         return;
       case "several-set-now":
-        await this._run(el, () => this._hass.callService("off_duty", "set", { device_id: this._several, ...this._readUntil() }));
+        await this._run(el, () => (this._dialog.querySelector("[name=until]:checked").value === "lent" ? send("lend", { device_id: this._several, ...this._readLent() }) : this._hass.callService("off_duty", "set", { device_id: this._several, ...this._readUntil() })));
         return;
       case "several-remove-now":
         await this._run(el, async () => {
@@ -7551,8 +7613,34 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, () => send("wait/skip", { device_id: id }));
         return;
       case "set-now":
-        await this._run(el, () => service("set", this._readUntil()));
+        // To whom something is lent never goes in an action: every action is an event others can read.
+        await this._run(el, () => (this._dialog.querySelector("[name=until]:checked").value === "lent" ? send("lend", { device_id: [id], ...this._readLent() }) : service("set", this._readUntil())));
         return;
+      case "lent":
+        this._askLent(device);
+        return;
+      case "lent-now":
+        await this._run(el, () => send("lend", { device_id: [id], ...this._readLent() }));
+        return;
+      case "lent-back":
+        // Its rule decides again, as when anything that was set by hand ends.
+        await this._run(el, () => service("clear"));
+        return;
+      case "still":
+        this._askStill(device);
+        return;
+      case "still-now": {
+        const answer = this._dialog.querySelector("[name=still]:checked").value;
+        if (answer === "stop") {
+          await this._remove(el, id, device);
+          return;
+        }
+        await this._run(el, async () => {
+          await send("suggestions/forgotten", { device_id: id, answer });
+          if (answer === "keep") this._toast(t("Kept. Settings can suggest it again."));
+        });
+        return;
+      }
       case "autos-all": {
         // The rest of the list, with a field to search it. The button is gone, so the focus goes there.
         this._autosAll = true;
@@ -7626,14 +7714,18 @@ class OffDutyPanel extends HTMLElement {
       case "ask-remove":
         this._confirmRemove(id, el.dataset.name);
         return;
-      case "remove": {
-        const name = this._name(id, device?.name ?? "");
-        // With a label or a room that has a rule, it stays watched: by that rule.
-        const text = this._groupOf(id) ? t("The rule of {name} is deleted", { name }) : t("{name} is not watched any more", { name });
-        await this._run(el, async () => this._offerUndo((await send("rule/remove", { device_id: id }))?.undo, text));
+      case "remove":
+        await this._remove(el, id, device);
         return;
-      }
     }
+  }
+
+  /** Delete the rule of a device, with the bar to undo that. */
+  async _remove(button, id, device) {
+    const name = this._name(id, device?.name ?? "");
+    // With a label or a room that has a rule, it stays watched: by that rule.
+    const text = this._groupOf(id) ? t("The rule of {name} is deleted", { name }) : t("{name} is not watched any more", { name });
+    await this._run(button, async () => this._offerUndo((await this._hass.callWS({ type: "off_duty/rule/remove", device_id: id }))?.undo, text));
   }
 
   /** Run something from a dialog's button: close on success, say why on failure. */

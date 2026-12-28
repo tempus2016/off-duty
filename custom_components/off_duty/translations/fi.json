@@ -732,6 +732,8 @@
     "charge_title": "Lataa laitteen {name} akku",
     "charges_title": "Lataa {count} akkua",
     "charge": "{name}: levossa {days} päivää.",
+    "lent_title": "Palautettava",
+    "lent": "Lainassa, ja pitäisi nyt palauttaa:\n{names}",
     "quiet_title": "{name} on hiljentynyt",
     "quiet": "Siltä ei ole vastaanotettu mitään {lasted}, vaikka se näkyy saatavilla olevana.",
     "heard_again_title": "{name} kuuluu taas",

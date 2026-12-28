@@ -312,7 +312,6 @@
   "Until I wake it": "Ben uyandırana kadar",
   "Its rule waits until then": "Kuralı o zamana kadar bekler",
   "Until a date": "Bir tarihe kadar",
-  "Including that day": "O gün dahil",
   "Until it is seen again": "Yeniden görülene kadar",
   "Its integration stays loaded, because that is how Off Duty sees it": "Entegrasyonu yüklü kalır, çünkü Off Duty onu böyle görür",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} hâlâ kapalı, bu yüzden bu değişene kadar hatalı görünebilir.",
@@ -1579,5 +1578,27 @@
   "As a Sunday": "Pazar günü gibi",
   "These times do not count": "Bu saatler geçerli olmaz",
   "Settings do not say where public holidays come from, so every day counts as an ordinary day.": "Ayarlar'da resmî tatillerin nereden alınacağı belirtilmemiş, bu yüzden her gün sıradan bir gün sayılır.",
-  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Bu günlerin ya da bazılarının resmî tatil olup olmadığı bilinmiyor. Bir kuralın saatlerinde sıradan gün sayılırlar."
+  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Bu günlerin ya da bazılarının resmî tatil olup olmadığı bilinmiyor. Bir kuralın saatlerinde sıradan gün sayılırlar.",
+  "Due back": "Geri gelmeli",
+  "Off duty for {n} days without a break": {
+    "other": "{n} gündür aralıksız dinlenmede"
+  },
+  "do you still have it?": "hâlâ sizde mi?",
+  "Lent to {name}": "Ödünç verildi: {name}",
+  "Lent out": "Ödünç verildi",
+  "due back on {date}": "dönüş: {date}",
+  "Still lent": "Hâlâ ödünçte",
+  "Including that day. Then the rule decides again": "O gün dahil. Sonra yine kural karar verir",
+  "Until you say so. Off Duty reminds you on the day": "Siz söyleyene kadar. Off Duty o gün hatırlatır",
+  "To whom (optional)": "Kime (isteğe bağlı)",
+  "Back on": "Dönüş günü",
+  "Only administrators see the name, and only here.": "Adı yalnızca yöneticiler, yalnızca burada görür.",
+  "Choose the day it should be back.": "Geri gelmesi gereken günü seçin.",
+  "{name} is still lent out": "{name} hâlâ ödünçte",
+  "Do you still have {name}?": "{name} hâlâ sizde mi?",
+  "Yes, ask again in 6 months": "Evet, 6 ay sonra yeniden sor",
+  "Its rule stays as it is.": "Kuralı olduğu gibi kalır.",
+  "Yes, do not ask again": "Evet, bir daha sorma",
+  "No, stop watching it": "Hayır, izlemeyi bırak",
+  "OK": "Tamam"
 }

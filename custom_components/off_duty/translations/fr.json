@@ -732,6 +732,8 @@
     "charge_title": "Chargez la batterie de {name}",
     "charges_title": "Chargez {count} batteries",
     "charge": "{name} : au repos depuis {days} jours.",
+    "lent_title": "Retour prévu",
+    "lent": "Prêté, et devrait être revenu :\n{names}",
     "quiet_title": "{name} ne donne plus de nouvelles",
     "quiet": "Rien n'a été reçu de lui depuis {lasted}, bien qu'il s'affiche comme disponible.",
     "heard_again_title": "{name} donne de nouveau des nouvelles",

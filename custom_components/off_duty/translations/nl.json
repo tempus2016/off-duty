@@ -732,6 +732,8 @@
     "charge_title": "Laad de batterij van {name} op",
     "charges_title": "Laad {count} batterijen op",
     "charge": "{name}: {days} dagen in rust.",
+    "lent_title": "Moet terug zijn",
+    "lent": "Uitgeleend, en zou nu terug moeten zijn:\n{names}",
     "quiet_title": "{name} laat niets meer horen",
     "quiet": "Er is al {lasted} niets van ontvangen, hoewel het als beschikbaar wordt getoond.",
     "heard_again_title": "{name} laat weer van zich horen",

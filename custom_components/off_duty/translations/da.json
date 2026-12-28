@@ -732,6 +732,8 @@
     "charge_title": "Oplad batteriet i {name}",
     "charges_title": "Oplad {count} batterier",
     "charge": "{name}: i hvile i {days} dage.",
+    "lent_title": "Skal være tilbage",
+    "lent": "Udlånt, og skal være tilbage nu:\n{names}",
     "quiet_title": "{name} er blevet tavs",
     "quiet": "Der er ikke modtaget noget fra den i {lasted}, selv om den vises som tilgængelig.",
     "heard_again_title": "{name} høres igen",

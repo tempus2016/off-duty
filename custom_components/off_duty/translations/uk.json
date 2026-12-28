@@ -732,6 +732,8 @@
     "charge_title": "Зарядіть батарею: {name}",
     "charges_title": "Батарей до зарядки: {count}",
     "charge": "{name}: у спокої {days} дн.",
+    "lent_title": "Час повернути",
+    "lent": "Позичено, і вже має повернутися:\n{names}",
     "quiet_title": "{name} замовк",
     "quiet": "Від нього нічого не надходило вже {lasted}, хоча він показується доступним.",
     "heard_again_title": "{name} знову на зв’язку",

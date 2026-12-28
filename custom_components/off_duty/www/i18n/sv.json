@@ -324,7 +324,6 @@
   "Until I wake it": "Tills jag väcker den",
   "Its rule waits until then": "Dess regel väntar tills dess",
   "Until a date": "Till ett datum",
-  "Including that day": "Den dagen inräknad",
   "Until it is seen again": "Tills den syns igen",
   "Its integration stays loaded, because that is how Off Duty sees it": "Dess integration förblir laddad, eftersom det är så Off Duty ser den",
   "{entity} is still off, so it may show as failed until that changes.": "{entity} är fortfarande av, så den kan visas som misslyckad tills det ändras.",
@@ -1633,5 +1632,28 @@
   "As a Sunday": "Som en söndag",
   "These times do not count": "De här tiderna räknas inte",
   "Settings do not say where public holidays come from, so every day counts as an ordinary day.": "Inställningarna säger inte var helgdagarna kommer från, så varje dag räknas som en vanlig dag.",
-  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Det är inte känt för de här dagarna, eller inte för alla, om de var helgdagar. De räknas som vanliga dagar i en regels timmar."
+  "For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.": "Det är inte känt för de här dagarna, eller inte för alla, om de var helgdagar. De räknas som vanliga dagar i en regels timmar.",
+  "Due back": "Ska vara tillbaka",
+  "Off duty for {n} days without a break": {
+    "one": "I vila i {n} dagar utan avbrott",
+    "other": "I vila i {n} dagar utan avbrott"
+  },
+  "do you still have it?": "har du den kvar?",
+  "Lent to {name}": "Utlånad till {name}",
+  "Lent out": "Utlånad",
+  "due back on {date}": "tillbaka {date}",
+  "Still lent": "Fortfarande utlånad",
+  "Including that day. Then the rule decides again": "Den dagen inräknad. Sedan bestämmer regeln igen",
+  "Until you say so. Off Duty reminds you on the day": "Tills du säger till. Off Duty påminner dig den dagen",
+  "To whom (optional)": "Till vem (valfritt)",
+  "Back on": "Tillbaka den",
+  "Only administrators see the name, and only here.": "Bara administratörer ser namnet, och bara här.",
+  "Choose the day it should be back.": "Välj dagen då den ska vara tillbaka.",
+  "{name} is still lent out": "{name} är fortfarande utlånad",
+  "Do you still have {name}?": "Har du kvar {name}?",
+  "Yes, ask again in 6 months": "Ja, fråga igen om 6 månader",
+  "Its rule stays as it is.": "Dess regel förblir som den är.",
+  "Yes, do not ask again": "Ja, fråga inte igen",
+  "No, stop watching it": "Nej, sluta bevaka",
+  "OK": "OK"
 }

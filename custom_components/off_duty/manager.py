@@ -40,7 +40,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, disturb, sample, scripts, unused
+from . import boot, disturb, loans, sample, scripts, unused
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -194,6 +194,7 @@ from .energy import Energy
 from .entries import async_in_time, busy_entries
 from .failing import FailingEntries
 from .figures import Figures
+from .forgotten import Forgotten, charge_near, seasonal
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, fingerprint, last_heard, limit_passed, quiet_problem, value_texts
 from .holidays import AutoHoliday
@@ -444,6 +445,8 @@ class DeviceState:
     loaded_at: datetime | None = None
     # How long it has been off duty since its battery was charged, for a rule that reminds of that. See charge.py.
     charge: Charge = field(default_factory=Charge)
+    # Since when it is off duty without a break, and what was said about that. See forgotten.py.
+    forgotten: Forgotten = field(default_factory=Forgotten)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
     trial: Trial = field(default_factory=Trial)
     # While Off Duty is paused: the device would be off duty now, and why. It is on duty. Never stored.
@@ -684,6 +687,8 @@ class DeviceState:
             # Only for a rule that reminds of its battery: a store without it is one from before, and starts counting
             # when the device last went off duty.
             **({"charge": self.charge.saved()} if CONF_CHARGE in self.rule else {}),
+            # Only when there is something to know. A store from before this has when it last went off duty.
+            **({"forgotten": found} if not self.must_stay_on and (found := self.forgotten.saved()) else {}),
             # Only when it is not what its duty says: a store without it is one from before, or of most devices.
             **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
@@ -785,6 +790,7 @@ class DeviceState:
         if CONF_CHARGE in self.rule:
             # About the device as well: with other days, or another condition, the count goes on.
             self.charge = Charge.restored(saved.get("charge"))
+        self.forgotten = Forgotten.restored(saved.get("forgotten"))
         # What was measured is about the device, whatever its rule is now.
         self.starts = boot.kept(saved.get("starts"))
         self.boot_ignored = _count(saved.get("boot_ignored"))
@@ -922,6 +928,8 @@ class OffDutyManager:
         self._first_names: dict[str, str] = {}
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
+        # The devices that should be back from a loan, as of the last pass. See loans.py.
+        self._lent_due: set[str] = set()
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
         # Somebody saw the first time guide, or had rules before there was one. See `async_start`.
         self.guide_seen = False
@@ -1044,6 +1052,8 @@ class OffDutyManager:
         stored = await self._store.async_load() or {}
         self.log = list(stored.get("log", []))[-LOG_SIZE:]
         self.overrides = dict(stored.get("overrides", {}))
+        # With a device whose rule was deleted since: the message about it is to be taken away.
+        self._lent_due = {k for k, override in self.overrides.items() if loans.is_due(override)}
         switches = dict(stored.get("switches", {}))
         saved = dict(stored.get("states", {}))
         self.holiday_devices = stored.get("holiday_devices")
@@ -1487,6 +1497,8 @@ class OffDutyManager:
             changed = self._evaluate_causes(now) or changed
             changed = self._evaluate_seen(now) or changed
             changed = self._evaluate_charges(now) or changed
+            changed = self._evaluate_loans(now) or changed
+            changed = self._evaluate_forgotten(now) or changed
             if self._started and not self._stopping and not (self._settled_at and now < self._settled_at):
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
@@ -2353,9 +2365,114 @@ class OffDutyManager:
         if state is None or not state.charge.due:
             return False
         state.charge.again()
+        # Whoever charged it has it: nobody needs to ask for the device itself.
+        state.forgotten.answered = dt_util.utcnow()
         self._charge_over(state, "Somebody charged it")
         self._suggestions_changed()
         return True
+
+    # ------------------------------------------------------------------ lent out
+
+    def _evaluate_loans(self, now: datetime) -> bool:
+        """On the day a device should be back: one reminder, for all of them together. Nothing is woken."""
+        if not self._started or self._stopping:
+            return False
+        changed = False
+        for device_id, override in list(self.overrides.items()):
+            if (due := loans.look(override, now)) is not None:
+                self.overrides[device_id] = due
+                self.log_action(self.devices[device_id], "lent_due", "")
+                changed = True
+        now_due = {device_id for device_id, override in self.overrides.items() if loans.is_due(override)}
+        if self._lent_due and not now_due:
+            # The last one is back, or lent for longer.
+            self.alerts.lent_over()
+        self._lent_due = now_due
+        # During Do not disturb it waits here, and after a start of Home Assistant until the phones are there.
+        settling = self._settled_at and now < self._settled_at
+        waits = any(loans.to_tell(self.overrides[device_id]) for device_id in now_due)
+        if waits and not settling and self.alerts.quiet_window is None:
+            due = [state for device_id, state in self.devices.items() if device_id in now_due]
+            for state in due:
+                self.overrides[state.device_id] = loans.told(self.overrides[state.device_id])
+            self.alerts.lent([state.name for state in due])
+            changed = True
+        return changed
+
+    async def async_lend(self, device_ids: list[str], to: str, back: date) -> None:
+        """Off duty by hand until somebody says it is back. A device that is lent already is lent for longer."""
+        now = dt_util.utcnow()
+        for device_id in device_ids:
+            state = self.devices[device_id]
+            self.overrides[device_id] = loans.lend(self.overrides.get(device_id), to, back, now)
+            state.end_wake()
+        # A device that was off duty by hand already changes nothing a pass would save.
+        self._save()
+        await self.async_evaluate()
+
+    @callback
+    def rule_replaced(self, device_id: str, must_stay_on: bool) -> None:
+        """The device gets another kind of rule: what was set by hand, or a holiday, ends.
+
+        A loan does not: another rule does not bring the device back. Only one that must stay on cannot be away.
+        """
+        if must_stay_on or loans.loan(self.overrides.get(device_id)) is None:
+            self.overrides.pop(device_id, None)
+
+    # ------------------------------------------------------------------ a device nobody has any more
+
+    def _evaluate_forgotten(self, now: datetime) -> bool:
+        """Follow how long each device is off duty without a break. See forgotten.py."""
+        changed = False
+        for state in self.devices.values():
+            if state.must_stay_on:
+                continue
+            # Its turn, not `off_duty`: a pause is no break.
+            away = state.turn in (scripts.LEAVING, scripts.AWAY)
+            changed |= state.forgotten.look(away, state.since if state.off_duty else None, now)
+            if self._forgotten(state, now):
+                changed |= state.forgotten.note(now)
+        return changed
+
+    def _forgotten(self, state: DeviceState, now: datetime, kept: bool = False) -> dict[str, Any] | None:
+        """The question whether anybody still has this device, or None. With `kept`: also when that was answered."""
+        found = state.forgotten
+        if not self.scanner.enabled or state.must_stay_on or state.source is not None or state.on_trial:
+            return None
+        if found.since is None or (found.kept and not kept) or state.device_id in self.scanner.ignored:
+            return None
+        override = self.overrides.get(state.device_id) or {}
+        if override.get("holiday") or loans.loan(override) or state.health or seasonal(state.rule):
+            return None
+        if CONF_CHARGE in state.rule and charge_near(state.charge, state.rule[CONF_CHARGE], now):
+            return None
+        if not (Forgotten(found.since) if kept else found).due(now):
+            return None
+        return {"days": (now - found.since).days}
+
+    def answer_forgotten(self, device_id: str, keep: bool) -> None:
+        """Somebody still has this device: ask again after as long, or with `keep` never."""
+        state = self.devices.get(device_id)
+        now = dt_util.utcnow()
+        if state and self._forgotten(state, now):
+            state.forgotten.answer(now, keep)
+            self._suggestions_changed()
+
+    @property
+    def forgotten_kept(self) -> int:
+        """How many devices would be asked about, had nobody answered."""
+        now = dt_util.utcnow()
+        return sum(
+            1
+            for s in self.devices.values()
+            if (s.forgotten.kept or s.forgotten.answered)
+            and self._forgotten(s, now) is None
+            and self._forgotten(s, now, kept=True)
+        )
+
+    def forget_forgotten_kept(self) -> None:
+        for state in self.devices.values():
+            state.forgotten.answered, state.forgotten.kept = None, False
 
     # ------------------------------------------------------------------ somebody is on it
 
@@ -3738,12 +3855,17 @@ class OffDutyManager:
 
     # ------------------------------------------------------------------ actions
 
-    async def async_set(self, device_ids: list[str], until: date | None, until_seen: bool) -> None:
+    async def async_set(
+        self, device_ids: list[str], until: date | None, until_seen: bool, replace: bool = False
+    ) -> None:
+        """Off duty by hand. A device that is lent out is that already, and stays lent out: an automation that sets
+        it every evening must not lose who has it. Only with `replace`, for a choice made in its editor."""
         for device_id in device_ids:
             state = self.devices.get(device_id)
             if state is None:
                 continue
-            self.add_override(device_id, until, until_seen)
+            if replace or loans.loan(self.overrides.get(device_id)) is None:
+                self.add_override(device_id, until, until_seen)
             state.end_wake()
         await self.async_evaluate()
 
@@ -4433,6 +4555,10 @@ class OffDutyManager:
             "uptime": state.uptime.figures if state.must_stay_on else None,
             # Its rule was not used for a long time, and is suggested for a look. None for every other device.
             "unused": self._unused(state, dt_util.utcnow()),
+            # Off duty for half a year without a break: does anybody still have it? None for every other device.
+            "forgotten": self._forgotten(state, dt_util.utcnow()),
+            # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
+            "lent": loans.shown(self.overrides.get(state.device_id)),
         }
 
     def _unused(self, state: DeviceState, now: datetime, kept: bool = False) -> dict[str, Any] | None:
@@ -4447,6 +4573,9 @@ class OffDutyManager:
             return None
         if state.health:
             # A rule that cannot work is not used, and is pointed out as broken: once is enough.
+            return None
+        if state.forgotten.just_asked(now) and not kept:
+            # Somebody was asked about this device less than a week ago.
             return None
         need = timedelta(days=unused.days_needed(state.rule))
         start = state.used_at or state.rule_since

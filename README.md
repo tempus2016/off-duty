@@ -158,6 +158,9 @@ A rule can also **remind you to charge the battery** of a device that has been o
 days, such as a robot mower in winter: one message at 10:00, and a line in the panel until you press
 *Done*. Off Duty counts the days, it does not know how full the battery is.
 
+A device you lend to somebody can be **lent out**: off duty until you say it is back, with to whom and
+until when in the panel, for administrators only, and a reminder on the day.
+
 ### Turning it on again
 
 A smart plug can come back from a power cut switched off, with the freezer behind it. Choose the
@@ -303,6 +306,8 @@ in the panel. A device whose integration cannot connect right now is listed the 
   use (a year for a rule with dates) it says so: *Its rule was last used 74 days ago (Projector plug is never
   off)*. *Review* opens the editor, where you stop watching the device or press *Keep it*. Off Duty never removes
   a rule by itself.
+- **A device that never comes back.** Off duty for 180 days without a break, and it asks: *do you still have it?*
+  Ask again in 6 months, never ask again, or stop watching it. Not for a rule with dates or a device you lent out.
 
 A suggestion from the history shows why: a small chart of the device's outages against the plug (or its power,
 or the suggested hours), and how sure it is, with the numbers behind it: *Very sure · Every outage starts 12 to
