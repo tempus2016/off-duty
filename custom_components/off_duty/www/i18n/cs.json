@@ -1603,5 +1603,40 @@
   "Then it waits the boot delay and sets up the integration.": "Pak počká prodlevu po startu a nastaví integraci.",
   "would turn {entity} on when somebody wakes the device": "zapnulo by {entity}, když někdo zařízení probudí",
   "Its plug does not answer": "Jeho zásuvka neodpovídá",
-  "Waking also turns on the switch a rule names for it.": "Probuzení také zapne spínač, který pro něj pravidlo uvádí."
+  "Waking also turns on the switch a rule names for it.": "Probuzení také zapne spínač, který pro něj pravidlo uvádí.",
+  "Test on the last 10 days": "Vyzkoušet na posledních 10 dnech",
+  "Off duty with this rule": "V klidu s tímto pravidlem",
+  "It was really off": "Opravdu bylo vypnuté",
+  "With this rule it would not have been off duty.": "S tímto pravidlem by v klidu nebylo.",
+  "Nothing is on record about this device in these days.": "O tomto zařízení není z těchto dnů nic zaznamenáno.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Minulost neprozradí: {what}. Pruhované hodiny na tom závisí.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty mělo integraci uvolněnou po dobu {time}. Tyto hodiny zůstávají prázdné.",
+  "Not on record: {time}.": "Není zaznamenáno: {time}.",
+  "Use these times": "Použít tyto časy",
+  "Another test is still running. Try again in a moment.": "Jiná zkouška ještě běží. Zkuste to za chvíli znovu.",
+  "That took too long, so there is no answer.": "Trvalo to příliš dlouho, takže odpověď není.",
+  "Right {right} of {n} times.": {
+    "one": "Správně {right} z {n} případu.",
+    "few": "Správně {right} ze {n} případů.",
+    "many": "Správně {right} z {n} případu.",
+    "other": "Správně {right} z {n} případů."
+  },
+  "{n} times it was still on.": {
+    "one": "{n}krát bylo ještě zapnuté.",
+    "few": "{n}krát bylo ještě zapnuté.",
+    "many": "{n}krát bylo ještě zapnuté.",
+    "other": "{n}krát bylo ještě zapnuté."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n}krát bylo vypnuté, i když podle pravidla bylo v provozu.",
+    "few": "{n}krát bylo vypnuté, i když podle pravidla bylo v provozu.",
+    "many": "{n}krát bylo vypnuté, i když podle pravidla bylo v provozu.",
+    "other": "{n}krát bylo vypnuté, i když podle pravidla bylo v provozu."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n}krát to nelze říct.",
+    "few": "{n}krát to nelze říct.",
+    "many": "{n}krát to nelze říct.",
+    "other": "{n}krát to nelze říct."
+  }
 }

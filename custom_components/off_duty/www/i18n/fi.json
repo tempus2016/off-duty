@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Sitten se odottaa käynnistysviiveen ja ottaa integraation käyttöön.",
   "would turn {entity} on when somebody wakes the device": "kytkisi kohteen {entity} päälle, kun joku herättää laitteen",
   "Its plug does not answer": "Sen pistorasia ei vastaa",
-  "Waking also turns on the switch a rule names for it.": "Herätys kytkee päälle myös kytkimen, jonka sääntö nimeää sitä varten."
+  "Waking also turns on the switch a rule names for it.": "Herätys kytkee päälle myös kytkimen, jonka sääntö nimeää sitä varten.",
+  "Test on the last 10 days": "Testaa viimeisillä 10 päivällä",
+  "Off duty with this rule": "Levossa tällä säännöllä",
+  "It was really off": "Se oli oikeasti pois päältä",
+  "With this rule it would not have been off duty.": "Tällä säännöllä se ei olisi ollut levossa.",
+  "Nothing is on record about this device in these days.": "Tästä laitteesta ei ole tallennettu mitään näiltä päiviltä.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Menneisyys ei kerro: {what}. Raidalliset tunnit riippuvat siitä.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty piti integraation lataamatta: {time}. Ne tunnit jäävät tyhjiksi.",
+  "Not on record: {time}.": "Ei tallennettu: {time}.",
+  "Use these times": "Käytä näitä aikoja",
+  "Another test is still running. Try again in a moment.": "Toinen testi on vielä käynnissä. Yritä hetken kuluttua uudelleen.",
+  "That took too long, so there is no answer.": "Se kesti liian kauan, joten vastausta ei ole.",
+  "Right {right} of {n} times.": {
+    "one": "Oikein {right}/{n} kerta.",
+    "other": "Oikein {right}/{n} kertaa."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} kerran se oli vielä päällä.",
+    "other": "{n} kertaa se oli vielä päällä."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} kerran se oli pois päältä, vaikka se oli säännön mukaan käytössä.",
+    "other": "{n} kertaa se oli pois päältä, vaikka se oli säännön mukaan käytössä."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} kerrasta ei voi sanoa.",
+    "other": "{n} kerrasta ei voi sanoa."
+  }
 }

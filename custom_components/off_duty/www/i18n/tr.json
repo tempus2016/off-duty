@@ -1366,5 +1366,32 @@
   "Then it waits the boot delay and sets up the integration.": "Ardından başlatma gecikmesini bekler ve entegrasyonu kurar.",
   "would turn {entity} on when somebody wakes the device": "biri cihazı uyandırdığında {entity} öğesini açar",
   "Its plug does not answer": "Prizi yanıt vermiyor",
-  "Waking also turns on the switch a rule names for it.": "Uyandırma, bir kuralın bunun için belirttiği anahtarı da açar."
+  "Waking also turns on the switch a rule names for it.": "Uyandırma, bir kuralın bunun için belirttiği anahtarı da açar.",
+  "Test on the last 10 days": "Son 10 günde dene",
+  "Off duty with this rule": "Bu kuralla dinlenmede",
+  "It was really off": "Gerçekten kapalıydı",
+  "With this rule it would not have been off duty.": "Bu kuralla dinlenmede olmazdı.",
+  "Nothing is on record about this device in these days.": "Bu günlerde bu cihaz hakkında kayıt yok.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Geçmiş şunu göstermiyor: {what}. Çizgili saatler buna bağlı.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty entegrasyonu {time} boyunca kaldırılmış tuttu. O saatler boş bırakıldı.",
+  "Not on record: {time}.": "Kayıtta yok: {time}.",
+  "Use these times": "Bu saatleri kullan",
+  "Another test is still running. Try again in a moment.": "Başka bir deneme hâlâ sürüyor. Biraz sonra yeniden dene.",
+  "That took too long, so there is no answer.": "Çok uzun sürdü, bu yüzden yanıt yok.",
+  "Right {right} of {n} times.": {
+    "one": "{n} seferin {right} tanesinde doğru.",
+    "other": "{n} seferin {right} tanesinde doğru."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} sefer hâlâ açıktı.",
+    "other": "{n} sefer hâlâ açıktı."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} sefer kurala göre görevdeyken kapalıydı.",
+    "other": "{n} sefer kurala göre görevdeyken kapalıydı."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} sefer için bir şey söylenemez.",
+    "other": "{n} sefer için bir şey söylenemez."
+  }
 }

@@ -1606,5 +1606,40 @@
   "Then it waits the boot delay and sets up the integration.": "Potem czeka przez opóźnienie startu i konfiguruje integrację.",
   "would turn {entity} on when somebody wakes the device": "włączałaby {entity}, gdy ktoś wybudza urządzenie",
   "Its plug does not answer": "Jego gniazdko nie odpowiada",
-  "Waking also turns on the switch a rule names for it.": "Wybudzenie włącza też przełącznik, który reguła do tego wskazuje."
+  "Waking also turns on the switch a rule names for it.": "Wybudzenie włącza też przełącznik, który reguła do tego wskazuje.",
+  "Test on the last 10 days": "Sprawdź na ostatnich 10 dniach",
+  "Off duty with this rule": "W spoczynku z tą regułą",
+  "It was really off": "Naprawdę było wyłączone",
+  "With this rule it would not have been off duty.": "Z tą regułą nie byłoby w spoczynku.",
+  "Nothing is on record about this device in these days.": "Z tych dni nie ma zapisów o tym urządzeniu.",
+  "The past does not tell: {what}. Striped hours depend on it.": "Przeszłość nie mówi: {what}. Godziny w paski od tego zależą.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Off Duty trzymało integrację wyładowaną przez {time}. Te godziny są puste.",
+  "Not on record: {time}.": "Brak zapisu: {time}.",
+  "Use these times": "Użyj tych godzin",
+  "Another test is still running. Try again in a moment.": "Inny test jeszcze trwa. Spróbuj ponownie za chwilę.",
+  "That took too long, so there is no answer.": "Trwało to zbyt długo, więc nie ma odpowiedzi.",
+  "Right {right} of {n} times.": {
+    "one": "Dobrze {right} na {n} raz.",
+    "few": "Dobrze {right} na {n} razy.",
+    "many": "Dobrze {right} na {n} razy.",
+    "other": "Dobrze {right} na {n} razu."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} raz było jeszcze włączone.",
+    "few": "{n} razy było jeszcze włączone.",
+    "many": "{n} razy było jeszcze włączone.",
+    "other": "{n} razu było jeszcze włączone."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} raz było wyłączone, choć według reguły było w użyciu.",
+    "few": "{n} razy było wyłączone, choć według reguły było w użyciu.",
+    "many": "{n} razy było wyłączone, choć według reguły było w użyciu.",
+    "other": "{n} razu było wyłączone, choć według reguły było w użyciu."
+  },
+  "{n} times cannot be told.": {
+    "one": "O {n} razie nic nie wiadomo.",
+    "few": "O {n} razach nic nie wiadomo.",
+    "many": "O {n} razach nic nie wiadomo.",
+    "other": "O {n} razu nic nie wiadomo."
+  }
 }

@@ -1420,5 +1420,32 @@
   "Then it waits the boot delay and sets up the integration.": "Ezután kivárja az indulási késleltetést, és beállítja az integrációt.",
   "would turn {entity} on when somebody wakes the device": "bekapcsolná ezt, amikor valaki felébreszti az eszközt: {entity}",
   "Its plug does not answer": "A konnektora nem válaszol",
-  "Waking also turns on the switch a rule names for it.": "Az ébresztés azt a kapcsolót is bekapcsolja, amelyet egy szabály ehhez megad."
+  "Waking also turns on the switch a rule names for it.": "Az ébresztés azt a kapcsolót is bekapcsolja, amelyet egy szabály ehhez megad.",
+  "Test on the last 10 days": "Kipróbálás az elmúlt 10 napon",
+  "Off duty with this rule": "Pihenőben ezzel a szabállyal",
+  "It was really off": "Valóban ki volt kapcsolva",
+  "With this rule it would not have been off duty.": "Ezzel a szabállyal nem lett volna pihenőben.",
+  "Nothing is on record about this device in these days.": "Erről az eszközről nincs feljegyzés ezekből a napokból.",
+  "The past does not tell: {what}. Striped hours depend on it.": "A múlt nem árulja el: {what}. A csíkos órák ettől függnek.",
+  "Off Duty had its integration unloaded for {time}. Those hours are left empty.": "Az Off Duty ennyi ideig tartotta leállítva az integrációt: {time}. Ezek az órák üresen maradnak.",
+  "Not on record: {time}.": "Nincs feljegyezve: {time}.",
+  "Use these times": "Ezen időpontok használata",
+  "Another test is still running. Try again in a moment.": "Egy másik próba még fut. Próbálja újra kicsit később.",
+  "That took too long, so there is no answer.": "Túl sokáig tartott, ezért nincs válasz.",
+  "Right {right} of {n} times.": {
+    "one": "{n} alkalomból {right} helyes.",
+    "other": "{n} alkalomból {right} helyes."
+  },
+  "{n} times it was still on.": {
+    "one": "{n} alkalommal még be volt kapcsolva.",
+    "other": "{n} alkalommal még be volt kapcsolva."
+  },
+  "{n} times it was off while the rule had it on duty.": {
+    "one": "{n} alkalommal ki volt kapcsolva, miközben a szabály szerint üzemben volt.",
+    "other": "{n} alkalommal ki volt kapcsolva, miközben a szabály szerint üzemben volt."
+  },
+  "{n} times cannot be told.": {
+    "one": "{n} alkalomról nem lehet tudni.",
+    "other": "{n} alkalomról nem lehet tudni."
+  }
 }

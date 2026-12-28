@@ -282,6 +282,14 @@ const NEXT_WHEN = {
   sun_down: N("when the sun is low enough"),
 };
 const NEXT_AGE = 60000;
+// What the recorder, the clock, the sun or a calendar says something about: only a rule with one of these can be tested on the past.
+const PAST_KINDS = ["plug_off", "plug_power", "times", "dates", "sun_down", "entity", "number", "away", "calendar"];
+const PAST_FAILED = {
+  busy: N("Another test is still running. Try again in a moment."),
+  too_slow: N("That took too long, so there is no answer."),
+  no_recorder: N("There is no history to look at: the recorder is not running."),
+  history_failed: N("The history could not be read. The Home Assistant log says why."),
+};
 
 const BROKEN = {
   follow_gone: N("Its rule does not work: the device it follows is not watched any more"),
@@ -776,6 +784,11 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 /* What happens next, in the editor. Its text has room for two lines, so nothing jumps while somebody types. */
 .next { margin-bottom: 12px; font-size: 13px; } .next > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; } .next .lane { margin-bottom: 2px; }
 .next small { display: block; min-height: 2.9em; margin-top: 6px; overflow-wrap: anywhere; } .lane.to i.may { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 2px, transparent 2px 6px); }
+/* Test on the past: the rule above, what the device did below. Coloured is off, an empty stretch is time nobody knows about. */
+.past { margin-bottom: 12px; font-size: 13px; } .past .lanes { margin-top: 8px; } .past p { margin: 6px 0 0; overflow-wrap: anywhere; } .past .btn { max-width: 100%; white-space: normal; }
+.lane.was { background: none; box-shadow: inset 0 0 0 1px var(--line); } .lane.was i { min-width: 0; } .lane.was i.k1 { background: var(--chip); }
+.lane.was i.k2 { min-width: 1px; background: color-mix(in srgb, var(--accent) 60%, transparent); } .lane.was.real i.k2 { background: var(--muted); }
+.lane.was i.k3 { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 2px, transparent 2px 6px); } .lane.was u { z-index: 1; }
 /* The timeline: a bar per device over the last 7 days. An empty bar is time nobody knows about. */
 .tl { padding: 0 16px 8px; font-size: 13px; } .tl .lanes { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); column-gap: 12px; align-items: start; }
 .tl .ax { gap: 0; justify-content: flex-start; } .tl .ax span { min-width: 0; overflow: hidden; white-space: nowrap; }
@@ -5410,6 +5423,100 @@ class OffDutyPanel extends HTMLElement {
       if (el.textContent !== value) el.textContent = value;
     }
     this._next();
+    this._pastBox();
+  }
+
+  /** The test on the past is offered for a rule the past says something about. An answer goes when the rule changes. */
+  _pastBox() {
+    const box = this._dialog.querySelector("[data-past]");
+    if (!box) return;
+    let key = "";
+    let kinds;
+    try {
+      const { rule } = this._readRule();
+      key = JSON.stringify(rule);
+      kinds = leaves(rule).map((c) => c.rule);
+    } catch {
+      // Not filled in yet: the button stays, and says what is missing.
+      kinds = [...this._leavesNow().map((c) => c.rule), ...(this._at ? [this._formKind()] : [])];
+    }
+    box.hidden = Boolean(this._group || this._pastGone || this._kind() === "must_stay_on" || !kinds.some((kind) => PAST_KINDS.includes(kind)));
+    if (box.dataset.key === undefined || box.dataset.key === key) return;
+    delete box.dataset.key;
+    box.lastElementChild.innerHTML = "";
+  }
+
+  /** Ask what the rule in the editor would have done. Nothing is saved: the server only reads. */
+  async _testPast() {
+    const box = this._dialog.querySelector("[data-past]");
+    const says = box.lastElementChild;
+    // Text, and never more than that: it can come from an integration.
+    const say = (text) => (says.innerHTML = `<p>${esc(text)}</p>`);
+    let rule;
+    try {
+      ({ rule } = this._readRule());
+    } catch (err) {
+      say(err.message);
+      box.dataset.key = "";
+      return;
+    }
+    const key = JSON.stringify(rule);
+    // Pressed twice: the answer is on its way.
+    if (box.dataset.key === key && says.querySelector("[data-wait]")) return;
+    box.dataset.key = key;
+    says.innerHTML = `<p data-wait>${t("Loading…")}</p>`;
+    const current = () => box.isConnected && box.dataset.key === key;
+    let found;
+    try {
+      found = await this._hass.callWS({ type: "off_duty/test", device_id: this._editing, rule });
+    } catch (err) {
+      if (!current()) return;
+      // A server from before this test.
+      if (err?.code === "unknown_command") {
+        this._pastGone = true;
+        box.hidden = true;
+      } else say(t(PAST_FAILED[err?.code] || problem(err)));
+      return;
+    }
+    if (current()) says.innerHTML = this._pastHtml(rule, found);
+  }
+
+  /** The two bars, and what they come to in words. */
+  _pastHtml(rule, found) {
+    const { start, now } = found || {};
+    if (!(now > 0)) return `<p>${t("Nothing is on record about this device in these days.")}</p>`;
+    const at = (second) => Math.round((Math.min(Math.max(second, 0), now) / now) * 10000) / 100;
+    const lines = (found.midnights || []).map((second) => `<u style="inset-inline-start:${at(second)}%"></u>`).join("");
+    const lane = (segs, kind) => `<div class="lane was ${kind}">${segs.map(([from, said], i) => ([1, 2, 3].includes(said) ? `<i class="k${said}" style="inset-inline-start:${at(from)}%;width:${Math.max(0, Math.round((at(segs[i + 1]?.[0] ?? now) - at(from)) * 100) / 100)}%"></i>` : "")).join("")}${lines}</div>`;
+    const time = (seconds) => this._duration(Math.round(seconds / 60));
+    const hour = 3600;
+    const missing = now - Math.min(found.known + found.unloaded, found.rule_known);
+    const what = () => new Intl.ListFormat(this._locale(), { type: "unit" }).format(found.not_told.map((kind) => lower(this._kindName(kind))));
+    const judged = found.right + found.wrong;
+    const right = (one, n) => tn(n, "Right {right} of {n} time.", "Right {right} of {n} times.", { right: one });
+    const said = found.known
+      ? [
+          judged ? right(found.right, judged) : "",
+          found.wrong ? tn(found.wrong, "{n} time it was still on.", "{n} times it was still on.") : "",
+          found.missed ? tn(found.missed, "{n} time it was off while the rule had it on duty.", "{n} times it was off while the rule had it on duty.") : "",
+          found.untold ? tn(found.untold, "{n} time cannot be told.", "{n} times cannot be told.") : "",
+          !found.total && found.rule_known && !found.not_told.length ? t("With this rule it would not have been off duty.") : "",
+        ]
+      : [t("Nothing is on record about this device in these days.")];
+    const notes = [
+      found.not_told.length ? t("The past does not tell: {what}. Striped hours depend on it.", { what: what() }) : "",
+      found.unloaded >= hour ? t("Off Duty had its integration unloaded for {time}. Those hours are left empty.", { time: time(found.unloaded) }) : "",
+      found.known && missing >= hour ? t("Not on record: {time}.", { time: time(missing) }) : "",
+      found.days < 10 ? tn(found.days, "Home Assistant keeps {n} day of history, so the bars begin later.", "Home Assistant keeps {n} days of history, so the bars begin later.") : "",
+    ];
+    const { better } = found;
+    const times = better && [t("{start} to {end}", { start: this._clock(better.start), end: this._clock(better.end) }), this._weekdays(better.weekdays)].filter(Boolean).join(" · ");
+    const offer = better
+      ? `<p>${esc(t("{date}: {what}", { date: times, what: right(better.right, better.total) }))}</p><button class="btn soft" type="button" data-do="use-times" data-start="${esc(better.start)}" data-end="${esc(better.end)}" data-days="${esc((better.weekdays || WEEKDAYS).join(" "))}">${t("Use these times")}</button>`
+      : "";
+    return `<div class="lanes" aria-hidden="true"><span class="ax"><span>${esc(this._dayAt(start * 1000, false))}</span><span>${esc(this._dayAt((start + now) * 1000, false))}</span></span>
+        <span>${t("Off duty with this rule")}</span>${lane(found.rule, "")}<span>${t("It was really off")}</span>${lane(found.real, "real")}</div>
+      <p><b>${esc(said.filter(Boolean).join(" "))}</b></p>${notes.filter(Boolean).map((note) => `<p>${esc(note)}</p>`).join("")}${offer}`;
   }
 
   /**
@@ -5870,6 +5977,7 @@ class OffDutyPanel extends HTMLElement {
           <div class="next" data-next hidden><b>${t("What happens next")}</b>
             <div class="lanes" aria-hidden="true"><div class="lane to"></div><span class="ax">${["00:00", "06:00", "12:00", "18:00", "00:00"].map((time) => `<span>${esc(this._clock(time))}</span>`).join("")}</span></div>
             <small aria-live="polite"></small></div>
+          <div class="past" data-main data-past hidden><button class="btn soft" type="button" data-do="test-past"><ha-icon aria-hidden="true" icon="mdi:history"></ha-icon> ${t("Test on the last 10 days")}</button><div role="status"></div></div>
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
             <fieldset data-form></fieldset></div>
           <datalist id="all-entities"></datalist>
@@ -6388,6 +6496,21 @@ class OffDutyPanel extends HTMLElement {
         this._listAutos();
         const search = this._dialog.querySelector(".autos .search");
         (search.hidden ? this._dialog.querySelector(".autolist input") : search)?.focus();
+        return;
+      }
+      case "test-past":
+        await this._testPast();
+        return;
+      case "use-times": {
+        // Only fills the fields, and tests again: nothing changes until somebody saves.
+        const { start, end, days } = el.dataset;
+        const field = (name) => this._dialog.querySelector(`[name=${name}]`);
+        field("start_time").value = start;
+        field("end_time").value = end;
+        for (const box of this._dialog.querySelectorAll("[name=days]")) box.checked = days.split(" ").includes(box.value);
+        this._dialog.querySelector("[data-do=test-past]").focus();
+        field("start_time").dispatchEvent(new Event("input", { bubbles: true }));
+        await this._testPast();
         return;
       }
       case "use-boot": {
