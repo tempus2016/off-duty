@@ -133,6 +133,8 @@ _DEVICE = (
 )
 # Of the reminder to charge its battery: only one that is due.
 _CHARGE = ("days", "due")
+# Of what is planned once: when. There is nothing else in it, and *Set off* with its end is shown as well.
+_PLANNED = ("start", "until")
 # What a device says about why: written by Off Duty, and shown without the address of a rule that asks one.
 _DEVICE_REASONS = ("reason", "waiting_reason", "paused_reason")
 _HEALTH = ("key", "index", "entity", "since", "stuck", "shared")
@@ -246,6 +248,9 @@ LOG_REASONS = frozenset(
         "plug_reloaded",
         "alert_ended",
         "override_ended",
+        "planned",
+        "plan_ended",
+        "plan_removed",
         "seen_again",
         "data_updated",
         "rule_added",
@@ -415,6 +420,7 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "seen": _named(device.get("seen"), _SEEN) or {},
         "trial": trial and {**trial, "periods": []},
         "uptime": _named(device.get("uptime"), _UPTIME),
+        "planned": _each(device.get("planned"), _PLANNED),
         "charge": _named(charge, _CHARGE) if (charge := device.get("charge")) and charge.get("due") else None,
         # A longer boot delay and a rule nobody needs are suggestions: things to decide.
         "boot": None,

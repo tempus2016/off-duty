@@ -563,9 +563,10 @@ Several things can decide about a device. The first of these that has something 
 
 1. [Wake](#set-off-and-wake): on duty, until the rule next changes or for the time you chose.
 2. *Set off* by hand, or [holiday mode](holiday-mode.md): off duty.
-3. An exception that holds: on duty.
-4. The conditions of the rule: off duty while they hold.
-5. [Wait before unloading](#wait-before-unloading): on duty until the wait is over.
+3. A time you [planned once](#off-duty-once) that is going on: off duty.
+4. An exception that holds: on duty.
+5. The conditions of the rule: off duty while they hold.
+6. [Wait before unloading](#wait-before-unloading): on duty until the wait is over.
 
 So an exception does not stop you from setting the device off yourself, and it does not keep a device on duty that is on holiday. While Off Duty is [paused](pause.md), nothing is unloaded at all. [Why is it on duty?](the-panel.md#why-is-it-on-duty) shows the exceptions apart from the conditions, and says when one of them is the reason.
 
@@ -595,7 +596,7 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - Conditions with minutes of their own (plug power, a number, not used, away, no answer) wait their own time first, and then this one.
 - Going **back on duty is not delayed**. That is what the boot delay is for.
 - A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
-- *Set off*, the `off_duty.set` action and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.
+- *Set off*, the `off_duty.set` action, a time that is [planned once](#off-duty-once) and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.
 - The count goes on through a restart of Home Assistant: if the rule held before and still holds after it, the time before it counts.
 - A device that [follows another one](#when-another-device-is-off-duty) follows what that device really is. It goes off duty when the other one has finished its wait, and then after its own wait, if it has one.
 
@@ -618,7 +619,7 @@ When things go differently:
 Good to know:
 
 - **Devices that share an integration.** It starts early for the first device with this setting whose rule ends. The others stay off duty, with a running integration, until their own rules end. If a device without this setting is the first to end, the integration is set up after its boot delay, as always.
-- **By hand and on holiday** there is no early start: what you set yourself has priority, and when you do it in those minutes, the integration is unloaded at once. A [pause](pause.md) and *Wake* do what they always do.
+- **By hand and on holiday** there is no early start: what you set yourself has priority, and when you do it in those minutes, the integration is unloaded at once. A time you [planned once](#off-duty-once) has a known end, so there it does start early. A [pause](pause.md) and *Wake* do what they always do.
 - [Automations that are switched off too](#switch-automations-off-too) come back when the rule ends, not when the integration starts early. Devices that [follow](#when-another-device-is-off-duty) this one also wait for that moment, and for their own boot delay.
 - The [script for when it is back](#scripts-before-and-after) runs when the rule ends, not when the integration starts early.
 - An early start is no measurement for [how long the device needs](how-it-works.md#how-long-a-device-needs).
@@ -899,7 +900,40 @@ Writing a note changes nothing about the device: a wait goes on, and a device yo
 You can overrule any rule, from the panel or with an [action](actions-and-events.md):
 
 - **Set off** puts a device off duty on top of its rule: until you wake it, until a date (that day included), until it is seen again, or because it is [lent out](#lent-out).
+- **Set off**, *Later, once* plans that ahead, [from one moment to another](#off-duty-once).
 - **Wake** puts it back on duty now, without the boot delay. It lasts until the device's rule next changes. After that, the rule decides again. If you like, it [turns the plug on first](#wake-turns-a-plug-on).
+
+### Off duty once, from one moment to another { #off-duty-once }
+
+For a time you know ahead that is not in any rule: the garden lights during a party, a printer while the room is painted. Choose **Set off** on the device, then **Later, once**, and fill in from when to when. For a device that is off duty now, or to see what is planned, open its rule and press **Plan…** under *More options*. An automation can do it with [`off_duty.plan`](actions-and-events.md#off_dutyplan).
+
+The device goes off duty at the first moment, whatever its rule says, and its rule decides again at the second. Then the planned time deletes itself. It works with every kind of rule, also one [on trial](#try-a-rule-first), but not for a device that must stay on.
+
+- **The times are those of Home Assistant**, also when your phone is in another time zone. When the clocks change in between, the end is still at the time you typed.
+- **Up to 5 for each device**, which may touch but not overlap. The end can be 2 years ahead at most. A time that has passed is refused.
+- **Taking it back.** The planned times are listed in the same question, each with *Remove*. One that is going on ends at once.
+- **You see it coming** on the row of the device, under *What happens next* in the editor, under [Why is it on duty?](the-panel.md#why-is-it-on-duty) and in [the calendar](entities.md#the-calendar).
+
+When it meets something else:
+
+| Meanwhile | What happens |
+| --- | --- |
+| You **wake** the device, until its rule next changes | The planned time that is going on ends for good. What is planned for later stays |
+| You wake it **for a while** | That only pauses it. What is left of it goes on afterwards |
+| It begins while the device is awake | A wake without an end is over. A wake for a while lasts as long as you said, and what is left follows |
+| It is also **set off by hand**, [lent out](#lent-out) or on [holiday](holiday-mode.md) | It stays off duty until the last of them is over. Neither one ends or changes the other |
+| Its **rule** says off duty too | The same: nothing starts in between |
+| An **exception** of its rule holds | It is off duty all the same |
+| Off Duty is [paused](pause.md) | Nothing is unloaded. What is left of it begins when the pause ends |
+| Home Assistant is **off** when it begins | What is left of it begins when Home Assistant is back. One that is over by then deletes itself, nothing is started late, and the log says so |
+| You change the rule | It stays, unless the device must stay on from then |
+| You delete the rule | It goes too, and *Undo* brings it back |
+
+What else a rule does works here as with any other off duty time: [Start early](#start-early) before its end, the [scripts](#scripts-before-and-after), the [automations](#switch-automations-off-too) and the days that count for [charging the battery](#remind-me-to-charge-its-battery). [Wait before unloading](#wait-before-unloading) does not: a planned time begins at once. `off_duty.clear`, and turning the [by-hand switch](entities.md#wake-button-and-switch) off, end one that is going on.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know planned times. There, the device is left to its rule.
 
 ### Wake for a while
 

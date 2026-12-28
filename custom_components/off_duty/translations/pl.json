@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Mogą to robić tylko administratorzy. Administrator może zezwolić na to wszystkim w panelu Off Duty."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} musi pozostać włączone, więc nigdy nie jest w spoczynku. Nic nie zaplanowano."
+    },
+    "plan_end_first": {
+      "message": "Koniec musi być po początku."
+    },
+    "plan_past": {
+      "message": "Ta chwila już minęła. Wybierz późniejszą."
+    },
+    "plan_too_far": {
+      "message": "Wybierz koniec w ciągu najbliższych 2 lat."
+    },
+    "plan_overlap": {
+      "message": "{name} ma już wtedy zaplanowany spoczynek."
+    },
+    "plan_too_many": {
+      "message": "{name} ma już 5 zaplanowanych czasów. Najpierw usuń jeden."
+    },
+    "plan_none": {
+      "message": "Na tę chwilę nic nie zaplanowano."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Aż znowu będzie widoczne",
           "description": "W spoczynku, aż urządzenie znowu się zgłosi. Jego integracja działa dalej, aby było widoczne."
+        }
+      }
+    },
+    "plan": {
+      "name": "Zaplanuj jednorazowy spoczynek",
+      "description": "Jednorazowo ustawia urządzenia w spoczynek od jednej chwili do drugiej, bez względu na ich regułę. Urządzenie może mieć 5 zaplanowanych czasów.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia do ustawienia w spoczynek."
+        },
+        "start": {
+          "name": "Początek",
+          "description": "Kiedy przechodzą w spoczynek, według zegara Home Assistant."
+        },
+        "until": {
+          "name": "Koniec",
+          "description": "Kiedy znowu decyduje ich reguła. W ciągu najbliższych 2 lat."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Usuń zaplanowane czasy",
+      "description": "Cofa to, co zaplanowano. Trwający zaplanowany czas kończy się od razu.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenia",
+          "description": "Obserwowane urządzenia, których to dotyczy."
+        },
+        "start": {
+          "name": "Początek",
+          "description": "Tylko czas, który zaczyna się w tej chwili. Pozostaw puste, aby usunąć wszystko, co zaplanowano."
         }
       }
     },

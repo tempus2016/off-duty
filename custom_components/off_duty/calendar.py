@@ -5,12 +5,14 @@ clock, the dates, the sunsets and the calendars they read. See planned.py for wh
 
 Its state is on during a planned stretch, with the current or the next one in its attributes. That one is
 worked out when Off Duty starts (every change of a rule starts it again), when the stretch ends, and once
-an hour for what changed outside Off Duty: an event in a calendar a rule reads, the clock.
+an hour for what changed outside Off Duty: an event in a calendar a rule reads, the clock. And at once when
+somebody plans a time or takes it back (planned_off.py).
 """
 
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
@@ -93,6 +95,8 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
         self._timer: CALLBACK_TYPE | None = None
         self._working = False
         self._gone = False
+        # The times planned once that the state goes by, or None before it was first worked out.
+        self._once: list[tuple] | None = None
         self._sun: tuple[tuple, SunEvents] | None = None
 
     @property
@@ -113,7 +117,16 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
 
     @callback
     def _updated(self) -> None:
-        """What a device does changes nothing in what is planned."""
+        """What a device does changes nothing in what its rule plans. Somebody can plan a time, or take it back."""
+        if self._once is not None and self._once != self._planned_once():
+            if self._timer:
+                self._timer()
+            self._due(dt_util.utcnow())
+
+    def _planned_once(self) -> list[tuple]:
+        return [
+            (state.device_id, one.start, one.end) for state in self.manager.devices.values() for one in state.planned
+        ]
 
     async def _started(self, hass: HomeAssistant) -> None:
         await self._async_refresh()
@@ -129,11 +142,15 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
             return
         self._working = True
         now = dt_util.utcnow()
+        self._once = self._planned_once()
         try:
             found = await self._async_stretches(now, now + timedelta(days=NEXT_DAYS))
             if not found:
                 # A season that begins later this year, or a pattern of weeks.
                 found = await self._async_stretches(now, now + PAD_DATES, seasons=True)
+            if not found and self._once:
+                # Only what is planned once can be further away than that.
+                found = await self._async_stretches(now, now + 2 * PAD_DATES, seasons=True)
             first = next((stretch for stretch in found if stretch.high > now and _can_be_shown(stretch)), None)
             event = _as_event(first) if first else None
         except Exception:  # noqa: BLE001 - never without a next try
@@ -142,6 +159,10 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
         finally:
             self._working = False
         if self._gone:
+            return
+        if self._once != self._planned_once():
+            # Somebody planned a time while this was worked out.
+            await self._async_refresh()
             return
         self._event = event
         self.async_write_ha_state()
@@ -163,22 +184,25 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
     async def _async_prepare(self, start: datetime, end: datetime, seasons: bool = False) -> tuple | None:
         """What `stretches` needs for these days, or None when no device has a rule to look ahead for."""
         devices = [
-            Device(state.device_id, state.name, state.rule)
+            # A rule on trial unloads nothing. What is planned once does, also for such a device.
+            Device(state.device_id, state.name, None if on_trial(state.rule) else state.rule, tuple(state.planned))
             for state in self.manager.devices.values()
-            # A rule on trial unloads nothing, and a device that must stay on is never off duty.
-            if not state.must_stay_on and not on_trial(state.rule)
+            # A device that must stay on is never off duty.
+            if not state.must_stay_on
         ]
         if seasons:
-            devices = [d for d in devices if seasonal(d.rule)]
+            devices = [d if d.rule and seasonal(d.rule) else replace(d, rule=None) for d in devices]
+        devices = [d for d in devices if d.rule or d.planned]
         if not devices:
             return None
         zone = dt_util.get_default_time_zone()
         sun: SunEvents = ([], [])
-        if any(sunny(device.rule) for device in devices):
+        rules = [device.rule for device in devices if device.rule]
+        if any(sunny(rule) for rule in rules):
             sun = self._sun_events(start - PAD, (end - start).days + 2 * PAD.days + 2)
         planned: Planned = {}
         names = {state.device_id: state.name for state in self.manager.devices.values()}
-        for entity_id in sorted(set().union(*(calendars_of(device.rule) for device in devices))):
+        for entity_id in sorted(set().union(*(calendars_of(rule) for rule in rules))):
             if entity_id == self.entity_id:
                 # Refused when a rule is saved. From edited storage it would ask itself for ever.
                 continue

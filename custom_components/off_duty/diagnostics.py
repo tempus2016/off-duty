@@ -412,6 +412,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         }
         if isinstance(override, dict)
         else None,
+        # What is planned once: moments, and whether it is going on.
+        "planned_off": [one.saved() for one in state.planned],
         # What each condition of the rule last said, in the order of the rule.
         "checks": [
             {

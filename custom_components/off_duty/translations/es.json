@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Solo los administradores pueden hacer esto. Un administrador puede permitirlo a todos en el panel de Off Duty."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} debe seguir encendido, así que nunca está en descanso. No se planificó nada."
+    },
+    "plan_end_first": {
+      "message": "El final tiene que ser posterior al inicio."
+    },
+    "plan_past": {
+      "message": "Ese momento ya ha pasado. Elige uno posterior."
+    },
+    "plan_too_far": {
+      "message": "Elige un final dentro de los próximos 2 años."
+    },
+    "plan_overlap": {
+      "message": "{name} ya tiene un descanso planificado para entonces."
+    },
+    "plan_too_many": {
+      "message": "{name} ya tiene 5 periodos planificados. Quita uno primero."
+    },
+    "plan_none": {
+      "message": "No hay nada planificado para entonces."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Hasta que se vuelva a ver",
           "description": "En descanso hasta que el dispositivo vuelva a dar señales. Su integración sigue funcionando para que se pueda ver."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planificar un descanso único",
+      "description": "Pone dispositivos en descanso de un momento a otro, una sola vez, diga lo que diga su regla. Un dispositivo puede tener 5 periodos planificados.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos vigilados que se ponen en descanso."
+        },
+        "start": {
+          "name": "Inicio",
+          "description": "Cuándo pasan a descanso, según el reloj de Home Assistant."
+        },
+        "until": {
+          "name": "Final",
+          "description": "Cuándo vuelve a decidir su regla. Dentro de los próximos 2 años."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Quitar periodos planificados",
+      "description": "Anula lo que estaba planificado. Un periodo planificado en curso termina enseguida.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos vigilados para los que se anula."
+        },
+        "start": {
+          "name": "Inicio",
+          "description": "Solo el periodo que empieza en este momento. Déjalo vacío para quitar todo lo planificado."
         }
       }
     },

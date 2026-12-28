@@ -56,6 +56,8 @@ ADMIN = {
     "off_duty/seen",
     "off_duty/charged",
     "off_duty/lend",
+    "off_duty/plan",
+    "off_duty/plan/cancel",
     "off_duty/groups",
     "off_duty/group/set",
     "off_duty/group/remove",
@@ -686,7 +688,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "planned",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -709,6 +711,7 @@ READER_SHAPE = {
     "devices[].seen": {"missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"},
     "devices[].maintenance": {"since", "until", "reminded", "until_back"},
     "devices[].charge": {"days", "due"},
+    "devices[].planned[]": {"start", "until"},
     "devices[].trial": {"until", "over", "count", "seconds", "real", "unfit", "since", "periods"},
     "devices[].uptime": {
         "percent",
@@ -947,6 +950,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3)
     manager = od.runtime_data
     await manager.async_start_maintenance([ids["boiler"]])
+    later = dt_util.utcnow() + timedelta(days=1)
+    await manager.async_plan([ids["printer"]], later, later + timedelta(hours=2))
     await manager.async_pause()
     # One integration with all its devices gone: one alert for the three of them.
     for key in ("freezer", "leak", "smoke"):
@@ -967,7 +972,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     # The house has these parts for real, so the keys of each are the ones Off Duty writes today.
     for path in (
         "devices[]", "devices[].health[]", "devices[].from", "devices[].maintenance", "devices[].trial",
-        "devices[].uptime", "groups[]", "groups[].health[]", "causes[]", "week", "figures", "energy", "pause",
+        "devices[].uptime", "devices[].planned[]", "groups[]", "groups[].health[]", "causes[]", "week", "figures", "energy", "pause",
         "holiday", "holiday_auto",
     ):  # fmt: skip
         assert path in shape, path

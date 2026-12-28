@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Seuls les administrateurs peuvent faire cela. Un administrateur peut l’autoriser pour tout le monde dans le panneau Off Duty."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} doit rester allumé, il n’est donc jamais au repos. Rien n’a été planifié."
+    },
+    "plan_end_first": {
+      "message": "La fin doit être après le début."
+    },
+    "plan_past": {
+      "message": "Ce moment est passé. Choisissez-en un plus tard."
+    },
+    "plan_too_far": {
+      "message": "Choisissez une fin dans les 2 prochaines années."
+    },
+    "plan_overlap": {
+      "message": "Le repos de {name} est déjà planifié à ce moment-là."
+    },
+    "plan_too_many": {
+      "message": "{name} a déjà 5 périodes planifiées. Retirez-en une d’abord."
+    },
+    "plan_none": {
+      "message": "Rien n’est planifié pour ce moment."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Jusqu’à ce qu’il soit revu",
           "description": "Au repos jusqu’à ce que l’appareil se manifeste. Son intégration continue de fonctionner pour qu’il puisse être vu."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planifier un repos unique",
+      "description": "Met des appareils au repos d’un moment à un autre, une seule fois, quoi que dise leur règle. Un appareil peut avoir 5 périodes planifiées.",
+      "fields": {
+        "device_id": {
+          "name": "Appareils",
+          "description": "Appareils surveillés à mettre au repos."
+        },
+        "start": {
+          "name": "Début",
+          "description": "Quand ils passent au repos, selon l’horloge de Home Assistant."
+        },
+        "until": {
+          "name": "Fin",
+          "description": "Quand leur règle décide à nouveau. Dans les 2 prochaines années."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Retirer des périodes planifiées",
+      "description": "Annule ce qui était planifié. Une période planifiée en cours se termine aussitôt.",
+      "fields": {
+        "device_id": {
+          "name": "Appareils",
+          "description": "Appareils surveillés pour lesquels l’annuler."
+        },
+        "start": {
+          "name": "Début",
+          "description": "Seulement la période qui commence à ce moment. Laissez vide pour retirer tout ce qui est planifié."
         }
       }
     },

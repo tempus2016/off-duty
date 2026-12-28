@@ -13,7 +13,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | Button | What it does |
 | --- | --- |
 | **Add a device** | Beside the search field. Adds a device, or a [rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room) |
-| **Set off** | Puts a device off duty by hand, on top of its rule |
+| **Set off** | Puts a device off duty by hand, on top of its rule. Now, or [later, once](rules.md#off-duty-once) |
 | **Wake** | Puts it back on duty and sets its integration up straight away: until its rule next changes, for some minutes, or until a time. See [Wake for a while](rules.md#wake-for-a-while). It can [turn its plug on first](rules.md#wake-turns-a-plug-on) |
 | **Longer** | On a device that was woken for a while: changes when it goes off duty again |
 | **Now** | Sets up a device that is waking up without waiting for the rest of the boot delay. On a device that is [waiting before unloading](rules.md#wait-before-unloading): puts it off duty without waiting for the rest. On a device whose integration [did not start](how-it-works.md#if-the-integration-does-not-start): makes the next try at once |
@@ -145,7 +145,7 @@ The search stays as it is while you open a device, change its rule, or look at t
 **Select**, next to the filters, puts a box in front of every device. Tick the devices you mean, and a bar under the page says how many are chosen and what you can do with them:
 
 - **Boot delay…** gives all of them the same boot delay. Leave the field empty to give them the default of the settings again. A delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) begins again from there.
-- **Set off duty** puts all of them off duty by hand: until you wake them, until a date, or until they are seen again.
+- **Set off duty** puts all of them off duty by hand: until you wake them, until a date, or until they are seen again. Or [once, from one moment to another](rules.md#off-duty-once).
 - **Stop watching** deletes their rules. It asks first, and says how many devices it is about.
 
 Each of these names the devices before anything changes, and saves all of them in one go. A device the change is not for is left as it is, and the question says which and why:
@@ -198,7 +198,7 @@ Nobody can know ahead when a plug is switched off, a number passes its limit, so
 
 A rule for [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) says when its hours are over if nobody uses the entity until then: *Off duty today at 21:40 at the earliest*. Nobody knows when it is used again, so the timeline and the calendar leave it out.
 
-On the bar, hours in which the rule only holds if such a condition does are striped. A rule without any time, date or sun condition has no preview, and neither has the sun rule with a height: how high the sun will stand is not worked out ahead.
+On the bar, hours in which the rule only holds if such a condition does are striped. What is [planned once](rules.md#off-duty-once) for the device stands behind it. A rule without any time, date or sun condition has no other preview, and neither has the sun rule with a height: how high the sun will stand is not worked out ahead.
 
 - **Off on purpose** or **Must stay on** decides what kind of device it is. See [Rules](rules.md) and [Must stay on](must-stay-on.md).
 - For a must-stay-on device, **Alert when its battery is low** and **Alert when it goes quiet** are [two warnings](must-stay-on.md#low-battery-and-gone-quiet) about a device that still shows as available. Each shows what the device says now.
@@ -263,6 +263,7 @@ The [exceptions](rules.md#exceptions) of the rule stand below them, under **Neve
 A rule is not all that counts. Below the conditions stands what goes before the rule or keeps the integration loaded, when there is such a thing:
 
 - The device was woken, was set off duty by hand, or is on holiday, or an exception of its rule holds. These go before the rule, in [this order](rules.md#what-goes-first).
+- Something is [planned once](rules.md#off-duty-once) for later.
 - The [wait before unloading](rules.md#wait-before-unloading) is still running, the rule is [on trial](rules.md#try-a-rule-first), or Off Duty is [paused](pause.md).
 - The integration is being set up again, or did not start and is tried again.
 - The integration [starts early](rules.md#start-early): it runs already although the device is still off duty, it did not start yet, or the early start was called off because the rule no longer seemed to end then.
@@ -312,6 +313,7 @@ A bar for each watched device over the last 7 days, today included. The days are
 | Red | For a device that must stay on: it had an alert. At least 2 pixels wide, so a short one shows. |
 | Empty | Not known. See below. |
 | Striped, in the bar under it | The hours of the rule. |
+| Accent colour, in the bar under it | A time that is [planned once](rules.md#off-duty-once) and is going on or begins later today. |
 
 **The hours of the rule** are drawn for what is known ahead: times, dates and the sun with offsets. When the rule has more than that, such as *between 23:00 and 07:00 and when the plug is off*, the stripes are the hours in which it can hold. A rule with nothing of the kind (a plug, a person, an entity) has its sentence only. So a device with a night rule should be grey where the stripes are, and you see at once on which night it was not.
 
@@ -493,7 +495,7 @@ Choose *Can look* for a user and press *Save*.
 
 **What somebody who can look sees.** The **Overview**, the **Timeline** and the **Log**, with *Read only* at the top. The search, the filters and the CSV file of the log work. That is all:
 
-- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens nothing, so there is no editor.
+- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery): they read the line, without the button. A tap on a device opens nothing, so there is no editor.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
@@ -522,7 +524,7 @@ Only administrators can change rules and settings. The [actions](actions-and-eve
 
 | | Everybody (the default) | Administrators only |
 | --- | --- | --- |
-| Pause and resume, start and end a holiday, start and end work on a must-stay-on device, say that somebody is on an alert, set a device off duty by hand and clear that | Every user | Administrators |
+| Pause and resume, start and end a holiday, start and end work on a must-stay-on device, say that somebody is on an alert, set a device off duty by hand, plan that ahead, and clear or take that back | Every user | Administrators |
 | All switches of Off Duty: paused, holiday, by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
 | Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user |
 | Turn on the switch a rule names for that, by waking the device | Every user | Every user |

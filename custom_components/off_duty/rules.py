@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from enum import Enum
@@ -1372,15 +1372,23 @@ def ends_at(
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
     planned: Planned | None = None,
     public: PublicDays | None = None,
+    besides: Iterable[tuple[datetime, datetime]] = (),
 ) -> datetime | None:
     """When a rule that holds now stops holding, if that is before `until` and nothing changes that nobody can know.
 
-    None when it goes on for longer, does not hold, or has nothing that is known ahead.
+    None when it goes on for longer, does not hold, or has nothing that is known ahead. `besides` are other stretches
+    of off duty between `now` and `until`: then it is when neither the rule nor one of those holds any more.
     """
     found = windows(rule, now, until, zone, sun_events, planned, answers, public)
-    if not found or not found[0]:
+    if found is None:
         return None
-    start, end = found[0][0]
+    spans = sorted([*found[0], *besides])
+    if not spans:
+        return None
+    start, end = spans[0]
+    for low, high in spans[1:]:
+        if low <= end:
+            end = max(end, high)
     return end if start == now and end < until else None
 
 

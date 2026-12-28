@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Ezt csak adminisztrátor teheti meg. Egy adminisztrátor mindenkinek engedélyezheti az Off Duty panelen."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} eszköznek bekapcsolva kell maradnia, ezért soha nincs pihenőben. Semmi sem lett betervezve."
+    },
+    "plan_end_first": {
+      "message": "A befejezésnek a kezdés után kell lennie."
+    },
+    "plan_past": {
+      "message": "Ez az időpont már elmúlt. Válasszon későbbit."
+    },
+    "plan_too_far": {
+      "message": "Válasszon befejezést a következő 2 éven belül."
+    },
+    "plan_overlap": {
+      "message": "{name} eszköznek akkorra már van tervezett pihenője."
+    },
+    "plan_too_many": {
+      "message": "{name} eszköznek már 5 tervezett ideje van. Előbb távolítson el egyet."
+    },
+    "plan_none": {
+      "message": "Akkorra semmi sincs tervezve."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Amíg újra nem látható",
           "description": "Pihenőben, amíg az eszköz újra nem jelentkezik. Az integrációja tovább fut, hogy látható legyen."
+        }
+      }
+    },
+    "plan": {
+      "name": "Egyszeri pihenő tervezése",
+      "description": "Egyszer pihenőbe teszi az eszközöket egyik időponttól a másikig, bármit is mond a szabályuk. Egy eszköznek 5 tervezett ideje lehet.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "A pihenőbe teendő figyelt eszközök."
+        },
+        "start": {
+          "name": "Kezdés",
+          "description": "Mikor mennek pihenőbe, a Home Assistant órája szerint."
+        },
+        "until": {
+          "name": "Befejezés",
+          "description": "Mikor dönt újra a szabályuk. A következő 2 éven belül."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Tervezett idők eltávolítása",
+      "description": "Visszavonja, ami be volt tervezve. A folyamatban lévő tervezett idő azonnal véget ér.",
+      "fields": {
+        "device_id": {
+          "name": "Eszközök",
+          "description": "A figyelt eszközök, amelyeknél törölni kell."
+        },
+        "start": {
+          "name": "Kezdés",
+          "description": "Csak az ebben az időpontban kezdődő idő. Hagyja üresen, ha mindent el szeretne távolítani, ami be van tervezve."
         }
       }
     },

@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Vain järjestelmänvalvoja saa tehdä tämän. Järjestelmänvalvoja voi sallia sen kaikille Off Duty -paneelissa."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} on pidettävä päällä, joten se ei ole koskaan levossa. Mitään ei suunniteltu."
+    },
+    "plan_end_first": {
+      "message": "Päättymisajan on oltava alkamisajan jälkeen."
+    },
+    "plan_past": {
+      "message": "Se hetki on jo mennyt. Valitse myöhempi."
+    },
+    "plan_too_far": {
+      "message": "Valitse päättymisaika seuraavien 2 vuoden sisältä."
+    },
+    "plan_overlap": {
+      "message": "Laitteelle {name} on jo suunniteltu lepo siihen aikaan."
+    },
+    "plan_too_many": {
+      "message": "Laitteella {name} on jo 5 suunniteltua aikaa. Poista ensin yksi."
+    },
+    "plan_none": {
+      "message": "Silloin alkavaksi ei ole suunniteltu mitään."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Kunnes nähdään taas",
           "description": "Levossa, kunnes laite raportoi taas. Sen integraatio pysyy käynnissä, jotta laite voidaan nähdä."
+        }
+      }
+    },
+    "plan": {
+      "name": "Suunnittele lepo kerran",
+      "description": "Vie laitteet lepoon yhdestä hetkestä toiseen, kerran, sanoipa niiden sääntö mitä tahansa. Laitteella voi olla 5 suunniteltua aikaa.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, jotka viedään lepoon."
+        },
+        "start": {
+          "name": "Alkaa",
+          "description": "Milloin ne menevät lepoon Home Assistantin kellon mukaan."
+        },
+        "until": {
+          "name": "Päättyy",
+          "description": "Milloin niiden sääntö päättää taas. Seuraavien 2 vuoden sisällä."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Poista suunniteltuja aikoja",
+      "description": "Peruu suunnitellun. Käynnissä oleva suunniteltu aika päättyy heti.",
+      "fields": {
+        "device_id": {
+          "name": "Laitteet",
+          "description": "Valvotut laitteet, joiden lepo poistetaan."
+        },
+        "start": {
+          "name": "Alkaa",
+          "description": "Vain tällä hetkellä alkava aika. Jätä tyhjäksi, jos haluat poistaa kaiken suunnitellun."
         }
       }
     },

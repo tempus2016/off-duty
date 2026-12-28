@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -12,6 +13,7 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.access import admins_control
 from custom_components.off_duty.const import CONF_ADMINS_CONTROL, DOMAIN
@@ -60,7 +62,10 @@ class House:
 
     def calls(self) -> dict[str, dict[str, Any]]:
         """Every action Off Duty has, with what it needs, in an order in which each of them works."""
+        soon = dt_util.now() + timedelta(days=1)
         return {
+            "plan": {"device_id": [self.tv], "start": soon, "until": soon + timedelta(hours=2)},
+            "cancel_plan": {"device_id": [self.tv]},
             "set": {"device_id": [self.tv]},
             "wake": {"device_id": [self.tv]},
             "clear": {"device_id": [self.tv]},

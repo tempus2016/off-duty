@@ -3,6 +3,12 @@
     "set": {
       "service": "mdi:power-sleep"
     },
+    "plan": {
+      "service": "mdi:calendar-plus"
+    },
+    "cancel_plan": {
+      "service": "mdi:calendar-remove"
+    },
     "clear": {
       "service": "mdi:close-circle-outline"
     },

@@ -13,6 +13,7 @@ Never asked about:
 - a device whose rule has dates in it: that is a season, and it comes back by itself;
 - one that is lent out: Off Duty knows where it is, and asks on the day it should be back (loans.py);
 - one that is off duty for a holiday: that is about the house;
+- one that is off duty for a time that was planned once: that ends by itself (planned_off.py);
 - one whose rule is the one of a label or a room, which is not its own to delete;
 - one whose rule cannot work: that is pointed out already.
 

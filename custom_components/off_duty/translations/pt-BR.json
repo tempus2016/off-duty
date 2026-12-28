@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Somente administradores podem fazer isso. Um administrador pode permitir a todos no painel do Off Duty."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} deve ficar ligado, então nunca está em repouso. Nada foi planejado."
+    },
+    "plan_end_first": {
+      "message": "O fim precisa ser depois do início."
+    },
+    "plan_past": {
+      "message": "Esse horário já passou. Escolha um mais tarde."
+    },
+    "plan_too_far": {
+      "message": "Escolha um fim nos próximos 2 anos."
+    },
+    "plan_overlap": {
+      "message": "{name} já tem repouso planejado para esse horário."
+    },
+    "plan_too_many": {
+      "message": "{name} já tem 5 períodos planejados. Remova um primeiro."
+    },
+    "plan_none": {
+      "message": "Não há nada planejado para esse horário."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Até ser visto novamente",
           "description": "Em repouso até o dispositivo dar sinal de novo. A integração continua funcionando para que ele possa ser visto."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planejar um repouso único",
+      "description": "Coloca dispositivos em repouso de um momento a outro, uma única vez, não importa o que a regra diga. Um dispositivo pode ter 5 períodos planejados.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados a colocar em repouso."
+        },
+        "start": {
+          "name": "Início",
+          "description": "Quando entram em repouso, pelo relógio do Home Assistant."
+        },
+        "until": {
+          "name": "Fim",
+          "description": "Quando a regra volta a decidir. Nos próximos 2 anos."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Remover períodos planejados",
+      "description": "Desfaz o que foi planejado. Um período planejado em andamento termina na hora.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos monitorados para os quais cancelar."
+        },
+        "start": {
+          "name": "Início",
+          "description": "Só o período que começa neste momento. Deixe vazio para remover tudo o que está planejado."
         }
       }
     },

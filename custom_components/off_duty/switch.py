@@ -151,7 +151,8 @@ class OffDutySwitch(OffDutyEntity, SwitchEntity):
 
 
 class ByHandSwitch(OffDutyEntity, SwitchEntity):
-    """On while the device is set off duty by hand: the panel's Set off duty, the action `off_duty.set`.
+    """On while the device is set off duty by hand: the panel's Set off duty, the action `off_duty.set`, or a time
+    that was planned once and is going on.
 
     Only what was set by hand. A device that is off duty by its rule, or for a holiday, has this switch off:
     its binary sensor tells that. Turning it off gives the device back to its rule (`off_duty.clear`).
@@ -171,7 +172,7 @@ class ByHandSwitch(OffDutyEntity, SwitchEntity):
 
     @property
     def _override(self) -> dict[str, Any] | None:
-        override = self.manager.overrides.get(self._state.device_id)
+        override = self.manager.by_hand(self._state)
         return override if override and not override.get("holiday") else None
 
     @property
@@ -187,6 +188,8 @@ class ByHandSwitch(OffDutyEntity, SwitchEntity):
             "until": override.get("until"),
             # True when it ends by itself once the device is seen again.
             "until_seen": bool(override.get("until_seen")),
+            # The moment a planned time that is going on ends, or None.
+            "planned_until": override.get("planned"),
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:

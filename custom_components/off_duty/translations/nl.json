@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Dit mogen alleen beheerders. Een beheerder kan het in het Off Duty-paneel voor iedereen toestaan."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} moet aan blijven en is dus nooit in rust. Er is niets gepland."
+    },
+    "plan_end_first": {
+      "message": "Het einde moet na het begin liggen."
+    },
+    "plan_past": {
+      "message": "Dat tijdstip is voorbij. Kies een later tijdstip."
+    },
+    "plan_too_far": {
+      "message": "Kies een einde binnen de komende 2 jaar."
+    },
+    "plan_overlap": {
+      "message": "{name} staat voor dan al in rust gepland."
+    },
+    "plan_too_many": {
+      "message": "{name} heeft al 5 geplande tijden. Verwijder er eerst een."
+    },
+    "plan_none": {
+      "message": "Voor dan is niets gepland."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Tot het weer wordt gezien",
           "description": "In rust tot het apparaat weer iets van zich laat horen. De integratie blijft draaien, zodat het kan worden gezien."
+        }
+      }
+    },
+    "plan": {
+      "name": "Eenmalig in rust plannen",
+      "description": "Zet apparaten eenmalig in rust van het ene moment tot het andere, wat hun regel ook zegt. Een apparaat kan 5 geplande tijden hebben.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten die in rust worden gezet."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Wanneer ze in rust gaan, volgens de klok van Home Assistant."
+        },
+        "until": {
+          "name": "Einde",
+          "description": "Wanneer hun regel weer beslist. Binnen de komende 2 jaar."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Geplande tijden verwijderen",
+      "description": "Neemt terug wat gepland was. Een geplande tijd die bezig is, eindigt meteen.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaten",
+          "description": "Bewaakte apparaten waarvoor het wordt opgeheven."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Alleen de tijd die op dit moment begint. Laat leeg om alles wat gepland is te verwijderen."
         }
       }
     },

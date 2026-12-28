@@ -43,6 +43,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_RULE, DOMAIN, RULE_SUN_DOWN
+from .planned_off import clipped
 from .rules import PublicDays, by_public_holidays, everything, unsure, windows
 from .suggestions import Change, read_history
 from .sun import SunEvents, sun_events
@@ -254,7 +255,8 @@ def build(
     sun: SunEvents,
     public: PublicDays | None = None,
 ) -> dict[str, Any]:
-    """All bars. `devices` has for each: id, rule, must (stay on), and its sensors as (entity id, state now)."""
+    """All bars. `devices` has for each: id, rule, must (stay on), its sensors as (entity id, state now), and
+    what is planned once."""
     days = midnights(now, zone)
     start, end, moment = days[0], days[-1], now.timestamp()
     bars = []
@@ -263,10 +265,17 @@ def build(
             steps(history.get(entity_id, []) if entity_id else [], current, runs, start, moment)
             for entity_id, current in device["sensors"]
         ]
+        # What is planned once and touches these days. It is gone when it is over, and the bar then has what it did.
+        low, high = dt_util.utc_from_timestamp(start), dt_util.utc_from_timestamp(end)
+        once = [
+            [int(a.timestamp() - start), int(b.timestamp() - start)]
+            for a, b in clipped(device.get("planned", ()), low, high)
+        ]
         bars.append(
             {
                 "id": device["id"],
                 **bar(read[0], read[1] if device["must"] else None, start, moment),
+                **({"planned": once} if once else {}),
                 **({} if device["must"] else hours(device["rule"], start, end, zone, sun, public)),
             }
         )
@@ -320,6 +329,7 @@ class Timeline:
                 "id": state.device_id,
                 "rule": state.rule,
                 "must": state.must_stay_on,
+                "planned": list(state.planned),
                 "sensors": [
                     sensor(state.device_id, "off_duty"),
                     *([sensor(state.device_id, "missing")] if state.must_stay_on else []),

@@ -12,7 +12,8 @@ What nobody knows ahead is never promised:
 - A rule that holds in its hours whatever the rest does ("between 23:00 and 07:00, or its plug is off") gives
   those hours. That the device can be off duty at other times too is in the description.
 
-What somebody does by hand is not in it either: a holiday, a pause, a wake, off duty by hand.
+What somebody does by hand is not in it either: a holiday, a pause, a wake, off duty by hand. But a time that
+somebody planned once is (planned_off.py), whatever the rule of its device is: it has a beginning and an end.
 """
 
 from __future__ import annotations
@@ -59,6 +60,7 @@ from .const import (
     RULE_TIMES,
     WEEKDAYS,
 )
+from .planned_off import PlannedOff
 from .rules import (
     Planned,
     PublicDays,
@@ -96,6 +98,7 @@ _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 _IF = {RULE_PLUG_OFF: "if its plug is off", RULE_PLUG_POWER: "if its plug draws little"}
 IF_THE_REST = "if the rest of its rule holds"
 IF_NO_EXCEPTION = "if no exception holds"
+ONCE = "Off duty, planned once by hand."
 NOT_KNOWN = "It is not known yet which of these days are public holidays, so they count as ordinary days."
 
 
@@ -105,7 +108,9 @@ class Device:
 
     device_id: str
     name: str
-    rule: dict
+    # None when its rule plans nothing: one on trial.
+    rule: dict | None
+    planned: tuple[PlannedOff, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -257,6 +262,12 @@ def _suffix(rule: dict, zone: tzinfo, sun, planned: Planned) -> str:
     return _IF.get(next(iter(kinds)), IF_THE_REST) if len(kinds) == 1 else IF_THE_REST
 
 
+def once(device: Device, one: PlannedOff, zone: tzinfo) -> Stretch:
+    """A time that is planned once. Its rule can have hours at the same time: those have an event of their own."""
+    uid = f"{device.device_id}-once-{int(one.start.timestamp())}"
+    return Stretch(uid, one.start.astimezone(zone), one.end.astimezone(zone), device.name, ONCE, one.start, one.end)
+
+
 def stretches(
     devices: list[Device],
     start: datetime,
@@ -277,6 +288,9 @@ def stretches(
     same: dict[str, tuple | None] = {}
     found: list[Stretch] = []
     for device in devices:
+        found += [once(device, one, zone) for one in device.planned if one.start < end and one.end > start]
+        if device.rule is None:
+            continue
         # Only what says when: two rules that differ in their boot delay have the same hours.
         key = json.dumps(
             [parts(device.rule), exceptions(device.rule), wait_of(device.rule).total_seconds()],

@@ -23,6 +23,7 @@ from .automations import refused_automation, wanted_of
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_MINUTES,
+    ATTR_START,
     ATTR_UNTIL,
     ATTR_UNTIL_SEEN,
     ATTR_UNTIL_TIME,
@@ -232,6 +233,16 @@ from .loans import MAX_NAME, fits
 from .manager import OffDutyManager, wake_end
 from .past import PastError, async_test
 from .pings import clean_host, refused_host
+from .planned_off import (
+    PLAN_END_FIRST,
+    PLAN_MUST_STAY_ON,
+    PLAN_NONE,
+    PLAN_OVERLAP,
+    PLAN_PAST,
+    PLAN_TOO_FAR,
+    PLAN_TOO_MANY,
+    moment,
+)
 from .public_holidays import PUBLIC_GONE, PUBLIC_OWN, PUBLIC_SENSOR, PUBLIC_WORKDAYS, refused_source
 from .rules import (
     UNSEEN,
@@ -328,6 +339,13 @@ _REFUSED = {
     SEVERAL_GROUP_RULE: "{name} has the rule of a label or a room and none of its own, so nothing was changed.",
     SEVERAL_NO_BOOT_DELAY: "{name} must stay on, so it has no boot delay. Nothing was changed.",
     NOT_SUGGESTED: "{name} is not suggested with a rule any more, so nothing was saved.",
+    PLAN_MUST_STAY_ON: "{name} must stay on, so it is never off duty. Nothing was planned.",
+    PLAN_END_FIRST: "The end has to be after the start.",
+    PLAN_PAST: "That time has passed. Choose a later one.",
+    PLAN_TOO_FAR: "Choose an end within the next 2 years.",
+    PLAN_OVERLAP: "{name} is planned to be off duty then already.",
+    PLAN_TOO_MANY: "{name} has 5 planned times already. Remove one first.",
+    PLAN_NONE: "Nothing is planned for then.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -893,6 +911,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_seen,
         ws_charged,
         ws_lend,
+        ws_plan,
+        ws_plan_cancel,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -1513,6 +1533,54 @@ async def ws_lend(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
             connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "Choose today or a later day.")
             return
         await manager.async_lend(chosen, to, msg["back"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/plan",
+        vol.Required(ATTR_DEVICE_ID): _SEVERAL,
+        # By the clock where Home Assistant is, whatever the clock of the browser says.
+        vol.Required(ATTR_START): cv.datetime,
+        vol.Required(ATTR_UNTIL): cv.datetime,
+    }
+)
+@websocket_api.async_response
+async def ws_plan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Plan an off duty time once, for all of these devices or for none. See planned_off.py."""
+    if manager := _require_manager(hass, connection, msg):
+        chosen = list(dict.fromkeys(msg[ATTR_DEVICE_ID]))
+        if any(device_id not in manager.devices for device_id in chosen):
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
+        start, until = moment(msg[ATTR_START]), moment(msg[ATTR_UNTIL])
+        if found := manager.refused_plan(chosen, start, until):
+            key, name = found
+            connection.send_error(msg["id"], key, _REFUSED[key], key, DOMAIN, {"name": name})
+            return
+        await manager.async_plan(chosen, start, until)
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/plan/cancel",
+        vol.Required(ATTR_DEVICE_ID): str,
+        vol.Required(ATTR_START): cv.datetime,
+    }
+)
+@websocket_api.async_response
+async def ws_plan_cancel(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Take back one planned time of a device: the one that begins then."""
+    if manager := _require_manager(hass, connection, msg):
+        device_id = msg[ATTR_DEVICE_ID]
+        if device_id not in manager.devices or not await manager.async_cancel_plan(
+            [device_id], moment(msg[ATTR_START])
+        ):
+            connection.send_error(msg["id"], PLAN_NONE, _REFUSED[PLAN_NONE], PLAN_NONE, DOMAIN)
+            return
         connection.send_result(msg["id"])
 
 

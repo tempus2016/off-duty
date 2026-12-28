@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Bare administratorer kan gjøre dette. En administrator kan tillate det for alle i Off Duty-panelet."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} må være på, så den er aldri i hvile. Ingenting ble planlagt."
+    },
+    "plan_end_first": {
+      "message": "Slutten må være etter starten."
+    },
+    "plan_past": {
+      "message": "Det tidspunktet er passert. Velg et senere."
+    },
+    "plan_too_far": {
+      "message": "Velg en slutt innen de neste 2 årene."
+    },
+    "plan_overlap": {
+      "message": "{name} er allerede planlagt i hvile da."
+    },
+    "plan_too_many": {
+      "message": "{name} har allerede 5 planlagte tider. Fjern en først."
+    },
+    "plan_none": {
+      "message": "Ingenting er planlagt til da."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Til den blir sett igjen",
           "description": "I hvile til enheten melder seg igjen. Integrasjonen fortsetter å kjøre, slik at den kan bli sett."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planlegg hvile én gang",
+      "description": "Setter enheter i hvile fra ett tidspunkt til et annet, én gang, uansett hva regelen deres sier. En enhet kan ha 5 planlagte tider.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Overvåkede enheter som skal settes i hvile."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Når de går i hvile, etter klokken til Home Assistant."
+        },
+        "until": {
+          "name": "Slutt",
+          "description": "Når regelen deres bestemmer igjen. Innen de neste 2 årene."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Fjern planlagte tider",
+      "description": "Tar tilbake det som var planlagt. En planlagt tid som er i gang, slutter med en gang.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Overvåkede enheter som skal fjernes fra hvile."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Bare tiden som starter på dette tidspunktet. La stå tomt for å fjerne alt som er planlagt."
         }
       }
     },

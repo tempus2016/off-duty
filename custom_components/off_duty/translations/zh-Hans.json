@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "只有管理员可以执行此操作。管理员可以在 Off Duty 面板中允许所有人使用。"
+    },
+    "plan_must_stay_on": {
+      "message": "{name} 必须保持开启，因此永远不会休息。未作任何计划。"
+    },
+    "plan_end_first": {
+      "message": "结束时间必须晚于开始时间。"
+    },
+    "plan_past": {
+      "message": "该时间已过。请选择更晚的时间。"
+    },
+    "plan_too_far": {
+      "message": "请选择未来 2 年内的结束时间。"
+    },
+    "plan_overlap": {
+      "message": "{name} 在该时间已计划休息。"
+    },
+    "plan_too_many": {
+      "message": "{name} 已有 5 个计划时段。请先移除一个。"
+    },
+    "plan_none": {
+      "message": "该时间没有任何计划。"
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "直到再次出现",
           "description": "休息到设备再次上报为止。其集成会继续运行，以便发现设备。"
+        }
+      }
+    },
+    "plan": {
+      "name": "计划一次休息",
+      "description": "无论规则如何，让设备从某一时刻到另一时刻休息一次。每台设备最多可有 5 个计划时段。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要设为休息的受监视设备。"
+        },
+        "start": {
+          "name": "开始",
+          "description": "设备进入休息的时间，以 Home Assistant 的时钟为准。"
+        },
+        "until": {
+          "name": "结束",
+          "description": "重新由其规则决定的时间。须在未来 2 年内。"
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "移除计划时段",
+      "description": "撤销已计划的内容。正在进行的计划时段会立即结束。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要清除的受监视设备。"
+        },
+        "start": {
+          "name": "开始",
+          "description": "仅移除在此时刻开始的时段。留空则移除所有计划。"
         }
       }
     },

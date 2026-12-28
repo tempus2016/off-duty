@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Solo gli amministratori possono farlo. Un amministratore può consentirlo a tutti nel pannello Off Duty."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} deve restare acceso, quindi non è mai a riposo. Non è stato pianificato nulla."
+    },
+    "plan_end_first": {
+      "message": "La fine deve essere dopo l’inizio."
+    },
+    "plan_past": {
+      "message": "Quel momento è passato. Scegline uno successivo."
+    },
+    "plan_too_far": {
+      "message": "Scegli una fine entro i prossimi 2 anni."
+    },
+    "plan_overlap": {
+      "message": "{name} ha già un riposo pianificato per quel momento."
+    },
+    "plan_too_many": {
+      "message": "{name} ha già 5 periodi pianificati. Rimuovine prima uno."
+    },
+    "plan_none": {
+      "message": "Non è pianificato nulla per quel momento."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Finché non viene rivisto",
           "description": "A riposo finché il dispositivo non si fa vivo. La sua integrazione resta in funzione, così può essere visto."
+        }
+      }
+    },
+    "plan": {
+      "name": "Pianifica un riposo unico",
+      "description": "Mette a riposo dei dispositivi da un momento a un altro, una sola volta, qualunque cosa dica la loro regola. Un dispositivo può avere 5 periodi pianificati.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati da mettere a riposo."
+        },
+        "start": {
+          "name": "Inizio",
+          "description": "Quando vanno a riposo, secondo l’orologio di Home Assistant."
+        },
+        "until": {
+          "name": "Fine",
+          "description": "Quando torna a decidere la loro regola. Entro i prossimi 2 anni."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Rimuovi periodi pianificati",
+      "description": "Annulla ciò che era pianificato. Un periodo pianificato in corso termina subito.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivi",
+          "description": "Dispositivi sorvegliati per cui annullarlo."
+        },
+        "start": {
+          "name": "Inizio",
+          "description": "Solo il periodo che inizia in questo momento. Lascia vuoto per rimuovere tutto ciò che è pianificato."
         }
       }
     },

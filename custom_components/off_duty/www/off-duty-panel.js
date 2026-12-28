@@ -516,6 +516,10 @@ const ACTIONS = {
   notify_failed: N("Alert not sent"),
   override_ended: N("Set by hand ended"),
   seen_again: N("Seen again"),
+  // Of an off duty time that is planned once.
+  planned: N("Time planned"),
+  plan_ended: N("Planned time over"),
+  plan_removed: N("Planned time removed"),
   data_updated: N("Stored data updated"),
   rule_added: N("Rule added"),
   rule_changed: N("Rule changed"),
@@ -620,6 +624,10 @@ const REASONS = [
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
   N("Set by hand until seen again"),
+  // Of an off duty time that is planned once: while it goes on, when it is planned, and when nobody was there to start it.
+  N("Planned until {date}, {time}"),
+  N("From {first}, {start} until {last}, {end}"),
+  N("Home Assistant or Off Duty was off all that time"),
   N("On holiday"),
   N("On holiday until {date}"),
   N("Everybody away for {hours} h"),
@@ -737,6 +745,9 @@ const VALUES = {
   end: "\\d\\d[-:]\\d\\d",
   date: "\\d{4}-\\d\\d-\\d\\d",
   time: "[\\d:]+",
+  // The days a planned time begins and ends on.
+  first: "\\d{4}-\\d\\d-\\d\\d",
+  last: "\\d{4}-\\d\\d-\\d\\d",
   watts: "[\\d.e+-]+",
   limit: "-?[\\d.]+(?:e[+-]?\\d+)?.*",
   degrees: "[\\d.e+-]+",
@@ -777,6 +788,14 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("{name} has the rule of a label or a room and none of its own, so nothing was changed."),
   N("{name} must stay on, so it has no boot delay. Nothing was changed."),
   N("{name} is not suggested with a rule any more, so nothing was saved."),
+  // Of an off duty time that is planned once.
+  N("{name} must stay on, so it is never off duty. Nothing was planned."),
+  N("The end has to be after the start."),
+  N("That time has passed. Choose a later one."),
+  N("Choose an end within the next 2 years."),
+  N("{name} is planned to be off duty then already."),
+  N("{name} has 5 planned times already. Remove one first."),
+  N("Nothing is planned for then."),
   N("That can no longer be undone."),
   N("A rule or a setting was changed since, so nothing was put back."),
   N("That file is too big to be a file of Off Duty rules."),
@@ -993,6 +1012,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .lane.week i.k1, .tlkey i.k1 { background: color-mix(in srgb, var(--accent) 55%, transparent); } .lane.week i.k2, .tlkey i.k2 { background: var(--chip); }
 .lane.week i.k3, .tlkey i.k3 { min-width: 2px; background: var(--bad); z-index: 1; } .lane.week u { z-index: 2; }
 .lane.hrs i, .tlkey i.hrs { background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 6px); }
+.lane.hrs i.once, .tlkey i.once { background: var(--accent); }
 .tlkey { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 16px 12px; color: var(--muted); font-size: 12px; } .tlkey span { display: inline-flex; gap: 6px; align-items: center; }
 .tlkey i { flex: none; width: 14px; height: 10px; border-radius: 3px; } .tlkey i.k0 { box-shadow: inset 0 0 0 1px var(--line); }
 .tlnote { margin: 0; padding: 0 16px 12px; color: var(--muted); overflow-wrap: anywhere; }
@@ -1122,7 +1142,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .byitself .who { display: flex; flex-wrap: wrap; gap: 0 16px; flex-basis: 100%; } .byitself .who .tick { min-width: 0; } .byitself .tick input { flex: none; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; }
-.opt .more { padding: 0 0 12px; } .opt small { display: block; font-weight: 400; } .opt .more small { flex-basis: 100%; }
+.opt .more { padding: 0 0 12px; } .moment { flex-wrap: wrap; flex-basis: 100%; } .moment > span { min-width: 3em; } @media (max-width: 480px) { .moment > span { flex-basis: 100%; } }
+.plans { padding: 12px 0 0; border-top: 1px solid var(--line); } .opt small { display: block; font-weight: 400; } .opt .more small { flex-basis: 100%; }
 /* Only the chosen rule shows its fields: all of them at once hide which one is chosen. */
 .opt:not(:has(> input:checked)) > .more { display: none; } .limits { padding: 0 0 12px; } .more.limits > .wide { flex-basis: 100%; } .limits .field[type=number] { width: 92px; }
 .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; padding-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
@@ -2052,6 +2073,7 @@ class OffDutyPanel extends HTMLElement {
     const time = (seconds) => this._duration(Math.max(1, Math.round(seconds / 60)));
     // Whether the hours of a rule hang on a day nobody can say anything about.
     let guess = false;
+    let planned = false;
     const row = (d) => {
       const bar = bars.get(d.id);
       // Only stretches that are stretches: a bar is never drawn from something else.
@@ -2072,13 +2094,16 @@ class OffDutyPanel extends HTMLElement {
       const notes = [!bar.known ? t("No history") : first >= 3600 ? t("Known from {date}", { date: this._dayAt((tl.start + first) * 1000) }) : "", bar.folded ? t("Shortest periods drawn together") : ""].filter(Boolean);
       if (bar.guess && !must) guess = true;
       const hours = Array.isArray(bar.hours) ? bar.hours.filter((one) => Array.isArray(one) && Number.isFinite(one[0]) && Number.isFinite(one[1])) : null;
-      const rule = must ? "" : `<span class="its">${esc(t("its rule: {rule}", { rule: lower(this._rule(d.rule)) }))}</span>${hours ? `<div class="lane hrs" aria-hidden="true">${hours.map(([from, to]) => piece(from, to, "")).join("")}${lines}</div>` : "<span></span>"}`;
+      // What is planned once and began already, or begins later today: over the hours of its rule.
+      const once = Array.isArray(bar.planned) ? bar.planned.filter((one) => Array.isArray(one) && Number.isFinite(one[0]) && Number.isFinite(one[1])) : [];
+      if (once.length && !must) planned = true;
+      const rule = must ? "" : `<span class="its">${esc(t("its rule: {rule}", { rule: lower(this._rule(d.rule)) }))}</span>${hours || once.length ? `<div class="lane hrs" aria-hidden="true">${(hours || []).map(([from, to]) => piece(from, to, "")).join("")}${once.map(([from, to]) => piece(from, to, "once")).join("")}${lines}</div>` : "<span></span>"}`;
       return `<span class="who"><button type="button" data-do="edit" data-id="${esc(d.id)}">${esc(must ? t("{name} (must stay on)", { name }) : name)}</button>${notes.map((note) => `<small>${esc(note)}</small>`).join("")}</span>
         <div class="lane week" role="img" aria-label="${esc(said)}" title="${esc(said)}">${drawn}${lines}</div>${rule}`;
     };
     const key = (kind, label) => `<span><i class="${kind}"></i>${esc(label)}</span>`;
-    const legend = `<div class="tlkey">${key("k1", lower(t("On duty")))}${key("k2", lower(t("Off duty")))}${key("k3", t("fault"))}${key("hrs", t("hours of the rule"))}${key("k0", t("not known"))}</div>`;
     const rows = shown.map(row).join("");
+    const legend = `<div class="tlkey">${key("k1", lower(t("On duty")))}${key("k2", lower(t("Off duty")))}${key("k3", t("fault"))}${key("hrs", t("hours of the rule"))}${planned ? key("once", t("planned once")) : ""}${key("k0", t("not known"))}</div>`;
     const notes = [
       guess ? t("For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.") : "",
       tl.recorder === false ? t("The recorder is not running, so each bar begins at the last change of its device.") : "",
@@ -2181,11 +2206,12 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(this._locale(), { hour: "2-digit", minute: "2-digit", hourCycle, timeZone: this._hass.config?.time_zone }).format(at);
   }
 
-  /** A moment as "Mon 28 Dec, 19:00" where Home Assistant is, or only the day. */
+  /** A moment as "Mon 28 Dec, 19:00" where Home Assistant is, or only the day. With the year when it is far away. */
   _dayAt(at, time = true) {
+    const far = Math.abs(new Date(at) - Date.now()) > 300 * 864e5 ? { year: "numeric" } : {};
     const hourCycle = { 12: "h12", 24: "h23" }[this._hass.locale?.time_format];
     const clock = time ? { hour: "2-digit", minute: "2-digit", hourCycle } : {};
-    return new Intl.DateTimeFormat(this._locale(), { weekday: "short", day: "numeric", month: "short", ...clock, timeZone: this._hass.config?.time_zone }).format(new Date(at));
+    return new Intl.DateTimeFormat(this._locale(), { weekday: "short", day: "numeric", month: "short", ...far, ...clock, timeZone: this._hass.config?.time_zone }).format(new Date(at));
   }
 
   /** From when to when an event of a calendar is. An all-day event ends at midnight: its last day is the one before. */
@@ -2439,7 +2465,7 @@ class OffDutyPanel extends HTMLElement {
       if (shown.limit) shown.limit = shown.limit.replace(/^-?[\d.]+(?:e[+-]?\d+)?/, (number) => this._number(number, 10));
       if (shown.new) shown.new = this._entityName(shown.new);
       if (shown.automations) shown.automations = shown.automations.split(", ").map((id) => this._entityName(id)).join(", ");
-      if (shown.date) shown.date = this._date(shown.date);
+      for (const key of ["date", "first", "last"]) if (shown[key]) shown[key] = this._date(shown[key]);
       if (/^\d\d:\d\d$/.test(shown.time || "")) shown.time = this._clock(shown.time);
       for (const key of ["watts", "minutes", "degrees", "hours"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
@@ -3682,10 +3708,27 @@ class OffDutyPanel extends HTMLElement {
     return note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(note)}</bdi>` })}</small>` : "";
   }
 
+  /** The off duty times that are planned once for a device: the ones to come, or with `all` also the one that goes on. */
+  _plansOf(device, all = false) {
+    return (device?.planned || []).filter((one) => new Date(one.until) > Date.now() && (all || new Date(one.start) > Date.now()));
+  }
+
+  /** "Planned off duty: Mon 28 Dec, 10:00 to 12:00 · 2 more", or nothing. */
+  _planSaid(plans) {
+    if (!plans.length) return "";
+    const said = t("Planned off duty: {time}", { time: this._span({ start: plans[0].start, end: plans[0].until }) });
+    return plans.length > 1 ? `${said} · ${t("{count} more", { count: plans.length - 1 })}` : said;
+  }
+
+  _planLine(device) {
+    const said = this._planSaid(this._plansOf(device));
+    return said ? `<small class="about">${esc(said)}</small>` : "";
+  }
+
   _row(device, text, button = "", kind = "", under = "") {
     return `<div class="row ${kind}">${this._pickBox(device)}<button class="open" data-do="edit" data-id="${esc(device.id)}">
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon></span>
-      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${under}</span></button>${button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b><small ${device.setup_at && !device.off_duty ? `${device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${button}</div>`;
   }
 
   _button(what, device, label, full = label, kind = "") {
@@ -4976,19 +5019,67 @@ class OffDutyPanel extends HTMLElement {
     show();
   }
 
-  /** Set a device off duty by hand. With `several`: the devices of `_several`, and `several` says which they are. */
-  _askSet(device, several = "") {
+  /** A day and a time from now, on the full hour, by the clock where Home Assistant is: the values of two fields. */
+  _hourFrom(hours) {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: this._hass.config?.time_zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(Date.now() + hours * 36e5));
+    const at = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return [`${at.year}-${at.month}-${at.day}`, `${at.hour}:00`];
+  }
+
+  /** From when to when somebody plans a device off duty. By the clock where Home Assistant is: the server reads it that way. */
+  _planFields() {
+    const [first, last] = [this._today(), this._today() + 731 * 864e5].map((day) => new Date(day).toISOString().slice(0, 10));
+    const fields = (name, label, [date, time]) => `<div class="unit moment" role="group" aria-label="${label}"><span>${label}</span> <input class="field" type="date" name="${name}_date" min="${first}" max="${last}" value="${date}" aria-label="${label}: ${t("Date")}"> <input class="field" type="time" name="${name}_time" value="${time}" aria-label="${label}: ${t("Time")}"></div>`;
+    return `${fields("plan_start", t("From"), this._hourFrom(1))}${fields("plan_until", t("To"), this._hourFrom(25))}`;
+  }
+
+  /** The two moments of the dialog, without a zone. */
+  _readPlan() {
+    const moment = (name) => {
+      const [date, time] = ["date", "time"].map((part) => this._dialog.querySelector(`[name=${name}_${part}]`));
+      for (const field of [date, time]) if (!field.value) throw mistake(t("Choose a date and a time."), field);
+      return `${date.value}T${time.value}`;
+    };
+    return { start: moment("plan_start"), until: moment("plan_until") };
+  }
+
+  /** What is planned for this device already, each with a button to take it back. */
+  _planList(device) {
+    const plans = this._plansOf(device, true);
+    if (!plans.length) return "";
+    const line = (one) => {
+      const said = this._span({ start: one.start, end: one.until });
+      return `<div class="set" data-plan><div>${esc(said)}</div><button class="btn danger" type="button" data-do="unplan" data-id="${esc(device.id)}" data-start="${esc(one.start)}" aria-label="${t("Remove")}: ${esc(said)}">${t("Remove")}</button></div>`;
+    };
+    return `<div class="plans" role="group" aria-labelledby="plans-title"><b id="plans-title">${t("Planned already")}</b>${plans.map(line).join("")}</div>`;
+  }
+
+  /**
+   * Set a device off duty by hand, now or once from one moment to another. With `several`: the devices of
+   * `_several`, and `several` says which they are. `chosen` is what is picked when it opens.
+   */
+  _askSet(device, several = "", chosen = "clear") {
     const n = several ? this._several.length : 1;
-    const opt = (value, label, help, more = "") => `<div class="opt"><input type="radio" name="until" id="u-${value}" value="${value}" ${value === "clear" ? "checked" : ""}>
+    const opt = (value, label, help, more = "") => `<div class="opt"><input type="radio" name="until" id="u-${value}" value="${value}" ${value === chosen ? "checked" : ""}>
       <label for="u-${value}">${label}<small>${help}</small></label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     this._open(`<h2 id="title" tabindex="-1">${several ? tn(n, "Set {n} device off duty", "Set {n} devices off duty") : t("Set {name} off duty", { name: esc(this._name(device.id, device.name)) })}</h2>
       <div class="body">${several}<fieldset aria-label="${t("Off duty until")}">
         ${opt("clear", n > 1 ? t("Until I wake them") : t("Until I wake it"), n > 1 ? t("Their rules wait until then") : t("Its rule waits until then"))}
         ${opt("date", t("Until a date"), t("Including that day. Then the rule decides again"), this._lastDay())}
         ${opt("seen", n > 1 ? t("Until they are seen again") : t("Until it is seen again"), n > 1 ? t("Their integrations stay loaded, because that is how Off Duty sees them") : t("Its integration stays loaded, because that is how Off Duty sees it"))}
-        ${opt("lent", t("Lent out"), t("Until you say so. Off Duty reminds you on the day"), this._lentFields())}</fieldset></div>
+        ${opt("lent", t("Lent out"), t("Until you say so. Off Duty reminds you on the day"), this._lentFields())}
+        ${opt("later", t("Later, once"), n > 1 ? t("From one moment to another, whatever their rules say") : t("From one moment to another, whatever its rule says"), this._planFields())}</fieldset>${several ? "" : this._planList(device)}</div>
       <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
-        <button class="btn fill" type="button" ${several ? 'data-do="several-set-now"' : `data-do="set-now" data-id="${esc(device.id)}"`}>${t("Set off duty")}</button></div>`);
+        <button class="btn fill" type="button" ${several ? 'data-do="several-set-now"' : `data-do="set-now" data-id="${esc(device.id)}"`}></button></div>`);
+    const button = this._dialog.querySelector(".acts .fill");
+    const name = () => (button.textContent = this._plans() ? t("Plan it") : t("Set off duty"));
+    this._dialog.querySelector("fieldset").addEventListener("change", name);
+    name();
+  }
+
+  /** Whether the dialog is about later, not about now. */
+  _plans() {
+    return this._dialog.querySelector("#u-later")?.checked;
   }
 
   /** To whom a device is lent, and when it should be back. */
@@ -6302,6 +6393,8 @@ class OffDutyPanel extends HTMLElement {
       case "hand":
       case "holiday":
         return first(reason);
+      case "planned":
+        return this._planSaid([found]);
       case "wait":
         return `${t("Wait before unloading")}: ${this._startsWithName(found.reason) ? this._waiting(reason, found.since, found.until) : lower(this._waiting(reason, found.since, found.until))}`;
       case "trial":
@@ -6443,13 +6536,14 @@ class OffDutyPanel extends HTMLElement {
     const known = (c) => c.rule === "times" || c.rule === "dates" || c.rule === "idle" || (c.rule === "sun_down" && c.below === undefined);
     const now = rule ? everything(rule) : this._leavesChosen();
     if (this._nextGone || this._kind() === "must_stay_on" || !now.some(known)) {
-      box.hidden = true;
+      this._onlyPlanned(box);
       box.dataset.key = "";
       clearTimeout(this._nextTimer);
       return;
     }
     // At once, with room for its text: nothing jumps when the answer comes.
     box.hidden = false;
+    box.querySelector(".lanes").hidden = false;
     const key = rule ? JSON.stringify(rule) : "-";
     const old = key === box.dataset.key && rule && Date.now() - this._nextAt > NEXT_AGE;
     if (key === box.dataset.key && !old) return;
@@ -6457,6 +6551,20 @@ class OffDutyPanel extends HTMLElement {
     this._nextAt = Date.now();
     clearTimeout(this._nextTimer);
     this._nextTimer = setTimeout(() => this._askNext(box, key, rule), old ? 0 : 400);
+  }
+
+  /** What is planned once for the device in the editor. */
+  _plannedHere() {
+    return this._group || this._kind() === "must_stay_on" ? [] : this._plansOf(this._data.devices.find((d) => d.id === this._editing), true);
+  }
+
+  /** Nothing of the rule is known ahead. What is planned once is, if anything is. */
+  _onlyPlanned(box) {
+    const text = this._planSaid(this._plannedHere());
+    box.hidden = !text;
+    box.querySelector(".lanes").hidden = true;
+    const said = box.querySelector("small");
+    if (said.textContent !== text) said.textContent = text;
   }
 
   async _askNext(box, key, rule) {
@@ -6479,7 +6587,7 @@ class OffDutyPanel extends HTMLElement {
     }
     // Nothing is known ahead after all (no sunset near the poles), or the server cannot say.
     if (rule && !found) {
-      box.hidden = true;
+      this._onlyPlanned(box);
       return;
     }
     const lane = box.querySelector(".lane");
@@ -6487,9 +6595,12 @@ class OffDutyPanel extends HTMLElement {
     const [from, to] = rule ? [new Date(found.day?.start).getTime(), new Date(found.day?.end).getTime()] : [];
     const at = (moment) => Math.round((Math.min(Math.max(new Date(moment).getTime(), from), to) - from) / (to - from) * 10000) / 100;
     const bar = (kind) => ([start, end]) => (Number.isFinite(at(start)) && Number.isFinite(at(end)) ? `<i class="${kind}" style="inset-inline-start:${at(start)}%;width:${Math.max(0, at(end) - at(start))}%"></i>` : "");
-    const bars = to > from ? [...(found.day.could || []).map(bar("may")), ...(found.day.sure || []).map(bar(""))].join("") : "";
-    const text = rule ? this._nextSaid(rule, found) : t("Fill in the rule to see what happens next.");
+    const plans = this._plannedHere();
+    const today = plans.filter((one) => new Date(one.start) < to && new Date(one.until) > from).map((one) => [one.start, one.until]);
+    const bars = to > from ? [...(found.day.could || []).map(bar("may")), ...[...(found.day.sure || []), ...today].map(bar(""))].join("") : "";
+    const text = rule ? [this._nextSaid(rule, found), this._planSaid(plans)].filter(Boolean).join(" · ") : t("Fill in the rule to see what happens next.");
     box.hidden = false;
+    box.querySelector(".lanes").hidden = false;
     if (lane.dataset.bars !== bars) {
       lane.dataset.bars = bars;
       lane.innerHTML = bars;
@@ -7070,6 +7181,8 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off"><div><label for="charge"><b>${t("Remind me to charge its battery")}</b></label><small>${t("Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.")}</small>
             ${rule.charge_reminder && known?.charge ? `<small>${t("Counted so far: {time}", { time: tn(known.charge.days, "{n} day", "{n} days") })}</small>` : ""}</div>
             <span class="unit">${t("every {field} days", { field: `<input class="field" id="charge" name="charge_reminder" type="number" inputmode="numeric" min="${MIN_CHARGE_DAYS}" max="${MAX_CHARGE_DAYS}" step="1" value="${esc(rule.charge_reminder ?? "")}">` })}</span></div>
+          ${known && !group ? `<div class="set" data-mode="off"><div><b>${t("Off duty once")}</b><small>${esc(this._planSaid(this._plansOf(known, true)) || t("From one moment to another, whatever its rule says"))}</small></div>
+            <button class="btn soft" type="button" data-do="plan" data-id="${esc(id)}">${t("Plan…")}</button></div>` : ""}
           <div class="wakes"><label for="note"><b>${t("Note")}</b></label>
             <textarea class="field note" id="note" name="note" rows="2" maxlength="${MAX_NOTE}" dir="auto" aria-describedby="note-says">${esc(rule.note || "")}</textarea>
             <small id="note-says">${t("Why the rule is there, for example. Shown on its row in the overview, and only to administrators.")}</small></div>
@@ -7474,7 +7587,7 @@ class OffDutyPanel extends HTMLElement {
         });
         return;
       case "several-set-now":
-        await this._run(el, () => (this._dialog.querySelector("[name=until]:checked").value === "lent" ? send("lend", { device_id: this._several, ...this._readLent() }) : this._hass.callService("off_duty", "set", { device_id: this._several, ...this._readUntil() })));
+        await this._run(el, () => (this._plans() ? several("plan", this._readPlan()) : this._dialog.querySelector("[name=until]:checked").value === "lent" ? send("lend", { device_id: this._several, ...this._readLent() }) : this._hass.callService("off_duty", "set", { device_id: this._several, ...this._readUntil() })));
         return;
       case "several-remove-now":
         await this._run(el, async () => {
@@ -7614,7 +7727,32 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "set-now":
         // To whom something is lent never goes in an action: every action is an event others can read.
-        await this._run(el, () => (this._dialog.querySelector("[name=until]:checked").value === "lent" ? send("lend", { device_id: [id], ...this._readLent() }) : service("set", this._readUntil())));
+        await this._run(el, async () => {
+          if (this._dialog.querySelector("[name=until]:checked").value === "lent") return send("lend", { device_id: [id], ...this._readLent() });
+          if (!this._plans()) return service("set", this._readUntil());
+          this._several = [id];
+          return several("plan", this._readPlan());
+        });
+        return;
+      case "plan":
+        // The question takes the place of the editor.
+        if (this._edited) this._fail(new Error(t("Save your changes first.")));
+        else this._askSet(device, "", "later");
+        return;
+      case "unplan":
+        el.disabled = true;
+        this._dialog.querySelector(".error")?.remove();
+        try {
+          await send("plan/cancel", { device_id: id, start: el.dataset.start });
+          const list = el.closest(".plans");
+          el.closest("[data-plan]").remove();
+          if (!list.querySelector("[data-plan]")) list.remove();
+          this._dialog.querySelector("#title")?.focus();
+          this._toast(t("Planned time removed"));
+        } catch (err) {
+          el.disabled = false;
+          this._fail(err);
+        }
         return;
       case "lent":
         this._askLent(device);

@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Det må kun administratorer. En administrator kan tillade det for alle i Off Duty-panelet."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} skal være tændt, så den er aldrig i hvile. Intet blev planlagt."
+    },
+    "plan_end_first": {
+      "message": "Slutningen skal være efter starten."
+    },
+    "plan_past": {
+      "message": "Det tidspunkt er passeret. Vælg et senere."
+    },
+    "plan_too_far": {
+      "message": "Vælg en slutning inden for de næste 2 år."
+    },
+    "plan_overlap": {
+      "message": "{name} er allerede planlagt til at være i hvile på det tidspunkt."
+    },
+    "plan_too_many": {
+      "message": "{name} har allerede 5 planlagte tider. Fjern en først."
+    },
+    "plan_none": {
+      "message": "Der er ikke planlagt noget til det tidspunkt."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Indtil den ses igen",
           "description": "I hvile, indtil enheden melder sig igen. Dens integration bliver ved med at køre, så den kan ses."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planlæg hvile én gang",
+      "description": "Sætter enheder i hvile fra et tidspunkt til et andet, én gang, uanset hvad deres regel siger. En enhed kan have 5 planlagte tider.",
+      "fields": {
+        "device_id": {
+          "name": "Enheder",
+          "description": "Overvågede enheder, der skal sættes i hvile."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Hvornår de går i hvile, efter Home Assistants ur."
+        },
+        "until": {
+          "name": "Slut",
+          "description": "Hvornår deres regel bestemmer igen. Inden for de næste 2 år."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Fjern planlagte tider",
+      "description": "Tager det planlagte tilbage. En planlagt tid, der er i gang, slutter med det samme.",
+      "fields": {
+        "device_id": {
+          "name": "Enheder",
+          "description": "Overvågede enheder, der skal ryddes."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Kun den tid, der starter på dette tidspunkt. Lad feltet være tomt for at fjerne alt, der er planlagt."
         }
       }
     },

@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Só os administradores podem fazer isto. Um administrador pode permiti-lo a todos no painel do Off Duty."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} tem de ficar ligado, por isso nunca está em repouso. Nada foi planeado."
+    },
+    "plan_end_first": {
+      "message": "O fim tem de ser depois do início."
+    },
+    "plan_past": {
+      "message": "Esse momento já passou. Escolha um mais tarde."
+    },
+    "plan_too_far": {
+      "message": "Escolha um fim nos próximos 2 anos."
+    },
+    "plan_overlap": {
+      "message": "{name} já tem repouso planeado para essa altura."
+    },
+    "plan_too_many": {
+      "message": "{name} já tem 5 períodos planeados. Remova um primeiro."
+    },
+    "plan_none": {
+      "message": "Não há nada planeado para essa altura."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Até ser visto de novo",
           "description": "Em repouso até o dispositivo voltar a comunicar. A sua integração continua a funcionar, para que possa ser visto."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planear um repouso único",
+      "description": "Põe dispositivos em repouso de um momento a outro, uma só vez, diga a regra o que disser. Um dispositivo pode ter 5 períodos planeados.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos vigiados a pôr em repouso."
+        },
+        "start": {
+          "name": "Início",
+          "description": "Quando entram em repouso, pelo relógio do Home Assistant."
+        },
+        "until": {
+          "name": "Fim",
+          "description": "Quando a regra volta a decidir. Nos próximos 2 anos."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Remover períodos planeados",
+      "description": "Anula o que estava planeado. Um período planeado a decorrer termina de imediato.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivos",
+          "description": "Dispositivos vigiados a limpar."
+        },
+        "start": {
+          "name": "Início",
+          "description": "Só o período que começa neste momento. Deixe vazio para remover tudo o que está planeado."
         }
       }
     },

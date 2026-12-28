@@ -507,6 +507,27 @@
     },
     "admins_only": {
       "message": "Endast administratörer får göra detta. En administratör kan tillåta det för alla i Off Duty-panelen."
+    },
+    "plan_must_stay_on": {
+      "message": "{name} måste vara på, så den är aldrig i vila. Inget planerades."
+    },
+    "plan_end_first": {
+      "message": "Slutet måste vara efter starten."
+    },
+    "plan_past": {
+      "message": "Den tidpunkten har passerat. Välj en senare."
+    },
+    "plan_too_far": {
+      "message": "Välj ett slut inom de närmaste 2 åren."
+    },
+    "plan_overlap": {
+      "message": "{name} är redan planerad att vara i vila då."
+    },
+    "plan_too_many": {
+      "message": "{name} har redan 5 planerade tider. Ta bort en först."
+    },
+    "plan_none": {
+      "message": "Inget är planerat till dess."
     }
   },
   "services": {
@@ -525,6 +546,38 @@
         "until_seen": {
           "name": "Tills den syns igen",
           "description": "I vila tills enheten rapporterar igen. Dess integration fortsätter köra, så att den kan ses."
+        }
+      }
+    },
+    "plan": {
+      "name": "Planera vila en gång",
+      "description": "Sätter enheter i vila från en tidpunkt till en annan, en gång, vad deras regel än säger. En enhet kan ha 5 planerade tider.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Bevakade enheter som ska sättas i vila."
+        },
+        "start": {
+          "name": "Start",
+          "description": "När de går i vila, enligt Home Assistants klocka."
+        },
+        "until": {
+          "name": "Slut",
+          "description": "När deras regel bestämmer igen. Inom de närmaste 2 åren."
+        }
+      }
+    },
+    "cancel_plan": {
+      "name": "Ta bort planerade tider",
+      "description": "Tar tillbaka det som var planerat. En planerad tid som pågår slutar genast.",
+      "fields": {
+        "device_id": {
+          "name": "Enheter",
+          "description": "Bevakade enheter att rensa."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Bara tiden som börjar vid den här tidpunkten. Lämna tomt för att ta bort allt som är planerat."
         }
       }
     },
