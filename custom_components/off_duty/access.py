@@ -199,6 +199,7 @@ _RULE = (
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), and how early an integration
 # starts (CONF_START_EARLY), and that its alerts can wait (CONF_CAN_WAIT). They are nothing the overview shows.
+# Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
 _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)

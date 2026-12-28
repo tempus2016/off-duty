@@ -1480,5 +1480,11 @@
   "while {device} is off duty": "{device} dinlenmedeyken",
   "while {device} is on duty": "{device} görevdeyken",
   "{rule}, never {when}": "{rule}, asla {when}",
-  "{rule}, only {when}": "{rule}, yalnızca {when}"
+  "{rule}, only {when}": "{rule}, yalnızca {when}",
+  "Note": "Not",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Örneğin kuralın neden var olduğu. Genel bakıştaki satırında ve yalnızca yöneticilere gösterilir.",
+  "Where it is kept": "Nerede saklandığı",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Kaldırılmış bir cihaz için, örneğin: tavan arası, mavi kutu. Dinlenmedeyken satırında ve yalnızca yöneticilere gösterilir.",
+  "Note: {note}": "Not: {note}",
+  "Kept in: {place}": "Saklandığı yer: {place}"
 }

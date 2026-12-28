@@ -1534,5 +1534,11 @@
   "while {device} is off duty": "medan {device} är i vila",
   "while {device} is on duty": "medan {device} är i drift",
   "{rule}, never {when}": "{rule}, aldrig {when}",
-  "{rule}, only {when}": "{rule}, bara {when}"
+  "{rule}, only {when}": "{rule}, bara {when}",
+  "Note": "Anteckning",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Till exempel varför regeln finns. Visas på dess rad i översikten, och bara för administratörer.",
+  "Where it is kept": "Var den förvaras",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "För en enhet som är undanstoppad, till exempel: vinden, blå låda. Visas på dess rad medan den är i vila, och bara för administratörer.",
+  "Note: {note}": "Anteckning: {note}",
+  "Kept in: {place}": "Förvaras: {place}"
 }

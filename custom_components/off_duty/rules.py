@@ -73,6 +73,7 @@ from .const import (
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
+    RULE_TEXTS,
     RULE_TIMES,
     RULE_UNLESS,
     STATE_HOME,
@@ -408,6 +409,7 @@ _OF_THE_RULE = (
     CONF_AUTOMATIONS,
     CONF_WAKE_SWITCH,
     CONF_START_EARLY,
+    *RULE_TEXTS,
 )
 _NOT_OF_A_CONDITION = (CONF_JOIN, CONF_SECOND, CONF_CONDITIONS, *_OF_THE_RULE)
 
@@ -480,6 +482,11 @@ def _without_exceptions(rule: dict) -> dict:
     """What a rule with exceptions says apart from those. Nothing for one that has no rule in it: that never holds."""
     inner = rule.get(CONF_CONDITION)
     return inner if isinstance(inner, dict) and inner.get(CONF_RULE) != RULE_UNLESS else {}
+
+
+def without_texts(rule: dict) -> dict:
+    """The rule without what somebody wrote about it: two that differ only in that do the same."""
+    return {key: value for key, value in rule.items() if key not in RULE_TEXTS}
 
 
 def _join_of(rule: dict) -> str:

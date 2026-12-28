@@ -42,6 +42,7 @@ from .const import (
     CONF_MISSING_MINUTES,
     CONF_NEGATE,
     CONF_NOT_BACK_MINUTES,
+    CONF_NOTE,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_ON_DUTY,
@@ -55,6 +56,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_STATES,
+    CONF_STORED_AT,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
@@ -92,10 +94,12 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
     MAX_NO_ANSWER_MINUTES,
+    MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_START_EARLY,
     MAX_STATES,
+    MAX_STORED_AT_LENGTH,
     MAX_STUCK_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
@@ -251,6 +255,11 @@ class OffDutyOptionsFlow(OptionsFlow):
         rules = self.config_entry.options.get(CONF_DEVICES, {})
         return [other for other in rules if not refused_follow(self.hass, rules, self._device_id, other)]
 
+    def _texts(self) -> dict[str, int]:
+        """The texts this rule can have, and how long they can be. A device that must stay on is never packed away."""
+        stored = {} if self._rule == RULE_MUST_STAY_ON else {CONF_STORED_AT: MAX_STORED_AT_LENGTH}
+        return {CONF_NOTE: MAX_NOTE_LENGTH, **stored}
+
     async def async_step_rule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The rule's own settings. Rules without settings still ask for the boot delay."""
         assert self._device_id and self._rule
@@ -402,6 +411,11 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_WAKE_SWITCH] = refused
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
+            for key, longest in self._texts().items():
+                if text := (user_input.get(key) or "").strip():
+                    rule[key] = text
+                    if len(text) > longest:
+                        errors[key] = "text_long"
             if self._rule in TURNABLE and user_input.get(CONF_NEGATE):
                 rule[CONF_NEGATE] = True
             if not errors:
@@ -567,6 +581,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                     )
                 )
             fields.update(_tries_field())
+        # What somebody wrote about the device: a rule that is changed here keeps it, unless it is emptied.
+        written = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {})
+        for key in self._texts():
+            text = {"suggested_value": (written if user_input is None else user_input).get(key)}
+            fields[vol.Optional(key, description=text)] = selector.TextSelector(
+                selector.TextSelectorConfig(multiline=key == CONF_NOTE)
+            )
         return self.async_show_form(
             step_id="rule",
             data_schema=vol.Schema(fields),

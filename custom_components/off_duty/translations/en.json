@@ -73,7 +73,9 @@
           "stuck_hours": "The same for",
           "can_wait": "Its alerts can wait",
           "wake_switch": "Waking turns this on first",
-          "start_early": "Start early"
+          "start_early": "Start early",
+          "note": "Note",
+          "stored_at": "Where it is kept"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -112,7 +114,9 @@
           "stuck_hours": "How long it has to say exactly the same first. 48 hours when left empty.",
           "can_wait": "During Do not disturb they come at the end, also when the device is gone.",
           "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.",
-          "start_early": "Its integration starts this long before the rule ends. The device stays off duty until then. Leave empty to start it when the rule ends."
+          "start_early": "Its integration starts this long before the rule ends. The device stays off duty until then. Leave empty to start it when the rule ends.",
+          "note": "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.",
+          "stored_at": "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "One of these automations is disabled in Home Assistant, so there is nothing to switch off.",
       "automations_too_many": "Choose 20 automations at most.",
       "value_limits": "Enter a limit. With two, the one for under must be lower than the one for over.",
-      "value_entity": "Choose the value to watch."
+      "value_entity": "Choose the value to watch.",
+      "text_long": "Enter a note of at most 500 characters and a place of at most 100."
     }
   },
   "selector": {

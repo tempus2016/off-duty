@@ -73,7 +73,9 @@
           "stuck_hours": "El mismo durante",
           "can_wait": "Sus avisos pueden esperar",
           "wake_switch": "Al despertar, primero se enciende esto",
-          "start_early": "Arrancar antes"
+          "start_early": "Arrancar antes",
+          "note": "Nota",
+          "stored_at": "Dónde se guarda"
         },
         "data_description": {
           "entity": "El enchufe o interruptor que alimenta el dispositivo. Para la regla de potencia, su sensor de potencia. Para la regla de entidad, cualquier entidad. Para «Debe seguir encendido», el interruptor que debe seguir encendido, si lo hay.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Cuánto tiempo tiene que decir antes exactamente lo mismo. 48 horas si se deja vacío.",
           "can_wait": "Durante No molestar llegan al final, también cuando el dispositivo falta.",
           "wake_switch": "Solo cuando alguien despierta el dispositivo y esto está apagado. El dispositivo tiene entonces su espera de arranque para arrancar. Off Duty nunca lo vuelve a apagar. Todos los que pueden despertar el dispositivo pueden encenderlo así.",
-          "start_early": "Su integración arranca este tiempo antes de que termine la regla. El dispositivo sigue en descanso hasta entonces. Déjalo vacío para que arranque cuando termine la regla."
+          "start_early": "Su integración arranca este tiempo antes de que termine la regla. El dispositivo sigue en descanso hasta entonces. Déjalo vacío para que arranque cuando termine la regla.",
+          "note": "Por ejemplo, por qué existe la regla. Se muestra en su fila del resumen, y solo a los administradores.",
+          "stored_at": "Para un dispositivo que está guardado, por ejemplo: desván, caja azul. Se muestra en su fila mientras está en descanso, y solo a los administradores."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Una de estas automatizaciones está deshabilitada en Home Assistant, así que no hay nada que apagar.",
       "automations_too_many": "Elige 20 automatizaciones como máximo.",
       "value_limits": "Introduce un límite. Si son dos, el inferior debe ser menor que el superior.",
-      "value_entity": "Elige el valor que se vigila."
+      "value_entity": "Elige el valor que se vigila.",
+      "text_long": "Escribe una nota de 500 caracteres como máximo y un lugar de 100 como máximo."
     }
   },
   "selector": {

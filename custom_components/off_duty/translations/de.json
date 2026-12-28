@@ -73,7 +73,9 @@
           "stuck_hours": "Gleich seit mindestens",
           "can_wait": "Seine Meldungen können warten",
           "wake_switch": "Wecken schaltet das zuerst ein",
-          "start_early": "Früher starten"
+          "start_early": "Früher starten",
+          "note": "Notiz",
+          "stored_at": "Wo es aufbewahrt wird"
         },
         "data_description": {
           "entity": "Die Steckdose oder der Schalter, der das Gerät versorgt. Für die Leistungsregel ihr Leistungssensor. Für die Entitätsregel eine beliebige Entität. Für „Muss anbleiben“ der Schalter, der anbleiben muss, falls es einen gibt.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Wie lange es zuerst genau dasselbe melden muss. 48 Stunden, wenn leer.",
           "can_wait": "Während Nicht stören kommen sie erst am Ende, auch wenn das Gerät fehlt.",
           "wake_switch": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten.",
-          "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet."
+          "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet.",
+          "note": "Zum Beispiel, warum es die Regel gibt. Steht in ihrer Zeile in der Übersicht, und nur für Administratoren.",
+          "stored_at": "Für ein Gerät, das weggeräumt ist, zum Beispiel: Dachboden, blaue Kiste. Steht in seiner Zeile, solange es außer Dienst ist, und nur für Administratoren."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Eine dieser Automationen ist in Home Assistant deaktiviert, es gibt also nichts auszuschalten.",
       "automations_too_many": "Wähle höchstens 20 Automationen.",
       "value_limits": "Gib eine Grenze ein. Bei zweien muss die untere kleiner sein als die obere.",
-      "value_entity": "Wähle den Wert, der überwacht werden soll."
+      "value_entity": "Wähle den Wert, der überwacht werden soll.",
+      "text_long": "Gib eine Notiz mit höchstens 500 Zeichen und einen Ort mit höchstens 100 ein."
     }
   },
   "selector": {

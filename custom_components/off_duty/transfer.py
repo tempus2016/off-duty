@@ -15,7 +15,8 @@ JSON, as `export` builds it:
       "settings": {"boot_delay": 60, ...}
     }
 
-A rule is exactly what the options hold for its device. So the file names the entities a rule reads, the
+A rule is what the options hold for its device, without where that device is kept (`stored_at`). A note that
+somebody wrote about the rule is in the file. So the file names the entities a rule reads, the
 automations it switches off, the address a rule asks, and the text of a template: that is the rule. Of the
 device only what is needed to find it again in another Home Assistant: its name, the integration it is of,
 its manufacturer and its model. Never its serial number, its addresses, its identifiers, anything of its
@@ -95,6 +96,7 @@ from .const import (
     CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SHOW_REASON,
+    CONF_STORED_AT,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
@@ -301,6 +303,19 @@ def _described(hass: HomeAssistant, device_id: str) -> dict[str, str]:
     return {key: str(value)[:255] for key, value in found.items() if value}
 
 
+def _for_a_file(rule: dict[str, Any]) -> dict[str, Any]:
+    """The rule without where its device is kept: that is about this house, and the file may go to another one."""
+    return {key: value for key, value in rule.items() if key != CONF_STORED_AT}
+
+
+def _kept_where(rule: dict[str, Any], old: dict[str, Any] | None) -> dict[str, Any]:
+    """A rule of the file with the place its device has here. The file never says one, so an import ends none."""
+    rule = _for_a_file(rule)
+    if old and old.get(CONF_STORED_AT) and rule[CONF_RULE] != RULE_MUST_STAY_ON:
+        rule[CONF_STORED_AT] = old[CONF_STORED_AT]
+    return rule
+
+
 async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]:
     """Every rule and the settings, as the file has them."""
     options = manager.entry.options
@@ -309,14 +324,17 @@ async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]
     for group in manager.groups:
         kind, group_id = target_of(group)
         name = name_of(hass, kind, group_id)
-        groups.append({kind: {"id": group_id} | ({"name": name} if name else {}), "rule": rule_of(group)})
+        groups.append({kind: {"id": group_id} | ({"name": name} if name else {}), "rule": _for_a_file(rule_of(group))})
     return {
         "format": FORMAT,
         "format_version": FORMAT_VERSION,
         "off_duty": str(integration.version),
         "options_version": list(_version()),
         "exported": dt_util.utcnow().replace(microsecond=0).isoformat(),
-        "rules": [{"device": _described(hass, device_id), "rule": rule} for device_id, rule in manager.watched.items()],
+        "rules": [
+            {"device": _described(hass, device_id), "rule": _for_a_file(rule)}
+            for device_id, rule in manager.watched.items()
+        ],
         "groups": groups,
         "settings": {key: options[key] for key in SETTINGS if key in options and key not in NOT_IN_A_FILE},
     }
@@ -695,6 +713,7 @@ async def plan(
         if not judged(entry, RULE_SCHEMA, item["rule"], ids) or why:
             continue
         old = watched.get(device_id)
+        entry.rule = _kept_where(entry.rule, old)
         try:
             entry.missing = _missing(hass, entry.rule)
             if old == entry.rule:

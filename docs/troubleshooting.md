@@ -176,6 +176,7 @@ It leaves out, or replaces:
 | The address or name of a *no answer* rule | `host_1`, and whether it is an address or a name. |
 | The text of a template | How long it is, and a mark that only shows whether two templates are the same. |
 | The word of a calendar rule | How long it is. |
+| The [note and where the device is kept](rules.md#a-note-and-where-the-device-is-kept) | Only that the rule has them. |
 | A state an entity rule waits for | Kept for plain ones such as `on`, `off` and `home`. Any other is `state_1`. |
 | Where alerts go to | How many places, and how many are phones. |
 | The reasons and names in the log | Nothing: only the kind of each line. |

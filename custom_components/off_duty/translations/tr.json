@@ -73,7 +73,9 @@
           "stuck_hours": "Bu kadar süre aynı",
           "can_wait": "Uyarıları bekleyebilir",
           "wake_switch": "Uyandırma önce bunu açar",
-          "start_early": "Erken başlat"
+          "start_early": "Erken başlat",
+          "note": "Not",
+          "stored_at": "Nerede saklandığı"
         },
         "data_description": {
           "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Önce ne kadar süre tam olarak aynı şeyi bildirmesi gerektiği. Boş bırakılırsa 48 saat.",
           "can_wait": "Rahatsız etmeyin sırasında, cihaz kaybolduğunda bile sonda gelirler.",
           "wake_switch": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir.",
-          "start_early": "Entegrasyonu, kural bitmeden bu kadar önce başlar. Cihaz o zamana kadar dinlenmede kalır. Kural bitince başlaması için boş bırakın."
+          "start_early": "Entegrasyonu, kural bitmeden bu kadar önce başlar. Cihaz o zamana kadar dinlenmede kalır. Kural bitince başlaması için boş bırakın.",
+          "note": "Örneğin kuralın neden var olduğu. Genel bakıştaki satırında ve yalnızca yöneticilere gösterilir.",
+          "stored_at": "Kaldırılmış bir cihaz için, örneğin: tavan arası, mavi kutu. Dinlenmedeyken satırında ve yalnızca yöneticilere gösterilir."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Bu otomasyonlardan biri Home Assistant'ta devre dışı, bu yüzden kapatılacak bir şey yok.",
       "automations_too_many": "En fazla 20 otomasyon seçin.",
       "value_limits": "Bir sınır girin. İki sınır varsa alt sınır üst sınırdan küçük olmalı.",
-      "value_entity": "İzlenecek değeri seçin."
+      "value_entity": "İzlenecek değeri seçin.",
+      "text_long": "En fazla 500 karakterlik bir not ve en fazla 100 karakterlik bir yer girin."
     }
   },
   "selector": {

@@ -1534,5 +1534,11 @@
   "while {device} is off duty": "kun {device} on levossa",
   "while {device} is on duty": "kun {device} on käytössä",
   "{rule}, never {when}": "{rule}, ei koskaan {when}",
-  "{rule}, only {when}": "{rule}, vain {when}"
+  "{rule}, only {when}": "{rule}, vain {when}",
+  "Note": "Muistiinpano",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
+  "Where it is kept": "Missä sitä säilytetään",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille.",
+  "Note: {note}": "Muistiinpano: {note}",
+  "Kept in: {place}": "Säilytyspaikka: {place}"
 }

@@ -73,7 +73,9 @@
           "stuck_hours": "Uguale per",
           "can_wait": "I suoi avvisi possono aspettare",
           "wake_switch": "La sveglia accende prima questo",
-          "start_early": "Avvia in anticipo"
+          "start_early": "Avvia in anticipo",
+          "note": "Nota",
+          "stored_at": "Dove è conservato"
         },
         "data_description": {
           "entity": "La presa o l’interruttore che alimenta il dispositivo. Per la regola di potenza, il suo sensore di potenza. Per la regola dell’entità, qualsiasi entità. Per «Deve restare acceso», l’interruttore che deve restare acceso, se c’è.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Per quanto tempo deve prima dire esattamente la stessa cosa. 48 ore se lasciato vuoto.",
           "can_wait": "Durante Non disturbare arrivano alla fine, anche quando il dispositivo manca.",
           "wake_switch": "Solo quando qualcuno sveglia il dispositivo e questo è spento. Il dispositivo ha poi la sua attesa di avvio per partire. Off Duty non lo spegne mai di nuovo. Chiunque possa svegliare il dispositivo può accenderlo in questo modo.",
-          "start_early": "La sua integrazione si avvia questo tempo prima che la regola finisca. Il dispositivo resta a riposo fino ad allora. Lascia vuoto per avviarla quando la regola finisce."
+          "start_early": "La sua integrazione si avvia questo tempo prima che la regola finisca. Il dispositivo resta a riposo fino ad allora. Lascia vuoto per avviarla quando la regola finisce.",
+          "note": "Per esempio, perché esiste la regola. Mostrata nella sua riga della panoramica, e solo agli amministratori.",
+          "stored_at": "Per un dispositivo che è stato riposto, per esempio: soffitta, scatola blu. Mostrato nella sua riga mentre è a riposo, e solo agli amministratori."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "Una di queste automazioni è disabilitata in Home Assistant, quindi non c'è nulla da spegnere.",
       "automations_too_many": "Scegli al massimo 20 automazioni.",
       "value_limits": "Inserisci un limite. Se sono due, quello inferiore deve essere più basso di quello superiore.",
-      "value_entity": "Scegli il valore da controllare."
+      "value_entity": "Scegli il valore da controllare.",
+      "text_long": "Inserisci una nota di al massimo 500 caratteri e un luogo di al massimo 100."
     }
   },
   "selector": {

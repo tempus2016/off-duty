@@ -1725,5 +1725,11 @@
   "while {device} is off duty": "dokud je {device} v klidu",
   "while {device} is on duty": "dokud je {device} v provozu",
   "{rule}, never {when}": "{rule}, nikdy {when}",
-  "{rule}, only {when}": "{rule}, jen {when}"
+  "{rule}, only {when}": "{rule}, jen {when}",
+  "Note": "Poznámka",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Například proč tu pravidlo je. Zobrazuje se v jeho řádku v přehledu, a jen správcům.",
+  "Where it is kept": "Kde je uloženo",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Pro zařízení, které je uklizené, například: půda, modrá krabice. Zobrazuje se v jeho řádku, dokud je v klidu, a jen správcům.",
+  "Note: {note}": "Poznámka: {note}",
+  "Kept in: {place}": "Uloženo: {place}"
 }

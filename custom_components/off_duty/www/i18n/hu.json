@@ -1534,5 +1534,11 @@
   "while {device} is off duty": "amíg {device} pihenőben van",
   "while {device} is on duty": "amíg {device} üzemben van",
   "{rule}, never {when}": "{rule}, soha {when}",
-  "{rule}, only {when}": "{rule}, csak {when}"
+  "{rule}, only {when}": "{rule}, csak {when}",
+  "Note": "Megjegyzés",
+  "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.": "Például hogy miért van a szabály. Az áttekintésben a sorában látszik, és csak az adminisztrátoroknak.",
+  "Where it is kept": "Hol van eltéve",
+  "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.": "Elpakolt eszközhöz, például: padlás, kék doboz. A sorában látszik, amíg pihenőben van, és csak az adminisztrátoroknak.",
+  "Note: {note}": "Megjegyzés: {note}",
+  "Kept in: {place}": "Eltéve: {place}"
 }

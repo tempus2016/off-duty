@@ -72,6 +72,7 @@ from .const import (
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
     CONF_NOT_BACK_MINUTES,
+    CONF_NOTE,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_ON_DUTY,
@@ -87,6 +88,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_STATES,
+    CONF_STORED_AT,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
@@ -131,11 +133,13 @@ from .const import (
     MAX_HOLIDAY_PERSONS,
     MAX_HOST_LENGTH,
     MAX_NO_ANSWER_MINUTES,
+    MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_READERS,
     MAX_START_EARLY,
     MAX_STATES,
+    MAX_STORED_AT_LENGTH,
     MAX_STUCK_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
@@ -171,6 +175,7 @@ from .const import (
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
+    RULE_TEXTS,
     RULE_TIMES,
     RULE_UNLESS,
     SEVERAL_GROUP_RULE,
@@ -532,6 +537,17 @@ _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 _EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_START_EARLY))}
 
 
+def _text(longest: int) -> vol.All:
+    """A text somebody wrote, without the space around it. An empty one is not kept: see `_marked_or_not`."""
+    return vol.All(str, str.strip, vol.Length(max=longest))
+
+
+# Why the device has this rule, and where it is kept while it is off duty. The first is for a label or a room as
+# well. The second is about one device, and not for one that must stay on: that is never packed away.
+_NOTE = {vol.Optional(CONF_NOTE): _text(MAX_NOTE_LENGTH)}
+_STORED = {vol.Optional(CONF_STORED_AT): _text(MAX_STORED_AT_LENGTH)}
+
+
 def _trial_until(value: Any) -> str:
     """The moment a trial ends, as it is kept. One that has passed is fine: that trial is over, not real."""
     found = dt_util.parse_datetime(cv.string(value))
@@ -589,6 +605,7 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
             vol.Required(CONF_RULE): kind,
             vol.Optional(CONF_BOOT_DELAY): _BOOT_DELAY,
             vol.Optional(CONF_TRIES): _TRIES,
+            **_NOTE,
             **fields,
         }
     )
@@ -596,7 +613,7 @@ def _rule_schema(kind: str, fields: dict) -> vol.Schema:
 
 def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
     """Only a rule that is mark only has the key, and so on: one that is off or empty is not kept."""
-    empty = [key for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT) if not rule.get(key)]
+    empty = [key for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT, *RULE_TEXTS) if not rule.get(key)]
     return {k: v for k, v in rule.items() if k not in empty}
 
 
@@ -620,18 +637,33 @@ RULE_SCHEMA = vol.All(
             **{
                 kind: _rule_schema(
                     kind,
-                    {**fields, **_SECOND, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY},
+                    {
+                        **fields,
+                        **_SECOND,
+                        **_WHOLE,
+                        **_MARK,
+                        **_WAIT,
+                        **_TRIAL,
+                        **_AUTOMATIONS,
+                        **_WAKE,
+                        **_EARLY,
+                        **_STORED,
+                    },
                 )
                 for kind, fields in _CONDITIONS.items()
             },
-            RULE_SWITCH: _rule_schema(RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY}),
+            RULE_SWITCH: _rule_schema(
+                RULE_SWITCH, {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED}
+            ),
             RULE_COMBINED: _rule_schema(
-                RULE_COMBINED, {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY}
+                RULE_COMBINED,
+                {**_COMBINED, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED},
             ),
             RULE_UNLESS: _rule_schema(
-                RULE_UNLESS, {**_UNLESS, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY}
+                RULE_UNLESS,
+                {**_UNLESS, **_WHOLE, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS, **_WAKE, **_EARLY, **_STORED},
             ),
-            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE}),
+            RULE_MANUAL: _rule_schema(RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_STORED}),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
                 {
@@ -672,7 +704,7 @@ RULE_SCHEMA = vol.All(
 
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
 # it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
-# somebody wakes one and no early start: those are for one device, chosen on purpose.
+# somebody wakes one, no early start and no place where it is kept: those are for one device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -1014,9 +1046,11 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     The automations a rule switches off are never copied: they are about this device, and a copy must not
     start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device.
     How early its integration starts is about how long this device takes, as the boot delay is.
+    Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
+    there. But not over a note the other device has: nobody would see that one go.
     """
-    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS, CONF_WAKE_SWITCH, CONF_START_EARLY)
-    kept = {k: v for k, v in old.items() if k in own or (k == CONF_MARK_ONLY and v)}
+    own = (CONF_BOOT_DELAY, CONF_WHOLE, CONF_AUTOMATIONS, CONF_WAKE_SWITCH, CONF_START_EARLY, CONF_STORED_AT)
+    kept = {k: v for k, v in old.items() if k in own or (k in (CONF_MARK_ONLY, CONF_NOTE) and v)}
     return _early_when_known({k: v for k, v in rule.items() if k not in own} | kept)
 
 

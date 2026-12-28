@@ -73,7 +73,9 @@
           "stuck_hours": "Identique pendant",
           "can_wait": "Ses alertes peuvent attendre",
           "wake_switch": "Réveiller allume d’abord ceci",
-          "start_early": "Démarrer en avance"
+          "start_early": "Démarrer en avance",
+          "note": "Note",
+          "stored_at": "Où il est rangé"
         },
         "data_description": {
           "entity": "La prise ou l’interrupteur qui alimente l’appareil. Pour la règle de puissance, son capteur de puissance. Pour la règle d’entité, n’importe quelle entité. Pour « Doit rester allumé », l’interrupteur qui doit le rester, s’il y en a un.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Combien de temps il doit d'abord indiquer exactement la même chose. 48 heures si le champ est vide.",
           "can_wait": "Pendant Ne pas déranger, elles arrivent à la fin, même quand l’appareil a disparu.",
           "wake_switch": "Seulement quand quelqu’un réveille l’appareil et que ceci est éteint. L’appareil dispose ensuite de son délai de démarrage. Off Duty ne l’éteint jamais ensuite. Toute personne qui peut réveiller l’appareil peut l’allumer ainsi.",
-          "start_early": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là. Laissez vide pour la démarrer à la fin de la règle."
+          "start_early": "Son intégration démarre ce temps avant la fin de la règle. L’appareil reste au repos jusque-là. Laissez vide pour la démarrer à la fin de la règle.",
+          "note": "Par exemple, pourquoi la règle existe. Affichée sur sa ligne dans l’aperçu, et seulement aux administrateurs.",
+          "stored_at": "Pour un appareil qui est rangé, par exemple : grenier, boîte bleue. Affiché sur sa ligne tant qu’il est au repos, et seulement aux administrateurs."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "L'une de ces automatisations est désactivée dans Home Assistant, il n'y a donc rien à désactiver.",
       "automations_too_many": "Choisissez 20 automatisations au maximum.",
       "value_limits": "Saisissez une limite. S'il y en a deux, la limite basse doit être inférieure à la limite haute.",
-      "value_entity": "Choisissez la valeur à surveiller."
+      "value_entity": "Choisissez la valeur à surveiller.",
+      "text_long": "Saisissez une note de 500 caractères au maximum et un lieu de 100 au maximum."
     }
   },
   "selector": {

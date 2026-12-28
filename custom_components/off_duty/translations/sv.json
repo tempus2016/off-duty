@@ -73,7 +73,9 @@
           "stuck_hours": "Detsamma i",
           "can_wait": "Dess larm kan vänta",
           "wake_switch": "Väckning slår på den här först",
-          "start_early": "Starta tidigt"
+          "start_early": "Starta tidigt",
+          "note": "Anteckning",
+          "stored_at": "Var den förvaras"
         },
         "data_description": {
           "entity": "Kontakten eller brytaren som ger enheten ström. För effektregeln: dess effektsensor. För entitetsregeln: valfri entitet. För måste vara på: brytaren som måste vara på, om den har en.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Hur länge den först måste säga exakt detsamma. 48 timmar om fältet är tomt.",
           "can_wait": "Under Stör ej kommer de i slutet, även när enheten är borta.",
           "wake_switch": "Bara när någon väcker enheten och den här är av. Enheten får sedan sin startfördröjning på sig att starta. Off Duty stänger aldrig av den igen. Alla som kan väcka enheten kan slå på den så här.",
-          "start_early": "Dess integration startar så här länge innan regeln slutar. Enheten förblir i vila till dess. Lämna tomt för att starta den när regeln slutar."
+          "start_early": "Dess integration startar så här länge innan regeln slutar. Enheten förblir i vila till dess. Lämna tomt för att starta den när regeln slutar.",
+          "note": "Till exempel varför regeln finns. Visas på dess rad i översikten, och bara för administratörer.",
+          "stored_at": "För en enhet som är undanstoppad, till exempel: vinden, blå låda. Visas på dess rad medan den är i vila, och bara för administratörer."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "En av de här automatiseringarna är inaktiverad i Home Assistant, så det finns inget att stänga av.",
       "automations_too_many": "Välj högst 20 automatiseringar.",
       "value_limits": "Ange en gräns. Med två måste den undre vara lägre än den övre.",
-      "value_entity": "Välj värdet som ska bevakas."
+      "value_entity": "Välj värdet som ska bevakas.",
+      "text_long": "Ange en anteckning på högst 500 tecken och en plats på högst 100."
     }
   },
   "selector": {

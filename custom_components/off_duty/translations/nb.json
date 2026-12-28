@@ -73,7 +73,9 @@
           "stuck_hours": "Den samme i",
           "can_wait": "Varslene kan vente",
           "wake_switch": "Vekking slår på denne først",
-          "start_early": "Start tidlig"
+          "start_early": "Start tidlig",
+          "note": "Notat",
+          "stored_at": "Hvor den oppbevares"
         },
         "data_description": {
           "entity": "Støpselet eller bryteren som gir enheten strøm. For effektregelen: effektsensoren. For entitetsregelen: en hvilken som helst entitet. For må være på: bryteren som må være på, hvis den har en.",
@@ -112,7 +114,9 @@
           "stuck_hours": "Hvor lenge den først må melde nøyaktig det samme. 48 timer hvis feltet er tomt.",
           "can_wait": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",
           "wake_switch": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik.",
-          "start_early": "Integrasjonen starter så lenge før regelen slutter. Enheten forblir i hvile til da. La stå tomt for å starte den når regelen slutter."
+          "start_early": "Integrasjonen starter så lenge før regelen slutter. Enheten forblir i hvile til da. La stå tomt for å starte den når regelen slutter.",
+          "note": "For eksempel hvorfor regelen finnes. Vises på raden i oversikten, og bare for administratorer.",
+          "stored_at": "For en enhet som er pakket bort, for eksempel: loftet, blå eske. Vises på raden mens den er i hvile, og bare for administratorer."
         }
       },
       "remove_device": {
@@ -189,7 +193,8 @@
       "automation_disabled": "En av disse automasjonene er deaktivert i Home Assistant, så det er ingenting å slå av.",
       "automations_too_many": "Velg høyst 20 automasjoner.",
       "value_limits": "Angi en grense. Med to må den nederste være lavere enn den øverste.",
-      "value_entity": "Velg verdien som skal overvåkes."
+      "value_entity": "Velg verdien som skal overvåkes.",
+      "text_long": "Angi et notat på høyst 500 tegn og et sted på høyst 100."
     }
   },
   "selector": {
