@@ -13,7 +13,7 @@ You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unkno
 
 When several must-stay-on devices go missing with their hub or their integration, or all of them at once, they share [one alert that names the cause](alerts-and-notifications.md#one-alert-for-one-cause).
 
-A device can also answer and still not do its work, like a freezer at −9 °C. For that, set [a limit for one of its values](#a-value-that-is-wrong).
+A device can also answer and still not do its work, like a freezer at −9 °C. For that, set [a limit for one of its values](#a-value-that-is-wrong). Or it can hang, like a thermometer that has shown 21.3 °C since Tuesday: for that there is an alert when [a value is stuck](#a-value-that-is-stuck).
 
 A device on a battery can also warn you before it is gone: when its [battery is low, or when it has sent nothing for hours](#low-battery-and-gone-quiet).
 
@@ -211,6 +211,44 @@ If the value comes from another device that Off Duty takes off duty, the integra
 !!! note "The limits are numbers without a unit"
 
     When you change the unit of the sensor in Home Assistant, from °C to °F for example, the limits stay the same numbers. Change them too.
+
+## A value that is stuck
+
+A thermometer can hang: it still answers, and 21.3 °C is a good temperature, but it has said 21.3 °C day and night since Tuesday. Turn on **Alert when a value is stuck** in the editor of a must-stay-on device, and choose:
+
+| Field | What to fill in |
+| --- | --- |
+| **… h** | How long it has to say exactly the same first: 48 hours, or 1 to 720 (30 days) |
+| The entity | Any entity, not only one with a number. Those of the device itself are at the top of the list. When you watch a [value that is wrong](#a-value-that-is-wrong) too, that one is filled in. The entities Off Duty makes itself cannot be chosen |
+
+!!! warning "Many things may rightly say the same for days"
+
+    A door that nobody opens, a leak sensor that stays dry, a tank that is full, a thermostat that is set once: they are fine, and would still raise this alert. Choose something that always moves a little while the device works.
+
+| Suits this | Does not suit this |
+| --- | --- |
+| A temperature or humidity with a decimal | A door, window, leak or smoke sensor |
+| The power, voltage or signal strength of a device that is on | A tank level, a battery level |
+| A meter that counts, an uptime sensor or a *Last seen* sensor | A mode, a setpoint, a firmware version |
+| A motion sensor in a room that is used every day | Anything that only changes when you do something, while you are away |
+
+Look at the history of the entity in Home Assistant first, and choose more hours than its longest quiet stretch there. A cellar can stay at 12 °C for a week when its sensor has no decimals.
+
+The alert is as urgent as the one about a wrong value: a red row under **Needs attention** (*Must stay on · Loft temperature (21.3 °C): the same since 22 Dec, 14:05*), a Repairs issue, a notification that is repeated with **Repeat every**, and one more message when the value changes again. `binary_sensor.off_duty_<device>_missing` stays `off`. For automations there are its [attributes](entities.md#attributes-of-binary_sensoroff_duty_device_missing) `stuck` and `stuck_since`, and the [event](actions-and-events.md#events) `off_duty_stuck`.
+
+How it counts:
+
+- **The same is exactly the same.** From 21.3 to 21.4 is a change, and so is a change that goes back at once. Only a number that is written in another way, such as 21 and 21.0, is still the same. A change of only an attribute does not count.
+- **From when.** When you turn the alert on, the count starts at the last change Home Assistant knows of. That can be days ago, so the alert can come at once. After a restart of Home Assistant that is the moment of the restart, at the earliest.
+- **From then on Off Duty remembers it**, also through a restart. An entity that was `unavailable` or `unknown` and then says the same again has said the same all along. While it is unavailable, no alert starts and none ends.
+- **Time that nobody saw is not counted.** When Home Assistant or Off Duty was off for more than 2 hours, that time is left out.
+- **While you are [working on the device](#working-on-it)** there is no alert, and afterwards all the hours start again. [Holiday mode](holiday-mode.md) and a [pause](pause.md) do not silence it.
+- **More hours in the rule do not end an alert** that is open. Another value does, or turning the alert off.
+- **An entity that is deleted, disabled or unavailable for 24 hours** cannot be watched. The device is then listed with [what is wrong with its rule](troubleshooting.md#a-rule-that-cannot-work). An integration it comes from stays loaded, as for a wrong value.
+
+What an entity says can be long or private. The notification and the panel show the first 50 characters. The log, the attributes, the event, the Repairs issue, a spoken answer, the [diagnostics](troubleshooting.md) and people who may only [look at the panel](the-panel.md) do not get it, and Off Duty stores only a fingerprint of it to compare with.
+
+[Gone quiet](#gone-quiet) is another thing: there the device sends nothing at all. A stuck one sends, but always the same.
 
 ## Uptime
 

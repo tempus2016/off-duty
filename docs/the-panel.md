@@ -31,7 +31,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 
 Tap a device to open its editor.
 
-A must-stay-on device with a [low battery, or one that has sent nothing for hours](must-stay-on.md#low-battery-and-gone-quiet), is listed under **Needs attention** in orange: it is still there. Red is for a device that is gone, or one with [a value that is wrong](must-stay-on.md#a-value-that-is-wrong).
+A must-stay-on device with a [low battery, or one that has sent nothing for hours](must-stay-on.md#low-battery-and-gone-quiet), is listed under **Needs attention** in orange: it is still there. Red is for a device that is gone, or one with a value that is [wrong](must-stay-on.md#a-value-that-is-wrong) or [stuck](must-stay-on.md#a-value-that-is-stuck).
 
 A device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work) is listed there too, in orange, with the reason and the button **Fix rule**: *Office printer · Its rule uses switch.office_plug, which does not exist any more*, or *Garden fountain · Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer*. **Fix rule** opens the editor with the reason at the top. The row is red when the device is off duty by that very part of its rule, so on an answer that cannot change. The device also stays in its own list, where its buttons are. For the rule of a label or a room the reason is on the card **Rules for labels and rooms**, once, and not on each of its devices.
 
@@ -65,7 +65,7 @@ Under the first line of the page are up to three figures. They are of the whole 
 | --- | --- | --- |
 | **Failed tries to connect that were not made today (about)** | How often Home Assistant would have tried to set up the integrations Off Duty kept unloaded today | No: worked out, see below |
 | **Unloaded in the last 7 days, set up again** | How often a device went off duty and its integration was unloaded, and how many of those were set up again after it | Yes: counted |
-| **With a problem, of the devices that must stay on** | How many [must-stay-on](must-stay-on.md) devices are under **Needs attention** now, of all of them. Red when one of them is gone, switched off or has a wrong value, as the mark of that list. Not there when no device must stay on | Yes: the same devices as in the lists under it |
+| **With a problem, of the devices that must stay on** | How many [must-stay-on](must-stay-on.md) devices are under **Needs attention** now, of all of them. Red when one of them is gone, switched off or has a value that is wrong or stuck, as the mark of that list. Not there when no device must stay on | Yes: the same devices as in the lists under it |
 
 **How these are counted** under the figures says the same in short.
 
@@ -193,7 +193,7 @@ On the bar, hours in which the rule only holds if such a condition does are stri
 
 - **Off on purpose** or **Must stay on** decides what kind of device it is. See [Rules](rules.md) and [Must stay on](must-stay-on.md).
 - For a must-stay-on device, **Alert when its battery is low** and **Alert when it goes quiet** are [two warnings](must-stay-on.md#low-battery-and-gone-quiet) about a device that still shows as available. Each shows what the device says now.
-- **Alert when a value is wrong** is for a must-stay-on device that answers but does not do its work, such as [a freezer that gets warm](must-stay-on.md#a-value-that-is-wrong).
+- **Alert when a value is wrong** is for a must-stay-on device that answers but does not do its work, such as [a freezer that gets warm](must-stay-on.md#a-value-that-is-wrong). **Alert when a value is stuck** under it is for one that [says the same for days](must-stay-on.md#a-value-that-is-stuck), such as a thermometer that hangs.
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
 - **Try it first** puts the rule [on trial](rules.md#try-a-rule-first) for a number of days: Off Duty notes what the rule would do and unloads nothing. For a rule on trial it shows what was seen so far.
 - **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). [Only mark it](rules.md#only-mark-it) keeps the integration loaded: the boot delay and the tries then go, because nothing is set up again. [Start early](rules.md#start-early) sets the integration up some minutes before a rule with times, dates, the sun or a calendar ends. [While it is off duty, also switch off](rules.md#switch-automations-off-too) is a list of automations that are switched off with the device and on again when it is back. It also says whether Off Duty can unload its integration or only mark the device.

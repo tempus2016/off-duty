@@ -7,6 +7,7 @@
 | **Is missing** | A [must-stay-on](must-stay-on.md) device has been unavailable | 5 minutes |
 | **Is switched off** | The switch of a must-stay-on device has been off | 5 minutes |
 | **A value is wrong** | A [value](must-stay-on.md#a-value-that-is-wrong) of a must-stay-on device, such as the temperature in a freezer, has been past the limit in its rule | Off. 30 minutes when you turn it on |
+| **A value is stuck** | An [entity](must-stay-on.md#a-value-that-is-stuck) of a must-stay-on device, such as the temperature of a room, has said exactly the same all that time | Off. 48 hours when you turn it on |
 | **Did not come back** | A device should be on duty again, but is still unavailable after its integration was set up | 10 minutes after the boot delay |
 
 When Off Duty [turns the switch on again](must-stay-on.md#turning-it-on-again) and that fails, the message of *is switched off* says what was tried: that it was turned on and did not stay on, or that the [integration of the switch was reloaded](must-stay-on.md#if-turning-it-on-fails) and it is still off. While that reload runs, which is a minute at most, the alert waits for it.
@@ -36,7 +37,7 @@ The issue of *did not come back* also says since when the device is expected, an
 
 When something changed while the dialog was open (the device came back, its rule was removed), the choice does nothing and the dialog says why.
 
-The alert about a wrong value, and the warnings about a battery, a quiet device, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
+The alerts about a value that is wrong or stuck, and the warnings about a battery, a quiet device, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
 
 ## Two warnings
 
@@ -68,7 +69,7 @@ Nothing else is grouped. Off Duty does not guess which device hangs on which rou
 - **A hub with one must-stay-on device behind it:** the alert still names the hub, because that is where to look.
 - **A device whose switch is off, or that you are [working on](must-stay-on.md#working-on-it):** left out. The switch has its own alert.
 - **A device that already had its own alert** before the cause appeared keeps that alert.
-- **The alert about a wrong value and the [two warnings](#two-warnings)** about a battery or a quiet device are never grouped.
+- **The alerts about a value that is wrong or stuck and the [two warnings](#two-warnings)** about a battery or a quiet device are never grouped.
 
 ### What you get
 
@@ -140,7 +141,7 @@ Things to know:
 - **It is off on purpose** and **Working on it** stop the alerts about a device, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). On an older Android they work on a locked phone too: turn the buttons off if other people can reach it. *Turn on again* works from the lock screen.
 - **Nothing is forgotten for ever.** After *It is off on purpose* and after *Working on it*, Off Duty [reminds you](#while-you-work-on-a-device) after 24 hours, and every 24 hours after that, while the device is still not watched.
 - To end it sooner, press **Done** on the device in Off Duty. For a device that was put off duty, press **Wake**.
-- The alert about [one cause](#one-alert-for-one-cause), the alert about a wrong value, the [two warnings](#two-warnings), the reminder and the weekly summary have no buttons.
+- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck, the [two warnings](#two-warnings), the reminder and the weekly summary have no buttons.
 - An Android phone shows 3 buttons at most, and there are never more.
 
 ??? note "Can somebody else press them?"
