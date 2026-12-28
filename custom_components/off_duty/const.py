@@ -133,6 +133,11 @@ CONF_HOST: Final = "host"
 MAX_HOST_LENGTH: Final = 253
 MAX_NO_ANSWER_MINUTES: Final = 1440
 MAX_NUMBER_MINUTES: Final = 1440
+# How long nobody has to have used an entity, for the idle rule.
+CONF_HOURS: Final = "hours"
+DEFAULT_IDLE_HOURS: Final = 3
+MIN_IDLE_HOURS: Final = 0.5
+MAX_IDLE_HOURS: Final = 720
 # For the template rule: a template of Home Assistant. The device is off duty while it gives true.
 CONF_TEMPLATE: Final = "template"
 MAX_TEMPLATE_LENGTH: Final = 5000
@@ -280,6 +285,7 @@ RULE_TIMES: Final = "times"
 RULE_SUN_DOWN: Final = "sun_down"
 RULE_ENTITY: Final = "entity"
 RULE_NUMBER: Final = "number"
+RULE_IDLE: Final = "idle"
 RULE_FOLLOWS: Final = "follows"
 RULE_AWAY: Final = "away"
 RULE_CALENDAR: Final = "calendar"
@@ -313,6 +319,7 @@ RULES: Final = [
     RULE_SUN_DOWN,
     RULE_ENTITY,
     RULE_NUMBER,
+    RULE_IDLE,
     RULE_FOLLOWS,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -325,6 +332,8 @@ RULES: Final = [
 
 # The conditions that can be turned round. Not the times: "on duty between" is that already. Not a plug, its power
 # or a ping: a plug that is on or a host that answers says that the device is there, so it is no reason to unload it.
+# Not "not used for a while" either: its count is too short rather than too long, after a crash for example. Turned
+# round, too short would unload a device for a use nobody saw.
 TURNABLE: Final = frozenset(
     {
         RULE_DATES,

@@ -35,6 +35,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_NO_ANSWER,
     RULE_NUMBER,
     RULE_PLUG_OFF,
@@ -87,6 +88,10 @@ async def _text(hass: HomeAssistant, condition: dict[str, Any], language: str | 
         limit = with_unit(condition[CONF_BELOW if under else CONF_ABOVE], condition_unit(hass, condition))
         text = "why_under" if under else "why_over"
         return await message_text(hass, text, language, entity=name, limit=limit)
+    if kind == RULE_IDLE:
+        state = hass.states.get(condition[CONF_ENTITY])
+        name = state.name if state else condition[CONF_ENTITY]
+        return await message_text(hass, "why_idle", language, entity=name)
     if kind == RULE_FOLLOWS:
         device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
         name = device_name(device) if device else condition[CONF_FOLLOWED]

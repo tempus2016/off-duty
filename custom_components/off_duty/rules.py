@@ -22,6 +22,7 @@ from .const import (
     CONF_END_OFFSET,
     CONF_FOLLOWED,
     CONF_HOST,
+    CONF_HOURS,
     CONF_JOIN,
     CONF_MARK_ONLY,
     CONF_MINUTES,
@@ -42,6 +43,7 @@ from .const import (
     CONF_WHOLE,
     CONF_WORD,
     DEFAULT_AWAY_MINUTES,
+    DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
     DEFAULT_NUMBER_MINUTES,
     DEFAULT_TRIES,
@@ -64,6 +66,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
@@ -219,9 +222,14 @@ class PowerTrack:
 
     The away rule keeps the moment somebody was first seen to be away in it too, the no_answer rule the
     moment its host first did not answer, and the number rule the moment its number first passed the limit.
+    The idle rule has more to remember than that: see idle.py.
     """
 
     below_since: datetime | None = None
+
+    def reset(self) -> None:
+        """Forget what was counted."""
+        self.below_since = None
 
 
 def power_low(value: float | None, watts: float, minutes: float, track: PowerTrack, now: datetime) -> bool:
@@ -297,6 +305,8 @@ def minutes_of(rule: dict) -> float:
     kind = rule.get(CONF_RULE)
     if kind == RULE_PLUG_POWER:
         return float(rule.get(CONF_MINUTES, 0))
+    if kind == RULE_IDLE:
+        return float(rule.get(CONF_HOURS, DEFAULT_IDLE_HOURS)) * 60
     usual = {RULE_NUMBER: DEFAULT_NUMBER_MINUTES, RULE_AWAY: DEFAULT_AWAY_MINUTES, RULE_NO_ANSWER: DEFAULT_MINUTES}
     return float(rule.get(CONF_MINUTES, usual[kind])) if kind in usual else 0.0
 
@@ -311,7 +321,9 @@ def last_stands(rule: dict, state: Said) -> bool:
     if kind == RULE_NUMBER:
         # Unavailable, or a sensor that gives a text for once.
         return to_float(state) is None
-    return kind in (RULE_PLUG_OFF, RULE_ENTITY, RULE_CALENDAR, RULE_SUN_DOWN) and (state is None or state in UNSEEN)
+    return kind in (RULE_PLUG_OFF, RULE_ENTITY, RULE_IDLE, RULE_CALENDAR, RULE_SUN_DOWN) and (
+        state is None or state in UNSEEN
+    )
 
 
 def not_told(
@@ -851,6 +863,11 @@ def rule_says_off(
             return False, ""
         limit = with_unit(rule[CONF_ABOVE], unit)
         return _said(rule, past, f"{reads_of(rule)} is over {limit} for {minutes:g} min")
+    if kind == RULE_IDLE:
+        # What was counted is in `track`, and is never more than what is known. None: it is in use, or nobody knows.
+        if track.below_since is None or now - track.below_since < timedelta(minutes=minutes_of(rule)):
+            return False, ""
+        return True, f"{rule.get('entity')} was not used for {minutes_of(rule) / 60:g} h"
     if kind == RULE_FOLLOWS:
         is_off, name = followed_off
         return _said(rule, is_off, f"{name} is off duty")
@@ -1020,6 +1037,7 @@ def ahead(
     now: datetime,
     zone: tzinfo,
     sun_events: tuple[list[datetime], list[datetime]] = ([], []),
+    earliest: list[datetime | None] | None = None,
 ) -> dict | None:
     """When a device with this rule next goes off duty and comes back, for the preview in the editor.
 
@@ -1034,6 +1052,10 @@ def ahead(
     for a rule that holds already. Without `off_at` the rule does not hold in the days looked at, and
     without `on_at` it does not end in them.
 
+    `earliest` has, in the order of `everything`, the moment before which a condition nobody can know ahead does not
+    hold, where there is one: an entity that was used an hour ago cannot have gone unused for three. So a
+    rule with such a condition has an `off_at` at the earliest, also when nothing else in it is known.
+
     For a rule that starts its integration early, `early_at` is when that is, or None when the end is not known.
     `early_short` is for one that goes off duty so shortly before its end that nothing is unloaded.
 
@@ -1043,15 +1065,20 @@ def ahead(
     """
     members = everything(rule)
     judges = [_judge(condition, zone, sun_events) for condition in members]
-    if not any(judges):
+    not_before = earliest or [None] * len(members)
+    if not any(judges) and not any(not_before):
         return None
     unknown = list(dict.fromkeys(_unknown(rule, judges)))
 
     def holds(assume: bool):
-        return lambda at: combine(rule, [(judge(at) if judge else assume, "") for judge in judges])[0]
+        def may(judge, first: datetime | None, at: datetime) -> bool:
+            return judge(at) if judge else assume and (first is None or first <= at)
+
+        return lambda at: combine(rule, [(may(*one, at), "") for one in zip(judges, not_before, strict=True)])[0]
 
     def spans(start: datetime, end: datetime) -> tuple[list[Span], list[Span]]:
         edges = _edges(members, start, end, zone, sun_events)
+        edges = sorted({*edges, *(at for at in not_before if at and start < at < end)})
         sure = _spans(holds(False), start, edges)
         return sure, _spans(holds(True), start, edges) if unknown else sure
 

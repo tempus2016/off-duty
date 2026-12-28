@@ -1737,5 +1737,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant teď nezná jeho adresu, takže se čeká celá prodleva po startu.",
   "Waiting for an answer · {time} at most": "Čeká na odpověď · nejvýše {time}",
   "It answered after {seconds} s, {sooner} s sooner": "Odpověď po {seconds} s, o {sooner} s dříve",
-  "Tried again when its boot delay is over": "Další pokus, až jeho prodleva po startu skončí"
+  "Tried again when its boot delay is over": "Další pokus, až jeho prodleva po startu skončí",
+  "When an entity was not used for a while": "Když se entita nějakou dobu nepoužívala",
+  "while it is not used": "když se nepoužívá",
+  "{entity} was not used for {hours} h": "{entity} se nepoužívá už {hours} h",
+  "when {entity} was not used for {hours} h": "když se {entity} nepoužívá po dobu {hours} h",
+  "when {entity} was not {state} for {hours} h": "když {entity} po dobu {hours} h nemá stav {state}",
+  "In use while it is": "Používá se, když má stav",
+  "Any change": "Jakákoli změna",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Bez stavu se za použití počítá každá změna entity. Entitu samotného zařízení nelze vybrat: zmizí spolu s integrací.",
+  "No use seen since {time}": "Žádné použití od {time}"
 }

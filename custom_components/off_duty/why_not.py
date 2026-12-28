@@ -40,6 +40,7 @@ from .const import (
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_NO_ANSWER,
     RULE_SUN_DOWN,
     RULE_SWITCH,
@@ -49,6 +50,7 @@ from .const import (
 )
 from .devices import away_people, device_name, reading
 from .entries import busy_entries
+from .idle import use_shown
 from .manager import (
     ANSWERED,
     CANNOT_WORK,
@@ -251,6 +253,10 @@ def _reads(
         said = reading(hass, condition)
         said = None if said is None or said in UNSEEN else said if isinstance(said, str) else ", ".join(said)
         return {"entity": reads_of(condition), "state": None if said is None else _cut(said) or "[]"}
+    if kind == RULE_IDLE:
+        # Since when nobody used it. Nothing while it is in use.
+        unused = use_shown(condition, state.checks[index].track, dt_util.utcnow())["since"]
+        return {**_state_of(hass, entity), "unused": unused}
     if entity:
         return _state_of(hass, entity)
     if kind == RULE_AWAY:

@@ -218,6 +218,7 @@ const CONDITIONS = {
   sun_down: N("While the sun is down"),
   entity: N("When another entity is in a certain state"),
   number: N("When a number is above or below"),
+  idle: N("When an entity was not used for a while"),
   follows: N("When another device is off duty"),
   away: N("While somebody is away"),
   calendar: N("During events of a calendar"),
@@ -359,6 +360,7 @@ const NEXT_WHEN = {
   plug_power: N("when its plug draws little power"),
   entity: N("when its entity has the chosen state"),
   number: N("when its number is past the limit"),
+  idle: N("while it is not used"),
   away: N("when nobody it waits for is home"),
   calendar: N("during an event of its calendar"),
   no_answer: N("when its host does not answer"),
@@ -371,7 +373,7 @@ const NEXT_WHEN = {
 };
 const NEXT_AGE = 60000;
 // What the recorder, the clock, the sun or a calendar says something about: only a rule with one of these can be tested on the past.
-const PAST_KINDS = ["plug_off", "plug_power", "times", "dates", "sun_down", "entity", "number", "away", "calendar"];
+const PAST_KINDS = ["plug_off", "plug_power", "times", "dates", "sun_down", "entity", "number", "idle", "away", "calendar"];
 const PAST_FAILED = {
   busy: N("Another test is still running. Try again in a moment."),
   too_slow: N("That took too long, so there is no answer."),
@@ -547,6 +549,7 @@ const REASONS = [
   // Before "{entity} is {state}", which would take the rest for a state.
   N("{entity} is under {limit} for {minutes} min"),
   N("{entity} is over {limit} for {minutes} min"),
+  N("{entity} was not used for {hours} h"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -2264,6 +2267,10 @@ class OffDutyPanel extends HTMLElement {
         if (rule.minutes === 0) return rule.below !== undefined ? t("when {entity} is under {limit}", values) : t("when {entity} is over {limit}", values);
         return rule.below !== undefined ? t("when {entity} is under {limit} for {minutes} min", values) : t("when {entity} is over {limit} for {minutes} min", values);
       }
+      case "idle": {
+        const values = { entity, hours: formatNumber(rule.hours) };
+        return rule.states ? t("when {entity} was not {state} for {hours} h", { ...values, state: this._states(rule, true) }) : t("when {entity} was not used for {hours} h", values);
+      }
       case "follows":
         return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
       case "away":
@@ -2326,7 +2333,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** A reason that begins with the name of an entity or a device, which keeps its capital in a sentence. */
   _startsWithName(text) {
-    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? is /.test(text) || / is (off duty|away)$/.test(text));
+    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) /.test(text) || / is (off duty|away)$/.test(text));
   }
 
   _knownReason(text) {
@@ -2345,7 +2352,7 @@ class OffDutyPanel extends HTMLElement {
       if (shown.automations) shown.automations = shown.automations.split(", ").map((id) => this._entityName(id)).join(", ");
       if (shown.date) shown.date = this._date(shown.date);
       if (/^\d\d:\d\d$/.test(shown.time || "")) shown.time = this._clock(shown.time);
-      for (const key of ["watts", "minutes", "degrees"]) if (shown[key]) shown[key] = Number(shown[key]);
+      for (const key of ["watts", "minutes", "degrees", "hours"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
       return t(reason, shown);
     }
@@ -5293,6 +5300,8 @@ class OffDutyPanel extends HTMLElement {
     // An exception does the opposite of a condition, so what the fields mean is said the other way round.
     const besides = this._atException();
     const power = (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power";
+    // As with the states of an entity: the last one is in the field, the others are in the list before it.
+    const used = (is("idle") && rule.states) || [];
     const pick = (name, accept, label) => `<select class="field wide" name="${prefix}${name}_entity" aria-label="${label}">${this._laterOptions(`[name=${prefix}${name}_entity]`, id, is(name) ? rule.entity : "", accept)}</select>`;
     return {
       plug_off: pick("plug_off", isSwitch, t("Plug")),
@@ -5330,6 +5339,11 @@ class OffDutyPanel extends HTMLElement {
           <input class="field" type="number" name="${prefix}number_limit" step="any" value="${(is("number") ? (rule.below ?? rule.above) : undefined) ?? ""}" aria-label="${t("Limit")}"> <span data-unit="${prefix}number_entity"></span></span>
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}number_minutes" min="0" max="1440" step="any" value="${(is("number") ? rule.minutes : undefined) ?? (besides ? 0 : 5)}" aria-label="${t("Minutes")}"> ${t("min")}</span>
         <small>${t("While the number is unavailable, the last answer stands.")}</small>`,
+      idle: `${pick("idle", () => true, t("Entity"))}
+        <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}idle_hours" min="0.5" max="720" step="any" value="${is("idle") ? rule.hours : 3}" aria-label="${t("Hours")}"> ${t("h")}</span>
+        <span class="unit line" data-states="${prefix}idle_state">${t("In use while it is")} ${used.slice(0, -1).map(stateChip).join("")}<input class="field" name="${prefix}idle_state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}idle-its-states" value="${esc(used.at(-1) ?? "")}" placeholder="${t("Any change")}" aria-label="${t("In use while it is")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="btn soft" type="button" data-do="add-state"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a state")}</button></span><datalist id="${prefix}idle-its-states"></datalist>
+        <small>${t("Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.")}</small>`,
     };
   }
 
@@ -5499,6 +5513,8 @@ class OffDutyPanel extends HTMLElement {
         return [t(CONDITIONS.entity), `${name(readsOf(c))}: ${statesOf(c).join(", ")}`];
       case "number":
         return [t(CONDITIONS.number), `${name(readsOf(c))} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
+      case "idle":
+        return [t(CONDITIONS.idle), [name(c.entity), c.states?.join(", "), `${formatNumber(c.hours)} ${t("h")}`].filter(Boolean).join(" · ")];
       case "follows":
         return [t(CONDITIONS.follows), this._watchedName(c.device)];
       case "away":
@@ -5665,7 +5681,10 @@ class OffDutyPanel extends HTMLElement {
       for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=sun_${name}]`).disabled = height;
       find("[name=sun_below]").disabled = !height;
       // The field holds one more than the list does.
-      find("[data-do=add-state]").hidden = this._chosenStates().length >= MAX_STATES - 1;
+      for (const box of this._dialog.querySelectorAll("[data-states]")) box.querySelector("[data-do=add-state]").hidden = this._chosenStates(box).length >= MAX_STATES - 1;
+      // Any change counts only as long as there is no state at all. An exception does not have this rule.
+      const used = find("[data-states=idle_state]");
+      if (used) used.querySelector("input").placeholder = this._chosenStates(used).length ? "" : t("Any change");
       find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
     }
     for (const el of this._dialog.querySelectorAll("[data-turned]")) el.hidden = !find(`[name=${el.dataset.turned}]`).checked;
@@ -6017,7 +6036,8 @@ class OffDutyPanel extends HTMLElement {
     const entity = this._entityName(now.entity);
     if (now.state === null) return t("{entity} has no state to go by now", { entity });
     const state = this._hass.states[now.entity];
-    return t("{entity} is {state} now", { entity, state: (state && this._hass.formatEntityState?.(state, now.state)) ?? now.state });
+    const says = t("{entity} is {state} now", { entity, state: (state && this._hass.formatEntityState?.(state, now.state)) ?? now.state });
+    return now.unused ? `${says} · ${t("No use seen since {time}", { time: this._when(now.unused) })}` : says;
   }
 
   /** What decides besides the conditions. */
@@ -6169,7 +6189,8 @@ class OffDutyPanel extends HTMLElement {
     } catch {
       // The sentence above says what is wrong.
     }
-    const known = (c) => c.rule === "times" || c.rule === "dates" || (c.rule === "sun_down" && c.below === undefined);
+    // Of an entity nobody uses it is known when that is long enough at the earliest.
+    const known = (c) => c.rule === "times" || c.rule === "dates" || c.rule === "idle" || (c.rule === "sun_down" && c.below === undefined);
     const now = rule ? everything(rule) : this._leavesChosen();
     if (this._nextGone || this._kind() === "must_stay_on" || !now.some(known)) {
       box.hidden = true;
@@ -6194,12 +6215,17 @@ class OffDutyPanel extends HTMLElement {
     let found;
     if (rule) {
       try {
-        found = await this._hass.callWS({ type: "off_duty/preview", rule });
+        found = await this._hass.callWS({ type: "off_duty/preview", rule, ...(this._group ? {} : { device_id: this._editing }) });
       } catch (err) {
         // A server from before the preview: do not ask again.
         if (err?.code === "unknown_command") this._nextGone = true;
       }
       if (!current()) return;
+    }
+    if (found?.idle) {
+      // Since when nobody used an entity Off Duty can know better than this page: right now goes by that.
+      this._unused = { at: Date.now(), counts: found.idle };
+      this._say();
     }
     // Nothing is known ahead after all (no sunset near the poles), or the server cannot say.
     if (rule && !found) {
@@ -6346,6 +6372,15 @@ class OffDutyPanel extends HTMLElement {
         const minutes = rule.minutes ?? 5;
         return { off, fact, wait: off && Date.now() - new Date((rule.attribute && state.last_updated) || state.last_changed) < minutes * 60000 && minutes };
       }
+      if (rule.rule === "idle") {
+        if (rule.states?.some((one) => one.toLowerCase() === said.toLowerCase())) return { off: false, fact };
+        const same = (count) => count.entity === rule.entity && String(count.states) === String(rule.states || []);
+        const changed = new Date(state.last_changed).getTime();
+        // What was asked holds until the entity changes again.
+        const count = this._unused?.at >= changed ? this._unused.counts.find(same) : null;
+        const since = count?.since ? new Date(count.since).getTime() : changed;
+        return { off: Date.now() - since >= rule.hours * 3600000, fact: Number.isNaN(since) ? fact : `${fact}. ${t("No use seen since {time}", { time: this._when(since) })}` };
+      }
       return { off: (rule.rule === "plug_off" ? ["off"] : statesOf(rule)).some((wanted) => [said].flat().some((one) => wanted.toLowerCase() === one.toLowerCase())), fact };
     }
     if (rule.rule === "times" || rule.rule === "dates") {
@@ -6449,35 +6484,56 @@ class OffDutyPanel extends HTMLElement {
       const list = attribute && [state?.attributes[`${attribute}_list`], state?.attributes[`${attribute}s`]].find(Array.isArray);
       const says = attribute && [reading(state, attribute) ?? []].flat();
       const states = attribute ? [...new Set([...(attributeSays(list || []) || []), ...says])] : state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
-      const chosen = this._chosenStates().map((s) => s.toLowerCase());
+      const chosen = this._chosenStates(this._dialog.querySelector(`[data-states=${prefix}state]`)).map((s) => s.toLowerCase());
       this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.filter((s) => !chosen.includes(s.toLowerCase())).map((s) => `<option value="${esc(s)}"></option>`).join("");
     };
     entity.addEventListener("input", show);
     show();
-    this._offerStates = show;
+    const used = this._dialog.querySelector(`[name=${prefix}idle_entity]`);
+    const box = this._dialog.querySelector(`[data-states=${prefix}idle_state]`);
+    const offer = () => {
+      if (!used) return; // not in the form of an exception
+      const state = this._hass.states[used.value];
+      const states = state ? [...new Set([...(state.attributes.options || (toNumber(state.state) === null ? ["on"] : [])), state.state])] : [];
+      const chosen = this._chosenStates(box).map((s) => s.toLowerCase());
+      this._dialog.querySelector(`#${prefix}idle-its-states`).innerHTML = states.filter((s) => !chosen.includes(s.toLowerCase())).map((s) => `<option value="${esc(s)}"></option>`).join("");
+    };
+    used?.addEventListener("change", offer);
+    offer();
+    this._offerStates = () => {
+      show();
+      offer();
+    };
     // What is typed below was for something else.
     this._dialog.querySelector(`[name=${prefix}entity_attribute]`).addEventListener("change", (ev) => {
-      for (const chip of this._dialog.querySelectorAll("[data-state]")) chip.remove();
+      for (const chip of this._dialog.querySelectorAll(`[data-states=${prefix}state] [data-state]`)) chip.remove();
       this._dialog.querySelector(`[name=${prefix}state]`).value = ev.target.value ? "" : "off";
       show();
     });
     // With a list there, Enter adds to it. With one state it saves, as in every other field.
-    this._dialog.querySelector(`[name=${prefix}state]`).addEventListener("keydown", (ev) => {
-      if (ev.key !== "Enter" || ev.defaultPrevented || ev.isComposing || !ev.target.value.trim() || !this._chosenStates().length) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      this._addState();
-    });
+    for (const list of this._dialog.querySelectorAll("[data-states]")) {
+      list.querySelector("input").addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter" || ev.defaultPrevented || ev.isComposing || !ev.target.value.trim() || !this._chosenStates().length) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        this._addState();
+      });
+    }
   }
 
-  /** The states of the entity condition in the form that are in the list, without the one in the field. */
-  _chosenStates() {
-    return [...this._dialog.querySelectorAll("[data-state]")].map((chip) => chip.dataset.state);
+  /** The list of states of the condition that is chosen: what an entity is in, or what counts as use of one. */
+  _stateBox() {
+    return this._dialog.querySelector(`[data-states=${this._formKind() === "idle" ? "idle_state" : "state"}]`);
+  }
+
+  /** The states in that list, without the one in the field. */
+  _chosenStates(box = this._stateBox()) {
+    return [...box.querySelectorAll("[data-state]")].map((chip) => chip.dataset.state);
   }
 
   /** Put the state in the field in the list, so there is room for another one. */
   _addState() {
-    const field = this._dialog.querySelector("[data-states] input");
+    const field = this._stateBox().querySelector("input");
     const state = field.value.trim();
     if (state && eachOnce([...this._chosenStates(), state]).length > this._chosenStates().length) field.insertAdjacentHTML("beforebegin", stateChip(state));
     field.value = "";
@@ -6645,6 +6701,7 @@ class OffDutyPanel extends HTMLElement {
     const seg = (name, label, items, value) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
     this._lists = new Map([["#all-entities", () => this._allEntities(id)]]);
     this._editing = id;
+    this._unused = null;
     this._group = group;
     // A trial that is going on keeps its end when its rule is saved again. One that is over starts again.
     this._trialUntil = rule.trial_until && new Date(rule.trial_until) > Date.now() ? rule.trial_until : null;
@@ -6793,6 +6850,13 @@ class OffDutyPanel extends HTMLElement {
       if (limit === null) throw mistake(t("Enter the limit."), field("number_limit"));
       rule[value("number_side")] = limit;
       rule.minutes = number("number_minutes", t("Minutes"));
+    }
+    if (kind === "idle") {
+      rule.entity = value("idle_entity");
+      if (!rule.entity) throw mistake(t("Choose an entity from the list."), field("idle_entity"));
+      rule.hours = number("idle_hours", t("Hours"));
+      const states = eachOnce([...this._chosenStates(), value("idle_state")].filter(Boolean));
+      if (states.length) rule.states = states;
     }
     if (kind === "follows") {
       rule.device = value("follows_device");

@@ -1740,5 +1740,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant сейчас не знает его адреса, поэтому ожидается вся задержка запуска.",
   "Waiting for an answer · {time} at most": "Ожидание ответа · не дольше {time}",
   "It answered after {seconds} s, {sooner} s sooner": "Ответ через {seconds} с, на {sooner} с раньше",
-  "Tried again when its boot delay is over": "Повторная попытка, когда закончится его задержка запуска"
+  "Tried again when its boot delay is over": "Повторная попытка, когда закончится его задержка запуска",
+  "When an entity was not used for a while": "Когда объект какое-то время не использовали",
+  "while it is not used": "пока его не используют",
+  "{entity} was not used for {hours} h": "{entity}: не используется уже {hours} ч",
+  "when {entity} was not used for {hours} h": "когда {entity} не используется {hours} ч",
+  "when {entity} was not {state} for {hours} h": "когда {entity} уже {hours} ч не в состоянии: {state}",
+  "In use while it is": "Используется, пока состояние",
+  "Any change": "Любое изменение",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Без состояния использованием считается любое изменение объекта. Объект самого устройства выбрать нельзя: он исчезает вместе с интеграцией.",
+  "No use seen since {time}": "Использования не было с {time}"
 }

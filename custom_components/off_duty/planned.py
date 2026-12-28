@@ -28,6 +28,7 @@ from .const import (
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_FOLLOWED,
+    CONF_HOURS,
     CONF_MINUTES,
     CONF_NEGATE,
     CONF_ON_DUTY,
@@ -35,6 +36,7 @@ from .const import (
     CONF_RULE,
     CONF_START_OFFSET,
     DEFAULT_AWAY_MINUTES,
+    DEFAULT_IDLE_HOURS,
     DEFAULT_NUMBER_MINUTES,
     JOIN_AND,
     RULE_AWAY,
@@ -42,6 +44,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_IDLE,
     RULE_NO_ANSWER,
     RULE_NUMBER,
     RULE_PLUG_OFF,
@@ -162,6 +165,8 @@ def _words(condition: dict, names: dict[str, str]) -> str:
         minutes = float(condition.get(CONF_MINUTES, DEFAULT_NUMBER_MINUTES))
         side, limit = ("under", CONF_BELOW) if CONF_BELOW in condition else ("over", CONF_ABOVE)
         return f"{reads_of(condition)} is {side} {with_unit(condition[limit])} for {minutes:g} min"
+    if kind == RULE_IDLE:
+        return f"{entity} was not used for {float(condition.get(CONF_HOURS, DEFAULT_IDLE_HOURS)):g} h"
     if kind == RULE_FOLLOWS:
         return f"{names.get(condition.get(CONF_FOLLOWED)) or 'the device it follows'} is off duty"
     if kind == RULE_AWAY:

@@ -63,6 +63,7 @@ from .const import (
     RULE_CALENDAR,
     RULE_DATES,
     RULE_ENTITY,
+    RULE_IDLE,
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -71,6 +72,7 @@ from .const import (
     STATE_HOME,
 )
 from .devices import away_people, reading
+from .idle import IdleTrack, lasts, mark_of
 from .manager import unloaded_entries
 from .planned import MAX_SOURCE_EVENTS, calendars_of, sunny
 from .rules import (
@@ -139,7 +141,7 @@ _SAID = {
 }
 
 # The kinds the recorder tells about, by the state of an entity.
-_RECORDED = (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_NUMBER)
+_RECORDED = (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_ENTITY, RULE_NUMBER, RULE_IDLE)
 # And the ones that are worked out from the clock, the sun and a calendar.
 _WORKED_OUT = (RULE_TIMES, RULE_DATES, RULE_SUN_DOWN, RULE_CALENDAR)
 
@@ -209,7 +211,9 @@ class Question:
 
     @property
     def begin(self) -> datetime:
-        return self.now - timedelta(days=self.days) - LEAD
+        """From when the rule is worked out. What nobody used for 100 hours takes so much more to look at."""
+        unused = [lasts(condition) for condition in everything(self.rule) if condition.get(CONF_RULE) == RULE_IDLE]
+        return self.now - timedelta(days=self.days) - LEAD - max(unused, default=timedelta(0))
 
 
 # ---------------------------------------------------------------------- pure
@@ -313,6 +317,69 @@ def replay(condition: dict, points: Points, begin: datetime, now: datetime, dead
     return found
 
 
+def with_gaps(points: Points, runs: Runs | None) -> Points:
+    """The states of an entity, unavailable while Home Assistant was off: nobody saw then whether it was used.
+
+    After a crash the recorder does not know when that was, and this neither.
+    """
+    gaps = [
+        (end, begin)
+        for (_, end), (begin, _) in zip(runs or [], (runs or [])[1:], strict=False)
+        if end is not None and begin > end
+    ]
+    found: Points = []
+    place, said = 0, None
+    for end, begin in gaps:
+        while place < len(points) and points[place][0] < end:
+            found.append(points[place])
+            said = points[place][1]
+            place += 1
+        if said is None:
+            continue
+        found.append((end, UNAVAILABLE))
+        # The recorder has the state again after that, but only a new one is in the points.
+        if place == len(points) or points[place][0] > begin:
+            found.append((begin, said))
+    return found + points[place:]
+
+
+def replay_idle(condition: dict, points: Points, begin: datetime, now: datetime, deadline: Deadline) -> Answers:
+    """As `replay`, for a condition that waits for an entity nobody uses. The count is the one of the manager.
+
+    It begins at the first state on record. How long the entity was that before nobody knows, so until the time is over
+    or somebody used it, the answer is not known.
+    """
+    track, wait = IdleTrack(), lasts(condition)
+    low = begin.timestamp()
+    found: Answers = [(low, None)]
+    known = False
+
+    def note(at: float, answer: bool | None) -> None:
+        at = max(at, low)
+        if found[-1][0] == at:
+            found.pop()
+        if not found or found[-1][1] != answer:
+            found.append((at, answer))
+
+    for index, (at, state) in enumerate(points):
+        deadline.tick()
+        moment = dt_util.utc_from_timestamp(at)
+        before = track.mark
+        track.look(mark_of(condition, state), moment, moment)
+        if not track.mark or track.away:
+            continue  # the last answer stands
+        known = known or track.below_since is None or (bool(before) and before != track.mark)
+        holds = track.counted(moment) >= wait
+        note(at, holds if known or holds else None)
+        if holds or track.below_since is None:
+            continue
+        due = track.below_since + wait
+        until = dt_util.utc_from_timestamp(points[index + 1][0]) if index + 1 < len(points) else now
+        if due < until:
+            note(due.timestamp(), True)
+    return found
+
+
 def points_of(changes: list[Change], current: tuple[float, Said] | None) -> Points:
     """The states of an entity, oldest first, and the one it has now. The recorder writes some seconds late."""
     found: Points = [(change.at, change.state) for change in changes if current is None or change.at < current[0]]
@@ -343,7 +410,9 @@ def _sun_heights(question: Question, condition: dict, deadline: Deadline) -> Ans
     return found
 
 
-def answers_of(question: Question, history: dict[Source, list[Change]], deadline: Deadline) -> list[Answers | None]:
+def answers_of(
+    question: Question, history: dict[Source, list[Change]], deadline: Deadline, runs: Runs | None = None
+) -> list[Answers | None]:
     """What each condition and exception of the rule said, or None for one the past does not tell."""
     found: list[Answers | None] = []
     for condition, reads in zip(everything(question.rule), question.reads, strict=True):
@@ -361,6 +430,9 @@ def answers_of(question: Question, history: dict[Source, list[Change]], deadline
                     ((low.timestamp(), high.timestamp()) for low, high in known[0]), question.begin.timestamp()
                 )
             )
+        elif kind == RULE_IDLE:
+            points = with_gaps(points_of(history.get(reads[0], []), question.current.get(reads[0])), runs)
+            found.append(replay_idle(condition, points, question.begin, question.now, deadline))
         elif isinstance(reads[0], tuple) and all(change.state == UNAVAILABLE for change in history.get(reads[0], [])):
             # Home Assistant leaves some attributes out of its records, and all of them when they are very long.
             found.append(None)
@@ -549,7 +621,7 @@ def result(
 ) -> dict[str, Any]:
     """The two bars and the numbers, as the panel gets them. `mine` is the history of the device's own entities."""
     start, now = question.start, question.now.timestamp()
-    answers = answers_of(question, history, deadline)
+    answers = answers_of(question, history, deadline, runs)
     rule_lane = lane(question, answers, deadline)
     seen = device_lane(question, mine, runs)
     unloaded = unloaded_lane(question, sensors, seen)
@@ -771,7 +843,7 @@ async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: st
         if kind == RULE_SUN_DOWN and CONF_BELOW in condition and question.height is None:
             question.height = _sun_height(hass)
     if sunny(rule):
-        question.sun = sun_events(hass, now, back=days + LEAD.days + 3)
+        question.sun = sun_events(hass, now, back=(now - question.begin).days + 3)
 
     question.own = list(manager.scanner.judged_by(device_id))
     for entity in {entity for entity in entities if isinstance(entity, str)}.union(question.own):

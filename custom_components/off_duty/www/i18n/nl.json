@@ -1546,5 +1546,14 @@
   "Home Assistant does not know its address now, so it waits the whole boot delay.": "Home Assistant kent het adres nu niet, dus de hele opstartvertraging wordt afgewacht.",
   "Waiting for an answer · {time} at most": "Wacht op antwoord · hoogstens {time}",
   "It answered after {seconds} s, {sooner} s sooner": "Antwoordde na {seconds} s, {sooner} s eerder",
-  "Tried again when its boot delay is over": "Nieuwe poging als de opstartvertraging voorbij is"
+  "Tried again when its boot delay is over": "Nieuwe poging als de opstartvertraging voorbij is",
+  "When an entity was not used for a while": "Als een entiteit een tijd niet gebruikt is",
+  "while it is not used": "zolang die niet gebruikt wordt",
+  "{entity} was not used for {hours} h": "{entity} is {hours} u niet gebruikt",
+  "when {entity} was not used for {hours} h": "als {entity} {hours} u niet gebruikt is",
+  "when {entity} was not {state} for {hours} h": "als {entity} {hours} u niet {state} was",
+  "In use while it is": "In gebruik zolang de status dit is",
+  "Any change": "Elke verandering",
+  "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Zonder status telt elke verandering van de entiteit als gebruik. Een entiteit van het apparaat zelf kan niet gekozen worden: die verdwijnt samen met de integratie.",
+  "No use seen since {time}": "Geen gebruik gezien sinds {time}"
 }
