@@ -1620,5 +1620,14 @@
   "Coming up": "今後の予定",
   "The rule decides again": "再びルールが決めます",
   "Trial ends": "試用の終了",
-  "Holiday mode ends": "休暇モードの終了"
+  "Holiday mode ends": "休暇モードの終了",
+  "Tell me when a battery runs out soon": "バッテリーがもうすぐ切れるときに知らせる",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "常時オンのデバイスのバッテリーが、2 週間以内にしきい値を下回るか空になりそうなとき、1 回だけメッセージを送ります。これまでの減り方からの推定です。",
+  "Under {limit}% in about {n} weeks": {
+    "other": "約 {n} 週間後に {limit}% 未満"
+  },
+  "Empty in about {n} weeks": {
+    "other": "約 {n} 週間後に空"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "{date} 以降の測定値からの推定です。バッテリーは {from}% から {to}% に減りました。寒さや使用量の増加で早まります。"
 }

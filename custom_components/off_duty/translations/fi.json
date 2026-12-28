@@ -160,6 +160,7 @@
           "group_alerts": "Yksi hälytys yhdestä syystä",
           "alert_buttons": "Painikkeet puhelimen hälytyksissä",
           "power_report": "Raportti sähkökatkon jälkeen",
+          "battery_forecast": "Ilmoita, kun akku on pian tyhjä",
           "do_not_disturb": "Älä häiritse",
           "do_not_disturb_from": "Älä häiritse: alkaa",
           "do_not_disturb_to": "Älä häiritse: päättyy",
@@ -178,6 +179,7 @@
           "group_alerts": "Kun keskitin tai integraatio kaatuu tai kaikki katoaa kerralla, lähetetään yksi hälytys, joka nimeää syyn, eikä yhtä jokaisesta sen päällä pidettävästä laitteesta.",
           "alert_buttons": "Kytke laite takaisin päälle tai kerro, että se on tarkoituksella pois päältä, suoraan ilmoituksesta. Android 12:ta vanhemmissa versioissa tämä toimii myös lukitussa puhelimessa.",
           "power_report": "Yksi viesti, kun Home Assistant sammui varoittamatta ja useita laitteita puuttui sen jälkeen. Se kertoo, milloin se tapahtui ja mitkä laitteet eivät ole palanneet.",
+          "battery_forecast": "Yksi viesti, kun päällä pidettävän laitteen akku on todennäköisesti alle rajansa tai tyhjä 2 viikon kuluessa. Arvio perustuu siihen, miten akku on tähän asti tyhjentynyt.",
           "do_not_disturb": "Varoitukset ja muut viestit odottavat loppuun ja tulevat sitten yhtenä. Kun päällä pidettävä laite katoaa tai sen arvo on väärä tai jumissa, saat silti tiedon heti. Kaksi samaa aikaa ei pidätä mitään.",
           "summary": "Yksi ilmoitus viikossa: uudet ehdotukset, pieleen menneet säännöt ja laitteet, jotka eivät palanneet. Samoihin paikkoihin kuin hälytykset. Tyhjältä viikolta ei lähetetä mitään."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Lataa laitteen {name} akku",
     "charges_title": "Lataa {count} akkua",
     "charge": "{name}: levossa {days} päivää.",
+    "forecast_title": "Laitteen {name} akku on pian tyhjä",
+    "forecasts_title": "{count} akkua on pian tyhjiä",
+    "forecast_below": "{name}: {level} %, todennäköisesti alle {below} % 2 viikon kuluessa.",
+    "forecast_empty": "{name}: {level} %, todennäköisesti tyhjä 2 viikon kuluessa.",
     "lent_title": "Palautettava",
     "lent": "Lainassa, ja pitäisi nyt palauttaa:\n{names}",
     "power_title": "Todennäköisesti sähkökatko",

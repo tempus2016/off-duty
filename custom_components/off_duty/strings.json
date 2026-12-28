@@ -160,6 +160,7 @@
           "group_alerts": "One alert for one cause",
           "alert_buttons": "Buttons on phone alerts",
           "power_report": "Report after a power cut",
+          "battery_forecast": "Tell me when a battery runs out soon",
           "do_not_disturb": "Do not disturb",
           "do_not_disturb_from": "Do not disturb: from",
           "do_not_disturb_to": "Do not disturb: to",
@@ -178,6 +179,7 @@
           "group_alerts": "When a hub or an integration goes down, or everything at once, send one alert that names the cause, not one for each of its devices that must stay on.",
           "alert_buttons": "Turn the device on again, or say that it is off on purpose, straight from the notification. On Android before 12 these also work on a locked phone.",
           "power_report": "One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.",
+          "battery_forecast": "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.",
           "do_not_disturb": "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once. Two equal times hold nothing back.",
           "summary": "One notification a week with new suggestions, rules that went wrong and devices that did not come back. To the same places as the alerts. A week with nothing in it sends nothing."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Charge the battery of {name}",
     "charges_title": "Charge {count} batteries",
     "charge": "{name}: off duty for {days} days.",
+    "forecast_title": "The battery of {name} runs out soon",
+    "forecasts_title": "{count} batteries run out soon",
+    "forecast_below": "{name}: at {level}%, probably under {below}% within 2 weeks.",
+    "forecast_empty": "{name}: at {level}%, probably empty within 2 weeks.",
     "lent_title": "Due back",
     "lent": "Lent out, and due back now:\n{names}",
     "power_title": "Probably a power cut",

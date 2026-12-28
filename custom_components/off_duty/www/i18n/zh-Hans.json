@@ -1620,5 +1620,14 @@
   "Coming up": "即将发生",
   "The rule decides again": "重新由规则决定",
   "Trial ends": "试用结束",
-  "Holiday mode ends": "度假模式结束"
+  "Holiday mode ends": "度假模式结束",
+  "Tell me when a battery runs out soon": "电池即将耗尽时通知我",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "当必须保持开启的设备的电池很可能在 2 周内低于其限值或耗尽时，发送一条消息。这是根据目前的下降情况估算的。",
+  "Under {limit}% in about {n} weeks": {
+    "other": "约 {n} 周后低于 {limit}%"
+  },
+  "Empty in about {n} weeks": {
+    "other": "约 {n} 周后耗尽"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "根据 {date} 以来的读数估算：电量从 {from}% 降到 {to}%。天气寒冷或使用更多时会更快。"
 }

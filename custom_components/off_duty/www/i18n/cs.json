@@ -1908,5 +1908,20 @@
   "Coming up": "Co se chystá",
   "The rule decides again": "Znovu rozhoduje pravidlo",
   "Trial ends": "Zkouška končí",
-  "Holiday mode ends": "Režim dovolené končí"
+  "Holiday mode ends": "Režim dovolené končí",
+  "Tell me when a battery runs out soon": "Upozornit, když bude baterie brzy vybitá",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Jedna zpráva, když baterie zařízení, které musí zůstat zapnuté, bude pravděpodobně do 2 týdnů pod svým limitem nebo vybitá. Odhad podle toho, jak dosud klesala.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Pod {limit} % asi za {n} týden",
+    "few": "Pod {limit} % asi za {n} týdny",
+    "many": "Pod {limit} % asi za {n} týdne",
+    "other": "Pod {limit} % asi za {n} týdnů"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Vybitá asi za {n} týden",
+    "few": "Vybitá asi za {n} týdny",
+    "many": "Vybitá asi za {n} týdne",
+    "other": "Vybitá asi za {n} týdnů"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Odhad z měření od {date}: baterie klesla z {from} % na {to} %. V chladu nebo při častějším používání to bude dřív."
 }

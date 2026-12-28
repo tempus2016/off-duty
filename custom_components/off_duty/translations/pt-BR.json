@@ -160,6 +160,7 @@
           "group_alerts": "Um alerta para cada causa",
           "alert_buttons": "Botões nos alertas do celular",
           "power_report": "Relatório após uma queda de energia",
+          "battery_forecast": "Avisar quando uma bateria estiver perto de acabar",
           "do_not_disturb": "Não perturbe",
           "do_not_disturb_from": "Não perturbe: de",
           "do_not_disturb_to": "Não perturbe: até",
@@ -178,6 +179,7 @@
           "group_alerts": "Quando um hub ou uma integração cai, ou tudo de uma vez, chega um alerta que diz a causa, e não um para cada dispositivo que deve ficar ligado.",
           "alert_buttons": "Ligar o dispositivo de novo, ou dizer que está desligado de propósito, direto da notificação. No Android anterior ao 12, também funcionam com o celular bloqueado.",
           "power_report": "Uma única mensagem quando o Home Assistant caiu sem aviso e depois faltavam vários dispositivos. Ela diz quando foi e quais dispositivos não voltaram.",
+          "battery_forecast": "Uma única mensagem quando a bateria de um dispositivo que deve ficar ligado provavelmente ficar abaixo do limite, ou vazia, em até 2 semanas. É uma estimativa com base em como ela caiu até agora.",
           "do_not_disturb": "Avisos e outras mensagens esperam até o fim e chegam em uma só. Quando some um dispositivo que deve ficar ligado, ou um valor dele está errado ou travado, você ainda é avisado na hora. Dois horários iguais não retêm nada.",
           "summary": "Uma notificação por semana com as novas sugestões, as regras que deram errado e os dispositivos que não voltaram. Para os mesmos destinos dos alertas. Uma semana sem nada não envia nada."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Carregue a bateria de {name}",
     "charges_title": "Carregue {count} baterias",
     "charge": "{name}: em repouso há {days} dias.",
+    "forecast_title": "A bateria de {name} está perto de acabar",
+    "forecasts_title": "{count} baterias estão perto de acabar",
+    "forecast_below": "{name}: com {level}%, provavelmente abaixo de {below}% em até 2 semanas.",
+    "forecast_empty": "{name}: com {level}%, provavelmente vazia em até 2 semanas.",
     "lent_title": "Devolução prevista",
     "lent": "Emprestado, e já deveria ter voltado:\n{names}",
     "power_title": "Provavelmente uma queda de energia",

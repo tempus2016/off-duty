@@ -79,6 +79,7 @@ const SETTING_NAMES = {
   group_alerts: [N("One alert for one cause")],
   alert_buttons: [N("Buttons on phone alerts")],
   power_report: [N("Report after a power cut")],
+  battery_forecast: [N("Tell me when a battery runs out soon")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
   do_not_disturb: [N("Do not disturb")],
   do_not_disturb_from: [N("Do not disturb"), N("From")],
@@ -955,6 +956,11 @@ header { background: var(--app-header-background-color, var(--card-background-co
 #energy .foot { justify-content: flex-start; flex-wrap: wrap; } #energy .foot .btn { order: 1; } .counted ul { margin: 0; padding: 0 16px 12px 36px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .nrg { grid-template-columns: minmax(0, 1fr) auto; } .nrg .who { grid-column: 1 / -1; margin-bottom: -6px; } }
 .counted { border-top: 1px solid var(--line); } .counted summary { display: flex; align-items: center; min-height: 44px; padding-inline: 16px; color: var(--muted); } .counted p { margin: 0; padding: 0 16px 12px; max-width: 70ch; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+/* The forecast of a battery in the editor, and the curve it comes from. */
+.fore { margin: 0; } .fore b { color: var(--primary-text-color); font-weight: 500; }
+.counted.fold { border: 0; margin-bottom: 8px; } .counted.fold summary { padding-inline: 0; } .counted.fold p { padding-inline: 0; }
+.fell { display: block; width: 100%; height: 60px; margin: 4px 0 8px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; } .fell:dir(rtl) { transform: scaleX(-1); }
+.fell * { vector-effect: non-scaling-stroke; } .fell line { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 4 4; }
 /* A device: tap it to change its rule, and one button for what it needs now. */
 .row { display: flex; align-items: center; border-top: 1px solid var(--line); }
 .open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; border: 0; background: none; text-align: start; cursor: pointer; }
@@ -4311,6 +4317,8 @@ class OffDutyPanel extends HTMLElement {
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}
         ${this._data.power_report === undefined ? "" : `<label class="set" for="power"><span><b>${t("Report after a power cut")}</b><small>${t("One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.")}</small></span>
         <input id="power" name="power_report" type="checkbox" role="switch" ${this._data.power_report ? "checked" : ""}></label>`}
+        ${this._data.battery_forecast === undefined ? "" : `<label class="set" for="forecast"><span><b>${t("Tell me when a battery runs out soon")}</b><small>${t("One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.")}</small></span>
+        <input id="forecast" name="battery_forecast" type="checkbox" role="switch" ${this._data.battery_forecast ? "checked" : ""}></label>`}
         ${this._disturb()}`)}
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
@@ -4701,6 +4709,7 @@ class OffDutyPanel extends HTMLElement {
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
       ...(form.power_report ? { power_report: form.power_report.checked } : {}),
+      ...(form.battery_forecast ? { battery_forecast: form.battery_forecast.checked } : {}),
       ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),
       ...(form.internet_entity ? { internet_entity: form.internet_entity.value } : {}),
       ...(form.public_holidays_from ? { public_holidays_from: form.public_holidays_from.value } : {}),
@@ -5586,7 +5595,7 @@ class OffDutyPanel extends HTMLElement {
     const number = (name, value, max, label) => `<input class="field" name="${name}" type="number" inputmode="numeric" min="1" max="${max}" step="1" value="${esc(value)}" aria-label="${label}">`;
     const battery = now
       ? `<div class="set"><div><label for="battery"><b>${t("Alert when its battery is low")}</b></label><small>${t("Uses the battery sensor of the device.")} ${esc(level)} <span data-battery-ends></span></small></div>
-          <span class="unit"><input type="checkbox" id="battery" role="switch" name="battery" ${must && rule.battery_below ? "checked" : ""}> ${t("under {field} %", { field: number("battery_below", (must && rule.battery_below) || 15, 99, t("The battery limit")) })}</span></div>`
+          <span class="unit"><input type="checkbox" id="battery" role="switch" name="battery" ${must && rule.battery_below ? "checked" : ""}> ${t("under {field} %", { field: number("battery_below", (must && rule.battery_below) || 15, 99, t("The battery limit")) })}</span></div>${now.level === null ? "" : `<div data-forecast role="status"></div><div data-forecast-how></div>`}`
       : `<div class="set"><div><b>${t("Alert when its battery is low")}</b><small>${t("This device has no battery sensor.")}</small></div></div>`;
     // A device of MQTT is only heard when a value changes: without its "Last seen" sensor nothing can be told.
     if (info.quiet_problem) {
@@ -5595,6 +5604,49 @@ class OffDutyPanel extends HTMLElement {
     return `${battery}
       <div class="set"><div><label for="quiet"><b>${t("Alert when it goes quiet")}</b></label><small>${t("Nothing received for this long, although it shows as available.")} ${esc(heard)}</small></div>
         <span class="unit"><input type="checkbox" id="quiet" role="switch" name="quiet" ${must && rule.quiet_hours ? "checked" : ""}> ${number("quiet_hours", (must && rule.quiet_hours) || 6, 168, t("The number of hours"))} ${t("h")}</span></div>`;
+  }
+
+  /**
+   * About when the battery is under the limit that is filled in, or empty when there is no limit. Worked out by Off
+   * Duty from how it went down so far (forecast.py). Nothing is shown when it cannot tell.
+   */
+  async _askForecast() {
+    const box = this._dialog.querySelector("[data-forecast]");
+    if (!box || this._kind() !== "must_stay_on") return;
+    const field = this._dialog.querySelector("[name=battery_below]");
+    const below = !this._dialog.querySelector("[name=battery]").checked ? 0 : field.value !== "" && field.checkValidity() ? Number(field.value) : null;
+    if (below === null || box.dataset.for === String(below)) return;
+    const first = box.dataset.for === undefined;
+    box.dataset.for = below;
+    const stale = () => !box.isConnected || box.dataset.for !== String(below);
+    // Somebody types a number.
+    if (!first) await new Promise((done) => setTimeout(done, 400));
+    if (stale()) return;
+    let found = null;
+    try {
+      found = await this._hass.callWS({ type: "off_duty/battery", device_id: this._editing, below });
+    } catch {
+      // Only an estimate: without it the editor works as well.
+    }
+    if (stale()) return;
+    const how = box.nextElementSibling;
+    const open = how.querySelector("details")?.open;
+    box.innerHTML = found ? `<p class="fore"><b>${found.below ? tn(found.weeks, "Under {limit}% in about {n} week", "Under {limit}% in about {n} weeks", { limit: formatNumber(found.below) }) : tn(found.weeks, "Empty in about {n} week", "Empty in about {n} weeks")}</b></p>` : "";
+    how.innerHTML = found ? this._forecastHow(found, open) : "";
+  }
+
+  /** Where the forecast comes from: the level of each day as a curve, with the limit, and in words. */
+  _forecastHow({ since, from, to, below, points }, open) {
+    const levels = points.map(([, level]) => level);
+    const top = Math.max(...levels);
+    const low = Math.min(below, ...levels);
+    const at = (level) => Math.round((4 + ((top - level) / (top - low)) * 52) * 10) / 10;
+    const last = points.at(-1)[0];
+    const line = points.map(([day, level]) => `${Math.round((day / last) * 3000) / 10},${at(level)}`).join(" ");
+    const day = this._dayAt(`${since}T12:00:00Z`, false);
+    return `<details class="counted fold" ${open ? "open" : ""}><summary>${t("How this is counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+      <svg class="fell" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="${at(below)}" y2="${at(below)}"/><polyline points="${line}"/></svg>
+      <p>${esc(t("An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.", { date: day, from: formatNumber(from), to: formatNumber(to) }))}</p></details>`;
   }
 
   /**
@@ -6290,6 +6342,7 @@ class OffDutyPanel extends HTMLElement {
       // Some percent above the limit, so a battery that hovers around it is told once.
       find("[data-battery-ends]").textContent = below.value !== "" && below.checkValidity() ? t("The alert ends at {n}% or more.", { n: Math.min(limit + 5, 100) }) : "";
     }
+    this._askForecast();
     const hours = find("[name=quiet_hours]");
     if (hours) hours.disabled = !find("[name=quiet]").checked;
     this._showValue();

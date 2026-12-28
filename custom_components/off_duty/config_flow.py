@@ -23,6 +23,7 @@ from .const import (
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
+    CONF_BATTERY_FORECAST,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
@@ -759,6 +760,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
             options[CONF_ALERT_BUTTONS] = user_input[CONF_ALERT_BUTTONS]
             options[CONF_POWER_REPORT] = user_input[CONF_POWER_REPORT]
+            options[CONF_BATTERY_FORECAST] = user_input[CONF_BATTERY_FORECAST]
             options[CONF_DND] = user_input[CONF_DND]
             for key in (CONF_DND_FROM, CONF_DND_TO):
                 options[key] = str(user_input[key])[:5]
@@ -797,6 +799,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                 ): selector.BooleanSelector(),
                 vol.Required(
                     CONF_POWER_REPORT, default=current.get(CONF_POWER_REPORT, True)
+                ): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_BATTERY_FORECAST, default=current.get(CONF_BATTERY_FORECAST, False)
                 ): selector.BooleanSelector(),
                 vol.Required(CONF_DND, default=current.get(CONF_DND, False)): selector.BooleanSelector(),
                 vol.Required(CONF_DND_FROM, default=f"{dnd_from}:00"): selector.TimeSelector(),

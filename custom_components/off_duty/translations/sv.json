@@ -160,6 +160,7 @@
           "group_alerts": "Ett larm för en orsak",
           "alert_buttons": "Knappar på larm i telefonen",
           "power_report": "Rapport efter ett strömavbrott",
+          "battery_forecast": "Meddela när ett batteri snart är slut",
           "do_not_disturb": "Stör ej",
           "do_not_disturb_from": "Stör ej: från",
           "do_not_disturb_to": "Stör ej: till",
@@ -178,6 +179,7 @@
           "group_alerts": "När en hubb eller en integration går ner, eller allt på en gång, skickas ett larm som anger orsaken, inte ett för var och en av dess enheter som måste vara på.",
           "alert_buttons": "Slå på enheten igen, eller säg att den är av med flit, direkt från aviseringen. På Android före 12 fungerar det även på en låst telefon.",
           "power_report": "Ett meddelande när Home Assistant gick ner utan förvarning och flera enheter var borta efteråt. Det säger när det var och vilka enheter som inte är tillbaka.",
+          "battery_forecast": "Ett meddelande när batteriet i en enhet som måste vara på troligen är under sin gräns, eller tomt, inom 2 veckor. En uppskattning utifrån hur det har sjunkit hittills.",
           "do_not_disturb": "Varningar och andra meddelanden väntar till slutet och kommer sedan som ett. När en enhet som måste vara på är borta, eller ett värde från den är fel eller har fastnat, får du fortfarande veta det direkt. Två likadana tider håller inte tillbaka något.",
           "summary": "En avisering i veckan med nya förslag, regler som gick fel och enheter som inte kom tillbaka. Till samma ställen som larmen. En vecka utan innehåll skickar ingenting."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Ladda batteriet i {name}",
     "charges_title": "Ladda {count} batterier",
     "charge": "{name}: i vila i {days} dagar.",
+    "forecast_title": "Batteriet i {name} är snart slut",
+    "forecasts_title": "{count} batterier är snart slut",
+    "forecast_below": "{name}: på {level} %, troligen under {below} % inom 2 veckor.",
+    "forecast_empty": "{name}: på {level} %, troligen tomt inom 2 veckor.",
     "lent_title": "Ska vara tillbaka",
     "lent": "Utlånad, och ska vara tillbaka nu:\n{names}",
     "power_title": "Troligen ett strömavbrott",

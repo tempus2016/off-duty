@@ -160,6 +160,7 @@
           "group_alerts": "Eén melding voor één oorzaak",
           "alert_buttons": "Knoppen op meldingen op je telefoon",
           "power_report": "Bericht na een stroomstoring",
+          "battery_forecast": "Melden als een batterij binnenkort leeg is",
           "do_not_disturb": "Niet storen",
           "do_not_disturb_from": "Niet storen: van",
           "do_not_disturb_to": "Niet storen: tot",
@@ -178,6 +179,7 @@
           "group_alerts": "Valt een hub of een integratie uit, of alles tegelijk, dan komt er één melding die de oorzaak noemt, niet één voor elk apparaat dat aan moet blijven.",
           "alert_buttons": "Zet het apparaat weer aan, of zeg dat het met opzet uit is, direct vanuit de melding. Op Android van voor versie 12 werkt dat ook op een vergrendelde telefoon.",
           "power_report": "Eén bericht als Home Assistant zonder waarschuwing uitviel en er daarna meerdere apparaten weg waren. Het zegt wanneer dat was en welke apparaten niet terug zijn.",
+          "battery_forecast": "Eén bericht als de batterij van een apparaat dat aan moet blijven waarschijnlijk binnen 2 weken onder zijn grens komt of leeg is. Een schatting op basis van hoe ze tot nu toe leegliep.",
           "do_not_disturb": "Waarschuwingen en andere berichten wachten tot het einde en komen dan als één. Is een apparaat weg dat aan moet blijven, of is een waarde ervan niet goed of zit die vast, dan hoor je het nog steeds meteen. Twee gelijke tijden houden niets vast.",
           "summary": "Eén melding per week met nieuwe suggesties, regels waarbij iets misging en apparaten die niet terugkwamen. Naar dezelfde plekken als de meldingen. Een week waarin niets gebeurde, stuurt niets."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Laad de batterij van {name} op",
     "charges_title": "Laad {count} batterijen op",
     "charge": "{name}: {days} dagen in rust.",
+    "forecast_title": "Batterij van {name} is binnenkort leeg",
+    "forecasts_title": "{count} batterijen zijn binnenkort leeg",
+    "forecast_below": "{name}: op {level}%, waarschijnlijk binnen 2 weken onder {below}%.",
+    "forecast_empty": "{name}: op {level}%, waarschijnlijk binnen 2 weken leeg.",
     "lent_title": "Moet terug zijn",
     "lent": "Uitgeleend, en zou nu terug moeten zijn:\n{names}",
     "power_title": "Waarschijnlijk een stroomstoring",

@@ -1715,5 +1715,16 @@
   "Coming up": "Hamarosan",
   "The rule decides again": "Ismét a szabály dönt",
   "Trial ends": "A próba véget ér",
-  "Holiday mode ends": "A nyaralás mód véget ér"
+  "Holiday mode ends": "A nyaralás mód véget ér",
+  "Tell me when a battery runs out soon": "Szóljon, ha egy akkumulátor hamarosan lemerül",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Egyetlen üzenet, ha egy bekapcsolva tartandó eszköz akkumulátora 2 héten belül valószínűleg a határérték alá csökken vagy lemerül. Becslés az eddigi csökkenés alapján.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Körülbelül {n} hét múlva {limit}% alatt",
+    "other": "Körülbelül {n} hét múlva {limit}% alatt"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Körülbelül {n} hét múlva lemerül",
+    "other": "Körülbelül {n} hét múlva lemerül"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Becslés a mérések alapján, ettől a naptól: {date}. Az akkumulátor töltöttsége {from}%-ról {to}%-ra csökkent. Hidegben vagy több használat mellett ez hamarabb bekövetkezik."
 }

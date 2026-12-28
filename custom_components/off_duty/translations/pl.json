@@ -160,6 +160,7 @@
           "group_alerts": "Jeden alert na jedną przyczynę",
           "alert_buttons": "Przyciski w alertach na telefonie",
           "power_report": "Raport po przerwie w dostawie prądu",
+          "battery_forecast": "Powiadom, gdy bateria wkrótce się wyczerpie",
           "do_not_disturb": "Nie przeszkadzać",
           "do_not_disturb_from": "Nie przeszkadzać: od",
           "do_not_disturb_to": "Nie przeszkadzać: do",
@@ -178,6 +179,7 @@
           "group_alerts": "Gdy padnie hub lub integracja, albo wszystko naraz, przychodzi jeden alert z nazwą przyczyny, a nie osobny dla każdego urządzenia, które musi być włączone.",
           "alert_buttons": "Włącz urządzenie ponownie albo zaznacz, że jest wyłączone celowo, prosto z powiadomienia. Na Androidzie starszym niż 12 działa to też na zablokowanym telefonie.",
           "power_report": "Jedna wiadomość, gdy Home Assistant przestał działać bez ostrzeżenia, a potem brakowało kilku urządzeń. Podaje, kiedy to było i które urządzenia nie wróciły.",
+          "battery_forecast": "Jedna wiadomość, gdy bateria urządzenia, które musi pozostać włączone, prawdopodobnie w ciągu 2 tygodni spadnie poniżej limitu lub się wyczerpie. To szacunek na podstawie dotychczasowego spadku.",
           "do_not_disturb": "Ostrzeżenia i inne wiadomości czekają do końca, a potem przychodzą jako jedna. Gdy zniknie urządzenie, które musi pozostać włączone, albo jego wartość jest zła lub się zacięła, nadal dowiesz się od razu. Dwie takie same godziny niczego nie wstrzymują.",
           "summary": "Jedno powiadomienie w tygodniu z nowymi sugestiami, regułami, przy których coś poszło nie tak, i urządzeniami, które nie wróciły. Do tych samych odbiorców co alerty. Tydzień, w którym nic się nie działo, niczego nie wysyła."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Naładuj baterię: {name}",
     "charges_title": "Baterie do naładowania: {count}",
     "charge": "{name}: w spoczynku od {days} dni.",
+    "forecast_title": "Bateria urządzenia {name} wkrótce się wyczerpie",
+    "forecasts_title": "Baterie, które wkrótce się wyczerpią: {count}",
+    "forecast_below": "{name}: {level}%, prawdopodobnie poniżej {below}% w ciągu 2 tygodni.",
+    "forecast_empty": "{name}: {level}%, prawdopodobnie pusta w ciągu 2 tygodni.",
     "lent_title": "Termin zwrotu",
     "lent": "Wypożyczone, a powinno już wrócić:\n{names}",
     "power_title": "Prawdopodobnie przerwa w dostawie prądu",

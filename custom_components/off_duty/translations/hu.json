@@ -160,6 +160,7 @@
           "group_alerts": "Egy riasztás egy okra",
           "alert_buttons": "Gombok a telefonos riasztásokon",
           "power_report": "Jelentés áramszünet után",
+          "battery_forecast": "Szóljon, ha egy akkumulátor hamarosan lemerül",
           "do_not_disturb": "Ne zavarjanak",
           "do_not_disturb_from": "Ne zavarjanak: ettől",
           "do_not_disturb_to": "Ne zavarjanak: eddig",
@@ -178,6 +179,7 @@
           "group_alerts": "Ha egy hub vagy egy integráció leáll, vagy minden egyszerre, egyetlen riasztás megy, amely megnevezi az okot, nem pedig egy-egy minden olyan eszközéről, amelynek bekapcsolva kell maradnia.",
           "alert_buttons": "Az eszköz visszakapcsolása, vagy annak jelzése, hogy szándékosan van kikapcsolva, közvetlenül az értesítésből. A 12-esnél régebbi Androidon ez zárolt telefonon is működik.",
           "power_report": "Egyetlen üzenet, ha a Home Assistant figyelmeztetés nélkül leállt, és utána több eszköz is hiányzott. Megmondja, mikor történt, és mely eszközök nem tértek vissza.",
+          "battery_forecast": "Egyetlen üzenet, ha egy bekapcsolva tartandó eszköz akkumulátora 2 héten belül valószínűleg a határérték alá csökken vagy lemerül. Becslés az eddigi csökkenés alapján.",
           "do_not_disturb": "A figyelmeztetések és a többi üzenet megvárja a végét, majd egyben érkezik. Ha egy bekapcsolva tartandó eszköz eltűnik, vagy egy értéke hibás vagy beragadt, arról továbbra is azonnal értesül. Két egyforma időpont semmit sem tart vissza.",
           "summary": "Hetente egy értesítés az új javaslatokról, a hibásan működő szabályokról és a vissza nem tért eszközökről. Ugyanoda megy, ahová a riasztások. Ha a héten nincs semmi, nem megy semmi."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Töltsd fel az akkumulátort: {name}",
     "charges_title": "Tölts fel {count} akkumulátort",
     "charge": "{name}: {days} napja pihenőben.",
+    "forecast_title": "{name} akkumulátora hamarosan lemerül",
+    "forecasts_title": "{count} akkumulátor hamarosan lemerül",
+    "forecast_below": "{name}: {level}%, 2 héten belül valószínűleg {below}% alatt.",
+    "forecast_empty": "{name}: {level}%, 2 héten belül valószínűleg lemerül.",
     "lent_title": "Vissza kell kapni",
     "lent": "Kölcsönadva, és már vissza kellene kapnia:\n{names}",
     "power_title": "Valószínűleg áramszünet volt",

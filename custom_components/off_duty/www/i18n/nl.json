@@ -1715,5 +1715,16 @@
   "Coming up": "Binnenkort",
   "The rule decides again": "De regel beslist weer",
   "Trial ends": "De proef eindigt",
-  "Holiday mode ends": "Vakantiemodus eindigt"
+  "Holiday mode ends": "Vakantiemodus eindigt",
+  "Tell me when a battery runs out soon": "Melden als een batterij binnenkort leeg is",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Eén bericht als de batterij van een apparaat dat aan moet blijven waarschijnlijk binnen 2 weken onder zijn grens komt of leeg is. Een schatting op basis van hoe ze tot nu toe leegliep.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Onder {limit}% over ongeveer {n} week",
+    "other": "Onder {limit}% over ongeveer {n} weken"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Leeg over ongeveer {n} week",
+    "other": "Leeg over ongeveer {n} weken"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Een schatting op basis van de metingen sinds {date}: de batterij ging van {from}% naar {to}%. Bij kou of meer gebruik gaat het sneller."
 }

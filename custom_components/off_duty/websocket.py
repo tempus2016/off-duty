@@ -53,6 +53,7 @@ from .const import (
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
+    CONF_BATTERY_FORECAST,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
@@ -945,6 +946,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     for command in (
         ws_subscribe,
         ws_log,
+        ws_battery,
         ws_diary,
         ws_diary_note,
         ws_timeline,
@@ -1062,6 +1064,22 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
         else:
             log = log_for_reader(log)
         connection.send_result(msg["id"], log)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/battery",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # The limit in the editor, saved or not. Without one: until it is empty.
+        vol.Optional("below", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_BATTERY_BELOW)),
+    }
+)
+@websocket_api.async_response
+async def ws_battery(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """About when the battery of a device gets under a limit, or None when nobody can say. See forecast.py."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], await manager.forecast.async_ask(msg[ATTR_DEVICE_ID], msg["below"]))
 
 
 @websocket_api.require_admin
@@ -1886,6 +1904,8 @@ SETTINGS: dict[str, Any] = {
     CONF_ALERT_BUTTONS: cv.boolean,
     # One message after a power cut. See power.py.
     CONF_POWER_REPORT: cv.boolean,
+    # Tell of a battery that probably runs out within two weeks. See forecast.py.
+    CONF_BATTERY_FORECAST: cv.boolean,
     # Do not disturb: on or off, and from when until when ("HH:MM", local time). Two equal times are no time at all.
     CONF_DND: cv.boolean,
     CONF_DND_FROM: _clock,

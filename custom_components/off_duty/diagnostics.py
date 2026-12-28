@@ -37,6 +37,7 @@ from .const import (
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
+    CONF_BATTERY_FORECAST,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
@@ -188,6 +189,7 @@ _SETTINGS = {
     CONF_SHOW_REASON,
     CONF_ALERT_BUTTONS,
     CONF_POWER_REPORT,
+    CONF_BATTERY_FORECAST,
     CONF_DND,
     CONF_DND_FROM,
     CONF_DND_TO,
@@ -654,6 +656,12 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "boot_known": bool(manager.power.boot),
             "gone_before": len(manager.power.gone),
             "told_at": _iso(manager.power.told.at) if manager.power.told else None,
+        },
+        # The forecast of the batteries: the last look, and how many are told or are to be told. See forecast.py.
+        "forecast": {
+            "looked": _iso(manager.forecast.looked),
+            "told": len(manager.forecast.told),
+            "waiting": len(manager.forecast.waiting),
         },
         "suggestions": {
             "on": scanner.enabled,

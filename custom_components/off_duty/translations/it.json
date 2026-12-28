@@ -160,6 +160,7 @@
           "group_alerts": "Un avviso per ogni causa",
           "alert_buttons": "Pulsanti sugli avvisi del telefono",
           "power_report": "Resoconto dopo un blackout",
+          "battery_forecast": "Avvisa quando una batteria sta per esaurirsi",
           "do_not_disturb": "Non disturbare",
           "do_not_disturb_from": "Non disturbare: dalle",
           "do_not_disturb_to": "Non disturbare: alle",
@@ -178,6 +179,7 @@
           "group_alerts": "Quando un hub o un'integrazione cade, o tutto insieme, arriva un solo avviso che nomina la causa, non uno per ogni dispositivo che deve restare acceso.",
           "alert_buttons": "Riaccendere il dispositivo, o dire che è spento apposta, direttamente dalla notifica. Su Android precedente alla 12 funzionano anche con il telefono bloccato.",
           "power_report": "Un solo messaggio quando Home Assistant si è spento senza preavviso e dopo mancavano diversi dispositivi. Dice quando è successo e quali dispositivi non sono tornati.",
+          "battery_forecast": "Un solo messaggio quando la batteria di un dispositivo che deve restare acceso scenderà probabilmente sotto il suo limite, o sarà scarica, entro 2 settimane. È una stima basata su come è scesa finora.",
           "do_not_disturb": "Avvertimenti e altri messaggi aspettano la fine e poi arrivano in uno solo. Se manca un dispositivo che deve restare acceso, o un suo valore non va bene o è bloccato, vieni avvisato comunque subito. Due orari uguali non trattengono nulla.",
           "summary": "Una notifica alla settimana con i nuovi suggerimenti, le regole andate male e i dispositivi che non sono tornati. Agli stessi destinatari degli avvisi. Una settimana senza niente non invia niente."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Carica la batteria di {name}",
     "charges_title": "Carica {count} batterie",
     "charge": "{name}: a riposo da {days} giorni.",
+    "forecast_title": "La batteria di {name} sta per esaurirsi",
+    "forecasts_title": "{count} batterie stanno per esaurirsi",
+    "forecast_below": "{name}: al {level} %, probabilmente sotto il {below} % entro 2 settimane.",
+    "forecast_empty": "{name}: al {level} %, probabilmente scarica entro 2 settimane.",
     "lent_title": "Da restituire",
     "lent": "Prestato, e ormai dovrebbe essere tornato:\n{names}",
     "power_title": "Probabilmente un blackout",
