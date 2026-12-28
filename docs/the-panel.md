@@ -6,7 +6,7 @@
 
 ![The Overview tab](images/overview.png)
 
-What needs attention is always at the top, over the whole width. Below it, on a wide screen, are three columns that start with what is off duty and why, what must stay on, and what is on duty. Lower down are what is waking up, what is [on trial](rules.md#try-a-rule-first), suggestions, the rules for labels and rooms, and what was saved this month. A narrower window has two columns, a phone one. You can [change that](#your-own-layout).
+What needs attention is always at the top, over the whole width. Below it, on a wide screen, are three columns that start with what is off duty and why, what must stay on, and what is on duty. Lower down are what is waking up, what is [on trial](rules.md#try-a-rule-first), [what is coming up](#coming-up), suggestions, the rules for labels and rooms, and what was saved this month. A narrower window has two columns, a phone one. You can [change that](#your-own-layout).
 
 The mark in front of a heading shows the state: a ring is off duty, half filled is waking up or on trial, and filled is on duty. Green means that every must-stay-on device in the list is fine, orange that an alert is on its way, and red that something is wrong.
 
@@ -45,6 +45,26 @@ A device with [Remind me to charge its battery](rules.md#remind-me-to-charge-its
 A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the percentage of the last 30 days it was there, and a bar for each of those days. Red is a day with an outage.
 
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
+
+### Coming up
+
+The next changes of the coming 7 days, soonest first, for example:
+
+| | | |
+| --- | --- | --- |
+| Office printer | Off duty | 23:00 |
+| Desk monitor and Speakers | Back on duty | Tomorrow at 07:00 |
+| Garden fountain | Planned off duty: Wed, 13 Jan, 10:00 to 12:00 | Wednesday at 10:00 |
+| Holiday mode ends | 6 devices | Friday at 00:00 |
+| Projector | Trial ends | Saturday at 14:30 |
+
+The other lines are *Watched again*, when you stop [working on a device](must-stay-on.md#working-on-it) at a time you gave, *Due back* for a device you [lent out](rules.md#lent-out), and *The rule decides again*, when a time you set by hand ends and nobody can know what the rule says then.
+
+**Only what is certain is in the list.** A rule that looks at a plug, a person or another device has no lines, because nobody knows when that changes. Neither has a rule such as *between 23:00 and 07:00 and its plug is off*: it is not certain that the device goes off duty at 23:00. What Off Duty does know is the clock, dates, sunset and sunrise, the events of a calendar, and what you did by hand, such as a wake for an hour.
+
+The list is short. Of each device it has the next time it goes off duty and the next time it is back, and there are never more than 8 lines. The [calendar](entities.md#the-calendar) has all the planned hours. Devices that do the same at the same moment share a line. A line of one device opens its editor.
+
+With nothing to tell, the section is not there. It is not shown while you search either.
 
 ### Your own layout
 
@@ -511,7 +531,7 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
-- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent. Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. On the day it should be back, their log has *Due back* with the name of the device.
+- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent. Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. Their [Coming up](#coming-up) says nothing about it either. On the day it should be back, their log has *Due back* with the name of the device.
 - Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. Which [scripts](rules.md#scripts-before-and-after) your rules start is left out completely: there is no line for a script in their log, and no word about one that is gone. Every other line reads as it does for you.
 

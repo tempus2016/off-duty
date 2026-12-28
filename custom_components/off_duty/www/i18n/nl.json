@@ -1711,5 +1711,9 @@
   "Save note": "Notitie opslaan",
   "Note saved": "Notitie opgeslagen",
   "This outage is not kept any more.": "Deze storing wordt niet meer bewaard.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Wat was het, en wat hielp? Alleen beheerders zien de notities. De laatste {n} storingen worden bewaard, die met een notitie het langst."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Wat was het, en wat hielp? Alleen beheerders zien de notities. De laatste {n} storingen worden bewaard, die met een notitie het langst.",
+  "Coming up": "Binnenkort",
+  "The rule decides again": "De regel beslist weer",
+  "Trial ends": "De proef eindigt",
+  "Holiday mode ends": "Vakantiemodus eindigt"
 }

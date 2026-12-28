@@ -1907,5 +1907,9 @@
   "Save note": "Zapisz notatkę",
   "Note saved": "Notatka zapisana",
   "This outage is not kept any more.": "Ta przerwa nie jest już przechowywana.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Co to było i co pomogło? Notatki widzą tylko administratorzy. Przechowywanych jest ostatnich {n} przerw, najdłużej te z notatką."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Co to było i co pomogło? Notatki widzą tylko administratorzy. Przechowywanych jest ostatnich {n} przerw, najdłużej te z notatką.",
+  "Coming up": "Wkrótce",
+  "The rule decides again": "Znów decyduje reguła",
+  "Trial ends": "Koniec próby",
+  "Holiday mode ends": "Koniec trybu urlopowego"
 }

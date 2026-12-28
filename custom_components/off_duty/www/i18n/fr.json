@@ -1711,5 +1711,9 @@
   "Save note": "Enregistrer la note",
   "Note saved": "Note enregistrée",
   "This outage is not kept any more.": "Cette panne n'est plus conservée.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Qu'est-ce que c'était, et qu'est-ce qui a aidé ? Seuls les administrateurs voient les notes. Les {n} dernières pannes sont conservées, celles qui ont une note le plus longtemps."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Qu'est-ce que c'était, et qu'est-ce qui a aidé ? Seuls les administrateurs voient les notes. Les {n} dernières pannes sont conservées, celles qui ont une note le plus longtemps.",
+  "Coming up": "À venir",
+  "The rule decides again": "La règle décide à nouveau",
+  "Trial ends": "Fin de l’essai",
+  "Holiday mode ends": "Fin du mode vacances"
 }

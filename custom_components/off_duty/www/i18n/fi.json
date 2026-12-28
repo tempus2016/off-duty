@@ -1711,5 +1711,9 @@
   "Save note": "Tallenna muistiinpano",
   "Note saved": "Muistiinpano tallennettu",
   "This outage is not kept any more.": "Tätä katkosta ei enää säilytetä.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Mikä se oli, ja mikä auttoi? Vain ylläpitäjät näkevät muistiinpanot. Viimeiset {n} katkosta säilytetään, pisimpään ne, joissa on muistiinpano."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Mikä se oli, ja mikä auttoi? Vain ylläpitäjät näkevät muistiinpanot. Viimeiset {n} katkosta säilytetään, pisimpään ne, joissa on muistiinpano.",
+  "Coming up": "Tulossa",
+  "The rule decides again": "Sääntö päättää taas",
+  "Trial ends": "Kokeilu päättyy",
+  "Holiday mode ends": "Lomatila päättyy"
 }

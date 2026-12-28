@@ -1616,5 +1616,9 @@
   "Save note": "保存备注",
   "Note saved": "备注已保存",
   "This outage is not kept any more.": "此中断记录已不再保留。",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "是什么原因，什么办法有效？只有管理员能看到备注。保留最近 {n} 次中断，有备注的保留得最久。"
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "是什么原因，什么办法有效？只有管理员能看到备注。保留最近 {n} 次中断，有备注的保留得最久。",
+  "Coming up": "即将发生",
+  "The rule decides again": "重新由规则决定",
+  "Trial ends": "试用结束",
+  "Holiday mode ends": "度假模式结束"
 }

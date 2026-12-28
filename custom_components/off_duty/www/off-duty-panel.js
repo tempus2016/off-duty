@@ -178,11 +178,13 @@ const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "
  * is not one of them: it is always at the top. A new section goes in all three, and in SECTIONS.
  */
 const PLACES = {
-  3: [["off", "waking", "trial"], ["must", "suggestions"], ["on", "groups", "energy"]],
-  2: [["off", "waking", "trial", "suggestions"], ["must", "on", "groups", "energy"]],
-  1: [["off", "must", "on", "waking", "trial", "suggestions", "groups", "energy"]],
+  3: [["off", "waking", "trial", "coming"], ["must", "suggestions"], ["on", "groups", "energy"]],
+  2: [["off", "waking", "trial", "coming", "suggestions"], ["must", "on", "groups", "energy"]],
+  1: [["off", "must", "on", "waking", "trial", "coming", "suggestions", "groups", "energy"]],
 };
-const SECTIONS = { off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
+const SECTIONS = { off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
+/** What a line of Coming up says of its devices. The kinds are of coming.py. */
+const COMING = { off: N("Off duty"), on: N("Back on duty"), planned: N("Planned off duty: {time}"), decides: N("The rule decides again"), trial: N("Trial ends"), watched: N("Watched again"), holiday: N("Holiday mode ends"), loan: N("Due back") };
 /** Where Home Assistant keeps the layout: with the user, so it is the same in every browser. */
 const LAYOUT_KEY = "off_duty_overview";
 
@@ -974,6 +976,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
 .row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--badtext); }
 .count { color: var(--muted); font-weight: 400; }
+.when { flex: none; max-width: 34%; margin-inline: 4px 16px; color: var(--muted); font-size: 13px; text-align: end; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* The state of a section: a ring is off, half is waking up, filled is on. */
 .mark { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border: 2px solid var(--mark, var(--muted)); border-radius: 50%; }
 .mark.on, .mark.good, .mark.warn, .mark.bad { background: var(--mark, var(--muted)); }
@@ -1750,6 +1753,9 @@ class OffDutyPanel extends HTMLElement {
     this._guide = null; // the first time guide while it is open: its step, what it offers and what is ticked
     this._guideOver = false; // it was closed on this page: it does not open by itself again
     this._denied = false; // the server said this user may not see Off Duty
+    this._coming = []; // the lines of Coming up, what they were asked for and when to ask again
+    this._comingFor = "";
+    this._comingDue = 0;
     this._users = null; // the users of Home Assistant, for Settings: asked for when that tab opens
   }
 
@@ -1993,6 +1999,7 @@ class OffDutyPanel extends HTMLElement {
     this._guideIfNew();
     this._openAsked();
     if (this._tab === "log") this._loadLog();
+    this._loadComing();
     if (this._tab === "timeline") {
       if (this._timelineStill()) return this._drawFinder();
       // Asked while Off Duty was reloading: this is the update that says it is back.
@@ -2020,6 +2027,38 @@ class OffDutyPanel extends HTMLElement {
       this._error = problem(err);
     }
     if (this._tab === "log") this._render();
+  }
+
+  /** What Coming up hangs on, as far as an update tells: anything else that changes is seen within the hour. */
+  _comingOf() {
+    const { devices, pause, holiday, public_holidays: from } = this._data;
+    const of = (d) => [d.id, d.rule, d.off_duty, d.by_hand, d.reason, d.woken, d.woken_until, d.waiting_until, d.planned, d.problem, d.trial?.until, d.maintenance?.until, d.maintenance?.until_back, d.lent?.back, d.lent?.due];
+    return JSON.stringify([devices.map(of), pause?.on, pause?.until, holiday?.until, holiday?.devices, from]);
+  }
+
+  /** Asked for when the overview opens, when something it hangs on changed, and when its first line is over (`_tick`). */
+  async _loadComing() {
+    if (this._tab !== "overview" || !this._data || this._comingBusy) return;
+    const of = this._comingOf();
+    if (of === this._comingFor && Date.now() < this._comingDue) return;
+    this._comingBusy = true;
+    const before = JSON.stringify(this._coming);
+    let wait = 60;
+    this._comingFor = of;
+    try {
+      const { lines, again } = await this._hass.callWS({ type: "off_duty/coming" });
+      this._coming = lines;
+      wait = again;
+    } catch (err) {
+      // Reloading: the next update asks again. After any other error nothing is sure, so nothing is shown.
+      if (err?.code === "not_loaded") this._comingFor = "";
+      else this._coming = [];
+    }
+    this._comingDue = Date.now() + wait * 1000;
+    this._comingBusy = false;
+    if (before !== JSON.stringify(this._coming) && this._tab === "overview") this._render();
+    // Something changed while it was asked.
+    if (this._comingFor && this._data && this._comingFor !== this._comingOf()) this._loadComing();
   }
 
   /* ---------------------------------------------------------------- the timeline */
@@ -2672,6 +2711,7 @@ class OffDutyPanel extends HTMLElement {
     this._main.setAttribute("aria-labelledby", `tab-${tab}`);
     this._render();
     this.shadowRoot.querySelector(".scroll").scrollTop = 0;
+    this._loadComing();
     if (tab === "log") this._loadLog();
     if (tab === "timeline") this._loadTimeline();
     if (tab === "settings") this._loadUsers();
@@ -2917,7 +2957,9 @@ class OffDutyPanel extends HTMLElement {
   _focusAgain(data) {
     if (!data?.do) return;
     const id = data.id ? `[data-id="${CSS.escape(data.id)}"]` : "";
-    this._main.querySelector(`[data-do="${data.do}"]${id}`)?.focus({ preventScroll: true });
+    // A device can have a row in Coming up as well as its own.
+    const within = data.within ? `[data-within="${data.within}"]` : ":not([data-within])";
+    this._main.querySelector(`[data-do="${data.do}"]${id}${within}`)?.focus({ preventScroll: true });
   }
 
   _overview() {
@@ -3011,8 +3053,8 @@ class OffDutyPanel extends HTMLElement {
     const alone = figures && `<section class="card">${figures}</section>`;
     const lead = `<div><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>`;
     const roomy = this._room() > 1;
-    // Each section by its name; one with nothing in it is empty. Suggestions, the rules of labels and rooms and the
-    // energy are of the whole house: not while somebody looks for a device.
+    // Each section by its name; one with nothing in it is empty. Coming up, suggestions, the rules of labels and
+    // rooms and the energy are of the whole house: not while somebody looks for a device.
     const cards = {
       off: holiday
         ? alone + this._fold("off", t("Off duty"), off, offRows + start)
@@ -3021,6 +3063,7 @@ class OffDutyPanel extends HTMLElement {
           : this._card("off", lead, figures + (off.length ? this._everyBox(t("Off duty")) : "") + offRows + start, true, "lead"),
       waking: this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)),
       trial: this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking),
+      coming: finding ? "" : this._comingCard(),
       must: this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), roomy || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must),
       suggestions: finding ? "" : suggestions,
       on: this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), roomy || on.some(soon)),
@@ -3797,6 +3840,36 @@ class OffDutyPanel extends HTMLElement {
   _wakingRow(d) {
     if (d.tries && !d.unloaded) return this._row(d, this._trying(d.tries, d.tries_of, d.try_at), d.try_at ? this._button("try-now", d, t("Now"), t("Try now")) : "", "tries");
     return this._row(d, d.setup_at ? (d.waits_answer ? this._untilAnswer(d.setup_at) : this._countdown(d.setup_at)) : t("Back on duty"), this._button("wake-now", d, t("Now"), t("Set up now")));
+  }
+
+  /** The next changes, soonest first. Only what Off Duty is certain of: coming.py works it out. */
+  _comingCard() {
+    const names = new Map(this._data.devices.map((d) => [d.id, this._name(d.id, d.name)]));
+    const lines = this._coming.map((line) => ({ ...line, devices: line.devices.filter((id) => names.has(id)) })).filter((line) => line.devices.length && COMING[line.kind]);
+    if (!lines.length) return "";
+    return this._card("coming", `<h2>${t("Coming up")} <span class="count">${lines.length}</span></h2>`, lines.map((line) => this._comingRow(line, names)).join(""), this._room() > 1);
+  }
+
+  _comingRow({ at, days, kind, until, devices }, names) {
+    const [id] = devices;
+    const one = devices.length === 1;
+    const all = devices.map((device) => names.get(device)).sort((a, b) => a.localeCompare(b));
+    const some = all.length > 3 ? [...all.slice(0, 2), t("{count} more", { count: all.length - 2 })] : all;
+    const holiday = kind === "holiday";
+    const who = holiday ? t(COMING.holiday) : new Intl.ListFormat(this._locale(), { type: "conjunction" }).format(some);
+    const what = holiday ? tn(devices.length, "{n} device", "{n} devices") : t(COMING[kind], { time: until ? this._span({ start: at, end: until }) : "" });
+    const icon = holiday ? "mdi:beach" : one ? this._icon(id) : "mdi:clock-outline";
+    // A line about several devices leads nowhere: each has a row of its own.
+    const tag = one && !holiday ? "button" : "div";
+    return `<div class="row"><${tag} class="open ${tag === "div" ? "still" : ""}" ${tag === "button" ? `data-do="edit" data-id="${esc(id)}" data-within="coming"` : ""}>
+      <span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span><span><b>${esc(who)}</b><small>${esc(what)}</small></span></${tag}><span class="when">${esc(this._comingAt(at, days, kind === "loan"))}</span></div>`;
+  }
+
+  /** "23:00" today, "Tomorrow at 07:00", "Friday at 07:00". Without the time for what is about a whole day. */
+  _comingAt(at, days, whole) {
+    if (!whole) return days ? upper(this._momentSaid(at, days)) : this._clockAt(new Date(at));
+    const timeZone = this._hass.config?.time_zone;
+    return upper(days < 2 ? new Intl.RelativeTimeFormat(this._locale(), { numeric: "auto" }).format(days, "day") : new Intl.DateTimeFormat(this._locale(), { ...(days < 7 ? { weekday: "long" } : { day: "numeric", month: "short" }), timeZone }).format(new Date(at)));
   }
 
   /** How long a trial still runs: "4 days left", or the hours on its last day. */
@@ -4687,6 +4760,7 @@ class OffDutyPanel extends HTMLElement {
     this._oldUndos();
     this._say();
     this._freshTemplates();
+    if (this._data && Date.now() >= this._comingDue) this._loadComing();
     // A page that stays open gets its bars again every 5 minutes.
     if (this._tab === "timeline" && this._tlAt && Date.now() - this._tlAt > 300000 && !this._dialog.open) this._loadTimeline();
     for (const el of this._main.querySelectorAll("[data-until]")) el.textContent = this._countdown(el.dataset.until);

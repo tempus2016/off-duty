@@ -1711,5 +1711,9 @@
   "Save note": "Lagre notat",
   "Note saved": "Notatet er lagret",
   "This outage is not kept any more.": "Dette utfallet lagres ikke lenger.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Hva var det, og hva hjalp? Bare administratorer ser notatene. De siste {n} utfallene lagres, de med et notat lengst."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Hva var det, og hva hjalp? Bare administratorer ser notatene. De siste {n} utfallene lagres, de med et notat lengst.",
+  "Coming up": "Kommer snart",
+  "The rule decides again": "Regelen bestemmer igjen",
+  "Trial ends": "Prøven slutter",
+  "Holiday mode ends": "Feriemodus slutter"
 }

@@ -34,7 +34,7 @@ from custom_components.off_duty.websocket import NOT_IN_A_FILE
 from .conftest import add_fake_entry, add_off_duty, device_id, evaluate, install_fake
 
 # The commands a user who may look can call. Everything else Off Duty registers must be in ADMIN below.
-READ = {"off_duty/subscribe", "off_duty/log", "off_duty/timeline"}
+READ = {"off_duty/subscribe", "off_duty/log", "off_duty/timeline", "off_duty/coming"}
 # For administrators only: everything that changes something, and what shows more than the overview does
 # (the file of rules, the users, the editor's answers about hosts, templates and calendars).
 ADMIN = {

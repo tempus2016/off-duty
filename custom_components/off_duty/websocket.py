@@ -17,9 +17,19 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
 from . import sample
-from .access import ADMIN, NOBODY, async_may_be_readers, for_reader, log_for_reader, require_read, role
+from .access import (
+    ADMIN,
+    COMING_FOR_READERS,
+    NOBODY,
+    async_may_be_readers,
+    for_reader,
+    log_for_reader,
+    require_read,
+    role,
+)
 from .alerts import SEEN_KINDS
 from .automations import refused_automation, wanted_of
+from .coming import KINDS
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_MINUTES,
@@ -938,6 +948,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_diary,
         ws_diary_note,
         ws_timeline,
+        ws_coming,
         ws_device,
         ws_preview,
         ws_test,
@@ -1102,6 +1113,19 @@ async def ws_timeline(hass: HomeAssistant, connection: websocket_api.ActiveConne
             connection.send_error(msg["id"], err.translation_key or "failed", str(err))
             return
         connection.send_result(msg["id"], answer)
+
+
+@require_read
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/coming"})
+@websocket_api.async_response
+async def ws_coming(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """What is going to change in the next 7 days, as far as that is certain. See coming.py.
+
+    Somebody who only looks is not told of a loan: to them such a device is set by hand.
+    """
+    if manager := _require_manager(hass, connection, msg):
+        kinds = KINDS if role(hass, connection.user) == ADMIN else COMING_FOR_READERS
+        connection.send_result(msg["id"], await manager.coming.async_read(kinds))
 
 
 @websocket_api.require_admin

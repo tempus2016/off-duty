@@ -1711,5 +1711,9 @@
   "Save note": "Megjegyzés mentése",
   "Note saved": "Megjegyzés elmentve",
   "This outage is not kept any more.": "Ez a kiesés már nincs megőrizve.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Mi volt az, és mi segített? A megjegyzéseket csak a rendszergazdák látják. Az utolsó {n} kiesés marad meg, legtovább azok, amelyekhez megjegyzés tartozik."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Mi volt az, és mi segített? A megjegyzéseket csak a rendszergazdák látják. Az utolsó {n} kiesés marad meg, legtovább azok, amelyekhez megjegyzés tartozik.",
+  "Coming up": "Hamarosan",
+  "The rule decides again": "Ismét a szabály dönt",
+  "Trial ends": "A próba véget ér",
+  "Holiday mode ends": "A nyaralás mód véget ér"
 }

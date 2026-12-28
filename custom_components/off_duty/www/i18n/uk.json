@@ -1907,5 +1907,9 @@
   "Save note": "Зберегти нотатку",
   "Note saved": "Нотатку збережено",
   "This outage is not kept any more.": "Цей збій більше не зберігається.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Що це було і що допомогло? Нотатки бачать лише адміністратори. Зберігаються останні {n} збоїв, найдовше ті, що мають нотатку."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Що це було і що допомогло? Нотатки бачать лише адміністратори. Зберігаються останні {n} збоїв, найдовше ті, що мають нотатку.",
+  "Coming up": "Незабаром",
+  "The rule decides again": "Знову вирішує правило",
+  "Trial ends": "Випробування закінчується",
+  "Holiday mode ends": "Режим відпустки закінчується"
 }

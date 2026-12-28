@@ -1616,5 +1616,9 @@
   "Save note": "메모 저장",
   "Note saved": "메모를 저장했습니다",
   "This outage is not kept any more.": "이 중단 기록은 더 이상 보관되지 않습니다.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "무엇이 문제였고, 무엇이 도움이 되었나요? 메모는 관리자만 볼 수 있습니다. 최근 중단 {n}건이 보관되며, 메모가 있는 것이 가장 오래 보관됩니다."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "무엇이 문제였고, 무엇이 도움이 되었나요? 메모는 관리자만 볼 수 있습니다. 최근 중단 {n}건이 보관되며, 메모가 있는 것이 가장 오래 보관됩니다.",
+  "Coming up": "예정",
+  "The rule decides again": "다시 규칙이 결정함",
+  "Trial ends": "시험 종료",
+  "Holiday mode ends": "휴가 모드 종료"
 }

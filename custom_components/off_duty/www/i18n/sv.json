@@ -1711,5 +1711,9 @@
   "Save note": "Spara anteckning",
   "Note saved": "Anteckningen är sparad",
   "This outage is not kept any more.": "Det här avbrottet sparas inte längre.",
-  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Vad var det, och vad hjälpte? Bara administratörer ser anteckningarna. De senaste {n} avbrotten sparas, de med en anteckning längst."
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Vad var det, och vad hjälpte? Bara administratörer ser anteckningarna. De senaste {n} avbrotten sparas, de med en anteckning längst.",
+  "Coming up": "Kommande",
+  "The rule decides again": "Regeln bestämmer igen",
+  "Trial ends": "Provet slutar",
+  "Holiday mode ends": "Semesterläget slutar"
 }
