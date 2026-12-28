@@ -701,6 +701,8 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
         "unseen_since": {alias.entity(entity): _iso(at) for entity, at in list(manager.unseen_since.items())[:50]},
         "gone_since": {alias.entity(entity): _iso(at) for entity, at in list(manager.gone_since.items())[:50]},
         "guide_seen": manager.guide_seen,
+        # How many versions of how many rules are kept, and nothing of what is in them. See versions.py.
+        "rule_versions": manager.history.counts,
         "log_lines": len(manager.log),
         "log_size": LOG_SIZE,
         "log": _log(manager, alias),

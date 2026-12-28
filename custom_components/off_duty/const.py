@@ -413,6 +413,12 @@ UNDO_OTHER_RULE: Final = "undo_other_rule"
 UNDO_CHANGED: Final = "undo_changed"
 UNDO_DEVICE_GONE: Final = "undo_device_gone"
 
+# Why an earlier version of a rule cannot be used again. See versions.py and go_back.py.
+VERSION_GONE: Final = "version_gone"
+VERSION_CHANGED: Final = "version_changed"
+VERSION_UNKNOWN: Final = "version_unknown"
+VERSION_MISSING: Final = "version_missing"
+
 # Why several rules at once are not changed: one of the chosen devices cannot have the change.
 SEVERAL_NOT_WATCHED: Final = "several_not_watched"
 # A device of the first time guide that is not suggested with a rule any more.

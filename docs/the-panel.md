@@ -247,6 +247,7 @@ On the bar, hours in which the rule only holds if such a condition does are stri
 - **Try it first** puts the rule [on trial](rules.md#try-a-rule-first) for a number of days: Off Duty notes what the rule would do and unloads nothing. For a rule on trial it shows what was seen so far.
 - **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. [Ready when it answers](how-it-works.md#ready-when-it-answers) ends that delay as soon as the device answers on the network, and [Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) lets it follow the starts. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). [Only mark it](rules.md#only-mark-it) keeps the integration loaded: the boot delay and the tries then go, because nothing is set up again. [Start early](rules.md#start-early) sets the integration up some minutes before a rule with times, dates, the sun or a calendar ends. [While it is off duty, also switch off](rules.md#switch-automations-off-too) is a list of automations that are switched off with the device and on again when it is back. [Before it goes off duty, run and When it is back, run](rules.md#scripts-before-and-after) each start a script of yours. [Remind me to charge its battery](rules.md#remind-me-to-charge-its-battery) takes a number of days off duty. [Note and Where it is kept](rules.md#a-note-and-where-the-device-is-kept) are for your own words. It also says whether Off Duty can unload its integration or only mark the device.
 - **Outages** lists [the outages of the device](must-stay-on.md#outages-with-your-notes) with your notes on them. It is only there once a must-stay-on device had one.
+- **Earlier rules** lists what the rule was before, to [use one of them again](#earlier-rules).
 - **Use this rule for other devices too** saves the rule for more devices at once. See [Rules](rules.md#one-rule-for-several-devices).
 - **Stop watching** deletes the rule. The device and its entities stay in Home Assistant, and an unloaded integration is set up again. A device with a label or in a room that has a rule gets that rule instead, and stays watched.
 
@@ -319,6 +320,21 @@ What you should know:
 - A device that must stay on has no conditions, so there is nothing to explain. What is wrong with it is in the overview.
 - Only administrators see it, because it shows states of other entities.
 
+### Earlier rules
+
+Did a rule work better before you changed it? The editor of a rule has the fold **Earlier rules**, near the bottom, as soon as the rule was changed once. It lists the last 10 versions, with the current one at the top. Each says in one sentence what the rule was, when it was saved, and what else is different from now, such as the boot delay or the note.
+
+**Use again** first shows what would change, as *Now* and *After*, and saves nothing yet. Does the earlier rule do more than take the device off duty, such as turn a switch on or run a script, and the rule of now does not? Then it says so at the top. Press **Use again** there and the rule is saved, with a bar to [undo](#undo-after-deleting-a-rule) it.
+
+- **Every change counts**, wherever it was made: here, for several devices at once, by an import, from a suggestion or under *Configure*. A restart, an update of Off Duty, or an entity that [got another ID](rules.md#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable) is no change. An earlier rule follows a new entity ID as well. Saving a rule without changing it adds nothing.
+- **The whole rule comes back**, with the settings, the note and the place where the device is kept that it had then. A wait begins again. A device that was set off duty by hand is not any more when the earlier rule is of another kind. A [trial](rules.md#try-a-rule-first) that is over by now starts again, for 7 days.
+- **Something it uses is gone?** The list names the entity, script or automation that is not in Home Assistant any more, and that rule cannot be used again.
+- **A rule for a label or a room** has its own list, in its own editor. A device that gets its rule from there has none.
+- **When you stop watching** the device, its earlier rules go too. *Undo* brings them back.
+- **What was there before.** The first version kept is the rule you had when this came to Off Duty, and it says *From before earlier rules were kept*.
+
+Only administrators see them. They are kept in Home Assistant's own storage and are in its backups, but not in a [file of rules](#rules-as-a-file). The [diagnostics](troubleshooting.md#what-to-send-with-an-issue-report) only have how many there are.
+
 ### Undo after deleting a rule
 
 After **Stop watching**, **Delete rule** or **Remove**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
@@ -338,7 +354,7 @@ What you should know:
 - What you did after the delete stays as it is now: a device that got the rule of its label or room in the meantime and that you then set off duty or woke by hand is not put back to how it was before.
 - Undo is refused, and nothing changes, when the device or the label or room got **another rule** in the meantime, or when the device was removed from Home Assistant. The bar says so.
 - Delete two rules within those seconds and each gets its own bar, up to three.
-- Off Duty keeps the deleted rule in memory for 30 seconds, and not through a restart of Home Assistant. After that, make the rule again.
+- Off Duty keeps the deleted rule in memory for 30 seconds, and not through a restart of Home Assistant. After that, make the rule again: its [earlier rules](#earlier-rules) are gone as well.
 - A rule removed in Home Assistant's own settings (*Settings > Devices & services > Off Duty > Configure*) has no undo.
 
 ## Timeline
@@ -486,7 +502,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
 | The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) and the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) |
-| The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them) |
+| The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them), and [earlier rules](#earlier-rules) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 
 !!! warning "Read the file before you post it"
@@ -554,7 +570,7 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
-- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent. Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. Their [Coming up](#coming-up) says nothing about it either. On the day it should be back, their log has *Due back* with the name of the device.
+- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent, and neither are its [earlier rules](#earlier-rules). Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. Their [Coming up](#coming-up) says nothing about it either. On the day it should be back, their log has *Due back* with the name of the device.
 - Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. Which [scripts](rules.md#scripts-before-and-after) your rules start is left out completely: there is no line for a script in their log, and no word about one that is gone. Every other line reads as it does for you.
 

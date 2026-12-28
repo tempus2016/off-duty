@@ -20,6 +20,8 @@ ended since stays as it is now (`OffDutyManager.bring_back`), and so does what w
 (`by_hand`): putting an older state over those would end a maintenance while somebody has their hands in the
 device, and Off Duty would switch it on.
 
+The earlier versions of a rule (versions.py) go with it, and are in the copy as well.
+
 Not brought back, because Off Duty never kept it per rule: the log is as it happened (it shows the
 integration being set up and unloaded again), and an alert that was open is raised again without a new
 notification.
@@ -37,6 +39,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_RULE, DOMAIN, RULE_SWITCH
 from .groups import target
+from .versions import history, key_of
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
@@ -65,6 +68,8 @@ class Deleted:
     after: dict[str, Any] | None = None
     # What was set by hand for those devices right after the import: it ends that for a rule of another kind.
     left: dict[str, dict[str, Any]] | None = None
+    # The earlier versions of those rules. See versions.py.
+    versions: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
 
 @callback
@@ -85,6 +90,11 @@ def _remember(hass: HomeAssistant, manager: OffDutyManager, deleted: Deleted, de
             deleted.overrides[device_id] = dict(manager.overrides[device_id])
         if state.rule.get(CONF_RULE) == RULE_SWITCH:
             deleted.switches[device_id] = state.switch_on
+    # Of an import every rule: it puts all of them back.
+    only = (
+        None if deleted.options is not None else [*deleted.rules, *([key_of(deleted.group)] if deleted.group else [])]
+    )
+    deleted.versions = history(hass).copy(only)
     key = uuid4().hex
     _kept(hass)[key] = deleted
     return key

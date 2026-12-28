@@ -268,6 +268,7 @@ from .trial import Trial, on_trial
 from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
 from .uptime import Uptime
+from .versions import history
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1032,6 +1033,8 @@ class OffDutyManager:
         self._pause_timers: dict[str, tuple[datetime, Any]] = {}
         # And for each must-stay-on device somebody is working on for a while.
         self._maintenance_timers: dict[str, tuple[datetime, Any]] = {}
+        # The earlier versions of the rules. Not this manager's own: it outlives a reload.
+        self.history = history(hass)
         self.names = EntryNames(hass, self._save_now)
         self.automations = Automations(hass)
         self.alerts = Alerts(hass, self)
@@ -1187,6 +1190,9 @@ class OffDutyManager:
         self._restarted = not reloading
         # A store from before power cuts were looked for has no such key: then nothing is known, and nothing is told.
         self.power = await async_power(self.hass, reloading, stored.get("power"))
+
+        # Every way to change a rule ends in a start with other rules: what they were is kept. See versions.py.
+        await self.history.async_look(self.watched, self.groups)
 
         dev_reg = dr.async_get(self.hass)
         own: dict[str, tuple[dict, Source | None]] = {k: (rule, None) for k, rule in self.watched.items()}
@@ -4764,6 +4770,7 @@ class OffDutyManager:
             # What is wrong with what the rule reads. Shown here once, not on each of its devices.
             "health": [problem.shown() for problem in self.group_health(key)],
             "devices": [s.device_id for s in self.devices.values() if s.source and s.source.key == key],
+            "earlier": self.history.earlier(key),
         }
 
     def _device_snapshot(self, state: DeviceState) -> dict[str, Any]:
@@ -4860,6 +4867,8 @@ class OffDutyManager:
             "forgotten": self._forgotten(state, dt_util.utcnow()),
             # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
             "lent": loans.shown(self.overrides.get(state.device_id)),
+            # How many earlier versions of its own rule there are. The panel asks for them. PRIVATE: see versions.py.
+            "earlier": 0 if state.source else self.history.earlier(state.device_id),
         }
 
     def _unused(self, state: DeviceState, now: datetime, kept: bool = False) -> dict[str, Any] | None:

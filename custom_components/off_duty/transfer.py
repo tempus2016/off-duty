@@ -966,7 +966,6 @@ async def ws_import_apply(hass: HomeAssistant, connection: websocket_api.ActiveC
 def _save(
     hass: HomeAssistant, manager: OffDutyManager, found: Plan, imported: list[Item], settings: dict[str, Any]
 ) -> str:
-    """One change of the options, so one reload. What is known about a device whose rule is replaced is kept for the undo."""
     after = {**manager.entry.options, **settings, CONF_DEVICES: found.devices}
     if found.groups:
         after[CONF_GROUPS] = found.groups
@@ -978,12 +977,19 @@ def _save(
                 for k, s in manager.devices.items()
                 if s.source and (s.source.kind, s.source.id) == (item.kind, item.target)
             ]
+    return save_with_undo(hass, manager, after, changed)
+
+
+@callback
+def save_with_undo(hass: HomeAssistant, manager: OffDutyManager, after: dict[str, Any], changed: list[str]) -> str:
+    """One change of the options, so one reload. What is known about a device whose rule is replaced is kept for the undo."""
+    devices = after[CONF_DEVICES]
     key = remember_import(hass, manager, after, changed)
     rules = manager.rules
-    resolved = members(hass, found.devices, found.groups)
+    resolved = members(hass, devices, after.get(CONF_GROUPS, []))
     for device_id in {*changed, *resolved}:
         old = rules.get(device_id)
-        new = found.devices.get(device_id) or (resolved[device_id][0] if device_id in resolved else None)
+        new = devices.get(device_id) or (resolved[device_id][0] if device_id in resolved else None)
         # As when a device gets another kind of rule in the editor: what was set by hand ends, but not a loan.
         if old is not None and new is not None and _kind(old) != _kind(new):
             manager.rule_replaced(device_id, new[CONF_RULE] == RULE_MUST_STAY_ON)

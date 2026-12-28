@@ -277,6 +277,8 @@ const MAX_NOTE = 500;
 const MAX_OUTAGE_NOTE = 300;
 const MAX_OUTAGES = 50;
 const MAX_STORED_AT = 100;
+// As MAX_VERSIONS in versions.py.
+const MAX_VERSIONS = 10;
 // To whom a device is lent, and for how many days at most. As in loans.py.
 const MAX_LENT_NAME = 50;
 const MAX_LENT_DAYS = 730;
@@ -855,6 +857,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Choose something to import."),
   N("There is another rule in its place now, so nothing was changed."),
   N("That device is not in Home Assistant any more, so nothing was changed."),
+  N("This earlier rule is not kept any more."),
+  N("The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again."),
+  N("This version of Off Duty does not know that rule, so it cannot be used again."),
+  N("That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed."),
   N("A device cannot follow itself."),
   N("That device is not watched by Off Duty, so there is nothing to follow."),
   N("That device must stay on, so it is never off duty."),
@@ -1142,6 +1148,8 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 /* The outages of a device, with a field below the one that is being written about. */
 .outage + .outage { border-top: 1px solid var(--line); } .body .outage > .writes { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .writes .field { flex: 1 1 100%; }
 .set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
+/* What changes when an earlier rule is used again. */
+h2 small.whose { display: block; overflow-wrap: anywhere; line-height: 1.4; } .change { padding-block: 8px; overflow-wrap: anywhere; } .change + .change { border-top: 1px solid var(--line); } .change b { display: block; font-weight: 500; } .change small { display: block; white-space: pre-line; } .change .filecode { margin: 4px 0; } .banner .act { display: block; margin-top: 4px; }
 .wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
 .holiday b { display: block; font-weight: 400; }
 /* The field goes below its label when large text leaves the label no room. */
@@ -4410,6 +4418,168 @@ class OffDutyPanel extends HTMLElement {
       }</div>`;
     };
     return `<p id="diary-says">${t("What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.", { n: MAX_OUTAGES })}</p>${outages.map(line).join("")}`;
+  }
+
+  /* ---------------------------------------------------------------- earlier rules */
+
+  /** The fold in the editor with the earlier versions of this rule. `key` is a device, or "label:…" or "area:…". Asked for when it opens. */
+  _versionsFold(key, count) {
+    if (!count) return "";
+    return `<details class="options" data-main data-earlier><summary><span>${t("Earlier rules")} <span class="count">${count}</span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          <div data-versions="${esc(key)}"></div></details>`;
+  }
+
+  /** Whose rule it is, as the server wants it. */
+  _ruleOf(key) {
+    const at = key.indexOf(":");
+    return at < 0 ? { device_id: key } : { [key.slice(0, at)]: key.slice(at + 1) };
+  }
+
+  async _loadVersions() {
+    const box = this._dialog.querySelector("[data-versions]");
+    const key = box.dataset.versions;
+    box.innerHTML = `<p role="status">${t("Loading…")}</p>`;
+    try {
+      const list = await this._hass.callWS({ type: "off_duty/rule/versions", ...this._ruleOf(key) });
+      if (!box.isConnected) return;
+      this._versions = { key, list };
+      box.innerHTML = this._versionsHtml();
+    } catch (err) {
+      if (!box.isConnected) return;
+      box.innerHTML = "";
+      this._fail(err);
+    }
+  }
+
+  /** The rule of today and the ones before it, each with what is different from today. PRIVATE: only an administrator gets here. */
+  _versionsHtml() {
+    const { key, list } = this._versions;
+    const today = list[0];
+    const line = (one, at) => {
+      const said = one.known ? this._versionSaid(one.rule) : t("A rule this version of Off Duty does not know");
+      const when = one.at ? t("Saved {when}", { when: this._dayAt(one.at) }) : t("From before earlier rules were kept");
+      const more = at && one.known && today.known && !one.same ? this._ruleChanges(today.rule, one.rule).filter((change) => change.what !== "rule") : [];
+      const other = more.map(({ what, label, after }) => (what === "template" ? t("Another template") : [label, after].filter(Boolean).join(": ")));
+      const gone = at && one.missing.length ? t("Not in Home Assistant any more: {entities}", { entities: one.missing.join(", ") }) : "";
+      const button = at && one.known && !one.same && !gone ? `<button class="btn" type="button" data-do="version" data-version="${esc(one.id)}" aria-label="${t("Use again")}: ${esc(when)}">${t("Use again")}</button>` : "";
+      return `<div class="set outage"><div><b>${esc(said)}</b><small>${esc([at ? "" : t("Now"), when, at && one.same ? t("The same as now") : ""].filter(Boolean).join(" · "))}</small>${[...other, gone].filter(Boolean).map((text) => `<small class="about" dir="auto">${esc(text)}</small>`).join("")}</div>${button}</div>`;
+    };
+    return `<p>${t("The last {n} are kept, including the current one. Only administrators see them.", { n: MAX_VERSIONS })}</p>${list.map(line).join("")}`;
+  }
+
+  _versionSaid(rule) {
+    return rule.rule === "must_stay_on" ? t("Must stay on") : this._rule(rule);
+  }
+
+  /**
+   * What a rule says besides its sentence, each as { what, label, text }: its settings, as the editor names them. With
+   * the default of what it does not say, because that is what counts. Entities with their id: two can have one name.
+   */
+  _ruleSettings(rule, again) {
+    const yes = (key) => (rule[key] ? t("on") : t("off"));
+    const unit = (value, of) => `${formatNumber(value)} ${of}`;
+    const names = (ids, none) => (ids?.length ? ids.map((id) => this._entityBoth(id)).join(", ") : none);
+    const note = ["note", t("Note"), rule.note || "–"];
+    let all;
+    if (rule.rule === "must_stay_on") {
+      const limits = [
+        rule.value_above !== undefined ? t("over {field}", { field: formatNumber(rule.value_above) }) : "",
+        rule.value_below !== undefined ? t("under {field}", { field: formatNumber(rule.value_below) }) : "",
+        t("for {field} min", { field: formatNumber(rule.value_minutes ?? 30) }),
+      ].filter(Boolean).join(", ");
+      all = [
+        ["entity", t("Its switch"), names(rule.entity && [rule.entity], t("No switch"))],
+        ["turn_on", "", { after_outage: t("If it is off: turn it on after an outage"), always: t("If it is off: always turn it on") }[rule.turn_on] || t("If it is off: only tell me")],
+        ["on_fail", t("If turning it on fails"), rule.on_fail === "reload" ? t("Reload its integration, then alert") : t("Alert at once")],
+        ["battery_below", t("Alert when its battery is low"), rule.battery_below ? t("under {field} %", { field: formatNumber(rule.battery_below) }) : t("off")],
+        ["quiet_hours", t("Alert when it goes quiet"), rule.quiet_hours ? unit(rule.quiet_hours, t("h")) : t("off")],
+        ["value_entity", t("Alert when a value is wrong"), rule.value_entity ? `${this._entityBoth(rule.value_entity)}: ${limits}` : t("off")],
+        ["stuck_entity", t("Alert when a value is stuck"), rule.stuck_entity ? `${this._entityBoth(rule.stuck_entity)}: ${unit(rule.stuck_hours ?? 48, t("h"))}` : t("off")],
+        ["can_wait", t("Its alerts can wait"), yes("can_wait")],
+        note,
+      ];
+    } else {
+      const until = rule.trial_until && new Date(rule.trial_until);
+      // One that is over begins again when its rule is used again. As in go_back.py.
+      const trial = !until ? t("off") : until > Date.now() ? t("Until {time}", { time: this._dayAt(until) }) : again ? t("A new trial of {n} days", { n: DEFAULT_TRIAL_DAYS }) : t("The trial is over");
+      all = [
+        ["trial_until", t("Try it first"), trial],
+        ["whole_integration", t("Include all devices of this integration"), yes("whole_integration")],
+        ["mark_only", t("Only mark it"), yes("mark_only")],
+        ["automations", t("While it is off duty, also switch off"), names(rule.automations, "–")],
+        ["wake_switch", t("Waking turns this on first"), names(rule.wake_switch && [rule.wake_switch], t("No switch"))],
+        ["run_before", t("Before it goes off duty, run"), names(rule.run_before && [rule.run_before], t("No script"))],
+        ["run_after", t("When it is back, run"), names(rule.run_after && [rule.run_after], t("No script"))],
+        ["boot_delay", t("Boot delay"), unit(rule.boot_delay ?? this._data.boot_delay, t("s"))],
+        ["boot_auto", t("Make it longer by itself"), yes("boot_auto")],
+        ["boot_answer", t("Ready when it answers"), yes("boot_answer")],
+        ["start_early", t("Start early"), unit(rule.start_early ?? 0, t("min"))],
+        ["tries", t("If it does not start"), t("try {field} times", { field: formatNumber(rule.tries ?? DEFAULT_TRIES) })],
+        ["charge_reminder", t("Remind me to charge its battery"), rule.charge_reminder ? t("every {field} days", { field: formatNumber(rule.charge_reminder) }) : t("off")],
+        note,
+        ["stored_at", t("Where it is kept"), rule.stored_at || "–"],
+      ];
+    }
+    return all.map(([what, label, text]) => ({ what, label, text }));
+  }
+
+  /**
+   * What is different when `then` takes the place of `now`: [{ what, label, before, after }]. The sentence first, then
+   * the settings. A template is told by its text, because the sentence only says that there is one.
+   */
+  _ruleChanges(now, then) {
+    const changes = [];
+    const add = (what, label, before, after) => before !== after && changes.push({ what, label, before, after });
+    add("rule", t("Rule"), this._versionSaid(now), this._versionSaid(then));
+    const templates = (rule) => everything(rule).filter((c) => c.template).map((c) => c.template).join("\n\n");
+    add("template", t("Template"), templates(now), templates(then));
+    if (!changes.length) {
+      // Said the same, and not the same: two entities or devices with one name.
+      const reads = (rule) => everything(rule).flatMap((c) => [readsOf(c), c.person, c.device, c.host, ...(c.rule === "entity" ? statesOf(c) : [])]).filter(Boolean).join(", ");
+      if (now.rule !== "must_stay_on") add("reads", t("Rule"), reads(now), reads(then));
+    }
+    const was = Object.fromEntries(this._ruleSettings(now, false).map(({ what, text }) => [what, text]));
+    for (const { what, label, text } of this._ruleSettings(then, true)) {
+      // A device that must stay on has other settings: then only what the old rule really says.
+      if (was[what] === undefined ? then[what] !== undefined : true) add(what, label, was[what] ?? "", text);
+    }
+    return changes;
+  }
+
+  /** Before an earlier rule is used again: what it changes, and first of all what it does to something else. */
+  _askVersion(id) {
+    const { key, list } = this._versions;
+    const one = list.find((other) => other.id === id);
+    const name = key.includes(":") ? this._groupTitle(this._data.groups.find((g) => `${g.kind}:${g.id}` === key)) : this._watchedName(key);
+    // What uses something that is gone has no button to get here.
+    const acts = this._importNotes({ ...one, missing: [], template: false });
+    const text = (value) => `<span dir="auto">${esc(value)}</span>`;
+    const show = ({ what, label, before, after }) => {
+      if (what === "template") return `<div class="change"><b>${label}</b>${before ? `<small>${t("Now")}</small><pre class="filecode" tabindex="0" aria-label="${t("Now")}">${esc(visible(before))}</pre>` : ""}${after ? `<small>${t("After")}</small><pre class="filecode" tabindex="0" aria-label="${t("After")}">${esc(visible(after))}</pre>` : ""}</div>`;
+      return `<div class="change">${label ? `<b>${esc(label)}</b>` : ""}${before ? `<small>${t("Now: {value}", { value: text(before) })}</small>` : ""}<small>${t("After: {value}", { value: text(after) })}</small></div>`;
+    };
+    this._versions.name = name;
+    this._open(`<h2 id="title" tabindex="-1">${t("Use this rule again?")}<small class="whose">${esc(name)}</small></h2>
+      <div class="body">${acts.length ? `<div class="banner care"><span><b>${t("It does more than take the device off duty:")}</b>${acts.map((act) => `<span class="act">${esc(upper(act))}</span>`).join("")}</span></div>` : ""}
+        ${(list[0].known ? this._ruleChanges(list[0].rule, one.rule) : [{ what: "rule", label: t("Rule"), before: "", after: this._versionSaid(one.rule) }]).map(show).join("")}
+        <p>${t("You can undo this for a few seconds.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="version-use" data-version="${esc(id)}">${t("Use again")}</button></div>`);
+  }
+
+  async _useVersion(id) {
+    const { key, list, name: whose } = this._versions;
+    let done;
+    try {
+      done = await this._hass.callWS({ type: "off_duty/rule/back", ...this._ruleOf(key), version: id, today: list[0].id });
+    } catch (err) {
+      // A device of the label that cannot have it is named. A refused template comes with what it is about.
+      const { name, entity, error } = err?.translation_placeholders || {};
+      if (!name && !entity && !error) throw err;
+      const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+      throw new Error(name ? `${name}: ${text}` : text);
+    }
+    this._offerUndo(done.undo, t("{name} has an earlier rule again", { name: whose }));
   }
 
   /** Save the note somebody is writing, when it is another text than before. */
@@ -7794,6 +7964,7 @@ class OffDutyPanel extends HTMLElement {
           <p data-unloads>${esc(about)}</p></details>
         ${group || !known?.diary?.count ? "" : `<details class="options" data-main data-outages><summary><span>${t("Outages")} <span class="count">${known.diary.count}</span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div data-diary="${esc(id)}"></div></details>`}
+        ${group ? this._versionsFold(group.key, group.earlier) : own ? "" : this._versionsFold(id, known?.earlier)}
         ${group ? "" : `<details class="options" data-main data-mode="off" data-others><summary><span>${t("Use this rule for other devices too")} <span class="count"></span></span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <p>${t("They get the same condition, with the same plug or entity. The boot delay and “Include all devices of this integration” are not copied.")}</p>
           <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -7807,6 +7978,7 @@ class OffDutyPanel extends HTMLElement {
     this._wakeFilled = null;
     this._dialog.querySelector("[name=wake_switch]")?.closest("details").addEventListener("toggle", () => (this._fillWake(), this._fillScripts()));
     this._dialog.querySelector("[data-outages]")?.addEventListener("toggle", (ev) => ev.target.open && !ev.target.querySelector("[data-diary]").innerHTML && this._loadDiary());
+    this._dialog.querySelector("[data-earlier]")?.addEventListener("toggle", (ev) => ev.target.open && !ev.target.querySelector("[data-versions]").innerHTML && this._loadVersions());
     this._showMembers();
     const form = this._dialog.querySelector("form");
     form.addEventListener("input", () => this._refresh());
@@ -8474,6 +8646,14 @@ class OffDutyPanel extends HTMLElement {
           el.disabled = false;
           this._fail(err);
         }
+        return;
+      case "version":
+        // The question takes the place of the editor.
+        if (this._edited) this._fail(new Error(t("Save your changes first.")));
+        else this._askVersion(el.dataset.version);
+        return;
+      case "version-use":
+        await this._run(el, () => this._useVersion(el.dataset.version));
         return;
       case "still":
         this._askStill(device);
