@@ -184,7 +184,8 @@ It follows what you type, and nothing is saved until you press **Save**.
 - The boot delay is named and not added: the rule ends at 07:00, and the integration is set up that many seconds later. With [Start early](rules.md#start-early) it says when the integration starts instead: *(set up at 06:57)*.
 - *nothing on Sat, Sun* names the days on which no off-duty period begins. A day that is off duty from start to end is not named.
 - On the two nights a year the clocks change, a time that is skipped begins when the clocks jump, and a time that comes twice begins twice.
-- Dates, and times that [skip weeks](rules.md#every-other-week), are looked for up to a year ahead, everything else for a week.
+- Dates, and times that [skip weeks](rules.md#every-other-week), or that treat [public holidays](rules.md#public-holidays) in their own way, are looked for up to a year ahead, everything else for a week.
+- With public holidays from a Workday sensor nobody knows the days to come. Where that makes a difference the line says *at the earliest* or *at the latest*, and ends with *the public holidays to come are not known*.
 
 Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity. A rule that has such a condition next to a time says what it can:
 
@@ -228,9 +229,9 @@ What stays empty or striped:
 
 - **Empty** is time that is not on record: Home Assistant was not running, the entity is left out of the recorder, the device was not there yet, or the recorder already deleted it.
 - While Off Duty had the integration of the device unloaded, its entities are always unavailable, so nobody can tell whether the device was really off. Those hours are empty too, and the text says how many there were. A device that is watched already therefore has fewer hours to test on than a new one. The minutes in which an integration [started early](rules.md#start-early) count with them.
-- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too, and so is the time an [exception](rules.md#exceptions) like that could have changed. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
+- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too, and so is the time an [exception](rules.md#exceptions) like that could have changed. For a rule with [public holidays](rules.md#public-holidays), so are the days nobody can say were one. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
 
-For a rule that is only [times of day](rules.md#between-two-times-of-day), every week and without exceptions, the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
+For a rule that is only [times of day](rules.md#between-two-times-of-day), the same every week and without exceptions, the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
 
 What you should know:
 
@@ -312,6 +313,8 @@ A bar for each watched device over the last 7 days, today included. The days are
 
 **The hours of the rule** are drawn for what is known ahead: times, dates and the sun with offsets. When the rule has more than that, such as *between 23:00 and 07:00 and when the plug is off*, the stripes are the hours in which it can hold. A rule with nothing of the kind (a plug, a person, an entity) has its sentence only. So a device with a night rule should be grey where the stripes are, and you see at once on which night it was not.
 
+For a rule with [public holidays](rules.md#public-holidays), a day nobody can tell anything about is drawn as an ordinary day. A note under the bars says so. With a Workday sensor that is every day from before you chose it, and every day to come.
+
 The name of a device opens its editor. The search field and the lists of rooms and rules are those of the [Overview](#search-and-filter), and what you typed there is still typed here.
 
 **Where it comes from.** Home Assistant's recorder, which keeps what Off Duty's own sensors said: `binary_sensor.off_duty_<device>` and, for a device that must stay on, `binary_sensor.off_duty_<device>_missing`. Nothing is read until you open the tab, and it is read again when you open it again or after 5 minutes.
@@ -376,6 +379,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Buttons on phone alerts | On | On or off |
 | Repeat every | 0 (once) | 0 to 168 h |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
+| Public holidays: where they come from | Not set | A calendar or a Workday sensor |
 | Weekly summary | Off | On or off, a day of the week and a time |
 | Suggest devices | On | On or off |
 | Show the reason in the integration's name | Off | On or off |
@@ -395,6 +399,23 @@ The list of sections beside the page stays in view and marks where you are. Choo
 
 **Show the reason in the integration's name** helps when you look at *Settings → Devices & services*. Home Assistant only says *Not loaded* there, so Off Duty puts the reason behind the name, for example *Living room TV (off duty: its plug is off)*. The integration gets its own name back before it is loaded again, when Home Assistant stops, and when you turn the setting off or remove Off Duty. A name you change in the meantime is kept. The overview card of the integration still only counts the entries that are not loaded.
 
+### Where public holidays come from
+
+For rules with times that are [different on a public holiday](rules.md#public-holidays). Choose one of these:
+
+| | A calendar | A Workday sensor |
+| --- | --- | --- |
+| Where to get it | Home Assistant's [Holiday](https://www.home-assistant.io/integrations/holiday/) integration adds one for your country or region. Any other calendar works too | Home Assistant's [Workday](https://www.home-assistant.io/integrations/workday/) integration |
+| What counts | **Every event** in it, whatever its name: an all-day event, or one that takes up at least half of the day. So use a calendar with nothing else in it | A day that is no workday although its weekday is one |
+| Known ahead | Yes, for more than a year | No, only today |
+| On a Saturday or Sunday | Known | **Not known**, unless you count that day as a workday in Workday. It is then an ordinary Saturday or Sunday |
+
+Choose the calendar when you can. *What happens next*, the timeline and `calendar.off_duty` then know the public holidays ahead.
+
+Under the field you read what it says today and when the next one is. An event you add to the calendar is read within 15 minutes. You cannot choose Off Duty's own calendar, the calendar of Workday (it shows the days that are worked), or a Workday sensor that is about another day or that counts holidays as workdays. When the entity is renamed, Off Duty follows it.
+
+The setting is about this house, so it is not in a [file of rules](#rules-as-a-file). An import says so for a rule that needs it: *asks about public holidays: choose in Settings where those come from*.
+
 ### Rules as a file
 
 At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody.
@@ -405,7 +426,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | --- | --- |
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
-| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), and [who sees the panel](#who-sees-the-panel) |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel) and [where public holidays come from](#where-public-holidays-come-from) |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 

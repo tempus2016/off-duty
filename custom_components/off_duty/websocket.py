@@ -83,6 +83,8 @@ from .const import (
     CONF_ON_DUTY,
     CONF_ON_FAIL,
     CONF_PERSON,
+    CONF_PUBLIC_FROM,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_READERS,
     CONF_RULE,
@@ -171,6 +173,8 @@ from .const import (
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
     PERSON_DOMAIN,
+    PUBLIC_AS_SUNDAY,
+    PUBLIC_SKIP,
     RULE_ATTRIBUTE,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -227,6 +231,7 @@ from .idle import count_for, use_shown
 from .manager import OffDutyManager, wake_end
 from .past import PastError, async_test
 from .pings import clean_host, refused_host
+from .public_holidays import PUBLIC_GONE, PUBLIC_OWN, PUBLIC_SENSOR, PUBLIC_WORKDAYS, refused_source
 from .rules import (
     UNSEEN,
     ahead,
@@ -288,6 +293,11 @@ _REFUSED = {
     CALENDAR_GONE: "That calendar is not in Home Assistant.",
     HOLIDAY_CALENDAR_GONE: "That calendar is not in Home Assistant.",
     HOLIDAY_CALENDAR_OWN: "That is Off Duty's own calendar: it shows what Off Duty does.",
+    PUBLIC_GONE: "That entity is not in Home Assistant.",
+    PUBLIC_OWN: "That is Off Duty's own calendar: it shows what Off Duty does.",
+    PUBLIC_WORKDAYS: "That calendar shows the days that are worked, not the public holidays. "
+    "Choose the Workday sensor instead.",
+    PUBLIC_SENSOR: "Choose a Workday sensor that is about today and does not count holidays as workdays.",
     HOLIDAY_PERSON_GONE: "One of those persons is not in Home Assistant any more.",
     NO_BATTERY: "This device has no battery sensor, so Off Duty cannot watch its battery.",
     NO_LAST_SEEN: "Home Assistant only hears from this device when a value changes, "
@@ -365,9 +375,10 @@ def _cycle(value: Any) -> dict[str, Any]:
 
 
 def _one_pattern(rule: dict[str, Any]) -> dict[str, Any]:
-    """Times that do not count every week say when they do: in odd or even weeks, or by a pattern of days."""
+    """Times that are not the same every week say how: in odd or even weeks or by a pattern of days, not both, and
+    what they do on a public holiday."""
     if any(condition[CONF_RULE] == RULE_WEEKS for condition in (*conditions(rule), *exceptions(rule))):
-        raise vol.Invalid("use weeks or cycle, one of the two")
+        raise vol.Invalid("use weeks or cycle, one of the two, or public_holidays")
     return rule
 
 
@@ -503,11 +514,12 @@ _CONDITIONS[RULE_NOT] = {
         }
     )
 }
-# Times that do not count every week: with one of the two, see `_one_pattern`.
+# Times that are not the same every week: see `_one_pattern`.
 _CONDITIONS[RULE_WEEKS] = {
     **_CONDITIONS[RULE_TIMES],
     vol.Optional(CONF_WEEKS): vol.In([WEEKS_ODD, WEEKS_EVEN]),
     vol.Optional(CONF_CYCLE): _cycle,
+    vol.Optional(CONF_PUBLIC_HOLIDAYS): vol.In([PUBLIC_AS_SUNDAY, PUBLIC_SKIP]),
 }
 _CONDITION = _of_its_kind(
     {kind: vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items()}
@@ -1048,7 +1060,8 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         for condition in members
     ]
     earliest = [track and track.due(condition, now) for condition, track in zip(members, counts, strict=True)]
-    found = ahead(rule, now, dt_util.get_default_time_zone(), events, earliest)
+    public = manager.public_holidays.days if manager else None
+    found = ahead(rule, now, dt_util.get_default_time_zone(), events, earliest, public)
     if found and any(counts):
         # For what the editor says of right now.
         found["idle"] = [
@@ -1682,6 +1695,9 @@ SETTINGS: dict[str, Any] = {
     CONF_HOLIDAY_CALENDAR: vol.Any("", cv.entity_domain(CALENDAR_DOMAIN)),
     CONF_HOLIDAY_WORD: vol.All(cv.string, vol.Length(max=MAX_WORD_LENGTH)),
     CONF_HOLIDAY_END_HOME: cv.boolean,
+    # Which days are public holidays: a calendar, or a sensor of the Workday integration. "" is off. See
+    # public_holidays.py. Not a part of holiday mode.
+    CONF_PUBLIC_FROM: vol.Any("", cv.entity_domain([CALENDAR_DOMAIN, "binary_sensor"])),
     # What a kWh costs, for the money next to the energy that was not used. 0 shows no money. See energy.py.
     CONF_ENERGY_PRICE: vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_ENERGY_PRICE)),
     # The users who may look at the panel without being an administrator, by user id. See access.py.
@@ -1693,13 +1709,14 @@ _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
 # A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
 # And the price of a kWh is the one of this house, as are its users: a file never says who may look,
-# or who may control Off Duty.
+# or who may control Off Duty. Public holidays come from an entity of this house, too.
 NOT_IN_A_FILE = (
     CONF_NOTIFY,
     CONF_HOLIDAY_AWAY,
     CONF_HOLIDAY_PERSONS,
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_WORD,
+    CONF_PUBLIC_FROM,
     CONF_ENERGY_PRICE,
     CONF_READERS,
     CONF_ADMINS_CONTROL,
@@ -1736,7 +1753,10 @@ async def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConne
     # Before the manager is asked for: nothing may wait between that and the save.
     readers = await async_may_be_readers(hass, msg[CONF_READERS]) if CONF_READERS in msg else None
     if manager := _require_manager(hass, connection, msg):
-        if refused := refused_holiday(hass, msg):
+        source = msg.get(CONF_PUBLIC_FROM)
+        # Only another one: the settings can be saved while the one from before is gone.
+        refused = source and source != manager.public_holidays.source and refused_source(hass, source)
+        if refused := refused_holiday(hass, msg) or refused:
             connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
             return
         if readers is not None:

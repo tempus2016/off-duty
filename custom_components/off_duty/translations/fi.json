@@ -62,6 +62,7 @@
           "cycle_on": "Tai kuvio: päiviä ajoilla",
           "cycle_off": "Kuvio: päiviä ilman",
           "cycle_from": "Kuvio: ensimmäinen päivä ajoilla",
+          "public_holidays": "Pyhäpäivänä",
           "start_offset": "Alkaa, minuuttia auringonlaskun jälkeen",
           "end_offset": "Päättyy, minuuttia auringonnousun jälkeen",
           "below": "Tai kun aurinko on alempana kuin",
@@ -112,6 +113,7 @@
           "on_duty": "Pois: levossa kahden kellonajan välillä. Päällä: käytössä niiden välillä valittuina päivinä ja levossa kaikkina muina viikon aikoina.",
           "weeks": "Jätä tyhjäksi, jos joka viikko. Viikko on sen päivän viikko, jona jakso alkaa.",
           "cycle_on": "Näin monena peräkkäisenä päivänä ajat ovat voimassa. Sitten valittu määrä päiviä ilman, ja niin edelleen. Täytä kaikki kolme kenttää tai ei yhtään.",
+          "public_holidays": "Jätä tyhjäksi, jos sitä kohdellaan kuin mitä tahansa päivää. Off Duty -paneelin Asetukset-välilehti kertoo, mistä pyhäpäivät tulevat.",
           "start_offset": "Nollaa pienempi luku alkaa ennen auringonlaskua. 0 alkaa auringonlaskusta.",
           "end_offset": "Nollaa pienempi luku päättyy ennen auringonnousua. 0 päättyy auringonnousuun.",
           "below": "Auringon korkeus asteina, esimerkiksi -6 hämärän loppuun. Jätä tyhjäksi, jos haluat käyttää auringonlaskua ja -nousua. Korkeuden kanssa jätä molemmat minuuttimäärät nollaksi.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Parittomat viikot",
         "even": "Parilliset viikot"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Kuin sunnuntai",
+        "skip": "Näitä aikoja ei lasketa"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "Laitteen {name} sääntö ei ehkä toimi",
       "description": "Laitteen {name} sääntö Off Dutyssa käyttää entiteettiä {entity}, joka ei ole ollut saatavilla {since} alkaen. Kunnes se raportoi taas, sääntö pitää viimeisimmän vastauksensa. Tarkista entiteetti tai avaa Off Duty, paina Korjaa sääntö ja valitse toinen. Tämä poistuu itsestään, kun entiteetti raportoi taas."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "Laitteen {name} sääntö ei ehkä toimi",
+      "description": "Laitteen {name} sääntö Off Dutyssa kohtelee pyhäpäivää omalla tavallaan, mutta mikään ei kerro, mitä päiviä ne ovat. Siihen asti jokainen päivä lasketaan tavalliseksi päiväksi. Avaa Off Duty ja tarkista asetuksista kohta Pyhäpäivät. Tämä poistuu itsestään, kun päivät ovat taas tiedossa."
     },
     "rule_broken": {
       "title": "Laitteen {name} sääntö ei voi toimia",
@@ -691,6 +703,7 @@
     "why_plug_power": "sen pistorasia kuluttaa vähän tehoa",
     "why_between": "välillä {start}–{end}",
     "why_outside": "välin {start}–{end} ulkopuolella",
+    "why_public_holiday": "pyhäpäivä",
     "why_sun_down": "aurinko on laskenut",
     "why_sun_below": "aurinko on alempana kuin {degrees}°",
     "why_sun_offset": "auringonlaskun ja auringonnousun välillä",

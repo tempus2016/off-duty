@@ -62,6 +62,7 @@
           "cycle_on": "Of een patroon: dagen wel",
           "cycle_off": "Patroon: dagen niet",
           "cycle_from": "Patroon: eerste dag wel",
+          "public_holidays": "Op een feestdag",
           "start_offset": "Begint, minuten na zonsondergang",
           "end_offset": "Eindigt, minuten na zonsopkomst",
           "below": "Of zolang de zon lager staat dan",
@@ -112,6 +113,7 @@
           "on_duty": "Uit: in rust tussen de twee tijden. Aan: in dienst tussen de twee tijden op de gekozen dagen, en in rust op elk ander moment van de week.",
           "weeks": "Laat leeg voor elke week. De week is die van de dag waarop de periode begint.",
           "cycle_on": "Zoveel dagen achter elkaar gelden de tijden. Daarna zoveel dagen niet, enzovoort. Vul alle drie de velden in, of geen.",
+          "public_holidays": "Laat leeg om hem als elke andere dag te behandelen. Op het tabblad Instellingen van het Off Duty-paneel staat waar de feestdagen vandaan komen.",
           "start_offset": "Een getal onder nul begint voor zonsondergang. 0 begint bij zonsondergang.",
           "end_offset": "Een getal onder nul eindigt voor zonsopkomst. 0 eindigt bij zonsopkomst.",
           "below": "De hoogte van de zon in graden, bijvoorbeeld -6 voor het einde van de schemering. Laat leeg om zonsondergang en zonsopkomst te gebruiken. Laat met een hoogte beide aantallen minuten op 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Oneven weken",
         "even": "Even weken"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Als een zondag",
+        "skip": "Deze tijden tellen niet"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "De regel van {name} werkt misschien niet",
       "description": "De regel van {name} in Off Duty gebruikt {entity}, die sinds {since} niet beschikbaar is. Tot die weer iets meldt, houdt de regel het laatste antwoord aan. Controleer de entiteit, of open Off Duty, druk op 'Regel herstellen' en kies een andere. Deze melding verdwijnt vanzelf als de entiteit weer iets meldt."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "De regel van {name} werkt misschien niet",
+      "description": "De regel van {name} in Off Duty behandelt een feestdag op een eigen manier, maar niets zegt welke dagen dat zijn. Tot dan telt elke dag als een gewone dag. Open Off Duty en controleer Feestdagen in Instellingen. Deze melding verdwijnt vanzelf als de dagen weer bekend zijn."
     },
     "rule_broken": {
       "title": "De regel van {name} kan niet werken",
@@ -691,6 +703,7 @@
     "why_plug_power": "de stekker verbruikt bijna niets",
     "why_between": "tussen {start} en {end}",
     "why_outside": "buiten {start} tot {end}",
+    "why_public_holiday": "feestdag",
     "why_sun_down": "de zon is onder",
     "why_sun_below": "de zon staat onder {degrees}°",
     "why_sun_offset": "tussen zonsondergang en zonsopkomst",

@@ -306,7 +306,7 @@ class StatusHandler(_Handler):
         elif state.off_duty:
             conditions = _holding(manager, state)
             override = manager.overrides.get(state.device_id)
-            reason = await why(intent_obj.hass, conditions, override, intent_obj.language)
+            reason = await why(intent_obj.hass, conditions, override, intent_obj.language, manager.public_holidays.days)
             since = await say.since(state.since)
             sentence = not override and len(conditions) == 1 and conditions[0][CONF_RULE] in _BECAUSE
             # "because not: nobody is home" is no sentence either.

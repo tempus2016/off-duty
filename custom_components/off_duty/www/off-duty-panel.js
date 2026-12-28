@@ -271,9 +271,10 @@ const dayOf = (text) => {
   return !Number.isNaN(at) && new Date(at).toISOString().startsWith(text) ? at : null;
 };
 
-/** Whether times of the kind "weeks" say in which weeks they count, in one of the two ways. As day_counts in rules.py. */
-const patterned = ({ weeks, cycle }) => {
-  if (cycle === undefined) return weeks === "odd" || weeks === "even";
+/** Whether times of the kind "weeks" say how their weeks differ: which of them count, or what a public holiday is. As day_counts in rules.py. */
+const patterned = ({ weeks, cycle, public_holidays: way }) => {
+  if (way !== undefined && way !== "sunday" && way !== "skip") return false;
+  if (cycle === undefined) return weeks === "odd" || weeks === "even" || (weeks === undefined && way !== undefined);
   const fits = (days) => Number.isInteger(days) && days >= 1 && days <= MAX_CYCLE;
   return weeks === undefined && fits(cycle?.on) && fits(cycle.off) && dayOf(cycle.from) !== null;
 };
@@ -294,7 +295,7 @@ const dayIn = ({ on, off, from }, at) => {
 const opened = (c) => {
   // One that looks at an attribute is kept as a kind of its own: here it is an entity or a number condition.
   if (c.rule === "attribute") return c.attribute ? { ...c, rule: c.above !== undefined || c.below !== undefined ? "number" : "entity" } : { rule: "attribute" };
-  // Times that do not count every week as well: they are never read as times of every week.
+  // Times that are not the same every week as well: they are never read as times of every week.
   if (c.rule === "weeks") return patterned(c) ? { ...c, rule: "times" } : { rule: "weeks" };
   if (c.rule !== "not") return c;
   const inner = c.condition && opened(c.condition);
@@ -303,7 +304,7 @@ const opened = (c) => {
 
 /** And as it is kept. As closed in rules.py. */
 const closed = ({ negate, ...c }) => {
-  const condition = c.attribute ? { ...c, rule: "attribute" } : c.rule === "times" && (c.weeks || c.cycle) ? { ...c, rule: "weeks" } : c;
+  const condition = c.attribute ? { ...c, rule: "attribute" } : c.rule === "times" && (c.weeks || c.cycle || c.public_holidays) ? { ...c, rule: "weeks" } : c;
   return negate ? { rule: "not", condition } : condition;
 };
 
@@ -398,6 +399,8 @@ const NEXT_WHEN = {
   no_answer: N("when its host does not answer"),
   follows: N("when the device it follows is off duty"),
   template: N("when its template is true"),
+  // Not a condition: the days to come that its times ask about.
+  public_holidays: N("if the public holidays allow it"),
   sun_down: N("when the sun is low enough"),
   // One that is turned round, of any kind.
   not: N("when a condition that is turned round is met"),
@@ -431,6 +434,8 @@ Object.assign(BROKEN, {
 
 // Why a calendar rule cannot work.
 BROKEN.calendar_gone = N("Its rule does not work: its calendar is not in Home Assistant any more");
+// Its times work, but nobody says which days are public holidays.
+BROKEN.public_holidays_unknown = N("Its rule asks about public holidays, and nobody says which days those are: every day counts as an ordinary day");
 // Why the rule of a label or a room cannot work for one of its devices.
 BROKEN.own_entity = N("The rule of its label or room does not work for it: it reads an entity of this device's own integration");
 BROKEN.off_duty_entity = N("The rule of its label or room does not work: it reads an entity of Off Duty itself");
@@ -584,6 +589,8 @@ const REASONS = [
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
   N("Outside {start} to {end}"),
+  // Of hours on duty that are not there on such a day.
+  N("Public holiday"),
   N("The sun is down"),
   N("The sun is below {degrees}°"),
   N("Its Off Duty switch is on"),
@@ -787,6 +794,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
   N("That is Off Duty's own calendar: it shows what Off Duty does."),
+  // Of the setting that says which days are public holidays.
+  N("That entity is not in Home Assistant."),
+  N("That calendar shows the days that are worked, not the public holidays. Choose the Workday sensor instead."),
+  N("Choose a Workday sensor that is about today and does not count holidays as workdays."),
   N("One of those persons is not in Home Assistant any more."),
   N("This device has no battery sensor, so Off Duty cannot watch its battery."),
   N("Home Assistant only hears from this device when a value changes, so Off Duty needs its Last seen sensor, and that is not there or not enabled."),
@@ -2034,6 +2045,8 @@ class OffDutyPanel extends HTMLElement {
     const weekday = new Intl.DateTimeFormat(this._locale(), { weekday: "short", timeZone: this._hass.config?.time_zone });
     const axis = days.slice(0, -1).map((day, i) => `<span style="flex:${days[i + 1] - day} 1 0">${esc(weekday.format((tl.start + (day + days[i + 1]) / 2) * 1000))}</span>`).join("");
     const time = (seconds) => this._duration(Math.max(1, Math.round(seconds / 60)));
+    // Whether the hours of a rule hang on a day nobody can say anything about.
+    let guess = false;
     const row = (d) => {
       const bar = bars.get(d.id);
       // Only stretches that are stretches: a bar is never drawn from something else.
@@ -2052,6 +2065,7 @@ class OffDutyPanel extends HTMLElement {
       // From when the bar says something, when that is not from the start.
       const first = segs.find(([, kind]) => kind)?.[0];
       const notes = [!bar.known ? t("No history") : first >= 3600 ? t("Known from {date}", { date: this._dayAt((tl.start + first) * 1000) }) : "", bar.folded ? t("Shortest periods drawn together") : ""].filter(Boolean);
+      if (bar.guess && !must) guess = true;
       const hours = Array.isArray(bar.hours) ? bar.hours.filter((one) => Array.isArray(one) && Number.isFinite(one[0]) && Number.isFinite(one[1])) : null;
       const rule = must ? "" : `<span class="its">${esc(t("its rule: {rule}", { rule: lower(this._rule(d.rule)) }))}</span>${hours ? `<div class="lane hrs" aria-hidden="true">${hours.map(([from, to]) => piece(from, to, "")).join("")}${lines}</div>` : "<span></span>"}`;
       return `<span class="who"><button type="button" data-do="edit" data-id="${esc(d.id)}">${esc(must ? t("{name} (must stay on)", { name }) : name)}</button>${notes.map((note) => `<small>${esc(note)}</small>`).join("")}</span>
@@ -2059,13 +2073,15 @@ class OffDutyPanel extends HTMLElement {
     };
     const key = (kind, label) => `<span><i class="${kind}"></i>${esc(label)}</span>`;
     const legend = `<div class="tlkey">${key("k1", lower(t("On duty")))}${key("k2", lower(t("Off duty")))}${key("k3", t("fault"))}${key("hrs", t("hours of the rule"))}${key("k0", t("not known"))}</div>`;
+    const rows = shown.map(row).join("");
     const notes = [
+      guess ? t("For some of these days nobody can tell whether they were public holidays. Those count as ordinary days in the hours of a rule.") : "",
       tl.recorder === false ? t("The recorder is not running, so each bar begins at the last change of its device.") : "",
       tl.keep_days < 7 ? tn(tl.keep_days, "Home Assistant keeps {n} day of history, so the bars begin later.", "Home Assistant keeps {n} days of history, so the bars begin later.") : "",
     ].filter(Boolean);
     const sub = t("{start} to {end}", { start: this._dayAt(tl.start * 1000, false), end: this._dayAt((tl.start + now) * 1000) });
     return `${failed}<div class="card"><div class="head"><h2>${t("The last 7 days")}</h2><span class="sub">${esc(sub)}</span></div>
-      <div class="tl"><div class="lanes"><span></span><span class="ax" aria-hidden="true">${axis}</span>${shown.map(row).join("")}</div></div>
+      <div class="tl"><div class="lanes"><span></span><span class="ax" aria-hidden="true">${axis}</span>${rows}</div></div>
       ${legend}${notes.map((note) => `<p class="tlnote">${esc(note)}</p>`).join("")}</div>`;
   }
 
@@ -2216,13 +2232,12 @@ class OffDutyPanel extends HTMLElement {
     return row ? t("{first} to {last}", { first: this._weekday(at[0]), last: this._weekday(at.at(-1)) }) : at.map((day) => this._weekday(day)).join(", ");
   }
 
-  /** Which weeks these times count in: "odd weeks", "14 days on, 14 days off, from 23 Dec 2026". Nothing for every week. */
-  _repeats({ weeks, cycle }) {
-    if (cycle) {
-      const days = (n) => tn(n, "{n} day", "{n} days");
-      return t("{on} on, {off} off, from {date}", { on: days(cycle.on), off: days(cycle.off), date: this._date(cycle.from) });
-    }
-    return weeks ? lower(t(weeks === "odd" ? N("Odd weeks") : N("Even weeks"))) : "";
+  /** Which weeks these times count in: "odd weeks", "14 days on, 14 days off, from 23 Dec 2026", and "not on public holidays". Nothing for every week. */
+  _repeats({ weeks, cycle, public_holidays: way }) {
+    const holidays = way ? t(way === "skip" ? N("not on public holidays") : N("public holidays as Sundays")) : "";
+    const days = (n) => tn(n, "{n} day", "{n} days");
+    const which = cycle ? t("{on} on, {off} off, from {date}", { on: days(cycle.on), off: days(cycle.off), date: this._date(cycle.from) }) : weeks ? lower(t(weeks === "odd" ? N("Odd weeks") : N("Even weeks"))) : "";
+    return [which, holidays].filter(Boolean).join(" · ");
   }
 
   /** The days times count on: "Mon to Fri · odd weeks", or nothing for all of them. */
@@ -4031,6 +4046,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set one"><small>${this._data.tests ? `${t("A test looks like a real alert, but its buttons do nothing. Press one on the phone, and you see here that it arrived.")} ` : ""}${t("You also get a message when the device is back.")}</small></div>
         ${number("repeat", "notify_repeat", t("Repeat every"), t("Until it is solved or ignored. 0 sends it once."), notify_repeat, t("h"), `${decimal} min="0" max="168"`)}
         ${this._disturb()}`)}
+      ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
       ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card("s-suggest", t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
@@ -4045,6 +4061,38 @@ class OffDutyPanel extends HTMLElement {
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
     return `<div class="sections"><div><nav aria-label="${t("Settings")}">${parts.map(([id, title]) => `<button type="button" data-do="jump" data-id="${id}">${title}</button>`).join("")}</nav>${form}</div></div>`;
+  }
+
+  /** The entity that says which days are public holidays, or nothing. Not about holiday mode. */
+  _publicFrom() {
+    return this._data.public_holidays?.from || "";
+  }
+
+  /** Where public holidays come from, and what that says today. */
+  _publicRows() {
+    const from = this._publicFrom();
+    const by = (id) => this._hass.entities?.[id]?.platform;
+    // Workday has a calendar as well, of the days that are worked: the other way round.
+    const fits = (id) => (id.startsWith("calendar.") ? !["off_duty", "workday"].includes(by(id)) : id.startsWith("binary_sensor.") && by(id) === "workday");
+    const all = Object.keys(this._hass.states).filter((id) => id === from || fits(id)).map((id) => ({ id, name: this._entityName(id) })).sort(byName);
+    if (from && !all.some((one) => one.id === from)) all.push({ id: from, name: t("{name} (not found)", { name: from }) });
+    const options = all.map((one) => `<option value="${esc(one.id)}" ${one.id === from ? "selected" : ""}>${esc(one.name)}</option>`).join("");
+    return `<div class="set one"><div><b>${t("Where they come from")}</b><small>${t("For rules with times of day that are different on a public holiday. Choose a calendar in which every event is a public holiday, or a Workday sensor. This has nothing to do with holiday mode.")}</small></div>
+        <select class="field" name="public_holidays_from" aria-label="${t("Public holidays")}: ${t("Where they come from")}"><option value="">${t("Not set")}</option>${options}</select></div>
+      ${from ? `<div class="set one"><small id="publicly">${esc(this._publicSaid())}</small></div>` : all.length ? "" : `<div class="set one"><small>${t("Home Assistant has neither. Its Holiday integration adds a calendar with the public holidays of your country.")}</small></div>`}`;
+  }
+
+  /** What the saved source says: "Today is not a public holiday. The next one is 1 Jan 2027." */
+  _publicSaid() {
+    const { today, next, ahead, waiting } = this._data.public_holidays;
+    if (waiting) return t("Waiting for its answer.");
+    const said = typeof today === "boolean" ? this._todaySaid(today) : t("It does not say whether today is a public holiday, so every day counts as an ordinary day.");
+    const later = !ahead ? t("A Workday sensor only knows today: days to come are not known.") : typeof today !== "boolean" ? "" : next ? t("The next one is {date}.", { date: this._date(next) }) : t("It has no other one in the next 12 months.");
+    return [typeof today === "boolean" ? `${said}.` : said, later].filter(Boolean).join(" ");
+  }
+
+  _todaySaid(today) {
+    return today ? t("Today is a public holiday") : t("Today is not a public holiday");
   }
 
   /**
@@ -4240,6 +4288,8 @@ class OffDutyPanel extends HTMLElement {
     }
     if (item.stay_on) notes.push(t("would let Off Duty take it off duty: today it must stay on"));
     if (item.template) notes.push(t("contains a template"));
+    // The file never says where those come from: that is a setting of the house it was made in.
+    if (JSON.stringify(item.rule || {}).includes('"public_holidays":') && !this._publicFrom()) notes.push(t("asks about public holidays: choose in Settings where those come from"));
     if (item.missing?.length) notes.push(t("reads {entities}, which is not here", { entities: item.missing.join(", ") }));
     return notes;
   }
@@ -4370,6 +4420,7 @@ class OffDutyPanel extends HTMLElement {
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
       ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),
+      ...(form.public_holidays_from ? { public_holidays_from: form.public_holidays_from.value } : {}),
       ...(form.admins_control ? { admins_control: form.admins_control.value === "admins" } : {}),
       summary: form.summary.checked,
       summary_day: form.summary_day.value,
@@ -4383,7 +4434,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
-    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
+    const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, public_holidays_from: this._publicFrom(), ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     const { do_not_disturb: disturb, do_not_disturb_from: from, do_not_disturb_to: to } = this._main.querySelector("form");
     to?.setCustomValidity(disturb.checked && from.value === to.value ? t("Choose two different times.") : "");
@@ -5394,7 +5445,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** Which weeks the times count in: every week, the odd or the even ones, or so many days on and so many off. */
-  _repeatFields({ weeks, cycle }, prefix) {
+  _repeatFields({ weeks, cycle, public_holidays: way }, prefix) {
     const chosen = cycle ? "cycle" : weeks || "";
     const ways = [["", t("Every week")], ["odd", t("Odd weeks")], ["even", t("Even weeks")], ["cycle", t("Days on and off")]];
     const { on, off, from } = cycle || { on: 14, off: 14, from: new Date(this._today()).toISOString().slice(0, 10) };
@@ -5403,7 +5454,17 @@ class OffDutyPanel extends HTMLElement {
         <span class="unit line" data-repeat="${prefix}repeat" data-is="cycle">${days("on", on, t("Days on"))} ${days("off", off, t("Days off"))}</span>
         <label class="unit line" data-repeat="${prefix}repeat" data-is="cycle">${t("First day on")} <input class="field" type="date" name="${prefix}cycle_from" min="2000-01-01" max="2099-12-31" value="${esc(from)}"></label>
         <small data-repeat="${prefix}repeat" data-is="weeks">${t("The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.")}</small>
-        <small data-repeat="${prefix}repeat" data-is="cycle">${t("The times count on the days on. The pattern goes on without an end, and also back before the first day.")}</small>`;
+        <small data-repeat="${prefix}repeat" data-is="cycle">${t("The times count on the days on. The pattern goes on without an end, and also back before the first day.")}</small>${this._publicFields(way, prefix)}`;
+  }
+
+  /** What the times do on a public holiday. Only when a setting says which days those are, or the rule asks already. */
+  _publicFields(way, prefix) {
+    const { from, ahead } = this._data.public_holidays || {};
+    if (!from && !way) return "";
+    const ways = [["", t("Like any other day")], ["sunday", t("As a Sunday")], ["skip", t("These times do not count")]];
+    const note = !from ? t("Settings do not say where public holidays come from, so every day counts as an ordinary day.") : ahead ? "" : t("A Workday sensor only knows today: days to come are not known.");
+    return `<label class="unit line">${t("Public holidays")} <select class="field" name="${prefix}public">${ways.map(([value, text]) => `<option value="${value}" ${value === (way || "") ? "selected" : ""}>${text}</option>`).join("")}</select></label>
+        ${note ? `<small data-public="${prefix}public">${note}</small>` : ""}`;
   }
 
   /** Midnight in UTC of the day it is where Home Assistant is. */
@@ -5812,6 +5873,7 @@ class OffDutyPanel extends HTMLElement {
       const chosen = find(`[name=${el.dataset.repeat}]`).value;
       el.hidden = el.dataset.is !== (chosen === "cycle" ? "cycle" : chosen && "weeks");
     }
+    for (const el of this._dialog.querySelectorAll("[data-public]")) el.hidden = !find(`[name=${el.dataset.public}]`).value;
     this._showAttributes();
     // The unit of an entity is that of its state, not of an attribute.
     for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._dialog.querySelector(`[data-attributes=${el.dataset.unit}]`)?.value ? "" : this._unitOf(find(`[name=${el.dataset.unit}]`).value);
@@ -6153,6 +6215,7 @@ class OffDutyPanel extends HTMLElement {
       const reason = this._reason(now.reason);
       return t("{device} is off duty now: {reason}", { device, reason: this._startsWithName(now.reason) ? reason : lower(reason) });
     }
+    if ("public_holiday" in now) return now.public_holiday === null ? t("Nobody says whether today is a public holiday") : this._todaySaid(now.public_holiday);
     if ("answers" in now) return now.answers === null ? "" : now.answers ? t("{host} answers now", { host: rule.host }) : t("{host} does not answer now", { host: rule.host });
     if ("true" in now) {
       if (now.unseen) return t("{entity} has no state to go by now", { entity: this._entityName(now.unseen) });
@@ -6412,7 +6475,8 @@ class OffDutyPanel extends HTMLElement {
       else if (!rule.mark_only && seconds > 0) then = t("{text} (+ {seconds} s boot delay)", { text: then, seconds: formatNumber(seconds) });
     } else if (found.off_how === "exact") then = t("it stays off duty");
     const quiet = this._weekdays(found.quiet || []);
-    return [first, then, quiet && t("nothing on {days}", { days: quiet })].filter(Boolean).join(" · ");
+    const open = (found.unknown || []).includes("public_holidays") && t("the public holidays to come are not known");
+    return [first, then, open, quiet && t("nothing on {days}", { days: quiet })].filter(Boolean).join(" · ");
   }
 
   _rightNow(rule, id) {
@@ -6422,7 +6486,8 @@ class OffDutyPanel extends HTMLElement {
     const facts = [];
     const holds = (condition) => {
       const answer = this._holds(condition, id);
-      if (answer.fact) facts.push(`${answer.fact}.`);
+      // Each by itself: two conditions can both say that today is a public holiday.
+      if (answer.fact) facts.push(...(answer.facts || [answer.fact]).map((fact) => `${fact}.`));
       return answer;
     };
     // As combine in rules.py: a group is the "and" or the "or" of its conditions, and the rule that of its items.
@@ -6455,9 +6520,9 @@ class OffDutyPanel extends HTMLElement {
    * it is not true either: how long this has lasted already is not known here. As not_told in rules.py.
    */
   _holds(rule, id) {
-    const { off, fact, wait, broken } = this._plainHolds(rule, id);
-    if (!rule.negate) return { off, fact, wait };
-    return { off: off === null ? null : !off && !broken, fact };
+    const { off, fact, facts, wait, broken } = this._plainHolds(rule, id);
+    if (!rule.negate) return { off, fact, facts, wait };
+    return { off: off === null ? null : !off && !broken, fact, facts };
   }
 
   _plainHolds(rule, id) {
@@ -6523,11 +6588,15 @@ class OffDutyPanel extends HTMLElement {
       }
       const clock = `${at.hour}:${at.minute}`;
       const today = WEEKDAYS.indexOf(at.weekday.toLowerCase());
-      const { weeks, cycle } = rule;
+      const { weeks, cycle, public_holidays: way } = rule;
       const date = this._today();
+      // Which days are public holidays only the server knows. One nobody can tell anything about is an ordinary day.
+      const { today: isToday = null, yesterday = null, waiting } = this._data.public_holidays || {};
+      const free = (day) => Boolean(way) && (day ? yesterday : isToday) === true;
       // As day_counts in rules.py: of the day the times begin on. 0 is today, -1 yesterday.
       const counts = (day) => (cycle ? dayIn(cycle, date + day * 864e5) < cycle.on : !weeks || weekOf(date + day * 864e5) % 2 === (weeks === "odd" ? 1 : 0));
-      const wanted = (day) => (!rule.days || rule.days.includes(WEEKDAYS[(today + day + 7) % 7])) && counts(day);
+      // As day_begins in rules.py: a public holiday is a Sunday of that same week, or no day at all.
+      const wanted = (day) => !(free(day) && way === "skip") && (!rule.days || rule.days.includes(free(day) ? "sun" : WEEKDAYS[(today + day + 7) % 7])) && counts(day);
       const inside = start < end ? start <= clock && clock < end && wanted(0) : (clock >= start && wanted(0)) || (clock < end && wanted(-1));
       let fact = "";
       if (cycle) {
@@ -6536,6 +6605,14 @@ class OffDutyPanel extends HTMLElement {
       } else if (weeks) {
         const week = weekOf(date);
         fact = week % 2 ? t("It is week {week} now, an odd week", { week }) : t("It is week {week} now, an even week", { week });
+      }
+      if (way) {
+        const asked = isToday === null ? t("Nobody says whether today is a public holiday") : this._todaySaid(isToday);
+        // The night that began yesterday goes by what yesterday was.
+        const said = start >= end && clock < end && yesterday ? t("Yesterday was a public holiday") : asked;
+        const facts = [fact, said].filter(Boolean);
+        // The first minutes after a start: the server keeps its last answer.
+        return { off: waiting ? null : rule.on_duty ? !inside : inside, fact: facts.join(". "), facts };
       }
       // On duty hours: off duty at every other moment.
       return { off: rule.on_duty ? !inside : inside, fact };
@@ -7059,6 +7136,8 @@ class OffDutyPanel extends HTMLElement {
         rule.cycle = { on: number("cycle_on", t("Days on")), off: number("cycle_off", t("Days off")), from: value("cycle_from") };
         if (dayOf(rule.cycle.from) === null) throw mistake(t("Choose the first day on."), field("cycle_from"));
       } else if (repeat) rule.weeks = repeat;
+      const way = field("public")?.value;
+      if (way) rule.public_holidays = way;
     }
     if (kind === "sun_down") {
       if (field("sun_height").checked) rule.below = number("sun_below", t("The height of the sun"));
@@ -7498,6 +7577,7 @@ class OffDutyPanel extends HTMLElement {
         field("start_time").value = start;
         field("end_time").value = end;
         field("repeat").value = "";
+        if (field("public")) field("public").value = "";
         for (const box of this._dialog.querySelectorAll("[name=days]")) box.checked = days.split(" ").includes(box.value);
         this._dialog.querySelector("[data-do=test-past]").focus();
         field("start_time").dispatchEvent(new Event("input", { bubbles: true }));

@@ -33,7 +33,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 
 | Rule | In the calendar |
 |---|---|
-| *Between two times of day*, also with weekdays, [every other week](rules.md#every-other-week), over midnight, and as the hours the device is in use | An event for each stretch, named after the device |
+| *Between two times of day*, also with weekdays, [every other week](rules.md#every-other-week), with [public holidays](rules.md#public-holidays), over midnight, and as the hours the device is in use | An event for each stretch, named after the device |
 | *Between two dates, every year* | One all-day event for the season, every year |
 | *While the sun is down*, with or without minutes before or after | An event from each sunset to the next sunrise, for where Home Assistant is |
 | *During events of a calendar* | An event for each event of that calendar that counts, named `<device> · <calendar>`. The name of the event itself is never copied |
@@ -41,6 +41,8 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 | Any of these with [exceptions](rules.md#exceptions) | Without the hours of an exception that is known ahead. With one that is not, the event is named `<device> · if no exception holds` |
 | Hours, dates, sun or calendar **or** something nobody knows ahead | The hours that are certain. The description names the rest |
 | Only what nobody knows ahead: a plug, its power, another entity, a number, an entity nobody uses, a person who is away, a host that does not answer, a template, another device, how low the sun stands, a switch, by hand | Nothing |
+
+For a rule with [public holidays](rules.md#public-holidays), a day nobody can tell anything about is an ordinary day, and the description says that. With a Workday sensor that is every day to come.
 
 The description of an event is its rule in a sentence, for example *Off duty between 23:00 and 07:00 on Mon, Tue, Wed, Thu, Fri.* A [wait before unloading](rules.md#wait-before-unloading) is counted: the event starts when the wait is over.
 

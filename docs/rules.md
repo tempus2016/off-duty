@@ -6,7 +6,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | --- | --- |
 | [Its plug is off](#its-plug-is-off) | A printer behind a smart plug |
 | [Its plug draws less than](#its-plug-draws-less-than) | A TV in standby on a metering plug |
-| [Between two times of day](#between-two-times-of-day) | A desk that is switched off at night, every week or [every other week](#every-other-week) |
+| [Between two times of day](#between-two-times-of-day) | A desk that is switched off at night, every week or [every other week](#every-other-week), also with [public holidays](#public-holidays) |
 | [Between two dates, every year](#between-two-dates-every-year) | A garden fountain in winter |
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
@@ -94,6 +94,39 @@ The editor says where you are now, for example *It is week 53 now, an odd week* 
 !!! note "After going back to an older version"
 
     Off Duty 1.0.1 and older do not know times that skip weeks. There they never hold: such a device stays on duty until you update again. Other conditions of the rule that are joined with *or* still count.
+
+### Public holidays
+
+An office printer that is on duty from Monday to Friday has nothing to do on New Year's Day. This part is about the public holidays of your country, not about you being away: for that, see [Holiday mode](holiday-mode.md).
+
+**First say where they come from**, once, under [Settings > Public holidays](the-panel.md#where-public-holidays-come-from): a calendar with public holidays or a Workday sensor. After that every rule with times has the field **Public holidays**:
+
+| Public holidays | On a public holiday |
+| --- | --- |
+| **Like any other day** | Nothing special. This is what you start with |
+| **As a Sunday** | The day counts as the Sunday of its week. A Thursday that is a public holiday does what the rule says for Sunday, and nothing of what it says for Thursday |
+| **These times do not count** | No period begins on that day, not even when it is a Sunday |
+
+For the printer: **On duty between** 08:00 and 17:00, Monday to Friday, and *As a Sunday* or *These times do not count*. Both keep it off duty all day, since Sunday is not one of its days. The log and the sensor then say *Public holiday* during the hours it would have been on duty.
+
+The editor says what today is, for example *Today is a public holiday*.
+
+- A period past midnight belongs to the day it **starts** on, here too. 22:00 to 06:00 that starts on Christmas Eve runs on into Christmas Day, and it is Christmas Eve that decides.
+- With [odd or even weeks or a pattern](#every-other-week) the day must count there as well: a public holiday in an even week does nothing for a rule of odd weeks.
+- You can use it in an [exception](#exceptions) and next to other conditions, as any rule with times.
+- No [better times](the-panel.md#test-on-the-past) are offered for such a rule.
+
+#### When it is not known
+
+A calendar tells the days ahead, a Workday sensor only tells today. Days that nobody can tell anything about count as **ordinary days**:
+
+- **After a start and just after midnight** Off Duty waits up to 5 minutes for the answer. Until then the device stays as it was.
+- **When the calendar or the sensor is gone or does not answer**, every day counts as an ordinary day. The overview shows the rule under **Needs attention**, and there is a Repairs issue. A calendar that was read before is trusted for 25 hours, and a sensor that becomes unavailable during the day has already said what today is.
+- **When you take the setting away**, rules that ask about public holidays are pointed out in the same way.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know times with public holidays. There they never hold: such a device stays on duty until you update again. Other conditions of the rule that are joined with *or* still count.
 
 ## Between two dates, every year
 
@@ -510,7 +543,7 @@ A rule can have three exceptions, besides its conditions. One of them is enough 
 
 An exception can look at:
 
-- *Between two times of day*, where you choose **Between** or **Outside**, also [every other week](#every-other-week)
+- *Between two times of day*, where you choose **Between** or **Outside**, also [every other week](#every-other-week) and with [public holidays](#public-holidays)
 - *Between two dates, every year*
 - *While the sun is down*
 - *When another entity is in a certain state*, or an [attribute](#an-attribute-of-the-entity) of it

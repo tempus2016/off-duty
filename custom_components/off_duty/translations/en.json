@@ -62,6 +62,7 @@
           "cycle_on": "Or a pattern: days on",
           "cycle_off": "Pattern: days off",
           "cycle_from": "Pattern: first day on",
+          "public_holidays": "On a public holiday",
           "start_offset": "Starts, minutes after sunset",
           "end_offset": "Ends, minutes after sunrise",
           "below": "Or while the sun is below",
@@ -112,6 +113,7 @@
           "on_duty": "Off: off duty between the two times. On: on duty between them on the chosen days, and off duty at every other time of the week.",
           "weeks": "Leave empty for every week. The week is that of the day the period starts on.",
           "cycle_on": "The number of days in a row on which the times count. Then so many days off, and so on. Fill in all three fields, or none.",
+          "public_holidays": "Leave empty to treat it like any other day. The Settings tab of the Off Duty panel says where public holidays come from.",
           "start_offset": "A number below zero starts before sunset. 0 starts at sunset.",
           "end_offset": "A number below zero ends before sunrise. 0 ends at sunrise.",
           "below": "The height of the sun in degrees, for example -6 for the end of dusk. Leave empty to use sunset and sunrise. With a height, leave both numbers of minutes at 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Odd weeks",
         "even": "Even weeks"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "As a Sunday",
+        "skip": "These times do not count"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "The rule of {name} may not work",
       "description": "The rule of {name} in Off Duty uses {entity}, which has been unavailable since {since}. Until it reports again, the rule keeps its last answer. Check the entity, or open Off Duty, press Fix rule and choose another one. This clears itself when the entity reports again."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "The rule of {name} may not work",
+      "description": "The rule of {name} in Off Duty treats a public holiday in its own way, but nothing says which days those are. Until something does, every day counts as an ordinary day. Open Off Duty and check Public holidays in Settings. This clears itself when the days are known again."
     },
     "rule_broken": {
       "title": "The rule of {name} cannot work",
@@ -691,6 +703,7 @@
     "why_plug_power": "its plug draws little power",
     "why_between": "between {start} and {end}",
     "why_outside": "outside {start} to {end}",
+    "why_public_holiday": "public holiday",
     "why_sun_down": "the sun is down",
     "why_sun_below": "the sun is below {degrees}°",
     "why_sun_offset": "between sunset and sunrise",

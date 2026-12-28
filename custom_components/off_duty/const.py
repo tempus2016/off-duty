@@ -125,6 +125,14 @@ CYCLE_ON: Final = "on"
 CYCLE_OFF: Final = "off"
 CYCLE_FROM: Final = "from"
 MAX_CYCLE_DAYS: Final = 180
+# What such times do on a public holiday, such as Christmas: as on a Sunday, or they do not count. Which days those are
+# is a setting, and nothing to do with holiday mode (CONF_HOLIDAY_...), which is about somebody being away.
+CONF_PUBLIC_HOLIDAYS: Final = "public_holidays"
+PUBLIC_AS_SUNDAY: Final = "sunday"
+PUBLIC_SKIP: Final = "skip"
+# The setting: a calendar with the public holidays, or a sensor of Home Assistant's Workday integration. See
+# public_holidays.py.
+CONF_PUBLIC_FROM: Final = "public_holidays_from"
 # For the sun rule: minutes after (or, below zero, before) sunset and sunrise, or a height of the sun instead.
 CONF_START_OFFSET: Final = "start_offset"
 CONF_END_OFFSET: Final = "end_offset"
@@ -331,7 +339,7 @@ RULE_NOT: Final = "not"
 # gives it as that, with "attribute" in it.
 RULE_ATTRIBUTE: Final = "attribute"
 # The "rule" of times that do not count every week, for the same reason: 1.0.1 would unload in the other weeks too.
-# `conditions` gives it as a times condition, with "weeks" or "cycle" in it.
+# `conditions` gives it as a times condition, with "weeks" or "cycle", "public_holidays", or both in it.
 RULE_WEEKS: Final = "weeks"
 # The "rule" of a rule with exceptions, for the same reason: 1.0.1 would leave a key it does not know out, and unload
 # during an exception. The rule itself is under "condition", in one of the shapes above, and under "unless" are one to
@@ -408,6 +416,8 @@ AWAY_OWN_TRACKER: Final = "away_own_tracker"
 
 # Why a calendar rule cannot work: its calendar is not in Home Assistant any more. The device stays on duty.
 CALENDAR_GONE: Final = "calendar_gone"
+# Why the times of a rule treat a public holiday as an ordinary day: nobody says which days those are.
+PUBLIC_UNKNOWN: Final = "public_holidays_unknown"
 CALENDAR_DOMAIN: Final = "calendar"
 
 # What a number rule and the value of a must-stay-on device can read.

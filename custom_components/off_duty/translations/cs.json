@@ -62,6 +62,7 @@
           "cycle_on": "Nebo vzor: dny s časy",
           "cycle_off": "Vzor: dny bez časů",
           "cycle_from": "Vzor: první den s časy",
+          "public_holidays": "O státním svátku",
           "start_offset": "Začíná, minut po západu slunce",
           "end_offset": "Končí, minut po východu slunce",
           "below": "Nebo když je slunce pod",
@@ -112,6 +113,7 @@
           "on_duty": "Vypnuto: v klidu mezi oběma časy. Zapnuto: ve vybrané dny mezi nimi v provozu a v každou jinou dobu v týdnu v klidu.",
           "weeks": "Nechte prázdné pro každý týden. Jde o týden dne, kdy období začíná.",
           "cycle_on": "Tolik dní po sobě časy platí. Pak následuje zadaný počet dní bez nich a tak dále. Vyplňte všechna tři pole, nebo žádné.",
+          "public_holidays": "Nechte prázdné, aby se bral jako každý jiný den. Karta Nastavení v panelu Off Duty říká, odkud se státní svátky berou.",
           "start_offset": "Číslo pod nulou začíná před západem slunce. 0 začíná při západu slunce.",
           "end_offset": "Číslo pod nulou končí před východem slunce. 0 končí při východu slunce.",
           "below": "Výška slunce ve stupních, například -6 pro konec soumraku. Prázdné znamená použít západ a východ slunce. S výškou nechte oba počty minut na 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Liché týdny",
         "even": "Sudé týdny"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Jako neděle",
+        "skip": "Tyto časy se nepočítají"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "Pravidlo zařízení {name} možná nefunguje",
       "description": "Pravidlo zařízení {name} v Off Duty používá {entity}, která je od {since} nedostupná. Dokud se znovu neohlásí, pravidlo si drží poslední odpověď. Zkontrolujte entitu, nebo otevřete Off Duty, stiskněte Opravit pravidlo a vyberte jinou. Samo to zmizí, až se entita znovu ohlásí."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "Pravidlo zařízení {name} možná nefunguje",
+      "description": "Pravidlo {name} v Off Duty zachází se státním svátkem po svém, ale nic neříká, které dny to jsou. Do té doby se každý den počítá jako obyčejný den. Otevřete Off Duty a zkontrolujte Státní svátky v Nastavení. Samo to zmizí, až budou dny znovu známy."
     },
     "rule_broken": {
       "title": "Pravidlo zařízení {name} nemůže fungovat",
@@ -691,6 +703,7 @@
     "why_plug_power": "jeho zásuvka odebírá málo",
     "why_between": "mezi {start} a {end}",
     "why_outside": "mimo {start} až {end}",
+    "why_public_holiday": "státní svátek",
     "why_sun_down": "slunce je za obzorem",
     "why_sun_below": "slunce je pod {degrees}°",
     "why_sun_offset": "mezi západem a východem slunce",

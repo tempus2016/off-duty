@@ -102,6 +102,7 @@ const REASONS = [
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
   N("Outside {start} to {end}"),
+  N("Public holiday"),
   N("The sun is down"),
   N("The sun is below {degrees}°"),
   N("Its Off Duty switch is on"),

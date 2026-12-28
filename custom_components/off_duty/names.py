@@ -13,6 +13,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 
 from .alerts import message_text
 from .const import (
@@ -46,7 +47,7 @@ from .const import (
     RULE_TIMES,
 )
 from .devices import condition_unit, device_name
-from .rules import state_among, states_of, with_unit
+from .rules import PublicDays, off_for_public_holiday, state_among, states_of, with_unit
 
 _TEXTS = {
     RULE_PLUG_OFF: "why_plug_off",
@@ -60,9 +61,13 @@ _TEXTS = {
 }
 
 
-async def _text(hass: HomeAssistant, condition: dict[str, Any], language: str | None) -> str:
-    """One condition that holds."""
+async def _text(
+    hass: HomeAssistant, condition: dict[str, Any], language: str | None, public: PublicDays | None = None
+) -> str:
+    """One condition that holds. `public` tells the public holidays."""
     kind = condition[CONF_RULE]
+    if kind == RULE_TIMES and off_for_public_holiday(condition, dt_util.now(), public):
+        return await message_text(hass, "why_public_holiday", language)
     if condition.get(CONF_NEGATE):
         if kind == RULE_FOLLOWS:
             # "follows" says nothing about which of the two it is.
@@ -121,12 +126,19 @@ async def _text(hass: HomeAssistant, condition: dict[str, Any], language: str | 
 
 
 async def why(
-    hass: HomeAssistant, conditions: list[dict[str, Any]], override: dict[str, Any] | None, language: str | None = None
+    hass: HomeAssistant,
+    conditions: list[dict[str, Any]],
+    override: dict[str, Any] | None,
+    language: str | None = None,
+    public: PublicDays | None = None,
 ) -> str:
-    """Why a device is off duty, short enough for a name. `conditions` are the ones that hold."""
+    """Why a device is off duty, short enough for a name. `conditions` are the ones that hold.
+
+    `public` tells the public holidays, for times that treat those in their own way.
+    """
     if override:
         return await message_text(hass, "why_holiday" if override.get("holiday") else "why_by_hand", language)
-    texts = [text for condition in conditions if (text := await _text(hass, condition, language))]
+    texts = [text for condition in conditions if (text := await _text(hass, condition, language, public))]
     if len(texts) > 2:
         # A name is no place for a list: the first one, and how many more there are.
         return await message_text(hass, "why_more", language, reason=texts[0], count=str(len(texts) - 1))

@@ -62,6 +62,7 @@
           "cycle_on": "Ou un cycle : jours avec",
           "cycle_off": "Cycle : jours sans",
           "cycle_from": "Cycle : premier jour avec",
+          "public_holidays": "Un jour férié",
           "start_offset": "Commence, minutes après le coucher du soleil",
           "end_offset": "Finit, minutes après le lever du soleil",
           "below": "Ou tant que le soleil est sous",
@@ -112,6 +113,7 @@
           "on_duty": "Désactivé : au repos entre les deux heures. Activé : en service entre elles les jours choisis, et au repos à tout autre moment de la semaine.",
           "weeks": "Laissez vide pour chaque semaine. La semaine est celle du jour où la période commence.",
           "cycle_on": "Le nombre de jours de suite où les heures comptent. Puis viennent les jours sans, et ainsi de suite. Remplissez les trois champs, ou aucun.",
+          "public_holidays": "Laissez vide pour le traiter comme un autre jour. L’onglet Paramètres du panneau Off Duty dit d’où viennent les jours fériés.",
           "start_offset": "Un nombre inférieur à zéro commence avant le coucher du soleil. 0 commence au coucher du soleil.",
           "end_offset": "Un nombre inférieur à zéro finit avant le lever du soleil. 0 finit au lever du soleil.",
           "below": "La hauteur du soleil en degrés, par exemple -6 pour la fin du crépuscule. Laissez vide pour utiliser le coucher et le lever du soleil. Avec une hauteur, laissez les deux nombres de minutes à 0.",
@@ -274,6 +276,12 @@
       "options": {
         "odd": "Semaines impaires",
         "even": "Semaines paires"
+      }
+    },
+    "public_holidays": {
+      "options": {
+        "sunday": "Comme un dimanche",
+        "skip": "Ces heures ne comptent pas"
       }
     }
   },
@@ -456,6 +464,10 @@
     "rule_entity_unavailable": {
       "title": "La règle de {name} ne fonctionne peut-être pas",
       "description": "La règle de {name} dans Off Duty utilise {entity}, qui est indisponible depuis {since}. Tant qu'elle ne répond pas, la règle garde sa dernière réponse. Vérifiez l'entité, ou ouvrez Off Duty, appuyez sur « Corriger la règle » et choisissez-en une autre. Ce signalement disparaît de lui-même quand l'entité répond de nouveau."
+    },
+    "rule_public_holidays_unknown": {
+      "title": "La règle de {name} ne fonctionne peut-être pas",
+      "description": "La règle de {name} dans Off Duty traite un jour férié à sa façon, mais rien ne dit quels sont ces jours. En attendant, chaque jour compte comme un jour ordinaire. Ouvrez Off Duty et vérifiez Jours fériés dans les Paramètres. Ce message disparaît de lui-même quand les jours sont de nouveau connus."
     },
     "rule_broken": {
       "title": "La règle de {name} ne peut pas fonctionner",
@@ -691,6 +703,7 @@
     "why_plug_power": "sa prise consomme très peu",
     "why_between": "entre {start} et {end}",
     "why_outside": "en dehors de {start} à {end}",
+    "why_public_holiday": "jour férié",
     "why_sun_down": "le soleil est couché",
     "why_sun_below": "le soleil est sous {degrees}°",
     "why_sun_offset": "entre le coucher et le lever du soleil",

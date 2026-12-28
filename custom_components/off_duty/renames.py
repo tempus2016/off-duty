@@ -31,7 +31,15 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
-from .const import CONF_DEVICES, CONF_GROUPS, CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, DOMAIN, SIGNAL_UPDATE
+from .const import (
+    CONF_DEVICES,
+    CONF_GROUPS,
+    CONF_HOLIDAY_CALENDAR,
+    CONF_HOLIDAY_PERSONS,
+    CONF_PUBLIC_FROM,
+    DOMAIN,
+    SIGNAL_UPDATE,
+)
 from .rule_health import renamed
 
 _LOGGER = logging.getLogger(__name__)
@@ -122,11 +130,14 @@ class Renames:
         groups: list[dict] = list(entry.options.get(CONF_GROUPS, []))
         manager = entry.runtime_data if entry.state is ConfigEntryState.LOADED else None
         changed = False
-        # The calendar and the persons of holiday mode by itself follow as well. See holidays.py.
+        # The calendar and the persons of holiday mode by itself follow as well (holidays.py), and so does what
+        # tells the public holidays (public_holidays.py).
         holiday: dict[str, Any] = {}
         for old, new in pairs:
             if entry.options.get(CONF_HOLIDAY_CALENDAR) == old:
                 holiday[CONF_HOLIDAY_CALENDAR] = new
+            if holiday.get(CONF_PUBLIC_FROM, entry.options.get(CONF_PUBLIC_FROM)) == old:
+                holiday[CONF_PUBLIC_FROM] = new
             persons = holiday.get(CONF_HOLIDAY_PERSONS, entry.options.get(CONF_HOLIDAY_PERSONS)) or []
             if old in persons:
                 holiday[CONF_HOLIDAY_PERSONS] = [new if person == old else person for person in persons]

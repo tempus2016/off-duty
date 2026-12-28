@@ -43,7 +43,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_RULE, DOMAIN, RULE_SUN_DOWN
-from .rules import everything, windows
+from .rules import PublicDays, by_public_holidays, everything, unsure, windows
 from .suggestions import Change, read_history
 from .sun import SunEvents, sun_events
 
@@ -215,14 +215,21 @@ def bar(sensor: Steps, missing: Steps | None, start: float, now: float, most: in
     }
 
 
-def hours(rule: dict, start: float, end: float, zone: tzinfo, sun: SunEvents) -> dict[str, Any]:
+def hours(
+    rule: dict, start: float, end: float, zone: tzinfo, sun: SunEvents, public: PublicDays | None = None
+) -> dict[str, Any]:
     """The hours of a rule on the same axis, or nothing for a rule whose hours nobody knows (a plug, a person).
 
     `may` says that the rest of the rule has to hold as well in those hours. At most MAX_HOURS stretches:
-    the longest ones are kept.
+    the longest ones are kept. `public` tells the public holidays, and `guess` says that it does not know one of
+    these days, which then counts as an ordinary day.
     """
+    low, high = dt_util.utc_from_timestamp(start), dt_util.utc_from_timestamp(end)
     try:
-        found = windows(rule, dt_util.utc_from_timestamp(start), dt_util.utc_from_timestamp(end), zone, sun)
+        found = windows(rule, low, high, zone, sun, public=public)
+        guess = (
+            bool(public) and by_public_holidays(rule) and unsure(public, low.astimezone(zone), high.astimezone(zone))
+        )
     except (ValueError, KeyError, TypeError):
         return {}
     if found is None:
@@ -234,6 +241,7 @@ def hours(rule: dict, start: float, end: float, zone: tzinfo, sun: SunEvents) ->
     return {
         "hours": [[int(low.timestamp() - start), int(high.timestamp() - start)] for low, high in spans],
         **({"may": True} if may else {}),
+        **({"guess": True} if guess else {}),
     }
 
 
@@ -244,6 +252,7 @@ def build(
     now: datetime,
     zone: tzinfo,
     sun: SunEvents,
+    public: PublicDays | None = None,
 ) -> dict[str, Any]:
     """All bars. `devices` has for each: id, rule, must (stay on), and its sensors as (entity id, state now)."""
     days = midnights(now, zone)
@@ -258,7 +267,7 @@ def build(
             {
                 "id": device["id"],
                 **bar(read[0], read[1] if device["must"] else None, start, moment),
-                **({} if device["must"] else hours(device["rule"], start, end, zone, sun)),
+                **({} if device["must"] else hours(device["rule"], start, end, zone, sun, public)),
             }
         )
     return {
@@ -359,7 +368,8 @@ class Timeline:
                 for condition in everything(device["rule"])
             )
             sun = sun_events(self.hass, dt_util.utc_from_timestamp(start), DAYS + 3) if sunny else ([], [])
-            answer = await self.hass.async_add_executor_job(build, devices, history, runs, now, zone, sun)
+            public = self.manager.public_holidays.days
+            answer = await self.hass.async_add_executor_job(build, devices, history, runs, now, zone, sun, public)
             keep_days = None
             if recorder:
                 from homeassistant.helpers.recorder import get_instance  # noqa: PLC0415

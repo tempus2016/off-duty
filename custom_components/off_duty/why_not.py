@@ -32,6 +32,7 @@ from .const import (
     CONF_HOST,
     CONF_NEGATE,
     CONF_PERSON,
+    CONF_PUBLIC_HOLIDAYS,
     CONF_RULE,
     CONF_WORD,
     DOMAIN,
@@ -65,6 +66,7 @@ from .manager import (
 from .rule_health import ENTITY_UNAVAILABLE
 from .rules import (
     UNSEEN,
+    PublicDays,
     ahead,
     ahead_days,
     everything,
@@ -144,7 +146,7 @@ class WhyNot:
         if self._at is None or key != self._for or not timedelta(0) <= now - self._at < KEPT:
             self._for, self._at = key, now
             self._moments = [
-                _changes(self.hass, condition, check, events, now)
+                _changes(self.hass, condition, check, events, now, manager.public_holidays.days)
                 for condition, check in zip(members, state.checks, strict=True)
             ]
         return self._moments
@@ -174,7 +176,12 @@ def needs(join: str, groups: list[tuple[str, list[bool]]]) -> dict[str, Any] | N
 
 
 def _changes(
-    hass: HomeAssistant, condition: dict, check: Check, events: dict[str, list], now: datetime
+    hass: HomeAssistant,
+    condition: dict,
+    check: Check,
+    events: dict[str, list],
+    now: datetime,
+    public: PublicDays | None = None,
 ) -> dict[str, Any] | None:
     """The next moment this condition begins or stops to hold, and how many days ahead that is."""
     zone = dt_util.get_default_time_zone()
@@ -192,8 +199,10 @@ def _changes(
         at = at if at and at < end else None
     else:
         sunny = condition.get(CONF_RULE) == RULE_SUN_DOWN and CONF_BELOW not in condition
-        found = ahead(condition, now, zone, sun_events(hass, now, ahead_days(condition) + 2) if sunny else ([], []))
-        if found and found["off_now"] == check.off:
+        sun = sun_events(hass, now, ahead_days(condition) + 2) if sunny else ([], [])
+        found = ahead(condition, now, zone, sun, public=public)
+        # Not one that hangs on a day nobody knows of whether it is a public holiday.
+        if found and found["off_now"] == check.off and found["on_how" if check.off else "off_how"] == "exact":
             at = found["on_at"] if check.off else found["off_at"]
     if at is None:
         return None
@@ -259,6 +268,8 @@ def _reads(
         return {**_state_of(hass, entity), "unused": unused}
     if entity:
         return _state_of(hass, entity)
+    if CONF_PUBLIC_HOLIDAYS in condition:
+        return {"public_holiday": manager.public_holidays.on(dt_util.now().date())}
     if kind == RULE_AWAY:
         people = away_people(hass, condition)
         away = is_away([person.state for person in people])
