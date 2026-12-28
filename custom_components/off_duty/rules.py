@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
@@ -279,7 +280,8 @@ def sun_windows(
     if sunrises and (not sunsets or sunrises[0] < sunsets[0]):
         windows.append((None, sunrises[0] + end_by))
     for sunset in sunsets:
-        sunrise = next((rise for rise in sunrises if rise > sunset), None)
+        later = bisect_right(sunrises, sunset)
+        sunrise = sunrises[later] if later < len(sunrises) else None
         windows.append((sunset + start_by, sunrise + end_by if sunrise else None))
     return [(start, end) for start, end in windows if start is None or end is None or start < end]
 
@@ -1243,7 +1245,15 @@ def _judge_plain(
         )[0]
     if kind == RULE_SUN_DOWN and CONF_BELOW not in condition and any(sun_events):
         windows = sun_windows(*sun_events, condition.get(CONF_START_OFFSET, 0), condition.get(CONF_END_OFFSET, 0))
-        return lambda at: sun_window(windows, at) is not None
+        # As `sun_window`, for a year of nights: they are in order, so only the first that ends after it can have it.
+        starts = [start for start, _ in windows]
+        ends = [end or datetime.max.replace(tzinfo=UTC) for _, end in windows]
+
+        def dark(at: datetime) -> bool:
+            night = bisect_right(ends, at)
+            return night < len(ends) and (starts[night] is None or starts[night] <= at)
+
+        return dark
     return None
 
 
@@ -1528,6 +1538,9 @@ def both_ways(
     judges = [_judge(condition, zone, sun_events, planned, public) for condition in members]
     edges = _edges(members, start, end, zone, sun_events, planned)
 
+    # With nothing unknown both are the same, and need to be worked out once.
+    known = all(judges) and not any(CONF_PUBLIC_HOLIDAYS in condition for condition in members)
+
     def spans(assume: bool) -> list[Span]:
         def holds(at: datetime) -> bool:
             said = [judge(at) if judge else None for judge in judges]
@@ -1535,7 +1548,8 @@ def both_ways(
 
         return _spans(holds, start, edges)
 
-    return spans(False), spans(True)
+    sure = spans(False)
+    return sure, [*sure] if known else spans(True)
 
 
 def ends_at(

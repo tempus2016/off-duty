@@ -82,6 +82,7 @@ ADMIN = {
     "off_duty/import/apply",
     "off_duty/rule/versions",
     "off_duty/rule/back",
+    "off_duty/check",
 }
 # What a user who may look gets of the snapshot, and nothing else.
 FOR_READERS = {

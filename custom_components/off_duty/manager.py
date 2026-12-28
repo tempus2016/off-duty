@@ -3749,6 +3749,25 @@ class OffDutyManager:
             )
         ]
 
+    def may_unload(self, entry_id: str) -> list[str]:
+        """The devices of this entry whose rules together let Off Duty unload it, or nothing when it always stays loaded.
+
+        Not about now: it can be that one of them is on duty. Nothing either while a rule is on trial, because that
+        one does not unload.
+        """
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if entry is None or entry.disabled_by is not None or entry_id == self.entry.entry_id:
+            return []
+        if entry.domain in NEVER_UNLOAD:
+            return []
+        devices = [d.id for d in dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)]
+        states = [state for d in devices if (state := self.devices.get(d))]
+        if not states or any(s.must_stay_on or s.mark_only or s.on_trial for s in states):
+            return []
+        if len(states) < len(devices) and not any(s.rule.get(CONF_WHOLE) for s in states):
+            return []
+        return [] if self._needs_itself(entry_id, states) else [s.device_id for s in states]
+
     def _needs_itself(self, entry_id: str, states: list[DeviceState]) -> bool:
         """True when what would bring this entry back can only be seen while it is loaded.
 

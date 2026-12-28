@@ -491,6 +491,42 @@ Under the field you read what it says today and when the next one is. An event y
 
 The setting is about this house, so it is not in a [file of rules](#rules-as-a-file). An import says so for a rule that needs it: *asks about public holidays: choose in Settings where those come from*.
 
+### Check the rules
+
+**Check now**, near the bottom of the Settings tab, looks at every rule and says which ones do nothing, and which ones may work against something else in your home. It only runs when you press the button, it changes nothing, and what it found is gone when you close the panel. Only administrators see it.
+
+It looks 12 months ahead, at every hour of every day. Each finding says why, shows the rule, and has a button that opens it in the editor.
+
+**Not right**: these rules cannot do what they are for.
+
+| It says | For example |
+|---|---|
+| *Never holds in the next 12 months: its days and times never come together* | On weekends **and** from 1 to 3 March, in a year in which those are weekdays |
+| *Never holds in the next 12 months: whenever it could, one of its exceptions stands in the way* | Between 23:00 and 07:00, never between 22:00 and 08:00 |
+| *Can never hold: TV plug would have to be two things at once* | The plug is off **and** the plug is on |
+| *Holds all the time in the next 12 months, so with this rule a device never comes back on duty* | Between 08:00 and 20:00 **or** between 20:00 and 08:00 |
+| *Never goes off duty in the next 12 months: the rule holds for 2 h at most, and its wait is not over by then* | Between 12:00 and 14:00, after a wait of 3 hours |
+
+**Worth a look**: these can be just as you want them, so read them as a question.
+
+| It says | What it may mean |
+|---|---|
+| *Follows Living room TV, and has a part of the rule of Living room TV as well. That part adds nothing* | The part can go, or you meant other hours for this device |
+| *Goes off duty when Office plug is off. That is the switch of Network switch, which must stay on* | Two devices share a plug, and their rules want different things from it |
+| *The automation "Evening lights" turns Printer plug on at 19:00, when this rule needs it off* | The rule has hours and a plug, and an automation ends it every day |
+| *The automation "Good night" can switch Freezer plug off, and this device must stay on* | Leave the plug out of that automation. An automation that also turns the plug on again, such as one that restarts a router, is not named |
+| *While Garage light is off duty, Off Duty can unload the integration of Garage plug. That is the switch of this device, and then nobody sees whether it is on* | The switch of a must-stay-on device is of an integration that Off Duty may unload for another device. Choose **Only mark it** in the rule of that other device |
+| *While Garage light is off duty, Off Duty can unload the integration of Garage pump. That is the spare for this device, and then it cannot be turned on* | The same for a [spare](must-stay-on.md#a-spare-that-takes-over). The editor refuses such a spare when you choose it, but the other device may have got its rule later |
+
+After you change a rule, what was found about it goes away. Press **Check now** again to see whether it is right now.
+
+**When it says nothing.** The check only tells what is certain, so *Nothing found* is no proof that every rule does what you meant.
+
+- A plug, a person, an event in a calendar, a template and a [public holiday](#where-public-holidays-come-from) can go either way. A rule is only called wrong when that holds whatever they do.
+- Of an automation it reads the actions that name an entity, and the triggers at a fixed time. It leaves out templates, scripts, scenes, actions for a whole room, steps that are turned off, and automations that are off. When an automation has conditions of its own, it does not say at what time it turns something on.
+- Rules on [trial](rules.md#try-a-rule-first), rules for a label or a room without devices, and rules with [a problem](troubleshooting.md#a-rule-that-cannot-work) that is on the overview already are left out. It says how many.
+- Rules that were [not used for a long time](suggestions.md#a-rule-that-is-not-used) are under the suggestions, not here.
+
 ### Rules as a file
 
 At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody.
