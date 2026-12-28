@@ -5647,9 +5647,9 @@ class OffDutyPanel extends HTMLElement {
       then = found.on_how === "earliest" ? t("back on duty {when} at the earliest", { when: on }) : found.on_how === "latest" ? t("back on duty {when} at the latest", { when: on }) : t("back on duty {when}", { when: on });
       // Its integration is set up again that much later. Only marked: nothing is set up.
       const seconds = rule.boot_delay ?? this._data.boot_delay;
-      if (found.early_at) then = t("{text} (set up at {time})", { text: then, time: this._clockAt(new Date(found.early_at)) });
       // Off duty for less time than it starts early: there is nothing to unload it for.
-      else if (found.early_short) then = t("{text} (too short to unload)", { text: then });
+      if (found.early_short) then = t("{text} (too short to unload)", { text: then });
+      else if (found.early_at) then = t("{text} (set up at {time})", { text: then, time: this._clockAt(new Date(found.early_at)) });
       else if (!rule.mark_only && seconds > 0) then = t("{text} (+ {seconds} s boot delay)", { text: then, seconds: formatNumber(seconds) });
     } else if (found.off_how === "exact") then = t("it stays off duty");
     const quiet = this._weekdays(found.quiet || []);
