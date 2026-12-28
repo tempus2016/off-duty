@@ -1591,5 +1591,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Zodra de integratie draait en het apparaat antwoordt. Zonder antwoord een minuut later. Iedereen die het apparaat kan wekken of in rust kan zetten, kan deze scripts zo starten.",
   "No script": "Geen script",
   "would start {entity} when the device goes off duty": "zou {entity} starten als het apparaat in rust gaat",
-  "would start {entity} when the device is back": "zou {entity} starten als het apparaat terug is"
+  "would start {entity} when the device is back": "zou {entity} starten als het apparaat terug is",
+  "Remind me to charge its battery": "Herinner me eraan de batterij op te laden",
+  "every {field} days": "elke {field} dagen",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Telt de dagen dat het in rust is en begint opnieuw zodra het in totaal een dag in dienst was. Off Duty weet niet hoe vol de batterij is.",
+  "Counted so far: {time}": "Tot nu toe geteld: {time}",
+  "Charge its battery": "Laad de batterij op",
+  "off duty for {time}": "{time} in rust",
+  "Its battery is charged": "De batterij is opgeladen",
+  "Charge reminder": "Herinnering om op te laden",
+  "Charge reminder over": "Herinnering om op te laden voorbij",
+  "Off duty for {days} days": "{days} dagen in rust",
+  "Somebody charged it": "Iemand heeft het opgeladen",
+  "It was on duty for a day": "Het was een dag in dienst",
+  "The days until a reminder": "Het aantal dagen tot een herinnering"
 }

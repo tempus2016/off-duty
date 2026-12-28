@@ -28,6 +28,7 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
+    CONF_CHARGE,
     CONF_CYCLE,
     CONF_DAYS,
     CONF_DEVICES,
@@ -102,6 +103,7 @@ from .const import (
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
+    MAX_CHARGE_DAYS,
     MAX_CYCLE_DAYS,
     MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
@@ -120,6 +122,7 @@ from .const import (
     MAX_VALUE_MINUTES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
+    MIN_CHARGE_DAYS,
     MIN_IDLE_HOURS,
     MIN_SUN_BELOW,
     NUMBER_DOMAINS,
@@ -467,6 +470,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_WAKE_SWITCH] = refused
             if self._rule != RULE_MUST_STAY_ON:
                 rule.update({key: user_input[key] for key in RULE_SCRIPTS if user_input.get(key)})
+            if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_CHARGE):
+                rule[CONF_CHARGE] = int(user_input[CONF_CHARGE])
             if user_input.get(CONF_BOOT_ANSWER):
                 rule[CONF_BOOT_ANSWER] = True
             if user_input.get(CONF_BOOT_AUTO):
@@ -674,6 +679,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                     )
                 )
             fields.update(_tries_field())
+            charge = {"suggested_value": (written if user_input is None else user_input).get(CONF_CHARGE)}
+            fields[vol.Optional(CONF_CHARGE, description=charge)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS, step=1, unit_of_measurement="d", mode="box"
+                )
+            )
         # What somebody wrote about the device: a rule that is changed here keeps it, unless it is emptied.
         for key in self._texts():
             text = {"suggested_value": (written if user_input is None else user_input).get(key)}

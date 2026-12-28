@@ -84,6 +84,7 @@
           "start_early": "Käynnistä etuajassa",
           "boot_answer": "Valmis, kun se vastaa",
           "boot_auto": "Pidennä käynnistysviivettä automaattisesti",
+          "charge_reminder": "Muistuta akun lataamisesta",
           "note": "Muistiinpano",
           "stored_at": "Missä sitä säilytetään"
         },
@@ -132,6 +133,7 @@
           "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä.",
           "boot_answer": "Päättää käynnistysviiveen heti, kun laite vastaa verkossa. Laite, joka ei vastaa tai joka vastasi koko ajan, odottaa koko viiveen.",
           "boot_auto": "Kun 3 viimeisistä käynnistyksistä kesti käynnistysviivettä kauemmin, viive pitenee: enintään kerran päivässä, ei koskaan yli 900 s, eikä se koskaan lyhene. Ei yhdessä asetuksen ”Valmis, kun se vastaa” kanssa.",
+          "charge_reminder": "Laskee päivät, jotka laite on levossa, ja alkaa alusta, kun se on ollut käytössä yhteensä vuorokauden. Off Duty ei tiedä, kuinka täynnä akku on. Jätä tyhjäksi, jos et halua muistutusta.",
           "note": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
           "stored_at": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Sen akkuanturi kertoo, että akku on vähissä.",
     "battery_ok_title": "{name}: akku on taas kunnossa",
     "battery_ok": "Sen akku ei ole enää vähissä.",
+    "charge_title": "Lataa laitteen {name} akku",
+    "charges_title": "Lataa {count} akkua",
+    "charge": "{name}: levossa {days} päivää.",
     "quiet_title": "{name} on hiljentynyt",
     "quiet": "Siltä ei ole vastaanotettu mitään {lasted}, vaikka se näkyy saatavilla olevana.",
     "heard_again_title": "{name} kuuluu taas",
@@ -763,6 +768,7 @@
     "button_seen": "Hoidan asian",
     "button_on_purpose": "Se on tarkoituksella pois päältä",
     "button_working": "Työstän sitä",
+    "button_charged": "Valmis",
     "asked_still_off_title": "{name} on yhä pois päältä",
     "asked_still_off": "Off Duty käski sen kytkimen päälle, mutta se ei vielä ilmoita olevansa päällä. Saat viestin, kun se on.",
     "asked_refused_title": "Laitetta {name} ei kytketty päälle",

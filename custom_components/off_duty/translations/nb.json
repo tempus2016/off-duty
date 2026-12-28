@@ -84,6 +84,7 @@
           "start_early": "Start tidlig",
           "boot_answer": "Klar når den svarer",
           "boot_auto": "Gjør oppstartsforsinkelsen lengre av seg selv",
+          "charge_reminder": "Minn meg på å lade batteriet",
           "note": "Notat",
           "stored_at": "Hvor den oppbevares"
         },
@@ -132,6 +133,7 @@
           "start_early": "Integrasjonen starter så lenge før regelen slutter. Enheten forblir i hvile til da. La stå tomt for å starte den når regelen slutter.",
           "boot_answer": "Avslutter oppstartsforsinkelsen så snart enheten svarer på nettverket. En som ikke svarer, eller som svarte hele tiden, venter hele forsinkelsen.",
           "boot_auto": "Når 3 av de siste startene tok lengre tid enn oppstartsforsinkelsen, blir den lengre: høyst én gang om dagen, aldri over 900 s og aldri kortere. Ikke sammen med «Klar når den svarer».",
+          "charge_reminder": "Teller dagene den er i hvile, og begynner på nytt når den har vært i drift i til sammen ett døgn. Off Duty vet ikke hvor fullt batteriet er. La stå tomt for ingen påminnelse.",
           "note": "For eksempel hvorfor regelen finnes. Vises på raden i oversikten, og bare for administratorer.",
           "stored_at": "For en enhet som er pakket bort, for eksempel: loftet, blå eske. Vises på raden mens den er i hvile, og bare for administratorer."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Batterisensoren sier at batteriet er lavt.",
     "battery_ok_title": "{name}: batteriet er bra igjen",
     "battery_ok": "Batteriet er ikke lenger lavt.",
+    "charge_title": "Lad batteriet i {name}",
+    "charges_title": "Lad {count} batterier",
+    "charge": "{name}: i hvile i {days} dager.",
     "quiet_title": "{name} har blitt stille",
     "quiet": "Ingenting er mottatt fra den på {lasted}, selv om den vises som tilgjengelig.",
     "heard_again_title": "{name} høres igjen",
@@ -763,6 +768,7 @@
     "button_seen": "Jeg tar meg av det",
     "button_on_purpose": "Den er av med vilje",
     "button_working": "Jeg jobber med den",
+    "button_charged": "Ferdig",
     "asked_still_off_title": "{name} er fortsatt av",
     "asked_still_off": "Off Duty ba bryteren slå seg på, men den sier ikke at den er på ennå. Du får en melding når den er det.",
     "asked_refused_title": "{name} ble ikke slått på",

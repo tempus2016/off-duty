@@ -1497,5 +1497,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "統合が動作し、デバイスが応答したときに実行します。応答がなければ 1 分後に実行します。デバイスを起こせる人や休止にできる人は誰でも、この方法でこれらのスクリプトを開始できます。",
   "No script": "スクリプトなし",
   "would start {entity} when the device goes off duty": "デバイスが休止に入ると {entity} を開始します",
-  "would start {entity} when the device is back": "デバイスが復帰すると {entity} を開始します"
+  "would start {entity} when the device is back": "デバイスが復帰すると {entity} を開始します",
+  "Remind me to charge its battery": "バッテリーの充電を知らせる",
+  "every {field} days": "{field} 日ごと",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "休止中の日数を数え、稼働が合計 1 日になると最初から数え直します。Off Duty にはバッテリーの残量は分かりません。",
+  "Counted so far: {time}": "これまでの日数: {time}",
+  "Charge its battery": "バッテリーを充電してください",
+  "off duty for {time}": "休止中 {time}",
+  "Its battery is charged": "バッテリーを充電しました",
+  "Charge reminder": "充電のお知らせ",
+  "Charge reminder over": "充電のお知らせ終了",
+  "Off duty for {days} days": "{days} 日間休止中",
+  "Somebody charged it": "誰かが充電しました",
+  "It was on duty for a day": "1 日稼働しました",
+  "The days until a reminder": "お知らせまでの日数"
 }

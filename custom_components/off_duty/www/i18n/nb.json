@@ -1591,5 +1591,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Når integrasjonen kjører og enheten svarer. Uten svar kjører det et minutt senere. Alle som kan vekke enheten eller sette den i hvile, kan starte disse skriptene slik.",
   "No script": "Ingen skript",
   "would start {entity} when the device goes off duty": "ville starte {entity} når enheten går i hvile",
-  "would start {entity} when the device is back": "ville starte {entity} når enheten er tilbake"
+  "would start {entity} when the device is back": "ville starte {entity} når enheten er tilbake",
+  "Remind me to charge its battery": "Minn meg på å lade batteriet",
+  "every {field} days": "hver {field}. dag",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "Teller dagene den er i hvile, og begynner på nytt når den har vært i drift i til sammen ett døgn. Off Duty vet ikke hvor fullt batteriet er.",
+  "Counted so far: {time}": "Talt så langt: {time}",
+  "Charge its battery": "Lad batteriet",
+  "off duty for {time}": "i hvile i {time}",
+  "Its battery is charged": "Batteriet er ladet",
+  "Charge reminder": "Påminnelse om lading",
+  "Charge reminder over": "Påminnelse om lading over",
+  "Off duty for {days} days": "I hvile i {days} dager",
+  "Somebody charged it": "Noen har ladet den",
+  "It was on duty for a day": "Den var i drift i ett døgn",
+  "The days until a reminder": "Antall dager til en påminnelse"
 }

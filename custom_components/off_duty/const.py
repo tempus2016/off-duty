@@ -190,6 +190,11 @@ RULE_SCRIPTS: Final = (CONF_RUN_BEFORE, CONF_RUN_AFTER)
 SCRIPT_DOMAIN: Final = "script"
 # So many minutes before the known end of the rule its integration is set up. The device stays off duty until then.
 CONF_START_EARLY: Final = "start_early"
+# Optional on every rule but must stay on: ask to charge the battery of the device after so many days off duty, and
+# again after as many. See charge.py.
+CONF_CHARGE: Final = "charge_reminder"
+MIN_CHARGE_DAYS: Final = 7
+MAX_CHARGE_DAYS: Final = 365
 MAX_START_EARLY: Final = 60
 # An end that moves up to this many minutes further away than that does not unload the integration again.
 START_EARLY_SLACK: Final = 10

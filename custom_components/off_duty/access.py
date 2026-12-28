@@ -130,6 +130,8 @@ _DEVICE = (
     "stuck",
     "stuck_since",
 )
+# Of the reminder to charge its battery: only one that is due.
+_CHARGE = ("days", "due")
 # What a device says about why: written by Off Duty, and shown without the address of a rule that asks one.
 _DEVICE_REASONS = ("reason", "waiting_reason", "paused_reason")
 _HEALTH = ("key", "index", "entity", "since", "stuck", "shared")
@@ -211,7 +213,8 @@ _RULE = (
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
-# (CONF_BOOT_AUTO), and that its alerts can wait (CONF_CAN_WAIT). They are nothing the overview shows.
+# (CONF_BOOT_AUTO), after how many days it asks to charge its battery (CONF_CHARGE), and that its alerts can wait
+# (CONF_CAN_WAIT). They are nothing the overview shows.
 # Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
@@ -265,6 +268,8 @@ LOG_REASONS = frozenset(
         "button",
         "seen",
         "seen_over",
+        "charge_due",
+        "charge_over",
         "held_back",
         "battery_low",
         "battery_ok",
@@ -408,6 +413,7 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "seen": _named(device.get("seen"), _SEEN) or {},
         "trial": trial and {**trial, "periods": []},
         "uptime": _named(device.get("uptime"), _UPTIME),
+        "charge": _named(charge, _CHARGE) if (charge := device.get("charge")) and charge.get("due") else None,
         # A longer boot delay and a rule nobody needs are suggestions: things to decide.
         "boot": None,
         "boot_auto": None,

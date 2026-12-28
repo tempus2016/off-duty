@@ -43,6 +43,7 @@ from homeassistant.util.unit_conversion import PowerConverter
 from . import boot, disturb, sample, scripts, unused
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
+    ASKED_CHARGED,
     ASKED_HANDLED,
     ASKED_OFF_DUTY,
     ASKED_ON,
@@ -71,6 +72,7 @@ from .alerts import (
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
+from .buttons import CHARGE as CHARGE_KIND
 from .buttons import ON_PURPOSE as BUTTON_ON_PURPOSE
 from .buttons import SEEN as BUTTON_SEEN
 from .buttons import TURN_ON as BUTTON_TURN_ON
@@ -78,6 +80,7 @@ from .buttons import WORKING as BUTTON_WORKING
 from .calendars import CalendarEvents
 from .causes import HUB, Cause, Found, Group, hub_gone, is_gone
 from .causes import find as find_causes
+from .charge import DUE, IN_USE, Charge
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_GONE,
@@ -87,6 +90,7 @@ from .const import (
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
+    CONF_CHARGE,
     CONF_DEVICES,
     CONF_DND,
     CONF_DND_FROM,
@@ -435,6 +439,8 @@ class DeviceState:
     # `loaded_at`: since when its integration runs while it is coming back. Never stored.
     turn: str = scripts.HERE
     loaded_at: datetime | None = None
+    # How long it has been off duty since its battery was charged, for a rule that reminds of that. See charge.py.
+    charge: Charge = field(default_factory=Charge)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
     trial: Trial = field(default_factory=Trial)
     # While Off Duty is paused: the device would be off duty now, and why. It is on duty. Never stored.
@@ -672,6 +678,9 @@ class DeviceState:
                 if self.early_until or self.early_skip or self.early_started
                 else {}
             ),
+            # Only for a rule that reminds of its battery: a store without it is one from before, and starts counting
+            # when the device last went off duty.
+            **({"charge": self.charge.saved()} if CONF_CHARGE in self.rule else {}),
             # Only when it is not what its duty says: a store without it is one from before, or of most devices.
             **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
@@ -770,6 +779,9 @@ class DeviceState:
         if self.turn == scripts.LEAVING and not reloading:
             # Home Assistant stopped before its script was started: after a restart it is too late for that.
             self.turn = scripts.AWAY
+        if CONF_CHARGE in self.rule:
+            # About the device as well: with other days, or another condition, the count goes on.
+            self.charge = Charge.restored(saved.get("charge"))
         # What was measured is about the device, whatever its rule is now.
         self.starts = boot.kept(saved.get("starts"))
         self.boot_ignored = _count(saved.get("boot_ignored"))
@@ -1464,6 +1476,7 @@ class OffDutyManager:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
             changed = self._evaluate_causes(now) or changed
             changed = self._evaluate_seen(now) or changed
+            changed = self._evaluate_charges(now) or changed
             if self._started and not self._stopping and not (self._settled_at and now < self._settled_at):
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
@@ -1521,6 +1534,7 @@ class OffDutyManager:
             state.health = [] if state.maintenance else self._switch_health(state, now)
             return self._note_uptime(state, entity_states, now) or changed
 
+        changed |= self._count_charge(state, now)
         off, reason = self._rule_verdict(state, now, local)
         for condition, track in state.idles:
             changed |= track.worth_saving(condition, now)
@@ -2266,6 +2280,60 @@ class OffDutyManager:
     def log_cause(self, cause: Cause, action: str, reason: str) -> None:
         """A line about a cause: it has the name of the hub or the integration, and no device."""
         self._log_raw(None, cause.name or self.entry.title, action, reason)
+
+    # ------------------------------------------------------------------ a battery to charge
+
+    def _count_charge(self, state: DeviceState, now: datetime) -> bool:
+        """Count the time since the last pass, as what the device was in it: see charge.py. True: worth saving."""
+        if CONF_CHARGE not in state.rule:
+            return False
+        begins = state.charge.at is None
+        # Its turn, not `off_duty`: a pause says "on duty" of a device that is as off as before.
+        away = {scripts.HERE: False, scripts.RETURNING: None}.get(state.turn, True)
+        if state.charge.add(now, away, state.since) == IN_USE:
+            self._charge_over(state, "It was on duty for a day")
+            return True
+        return begins
+
+    def _evaluate_charges(self, now: datetime) -> bool:
+        """Once a day: remind of the batteries whose days are over. One message for all of them."""
+        if not self._started or self._stopping:
+            return False
+        changed = False
+        reminds = [state for state in self.devices.values() if CONF_CHARGE in state.rule]
+        for state in reminds:
+            looked = state.charge.looked
+            if state.charge.look(now, state.rule[CONF_CHARGE]) == DUE:
+                self.log_action(state, "charge_due", f"Off duty for {state.charge.days} days")
+            changed |= state.charge.looked != looked
+        # During Do not disturb it waits here: the first pass after the end finds it again. So does a start of Home
+        # Assistant, until the phones are there.
+        settling = self._settled_at and now < self._settled_at
+        if any(state.charge.to_tell for state in reminds) and not settling and self.alerts.quiet_window is None:
+            due = [state for state in reminds if state.charge.due]
+            for state in due:
+                state.charge.to_tell = False
+            self.alerts.charge(due, now)
+            changed = True
+        return changed
+
+    def _charge_over(self, state: DeviceState, reason: str) -> None:
+        self.log_action(state, "charge_over", reason)
+        self.alerts.charged(state, left=any(s.charge.due for s in self.devices.values()))
+
+    @callback
+    def async_charged(self, device_id: str) -> bool:
+        """Somebody charged the battery of this device: its reminder is over, and its days are counted again.
+
+        Returns False when there was no reminder.
+        """
+        state = self.devices.get(device_id)
+        if state is None or not state.charge.due:
+            return False
+        state.charge.again()
+        self._charge_over(state, "Somebody charged it")
+        self._suggestions_changed()
+        return True
 
     # ------------------------------------------------------------------ somebody is on it
 
@@ -4064,6 +4132,8 @@ class OffDutyManager:
         changes a rule: a must-stay-on device stays one, whatever is pressed.
         """
         state = self.devices.get(device_id)
+        if kind == CHARGE_KIND:
+            return ASKED_CHARGED if self.async_charged(device_id) else ASKED_HANDLED
         if state is None or kind not in SEEN_KINDS or not getattr(state, kind):
             return ASKED_HANDLED
         if action == BUTTON_SEEN:
@@ -4309,6 +4379,9 @@ class OffDutyManager:
             "boot": self._boot(state),
             # The boot delay it uses when that follows the starts by itself. None for any other rule.
             "boot_auto": self._boot_auto(state),
+            # The whole days it was off duty since its battery was charged, and whether it is time to do that again.
+            # None for a rule that does not remind of it.
+            "charge": {"days": state.charge.days, "due": state.charge.due} if CONF_CHARGE in state.rule else None,
             # Its rule is on trial: until when, and what it would have done so far. None for a rule that is real.
             "trial": state.trial.shown(state.rule, dt_util.utcnow()) if state.on_trial else None,
             # Off Duty is paused: without that the device would be off duty now, and why.

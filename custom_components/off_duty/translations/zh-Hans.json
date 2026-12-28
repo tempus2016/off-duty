@@ -84,6 +84,7 @@
           "start_early": "提前启动",
           "boot_answer": "应答后即就绪",
           "boot_auto": "自动延长启动延迟",
+          "charge_reminder": "提醒我给电池充电",
           "note": "备注",
           "stored_at": "存放位置"
         },
@@ -132,6 +133,7 @@
           "start_early": "在规则结束前这么久启动其集成。在此之前设备保持休息中。留空则在规则结束时启动。",
           "boot_answer": "设备在网络上应答后，立即结束启动延迟。没有应答或一直都有应答的设备会等满整个延迟。",
           "boot_auto": "最近的启动中有 3 次比启动延迟更久时，延迟会变长：每天最多一次，不超过 900 秒，也不会缩短。不能与“应答后即就绪”同时使用。",
+          "charge_reminder": "统计休息中的天数，累计工作满一天后重新计算。Off Duty 不知道电池还有多少电。留空则不提醒。",
           "note": "例如这条规则存在的原因。显示在概览中它的那一行，仅管理员可见。",
           "stored_at": "用于已收起来的设备，例如：阁楼，蓝色箱子。休息中时显示在它的那一行，仅管理员可见。"
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "它的电池传感器显示电量低。",
     "battery_ok_title": "{name}：电量已恢复正常",
     "battery_ok": "它的电量不再偏低。",
+    "charge_title": "请给 {name} 的电池充电",
+    "charges_title": "请给 {count} 块电池充电",
+    "charge": "{name}：已休息 {days} 天。",
     "quiet_title": "{name} 没有动静了",
     "quiet": "虽然它显示为可用，但已有 {lasted} 没有收到它的任何消息。",
     "heard_again_title": "{name} 又有消息了",
@@ -763,6 +768,7 @@
     "button_seen": "我来处理",
     "button_on_purpose": "它是故意关闭的",
     "button_working": "我在检修",
+    "button_charged": "完成",
     "asked_still_off_title": "{name} 仍然关闭",
     "asked_still_off": "Off Duty 已让它的开关打开，但开关尚未报告已开启。开启后您会收到消息。",
     "asked_refused_title": "{name} 未被打开",

@@ -1591,5 +1591,18 @@
   "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.": "Amint az integrációja fut, és az eszköz válaszol. Válasz nélkül egy perccel később fut le. Aki felébresztheti az eszközt vagy pihenőbe teheti, így ezeket a szkripteket is elindíthatja.",
   "No script": "Nincs szkript",
   "would start {entity} when the device goes off duty": "elindítaná ezt, amikor az eszköz pihenőbe megy: {entity}",
-  "would start {entity} when the device is back": "elindítaná ezt, amikor az eszköz visszatért: {entity}"
+  "would start {entity} when the device is back": "elindítaná ezt, amikor az eszköz visszatért: {entity}",
+  "Remind me to charge its battery": "Emlékeztessen az akkumulátor feltöltésére",
+  "every {field} days": "{field} naponta",
+  "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is.": "A pihenőben töltött napokat számolja, és újrakezdi, ha összesen egy napig üzemben volt. Az Off Duty nem tudja, mennyire van feltöltve az akkumulátor.",
+  "Counted so far: {time}": "Eddig számolva: {time}",
+  "Charge its battery": "Töltsd fel az akkumulátorát",
+  "off duty for {time}": "pihenőben: {time}",
+  "Its battery is charged": "Az akkumulátora fel van töltve",
+  "Charge reminder": "Töltési emlékeztető",
+  "Charge reminder over": "A töltési emlékeztető véget ért",
+  "Off duty for {days} days": "{days} napja pihenőben",
+  "Somebody charged it": "Valaki feltöltötte",
+  "It was on duty for a day": "Egy napig üzemben volt",
+  "The days until a reminder": "Az emlékeztetőig hátralévő napok száma"
 }

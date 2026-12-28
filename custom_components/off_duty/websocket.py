@@ -47,6 +47,7 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
+    CONF_CHARGE,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_CYCLE,
@@ -133,6 +134,7 @@ from .const import (
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
+    MAX_CHARGE_DAYS,
     MAX_CONDITIONS,
     MAX_ENERGY_PRICE,
     MAX_EXCEPTIONS,
@@ -158,6 +160,7 @@ from .const import (
     MAX_VALUE_MINUTES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
+    MIN_CHARGE_DAYS,
     MIN_HOLIDAY_HOURS,
     MIN_IDLE_HOURS,
     MIN_SUN_BELOW,
@@ -582,6 +585,10 @@ _AUTOMATIONS = {
 # for every kind but must stay on. Which ones it can be is checked when the rule is saved.
 _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 
+# The days off duty after which Off Duty asks to charge its battery. For a label or a room as well: each device has
+# its own count.
+_CHARGE = {vol.Optional(CONF_CHARGE): vol.All(vol.Coerce(int), vol.Range(min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS))}
+
 # The scripts that are started when the device goes off duty and when it is back. Only a script, and only for the rule
 # of one device: one for a label or a room would start it for each of its devices.
 _SCRIPTS = {vol.Optional(key): cv.entity_domain(SCRIPT_DOMAIN) for key in RULE_SCRIPTS}
@@ -714,6 +721,7 @@ RULE_SCHEMA = vol.All(
                         **_WAIT,
                         **_TRIAL,
                         **_AUTOMATIONS,
+                        **_CHARGE,
                         **_WAKE,
                         **_SCRIPTS,
                         **_EARLY,
@@ -725,7 +733,18 @@ RULE_SCHEMA = vol.All(
             },
             RULE_SWITCH: _rule_schema(
                 RULE_SWITCH,
-                {**_SECOND, **_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_SCRIPTS, **_EARLY, **_STORED, **_ANSWER},
+                {
+                    **_SECOND,
+                    **_WHOLE,
+                    **_MARK,
+                    **_AUTOMATIONS,
+                    **_CHARGE,
+                    **_WAKE,
+                    **_SCRIPTS,
+                    **_EARLY,
+                    **_STORED,
+                    **_ANSWER,
+                },
             ),
             RULE_COMBINED: _rule_schema(
                 RULE_COMBINED,
@@ -736,6 +755,7 @@ RULE_SCHEMA = vol.All(
                     **_WAIT,
                     **_TRIAL,
                     **_AUTOMATIONS,
+                    **_CHARGE,
                     **_WAKE,
                     **_SCRIPTS,
                     **_EARLY,
@@ -752,6 +772,7 @@ RULE_SCHEMA = vol.All(
                     **_WAIT,
                     **_TRIAL,
                     **_AUTOMATIONS,
+                    **_CHARGE,
                     **_WAKE,
                     **_SCRIPTS,
                     **_EARLY,
@@ -760,7 +781,7 @@ RULE_SCHEMA = vol.All(
                 },
             ),
             RULE_MANUAL: _rule_schema(
-                RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_WAKE, **_SCRIPTS, **_STORED, **_ANSWER}
+                RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_CHARGE, **_WAKE, **_SCRIPTS, **_STORED, **_ANSWER}
             ),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
@@ -810,11 +831,13 @@ GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
             **{
-                kind: _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS})
+                kind: _rule_schema(kind, {**fields, **_SECOND, **_MARK, **_CHARGE, **_WAIT, **_TRIAL, **_AUTOMATIONS})
                 for kind, fields in _CONDITIONS.items()
             },
-            RULE_COMBINED: _rule_schema(RULE_COMBINED, {**_COMBINED, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
-            RULE_UNLESS: _rule_schema(RULE_UNLESS, {**_UNLESS, **_MARK, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
+            RULE_COMBINED: _rule_schema(
+                RULE_COMBINED, {**_COMBINED, **_MARK, **_CHARGE, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+            ),
+            RULE_UNLESS: _rule_schema(RULE_UNLESS, {**_UNLESS, **_MARK, **_CHARGE, **_WAIT, **_TRIAL, **_AUTOMATIONS}),
         }
     ),
     _one_way_for_the_sun,
@@ -855,6 +878,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_maintenance_start,
         ws_maintenance_end,
         ws_seen,
+        ws_charged,
         ws_groups,
         ws_group_set,
         ws_group_remove,
@@ -1172,6 +1196,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
+    Nor when to charge its battery: the other device may have none.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
     """
@@ -1184,6 +1209,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_WAKE_SWITCH,
         *RULE_SCRIPTS,
         CONF_START_EARLY,
+        CONF_CHARGE,
         CONF_STORED_AT,
     )
     kept = {k: v for k, v in old.items() if k in own or (k in (CONF_MARK_ONLY, CONF_NOTE) and v)}
@@ -1441,6 +1467,22 @@ async def ws_maintenance_end(
     """The work on a must-stay-on device is done: it is watched again from now."""
     if manager := _require_manager(hass, connection, msg):
         await manager.async_end_maintenance([msg[ATTR_DEVICE_ID]])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/charged", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_charged(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The battery of a device was charged: its reminder is done, and the days are counted again.
+
+    A reminder that is over by now is no error: the panel shows that by itself.
+    """
+    if manager := _require_manager(hass, connection, msg):
+        if msg[ATTR_DEVICE_ID] not in manager.devices:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
+        manager.async_charged(msg[ATTR_DEVICE_ID])
         connection.send_result(msg["id"])
 
 

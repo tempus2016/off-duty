@@ -84,6 +84,7 @@
           "start_early": "Start tidligt",
           "boot_answer": "Klar, når den svarer",
           "boot_auto": "Gør opstartsforsinkelsen længere af sig selv",
+          "charge_reminder": "Mind mig om at oplade batteriet",
           "note": "Note",
           "stored_at": "Hvor den opbevares"
         },
@@ -132,6 +133,7 @@
           "start_early": "Dens integration starter så længe før reglen slutter. Enheden forbliver i hvile indtil da. Lad feltet være tomt for at starte den, når reglen slutter.",
           "boot_answer": "Afslutter opstartsforsinkelsen, så snart enheden svarer på netværket. En, der ikke svarer, eller som svarede hele tiden, venter hele forsinkelsen.",
           "boot_auto": "Når 3 af de seneste starter tog længere tid end opstartsforsinkelsen, bliver den længere: højst én gang om dagen, aldrig over 900 s og aldrig kortere. Ikke sammen med “Klar, når den svarer”.",
+          "charge_reminder": "Tæller de dage, den er i hvile, og begynder forfra, når den har været i drift i alt et døgn. Off Duty ved ikke, hvor fuldt batteriet er. Lad feltet være tomt for ingen påmindelse.",
           "note": "For eksempel hvorfor reglen er der. Vises på dens række i oversigten, og kun for administratorer.",
           "stored_at": "For en enhed, der er pakket væk, for eksempel: loftet, blå kasse. Vises på dens række, mens den er i hvile, og kun for administratorer."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Dens batterisensor siger, at batteriet er lavt.",
     "battery_ok_title": "{name}: batteriet er fint igen",
     "battery_ok": "Dens batteri er ikke længere lavt.",
+    "charge_title": "Oplad batteriet i {name}",
+    "charges_title": "Oplad {count} batterier",
+    "charge": "{name}: i hvile i {days} dage.",
     "quiet_title": "{name} er blevet tavs",
     "quiet": "Der er ikke modtaget noget fra den i {lasted}, selv om den vises som tilgængelig.",
     "heard_again_title": "{name} høres igen",
@@ -763,6 +768,7 @@
     "button_seen": "Jeg tager mig af det",
     "button_on_purpose": "Den er slukket med vilje",
     "button_working": "Jeg arbejder på den",
+    "button_charged": "Færdig",
     "asked_still_off_title": "{name} er stadig slukket",
     "asked_still_off": "Off Duty bad dens kontakt om at tænde, men den siger ikke, at den er tændt endnu. Du får en besked, når den er.",
     "asked_refused_title": "{name} blev ikke tændt",

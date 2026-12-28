@@ -84,6 +84,7 @@
           "start_early": "Uruchom wcześniej",
           "boot_answer": "Gotowe, gdy odpowie",
           "boot_auto": "Wydłużaj opóźnienie startu automatycznie",
+          "charge_reminder": "Przypomnij o naładowaniu baterii",
           "note": "Notatka",
           "stored_at": "Gdzie jest przechowywane"
         },
@@ -132,6 +133,7 @@
           "start_early": "Jego integracja uruchamia się tyle przed końcem reguły. Urządzenie pozostaje do tego czasu w spoczynku. Zostaw puste, aby uruchomić ją na końcu reguły.",
           "boot_answer": "Kończy opóźnienie startu, gdy tylko urządzenie odpowie w sieci. Takie, które nie odpowiada albo odpowiadało cały czas, czeka przez całe opóźnienie.",
           "boot_auto": "Gdy 3 z ostatnich startów trwały dłużej niż opóźnienie startu, wydłuża się ono: najwyżej raz dziennie, nigdy powyżej 900 s i nigdy się nie skraca. Nie razem z „Gotowe, gdy odpowie”.",
+          "charge_reminder": "Liczy dni w spoczynku i zaczyna od nowa, gdy urządzenie było w użyciu łącznie przez dobę. Off Duty nie wie, jak bardzo bateria jest naładowana. Zostaw puste, jeśli nie chcesz przypomnienia.",
           "note": "Na przykład dlaczego ta reguła istnieje. Widoczna w jej wierszu w przeglądzie, i tylko dla administratorów.",
           "stored_at": "Dla urządzenia, które jest schowane, na przykład: strych, niebieskie pudełko. Widoczne w jego wierszu, gdy jest w spoczynku, i tylko dla administratorów."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Czujnik baterii zgłasza słabą baterię.",
     "battery_ok_title": "{name}: bateria znów w porządku",
     "battery_ok": "Bateria nie jest już słaba.",
+    "charge_title": "Naładuj baterię: {name}",
+    "charges_title": "Baterie do naładowania: {count}",
+    "charge": "{name}: w spoczynku od {days} dni.",
     "quiet_title": "Urządzenie {name} zamilkło",
     "quiet": "Od {lasted} nic od niego nie przyszło, choć jest pokazywane jako dostępne.",
     "heard_again_title": "Urządzenie {name} znów się odzywa",
@@ -763,6 +768,7 @@
     "button_seen": "Zajmę się tym",
     "button_on_purpose": "Jest wyłączone celowo",
     "button_working": "Pracuję przy nim",
+    "button_charged": "Gotowe",
     "asked_still_off_title": "Urządzenie {name} jest nadal wyłączone",
     "asked_still_off": "Off Duty poleciło jego przełącznikowi się włączyć, ale ten jeszcze nie zgłasza włączenia. Dostaniesz wiadomość, gdy to nastąpi.",
     "asked_refused_title": "Urządzenie {name} nie zostało włączone",

@@ -84,6 +84,7 @@
           "start_early": "Spustit dříve",
           "boot_answer": "Připraveno, jakmile odpoví",
           "boot_auto": "Prodlužovat prodlevu po startu automaticky",
+          "charge_reminder": "Připomenout nabití baterie",
           "note": "Poznámka",
           "stored_at": "Kde je uloženo"
         },
@@ -132,6 +133,7 @@
           "start_early": "Jeho integrace se spustí takto dlouho před koncem pravidla. Zařízení zůstává do té doby v klidu. Nechte prázdné, aby se spustila až na konci pravidla.",
           "boot_answer": "Ukončí prodlevu po startu, jakmile zařízení odpoví v síti. Zařízení, které neodpovídá nebo odpovídalo celou dobu, čeká celou prodlevu.",
           "boot_auto": "Když 3 z posledních startů trvaly déle než prodleva po startu, prodlouží se: nejvýše jednou denně, nikdy přes 900 s a nikdy se nezkrátí. Nelze spolu s „Připraveno, jakmile odpoví“.",
+          "charge_reminder": "Počítá dny, kdy je v klidu, a začne znovu, jakmile bylo celkem den v provozu. Off Duty neví, jak je baterie nabitá. Nechte prázdné, pokud připomínku nechcete.",
           "note": "Například proč tu pravidlo je. Zobrazuje se v jeho řádku v přehledu, a jen správcům.",
           "stored_at": "Pro zařízení, které je uklizené, například: půda, modrá krabice. Zobrazuje se v jeho řádku, dokud je v klidu, a jen správcům."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Jeho senzor baterie hlásí slabou baterii.",
     "battery_ok_title": "{name}: baterie je zase v pořádku",
     "battery_ok": "Jeho baterie už není slabá.",
+    "charge_title": "Nabijte baterii: {name}",
+    "charges_title": "Baterie k nabití: {count}",
+    "charge": "{name}: v klidu {days} dní.",
     "quiet_title": "{name} se odmlčelo",
     "quiet": "Už {lasted} od něj nic nepřišlo, přestože se zobrazuje jako dostupné.",
     "heard_again_title": "{name} se znovu ozývá",
@@ -763,6 +768,7 @@
     "button_seen": "Postarám se o to",
     "button_on_purpose": "Je vypnuté záměrně",
     "button_working": "Pracuji na něm",
+    "button_charged": "Hotovo",
     "asked_still_off_title": "{name} je stále vypnuté",
     "asked_still_off": "Off Duty dalo jeho spínači pokyn k zapnutí, ale ten zatím nehlásí, že je zapnutý. Až bude, dostanete zprávu.",
     "asked_refused_title": "{name} nebylo zapnuto",

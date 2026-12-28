@@ -84,6 +84,7 @@
           "start_early": "Start early",
           "boot_answer": "Ready when it answers",
           "boot_auto": "Make the boot delay longer by itself",
+          "charge_reminder": "Remind me to charge its battery",
           "note": "Note",
           "stored_at": "Where it is kept"
         },
@@ -132,6 +133,7 @@
           "start_early": "Its integration starts this long before the rule ends. The device stays off duty until then. Leave empty to start it when the rule ends.",
           "boot_answer": "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.",
           "boot_auto": "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over 900 s, and never shorter. Not together with “Ready when it answers”.",
+          "charge_reminder": "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is. Leave empty for no reminder.",
           "note": "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.",
           "stored_at": "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators."
         }
@@ -714,6 +716,9 @@
     "battery_low_no_level": "Its battery sensor says the battery is low.",
     "battery_ok_title": "{name}: battery is fine again",
     "battery_ok": "Its battery is no longer low.",
+    "charge_title": "Charge the battery of {name}",
+    "charges_title": "Charge {count} batteries",
+    "charge": "{name}: off duty for {days} days.",
     "quiet_title": "{name} has gone quiet",
     "quiet": "Nothing was received from it for {lasted}, although it shows as available.",
     "heard_again_title": "{name} is heard again",
@@ -763,6 +768,7 @@
     "button_seen": "I am on it",
     "button_on_purpose": "It is off on purpose",
     "button_working": "Working on it",
+    "button_charged": "Done",
     "asked_still_off_title": "{name} is still off",
     "asked_still_off": "Off Duty told its switch to turn on, but it does not say it is on yet. You get a message when it is.",
     "asked_refused_title": "{name} was not turned on",
