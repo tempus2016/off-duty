@@ -77,7 +77,7 @@ Both days are included. A range can run over the new year: 1 November to 31 Marc
 
 Off duty while `sun.sun` is `below_horizon`: from sunset to sunrise. An inverter often goes to sleep some time after sunset and starts some time after sunrise, so you can move both ends, or use the height of the sun instead.
 
-If you get *did not come back* alerts in the morning, end the rule later, give the device a longer boot delay, or use the power or time rule.
+If you get *did not come back* alerts in the morning, end the rule later, give the device a longer boot delay, or use the power or time rule. If the device has power all night, [Start early](#start-early) has it ready when the rule ends.
 
 ### Minutes before or after sunset and sunrise
 
@@ -393,6 +393,30 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - The count goes on through a restart of Home Assistant: if the rule held before and still holds after it, the time before it counts.
 - A device that [follows another one](#when-another-device-is-off-duty) follows what that device really is. It goes off duty when the other one has finished its wait, and then after its own wait, if it has one.
 
+## Start early
+
+Normally the integration is set up *after* the rule ends, plus the boot delay. For a rule whose end is known ahead, it can be ready at that moment instead: a TV that is on duty from 07:00 then answers at 07:00. Under *More options* in the editor, **Start early** is how many minutes before the end of the rule the integration starts, from 1 to 60. It is empty at first, which means not early, and each device has its own.
+
+The device stays **off duty until the rule really ends**: in the panel, on the dashboard card, for voice, in the timeline and for your automations. Only the integration runs already, and the panel says so: *Running early: its rule ends at 07:00*. At the real end the device is on duty at once, without the boot delay, because there is nothing left to wait for.
+
+It works with [times of day](#between-two-times-of-day), [dates](#between-two-dates-every-year), [the sun](#while-the-sun-is-down) by sunset and sunrise, and [calendar events](#during-events-of-a-calendar). Nobody knows ahead when a plug goes on, when a person comes home or how high a number will be, so a rule with only such conditions has no early start, and the editor says so. In a rule with [more than one condition](#more-than-one-condition), what nobody can know counts as it is now. With *between 23:00 and 07:00* **or** *its plug is off*, for example, nothing starts early while the plug is off, because the rule would not end at 07:00.
+
+The device needs power in those minutes. If a timer plug switches it on at 07:00 as well, leave this empty and let the [boot delay](how-it-works.md#coming-back) do its work.
+
+When things go differently:
+
+- **The rule does not end after all**, because an event was made longer or the plug went off in the meantime. After a minute the integration is unloaded again, and it does not start early a second time for that same end. An end that moves by up to 10 minutes keeps it running.
+- **The integration does not start.** Off Duty goes on [trying](how-it-works.md#if-the-integration-does-not-start), but nothing counts as failed and there is no *did not come back* alert before the rule ends. If it still does not run then, it takes the normal way: the boot delay, and all the tries from the start.
+- **The rule holds for a shorter time than it starts early.** The device goes off duty, but nothing is unloaded for those few minutes. *What happens next* in the editor says *too short to unload*.
+
+Good to know:
+
+- **Devices that share an integration.** It starts early for the first device with this setting whose rule ends. The others stay off duty, with a running integration, until their own rules end. If a device without this setting is the first to end, the integration is set up after its boot delay, as always.
+- **By hand and on holiday** there is no early start: what you set yourself has priority, and when you do it in those minutes, the integration is unloaded at once. A [pause](pause.md) and *Wake* do what they always do.
+- [Automations that are switched off too](#switch-automations-off-too) come back when the rule ends, not when the integration starts early. Devices that [follow](#when-another-device-is-off-duty) this one also wait for that moment, and for their own boot delay.
+- An early start is no measurement for [how long the device needs](how-it-works.md#how-long-a-device-needs).
+- It is not for a device that is only marked, one that must stay on, or a rule for a label or a room, and it is not copied to other devices.
+
 ## Try a rule first
 
 To see at once what a rule would have done, without waiting, use [Test on the last 10 days](the-panel.md#test-on-the-past) in the editor. A trial is for what the past cannot tell.
@@ -502,7 +526,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for the [switch a wake turns on](#wake-turns-a-plug-on) and for [Start early](#start-early).
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
 - With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
@@ -536,6 +560,7 @@ Every condition, and [more than one](#more-than-one-condition). Not these, which
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 - **[Waking turns this on first](#wake-turns-a-plug-on).** Each device has its own plug.
+- **[Start early](#start-early).** Each device needs its own time.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 

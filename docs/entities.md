@@ -139,8 +139,8 @@ Everybody who can control this switch can start and end a holiday, unless you le
 | `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `number`, `follows`, `away`, `calendar`, `no_answer`, `template`, `switch` or `manual`. With [more than one condition](rules.md#more-than-one-condition): the kind of the first one |
 | `reason` | Why it is off duty, for example `Its plug is off (switch.printer_plug)`. Empty while it is on duty |
 | `since` | When it last went off or back on duty |
-| `unloaded` | `true` while its integration is unloaded. `false` while the sensor is on means that the device is [marked only](how-it-works.md#marked-only) |
-| `note` | What Off Duty is doing, such as `Integration unloaded`, or why the device is marked only, such as `Marked only, integration stays loaded` for a rule with [Only mark it](rules.md#only-mark-it) |
+| `unloaded` | `true` while its integration is unloaded. `false` while the sensor is on means that the device is [marked only](how-it-works.md#marked-only), or that its integration [started early](rules.md#start-early) and its rule has not ended yet |
+| `note` | What Off Duty is doing, such as `Integration unloaded`, or why the device is marked only, such as `Marked only, integration stays loaded` for a rule with [Only mark it](rules.md#only-mark-it). After an [early start](rules.md#start-early) it says when the rule ends: `Running early: its rule ends at 07:00` |
 | `not_back` | `true` while the *did not come back* alert is active |
 | `setup_at` | While the device is on duty again and waits for its boot delay: when its integration is set up. Empty otherwise |
 | `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |

@@ -584,6 +584,24 @@ async def test_the_nights_off_duty_unloaded_it_are_empty(house: House, hass: Hom
         assert found["off"] <= 1
 
 
+async def test_the_minutes_of_an_early_start_say_nothing(house: House, hass: HomeAssistant, connect: Any) -> None:
+    """The device is seen again before the end of its rule because Off Duty wanted that: the rule is not wrong."""
+    rule = {**NIGHTS, "start_early": 20, "boot_delay": 0}
+    entry = await add_off_duty(hass, {house.dev: rule})
+    loaded = []
+    for hours, minutes in ((23, 1), (6, 41), (7, 1), (8, 0)):
+        day = 14 if hours == 23 else 15
+        house.freezer.move_to(datetime(2026, 12, day, hours, minutes, tzinfo=ZONE))
+        await evaluate(hass, entry)
+        await async_wait_recording_done(hass)
+        loaded.append(hass.states.get(house.sensor).state != "unavailable")
+    assert loaded == [False, True, True, True]
+    found = (await _test(await connect(), house.dev, rule))["result"]
+    assert (found["wrong"], found["missed"]) == (0, 0)
+    # Empty until the rule ended, and told as time in which Off Duty had it unloaded.
+    assert abs(found["unloaded"] - 8 * HOUR) < 2 * MINUTE
+
+
 async def test_only_the_newest_states_are_read(house: House, hass: HomeAssistant, connect: Any) -> None:
     await add_off_duty(hass, {})
     for state in ("on", "off", "on", "off", "on"):
