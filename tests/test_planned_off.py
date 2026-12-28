@@ -773,20 +773,21 @@ async def test_the_calendar(house: Planned, hass: HomeAssistant) -> None:
     await house.start({TV: BY_SWITCH})
     assert hass.states.get(CALENDAR).state == "off"
     await house.plan("08:00", "10:00")
-    await hass.async_block_till_done()
-    # At once, not at the next full hour.
+    await hass.async_block_till_done(wait_background_tasks=True)
+    # At once, not at the next full hour. It is worked out in a background task.
     assert hass.states.get(CALENDAR).attributes["start_time"] == "2026-01-12 08:00:00"
     (event,) = await _events(hass, at("00:00"), at("00:00", 14))
     assert event["summary"] == "Lounge Tv" and event["description"] == "Off duty, planned once by hand."
     assert (event["start"], event["end"]) == (at("08:00").isoformat(), at("10:00").isoformat())
     await house.to(at("08:01"))
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(CALENDAR).state == "on"
     await house.do("cancel_plan")
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(CALENDAR).state == "off" and await _events(hass, at("00:00"), at("00:00", 14)) == []
     # Further away than any season of a rule.
     await house.do("plan", start="2027-11-01 08:00", until="2027-11-02 08:00")
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(CALENDAR).attributes["start_time"] == "2027-11-01 08:00:00"
 
 
