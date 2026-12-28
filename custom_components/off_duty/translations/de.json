@@ -54,6 +54,7 @@
           "host": "Adresse im Netzwerk",
           "turn_on": "Wenn es aus ist",
           "on_fail": "Wenn das Einschalten scheitert",
+          "spare": "Wenn es weg ist, das hier einschalten",
           "start_time": "Von",
           "end_time": "Bis",
           "days": "Am",
@@ -108,6 +109,7 @@
           "host": "Für die Netzwerkregel. Eine Adresse oder ein Name aus dem eigenen Netzwerk, zum Beispiel 192.168.1.40 oder printer.local. Off Duty fragt einmal pro Minute mit einem Ping, und das Gerät ist außer Dienst, sobald es die Zahl der Minuten lang nicht geantwortet hat. Ein abgestürztes Gerät antwortet auch nicht: Im Off-Duty-Panel lässt sich seine Steckdose als zweite Bedingung hinzufügen.",
           "turn_on": "Ein Gerät, das sich immer wieder ausschaltet, wird höchstens 3-mal pro Stunde eingeschaltet.",
           "on_fail": "Eine Steckdose, die hängt, antwortet nach einem Neuladen oft wieder. Off Duty lädt die Integration des Schalters einmal neu, versucht es noch einmal und meldet erst dann. Nie bei einem Hub wie Zigbee oder Z-Wave und nie bei einer Steckdose, die angeht und sich selbst wieder ausschaltet.",
+          "spare": "Der Ersatz, zum Beispiel eine zweite Pumpe, einmal für jeden Ausfall. Vielleicht ist das Gerät nur nicht erreichbar: Wähle etwas, das auch neben ihm laufen kann. Off Duty schaltet es nie wieder aus.",
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
           "on_duty": "Aus: außer Dienst zwischen den beiden Uhrzeiten. An: an den gewählten Tagen zwischen ihnen im Dienst und zu jeder anderen Zeit der Woche außer Dienst.",
@@ -225,7 +227,11 @@
       "value_limits": "Gib eine Grenze ein. Bei zweien muss die untere kleiner sein als die obere.",
       "value_entity": "Wähle den Wert, der überwacht werden soll.",
       "text_long": "Gib eine Notiz mit höchstens 500 Zeichen und einen Ort mit höchstens 100 ein.",
-      "answer_and_auto": "Wähle eines: Bereit, sobald es antwortet, oder eine Startverzögerung, die von selbst länger wird."
+      "answer_and_auto": "Wähle eines: Bereit, sobald es antwortet, oder eine Startverzögerung, die von selbst länger wird.",
+      "spare_own": "Das ist ein Schalter von Off Duty selbst und kann deshalb kein Ersatz sein.",
+      "spare_plug": "Das ist der Schalter des Geräts selbst. Wähle einen anderen als Ersatz.",
+      "spare_same": "Dieser Schalter gehört zum Gerät selbst oder zu seiner Integration und kann deshalb gleichzeitig weg sein. Wähle einen anderen als Ersatz.",
+      "spare_unloads": "Off Duty kann die Integration dieses Schalters entladen. Dann ist er vielleicht nicht da, wenn er gebraucht wird. Wähle einen anderen als Ersatz."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Es war aus, nachdem es nicht verfügbar war, deshalb hat Off Duty es eingeschaltet.",
     "minutes": "{count} min",
     "sent_on": "Seit {lasted} hat niemand darauf reagiert.",
+    "spare_title": "Ersatzgerät",
+    "spare_on": "{spare} wurde als Ersatz für {name} eingeschaltet.",
+    "spare_was_on": "{spare}, der Ersatz für {name}, ist schon an.",
+    "spare_off_again": "{spare}, der Ersatz für {name}, ist jetzt aus.",
+    "spare_failed": "{spare}, der Ersatz für {name}, konnte nicht eingeschaltet werden.",
+    "spare_still_on": "{spare} wurde als Ersatz für {name} eingeschaltet und ist noch an. Off Duty schaltet es nicht aus.",
     "hours": "{count} Stunden",
     "test_title": "TEST: {title}",
     "test": "So sieht ein echter Alarm aus. Es ist alles in Ordnung.",

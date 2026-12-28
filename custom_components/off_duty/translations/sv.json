@@ -54,6 +54,7 @@
           "host": "Adress i nätverket",
           "turn_on": "Om den är av",
           "on_fail": "Om påslagningen misslyckas",
+          "spare": "När den är borta, slå på detta",
           "start_time": "Från",
           "end_time": "Till",
           "days": "På",
@@ -108,6 +109,7 @@
           "host": "För nätverksregeln. En adress eller ett namn i ditt eget nätverk, till exempel 192.168.1.40 eller printer.local. Off Duty frågar den en gång i minuten med en ping, och enheten är i vila när den inte har svarat på antalet minuter. En enhet som har kraschat svarar inte heller: i Off Duty-panelen kan du lägga till dess kontakt som ett andra villkor.",
           "turn_on": "En enhet som hela tiden stänger av sig själv slås på högst 3 gånger i timmen.",
           "on_fail": "En kontakt som hänger sig svarar ofta igen efter en omladdning. Off Duty laddar om brytarens integration en gång, försöker en gång till och larmar först därefter. Aldrig för en hubb som Zigbee eller Z-Wave, och aldrig för en kontakt som slås på och stänger av sig själv igen.",
+          "spare": "Dess reserv, till exempel en andra pump, en gång per avbrott. Enheten kanske bara inte går att nå, så välj något som kan vara igång samtidigt. Off Duty stänger aldrig av det igen.",
           "end_time": "En tid före starten är nästa dag.",
           "days": "Dagarna då perioden börjar.",
           "on_duty": "Av: i vila mellan de två tiderna. På: i drift mellan dem de valda dagarna, och i vila all annan tid i veckan.",
@@ -225,7 +227,11 @@
       "value_limits": "Ange en gräns. Med två måste den undre vara lägre än den övre.",
       "value_entity": "Välj värdet som ska bevakas.",
       "text_long": "Ange en anteckning på högst 500 tecken och en plats på högst 100.",
-      "answer_and_auto": "Välj en: Klar när den svarar, eller en startfördröjning som blir längre av sig själv."
+      "answer_and_auto": "Välj en: Klar när den svarar, eller en startfördröjning som blir längre av sig själv.",
+      "spare_own": "Det är en brytare i Off Duty självt, så den kan inte vara reserv.",
+      "spare_plug": "Det är enhetens egen brytare. Välj en annan som reserv.",
+      "spare_same": "Den brytaren hör till enheten själv eller dess integration, så den kan vara borta samtidigt. Välj en annan som reserv.",
+      "spare_unloads": "Off Duty kan ladda ur integrationen för den brytaren, så den kanske inte finns där när den behövs. Välj en annan som reserv."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Den var av efter att ha varit otillgänglig, så Off Duty slog på den.",
     "minutes": "{count} min",
     "sent_on": "Ingen har reagerat på detta på {lasted}.",
+    "spare_title": "Reservenhet",
+    "spare_on": "{spare} slogs på i stället för {name}.",
+    "spare_was_on": "{spare}, reserven för {name}, är redan på.",
+    "spare_off_again": "{spare}, reserven för {name}, är av nu.",
+    "spare_failed": "{spare}, reserven för {name}, kunde inte slås på.",
+    "spare_still_on": "{spare} slogs på i stället för {name} och är fortfarande på. Off Duty stänger inte av.",
     "hours": "{count} timmar",
     "test_title": "TEST: {title}",
     "test": "Så här ser ett riktigt larm ut. Inget är fel.",

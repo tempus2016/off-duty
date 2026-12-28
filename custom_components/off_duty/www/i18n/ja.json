@@ -1662,5 +1662,18 @@
   "This earlier rule is not kept any more.": "この以前のルールはもう残っていません。",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "その間にルールが変更されたため、何も保存していません。以前のルールをもう一度確認してください。",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "このバージョンの Off Duty はそのルールを知らないため、もう一度使うことはできません。",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "そのルールが使う {entity} は Home Assistant にもうありません。何も変更していません。"
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "そのルールが使う {entity} は Home Assistant にもうありません。何も変更していません。",
+  "When it is gone, turn this on": "いなくなったら、これをオンにする",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "2 台目のポンプなどの予備です。1 回の障害につき 1 回だけオンにします。デバイスは通信できないだけかもしれないので、同時に動いても問題ないものを選んでください。Off Duty が再びオフにすることはありません。",
+  "No spare": "予備なし",
+  "Spare: {entity}": "予備: {entity}",
+  "Spare turned on": "予備をオンにしました",
+  "Spare was on already": "予備はすでにオンでした",
+  "Spare not turned on": "予備をオンにできませんでした",
+  "The spare {entity} does not answer": "予備の {entity} が応答しません",
+  "would turn {entity} on when the device is gone": "デバイスがいなくなると {entity} をオンにします",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "これは Off Duty 自身のスイッチなので、予備にはできません。",
+  "That is the switch of the device itself. Choose another one as its spare.": "これはデバイス自身のスイッチです。予備には別のものを選んでください。",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "このスイッチはデバイス自身またはその統合のものなので、同時に使えなくなる可能性があります。予備には別のものを選んでください。",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty がこのスイッチの統合をアンロードすることがあるため、必要なときに使えない可能性があります。予備には別のものを選んでください。"
 }

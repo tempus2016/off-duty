@@ -106,6 +106,7 @@ from .const import (
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
+    CONF_SPARE,
     CONF_START,
     CONF_START_EARLY,
     CONF_START_OFFSET,
@@ -290,6 +291,7 @@ from .rules import (
     too_much,
     with_waits,
 )
+from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
 from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
@@ -385,6 +387,12 @@ _REFUSED = {
     PLAN_OVERLAP: "{name} is planned to be off duty then already.",
     PLAN_TOO_MANY: "{name} has 5 planned times already. Remove one first.",
     PLAN_NONE: "Nothing is planned for then.",
+    SPARE_OWN: "That is a switch of Off Duty itself, so it cannot be a spare.",
+    SPARE_PLUG: "That is the switch of the device itself. Choose another one as its spare.",
+    SPARE_SAME: "That switch belongs to the device itself or to its integration, so it may be gone at the same time. "
+    "Choose another one as its spare.",
+    SPARE_UNLOADS: "Off Duty may unload the integration of that switch, so it may not be there when it is needed. "
+    "Choose another one as the spare.",
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -885,6 +893,8 @@ RULE_SCHEMA = vol.All(
                     vol.Optional(CONF_ENTITY): cv.entity_domain(SWITCH_DOMAINS),
                     vol.Optional(CONF_TURN_ON): vol.In([TURN_ON_AFTER_OUTAGE, TURN_ON_ALWAYS]),
                     vol.Optional(CONF_ON_FAIL): vol.In([ON_FAIL_RELOAD, ON_FAIL_ALERT]),
+                    # Turned on once when the device is gone. See spare.py.
+                    vol.Optional(CONF_SPARE): cv.entity_domain(SWITCH_DOMAINS),
                     # Two warnings about a device that still shows as available. See health.py.
                     vol.Optional(CONF_BATTERY_BELOW): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_BATTERY_BELOW)),
                     vol.Optional(CONF_QUIET_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_QUIET_HOURS)),
@@ -1410,7 +1420,7 @@ async def refused_rules(
     unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
     if found := _refused_automation(hass, rule, manager.watched.get(device_id, {})):
         return refusal(found[0], {"entity": found[1]})
-    if refused := _refused_wake(hass, device_id, rule):
+    if refused := _refused_wake(hass, device_id, rule) or refused_spare(hass, device_id, rule, manager.rules):
         return refusal(refused)
     checked = await _checked(hass, rule)
     for target in rules:

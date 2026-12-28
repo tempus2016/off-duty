@@ -54,6 +54,7 @@
           "host": "Adresse sur le réseau",
           "turn_on": "S’il est éteint",
           "on_fail": "Si l’allumage échoue",
+          "spare": "Quand il a disparu, allumer ceci",
           "start_time": "De",
           "end_time": "À",
           "days": "Le",
@@ -108,6 +109,7 @@
           "host": "Pour la règle réseau. Une adresse ou un nom de votre réseau, par exemple 192.168.1.40 ou printer.local. Off Duty l’interroge une fois par minute avec un ping, et l’appareil est au repos dès qu’il n’a pas répondu pendant ce nombre de minutes. Un appareil planté ne répond pas non plus : dans le panneau Off Duty, vous pouvez ajouter sa prise comme deuxième condition.",
           "turn_on": "Un appareil qui s’éteint sans cesse est rallumé au plus 3 fois par heure.",
           "on_fail": "Une prise qui se bloque répond souvent de nouveau après un rechargement. Off Duty recharge une fois l’intégration de l’interrupteur, essaie encore une fois, et n’alerte qu’ensuite. Jamais pour un hub comme Zigbee ou Z-Wave, ni pour une prise qui s’allume puis s’éteint d’elle-même.",
+          "spare": "Son remplaçant, par exemple une deuxième pompe, une fois par panne. L’appareil est peut-être seulement injoignable : choisissez quelque chose qui peut fonctionner en même temps que lui. Off Duty ne l’éteint jamais ensuite.",
           "end_time": "Une heure antérieure au début tombe le lendemain.",
           "days": "Les jours où la période commence.",
           "on_duty": "Désactivé : au repos entre les deux heures. Activé : en service entre elles les jours choisis, et au repos à tout autre moment de la semaine.",
@@ -225,7 +227,11 @@
       "value_limits": "Saisissez une limite. S'il y en a deux, la limite basse doit être inférieure à la limite haute.",
       "value_entity": "Choisissez la valeur à surveiller.",
       "text_long": "Saisissez une note de 500 caractères au maximum et un lieu de 100 au maximum.",
-      "answer_and_auto": "Choisissez l’un des deux : Prêt dès qu’il répond, ou un délai de démarrage qui s’allonge automatiquement."
+      "answer_and_auto": "Choisissez l’un des deux : Prêt dès qu’il répond, ou un délai de démarrage qui s’allonge automatiquement.",
+      "spare_own": "C’est un interrupteur d’Off Duty, il ne peut donc pas servir de remplaçant.",
+      "spare_plug": "C’est l’interrupteur de l’appareil lui-même. Choisissez-en un autre comme remplaçant.",
+      "spare_same": "Cet interrupteur fait partie de l’appareil lui-même ou de son intégration, il peut donc disparaître en même temps. Choisissez-en un autre comme remplaçant.",
+      "spare_unloads": "Off Duty peut décharger l’intégration de cet interrupteur, il risque donc de manquer au moment voulu. Choisissez-en un autre comme remplaçant."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Il était éteint après avoir été indisponible, Off Duty l’a donc rallumé.",
     "minutes": "{count} min",
     "sent_on": "Personne n’a réagi depuis {lasted}.",
+    "spare_title": "Appareil de remplacement",
+    "spare_on": "{spare} : allumé à la place de {name}.",
+    "spare_was_on": "{spare}, qui remplace {name}, est déjà allumé.",
+    "spare_off_again": "{spare}, qui remplace {name}, est maintenant éteint.",
+    "spare_failed": "{spare}, qui remplace {name}, n’a pas pu être allumé.",
+    "spare_still_on": "{spare} : allumé à la place de {name}, et toujours en marche. Off Duty ne l’éteint pas.",
     "hours": "{count} heures",
     "test_title": "TEST : {title}",
     "test": "Une vraie alerte ressemble à ceci. Tout va bien.",

@@ -188,6 +188,10 @@ MQTT are never reloaded. A power cut so short that Home Assistant never saw the 
 same as somebody switching it off. If your plug has its own setting for what to do after a power
 cut, set that to *on* as well: it works without Home Assistant.
 
+If something else can take over, such as a second pump, choose it under *When it is gone, turn this on*.
+Off Duty turns it on once for each outage, the alert says whether that worked, and it is never switched
+off again.
+
 ### Working on it
 
 Before you defrost the freezer or move the router, choose **Working on it** on its row: for 30

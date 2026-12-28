@@ -89,6 +89,7 @@ from .const import (
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
+    CONF_SPARE,
     CONF_START,
     CONF_START_EARLY,
     CONF_START_OFFSET,
@@ -293,7 +294,15 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
     for key, value in rule.items():
         if key in _PLAIN:
             out[key] = _plain(value)
-        elif key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_WAKE_SWITCH, *RULE_SCRIPTS):
+        elif key in (
+            CONF_ENTITY,
+            CONF_PERSON,
+            CONF_VALUE_ENTITY,
+            CONF_STUCK_ENTITY,
+            CONF_WAKE_SWITCH,
+            CONF_SPARE,
+            *RULE_SCRIPTS,
+        ):
             out[key] = alias.entity(value)
         elif key == CONF_AUTOMATIONS:
             out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)
@@ -534,6 +543,10 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             "reload_tried": state.reload_tried,
             "reloaded_at": _iso(state.reloaded_at),
             "reload_step": _plain(state.reload_step),
+            # What was done with its spare in this outage. Which one that is has a placeholder in the rule.
+            "spare": {key: value for key, value in state.spare.saved().items() if key != "key"}
+            if state.spare
+            else None,
             "maintenance": {
                 "since": _iso(state.maintenance_since),
                 "until": _iso(state.maintenance_until),

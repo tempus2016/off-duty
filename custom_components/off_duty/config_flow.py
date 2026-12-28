@@ -43,6 +43,7 @@ from .const import (
     CONF_ESCALATE_TO,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
+    CONF_GROUPS,
     CONF_HOST,
     CONF_HOURS,
     CONF_MARK_ONLY,
@@ -62,6 +63,7 @@ from .const import (
     CONF_QUIET_HOURS,
     CONF_RULE,
     CONF_SHOW_REASON,
+    CONF_SPARE,
     CONF_START,
     CONF_START_EARLY,
     CONF_START_OFFSET,
@@ -169,6 +171,7 @@ from .const import (
     WEEKS_ODD,
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
+from .groups import members
 from .health import battery, quiet_problem
 from .hosts import find_host
 from .pings import clean_host, refused_host
@@ -184,6 +187,7 @@ from .rules import (
     plain_wait,
     with_waits,
 )
+from .spare import refused_spare
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
@@ -302,6 +306,12 @@ class OffDutyOptionsFlow(OptionsFlow):
         rules = self.config_entry.options.get(CONF_DEVICES, {})
         return [other for other in rules if not refused_follow(self.hass, rules, self._device_id, other)]
 
+    def _every_rule(self) -> dict[str, dict[str, Any]]:
+        """The rule of every watched device, its own or the one of its label or room."""
+        options = self.config_entry.options
+        found = members(self.hass, options.get(CONF_DEVICES, {}), options.get(CONF_GROUPS, []))
+        return {**options.get(CONF_DEVICES, {}), **{device_id: rule for device_id, (rule, _) in found.items()}}
+
     def _other_waits(self) -> list[dict[str, Any]]:
         """The waits at other hours this device's rule has now. The panel sets them, and nothing here may drop them."""
         found = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {}).get(CONF_WAITS) or []
@@ -337,6 +347,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[CONF_TURN_ON] = user_input[CONF_TURN_ON]
                     if user_input.get(CONF_ON_FAIL) == ON_FAIL_RELOAD:
                         rule[CONF_ON_FAIL] = ON_FAIL_RELOAD
+            if self._rule == RULE_MUST_STAY_ON and user_input.get(CONF_SPARE):
+                rule[CONF_SPARE] = user_input[CONF_SPARE]
+                if refused := refused_spare(self.hass, self._device_id, rule, self._every_rule()):
+                    errors[CONF_SPARE] = refused
             if self._rule == RULE_MUST_STAY_ON:
                 # Empty: no such warning. Each is only asked about for a device it can work for.
                 for key in (CONF_BATTERY_BELOW, CONF_QUIET_HOURS):
@@ -520,6 +534,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                 options[CONF_DEVICES][self._device_id] = closed(rule)
                 return self.async_create_entry(data=options)
 
+        written = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {})
         fields: dict[Any, Any] = {}
         if self._rule == RULE_PLUG_OFF:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
@@ -539,6 +554,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                 selector.SelectSelectorConfig(
                     options=[ON_FAIL_ALERT, ON_FAIL_RELOAD], translation_key="on_fail", mode="list"
                 )
+            )
+            spare = {"suggested_value": (written if user_input is None else user_input).get(CONF_SPARE)}
+            fields[vol.Optional(CONF_SPARE, description=spare)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=SWITCH_DOMAINS)
             )
             if battery(self.hass, self._device_id).found:
                 fields[vol.Optional(CONF_BATTERY_BELOW)] = selector.NumberSelector(
@@ -677,7 +696,6 @@ class OffDutyOptionsFlow(OptionsFlow):
                     min=MIN_SUN_BELOW, max=MAX_SUN_BELOW, step=0.5, unit_of_measurement="°", mode="box"
                 )
             )
-        written = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {})
         if self._rule in TURNABLE:
             fields[vol.Required(CONF_NEGATE, default=False)] = selector.BooleanSelector()
         if self._rule != RULE_MUST_STAY_ON:

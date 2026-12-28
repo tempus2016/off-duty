@@ -101,6 +101,7 @@ from .const import (
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
     CONF_SHOW_REASON,
+    CONF_SPARE,
     CONF_STORED_AT,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
@@ -139,6 +140,7 @@ from .migrate import ENTRY_STEPS, _run
 from .rule_health import inputs, is_gone
 from .rules import everything, followed
 from .scripts import scripts_of
+from .spare import refused_spare
 from .undo import kept, remember_import
 from .websocket import (
     _REFUSED,
@@ -215,6 +217,7 @@ REFUSED = "refused"
 ACT_TURN_ON = "turn_on"
 # It switches something on when somebody wakes the device: with "entity". Not when it does that today.
 ACT_WAKE_SWITCH = "wake_switch"
+ACT_SPARE = "spare"
 # It starts a script when the device goes off duty, or when it is back: with "entity". Not when it does that today.
 ACT_RUN_BEFORE = "run_before"
 ACT_RUN_AFTER = "run_after"
@@ -624,10 +627,9 @@ def _too_long(rule: Any) -> str | None:
 
 
 def _missing(hass: HomeAssistant, rule: dict[str, Any]) -> list[str]:
-    """The entities a rule uses that are not here: what it reads, the switch a wake turns on, and its scripts."""
+    """The entities a rule uses that are not here: what it reads, what it turns on, and its scripts."""
     used = {entity for _, entity in inputs(rule)} | set(scripts_of(rule))
-    if switch := rule.get(CONF_WAKE_SWITCH):
-        used.add(switch)
+    used |= {rule[key] for key in (CONF_WAKE_SWITCH, CONF_SPARE) if rule.get(key)}
     return sorted(entity for entity in used if is_gone(hass, entity))
 
 
@@ -640,6 +642,8 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
         found.append({"what": ACT_TURN_ON, "entity": rule[CONF_ENTITY], "when": rule[CONF_TURN_ON]})
     if (switch := rule.get(CONF_WAKE_SWITCH)) and switch != old.get(CONF_WAKE_SWITCH):
         found.append({"what": ACT_WAKE_SWITCH, "entity": switch})
+    if (spare := rule.get(CONF_SPARE)) and spare != old.get(CONF_SPARE):
+        found.append({"what": ACT_SPARE, "entity": spare})
     for what, key in ((ACT_RUN_BEFORE, CONF_RUN_BEFORE), (ACT_RUN_AFTER, CONF_RUN_AFTER)):
         if (script := rule.get(key)) and script != old.get(key):
             found.append({"what": what, "entity": script})
@@ -849,6 +853,8 @@ def _problem(
     if found := _refused_automation(hass, rule, old):
         return found[0], {"entity": found[1]}
     if entry.kind == "device" and (refused := _refused_wake(hass, entry.target, rule)):
+        return refused, {}
+    if entry.kind == "device" and (refused := refused_spare(hass, entry.target, rule, every)):
         return refused, {}
     unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
     dev_reg = dr.async_get(hass)

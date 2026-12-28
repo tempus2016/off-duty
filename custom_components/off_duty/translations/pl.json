@@ -54,6 +54,7 @@
           "host": "Adres w sieci",
           "turn_on": "Jeśli jest wyłączone",
           "on_fail": "Jeśli włączenie się nie uda",
+          "spare": "Gdy zniknie, włącz to",
           "start_time": "Od",
           "end_time": "Do",
           "days": "W dni",
@@ -108,6 +109,7 @@
           "host": "Dla reguły sieciowej. Adres lub nazwa z własnej sieci, na przykład 192.168.1.40 albo printer.local. Off Duty odpytuje raz na minutę pingiem, a urządzenie jest w spoczynku, gdy nie odpowiada przez podaną liczbę minut. Zawieszone urządzenie też nie odpowiada: w panelu Off Duty można dodać jego gniazdko jako drugi warunek.",
           "turn_on": "Urządzenie, które ciągle się wyłącza, jest włączane najwyżej 3 razy na godzinę.",
           "on_fail": "Gniazdko, które się zawiesiło, często odpowiada znowu po ponownym wczytaniu. Off Duty raz wczytuje ponownie integrację przełącznika, próbuje jeszcze raz i dopiero wtedy powiadamia. Nigdy w przypadku huba, takiego jak Zigbee lub Z-Wave, ani gniazdka, które włącza się i samo znowu wyłącza.",
+          "spare": "Zapasowe urządzenie, na przykład druga pompa, raz na każdą awarię. Może urządzenie jest tylko nieosiągalne, więc wybierz coś, co może działać obok niego. Off Duty nigdy tego nie wyłącza.",
           "end_time": "Godzina wcześniejsza niż początek przypada następnego dnia.",
           "days": "Dni, w których okres się zaczyna.",
           "on_duty": "Wyłączone: w spoczynku między dwiema godzinami. Włączone: w użyciu między nimi w wybrane dni, a w spoczynku w każdym innym czasie tygodnia.",
@@ -225,7 +227,11 @@
       "value_limits": "Podaj limit. Przy dwóch dolny musi być niższy od górnego.",
       "value_entity": "Wybierz wartość do obserwowania.",
       "text_long": "Wpisz notatkę o długości najwyżej 500 znaków i miejsce o długości najwyżej 100.",
-      "answer_and_auto": "Wybierz jedno: Gotowe, gdy odpowie, albo opóźnienie startu, które wydłuża się automatycznie."
+      "answer_and_auto": "Wybierz jedno: Gotowe, gdy odpowie, albo opóźnienie startu, które wydłuża się automatycznie.",
+      "spare_own": "To przełącznik samego Off Duty, więc nie może być zapasem.",
+      "spare_plug": "To przełącznik samego urządzenia. Wybierz inny jako zapas.",
+      "spare_same": "Ten przełącznik należy do samego urządzenia albo do jego integracji, więc może zniknąć w tym samym czasie. Wybierz inny jako zapas.",
+      "spare_unloads": "Off Duty może wyładować integrację tego przełącznika, więc może go nie być, gdy będzie potrzebny. Wybierz inny jako zapas."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Było wyłączone po okresie niedostępności, więc Off Duty je włączyło.",
     "minutes": "{count} min",
     "sent_on": "Nikt na to nie zareagował od {lasted}.",
+    "spare_title": "Urządzenie zapasowe",
+    "spare_on": "{spare}: włączono w zastępstwie urządzenia {name}.",
+    "spare_was_on": "{spare}, zapas urządzenia {name}: jest już włączone.",
+    "spare_off_again": "{spare}, zapas urządzenia {name}: jest teraz wyłączone.",
+    "spare_failed": "{spare}, zapas urządzenia {name}: nie udało się włączyć.",
+    "spare_still_on": "{spare}: włączono w zastępstwie urządzenia {name} i nadal działa. Off Duty tego nie wyłącza.",
     "hours": "{count} godz.",
     "test_title": "TEST: {title}",
     "test": "Tak wygląda prawdziwy alert. Nic złego się nie dzieje.",

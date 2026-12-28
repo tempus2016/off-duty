@@ -1662,5 +1662,18 @@
   "This earlier rule is not kept any more.": "这条以前的规则已不再保留。",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "规则在此期间已被更改，因此未保存任何内容。请重新查看以前的规则。",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "此版本的 Off Duty 不认识那条规则，因此无法再次使用。",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "那条规则使用 {entity}，它已不在 Home Assistant 中。未作任何更改。"
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "那条规则使用 {entity}，它已不在 Home Assistant 中。未作任何更改。",
+  "When it is gone, turn this on": "设备不见时，打开这个",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "它的备用设备，例如第二台水泵，每次故障只打开一次。设备可能只是连不上，所以请选择可以与它同时运行的设备。Off Duty 不会再把它关闭。",
+  "No spare": "没有备用",
+  "Spare: {entity}": "备用：{entity}",
+  "Spare turned on": "已打开备用设备",
+  "Spare was on already": "备用设备已经是打开的",
+  "Spare not turned on": "未能打开备用设备",
+  "The spare {entity} does not answer": "备用设备 {entity} 没有回应",
+  "would turn {entity} on when the device is gone": "会在设备不见时打开 {entity}",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "这是 Off Duty 自己的开关，不能作为备用。",
+  "That is the switch of the device itself. Choose another one as its spare.": "这是设备自己的开关。请选择另一个作为备用。",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "这个开关属于设备本身或它的集成，可能会同时不见。请选择另一个作为备用。",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty 可能会卸载这个开关的集成，需要时它可能不在。请选择另一个作为备用。"
 }

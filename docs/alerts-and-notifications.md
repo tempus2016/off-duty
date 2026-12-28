@@ -361,6 +361,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | The message [after a power cut](#after-a-power-cut) | Sent at once when a must-stay-on device that cannot wait is not back. Otherwise it waits, and comes as its own message |
 | **Has a low battery**, **has gone quiet**, **did not come back** | Waits, and so do its repeats |
 | An alert that is sent again 24 hours after [*I am on it*](#i-am-on-it), or a shared one because another device went missing | Like the alert itself: sent at once, or it waits |
+| What came of turning on [a spare](must-stay-on.md#a-spare-that-takes-over) | Told with the alert of its device: sent at once, or it waits. The spare itself is turned on at once |
 | It is **solved**, or Off Duty turned it on again | Sent at once when the alert itself came during these hours, or somebody pressed *Turn on again* in them. Otherwise it waits |
 | **Somebody is on it** | Sent at once when the alert itself came during these hours. Otherwise it waits |
 | The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
@@ -372,7 +373,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
 | [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |
 
-Only notifications wait. The Repairs issue, the Overview, the [events](actions-and-events.md#events), the [entities](entities.md) and the Log follow at once, as always, and a switch is [turned on again](must-stay-on.md#turning-it-on-again) at once too. The Log has a line *Message held back* for each thing that waits, with the time it waits for.
+Only notifications wait. The Repairs issue, the Overview, the [events](actions-and-events.md#events), the [entities](entities.md) and the Log follow at once, as always. A switch is [turned on again](must-stay-on.md#turning-it-on-again) and a [spare](must-stay-on.md#a-spare-that-takes-over) is turned on at once too. The Log has a line *Message held back* for each thing that waits, with the time it waits for.
 
 ### The message at the end
 

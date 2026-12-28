@@ -1956,5 +1956,18 @@
   "This earlier rule is not kept any more.": "Toto dřívější pravidlo už není uchováno.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Pravidlo se mezitím změnilo, takže se nic neuložilo. Podívejte se na dřívější pravidla znovu.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Tato verze Off Duty to pravidlo nezná, takže ho nelze znovu použít.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "To pravidlo používá {entity}, která už v Home Assistantu není. Nic se nezměnilo."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "To pravidlo používá {entity}, která už v Home Assistantu není. Nic se nezměnilo.",
+  "When it is gone, turn this on": "Když zmizí, zapnout toto",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Jeho náhrada, například druhé čerpadlo, jednou za každý výpadek. Zařízení může být jen nedostupné, proto vyberte něco, co může běžet zároveň s ním. Off Duty to už nikdy nevypne.",
+  "No spare": "Bez náhrady",
+  "Spare: {entity}": "Náhrada: {entity}",
+  "Spare turned on": "Náhrada zapnuta",
+  "Spare was on already": "Náhrada už byla zapnutá",
+  "Spare not turned on": "Náhradu se nepodařilo zapnout",
+  "The spare {entity} does not answer": "Náhrada {entity} neodpovídá",
+  "would turn {entity} on when the device is gone": "zapnulo by {entity}, když zařízení zmizí",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "To je spínač samotného Off Duty, takže nemůže být náhradou.",
+  "That is the switch of the device itself. Choose another one as its spare.": "To je spínač samotného zařízení. Vyberte jako náhradu jiný.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Tento spínač patří k samotnému zařízení nebo k jeho integraci, takže může zmizet zároveň s ním. Vyberte jako náhradu jiný.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty může integraci tohoto spínače uvolnit, takže nemusí být k dispozici, až bude potřeba. Vyberte jako náhradu jiný."
 }

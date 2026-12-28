@@ -88,6 +88,37 @@ A must-stay-on device without a switch, which is only unavailable, is never relo
 
     Many plugs can be told what to do after a power cut. Set that to *on*: it works without Home Assistant. A power cut so short that Home Assistant never saw the plug go unavailable looks the same as somebody switching it off.
 
+## A spare that takes over
+
+If a second device can do the work, such as a second pump, a backup heater or the old router, Off Duty can turn it on for you. In the rule, choose its switch, light or toggle helper under **When it is gone, turn this on**.
+
+It is turned on when the [alert](alerts-and-notifications.md) comes: the device has been unavailable, or its switch has been off, for 5 minutes. If Off Duty may [turn that switch on again](#turning-it-on-again), it tries that first, in those 5 minutes. A warning, such as a low battery or a wrong value, does not turn the spare on.
+
+The alert says what came of it:
+
+| The alert says | What happened |
+| --- | --- |
+| *Spare pump was turned on in place of Pump.* | It worked |
+| *Spare pump, the spare for Pump, is on already.* | Nothing was done |
+| *Spare pump, the spare for Pump, could not be turned on.* | The spare is unavailable, does not exist any more, or did not say within 10 seconds that it is on. The Log has the reason. Look after it yourself |
+
+!!! warning "Choose something that can run beside the device"
+
+    Off Duty only sees that the device cannot be reached. It may be working all the same: when the internet, the hub or the Wi-Fi is down, everything behind it is unavailable. Do not choose anything that does harm when both are on.
+
+What it does, and what it does not do:
+
+- **Once for each outage.** Off Duty tries it once. If you switch the spare off, it stays off, also after a restart of Home Assistant. When the device was back and goes missing again, that is a new outage. If you say that you are [working on it](#working-on-it) and the device is still gone afterwards, it is still the same one.
+- **Never off again.** Only you know when the spare can go. When the device is back, a message tells you if the spare that Off Duty turned on is still on.
+- **Not in the first 5 minutes after Home Assistant starts.** Many devices are not there yet then. If the device is still missing after that, the spare is turned on, and a message of its own with the title *Spare device* says so.
+- **During [Do not disturb](alerts-and-notifications.md#do-not-disturb) too.** Only the message can wait, not the spare.
+- **Also when several devices share [one alert](alerts-and-notifications.md#one-alert-for-one-cause)**, and [after a power cut](alerts-and-notifications.md#after-a-power-cut). Then one message *Spare device* tells about all the spares.
+- **Not while you are [working on](#working-on-it) the device.**
+
+The Log has a line for it: *Spare turned on*, *Spare was on already* or *Spare not turned on*.
+
+You cannot choose the switch of the device itself, a switch of the same device or its integration, or one whose integration Off Duty may unload. A switch that another rule uses is fine. Do you later give the device behind the spare a rule of its own? Then choose one that does not unload it. A spare that is deleted, disabled, or unavailable for more than a day puts the device under **Needs attention**, so you know before you need it.
+
 ## Turn it on yourself
 
 When the switch is off, the Overview shows the device under **Needs attention**, with a **Turn on** button.

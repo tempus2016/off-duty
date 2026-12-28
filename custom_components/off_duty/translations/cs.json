@@ -54,6 +54,7 @@
           "host": "Adresa v síti",
           "turn_on": "Když je vypnuté",
           "on_fail": "Když zapnutí selže",
+          "spare": "Když zmizí, zapnout toto",
           "start_time": "Od",
           "end_time": "Do",
           "days": "Dny",
@@ -108,6 +109,7 @@
           "host": "Pro síťové pravidlo. Adresa nebo název ve vaší vlastní síti, například 192.168.1.40 nebo printer.local. Off Duty se jí jednou za minutu ptá příkazem ping a zařízení je v klidu, jakmile neodpovědělo po daný počet minut. Zařízení, které spadlo, také neodpovídá: v panelu Off Duty můžete přidat jeho zásuvku jako druhou podmínku.",
           "turn_on": "Zařízení, které se stále samo vypíná, se zapne nejvýše 3krát za hodinu.",
           "on_fail": "Zaseknutá zásuvka často po opětovném načtení znovu odpovídá. Off Duty jednou znovu načte integraci spínače, zkusí to ještě jednou a teprve potom upozorní. Nikdy u rozbočovače, jako je Zigbee nebo Z-Wave, a nikdy u zásuvky, která se zapne a sama se zase vypne.",
+          "spare": "Jeho náhrada, například druhé čerpadlo, jednou za každý výpadek. Zařízení může být jen nedostupné, proto vyberte něco, co může běžet zároveň s ním. Off Duty to už nikdy nevypne.",
           "end_time": "Čas před začátkem znamená následující den.",
           "days": "Dny, kdy období začíná.",
           "on_duty": "Vypnuto: v klidu mezi oběma časy. Zapnuto: ve vybrané dny mezi nimi v provozu a v každou jinou dobu v týdnu v klidu.",
@@ -225,7 +227,11 @@
       "value_limits": "Zadejte limit. Při dvou musí být spodní limit nižší než horní.",
       "value_entity": "Vyberte hodnotu, která se má sledovat.",
       "text_long": "Zadejte poznámku o nejvýše 500 znacích a místo o nejvýše 100.",
-      "answer_and_auto": "Vyberte jedno: Připraveno, jakmile odpoví, nebo prodleva po startu, která se prodlužuje automaticky."
+      "answer_and_auto": "Vyberte jedno: Připraveno, jakmile odpoví, nebo prodleva po startu, která se prodlužuje automaticky.",
+      "spare_own": "To je spínač samotného Off Duty, takže nemůže být náhradou.",
+      "spare_plug": "To je spínač samotného zařízení. Vyberte jako náhradu jiný.",
+      "spare_same": "Tento spínač patří k samotnému zařízení nebo k jeho integraci, takže může zmizet zároveň s ním. Vyberte jako náhradu jiný.",
+      "spare_unloads": "Off Duty může integraci tohoto spínače uvolnit, takže nemusí být k dispozici, až bude potřeba. Vyberte jako náhradu jiný."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Po období nedostupnosti bylo vypnuté, takže ho Off Duty zapnulo.",
     "minutes": "{count} min",
     "sent_on": "Nikdo na to nereaguje už {lasted}.",
+    "spare_title": "Náhradní zařízení",
+    "spare_on": "{spare}: zapnuto místo zařízení {name}.",
+    "spare_was_on": "{spare}, náhrada za {name}: už je zapnuto.",
+    "spare_off_again": "{spare}, náhrada za {name}: teď je vypnuto.",
+    "spare_failed": "{spare}, náhrada za {name}: nepodařilo se zapnout.",
+    "spare_still_on": "{spare}: zapnuto místo zařízení {name} a stále běží. Off Duty to nevypíná.",
     "hours": "{count} h",
     "test_title": "TEST: {title}",
     "test": "Takto vypadá skutečné upozornění. Nic se neděje.",

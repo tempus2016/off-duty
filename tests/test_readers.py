@@ -106,7 +106,11 @@ PLUG_OFF = {"rule": "plug_off", "entity": "switch.plug"}
 # What another integration said when it failed. It names where alerts go, and could hold a key.
 MARKER = "POST https://api.invalid/botSECRET123/send failed"
 # The lines whose reason can be such a text: a reader gets them without it.
-NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed", "lent_due"}
+NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed", "lent_due"} | {
+    "spare_on",
+    "spare_was_on",
+    "spare_failed",
+}
 PANEL = Path(access.__file__).parent / "www" / "off-duty-panel.js"
 
 
@@ -751,6 +755,7 @@ ONLY_FOR_ADMINS = {
     # Which switch a wake turns on, which scripts it starts, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
     "devices[].rule": {
         "wake_switch",
+        "spare",
         "run_before",
         "run_after",
         "can_wait",
@@ -915,6 +920,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         "stuck_entity": "sensor.freezer_mode",
         "stuck_hours": 48,
         "can_wait": True,
+        "spare": "switch.private_spare",
     }
     devices = {
         ids["lounge_tv"]: {

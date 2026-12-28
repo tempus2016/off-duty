@@ -410,6 +410,7 @@ def test_the_panel_ticks_nothing_that_switches_something() -> None:
     for what in (
         "turn_on",
         "wake_switch",
+        "spare",
         "run_before",
         "run_after",
         "automations",

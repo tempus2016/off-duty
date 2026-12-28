@@ -32,7 +32,7 @@ change of the options starts Off Duty again.
 When somebody gives an entity another id, the rules that use it are rewritten to the new id (`renamed`):
 that is what Home Assistant does for its own helpers. Only the places where a rule keeps an entity id are
 rewritten: `entity` and `person` of each condition, the list `automations`, `value_entity`, `stuck_entity`,
-`wake_switch` and the two scripts. The text of a template is never touched.
+`wake_switch`, `spare` and the two scripts. The text of a template is never touched.
 """
 
 from __future__ import annotations
@@ -55,6 +55,7 @@ from .const import (
     CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
+    CONF_SPARE,
     CONF_STUCK_ENTITY,
     CONF_UNLESS,
     CONF_VALUE_ENTITY,
@@ -302,7 +303,15 @@ def renamed(rule: dict, old: str, new: str) -> dict:
     Works for a rule in either shape it is kept in, and for the rule of a label or a room.
     """
     out = dict(rule)
-    for key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_WAKE_SWITCH, *RULE_SCRIPTS):
+    for key in (
+        CONF_ENTITY,
+        CONF_PERSON,
+        CONF_VALUE_ENTITY,
+        CONF_STUCK_ENTITY,
+        CONF_WAKE_SWITCH,
+        CONF_SPARE,
+        *RULE_SCRIPTS,
+    ):
         if out.get(key) == old:
             out[key] = new
     if isinstance(out.get(CONF_AUTOMATIONS), list):

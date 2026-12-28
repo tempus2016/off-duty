@@ -54,6 +54,7 @@
           "host": "Osoite verkossa",
           "turn_on": "Jos se on pois päältä",
           "on_fail": "Jos päälle kytkeminen epäonnistuu",
+          "spare": "Kun se on poissa, kytke tämä päälle",
           "start_time": "Alkaa",
           "end_time": "Päättyy",
           "days": "Päivät",
@@ -108,6 +109,7 @@
           "host": "Verkkosääntöä varten. Oman verkkosi osoite tai nimi, esimerkiksi 192.168.1.40 tai printer.local. Off Duty kysyy sitä pingillä kerran minuutissa, ja laite on levossa, kun se ei ole vastannut minuuttimäärään. Kaatunut laite ei myöskään vastaa: Off Duty -paneelissa voit lisätä sen pistorasian toiseksi ehdoksi.",
           "turn_on": "Laite, joka sammuttaa itsensä jatkuvasti, kytketään päälle enintään 3 kertaa tunnissa.",
           "on_fail": "Jumiutunut pistorasia vastaa usein taas uudelleenlatauksen jälkeen. Off Duty lataa kytkimen integraation kerran uudelleen, yrittää vielä kerran ja hälyttää vasta sitten. Ei koskaan keskittimelle, kuten Zigbee tai Z-Wave, eikä pistorasialle, joka menee päälle ja sammuttaa itsensä uudelleen.",
+          "spare": "Sen varalaite, esimerkiksi toinen pumppu, kerran jokaisesta katkoksesta. Ehkä laitteeseen ei vain saada yhteyttä, joten valitse jotain, joka voi käydä sen rinnalla. Off Duty ei koskaan sammuta sitä.",
           "end_time": "Alkua aikaisempi kellonaika tarkoittaa seuraavaa päivää.",
           "days": "Päivät, joina jakso alkaa.",
           "on_duty": "Pois: levossa kahden kellonajan välillä. Päällä: käytössä niiden välillä valittuina päivinä ja levossa kaikkina muina viikon aikoina.",
@@ -225,7 +227,11 @@
       "value_limits": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi.",
       "value_entity": "Valitse seurattava arvo.",
       "text_long": "Anna enintään 500 merkin muistiinpano ja enintään 100 merkin paikka.",
-      "answer_and_auto": "Valitse toinen: Valmis, kun se vastaa, tai käynnistysviive, joka pitenee automaattisesti."
+      "answer_and_auto": "Valitse toinen: Valmis, kun se vastaa, tai käynnistysviive, joka pitenee automaattisesti.",
+      "spare_own": "Se on Off Dutyn oma kytkin, joten se ei voi olla varalaite.",
+      "spare_plug": "Se on laitteen oma kytkin. Valitse varalaitteeksi jokin muu.",
+      "spare_same": "Kytkin kuuluu laitteeseen itseensä tai sen integraatioon, joten se voi olla poissa samaan aikaan. Valitse varalaitteeksi jokin muu.",
+      "spare_unloads": "Off Duty voi purkaa kytkimen integraation latauksen, joten se ei ehkä ole käytettävissä, kun sitä tarvitaan. Valitse varalaitteeksi jokin muu."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Se oli pois päältä oltuaan poissa, joten Off Duty kytki sen päälle.",
     "minutes": "{count} min",
     "sent_on": "Kukaan ei ole reagoinut tähän. Aikaa on kulunut {lasted}.",
+    "spare_title": "Varalaite",
+    "spare_on": "{spare}: kytketty päälle, korvaa laitteen {name}.",
+    "spare_was_on": "{spare}, varalaite laitteelle {name}, on jo päällä.",
+    "spare_off_again": "{spare}, varalaite laitteelle {name}, on nyt pois päältä.",
+    "spare_failed": "{spare}, varalaite laitteelle {name}: ei voitu kytkeä päälle.",
+    "spare_still_on": "{spare}: kytketty päälle, korvasi laitteen {name}, ja on yhä päällä. Off Duty ei sammuta sitä.",
     "hours": "{count} tuntia",
     "test_title": "TESTI: {title}",
     "test": "Tältä oikea hälytys näyttää. Mikään ei ole vialla.",

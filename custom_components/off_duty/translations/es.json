@@ -54,6 +54,7 @@
           "host": "Dirección en la red",
           "turn_on": "Si está apagado",
           "on_fail": "Si no se consigue encenderlo",
+          "spare": "Cuando no esté, encender esto",
           "start_time": "De",
           "end_time": "A",
           "days": "El",
@@ -108,6 +109,7 @@
           "host": "Para la regla de red. Una dirección o un nombre de tu propia red, por ejemplo 192.168.1.40 o printer.local. Off Duty le pregunta una vez por minuto con un ping, y el dispositivo está en descanso cuando no ha respondido durante ese número de minutos. Un dispositivo que se ha colgado tampoco responde: en el panel de Off Duty puedes añadir su enchufe como segunda condición.",
           "turn_on": "Un dispositivo que se apaga una y otra vez se enciende como máximo 3 veces por hora.",
           "on_fail": "Un enchufe que se cuelga suele responder de nuevo tras una recarga. Off Duty recarga una vez la integración del interruptor, lo intenta una vez más y solo entonces avisa. Nunca con un concentrador como Zigbee o Z-Wave, ni con un enchufe que se enciende y se vuelve a apagar solo.",
+          "spare": "Su repuesto, por ejemplo una segunda bomba, una vez por cada fallo. Quizá el dispositivo solo esté fuera de alcance: elige algo que pueda funcionar a la vez que él. Off Duty nunca lo vuelve a apagar.",
           "end_time": "Una hora anterior al inicio cae en el día siguiente.",
           "days": "Los días en los que empieza el periodo.",
           "on_duty": "Desactivado: en descanso entre las dos horas. Activado: en servicio entre ellas los días elegidos, y en descanso en cualquier otro momento de la semana.",
@@ -225,7 +227,11 @@
       "value_limits": "Introduce un límite. Si son dos, el inferior debe ser menor que el superior.",
       "value_entity": "Elige el valor que se vigila.",
       "text_long": "Escribe una nota de 500 caracteres como máximo y un lugar de 100 como máximo.",
-      "answer_and_auto": "Elige una: Listo en cuanto responde, o una espera de arranque que se alarga automáticamente."
+      "answer_and_auto": "Elige una: Listo en cuanto responde, o una espera de arranque que se alarga automáticamente.",
+      "spare_own": "Es un interruptor del propio Off Duty, así que no puede ser un repuesto.",
+      "spare_plug": "Es el interruptor del propio dispositivo. Elige otro como repuesto.",
+      "spare_same": "Ese interruptor es del propio dispositivo o de su integración, así que puede faltar al mismo tiempo. Elige otro como repuesto.",
+      "spare_unloads": "Off Duty puede descargar la integración de ese interruptor, así que puede que no esté cuando haga falta. Elige otro como repuesto."
     }
   },
   "selector": {
@@ -756,6 +762,12 @@
     "turned_on_after_outage": "Estaba apagado después de no haber estado disponible, así que Off Duty lo ha encendido.",
     "minutes": "{count} min",
     "sent_on": "Nadie ha reaccionado desde hace {lasted}.",
+    "spare_title": "Dispositivo de repuesto",
+    "spare_on": "{spare}: encendido en lugar de {name}.",
+    "spare_was_on": "{spare}, el repuesto de {name}, ya está encendido.",
+    "spare_off_again": "{spare}, el repuesto de {name}, está apagado ahora.",
+    "spare_failed": "{spare}, el repuesto de {name}, no se pudo encender.",
+    "spare_still_on": "{spare}: encendido en lugar de {name}, y sigue encendido. Off Duty no lo apaga.",
     "hours": "{count} horas",
     "test_title": "PRUEBA: {title}",
     "test": "Así es una alerta real. No pasa nada.",

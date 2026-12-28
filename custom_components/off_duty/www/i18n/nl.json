@@ -1759,5 +1759,18 @@
   "This earlier rule is not kept any more.": "Deze eerdere regel wordt niet meer bewaard.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "De regel is intussen gewijzigd. Er is dus niets opgeslagen. Bekijk de eerdere regels opnieuw.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Deze versie van Off Duty kent die regel niet. Hij kan dus niet opnieuw worden gebruikt.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Die regel gebruikt {entity}, en dat staat niet meer in Home Assistant. Er is niets gewijzigd."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Die regel gebruikt {entity}, en dat staat niet meer in Home Assistant. Er is niets gewijzigd.",
+  "When it is gone, turn this on": "Als het weg is, dit aanzetten",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "De reserve, zoals een tweede pomp, één keer per storing. Misschien is het apparaat alleen onbereikbaar: kies iets dat er ook naast kan draaien. Off Duty zet het nooit weer uit.",
+  "No spare": "Geen reserve",
+  "Spare: {entity}": "Reserve: {entity}",
+  "Spare turned on": "Reserve aangezet",
+  "Spare was on already": "Reserve was al aan",
+  "Spare not turned on": "Reserve niet aangezet",
+  "The spare {entity} does not answer": "De reserve {entity} antwoordt niet",
+  "would turn {entity} on when the device is gone": "zou {entity} aanzetten als het apparaat weg is",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Dat is een schakelaar van Off Duty zelf, dus die kan geen reserve zijn.",
+  "That is the switch of the device itself. Choose another one as its spare.": "Dat is de schakelaar van het apparaat zelf. Kies een andere als reserve.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Die schakelaar hoort bij het apparaat zelf of bij de integratie ervan, dus die kan tegelijk weg zijn. Kies een andere als reserve.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty kan de integratie van die schakelaar ontladen, dus misschien is die er niet als je hem nodig hebt. Kies een andere als reserve."
 }

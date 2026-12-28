@@ -118,6 +118,7 @@ from .const import (
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
     CONF_SHOW_REASON,
+    CONF_SPARE,
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STUCK_ENTITY,
@@ -260,6 +261,7 @@ from .rules import (
     without_texts,
 )
 from .scanner import SuggestionScanner
+from .spare import Spare, Spares, key_of
 from .summary import Summary
 from .sun import SunTimes
 from .templates import Templates, refused_listens
@@ -417,6 +419,8 @@ class DeviceState:
     maintenance_reminded: datetime | None = None
     # The work ends by itself when the device is back: somebody said "it is off on purpose" for this once.
     maintenance_until_back: bool = False
+    # What was done with its spare in the outage that goes on. See spare.py.
+    spare: Spare | None = None
     # A must-stay-on device that is there, but may not be for long. See health.py. Its battery is low, the
     # level it last gave (None: only a sensor that says "low"), and when that was last told.
     battery_low: bool = False
@@ -745,6 +749,8 @@ class DeviceState:
             "turn_on_fails": self.turn_on_fails,
             "reload_tried": self.reload_tried,
             "reloaded_at": _iso(self.reloaded_at),
+            # Only in an outage, of a device with a spare: a store without it is one from before, or of any other.
+            **({"spare": self.spare.saved()} if self.spare else {}),
             "starts": self.starts,
             "boot_ignored": self.boot_ignored,
             "boot_learned": {
@@ -1066,6 +1072,7 @@ class OffDutyManager:
         # About how long the batteries last. See forecast.py.
         self.forecast = BatteryForecast(hass, self)
         self.escalation = Escalation(self)
+        self.spares = Spares(self, self._save_now)
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
         # What is going to change in the next days, worked out when the panel asks. See coming.py.
@@ -1203,6 +1210,8 @@ class OffDutyManager:
             state.switch_on = bool(switches.get(device_id, False))
             if device_id in saved:
                 state.restore(saved[device_id], reloading)
+                if state.must_stay_on:
+                    state.spare = Spare.restored(saved[device_id].get("spare"), key_of(self.hass, rule))
             if state.rule_since is None:
                 # A new rule, or one with other conditions than before, has not gone unused yet. A rule from
                 # before Off Duty kept this (`rule_since_known` is False) counts from now as well, unless the
@@ -1283,6 +1292,7 @@ class OffDutyManager:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
         self._closed = True
         self._cancel_timers()
+        self.spares.drop()
         self.scanner.async_stop()
         self.failing.async_stop()
         self.summary.async_stop()
@@ -1623,6 +1633,8 @@ class OffDutyManager:
                 changed = self.alerts.release(now) or changed
                 changed = self.forecast.look(now) or changed
             if self._started and not self._stopping:
+                # After the alerts: what they told of a spare is not told again.
+                changed = await self.spares.look(now) or changed
                 # Last: it counts from when somebody was told, also in this pass.
                 changed = (
                     self.escalation.look(now, settled=not (self._settled_at and now < self._settled_at)) or changed
@@ -1946,6 +1958,7 @@ class OffDutyManager:
     def _read_entities(self) -> set[str]:
         """Every entity a rule reads: by its id, or in a template. And its scripts: what is wrong with those is told too."""
         read = {entity for device_id in self._rules for entity in self._read_by(device_id)}
+        read |= {rule[CONF_SPARE] for rule in self._rules.values() if rule.get(CONF_SPARE)}
         return read | {script for rule in self._rules.values() for script in scripts.scripts_of(rule)}
 
     def _read_by(self, device_id: str) -> set[str]:
@@ -1971,6 +1984,9 @@ class OffDutyManager:
                 continue
             if wrong:
                 found.append(Problem(wrong[0], index, entity, wrong[1]))
+        spare = state.rule.get(CONF_SPARE)
+        if spare and (wrong := self._entity_problem(state, spare, now)):
+            found.append(Problem(wrong[0], NO_CONDITION, spare, wrong[1]))
         if state.problem:
             found.append(Problem(state.problem))
         return found
@@ -2364,6 +2380,8 @@ class OffDutyManager:
         self._causes_now(now)
         state.missing = True
         self.log_action(state, "missing", f"Unavailable for {self.missing_minutes:g} min")
+        # First, so that the alert says what came of it.
+        self.spares.begin(state, now)
         cause = self._alert_missing(state, now)
         self.hass.bus.async_fire(
             EVENT_MISSING,
@@ -3014,6 +3032,17 @@ class OffDutyManager:
             return False
         return state.uptime.note(now, self._is_down(state, entity_states), state.maintenance)
 
+    def is_down(self, state: DeviceState) -> bool:
+        """Whether a must-stay-on device is gone or switched off now."""
+        return self._is_down(
+            state, [_state(self.hass, e.entity_id) for e in telling_entities(self.hass, state.device_id)]
+        )
+
+    def settled(self, now: datetime) -> bool:
+        """Every device had the time to say how it is since Home Assistant started, and nothing is stopping."""
+        ready = self._started and not self._stopping and not self._closed
+        return ready and not (self._settled_at and now < self._settled_at)
+
     def _is_down(self, state: DeviceState, entity_states: list[str | None]) -> bool:
         return all_unavailable(entity_states) or _state(self.hass, state.rule.get(CONF_ENTITY)) == "off"
 
@@ -3148,6 +3177,8 @@ class OffDutyManager:
         elif not state.missing and now - state.off_since >= timedelta(minutes=self.missing_minutes):
             state.switched_off = True
             self.log_action(state, "switched_off", f"Off for {self.missing_minutes:g} min ({entity})")
+            # First, so that the alert says what came of it.
+            self.spares.begin(state, now)
             self.alerts.start(state, SWITCHED_OFF, now)
             self._fire_switched_off(state)
 
@@ -4308,7 +4339,7 @@ class OffDutyManager:
 
     async def _wake_with_power(self, switches: dict[str, list[DeviceState]]) -> None:
         """Turn these switches on for the devices that were just woken. Whatever comes of it, the wake goes on."""
-        calls = [self.hass.async_create_task(self._power(entity), "off_duty wake") for entity in switches]
+        calls = [self.hass.async_create_task(self.power_on(entity), "off_duty wake") for entity in switches]
         every = [state for states in switches.values() for state in states]
         try:
             # On duty now, also in the log. For these devices nothing is set up yet.
@@ -4327,7 +4358,7 @@ class OffDutyManager:
                     unloaded[state.entry_id]["setup_at"] = None if powered_at else dt_util.utcnow()
         self._save()
 
-    async def _power(self, entity: str) -> tuple[str, datetime | None]:
+    async def power_on(self, entity: str) -> tuple[str, datetime | None]:
         """Turn a switch on and wait until it says so. What went wrong, and from when on its devices have power.
 
         One that did not say so in time may still have come on: its devices get their boot delay. Only for a

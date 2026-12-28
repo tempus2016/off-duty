@@ -546,6 +546,10 @@ const ACTIONS = {
   switched_off: N("Switched off"),
   turned_on: N("Turned on"),
   turn_on_failed: N("Could not turn it on"),
+  // The spare of a device that must stay on. See spare.py.
+  spare_on: N("Spare turned on"),
+  spare_was_on: N("Spare was on already"),
+  spare_failed: N("Spare not turned on"),
   // The integration of its switch, after every try to turn it on failed.
   plug_reloaded: N("Reloaded its integration"),
   alert_ended: N("Alert ended"),
@@ -616,7 +620,7 @@ const ACTIONS = {
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -657,7 +661,8 @@ const REASONS = [
   N("Nobody is home"),
   // For somebody who only looks, in place of the next one: see access.py.
   N("Its address does not answer"),
-  // Of a wake that was to turn it on. Before "{host} does not answer", which would take it for an address.
+  // Of a spare, and of a wake that was to turn a plug on. Before "{host} does not answer", which would take them for an address.
+  N("The spare {entity} does not answer"),
   N("Its plug does not answer"),
   N("{host} does not answer"),
   N("Its template is true"),
@@ -844,6 +849,11 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("{name} is planned to be off duty then already."),
   N("{name} has 5 planned times already. Remove one first."),
   N("Nothing is planned for then."),
+  // Of the spare of a device that must stay on.
+  N("That is a switch of Off Duty itself, so it cannot be a spare."),
+  N("That is the switch of the device itself. Choose another one as its spare."),
+  N("That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare."),
+  N("Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare."),
   N("That can no longer be undone."),
   N("This outage is not kept any more."),
   N("A rule or a setting was changed since, so nothing was put back."),
@@ -1142,7 +1152,7 @@ tr.bad td:nth-child(n+3) { color: var(--badtext); }
 .holiday label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; overflow-wrap: anywhere; }
 .others label, .autolist label { min-height: 44px; }
 .autos { padding-block: 12px; border-top: 1px solid var(--line); } .autos > b { display: block; font-weight: 500; margin-bottom: 4px; overflow-wrap: anywhere; }
-.wakes { padding-block: 12px; border-top: 1px solid var(--line); } .wakes b { font-weight: 500; overflow-wrap: anywhere; } .wakes .field { display: block; width: 100%; margin: 8px 0; }
+.wakes { padding-block: 12px; border-top: 1px solid var(--line); } .wakes b { font-weight: 500; overflow-wrap: anywhere; } .wakes.spare { border-top: 0; } .wakes.spare b { font-weight: 400; } .wakes .field { display: block; width: 100%; margin: 8px 0; }
 textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dvh; padding: 8px 12px; resize: vertical; font: inherit; font-size: 14px; overflow-wrap: anywhere; }
 .row small.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* The outages of a device, with a field below the one that is being written about. */
@@ -4491,6 +4501,7 @@ class OffDutyPanel extends HTMLElement {
         ["entity", t("Its switch"), names(rule.entity && [rule.entity], t("No switch"))],
         ["turn_on", "", { after_outage: t("If it is off: turn it on after an outage"), always: t("If it is off: always turn it on") }[rule.turn_on] || t("If it is off: only tell me")],
         ["on_fail", t("If turning it on fails"), rule.on_fail === "reload" ? t("Reload its integration, then alert") : t("Alert at once")],
+        ["spare", t("When it is gone, turn this on"), names(rule.spare && [rule.spare], t("No spare"))],
         ["battery_below", t("Alert when its battery is low"), rule.battery_below ? t("under {field} %", { field: formatNumber(rule.battery_below) }) : t("off")],
         ["quiet_hours", t("Alert when it goes quiet"), rule.quiet_hours ? unit(rule.quiet_hours, t("h")) : t("off")],
         ["value_entity", t("Alert when a value is wrong"), rule.value_entity ? `${this._entityBoth(rule.value_entity)}: ${limits}` : t("off")],
@@ -4707,12 +4718,13 @@ class OffDutyPanel extends HTMLElement {
     return minutes ? { minutes } : {};
   }
 
-  _alerts({ entity, turn_on }) {
+  _alerts({ entity, turn_on, spare }) {
     const alerts = !entity
       ? N("Alerts when unavailable for {time}")
       : { always: N("Alerts when unavailable or off for {time}, and turns it on again"), after_outage: N("Alerts when unavailable or off for {time}, and turns it on after an outage") }[turn_on] ||
         N("Alerts when unavailable or off for {time}");
-    return t(alerts, { time: this._duration(this._data.missing_minutes) });
+    const text = t(alerts, { time: this._duration(this._data.missing_minutes) });
+    return spare ? `${text} · ${t("Spare: {entity}", { entity: this._entityName(spare) })}` : text;
   }
 
   _logTable() {
@@ -5061,6 +5073,7 @@ class OffDutyPanel extends HTMLElement {
     for (const act of item.acts || []) {
       if (act.what === "turn_on") notes.push(t(act.when === "always" ? N("would switch {entity} on again whenever it is off") : N("would switch {entity} on again after an outage"), { entity: this._entityBoth(act.entity) }));
       else if (act.what === "wake_switch") notes.push(t("would turn {entity} on when somebody wakes the device", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "spare") notes.push(t("would turn {entity} on when the device is gone", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_before") notes.push(t("would start {entity} when the device goes off duty", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_after") notes.push(t("would start {entity} when the device is back", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "automations") notes.push(tn(act.entities.length, "would switch off the automation {names} while it is off duty", "would switch off the automations {names} while it is off duty", { names: act.entities.map((id) => this._entityBoth(id)).join(", ") }));
@@ -5998,7 +6011,7 @@ class OffDutyPanel extends HTMLElement {
   _fillLists() {
     const kind = this._kind();
     const shown = [`[name=${kind}_entity]`];
-    if (kind === "must_stay_on") shown.push("[name=stay_entity]", "[name=value_entity]", "[name=stuck_entity]");
+    if (kind === "must_stay_on") shown.push("[name=stay_entity]", "[name=spare]", "[name=value_entity]", "[name=stuck_entity]");
     if (kind === "entity") shown.push("#all-entities");
     for (const selector of shown) {
       const options = this._lists.get(selector);
@@ -6065,7 +6078,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="set" data-on-fail hidden><div><label for="on_fail"><b>${t("If turning it on fails")}</b></label><small data-on-fail-help></small></div>
         <select class="field" id="on_fail" name="on_fail">
           ${[["reload", t("Reload its integration, then alert")], ["alert", t("Alert at once")]].map(([value, label]) => `<option value="${value}" ${onFail === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
-      ${this._careFields(rule, info)}${this._valueFields(id, rule)}${this._stuckFields(id, rule)}${this._waitField(rule)}`;
+      ${this._spareField(id, rule)}${this._careFields(rule, info)}${this._valueFields(id, rule)}${this._stuckFields(id, rule)}${this._waitField(rule)}`;
   }
 
   /**
@@ -6188,6 +6201,14 @@ class OffDutyPanel extends HTMLElement {
     return `<div class="set"><div><label for="stuck" id="stuck-label"><b>${t("Alert when a value is stuck")}</b></label><small>${t("It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.")} <span data-stuck-now></span></small></div>
         <span class="unit"><input type="checkbox" id="stuck" role="switch" name="stuck" ${kept.stuck_entity ? "checked" : ""}> <input class="field" name="stuck_hours" type="number" inputmode="numeric" step="1" min="1" max="720" value="${esc(kept.stuck_hours ?? 48)}" aria-label="${t("The number of hours")}"> ${t("h")}</span></div>
       <div class="more limits" data-stuck hidden><select class="field wide" name="stuck_entity" aria-labelledby="stuck-label">${this._entityOptions(id, kept.stuck_entity || "", () => false)}</select></div>`;
+  }
+
+  /** The switch that is turned on when the device is gone. */
+  _spareField(id, rule) {
+    const options = this._laterOptions("[name=spare]", id, (rule.rule === "must_stay_on" && rule.spare) || "", isSwitch, false, t("No spare"));
+    return `<div class="wakes spare"><label for="spare"><b>${t("When it is gone, turn this on")}</b></label>
+        <select class="field" id="spare" name="spare" aria-describedby="spare-says">${options}</select>
+        <small id="spare-says">${t("Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.")}</small></div>`;
   }
 
   /** Whether its alerts wait during Do not disturb: only asked for where that is on, or was. */
@@ -8180,6 +8201,7 @@ class OffDutyPanel extends HTMLElement {
         if (!field("on_fail").hidden) rule.on_fail = field("on_fail").value;
       }
     }
+    if (kind === "must_stay_on" && field("spare").value) rule.spare = field("spare").value;
     if (kind === "must_stay_on" && field("battery")?.checked) rule.battery_below = this._readNumber("battery_below", t("The battery limit"));
     if (kind === "must_stay_on" && field("quiet")?.checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
     if (kind === "must_stay_on" && field("value").checked) Object.assign(rule, this._readValue());

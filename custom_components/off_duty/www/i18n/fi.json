@@ -1759,5 +1759,18 @@
   "This earlier rule is not kept any more.": "Tätä aiempaa sääntöä ei enää säilytetä.",
   "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.": "Sääntö muuttui sillä välin, joten mitään ei tallennettu. Katso aiemmat säännöt uudelleen.",
   "This version of Off Duty does not know that rule, so it cannot be used again.": "Tämä Off Dutyn versio ei tunne sitä sääntöä, joten sitä ei voi käyttää uudelleen.",
-  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Se sääntö käyttää kohdetta {entity}, jota ei enää ole Home Assistantissa. Mitään ei muutettu."
+  "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.": "Se sääntö käyttää kohdetta {entity}, jota ei enää ole Home Assistantissa. Mitään ei muutettu.",
+  "When it is gone, turn this on": "Kun se on poissa, kytke tämä päälle",
+  "Its spare, such as a second pump, once for each outage. The device may only be out of reach, so choose something that can run beside it. Off Duty never switches it off again.": "Sen varalaite, esimerkiksi toinen pumppu, kerran jokaisesta katkoksesta. Ehkä laitteeseen ei vain saada yhteyttä, joten valitse jotain, joka voi käydä sen rinnalla. Off Duty ei koskaan sammuta sitä.",
+  "No spare": "Ei varalaitetta",
+  "Spare: {entity}": "Varalaite: {entity}",
+  "Spare turned on": "Varalaite kytketty päälle",
+  "Spare was on already": "Varalaite oli jo päällä",
+  "Spare not turned on": "Varalaitetta ei saatu päälle",
+  "The spare {entity} does not answer": "Varalaite {entity} ei vastaa",
+  "would turn {entity} on when the device is gone": "kytkisi kohteen {entity} päälle, kun laite on poissa",
+  "That is a switch of Off Duty itself, so it cannot be a spare.": "Se on Off Dutyn oma kytkin, joten se ei voi olla varalaite.",
+  "That is the switch of the device itself. Choose another one as its spare.": "Se on laitteen oma kytkin. Valitse varalaitteeksi jokin muu.",
+  "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.": "Kytkin kuuluu laitteeseen itseensä tai sen integraatioon, joten se voi olla poissa samaan aikaan. Valitse varalaitteeksi jokin muu.",
+  "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.": "Off Duty voi purkaa kytkimen integraation latauksen, joten se ei ehkä ole käytettävissä, kun sitä tarvitaan. Valitse varalaitteeksi jokin muu."
 }

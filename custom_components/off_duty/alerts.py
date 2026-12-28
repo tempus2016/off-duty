@@ -321,22 +321,27 @@ class Alerts:
         if state.held.get(kind) != OVER:
             # What waited is over with it. That Off Duty turned it on again still waits: see `turned_on`.
             state.held.pop(kind, None)
+        if back and state.spare:
+            state.spare.over = True
         if told and back and not self._over_waits(state, kind):
+            still = self._spare_still(state)
             if kind == SWITCHED_OFF:
-                self._send(state, "on_again_title", "on_again", to=to)
+                self._send(state, "on_again_title", "on_again", to=to, line=still)
             else:
-                self._send(state, "back_title", "back", to=to)
+                self._send(state, "back_title", "back", to=to, line=still)
         self._note_told(state, kind, None)
         self._end_step(state, kind)
 
     @callback
     def turned_on(self, state: DeviceState) -> None:
         """Tell that Off Duty switched the device on again."""
+        if state.spare:
+            state.spare.over = True
         if self.notify and self.answer_waits(self._last_told(state, SWITCHED_OFF), state.device_id):
             self._hold(state, SWITCHED_OFF, OVER)
             return
         text = "turned_on_after_outage" if state.was_on else "turned_on"
-        self._send(state, "on_again_title", text, to=self.everybody(state, SWITCHED_OFF))
+        self._send(state, "on_again_title", text, to=self.everybody(state, SWITCHED_OFF), line=self._spare_still(state))
 
     @callback
     def still_worked_on(self, state: DeviceState, now: datetime) -> None:
@@ -478,6 +483,7 @@ class Alerts:
             buttons=ids,
             to=second if unanswered else None,
             unanswered=unanswered,
+            lines=self._spares_told(self.manager.cause_members(group)),
             count=str(group.behind),
         )
 
@@ -525,15 +531,19 @@ class Alerts:
         buttons: dict[str, str] | None = None,
         to: list[str] | None = None,
         unanswered: int = 0,
+        lines: list[_Line] | None = None,
         **values: str,
     ) -> None:
         """Send the texts with these keys about a cause, to every place alerts go to or `to` these.
 
-        At most a few `names` are written out. `unanswered`: say that nobody reacted for so many minutes.
+        At most a few `names` are written out. `unanswered`: say that nobody reacted for so many minutes. `lines`:
+        more lines.
         """
         for target in self.notify if to is None else to:
             self.hass.async_create_task(
-                self._send_cause_one(group, target, title, message, names, tag, values, buttons or {}, unanswered),
+                self._send_cause_one(
+                    group, target, title, message, names, tag, values, buttons or {}, unanswered, lines or []
+                ),
                 "off_duty notify",
             )
 
@@ -548,6 +558,7 @@ class Alerts:
         values: dict[str, str],
         buttons: dict[str, str],
         unanswered: int,
+        lines: list[_Line],
     ) -> None:
         cause = group.cause
         try:
@@ -562,7 +573,9 @@ class Alerts:
                 self.hass,
                 target,
                 await message_text(self.hass, title, **about),
-                await message_text(self.hass, message, **about) + await self._unanswered(unanswered),
+                await message_text(self.hass, message, **about)
+                + await self._more(lines)
+                + await self._unanswered(unanswered),
                 f"off_duty_cause_{cause.key}{f'_{tag}' if tag else ''}",
                 await self._actions(buttons, target),
             )
@@ -719,10 +732,15 @@ class Alerts:
         lines: list[_Line] = [("power", {}), ("power_not_back", {"names": ", ".join(names[:LINES])})]
         if len(names) > LINES:
             lines.append(("summary_more", {"count": str(len(names) - LINES)}))
+        lines += self._spares_told(device_ids)
         for target in self.manager.escalation.places:
             self.hass.async_create_task(
                 self._send_lines(target, "power_title", lines, POWER_TAG, max(minutes, 1)), "off_duty notify"
             )
+
+    async def _more(self, lines: list[_Line]) -> str:
+        """More lines under a message."""
+        return "".join([f"\n{await message_text(self.hass, key, **about)}" for key, about in lines])
 
     async def _unanswered(self, minutes: int) -> str:
         """The line under an alert that was sent on, or nothing."""
@@ -814,6 +832,10 @@ class Alerts:
         second = self.manager.escalation.got(state.steps.get(kind))
         ids = self._buttons(state.device_id, kind, self._offered(state, kind), now, second)
         on: dict[str, Any] = {"to": second, "unanswered": unanswered} if unanswered else {}
+        if state.spare and not state.spare.over:
+            # What came of it may only be known in a moment: the message waits for that.
+            on["spare"] = True
+            state.spare.told = state.spare.told or not unanswered
         if kind == MISSING:
             self._send(state, "missing_title", "missing", minutes, buttons=ids, **on)
         elif kind == SWITCHED_OFF:
@@ -823,6 +845,60 @@ class Alerts:
             self._send(state, "switched_off_title", key, minutes, buttons=ids, **on)
         else:
             self._send(state, "not_back_title", "not_back", minutes, buttons=ids, **on)
+
+    # ------------------------------------------------------------------ a spare
+
+    def _spare_still(self, state: DeviceState) -> _Line | None:
+        """The line that its spare is still on, for the message that the device is back: nothing is left to tell then."""
+        if line := self.manager.spares.still(state):
+            state.spare = None
+        return line
+
+    def _spares_told(self, device_ids: list[str]) -> list[_Line]:
+        """The lines about the spares of these devices that were told of already, for an alert that is told again."""
+        states = [state for d in device_ids if (state := self.manager.devices.get(d)) and state.spare]
+        lines = [self.manager.spares.line(state) for state in states if state.spare.told]
+        return [line for line in lines if line][:CAUSE_NAMES]
+
+    def alert_waits(self, state: DeviceState) -> bool:
+        """Whether the alert that this device is gone waits for the end of Do not disturb."""
+        if group := self.manager.causes.get(state.cause or ""):
+            return bool(group.held) or self.cause_waits(group)
+        kind = MISSING if state.missing else SWITCHED_OFF
+        return kind in state.held or self.waits(state, kind)
+
+    def back_waits(self, state: DeviceState, told_at: datetime | None) -> bool:
+        """Whether it has to wait that the device is back, and its spare still on."""
+        if any(state.held.get(kind) == OVER for kind in KINDS):
+            return True
+        if state.spare and not state.spare.told:
+            # Nobody was told that the device was gone, because that could wait.
+            return self.waits(state, MISSING)
+        return self.answer_waits(told_at, state.device_id)
+
+    @callback
+    def spares(self, gone: list[DeviceState], back: list[DeviceState]) -> None:
+        """Tell of the spares no alert has told of: one message for all of them.
+
+        `gone`: of these devices what came of turning their spare on, `back`: of these that it is still on.
+        """
+        lines: dict[str, list[_Line]] = {}
+        for state, line in (
+            *((state, self.manager.spares.line(state)) for state in gone),
+            *((state, self.manager.spares.still(state)) for state in back),
+        ):
+            for place in self._heard_of(state) if line else []:
+                lines.setdefault(place, []).append(line)
+        tag = f"off_duty_spare_{(*gone, *back)[0].device_id}"
+        for target, said in lines.items():
+            self.hass.async_create_task(self._send_lines(target, "spare_title", said[:LINES], tag), "off_duty notify")
+
+    def _heard_of(self, state: DeviceState) -> list[str]:
+        """Every place that got an alert this device is, or was, in."""
+        steps = [state.steps.get(MISSING), state.steps.get(SWITCHED_OFF)]
+        steps += [group.step for group in self.manager.causes.values() if state.device_id in group.members]
+        second = [place for step in steps for place in self.manager.escalation.got(step)]
+        return list(dict.fromkeys([*self.notify, *second]))
 
     # ------------------------------------------------------------------ a battery to charge
 
@@ -1159,6 +1235,8 @@ class Alerts:
         wrong: list[_Line] = []
         alone: list[tuple[Callable[[], None], Callable[[], None]]] = []
         solved: list[_Line] = []
+        # And of the devices that are gone what was done with their spare.
+        spares: list[tuple[DeviceState, _Line]] = []
         # What the second places that got an alert are told of it.
         second: dict[str, list[_Line]] = {}
 
@@ -1174,7 +1252,11 @@ class Alerts:
                     if not quiet and not self._unsure(state, kind):
                         del state.held[kind]
                         solved.append((_OVER_TITLES[kind], about))
-                        tell_second(state.steps.pop(kind, None), solved[-1])
+                        step = state.steps.pop(kind, None)
+                        tell_second(step, solved[-1])
+                        if state.spare and state.spare.over and (still := self._spare_still(state)):
+                            solved.append(still)
+                            tell_second(step, still)
                         changed = True
                     continue
                 still = state.maintenance if kind == WORKED_ON else state.alert_open(kind)
@@ -1193,6 +1275,8 @@ class Alerts:
                         tell = self._tell_attention if kind in ATTENTION else self._tell
                         note = partial(self._note_told, state, kind, now)
                         alone.append((partial(tell, state, kind, now), note))
+                        if kind in KINDS and (line := self.manager.spares.line(state)):
+                            spares.append((state, line))
                 if kind in state.seen:
                     wrong.append(("seen_title", about))
                     tell_second(state.steps.get(kind), wrong[-1])
@@ -1230,8 +1314,11 @@ class Alerts:
             return changed
         for _, note in alone:
             note()
+        for state, _ in spares:
+            state.spare.told = True
+        lines = [*wrong, *(line for _, line in spares), *solved]
         for target in self.notify:
-            self.hass.async_create_task(self._send_waited(target, wrong + solved), "off_duty notify")
+            self.hass.async_create_task(self._send_waited(target, lines), "off_duty notify")
         return changed
 
     async def _send_waited(self, target: str, lines: list[_Line]) -> None:
@@ -1402,18 +1489,23 @@ class Alerts:
         buttons: dict[str, str] | None = None,
         to: list[str] | None = None,
         unanswered: int = 0,
+        line: _Line | None = None,
+        spare: bool = False,
         **values: str,
     ) -> None:
         """Send the texts with these keys, to every place alerts go to or `to` these.
 
-        `minutes` is how long it has lasted, and `unanswered` for how many of them nobody reacted.
+        `minutes` is how long it has lasted, and `unanswered` for how many of them nobody reacted. `line`: one more
+        line. `spare`: say what came of turning on its spare, once that is known.
 
         A notification replaces the one before it with the same tag: the warnings have their own, so that
         one about a battery does not take the place of one that says the device is missing.
         """
         for target in self.notify if to is None else to:
             self.hass.async_create_task(
-                self._send_one(state, target, title, message, minutes, tag, values, buttons or {}, unanswered),
+                self._send_one(
+                    state, target, title, message, minutes, tag, values, buttons or {}, unanswered, line, spare
+                ),
                 "off_duty notify",
             )
 
@@ -1428,15 +1520,21 @@ class Alerts:
         values: dict[str, str],
         buttons: dict[str, str],
         unanswered: int,
+        line: _Line | None,
+        spare: bool,
     ) -> None:
         name = state.name
         try:
+            if spare:
+                line = await self.manager.spares.line_soon(state)
             lasted = await lasted_text(self.hass, minutes)
             await async_notify(
                 self.hass,
                 target,
                 await message_text(self.hass, title, name=name),
-                await message_text(self.hass, message, lasted=lasted, **values) + await self._unanswered(unanswered),
+                await message_text(self.hass, message, lasted=lasted, **values)
+                + await self._more([line] if line else [])
+                + await self._unanswered(unanswered),
                 f"off_duty_{state.device_id}{f'_{tag}' if tag else ''}",
                 await self._actions(buttons, target),
             )
