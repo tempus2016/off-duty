@@ -1600,5 +1600,12 @@
   "Choose a sensor that is on while there is a connection.": "请选择有连接时处于开启状态的传感器。",
   "That sensor needs the internet itself, so it could never say that it is down.": "该传感器本身需要互联网，因此永远无法报告互联网已断开。",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty 可能会卸载该传感器的集成。那样就没有东西能报告互联网已断开了。",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "互联网已断开。必须保持开启且随它一起丢失的设备：{count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "互联网已断开。必须保持开启且随它一起丢失的设备：{count}",
+  "Another wait at other hours": "其他时段使用不同的等待时间",
+  "Other hours": "其他时段",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "以规则开始成立的时刻为准。已经开始的等待保持原来的分钟数。",
+  "These hours overlap.": "这些时段有重叠。",
+  "{hours}: after {time}": "{hours}：{time}后",
+  "{hours}: at once": "{hours}：立即",
+  "{when} at the latest, if a wait began earlier": "如果等待更早开始，最迟{when}"
 }

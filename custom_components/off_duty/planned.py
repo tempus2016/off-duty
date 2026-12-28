@@ -38,6 +38,8 @@ from .const import (
     CONF_PUBLIC_HOLIDAYS,
     CONF_RULE,
     CONF_START_OFFSET,
+    CONF_WAIT_ELSE,
+    CONF_WAITS,
     CONF_WEEKS,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_IDLE_HOURS,
@@ -71,11 +73,15 @@ from .rules import (
     not_known_ahead,
     parse_cycle,
     parse_month_day,
+    parse_waits,
     parts,
     patterned,
+    plain_wait,
     reads_of,
+    soonest_off,
     states_of,
     unsure,
+    wait_at,
     wait_of,
     windows,
     with_unit,
@@ -221,9 +227,20 @@ def describe(rule: dict, names: dict[str, str]) -> str:
     sentence = f"Off duty {(' and ' if join == JOIN_AND else ', or ').join(texts)}."
     if besides := exceptions(rule):
         sentence += f" Not while {', or '.join(_words(exception, names) for exception in besides)}."
-    if wait := wait_of(rule):
-        sentence += f" After a wait of {wait.total_seconds() / 60:g} min."
+    if wait_of(rule):
+        sentence += f" After a wait of {_waits_said(rule)}."
     return sentence
+
+
+def _waits_said(rule: dict) -> str:
+    """ "10 min", or "10 min (0 min from 23:00 to 07:00)" for a rule with another wait at some hours."""
+    if CONF_WAITS not in rule:
+        return f"{wait_of(rule).total_seconds() / 60:g} min"
+    others = [
+        f"{wait.total_seconds() / 60:g} min from {first:%H:%M} to {last:%H:%M}"
+        for first, last, wait in parse_waits(rule[CONF_WAITS])
+    ]
+    return f"{plain_wait(rule):g} min ({', '.join(others)})"
 
 
 def _spans(
@@ -236,7 +253,6 @@ def _spans(
     public: PublicDays | None = None,
 ) -> tuple[list[tuple[datetime, datetime]], bool, bool] | None:
     """The stretches of a rule that touch the days asked, whether the rest of the rule has to hold, and all-day."""
-    wait = wait_of(rule)
     dated = all(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
     found = windows(rule, start - PAD, end + PAD, zone, sun, planned, public=public)
     if found is None:
@@ -249,9 +265,16 @@ def _spans(
     ):
         # A season or a pattern of weeks that is going on: where it really begins and ends.
         spans, may = windows(rule, start - PAD_DATES, end + PAD_DATES, zone, sun, planned, public=public)
+
+    def begins(low: datetime, high: datetime) -> datetime | None:
+        # In hours that count only if the rest of the rule holds, that can come true later, in hours with a shorter wait.
+        if may:
+            return (found := soonest_off(rule, low, high, zone)) and found[0]
+        return low + wait_at(rule, low, zone)
+
     # A stretch that is over before the wait is, never has the device off duty.
-    waited = [(low + wait, high) for low, high in spans if high - low > wait]
-    return [(low, high) for low, high in waited if low < end and high > start], may, dated and not wait
+    waited = [(off, high) for low, high in spans if (off := begins(low, high)) and off < high]
+    return [(low, high) for low, high in waited if low < end and high > start], may, dated and not wait_of(rule)
 
 
 def _suffix(rule: dict, zone: tzinfo, sun, planned: Planned) -> str:
@@ -293,7 +316,13 @@ def stretches(
             continue
         # Only what says when: two rules that differ in their boot delay have the same hours.
         key = json.dumps(
-            [parts(device.rule), exceptions(device.rule), wait_of(device.rule).total_seconds()],
+            [
+                parts(device.rule),
+                exceptions(device.rule),
+                wait_of(device.rule).total_seconds(),
+                device.rule.get(CONF_WAITS),
+                device.rule.get(CONF_WAIT_ELSE),
+            ],
             sort_keys=True,
             default=str,
         )

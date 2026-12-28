@@ -95,7 +95,7 @@
           "end": "Til og med denne dag, for eksempel 03-31. Et interval kan gå hen over nytår.",
           "boot_delay": "Hvor længe der ventes, efter at enheden burde være tilbage, før dens integration sættes op.",
           "tries": "Hvor mange gange Off Duty sætter integrationen op, når den ikke starter, det første forsøg medregnet. Der ventes 1 minut før det andet forsøg, så 2, så 4. Alarmen kommer først efter det sidste. Lad stå tomt for 4; 1 betyder ingen flere forsøg.",
-          "wait": "Reglen skal gælde så længe først. Et stik, der falder ud et øjeblik, ændrer ingenting. Lad stå tomt for ingen ventetid.",
+          "wait": "Reglen skal gælde så længe først. Et stik, der falder ud et øjeblik, ændrer ingenting. Lad stå tomt for ingen ventetid. Ventetider på andre tidspunkter, sat i panelet, beholdes.",
           "trial_days": "Lad stå tomt, så gælder reglen med det samme. Med et antal dage er reglen på prøve: Off Duty skriver kun i loggen, hvad reglen ville gøre, og intet afindlæses, før du sætter reglen i kraft i Off Duty-panelet.",
           "attribute": "Lad feltet være tomt for at se på tilstanden. Eller skriv navnet på en attribut hos entiteten, for eksempel source. Så længe entiteten ikke har den, gælder det sidste svar.",
           "state": "Den tilstand, der betyder i hvile, for eksempel off eller not_home. Tilføj flere, så gælder enhver af dem.",

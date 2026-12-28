@@ -1501,7 +1501,7 @@
   "when a condition that is turned round is met": "når en omvendt betingelse er oppfylt",
   "Do not disturb": "Ikke forstyrr",
   "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "Advarsler og andre meldinger venter til slutten og kommer så som én. Når en enhet som må være på, er borte, eller en verdi fra den er feil eller har hengt seg opp, får du fortsatt beskjed med en gang.",
-  "Choose two different times.": "Velg to forskjellige tidspunkter.",
+  "Choose two different times.": "Velg to forskjellige klokkeslett.",
   "Its alerts can wait": "Varslene kan vente",
   "During Do not disturb they come at the end, also when the device is gone.": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",
   "Message held back": "Melding holdt tilbake",
@@ -1695,5 +1695,12 @@
   "Choose a sensor that is on while there is a connection.": "Velg en sensor som er på så lenge det er forbindelse.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Den sensoren trenger selv internett, så den kan aldri si at det er nede.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty kan laste ut integrasjonen til den sensoren. Da ville ingen si at internett er nede.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internett er nede. Enheter som må være på og mangler sammen med den: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Internett er nede. Enheter som må være på og mangler sammen med den: {count}",
+  "Another wait at other hours": "En annen ventetid til andre tider",
+  "Other hours": "Andre tider",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Klokkeslettet da regelen begynner å gjelde, avgjør. En ventetid som har begynt, beholder minuttene sine.",
+  "These hours overlap.": "Disse tidene overlapper.",
+  "{hours}: after {time}": "{hours}: etter {time}",
+  "{hours}: at once": "{hours}: med en gang",
+  "{when} at the latest, if a wait began earlier": "senest {when}, hvis en ventetid begynte tidligere"
 }

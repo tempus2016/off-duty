@@ -1695,5 +1695,12 @@
   "Choose a sensor that is on while there is a connection.": "Wähle einen Sensor, der an ist, solange eine Verbindung besteht.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Dieser Sensor braucht selbst das Internet, er könnte also nie sagen, dass es weg ist.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty kann die Integration dieses Sensors entladen. Dann würde niemand sagen, dass das Internet weg ist.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Das Internet ist weg. Geräte, die an bleiben müssen und damit fehlen: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Das Internet ist weg. Geräte, die an bleiben müssen und damit fehlen: {count}",
+  "Another wait at other hours": "Andere Wartezeit zu anderen Zeiten",
+  "Other hours": "Andere Zeiten",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Es zählt die Uhrzeit, zu der die Regel zu gelten beginnt. Eine begonnene Wartezeit behält ihre Minuten.",
+  "These hours overlap.": "Diese Zeiten überschneiden sich.",
+  "{hours}: after {time}": "{hours}: nach {time}",
+  "{hours}: at once": "{hours}: sofort",
+  "{when} at the latest, if a wait began earlier": "spätestens {when}, falls eine Wartezeit früher begann"
 }

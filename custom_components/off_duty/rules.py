@@ -44,6 +44,8 @@ from .const import (
     CONF_TRIES,
     CONF_UNLESS,
     CONF_WAIT,
+    CONF_WAIT_ELSE,
+    CONF_WAITS,
     CONF_WAKE_SWITCH,
     CONF_WEEKS,
     CONF_WHOLE,
@@ -69,6 +71,8 @@ from .const import (
     MAX_SAID_LENGTH,
     MAX_START_EARLY,
     MAX_TRIES,
+    MAX_WAIT,
+    MAX_WAITS,
     PUBLIC_AS_SUNDAY,
     PUBLIC_SKIP,
     RULE_ATTRIBUTE,
@@ -97,6 +101,9 @@ from .const import (
     STATE_HOME,
     TRY_WAIT_SECONDS,
     TURNABLE,
+    WAIT_FROM,
+    WAIT_MINUTES,
+    WAIT_TO,
     WEEKDAYS,
     WEEKS_EVEN,
     WEEKS_ODD,
@@ -538,6 +545,8 @@ _OF_THE_RULE = (
     CONF_WHOLE,
     CONF_MARK_ONLY,
     CONF_WAIT,
+    CONF_WAITS,
+    CONF_WAIT_ELSE,
     CONF_TRIES,
     CONF_TRIAL_UNTIL,
     CONF_AUTOMATIONS,
@@ -812,9 +821,10 @@ def try_wait(done: int) -> timedelta:
 
 
 def wait_of(rule: dict) -> timedelta:
-    """How long the rule has to hold before its device goes off duty.
+    """How long the rule has to hold before its device goes off duty: the longest of its waits, if it has several.
 
-    Nothing for a rule that has a switch or is set by hand: what somebody does on purpose counts at once.
+    Nothing for a rule that has a switch or is set by hand: what somebody does on purpose counts at once. How long a
+    wait that begins at some moment lasts: `wait_at`.
     """
     if rule.get(CONF_RULE) in (RULE_SWITCH, RULE_MANUAL, RULE_MUST_STAY_ON):
         return timedelta()
@@ -822,6 +832,130 @@ def wait_of(rule: dict) -> timedelta:
         return timedelta(minutes=max(0.0, float(rule.get(CONF_WAIT) or 0)))
     except (TypeError, ValueError):
         return timedelta()
+
+
+type HourlyWait = tuple[time, time, timedelta]
+
+
+def parse_waits(found: Any) -> list[HourlyWait]:
+    """The waits at other hours, the earliest first. Raises ValueError on what cannot be meant.
+
+    One can go over midnight. Two may touch, and may not overlap: nobody could say which of them counts.
+    """
+    if not isinstance(found, list) or len(found) > MAX_WAITS:
+        raise ValueError(f"not a list of {MAX_WAITS} waits at most")
+    waits: list[HourlyWait] = []
+    for item in found:
+        if not isinstance(item, dict) or set(item) != {WAIT_FROM, WAIT_TO, WAIT_MINUTES}:
+            raise ValueError("not a wait at other hours")
+        first, last = parse_clock(item[WAIT_FROM]), parse_clock(item[WAIT_TO])
+        try:
+            minutes = float(item[WAIT_MINUTES])
+        except TypeError as err:
+            raise ValueError("not a number of minutes") from err
+        if not 0 <= minutes <= MAX_WAIT:
+            raise ValueError(f"a wait is 0 to {MAX_WAIT} minutes")
+        if first == last:
+            raise ValueError("these hours begin and end at the same time")
+        waits.append((first, last, timedelta(minutes=minutes)))
+    waits.sort(key=lambda wait: wait[0])
+    for index, (first, last, _) in enumerate(waits):
+        for other, until, _ in waits[index + 1 :]:
+            if _in_hours(other, first, last) or _in_hours(first, other, until):
+                raise ValueError("these hours overlap")
+    return waits
+
+
+def _in_hours(clock: time, first: time, last: time) -> bool:
+    return first <= clock < last if first < last else clock >= first or clock < last
+
+
+def with_waits(rule: dict) -> dict:
+    """The rule with its waits as they are kept. Raises ValueError for waits that cannot be meant.
+
+    `waits` has the hours with a wait of their own. `wait` is the longest wait of the rule at any hour, because it is
+    all that 1.0.1 and older know: they wait too long at some hours, and never unload sooner than was asked. When the
+    wait at the hours that are not named is a shorter one, that is `wait_else`.
+
+    What somebody sends can have the plain wait in `wait` and nothing else: that comes out right as well.
+    """
+    waits = parse_waits(rule.get(CONF_WAITS) or [])
+    plain = plain_wait(rule)
+    if not waits:
+        out = {key: value for key, value in rule.items() if key not in (CONF_WAITS, CONF_WAIT_ELSE)}
+        return {**out, CONF_WAIT: plain} if CONF_WAIT_ELSE in rule else out
+    longest = max(plain, *(wait.total_seconds() / 60 for _, _, wait in waits))
+    out = {key: value for key, value in rule.items() if key != CONF_WAIT_ELSE}
+    out[CONF_WAIT] = longest
+    out[CONF_WAITS] = [
+        {
+            WAIT_FROM: f"{first:%H:%M}",
+            WAIT_TO: f"{last:%H:%M}",
+            WAIT_MINUTES: wait.total_seconds() / 60,
+        }
+        for first, last, wait in waits
+    ]
+    return {**out, CONF_WAIT_ELSE: plain} if plain < longest else out
+
+
+def plain_wait(rule: dict) -> float:
+    """The minutes the rule waits at the hours that have no wait of their own."""
+    return float(rule.get(CONF_WAIT_ELSE, rule.get(CONF_WAIT)) or 0)
+
+
+def _waits(rule: dict) -> tuple[list[HourlyWait], timedelta]:
+    """The waits at other hours, and the one at all the rest. In edited storage that cannot be read: the longest."""
+    longest = wait_of(rule)
+    if not longest or not rule.get(CONF_WAITS):
+        return [], longest
+    try:
+        waits, plain = parse_waits(rule[CONF_WAITS]), timedelta(minutes=plain_wait(rule))
+    except (TypeError, ValueError):
+        return [], longest
+    # Never longer than what an older version does, and never less than nothing.
+    return [(first, last, min(wait, longest)) for first, last, wait in waits], max(timedelta(), min(plain, longest))
+
+
+def wait_at(rule: dict, began: datetime, zone: tzinfo) -> timedelta:
+    """How long a wait lasts that begins at this moment: what the clock on the wall says then decides.
+
+    It goes on with these minutes to its end, also when that is in hours with another wait.
+    """
+    waits, plain = _waits(rule)
+    if not waits:
+        return plain
+    clock = began.astimezone(zone).time()
+    return next((wait for first, last, wait in waits if _in_hours(clock, first, last)), plain)
+
+
+def soonest_off(rule: dict, low: datetime, high: datetime | None, zone: tzinfo) -> tuple[datetime, timedelta] | None:
+    """The first moment a device can go off duty when its rule begins to hold somewhere from `low` on, and that wait.
+
+    None when each wait would end after `high`, where the rule stops holding.
+    """
+    begins = [low, *_wait_edges(rule, low, high or low + timedelta(days=2), zone)]
+    found = [(begin + (wait := wait_at(rule, begin, zone)), wait) for begin in begins]
+    found = [off for off in found if high is None or off[0] < high]
+    return min(found, default=None)
+
+
+def latest_off(rule: dict, low: datetime, high: datetime, zone: tzinfo) -> tuple[datetime, timedelta]:
+    """The last moment a device goes off duty when its rule begins to hold somewhere from `low` to `high`, and that wait.
+
+    A rule that has held since just before the hours with a short wait still waits the long one.
+    """
+    ends = [*_wait_edges(rule, low, high, zone), high] if low < high else []
+    found = [(end + (wait := wait_at(rule, begin, zone)), wait) for begin, end in zip([low, *ends], ends, strict=False)]
+    wait = wait_at(rule, high, zone)
+    return max([*found, (high + wait, wait)])
+
+
+def _wait_edges(rule: dict, low: datetime, high: datetime, zone: tzinfo) -> list[datetime]:
+    """Every moment between these two at which another wait may count."""
+    waits, _ = _waits(rule)
+    return (
+        _clock_edges({clock for first, last, _ in waits for clock in (first, last)}, low, high, zone) if waits else []
+    )
 
 
 def known_ahead(condition: dict) -> bool:
@@ -1139,6 +1273,12 @@ def _edges(
         elif kind == RULE_CALENDAR and planned:
             for event in planned.get(condition.get("entity"), []):
                 found.update((event.start, event.end))
+    return sorted({*(at for at in found if start < at < end), *_clock_edges(clocks, start, end, zone)})
+
+
+def _clock_edges(clocks: set[time], start: datetime, end: datetime, zone: tzinfo) -> list[datetime]:
+    """Each time it is one of these times of day between start and end, and each moment the clocks change."""
+    found: set[datetime] = set()
     day, last = start.astimezone(zone).date() - timedelta(days=1), end.astimezone(zone).date() + timedelta(days=1)
     while day <= last:
         for clock in clocks:
@@ -1206,7 +1346,9 @@ def ahead(
     A condition nobody can know ahead is counted both ways. "sure" is when the rule holds whatever those
     do, and "could" when it holds if they do. So `off_how` is "exact", "sooner" (at `off_at` for sure, and
     before it if what is in `unknown` holds) or "earliest" (not before `off_at`, and then only if it holds),
-    and `on_how` is "exact", "earliest" or "latest". The rule's wait is counted in `off_at`. `off_now` is
+    and `on_how` is "exact", "earliest" or "latest". The rule's wait is counted in `off_at`, and `wait` is how
+    long that one is: the wait at the hour the rule begins to hold. With another wait at other hours, one that has
+    begun before `off_at` can end after it: then `off_latest` is there, the last moment that is possible. `off_now` is
     for a rule that holds already. Without `off_at` the rule does not hold in the days looked at, and
     without `on_at` it does not end in them.
 
@@ -1250,29 +1392,35 @@ def ahead(
         sure = _spans(holds(False), start, edges)
         return sure, _spans(holds(True), start, edges) if unknown else sure
 
-    sure, could = spans(now, now + timedelta(days=days))
-    wait = wait_of(rule)
-
-    def first(found: list[Span]) -> Span | None:
-        # A stretch that is over before the wait is, never has the device off duty.
-        return next((span for span in found if span[1] is None or span[1] - span[0] > wait), None)
-
-    off_how = on_how = "exact"
-    picked = first(sure)
-    if picked:
-        if unknown and first(could)[0] < picked[0]:
-            off_how = "sooner"
-        if unknown and picked[1] and holds(True)(picked[1]):
-            on_how = "earliest"
-    elif picked := first(could):
-        off_how, on_how = "earliest", "latest"
-    off_at = picked[0] + wait if picked else None
-    on_at = picked[1] if picked else None
-
     def local(at: datetime) -> datetime:
         return at.astimezone(zone)
 
     today = local(now).date()
+    sure, could = spans(now, now + timedelta(days=days))
+
+    def off_in(span: Span) -> tuple[datetime, timedelta] | None:
+        # A stretch that is over before the wait is, never has the device off duty.
+        waits = wait_at(rule, span[0], zone)
+        return (span[0] + waits, waits) if span[1] is None or span[0] + waits < span[1] else None
+
+    off_how = on_how = "exact"
+    picked, off = next(((span, off) for span in sure if (off := off_in(span))), (None, None))
+    more: dict = {}
+    if picked:
+        # What nobody knows can have begun a longer wait before this stretch, and that one goes on in it.
+        began = next(low for low, high in could if low <= picked[0] and (high is None or picked[0] < high))
+        latest = latest_off(rule, began, picked[0], zone)[0]
+        if off[0] < latest and (picked[1] is None or latest < picked[1]):
+            more = {"off_latest": latest, "off_latest_days": (local(latest).date() - today).days}
+        if unknown and next(at for span in could if (at := soonest_off(rule, *span, zone)))[0] < off[0]:
+            off_how = "sooner"
+        if unknown and picked[1] and holds(True)(picked[1]):
+            on_how = "earliest"
+    else:
+        picked, off = next(((span, off) for span in could if (off := soonest_off(rule, *span, zone))), (None, None))
+        off_how, on_how = ("earliest", "latest") if picked else ("exact", "exact")
+    off_at, wait = off or (None, wait_at(rule, now, zone))
+    on_at = picked[1] if picked else None
 
     def midnight(day: date) -> datetime:
         return datetime.combine(day, time(0), tzinfo=zone).astimezone(UTC)
@@ -1292,10 +1440,9 @@ def ahead(
     def closed(found: list[Span]) -> list[list[datetime]]:
         return [[start, end or high] for start, end in found]
 
-    more: dict = {}
     if early := early_of(rule):
         short = bool(on_at and off_at > now and off_how != "sooner" and on_at - off_at <= early)
-        more = {"early_at": on_at - early if on_at else None, "early_short": short}
+        more |= {"early_at": on_at - early if on_at else None, "early_short": short}
 
     return {
         **more,

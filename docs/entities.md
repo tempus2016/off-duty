@@ -45,7 +45,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 
 For a rule with [public holidays](rules.md#public-holidays), a day nobody can tell anything about is an ordinary day, and the description says that. With a Workday sensor that is every day to come.
 
-The description of an event is its rule in a sentence, for example *Off duty between 23:00 and 07:00 on Mon, Tue, Wed, Thu, Fri.* A [wait before unloading](rules.md#wait-before-unloading) is counted: the event starts when the wait is over.
+The description of an event is its rule in a sentence, for example *Off duty between 23:00 and 07:00 on Mon, Tue, Wed, Thu, Fri.* A [wait before unloading](rules.md#wait-before-unloading) is counted: the event starts when the wait is over. With [another wait at other hours](rules.md#another-wait-at-other-hours) that is the wait of the hour the rule begins to hold.
 
 Not in it:
 

@@ -95,7 +95,7 @@
           "end": "Hasta este día incluido, por ejemplo 03-31. Un periodo puede pasar por el año nuevo.",
           "boot_delay": "Cuánto esperar desde que el dispositivo debería haber vuelto hasta configurar su integración.",
           "tries": "Cuántas veces Off Duty configura la integración cuando no arranca, contando el primer intento. Espera 1 minuto antes del segundo intento, luego 2, luego 4. El aviso llega solo después del último. Déjalo vacío para 4; 1 significa que no hay más intentos.",
-          "wait": "La regla tiene que cumplirse antes durante este tiempo. Un enchufe que falla un momento no cambia nada. Déjalo vacío para no esperar.",
+          "wait": "La regla tiene que cumplirse antes durante este tiempo. Un enchufe que falla un momento no cambia nada. Déjalo vacío para no esperar. Las esperas a otras horas, puestas en el panel, se conservan.",
           "trial_days": "Déjalo vacío y la regla se aplica de inmediato. Con un número de días la regla está a prueba: Off Duty solo escribe en el registro lo que haría la regla, y no se descarga nada hasta que la actives de verdad en el panel de Off Duty.",
           "attribute": "Déjalo vacío para mirar el estado. O escribe el nombre de un atributo de la entidad, por ejemplo source. Mientras la entidad no lo tenga, vale la última respuesta.",
           "state": "El estado que significa en descanso, por ejemplo off o not_home. Si añades varios, basta con uno de ellos.",

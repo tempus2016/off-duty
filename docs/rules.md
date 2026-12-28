@@ -598,7 +598,26 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
 - *Set off*, the `off_duty.set` action, a time that is [planned once](#off-duty-once) and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.
 - The count goes on through a restart of Home Assistant: if the rule held before and still holds after it, the time before it counts.
+- It can be [another number at some hours](#another-wait-at-other-hours): long by day, none at night.
 - A device that [follows another one](#when-another-device-is-off-duty) follows what that device really is. It goes off duty when the other one has finished its wait, and then after its own wait, if it has one.
+
+### Another wait at other hours
+
+A plug that somebody pulls out for the vacuum cleaner needs a long wait by day. At night nobody does that, and the device can go off duty at once. **Another wait at other hours**, below *Wait before unloading*, adds a line with a start, an end and a number of minutes. The first one is filled in with 23:00 to 07:00 and 0 minutes. There can be three. At all the other hours the plain wait counts.
+
+The rule in the overview then reads *Off duty when TV plug is off, after 10 min (23:00 to 07:00: at once)*.
+
+- **The moment the rule begins to hold decides.** A wait that has begun keeps its minutes, also when it goes on in hours with another wait: with the rule above, a plug that goes off at 22:55 has the device off duty at 23:05. A restart of Home Assistant does not change that.
+- Hours can go over midnight. The start belongs to them and the end does not: from 23:00 to 07:00, the last minute is 06:59.
+- Two lines may follow each other. Hours that overlap are refused, because nobody could say which wait counts.
+- The times are in the time zone of Home Assistant. On the night the clocks go back, hours that come twice count twice. Hours that are skipped when the clocks go forward do not count that night. The wait itself is always real minutes.
+- *What happens next*, *Why not*, *Test on the past* and the [calendar](entities.md) count with the wait of the hour. The [timeline](the-panel.md#timeline) shows the hours of the rule itself, before any wait, as it does with a plain one.
+- If you change the minutes or the hours while a wait is running, the new ones count from the moment the rule began to hold.
+- The form under *Settings > Devices & services* has only the plain wait. The other hours of a rule are kept when you save there.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older know one wait for the whole day. They use the longest one of the rule, so a device can go off duty later than you asked, and never sooner.
 
 ## Start early
 

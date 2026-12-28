@@ -1501,7 +1501,7 @@
   "when a condition that is turned round is met": "amikor egy megfordított feltétel teljesül",
   "Do not disturb": "Ne zavarjanak",
   "Warnings and other messages wait until the end, then come as one. When a must-stay-on device is gone, or a value of it is wrong or stuck, you are still told at once.": "A figyelmeztetések és a többi üzenet megvárja a végét, majd egyben érkezik. Ha egy bekapcsolva tartandó eszköz eltűnik, vagy egy értéke hibás vagy beragadt, arról továbbra is azonnal értesül.",
-  "Choose two different times.": "Válasszon két különböző időpontot.",
+  "Choose two different times.": "Válassz két különböző időpontot.",
   "Its alerts can wait": "A riasztásai várhatnak",
   "During Do not disturb they come at the end, also when the device is gone.": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",
   "Message held back": "Üzenet visszatartva",
@@ -1695,5 +1695,12 @@
   "Choose a sensor that is on while there is a connection.": "Olyan érzékelőt válasszon, amely bekapcsolt állapotú, amíg van kapcsolat.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Ennek az érzékelőnek magának is internet kell, így sosem tudná jelezni, hogy nincs.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Az Off Duty leállíthatja ennek az érzékelőnek az integrációját. Akkor senki sem jelezné, hogy nincs internet.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Nincs internet. Bekapcsolva tartandó eszközök, amelyek vele együtt hiányoznak: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Nincs internet. Bekapcsolva tartandó eszközök, amelyek vele együtt hiányoznak: {count}",
+  "Another wait at other hours": "Más várakozás más időpontokban",
+  "Other hours": "Más időpontok",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Az az időpont dönt, amikor a szabály érvényessé válik. A már elkezdődött várakozás megtartja a perceit.",
+  "These hours overlap.": "Ezek az időszakok átfedik egymást.",
+  "{hours}: after {time}": "{hours}: {time} után",
+  "{hours}: at once": "{hours}: azonnal",
+  "{when} at the latest, if a wait began earlier": "legkésőbb {when}, ha egy várakozás korábban kezdődött"
 }

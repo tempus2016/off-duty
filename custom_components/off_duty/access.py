@@ -70,6 +70,8 @@ from .const import (
     CONF_VALUE_ENTITY,
     CONF_VALUE_MINUTES,
     CONF_WAIT,
+    CONF_WAIT_ELSE,
+    CONF_WAITS,
     CONF_WATTS,
     CONF_WEEKS,
     CONF_WHOLE,
@@ -80,6 +82,9 @@ from .const import (
     DOMAIN,
     RULE_ATTRIBUTE,
     RULE_SCRIPTS,
+    WAIT_FROM,
+    WAIT_MINUTES,
+    WAIT_TO,
 )
 from .rule_health import NO_CONDITION
 
@@ -200,6 +205,7 @@ _RULE = (
     CONF_BOOT_DELAY,
     CONF_TRIES,
     CONF_WAIT,
+    CONF_WAIT_ELSE,
     CONF_TRIAL_UNTIL,
     CONF_WHOLE,
     CONF_MARK_ONLY,
@@ -387,6 +393,8 @@ def _rule(rule: Any) -> Any:
             out[key] = _rule(value)
         elif key == CONF_CYCLE:
             out[key] = _named(value, (CYCLE_ON, CYCLE_OFF, CYCLE_FROM))
+        elif key == CONF_WAITS:
+            out[key] = _each(value, (WAIT_FROM, WAIT_TO, WAIT_MINUTES))
         elif key in _RULE:
             out[key] = value
     if rule.get(CONF_RULE) == RULE_ATTRIBUTE and (CONF_STATE in out or CONF_STATES in out):

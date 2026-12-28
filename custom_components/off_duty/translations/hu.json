@@ -95,7 +95,7 @@
           "end": "Eddig a napig, ezt is beleértve, például 03-31. Az időszak átnyúlhat az újéven.",
           "boot_delay": "Mennyi időt várjon azután, hogy az eszköznek vissza kellett volna térnie, mielőtt beállítja az integrációját.",
           "tries": "Hányszor állítsa be az Off Duty az integrációt, ha nem indul el, az első kísérletet is beleszámítva. A második kísérlet előtt 1 percet vár, aztán 2-t, aztán 4-et. A riasztás csak az utolsó után érkezik. Üresen hagyva 4; az 1 azt jelenti, hogy nincs több kísérlet.",
-          "wait": "A szabálynak előbb ennyi ideig teljesülnie kell. Egy pillanatra kieső konnektor semmit sem változtat. Üresen hagyva nincs várakozás.",
+          "wait": "A szabálynak előbb ennyi ideig teljesülnie kell. Egy pillanatra kieső konnektor semmit sem változtat. Üresen hagyva nincs várakozás. A panelen beállított, más időpontokra szóló várakozások megmaradnak.",
           "trial_days": "Üresen hagyva a szabály azonnal éles. Napok megadásával a szabály próbán van: az Off Duty csak a naplóba írja, mit tenne a szabály, és semmi sem áll le, amíg nem élesíti a szabályt az Off Duty panelen.",
           "attribute": "Hagyja üresen, ha az állapot számít. Vagy adja meg az entitás egyik attribútumának nevét, például source. Amíg az entitásnak nincs ilyen attribútuma, az utolsó válasz érvényes.",
           "state": "Az az állapot, amely pihenőt jelent, például off vagy not_home. Ha többet ad meg, bármelyik elég közülük.",

@@ -1695,5 +1695,12 @@
   "Choose a sensor that is on while there is a connection.": "Kies een sensor die aan is zolang er verbinding is.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Die sensor heeft zelf het internet nodig en kan dus nooit zeggen dat het weg is.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty kan de integratie van die sensor ontladen. Dan zegt niemand meer dat het internet weg is.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Het internet is weg. Apparaten die aan moeten blijven en ermee ontbreken: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Het internet is weg. Apparaten die aan moeten blijven en ermee ontbreken: {count}",
+  "Another wait at other hours": "Een andere wachttijd op andere uren",
+  "Other hours": "Andere uren",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Het tijdstip waarop de regel begint te gelden, beslist. Een wachttijd die begonnen is, houdt zijn minuten.",
+  "These hours overlap.": "Deze uren overlappen elkaar.",
+  "{hours}: after {time}": "{hours}: na {time}",
+  "{hours}: at once": "{hours}: meteen",
+  "{when} at the latest, if a wait began earlier": "uiterlijk {when}, als een wachttijd eerder begon"
 }

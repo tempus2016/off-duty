@@ -1891,5 +1891,12 @@
   "Choose a sensor that is on while there is a connection.": "Выберите датчик, который включён, пока есть связь.",
   "That sensor needs the internet itself, so it could never say that it is down.": "Этому датчику самому нужен интернет, поэтому он никогда не скажет, что его нет.",
   "Off Duty may unload the integration of that sensor. Then nobody would say that it is down.": "Off Duty может выгрузить интеграцию этого датчика. Тогда никто не скажет, что интернета нет.",
-  "The internet is down. Devices that must stay on and are missing with it: {count}": "Интернета нет. Устройства, которые должны оставаться включёнными и пропали вместе с ним: {count}"
+  "The internet is down. Devices that must stay on and are missing with it: {count}": "Интернета нет. Устройства, которые должны оставаться включёнными и пропали вместе с ним: {count}",
+  "Another wait at other hours": "Другое ожидание в другие часы",
+  "Other hours": "Другие часы",
+  "The hour at which the rule begins to hold decides. A wait that has begun keeps its minutes.": "Решает час, когда правило начинает действовать. Уже начавшееся ожидание сохраняет свои минуты.",
+  "These hours overlap.": "Эти часы пересекаются.",
+  "{hours}: after {time}": "{hours}: спустя {time}",
+  "{hours}: at once": "{hours}: сразу",
+  "{when} at the latest, if a wait began earlier": "не позже {when}, если ожидание началось раньше"
 }

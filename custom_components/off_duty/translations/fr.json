@@ -95,7 +95,7 @@
           "end": "Jusqu’à ce jour inclus, par exemple 03-31. Une période peut passer le nouvel an.",
           "boot_delay": "Temps d’attente entre le retour prévu de l’appareil et la configuration de son intégration.",
           "tries": "Combien de fois Off Duty configure l’intégration quand elle ne démarre pas, premier essai compris. Il attend 1 minute avant le deuxième essai, puis 2, puis 4. L’alerte n’arrive qu’après le dernier. Laissez vide pour 4 ; 1 signifie aucun autre essai.",
-          "wait": "La règle doit d’abord rester vraie pendant ce temps. Une prise qui décroche un instant ne change rien. Laissez vide pour ne pas attendre.",
+          "wait": "La règle doit d’abord rester vraie pendant ce temps. Une prise qui décroche un instant ne change rien. Laissez vide pour ne pas attendre. Les attentes à d’autres heures, réglées dans le panneau, sont conservées.",
           "trial_days": "Laissez vide et la règle s'applique tout de suite. Avec un nombre de jours, la règle est à l'essai : Off Duty écrit seulement dans le journal ce que la règle ferait, et rien n'est déchargé tant que vous ne l'avez pas activée pour de bon dans le panneau Off Duty.",
           "attribute": "Laissez vide pour regarder l’état. Ou saisissez le nom d’un attribut de l’entité, par exemple source. Tant que l’entité ne l’a pas, la dernière réponse reste valable.",
           "state": "L’état qui signifie au repos, par exemple off ou not_home. Si vous en ajoutez plusieurs, un seul suffit.",

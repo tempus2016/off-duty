@@ -693,11 +693,14 @@ DEVICE_KEYS = {
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
     "above", "below", "device", "person", "word", "host", "template", "join", "second", "conditions", "condition", "unless", "boot_delay", "tries",
-    "wait", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
+    "wait", "wait_else", "trial_until", "whole_integration", "mark_only", "automations", "turn_on", "on_fail", "battery_below",
     "quiet_hours", "value_entity", "value_above", "value_below", "value_minutes", "stuck_entity", "stuck_hours",
 }  # fmt: skip
 # Of times with a pattern of days on and off. Part of a rule, and it has keys of its own.
 CYCLE_KEYS = {"cycle", "on", "off", "from"}
+# The same for the waits at other hours, and both together.
+WAITS_KEYS = {"waits", "from", "to", "minutes"}
+NESTED_KEYS = CYCLE_KEYS | WAITS_KEYS
 HEALTH_KEYS = {"key", "index", "entity", "since", "stuck", "shared"}
 # Exactly what a reader gets, part by part. Something new in the snapshot does not come through until it is
 # named in access.py, and then it must be named here too.
@@ -837,7 +840,7 @@ def test_every_key_a_rule_can_have_was_decided() -> None:
     )
     can_have = {str(key) for part in parts for key in part} | {"rule", "boot_delay", "tries"}
     # Only sent when a rule is saved: what is kept is `trial_until`.
-    assert can_have - RULE_KEYS == {"trial_days", "cycle"}
+    assert can_have - RULE_KEYS == {"trial_days", "cycle", "waits"}
     assert set(access._RULE) | set(access._RULE_EMPTIED) == RULE_KEYS
     assert set(access._RULE_EMPTIED) == {"template", "word", "host"}
 
@@ -913,6 +916,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "boot_delay": 30,
             "tries": 2,
             "wait": 5,
+            "waits": [{"from": "23:00", "to": "07:00", "minutes": 5}],
+            "wait_else": 0,
             "whole_integration": True,
             "mark_only": True,
             "automations": ["automation.sim"],
@@ -980,9 +985,9 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         assert path in shape, path
     for path, keys in shape.items():
         # A rule only has the keys of its kind, "seen" the alerts somebody is on, the rest every key.
-        named = READER_SHAPE[path] | (CYCLE_KEYS if path.endswith(".rule") else set())
+        named = READER_SHAPE[path] | (NESTED_KEYS if path.endswith(".rule") else set())
         assert keys <= named if path.endswith((".rule", "[].seen")) else keys == named, path
-    assert shape["devices[].rule"] | shape["groups[].rule"] == RULE_KEYS | CYCLE_KEYS
+    assert shape["devices[].rule"] | shape["groups[].rule"] == RULE_KEYS | NESTED_KEYS
     # Everything an administrator gets is given to a reader too, or kept from them on purpose.
     for path, keys in full.items():
         if (
@@ -992,7 +997,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             or path == "devices[].trial.periods[]"
         ):
             continue
-        assert keys - READER_SHAPE[path] - CYCLE_KEYS - {"role"} == ONLY_FOR_ADMINS.get(path, set()), path
+        assert keys - READER_SHAPE[path] - NESTED_KEYS - {"role"} == ONLY_FOR_ADMINS.get(path, set()), path
 
 
 # ---------------------------------------------------------------------- who can still look

@@ -95,7 +95,7 @@
           "end": "Till och med den här dagen, till exempel 03-31. Ett intervall kan gå över nyår.",
           "boot_delay": "Hur länge det ska väntas efter att enheten borde vara tillbaka innan dess integration startas.",
           "tries": "Hur många gånger Off Duty startar integrationen när den inte kommer igång, första försöket inräknat. Det väntar 1 minut före det andra försöket, sedan 2, sedan 4. Larmet kommer först efter det sista. Lämna tomt för 4; 1 betyder inga fler försök.",
-          "wait": "Regeln måste gälla så här länge först. En kontakt som faller bort ett ögonblick ändrar ingenting. Lämna tomt för ingen väntan.",
+          "wait": "Regeln måste gälla så här länge först. En kontakt som faller bort ett ögonblick ändrar ingenting. Lämna tomt för ingen väntan. Väntetider vid andra tider, inställda i panelen, behålls.",
           "trial_days": "Lämna tomt så gäller regeln på en gång. Med ett antal dagar är regeln på prov: Off Duty skriver bara i loggen vad regeln skulle göra, och inget laddas ur förrän du gör regeln skarp i Off Duty-panelen.",
           "attribute": "Lämna tomt för att kontrollera tillståndet. Eller ange namnet på ett attribut hos entiteten, till exempel source. Så länge entiteten inte har det gäller det senaste svaret.",
           "state": "Tillståndet som betyder i vila, till exempel off eller not_home. Lägger du till flera räcker det med ett av dem.",

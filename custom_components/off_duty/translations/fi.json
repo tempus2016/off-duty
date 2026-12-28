@@ -95,7 +95,7 @@
           "end": "Tähän päivään asti, se mukaan lukien, esimerkiksi 03-31. Jakso voi jatkua vuodenvaihteen yli.",
           "boot_delay": "Kuinka kauan odotetaan sen jälkeen, kun laitteen pitäisi olla palannut, ennen kuin sen integraatio otetaan käyttöön.",
           "tries": "Kuinka monta kertaa Off Duty yrittää ottaa integraation käyttöön, kun se ei käynnisty, ensimmäinen yritys mukaan lukien. Ennen toista yritystä odotetaan 1 minuutti, sitten 2, sitten 4. Hälytys tulee vasta viimeisen jälkeen. Tyhjä tarkoittaa 4; 1 tarkoittaa, ettei yritetä uudelleen.",
-          "wait": "Säännön on ensin oltava voimassa näin kauan. Hetkeksi katoava pistorasia ei muuta mitään. Jätä tyhjäksi, jos odotusta ei tarvita.",
+          "wait": "Säännön on ensin oltava voimassa näin kauan. Hetkeksi katoava pistorasia ei muuta mitään. Jätä tyhjäksi, jos odotusta ei tarvita. Paneelissa muille ajoille asetetut odotusajat säilyvät.",
           "trial_days": "Jätä tyhjäksi, niin sääntö on heti voimassa. Päivien määrällä sääntö on kokeilussa: Off Duty kirjoittaa lokiin vain, mitä sääntö tekisi, eikä minkään latausta pureta, ennen kuin otat säännön käyttöön Off Duty -paneelissa.",
           "attribute": "Jätä tyhjäksi, jos katsotaan tilaa. Tai anna entiteetin attribuutin nimi, esimerkiksi source. Kun entiteetillä ei ole sitä, viimeisin vastaus pätee.",
           "state": "Tila, joka tarkoittaa lepoa, esimerkiksi off tai not_home. Jos lisäät useita, mikä tahansa niistä riittää.",
