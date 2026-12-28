@@ -77,6 +77,7 @@
           "wake_switch": "Az ébresztés először ezt kapcsolja be",
           "start_early": "Korábbi indítás",
           "boot_answer": "Kész, amint válaszol",
+          "boot_auto": "Az indulási késleltetés hosszabbítása magától",
           "note": "Megjegyzés",
           "stored_at": "Hol van eltéve"
         },
@@ -120,6 +121,7 @@
           "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
           "start_early": "Az integrációja ennyivel a szabály vége előtt indul. Az eszköz addig pihenőben marad. Hagyd üresen, hogy a szabály végén induljon.",
           "boot_answer": "Véget vet az indulási késleltetésnek, amint az eszköz válaszol a hálózaton. Amelyik nem válaszol, vagy végig válaszolt, a teljes késleltetést kivárja.",
+          "boot_auto": "Ha az utolsó indulások közül 3 tovább tartott az indulási késleltetésnél, az hosszabb lesz: legfeljebb naponta egyszer, soha nem több 900 mp-nél, és soha nem rövidül. Nem használható a „Kész, amint válaszol” beállítással együtt.",
           "note": "Például hogy miért van a szabály. Az áttekintésben a sorában látszik, és csak az adminisztrátoroknak.",
           "stored_at": "Elpakolt eszközhöz, például: padlás, kék doboz. A sorában látszik, amíg pihenőben van, és csak az adminisztrátoroknak."
         }
@@ -199,7 +201,8 @@
       "automations_too_many": "Legfeljebb 20 automatizmust válasszon.",
       "value_limits": "Adjon meg egy határt. Ha kettő van, az alsónak kisebbnek kell lennie a felsőnél.",
       "value_entity": "Válassza ki a figyelendő értéket.",
-      "text_long": "Legfeljebb 500 karakteres megjegyzést és legfeljebb 100 karakteres helyet adjon meg."
+      "text_long": "Legfeljebb 500 karakteres megjegyzést és legfeljebb 100 karakteres helyet adjon meg.",
+      "answer_and_auto": "Válasszon egyet: Kész, amint válaszol, vagy magától hosszabbodó indulási késleltetés."
     }
   },
   "selector": {

@@ -77,6 +77,7 @@
           "wake_switch": "La sveglia accende prima questo",
           "start_early": "Avvia in anticipo",
           "boot_answer": "Pronto appena risponde",
+          "boot_auto": "Allunga automaticamente l’attesa di avvio",
           "note": "Nota",
           "stored_at": "Dove è conservato"
         },
@@ -120,6 +121,7 @@
           "wake_switch": "Solo quando qualcuno sveglia il dispositivo e questo è spento. Il dispositivo ha poi la sua attesa di avvio per partire. Off Duty non lo spegne mai di nuovo. Chiunque possa svegliare il dispositivo può accenderlo in questo modo.",
           "start_early": "La sua integrazione si avvia questo tempo prima che la regola finisca. Il dispositivo resta a riposo fino ad allora. Lascia vuoto per avviarla quando la regola finisce.",
           "boot_answer": "Termina l’attesa di avvio appena il dispositivo risponde sulla rete. Uno che non risponde, o che rispondeva già da prima, aspetta tutto il tempo.",
+          "boot_auto": "Quando 3 degli ultimi avvii sono durati più dell’attesa di avvio, questa si allunga: al massimo una volta al giorno, mai oltre 900 s e mai più corta. Non insieme a “Pronto appena risponde”.",
           "note": "Per esempio, perché esiste la regola. Mostrata nella sua riga della panoramica, e solo agli amministratori.",
           "stored_at": "Per un dispositivo che è stato riposto, per esempio: soffitta, scatola blu. Mostrato nella sua riga mentre è a riposo, e solo agli amministratori."
         }
@@ -199,7 +201,8 @@
       "automations_too_many": "Scegli al massimo 20 automazioni.",
       "value_limits": "Inserisci un limite. Se sono due, quello inferiore deve essere più basso di quello superiore.",
       "value_entity": "Scegli il valore da controllare.",
-      "text_long": "Inserisci una nota di al massimo 500 caratteri e un luogo di al massimo 100."
+      "text_long": "Inserisci una nota di al massimo 500 caratteri e un luogo di al massimo 100.",
+      "answer_and_auto": "Scegline una: Pronto appena risponde, oppure un’attesa di avvio che si allunga automaticamente."
     }
   },
   "selector": {

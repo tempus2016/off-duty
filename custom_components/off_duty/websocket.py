@@ -44,6 +44,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_CONDITION,
@@ -552,7 +553,8 @@ _WAKE = {vol.Optional(CONF_WAKE_SWITCH): cv.entity_domain(SWITCH_DOMAINS)}
 _EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_START_EARLY))}
 
 # The boot delay ends when the device answers on its address. For the rule of one device: only that has an address.
-_ANSWER = {vol.Optional(CONF_BOOT_ANSWER): cv.boolean}
+# Or it grows by itself when the starts of the device take longer: not both, see `_answer_or_learn`.
+_ANSWER = {vol.Optional(CONF_BOOT_ANSWER): cv.boolean, vol.Optional(CONF_BOOT_AUTO): cv.boolean}
 
 
 def _text(longest: int) -> vol.All:
@@ -633,10 +635,17 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
     """Only a rule that is mark only has the key, and so on: one that is off or empty is not kept."""
     empty = [
         key
-        for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT, CONF_BOOT_ANSWER, *RULE_TEXTS)
+        for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT, CONF_BOOT_ANSWER, CONF_BOOT_AUTO, *RULE_TEXTS)
         if not rule.get(key)
     ]
     return {k: v for k, v in rule.items() if k not in empty}
+
+
+def _answer_or_learn(rule: dict[str, Any]) -> dict[str, Any]:
+    """A boot delay that ends when the device answers says nothing to learn from. Nobody can say which was meant."""
+    if rule.get(CONF_BOOT_ANSWER) and rule.get(CONF_BOOT_AUTO):
+        raise vol.Invalid("a boot delay ends when the device answers or grows by itself, not both")
+    return rule
 
 
 def _fails_only_when_turned_on(rule: dict[str, Any]) -> dict[str, Any]:
@@ -739,6 +748,7 @@ RULE_SCHEMA = vol.All(
     _not_too_much,
     _trial_from_now,
     _marked_or_not,
+    _answer_or_learn,
     _fails_only_when_turned_on,
     _limits_that_fit,
     _hours_of_something,
@@ -749,8 +759,8 @@ RULE_SCHEMA = vol.All(
 
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
 # it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
-# somebody wakes one, no early start, no address to ask and no place where it is kept: those are for one device,
-# chosen on purpose.
+# somebody wakes one, no early start, no address to ask, no boot delay that follows the starts and no place
+# where it is kept: those are for one device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -1114,12 +1124,14 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     start to switch other things off. Nor is the switch a wake turns on: that is the plug of this device.
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
+    And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
     """
     own = (
         CONF_BOOT_DELAY,
         CONF_BOOT_ANSWER,
+        CONF_BOOT_AUTO,
         CONF_WHOLE,
         CONF_AUTOMATIONS,
         CONF_WAKE_SWITCH,

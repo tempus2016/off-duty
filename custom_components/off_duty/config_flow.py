@@ -25,6 +25,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_DAYS,
@@ -431,6 +432,10 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_WAKE_SWITCH] = refused
             if user_input.get(CONF_BOOT_ANSWER):
                 rule[CONF_BOOT_ANSWER] = True
+            if user_input.get(CONF_BOOT_AUTO):
+                rule[CONF_BOOT_AUTO] = True
+                if CONF_BOOT_ANSWER in rule:
+                    errors[CONF_BOOT_AUTO] = "answer_and_auto"
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
             for key, longest in self._texts().items():
@@ -609,6 +614,8 @@ class OffDutyOptionsFlow(OptionsFlow):
             answer = bool(written.get(CONF_BOOT_ANSWER))
             if answer or find_host(self.hass, self._device_id):
                 fields[vol.Required(CONF_BOOT_ANSWER, default=answer)] = selector.BooleanSelector()
+            learns = bool(written.get(CONF_BOOT_AUTO))
+            fields[vol.Required(CONF_BOOT_AUTO, default=learns)] = selector.BooleanSelector()
             if known_ahead({CONF_RULE: self._rule}):
                 fields[vol.Optional(CONF_START_EARLY)] = selector.NumberSelector(
                     selector.NumberSelectorConfig(

@@ -77,6 +77,7 @@
           "wake_switch": "Wecken schaltet das zuerst ein",
           "start_early": "Früher starten",
           "boot_answer": "Bereit, sobald es antwortet",
+          "boot_auto": "Startverzögerung von selbst verlängern",
           "note": "Notiz",
           "stored_at": "Wo es aufbewahrt wird"
         },
@@ -120,6 +121,7 @@
           "wake_switch": "Nur wenn jemand das Gerät weckt und das hier aus ist. Das Gerät bekommt dann seine Startverzögerung zum Starten. Off Duty schaltet es nie wieder aus. Alle, die das Gerät wecken können, können es so einschalten.",
           "start_early": "Seine Integration startet so lange vor dem Ende der Regel. Das Gerät bleibt bis dahin außer Dienst. Leer lassen, damit sie erst am Ende der Regel startet.",
           "boot_answer": "Beendet die Startverzögerung, sobald das Gerät im Netzwerk antwortet. Eines, das nicht antwortet oder die ganze Zeit geantwortet hat, wartet die volle Verzögerung ab.",
+          "boot_auto": "Wenn 3 der letzten Starts länger gedauert haben als die Startverzögerung, wird sie länger: höchstens einmal am Tag, nie über 900 s und nie kürzer. Nicht zusammen mit „Bereit, sobald es antwortet“.",
           "note": "Zum Beispiel, warum es die Regel gibt. Steht in ihrer Zeile in der Übersicht, und nur für Administratoren.",
           "stored_at": "Für ein Gerät, das weggeräumt ist, zum Beispiel: Dachboden, blaue Kiste. Steht in seiner Zeile, solange es außer Dienst ist, und nur für Administratoren."
         }
@@ -199,7 +201,8 @@
       "automations_too_many": "Wähle höchstens 20 Automationen.",
       "value_limits": "Gib eine Grenze ein. Bei zweien muss die untere kleiner sein als die obere.",
       "value_entity": "Wähle den Wert, der überwacht werden soll.",
-      "text_long": "Gib eine Notiz mit höchstens 500 Zeichen und einen Ort mit höchstens 100 ein."
+      "text_long": "Gib eine Notiz mit höchstens 500 Zeichen und einen Ort mit höchstens 100 ein.",
+      "answer_and_auto": "Wähle eines: Bereit, sobald es antwortet, oder eine Startverzögerung, die von selbst länger wird."
     }
   },
   "selector": {

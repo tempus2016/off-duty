@@ -1461,5 +1461,11 @@
   "In use while it is": "处于以下状态时算使用中",
   "Any change": "任何变化",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "不选状态时，实体的任何变化都算使用。不能选择设备自身的实体：它会随集成一起消失。",
-  "No use seen since {time}": "自 {time} 起未见使用"
+  "No use seen since {time}": "自 {time} 起未见使用",
+  "Boot delay changed": "启动延迟已更改",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} 秒改为 {seconds} 秒：大约需要 {needed} 秒",
+  "Make it longer by itself": "自动延长",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "最近的启动中有 3 次比启动延迟更久时，延迟会变长：每天最多一次，不超过 {seconds} 秒，也不会缩短。不能与“应答后即就绪”同时使用。",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "现在使用 {seconds} 秒，因为启动时间比最初的 {start} 秒更长。上次更改：{date}。",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "现在按设置使用 {seconds} 秒：启动没有需要更久。"
 }

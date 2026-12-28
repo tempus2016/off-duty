@@ -293,7 +293,8 @@ in the panel. A device whose integration cannot connect right now is listed the 
 - **A device that needs a longer boot delay.** Off Duty times how long each watched device takes to answer after
   its rule ends. When the first try to start its integration failed 3 times in a row, it says so: *Needs longer to
   start: about 95 s, its boot delay is 60 s*. The editor shows the last 8 starts and a button, *Use 120 s*. Off Duty
-  never changes a boot delay by itself.
+  only changes a boot delay by itself for a rule with *Make it longer by itself* turned on: once a day at most, and
+  never to a shorter one.
 - **A rule that is not used.** Off Duty keeps when each rule last had its device off duty. After 60 days without
   use (a year for a rule with dates) it says so: *Its rule was last used 74 days ago (Projector plug is never
   off)*. *Review* opens the editor, where you stop watching the device or press *Keep it*. Off Duty never removes

@@ -46,7 +46,6 @@ from .calendars import async_fetch
 from .const import (
     CONF_ATTRIBUTE,
     CONF_BELOW,
-    CONF_BOOT_DELAY,
     CONF_DAYS,
     CONF_END,
     CONF_ENTITY,
@@ -817,7 +816,7 @@ def look(hass: Any, question: Question, deadline: Deadline) -> dict[str, Any]:
 async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: str, rule: dict, days: int) -> Question:
     """Take what the test needs from Home Assistant. Everything it reads is read here, and nothing is written."""
     now = dt_util.utcnow()
-    delay = 0 if rule.get(CONF_MARK_ONLY) else rule.get(CONF_BOOT_DELAY, manager.boot_delay)
+    delay = 0 if rule.get(CONF_MARK_ONLY) else manager.delay_of(device_id, rule)
     question = Question(rule, now, days, dt_util.get_default_time_zone(), delay, [])
     entities: set[Source] = set()
     for condition in everything(rule):

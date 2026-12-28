@@ -1749,5 +1749,11 @@
   "In use while it is": "Використовується, поки стан",
   "Any change": "Будь-яка зміна",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Без стану використанням вважається будь-яка зміна сутності. Сутність самого пристрою вибрати не можна: вона зникає разом з інтеграцією.",
-  "No use seen since {time}": "Використання не було з {time}"
+  "No use seen since {time}": "Використання не було з {time}",
+  "Boot delay changed": "Затримку запуску змінено",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} с на {seconds} с: знадобилося близько {needed} с",
+  "Make it longer by itself": "Збільшувати автоматично",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Якщо 3 з останніх запусків тривали довше за затримку запуску, вона збільшується: не частіше разу на день, не більше {seconds} с, і ніколи не зменшується. Не разом із «Готово, щойно відповість».",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Зараз {seconds} с, бо запуски тривали довше за початкові {start} с. Остання зміна: {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Зараз {seconds} с, як задано: запускам не знадобилося більше."
 }

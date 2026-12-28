@@ -1746,5 +1746,11 @@
   "In use while it is": "Používá se, když má stav",
   "Any change": "Jakákoli změna",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Bez stavu se za použití počítá každá změna entity. Entitu samotného zařízení nelze vybrat: zmizí spolu s integrací.",
-  "No use seen since {time}": "Žádné použití od {time}"
+  "No use seen since {time}": "Žádné použití od {time}",
+  "Boot delay changed": "Prodleva po startu změněna",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} s na {seconds} s: potřebovalo asi {needed} s",
+  "Make it longer by itself": "Prodlužovat automaticky",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Když 3 z posledních startů trvaly déle než prodleva po startu, prodlouží se: nejvýše jednou denně, nikdy přes {seconds} s a nikdy se nezkrátí. Nelze spolu s „Připraveno, jakmile odpoví“.",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Teď používá {seconds} s, protože starty trvaly déle než {start} s, se kterými začala. Naposledy změněno {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Teď používá {seconds} s, jak je nastaveno: starty si delší nevyžádaly."
 }

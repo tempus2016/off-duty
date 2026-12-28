@@ -39,6 +39,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_CONDITION,
@@ -153,6 +154,7 @@ _PLAIN = {
     CONF_CAN_WAIT,
     CONF_BOOT_DELAY,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
 }
 # Settings of the same kind.
 _SETTINGS = {
@@ -434,6 +436,12 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             if isinstance(start, dict)
         ],
         "boot_ignored": state.boot_ignored,
+        # The boot delay its starts asked for, when its rule lets it follow them. 0 for none.
+        "boot_learned": {
+            "seconds": state.boot_learned,
+            "start": state.boot_learned_from,
+            "at": _iso(state.boot_learned_at),
+        },
         # The kinds of its alerts somebody is on.
         "seen": {kind: _iso(at) for kind, at in state.seen.items()},
         # What waits for the end of Do not disturb, by the kind of the alert.

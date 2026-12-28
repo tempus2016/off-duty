@@ -1461,5 +1461,11 @@
   "In use while it is": "使用中とみなす状態",
   "Any change": "すべての変化",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "状態を選ばない場合、エンティティのどの変化も使用とみなします。デバイス自身のエンティティは選べません。統合と一緒に消えてしまうためです。",
-  "No use seen since {time}": "{time} から使用なし"
+  "No use seen since {time}": "{time} から使用なし",
+  "Boot delay changed": "起動待ち時間を変更しました",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} 秒から {seconds} 秒へ: 約 {needed} 秒必要でした",
+  "Make it longer by itself": "自動で長くする",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "直近の起動のうち 3 回が起動待ち時間より長くかかると、待ち時間を長くします。変更は 1 日 1 回まで、上限は {seconds} 秒で、短くなることはありません。「応答したら準備完了」とは併用できません。",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "現在は {seconds} 秒です。起動が最初の {start} 秒より長くかかったためです。最終変更: {date}。",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "現在は設定どおり {seconds} 秒です。これより長くかかる起動は多くありませんでした。"
 }

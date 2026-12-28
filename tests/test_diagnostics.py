@@ -372,6 +372,7 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert tv["rule"]["boot_delay"] == 90
     assert tv["rule"]["start_early"] == 3
     assert tv["rule"]["boot_answer"] is True
+    assert tv["boot_learned"] == {"seconds": 0, "start": 0, "at": None}
     assert [c.get("rule") for c in tv["rule"]["conditions"]] == ["plug_off", "entity", "away", None]
     assert inner[1]["minutes"] == 3
     # What somebody wrote about a device: that there is something, and no more.
