@@ -1564,5 +1564,13 @@
   "Next month": "Наступний місяць",
   "Clear": "Очистити",
   "Saving starts a new trial. With the switch off the rule is real.": "Збереження починає нове випробування. Якщо перемикач вимкнено, правило діє по-справжньому.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Цього місяця ще жоден пристрій не має даних. Потрібне правило з розеткою, яка вимірює потужність, і кілька годин вимірювань у роботі та у спокої."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Цього місяця ще жоден пристрій не має даних. Потрібне правило з розеткою, яка вимірює потужність, і кілька годин вимірювань у роботі та у спокої.",
+  "Edit layout": "Змінити розташування",
+  "Reset layout": "Скинути розташування",
+  "Move up": "Перемістити вгору",
+  "Move down": "Перемістити вниз",
+  "Move to the previous column": "До попереднього стовпця",
+  "Move to the next column": "До наступного стовпця",
+  "{name}: column {column}, place {place}": "{name}: стовпець {column}, місце {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетягніть розділ або скористайтеся його стрілками. «Потребує уваги» завжди залишається вгорі, а порожній розділ приховано. Переміщене тут діє для екранів такої ширини."
 }

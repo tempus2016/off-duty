@@ -1288,5 +1288,13 @@
   "Next month": "다음 달",
   "Clear": "지우기",
   "Saving starts a new trial. With the switch off the rule is real.": "저장하면 새 시험이 시작됩니다. 스위치를 끄면 규칙이 실제로 적용됩니다.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "이번 달 수치가 있는 기기가 아직 없습니다. 전력을 측정하는 플러그를 사용하는 규칙과, 작동 중과 휴식 중에 몇 시간의 측정이 필요합니다."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "이번 달 수치가 있는 기기가 아직 없습니다. 전력을 측정하는 플러그를 사용하는 규칙과, 작동 중과 휴식 중에 몇 시간의 측정이 필요합니다.",
+  "Edit layout": "레이아웃 편집",
+  "Reset layout": "레이아웃 초기화",
+  "Move up": "위로 이동",
+  "Move down": "아래로 이동",
+  "Move to the previous column": "이전 열로 이동",
+  "Move to the next column": "다음 열로 이동",
+  "{name}: column {column}, place {place}": "{name}: {column}열, {place}번째",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "섹션을 끌거나 화살표를 사용하세요. '확인 필요'은(는) 항상 맨 위에 있고, 빈 섹션은 숨겨집니다. 여기서 옮긴 내용은 이 너비의 화면에 적용됩니다."
 }

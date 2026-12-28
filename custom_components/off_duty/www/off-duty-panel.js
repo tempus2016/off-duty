@@ -166,7 +166,37 @@ const WATCH = {
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 // What somebody who may only look can press: nothing here changes anything. Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "close"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "close"]);
+
+/**
+ * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
+ * is not one of them: it is always at the top. A new section goes in all three, and in SECTIONS.
+ */
+const PLACES = {
+  3: [["off", "waking", "trial"], ["must", "suggestions"], ["on", "groups", "energy"]],
+  2: [["off", "waking", "trial", "suggestions"], ["must", "on", "groups", "energy"]],
+  1: [["off", "must", "on", "waking", "trial", "suggestions", "groups", "energy"]],
+};
+const SECTIONS = { off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
+/** Where Home Assistant keeps the layout: with the user, so it is the same in every browser. */
+const LAYOUT_KEY = "off_duty_overview";
+
+/** Saved columns made whole: every section once. One it does not know is dropped, a new one goes to the end of its own column. */
+function wholeColumns(saved, base) {
+  if (!Array.isArray(saved) || saved.length !== base.length) return base.map((column) => [...column]);
+  const seen = new Set();
+  const columns = saved.map((column) => (Array.isArray(column) ? column : []).filter((id) => typeof id === "string" && Object.hasOwn(SECTIONS, id) && !seen.has(id) && seen.add(id)));
+  base.forEach((column, i) => columns[i].push(...column.filter((id) => !seen.has(id))));
+  return columns;
+}
+
+/** The columns for this width. Until they are moved there, a narrower page follows the wide one, row by row. */
+function columnsFor(saved, n) {
+  if (saved[n] || !saved[3] || n === 3) return wholeColumns(saved[n], PLACES[n]);
+  const wide = wholeColumns(saved[3], PLACES[3]);
+  const rows = Array.from({ length: Math.max(...wide.map((column) => column.length)) }, (_, i) => wide.map((column) => column[i])).flat().filter(Boolean);
+  return Array.from({ length: n }, (_, at) => rows.filter((_, i) => i % n === at));
+}
 
 // What a rule can look at. Every condition of a rule offers the same.
 const isSwitch = (s) => /^(switch|light|input_boolean)\./.test(s.entity_id);
@@ -690,7 +720,17 @@ header { background: var(--app-header-background-color, var(--card-background-co
 summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
 summary .head { align-items: center; } summary ha-icon { margin-inline-start: auto; color: var(--muted); } [open] > summary ha-icon { transform: rotate(180deg); }
 .cols, .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
-@media (min-width: 721px) { .cols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cols { grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); }
+.app[data-wide] :is(.page, .finder) { max-width: 1600px; }
+summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary .head { flex-wrap: nowrap; } summary .head > ha-icon { flex: none; } summary .lead { padding: 16px; } details:not([open]) > summary .head { padding-bottom: 16px; }
+/* Moving the sections: each is a tile, in the columns there are. */
+.places { align-items: stretch; } .places .col { min-height: 72px; padding: 8px; gap: 8px; border: 1px dashed var(--edge); border-radius: var(--ha-card-border-radius, 12px); }
+.tile { display: flex; align-items: center; gap: 4px; min-height: 56px; padding-inline-end: 4px; } .tile b { flex: 1; min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .tile .moves { display: flex; flex: none; }
+.tile .menu { width: 36px; margin: 0; } .tile .menu[aria-disabled] { opacity: .35; cursor: default; } .tile .menu:dir(rtl) ha-icon[icon*=left], .tile .menu:dir(rtl) ha-icon[icon*=right] { transform: scaleX(-1); }
+.grip { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tile.lifted { position: relative; z-index: 1; box-shadow: 0 4px 12px rgb(0 0 0 / .3); cursor: grabbing; } .tile.lifted .grip { cursor: grabbing; }
+@media (hover: hover) and (pointer: fine) { .tile { cursor: grab; user-select: none; -webkit-user-select: none; } }
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
 .body > .banner { margin-bottom: 8px; } .banner.care { padding-block: 12px; padding-inline-end: 16px; background: color-mix(in srgb, var(--warn) 16%, var(--card-background-color)); }
 .banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
@@ -698,7 +738,7 @@ summary .head { align-items: center; } summary ha-icon { margin-inline-start: au
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
 .finder .field.search { margin: 0; min-height: 40px; } .finder .filter { flex-wrap: wrap; align-items: center; margin-top: 8px; } .finder select.field { flex: 0 1 auto; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--card-background-color); font-weight: 500; }
-.finder .filter .btn { margin-inline-start: auto; border: 0; background: none; color: var(--accent); } .finder .filter .btn[disabled] { cursor: default; }
+.finder .filter .btn { margin-inline-start: 0; border: 0; background: none; color: var(--accent); } .finder .filter .ends { display: flex; flex-wrap: wrap; margin-inline-start: auto; } .finder .filter > .btn { margin-inline-start: auto; } .finder .filter .btn[disabled] { cursor: default; }
 @media (max-width: 720px) { .finder select.field { flex: 1 1 130px; } }
 .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-inline-start: 4px; color: var(--muted); } .shown span { overflow-wrap: anywhere; }
 .filter { display: flex; gap: 8px; } .filter button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-background-color); font-weight: 500; cursor: pointer; }
@@ -1391,7 +1431,11 @@ class OffDutyPanel extends HTMLElement {
     this._data = null;
     this._log = null;
     this._error = "";
-    this._folds = {}; // sections somebody opened or closed
+    this._folds = {}; // sections somebody opened or closed, kept with the user
+    this._placed = {}; // the columns somebody made, by how many there are; kept with the user
+    this._wrongSeen = []; // the problems there were when Needs attention was closed: a new one opens it
+    this._laidOut = false; // Home Assistant said how this user left the overview, or that it cannot
+    this._arranging = false; // the sections of the overview can be moved now
     this._shown = new Set(); // causes whose devices somebody asked to see
     this._problems = false; // the log shows only what went wrong
     this._logDevice = ""; // the log shows only the lines of this device (a `logKey`)
@@ -1491,6 +1535,9 @@ class OffDutyPanel extends HTMLElement {
     if (this._ready && !this._denied) left = { tab: this._tab, scroll: this._scrolled || 0, at: Date.now() };
     window.removeEventListener("keydown", this._slash);
     this._drop?.disconnect();
+    this._letGo?.(false);
+    this._layoutUnsub?.then((unsub) => unsub()).catch(() => {});
+    this._layoutUnsub = null;
     clearInterval(this._timer);
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
@@ -1529,7 +1576,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._unsub) return;
     if (!this._ready) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main><div class="chosen" role="group" hidden></div></div><dialog aria-labelledby="title"></dialog><input class="upload" type="file" accept=".json,application/json" hidden>`;
+        <div class="app"><header></header><div class="undos" role="status"></div><main class="scroll"><div class="finder" role="search" hidden></div><div class="page" id="panel" role="tabpanel"></div></main><div class="chosen" role="group" hidden></div><div class="heard" role="status"></div></div><dialog aria-labelledby="title"></dialog><input class="upload" type="file" accept=".json,application/json" hidden>`;
       // Outside the page: the page is drawn again while somebody is still choosing a file.
       this._upload = this.shadowRoot.querySelector(".upload");
       this._upload.addEventListener("change", () => this._chosenFile());
@@ -1565,8 +1612,13 @@ class OffDutyPanel extends HTMLElement {
       this._dialog.addEventListener("close", () => this._guide && this._guideClosed());
       this._main.addEventListener("click", (ev) => {
         const fold = ev.target.closest("summary")?.parentElement;
-        if (fold) this._folds[fold.dataset.fold] = !fold.open;
+        if (fold) this._folded(fold.dataset.fold, !fold.open);
       });
+      this._main.addEventListener("pointerdown", (ev) => this._lift(ev));
+      // One column, two or three: by the room there is beside the sidebar of Home Assistant.
+      new ResizeObserver(() => {
+        if (this._tab === "overview" && this._main.parentElement.offsetWidth && this._drawnFor && this._drawnFor !== this._room()) this._render();
+      }).observe(this.shadowRoot.querySelector(".scroll"));
       this._main.addEventListener("input", () => this._tab === "settings" && this._countChanges());
       // Noted while it happens: a panel that is off the page cannot say how far it was scrolled.
       this.shadowRoot.querySelector(".scroll").addEventListener("scroll", (ev) => (this._scrolled = ev.target.scrollTop), { passive: true });
@@ -1578,6 +1630,14 @@ class OffDutyPanel extends HTMLElement {
       this._renderHeader();
     }
     this._render();
+    // Followed, not read once: a tablet that is open for weeks must not write an old layout over a new one.
+    if (!this._layoutUnsub) {
+      this._layoutUnsub = this._hass.connection.subscribeMessage((data) => this._layoutCame(data?.value), { type: "frontend/subscribe_user_data", key: LAYOUT_KEY });
+      this._layoutUnsub.catch(() => {
+        this._layoutUnsub = null;
+        this._layoutCame(null);
+      });
+    }
     this._unsub = this._hass.connection.subscribeMessage((data) => this._received(data), { type: "off_duty/subscribe" });
     this._unsub.catch((err) => {
       this._unsub = null;
@@ -1634,7 +1694,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
     // On Settings the page gets its full length when the users are there: kept until then.
     if (this._scrollBack) this.shadowRoot.querySelector(".scroll").scrollTop = this._scrollBack;
-    if (this._tab !== "settings") this._scrollBack = 0;
+    if (this._tab !== "settings" && this._laidOut) this._scrollBack = 0;
   }
 
   async _loadLog() {
@@ -2171,6 +2231,7 @@ class OffDutyPanel extends HTMLElement {
     this._unsaved = 0;
     // What was ticked is for the list somebody was looking at.
     if (tab !== "overview") this._pickMode(false);
+    this._arranging = false;
     for (const el of this.shadowRoot.querySelectorAll(".tab")) {
       el.setAttribute("aria-selected", String(el.dataset.tab === tab));
       el.tabIndex = el.dataset.tab === tab ? 0 : -1;
@@ -2200,20 +2261,27 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _render() {
-    if (!this._translated) return;
+    // Nothing is drawn again under a section that is being dragged: that happens when it is let go.
+    if (!this._translated || this._letGo) return;
     this._findSameNames();
     // Keep the keyboard focus where it was: an update redraws the buttons.
-    const active = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
+    const focused = this._main.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
+    const active = focused?.dataset;
+    const fold = focused?.matches("summary") ? focused.parentElement.dataset.fold : "";
+    this._drawnFor = this._room();
+    this._broad = false;
     this._tlSeen = null;
     this._main.innerHTML = this._denied
       ? `<div class="card big"><h2>${t("You have no access to Off Duty")}</h2><p>${t("An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.")}</p><button class="btn" data-do="retry">${t("Try again")}</button></div>`
       : this._error
       ? `<div class="card big"><h2>${t("Can't show Off Duty")}</h2><p>${esc(t(this._error))}</p>
          <p>${t("It may still be starting. If this stays, look at the integrations in Settings.")}</p><button class="btn fill" data-do="retry">${t("Try again")}</button></div>`
-      : !this._data
+      : !this._data || (this._tab === "overview" && !this._laidOut)
         ? `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`
-        : { overview: () => this._overview(), timeline: () => this._timeline(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
+        : { overview: () => (this._arranging ? this._arrange() : this._overview()), timeline: () => this._timeline(), log: () => this._logTable(), settings: () => this._settings() }[this._tab]();
+    this._main.parentElement.parentElement.toggleAttribute("data-wide", this._broad);
     this._focusAgain(active);
+    if (fold) this._main.querySelector(`[data-fold="${CSS.escape(fold)}"] > summary`)?.focus({ preventScroll: true });
     // Nothing to choose from: no overview, or no device on it.
     if (this._picking && !(this._tab === "overview" && !this._error && this._data?.devices.length)) this._pickMode(false, false);
     this._drawFinder();
@@ -2272,7 +2340,7 @@ class OffDutyPanel extends HTMLElement {
     const log = this._tab === "log" && !this._error && Boolean(this._data) && Boolean(this._log?.length) && this._logSeen;
     const seen = this._seen;
     const line = this._tab === "timeline" && !this._error && Boolean(this._data) && this._tlSeen;
-    const shows = Boolean(log) || Boolean(line) || (this._tab === "overview" && !this._error && Boolean(this._data?.devices.length) && Boolean(seen));
+    const shows = Boolean(log) || Boolean(line) || (this._tab === "overview" && !this._arranging && !this._error && this._laidOut && Boolean(this._data?.devices.length) && Boolean(seen));
     this._finder.hidden = !shows;
     if (!shows) return;
     if (!this._finder.firstChild) {
@@ -2313,7 +2381,7 @@ class OffDutyPanel extends HTMLElement {
         seen.rooms.length > 1 ? select("room", t("Room"), t("Every room"), seen.rooms, this._find.room) : "",
         seen.kinds.length > 1 ? select("rule", t("Rule"), t("Every rule"), seen.kinds, this._find.rule) : "",
         // Boxes to tick in front of the devices, to change several at once. "Done" takes them away again.
-        `<button class="btn" type="button" data-do="pick-mode" data-id="pick">${this._picking ? t("Done") : `<ha-icon aria-hidden="true" icon="mdi:checkbox-multiple-marked-outline"></ha-icon> ${t("Select")}`}</button>`,
+        `<span class="ends">${this._picking ? "" : `<button class="btn" type="button" data-do="layout-mode" data-id="layout"><ha-icon aria-hidden="true" icon="mdi:view-dashboard-edit-outline"></ha-icon> ${t("Edit layout")}</button>`}<button class="btn" type="button" data-do="pick-mode" data-id="pick">${this._picking ? t("Done") : `<ha-icon aria-hidden="true" icon="mdi:checkbox-multiple-marked-outline"></ha-icon> ${t("Select")}`}</button></span>`,
       ].join("");
       // "12 of 87 devices": the lists below count what is shown.
       said = this._finding() ? tn(seen.total, "{shown} of {n} device", "{shown} of {n} devices", { shown: formatNumber(seen.shown) }) : "";
@@ -2461,6 +2529,8 @@ class OffDutyPanel extends HTMLElement {
     if (find.rule && !kinds.has(find.rule)) find.rule = "";
     if (find.state && !(all[find.state]?.length || (find.state === "wrong" && all.sick.length))) find.state = "";
     const finding = this._finding();
+    // From all of them, also while the search hides some: what was seen is about the house.
+    this._wrongAgain(all);
     const words = plain(find.text).split(/\s+/).filter(Boolean);
     const fits = Object.fromEntries(Object.entries(all).map(([id, list]) => [id, finding ? list.filter((d) => this._found(d, id === "sick" ? "wrong" : id, words)) : list]));
     const some = (id) => (!find.state || find.state === id ? fits[id] : []);
@@ -2493,25 +2563,216 @@ class OffDutyPanel extends HTMLElement {
     // The figures are under the first line of the page. Where that line is not there, they have a card of their own.
     const figures = this._figures(all, finding);
     const alone = figures && `<section class="card">${figures}</section>`;
-    const left =
-      (holiday
-        ? alone + this._fold("off", t("Off duty"), off, offRows + start, true)
+    const lead = `<div><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>`;
+    const roomy = this._room() > 1;
+    // Each section by its name; one with nothing in it is empty. Suggestions, the rules of labels and rooms and the
+    // energy are of the whole house: not while somebody looks for a device.
+    const cards = {
+      off: holiday
+        ? alone + this._fold("off", t("Off duty"), off, offRows + start)
         : finding && !off.length
           ? alone
-          : `<section class="card"><div class="lead"><h2>${off.length ? MARKS.off : ""}${off.length ? tn(off.length, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty")}</h2><p>${counts}</p></div>${figures}${off.length ? this._everyBox(t("Off duty")) : ""}${offRows}${start}</section>`) +
-      this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)) +
-      this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking);
-    const wide = matchMedia("(min-width: 721px)").matches;
-    // Suggestions and the rules of labels and rooms are no devices of the list: not while somebody looks for one.
-    const right =
-      (finding ? "" : suggestions + this._groupsCard()) +
-      this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), wide || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must) +
-      this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), wide || on.some(soon)) +
-      // Of the whole house, as the suggestions: not while somebody looks for one device.
-      (finding ? "" : this._energy());
+          : this._card("off", lead, figures + (off.length ? this._everyBox(t("Off duty")) : "") + offRows + start, true, "lead"),
+      waking: this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)),
+      trial: this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking),
+      must: this._fold("must", t("Must stay on"), must, must.map((d) => this._mustRow(d)).join(""), roomy || must.some((d) => d.maintenance), must.some((d) => d.maintenance?.reminded) ? MARKS.bad : must.some((d) => d.maintenance) ? MARKS.warn : MARKS.must),
+      suggestions: finding ? "" : suggestions,
+      on: this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), roomy || on.some(soon)),
+      groups: finding ? "" : this._groupsCard(),
+      energy: finding ? "" : this._energy(),
+    };
+    const columns = this._columns().map((ids) => ids.map((id) => cards[id]).join("")).filter(Boolean);
+    // A column with nothing in it leaves its room to the others. Not while somebody types: the page would jump.
+    if (!finding) this._spread = columns.length;
+    const n = Math.max(columns.length, finding ? Math.min(this._room(), this._spread || 3) : 1);
+    this._broad = n === 3;
     return `${this._pauseLine()}${this._holidayLine()}
       ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off) || sick.some(held) ? MARKS.bad : MARKS.warn)}
-      <div class="cols ${left && right ? "two" : ""}">${[left, right].map((html) => (html ? `<div class="col">${html}</div>` : "")).join("")}</div>`;
+      <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- the layout of the overview */
+
+  /** How many columns there is room for. */
+  _room() {
+    const width = this._main.parentElement.offsetWidth;
+    return width >= 1080 ? 3 : width >= 721 ? 2 : 1;
+  }
+
+  _columns() {
+    return columnsFor(this._placed, this._room());
+  }
+
+  /** How this user left the overview, now and whenever it is changed in another browser. */
+  _layoutCame(value) {
+    // What was changed here a moment ago is on its way: this is from before it.
+    if (this._saving) return;
+    const part = (key) => (value?.[key] && typeof value[key] === "object" ? value[key] : {});
+    const before = JSON.stringify(this._layoutNow());
+    this._placed = Object.fromEntries(Object.entries(part("columns")).filter(([n, columns]) => PLACES[n] && Array.isArray(columns)));
+    this._folds = Object.fromEntries(Object.entries(part("folds")).filter(([, open]) => typeof open === "boolean"));
+    this._wrongSeen = Array.isArray(value?.wrong_seen) ? value.wrong_seen : [];
+    if (this._laidOut && before === JSON.stringify(this._layoutNow())) return;
+    this._laidOut = true;
+    if (this._tab !== "overview") return;
+    this._render();
+    if (this._data && this._scrollBack) {
+      this._main.parentElement.scrollTop = this._scrollBack;
+      this._scrollBack = 0;
+    }
+  }
+
+  /** What is saved. What was opened or closed while searching is not. */
+  _layoutNow() {
+    return { columns: this._placed, folds: Object.fromEntries(Object.entries(this._folds).filter(([id]) => !id.startsWith("find-"))), wrong_seen: this._wrongSeen };
+  }
+
+  /** One at a time, and the last one wins. */
+  async _saveLayout() {
+    this._saveAgain = true;
+    if (this._saving) return;
+    this._saving = true;
+    try {
+      while (this._saveAgain) {
+        this._saveAgain = false;
+        await this._hass.callWS({ type: "frontend/set_user_data", key: LAYOUT_KEY, value: this._layoutNow() });
+      }
+    } catch (err) {
+      this._toast(t("Not saved: {error}", { error: t(problem(err)) }));
+    }
+    this._saving = false;
+  }
+
+  /** Somebody opened or closed a section. */
+  _folded(id, open) {
+    this._folds[id] = open;
+    if (id.startsWith("find-")) return;
+    if (id === "wrong") this._wrongSeen = open ? [] : this._wrongNow;
+    this._saveLayout();
+  }
+
+  /** Needs attention that was closed opens by itself for a problem that was not there then. */
+  _wrongAgain(all) {
+    const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
+    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|")))];
+    if (this._folds.wrong !== false) return;
+    if (this._wrongNow.some((one) => !this._wrongSeen.includes(one))) {
+      delete this._folds.wrong;
+      this._wrongSeen = [];
+    } else if (this._wrongNow.length < this._wrongSeen.length) this._wrongSeen = this._wrongNow; // solved: should it come back, it is new
+    else return;
+    this._saveLayout();
+  }
+
+  /** The sections somebody can move. One who may only look has no suggestions. */
+  _movable(columns = this._columns()) {
+    return columns.map((ids) => ids.filter((id) => id !== "suggestions" || !this._onlyLooks()));
+  }
+
+  /** The overview while its sections are moved: a tile for each, also for one that has nothing in it now. */
+  _arrange() {
+    const columns = this._movable();
+    this._broad = columns.length === 3;
+    const move = (id, to, icon, label, can) => `<button class="menu" type="button" data-do="layout-move" data-id="${id}-${to}" ${can ? "" : 'aria-disabled="true"'} aria-label="${label}: ${t(SECTIONS[id])}" title="${label}"><ha-icon aria-hidden="true" icon="mdi:arrow-${icon}"></ha-icon></button>`;
+    const tile = (id, c, i) => `<div class="card tile" data-tile="${id}"><span class="grip"><ha-icon aria-hidden="true" icon="mdi:drag"></ha-icon></span><b>${t(SECTIONS[id])}</b><span class="moves">
+      ${columns.length > 1 ? move(id, "before", "left", t("Move to the previous column"), c > 0) : ""}${move(id, "up", "up", t("Move up"), i > 0)}${move(id, "down", "down", t("Move down"), i < columns[c].length - 1)}${columns.length > 1 ? move(id, "after", "right", t("Move to the next column"), c < columns.length - 1) : ""}</span></div>`;
+    return `<div class="banner"><span><b>${t("Edit layout")}</b>${t("Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.")}</span>
+      <span class="end"><button class="btn" data-do="layout-reset">${t("Reset layout")}</button><button class="btn fill" data-do="layout-mode">${t("Done")}</button></span></div>
+      <div class="cols places" style="--n:${columns.length}">${columns.map((ids, c) => `<div class="col">${ids.map((id, i) => tile(id, c, i)).join("")}</div>`).join("")}</div>`;
+  }
+
+  _layoutMode(on) {
+    this._arranging = on;
+    if (on) {
+      this._pickMode(false, false);
+      clearTimeout(this._typing);
+      this._find = { text: "", state: "", room: "", rule: "" };
+      const field = this._finder.querySelector(".search");
+      if (field) field.value = "";
+    }
+    this._render();
+    this.shadowRoot.querySelector(".scroll").scrollTop = 0;
+    (on ? this._main : this._finder).querySelector("[data-do=layout-mode]")?.focus({ preventScroll: true });
+  }
+
+  /** The columns as somebody made them, for this width: saved, drawn, and said to a screen reader. */
+  _putTiles(columns, id) {
+    this._placed[columns.length] = wholeColumns(columns, PLACES[columns.length]);
+    this._saveLayout();
+    this._render();
+    const column = columns.findIndex((ids) => ids.includes(id));
+    this.shadowRoot.querySelector(".heard").textContent = t("{name}: column {column}, place {place}", { name: t(SECTIONS[id]), column: column + 1, place: columns[column].indexOf(id) + 1 });
+  }
+
+  /** An arrow of a tile: one place up or down, or to the column beside it at the same height. */
+  _moveTile(what) {
+    const [id, to] = what.split("-");
+    const columns = this._movable();
+    const c = columns.findIndex((ids) => ids.includes(id));
+    const i = columns[c].indexOf(id);
+    const aside = { before: -1, after: 1 }[to] || 0;
+    const target = columns[c + aside];
+    const at = i + ({ up: -1, down: 1 }[to] || 0);
+    if (!target || at < 0 || (!aside && at >= target.length)) return;
+    columns[c].splice(i, 1);
+    target.splice(at, 0, id);
+    this._putTiles(columns, id);
+  }
+
+  /**
+   * A tile is dragged: with a mouse anywhere on it, with a finger by its handle, or the page could not be
+   * scrolled. The tile moves in the page itself, so the others make room, and is shown under the pointer.
+   */
+  _lift(ev) {
+    const tile = ev.target.closest(".tile");
+    if (!tile || this._letGo || ev.button || !ev.isPrimary || ev.target.closest("button") || (ev.pointerType !== "mouse" && !ev.target.closest(".grip"))) return;
+    ev.preventDefault();
+    const scroll = this._main.parentElement;
+    const cols = [...this._main.querySelectorAll(".places .col")];
+    const start = tile.getBoundingClientRect();
+    const [x, y] = [ev.clientX - start.left, ev.clientY - start.top];
+    let moved = false;
+    const move = (to) => {
+      if (to.pointerId !== ev.pointerId) return;
+      if (!moved && Math.hypot(to.clientX - ev.clientX, to.clientY - ev.clientY) < 4) return;
+      moved = true;
+      tile.classList.add("lifted");
+      const page = scroll.getBoundingClientRect();
+      if (to.clientY > page.bottom - 40) scroll.scrollTop += 12;
+      else if (to.clientY < page.top + 40) scroll.scrollTop -= 12;
+      const away = (col) => {
+        const box = col.getBoundingClientRect();
+        return Math.max(box.left - to.clientX, to.clientX - box.right, 0);
+      };
+      const col = cols.reduce((best, one) => (away(one) < away(best) ? one : best));
+      const next = [...col.children].find((other) => {
+        const box = other.getBoundingClientRect();
+        return other !== tile && to.clientY < box.top + box.height / 2;
+      });
+      if (tile.parentElement !== col || tile.nextElementSibling !== (next || null)) col.insertBefore(tile, next || null);
+      tile.style.transform = "";
+      const box = tile.getBoundingClientRect();
+      tile.style.transform = `translate(${to.clientX - x - box.left}px, ${to.clientY - y - box.top}px)`;
+    };
+    const up = (to) => to.pointerId === ev.pointerId && this._letGo(to.type === "pointerup");
+    const key = (to) => {
+      if (to.key !== "Escape") return;
+      to.preventDefault();
+      this._letGo(false);
+    };
+    this._letGo = (keep) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("keydown", key);
+      this._letGo = null;
+      if (keep && moved) this._putTiles(cols.map((col) => [...col.children].map((one) => one.dataset.tile)), tile.dataset.tile);
+      else this._render(); // as it was, with the updates that came meanwhile
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("keydown", key);
   }
 
   /**
@@ -2604,10 +2865,9 @@ class OffDutyPanel extends HTMLElement {
     const without = none.length
       ? `<p>${esc(tn(none.length, "{n} device with a plug has no figure:", "{n} devices with a plug have no figure:"))}</p><ul>${none.map((d) => `<li>${esc(t("{name}: {why}", { name: names.get(d.id), why: t(WHY[d.why]) }))}</li>`).join("")}</ul>`
       : "";
-    return `<section class="card" id="energy"><div class="head"><h2>${t("Saved this month")}</h2></div>
-      <div class="nrg">${rows}</div>
+    return this._card("energy", `<h2>${t("Saved this month")}</h2>`, `<div class="nrg">${rows}</div>
       <div class="foot">${devices.length > 5 && !this._allEnergy ? `<button class="btn" data-do="all-energy">${t("Show all {n}", { n: devices.length })}</button>` : ""}<span class="sub">${esc([sum, t("the least each device draws while on × the hours it was off"), since].filter(Boolean).join(" · "))}</span></div>
-      <details class="counted" data-fold="energy" ${this._folds.energy ? "open" : ""}><summary>${t("How this is counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}${without}</details></section>`;
+      <details class="counted" data-fold="energy-how" ${this._folds["energy-how"] ? "open" : ""}><summary>${t("How this is counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${said.map((text) => `<p>${esc(text)}</p>`).join("")}${without}</details>`);
   }
 
   /* A rule for a label or a room is called a group here, as in groups.py. Its key is "label:<id>" or "area:<id>". */
@@ -2649,8 +2909,8 @@ class OffDutyPanel extends HTMLElement {
         <span><b>${esc(title)}</b><small>${esc(text)}</small></span></${g.name === null ? "div" : "button"}>${button}</div>`;
     };
     const mark = groups.some((g) => g.name !== null && g.health?.length) ? MARKS.warn : "";
-    return `<section class="card" id="groups"><div class="head"><h2>${mark}${t("Rules for labels and rooms")} <span class="count">${groups.length}</span></h2></div>${groups.map(row).join("")}
-      <div class="foot"><button class="btn soft" data-do="group-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Rule for a label or room")}</button></div></section>`;
+    return this._card("groups", `<h2>${mark}${t("Rules for labels and rooms")} <span class="count">${groups.length}</span></h2>`, `${groups.map(row).join("")}
+      <div class="foot"><button class="btn soft" data-do="group-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Rule for a label or room")}</button></div>`);
   }
 
   _holidayLine() {
@@ -3012,7 +3272,7 @@ class OffDutyPanel extends HTMLElement {
 
   _section(id, title, devices, row, more = "", count = devices.length, mark = MARKS[id] || "") {
     if (!devices.length) return "";
-    return `<section class="card" id="${id}"><div class="head"><h2>${mark}${title} <span class="count">${count}</span></h2></div>${id === "suggestions" ? "" : this._everyBox(title)}${devices.map(row).join("")}${more}</section>`;
+    return this._card(id, `<h2>${mark}${title} <span class="count">${count}</span></h2>`, (id === "suggestions" ? "" : this._everyBox(title)) + devices.map(row).join("") + more);
   }
 
   /** A device that was woken for a while: "Woken by hand · off duty again in 24 min". */
@@ -3022,12 +3282,17 @@ class OffDutyPanel extends HTMLElement {
     return [t("Woken by hand"), next, rest].filter(Boolean).join(" · ");
   }
 
-  /** A section that opens and closes. It stays the way somebody left it. */
-  _fold(id, title, devices, rows, open, mark = MARKS[id] || "") {
+  _fold(id, title, devices, rows, open = true, mark = MARKS[id] || "") {
     if (!devices.length) return "";
+    return this._card(id, `<h2>${mark}${title} <span class="count">${devices.length}</span></h2>`, this._everyBox(title) + rows, open);
+  }
+
+  /** A section of the overview. It opens and closes, and stays the way somebody left it. Its head is always there. */
+  _card(id, head, body, open = true, kind = "") {
     // What was looked for is not hidden in a closed list. How somebody left the lists before stays as it was.
-    if (this._finding()) [id, open] = [`find-${id}`, true];
-    return `<details class="card" data-fold="${id}" ${this._folds[id] ?? open ? "open" : ""}><summary><div class="head"><h2>${mark}${title} <span class="count">${devices.length}</span></h2><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${this._everyBox(title)}${rows}</details>`;
+    const fold = this._finding() ? `find-${id}` : id;
+    // The ids of the page are shared with the dialogs, where "on", "off" and "must" say too little.
+    return `<details class="card" ${["off", "must", "on"].includes(id) ? "" : `id="${id}"`} data-fold="${fold}" ${this._folds[fold] ?? (open || fold !== id) ? "open" : ""}><summary><div class="head ${kind}">${head}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></div></summary>${body}</details>`;
   }
 
   _row(device, text, button = "", kind = "", under = "") {
@@ -5689,6 +5954,17 @@ class OffDutyPanel extends HTMLElement {
           this._import = null;
           this._offerUndo(done.undo, rules ? tn(rules, "{n} rule imported", "{n} rules imported") : t("Settings imported"));
         });
+        return;
+      case "layout-mode":
+        this._layoutMode(!this._arranging);
+        return;
+      case "layout-move":
+        this._moveTile(id);
+        return;
+      case "layout-reset":
+        this._placed = {};
+        this._saveLayout();
+        this._render();
         return;
       case "pick-mode":
         this._pickMode(!this._picking);

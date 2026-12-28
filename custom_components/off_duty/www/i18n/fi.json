@@ -1378,5 +1378,13 @@
   "Next month": "Seuraava kuukausi",
   "Clear": "Tyhjennä",
   "Saving starts a new trial. With the switch off the rule is real.": "Tallennus aloittaa uuden kokeilun. Kun kytkin on pois päältä, sääntö on käytössä.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Millään laitteella ei ole vielä lukemaa tältä kuulta. Siihen tarvitaan sääntö, jonka pistorasia mittaa tehoa, ja muutama mitattu tunti käytössä ja levossa."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Millään laitteella ei ole vielä lukemaa tältä kuulta. Siihen tarvitaan sääntö, jonka pistorasia mittaa tehoa, ja muutama mitattu tunti käytössä ja levossa.",
+  "Edit layout": "Muokkaa asettelua",
+  "Reset layout": "Palauta asettelu",
+  "Move up": "Siirrä ylös",
+  "Move down": "Siirrä alas",
+  "Move to the previous column": "Siirrä edelliseen sarakkeeseen",
+  "Move to the next column": "Siirrä seuraavaan sarakkeeseen",
+  "{name}: column {column}, place {place}": "{name}: sarake {column}, paikka {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Vedä osiota tai käytä sen nuolia. ”Vaatii huomiota” pysyy aina ylimpänä, ja tyhjä osio on piilotettu. Tässä tehdyt siirrot koskevat tämän levyisiä näyttöjä."
 }

@@ -1378,5 +1378,13 @@
   "Next month": "Nästa månad",
   "Clear": "Rensa",
   "Saving starts a new trial. With the switch off the rule is real.": "När du sparar börjar ett nytt prov. Med reglaget av är regeln skarp.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ingen enhet har en siffra för den här månaden ännu. Det krävs en regel med en kontakt som mäter effekt, och några uppmätta timmar i drift och i vila."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Ingen enhet har en siffra för den här månaden ännu. Det krävs en regel med en kontakt som mäter effekt, och några uppmätta timmar i drift och i vila.",
+  "Edit layout": "Redigera layout",
+  "Reset layout": "Återställ layout",
+  "Move up": "Flytta upp",
+  "Move down": "Flytta ned",
+  "Move to the previous column": "Flytta till föregående kolumn",
+  "Move to the next column": "Flytta till nästa kolumn",
+  "{name}: column {column}, place {place}": "{name}: kolumn {column}, plats {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Dra en sektion eller använd dess pilar. ”Kräver uppmärksamhet” ligger alltid överst, och en tom sektion är dold. Det du flyttar här gäller för skärmar med den här bredden."
 }

@@ -1564,5 +1564,13 @@
   "Next month": "Следующий месяц",
   "Clear": "Очистить",
   "Saving starts a new trial. With the switch off the rule is real.": "Сохранение начинает новую пробу. Если переключатель выключен, правило включено по-настоящему.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "В этом месяце ещё ни у одного устройства нет данных. Нужно правило с розеткой, которая измеряет мощность, и несколько часов измерений в работе и в покое."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "В этом месяце ещё ни у одного устройства нет данных. Нужно правило с розеткой, которая измеряет мощность, и несколько часов измерений в работе и в покое.",
+  "Edit layout": "Изменить расположение",
+  "Reset layout": "Сбросить расположение",
+  "Move up": "Переместить вверх",
+  "Move down": "Переместить вниз",
+  "Move to the previous column": "В предыдущий столбец",
+  "Move to the next column": "В следующий столбец",
+  "{name}: column {column}, place {place}": "{name}: столбец {column}, место {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Перетащите раздел или используйте его стрелки. «Требует внимания» всегда остаётся вверху, а пустой раздел скрыт. Перемещённое здесь действует для экранов такой ширины."
 }

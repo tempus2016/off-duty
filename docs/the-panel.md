@@ -6,7 +6,7 @@
 
 ![The Overview tab](images/overview.png)
 
-From top to bottom: what needs attention, what is off duty and why, what is waking up, what is [on trial](rules.md#try-a-rule-first), suggestions, and what is on duty or must stay on.
+What needs attention is always at the top, over the whole width. Below it, on a wide screen, are three columns that start with what is off duty and why, what must stay on, and what is on duty. Lower down are what is waking up, what is [on trial](rules.md#try-a-rule-first), suggestions, the rules for labels and rooms, and what was saved this month. A narrower window has two columns, a phone one. You can [change that](#your-own-layout).
 
 The mark in front of a heading shows the state: a ring is off duty, half filled is waking up or on trial, and filled is on duty. Green means that every must-stay-on device in the list is fine, orange that an alert is on its way, and red that something is wrong.
 
@@ -38,6 +38,24 @@ A device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work) is
 A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the percentage of the last 30 days it was there, and a bar for each of those days. Red is a day with an outage.
 
 Once a label or a room has a rule, the card **Rules for labels and rooms** lists them, each with its rule and the number of devices that have it. **Edit** opens the rule, and **Rule for a label or room** makes another one. A device that has its rule from a label or a room says so, for example *from label Seasonal*. Tapping it asks whether to change that rule for all its devices, or to give this device a rule of its own.
+
+### Your own layout
+
+**Open and close.** Tap the heading of a section to close it, and again to open it. The heading, with its number and its mark, always stays. **Needs attention** opens again by itself when there is a problem that was not there when you closed it.
+
+**Move.** Choose **Edit layout** beside the filters. Every section is now a tile, also one with nothing in it:
+
+![Edit layout: the sections as tiles in three columns](images/layout.png)
+
+- drag a tile to where you want it (on a touch screen by its handle), or use its arrows, which also work with the keyboard;
+- **Reset layout** puts every section back in its usual place, for all screens. What you closed stays closed;
+- **Done** shows the Overview again. Each move is saved at once.
+
+**Needs attention** cannot be moved. A section with nothing in it is hidden, and is back in its place when it has something to show. While you search, the sections with a match are open, and closing one then is not remembered.
+
+A layout is for the number of columns you made it with. Until you move something on a phone, the phone follows the order of your wide screen, row by row.
+
+Home Assistant keeps all this with your user, as it does your language: it is the same in every browser and app where you log in, and other users have their own. Users who may only look can do it too: it changes nothing for anybody else.
 
 ### Figures at the top
 

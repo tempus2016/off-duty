@@ -1378,5 +1378,13 @@
   "Next month": "Mese successivo",
   "Clear": "Cancella",
   "Saving starts a new trial. With the switch off the rule is real.": "Salvando inizia una nuova prova. Con l'interruttore spento la regola è effettiva.",
-  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Nessun dispositivo ha ancora un valore per questo mese. Servono una regola con una presa che misura la potenza e alcune ore misurate in servizio e a riposo."
+  "No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.": "Nessun dispositivo ha ancora un valore per questo mese. Servono una regola con una presa che misura la potenza e alcune ore misurate in servizio e a riposo.",
+  "Edit layout": "Modifica disposizione",
+  "Reset layout": "Ripristina disposizione",
+  "Move up": "Sposta su",
+  "Move down": "Sposta giù",
+  "Move to the previous column": "Sposta nella colonna precedente",
+  "Move to the next column": "Sposta nella colonna successiva",
+  "{name}: column {column}, place {place}": "{name}: colonna {column}, posizione {place}",
+  "Drag a section, or use its arrows. Needs attention always stays at the top, and a section with nothing in it is hidden. What you move here is for screens of this width.": "Trascina una sezione o usa le sue frecce. «Da controllare» resta sempre in alto e una sezione vuota è nascosta. Ciò che sposti qui vale per gli schermi di questa larghezza."
 }
