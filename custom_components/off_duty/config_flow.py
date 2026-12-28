@@ -20,6 +20,7 @@ from .const import (
     CALENDAR_DOMAIN,
     CONF_ABOVE,
     CONF_ALERT_BUTTONS,
+    CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -86,6 +87,7 @@ from .const import (
     DEFAULT_VALUE_MINUTES,
     DEFAULT_WATTS,
     DOMAIN,
+    MAX_ATTRIBUTE_LENGTH,
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
@@ -312,6 +314,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 # The sun rule has a field "below" with a label of its own, so this form asks in another way.
                 rule[CONF_BELOW if user_input["number_is"] == "under" else CONF_ABOVE] = float(user_input["limit"])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+            if self._rule in (RULE_ENTITY, RULE_NUMBER) and (name := (user_input.get(CONF_ATTRIBUTE) or "").strip()):
+                rule[CONF_ATTRIBUTE] = name[:MAX_ATTRIBUTE_LENGTH]
             if self._rule == RULE_CALENDAR and (word := (user_input.get(CONF_WORD) or "").strip()):
                 rule[CONF_WORD] = word[:MAX_WORD_LENGTH]
             if self._rule == RULE_FOLLOWS:
@@ -466,6 +470,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             )
         elif self._rule == RULE_ENTITY:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
+            fields[vol.Optional(CONF_ATTRIBUTE)] = selector.TextSelector()
             fields[vol.Required(CONF_STATE, default=["off"])] = selector.TextSelector(
                 selector.TextSelectorConfig(multiple=True)
             )
@@ -473,6 +478,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=NUMBER_DOMAINS)
             )
+            fields[vol.Optional(CONF_ATTRIBUTE)] = selector.TextSelector()
             fields[vol.Required("number_is", default="under")] = selector.SelectSelector(
                 selector.SelectSelectorConfig(options=["under", "over"], translation_key="number_is", mode="dropdown")
             )

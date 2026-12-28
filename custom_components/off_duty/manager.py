@@ -80,6 +80,7 @@ from .causes import find as find_causes
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_GONE,
+    CONF_ATTRIBUTE,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
@@ -166,15 +167,16 @@ from .const import (
 from .devices import (
     away_people,
     calendar_gone,
+    condition_unit,
     device_entities,
     device_name,
     plug_entry,
+    reading,
     refused_away,
     refused_entity,
     refused_follow,
     siblings,
     telling_entities,
-    unit_of,
 )
 from .energy import Energy
 from .entries import async_in_time, busy_entries
@@ -192,6 +194,8 @@ from .rule_health import (
     NEVER_AGAIN,
     NO_CONDITION,
     Problem,
+    attribute_problem,
+    attributes_of,
     entity_problem,
     gone_wait,
     inputs,
@@ -213,6 +217,7 @@ from .rules import (
     last_stands,
     not_told,
     parts,
+    reads_of,
     rule_says_off,
     to_float,
     tries_of,
@@ -1224,8 +1229,9 @@ class OffDutyManager:
         """
         moved = self.automations.rename(old, new)
         for since in (self.unseen_since, self.gone_since):
-            if old in since:
-                since[new] = since.pop(old)
+            # Also of its attributes, which are kept as "old (source)".
+            for key in [key for key in since if key == old or key.startswith(f"{old} (")]:
+                since[new + key.removeprefix(old)] = since.pop(key)
                 moved = True
         for device_id, state in self.devices.items():
             rule = renamed(state.rule, old, new)
@@ -1338,7 +1344,8 @@ class OffDutyManager:
                 # While Home Assistant starts every entity is still to come: what is kept from before stands.
                 read = self._read_entities()
                 # An entity of an integration Off Duty keeps unloaded says nothing on purpose.
-                changed |= note_unseen(self.hass, read, self.unseen_since, now, unloaded_entries(self.hass))
+                attributes = {key: c for rule in self._rules.values() for key, c in attributes_of(rule).items()}
+                changed |= note_unseen(self.hass, read, self.unseen_since, now, unloaded_entries(self.hass), attributes)
                 changed |= note_gone(self.hass, read, self.gone_since, now)
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
@@ -1690,6 +1697,9 @@ class OffDutyManager:
     def _rule_verdict(self, state: DeviceState, now: datetime, local: datetime) -> tuple[bool, str]:
         """What the device's rule says, leaving out anything set by hand.
 
+        A condition that looks at an attribute goes by that as another by a state: while the attribute is not there,
+        its entity counts as unavailable (`reading`).
+
         While the plug, the entity, the number or the sun has no usable state (it is unavailable, or Home Assistant is
         still starting), the last answer stands: that outage says nothing about the device. The same goes for
         a calendar, and for a calendar rule with a word while the events of its calendar are not known.
@@ -1783,6 +1793,10 @@ class OffDutyManager:
                     state.problem = state.problem or wrong[0]
                     check.fail(now)
                     continue
+            elif condition.get(CONF_ATTRIBUTE) and self._started:
+                resting = unloaded_entries(self.hass)
+                if missing := attribute_problem(self.hass, condition, self.unseen_since, now, resting):
+                    broken(ENTITY_UNAVAILABLE, index, reads_of(condition), missing)
             answers: bool | None = None
             if kind == RULE_NO_ANSWER:
                 if (answer := self.pings.answer(condition.get(CONF_HOST, ""))) is None:
@@ -1822,7 +1836,9 @@ class OffDutyManager:
                     continue
                 template_true = said.true
             read = SUN_ENTITY if kind == RULE_SUN_DOWN else entity
-            if (read or kind == RULE_NUMBER) and last_stands(condition, _state(self.hass, read)):
+            if (read or kind == RULE_NUMBER) and last_stands(
+                condition, _state(self.hass, read) if kind == RULE_SUN_DOWN else reading(self.hass, condition)
+            ):
                 continue
             # With a word the state of the calendar is not enough: it shows one event, and events can overlap.
             events = self.calendars.events(entity, now) if kind == RULE_CALENDAR and condition.get(CONF_WORD) else []
@@ -1836,7 +1852,7 @@ class OffDutyManager:
             offsets = kind == RULE_SUN_DOWN and (condition.get(CONF_START_OFFSET) or condition.get(CONF_END_OFFSET))
             off, reason = rule_says_off(
                 condition,
-                entity_state=_watts(self.hass, entity) if kind == RULE_PLUG_POWER else _state(self.hass, entity),
+                entity_state=_watts(self.hass, entity) if kind == RULE_PLUG_POWER else reading(self.hass, condition),
                 sun_state=_state(self.hass, SUN_ENTITY),
                 switch_on=state.switch_on,
                 local=local,
@@ -1851,7 +1867,7 @@ class OffDutyManager:
                 calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
                 answers=answers,
                 template_true=template_true,
-                unit=unit_of(self.hass, entity) if kind == RULE_NUMBER else "",
+                unit=condition_unit(self.hass, condition) if kind == RULE_NUMBER else "",
             )
             if not_told(condition, off, check.known, check.track, [person.state for person in people]):
                 check.how = ANSWERED

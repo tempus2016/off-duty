@@ -1507,5 +1507,7 @@
   "Its alerts can wait": "De meldingen ervan kunnen wachten",
   "During Do not disturb they come at the end, also when the device is gone.": "Tijdens Niet storen komen ze pas aan het einde, ook als het apparaat weg is.",
   "Message held back": "Bericht vastgehouden",
-  "Do not disturb until {time}": "Niet storen tot {time}"
+  "Do not disturb until {time}": "Niet storen tot {time}",
+  "What to look at": "Waar op gelet wordt",
+  "Its state": "De status"
 }

@@ -45,7 +45,7 @@ You choose [a rule](rules.md) for each device:
 - its plug is off, or draws next to nothing
 - it is a certain time of day, or time of year
 - the sun is down
-- another entity has a certain state or one of several, or has *not*, such as guest mode
+- another entity, or one of its attributes, has a certain state or one of several, or has *not*, such as guest mode
 - a number is above or below a limit, such as the temperature outside
 - another device is off duty, such as the TV for the soundbar
 - somebody is away, or nobody is home

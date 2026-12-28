@@ -25,6 +25,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_ATTRIBUTE,
     CONF_BELOW,
     CONF_ENTITY,
     CONF_FOLLOWED,
@@ -35,6 +36,7 @@ from .const import (
     CONF_WORD,
     DOMAIN,
     JOIN_AND,
+    MAX_SAID_LENGTH,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_FOLLOWS,
@@ -45,7 +47,7 @@ from .const import (
     STATE_HOME,
     SUN_ENTITY,
 )
-from .devices import away_people, device_name
+from .devices import away_people, device_name, reading
 from .entries import busy_entries
 from .manager import (
     ANSWERED,
@@ -59,7 +61,7 @@ from .manager import (
     unloaded_entries,
 )
 from .rule_health import ENTITY_UNAVAILABLE
-from .rules import UNSEEN, ahead, ahead_days, is_away, minutes_of, parts, to_float, windows
+from .rules import UNSEEN, ahead, ahead_days, is_away, minutes_of, parts, reads_of, to_float, windows
 from .sun import sun_events
 from .trial import is_over as trial_is_over
 
@@ -223,6 +225,10 @@ def _reads(
         # Its state shows one event, which may be another one. When the next with the word is, is in "next".
         now = _state_of(hass, entity)
         return now if now["state"] is None or now["state"] in UNSEEN else None
+    if entity and condition.get(CONF_ATTRIBUTE):
+        said = reading(hass, condition)
+        said = None if said is None or said in UNSEEN else said if isinstance(said, str) else ", ".join(said)
+        return {"entity": reads_of(condition), "state": None if said is None else _cut(said) or "[]"}
     if entity:
         return _state_of(hass, entity)
     if kind == RULE_AWAY:
@@ -250,6 +256,11 @@ def _reads(
         # Not what the template gave: only what that counts as.
         return {"true": said.true, "unseen": next(iter(said.unseen(hass)), None)} if said else None
     return None
+
+
+def _cut(said: str) -> str:
+    """An attribute can be a whole text: its beginning says enough."""
+    return said if len(said) <= MAX_SAID_LENGTH else f"{said[: MAX_SAID_LENGTH - 1]}…"
 
 
 def _state_of(hass: HomeAssistant, entity: str) -> dict[str, Any]:

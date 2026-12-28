@@ -154,11 +154,11 @@ def cold_name(names: Iterable[str]) -> str | None:
 
 @dataclass(frozen=True)
 class Change:
-    """A recorded state that differs from the one before it. `prev` is None for the first one."""
+    """A recorded state that differs from the one before it, or what an attribute says (`Said` in rules.py). `prev` is None for the first one."""
 
     at: float
-    state: str
-    prev: str | None
+    state: Any
+    prev: Any
 
 
 @dataclass(frozen=True)

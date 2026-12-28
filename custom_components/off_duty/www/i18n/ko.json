@@ -1413,5 +1413,7 @@
   "Its alerts can wait": "이 기기의 경고는 기다려도 됨",
   "During Do not disturb they come at the end, also when the device is gone.": "방해 금지 중에는 기기가 사라졌을 때도 끝날 때 옵니다.",
   "Message held back": "메시지 보류됨",
-  "Do not disturb until {time}": "{time}까지 방해 금지"
+  "Do not disturb until {time}": "{time}까지 방해 금지",
+  "What to look at": "확인할 항목",
+  "Its state": "상태"
 }

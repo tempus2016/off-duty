@@ -114,9 +114,35 @@ Choose **is not** in front of the state for the opposite: off duty while the hou
 
 You cannot use `unavailable` or `unknown`: while an entity has no usable state, the last answer stands.
 
+The state is not all an entity can say. For the source of a receiver or the preset of a thermostat, choose [an attribute](#an-attribute-of-the-entity).
+
+### An attribute of the entity
+
+Some things are not in the state of an entity but in one of its attributes. A receiver is `on`, and its `source` says to what it listens. When you have chosen an entity that has attributes, a second field shows them with what they say now, for example *Source: TV*. **Its state** is the choice you had before. Examples:
+
+- the `source` of `media_player.receiver` **is not** `Projector`: the projector
+- the `preset_mode` of `climate.workshop` is `away`: the heaters in the workshop
+- the `hvac_action` of a thermostat is `idle` or `off`
+
+[When a number is above or below](#when-a-number-is-above-or-below) can look at an attribute too, such as the `current_temperature` of a thermostat.
+
+How it works:
+
+- Values are compared as text, and capitals do not matter. For yes and no, enter `true` or `false`.
+- Of an attribute that is a **list**, such as the members of a group, one item that is equal is enough. An empty list has none, so *is not* holds.
+- **While the attribute is not there, the last answer stands**, as with an entity that is unavailable. A receiver that is off often has no source at all. To have the device off duty then as well, add a second condition with **or**: *Receiver* is `off`.
+- An attribute that says something about how Home Assistant shows the entity, such as its icon, is not in the list. An attribute the entity does not have at this moment is not in it either: choose it while the device is on.
+- The log and the sensor say *Receiver (Source) is “TV”*. A value of more than 50 characters is not written out.
+- A number from an attribute has no unit.
+- When the attribute has been missing for a week while its entity was there, Off Duty says that [the rule cannot work](troubleshooting.md#a-rule-that-cannot-work): it may have another name since an update.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know a condition with an attribute. There it never holds: such a device stays on duty until you update again. Other conditions of the rule that are joined with *or* still count.
+
 ## When a number is above or below
 
-Off duty while a number is under or over a limit. Choose a sensor, an `input_number` or a `number`, then **under** or **over**, the limit and a number of minutes. Examples:
+Off duty while a number is under or over a limit. Choose a sensor, an `input_number`, a `number` or [an attribute that is a number](#an-attribute-of-the-entity), then **under** or **over**, the limit and a number of minutes. Examples:
 
 - the outside temperature is under 5 °C for 10 min: a garden fountain
 - the solar power is under 50 W for 30 min: a device that only runs on spare power

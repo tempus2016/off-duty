@@ -1413,5 +1413,7 @@
   "Its alerts can wait": "このデバイスのアラートは待てる",
   "During Do not disturb they come at the end, also when the device is gone.": "おやすみモードの間は、デバイスが見つからないときも、終了時に届きます。",
   "Message held back": "メッセージを保留",
-  "Do not disturb until {time}": "おやすみモード {time} まで"
+  "Do not disturb until {time}": "おやすみモード {time} まで",
+  "What to look at": "何を見るか",
+  "Its state": "その状態"
 }

@@ -17,6 +17,8 @@ What an entity of a rule can be:
   24 hours is not pointed out: a plug that drops off the Wi-Fi overnight is no fault of the rule. An entity
   of an integration that Off Duty itself keeps unloaded is not counted at all: that it says nothing is what
   Off Duty wanted. Its count begins when the integration is set up again.
+  An attribute that is not there while its entity is counts as this too, but only after a week: many are only
+  there while something is on. Since when is kept beside the entities, as "media_player.x (source)".
 
 What that does to the rule is decided in the manager, not here. In short: a condition whose entity is gone
 (for long enough) or disabled counts as not true, so its device is not kept unloaded by an answer that can
@@ -45,6 +47,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     AWAY_OWN_TRACKER,
+    CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_CONDITION,
     CONF_CONDITIONS,
@@ -69,7 +72,8 @@ from .const import (
     TEMPLATE_OWN_DOMAIN,
     TEMPLATE_OWN_ENTITY,
 )
-from .rules import UNSEEN, conditions
+from .devices import reading
+from .rules import UNSEEN, conditions, reads_of
 
 ENTITY_GONE = "entity_gone"
 ENTITY_DISABLED = "entity_disabled"
@@ -83,6 +87,10 @@ LONG = timedelta(hours=24)
 # How long an entity has to be gone before its condition counts as not true and its rule is pointed out. Not
 # shorter than the boot delay of the device: see `gone_wait`.
 GONE_WAIT = timedelta(minutes=5)
+
+# An attribute can be missing for days with nothing wrong: a receiver that is off has no source. Longer than a week
+# is more likely an attribute that got another name, and the last answer would stand for good.
+ATTRIBUTE_LONG = timedelta(days=7)
 
 # The condition a problem is about when it is about no condition: the switch or the value of a must-stay-on
 # device, or the device itself.
@@ -180,19 +188,40 @@ def is_unseen(hass: HomeAssistant, entity_id: str, resting: Collection[str] = ()
     return entity is not None and entity.disabled_by is None
 
 
+def attributes_of(rule: dict) -> dict[str, dict]:
+    """The conditions of a rule that look at an attribute, by what `reads_of` calls that."""
+    return {reads_of(condition): condition for condition in conditions(rule) if condition.get(CONF_ATTRIBUTE)}
+
+
+def _says_nothing(hass: HomeAssistant, condition: dict, resting: Collection[str]) -> bool:
+    """True for an attribute that is not there, also because its entity says nothing."""
+    entity = er.async_get(hass).async_get(condition[CONF_ENTITY])
+    if entity is not None and entity.config_entry_id in resting:
+        return False
+    said = reading(hass, condition)
+    return said is None or said in UNSEEN
+
+
 def note_unseen(
     hass: HomeAssistant,
     entity_ids: set[str],
     since: dict[str, datetime],
     now: datetime,
     resting: Collection[str] = (),
+    attributes: dict[str, dict] | None = None,
 ) -> bool:
     """Keep since when each of these entities says nothing. Returns True when `since` changed.
 
     An entity that reports a real state, is gone, belongs to an integration Off Duty keeps unloaded, or is
-    not read by any rule any more is dropped.
+    not read by any rule any more is dropped. `attributes` are kept beside them, as `attributes_of` gives them.
     """
-    return _note(since, entity_ids, now, lambda entity_id: is_unseen(hass, entity_id, resting))
+    mine = attributes or {}
+    return _note(
+        since,
+        entity_ids | mine.keys(),
+        now,
+        lambda key: _says_nothing(hass, mine[key], resting) if key in mine else is_unseen(hass, key, resting),
+    )
 
 
 def note_gone(hass: HomeAssistant, entity_ids: set[str], since: dict[str, datetime], now: datetime) -> bool:
@@ -247,6 +276,20 @@ def entity_problem(
     if began is not None and now - began >= LONG:
         return ENTITY_UNAVAILABLE, began
     return None
+
+
+def attribute_problem(
+    hass: HomeAssistant, condition: dict, since: dict[str, datetime], now: datetime, resting: Collection[str] = ()
+) -> datetime | None:
+    """Since when the attribute a condition looks at is missing, when that is long enough to say so.
+
+    Not while its entity is unavailable: that is what `entity_problem` is about.
+    """
+    state = hass.states.get(condition[CONF_ENTITY])
+    if state is None or state.state in UNSEEN or not _says_nothing(hass, condition, resting):
+        return None
+    began = since.get(reads_of(condition))
+    return began if began is not None and now - began >= ATTRIBUTE_LONG else None
 
 
 def renamed(rule: dict, old: str, new: str) -> dict:

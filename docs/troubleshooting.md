@@ -89,6 +89,8 @@ A plug that drops off the Wi-Fi overnight is not pointed out: the limit is 24 ho
 
 An entity that is **gone for a moment** is not pointed out either, and changes nothing. Reloading your YAML takes a template switch away for a second, and some integrations delete an entity and make it again. Only when the entity has been gone for **5 minutes** does its condition count as not true. If the device has a boot delay longer than 5 minutes, Off Duty waits that long instead. Until then the rule keeps its last answer.
 
+A condition that looks at [an attribute](rules.md#an-attribute-of-the-entity) is pointed out when the entity is there but the attribute has been missing for **a week**, not after 24 hours: many attributes are only there while a device is on. The row then names both, for example *Receiver (Source)*.
+
 Two things are never pointed out:
 
 - An entity that says nothing because **Off Duty itself unloaded its integration**. A rule may read an entity of another watched device, and that device may be off duty for weeks. The 24 hours start to count when its integration is set up again.

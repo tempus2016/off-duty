@@ -382,7 +382,7 @@ def test_a_label_has_it_too_and_only_the_kinds_that_can() -> None:
     assert RULE_SCHEMA(turned(WINTER, start_early=5))["start_early"] == 5
     assert "start_early" not in RULE_SCHEMA(turned(GUEST, start_early=5))
     # Every kind of condition was thought about.
-    assert set(_CONDITIONS) - TURNABLE == {"not", "times", "plug_off", "plug_power", "no_answer"}
+    assert set(_CONDITIONS) - TURNABLE == {"not", "attribute", "times", "plug_off", "plug_power", "no_answer"}
 
 
 async def test_the_options_flow(hass: HomeAssistant) -> None:

@@ -1453,5 +1453,7 @@
   "Its alerts can wait": "Uyarıları bekleyebilir",
   "During Do not disturb they come at the end, also when the device is gone.": "Rahatsız etmeyin sırasında, cihaz kaybolduğunda bile sonda gelirler.",
   "Message held back": "Mesaj bekletildi",
-  "Do not disturb until {time}": "Rahatsız etmeyin, bitiş: {time}"
+  "Do not disturb until {time}": "Rahatsız etmeyin, bitiş: {time}",
+  "What to look at": "Neye bakılacak",
+  "Its state": "Durumu"
 }

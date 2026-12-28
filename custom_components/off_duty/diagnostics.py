@@ -34,6 +34,7 @@ from .const import (
     CONF_ADMINS_CONTROL,
     CONF_ALERT_BUTTONS,
     CONF_AREA,
+    CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -260,10 +261,17 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = [alias.entity(item) for item in value] if isinstance(value, list) else _plain(None)
         elif key == CONF_FOLLOWED:
             out[key] = alias.id(value)
+        elif key == CONF_ATTRIBUTE:
+            out[key] = alias.of("attribute", value)
         elif key == CONF_STATE:
-            out[key] = _state(value, alias)
+            # Of an attribute not even a word every home has.
+            out[key] = alias.of("state", value) if CONF_ATTRIBUTE in rule else _state(value, alias)
         elif key == CONF_STATES:
-            out[key] = [_state(item, alias) for item in value] if isinstance(value, list) else None
+            out[key] = (
+                [alias.of("state", item) if CONF_ATTRIBUTE in rule else _state(item, alias) for item in value]
+                if isinstance(value, list)
+                else None
+            )
         elif key == CONF_HOST:
             out[key] = _host(value, alias)
         elif key == CONF_TEMPLATE:
