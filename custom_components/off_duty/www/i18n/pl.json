@@ -2066,5 +2066,17 @@
   "Off Duty sends it a wake-up signal over the network first.": "Off Duty najpierw wysyła mu przez sieć sygnał wybudzenia.",
   "Devices whose network card Home Assistant does not know get no signal.": "Urządzenia, których karty sieciowej Home Assistant nie zna, nie dostają sygnału.",
   "A device that loses this label later loses this rule too, and without another one it is not watched any more.": "Urządzenie, które później straci tę etykietę, straci też tę regułę, a bez innej nie będzie już obserwowane.",
-  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Urządzenie, które później opuści to pomieszczenie, straci też tę regułę, a bez innej nie będzie już obserwowane."
+  "A device that leaves this room later loses this rule too, and without another one it is not watched any more.": "Urządzenie, które później opuści to pomieszczenie, straci też tę regułę, a bez innej nie będzie już obserwowane.",
+  "Wake it for an event": "Wybudź na wydarzenie",
+  "Its integration starts this long before the event. The device stays off duty until then.": "Jego integracja uruchamia się tyle przed wydarzeniem. Urządzenie pozostaje do tego czasu w spoczynku.",
+  "Turn on its plug for the event": "Włącz jego gniazdko na wydarzenie",
+  "By itself, without anybody asking for it: at the early start, or when the event begins. Only when the device is off duty and its plug is off, and once for each event. Off Duty never switches it off again.": "Samo z siebie, bez niczyjej prośby: przy wcześniejszym uruchomieniu albo gdy wydarzenie się zaczyna. Tylko gdy urządzenie jest w spoczynku, a jego gniazdko jest wyłączone, i raz na każde wydarzenie. Off Duty nigdy go ponownie nie wyłącza.",
+  "The plug to turn on": "Gniazdko do włączenia",
+  "Choose the plug to turn on.": "Wybierz gniazdko do włączenia.",
+  "The signal is sent at the same moment, or just after its plug is on.": "Sygnał jest wysyłany w tej samej chwili albo zaraz po włączeniu gniazdka.",
+  "When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.": "Gdy ktoś wybudza urządzenie albo samo z siebie na wydarzenie, a to jest wyłączone. Urządzenie ma potem swoje opóźnienie startu na uruchomienie. Off Duty nigdy tego ponownie nie wyłącza. Każdy, kto może wybudzić urządzenie, może to w ten sposób włączyć.",
+  "{entity} is turned on by itself for an event, if it is off.": "{entity} włącza się samo z siebie na wydarzenie, jeśli jest wyłączone.",
+  "For an event in the calendar": "Na wydarzenie z kalendarza",
+  "would turn {entity} on by itself for an event in the calendar": "samo z siebie włączałoby {entity} na wydarzenie z kalendarza",
+  "Turned on for an event": "Włączane na wydarzenie"
 }

@@ -584,6 +584,39 @@ So an exception does not stop you from setting the device off yourself, and it d
 
     Off Duty 1.0.1 and older do not know exceptions. There, a rule that has one never holds: the device stays on duty until you update again.
 
+## Wake it for an event
+
+*Film night* in the family calendar, and the TV is ready: choose **Wake it for an event** below the condition in the editor. This fills in an [exception](#exceptions) for a calendar, so the device is on duty from the start to the end of each event, whatever its rule says. Choose the calendar and enter a word from the name of the event, for example `film`. As in any calendar rule, only events with that word count.
+
+Three more settings are shown with it. They are the same ones as under *More options*:
+
+- **Start early** is how long before the event the integration starts. It begins at 10 minutes, and 0 is not early. The device itself stays off duty until the event begins. See [Start early](#start-early).
+- **Turn on its plug for the event** has Off Duty turn a switch on by itself. It is off until you choose it. The switch is the one of [Waking turns this on first](#wake-turns-a-plug-on), so a wake by hand turns it on as well.
+- **Wake it over the network** is there when Home Assistant knows the network card of the device. The [signal](#wake-it-over-the-network) goes at the early start, or when the event begins without one. With a plug it goes after that.
+
+What turning on the plug does:
+
+- **It happens without anybody asking for it**, also when nobody is at home. The log says *Turned on · For an event in the calendar*, and never which event.
+- **When:** at the early start, or when the event begins without one. The device gets its [boot delay](how-it-works.md#coming-back) before its integration starts, so choose an early start that is longer than that.
+- **Only when the device is off duty** at that moment and the switch is off. A device that is on duty already is left alone.
+- **Once for each event.** When you turn the plug off again, it stays off for the rest of that event. The device stays on duty until the event is over, as with any exception. Set it off by hand if it should not.
+- **It never turns off.** After the event the plug is still on. With the rule *its plug is off* the device therefore stays on duty until you, or an automation, turn the plug off. With that rule it is also on duty from the moment the plug goes on, a few minutes before the event.
+- **If the plug is unavailable**, Off Duty waits 5 minutes for it. If that or the switching fails at the early start, it tries once more when the event begins. After that the log says *Could not turn it on*.
+
+When the event changes:
+
+- **Moved to later:** the early start is called off after a minute, and there is a new one for the new time. A plug that was turned on already stays on. A shift of up to 10 minutes is still the same event.
+- **Removed:** before the early start nothing happens. While it is going on, the device goes off duty again if its rule says so.
+- **Added while it should be going on already:** the device is woken as soon as Off Duty knows of the event, within 5 minutes.
+- **Home Assistant was restarted.** If the event began in the meantime, the device is woken after the start. If the device was woken for it before the restart, nothing is turned on again.
+
+Good to know:
+
+- **What goes first.** A device that was set off by hand, is on [holiday](holiday-mode.md) or has a [planned time](#off-duty-once) stays off duty during the event, and nothing is turned on. The same goes for a [pause](pause.md) and a [rule on trial](#try-a-rule-first).
+- **It is not a wake by hand.** Several devices for one event start [one after another](how-it-works.md#one-device-after-another), and after the devices they wait for.
+- Rules **by hand** and **with a switch** have no exceptions, so an event cannot wake those devices. A rule for a label or a room can have the event, without the early start and the plug.
+- Neither the early start nor the plug is [copied to other devices](#one-rule-for-several-devices). The event is.
+
 ## Wait before unloading
 
 A plug that drops off the network for a moment, or a breaker that trips and is put back, looks like "off" for a few seconds. Without a wait, Off Duty unloads the integration and sets it up again a minute later.
@@ -627,7 +660,7 @@ The device stays **off duty until the rule really ends**: in the panel, on the d
 
 It works with [times of day](#between-two-times-of-day), [dates](#between-two-dates-every-year), [the sun](#while-the-sun-is-down) by sunset and sunrise, and [calendar events](#during-events-of-a-calendar). Nobody knows ahead when a plug goes on, when a person comes home or how high a number will be, so a rule with only such conditions has no early start, and the editor says so. In a rule with [more than one condition](#more-than-one-condition), what nobody can know counts as it is now. With *between 23:00 and 07:00* **or** *its plug is off*, for example, nothing starts early while the plug is off, because the rule would not end at 07:00.
 
-The device needs power in those minutes. If a timer plug switches it on at 07:00 as well, leave this empty and let the [boot delay](how-it-works.md#coming-back) do its work.
+The device needs power in those minutes. For [an event in the calendar](#wake-it-for-an-event) Off Duty can turn its plug on. If a timer plug switches it on at 07:00 as well, leave this empty and let the [boot delay](how-it-works.md#coming-back) do its work.
 
 When things go differently:
 
@@ -873,7 +906,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 
 - **Must stay on**, **by hand** and **with a switch**. Give such a device a rule of its own.
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
-- **[Waking turns this on first](#wake-turns-a-plug-on).** Each device has its own plug.
+- **[Waking turns this on first](#wake-turns-a-plug-on)**, also [for an event](#wake-it-for-an-event). Each device has its own plug.
 - **[Scripts before and after](#scripts-before-and-after).** Each device has its own.
 - **[Start early](#start-early).** Each device needs its own time.
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
@@ -1011,7 +1044,7 @@ When somebody wakes the device and that switch is off, Off Duty turns it on, onc
 It never does more than that:
 
 - **It only turns on.** Off Duty never switches the plug off, also not at the end of a [wake for a while](#wake-for-a-while).
-- **Only for a wake.** A rule that ends by itself, a holiday that ends, [`off_duty.clear`](actions-and-events.md#off_dutyclear) and the tries of an integration that did not start switch nothing. A device you only [try a rule on](#try-a-rule-first) is not switched on either.
+- **Only for a wake**, and for [an event in the calendar](#wake-it-for-an-event) if you choose that. Any other rule that ends by itself, a holiday that ends, [`off_duty.clear`](actions-and-events.md#off_dutyclear) and the tries of an integration that did not start switch nothing. A device you only [try a rule on](#try-a-rule-first) is not switched on either.
 - **Every wake of that device does it**: *Wake*, *Longer* and *Now* in the panel, the action, the Wake button, the [dashboard card](dashboard-card.md), [voice](voice.md) and the blueprint that wakes a device. Everybody who can wake the device can therefore turn on this switch, and no other one. See [Who may control it](the-panel.md#who-may-control-it). The buttons under an alert on a phone never wake a device, so they never do it.
 
 Good to know:
@@ -1029,9 +1062,9 @@ A PC, a NAS or a TV that sleeps can be started by a signal over the network, if 
 The signal is sent, three times within two seconds:
 
 - **When the device is woken**: by *Wake* in the panel, the action, the Wake button, the [dashboard card](dashboard-card.md), [voice](voice.md) or an automation. The device then gets its **boot delay** to start, instead of being set up straight away. **Now** skips the rest of that wait.
-- **When the device comes back by itself and nothing says that it is on.** That is when a time, a date, sunset or sunrise, a calendar event, somebody coming home or another device it follows ends the rule, when a holiday or a [planned time](#off-duty-once) ends, and when what was set by hand ends. With [Start early](#start-early) it is sent at that earlier moment.
+- **When the device comes back by itself and nothing says that it is on.** That is when a time, a date, sunset or sunrise, a calendar event, somebody coming home or another device it follows ends the rule, when a holiday or a [planned time](#off-duty-once) ends, and when what was set by hand ends. With [Start early](#start-early) it is sent at that earlier moment. The start of an [exception](#exceptions) of one of these kinds counts as well, such as [an event](#wake-it-for-an-event).
 
-It is **not** sent when the rule reads a plug, a power value, an entity, a template or the address of the device, also as one of several conditions. When such a rule ends, the device has just been seen coming on. Nor is it sent for a pause, a [rule on trial](#try-a-rule-first), a reload of Off Duty or a restart of Home Assistant.
+Otherwise it is **not** sent when the rule reads a plug, a power value, an entity, a template or the address of the device, also as one of several conditions. When such a rule ends, the device has just been seen coming on. Nor is it sent for a pause, a [rule on trial](#try-a-rule-first), a reload of Off Duty or a restart of Home Assistant.
 
 So with a rule such as *off duty from 23:00 to 07:00*, a sleeping NAS is started every morning at 07:00, and so is a TV. If you only want that when somebody asks for it, leave this off and use a script under [When it is back, run](#scripts-before-and-after) or an automation instead.
 

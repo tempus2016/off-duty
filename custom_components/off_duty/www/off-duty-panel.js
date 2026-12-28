@@ -263,7 +263,7 @@ const MIN_CHARGE_DAYS = 7;
 const MAX_CHARGE_DAYS = 365;
 const MAX_AUTOMATIONS = 20;
 const MAX_WAITS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -666,6 +666,7 @@ const REASONS = [
   N("{device} was not back after {minutes} min"),
   // Of a signal over the network that was sent, or not.
   N("Its rule ends soon"),
+  N("For an event in the calendar"),
   N("Home Assistant does not know its network card"),
   N("The network did not take it"),
   N("{entity} is {state}"),
@@ -1299,7 +1300,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .grp { display: grid; gap: 8px; min-width: 0; padding: 8px; border: 1px dashed var(--muted); border-radius: 12px; }
 .grp > .end { flex-wrap: wrap; }
 /* What goes before the rule is set apart from it by more than a line of its own. */
-.conds.unless { margin: 16px 0 12px; } .conds.unless > b { font-size: 14px; font-weight: 500; } .conds.unless > .btn { justify-self: start; } .reads .never { margin-top: 4px; }
+.conds.unless { grid-template-columns: minmax(0, 1fr); margin: 16px 0 12px; overflow-wrap: anywhere; } .conds.unless > b { font-size: 14px; font-weight: 500; } .conds.unless > .btn { justify-self: start; } .event { flex: 1 1 100%; min-width: 0; } .event .set { padding: 12px 0 0; } .event b { color: var(--primary-text-color); font-size: 14px; font-weight: 500; } .event > .field { width: 100%; margin-top: 8px; } .reads .never { margin-top: 4px; }
 .conds .seg, .between .seg { justify-self: start; width: max-content; max-width: 100%; margin: 0; } .conds .seg span, .between .seg span { min-width: 64px; }
 /* Above the one condition that is being changed: how it is joined to the others, and the way back to them. */
 .between { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .between .end { margin-inline-start: auto; }
@@ -4648,6 +4649,7 @@ class OffDutyPanel extends HTMLElement {
         ["mark_only", t("Only mark it"), yes("mark_only")],
         ["automations", t("While it is off duty, also switch off"), names(rule.automations, "–")],
         ["wake_switch", t("Waking turns this on first"), names(rule.wake_switch && [rule.wake_switch], t("No switch"))],
+        ["event_switch", t("Turned on for an event"), yes("event_switch")],
         ["wake_lan", t("Wake it over the network"), yes("wake_lan")],
         ["run_before", t("Before it goes off duty, run"), names(rule.run_before && [rule.run_before], t("No script"))],
         ["run_after", t("When it is back, run"), names(rule.run_after && [rule.run_after], t("No script"))],
@@ -5307,6 +5309,7 @@ class OffDutyPanel extends HTMLElement {
     for (const act of item.acts || []) {
       if (act.what === "turn_on") notes.push(t(act.when === "always" ? N("would switch {entity} on again whenever it is off") : N("would switch {entity} on again after an outage"), { entity: this._entityBoth(act.entity) }));
       else if (act.what === "wake_switch") notes.push(t("would turn {entity} on when somebody wakes the device", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "event_switch") notes.push(t("would turn {entity} on by itself for an event in the calendar", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "wake_lan") notes.push(t("would start the device over the network"));
       else if (act.what === "spare") notes.push(t("would turn {entity} on when the device is gone", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_before") notes.push(t("would start {entity} when the device goes off duty", { entity: this._entityBoth(act.entity) }));
@@ -6681,7 +6684,7 @@ class OffDutyPanel extends HTMLElement {
       calendar: `${pick("calendar", (s) => s.entity_id.startsWith("calendar."), t("Calendar"))}
         <span class="unit line"><label class="tick"><input type="checkbox" name="${prefix}calendar_only" ${is("calendar") && rule.word ? "checked" : ""}> ${t("Only events with the word")}</label>
           <input class="field" name="${prefix}calendar_word" maxlength="100" value="${esc(is("calendar") ? rule.word || "" : "")}" aria-label="${t("Word in the name of the event")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
-        <small>${besides ? t("On duty from the start to the end of each event. Capitals in the word do not matter.") : t("Off duty from the start to the end of each event. Capitals in the word do not matter.")}</small>`,
+        <small>${besides ? t("On duty from the start to the end of each event. Capitals in the word do not matter.") : t("Off duty from the start to the end of each event. Capitals in the word do not matter.")}</small>${besides ? this._eventFields() : ""}`,
       no_answer: `<span class="unit">${t("address")} <input class="field host" name="${prefix}host" maxlength="253" value="${esc((is("no_answer") && rule.host) || this._host)}" placeholder="printer.local" aria-label="${t("Address or name on your network")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
         <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}host_minutes" min="1" max="1440" step="any" value="${(is("no_answer") && rule.minutes) || 2}" aria-label="${t("Minutes without an answer")}"> ${t("min")}</span>
         ${this._host && !(is("no_answer") && rule.host && rule.host !== this._host) ? `<small>${t("Home Assistant knows this device at {host}. Check that it is right.", { host: esc(this._host) })}</small>` : ""}
@@ -6806,6 +6809,61 @@ class OffDutyPanel extends HTMLElement {
    * `_join` is how they are joined. The form shows one of them at a time: the one at `_at`, which is [item] or
    * [group, condition], or nothing while the list is shown. A rule of one condition is only that form.
    * The exceptions of the rule are apart from all that, in `_unless`: the place of one is ["x", exception]. */
+
+  /** Whether an exception is one for the events of a calendar: the device comes back when one begins. */
+  _hasEvent(unless = this._unless) {
+    return unless.some((c) => c.rule === "calendar" && !c.negate);
+  }
+
+  /** What else happens for an event. These are settings of the rule: More options has the same ones, and `_passEvent` passes on what is chosen here. */
+  _eventFields() {
+    const main = (name) => this._dialog.querySelector(`.options [name=${name}]`);
+    const [early, power, lan] = [main("start_early"), main("wake_switch"), main("wake_lan")];
+    const on = this._eventSwitch && !!power?.value;
+    return `<div class="event" data-event>
+      ${early ? `<div class="set" data-unloads><div><label for="event-early"><b>${t("Start early")}</b></label><small>${t("Its integration starts this long before the event. The device stays off duty until then.")}</small></div>
+        <span class="unit"><input class="field" id="event-early" name="event_early" type="number" inputmode="numeric" min="0" max="${MAX_START_EARLY}" step="1" value="${esc(early.value)}" placeholder="0"> ${t("min")}</span></div>` : ""}
+      ${power ? `<label class="set"><div><b>${t("Turn on its plug for the event")}</b><small>${t("By itself, without anybody asking for it: at the early start, or when the event begins. Only when the device is off duty and its plug is off, and once for each event. Off Duty never switches it off again.")}</small></div>
+        <input type="checkbox" name="event_switch" role="switch" ${on ? "checked" : ""}></label>
+        <select class="field wide" name="event_plug" aria-label="${t("The plug to turn on")}" ${on ? "" : "hidden"}>${this._entityOptions(this._editing, power.value, () => false, false, t("No switch"))}</select>` : ""}
+      ${lan ? `<label class="set"><div><b>${t("Wake it over the network")}</b><small>${t("The signal is sent at the same moment, or just after its plug is on.")}</small></div>
+        <input type="checkbox" name="event_lan" role="switch" ${lan.checked ? "checked" : ""}></label>` : ""}</div>`;
+  }
+
+  /** What is chosen for an event goes to the same settings under More options, where it is read when the rule is saved. */
+  _passEvent() {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const block = find("[data-event]");
+    const says = find("[data-event-says]");
+    if (block) {
+      block.hidden = this._formKind() !== "calendar" || find("[name=calendar_not]").checked;
+      const [early, power, plug, lan] = ["event_early", "event_switch", "event_plug", "event_lan"].map((name) => find(`[name=${name}]`));
+      if (!block.hidden && early) find(".options [name=start_early]").value = early.value;
+      if (!block.hidden && lan) find(".options [name=wake_lan]").checked = lan.checked;
+      if (!block.hidden && power) {
+        plug.hidden = !power.checked;
+        const field = find(".options [name=wake_switch]");
+        if (power.checked) {
+          if (!plug.dataset.filled) {
+            // Not before it is shown: a big home has thousands. The plugs the rule reads come first.
+            plug.dataset.filled = "1";
+            const plugs = this._items.flatMap((item) => item.conditions || [item]).filter((c) => c.rule === "plug_off").map((c) => c.entity).filter(Boolean);
+            plug.innerHTML = this._entityOptions(this._editing, plug.value || plugs[0] || "", isSwitch, false, t("No switch"), plugs);
+          }
+          if (plug.value !== field.value) {
+            field.innerHTML = this._entityOptions(this._editing, plug.value, () => false, false, t("No switch"));
+            this._wakeFilled = null;
+          }
+        }
+        this._eventSwitch = power.checked;
+      }
+    }
+    if (says) {
+      const on = this._eventSwitch && this._hasEvent(this._at && this._atException() ? [...this._unless.filter((_, i) => i !== this._at[1]), ...(block && !block.hidden ? [{ rule: "calendar" }] : [])] : this._unless);
+      says.hidden = !on;
+      find("[data-wake-says]").hidden = on;
+    }
+  }
 
   /** Whether the form shows an exception, and not a condition of the rule. */
   _atException() {
@@ -6988,8 +7046,10 @@ class OffDutyPanel extends HTMLElement {
       return `${i ? `<div class="also">${t("Or")}</div>` : ""}<div class="cond"><span class="what"><b>${esc(title)}</b>${value ? `<span class="chip">${esc(value)}</span>` : ""}</span>
         <span class="end">${icon(`x.${i}`, t("Remove: {name}", { name }))}<button class="btn" type="button" data-do="change-condition" data-at="x.${i}" aria-label="${esc(t("Change: {name}", { name }))}">${t("Change")}</button></span></div>`;
     };
-    return `${this._unless.length ? `<b id="unless-title">${t("Never off duty")}</b>${this._unless.map(row).join("")}<small>${t("While one of these is so, the device is on duty, whatever the rule says.")}</small>` : ""}
-      ${this._unless.length < MAX_EXCEPTIONS ? `<button class="btn soft" type="button" data-do="add-exception"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add an exception")}</button>` : `<small>${t("A rule can have {n} exceptions at most.", { n: MAX_EXCEPTIONS })}</small>`}`;
+    const power = this._eventSwitch && this._hasEvent() && this._dialog.querySelector(".options [name=wake_switch]")?.value;
+    const event = !this._hasEvent() && this._unless.length < MAX_EXCEPTIONS ? `<button class="btn soft" type="button" data-do="add-event"><ha-icon aria-hidden="true" icon="mdi:calendar-clock"></ha-icon> ${t("Wake it for an event")}</button>` : "";
+    return `${this._unless.length ? `<b id="unless-title">${t("Never off duty")}</b>${this._unless.map(row).join("")}<small>${t("While one of these is so, the device is on duty, whatever the rule says.")}</small>` : ""}${power ? `<small>${esc(t("{entity} is turned on by itself for an event, if it is off.", { entity: this._entityName(power) }))}</small>` : ""}
+      ${this._unless.length < MAX_EXCEPTIONS ? `<button class="btn soft" type="button" data-do="add-exception"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add an exception")}</button>${event}` : `<small>${t("A rule can have {n} exceptions at most.", { n: MAX_EXCEPTIONS })}</small>`}`;
   }
 
   /** Show the form for one condition, or the list of all of them. `focus` says where the keyboard goes on. */
@@ -7034,6 +7094,7 @@ class OffDutyPanel extends HTMLElement {
     const id = this._editing;
     const find = (selector) => this._dialog.querySelector(selector);
     const kind = this._kind();
+    this._passEvent();
     for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
     for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
     // Only marked: nothing is set up again, so there is no boot delay and no next try.
@@ -7147,6 +7208,24 @@ class OffDutyPanel extends HTMLElement {
     this._show("[name=rule]:checked");
   }
 
+  /** Add an exception for the events of a calendar: the device comes back for them. Ten minutes before, to begin with. */
+  _addEvent() {
+    this._keep();
+    const early = this._dialog.querySelector(".options [name=start_early]");
+    // Taken away again with the event, unless somebody chose something else.
+    this._earlyGiven = early?.value === "";
+    if (this._earlyGiven) early.value = "10";
+    this._unless.push({ rule: "calendar", entity: "" });
+    this._at = ["x", this._unless.length - 1];
+    this._edited = true;
+    this._show();
+    // Hardly anybody means every event of a calendar.
+    this._dialog.querySelector("[name=calendar_only]").checked = true;
+    this._refresh();
+    this._showChosen();
+    this._dialog.querySelector("[name=rule]:checked").focus();
+  }
+
   /** Add a condition, to the rule or to a group, and show the form for it. */
   _addCondition(group) {
     this._keep();
@@ -7173,6 +7252,11 @@ class OffDutyPanel extends HTMLElement {
   _dropCondition(at) {
     const [list, index] = this._place(at);
     list.splice(index, 1);
+    const early = this._dialog.querySelector(".options [name=start_early]");
+    if (this._earlyGiven && !this._hasEvent()) {
+      if (early.value === "10") early.value = "";
+      this._earlyGiven = false;
+    }
     this._items = this._items.filter((item) => !item.conditions || item.conditions.length);
     this._edited = true;
     if (at[0] !== "x") this._toList();
@@ -7207,6 +7291,9 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "add-exception":
         this._addException();
+        return;
+      case "add-event":
+        this._addEvent();
         return;
       case "change-condition":
         // From the form of the one condition to that of an exception: what was typed stays.
@@ -8159,6 +8246,8 @@ class OffDutyPanel extends HTMLElement {
     this._autosAll = false;
     this._items = must ? [{ rule: "plug_off" }] : shape(rule).items;
     this._unless = exceptionsOf(rule);
+    this._eventSwitch = !!rule.event_switch;
+    this._earlyGiven = false;
     // A condition that is added is joined with And until somebody chooses.
     this._join = withoutExceptions(rule).join === "or" ? "or" : "and";
     this._at = this._single() ? [0] : null;
@@ -8211,7 +8300,8 @@ class OffDutyPanel extends HTMLElement {
             <div class="holiday autolist"></div><small>${t("Only the ones Off Duty switched off are switched on again.")}</small></div>` : ""}
           ${group ? "" : `<div class="wakes" data-mode="off"><label for="wake-switch"><b>${t("Waking turns this on first")}</b></label>
             <select class="field" id="wake-switch" name="wake_switch">${this._entityOptions(id, rule.wake_switch || "", () => false, false, t("No switch"))}</select>
-            <small>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}`}
+            <small data-wake-says>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small>
+            <small data-event-says hidden>${t("When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}`}
           ${group || info.wake_lan || rule.wake_lan ? `<label class="set" data-mode="off"><div><b>${t("Wake it over the network")}</b><small>${t("Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.")}</small>
             ${group ? `<small>${t("Devices whose network card Home Assistant does not know get no signal.")}</small>` : info.wake_lan ? "" : `<small>${t("Home Assistant does not know its network card now, so nothing is sent.")}</small>`}</div>
             <input type="checkbox" name="wake_lan" role="switch" ${rule.wake_lan ? "checked" : ""}></label>` : ""}
@@ -8350,6 +8440,12 @@ class OffDutyPanel extends HTMLElement {
         rule.word = value("calendar_word");
         if (!rule.word) throw mistake(t("Enter the word, or take the tick away."), field("calendar_word"));
       }
+      const event = this._dialog.querySelector("[data-event]");
+      if (event && !event.hidden) {
+        if (field("event_switch")?.checked && !value("event_plug")) throw mistake(t("Choose the plug to turn on."), field("event_plug"));
+        const early = field("event_early");
+        if (early && !early.closest(".set").hidden && (early.value !== "" || !early.checkValidity())) this._readNumber("event_early", t("The minutes to start early"));
+      }
     }
     if (kind === "plug_power") {
       rule.watts = number("watts", t("Watts"));
@@ -8472,6 +8568,7 @@ class OffDutyPanel extends HTMLElement {
       rule.automations = [...this._autos];
     }
     if (kind !== "must_stay_on" && field("wake_switch")?.value) rule.wake_switch = field("wake_switch").value;
+    if (rule.wake_switch && this._eventSwitch && this._hasEvent(exceptionsOf(rule))) rule.event_switch = true;
     for (const key of ["run_before", "run_after"]) if (kind !== "must_stay_on" && field(key)?.value) rule[key] = field(key).value;
     // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
@@ -9036,6 +9133,7 @@ class OffDutyPanel extends HTMLElement {
       case "way":
       case "add-group":
       case "add-exception":
+      case "add-event":
       case "change-condition":
       case "done-condition":
       case "drop-condition":

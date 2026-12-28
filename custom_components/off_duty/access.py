@@ -227,7 +227,7 @@ _RULE = (
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
 )
-# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
+# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), also for an event (CONF_EVENT_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
 # (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE), that its alerts can wait
 # (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
