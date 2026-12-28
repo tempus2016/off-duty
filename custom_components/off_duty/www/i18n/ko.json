@@ -1718,5 +1718,31 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "네트워크 스위치처럼 여기서 고른 기기가 돌아올 때까지 최대 {minutes}분 기다립니다. 그다음에는 그래도 시작합니다. 누군가 이 기기를 깨우면 아무것도 기다리지 않습니다.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "여러 기기가 동시에 돌아오면 통합구성요소가 이 간격을 두고 차례로 시작합니다. 0이면 함께 시작합니다.",
   "{device} was not back after {minutes} min": "{device}: {minutes}분이 지나도 돌아오지 않음",
-  "{name} (not watched any more)": "{name} (더 이상 감시하지 않음)"
+  "{name} (not watched any more)": "{name} (더 이상 감시하지 않음)",
+  "One rule for all of them?": "모두 규칙 하나로 합칠까요?",
+  "Make it one rule": "규칙 하나로 만들기",
+  "Nothing goes on or off duty because of this.": "이 때문에 휴식에 들어가거나 휴식에서 돌아오는 기기는 없습니다.",
+  "These keep their own rule": "다음 기기는 자체 규칙을 유지합니다",
+  "The earlier versions of their own rules are deleted as well.": "자체 규칙의 이전 버전도 삭제됩니다.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "그사이 무언가 바뀌어 아무것도 저장하지 않았습니다. 제안을 다시 확인하세요.",
+  "The devices in {name} have one rule now": "{name}의 기기가 이제 규칙 하나를 함께 씁니다",
+  "The devices with the label {name} have one rule now": "레이블 {name}의 기기가 이제 규칙 하나를 함께 씁니다",
+  "one rule for the label does the same": "레이블 규칙 하나로도 똑같습니다",
+  "one rule for the room does the same": "방 규칙 하나로도 똑같습니다",
+  "the label already has that rule too": "레이블에도 이미 그 규칙이 있습니다",
+  "the room already has that rule too": "방에도 이미 그 규칙이 있습니다",
+  "These devices lose their own rule and get it from the label: {names}": "다음 기기는 자체 규칙이 없어지고 레이블에서 같은 규칙을 받습니다: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "다음 기기는 자체 규칙이 없어지고 방에서 같은 규칙을 받습니다: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{name}의 기기 {n}개가 같은 규칙을 가지고 있습니다"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "레이블 {name}의 기기 {n}개가 같은 규칙을 가지고 있습니다"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "other": "항상 켜져 있어야 하는 기기 {n}개는 규칙을 유지합니다."
+  },
+  "{n} rooms or labels left out": {
+    "other": "방 또는 레이블 {n}개 제외됨"
+  }
 }

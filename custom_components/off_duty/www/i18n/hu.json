@@ -1815,5 +1815,31 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Megvárja, amíg ezek az eszközök visszatérnek, például egy hálózati switch, de legfeljebb {minutes} percig. Utána mindenképp elindul. Ha valaki felébreszti ezt az eszközt, semmire sem vár.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Ha több eszköz egyszerre tér vissza, az integrációik egymás után indulnak, ennyi idővel közöttük. A 0 egyszerre indítja őket.",
   "{device} was not back after {minutes} min": "{device} {minutes} perc után sem tért vissza",
-  "{name} (not watched any more)": "{name} (már nincs figyelve)"
+  "{name} (not watched any more)": "{name} (már nincs figyelve)",
+  "One rule for all of them?": "Egyetlen szabály mindegyiknek?",
+  "Make it one rule": "Legyen egyetlen szabály",
+  "Nothing goes on or off duty because of this.": "Emiatt semmi sem megy pihenőbe, és semmi sem tér vissza onnan.",
+  "These keep their own rule": "Ezek megtartják a saját szabályukat",
+  "The earlier versions of their own rules are deleted as well.": "A saját szabályaik korábbi változatai is törlődnek.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Időközben valami megváltozott, ezért semmi sem lett mentve. Nézze meg újra a javaslatot.",
+  "The devices in {name} have one rule now": "A(z) {name} szoba eszközeinek mostantól egyetlen szabályuk van",
+  "The devices with the label {name} have one rule now": "A(z) {name} címkéjű eszközöknek mostantól egyetlen szabályuk van",
+  "one rule for the label does the same": "egyetlen szabály a címkének ugyanezt teszi",
+  "one rule for the room does the same": "egyetlen szabály a szobának ugyanezt teszi",
+  "the label already has that rule too": "a címkének is megvan már ez a szabály",
+  "the room already has that rule too": "a szobának is megvan már ez a szabály",
+  "These devices lose their own rule and get it from the label: {names}": "Ezek az eszközök elveszítik a saját szabályukat, és a címkétől kapják meg: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Ezek az eszközök elveszítik a saját szabályukat, és a szobától kapják meg: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "A(z) {name} szoba {n} eszközének ugyanaz a szabálya"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "A(z) {name} címke {n} eszközének ugyanaz a szabálya"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "other": "{n} eszköz, amelynek bekapcsolva kell maradnia, megtartja a szabályát."
+  },
+  "{n} rooms or labels left out": {
+    "other": "{n} szoba vagy címke kihagyva"
+  }
 }

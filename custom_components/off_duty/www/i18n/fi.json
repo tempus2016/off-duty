@@ -1815,5 +1815,33 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Odottaa, että nämä laitteet, esimerkiksi verkkokytkin, ovat palanneet, enintään {minutes} min. Sitten se käynnistyy joka tapauksessa. Kun joku herättää tämän laitteen, se ei odota mitään.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Kun useita laitteita palaa yhtä aikaa, niiden integraatiot käynnistyvät peräkkäin tällä välillä. 0 käynnistää ne yhdessä.",
   "{device} was not back after {minutes} min": "{device} ei ollut palannut {minutes} minuutissa",
-  "{name} (not watched any more)": "{name} (ei enää valvota)"
+  "{name} (not watched any more)": "{name} (ei enää valvota)",
+  "One rule for all of them?": "Yksi sääntö kaikille?",
+  "Make it one rule": "Tee niistä yksi sääntö",
+  "Nothing goes on or off duty because of this.": "Mikään ei siirry lepoon eikä palaa levosta tämän takia.",
+  "These keep their own rule": "Nämä pitävät oman sääntönsä",
+  "The earlier versions of their own rules are deleted as well.": "Myös niiden omien sääntöjen aiemmat versiot poistetaan.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Jokin muuttui sillä välin, joten mitään ei tallennettu. Katso ehdotus uudelleen.",
+  "The devices in {name} have one rule now": "Huoneen {name} laitteilla on nyt yksi yhteinen sääntö",
+  "The devices with the label {name} have one rule now": "Laitteilla, joilla on tunniste {name}, on nyt yksi yhteinen sääntö",
+  "one rule for the label does the same": "yksi sääntö tunnisteelle tekee saman",
+  "one rule for the room does the same": "yksi sääntö huoneelle tekee saman",
+  "the label already has that rule too": "tunnisteella on jo sama sääntö",
+  "the room already has that rule too": "huoneella on jo sama sääntö",
+  "These devices lose their own rule and get it from the label: {names}": "Nämä laitteet menettävät oman sääntönsä ja saavat sen tunnisteelta: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Nämä laitteet menettävät oman sääntönsä ja saavat sen huoneelta: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{n} laitteella huoneessa {name} on sama sääntö"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "{n} laitteella, joilla on tunniste {name}, on sama sääntö"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "one": "{n} laite, joka on pidettävä päällä, pitää sääntönsä.",
+    "other": "{n} laitetta, jotka on pidettävä päällä, pitävät sääntönsä."
+  },
+  "{n} rooms or labels left out": {
+    "one": "{n} huone tai tunniste jätetty pois",
+    "other": "{n} huonetta tai tunnistetta jätetty pois"
+  }
 }

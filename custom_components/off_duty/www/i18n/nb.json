@@ -1815,5 +1815,33 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Venter til disse enhetene er tilbake, for eksempel en nettverkssvitsj, i høyst {minutes} min. Deretter starter den likevel. Når noen vekker denne enheten, venter den ikke på noen.",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Når flere enheter er tilbake samtidig, starter integrasjonene deres etter tur med denne tiden imellom. 0 starter dem samtidig.",
   "{device} was not back after {minutes} min": "{device} var ikke tilbake etter {minutes} min",
-  "{name} (not watched any more)": "{name} (overvåkes ikke lenger)"
+  "{name} (not watched any more)": "{name} (overvåkes ikke lenger)",
+  "One rule for all of them?": "Én regel for alle?",
+  "Make it one rule": "Gjør det til én regel",
+  "Nothing goes on or off duty because of this.": "Ingenting går i hvile eller ut av hvile på grunn av dette.",
+  "These keep their own rule": "Disse beholder sin egen regel",
+  "The earlier versions of their own rules are deleted as well.": "De tidligere versjonene av deres egne regler slettes også.",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "Noe ble endret i mellomtiden, så ingenting ble lagret. Se på forslaget igjen.",
+  "The devices in {name} have one rule now": "Enhetene i {name} har nå én regel",
+  "The devices with the label {name} have one rule now": "Enhetene med etiketten {name} har nå én regel",
+  "one rule for the label does the same": "én regel for etiketten gjør det samme",
+  "one rule for the room does the same": "én regel for rommet gjør det samme",
+  "the label already has that rule too": "etiketten har også den regelen allerede",
+  "the room already has that rule too": "rommet har også den regelen allerede",
+  "These devices lose their own rule and get it from the label: {names}": "Disse enhetene mister sin egen regel og får den fra etiketten: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "Disse enhetene mister sin egen regel og får den fra rommet: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{n} enheter i {name} har samme regel"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "{n} enheter med etiketten {name} har samme regel"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "one": "{n} enhet som må være på, beholder regelen sin.",
+    "other": "{n} enheter som må være på, beholder reglene sine."
+  },
+  "{n} rooms or labels left out": {
+    "one": "{n} rom eller etikett utelatt",
+    "other": "{n} rom eller etiketter utelatt"
+  }
 }

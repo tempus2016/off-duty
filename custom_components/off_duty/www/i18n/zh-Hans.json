@@ -1718,5 +1718,31 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "等待这些设备恢复，例如网络交换机，最多 {minutes} 分钟。之后无论如何都会启动。有人唤醒此设备时，它不等待任何设备。",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "多台设备同时恢复时，它们的集成会依次启动，中间间隔这么久。0 表示一起启动。",
   "{device} was not back after {minutes} min": "{device} 在 {minutes} 分钟后仍未恢复",
-  "{name} (not watched any more)": "{name}（不再受监视）"
+  "{name} (not watched any more)": "{name}（不再受监视）",
+  "One rule for all of them?": "全部使用一条规则？",
+  "Make it one rule": "合并为一条规则",
+  "Nothing goes on or off duty because of this.": "不会有设备因此进入或结束休息。",
+  "These keep their own rule": "以下设备保留自己的规则",
+  "The earlier versions of their own rules are deleted as well.": "它们自己规则的以前版本也会被删除。",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "在此期间有内容发生了变化，因此未保存任何内容。请重新查看该建议。",
+  "The devices in {name} have one rule now": "{name} 中的设备现在共用一条规则",
+  "The devices with the label {name} have one rule now": "带有标签 {name} 的设备现在共用一条规则",
+  "one rule for the label does the same": "为标签设一条规则效果相同",
+  "one rule for the room does the same": "为房间设一条规则效果相同",
+  "the label already has that rule too": "标签也已有这条规则",
+  "the room already has that rule too": "房间也已有这条规则",
+  "These devices lose their own rule and get it from the label: {names}": "以下设备不再有自己的规则，改由标签提供：{names}",
+  "These devices lose their own rule and get it from the room: {names}": "以下设备不再有自己的规则，改由房间提供：{names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{name} 中有 {n} 个设备的规则相同"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "带有标签 {name} 的 {n} 个设备规则相同"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "other": "{n} 个必须保持开启的设备保留其规则。"
+  },
+  "{n} rooms or labels left out": {
+    "other": "已排除 {n} 个房间或标签"
+  }
 }

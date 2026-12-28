@@ -1718,5 +1718,31 @@
   "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "ネットワークスイッチなど、ここで選んだデバイスが戻るまで最長 {minutes} 分待ちます。そのあとは戻っていなくても起動します。誰かがこのデバイスを起こしたときは、どれも待ちません。",
   "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "複数のデバイスが同時に戻ったとき、統合はこの間隔をあけて順番に起動します。0 では同時に起動します。",
   "{device} was not back after {minutes} min": "{device} は {minutes} 分たっても戻りませんでした",
-  "{name} (not watched any more)": "{name}（監視は終了）"
+  "{name} (not watched any more)": "{name}（監視は終了）",
+  "One rule for all of them?": "すべてを 1 つのルールにまとめますか?",
+  "Make it one rule": "1 つのルールにする",
+  "Nothing goes on or off duty because of this.": "これによって休止に入ったり休止から戻ったりするデバイスはありません。",
+  "These keep their own rule": "次のデバイスは独自のルールのままです",
+  "The earlier versions of their own rules are deleted as well.": "独自のルールの以前のバージョンも削除されます。",
+  "Something changed in the meantime, so nothing was saved. Look at the suggestion again.": "その間に何かが変更されたため、何も保存していません。提案をもう一度確認してください。",
+  "The devices in {name} have one rule now": "{name} のデバイスのルールが 1 つになりました",
+  "The devices with the label {name} have one rule now": "ラベル {name} のデバイスのルールが 1 つになりました",
+  "one rule for the label does the same": "ラベルのルール 1 つで同じことができます",
+  "one rule for the room does the same": "部屋のルール 1 つで同じことができます",
+  "the label already has that rule too": "ラベルにもすでに同じルールがあります",
+  "the room already has that rule too": "部屋にもすでに同じルールがあります",
+  "These devices lose their own rule and get it from the label: {names}": "次のデバイスは独自のルールがなくなり、ラベルから同じルールを受け取ります: {names}",
+  "These devices lose their own rule and get it from the room: {names}": "次のデバイスは独自のルールがなくなり、部屋から同じルールを受け取ります: {names}",
+  "{n} devices in {name} have the same rule": {
+    "other": "{name} の {n} 台のデバイスが同じルールです"
+  },
+  "{n} devices with the label {name} have the same rule": {
+    "other": "ラベル {name} の {n} 台のデバイスが同じルールです"
+  },
+  "{n} devices that must stay on keep their rules.": {
+    "other": "常時オンのデバイス {n} 台のルールは変わりません。"
+  },
+  "{n} rooms or labels left out": {
+    "other": "{n} 件の部屋またはラベルを除外"
+  }
 }

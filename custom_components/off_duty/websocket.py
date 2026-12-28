@@ -240,6 +240,7 @@ from .const import (
     TEMPLATE_OWN_DOMAIN,
     TEMPLATE_OWN_ENTITY,
     TEMPLATE_SLOW,
+    TIDY_CHANGED,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
     TURNABLE,
@@ -383,6 +384,7 @@ _REFUSED = {
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
     VERSION_GONE: "This earlier rule is not kept any more.",
+    TIDY_CHANGED: "Something changed in the meantime, so nothing was saved. Look at the suggestion again.",
     VERSION_CHANGED: "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.",
     VERSION_UNKNOWN: "This version of Off Duty does not know that rule, so it cannot be used again.",
     VERSION_MISSING: "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.",
@@ -1048,9 +1050,10 @@ def async_register_commands(hass: HomeAssistant) -> None:
     # Here, not at the top: the rules as a file are held against the checks of this module.
     from .conflicts import COMMANDS as CHECKS  # noqa: PLC0415
     from .go_back import COMMANDS as VERSIONS  # noqa: PLC0415
+    from .tidy import COMMANDS as TIDY  # noqa: PLC0415
     from .transfer import COMMANDS as FILES  # noqa: PLC0415
 
-    for command in (*FILES, *VERSIONS, *CHECKS):
+    for command in (*FILES, *VERSIONS, *CHECKS, *TIDY):
         websocket_api.async_register_command(hass, command)
 
 
@@ -1855,16 +1858,30 @@ def ws_groups(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
 
 
 async def refused_group(
-    hass: HomeAssistant, manager: OffDutyManager, kind: str, group_id: str, rule: dict[str, Any]
+    hass: HomeAssistant,
+    manager: OffDutyManager,
+    kind: str,
+    group_id: str,
+    rule: dict[str, Any],
+    own: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[Refusal | None, list[dict[str, Any]], list[str]]:
-    """Why a label or a room cannot have this rule, or None. With the list it is in then, and the devices that get it."""
-    old_group = next((group for group in manager.groups if target_of(group) == (kind, group_id)), {})
+    """Why a label or a room cannot have this rule, or None. With the list it is in then, and the devices that get it.
+
+    `own`: the rules devices have of their own once it is saved, when that changes with it. Its devices had this very
+    rule then, so its automations are no new ones.
+    """
+    old_group = (
+        rule
+        if own is not None
+        else next((group for group in manager.groups if target_of(group) == (kind, group_id)), {})
+    )
     if found := _refused_automation(hass, rule, old_group):
         return refusal(found[0], {"entity": found[1]}), [], []
     groups = with_group(manager.groups, {kind: group_id, **rule})
-    found = members(hass, manager.watched, groups)
+    own = manager.watched if own is None else own
+    found = members(hass, own, groups)
     mine = [device_id for device_id, (_, source) in found.items() if (source.kind, source.id) == (kind, group_id)]
-    rules = {**manager.watched, **{device_id: member for device_id, (member, _) in found.items()}}
+    rules = {**own, **{device_id: member for device_id, (member, _) in found.items()}}
     checked = await _checked(hass, rule)
     dev_reg = dr.async_get(hass)
     # Without a device yet, what does not depend on the device is still checked: the host, the template, the
