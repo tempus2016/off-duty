@@ -107,7 +107,9 @@ from .const import (
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_SPARE,
+    CONF_STAGGER,
     CONF_START,
+    CONF_START_AFTER,
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
@@ -170,6 +172,8 @@ from .const import (
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_READERS,
+    MAX_STAGGER,
+    MAX_START_AFTER,
     MAX_START_EARLY,
     MAX_STATES,
     MAX_STORED_AT_LENGTH,
@@ -194,6 +198,9 @@ from .const import (
     NUMBER_DOMAINS,
     ON_FAIL_ALERT,
     ON_FAIL_RELOAD,
+    ORDER_GONE,
+    ORDER_LOOP,
+    ORDER_TOGETHER,
     PERSON_DOMAIN,
     PUBLIC_AS_SUNDAY,
     PUBLIC_SKIP,
@@ -292,6 +299,7 @@ from .rules import (
     with_waits,
 )
 from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
+from .start_order import first_of, refused_order
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
 from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
@@ -330,6 +338,9 @@ _REFUSED = {
     FOLLOW_GONE: "That device is not watched by Off Duty, so there is nothing to follow.",
     FOLLOW_MUST_STAY_ON: "That device must stay on, so it is never off duty.",
     FOLLOW_LOOP: "That device follows this one, so the two would wait for each other.",
+    ORDER_GONE: "That device is not watched by Off Duty, so nobody can say when it is back.",
+    ORDER_TOGETHER: "That device starts together with this one: they share an integration.",
+    ORDER_LOOP: "That device waits for this one, so the two would wait for each other.",
     AWAY_GONE: "That person is not in Home Assistant any more.",
     AWAY_UNTRACKED: "Home Assistant cannot tell where that person is: the person has no device tracker.",
     AWAY_NOBODY: "Home Assistant cannot tell where anybody is: no person has a device tracker.",
@@ -696,6 +707,15 @@ _EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min
 _ANSWER = {vol.Optional(CONF_BOOT_ANSWER): cv.boolean, vol.Optional(CONF_BOOT_AUTO): cv.boolean}
 
 
+# The devices that have to be back before this one starts. For the rule of one device: a rule for a label or a room
+# would have its devices wait for each other. See start_order.py.
+_ORDER = {
+    vol.Optional(CONF_START_AFTER): vol.All(
+        vol.Length(max=MAX_START_AFTER), [vol.All(str, vol.Length(min=1, max=64))], vol.Unique()
+    )
+}
+
+
 def _text(longest: int) -> vol.All:
     """A text somebody wrote, without the space around it. An empty one is not kept: see `_marked_or_not`."""
     return vol.All(str, str.strip, vol.Length(max=longest))
@@ -774,7 +794,15 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
     """Only a rule that is mark only has the key, and so on: one that is off or empty is not kept."""
     empty = [
         key
-        for key in (CONF_MARK_ONLY, CONF_AUTOMATIONS, CONF_CAN_WAIT, CONF_BOOT_ANSWER, CONF_BOOT_AUTO, *RULE_TEXTS)
+        for key in (
+            CONF_MARK_ONLY,
+            CONF_AUTOMATIONS,
+            CONF_CAN_WAIT,
+            CONF_BOOT_ANSWER,
+            CONF_BOOT_AUTO,
+            CONF_START_AFTER,
+            *RULE_TEXTS,
+        )
         if not rule.get(key)
     ]
     return {k: v for k, v in rule.items() if k not in empty}
@@ -831,6 +859,7 @@ RULE_SCHEMA = vol.All(
                         **_EARLY,
                         **_STORED,
                         **_ANSWER,
+                        **_ORDER,
                     },
                 )
                 for kind, fields in _CONDITIONS.items()
@@ -848,6 +877,7 @@ RULE_SCHEMA = vol.All(
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
+                    **_ORDER,
                 },
             ),
             RULE_COMBINED: _rule_schema(
@@ -865,6 +895,7 @@ RULE_SCHEMA = vol.All(
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
+                    **_ORDER,
                 },
             ),
             RULE_UNLESS: _rule_schema(
@@ -882,10 +913,12 @@ RULE_SCHEMA = vol.All(
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
+                    **_ORDER,
                 },
             ),
             RULE_MANUAL: _rule_schema(
-                RULE_MANUAL, {**_WHOLE, **_MARK, **_AUTOMATIONS, **_CHARGE, **_WAKE, **_SCRIPTS, **_STORED, **_ANSWER}
+                RULE_MANUAL,
+                {**_WHOLE, **_MARK, **_AUTOMATIONS, **_CHARGE, **_WAKE, **_SCRIPTS, **_STORED, **_ANSWER, **_ORDER},
             ),
             RULE_MUST_STAY_ON: _rule_schema(
                 RULE_MUST_STAY_ON,
@@ -932,8 +965,8 @@ RULE_SCHEMA = vol.All(
 
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
 # it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
-# somebody wakes one, no early start, no address to ask, no boot delay that follows the starts and no place
-# where it is kept: those are for one device, chosen on purpose.
+# somebody wakes one, no early start, no address to ask, no boot delay that follows the starts, no devices to
+# wait for and no place where it is kept: those are for one device, chosen on purpose.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -1385,7 +1418,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
-    Nor when to charge its battery: the other device may have none.
+    Nor when to charge its battery: the other device may have none. Nor which devices have to be back before it
+    starts: that is about how this one is connected.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
     """
@@ -1398,6 +1432,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_WAKE_SWITCH,
         *RULE_SCRIPTS,
         CONF_START_EARLY,
+        CONF_START_AFTER,
         CONF_CHARGE,
         CONF_STORED_AT,
     )
@@ -1442,6 +1477,11 @@ async def refused_rules(
             if refused := refused_follow(hass, {**manager.rules, **rules}, target, other):
                 device = dr.async_get(hass).async_get(target)
                 return refusal(refused, {"name": device_name(device)} if target != device_id else None)
+        # Nor can it wait for one that waits for it. One it waited for before may be gone meanwhile.
+        old = first_of(manager.watched.get(target, {}))
+        if refused := refused_order(hass, {**manager.rules, **rules}, target, old):
+            device = dr.async_get(hass).async_get(target)
+            return refusal(refused, {"name": device_name(device)} if target != device_id else None)
     return None
 
 
@@ -1942,6 +1982,8 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
 # The settings, each with what it may be. A file that is imported is held against the same ones: see transfer.py.
 SETTINGS: dict[str, Any] = {
     CONF_BOOT_DELAY: _BOOT_DELAY,
+    # In seconds. 0: integrations may start at the same moment. See start_order.py.
+    CONF_STAGGER: vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_STAGGER)),
     CONF_MISSING_MINUTES: _MISSING_MINUTES,
     CONF_SUGGESTIONS: cv.boolean,
     CONF_SHOW_REASON: cv.boolean,

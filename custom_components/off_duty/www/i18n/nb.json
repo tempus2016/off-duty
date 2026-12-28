@@ -1801,5 +1801,19 @@
   "Another check is still running. Try again in a moment.": "En annen sjekk kjører fortsatt. Prøv igjen om litt.",
   "The rules could not be checked. The Home Assistant log says why.": "Reglene kunne ikke sjekkes. Loggen i Home Assistant viser hvorfor.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Mens {name} er i hvile, kan Off Duty laste ut integrasjonen til {entity}. Det er bryteren til denne enheten, og da ser ingen om den er på.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Mens {name} er i hvile, kan Off Duty laste ut integrasjonen til {entity}. Det er reserven for denne enheten, og da kan den ikke slås på."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Mens {name} er i hvile, kan Off Duty laste ut integrasjonen til {entity}. Det er reserven for denne enheten, og da kan den ikke slås på.",
+  "No device": "Ingen enhet",
+  "No other device": "Ingen annen enhet",
+  "Not waited any longer": "Ventet ikke lenger",
+  "Start after": "Start etter",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Den enheten overvåkes ikke av Off Duty, så ingen kan si når den er tilbake.",
+  "That device starts together with this one: they share an integration.": "Den enheten starter sammen med denne: de deler en integrasjon.",
+  "That device waits for this one, so the two would wait for each other.": "Den enheten venter på denne, så de to ville ventet på hverandre.",
+  "Time between two starts": "Tid mellom to starter",
+  "Waiting for {names}": "Venter på {names}",
+  "Waiting for {names} · {time} at most": "Venter på {names} · høyst {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Venter til disse enhetene er tilbake, for eksempel en nettverkssvitsj, i høyst {minutes} min. Deretter starter den likevel. Når noen vekker denne enheten, venter den ikke på noen.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Når flere enheter er tilbake samtidig, starter integrasjonene deres etter tur med denne tiden imellom. 0 starter dem samtidig.",
+  "{device} was not back after {minutes} min": "{device} var ikke tilbake etter {minutes} min",
+  "{name} (not watched any more)": "{name} (overvåkes ikke lenger)"
 }

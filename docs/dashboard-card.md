@@ -22,7 +22,7 @@ type: custom:off-duty-card
 
 - **Off duty**: each device that is off on purpose, with why and since when, and a **Wake** button.
 - **Problems**, in red: a [must-stay-on](must-stay-on.md) device that is missing or switched off, and a device that did not come back when its rule ended.
-- **Waking up**: a device that is on duty again and waits for its boot delay, with the time its integration is set up.
+- **Waking up**: a device that is on duty again and waits for its boot delay, with the time its integration is set up, or the device it [waits for](how-it-works.md#one-device-after-another).
 - **Holiday mode**: a switch that starts and ends [holiday mode](holiday-mode.md).
 
 Devices that are on duty and fine are not listed. Press a device to open what Home Assistant knows about its Off Duty sensor.

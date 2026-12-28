@@ -569,7 +569,11 @@ class OffDutyCard extends HTMLElement {
   }
 
   _wakingRow(device) {
-    const at = device.about.setup_at;
+    const { setup_at: at, waits_for: first } = device.about;
+    if (first?.length && new Date(at) > Date.now()) {
+      const names = first.map((id) => this._hass.devices?.[id]).map((d) => d?.name_by_user || d?.name || t("another device"));
+      return this._row(device, t("Waiting for {names}", { names: names.join(", ") }));
+    }
     const text = at && new Date(at) > Date.now() ? t("Setting up again at {time}", { time: this._when(at) }) : t("Waking up");
     return this._row(device, text);
   }

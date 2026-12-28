@@ -30,6 +30,10 @@ One rule, with up to [six conditions](rules.md#more-than-one-condition), joined 
 
 Yes. Give a [label or a room a rule](rules.md#a-rule-for-a-label-or-a-room): every device with the label, or in the room, has it, a new device joins on its own, and you change the rule in one place. To give several devices the same rule once, without a label, tick them under [*Use this rule for other devices too*](rules.md#one-rule-for-several-devices): each then has its own copy.
 
+## Can devices start in a certain order?
+
+Yes. In the editor of a device, under *More options*, **Start after** names the devices that have to be back first, such as the network switch before the NAS. And in *Settings*, **Time between two starts** keeps devices that come back together from all starting at the same moment. See [Coming back](how-it-works.md#several-devices-at-once).
+
 ## What happens to the history?
 
 Nothing is deleted. The history shows the entities as unavailable while the device is off duty.

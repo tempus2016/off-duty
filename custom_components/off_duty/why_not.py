@@ -62,7 +62,6 @@ from .manager import (
     _early,
     _override_reason,
     _planned_until,
-    unloaded_entries,
 )
 from .rule_health import ENTITY_UNAVAILABLE
 from .rules import (
@@ -335,9 +334,11 @@ def _besides(hass: HomeAssistant, manager: OffDutyManager, state: DeviceState) -
     if manager.paused and not state.off_duty and state.entry_id:
         add("paused", until=_iso(manager.paused_until), reason=state.paused_reason)
     if not state.off_duty:
-        pending = unloaded_entries(hass).get(state.entry_id or "", {}).get("setup_at")
+        pending, waits_for = manager.order.shown(state.entry_id)
         if pending or state.tries:
             answer = {"waits_answer": True} if manager.waits_answer(state) else {}
+            if waits_for:
+                answer = {"waits_for": [_name(hass, manager, device_id) for device_id in waits_for]}
             tries = {"tries": state.tries, "of": manager._tries_of(state), "try_at": _iso(state.try_at)}
             add("starts", at=_iso(pending), **answer, **(tries if state.tries else {"tries": 0}))
     elif early := _runs_early(manager, state):

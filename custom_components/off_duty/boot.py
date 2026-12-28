@@ -10,6 +10,9 @@ Off Duty keeps the last few starts of each device. A start is one of two things:
 
 A start whose wait was cut short (its device answered on the network, or somebody woke it) and that did not work
 at once is not kept: the tries came sooner, so when they worked says little about what the device needs.
+Nor is one that was held up because other devices had to be back first, or because there is time between two
+starts (start_order.py): that the device was ready after the longer wait says nothing about its boot delay. Only
+when it was not ready even then is the time it needed kept, unless what it needed may have been the other device.
 
 Nothing here changes a boot delay: `learned` says what to suggest, and `longer` what a rule that lets its boot
 delay follow the starts (`boot_auto`) goes to. That is only ever a longer one. When every start is ready in time

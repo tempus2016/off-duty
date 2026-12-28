@@ -1801,5 +1801,19 @@
   "Another check is still running. Try again in a moment.": "Er loopt nog een andere controle. Probeer het zo opnieuw.",
   "The rules could not be checked. The Home Assistant log says why.": "De regels konden niet worden gecontroleerd. In het logboek van Home Assistant staat waarom.",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "Terwijl {name} in rust is, kan Off Duty de integratie van {entity} ontladen. Dat is de schakelaar van dit apparaat, en dan ziet niemand of die aan is.",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Terwijl {name} in rust is, kan Off Duty de integratie van {entity} ontladen. Dat is de reserve voor dit apparaat, en dan kan die niet worden ingeschakeld."
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "Terwijl {name} in rust is, kan Off Duty de integratie van {entity} ontladen. Dat is de reserve voor dit apparaat, en dan kan die niet worden ingeschakeld.",
+  "No device": "Geen apparaat",
+  "No other device": "Geen ander apparaat",
+  "Not waited any longer": "Niet langer gewacht",
+  "Start after": "Starten na",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Dat apparaat wordt niet door Off Duty bewaakt. Niemand kan dus zeggen wanneer het terug is.",
+  "That device starts together with this one: they share an integration.": "Dat apparaat start samen met dit apparaat: ze delen een integratie.",
+  "That device waits for this one, so the two would wait for each other.": "Dat apparaat wacht op dit apparaat. De twee zouden dan op elkaar wachten.",
+  "Time between two starts": "Tijd tussen twee starts",
+  "Waiting for {names}": "Wacht op {names}",
+  "Waiting for {names} · {time} at most": "Wacht op {names} · hoogstens {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "Wacht tot deze apparaten terug zijn, zoals een netwerkswitch, hoogstens {minutes} min. Daarna start het toch. Als iemand dit apparaat wekt, wacht het op niets.",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "Als meerdere apparaten tegelijk terug zijn, starten hun integraties na elkaar, met deze tijd ertussen. Bij 0 starten ze tegelijk.",
+  "{device} was not back after {minutes} min": "{device} was na {minutes} min niet terug",
+  "{name} (not watched any more)": "{name} (wordt niet meer bewaakt)"
 }

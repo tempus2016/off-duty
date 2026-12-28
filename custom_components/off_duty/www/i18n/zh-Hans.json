@@ -1704,5 +1704,19 @@
   "Another check is still running. Try again in a moment.": "另一项检查仍在进行。请稍后再试。",
   "The rules could not be checked. The Home Assistant log says why.": "无法检查规则。原因见 Home Assistant 日志。",
   "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the switch of this device, and then nobody sees whether it is on.": "当 {name} 休息时，Off Duty 可能会卸载 {entity} 所属的集成。它是此设备的开关，届时无法得知它是否开启。",
-  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "当 {name} 休息时，Off Duty 可能会卸载 {entity} 所属的集成。它是此设备的备用设备，届时无法将其打开。"
+  "While {name} is off duty, Off Duty can unload the integration of {entity}. That is the spare for this device, and then it cannot be turned on.": "当 {name} 休息时，Off Duty 可能会卸载 {entity} 所属的集成。它是此设备的备用设备，届时无法将其打开。",
+  "No device": "无设备",
+  "No other device": "无其他设备",
+  "Not waited any longer": "不再等待",
+  "Start after": "在这些设备之后启动",
+  "That device is not watched by Off Duty, so nobody can say when it is back.": "Off Duty 没有监视那台设备，因此无法知道它何时恢复。",
+  "That device starts together with this one: they share an integration.": "那台设备与此设备一起启动：它们共用一个集成。",
+  "That device waits for this one, so the two would wait for each other.": "那台设备正在等待此设备，因此两者会互相等待。",
+  "Time between two starts": "两次启动的间隔",
+  "Waiting for {names}": "正在等待 {names}",
+  "Waiting for {names} · {time} at most": "正在等待 {names} · 最多 {time}",
+  "Waits until these devices are back, such as a network switch, for {minutes} min at most. Then it starts anyway. When somebody wakes this device, it waits for nobody.": "等待这些设备恢复，例如网络交换机，最多 {minutes} 分钟。之后无论如何都会启动。有人唤醒此设备时，它不等待任何设备。",
+  "When several devices are back at the same time, their integrations start one after the other, with this much time between them. 0 starts them together.": "多台设备同时恢复时，它们的集成会依次启动，中间间隔这么久。0 表示一起启动。",
+  "{device} was not back after {minutes} min": "{device} 在 {minutes} 分钟后仍未恢复",
+  "{name} (not watched any more)": "{name}（不再受监视）"
 }

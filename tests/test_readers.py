@@ -695,7 +695,7 @@ def _with_something_new(value: Any) -> Any:
 
 DEVICE_KEYS = {
     "id", "name", "rule", "integration", "off_duty", "by_hand", "woken", "woken_until", "reason", "since",
-    "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
+    "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
     "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "diary", "planned", "earlier",
@@ -762,6 +762,7 @@ ONLY_FOR_ADMINS = {
         "can_wait",
         "boot_answer",
         "boot_auto",
+        "start_after",
         "charge_reminder",
         "note",
         "stored_at",
@@ -791,6 +792,7 @@ ONLY_FOR_ADMINS = {
         "admins_control",
         "power_report",
         "battery_forecast",
+        "stagger",
         "escalate_to",
         "escalate_minutes",
     },  # fmt: skip
@@ -942,6 +944,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "note": "a private note",
             "stored_at": "a private place",
             "boot_answer": True,
+            "start_after": [ids["printer"]],
             "charge_reminder": 90,
         },  # fmt: skip
         ids["printer"]: {
