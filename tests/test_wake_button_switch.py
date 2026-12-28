@@ -381,9 +381,9 @@ async def test_suggestions_do_not_judge_a_device_by_them(hass: HomeAssistant) ->
     """A device without a rule is offline when its own entities are: the scanner asks only those."""
     od, cold = await _freezer(hass)
     scanner = od.runtime_data.scanner
-    assert list(scanner._judged_by(cold.device_id)) == ["sensor.freezer"]
+    assert list(scanner.judged_by(cold.device_id)) == ["sensor.freezer"]
     hass.states.async_set("sensor.freezer", "unavailable")
-    judged = scanner._judged_by(cold.device_id)
+    judged = scanner.judged_by(cold.device_id)
     # Gone, with a moment since when: learned times need every judged entity to be gone.
     assert list(judged) == ["sensor.freezer"] and None not in judged.values()
 

@@ -219,7 +219,7 @@ class SuggestionScanner:
             if answers is None:
                 return False
             # What it is now, not what it was when the look began.
-            judged = self._judged_by(device_id)
+            judged = self.judged_by(device_id)
             return bool(judged) and answers is (None in judged.values())
 
         kept = await asyncio.gather(*(fits(item) for item in items))
@@ -244,7 +244,7 @@ class SuggestionScanner:
             watch = self._watch(ent_reg, device)
             if hub and watch is None:
                 continue
-            entities = self._judged_by(device.id)
+            entities = self.judged_by(device.id)
             if not entities:
                 continue
             seen = tuple(
@@ -332,7 +332,7 @@ class SuggestionScanner:
             ATTR_ENTITY_ID not in attributes
         )
 
-    def _judged_by(self, device_id: str) -> dict[str, float | None]:
+    def judged_by(self, device_id: str) -> dict[str, float | None]:
         """A few entities that tell whether the device is there, and since when they say it is not."""
         entities = sorted(
             telling_entities(self.hass, device_id),

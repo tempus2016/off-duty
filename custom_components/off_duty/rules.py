@@ -221,6 +221,28 @@ def past_long(value: float | None, rule: dict, minutes: float, track: PowerTrack
     return now - track.below_since >= timedelta(minutes=minutes)
 
 
+def minutes_of(rule: dict) -> float:
+    """How many minutes a condition has to last before it counts. 0 for a kind that counts at once."""
+    kind = rule.get(CONF_RULE)
+    if kind == RULE_PLUG_POWER:
+        return float(rule.get(CONF_MINUTES, 0))
+    usual = {RULE_NUMBER: DEFAULT_NUMBER_MINUTES, RULE_AWAY: DEFAULT_AWAY_MINUTES, RULE_NO_ANSWER: DEFAULT_MINUTES}
+    return float(rule.get(CONF_MINUTES, usual[kind])) if kind in usual else 0.0
+
+
+def last_stands(rule: dict, state: str | None) -> bool:
+    """True when this state of the entity a condition reads is nothing to go by: the last answer stands.
+
+    Not for the kinds that wait for some minutes with a state that is not there: `power_low` and `away_long`
+    look at that themselves, because their minutes go on.
+    """
+    kind = rule.get(CONF_RULE)
+    if kind == RULE_NUMBER:
+        # Unavailable, or a sensor that gives a text for once.
+        return to_float(state) is None
+    return kind in (RULE_PLUG_OFF, RULE_ENTITY, RULE_CALENDAR, RULE_SUN_DOWN) and (state is None or state in UNSEEN)
+
+
 def is_away(people: list[str | None]) -> bool | None:
     """Whether these people are all away, or None when that cannot be told. Each one is the state of a person.
 
@@ -552,7 +574,7 @@ def rule_says_off(
         return False, ""
     if kind == RULE_PLUG_POWER:
         watts = float(rule.get("watts", 0))
-        minutes = float(rule.get("minutes", 0))
+        minutes = minutes_of(rule)
         if power_low(to_float(entity_state), watts, minutes, track, now):
             return True, f"Its plug draws under {watts:g} W for {minutes:g} min ({rule.get('entity')})"
         return False, ""
@@ -594,7 +616,7 @@ def rule_says_off(
             return True, f"{rule.get('entity')} is {wanted}"
         return False, ""
     if kind == RULE_NUMBER:
-        minutes = float(rule.get(CONF_MINUTES, DEFAULT_NUMBER_MINUTES))
+        minutes = minutes_of(rule)
         if past_long(to_float(entity_state), rule, minutes, track, now):
             if CONF_BELOW in rule:
                 limit = with_unit(rule[CONF_BELOW], unit)
@@ -608,7 +630,7 @@ def rule_says_off(
             return True, f"{name} is off duty"
         return False, ""
     if kind == RULE_AWAY:
-        minutes = float(rule.get(CONF_MINUTES, DEFAULT_AWAY_MINUTES))
+        minutes = minutes_of(rule)
         if away_long(people or [], minutes, track, now):
             return True, f"{person_name} is away" if rule.get(CONF_PERSON) else "Nobody is home"
         return False, ""
@@ -618,7 +640,7 @@ def rule_says_off(
             return True, f"During an event of {calendar_name or rule.get('entity')}"
         return False, ""
     if kind == RULE_NO_ANSWER:
-        minutes = float(rule.get(CONF_MINUTES, DEFAULT_MINUTES))
+        minutes = minutes_of(rule)
         if silent_long(answers, minutes, track, now):
             return True, f"{rule.get(CONF_HOST)} does not answer"
         return False, ""

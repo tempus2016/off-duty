@@ -180,7 +180,6 @@ from .rule_health import (
     renamed,
 )
 from .rules import (
-    UNSEEN,
     PowerTrack,
     all_unavailable,
     any_seen,
@@ -189,6 +188,7 @@ from .rules import (
     follow_order,
     followed,
     holding,
+    last_stands,
     parts,
     rule_says_off,
     to_float,
@@ -1556,13 +1556,8 @@ class OffDutyManager:
                 if said.unseen(self.hass):
                     continue
                 template_true = said.true
-            source = {RULE_PLUG_OFF: entity, RULE_ENTITY: entity, RULE_CALENDAR: entity, RULE_SUN_DOWN: SUN_ENTITY}
-            if source.get(kind):
-                value = _state(self.hass, source[kind])
-                if value is None or value in UNSEEN:
-                    continue
-            if kind == RULE_NUMBER and to_float(_state(self.hass, entity)) is None:
-                # Unavailable, or a sensor that gives a text for once.
+            read = SUN_ENTITY if kind == RULE_SUN_DOWN else entity
+            if (read or kind == RULE_NUMBER) and last_stands(condition, _state(self.hass, read)):
                 continue
             # With a word the state of the calendar is not enough: it shows one event, and events can overlap.
             events = self.calendars.events(entity, now) if kind == RULE_CALENDAR and condition.get(CONF_WORD) else []

@@ -40,6 +40,7 @@ READ = {"off_duty/subscribe", "off_duty/log", "off_duty/timeline"}
 ADMIN = {
     "off_duty/device",
     "off_duty/preview",
+    "off_duty/test",
     "off_duty/rule/set",
     "off_duty/rule/remove",
     "off_duty/rules/boot_delay",
@@ -207,6 +208,7 @@ async def test_a_chosen_user_can_only_look(hass: HomeAssistant, hass_ws_client: 
         "suggestions/ignore": {"device_id": dev},
         "device": {"device_id": dev},
         "preview": {"rule": PLUG_OFF},
+        "test": {"device_id": dev, "rule": PLUG_OFF},
         "groups": {},
         "pause": {},
         "maintenance/start": {"device_id": dev},
