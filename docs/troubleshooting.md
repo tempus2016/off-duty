@@ -37,7 +37,7 @@ Press **Check now** under [Check the rules](the-panel.md#check-the-rules) in the
 
 ## A must-stay-on device is dead, but there is no alert
 
-Open the device in the panel. Under **Must stay on** the editor says *Missing when all of these are unavailable*, with the entities. The alert comes when every one of them has been `unavailable` for 5 minutes.
+Tap the device in the panel and press **Change rule**. Under **Must stay on** the editor says *Missing when all of these are unavailable*, with the entities. The alert comes when every one of them has been `unavailable` for 5 minutes.
 
 - **One of them still has a state.** Look at where that entity comes from. An entity that another tool or integration added should be under *Not counted*: see [which entities decide](must-stay-on.md#which-entities-decide) for how Off Duty tells them apart, and what it cannot tell.
 - **All of them still have a state.** Home Assistant has not noticed that the device is gone. With Zigbee2MQTT, turn on **Availability** in its settings. For a device that stops sending while it shows as available, use [gone quiet](must-stay-on.md#gone-quiet).

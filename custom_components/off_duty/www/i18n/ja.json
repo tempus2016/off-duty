@@ -1769,5 +1769,8 @@
   "{entity} is turned on by itself for an event, if it is off.": "{entity} がオフなら、予定のために自動でオンにします。",
   "For an event in the calendar": "カレンダーの予定のため",
   "would turn {entity} on by itself for an event in the calendar": "カレンダーの予定のために {entity} を自動でオンにします",
-  "Turned on for an event": "予定のためにオンにする"
+  "Turned on for an event": "予定のためにオンにする",
+  "Add a rule": "ルールを追加",
+  "Off Duty does not watch this device.": "Off Duty はこのデバイスを監視していません。",
+  "This device is not in Home Assistant any more.": "このデバイスはもう Home Assistant にありません。"
 }
