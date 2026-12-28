@@ -4706,7 +4706,7 @@ class OffDutyPanel extends HTMLElement {
   _second(chosen, first, minutes) {
     const about = first.length || !chosen.length ? t("An alert about a device that must stay on goes to these places too when nobody reacts to it. Once for each outage, and never for a warning such as a low battery.") : t("Nobody gets the alert first, so nothing is sent on. Choose a place above.");
     const after = chosen.length ? `<div class="set"><div><label for="second-minutes"><b>${t("Send it on after")}</b></label><small>${t("A reaction is “{seen}”, “{working}”, “{off}”, or Ignore in Repairs.", { seen: t("I am on it"), working: t("Working on it"), off: t("It is off on purpose") })}</small></div>
-        <span class="unit"><input class="field" id="second-minutes" name="escalate_minutes" type="number" inputmode="numeric" step="1" min="5" max="240" required value="${minutes}"> ${t("min")}</span></div>` : "";
+        <span class="unit"><input class="field" id="second-minutes" name="escalate_minutes" type="number" inputmode="numeric" step="1" min="5" max="240" required value="${esc(minutes)}"> ${t("min")}</span></div>` : "";
     return `<div class="set one"><div><b>${t("When nobody reacts")}</b><small>${about}</small></div></div>${after}${this._places(chosen, "escalate_to", "add_second", "second-remove", first)}`;
   }
 
