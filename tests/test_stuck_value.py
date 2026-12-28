@@ -384,8 +384,10 @@ async def test_a_store_without_it_or_with_nonsense_loads(
     assert box.sent == [STUCK]
 
 
-async def test_a_value_that_changes_all_the_time_is_not_written(box: Loft) -> None:
+async def test_a_value_that_changes_all_the_time_is_not_written(box: Loft, freezer: FrozenDateTimeFactory) -> None:
     """A power sensor says something else every few seconds: that must not wear out an SD card."""
+    # In the middle of a day: a new day is written down as well, and the clock here can be just before midnight.
+    freezer.move_to("2026-03-10 19:00:00+00:00")
     await box.begin()
     saves: list[int] = []
     box.od.runtime_data._save = lambda: saves.append(1)
