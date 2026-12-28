@@ -1347,5 +1347,17 @@
   "Sensor or number": "Sensör veya sayı",
   "Choose the sensor or number.": "Sensörü veya sayıyı seçin.",
   "Enter the limit.": "Sınırı girin.",
-  "While the number is unavailable, the last answer stands.": "Sayı kullanılamadığı sürece son yanıt geçerli."
+  "While the number is unavailable, the last answer stands.": "Sayı kullanılamadığı sürece son yanıt geçerli.",
+  "Value wrong": "Değer yanlış",
+  "Value fine again": "Değer yeniden iyi",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (sınır {limit})",
+  "Back within the limit: {value}": "Yeniden sınırın içinde: {value}",
+  "Alert when a value is wrong": "Bir değer yanlış olunca uyar",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Yanıt veriyor ama verdiği bir sayı doğru değil, örneğin bir dondurucunun sıcaklığı.",
+  "Now {value}.": "Şu an {value}.",
+  "over {field}": "{field} üstünde",
+  "under {field}": "{field} altında",
+  "for {field} min": "{field} dk boyunca",
+  "Choose the value to watch.": "İzlenecek değeri seçin.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Bir sınır girin. İki sınır varsa alt sınır üst sınırdan küçük olmalı."
 }

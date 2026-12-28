@@ -1401,5 +1401,17 @@
   "Sensor or number": "Érzékelő vagy szám",
   "Choose the sensor or number.": "Válassza ki az érzékelőt vagy a számot.",
   "Enter the limit.": "Adja meg a határt.",
-  "While the number is unavailable, the last answer stands.": "Amíg a szám nem elérhető, az utolsó válasz érvényes."
+  "While the number is unavailable, the last answer stands.": "Amíg a szám nem elérhető, az utolsó válasz érvényes.",
+  "Value wrong": "Hibás érték",
+  "Value fine again": "Az érték újra rendben",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (határ: {limit})",
+  "Back within the limit: {value}": "Újra a határon belül: {value}",
+  "Alert when a value is wrong": "Riasztás, ha egy érték hibás",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Válaszol, de valamelyik száma nem megfelelő, például a fagyasztó hőmérséklete.",
+  "Now {value}.": "Most {value}.",
+  "over {field}": "{field} felett",
+  "under {field}": "{field} alatt",
+  "for {field} min": "{field} percig",
+  "Choose the value to watch.": "Válassza ki a figyelendő értéket.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Adjon meg egy határt. Ha kettő van, az alsónak kisebbnek kell lennie a felsőnél."
 }

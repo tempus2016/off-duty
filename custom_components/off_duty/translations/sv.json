@@ -62,7 +62,11 @@
           "automations": "Stäng också av när den är i vila",
           "template": "Mall",
           "battery_below": "Larma när batteriet är under",
-          "quiet_hours": "Larma när inget tas emot på"
+          "quiet_hours": "Larma när inget tas emot på",
+          "value_entity": "Larma när ett värde är fel",
+          "value_above": "Fel när över",
+          "value_below": "Fel när under",
+          "value_minutes": "I minst"
         },
         "data_description": {
           "entity": "Kontakten eller brytaren som ger enheten ström. För effektregeln: dess effektsensor. För entitetsregeln: valfri entitet. För måste vara på: brytaren som måste vara på, om den har en.",
@@ -91,7 +95,10 @@
           "automations": "Automatiseringar som stängs av medan enheten är i vila. Bara de som Off Duty stängde av slås på igen när enheten är tillbaka.",
           "template": "För mallregeln. Enheten är i vila medan mallen ger sant. Den får inte läsa en entitet i den integration som Off Duty skulle ladda ur, och inte heller alla entiteter i Home Assistant.",
           "battery_below": "Använder enhetens batterisensor. Larmet upphör av sig självt när batteriet åter är 5 % över detta. Lämna tomt för inget larm.",
-          "quiet_hours": "För en enhet som fortfarande visas som tillgänglig men inte har skickat något på så här många timmar, till exempel en Zigbee-sensor med tomt batteri. Efter en omstart av Home Assistant börjar räkningen om. Lämna tomt för inget larm."
+          "quiet_hours": "För en enhet som fortfarande visas som tillgänglig men inte har skickat något på så här många timmar, till exempel en Zigbee-sensor med tomt batteri. Efter en omstart av Home Assistant börjar räkningen om. Lämna tomt för inget larm.",
+          "value_entity": "För en enhet som fortfarande svarar men inte gör sitt jobb, till exempel en frys som blir varm. Välj dess temperatur eller ett annat tal. Lämna tomt för inget larm.",
+          "value_above": "I värdets enhet. En av de två gränserna räcker.",
+          "value_minutes": "Hur länge värdet först måste vara utanför gränsen. 30 minuter om fältet är tomt."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Din mall tar för lång tid att räkna ut.",
       "automation_gone": "En av de här automatiseringarna finns inte i Home Assistant, så Off Duty kan inte stänga av den.",
       "automation_disabled": "En av de här automatiseringarna är inaktiverad i Home Assistant, så det finns inget att stänga av.",
-      "automations_too_many": "Välj högst 20 automatiseringar."
+      "automations_too_many": "Välj högst 20 automatiseringar.",
+      "value_limits": "Ange en gräns. Med två måste den undre vara lägre än den övre.",
+      "value_entity": "Välj värdet som ska bevakas."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} har tystnat",
       "description": "{name} måste vara på. Den visas fortfarande som tillgänglig, men Home Assistant har inte tagit emot något från den på mer än {hours} timmar. Kontrollera batteri och anslutning. Detta försvinner av sig självt när den skickar något igen."
+    },
+    "value_wrong": {
+      "title": "{name}: ett värde är fel",
+      "description": "{name} måste vara på. Den svarar fortfarande, men {entity} har varit utanför gränsen på {limit} i {minutes} minuter eller mer. Kontrollera enheten. Detta försvinner av sig självt när värdet är tillbaka inom gränsen."
     },
     "cause_hub": {
       "title": "{name} är otillgänglig",
@@ -633,6 +646,10 @@
     "quiet": "Inget har tagits emot från den på {lasted}, trots att den visas som tillgänglig.",
     "heard_again_title": "{name} hörs igen",
     "heard_again": "Den har skickat något igen.",
+    "value_wrong_title": "{name}: ett värde är fel",
+    "value_wrong": "{entity}: {value}. Gränsen är {limit}, och värdet har varit utanför den i {lasted}.",
+    "value_ok_title": "{name}: värdet är bra igen",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} är otillgänglig",
     "cause_hub": "Enheter bakom den som också är borta: {count}. Måste vara på: {watched} ({names}). Ett larm för alla.",
     "cause_integration_title": "{name}: dess enheter saknas",

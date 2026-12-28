@@ -266,6 +266,10 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "turn_on": "always",
         "battery_below": 20,
         "quiet_hours": 12,
+        "value_entity": "sensor.secretname_freezer_temperature",
+        "value_above": -15,
+        "value_below": -30,
+        "value_minutes": 30,
     }
     for rule in (tv, freezer):
         RULE_SCHEMA(deepcopy(rule))

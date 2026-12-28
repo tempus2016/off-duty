@@ -69,6 +69,7 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
         until = self._state.maintenance_until
         heard = self._state.last_heard
         off_since = self._state.off_since
+        past = self._state.value_since
         return {
             "device_id": self._state.device_id,
             "rule": "must_stay_on",
@@ -90,6 +91,11 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
             "battery": self._state.battery,
             "quiet": self._state.quiet,
             "last_heard": heard.isoformat() if self._state.quiet and heard else None,
+            # An alert about a device that is there: a value it reports is past its limit. The number and since
+            # when are only there while it is.
+            "value_wrong": self._state.value_wrong,
+            "value": self._state.value if self._state.value_wrong else None,
+            "value_since": past.isoformat() if self._state.value_wrong and past else None,
         }
 
 

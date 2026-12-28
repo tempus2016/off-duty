@@ -62,7 +62,11 @@
           "automations": "Pihenő alatt ezeket is kapcsolja ki",
           "template": "Sablon",
           "battery_below": "Riasztás, ha az akkumulátor ez alatt van",
-          "quiet_hours": "Riasztás, ha ennyi ideig semmi sem érkezik"
+          "quiet_hours": "Riasztás, ha ennyi ideig semmi sem érkezik",
+          "value_entity": "Riasztás, ha egy érték hibás",
+          "value_above": "Hibás, ha nagyobb, mint",
+          "value_below": "Hibás, ha kisebb, mint",
+          "value_minutes": "Legalább ennyi ideig"
         },
         "data_description": {
           "entity": "Az eszközt tápláló konnektor vagy kapcsoló. A teljesítményszabálynál a teljesítményérzékelője. Az entitásszabálynál bármely entitás. A bekapcsolva kell maradnia szabálynál az a kapcsoló, amelynek bekapcsolva kell maradnia, ha van ilyen.",
@@ -91,7 +95,10 @@
           "automations": "Automatizmusok, amelyek ki vannak kapcsolva, amíg az eszköz pihenőben van. Csak azok kapcsolódnak vissza, amelyeket az Off Duty kapcsolt ki, amikor az eszköz visszatér.",
           "template": "A sablonszabályhoz. Az eszköz pihenőben van, amíg a sablon igazat ad. Nem olvashatja annak az integrációnak az entitását, amelyet az Off Duty leállítana, és a Home Assistant összes entitását sem.",
           "battery_below": "Az eszköz akkumulátorérzékelőjét használja. A riasztás magától véget ér, amikor az akkumulátor ismét 5%-kal e fölött van. Üresen hagyva nincs riasztás.",
-          "quiet_hours": "Olyan eszközhöz, amely még elérhetőnek látszik, de ennyi órája semmit sem küldött, például egy lemerült elemű Zigbee-érzékelő. A Home Assistant újraindítása után a számlálás újrakezdődik. Üresen hagyva nincs riasztás."
+          "quiet_hours": "Olyan eszközhöz, amely még elérhetőnek látszik, de ennyi órája semmit sem küldött, például egy lemerült elemű Zigbee-érzékelő. A Home Assistant újraindítása után a számlálás újrakezdődik. Üresen hagyva nincs riasztás.",
+          "value_entity": "Olyan eszközhöz, amely még válaszol, de nem végzi a dolgát, például egy melegedő fagyasztó. Válassza ki a hőmérsékletét vagy más számot. Üresen hagyva nincs riasztás.",
+          "value_above": "Az érték mértékegységében. A két határ közül egy is elég.",
+          "value_minutes": "Mennyi ideig kell előbb a határon kívül lennie az értéknek. Üresen hagyva 30 perc."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "A sablonja kiszámítása túl sokáig tart.",
       "automation_gone": "Ezen automatizmusok egyike nincs meg a Home Assistantban, így az Off Duty nem tudja kikapcsolni.",
       "automation_disabled": "Ezen automatizmusok egyike le van tiltva a Home Assistantban, így nincs mit kikapcsolni.",
-      "automations_too_many": "Legfeljebb 20 automatizmust válasszon."
+      "automations_too_many": "Legfeljebb 20 automatizmust válasszon.",
+      "value_limits": "Adjon meg egy határt. Ha kettő van, az alsónak kisebbnek kell lennie a felsőnél.",
+      "value_entity": "Válassza ki a figyelendő értéket."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} elhallgatott",
       "description": "{name} eszköznek bekapcsolva kell maradnia. Még elérhetőnek látszik, de a Home Assistant több mint {hours} órája semmit sem kapott tőle. Ellenőrizze az akkumulátorát és a kapcsolatát. Ez magától megszűnik, amikor újra küld valamit."
+    },
+    "value_wrong": {
+      "title": "{name}: egy érték hibás",
+      "description": "{name} eszköznek bekapcsolva kell maradnia. Még válaszol, de {entity} legalább {minutes} perce a határon kívül van (határ: {limit}). Ellenőrizze az eszközt. Ez magától megszűnik, amikor az érték újra a határon belül van."
     },
     "cause_hub": {
       "title": "{name} nem elérhető",
@@ -633,6 +646,10 @@
     "quiet": "{lasted} óta semmi sem érkezett tőle, pedig elérhetőnek látszik.",
     "heard_again_title": "{name} újra hallat magáról",
     "heard_again": "Újra küldött valamit.",
+    "value_wrong_title": "{name}: egy érték hibás",
+    "value_wrong": "{entity}: {value}. A határ {limit}, az érték {lasted} óta kívül van rajta.",
+    "value_ok_title": "{name}: az érték újra rendben",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} nem elérhető",
     "cause_hub": "Mögötte lévő eszközök, amelyek szintén eltűntek: {count}. Bekapcsolva kell maradnia: {watched} ({names}). Egy riasztás mindegyikre.",
     "cause_integration_title": "{name}: az eszközei hiányoznak",

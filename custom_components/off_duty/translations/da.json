@@ -62,7 +62,11 @@
           "automations": "Slå også fra, mens den er i hvile",
           "template": "Skabelon",
           "battery_below": "Alarm, når batteriet er under",
-          "quiet_hours": "Alarm, når intet er modtaget i"
+          "quiet_hours": "Alarm, når intet er modtaget i",
+          "value_entity": "Alarmer, når en værdi er forkert",
+          "value_above": "Forkert, når over",
+          "value_below": "Forkert, når under",
+          "value_minutes": "I mindst"
         },
         "data_description": {
           "entity": "Stikket eller kontakten, der giver enheden strøm. For effektreglen: dens effektsensor. For entitetsreglen: en hvilken som helst entitet. For skal være tændt: den kontakt, der skal være tændt, hvis den har en.",
@@ -91,7 +95,10 @@
           "automations": "Automatiseringer, der slås fra, mens enheden er i hvile. Kun dem, Off Duty slog fra, slås til igen, når enheden er tilbage.",
           "template": "Til skabelonreglen. Enheden er i hvile, mens skabelonen giver sand. Den må ikke læse en entitet fra den integration, Off Duty ville afindlæse, og heller ikke alle entiteter i Home Assistant.",
           "battery_below": "Bruger enhedens batterisensor. Alarmen slutter af sig selv, når batteriet igen er 5 % over dette. Lad stå tomt for ingen alarm.",
-          "quiet_hours": "Til en enhed, der stadig vises som tilgængelig, men ikke har sendt noget i så mange timer, for eksempel en Zigbee-sensor med tomt batteri. Efter en genstart af Home Assistant begynder optællingen forfra. Lad stå tomt for ingen alarm."
+          "quiet_hours": "Til en enhed, der stadig vises som tilgængelig, men ikke har sendt noget i så mange timer, for eksempel en Zigbee-sensor med tomt batteri. Efter en genstart af Home Assistant begynder optællingen forfra. Lad stå tomt for ingen alarm.",
+          "value_entity": "Til en enhed, der stadig svarer, men ikke gør sit arbejde, for eksempel en fryser, der bliver varm. Vælg dens temperatur eller et andet tal. Lad stå tomt for ingen alarm.",
+          "value_above": "I værdiens enhed. En af de to grænser er nok.",
+          "value_minutes": "Hvor længe værdien skal være over eller under grænsen først. 30 minutter, når feltet er tomt."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Din skabelon tager for lang tid at beregne.",
       "automation_gone": "En af disse automatiseringer findes ikke i Home Assistant, så Off Duty kan ikke slå den fra.",
       "automation_disabled": "En af disse automatiseringer er deaktiveret i Home Assistant, så der er ikke noget at slå fra.",
-      "automations_too_many": "Vælg højst 20 automatiseringer."
+      "automations_too_many": "Vælg højst 20 automatiseringer.",
+      "value_limits": "Angiv en grænse. Med to skal den nederste være lavere end den øverste.",
+      "value_entity": "Vælg den værdi, der skal overvåges."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} er blevet tavs",
       "description": "{name} skal være tændt. Den vises stadig som tilgængelig, men Home Assistant har ikke modtaget noget fra den i mere end {hours} timer. Tjek batteri og forbindelse. Dette forsvinder af sig selv, når den sender noget igen."
+    },
+    "value_wrong": {
+      "title": "{name}: en værdi er forkert",
+      "description": "{name} skal være tændt. Den svarer stadig, men {entity} har været uden for grænsen på {limit} i {minutes} minutter eller mere. Tjek enheden. Dette forsvinder af sig selv, når værdien er tilbage inden for grænsen."
     },
     "cause_hub": {
       "title": "{name} er utilgængelig",
@@ -633,6 +646,10 @@
     "quiet": "Der er ikke modtaget noget fra den i {lasted}, selv om den vises som tilgængelig.",
     "heard_again_title": "{name} høres igen",
     "heard_again": "Den har sendt noget igen.",
+    "value_wrong_title": "{name}: en værdi er forkert",
+    "value_wrong": "{entity}: {value}. Grænsen er {limit}, og værdien har været uden for den i {lasted}.",
+    "value_ok_title": "{name}: værdien er fin igen",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} er utilgængelig",
     "cause_hub": "Enheder bag den, der også er væk: {count}. Skal være tændt: {watched} ({names}). En alarm for dem alle.",
     "cause_integration_title": "{name}: dens enheder mangler",

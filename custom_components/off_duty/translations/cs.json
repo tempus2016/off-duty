@@ -62,7 +62,11 @@
           "automations": "V klidu vypnout také",
           "template": "Šablona",
           "battery_below": "Upozornit, když je baterie pod",
-          "quiet_hours": "Upozornit, když nic nepřijde po dobu"
+          "quiet_hours": "Upozornit, když nic nepřijde po dobu",
+          "value_entity": "Upozornit, když je hodnota špatná",
+          "value_above": "Špatná, když je nad",
+          "value_below": "Špatná, když je pod",
+          "value_minutes": "Po dobu alespoň"
         },
         "data_description": {
           "entity": "Zásuvka nebo spínač, který zařízení napájí. U pravidla podle příkonu její senzor výkonu. U pravidla podle entity jakákoli entita. U musí zůstat zapnuté spínač, který musí zůstat zapnutý, pokud nějaký má.",
@@ -91,7 +95,10 @@
           "automations": "Automatizace, které se vypnou, dokud je zařízení v klidu. Až se zařízení vrátí, znovu se zapnou jen ty, které vypnulo Off Duty.",
           "template": "Pro pravidlo se šablonou. Zařízení je v klidu, dokud šablona dává true. Nesmí číst entitu integrace, kterou by Off Duty uvolnilo, ani všechny entity v Home Assistant.",
           "battery_below": "Používá senzor baterie zařízení. Upozornění samo skončí, až bude baterie zase 5 % nad touto hodnotou. Prázdné znamená bez upozornění.",
-          "quiet_hours": "Pro zařízení, které se stále zobrazuje jako dostupné, ale tolik hodin nic neposlalo, například senzor Zigbee s vybitou baterií. Po restartu Home Assistant začíná počítání znovu. Prázdné znamená bez upozornění."
+          "quiet_hours": "Pro zařízení, které se stále zobrazuje jako dostupné, ale tolik hodin nic neposlalo, například senzor Zigbee s vybitou baterií. Po restartu Home Assistant začíná počítání znovu. Prázdné znamená bez upozornění.",
+          "value_entity": "Pro zařízení, které odpovídá, ale nedělá svou práci, například mrazák, který se ohřívá. Vyberte jeho teplotu nebo jiné číslo. Prázdné znamená bez upozornění.",
+          "value_above": "V jednotce hodnoty. Stačí jeden z obou limitů.",
+          "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Výpočet vaší šablony trvá příliš dlouho.",
       "automation_gone": "Jedna z těchto automatizací v Home Assistant není, takže ji Off Duty nemůže vypnout.",
       "automation_disabled": "Jedna z těchto automatizací je v Home Assistant zakázaná, takže není co vypínat.",
-      "automations_too_many": "Vyberte nejvýše 20 automatizací."
+      "automations_too_many": "Vyberte nejvýše 20 automatizací.",
+      "value_limits": "Zadejte limit. Při dvou musí být spodní limit nižší než horní.",
+      "value_entity": "Vyberte hodnotu, která se má sledovat."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} se odmlčelo",
       "description": "{name} musí zůstat zapnuté. Stále se zobrazuje jako dostupné, ale Home Assistant od něj déle než {hours} hodin nic nepřijal. Zkontrolujte baterii a připojení. Samo to zmizí, až zase něco pošle."
+    },
+    "value_wrong": {
+      "title": "{name}: hodnota je mimo limit",
+      "description": "{name} musí zůstat zapnuté. Stále odpovídá, ale {entity} je už {minutes} minut nebo déle mimo limit {limit}. Zkontrolujte zařízení. Samo to zmizí, až se hodnota vrátí do mezí."
     },
     "cause_hub": {
       "title": "{name} je nedostupné",
@@ -633,6 +646,10 @@
     "quiet": "Už {lasted} od něj nic nepřišlo, přestože se zobrazuje jako dostupné.",
     "heard_again_title": "{name} se znovu ozývá",
     "heard_again": "Znovu něco poslalo.",
+    "value_wrong_title": "{name}: hodnota je mimo limit",
+    "value_wrong": "{entity}: {value}. Limit je {limit}, hodnota je mimo něj už {lasted}.",
+    "value_ok_title": "{name}: hodnota je zase v pořádku",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} je nedostupné",
     "cause_hub": "Zařízení za ním, která jsou také pryč: {count}. Musí zůstat zapnutá: {watched} ({names}). Jedno upozornění za všechna.",
     "cause_integration_title": "{name}: jeho zařízení chybí",

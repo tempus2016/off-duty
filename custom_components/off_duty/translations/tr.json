@@ -62,7 +62,11 @@
           "automations": "Dinlenmedeyken şunları da kapat",
           "template": "Şablon",
           "battery_below": "Pili bu değerin altına düşünce uyar",
-          "quiet_hours": "Bu kadar süre hiçbir şey alınmazsa uyar"
+          "quiet_hours": "Bu kadar süre hiçbir şey alınmazsa uyar",
+          "value_entity": "Bir değer yanlış olunca uyar",
+          "value_above": "Bunun üstünde yanlış",
+          "value_below": "Bunun altında yanlış",
+          "value_minutes": "En az bu süre"
         },
         "data_description": {
           "entity": "Cihaza güç veren priz veya anahtar. Güç kuralı için güç sensörü. Varlık kuralı için herhangi bir varlık. “Açık kalmalı” için, varsa açık kalması gereken anahtar.",
@@ -91,7 +95,10 @@
           "automations": "Cihaz dinlenmedeyken kapatılan otomasyonlar. Cihaz döndüğünde yalnızca Off Duty'nin kapattıkları yeniden açılır.",
           "template": "Şablon kuralı için. Şablon doğru verdiği sürece cihaz dinlenmededir. Off Duty tarafından kaldırılacak entegrasyonun bir varlığını ya da Home Assistant içindeki her varlığı okumamalıdır.",
           "battery_below": "Cihazın pil sensörünü kullanır. Pil yeniden bunun %5 üstüne çıkınca uyarı kendiliğinden biter. Uyarı istemiyorsanız boş bırakın.",
-          "quiet_hours": "Hâlâ kullanılabilir görünen ama bu kadar saattir hiçbir şey göndermeyen bir cihaz için, örneğin pili bitmiş bir Zigbee sensörü. Home Assistant yeniden başlatılınca sayım baştan başlar. Uyarı istemiyorsanız boş bırakın."
+          "quiet_hours": "Hâlâ kullanılabilir görünen ama bu kadar saattir hiçbir şey göndermeyen bir cihaz için, örneğin pili bitmiş bir Zigbee sensörü. Home Assistant yeniden başlatılınca sayım baştan başlar. Uyarı istemiyorsanız boş bırakın.",
+          "value_entity": "Hâlâ yanıt veren ama işini yapmayan bir cihaz için, örneğin ısınan bir dondurucu. Sıcaklığını veya başka bir sayıyı seçin. Uyarı istemiyorsanız boş bırakın.",
+          "value_above": "Değerin biriminde. İki sınırdan biri yeterlidir.",
+          "value_minutes": "Değerin önce ne kadar süre sınırın dışında kalması gerektiği. Boş bırakılırsa 30 dakika."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Şablonunuzun hesaplanması çok uzun sürüyor.",
       "automation_gone": "Bu otomasyonlardan biri Home Assistant'ta yok, bu yüzden Off Duty onu kapatamaz.",
       "automation_disabled": "Bu otomasyonlardan biri Home Assistant'ta devre dışı, bu yüzden kapatılacak bir şey yok.",
-      "automations_too_many": "En fazla 20 otomasyon seçin."
+      "automations_too_many": "En fazla 20 otomasyon seçin.",
+      "value_limits": "Bir sınır girin. İki sınır varsa alt sınır üst sınırdan küçük olmalı.",
+      "value_entity": "İzlenecek değeri seçin."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} sessizleşti",
       "description": "{name} açık kalmalı. Hâlâ kullanılabilir görünüyor ama Home Assistant {hours} saatten uzun süredir ondan hiçbir şey almadı. Pilini ve bağlantısını kontrol edin. Yeniden bir şey gönderdiğinde bu bildirim kendiliğinden kalkar."
+    },
+    "value_wrong": {
+      "title": "{name}: bir değer yanlış",
+      "description": "{name} açık kalmalı. Hâlâ yanıt veriyor ama {entity} en az {minutes} dakikadır sınırın dışında (sınır: {limit}). Cihazı kontrol edin. Değer yeniden sınırın içine girdiğinde bu bildirim kendiliğinden kalkar."
     },
     "cause_hub": {
       "title": "{name} kullanılamıyor",
@@ -633,6 +646,10 @@
     "quiet": "Kullanılabilir görünmesine rağmen {lasted} süredir ondan hiçbir şey alınmadı.",
     "heard_again_title": "{name} yeniden duyuldu",
     "heard_again": "Yeniden bir şey gönderdi.",
+    "value_wrong_title": "{name}: bir değer yanlış",
+    "value_wrong": "{entity}: {value}. Sınır {limit}, değer {lasted} süredir sınırın dışında.",
+    "value_ok_title": "{name}: değer yeniden iyi",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} kullanılamıyor",
     "cause_hub": "Arkasında olup giden cihazlar: {count}. Açık kalması gerekenler: {watched} ({names}). Hepsi için tek uyarı.",
     "cause_integration_title": "{name}: cihazları kayıp",

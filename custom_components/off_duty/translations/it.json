@@ -62,7 +62,11 @@
           "automations": "Mentre è a riposo, spegni anche",
           "template": "Modello",
           "battery_below": "Avvisa quando la batteria scende sotto",
-          "quiet_hours": "Avvisa quando non arriva nulla per"
+          "quiet_hours": "Avvisa quando non arriva nulla per",
+          "value_entity": "Avvisa quando un valore non va bene",
+          "value_above": "Errato se sopra",
+          "value_below": "Errato se sotto",
+          "value_minutes": "Per almeno"
         },
         "data_description": {
           "entity": "La presa o l’interruttore che alimenta il dispositivo. Per la regola di potenza, il suo sensore di potenza. Per la regola dell’entità, qualsiasi entità. Per «Deve restare acceso», l’interruttore che deve restare acceso, se c’è.",
@@ -91,7 +95,10 @@
           "automations": "Automazioni che vengono spente mentre il dispositivo è a riposo. Solo quelle spente da Off Duty vengono riaccese quando il dispositivo torna.",
           "template": "Per la regola con modello. Il dispositivo è a riposo mentre il modello dà vero. Non deve leggere un’entità dell’integrazione che Off Duty scaricherebbe, né ogni entità di Home Assistant.",
           "battery_below": "Usa il sensore della batteria del dispositivo. L'avviso termina da solo quando la batteria torna 5 % sopra questo valore. Lascia vuoto per nessun avviso.",
-          "quiet_hours": "Per un dispositivo che risulta ancora disponibile ma non ha inviato nulla per queste ore, come un sensore Zigbee con la batteria scarica. Dopo un riavvio di Home Assistant il conteggio riparte. Lascia vuoto per nessun avviso."
+          "quiet_hours": "Per un dispositivo che risulta ancora disponibile ma non ha inviato nulla per queste ore, come un sensore Zigbee con la batteria scarica. Dopo un riavvio di Home Assistant il conteggio riparte. Lascia vuoto per nessun avviso.",
+          "value_entity": "Per un dispositivo che risponde ancora ma non fa il suo lavoro, come un congelatore che si scalda. Scegli la sua temperatura o un altro numero. Lascia vuoto per nessun avviso.",
+          "value_above": "Nell'unità del valore. Basta uno dei due limiti.",
+          "value_minutes": "Per quanto tempo il valore deve prima essere fuori dal limite. 30 minuti se lasciato vuoto."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Il calcolo del tuo modello richiede troppo tempo.",
       "automation_gone": "Una di queste automazioni non è in Home Assistant, quindi Off Duty non può spegnerla.",
       "automation_disabled": "Una di queste automazioni è disabilitata in Home Assistant, quindi non c'è nulla da spegnere.",
-      "automations_too_many": "Scegli al massimo 20 automazioni."
+      "automations_too_many": "Scegli al massimo 20 automazioni.",
+      "value_limits": "Inserisci un limite. Se sono due, quello inferiore deve essere più basso di quello superiore.",
+      "value_entity": "Scegli il valore da controllare."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} non si fa più sentire",
       "description": "{name} deve restare acceso. Risulta ancora disponibile, ma Home Assistant non riceve nulla da più di {hours} ore. Controlla batteria e connessione. La segnalazione scompare da sola quando invia di nuovo qualcosa."
+    },
+    "value_wrong": {
+      "title": "{name}: un valore non va bene",
+      "description": "{name} deve restare acceso. Risponde ancora, ma {entity} è fuori dal limite di {limit} da {minutes} minuti o più. Controlla il dispositivo. La segnalazione scompare da sola quando il valore torna entro il limite."
     },
     "cause_hub": {
       "title": "{name} non è disponibile",
@@ -633,6 +646,10 @@
     "quiet": "Da {lasted} non arriva nulla, anche se risulta disponibile.",
     "heard_again_title": "{name} si fa di nuovo sentire",
     "heard_again": "Ha inviato di nuovo qualcosa.",
+    "value_wrong_title": "{name}: un valore non va bene",
+    "value_wrong": "{entity}: {value}. Il limite è {limit} e il valore ne è fuori da {lasted}.",
+    "value_ok_title": "{name}: il valore è di nuovo a posto",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} non è disponibile",
     "cause_hub": "Dispositivi dietro di lui spariti anch'essi: {count}. Devono restare accesi: {watched} ({names}). Un avviso per tutti.",
     "cause_integration_title": "{name}: mancano i suoi dispositivi",

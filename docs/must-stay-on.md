@@ -13,6 +13,8 @@ You can change the 5 minutes in **Settings → Must-stay-on devices**. An `unkno
 
 When several must-stay-on devices go missing with their hub or their integration, or all of them at once, they share [one alert that names the cause](alerts-and-notifications.md#one-alert-for-one-cause).
 
+A device can also answer and still not do its work, like a freezer at −9 °C. For that, set [a limit for one of its values](#a-value-that-is-wrong).
+
 A device on a battery can also warn you before it is gone: when its [battery is low, or when it has sent nothing for hours](#low-battery-and-gone-quiet).
 
 ## Which entities decide
@@ -175,6 +177,40 @@ Other things to know:
 - A device that was already called quiet before a restart stays so: what Home Assistant writes in its first 5 minutes does not end the warning.
 - Look at *Last heard* in the editor on a day the device works. A device that only sends when something changes, such as a door contact that nobody opens while you are away, is quiet for a long time and is fine. Choose more hours than its longest normal silence, or leave the setting off for it. The most is 168 hours, a week.
 - A device that is `unavailable` or whose switch is off is not called quiet. The alert about that says it, and one alert for one device is enough. If the device was quiet first, that warning ends when the alert starts.
+
+## A value that is wrong
+
+A freezer that answers is not always a freezer that works: at −9 °C every entity is available and its plug is on, so nothing above raises an alert. Turn on **Alert when a value is wrong** in the editor of a must-stay-on device, and choose:
+
+| Field | What to fill in |
+| --- | --- |
+| The value | A `sensor`, `number` or `input_number` that gives a number. Those of the device itself are at the top of the list, but it can be any other, such as a thermometer you put in the freezer |
+| **over**, **under** | One limit or both, in the unit of the value. The editor shows what the value is now |
+| **for … min** | How long it has to be past the limit first: 30 minutes, or 1 to 1440 |
+
+For a freezer that is *over −15 °C for 30 min*. For a fridge, *over 8 °C* and *under 1 °C*. Choose more minutes than a defrost or an open door takes.
+
+This is an alert, as urgent as a device that is gone:
+
+- The device is listed under **Needs attention** in red, as *Must stay on · Freezer temperature: −9 °C (limit −15 °C) · since 13:38*.
+- There is a Repairs issue, which clears itself, and a notification at the places [where your alerts go](alerts-and-notifications.md#who-gets-them). With **Repeat every** set, it is repeated as often as the other alerts. You get one more message when the value is back.
+- `binary_sensor.off_duty_<device>_missing` stays `off`, because the device is there, and it does not count as downtime in the [uptime](#uptime). For automations there are the [attributes](entities.md#attributes-of-binary_sensoroff_duty_device_missing) `value_wrong`, `value` and `value_since`, and the [event](actions-and-events.md#events) `off_duty_value`.
+
+How it decides:
+
+- **On the limit is fine.** With *over −15*, −15 °C is fine and −14.9 °C is not.
+- **The minutes count without a break.** One reading within the limit starts them again, and ends an alert that is open.
+- **No number, no change.** While the value is `unavailable` or `unknown`, no alert starts and none ends, and the minutes go on. When the value comes back and is still past the limit, the alert comes at once if the time is up. So a sensor that drops out does not clear an alert.
+- **A restart** of Home Assistant changes nothing either: the minutes go on, and an open alert stays open and is not sent again.
+- **A device that goes missing** while its value is wrong gets that alert as well. The one about the value stays until the value is within the limit again.
+- **While you are [working on the device](#working-on-it)** there is no alert. Afterwards the value gets its minutes again. [Holiday mode](holiday-mode.md) and a [pause](pause.md) do not silence it.
+- **A value that is deleted, disabled or unavailable for 24 hours** cannot be watched. The device is then listed with [what is wrong with its rule](troubleshooting.md#a-rule-that-cannot-work).
+
+If the value comes from another device that Off Duty takes off duty, the integration of that device stays loaded: unloaded, it could not say that the value is wrong.
+
+!!! note "The limits are numbers without a unit"
+
+    When you change the unit of the sensor in Home Assistant, from °C to °F for example, the limits stay the same numbers. Change them too.
 
 ## Uptime
 

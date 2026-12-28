@@ -62,7 +62,11 @@
           "automations": "Kytke levon ajaksi pois myös",
           "template": "Malli",
           "battery_below": "Hälytä, kun akku on alle",
-          "quiet_hours": "Hälytä, kun mitään ei ole vastaanotettu"
+          "quiet_hours": "Hälytä, kun mitään ei ole vastaanotettu",
+          "value_entity": "Hälytä, kun arvo on väärä",
+          "value_above": "Väärä, kun yli",
+          "value_below": "Väärä, kun alle",
+          "value_minutes": "Vähintään näin kauan"
         },
         "data_description": {
           "entity": "Pistorasia tai kytkin, joka antaa laitteelle virran. Tehosäännössä sen tehoanturi. Entiteettisäännössä mikä tahansa entiteetti. Pidettävä päällä -säännössä kytkin, jonka on pysyttävä päällä, jos sellainen on.",
@@ -91,7 +95,10 @@
           "automations": "Automaatiot, jotka kytketään pois, kun laite on levossa. Vain Off Dutyn pois kytkemät kytketään takaisin päälle, kun laite on palannut.",
           "template": "Mallisääntöä varten. Laite on levossa, kun malli antaa arvon tosi. Malli ei saa lukea sen integraation entiteettiä, jonka latauksen Off Duty purkaisi, eikä kaikkia Home Assistantin entiteettejä.",
           "battery_below": "Käyttää laitteen akkuanturia. Hälytys päättyy itsestään, kun akku on taas 5 % tämän yläpuolella. Jätä tyhjäksi, jos et halua hälytystä.",
-          "quiet_hours": "Laitteelle, joka näkyy yhä saatavilla olevana mutta ei ole lähettänyt mitään näin moneen tuntiin, kuten Zigbee-anturi, jonka paristo on tyhjä. Home Assistantin uudelleenkäynnistyksen jälkeen laskenta alkaa alusta. Jätä tyhjäksi, jos et halua hälytystä."
+          "quiet_hours": "Laitteelle, joka näkyy yhä saatavilla olevana mutta ei ole lähettänyt mitään näin moneen tuntiin, kuten Zigbee-anturi, jonka paristo on tyhjä. Home Assistantin uudelleenkäynnistyksen jälkeen laskenta alkaa alusta. Jätä tyhjäksi, jos et halua hälytystä.",
+          "value_entity": "Laitteelle, joka vastaa yhä mutta ei tee työtään, kuten lämpenevä pakastin. Valitse sen lämpötila tai muu luku. Jätä tyhjäksi, jos et halua hälytystä.",
+          "value_above": "Arvon yksikössä. Toinen rajoista riittää.",
+          "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Mallisi laskeminen kestää liian kauan.",
       "automation_gone": "Yhtä näistä automaatioista ei ole Home Assistantissa, joten Off Duty ei voi kytkeä sitä pois.",
       "automation_disabled": "Yksi näistä automaatioista on poistettu käytöstä Home Assistantissa, joten pois kytkettävää ei ole.",
-      "automations_too_many": "Valitse enintään 20 automaatiota."
+      "automations_too_many": "Valitse enintään 20 automaatiota.",
+      "value_limits": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi.",
+      "value_entity": "Valitse seurattava arvo."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} on hiljentynyt",
       "description": "{name} on pidettävä päällä. Se näkyy yhä saatavilla olevana, mutta Home Assistant ei ole vastaanottanut siltä mitään yli {hours} tuntiin. Tarkista sen akku ja yhteys. Tämä poistuu itsestään, kun se lähettää taas jotain."
+    },
+    "value_wrong": {
+      "title": "{name}: arvo on väärä",
+      "description": "{name} on pidettävä päällä. Se vastaa yhä, mutta {entity} on ollut rajansa {limit} ulkopuolella vähintään {minutes} minuuttia. Tarkista laite. Tämä poistuu itsestään, kun arvo on taas rajan sisällä."
     },
     "cause_hub": {
       "title": "{name} ei ole saatavilla",
@@ -633,6 +646,10 @@
     "quiet": "Siltä ei ole vastaanotettu mitään {lasted}, vaikka se näkyy saatavilla olevana.",
     "heard_again_title": "{name} kuuluu taas",
     "heard_again": "Se on taas lähettänyt jotain.",
+    "value_wrong_title": "{name}: arvo on väärä",
+    "value_wrong": "{entity}: {value}. Raja on {limit}, ja arvo on ollut sen ulkopuolella {lasted}.",
+    "value_ok_title": "{name}: arvo on taas kunnossa",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} ei ole saatavilla",
     "cause_hub": "Sen takana olevia laitteita, jotka ovat myös poissa: {count}. Pidettävä päällä: {watched} ({names}). Yksi hälytys kaikista.",
     "cause_integration_title": "{name}: sen laitteet ovat kateissa",

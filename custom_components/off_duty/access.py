@@ -54,6 +54,10 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_ENTITY,
+    CONF_VALUE_MINUTES,
     CONF_WAIT,
     CONF_WATTS,
     CONF_WHOLE,
@@ -102,6 +106,9 @@ _DEVICE = (
     "battery",
     "quiet",
     "last_heard",
+    "value_wrong",
+    "value",
+    "value_since",
 )
 # What a device says about why: written by Off Duty, and shown without the address of a rule that asks one.
 _DEVICE_REASONS = ("reason", "waiting_reason", "paused_reason")
@@ -167,6 +174,10 @@ _RULE = (
     CONF_ON_FAIL,
     CONF_BATTERY_BELOW,
     CONF_QUIET_HOURS,
+    CONF_VALUE_ENTITY,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_MINUTES,
 )
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
@@ -220,6 +231,8 @@ LOG_REASONS = frozenset(
         "battery_ok",
         "quiet",
         "heard_again",
+        "value_wrong",
+        "value_ok",
         "automations_off",
         "automations_on",
         "automation_failed",

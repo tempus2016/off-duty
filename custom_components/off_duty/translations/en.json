@@ -62,7 +62,11 @@
           "automations": "While it is off duty, also switch off",
           "template": "Template",
           "battery_below": "Alert when its battery is under",
-          "quiet_hours": "Alert when nothing is received for"
+          "quiet_hours": "Alert when nothing is received for",
+          "value_entity": "Alert when a value is wrong",
+          "value_above": "Wrong when over",
+          "value_below": "Wrong when under",
+          "value_minutes": "For at least"
         },
         "data_description": {
           "entity": "The plug or switch that powers the device. For the power rule, its power sensor. For the entity rule, any entity. For must stay on, the switch that has to stay on, if it has one.",
@@ -91,7 +95,10 @@
           "automations": "Automations that are switched off while the device is off duty. Only the ones Off Duty switched off are switched on again, when the device is back.",
           "template": "For the template rule. The device is off duty while the template gives true. It must not read an entity of the integration Off Duty would unload, nor every entity in Home Assistant.",
           "battery_below": "Uses the battery sensor of the device. The alert ends by itself when the battery is 5% above this again. Leave empty for no alert.",
-          "quiet_hours": "For a device that still shows as available but has sent nothing for this many hours, such as a Zigbee sensor with an empty battery. After a restart of Home Assistant the count starts again. Leave empty for no alert."
+          "quiet_hours": "For a device that still shows as available but has sent nothing for this many hours, such as a Zigbee sensor with an empty battery. After a restart of Home Assistant the count starts again. Leave empty for no alert.",
+          "value_entity": "For a device that still answers but does not do its work, such as a freezer that gets warm. Choose its temperature, or any other number. Leave empty for no alert.",
+          "value_above": "In the unit of the value. One of the two limits is enough.",
+          "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Your template takes too long to work out.",
       "automation_gone": "One of these automations is not in Home Assistant, so Off Duty cannot switch it off.",
       "automation_disabled": "One of these automations is disabled in Home Assistant, so there is nothing to switch off.",
-      "automations_too_many": "Choose 20 automations at most."
+      "automations_too_many": "Choose 20 automations at most.",
+      "value_limits": "Enter a limit. With two, the one for under must be lower than the one for over.",
+      "value_entity": "Choose the value to watch."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} has gone quiet",
       "description": "{name} must stay on. It still shows as available, but Home Assistant has received nothing from it for more than {hours} hours. Check its battery and its connection. This clears itself when it sends something again."
+    },
+    "value_wrong": {
+      "title": "{name}: a value is wrong",
+      "description": "{name} must stay on. It still answers, but {entity} has been past its limit of {limit} for {minutes} minutes or more. Check the device. This clears itself when the value is back within the limit."
     },
     "cause_hub": {
       "title": "{name} is unavailable",
@@ -633,6 +646,10 @@
     "quiet": "Nothing was received from it for {lasted}, although it shows as available.",
     "heard_again_title": "{name} is heard again",
     "heard_again": "It has sent something again.",
+    "value_wrong_title": "{name}: a value is wrong",
+    "value_wrong": "{entity}: {value}. The limit is {limit}, and it has been past it for {lasted}.",
+    "value_ok_title": "{name}: the value is fine again",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} is unavailable",
     "cause_hub": "Devices behind it that are gone too: {count}. Must stay on: {watched} ({names}). One alert for all of them.",
     "cause_integration_title": "{name}: its devices are missing",

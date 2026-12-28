@@ -62,7 +62,11 @@
           "automations": "Mientras está en descanso, apagar también",
           "template": "Plantilla",
           "battery_below": "Avisar cuando la batería esté por debajo de",
-          "quiet_hours": "Avisar cuando no se reciba nada durante"
+          "quiet_hours": "Avisar cuando no se reciba nada durante",
+          "value_entity": "Avisar cuando un valor no sea correcto",
+          "value_above": "Incorrecto por encima de",
+          "value_below": "Incorrecto por debajo de",
+          "value_minutes": "Durante al menos"
         },
         "data_description": {
           "entity": "El enchufe o interruptor que alimenta el dispositivo. Para la regla de potencia, su sensor de potencia. Para la regla de entidad, cualquier entidad. Para «Debe seguir encendido», el interruptor que debe seguir encendido, si lo hay.",
@@ -91,7 +95,10 @@
           "automations": "Automatizaciones que se apagan mientras el dispositivo está en descanso. Solo las que Off Duty apagó se vuelven a encender cuando el dispositivo regresa.",
           "template": "Para la regla de plantilla. El dispositivo está en descanso mientras la plantilla da verdadero. No debe leer ninguna entidad de la integración que Off Duty descargaría, ni todas las entidades de Home Assistant.",
           "battery_below": "Usa el sensor de batería del dispositivo. El aviso termina solo cuando la batería vuelve a estar un 5 % por encima. Déjalo vacío para no avisar.",
-          "quiet_hours": "Para un dispositivo que sigue apareciendo como disponible pero no ha enviado nada durante estas horas, como un sensor Zigbee con la batería agotada. Tras reiniciar Home Assistant la cuenta empieza de nuevo. Déjalo vacío para no avisar."
+          "quiet_hours": "Para un dispositivo que sigue apareciendo como disponible pero no ha enviado nada durante estas horas, como un sensor Zigbee con la batería agotada. Tras reiniciar Home Assistant la cuenta empieza de nuevo. Déjalo vacío para no avisar.",
+          "value_entity": "Para un dispositivo que sigue respondiendo pero no hace su trabajo, como un congelador que se calienta. Elige su temperatura u otro número. Déjalo vacío para no avisar.",
+          "value_above": "En la unidad del valor. Basta con uno de los dos límites.",
+          "value_minutes": "Cuánto tiempo debe estar antes el valor fuera del límite. 30 minutos si se deja vacío."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Tu plantilla tarda demasiado en calcularse.",
       "automation_gone": "Una de estas automatizaciones no está en Home Assistant, así que Off Duty no puede apagarla.",
       "automation_disabled": "Una de estas automatizaciones está deshabilitada en Home Assistant, así que no hay nada que apagar.",
-      "automations_too_many": "Elige 20 automatizaciones como máximo."
+      "automations_too_many": "Elige 20 automatizaciones como máximo.",
+      "value_limits": "Introduce un límite. Si son dos, el inferior debe ser menor que el superior.",
+      "value_entity": "Elige el valor que se vigila."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} ha dejado de comunicar",
       "description": "{name} debe seguir encendido. Sigue apareciendo como disponible, pero Home Assistant no ha recibido nada de él desde hace más de {hours} horas. Comprueba su batería y su conexión. Este aviso desaparece solo cuando vuelve a enviar algo."
+    },
+    "value_wrong": {
+      "title": "{name}: un valor no es correcto",
+      "description": "{name} debe seguir encendido. Sigue respondiendo, pero {entity} lleva {minutes} minutos o más fuera de su límite de {limit}. Comprueba el dispositivo. Este aviso desaparece solo cuando el valor vuelve a estar dentro del límite."
     },
     "cause_hub": {
       "title": "{name} no está disponible",
@@ -633,6 +646,10 @@
     "quiet": "No se ha recibido nada de él desde hace {lasted}, aunque aparece como disponible.",
     "heard_again_title": "{name} vuelve a comunicar",
     "heard_again": "Ha vuelto a enviar algo.",
+    "value_wrong_title": "{name}: un valor no es correcto",
+    "value_wrong": "{entity}: {value}. El límite es {limit} y lleva {lasted} fuera de él.",
+    "value_ok_title": "{name}: el valor vuelve a estar bien",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} no está disponible",
     "cause_hub": "Dispositivos detrás que también faltan: {count}. Deben seguir encendidos: {watched} ({names}). Una alerta para todos.",
     "cause_integration_title": "{name}: faltan sus dispositivos",

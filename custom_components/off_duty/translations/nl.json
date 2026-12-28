@@ -62,7 +62,11 @@
           "automations": "Terwijl het in rust is, ook uitschakelen",
           "template": "Sjabloon",
           "battery_below": "Melden als de batterij onder deze waarde komt",
-          "quiet_hours": "Melden als er zo lang niets is ontvangen"
+          "quiet_hours": "Melden als er zo lang niets is ontvangen",
+          "value_entity": "Melden als een waarde niet goed is",
+          "value_above": "Niet goed als boven",
+          "value_below": "Niet goed als onder",
+          "value_minutes": "Minstens zo lang"
         },
         "data_description": {
           "entity": "De stekker of schakelaar die het apparaat van stroom voorziet. Voor de vermogensregel de vermogenssensor. Voor de entiteitsregel een willekeurige entiteit. Voor ‘Moet aan blijven’ de schakelaar die aan moet blijven, als die er is.",
@@ -91,7 +95,10 @@
           "automations": "Automatiseringen die worden uitgeschakeld terwijl het apparaat in rust is. Alleen wat Off Duty heeft uitgeschakeld, wordt weer ingeschakeld als het apparaat terug is.",
           "template": "Voor de sjabloonregel. Het apparaat is in rust zolang het sjabloon waar geeft. Het mag geen entiteit lezen van de integratie die Off Duty zou ontladen, en ook niet elke entiteit in Home Assistant.",
           "battery_below": "Gebruikt de batterijsensor van het apparaat. De melding eindigt vanzelf als de batterij weer 5% hierboven zit. Laat leeg voor geen melding.",
-          "quiet_hours": "Voor een apparaat dat nog als beschikbaar wordt getoond maar zoveel uur niets heeft gestuurd, zoals een Zigbee-sensor met een lege batterij. Na een herstart van Home Assistant begint het tellen opnieuw. Laat leeg voor geen melding."
+          "quiet_hours": "Voor een apparaat dat nog als beschikbaar wordt getoond maar zoveel uur niets heeft gestuurd, zoals een Zigbee-sensor met een lege batterij. Na een herstart van Home Assistant begint het tellen opnieuw. Laat leeg voor geen melding.",
+          "value_entity": "Voor een apparaat dat nog antwoordt maar zijn werk niet doet, zoals een vriezer die warm wordt. Kies de temperatuur ervan of een ander getal. Laat leeg voor geen melding.",
+          "value_above": "In de eenheid van de waarde. Een van de twee grenzen is genoeg.",
+          "value_minutes": "Hoe lang de waarde eerst buiten de grens moet zijn. 30 minuten als dit leeg is."
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "Het berekenen van je sjabloon duurt te lang.",
       "automation_gone": "Een van deze automatiseringen staat niet in Home Assistant, dus Off Duty kan die niet uitschakelen.",
       "automation_disabled": "Een van deze automatiseringen is uitgeschakeld in Home Assistant, dus er valt niets uit te schakelen.",
-      "automations_too_many": "Kies hooguit 20 automatiseringen."
+      "automations_too_many": "Kies hooguit 20 automatiseringen.",
+      "value_limits": "Vul een grens in. Bij twee moet de onderste lager zijn dan de bovenste.",
+      "value_entity": "Kies de waarde om te bewaken."
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} laat niets meer horen",
       "description": "{name} moet aan blijven. Het wordt nog als beschikbaar getoond, maar Home Assistant heeft al meer dan {hours} uur niets ontvangen. Controleer de batterij en de verbinding. Deze melding verdwijnt vanzelf als het weer iets stuurt."
+    },
+    "value_wrong": {
+      "title": "{name}: een waarde is niet goed",
+      "description": "{name} moet aan blijven. Het antwoordt nog, maar {entity} is al {minutes} minuten of langer buiten de grens van {limit}. Controleer het apparaat. Deze melding verdwijnt vanzelf als de waarde weer binnen de grens is."
     },
     "cause_hub": {
       "title": "{name} is niet beschikbaar",
@@ -633,6 +646,10 @@
     "quiet": "Er is al {lasted} niets van ontvangen, hoewel het als beschikbaar wordt getoond.",
     "heard_again_title": "{name} laat weer van zich horen",
     "heard_again": "Het heeft weer iets gestuurd.",
+    "value_wrong_title": "{name}: een waarde is niet goed",
+    "value_wrong": "{entity}: {value}. De grens is {limit}, en de waarde is er al {lasted} buiten.",
+    "value_ok_title": "{name}: de waarde is weer in orde",
+    "value_ok": "{entity}: {value}.",
     "cause_hub_title": "{name} is niet beschikbaar",
     "cause_hub": "Apparaten erachter die ook weg zijn: {count}. Moeten aan blijven: {watched} ({names}). Eén melding voor allemaal.",
     "cause_integration_title": "{name}: de apparaten ontbreken",

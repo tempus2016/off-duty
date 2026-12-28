@@ -1311,5 +1311,17 @@
   "Sensor or number": "传感器或数值",
   "Choose the sensor or number.": "请选择传感器或数值。",
   "Enter the limit.": "请输入限值。",
-  "While the number is unavailable, the last answer stands.": "数值不可用期间，沿用上一次的结果。"
+  "While the number is unavailable, the last answer stands.": "数值不可用期间，沿用上一次的结果。",
+  "Value wrong": "数值异常",
+  "Value fine again": "数值恢复正常",
+  "{entity}: {value} (limit {limit})": "{entity}：{value}（限值 {limit}）",
+  "Back within the limit: {value}": "已回到限值以内：{value}",
+  "Alert when a value is wrong": "数值异常时提醒",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "它有响应，但某个数值不正常，例如冰柜的温度。",
+  "Now {value}.": "现在 {value}。",
+  "over {field}": "高于 {field}",
+  "under {field}": "低于 {field}",
+  "for {field} min": "持续 {field} 分钟",
+  "Choose the value to watch.": "请选择要监视的数值。",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "请输入限值。如果填写两个，下限必须低于上限。"
 }

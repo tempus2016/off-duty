@@ -23,10 +23,13 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_QUIET_HOURS,
+    CONF_VALUE_MINUTES,
+    DEFAULT_VALUE_MINUTES,
     DOMAIN,
     PANEL_URL_PATH,
     TURN_ON_PER_HOUR,
 )
+from .health import value_texts
 from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Problem
 
 if TYPE_CHECKING:
@@ -48,7 +51,9 @@ KINDS = (MISSING, NOT_BACK, SWITCHED_OFF)
 # Calmer than the alerts above: told once, and again once a day at most.
 BATTERY_LOW = "battery_low"
 QUIET = "quiet"
-ATTENTION = (BATTERY_LOW, QUIET)
+# It is there, but a value it reports is past its limit. As urgent as the first three, so repeated as they are.
+VALUE_WRONG = "value_wrong"
+ATTENTION = (BATTERY_LOW, QUIET, VALUE_WRONG)
 # What a press of a button led to, as `OffDutyManager.async_asked` returns it. Each but the first has a text
 # `asked_<this>` and a title `asked_<this>_title` that go back to the phones.
 ASKED_ON = "on"  # the switch is on: the usual message about that says so
@@ -94,6 +99,12 @@ async def message_text(hass: HomeAssistant, key: str, language: str | None = Non
     # Not from the cache: that can be empty after Home Assistant's language was changed.
     texts = await async_get_translations(hass, language or hass.config.language, "common", {DOMAIN})
     return texts[f"component.{DOMAIN}.common.{key}"].format(**values)
+
+
+async def lasted_text(hass: HomeAssistant, minutes: int, language: str | None = None) -> str:
+    """How long something has lasted, in words."""
+    unit, count = ("minutes", minutes) if minutes < 120 else ("hours", round(minutes / 60))
+    return await message_text(hass, unit, language, count=str(count))
 
 
 async def async_notify(
@@ -379,7 +390,7 @@ class Alerts:
             _LOGGER.warning("Could not send a notification to %s: %s", target, err)
             self.manager.log_cause(cause, "notify_failed", f"{target}: {err}")
 
-    # ------------------------------------------------------------------ battery and last heard
+    # ------------------------------------------------------------------ battery, last heard and a value
 
     @callback
     def _create_attention(self, state: DeviceState, kind: str) -> None:
@@ -390,7 +401,11 @@ class Alerts:
             "clear": f"{min(below + BATTERY_CLEAR_MARGIN, 100):g}",
             "hours": f"{float(state.rule.get(CONF_QUIET_HOURS, 0)):g}",
         }
-        used = ("name", "below", "clear") if kind == BATTERY_LOW else ("name", "hours")
+        used = {BATTERY_LOW: ("name", "below", "clear"), QUIET: ("name", "hours")}.get(kind)
+        if kind == VALUE_WRONG:
+            about |= value_texts(self.hass, state.rule, state.value)
+            about["minutes"] = f"{state.rule.get(CONF_VALUE_MINUTES, DEFAULT_VALUE_MINUTES):g}"
+            used = ("name", "entity", "limit", "minutes")
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -414,17 +429,23 @@ class Alerts:
         if getattr(state, f"{kind}_told_at") and back:
             if kind == BATTERY_LOW:
                 self._send(state, "battery_ok_title", "battery_ok", tag=kind)
+            elif kind == VALUE_WRONG:
+                self._send(state, "value_ok_title", "value_ok", tag=kind, **self._value(state))
             else:
                 self._send(state, "heard_again_title", "heard_again", tag=kind)
         setattr(state, f"{kind}_told_at", None)
 
     @callback
     def repeat_attention(self, state: DeviceState, kind: str, now: datetime) -> bool:
-        """Tell again when the alerts are repeated at all, but once a day at most: a low battery is no emergency."""
+        """Tell again when the alerts are repeated at all, but once a day at most: a low battery is no emergency.
+
+        A wrong value is one: that is told again as often as the other alerts.
+        """
         if not self.repeat_hours or not self.notify:
             return False
         told = getattr(state, f"{kind}_told_at")
-        if told and now - told < timedelta(hours=max(self.repeat_hours, ATTENTION_REPEAT_HOURS)):
+        hours = self.repeat_hours if kind == VALUE_WRONG else max(self.repeat_hours, ATTENTION_REPEAT_HOURS)
+        if told and now - told < timedelta(hours=hours):
             return False
         issue = ir.async_get(self.hass).async_get_issue(DOMAIN, f"{kind}_{state.device_id}")
         if issue is not None and issue.dismissed_version is not None:
@@ -440,10 +461,16 @@ class Alerts:
         if kind == QUIET:
             minutes = round((now - state.last_heard).total_seconds() / 60) if state.last_heard else 0
             self._send(state, "quiet_title", "quiet", minutes, tag=kind)
+        elif kind == VALUE_WRONG:
+            minutes = round((now - state.value_since).total_seconds() / 60) if state.value_since else 0
+            self._send(state, "value_wrong_title", "value_wrong", minutes, tag=kind, **self._value(state))
         elif state.battery is None:
             self._send(state, "battery_low_title", "battery_low_no_level", tag=kind)
         else:
             self._send(state, "battery_low_title", "battery_low", tag=kind, level=f"{state.battery:g}")
+
+    def _value(self, state: DeviceState) -> dict[str, str]:
+        return value_texts(self.hass, state.rule, state.value)
 
     @callback
     def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:
@@ -560,8 +587,7 @@ class Alerts:
     ) -> None:
         name = state.name
         try:
-            unit, count = ("minutes", minutes) if minutes < 120 else ("hours", round(minutes / 60))
-            lasted = await message_text(self.hass, unit, count=str(count))
+            lasted = await lasted_text(self.hass, minutes)
             await async_notify(
                 self.hass,
                 target,

@@ -1401,5 +1401,17 @@
   "Sensor or number": "Sensor o número",
   "Choose the sensor or number.": "Elige el sensor o el número.",
   "Enter the limit.": "Escribe el límite.",
-  "While the number is unavailable, the last answer stands.": "Mientras el número no está disponible, vale la última respuesta."
+  "While the number is unavailable, the last answer stands.": "Mientras el número no está disponible, vale la última respuesta.",
+  "Value wrong": "Valor incorrecto",
+  "Value fine again": "Valor bien de nuevo",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (límite {limit})",
+  "Back within the limit: {value}": "De nuevo dentro del límite: {value}",
+  "Alert when a value is wrong": "Avisar cuando un valor no sea correcto",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Responde, pero uno de sus números no es correcto, como la temperatura de un congelador.",
+  "Now {value}.": "Ahora {value}.",
+  "over {field}": "por encima de {field}",
+  "under {field}": "por debajo de {field}",
+  "for {field} min": "durante {field} min",
+  "Choose the value to watch.": "Elige el valor que se vigila.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Introduce un límite. Si son dos, el inferior debe ser menor que el superior."
 }

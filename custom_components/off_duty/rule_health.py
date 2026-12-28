@@ -29,7 +29,7 @@ change of the options starts Off Duty again.
 
 When somebody gives an entity another id, the rules that use it are rewritten to the new id (`renamed`):
 that is what Home Assistant does for its own helpers. Only the places where a rule keeps an entity id are
-rewritten: `entity` and `person` of each condition, and the list `automations`. The text of a template is
+rewritten: `entity` and `person` of each condition, the list `automations`, and `value_entity`. The text of a template is
 never touched.
 """
 
@@ -51,6 +51,7 @@ from .const import (
     CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
+    CONF_VALUE_ENTITY,
     FOLLOW_LOOP,
     FOLLOW_SELF,
     RULE_AWAY,
@@ -80,8 +81,8 @@ LONG = timedelta(hours=24)
 # shorter than the boot delay of the device: see `gone_wait`.
 GONE_WAIT = timedelta(minutes=5)
 
-# The condition a problem is about when it is about no condition: the switch of a must-stay-on device, or
-# the device itself.
+# The condition a problem is about when it is about no condition: the switch or the value of a must-stay-on
+# device, or the device itself.
 NO_CONDITION = -1
 
 # Problems that are about one device, not about what the rule reads. Of the rule of a label or a room these
@@ -135,7 +136,7 @@ class Problem:
 def inputs(rule: dict) -> list[tuple[int, str]]:
     """Every entity the rule reads by id, with the condition that reads it. Not what a template reads."""
     if rule.get(CONF_RULE) == RULE_MUST_STAY_ON:
-        return [(NO_CONDITION, rule[CONF_ENTITY])] if rule.get(CONF_ENTITY) else []
+        return [(NO_CONDITION, rule[key]) for key in (CONF_ENTITY, CONF_VALUE_ENTITY) if rule.get(key)]
     found: list[tuple[int, str]] = []
     for index, condition in enumerate(conditions(rule)):
         kind = condition.get(CONF_RULE)
@@ -249,7 +250,7 @@ def renamed(rule: dict, old: str, new: str) -> dict:
     Works for a rule in either shape it is kept in, and for the rule of a label or a room.
     """
     out = dict(rule)
-    for key in (CONF_ENTITY, CONF_PERSON):
+    for key in (CONF_ENTITY, CONF_PERSON, CONF_VALUE_ENTITY):
         if out.get(key) == old:
             out[key] = new
     if isinstance(out.get(CONF_AUTOMATIONS), list):

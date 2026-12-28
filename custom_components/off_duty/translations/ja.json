@@ -62,7 +62,11 @@
           "automations": "休止中は次もオフにする",
           "template": "テンプレート",
           "battery_below": "バッテリーが次の値未満でアラート",
-          "quiet_hours": "何も受信しない時間が次を超えたらアラート"
+          "quiet_hours": "何も受信しない時間が次を超えたらアラート",
+          "value_entity": "値がおかしいときにアラート",
+          "value_above": "これを超えたら異常",
+          "value_below": "これを下回ったら異常",
+          "value_minutes": "最低継続時間"
         },
         "data_description": {
           "entity": "デバイスに給電するプラグまたはスイッチ。電力ルールではその電力センサー。エンティティルールでは任意のエンティティ。常時オンでは、オンのままにすべきスイッチ (ある場合)。",
@@ -91,7 +95,10 @@
           "automations": "デバイスが休止中の間オフにするオートメーション。デバイスが戻ったとき、Off Duty がオフにしたものだけを再びオンにします。",
           "template": "テンプレートルール用。テンプレートが true を返す間、デバイスは休止中です。Off Duty がアンロードする統合のエンティティや、Home Assistant のすべてのエンティティを読み取ってはいけません。",
           "battery_below": "デバイスのバッテリーセンサーを使います。バッテリーがこの値より 5% 上に戻ると、アラートは自動で終わります。空欄ならアラートなし。",
-          "quiet_hours": "利用可能と表示されているのに、この時間数だけ何も送ってこないデバイス用。例: 電池切れの Zigbee センサー。Home Assistant を再起動するとカウントはやり直しになります。空欄ならアラートなし。"
+          "quiet_hours": "利用可能と表示されているのに、この時間数だけ何も送ってこないデバイス用。例: 電池切れの Zigbee センサー。Home Assistant を再起動するとカウントはやり直しになります。空欄ならアラートなし。",
+          "value_entity": "応答はあるのに役目を果たしていないデバイス用。例: 温度が上がった冷凍庫。その温度など、数値を選んでください。空欄ならアラートなし。",
+          "value_above": "値の単位で入力します。上限と下限のどちらか一方で構いません。",
+          "value_minutes": "値が範囲外になってからアラートまでの時間。空欄なら 30 分。"
         }
       },
       "remove_device": {
@@ -161,7 +168,9 @@
       "template_slow": "テンプレートの計算に時間がかかりすぎます。",
       "automation_gone": "これらのオートメーションの 1 つが Home Assistant にないため、Off Duty はオフにできません。",
       "automation_disabled": "これらのオートメーションの 1 つが Home Assistant で無効になっているため、オフにするものがありません。",
-      "automations_too_many": "オートメーションは 20 個まで選べます。"
+      "automations_too_many": "オートメーションは 20 個まで選べます。",
+      "value_limits": "上限または下限を入力してください。両方の場合、下限は上限より小さくしてください。",
+      "value_entity": "監視する値を選んでください。"
     }
   },
   "selector": {
@@ -362,6 +371,10 @@
     "quiet": {
       "title": "{name} から何も届きません",
       "description": "{name} は常時オンです。利用可能と表示されていますが、Home Assistant は {hours} 時間を超えて何も受信していません。バッテリーと接続を確認してください。再び何かを送ってくると自動的に消えます。"
+    },
+    "value_wrong": {
+      "title": "{name}: 値が異常です",
+      "description": "{name} は常時オンです。応答はありますが、{entity} が {minutes} 分以上 {limit} の限度を外れています。デバイスを確認してください。値が範囲内に戻ると自動的に消えます。"
     },
     "cause_hub": {
       "title": "{name} が利用不可です",
@@ -633,6 +646,10 @@
     "quiet": "利用可能と表示されていますが、{lasted} の間何も受信していません。",
     "heard_again_title": "{name} から再び届きました",
     "heard_again": "再び何かを送ってきました。",
+    "value_wrong_title": "{name}: 値が異常です",
+    "value_wrong": "{entity}: {value}。限度は {limit} で、{lasted} の間外れています。",
+    "value_ok_title": "{name}: 値が正常に戻りました",
+    "value_ok": "{entity}: {value}。",
     "cause_hub_title": "{name} が利用不可です",
     "cause_hub": "配下でともに見えなくなったデバイス: {count} 台。常時オン: {watched} 台 ({names})。すべてをまとめた 1 つのアラートです。",
     "cause_integration_title": "{name}: デバイスが見つかりません",

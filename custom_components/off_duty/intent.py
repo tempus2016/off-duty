@@ -29,7 +29,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import intent
 from homeassistant.util import dt as dt_util
 
-from .alerts import message_text
+from .alerts import lasted_text, message_text
 from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
@@ -45,6 +45,7 @@ from .const import (
     RULE_TEMPLATE,
 )
 from .devices import device_entities, device_name
+from .health import value_texts
 from .manager import DeviceState, OffDutyManager
 from .names import why
 from .rules import holding
@@ -254,7 +255,8 @@ def _facts(state: DeviceState) -> dict[str, Any]:
     """What an assistant with a language model reads, next to the sentence."""
     facts: dict[str, Any] = {"device": state.name, "device_id": state.device_id}
     if state.must_stay_on:
-        return facts | {"must_stay_on": True, "missing": state.missing, "worked_on": state.maintenance}
+        facts |= {"must_stay_on": True, "missing": state.missing, "worked_on": state.maintenance}
+        return facts | ({"value_wrong": True, "value": state.value} if state.value_wrong else {})
     facts |= {"off_duty": state.off_duty}
     if state.off_duty and state.since:
         facts["since"] = state.since.isoformat()
@@ -278,6 +280,16 @@ class StatusHandler(_Handler):
                 text = await say("stay_worked_on", name=state.name)
             elif state.missing:
                 text = await say("stay_missing", name=state.name, since=await say.since(state.unavailable_since))
+            elif state.value_wrong:
+                # Not "it is there", as if all were well: the words of the alert.
+                hass, language = intent_obj.hass, intent_obj.language
+                since = state.value_since or dt_util.utcnow()
+                about = value_texts(hass, state.rule, state.value)
+                about["lasted"] = await lasted_text(
+                    hass, round((dt_util.utcnow() - since).total_seconds() / 60), language
+                )
+                title = await message_text(hass, "value_wrong_title", language, name=state.name)
+                text = f"{title}. {await message_text(hass, 'value_wrong', language, **about)}"
             else:
                 text = await say("stay_fine", name=state.name)
         elif state.off_duty:

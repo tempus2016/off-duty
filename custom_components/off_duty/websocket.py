@@ -87,6 +87,10 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_VALUE_ABOVE,
+    CONF_VALUE_BELOW,
+    CONF_VALUE_ENTITY,
+    CONF_VALUE_MINUTES,
     CONF_WAIT,
     CONF_WATTS,
     CONF_WHOLE,
@@ -119,6 +123,7 @@ from .const import (
     MAX_TEMPLATE_LENGTH,
     MAX_TRIAL_DAYS,
     MAX_TRIES,
+    MAX_VALUE_MINUTES,
     MAX_WAIT,
     MAX_WORD_LENGTH,
     MIN_HOLIDAY_HOURS,
@@ -275,7 +280,7 @@ def _one_way_for_the_sun(rule: dict[str, Any]) -> dict[str, Any]:
 
 
 def _limit(value: Any) -> float:
-    """The limit of a number rule: any number there is."""
+    """A limit, of a number rule or for the value of a must-stay-on device: any number there is."""
     if isinstance(value, bool):
         raise vol.Invalid("not a number")
     try:
@@ -452,6 +457,19 @@ def _trial_from_now(rule: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in rule.items() if k != CONF_TRIAL_DAYS} | {CONF_TRIAL_UNTIL: until.isoformat()}
 
 
+def _limits_that_fit(rule: dict[str, Any]) -> dict[str, Any]:
+    """The value of a must-stay-on device needs an entity and a limit, and two limits need room between them."""
+    above, below = rule.get(CONF_VALUE_ABOVE), rule.get(CONF_VALUE_BELOW)
+    if CONF_VALUE_ENTITY not in rule:
+        if above is not None or below is not None or CONF_VALUE_MINUTES in rule:
+            raise vol.Invalid("a limit needs the entity that gives the value")
+    elif above is None and below is None:
+        raise vol.Invalid("a value needs a limit")
+    elif above is not None and below is not None and below >= above:
+        raise vol.Invalid("the lower limit must be under the upper one")
+    return rule
+
+
 def _rule_schema(kind: str, fields: dict) -> vol.Schema:
     return vol.Schema(
         {
@@ -497,6 +515,11 @@ RULE_SCHEMA = vol.All(
                     # Two warnings about a device that still shows as available. See health.py.
                     vol.Optional(CONF_BATTERY_BELOW): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_BATTERY_BELOW)),
                     vol.Optional(CONF_QUIET_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_QUIET_HOURS)),
+                    # An alert for a number that has been past a limit for so many minutes.
+                    vol.Optional(CONF_VALUE_ENTITY): cv.entity_domain(NUMBER_DOMAINS),
+                    vol.Optional(CONF_VALUE_ABOVE): _limit,
+                    vol.Optional(CONF_VALUE_BELOW): _limit,
+                    vol.Optional(CONF_VALUE_MINUTES): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_VALUE_MINUTES)),
                 },
             ),
         }
@@ -507,6 +530,7 @@ RULE_SCHEMA = vol.All(
     _trial_from_now,
     _marked_or_not,
     _fails_only_when_turned_on,
+    _limits_that_fit,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
@@ -726,6 +750,10 @@ def _refused(
     hass: HomeAssistant, target: str, rule: dict[str, Any], checked: dict[str, tuple[Answer, str]], unloads: bool = True
 ) -> tuple[str, dict[str, str]] | None:
     """Why this device cannot have this rule: the key, and the entity or the error it is about. Or None."""
+    if value := rule.get(CONF_VALUE_ENTITY):
+        # Only a must-stay-on rule has one, and there the device's own entity is what it is for.
+        if refused := refused_entity(hass, target, value, unloads=False):
+            return refused, {}
     for condition in conditions(rule):
         refused = None
         about: dict[str, str] = {}

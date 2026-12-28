@@ -1401,5 +1401,17 @@
   "Sensor or number": "Sensor of getal",
   "Choose the sensor or number.": "Kies de sensor of het getal.",
   "Enter the limit.": "Vul de grens in.",
-  "While the number is unavailable, the last answer stands.": "Zolang het getal niet beschikbaar is, blijft het laatste antwoord gelden."
+  "While the number is unavailable, the last answer stands.": "Zolang het getal niet beschikbaar is, blijft het laatste antwoord gelden.",
+  "Value wrong": "Waarde niet goed",
+  "Value fine again": "Waarde weer in orde",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (grens {limit})",
+  "Back within the limit: {value}": "Weer binnen de grens: {value}",
+  "Alert when a value is wrong": "Melden als een waarde niet goed is",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Het antwoordt, maar een getal ervan klopt niet, zoals de temperatuur in een vriezer.",
+  "Now {value}.": "Nu {value}.",
+  "over {field}": "boven {field}",
+  "under {field}": "onder {field}",
+  "for {field} min": "{field} min lang",
+  "Choose the value to watch.": "Kies de waarde om te bewaken.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Vul een grens in. Bij twee moet de onderste lager zijn dan de bovenste."
 }

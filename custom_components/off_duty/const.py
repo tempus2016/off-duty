@@ -172,7 +172,15 @@ BATTERY_CLEAR_MARGIN: Final = 5
 # Alert when nothing was received from it for this many hours. Without the key: no alert.
 CONF_QUIET_HOURS: Final = "quiet_hours"
 MAX_QUIET_HOURS: Final = 168
-# These are told again once a day at most, however often the other alerts are repeated.
+# An alert about a must-stay-on device that answers, but reports a number that is not right: a freezer at -9 °C.
+# Which entity gives the number, and the limits it has to be past for so many minutes. Without the entity: no alert.
+CONF_VALUE_ENTITY: Final = "value_entity"
+CONF_VALUE_ABOVE: Final = "value_above"
+CONF_VALUE_BELOW: Final = "value_below"
+CONF_VALUE_MINUTES: Final = "value_minutes"
+DEFAULT_VALUE_MINUTES: Final = 30
+MAX_VALUE_MINUTES: Final = 1440
+# The two warnings above are told again once a day at most, however often the other alerts are repeated.
 ATTENTION_REPEAT_HOURS: Final = 24
 # When Home Assistant starts it writes every state again, and a Zigbee hub sends the last values it has. For
 # this long after a start that does not count as a sign of life from a device that was quiet before it.
@@ -281,7 +289,7 @@ AWAY_OWN_TRACKER: Final = "away_own_tracker"
 CALENDAR_GONE: Final = "calendar_gone"
 CALENDAR_DOMAIN: Final = "calendar"
 
-# What a number rule can read.
+# What a number rule and the value of a must-stay-on device can read.
 NUMBER_DOMAINS: Final = ["sensor", "input_number", "number"]
 
 # Why the host of a no_answer rule is refused when a rule is saved.
@@ -356,6 +364,7 @@ EVENT_SWITCHED_OFF: Final = f"{DOMAIN}_switched_off"
 EVENT_NOT_BACK: Final = f"{DOMAIN}_not_back"
 EVENT_BATTERY_LOW: Final = f"{DOMAIN}_battery_low"
 EVENT_QUIET: Final = f"{DOMAIN}_quiet"
+EVENT_VALUE: Final = f"{DOMAIN}_value"
 
 SERVICE_SET: Final = "set"
 SERVICE_CLEAR: Final = "clear"

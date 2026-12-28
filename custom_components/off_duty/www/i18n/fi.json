@@ -1401,5 +1401,17 @@
   "Sensor or number": "Sensori tai luku",
   "Choose the sensor or number.": "Valitse sensori tai luku.",
   "Enter the limit.": "Anna raja.",
-  "While the number is unavailable, the last answer stands.": "Kun luku ei ole käytettävissä, viimeisin vastaus pätee."
+  "While the number is unavailable, the last answer stands.": "Kun luku ei ole käytettävissä, viimeisin vastaus pätee.",
+  "Value wrong": "Arvo väärä",
+  "Value fine again": "Arvo taas kunnossa",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (raja {limit})",
+  "Back within the limit: {value}": "Taas rajan sisällä: {value}",
+  "Alert when a value is wrong": "Hälytä, kun arvo on väärä",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Se vastaa, mutta jokin sen luku ei ole kunnossa, kuten pakastimen lämpötila.",
+  "Now {value}.": "Nyt {value}.",
+  "over {field}": "yli {field}",
+  "under {field}": "alle {field}",
+  "for {field} min": "{field} min ajan",
+  "Choose the value to watch.": "Valitse seurattava arvo.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi."
 }

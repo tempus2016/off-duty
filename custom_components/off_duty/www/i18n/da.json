@@ -1401,5 +1401,17 @@
   "Sensor or number": "Sensor eller tal",
   "Choose the sensor or number.": "Vælg sensoren eller tallet.",
   "Enter the limit.": "Angiv grænsen.",
-  "While the number is unavailable, the last answer stands.": "Så længe tallet er utilgængeligt, gælder det seneste svar."
+  "While the number is unavailable, the last answer stands.": "Så længe tallet er utilgængeligt, gælder det seneste svar.",
+  "Value wrong": "Forkert værdi",
+  "Value fine again": "Værdien er fin igen",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (grænse {limit})",
+  "Back within the limit: {value}": "Tilbage inden for grænsen: {value}",
+  "Alert when a value is wrong": "Alarmer, når en værdi er forkert",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Den svarer, men et af dens tal er ikke, som det skal være, for eksempel temperaturen i en fryser.",
+  "Now {value}.": "Nu {value}.",
+  "over {field}": "over {field}",
+  "under {field}": "under {field}",
+  "for {field} min": "i {field} min",
+  "Choose the value to watch.": "Vælg den værdi, der skal overvåges.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Angiv en grænse. Med to skal den nederste være lavere end den øverste."
 }

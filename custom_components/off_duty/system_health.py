@@ -29,6 +29,7 @@ ERRORS: dict[str, str] = {
     "missing": "A device that must stay on went missing",
     "cause": "Several devices that must stay on went missing together",
     "switched_off": "A device that must stay on was switched off",
+    "value_wrong": "A value of a device that must stay on was past its limit",
     "turn_on_failed": "A switch could not be turned on",
     "notify_failed": "A notification could not be sent",
 }
@@ -59,7 +60,7 @@ def counts(manager: OffDutyManager, now: datetime) -> dict[str, int]:
         "off_duty": sum(s.off_duty for s in states),
         "unloaded": sum(s.unloaded for s in states),
         "must_stay_on": len(must),
-        "need_attention": sum(s.missing or s.switched_off or s.battery_low or s.quiet for s in must),
+        "need_attention": sum(s.missing or s.switched_off or s.battery_low or s.quiet or s.value_wrong for s in must),
         "worked_on": sum(s.maintenance for s in must),
         "not_back": sum(s.not_back for s in states),
         "on_trial": sum(s.on_trial for s in states),

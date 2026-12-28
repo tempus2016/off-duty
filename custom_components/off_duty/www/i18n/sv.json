@@ -1401,5 +1401,17 @@
   "Sensor or number": "Sensor eller tal",
   "Choose the sensor or number.": "Välj sensorn eller talet.",
   "Enter the limit.": "Ange gränsen.",
-  "While the number is unavailable, the last answer stands.": "Medan talet är otillgängligt gäller det senaste svaret."
+  "While the number is unavailable, the last answer stands.": "Medan talet är otillgängligt gäller det senaste svaret.",
+  "Value wrong": "Fel värde",
+  "Value fine again": "Värdet är bra igen",
+  "{entity}: {value} (limit {limit})": "{entity}: {value} (gräns {limit})",
+  "Back within the limit: {value}": "Tillbaka inom gränsen: {value}",
+  "Alert when a value is wrong": "Larma när ett värde är fel",
+  "It answers, but a number it gives is not right, such as the temperature in a freezer.": "Den svarar, men ett av dess tal är inte som det ska, till exempel temperaturen i en frys.",
+  "Now {value}.": "Nu {value}.",
+  "over {field}": "över {field}",
+  "under {field}": "under {field}",
+  "for {field} min": "i {field} min",
+  "Choose the value to watch.": "Välj värdet som ska bevakas.",
+  "Enter a limit. With two, the one for under must be lower than the one for over.": "Ange en gräns. Med två måste den undre vara lägre än den övre."
 }
