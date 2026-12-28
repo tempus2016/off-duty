@@ -160,6 +160,7 @@
           "group_alerts": "一个原因只发一条警报",
           "alert_buttons": "手机提醒上的按钮",
           "power_report": "停电后的报告",
+          "battery_forecast": "电池即将耗尽时通知我",
           "do_not_disturb": "勿扰",
           "do_not_disturb_from": "勿扰: 开始",
           "do_not_disturb_to": "勿扰: 结束",
@@ -178,6 +179,7 @@
           "group_alerts": "当某个集线器或集成掉线，或所有设备同时掉线时，只发一条说明原因的警报，而不是为每个必须保持开启的设备各发一条。",
           "alert_buttons": "直接在通知中重新打开设备，或说明它是有意关闭的。在 Android 12 之前的版本上，手机锁定时也能使用。",
           "power_report": "当 Home Assistant 毫无预兆地中断、之后又有多个设备不在时，发送一条消息，说明发生的时间以及哪些设备没有恢复。",
+          "battery_forecast": "当必须保持开启的设备的电池很可能在 2 周内低于其限值或耗尽时，发送一条消息。这是根据目前的下降情况估算的。",
           "do_not_disturb": "警告和其他消息会等到结束时合并为一条发送。必须保持开启的设备不见了，或其数值异常或停滞时，仍会立即通知您。两个时间相同时，不会暂缓任何消息。",
           "summary": "每周一条通知：新建议、出问题的规则和没有恢复的设备。发送到与提醒相同的位置。没有任何情况的一周不发送。"
         }
@@ -791,6 +793,10 @@
     "charge_title": "请给 {name} 的电池充电",
     "charges_title": "请给 {count} 块电池充电",
     "charge": "{name}：已休息 {days} 天。",
+    "forecast_title": "{name} 的电池即将耗尽",
+    "forecasts_title": "{count} 块电池即将耗尽",
+    "forecast_below": "{name}：电量 {level}%，很可能在 2 周内低于 {below}%。",
+    "forecast_empty": "{name}：电量 {level}%，很可能在 2 周内耗尽。",
     "lent_title": "应归还",
     "lent": "已借出，现在应归还：\n{names}",
     "power_title": "可能停电了",

@@ -55,6 +55,7 @@ ADMIN = {
     "off_duty/maintenance/end",
     "off_duty/seen",
     "off_duty/charged",
+    "off_duty/battery",
     "off_duty/diary",
     "off_duty/diary/note",
     "off_duty/lend",
@@ -781,6 +782,7 @@ ONLY_FOR_ADMINS = {
         "readers",
         "admins_control",
         "power_report",
+        "battery_forecast",
     },  # fmt: skip
     "holiday_auto": {"away", "hours", "persons", "word", "end_home"},
 }

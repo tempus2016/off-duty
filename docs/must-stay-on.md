@@ -160,6 +160,25 @@ The warning starts when the battery is **under** your number. It ends when the b
 
 A battery sensor that is `unavailable` or `unknown` says nothing. Whatever was the case before stays so.
 
+### How long the battery lasts
+
+Under the battery setting the editor can say when that will be: **Under 15% in about 3 weeks**. Without a limit, or when the battery is under it already, it says when the battery is **empty**. Change the limit and the forecast follows.
+
+It is an estimate from how the battery went down so far. Open **How this is counted** under it for the curve, the day it begins and the levels it went between. Off Duty reads one level for each of the last 90 days from the [long-term statistics](https://www.home-assistant.io/docs/backend/database/) of Home Assistant and lays a straight line through them.
+
+There is no forecast, and nothing is shown, when the line would say too little:
+
+- There are less than **14 days** of this battery. A rise of more than 10 % is a new or charged battery, and the days start again.
+- The battery went down by less than **5 %** in those days.
+- The line does not fit: the battery goes up and down, stays where it is, or stopped going down.
+- The sensor goes in big steps, such as 100, 90, 80, and made **fewer than two** of them.
+- It would be more than **half a year** from now.
+- The sensor has no long-term statistics. It needs a *state class*, which most battery sensors have. Developer tools → Statistics lists the ones that do.
+
+The estimate is in whole weeks, never a date. Cold weather, or a device that is used more, makes it sooner, and some batteries hold their level for months and then drop within days. Keep the warning on: it goes by what the battery says, not by an estimate.
+
+To be told ahead, turn on [**Tell me when a battery runs out soon**](alerts-and-notifications.md#a-battery-that-runs-out-soon) in the settings.
+
 ### Gone quiet
 
 "Last heard" is the moment Home Assistant last got something from the device. Off Duty finds it in one of two ways:

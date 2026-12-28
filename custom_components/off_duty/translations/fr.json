@@ -160,6 +160,7 @@
           "group_alerts": "Une alerte par cause",
           "alert_buttons": "Boutons sur les alertes du téléphone",
           "power_report": "Rapport après une coupure de courant",
+          "battery_forecast": "Prévenir quand une batterie sera bientôt vide",
           "do_not_disturb": "Ne pas déranger",
           "do_not_disturb_from": "Ne pas déranger: de",
           "do_not_disturb_to": "Ne pas déranger: à",
@@ -178,6 +179,7 @@
           "group_alerts": "Quand un hub ou une intégration tombe, ou tout en même temps, une seule alerte nomme la cause, au lieu d'une par appareil qui doit rester allumé.",
           "alert_buttons": "Rallumer l'appareil, ou dire qu'il est éteint exprès, directement depuis la notification. Sur Android avant la version 12, ils marchent aussi quand le téléphone est verrouillé.",
           "power_report": "Un seul message quand Home Assistant s’est arrêté sans prévenir et que plusieurs appareils avaient disparu ensuite. Il dit quand c’était, et quels appareils ne sont pas revenus.",
+          "battery_forecast": "Un seul message quand la batterie d’un appareil qui doit rester allumé passera probablement sous sa limite, ou sera vide, d’ici 2 semaines. Une estimation d’après sa baisse jusqu’ici.",
           "do_not_disturb": "Les avertissements et les autres messages attendent la fin, puis arrivent en un seul. Si un appareil qui doit rester allumé a disparu, ou si une de ses valeurs est anormale ou bloquée, vous êtes toujours prévenu aussitôt. Deux heures identiques ne retiennent rien.",
           "summary": "Une notification par semaine avec les nouvelles suggestions, les règles qui ont mal tourné et les appareils qui ne sont pas revenus. Aux mêmes destinataires que les alertes. Une semaine sans rien n’envoie rien."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Chargez la batterie de {name}",
     "charges_title": "Chargez {count} batteries",
     "charge": "{name} : au repos depuis {days} jours.",
+    "forecast_title": "La batterie de {name} sera bientôt vide",
+    "forecasts_title": "{count} batteries seront bientôt vides",
+    "forecast_below": "{name} : à {level} %, probablement sous {below} % d’ici 2 semaines.",
+    "forecast_empty": "{name} : à {level} %, probablement vide d’ici 2 semaines.",
     "lent_title": "Retour prévu",
     "lent": "Prêté, et devrait être revenu :\n{names}",
     "power_title": "Probablement une coupure de courant",

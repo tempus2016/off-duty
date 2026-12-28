@@ -1715,5 +1715,16 @@
   "Coming up": "Tulossa",
   "The rule decides again": "Sääntö päättää taas",
   "Trial ends": "Kokeilu päättyy",
-  "Holiday mode ends": "Lomatila päättyy"
+  "Holiday mode ends": "Lomatila päättyy",
+  "Tell me when a battery runs out soon": "Ilmoita, kun akku on pian tyhjä",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Yksi viesti, kun päällä pidettävän laitteen akku on todennäköisesti alle rajansa tai tyhjä 2 viikon kuluessa. Arvio perustuu siihen, miten akku on tähän asti tyhjentynyt.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Alle {limit} % noin {n} viikon kuluttua",
+    "other": "Alle {limit} % noin {n} viikon kuluttua"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Tyhjä noin {n} viikon kuluttua",
+    "other": "Tyhjä noin {n} viikon kuluttua"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Arvio lukemista, alkaen {date}: akun taso laski {from} prosentista {to} prosenttiin. Kylmyys tai runsaampi käyttö nopeuttaa sitä."
 }

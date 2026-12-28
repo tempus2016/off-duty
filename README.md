@@ -216,7 +216,9 @@ A leak sensor with an empty battery often still shows as available, so it never 
 (nothing received for 6 hours, or your own number) in the editor of a must-stay-on device. Both are
 warnings: the device is listed under *Needs attention* in orange, with a Repairs issue and one
 notification, and `binary_sensor.off_duty_<device>_missing` stays off. The battery warning ends 5 %
-above the limit, so a battery around the limit is told once. A Zigbee2MQTT device needs its *Last
+above the limit, so a battery around the limit is told once. When the battery went down evenly for two
+weeks or more, the editor also says **about how many weeks it lasts**, and a setting that is off at
+first tells you when less than two weeks are left. That is an estimate. A Zigbee2MQTT device needs its *Last
 seen* sensor for the second one, because Home Assistant only hears an MQTT sensor when its value
 changes. After a restart of Home Assistant the hours start again, so that warning can come late,
 never early.

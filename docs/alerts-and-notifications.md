@@ -52,6 +52,19 @@ They are calmer than the alerts above. The device is listed under **Needs attent
 
 [How they work](must-stay-on.md#low-battery-and-gone-quiet), and what a restart of Home Assistant does to *gone quiet*, is on the must-stay-on page.
 
+## A battery that runs out soon
+
+The low battery warning comes when the battery *is* low. To hear it ahead, turn on **Tell me when a battery runs out soon** in **Settings → Where alerts go**. It is off until you do.
+
+> **The battery of Leak sensor runs out soon**
+> Leak sensor: at 22%, probably under 15% within 2 weeks.
+
+- It is for every device that must stay on and has a battery sensor with [a forecast](must-stay-on.md#how-long-the-battery-lasts). The limit is the one in the rule of the device. Without one it is about an empty battery.
+- Off Duty looks **once a day, at 10:00**, and once when you turn it on. Several devices are one message.
+- Each battery is told **once**. A new or charged battery, more than 10 % up, counts as another one.
+- A battery that is under its limit is not told here: the [warning](#two-warnings) says so. Nor is a device [you are working on](#while-you-work-on-a-device).
+- It is only a notification. There is no Repairs issue, no event and no line in the Log, because nothing is wrong yet.
+
 ## A battery to charge
 
 This one is no alert: nothing is wrong. A rule can [remind you to charge the battery](rules.md#remind-me-to-charge-its-battery) of a device that has been off duty for a number of days, because a battery that lies empty for months may not survive it.
@@ -317,6 +330,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | **Somebody is on it** | Sent at once when the alert itself came during these hours. Otherwise it waits |
 | The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
 | The reminder that a device is [still marked as being worked on](#while-you-work-on-a-device) | Waits |
+| [A battery that runs out soon](#a-battery-that-runs-out-soon) | Waits, and comes as its own message |
 | [A battery to charge](#a-battery-to-charge) | Waits, and comes as its own message |
 | [A device that is due back](#a-device-that-is-due-back) | Waits, and comes as its own message |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |

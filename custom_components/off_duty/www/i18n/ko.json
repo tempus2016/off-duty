@@ -1620,5 +1620,14 @@
   "Coming up": "예정",
   "The rule decides again": "다시 규칙이 결정함",
   "Trial ends": "시험 종료",
-  "Holiday mode ends": "휴가 모드 종료"
+  "Holiday mode ends": "휴가 모드 종료",
+  "Tell me when a battery runs out soon": "배터리가 곧 방전될 때 알림",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "항상 켜져 있어야 하는 기기의 배터리가 2주 안에 기준 아래로 내려가거나 방전될 것 같을 때 메시지를 한 번 보냅니다. 지금까지 줄어든 정도로 계산한 추정입니다.",
+  "Under {limit}% in about {n} weeks": {
+    "other": "약 {n}주 후 {limit}% 미만"
+  },
+  "Empty in about {n} weeks": {
+    "other": "약 {n}주 후 방전"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "{date}부터의 측정값으로 계산한 추정입니다. 배터리가 {from}%에서 {to}%로 줄었습니다. 날씨가 춥거나 더 많이 사용하면 빨라집니다."
 }

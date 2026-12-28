@@ -160,6 +160,7 @@
           "group_alerts": "Bir neden için tek uyarı",
           "alert_buttons": "Telefon uyarılarında düğmeler",
           "power_report": "Elektrik kesintisi sonrası rapor",
+          "battery_forecast": "Bir pil yakında bitecekse haber ver",
           "do_not_disturb": "Rahatsız etmeyin",
           "do_not_disturb_from": "Rahatsız etmeyin: başlangıç",
           "do_not_disturb_to": "Rahatsız etmeyin: bitiş",
@@ -178,6 +179,7 @@
           "group_alerts": "Bir hub ya da entegrasyon çöktüğünde, ya da her şey birden gittiğinde, açık kalması gereken her cihaz için ayrı ayrı değil, nedeni söyleyen tek bir uyarı gönderilir.",
           "alert_buttons": "Cihazı yeniden açın veya bilerek kapalı olduğunu söyleyin, doğrudan bildirimden. 12'den önceki Android'de bunlar kilitli telefonda da çalışır.",
           "power_report": "Home Assistant uyarı vermeden kapandığında ve ardından birkaç cihaz yok olduğunda tek bir mesaj. Bunun ne zaman olduğunu ve hangi cihazların geri gelmediğini söyler.",
+          "battery_forecast": "Açık kalması gereken bir cihazın pili büyük olasılıkla 2 hafta içinde sınırının altına inecekse veya bitecekse tek bir mesaj. Şimdiye kadarki düşüşe dayanan bir tahmindir.",
           "do_not_disturb": "Uyarılar ve diğer mesajlar sona kadar bekler, sonra tek mesaj olarak gelir. Açık kalması gereken bir cihaz kaybolduğunda ya da bir değeri yanlış veya takılı olduğunda yine hemen haber alırsınız. İki aynı saat hiçbir şeyi bekletmez.",
           "summary": "Haftada bir bildirim: yeni öneriler, ters giden kurallar ve geri gelmeyen cihazlar. Uyarıların gittiği yerlere gönderilir. Hiçbir şey olmayan haftada bir şey gönderilmez."
         }
@@ -791,6 +793,10 @@
     "charge_title": "{name} pilini şarj edin",
     "charges_title": "{count} pili şarj edin",
     "charge": "{name}: {days} gündür dinlenmede.",
+    "forecast_title": "{name} pili yakında bitecek",
+    "forecasts_title": "{count} pil yakında bitecek",
+    "forecast_below": "{name}: %{level}, büyük olasılıkla 2 hafta içinde %{below} altında.",
+    "forecast_empty": "{name}: %{level}, büyük olasılıkla 2 hafta içinde biter.",
     "lent_title": "Geri gelmeli",
     "lent": "Ödünç verildi ve artık geri gelmeli:\n{names}",
     "power_title": "Muhtemelen elektrik kesintisi",

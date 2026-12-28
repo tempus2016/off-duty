@@ -1911,5 +1911,20 @@
   "Coming up": "Wkrótce",
   "The rule decides again": "Znów decyduje reguła",
   "Trial ends": "Koniec próby",
-  "Holiday mode ends": "Koniec trybu urlopowego"
+  "Holiday mode ends": "Koniec trybu urlopowego",
+  "Tell me when a battery runs out soon": "Powiadom, gdy bateria wkrótce się wyczerpie",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Jedna wiadomość, gdy bateria urządzenia, które musi pozostać włączone, prawdopodobnie w ciągu 2 tygodni spadnie poniżej limitu lub się wyczerpie. To szacunek na podstawie dotychczasowego spadku.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Poniżej {limit}% za około {n} tydzień",
+    "few": "Poniżej {limit}% za około {n} tygodnie",
+    "many": "Poniżej {limit}% za około {n} tygodni",
+    "other": "Poniżej {limit}% za około {n} tygodnia"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Pusta za około {n} tydzień",
+    "few": "Pusta za około {n} tygodnie",
+    "many": "Pusta za około {n} tygodni",
+    "other": "Pusta za około {n} tygodnia"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Szacunek na podstawie odczytów od {date}: poziom baterii spadł z {from}% do {to}%. Zimno lub częstsze używanie to przyspiesza."
 }

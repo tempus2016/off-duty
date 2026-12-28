@@ -1660,5 +1660,14 @@
   "Coming up": "Sırada ne var",
   "The rule decides again": "Yine kural karar verir",
   "Trial ends": "Deneme biter",
-  "Holiday mode ends": "Tatil modu biter"
+  "Holiday mode ends": "Tatil modu biter",
+  "Tell me when a battery runs out soon": "Bir pil yakında bitecekse haber ver",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Açık kalması gereken bir cihazın pili büyük olasılıkla 2 hafta içinde sınırının altına inecekse veya bitecekse tek bir mesaj. Şimdiye kadarki düşüşe dayanan bir tahmindir.",
+  "Under {limit}% in about {n} weeks": {
+    "other": "Yaklaşık {n} hafta içinde %{limit} altında"
+  },
+  "Empty in about {n} weeks": {
+    "other": "Yaklaşık {n} hafta içinde biter"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Şu tarihten beri alınan ölçümlere dayanan bir tahmin: {date}. Pil %{from} seviyesinden %{to} seviyesine indi. Soğuk hava veya daha çok kullanım bunu hızlandırır."
 }

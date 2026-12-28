@@ -58,6 +58,7 @@ from .rule_health import ENTITY_DISABLED, ENTITY_GONE, ENTITY_UNAVAILABLE, Probl
 from .sample import samples
 
 if TYPE_CHECKING:
+    from .forecast import Forecast
     from .manager import DeviceState, OffDutyManager
 
 _LOGGER = logging.getLogger(__name__)
@@ -125,6 +126,7 @@ WAITED_TAG = "off_duty_waited"
 TEST_TAG = "off_duty_test"
 CHARGE_TAG = "off_duty_charge"
 LENT_TAG = "off_duty_lent"
+FORECAST_TAG = "off_duty_battery_forecast"
 POWER_TAG = "off_duty_power"
 # Beside the message about the power cut, which may name devices that are still not back.
 POWER_BACK_TAG = "off_duty_power_back"
@@ -771,6 +773,33 @@ class Alerts:
         if not left:
             for target in self.notify:
                 self.hass.async_create_task(self._take_away(target, CHARGE_TAG), "off_duty notify")
+
+    @callback
+    def batteries(self, due: list[tuple[str, Forecast]]) -> None:
+        """Tell of the batteries that probably run out within two weeks: one message for all of them."""
+        for target in self.notify:
+            self.hass.async_create_task(self._send_batteries(target, due), "off_duty notify")
+
+    async def _send_batteries(self, target: str, due: list[tuple[str, Forecast]]) -> None:
+        try:
+            lines = [
+                await message_text(
+                    self.hass,
+                    "forecast_below" if found.below else "forecast_empty",
+                    name=name,
+                    level=f"{found.line.levels[-1]:.0f}",
+                    below=f"{found.below:g}",
+                )
+                for name, found in due[:LINES]
+            ]
+            if len(due) > LINES:
+                lines.append(await message_text(self.hass, "summary_more", count=str(len(due) - LINES)))
+            key = "forecast_title" if len(due) == 1 else "forecasts_title"
+            title = await message_text(self.hass, key, name=due[0][0], count=str(len(due)))
+            await async_notify(self.hass, target, title, "\n".join(lines), FORECAST_TAG)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_summary("notify_failed", f"{target}: {err}")
 
     @callback
     def lent(self, names: list[str]) -> None:

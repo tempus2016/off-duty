@@ -224,7 +224,7 @@ A rule for [an entity that was not used for a while](rules.md#when-an-entity-was
 On the bar, hours in which the rule only holds if such a condition does are striped. What is [planned once](rules.md#off-duty-once) for the device stands behind it. A rule without any time, date or sun condition has no other preview, and neither has the sun rule with a height: how high the sun will stand is not worked out ahead.
 
 - **Off on purpose** or **Must stay on** decides what kind of device it is. See [Rules](rules.md) and [Must stay on](must-stay-on.md).
-- For a must-stay-on device, **Alert when its battery is low** and **Alert when it goes quiet** are [two warnings](must-stay-on.md#low-battery-and-gone-quiet) about a device that still shows as available. Each shows what the device says now.
+- For a must-stay-on device, **Alert when its battery is low** and **Alert when it goes quiet** are [two warnings](must-stay-on.md#low-battery-and-gone-quiet) about a device that still shows as available. Each shows what the device says now, and the battery also [about how long it lasts](must-stay-on.md#how-long-the-battery-lasts), when that can be told.
 - **Alert when a value is wrong** is for a must-stay-on device that answers but does not do its work, such as [a freezer that gets warm](must-stay-on.md#a-value-that-is-wrong). **Alert when a value is stuck** under it is for one that [says the same for days](must-stay-on.md#a-value-that-is-stuck), such as a thermometer that hangs.
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
 - **Try it first** puts the rule [on trial](rules.md#try-a-rule-first) for a number of days: Off Duty notes what the rule would do and unloads nothing. For a rule on trial it shows what was seen so far.
@@ -409,6 +409,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Buttons on phone alerts | On | On or off |
 | Repeat every | 0 (once) | 0 to 168 h |
 | Report after a power cut | On | On or off |
+| Tell me when a battery runs out soon | Off | On or off |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
 | Public holidays: where they come from | Not set | A calendar or a Workday sensor |
 | Weekly summary | Off | On or off, a day of the week and a time |
@@ -426,6 +427,8 @@ The list of sections beside the page stays in view and marks where you are. Choo
 **Sensor for the internet** is for devices that work through the cloud. While it is off, they share the alert *The internet is down* when they go missing. Under the field you read what it says now. It is about this house, so it is not in a [file of rules](#rules-as-a-file). [Which sensor to choose, and what it changes](alerts-and-notifications.md#the-internet-is-down).
 
 **Report after a power cut** sends one message when Home Assistant went down without warning and several devices were gone after that: when it was, and which devices are not back. [When it comes, and how sure it is](alerts-and-notifications.md#after-a-power-cut).
+
+**Tell me when a battery runs out soon** sends one message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. [What it goes by](alerts-and-notifications.md#a-battery-that-runs-out-soon).
 
 **Do not disturb** keeps warnings and other messages that can wait until the hours are over, and then sends them as one. A must-stay-on device that is gone, or that has a value that is wrong or stuck, is still told at once, and repeated as you chose. [What waits and what does not](alerts-and-notifications.md#do-not-disturb).
 

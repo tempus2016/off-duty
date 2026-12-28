@@ -1715,5 +1715,16 @@
   "Coming up": "Kommande",
   "The rule decides again": "Regeln bestämmer igen",
   "Trial ends": "Provet slutar",
-  "Holiday mode ends": "Semesterläget slutar"
+  "Holiday mode ends": "Semesterläget slutar",
+  "Tell me when a battery runs out soon": "Meddela när ett batteri snart är slut",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Ett meddelande när batteriet i en enhet som måste vara på troligen är under sin gräns, eller tomt, inom 2 veckor. En uppskattning utifrån hur det har sjunkit hittills.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Under {limit} % om ungefär {n} vecka",
+    "other": "Under {limit} % om ungefär {n} veckor"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Tomt om ungefär {n} vecka",
+    "other": "Tomt om ungefär {n} veckor"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "En uppskattning från mätvärdena sedan {date}: batteriet gick från {from} % till {to} %. Kyla eller mer användning gör att det går fortare."
 }

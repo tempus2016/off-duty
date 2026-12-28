@@ -92,14 +92,28 @@ def _entities(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
     return [e for e in device_entities(er.async_get(hass), device_id) if e.disabled_by is None]
 
 
+def _batteries(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
+    """What tells about the battery of a device: sensors in percent, and binary sensors that say it is low."""
+    return [
+        entity
+        for entity in _entities(hass, device_id)
+        if _device_class(entity) == _BATTERY and (entity.domain == "binary_sensor" or _in_percent(entity))
+    ]
+
+
+def _in_percent(entity: er.RegistryEntry) -> bool:
+    return entity.domain == "sensor" and entity.unit_of_measurement == PERCENTAGE
+
+
+def battery_sensors(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
+    """Those of them that give a level."""
+    return [entity for entity in _batteries(hass, device_id) if _in_percent(entity)]
+
+
 def battery(hass: HomeAssistant, device_id: str) -> Battery:
     """Read the battery of a device."""
     found = Battery(complete=True)
-    for entity in _entities(hass, device_id):
-        if _device_class(entity) != _BATTERY or entity.domain not in ("sensor", "binary_sensor"):
-            continue
-        if entity.domain == "sensor" and entity.unit_of_measurement != PERCENTAGE:
-            continue
+    for entity in _batteries(hass, device_id):
         found.found = True
         state = hass.states.get(entity.entity_id)
         if state is None or state.state.casefold() in UNSEEN:

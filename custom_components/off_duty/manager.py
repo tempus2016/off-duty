@@ -203,6 +203,7 @@ from .energy import Energy
 from .entries import async_in_time, busy_entries
 from .failing import FailingEntries
 from .figures import Figures
+from .forecast import BatteryForecast
 from .forgotten import Forgotten, charge_near, seasonal
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, fingerprint, last_heard, limit_passed, quiet_problem, value_texts
@@ -1039,6 +1040,8 @@ class OffDutyManager:
         self.holiday = AutoHoliday(hass, self)
         # Today's count for the figures at the top of the overview. See figures.py.
         self.figures = Figures()
+        # About how long the batteries last. See forecast.py.
+        self.forecast = BatteryForecast(hass, self)
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
         # What is going to change in the next days, worked out when the panel asks. See coming.py.
@@ -1141,6 +1144,8 @@ class OffDutyManager:
         self.figures.restore(stored.get("figures"))
         # A store from before the energy that was not used has no such key.
         self.energy.restore(stored.get("energy"))
+        # A store from before the forecast of the batteries has no such key.
+        self.forecast.restore(stored.get("forecast"))
         self.names.added = dict(stored.get("names", {}))
         self.pings.addresses = dict(stored.get("pings", {}))
         # A store from before automations could be switched off has no such key.
@@ -1589,6 +1594,7 @@ class OffDutyManager:
             if self._started and not self._stopping and not (self._settled_at and now < self._settled_at):
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
+                changed = self.forecast.look(now) or changed
             if self._started:
                 self._rule_issues()
                 changed |= await self._act(now)
@@ -2535,6 +2541,13 @@ class OffDutyManager:
         self._charge_over(state, "Somebody charged it")
         self._suggestions_changed()
         return True
+
+    @callback
+    def forecast_read(self) -> None:
+        """The history of the batteries was read: what came of it is sent in the next pass."""
+        self._save()
+        if not self._closed:
+            self._debouncer.async_schedule_call()
 
     # ------------------------------------------------------------------ lent out
 
@@ -4638,6 +4651,7 @@ class OffDutyManager:
             "group_alerts": self.group_alerts,
             "alert_buttons": self.alerts.with_buttons,
             "power_report": self.power_report,
+            "battery_forecast": self.forecast.enabled,
             # The last test alert of each place, and whether somebody pressed a button under it. See sample.py.
             "tests": sample.shown(self.hass, dt_util.utcnow()),
             # Do not disturb: on or off, and its two times of day (local).
@@ -5148,6 +5162,7 @@ class OffDutyManager:
             "power": self.power.saved(self),
             "figures": self.figures.saved(),
             "energy": self.energy.saved(),
+            "forecast": self.forecast.saved(),
             "names": self.names.added,
             "pings": self.pings.addresses,
             "automations": self.automations.saved(),

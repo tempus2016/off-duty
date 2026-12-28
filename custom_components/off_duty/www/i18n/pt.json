@@ -1715,5 +1715,16 @@
   "Coming up": "A seguir",
   "The rule decides again": "A regra volta a decidir",
   "Trial ends": "Fim da experiência",
-  "Holiday mode ends": "Fim do modo de férias"
+  "Holiday mode ends": "Fim do modo de férias",
+  "Tell me when a battery runs out soon": "Avisar quando uma bateria estiver quase a acabar",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Uma só mensagem quando a bateria de um dispositivo que tem de ficar ligado provavelmente ficar abaixo do limite, ou vazia, dentro de 2 semanas. É uma estimativa com base em como desceu até agora.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Abaixo de {limit}% dentro de cerca de {n} semana",
+    "other": "Abaixo de {limit}% dentro de cerca de {n} semanas"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Vazia dentro de cerca de {n} semana",
+    "other": "Vazia dentro de cerca de {n} semanas"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Uma estimativa a partir das leituras desde {date}: a bateria passou de {from}% para {to}%. Com frio ou mais uso, acontece mais cedo."
 }

@@ -1911,5 +1911,20 @@
   "Coming up": "Незабаром",
   "The rule decides again": "Знову вирішує правило",
   "Trial ends": "Випробування закінчується",
-  "Holiday mode ends": "Режим відпустки закінчується"
+  "Holiday mode ends": "Режим відпустки закінчується",
+  "Tell me when a battery runs out soon": "Сповіщати, коли батарея скоро розрядиться",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Одне повідомлення, коли батарея пристрою, який має бути ввімкнено, імовірно, протягом 2 тижнів опуститься нижче своєї межі або розрядиться. Це оцінка за тим, як вона розряджалася досі.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Нижче {limit} % приблизно через {n} тиждень",
+    "few": "Нижче {limit} % приблизно через {n} тижні",
+    "many": "Нижче {limit} % приблизно через {n} тижнів",
+    "other": "Нижче {limit} % приблизно через {n} тижня"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Розрядиться приблизно через {n} тиждень",
+    "few": "Розрядиться приблизно через {n} тижні",
+    "many": "Розрядиться приблизно через {n} тижнів",
+    "other": "Розрядиться приблизно через {n} тижня"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Оцінка за показниками, починаючи з {date}: заряд батареї знизився з {from} % до {to} %. На холоді або за частішого використання це станеться раніше."
 }

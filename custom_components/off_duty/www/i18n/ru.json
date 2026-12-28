@@ -1911,5 +1911,20 @@
   "Coming up": "Скоро",
   "The rule decides again": "Снова решает правило",
   "Trial ends": "Проба заканчивается",
-  "Holiday mode ends": "Режим отпуска заканчивается"
+  "Holiday mode ends": "Режим отпуска заканчивается",
+  "Tell me when a battery runs out soon": "Сообщать, когда батарея скоро разрядится",
+  "One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.": "Одно сообщение, когда батарея устройства, которое должно быть включено, вероятно, в течение 2 недель опустится ниже своего предела или разрядится. Это оценка по тому, как она разряжалась до сих пор.",
+  "Under {limit}% in about {n} weeks": {
+    "one": "Ниже {limit}% примерно через {n} неделю",
+    "few": "Ниже {limit}% примерно через {n} недели",
+    "many": "Ниже {limit}% примерно через {n} недель",
+    "other": "Ниже {limit}% примерно через {n} недели"
+  },
+  "Empty in about {n} weeks": {
+    "one": "Разрядится примерно через {n} неделю",
+    "few": "Разрядится примерно через {n} недели",
+    "many": "Разрядится примерно через {n} недель",
+    "other": "Разрядится примерно через {n} недели"
+  },
+  "An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.": "Оценка по показаниям, начиная с {date}: заряд батареи снизился с {from}% до {to}%. На холоде или при более частом использовании это произойдёт раньше."
 }

@@ -160,6 +160,7 @@
           "group_alerts": "Ein Alarm für eine Ursache",
           "alert_buttons": "Schaltflächen auf Handy-Meldungen",
           "power_report": "Bericht nach einem Stromausfall",
+          "battery_forecast": "Melden, wenn eine Batterie bald leer ist",
           "do_not_disturb": "Nicht stören",
           "do_not_disturb_from": "Nicht stören: von",
           "do_not_disturb_to": "Nicht stören: bis",
@@ -178,6 +179,7 @@
           "group_alerts": "Fällt ein Hub oder eine Integration aus, oder alles auf einmal, kommt ein Alarm, der die Ursache nennt, statt einer für jedes Gerät, das an bleiben muss.",
           "alert_buttons": "Das Gerät wieder einschalten oder sagen, dass es absichtlich aus ist, direkt aus der Benachrichtigung. Auf Android vor 12 geht das auch bei gesperrtem Handy.",
           "power_report": "Eine Meldung, wenn Home Assistant ohne Vorwarnung ausgefallen ist und danach mehrere Geräte weg waren. Sie sagt, wann das war und welche Geräte nicht zurück sind.",
+          "battery_forecast": "Eine Meldung, wenn die Batterie eines Geräts, das anbleiben muss, wahrscheinlich innerhalb von 2 Wochen unter ihrem Grenzwert oder leer ist. Eine Schätzung danach, wie sie bisher abgenommen hat.",
           "do_not_disturb": "Warnungen und andere Nachrichten warten bis zum Ende und kommen dann als eine. Fehlt ein Gerät, das anbleiben muss, oder ist ein Wert davon falsch oder hängt er, erfährst du es weiterhin sofort. Zwei gleiche Uhrzeiten halten nichts zurück.",
           "summary": "Eine Benachrichtigung pro Woche mit neuen Vorschlägen, Regeln, bei denen etwas schiefging, und Geräten, die nicht zurückgekommen sind. An dieselben Empfänger wie die Alarme. Eine Woche, in der nichts war, sendet nichts."
         }
@@ -791,6 +793,10 @@
     "charge_title": "Batterie von {name} laden",
     "charges_title": "{count} Batterien laden",
     "charge": "{name}: seit {days} Tagen außer Dienst.",
+    "forecast_title": "Batterie von {name} ist bald leer",
+    "forecasts_title": "{count} Batterien sind bald leer",
+    "forecast_below": "{name}: bei {level} %, wahrscheinlich innerhalb von 2 Wochen unter {below} %.",
+    "forecast_empty": "{name}: bei {level} %, wahrscheinlich innerhalb von 2 Wochen leer.",
     "lent_title": "Rückgabe fällig",
     "lent": "Verliehen, und sollte jetzt zurück sein:\n{names}",
     "power_title": "Wahrscheinlich ein Stromausfall",
