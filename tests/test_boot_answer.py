@@ -567,3 +567,12 @@ async def test_the_options_flow_only_offers_it_with_an_address(hass: HomeAssista
         if host:
             await options.async_configure(flow["flow_id"], {"entity": PLUG, "boot_answer": True})
             assert od.options["devices"][dev]["boot_answer"] is True
+
+    # The address is gone for now: a rule that is changed here keeps the setting, and it can be turned off.
+    hass.config_entries.async_update_entry(tv, data={k: v for k, v in tv.data.items() if k != "host"})
+    for typed, kept in (({}, True), ({"boot_answer": False}, None)):
+        flow = await options.async_init(od.entry_id)
+        flow = await options.async_configure(flow["flow_id"], {"next_step_id": "add_device"})
+        flow = await options.async_configure(flow["flow_id"], {"device": dev, "rule": "plug_off"})
+        await options.async_configure(flow["flow_id"], {"entity": PLUG, **typed})
+        assert od.options["devices"][dev].get("boot_answer") is kept
