@@ -1479,5 +1479,6 @@
   "{entity} says something else again": "{entity} ilmoittaa taas jotain muuta",
   "{entity}: the same since {when}": "{entity}: ennallaan alkaen {when}",
   "Alert when a value is stuck": "Hälytä, kun arvo on jumissa",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Se vastaa, mutta on ilmoittanut täsmälleen samaa näin kauan. Ei ovelle tai täydelle säiliölle: ne voivat aivan oikein pysyä samana."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Se vastaa, mutta on ilmoittanut täsmälleen samaa näin kauan. Ei ovelle tai täydelle säiliölle: ne voivat aivan oikein pysyä samana.",
+  "Add a state": "Lisää tila"
 }

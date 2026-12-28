@@ -26,6 +26,8 @@ from .const import (
     CONF_SECOND,
     CONF_START_EARLY,
     CONF_START_OFFSET,
+    CONF_STATE,
+    CONF_STATES,
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_WAIT,
@@ -221,6 +223,18 @@ def past_long(value: float | None, rule: dict, minutes: float, track: PowerTrack
     if track.below_since is None:
         track.below_since = now
     return now - track.below_since >= timedelta(minutes=minutes)
+
+
+def states_of(rule: dict) -> list[str]:
+    """The states an entity condition waits for. One is kept under "state", as ever, and several under "states"."""
+    return [str(state) for state in rule.get(CONF_STATES) or [rule.get(CONF_STATE)]]
+
+
+def state_among(rule: dict, state: str | None) -> str | None:
+    """Which of the states of an entity condition this is, as the rule writes it, or None. Capitals do not matter."""
+    if state is None:
+        return None
+    return next((wanted for wanted in states_of(rule) if wanted.casefold() == state.casefold()), None)
 
 
 def minutes_of(rule: dict) -> float:
@@ -636,8 +650,7 @@ def rule_says_off(
             return True, "The sun is down"
         return False, ""
     if kind == RULE_ENTITY:
-        wanted = str(rule.get("state"))
-        if entity_state is not None and entity_state.casefold() == wanted.casefold():
+        if (wanted := state_among(rule, entity_state)) is not None:
             return True, f"{rule.get('entity')} is {wanted}"
         return False, ""
     if kind == RULE_NUMBER:

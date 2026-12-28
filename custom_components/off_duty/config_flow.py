@@ -47,6 +47,7 @@ from .const import (
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STATES,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
@@ -86,6 +87,7 @@ from .const import (
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
     MAX_START_EARLY,
+    MAX_STATES,
     MAX_STUCK_HOURS,
     MAX_SUN_BELOW,
     MAX_SUN_OFFSET,
@@ -287,9 +289,16 @@ class OffDutyOptionsFlow(OptionsFlow):
                 elif user_input.get(CONF_STUCK_HOURS):
                     errors[CONF_STUCK_ENTITY] = "value_entity"
             if self._rule == RULE_ENTITY:
-                rule[CONF_STATE] = user_input[CONF_STATE].strip()
-                if not rule[CONF_STATE] or rule[CONF_STATE].casefold() in UNSEEN:
+                wanted = {state.strip().casefold(): state.strip() for state in reversed(user_input[CONF_STATE])}
+                states = list(reversed(wanted.values()))
+                if not states or not wanted.keys().isdisjoint({"", *UNSEEN}):
                     errors[CONF_STATE] = "state"
+                elif len(states) > MAX_STATES:
+                    errors[CONF_STATE] = "states_too_many"
+                elif len(states) > 1:
+                    rule[CONF_STATES] = states
+                else:
+                    rule[CONF_STATE] = states[0]
             if self._rule == RULE_NUMBER:
                 # The sun rule has a field "below" with a label of its own, so this form asks in another way.
                 rule[CONF_BELOW if user_input["number_is"] == "under" else CONF_ABOVE] = float(user_input["limit"])
@@ -445,7 +454,9 @@ class OffDutyOptionsFlow(OptionsFlow):
             )
         elif self._rule == RULE_ENTITY:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector()
-            fields[vol.Required(CONF_STATE, default="off")] = selector.TextSelector()
+            fields[vol.Required(CONF_STATE, default=["off"])] = selector.TextSelector(
+                selector.TextSelectorConfig(multiple=True)
+            )
         elif self._rule == RULE_NUMBER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=NUMBER_DOMAINS)

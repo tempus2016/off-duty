@@ -1673,5 +1673,6 @@
   "{entity} says something else again": "{entity} znów podaje coś innego",
   "{entity}: the same since {when}": "{entity}: bez zmian od {when}",
   "Alert when a value is stuck": "Powiadom, gdy wartość się zatnie",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Odpowiada, ale od tak dawna podaje dokładnie to samo. Nie dla drzwi ani pełnego zbiornika: one słusznie mogą się nie zmieniać."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Odpowiada, ale od tak dawna podaje dokładnie to samo. Nie dla drzwi ani pełnego zbiornika: one słusznie mogą się nie zmieniać.",
+  "Add a state": "Dodaj stan"
 }

@@ -1479,5 +1479,6 @@
   "{entity} says something else again": "{entity} zegt weer iets anders",
   "{entity}: the same since {when}": "{entity}: hetzelfde sinds {when}",
   "Alert when a value is stuck": "Melden als een waarde vastzit",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Het antwoordt, maar zegt al zo lang precies hetzelfde. Niet voor een deur of een volle tank: die kunnen terecht hetzelfde blijven."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Het antwoordt, maar zegt al zo lang precies hetzelfde. Niet voor een deur of een volle tank: die kunnen terecht hetzelfde blijven.",
+  "Add a state": "Status toevoegen"
 }

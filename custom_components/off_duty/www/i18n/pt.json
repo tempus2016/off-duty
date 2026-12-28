@@ -1479,5 +1479,6 @@
   "{entity} says something else again": "{entity} voltou a dizer outra coisa",
   "{entity}: the same since {when}": "{entity}: igual desde {when}",
   "Alert when a value is stuck": "Alertar quando um valor está preso",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Responde, mas diz exatamente o mesmo há todo este tempo. Não para uma porta ou um depósito cheio: podem, com razão, ficar iguais."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Responde, mas diz exatamente o mesmo há todo este tempo. Não para uma porta ou um depósito cheio: podem, com razão, ficar iguais.",
+  "Add a state": "Adicionar um estado"
 }

@@ -1479,5 +1479,6 @@
   "{entity} says something else again": "{entity} melder noe annet igjen",
   "{entity}: the same since {when}": "{entity}: den samme siden {when}",
   "Alert when a value is stuck": "Varsle når en verdi henger",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarer, men har meldt nøyaktig det samme så lenge. Ikke for en dør eller en full tank: de kan med rette være uendret."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Den svarer, men har meldt nøyaktig det samme så lenge. Ikke for en dør eller en full tank: de kan med rette være uendret.",
+  "Add a state": "Legg til en tilstand"
 }

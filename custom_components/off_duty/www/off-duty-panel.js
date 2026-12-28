@@ -224,6 +224,8 @@ const CONDITIONS = {
 
 // A rule with more than two conditions, or with groups, is kept as { rule: "combined", join, conditions }. As in const.py.
 const MAX_CONDITIONS = 6;
+// That one entity condition can wait for. As in const.py.
+const MAX_STATES = 10;
 const MAX_GROUPS = 3;
 // How many times an integration that does not start is set up, the first try included. As in const.py.
 const DEFAULT_TRIES = 4;
@@ -252,6 +254,15 @@ const shape = (rule) => {
   const items = (rule.conditions || []).map((item) => (item.conditions ? { join: item.join === "or" ? "or" : "and", conditions: [...item.conditions] } : item));
   return { join, items: items.filter((item) => !item.conditions || item.conditions.length) };
 };
+
+/** The states an entity condition waits for: one, or a list. As states_of in rules.py. */
+const statesOf = (rule) => rule.states || [rule.state];
+
+/** One of several states in the form, with the button that takes it away. */
+const stateChip = (state) => `<span class="chip state" data-state="${esc(state)}"><span>${esc(state)}</span><button type="button" data-do="drop-state" aria-label="${esc(t("Remove: {name}", { name: state }))}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button></span>`;
+
+/** Each state once: capitals do not matter. */
+const eachOnce = (states) => states.filter((state, i) => states.findIndex((other) => other.toLowerCase() === state.toLowerCase()) === i);
 
 /** Every condition of a rule, in the order they are written in. */
 const leaves = (rule) => shape(rule).items.flatMap((item) => item.conditions || [item]);
@@ -964,6 +975,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .cond .what { display: flex; flex: 1 1 12em; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding-block: 4px; }
 .cond b { font-weight: 500; overflow-wrap: anywhere; }
 .chip { max-width: 100%; padding: 2px 10px; border-radius: 12px; background: var(--chip); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip.state { display: inline-flex; align-items: center; min-width: 0; min-height: 36px; padding-block: 0; padding-inline: 12px 0; border-radius: 18px; color: var(--primary-text-color); font-size: 14px; }
+.chip.state > span { overflow: hidden; text-overflow: ellipsis; } .chip.state button { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; --mdc-icon-size: 18px; }
 .cond .end { margin-inline-start: auto; } .conds .menu { flex: none; margin: 0; color: var(--muted); --mdc-icon-size: 20px; }
 .grp { display: grid; gap: 8px; min-width: 0; padding: 8px; border: 1px dashed var(--muted); border-radius: 12px; }
 .grp > .end { flex-wrap: wrap; }
@@ -1008,7 +1021,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .cal button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; font-variant-numeric: tabular-nums; cursor: pointer; }
 .cal button[aria-current] { color: var(--accent); font-weight: 500; } .cal button[aria-pressed=true] { background: var(--accent); color: var(--text-primary-color, #fff); } .cal button:disabled { opacity: .35; cursor: default; }
 .cal .btn { width: auto; margin-inline-start: auto; padding: 0 12px; border-radius: 22px; }
-@media (pointer: coarse) { .sections nav button { min-height: 44px; } .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field.code { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick { min-height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
+@media (pointer: coarse) { .sections nav button { min-height: 44px; } .seg span { min-height: 44px; } .week span { padding: 12px 0; } .btn, .filter button, .finder select.field, .finder .field.search { min-height: 44px; } .field, textarea.field.code { min-height: 44px; font-size: 16px; } .tl .who button { padding-block: 12px; } .tick, .chip.state { min-height: 44px; } .chip.state button { width: 44px; height: 44px; } .picks [role=option] { min-height: 48px; font-size: 16px; } }
 @media (max-width: 720px) {
   .page, .finder { --pad: 8px; padding-left: 8px; padding-right: 8px; }
   .chosen { width: calc(100% - 16px); }
@@ -2063,7 +2076,8 @@ class OffDutyPanel extends HTMLElement {
 
   /** Conditions and groups as one clause: "when TV plug is off and while nobody is home". */
   _whenSaid({ join, items }, mine) {
-    const say = (condition) => this._condition(condition, mine);
+    const several = items.length > 1 || items[0]?.conditions?.length > 1;
+    const say = (condition) => this._condition(condition, mine, several);
     const chain = (said, text) => said.reduce((first, second) => t(text, { first, second }));
     const plain = { and: N("{first} and {second}"), or: N("{first} or {second}") };
     if (!items.some((item) => item.conditions)) {
@@ -2093,8 +2107,16 @@ class OffDutyPanel extends HTMLElement {
     return Math.round((168 - (minutes * (rule.days?.length ?? 7)) / 60) * 10) / 10;
   }
 
-  /** `mine` is for the rule editor, which speaks to the one who writes the rule. */
-  _condition(rule, mine = false) {
+  /** The states of an entity condition in words: "off, standby or idle". `among`: beside other conditions, so brackets say where the list begins and ends. */
+  _states(rule, among) {
+    const states = statesOf(rule);
+    if (states.length < 2) return states[0];
+    const said = t("{first} or {second}", { first: states.slice(0, -1).reduce((first, second) => t("{first}, {second}", { first, second })), second: states.at(-1) });
+    return among ? `(${said})` : said;
+  }
+
+  /** `mine` is for the rule editor, which speaks to the one who writes the rule. `among`: it is one of several conditions. */
+  _condition(rule, mine = false, among = false) {
     const entity = rule.entity && this._entityName(rule.entity);
     switch (rule.rule) {
       case "plug_off":
@@ -2118,7 +2140,7 @@ class OffDutyPanel extends HTMLElement {
         });
       }
       case "entity":
-        return t("when {entity} is {state}", { entity, state: rule.state });
+        return t("when {entity} is {state}", { entity, state: this._states(rule, among) });
       case "number": {
         const values = { entity, limit: this._limit(rule), minutes: formatNumber(rule.minutes ?? 5) };
         return rule.below !== undefined ? t("when {entity} is under {limit} for {minutes} min", values) : t("when {entity} is over {limit} for {minutes} min", values);
@@ -5085,7 +5107,8 @@ class OffDutyPanel extends HTMLElement {
         <small>${t("A template that is true while the device is really broken hides the fault.")}</small>
         <small data-listens="${prefix}template"></small>`,
       entity: `<input class="field wide" name="${prefix}entity_entity" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="all-entities" value="${esc(is("entity") ? rule.entity : "")}" placeholder="${t("Search for an entity…")}" aria-label="${t("Entity")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <span class="unit">${t("is")} <input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(is("entity") ? rule.state : "off")}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span><datalist id="${prefix}its-states"></datalist>`,
+        <span class="unit line" data-states="${prefix}state">${t("is")} ${(is("entity") && rule.states ? rule.states : []).map(stateChip).join("")}<input class="field" name="${prefix}state" role="combobox" aria-expanded="false" aria-autocomplete="list" ${DROPS ? "data-list" : "list"}="${prefix}its-states" value="${esc(!is("entity") ? "off" : rule.states ? "" : rule.state)}" aria-label="${t("State")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="btn soft" type="button" data-do="add-state"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a state")}</button></span><datalist id="${prefix}its-states"></datalist>`,
       number: `${pick("number", isNumber, t("Sensor or number"))}
         <span class="unit"><select class="field" name="${prefix}number_side" aria-label="${t("Under or over")}">${[["below", t("under")], ["above", t("over")]].map(([value, text]) => `<option value="${value}" ${(is("number") && rule.above !== undefined ? "above" : "below") === value ? "selected" : ""}>${text}</option>`).join("")}</select>
           <input class="field" type="number" name="${prefix}number_limit" step="any" value="${(is("number") ? (rule.below ?? rule.above) : undefined) ?? ""}" aria-label="${t("Limit")}"> <span data-unit="${prefix}number_entity"></span></span>
@@ -5200,7 +5223,7 @@ class OffDutyPanel extends HTMLElement {
       case "sun_down":
         return [t(CONDITIONS.sun_down), c.below !== undefined || c.start_offset || c.end_offset ? this._condition(c) : ""];
       case "entity":
-        return [t(CONDITIONS.entity), `${name(c.entity)}: ${c.state}`];
+        return [t(CONDITIONS.entity), `${name(c.entity)}: ${statesOf(c).join(", ")}`];
       case "number":
         return [t(CONDITIONS.number), `${name(c.entity)} ${c.below !== undefined ? "<" : ">"} ${this._limit(c)} · ${formatNumber(c.minutes ?? 5)} ${t("min")}`];
       case "follows":
@@ -5347,6 +5370,8 @@ class OffDutyPanel extends HTMLElement {
       const height = find("[name=sun_height]").checked;
       for (const name of ["start", "start_side", "end", "end_side"]) find(`[name=sun_${name}]`).disabled = height;
       find("[name=sun_below]").disabled = !height;
+      // The field holds one more than the list does.
+      find("[data-do=add-state]").hidden = this._chosenStates().length >= MAX_STATES - 1;
       find("[name=calendar_word]").disabled = !find("[name=calendar_only]").checked;
     }
     for (const el of this._dialog.querySelectorAll("[data-unit]")) el.textContent = this._unitOf(find(`[name=${el.dataset.unit}]`).value);
@@ -5978,7 +6003,7 @@ class OffDutyPanel extends HTMLElement {
         const minutes = rule.minutes ?? 5;
         return { off, fact, wait: off && Date.now() - new Date(state.last_changed) < minutes * 60000 && minutes };
       }
-      return { off: state.state.toLowerCase() === (rule.rule === "plug_off" ? "off" : rule.state.toLowerCase()), fact };
+      return { off: (rule.rule === "plug_off" ? ["off"] : statesOf(rule)).some((wanted) => wanted.toLowerCase() === state.state.toLowerCase()), fact };
     }
     if (rule.rule === "times" || rule.rule === "dates") {
       // In the time zone of Home Assistant, which can be another one than this device's.
@@ -6077,10 +6102,47 @@ class OffDutyPanel extends HTMLElement {
       const domain = entity.value.split(".")[0];
       const known = { person: ["home", "not_home"], device_tracker: ["home", "not_home"] }[domain] || ["on", "off"];
       const states = state ? [...new Set([...(state.attributes.options || known), state.state])] : known;
-      this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.map((s) => `<option value="${esc(s)}"></option>`).join("");
+      const chosen = this._chosenStates().map((s) => s.toLowerCase());
+      this._dialog.querySelector(`#${prefix}its-states`).innerHTML = states.filter((s) => !chosen.includes(s.toLowerCase())).map((s) => `<option value="${esc(s)}"></option>`).join("");
     };
     entity.addEventListener("input", show);
     show();
+    this._offerStates = show;
+    // With a list there, Enter adds to it. With one state it saves, as in every other field.
+    this._dialog.querySelector(`[name=${prefix}state]`).addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" || ev.defaultPrevented || ev.isComposing || !ev.target.value.trim() || !this._chosenStates().length) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this._addState();
+    });
+  }
+
+  /** The states of the entity condition in the form that are in the list, without the one in the field. */
+  _chosenStates() {
+    return [...this._dialog.querySelectorAll("[data-state]")].map((chip) => chip.dataset.state);
+  }
+
+  /** Put the state in the field in the list, so there is room for another one. */
+  _addState() {
+    const field = this._dialog.querySelector("[data-states] input");
+    const state = field.value.trim();
+    if (state && eachOnce([...this._chosenStates(), state]).length > this._chosenStates().length) field.insertAdjacentHTML("beforebegin", stateChip(state));
+    field.value = "";
+    this._statesChanged();
+    field.focus();
+  }
+
+  _dropState(chip) {
+    const next = chip.nextElementSibling;
+    chip.remove();
+    this._statesChanged();
+    (next.querySelector("button") || next).focus();
+  }
+
+  _statesChanged() {
+    this._edited = true;
+    this._offerStates();
+    this._refresh();
   }
 
   _monthDayFields(name, value, prefix = "") {
@@ -6351,9 +6413,12 @@ class OffDutyPanel extends HTMLElement {
     }
     if (kind === "entity") {
       rule.entity = value("entity_entity");
-      rule.state = value("state");
+      const states = eachOnce([...this._chosenStates(), value("state")].filter(Boolean));
       if (!this._hass.states[rule.entity]) throw mistake(t("Choose an entity from the list."), field("entity_entity"));
-      if (!rule.state) throw mistake(t("Enter the state that means off duty."), field("state"));
+      if (!states.length) throw mistake(t("Enter the state that means off duty."), field("state"));
+      // One state is kept as ever.
+      if (states.length > 1) rule.states = states;
+      else [rule.state] = states;
     }
     if (kind === "number") {
       rule.entity = value("number_entity");
@@ -6798,6 +6863,12 @@ class OffDutyPanel extends HTMLElement {
         (search.hidden ? this._dialog.querySelector(".autolist input") : search)?.focus();
         return;
       }
+      case "add-state":
+        this._addState();
+        return;
+      case "drop-state":
+        this._dropState(el.closest("[data-state]"));
+        return;
       case "test-past":
         await this._testPast();
         return;

@@ -75,6 +75,7 @@ from .const import (
     CONF_START_EARLY,
     CONF_START_OFFSET,
     CONF_STATE,
+    CONF_STATES,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
@@ -217,6 +218,11 @@ def _text(value: Any, digest: bool = False) -> dict[str, Any]:
     return about
 
 
+def _state(value: Any, alias: Aliases) -> str:
+    """A state every home has stays. Any other can be a word somebody chose."""
+    return value if isinstance(value, str) and value in _STATES else alias.of("state", value)
+
+
 def _host(value: Any, alias: Aliases) -> dict[str, Any]:
     text = str(value)
     return {"host": alias.of("host", text), "is": "address" if _is_address(text) else "name"}
@@ -246,7 +252,9 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
         elif key == CONF_FOLLOWED:
             out[key] = alias.id(value)
         elif key == CONF_STATE:
-            out[key] = value if isinstance(value, str) and value in _STATES else alias.of("state", value)
+            out[key] = _state(value, alias)
+        elif key == CONF_STATES:
+            out[key] = [_state(item, alias) for item in value] if isinstance(value, list) else None
         elif key == CONF_HOST:
             out[key] = _host(value, alias)
         elif key == CONF_TEMPLATE:

@@ -1670,5 +1670,6 @@
   "{entity} says something else again": "{entity} zase hlásí něco jiného",
   "{entity}: the same since {when}": "{entity}: beze změny od {when}",
   "Alert when a value is stuck": "Upozornit, když se hodnota zasekne",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Odpovídá, ale takto dlouho hlásí přesně totéž. Ne pro dveře nebo plnou nádrž: ty mohou právem zůstat stejné."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Odpovídá, ale takto dlouho hlásí přesně totéž. Ne pro dveře nebo plnou nádrž: ty mohou právem zůstat stejné.",
+  "Add a state": "Přidat stav"
 }

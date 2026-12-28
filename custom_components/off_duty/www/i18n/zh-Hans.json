@@ -1385,5 +1385,6 @@
   "{entity} says something else again": "{entity} 又报告了不同的内容",
   "{entity}: the same since {when}": "{entity}：自 {when} 起没有变化",
   "Alert when a value is stuck": "数值卡住时提醒",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "它有响应，但这么久报告的内容完全相同。不适用于门或装满的水箱：它们本来就可能保持不变。"
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "它有响应，但这么久报告的内容完全相同。不适用于门或装满的水箱：它们本来就可能保持不变。",
+  "Add a state": "添加状态"
 }

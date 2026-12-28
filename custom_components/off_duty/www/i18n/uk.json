@@ -1673,5 +1673,6 @@
   "{entity} says something else again": "{entity}: знову інше значення",
   "{entity}: the same since {when}": "{entity}: без змін з {when}",
   "Alert when a value is stuck": "Сповіщати, коли значення застигло",
-  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Він відповідає, але стільки часу повідомляє точно те саме. Не для дверей чи повного бака: вони цілком можуть лишатися незмінними."
+  "It answers, but has said exactly the same for this long. Not for a door or a full tank: they may rightly stay the same.": "Він відповідає, але стільки часу повідомляє точно те саме. Не для дверей чи повного бака: вони цілком можуть лишатися незмінними.",
+  "Add a state": "Додати стан"
 }
