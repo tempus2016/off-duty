@@ -232,6 +232,7 @@ from .const import (
     WEEKS_ODD,
 )
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
+from .diary import MAX_NOTE, beside_log
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
 from .health import battery, quiet_problem
@@ -934,6 +935,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
     for command in (
         ws_subscribe,
         ws_log,
+        ws_diary,
+        ws_diary_note,
         ws_timeline,
         ws_device,
         ws_preview,
@@ -1043,7 +1046,48 @@ def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
     if manager := _require_manager(hass, connection, msg):
         log = manager.log[::-1]
         # Somebody who only looks gets every line, but not every reason: see access.py.
-        connection.send_result(msg["id"], log if role(hass, connection.user) == ADMIN else log_for_reader(log))
+        if role(hass, connection.user) == ADMIN:
+            log = beside_log(log, {device_id: state.diary for device_id, state in manager.devices.items()})
+        else:
+            log = log_for_reader(log)
+        connection.send_result(msg["id"], log)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/diary", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_diary(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The outages of a device that must stay on, the newest first, with their notes. See diary.py."""
+    if manager := _require_manager(hass, connection, msg):
+        if (state := manager.devices.get(msg[ATTR_DEVICE_ID])) is None:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
+        connection.send_result(msg["id"], state.diary.shown())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/diary/note",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # Which outage: the moment it began, as `off_duty/diary` gives it.
+        vol.Required("outage"): str,
+        # Checked below: Home Assistant writes what a schema refuses in its log, and this is private.
+        vol.Required("note"): object,
+    }
+)
+@callback
+def ws_diary_note(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Write a note on an outage, or take it away with an empty one."""
+    if manager := _require_manager(hass, connection, msg):
+        note = msg["note"].strip() if isinstance(msg["note"], str) else None
+        if note is None or len(note) > MAX_NOTE:
+            connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "That note is too long.")
+            return
+        if not manager.write_outage(msg[ATTR_DEVICE_ID], msg["outage"], note):
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "This outage is not kept any more.")
+            return
+        connection.send_result(msg["id"])
 
 
 @require_read

@@ -246,6 +246,11 @@ and so is time Home Assistant was not running. Off Duty counts from the day it f
 first figures are over fewer days. Devices that are off on purpose have no uptime: their time off is
 not downtime.
 
+### Outages, with your notes
+
+Write down what an outage was, and what helped. The note is on the row of the device when it is
+missing again. The last 50 outages of each device are kept, and only administrators see the notes.
+
 ## Holiday mode
 
 *Holiday mode* on the Overview puts the devices you tick off duty until the day you are back, and

@@ -55,6 +55,8 @@ ADMIN = {
     "off_duty/maintenance/end",
     "off_duty/seen",
     "off_duty/charged",
+    "off_duty/diary",
+    "off_duty/diary/note",
     "off_duty/lend",
     "off_duty/plan",
     "off_duty/plan/cancel",
@@ -688,7 +690,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "planned",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "diary", "planned",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -992,7 +994,15 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     for path, keys in full.items():
         if (
             path.startswith(
-                ("suggestions", "tests", "public_holidays", "internet", "devices[].boot", "devices[].unused")
+                (
+                    "suggestions",
+                    "tests",
+                    "public_holidays",
+                    "internet",
+                    "devices[].boot",
+                    "devices[].unused",
+                    "devices[].diary",
+                )
             )
             or path == "devices[].trial.periods[]"
         ):

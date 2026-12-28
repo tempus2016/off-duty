@@ -1898,5 +1898,14 @@
   "These hours overlap.": "Эти часы пересекаются.",
   "{hours}: after {time}": "{hours}: спустя {time}",
   "{hours}: at once": "{hours}: сразу",
-  "{when} at the latest, if a wait began earlier": "не позже {when}, если ожидание началось раньше"
+  "{when} at the latest, if a wait began earlier": "не позже {when}, если ожидание началось раньше",
+  "Outages": "Сбои",
+  "Outages of {name}": "Сбои: {name}",
+  "This time: {note}": "В этот раз: {note}",
+  "Last time ({when}): {note}": "В прошлый раз ({when}): {note}",
+  "Nobody saw when it ended": "Никто не видел, когда он закончился",
+  "Save note": "Сохранить заметку",
+  "Note saved": "Заметка сохранена",
+  "This outage is not kept any more.": "Этот сбой больше не хранится.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Что это было и что помогло? Заметки видят только администраторы. Хранятся последние {n} сбоев, дольше всего те, у которых есть заметка."
 }

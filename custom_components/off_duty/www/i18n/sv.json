@@ -1702,5 +1702,14 @@
   "These hours overlap.": "Tiderna överlappar varandra.",
   "{hours}: after {time}": "{hours}: efter {time}",
   "{hours}: at once": "{hours}: direkt",
-  "{when} at the latest, if a wait began earlier": "senast {when}, om en väntetid började tidigare"
+  "{when} at the latest, if a wait began earlier": "senast {when}, om en väntetid började tidigare",
+  "Outages": "Avbrott",
+  "Outages of {name}": "Avbrott för {name}",
+  "This time: {note}": "Den här gången: {note}",
+  "Last time ({when}): {note}": "Förra gången ({when}): {note}",
+  "Nobody saw when it ended": "Ingen såg när det tog slut",
+  "Save note": "Spara anteckning",
+  "Note saved": "Anteckningen är sparad",
+  "This outage is not kept any more.": "Det här avbrottet sparas inte längre.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Vad var det, och vad hjälpte? Bara administratörer ser anteckningarna. De senaste {n} avbrotten sparas, de med en anteckning längst."
 }

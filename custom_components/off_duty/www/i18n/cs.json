@@ -1895,5 +1895,14 @@
   "These hours overlap.": "Tyto hodiny se překrývají.",
   "{hours}: after {time}": "{hours}: po {time}",
   "{hours}: at once": "{hours}: hned",
-  "{when} at the latest, if a wait began earlier": "nejpozději {when}, pokud čekání začalo dříve"
+  "{when} at the latest, if a wait began earlier": "nejpozději {when}, pokud čekání začalo dříve",
+  "Outages": "Výpadky",
+  "Outages of {name}": "Výpadky: {name}",
+  "This time: {note}": "Tentokrát: {note}",
+  "Last time ({when}): {note}": "Naposledy ({when}): {note}",
+  "Nobody saw when it ended": "Nikdo neviděl, kdy skončil",
+  "Save note": "Uložit poznámku",
+  "Note saved": "Poznámka uložena",
+  "This outage is not kept any more.": "Tento výpadek se už neuchovává.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Co to bylo a co pomohlo? Poznámky vidí jen správci. Uchovává se posledních {n} výpadků, nejdéle ty s poznámkou."
 }

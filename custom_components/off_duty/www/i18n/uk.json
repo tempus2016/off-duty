@@ -1898,5 +1898,14 @@
   "These hours overlap.": "Ці години перетинаються.",
   "{hours}: after {time}": "{hours}: через {time}",
   "{hours}: at once": "{hours}: одразу",
-  "{when} at the latest, if a wait began earlier": "не пізніше {when}, якщо очікування почалося раніше"
+  "{when} at the latest, if a wait began earlier": "не пізніше {when}, якщо очікування почалося раніше",
+  "Outages": "Збої",
+  "Outages of {name}": "Збої: {name}",
+  "This time: {note}": "Цього разу: {note}",
+  "Last time ({when}): {note}": "Минулого разу ({when}): {note}",
+  "Nobody saw when it ended": "Ніхто не бачив, коли він закінчився",
+  "Save note": "Зберегти нотатку",
+  "Note saved": "Нотатку збережено",
+  "This outage is not kept any more.": "Цей збій більше не зберігається.",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "Що це було і що допомогло? Нотатки бачать лише адміністратори. Зберігаються останні {n} збоїв, найдовше ті, що мають нотатку."
 }

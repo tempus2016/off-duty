@@ -1607,5 +1607,14 @@
   "These hours overlap.": "時間帯が重なっています。",
   "{hours}: after {time}": "{hours}：{time} 後",
   "{hours}: at once": "{hours}：すぐに",
-  "{when} at the latest, if a wait began earlier": "待ち時間がその前に始まっていた場合は遅くとも {when}"
+  "{when} at the latest, if a wait began earlier": "待ち時間がその前に始まっていた場合は遅くとも {when}",
+  "Outages": "停止の記録",
+  "Outages of {name}": "{name} の停止の記録",
+  "This time: {note}": "今回: {note}",
+  "Last time ({when}): {note}": "前回 ({when}): {note}",
+  "Nobody saw when it ended": "終わった時刻は不明です",
+  "Save note": "メモを保存",
+  "Note saved": "メモを保存しました",
+  "This outage is not kept any more.": "この停止の記録はもう残っていません。",
+  "What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.": "原因は何で、何が役に立ちましたか？メモは管理者だけに表示されます。直近 {n} 件の停止が残り、メモのあるものが最も長く残ります。"
 }
