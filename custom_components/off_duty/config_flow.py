@@ -138,11 +138,13 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
     RULE_TIMES,
     RULES,
+    SCRIPT_DOMAIN,
     SWITCH_DOMAINS,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
@@ -463,6 +465,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_SWITCH] = user_input[CONF_WAKE_SWITCH]
                 if refused := refused_entity(self.hass, self._device_id, rule[CONF_WAKE_SWITCH]):
                     errors[CONF_WAKE_SWITCH] = refused
+            if self._rule != RULE_MUST_STAY_ON:
+                rule.update({key: user_input[key] for key in RULE_SCRIPTS if user_input.get(key)})
             if user_input.get(CONF_BOOT_ANSWER):
                 rule[CONF_BOOT_ANSWER] = True
             if user_input.get(CONF_BOOT_AUTO):
@@ -647,6 +651,12 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Optional(CONF_WAKE_SWITCH)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=SWITCH_DOMAINS)
             )
+            for key in RULE_SCRIPTS:
+                # With the one of now: a rule that is changed here keeps it, unless it is emptied.
+                script = {"suggested_value": (written if user_input is None else user_input).get(key)}
+                fields[vol.Optional(key, description=script)] = selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain=SCRIPT_DOMAIN)
+                )
             if self._rule not in _NO_WAIT:
                 fields.update(_wait_field())
                 fields.update(_trial_field())

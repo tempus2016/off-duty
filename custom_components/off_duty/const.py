@@ -182,6 +182,12 @@ AUTOMATION_DOMAIN: Final = "automation"
 CONF_WAKE_SWITCH: Final = "wake_switch"
 # How long a wake waits for that switch to report on, in seconds. Then it goes on without.
 WAKE_SWITCH_SECONDS: Final = 10
+# A script that is started just before the device goes off duty, and one once it is back. Not for a device that must
+# stay on, nor in the rule of a label or a room. See scripts.py.
+CONF_RUN_BEFORE: Final = "run_before"
+CONF_RUN_AFTER: Final = "run_after"
+RULE_SCRIPTS: Final = (CONF_RUN_BEFORE, CONF_RUN_AFTER)
+SCRIPT_DOMAIN: Final = "script"
 # So many minutes before the known end of the rule its integration is set up. The device stays off duty until then.
 CONF_START_EARLY: Final = "start_early"
 MAX_START_EARLY: Final = 60
@@ -476,6 +482,7 @@ EVENT_BATTERY_LOW: Final = f"{DOMAIN}_battery_low"
 EVENT_QUIET: Final = f"{DOMAIN}_quiet"
 EVENT_VALUE: Final = f"{DOMAIN}_value"
 EVENT_STUCK: Final = f"{DOMAIN}_stuck"
+EVENT_SCRIPT: Final = f"{DOMAIN}_script"
 
 SERVICE_SET: Final = "set"
 SERVICE_CLEAR: Final = "clear"

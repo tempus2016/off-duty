@@ -9,7 +9,8 @@ fails for one that is in neither list, so a new command is for administrators un
 The actions and the switches are another door: anybody who is logged in can use them, unless an administrator
 chose otherwise (the option `admins_control`). Then `async_check_control` turns other users away, for all of
 them but waking a device: a wall tablet with the dashboard card keeps that. Waking also turns on the switch an
-administrator chose in the rule of that device, and nothing else: whoever wakes cannot say which one.
+administrator chose in the rule of that device, and starts the script chosen there for when it is back. Whoever
+wakes cannot say which ones. The same goes for the script for when it goes off duty, for whoever may do that.
 """
 
 from __future__ import annotations
@@ -77,7 +78,9 @@ from .const import (
     CYCLE_ON,
     DOMAIN,
     RULE_ATTRIBUTE,
+    RULE_SCRIPTS,
 )
+from .rule_health import NO_CONDITION
 
 ADMIN = "admin"
 READER = "reader"
@@ -206,7 +209,7 @@ _RULE = (
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
 )
-# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), and how early an integration
+# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
 # (CONF_BOOT_AUTO), and that its alerts can wait (CONF_CAN_WAIT). They are nothing the overview shows.
 # Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
@@ -384,13 +387,21 @@ def _reason(text: Any) -> str:
     return _ATTRIBUTE_SAYS.sub(r"\1…", _HOST_SILENT.sub(NO_HOST, text)) if isinstance(text, str) else ""
 
 
+def _health(device: dict[str, Any]) -> list[dict[str, Any]]:
+    """What is wrong with the rule of a device, without what is about one of its scripts: those are not shown."""
+    rule = device.get("rule") or {}
+    scripts = {rule[key] for key in RULE_SCRIPTS if rule.get(key)}
+    found = device.get("health") or []
+    return _each([p for p in found if p.get("index") != NO_CONDITION or p.get("entity") not in scripts], _HEALTH)
+
+
 def _device(device: dict[str, Any]) -> dict[str, Any]:
     trial = _named(device.get("trial"), _TRIAL)
     return {
         **{key: device[key] for key in _DEVICE if key in device},
         **{key: _reason(device.get(key)) for key in _DEVICE_REASONS},
         "rule": _rule(device.get("rule")),
-        "health": _each(device.get("health"), _HEALTH),
+        "health": _health(device),
         "from": _named(device.get("from"), _FROM),
         "maintenance": _named(device.get("maintenance"), _MAINTENANCE),
         "seen": _named(device.get("seen"), _SEEN) or {},
