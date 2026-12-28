@@ -49,6 +49,7 @@ from .const import (
     CONF_CAN_WAIT,
     CONF_CONDITION,
     CONF_CONDITIONS,
+    CONF_CYCLE,
     CONF_DAYS,
     CONF_DEVICES,
     CONF_DND,
@@ -111,8 +112,12 @@ from .const import (
     CONF_WAIT,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
+    CONF_WEEKS,
     CONF_WHOLE,
     CONF_WORD,
+    CYCLE_FROM,
+    CYCLE_OFF,
+    CYCLE_ON,
     DOMAIN,
     EXCEPTIONS,
     FOLLOW_GONE,
@@ -184,6 +189,7 @@ from .const import (
     RULE_TEXTS,
     RULE_TIMES,
     RULE_UNLESS,
+    RULE_WEEKS,
     SEVERAL_GROUP_RULE,
     SEVERAL_NO_BOOT_DELAY,
     SEVERAL_NOT_WATCHED,
@@ -204,6 +210,8 @@ from .const import (
     UNDO_GONE,
     UNDO_OTHER_RULE,
     WEEKDAYS,
+    WEEKS_EVEN,
+    WEEKS_ODD,
 )
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
 from .groups import choices, members, name_of, with_group
@@ -220,9 +228,11 @@ from .rules import (
     ahead_days,
     conditions,
     everything,
+    exceptions,
     followed,
     known_ahead,
     parse_clock,
+    parse_cycle,
     parse_month_day,
     states_of,
     stored,
@@ -337,6 +347,22 @@ def _one_limit(rule: dict[str, Any]) -> dict[str, Any]:
     for condition in everything(rule):
         if condition[CONF_RULE] == RULE_NUMBER and (CONF_ABOVE in condition) == (CONF_BELOW in condition):
             raise vol.Invalid("use above or below, one of the two")
+    return rule
+
+
+def _cycle(value: Any) -> dict[str, Any]:
+    """So many days on and so many off, from a day."""
+    try:
+        on, off, first = parse_cycle(value)
+    except ValueError as err:
+        raise vol.Invalid(str(err)) from err
+    return {CYCLE_ON: on, CYCLE_OFF: off, CYCLE_FROM: first.isoformat()}
+
+
+def _one_pattern(rule: dict[str, Any]) -> dict[str, Any]:
+    """Times that do not count every week say when they do: in odd or even weeks, or by a pattern of days."""
+    if any(condition[CONF_RULE] == RULE_WEEKS for condition in (*conditions(rule), *exceptions(rule))):
+        raise vol.Invalid("use weeks or cycle, one of the two")
     return rule
 
 
@@ -472,6 +498,12 @@ _CONDITIONS[RULE_NOT] = {
         }
     )
 }
+# Times that do not count every week: with one of the two, see `_one_pattern`.
+_CONDITIONS[RULE_WEEKS] = {
+    **_CONDITIONS[RULE_TIMES],
+    vol.Optional(CONF_WEEKS): vol.In([WEEKS_ODD, WEEKS_EVEN]),
+    vol.Optional(CONF_CYCLE): _cycle,
+}
 _CONDITION = _of_its_kind(
     {kind: vol.Schema({vol.Required(CONF_RULE): kind, **fields}) for kind, fields in _CONDITIONS.items()}
 )
@@ -512,7 +544,7 @@ _UNLESS = {
             _of_its_kind(
                 {
                     kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
-                    for kind in sorted({*EXCEPTIONS, RULE_ATTRIBUTE, RULE_NOT})
+                    for kind in sorted({*EXCEPTIONS, RULE_ATTRIBUTE, RULE_NOT, RULE_WEEKS})
                 }
             )
         ],
@@ -745,6 +777,7 @@ RULE_SCHEMA = vol.All(
     _one_limit,
     _one_or_several_states,
     _one_kind_of_attribute,
+    _one_pattern,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,
@@ -776,6 +809,7 @@ GROUP_RULE_SCHEMA = vol.All(
     _one_limit,
     _one_or_several_states,
     _one_kind_of_attribute,
+    _one_pattern,
     _not_too_much,
     _trial_from_now,
     _marked_or_not,

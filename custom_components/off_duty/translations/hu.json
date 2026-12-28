@@ -58,6 +58,10 @@
           "end_time": "Eddig",
           "days": "Napok",
           "on_duty": "Ezek az üzemben töltött órái",
+          "weeks": "Csak páratlan vagy páros heteken",
+          "cycle_on": "Vagy egy minta: napok időkkel",
+          "cycle_off": "Minta: napok nélkülük",
+          "cycle_from": "Minta: első nap időkkel",
           "start_offset": "Kezdés, perccel napnyugta után",
           "end_offset": "Befejezés, perccel napkelte után",
           "below": "Vagy amíg a nap ez alatt van",
@@ -103,6 +107,8 @@
           "end_time": "A kezdés előtti időpont a következő napra esik.",
           "days": "Azok a napok, amelyeken az időszak kezdődik.",
           "on_duty": "Ki: pihenőben a két időpont között. Be: a kiválasztott napokon a kettő között üzemben, a hét minden más idejében pihenőben.",
+          "weeks": "Hagyd üresen, ha minden héten. A hét annak a napnak a hete, amelyen az időszak kezdődik.",
+          "cycle_on": "Ennyi egymást követő napon érvényesek az idők. Utána a megadott számú nap nélkülük, és így tovább. Töltsd ki mindhárom mezőt, vagy egyiket se.",
           "start_offset": "A nulla alatti szám napnyugta előtt kezd. A 0 napnyugtakor kezd.",
           "end_offset": "A nulla alatti szám napkelte előtt fejez be. A 0 napkeltekor fejez be.",
           "below": "A nap magassága fokban, például -6 a szürkület végéhez. Üresen hagyva a napnyugta és a napkelte számít. Magasság megadásakor mindkét percérték maradjon 0.",
@@ -174,6 +180,8 @@
       "state": "Adjon meg az unavailable és az unknown állapottól eltérő állapotot.",
       "states_too_many": "Legfeljebb 10 állapotot adjon meg.",
       "no_days": "Válasszon legalább egy napot.",
+      "weeks_mix": "Páratlan vagy páros heteket használj, vagy napok mintáját, ne mindkettőt.",
+      "cycle": "Add meg a napokat időkkel, a napokat nélkülük (mindkettő 1 és 180 között) és az első napot időkkel, vagy hagyd üresen mindhármat.",
       "sun_mix": "A perceket vagy a nap magasságát használja, ne mindkettőt.",
       "follow_self": "Egy eszköz nem követheti önmagát.",
       "follow_gone": "Ezt az eszközt az Off Duty nem figyeli, így nincs mit követni.",
@@ -254,6 +262,12 @@
         "fri": "Péntek",
         "sat": "Szombat",
         "sun": "Vasárnap"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Páratlan hetek",
+        "even": "Páros hetek"
       }
     }
   },

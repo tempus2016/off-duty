@@ -1507,5 +1507,22 @@
   "Make it longer by itself": "Kendiliğinden uzat",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Son başlatmalardan 3’ü başlatma gecikmesinden uzun sürerse gecikme uzar: günde en fazla bir kez, {seconds} sn’yi hiç aşmaz ve hiç kısalmaz. “Yanıt verince hazır” ile birlikte kullanılmaz.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Şimdi {seconds} sn kullanıyor, çünkü başlatmalar baştaki {start} sn’den uzun sürdü. Son değişiklik: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Şimdi ayarlandığı gibi {seconds} sn kullanıyor: başlatmalar daha fazlasını gerektirmedi."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Şimdi ayarlandığı gibi {seconds} sn kullanıyor: başlatmalar daha fazlasını gerektirmedi.",
+  "Repeat": "Tekrar",
+  "Every week": "Her hafta",
+  "Odd weeks": "Tek haftalar",
+  "Even weeks": "Çift haftalar",
+  "Days on and off": "Saatli ve saatsiz günler",
+  "Days on": "Saatli gün sayısı",
+  "Days off": "Saatsiz gün sayısı",
+  "First day on": "İlk saatli gün",
+  "{on} on, {off} off, from {date}": "{on} saatli, {off} saatsiz, başlangıç {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Hafta, dönemin başladığı günün haftasıdır. 53 haftalık bir yıldan sonra iki tek hafta art arda gelir.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Saatler, saatli günlerde geçerlidir. Düzen sonsuza kadar sürer, ilk günden geriye doğru da.",
+  "It is week {week} now, an odd week": "Şu an {week}. hafta, tek hafta",
+  "It is week {week} now, an even week": "Şu an {week}. hafta, çift hafta",
+  "Today is day {day} of {days} with these times": "Bugün bu saatlerin geçerli olduğu {days} günün {day}. günü",
+  "Today is day {day} of {days} without these times": "Bugün bu saatlerin geçerli olmadığı {days} günün {day}. günü",
+  "Choose the first day on.": "İlk saatli günü seçin."
 }

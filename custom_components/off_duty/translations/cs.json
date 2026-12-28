@@ -58,6 +58,10 @@
           "end_time": "Do",
           "days": "Dny",
           "on_duty": "Toto jsou jeho hodiny v provozu",
+          "weeks": "Jen v lichých nebo sudých týdnech",
+          "cycle_on": "Nebo vzor: dny s časy",
+          "cycle_off": "Vzor: dny bez časů",
+          "cycle_from": "Vzor: první den s časy",
           "start_offset": "Začíná, minut po západu slunce",
           "end_offset": "Končí, minut po východu slunce",
           "below": "Nebo když je slunce pod",
@@ -103,6 +107,8 @@
           "end_time": "Čas před začátkem znamená následující den.",
           "days": "Dny, kdy období začíná.",
           "on_duty": "Vypnuto: v klidu mezi oběma časy. Zapnuto: ve vybrané dny mezi nimi v provozu a v každou jinou dobu v týdnu v klidu.",
+          "weeks": "Nechte prázdné pro každý týden. Jde o týden dne, kdy období začíná.",
+          "cycle_on": "Tolik dní po sobě časy platí. Pak následuje zadaný počet dní bez nich a tak dále. Vyplňte všechna tři pole, nebo žádné.",
           "start_offset": "Číslo pod nulou začíná před západem slunce. 0 začíná při západu slunce.",
           "end_offset": "Číslo pod nulou končí před východem slunce. 0 končí při východu slunce.",
           "below": "Výška slunce ve stupních, například -6 pro konec soumraku. Prázdné znamená použít západ a východ slunce. S výškou nechte oba počty minut na 0.",
@@ -174,6 +180,8 @@
       "state": "Zadejte jiný stav než unavailable nebo unknown.",
       "states_too_many": "Zadejte nejvýše 10 stavů.",
       "no_days": "Vyberte aspoň jeden den.",
+      "weeks_mix": "Použijte liché nebo sudé týdny, nebo vzor dnů, ne obojí.",
+      "cycle": "Vyplňte dny s časy, dny bez nich (každé 1 až 180) a první den s časy, nebo nechte všechna tři pole prázdná.",
       "sun_mix": "Použijte minuty, nebo výšku slunce, ne obojí.",
       "follow_self": "Zařízení se nemůže řídit samo sebou.",
       "follow_gone": "Toto zařízení Off Duty nesleduje, takže není co následovat.",
@@ -254,6 +262,12 @@
         "fri": "Pátek",
         "sat": "Sobota",
         "sun": "Neděle"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Liché týdny",
+        "even": "Sudé týdny"
       }
     }
   },

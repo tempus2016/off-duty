@@ -55,7 +55,7 @@ Each watched device has a rule:
 | --- | --- |
 | Its plug is off | A printer behind `switch.printer_plug` |
 | Its plug draws less than a number of watts for a number of minutes | A TV on a metering plug, under 3 W for 2 min |
-| Between two times of day, on the days you choose | A desk that is switched off from 23:00 to 07:00 |
+| Between two times of day, on the days you choose, every week or every other week | A desk that is switched off from 23:00 to 07:00, a work screen during two weeks of shifts |
 | Between two dates, every year | A garden fountain, 1 Nov to 31 Mar |
 | While the sun is down | A solar inverter |
 | Another entity, or one of its attributes such as the source of a receiver, has a certain state or one of several, or has not | Everything in the guest room while `input_boolean.guest_mode` is `off` |

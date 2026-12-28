@@ -28,6 +28,7 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
+    CONF_CYCLE,
     CONF_DAYS,
     CONF_DEVICES,
     CONF_DND,
@@ -78,8 +79,12 @@ from .const import (
     CONF_WAIT,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
+    CONF_WEEKS,
     CONF_WHOLE,
     CONF_WORD,
+    CYCLE_FROM,
+    CYCLE_OFF,
+    CYCLE_ON,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_BOOT_DELAY,
     DEFAULT_IDLE_HOURS,
@@ -97,6 +102,7 @@ from .const import (
     MAX_AUTOMATIONS,
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
+    MAX_CYCLE_DAYS,
     MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
@@ -142,16 +148,27 @@ from .const import (
     TURN_ON_ALWAYS,
     TURNABLE,
     WEEKDAYS,
+    WEEKS_EVEN,
+    WEEKS_ODD,
 )
 from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .health import battery, quiet_problem
 from .hosts import find_host
 from .pings import clean_host, refused_host
-from .rules import UNSEEN, closed, everything, known_ahead, parse_clock, parse_month_day
+from .rules import (
+    UNSEEN,
+    closed,
+    everything,
+    known_ahead,
+    parse_clock,
+    parse_cycle,
+    parse_month_day,
+)
 from .templates import async_check, refused_template
 
 CONF_DEVICE = "device"
 # The rule keeps these as start and end. The form needs its own names: their labels are about dates.
+CYCLE_FIELDS = {CYCLE_ON: "cycle_on", CYCLE_OFF: "cycle_off", CYCLE_FROM: "cycle_from"}
 TIME_FIELDS = {CONF_START: "start_time", CONF_END: "end_time"}
 
 
@@ -387,6 +404,22 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[CONF_DAYS] = days
                 if user_input.get(CONF_ON_DUTY):
                     rule[CONF_ON_DUTY] = True
+                pattern = {name: user_input.get(field) for name, field in CYCLE_FIELDS.items()}
+                if user_input.get(CONF_WEEKS):
+                    rule[CONF_WEEKS] = user_input[CONF_WEEKS]
+                if any(value is not None for value in pattern.values()):
+                    try:
+                        # The number fields give 14.0 for 14.
+                        whole = {
+                            name: int(v) if isinstance(v, float) and v.is_integer() else v
+                            for name, v in pattern.items()
+                        }
+                        parse_cycle(whole)
+                        rule[CONF_CYCLE] = whole
+                    except ValueError:
+                        errors[CYCLE_FIELDS[CYCLE_ON]] = "cycle"
+                if CONF_WEEKS in rule and CONF_CYCLE in rule:
+                    errors[CONF_WEEKS] = "weeks_mix"
             if self._rule == RULE_DATES:
                 for key in (CONF_START, CONF_END):
                     try:
@@ -578,6 +611,14 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_DAYS, default=WEEKDAYS)] = selector.SelectSelector(
                 selector.SelectSelectorConfig(options=WEEKDAYS, translation_key="days", multiple=True, mode="list")
             )
+            fields[vol.Optional(CONF_WEEKS)] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=[WEEKS_ODD, WEEKS_EVEN], translation_key="weeks", mode="dropdown")
+            )
+            for name in (CYCLE_ON, CYCLE_OFF):
+                fields[vol.Optional(CYCLE_FIELDS[name])] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=1, max=MAX_CYCLE_DAYS, step=1, mode="box")
+                )
+            fields[vol.Optional(CYCLE_FIELDS[CYCLE_FROM])] = selector.DateSelector()
         elif self._rule == RULE_DATES:
             fields[vol.Required(CONF_START, default="11-01")] = selector.TextSelector()
             fields[vol.Required(CONF_END, default="03-31")] = selector.TextSelector()

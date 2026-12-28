@@ -58,6 +58,10 @@
           "end_time": "Päättyy",
           "days": "Päivät",
           "on_duty": "Nämä ovat sen käytössäolotunnit",
+          "weeks": "Vain parittomilla tai parillisilla viikoilla",
+          "cycle_on": "Tai kuvio: päiviä ajoilla",
+          "cycle_off": "Kuvio: päiviä ilman",
+          "cycle_from": "Kuvio: ensimmäinen päivä ajoilla",
           "start_offset": "Alkaa, minuuttia auringonlaskun jälkeen",
           "end_offset": "Päättyy, minuuttia auringonnousun jälkeen",
           "below": "Tai kun aurinko on alempana kuin",
@@ -103,6 +107,8 @@
           "end_time": "Alkua aikaisempi kellonaika tarkoittaa seuraavaa päivää.",
           "days": "Päivät, joina jakso alkaa.",
           "on_duty": "Pois: levossa kahden kellonajan välillä. Päällä: käytössä niiden välillä valittuina päivinä ja levossa kaikkina muina viikon aikoina.",
+          "weeks": "Jätä tyhjäksi, jos joka viikko. Viikko on sen päivän viikko, jona jakso alkaa.",
+          "cycle_on": "Näin monena peräkkäisenä päivänä ajat ovat voimassa. Sitten valittu määrä päiviä ilman, ja niin edelleen. Täytä kaikki kolme kenttää tai ei yhtään.",
           "start_offset": "Nollaa pienempi luku alkaa ennen auringonlaskua. 0 alkaa auringonlaskusta.",
           "end_offset": "Nollaa pienempi luku päättyy ennen auringonnousua. 0 päättyy auringonnousuun.",
           "below": "Auringon korkeus asteina, esimerkiksi -6 hämärän loppuun. Jätä tyhjäksi, jos haluat käyttää auringonlaskua ja -nousua. Korkeuden kanssa jätä molemmat minuuttimäärät nollaksi.",
@@ -174,6 +180,8 @@
       "state": "Anna jokin muu tila kuin unavailable tai unknown.",
       "states_too_many": "Anna enintään 10 tilaa.",
       "no_days": "Valitse vähintään yksi päivä.",
+      "weeks_mix": "Käytä parittomia tai parillisia viikkoja tai päivien kuviota, älä molempia.",
+      "cycle": "Anna päivät ajoilla, päivät ilman (kumpikin 1–180) ja ensimmäinen päivä ajoilla, tai jätä kaikki kolme tyhjiksi.",
       "sun_mix": "Käytä minuutteja tai auringon korkeutta, älä molempia.",
       "follow_self": "Laite ei voi seurata itseään.",
       "follow_gone": "Off Duty ei valvo tätä laitetta, joten seurattavaa ei ole.",
@@ -254,6 +262,12 @@
         "fri": "Perjantai",
         "sat": "Lauantai",
         "sun": "Sunnuntai"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Parittomat viikot",
+        "even": "Parilliset viikot"
       }
     }
   },

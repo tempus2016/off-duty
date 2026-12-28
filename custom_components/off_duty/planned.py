@@ -25,6 +25,7 @@ from .const import (
     CONF_ABOVE,
     CONF_ATTRIBUTE,
     CONF_BELOW,
+    CONF_CYCLE,
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_FOLLOWED,
@@ -35,6 +36,7 @@ from .const import (
     CONF_PERSON,
     CONF_RULE,
     CONF_START_OFFSET,
+    CONF_WEEKS,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_IDLE_HOURS,
     DEFAULT_NUMBER_MINUTES,
@@ -60,8 +62,10 @@ from .rules import (
     everything,
     exceptions,
     not_known_ahead,
+    parse_cycle,
     parse_month_day,
     parts,
+    patterned,
     reads_of,
     states_of,
     wait_of,
@@ -78,7 +82,7 @@ MAX_SOURCE_EVENTS = 500
 # Looked at around the days asked, so that a night that began before them has its real start. The longest
 # stretch of a rule with times is a week less its hours on duty.
 PAD = timedelta(days=8)
-# The same for a rule with only dates: a season can last almost a year.
+# The same for a rule with only dates: a season can last almost a year. So can the weeks a pattern leaves out.
 PAD_DATES = timedelta(days=372)
 
 _DAY_NAMES = {"mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fri", "sat": "Sat", "sun": "Sun"}
@@ -126,6 +130,14 @@ def _offset(minutes: float, event: str) -> str:
     return f"{abs(minutes):g} min {'after' if minutes > 0 else 'before'} {event}"
 
 
+def _pattern(condition: dict) -> str:
+    """Which weeks the times of a condition count in, in words. Nothing for every week."""
+    if CONF_CYCLE in condition:
+        on, off, first = parse_cycle(condition[CONF_CYCLE])
+        return f", {on} days on and {off} days off from {first.day} {_MONTHS[first.month - 1]} {first.year}"
+    return f" in {condition[CONF_WEEKS]} weeks" if CONF_WEEKS in condition else ""
+
+
 def _words(condition: dict, names: dict[str, str]) -> str:
     """One condition in words, for the description of an event."""
     if condition.get(CONF_NEGATE):
@@ -135,6 +147,7 @@ def _words(condition: dict, names: dict[str, str]) -> str:
     if kind == RULE_TIMES:
         days = condition.get(CONF_DAYS) or []
         on = f" on {', '.join(_DAY_NAMES[day] for day in WEEKDAYS if day in days)}" if 0 < len(days) < 7 else ""
+        on += _pattern(condition)
         if condition.get(CONF_ON_DUTY):
             return f"outside {condition['start']} to {condition['end']}{on}"
         return f"between {condition['start']} and {condition['end']}{on}"
@@ -211,8 +224,12 @@ def _spans(
     if found is None:
         return None
     spans, may = found
-    if dated and spans and (spans[0][0] <= start - PAD or spans[-1][1] >= end + PAD):
-        # A season that is going on: where it really begins and ends.
+    if (
+        (dated or any(patterned(condition) for condition in everything(rule)))
+        and spans
+        and (spans[0][0] <= start - PAD or spans[-1][1] >= end + PAD)
+    ):
+        # A season or a pattern of weeks that is going on: where it really begins and ends.
         spans, may = windows(rule, start - PAD_DATES, end + PAD_DATES, zone, sun, planned)
     # A stretch that is over before the wait is, never has the device off duty.
     waited = [(low + wait, high) for low, high in spans if high - low > wait]
@@ -293,6 +310,16 @@ def stretches(
                 )
     found.sort(key=lambda stretch: (stretch.low, stretch.high, stretch.summary))
     return found[:MAX_EVENTS]
+
+
+def seasonal(rule: dict) -> bool:
+    """True for a rule whose next stretch can be months away: only dates, or times that do not count every week.
+
+    Nothing else may be in it: the sun and the events of a calendar are not read that far ahead.
+    """
+    kinds = {condition.get(CONF_RULE) for condition in everything(rule)}
+    weekly = not any(patterned(condition) for condition in everything(rule))
+    return kinds == {RULE_DATES} or (kinds <= {RULE_DATES, RULE_TIMES} and not weekly)
 
 
 def sunny(rule: dict) -> bool:

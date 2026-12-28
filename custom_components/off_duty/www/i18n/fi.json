@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Pidennä automaattisesti",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Kun 3 viimeisistä käynnistyksistä kesti käynnistysviivettä kauemmin, viive pitenee: enintään kerran päivässä, ei koskaan yli {seconds} s, eikä se koskaan lyhene. Ei yhdessä asetuksen ”Valmis, kun se vastaa” kanssa.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Käyttää nyt {seconds} s, koska käynnistykset kestivät kauemmin kuin alun {start} s. Muutettu viimeksi {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Käyttää nyt {seconds} s, kuten asetettu: käynnistykset eivät vaatineet enempää."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Käyttää nyt {seconds} s, kuten asetettu: käynnistykset eivät vaatineet enempää.",
+  "Repeat": "Toista",
+  "Every week": "Joka viikko",
+  "Odd weeks": "Parittomat viikot",
+  "Even weeks": "Parilliset viikot",
+  "Days on and off": "Päivät ajoilla ja ilman",
+  "Days on": "Päiviä ajoilla",
+  "Days off": "Päiviä ilman",
+  "First day on": "Ensimmäinen päivä ajoilla",
+  "{on} on, {off} off, from {date}": "{on} ajoilla, {off} ilman, alkaen {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Viikko on sen päivän viikko, jona jakso alkaa. 53-viikkoisen vuoden jälkeen on kaksi paritonta viikkoa peräkkäin.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Ajat ovat voimassa päivinä ajoilla. Kuvio jatkuu loputtomasti, myös taaksepäin ennen ensimmäistä päivää.",
+  "It is week {week} now, an odd week": "Nyt on viikko {week}, pariton viikko",
+  "It is week {week} now, an even week": "Nyt on viikko {week}, parillinen viikko",
+  "Today is day {day} of {days} with these times": "Tänään on päivä {day}/{days} näillä ajoilla",
+  "Today is day {day} of {days} without these times": "Tänään on päivä {day}/{days} ilman näitä aikoja",
+  "Choose the first day on.": "Valitse ensimmäinen päivä ajoilla."
 }

@@ -1467,5 +1467,22 @@
   "Make it longer by itself": "자동으로 늘리기",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "최근 시작 중 3번이 부팅 지연보다 오래 걸리면 지연이 늘어납니다. 하루에 한 번까지만 바뀌고, {seconds}초를 넘지 않으며, 줄어들지 않습니다. “응답하면 준비 완료”와 함께 쓸 수 없습니다.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "지금은 {seconds}초입니다. 시작이 처음의 {start}초보다 오래 걸렸기 때문입니다. 마지막 변경: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "지금은 설정한 대로 {seconds}초입니다. 더 긴 시간이 필요하지 않았습니다."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "지금은 설정한 대로 {seconds}초입니다. 더 긴 시간이 필요하지 않았습니다.",
+  "Repeat": "반복",
+  "Every week": "매주",
+  "Odd weeks": "홀수 주",
+  "Even weeks": "짝수 주",
+  "Days on and off": "적용하는 날과 쉬는 날",
+  "Days on": "적용 일수",
+  "Days off": "미적용 일수",
+  "First day on": "첫 적용일",
+  "{on} on, {off} off, from {date}": "적용 {on}, 미적용 {off}, {date}부터",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "주는 기간이 시작되는 날이 속한 주입니다. 53주가 있는 해 다음에는 홀수 주가 두 번 이어집니다.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "시간은 적용하는 날에만 유효합니다. 이 패턴은 끝없이 이어지며 첫날 이전으로도 거슬러 올라갑니다.",
+  "It is week {week} now, an odd week": "지금은 {week}주 차, 홀수 주입니다",
+  "It is week {week} now, an even week": "지금은 {week}주 차, 짝수 주입니다",
+  "Today is day {day} of {days} with these times": "오늘은 이 시간을 적용하는 {days}일 중 {day}일째입니다",
+  "Today is day {day} of {days} without these times": "오늘은 이 시간을 적용하지 않는 {days}일 중 {day}일째입니다",
+  "Choose the first day on.": "첫 적용일을 선택하세요."
 }

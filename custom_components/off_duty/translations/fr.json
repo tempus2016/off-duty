@@ -58,6 +58,10 @@
           "end_time": "À",
           "days": "Le",
           "on_duty": "Ce sont ses heures de service",
+          "weeks": "Seulement les semaines impaires ou paires",
+          "cycle_on": "Ou un cycle : jours avec",
+          "cycle_off": "Cycle : jours sans",
+          "cycle_from": "Cycle : premier jour avec",
           "start_offset": "Commence, minutes après le coucher du soleil",
           "end_offset": "Finit, minutes après le lever du soleil",
           "below": "Ou tant que le soleil est sous",
@@ -103,6 +107,8 @@
           "end_time": "Une heure antérieure au début tombe le lendemain.",
           "days": "Les jours où la période commence.",
           "on_duty": "Désactivé : au repos entre les deux heures. Activé : en service entre elles les jours choisis, et au repos à tout autre moment de la semaine.",
+          "weeks": "Laissez vide pour chaque semaine. La semaine est celle du jour où la période commence.",
+          "cycle_on": "Le nombre de jours de suite où les heures comptent. Puis viennent les jours sans, et ainsi de suite. Remplissez les trois champs, ou aucun.",
           "start_offset": "Un nombre inférieur à zéro commence avant le coucher du soleil. 0 commence au coucher du soleil.",
           "end_offset": "Un nombre inférieur à zéro finit avant le lever du soleil. 0 finit au lever du soleil.",
           "below": "La hauteur du soleil en degrés, par exemple -6 pour la fin du crépuscule. Laissez vide pour utiliser le coucher et le lever du soleil. Avec une hauteur, laissez les deux nombres de minutes à 0.",
@@ -174,6 +180,8 @@
       "state": "Entrez un état autre que unavailable ou unknown.",
       "states_too_many": "Entrez 10 états au maximum.",
       "no_days": "Choisissez au moins un jour.",
+      "weeks_mix": "Utilisez les semaines impaires ou paires, ou un cycle de jours, pas les deux.",
+      "cycle": "Indiquez les jours avec, les jours sans (de 1 à 180 chacun) et le premier jour avec, ou laissez les trois vides.",
       "sun_mix": "Utilisez les minutes ou la hauteur du soleil, pas les deux.",
       "follow_self": "Un appareil ne peut pas se suivre lui-même.",
       "follow_gone": "Cet appareil n’est pas surveillé par Off Duty : il n’y a donc rien à suivre.",
@@ -254,6 +262,12 @@
         "fri": "Vendredi",
         "sat": "Samedi",
         "sun": "Dimanche"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Semaines impaires",
+        "even": "Semaines paires"
       }
     }
   },

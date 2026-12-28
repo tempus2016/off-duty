@@ -33,7 +33,7 @@ To show the devices that are off duty on a dashboard, with a Wake button for eac
 
 | Rule | In the calendar |
 |---|---|
-| *Between two times of day*, also with weekdays, over midnight, and as the hours the device is in use | An event for each stretch, named after the device |
+| *Between two times of day*, also with weekdays, [every other week](rules.md#every-other-week), over midnight, and as the hours the device is in use | An event for each stretch, named after the device |
 | *Between two dates, every year* | One all-day event for the season, every year |
 | *While the sun is down*, with or without minutes before or after | An event from each sunset to the next sunrise, for where Home Assistant is |
 | *During events of a calendar* | An event for each event of that calendar that counts, named `<device> · <calendar>`. The name of the event itself is never copied |

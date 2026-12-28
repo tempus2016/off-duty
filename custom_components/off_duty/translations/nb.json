@@ -58,6 +58,10 @@
           "end_time": "Til",
           "days": "På",
           "on_duty": "Dette er timene den er i drift",
+          "weeks": "Bare i oddetalls- eller partallsuker",
+          "cycle_on": "Eller et mønster: dager med",
+          "cycle_off": "Mønster: dager uten",
+          "cycle_from": "Mønster: første dag med",
           "start_offset": "Starter, minutter etter solnedgang",
           "end_offset": "Slutter, minutter etter soloppgang",
           "below": "Eller mens solen står under",
@@ -103,6 +107,8 @@
           "end_time": "Et klokkeslett før starten er neste dag.",
           "days": "Dagene perioden starter på.",
           "on_duty": "Av: i hvile mellom de to klokkeslettene. På: i drift mellom dem på de valgte dagene, og i hvile til alle andre tider i uken.",
+          "weeks": "La feltet stå tomt for hver uke. Uken er den som startdagen ligger i.",
+          "cycle_on": "Så mange dager på rad gjelder tidene. Deretter så mange dager uten, og så videre. Fyll ut alle tre feltene, eller ingen.",
           "start_offset": "Et tall under null starter før solnedgang. 0 starter ved solnedgang.",
           "end_offset": "Et tall under null slutter før soloppgang. 0 slutter ved soloppgang.",
           "below": "Solens høyde i grader, for eksempel -6 for slutten av skumringen. La stå tomt for å bruke solnedgang og soloppgang. Med en høyde lar du begge minuttallene stå på 0.",
@@ -174,6 +180,8 @@
       "state": "Angi en annen tilstand enn unavailable eller unknown.",
       "states_too_many": "Angi høyst 10 tilstander.",
       "no_days": "Velg minst én dag.",
+      "weeks_mix": "Bruk oddetalls- eller partallsuker, eller et mønster av dager, ikke begge deler.",
+      "cycle": "Fyll ut dagene med, dagene uten (1 til 180 hver) og den første dagen med, eller la alle tre stå tomme.",
       "sun_mix": "Bruk minuttene eller solens høyde, ikke begge.",
       "follow_self": "En enhet kan ikke følge seg selv.",
       "follow_gone": "Denne enheten overvåkes ikke av Off Duty, så det er ingenting å følge.",
@@ -254,6 +262,12 @@
         "fri": "Fredag",
         "sat": "Lørdag",
         "sun": "Søndag"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Oddetallsuker",
+        "even": "Partallsuker"
       }
     }
   },

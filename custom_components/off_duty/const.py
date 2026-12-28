@@ -115,6 +115,16 @@ CONF_START: Final = "start"
 CONF_END: Final = "end"
 CONF_DAYS: Final = "days"
 CONF_ON_DUTY: Final = "on_duty"
+# Times that do not count every week: only in the odd or the even weeks of the year, or so many days on and so many
+# days off, counted from a day.
+CONF_WEEKS: Final = "weeks"
+WEEKS_ODD: Final = "odd"
+WEEKS_EVEN: Final = "even"
+CONF_CYCLE: Final = "cycle"
+CYCLE_ON: Final = "on"
+CYCLE_OFF: Final = "off"
+CYCLE_FROM: Final = "from"
+MAX_CYCLE_DAYS: Final = 180
 # For the sun rule: minutes after (or, below zero, before) sunset and sunrise, or a height of the sun instead.
 CONF_START_OFFSET: Final = "start_offset"
 CONF_END_OFFSET: Final = "end_offset"
@@ -309,6 +319,9 @@ RULE_NOT: Final = "not"
 # entity instead. With "above" or "below" it is a number condition, and else an entity condition: `conditions`
 # gives it as that, with "attribute" in it.
 RULE_ATTRIBUTE: Final = "attribute"
+# The "rule" of times that do not count every week, for the same reason: 1.0.1 would unload in the other weeks too.
+# `conditions` gives it as a times condition, with "weeks" or "cycle" in it.
+RULE_WEEKS: Final = "weeks"
 # The "rule" of a rule with exceptions, for the same reason: 1.0.1 would leave a key it does not know out, and unload
 # during an exception. The rule itself is under "condition", in one of the shapes above, and under "unless" are one to
 # three conditions. While one of those holds, the device is on duty whatever the rule says.

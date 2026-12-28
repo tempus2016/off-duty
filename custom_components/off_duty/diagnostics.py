@@ -44,6 +44,7 @@ from .const import (
     CONF_CAN_WAIT,
     CONF_CONDITION,
     CONF_CONDITIONS,
+    CONF_CYCLE,
     CONF_DAYS,
     CONF_DEVICES,
     CONF_DND,
@@ -104,8 +105,12 @@ from .const import (
     CONF_WAIT,
     CONF_WAKE_SWITCH,
     CONF_WATTS,
+    CONF_WEEKS,
     CONF_WHOLE,
     CONF_WORD,
+    CYCLE_FROM,
+    CYCLE_OFF,
+    CYCLE_ON,
     DOMAIN,
     LOG_SIZE,
     NEVER_UNLOAD,
@@ -136,6 +141,7 @@ _PLAIN = {
     CONF_END,
     CONF_DAYS,
     CONF_ON_DUTY,
+    CONF_WEEKS,
     CONF_START_OFFSET,
     CONF_END_OFFSET,
     CONF_ABOVE,
@@ -285,6 +291,10 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = _host(value, alias)
         elif key == CONF_TEMPLATE:
             out[key] = _text(value, digest=True)
+        elif key == CONF_CYCLE:
+            # Two numbers and a day, each by name.
+            named = (CYCLE_ON, CYCLE_OFF, CYCLE_FROM)
+            out[key] = {name: _plain(value.get(name)) for name in named} if isinstance(value, dict) else _plain(value)
         elif key == CONF_WORD:
             out[key] = _text(value)
         elif key in (CONF_LABEL, CONF_AREA):

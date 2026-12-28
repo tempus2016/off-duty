@@ -58,6 +58,10 @@
           "end_time": "Till",
           "days": "På",
           "on_duty": "Detta är dess timmar i drift",
+          "weeks": "Bara udda eller jämna veckor",
+          "cycle_on": "Eller ett mönster: dagar med",
+          "cycle_off": "Mönster: dagar utan",
+          "cycle_from": "Mönster: första dagen med",
           "start_offset": "Börjar, minuter efter solnedgången",
           "end_offset": "Slutar, minuter efter soluppgången",
           "below": "Eller medan solen står under",
@@ -103,6 +107,8 @@
           "end_time": "En tid före starten är nästa dag.",
           "days": "Dagarna då perioden börjar.",
           "on_duty": "Av: i vila mellan de två tiderna. På: i drift mellan dem de valda dagarna, och i vila all annan tid i veckan.",
+          "weeks": "Lämna tomt för varje vecka. Veckan är den som startdagen ligger i.",
+          "cycle_on": "Så många dagar i rad gäller tiderna. Sedan så många dagar utan, och så vidare. Fyll i alla tre fälten, eller inget.",
           "start_offset": "Ett tal under noll börjar före solnedgången. 0 börjar vid solnedgången.",
           "end_offset": "Ett tal under noll slutar före soluppgången. 0 slutar vid soluppgången.",
           "below": "Solens höjd i grader, till exempel -6 för skymningens slut. Lämna tomt för att använda solnedgång och soluppgång. Med en höjd lämnar du båda minuttalen på 0.",
@@ -174,6 +180,8 @@
       "state": "Ange ett annat tillstånd än unavailable eller unknown.",
       "states_too_many": "Ange högst 10 tillstånd.",
       "no_days": "Välj minst en dag.",
+      "weeks_mix": "Använd udda eller jämna veckor, eller ett mönster av dagar, inte båda.",
+      "cycle": "Fyll i dagarna med, dagarna utan (1 till 180 vardera) och den första dagen med, eller lämna alla tre tomma.",
       "sun_mix": "Använd minuterna eller solens höjd, inte båda.",
       "follow_self": "En enhet kan inte följa sig själv.",
       "follow_gone": "Den här enheten bevakas inte av Off Duty, så det finns inget att följa.",
@@ -254,6 +262,12 @@
         "fri": "Fredag",
         "sat": "Lördag",
         "sun": "Söndag"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Udda veckor",
+        "even": "Jämna veckor"
       }
     }
   },

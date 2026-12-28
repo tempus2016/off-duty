@@ -58,6 +58,10 @@
           "end_time": "Til",
           "days": "På",
           "on_duty": "Dette er dens timer i drift",
+          "weeks": "Kun i ulige eller lige uger",
+          "cycle_on": "Eller et mønster: dage med",
+          "cycle_off": "Mønster: dage uden",
+          "cycle_from": "Mønster: første dag med",
           "start_offset": "Starter, minutter efter solnedgang",
           "end_offset": "Slutter, minutter efter solopgang",
           "below": "Eller mens solen står under",
@@ -103,6 +107,8 @@
           "end_time": "Et tidspunkt før starten er den næste dag.",
           "days": "De dage, perioden starter på.",
           "on_duty": "Fra: i hvile mellem de to tidspunkter. Til: i drift mellem dem på de valgte dage og i hvile på alle andre tidspunkter i ugen.",
+          "weeks": "Lad feltet være tomt for hver uge. Ugen er den, som startdagen ligger i.",
+          "cycle_on": "Så mange dage i træk gælder tiderne. Derefter så mange dage uden, og så videre. Udfyld alle tre felter eller ingen.",
           "start_offset": "Et tal under nul starter før solnedgang. 0 starter ved solnedgang.",
           "end_offset": "Et tal under nul slutter før solopgang. 0 slutter ved solopgang.",
           "below": "Solens højde i grader, for eksempel -6 for tusmørkets slutning. Lad stå tomt for at bruge solnedgang og solopgang. Med en højde skal begge minuttal stå på 0.",
@@ -174,6 +180,8 @@
       "state": "Angiv en anden tilstand end unavailable eller unknown.",
       "states_too_many": "Angiv højst 10 tilstande.",
       "no_days": "Vælg mindst én dag.",
+      "weeks_mix": "Brug ulige eller lige uger eller et mønster af dage, ikke begge dele.",
+      "cycle": "Angiv dagene med, dagene uden (1 til 180 hver) og den første dag med, eller lad alle tre være tomme.",
       "sun_mix": "Brug minutterne eller solens højde, ikke begge dele.",
       "follow_self": "En enhed kan ikke følge sig selv.",
       "follow_gone": "Denne enhed overvåges ikke af Off Duty, så der er ikke noget at følge.",
@@ -254,6 +262,12 @@
         "fri": "Fredag",
         "sat": "Lørdag",
         "sun": "Søndag"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Ulige uger",
+        "even": "Lige uger"
       }
     }
   },

@@ -58,6 +58,10 @@
           "end_time": "Bis",
           "days": "Am",
           "on_duty": "Das sind seine Dienstzeiten",
+          "weeks": "Nur in ungeraden oder geraden Wochen",
+          "cycle_on": "Oder ein Muster: Tage mit",
+          "cycle_off": "Muster: Tage ohne",
+          "cycle_from": "Muster: erster Tag mit",
           "start_offset": "Beginnt, Minuten nach Sonnenuntergang",
           "end_offset": "Endet, Minuten nach Sonnenaufgang",
           "below": "Oder solange die Sonne unter diesem Stand steht",
@@ -103,6 +107,8 @@
           "end_time": "Eine Uhrzeit vor dem Beginn liegt am nächsten Tag.",
           "days": "Die Tage, an denen der Zeitraum beginnt.",
           "on_duty": "Aus: außer Dienst zwischen den beiden Uhrzeiten. An: an den gewählten Tagen zwischen ihnen im Dienst und zu jeder anderen Zeit der Woche außer Dienst.",
+          "weeks": "Leer lassen für jede Woche. Es zählt die Woche des Tages, an dem der Zeitraum beginnt.",
+          "cycle_on": "So viele Tage hintereinander gelten die Zeiten. Danach so viele Tage ohne, und so weiter. Alle drei Felder ausfüllen oder keines.",
           "start_offset": "Eine Zahl unter null beginnt vor Sonnenuntergang. 0 beginnt bei Sonnenuntergang.",
           "end_offset": "Eine Zahl unter null endet vor Sonnenaufgang. 0 endet bei Sonnenaufgang.",
           "below": "Der Sonnenstand in Grad, zum Beispiel -6 für das Ende der Dämmerung. Leer lassen, um Sonnenuntergang und Sonnenaufgang zu verwenden. Mit einem Sonnenstand beide Minutenzahlen auf 0 lassen.",
@@ -174,6 +180,8 @@
       "state": "Gib einen anderen Zustand als unavailable oder unknown ein.",
       "states_too_many": "Gib höchstens 10 Zustände ein.",
       "no_days": "Wähle mindestens einen Tag.",
+      "weeks_mix": "Nutze ungerade oder gerade Wochen oder ein Muster aus Tagen, nicht beides.",
+      "cycle": "Gib die Tage mit, die Tage ohne (je 1 bis 180) und den ersten Tag mit an, oder lass alle drei leer.",
       "sun_mix": "Verwende die Minuten oder den Sonnenstand, nicht beides.",
       "follow_self": "Ein Gerät kann nicht sich selbst folgen.",
       "follow_gone": "Dieses Gerät wird von Off Duty nicht überwacht. Es gibt also nichts, dem man folgen könnte.",
@@ -254,6 +262,12 @@
         "fri": "Freitag",
         "sat": "Samstag",
         "sun": "Sonntag"
+      }
+    },
+    "weeks": {
+      "options": {
+        "odd": "Ungerade Wochen",
+        "even": "Gerade Wochen"
       }
     }
   },

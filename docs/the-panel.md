@@ -181,7 +181,7 @@ It follows what you type, and nothing is saved until you press **Save**.
 - The boot delay is named and not added: the rule ends at 07:00, and the integration is set up that many seconds later. With [Start early](rules.md#start-early) it says when the integration starts instead: *(set up at 06:57)*.
 - *nothing on Sat, Sun* names the days on which no off-duty period begins. A day that is off duty from start to end is not named.
 - On the two nights a year the clocks change, a time that is skipped begins when the clocks jump, and a time that comes twice begins twice.
-- Dates are looked for up to a year ahead, everything else for a week.
+- Dates, and times that [skip weeks](rules.md#every-other-week), are looked for up to a year ahead, everything else for a week.
 
 Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity. A rule that has such a condition next to a time says what it can:
 
@@ -227,7 +227,7 @@ What stays empty or striped:
 - While Off Duty had the integration of the device unloaded, its entities are always unavailable, so nobody can tell whether the device was really off. Those hours are empty too, and the text says how many there were. A device that is watched already therefore has fewer hours to test on than a new one. The minutes in which an integration [started early](rules.md#start-early) count with them.
 - **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too, and so is the time an [exception](rules.md#exceptions) like that could have changed. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
 
-For a rule that is only [times of day](rules.md#between-two-times-of-day), without exceptions, the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
+For a rule that is only [times of day](rules.md#between-two-times-of-day), every week and without exceptions, the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
 
 What you should know:
 

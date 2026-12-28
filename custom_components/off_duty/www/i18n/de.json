@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Von selbst verlängern",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Wenn 3 der letzten Starts länger gedauert haben als die Startverzögerung, wird sie länger: höchstens einmal am Tag, nie über {seconds} s und nie kürzer. Nicht zusammen mit „Bereit, sobald es antwortet“.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Jetzt {seconds} s, weil die Starts länger dauerten als die {start} s vom Anfang. Zuletzt geändert am {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Jetzt {seconds} s, wie eingestellt: Die Starts brauchten nicht länger."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Jetzt {seconds} s, wie eingestellt: Die Starts brauchten nicht länger.",
+  "Repeat": "Wiederholen",
+  "Every week": "Jede Woche",
+  "Odd weeks": "Ungerade Wochen",
+  "Even weeks": "Gerade Wochen",
+  "Days on and off": "Tage mit und Tage ohne",
+  "Days on": "Tage mit",
+  "Days off": "Tage ohne",
+  "First day on": "Erster Tag mit",
+  "{on} on, {off} off, from {date}": "{on} mit, {off} ohne, ab {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Es zählt die Woche des Tages, an dem der Zeitraum beginnt. Nach einem Jahr mit 53 Wochen folgen zwei ungerade Wochen aufeinander.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Die Zeiten gelten an den Tagen mit. Das Muster geht endlos weiter, auch rückwärts vor den ersten Tag.",
+  "It is week {week} now, an odd week": "Jetzt ist Woche {week}, eine ungerade Woche",
+  "It is week {week} now, an even week": "Jetzt ist Woche {week}, eine gerade Woche",
+  "Today is day {day} of {days} with these times": "Heute ist Tag {day} von {days} mit diesen Zeiten",
+  "Today is day {day} of {days} without these times": "Heute ist Tag {day} von {days} ohne diese Zeiten",
+  "Choose the first day on.": "Wähle den ersten Tag mit."
 }

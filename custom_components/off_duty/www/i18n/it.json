@@ -1561,5 +1561,22 @@
   "Make it longer by itself": "Allungala automaticamente",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Quando 3 degli ultimi avvii sono durati più dell’attesa di avvio, questa si allunga: al massimo una volta al giorno, mai oltre {seconds} s e mai più corta. Non insieme a “Pronto appena risponde”.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Ora usa {seconds} s, perché gli avvii sono durati più dei {start} s iniziali. Ultima modifica: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Ora usa {seconds} s, come impostato: gli avvii non hanno richiesto di più."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Ora usa {seconds} s, come impostato: gli avvii non hanno richiesto di più.",
+  "Repeat": "Ripeti",
+  "Every week": "Ogni settimana",
+  "Odd weeks": "Settimane dispari",
+  "Even weeks": "Settimane pari",
+  "Days on and off": "Giorni con e giorni senza",
+  "Days on": "Giorni con",
+  "Days off": "Giorni senza",
+  "First day on": "Primo giorno con",
+  "{on} on, {off} off, from {date}": "{on} con, {off} senza, dal {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "La settimana è quella del giorno in cui inizia. Dopo un anno di 53 settimane, due settimane dispari si susseguono.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Gli orari valgono nei giorni con. Il ciclo continua senza fine, e anche all’indietro prima del primo giorno.",
+  "It is week {week} now, an odd week": "Ora è la settimana {week}, una settimana dispari",
+  "It is week {week} now, an even week": "Ora è la settimana {week}, una settimana pari",
+  "Today is day {day} of {days} with these times": "Oggi è il giorno {day} di {days} con questi orari",
+  "Today is day {day} of {days} without these times": "Oggi è il giorno {day} di {days} senza questi orari",
+  "Choose the first day on.": "Scegli il primo giorno con."
 }

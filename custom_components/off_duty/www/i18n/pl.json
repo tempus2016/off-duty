@@ -1755,5 +1755,22 @@
   "Make it longer by itself": "Wydłużaj automatycznie",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Gdy 3 z ostatnich startów trwały dłużej niż opóźnienie startu, wydłuża się ono: najwyżej raz dziennie, nigdy powyżej {seconds} s i nigdy się nie skraca. Nie razem z „Gotowe, gdy odpowie”.",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Teraz używa {seconds} s, bo starty trwały dłużej niż początkowe {start} s. Ostatnia zmiana: {date}.",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Teraz używa {seconds} s, jak ustawiono: starty nie wymagały więcej."
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Teraz używa {seconds} s, jak ustawiono: starty nie wymagały więcej.",
+  "Repeat": "Powtarzaj",
+  "Every week": "Co tydzień",
+  "Odd weeks": "Tygodnie nieparzyste",
+  "Even weeks": "Tygodnie parzyste",
+  "Days on and off": "Dni z godzinami i dni bez",
+  "Days on": "Dni z godzinami",
+  "Days off": "Dni bez",
+  "First day on": "Pierwszy dzień z godzinami",
+  "{on} on, {off} off, from {date}": "{on} z godzinami, {off} bez, od {date}",
+  "{text} ({repeats})": "{text} ({repeats})",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "Liczy się tydzień dnia, w którym okres się zaczyna. Po roku z 53 tygodniami następują po sobie dwa tygodnie nieparzyste.",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "Godziny obowiązują w dni z godzinami. Wzór trwa bez końca, także wstecz przed pierwszym dniem.",
+  "It is week {week} now, an odd week": "Teraz jest tydzień {week}, nieparzysty",
+  "It is week {week} now, an even week": "Teraz jest tydzień {week}, parzysty",
+  "Today is day {day} of {days} with these times": "Dziś jest dzień {day} z {days} z tymi godzinami",
+  "Today is day {day} of {days} without these times": "Dziś jest dzień {day} z {days} bez tych godzin",
+  "Choose the first day on.": "Wybierz pierwszy dzień z godzinami."
 }

@@ -1467,5 +1467,22 @@
   "Make it longer by itself": "自动延长",
   "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "最近的启动中有 3 次比启动延迟更久时，延迟会变长：每天最多一次，不超过 {seconds} 秒，也不会缩短。不能与“应答后即就绪”同时使用。",
   "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "现在使用 {seconds} 秒，因为启动时间比最初的 {start} 秒更长。上次更改：{date}。",
-  "Uses {seconds} s now, as set: its starts did not ask for longer.": "现在按设置使用 {seconds} 秒：启动没有需要更久。"
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "现在按设置使用 {seconds} 秒：启动没有需要更久。",
+  "Repeat": "重复",
+  "Every week": "每周",
+  "Odd weeks": "单周",
+  "Even weeks": "双周",
+  "Days on and off": "生效日与间隔日",
+  "Days on": "生效天数",
+  "Days off": "间隔天数",
+  "First day on": "首个生效日",
+  "{on} on, {off} off, from {date}": "生效 {on}，间隔 {off}，从 {date} 起",
+  "{text} ({repeats})": "{text}（{repeats}）",
+  "The week is that of the day it starts on. After a year with 53 weeks, two odd weeks follow each other.": "所属的周以时段开始的那天为准。在有 53 周的年份之后，会连续出现两个单周。",
+  "The times count on the days on. The pattern goes on without an end, and also back before the first day.": "时间只在生效日有效。该循环会一直持续，也会向前推算到首日之前。",
+  "It is week {week} now, an odd week": "现在是第 {week} 周，单周",
+  "It is week {week} now, an even week": "现在是第 {week} 周，双周",
+  "Today is day {day} of {days} with these times": "今天是这些时间生效的 {days} 天中的第 {day} 天",
+  "Today is day {day} of {days} without these times": "今天是这些时间不生效的 {days} 天中的第 {day} 天",
+  "Choose the first day on.": "请选择首个生效日。"
 }

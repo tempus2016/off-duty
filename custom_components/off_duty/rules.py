@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from enum import Enum
@@ -19,6 +20,7 @@ from .const import (
     CONF_BOOT_DELAY,
     CONF_CONDITION,
     CONF_CONDITIONS,
+    CONF_CYCLE,
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_FOLLOWED,
@@ -41,8 +43,12 @@ from .const import (
     CONF_UNLESS,
     CONF_WAIT,
     CONF_WAKE_SWITCH,
+    CONF_WEEKS,
     CONF_WHOLE,
     CONF_WORD,
+    CYCLE_FROM,
+    CYCLE_OFF,
+    CYCLE_ON,
     DEFAULT_AWAY_MINUTES,
     DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
@@ -56,6 +62,7 @@ from .const import (
     JOIN_AND,
     JOIN_OR,
     MAX_CONDITIONS,
+    MAX_CYCLE_DAYS,
     MAX_GROUPS,
     MAX_SAID_LENGTH,
     MAX_START_EARLY,
@@ -81,16 +88,20 @@ from .const import (
     RULE_TEXTS,
     RULE_TIMES,
     RULE_UNLESS,
+    RULE_WEEKS,
     STATE_HOME,
     TRY_WAIT_SECONDS,
     TURNABLE,
     WEEKDAYS,
+    WEEKS_EVEN,
+    WEEKS_ODD,
 )
 
 UNSEEN = frozenset({"unavailable", "unknown"})
 
 _CLOCK = re.compile(r"^(\d{2}):(\d{2})(?::\d{2})?$")
 _MONTH_DAY = re.compile(r"^(\d{2})-(\d{2})$")
+_DAY = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}")
 
 
 def parse_month_day(text: str) -> tuple[int, int]:
@@ -124,18 +135,71 @@ def parse_clock(text: str) -> time:
     return time(int(match.group(1)), int(match.group(2)))
 
 
-def in_time_window(local: datetime, start: str, end: str, days: list[str] | None = None) -> bool:
+def parse_day(text: Any) -> date:
+    """Parse "YYYY-MM-DD", in the years 2000 to 2099. Raises ValueError on anything else."""
+    if not isinstance(text, str) or not _DAY.fullmatch(text):
+        raise ValueError(f"not a day: {text!r}")
+    return date.fromisoformat(text)
+
+
+def parse_cycle(cycle: Any) -> tuple[int, int, date]:
+    """So many days on, so many days off, and the first day on. Raises ValueError on anything else."""
+    if not isinstance(cycle, dict) or set(cycle) != {CYCLE_ON, CYCLE_OFF, CYCLE_FROM}:
+        raise ValueError("not a pattern of days")
+    on, off = cycle[CYCLE_ON], cycle[CYCLE_OFF]
+    if any(type(days) is not int or not 1 <= days <= MAX_CYCLE_DAYS for days in (on, off)):
+        raise ValueError("not a number of days")
+    return on, off, parse_day(cycle[CYCLE_FROM])
+
+
+def patterned(condition: dict) -> bool:
+    """Whether these times do not count every week."""
+    return CONF_WEEKS in condition or CONF_CYCLE in condition
+
+
+def day_counts(condition: dict) -> Callable[[date], bool] | None:
+    """Which days the times of a condition count on, or None for every week. Raises ValueError for what is neither.
+
+    A week is one of the calendar: from Monday, and week 1 has the first Thursday of the year. A year of 53 weeks
+    ends with an odd week, and the next begins with one. A pattern of days on and off goes on for ever, and also
+    back: before its first day it counts as if it had begun long ago. So a day has one answer, whenever it is asked.
+    """
+    if not patterned(condition):
+        return None
+    if CONF_CYCLE in condition:
+        if CONF_WEEKS in condition:
+            raise ValueError("weeks or a pattern of days, not both")
+        on, off, first = parse_cycle(condition[CONF_CYCLE])
+        return lambda day: (day - first).days % (on + off) < on
+    if condition[CONF_WEEKS] not in (WEEKS_ODD, WEEKS_EVEN):
+        raise ValueError("not odd or even")
+    odd = condition[CONF_WEEKS] == WEEKS_ODD
+    return lambda day: day.isocalendar().week % 2 == odd
+
+
+def in_time_window(
+    local: datetime,
+    start: str,
+    end: str,
+    days: list[str] | None = None,
+    counts: Callable[[date], bool] | None = None,
+) -> bool:
     """True from start up to end ("HH:MM") on the given weekdays, in local time.
+
+    `counts` says of the day a window begins on whether it is one of a pattern: see `day_counts`.
 
     A window whose end is not after its start runs into the next day, and belongs to the day it
     starts on: 23:00 to 07:00 on "fri" ends on Saturday morning. Equal times make 24 hours.
     """
     first, last, clock = parse_clock(start), parse_clock(end), local.time()
-    wanted = days or WEEKDAYS
-    today, yesterday = WEEKDAYS[local.weekday()], WEEKDAYS[local.weekday() - 1]
+    wanted, today = days or WEEKDAYS, local.date()
+
+    def begins(day: date) -> bool:
+        return WEEKDAYS[day.weekday()] in wanted and (counts is None or counts(day))
+
     if first < last:
-        return today in wanted and first <= clock < last
-    return (today in wanted and clock >= first) or (yesterday in wanted and clock < last)
+        return first <= clock < last and begins(today)
+    return (clock >= first and begins(today)) or (clock < last and begins(today - timedelta(days=1)))
 
 
 type SunWindow = tuple[datetime | None, datetime | None]
@@ -445,7 +509,8 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
 
     A condition that is turned round is kept as one of the kind "not", with the condition itself in it. Here
     it is that condition, with "negate": it has the kind and the settings of what it looks at. One that looks at an
-    attribute is kept as one of the kind "attribute", and is an entity or a number condition here.
+    attribute is kept as one of the kind "attribute", and is an entity or a number condition here. Times that do not
+    count every week are kept as one of the kind "weeks", and are a times condition here.
 
     The exceptions of a rule are not in here, because they do the opposite: see `exceptions` and `everything`.
     """
@@ -473,6 +538,13 @@ def _opened(condition: dict) -> dict:
             return {CONF_RULE: RULE_ATTRIBUTE}
         numbers = CONF_ABOVE in condition or CONF_BELOW in condition
         return {**condition, CONF_RULE: RULE_NUMBER if numbers else RULE_ENTITY}
+    if condition.get(CONF_RULE) == RULE_WEEKS:
+        try:
+            broken = day_counts(condition) is None
+        except ValueError:
+            broken = True
+        # Never as times of every week: those would unload the device in the wrong one.
+        return {CONF_RULE: RULE_WEEKS} if broken else {**condition, CONF_RULE: RULE_TIMES}
     if condition.get(CONF_RULE) != RULE_NOT:
         return condition
     inner = condition.get(CONF_CONDITION)
@@ -487,6 +559,8 @@ def closed(condition: dict) -> dict:
     """The other way: a condition as it is kept. Also a rule of one condition, with what it says about its device."""
     if condition.get(CONF_ATTRIBUTE):
         condition = {**condition, CONF_RULE: RULE_ATTRIBUTE}
+    elif condition.get(CONF_RULE) == RULE_TIMES and patterned(condition):
+        condition = {**condition, CONF_RULE: RULE_WEEKS}
     if not condition.get(CONF_NEGATE):
         return condition
     own = {key: condition[key] for key in _OF_THE_RULE if key in condition}
@@ -826,7 +900,7 @@ def rule_says_off(
         inside = in_date_range(local.date(), rule["start"], rule["end"])
         return _said(rule, inside, f"Between {rule['start']} and {rule['end']}")
     if kind == RULE_TIMES:
-        inside = in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS))
+        inside = in_time_window(local, rule["start"], rule["end"], rule.get(CONF_DAYS), day_counts(rule))
         if rule.get(CONF_ON_DUTY):
             # The times say when the device is in use: off duty at every other moment of the week.
             if not inside:
@@ -897,14 +971,15 @@ def rule_says_off(
     return False, ""
 
 
-# How far ahead the editor's preview looks. A week has every weekday; only a rule with dates needs the year.
+# How far ahead the editor's preview looks. A week has every weekday; only a rule with dates, or with times that do
+# not count every week, needs the year.
 AHEAD_DAYS = 9
 AHEAD_DAYS_DATES = 372
 
 
 def ahead_days(rule: dict) -> int:
     """How many days ahead `ahead` looks for this rule."""
-    dated = any(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
+    dated = any(condition.get(CONF_RULE) == RULE_DATES or patterned(condition) for condition in everything(rule))
     return AHEAD_DAYS_DATES if dated else AHEAD_DAYS
 
 
@@ -1062,8 +1137,8 @@ def ahead(
     `early_short` is for one that goes off duty so shortly before its end that nothing is unloaded.
 
     `day` has the stretches of today, from midnight to midnight, for a drawing. `quiet` are the weekdays
-    on which no stretch begins, unless the whole day is one: only for a rule that is all known and has
-    no dates.
+    on which no stretch begins, unless the whole day is one: only for a rule that is all known and is the
+    same every week.
     """
     members = everything(rule)
     judges = [_judge(condition, zone, sun_events) for condition in members]

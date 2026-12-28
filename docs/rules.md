@@ -6,7 +6,7 @@ Each watched device has one rule. Tap a device in the panel to change it.
 | --- | --- |
 | [Its plug is off](#its-plug-is-off) | A printer behind a smart plug |
 | [Its plug draws less than](#its-plug-draws-less-than) | A TV in standby on a metering plug |
-| [Between two times of day](#between-two-times-of-day) | A desk that is switched off at night |
+| [Between two times of day](#between-two-times-of-day) | A desk that is switched off at night, every week or [every other week](#every-other-week) |
 | [Between two dates, every year](#between-two-dates-every-year) | A garden fountain in winter |
 | [While the sun is down](#while-the-sun-is-down) | A solar inverter |
 | [When another entity is in a certain state](#when-another-entity-is-in-a-certain-state) | Everything in the guest room without a guest |
@@ -69,6 +69,31 @@ Often it is easier to say when the device is in use. Choose **On duty between** 
 While the device is off duty for this reason, the log and the sensor say *Outside 08:00 to 17:00*.
 
 [Learned times](suggestions.md) are always suggested as off duty times. You can change them to on duty hours in the editor.
+
+### Every other week
+
+For a shift that changes, or a home office in some weeks only. **Repeat**, below the days, says in which weeks the times count:
+
+| Repeat | The times count |
+| --- | --- |
+| **Every week** | Always. This is what you start with |
+| **Odd weeks** | In week 1, 3, 5 and so on of the year |
+| **Even weeks** | In week 2, 4, 6 and so on |
+| **Days on and off** | For so many days, then not for so many days, and so on. You choose both numbers, 1 to 180, and the first day on |
+
+The editor says where you are now, for example *It is week 53 now, an odd week* or *Today is day 6 of 14 with these times*. **What happens next** gives the date of the next time off duty, also when it is weeks away.
+
+- The weeks are those of the calendar (ISO): they begin on Monday, and week 1 is the one with the first Thursday of the year.
+- **After a year with 53 weeks, two odd weeks follow each other**: week 53 and week 1. 2026 has 53 weeks, and so do 2032 and 2037. If you need a strict turn, choose **Days on and off** with 7 and 7: that never skips or repeats a week.
+- A period past midnight belongs to the day it **starts** on, for the weeks and the pattern as well. 22:00 to 06:00 on Sunday in an odd week runs into Monday of the even week.
+- The days of the week you choose still count. With Monday to Friday and 14 days on, the times count on the weekdays of those 14 days.
+- A pattern has no end. It is also counted back from the first day: with a first day in the future, the device already follows the pattern that leads up to it.
+- With [on duty hours](#on-duty-hours) it is about the hours in use: in the other weeks the device is off duty **all the time**.
+- [Learned times](suggestions.md) and the better times of *Test on the past* are always for every week. For a rule that skips weeks, no better times are offered.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know times that skip weeks. There they never hold: such a device stays on duty until you update again. Other conditions of the rule that are joined with *or* still count.
 
 ## Between two dates, every year
 
@@ -485,7 +510,7 @@ A rule can have three exceptions, besides its conditions. One of them is enough 
 
 An exception can look at:
 
-- *Between two times of day*, where you choose **Between** or **Outside**
+- *Between two times of day*, where you choose **Between** or **Outside**, also [every other week](#every-other-week)
 - *Between two dates, every year*
 - *While the sun is down*
 - *When another entity is in a certain state*, or an [attribute](#an-attribute-of-the-entity) of it
