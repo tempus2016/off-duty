@@ -236,7 +236,7 @@ const MAX_EXCEPTIONS = 3;
 const DEFAULT_TRIES = 4;
 const MAX_TRIES = 6;
 const MAX_AUTOMATIONS = 20;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "whole_integration", "mark_only", "wait", "tries", "trial_until", "trial_days", "automations", "wake_switch", "start_early", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -462,6 +462,8 @@ const ACTIONS = {
   set_up: N("Set up again"),
   set_up_failed: N("Set-up failed"),
   not_started: N("Did not start"),
+  // Its rule lets the boot delay follow the starts, and they took longer.
+  boot_changed: N("Boot delay changed"),
   missing: N("Missing"),
   found: N("Back online"),
   not_back: N("Did not come back"),
@@ -537,6 +539,7 @@ const REASONS = [
   // And of one that starts before its boot delay is over, because its device answered.
   N("It answered after {seconds} s, {sooner} s sooner"),
   N("Tried again when its boot delay is over"),
+  N("{begin} s to {seconds} s: it needed about {needed} s"),
   N("Running early: its rule ends at {time}"),
   N("Not started yet: its rule ends at {time}"),
   N("Its plug is off ({entity})"),
@@ -681,6 +684,8 @@ const VALUES = {
   minutes: "[\\d.e+-]+",
   seconds: "\\d+",
   sooner: "\\d+",
+  begin: "\\d+",
+  needed: "\\d+",
   domain: "\\w+",
   old: "[\\d.]+",
   new: "[\\d.]+",
@@ -5671,7 +5676,8 @@ class OffDutyPanel extends HTMLElement {
     const box = find("[data-learned=box]");
     if (box && kind !== "must_stay_on") {
       const typed = find("[name=boot_delay]").value;
-      const covered = (typed === "" ? this._data.boot_delay : Number(typed)) >= Number(box.dataset.high);
+      // One that gets longer by itself has nothing to press.
+      const covered = !!find("[name=boot_auto]")?.checked || (typed === "" ? this._data.boot_delay : Number(typed)) >= Number(box.dataset.high);
       box.hidden = covered;
       find("[data-learned=quiet]").hidden = !covered;
     }
@@ -6277,7 +6283,10 @@ class OffDutyPanel extends HTMLElement {
     if (on) {
       then = found.on_how === "earliest" ? t("back on duty {when} at the earliest", { when: on }) : found.on_how === "latest" ? t("back on duty {when} at the latest", { when: on }) : t("back on duty {when}", { when: on });
       // Its integration is set up again that much later. Only marked: nothing is set up.
-      const seconds = rule.boot_delay ?? this._data.boot_delay;
+      const begin = rule.boot_delay ?? this._data.boot_delay;
+      // One that follows the starts, as long as it begins with the same boot delay.
+      const auto = rule.boot_auto && this._data.devices.find((d) => d.id === this._editing)?.boot_auto;
+      const seconds = auto && auto.start === begin ? auto.seconds : begin;
       // Off duty for less time than it starts early: there is nothing to unload it for.
       if (found.early_short) then = t("{text} (too short to unload)", { text: then });
       else if (found.early_at) then = t("{text} (set up at {time})", { text: then, time: this._clockAt(new Date(found.early_at)) });
@@ -6631,6 +6640,14 @@ class OffDutyPanel extends HTMLElement {
       <span class="end">${boot.card ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(device.id)}">${t("Ignore")}</button>` : ""}<button class="btn soft" type="button" data-do="use-boot" data-seconds="${boot.suggest}">${t("Use {seconds} s", { seconds: boot.suggest })}</button></span></div>${quiet}`;
   }
 
+  /** The boot delay that follows the starts: the one it uses now, and where that comes from. */
+  _autoSaid(auto) {
+    const { seconds, start, at } = auto;
+    return at
+      ? t("Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.", { seconds, start, date: this._format({ day: "numeric", month: "short", year: "numeric" }).format(new Date(at)) })
+      : t("Uses {seconds} s now, as set: its starts did not ask for longer.", { seconds });
+  }
+
   /** `own` opens the editor for a device that has its rule from a label or a room. `group` is for the rule of one. */
   async _edit(id, own = false, group = null) {
     const member = group ? null : this._data.devices.find((d) => d.id === id);
@@ -6755,7 +6772,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !rule.boot_answer && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.start_early && !rule.boot_answer && !rule.boot_auto && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${rule.wait || ""}" placeholder="0"> ${t("min")}</span></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -6769,6 +6786,9 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off" data-unloads><div><label for="own"><b>${t("Boot delay")}</b></label><small>${t("Leave empty for the default, {seconds} s", { seconds: this._data.boot_delay })}</small></div>
             <span class="unit"><input class="field" id="own" name="boot_delay" type="number" inputmode="numeric" min="0" max="900" step="1" value="${rule.boot_delay ?? ""}" placeholder="${this._data.boot_delay}"> ${t("s")}</span></div>
           ${group ? "" : `<div data-unloads>${this._learned(known)}</div>`}
+          ${group || (info.never_unloaded && !rule.boot_auto) ? "" : `<label class="set" data-mode="off" data-unloads><div><b>${t("Make it longer by itself")}</b><small>${t("When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.", { seconds: 900 })}</small>
+            ${rule.boot_auto && known?.boot_auto ? `<small data-auto-now>${this._autoSaid(known.boot_auto)}</small>` : ""}</div>
+            <input type="checkbox" name="boot_auto" role="switch" ${rule.boot_auto ? "checked" : ""}></label>`}
           ${group || !(this._host && !info.never_unloaded || rule.boot_answer) ? "" : `<label class="set" data-mode="off" data-unloads><div><b>${t("Ready when it answers")}</b><small>${t("Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.")}</small>
             <small>${this._host ? `<bdi>${esc(this._host)}</bdi>` : t("Home Assistant does not know its address now, so it waits the whole boot delay.")}</small></div>
             <input type="checkbox" name="boot_answer" role="switch" ${rule.boot_answer ? "checked" : ""}></label>`}
@@ -6807,6 +6827,9 @@ class OffDutyPanel extends HTMLElement {
         // The other places in the list that say it.
         if (!this._at) this._show(`[name=${between[1]}]:checked`);
       }
+      // A boot delay that ends when the device answers says nothing to learn from: one of the two.
+      const other = { boot_answer: "boot_auto", boot_auto: "boot_answer" }[ev.target.name];
+      if (other && ev.target.checked && form.querySelector(`[name=${other}]`)) form.querySelector(`[name=${other}]`).checked = false;
       this._refresh();
       if (ev.target.name === "rule") this._showChosen();
     });
@@ -6956,6 +6979,7 @@ class OffDutyPanel extends HTMLElement {
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));
     if (kind !== "must_stay_on" && field("boot_answer")?.checked) rule.boot_answer = true;
+    if (kind !== "must_stay_on" && field("boot_auto")?.checked) rule.boot_auto = true;
     if (kind !== "must_stay_on" && typed("tries")) rule.tries = this._readNumber("tries", t("The number of tries"));
     if (kind !== "must_stay_on" && field("start_early") && everything(rule).some(knownAhead) && typed("start_early")) {
       const early = this._readNumber("start_early", t("The minutes to start early"));

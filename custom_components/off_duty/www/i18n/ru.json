@@ -1749,5 +1749,11 @@
   "In use while it is": "Используется, пока состояние",
   "Any change": "Любое изменение",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Без состояния использованием считается любое изменение объекта. Объект самого устройства выбрать нельзя: он исчезает вместе с интеграцией.",
-  "No use seen since {time}": "Использования не было с {time}"
+  "No use seen since {time}": "Использования не было с {time}",
+  "Boot delay changed": "Задержка запуска изменена",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} с на {seconds} с: понадобилось около {needed} с",
+  "Make it longer by itself": "Увеличивать автоматически",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Если 3 из последних запусков длились дольше задержки запуска, она увеличивается: не чаще раза в день, не больше {seconds} с, и никогда не уменьшается. Нельзя вместе с «Готово, как только ответит».",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Сейчас {seconds} с, потому что запуски длились дольше начальных {start} с. Последнее изменение: {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Сейчас {seconds} с, как задано: запускам не понадобилось больше."
 }

@@ -682,7 +682,7 @@ DEVICE_KEYS = {
     "id", "name", "rule", "integration", "off_duty", "by_hand", "woken", "woken_until", "reason", "since",
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
-    "not_back", "expected_since", "maintenance", "boot", "trial", "paused_off", "paused_reason", "automations_off",
+    "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
     "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused",
 }  # fmt: skip
 RULE_KEYS = {
@@ -731,8 +731,8 @@ READER_SHAPE = {
 }
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
-    # Which switch a wake turns on, that its address is asked during the boot delay, and what somebody wrote about it.
-    "devices[].rule": {"wake_switch", "can_wait", "boot_answer", "note", "stored_at"},
+    # Which switch a wake turns on, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
+    "devices[].rule": {"wake_switch", "can_wait", "boot_answer", "boot_auto", "note", "stored_at"},
     "groups[].rule": {"note"},
     "": {
         "not_back_minutes",
@@ -888,7 +888,11 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "stored_at": "a private place",
             "boot_answer": True,
         },  # fmt: skip
-        ids["printer"]: {**PLUG_OFF, "trial_until": (dt_util.utcnow() + timedelta(days=3)).isoformat()},
+        ids["printer"]: {
+            **PLUG_OFF,
+            "boot_auto": True,
+            "trial_until": (dt_util.utcnow() + timedelta(days=3)).isoformat(),
+        },
         ids["freezer"]: must,
         ids["leak"]: {"rule": "must_stay_on"},
         ids["smoke"]: {"rule": "must_stay_on"},

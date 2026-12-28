@@ -77,6 +77,7 @@
           "wake_switch": "Wekken zet dit eerst aan",
           "start_early": "Eerder starten",
           "boot_answer": "Klaar zodra het antwoordt",
+          "boot_auto": "Opstartvertraging vanzelf langer maken",
           "note": "Notitie",
           "stored_at": "Waar het bewaard wordt"
         },
@@ -120,6 +121,7 @@
           "wake_switch": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten.",
           "start_early": "De integratie start zo lang voordat de regel eindigt. Het apparaat blijft tot dan in rust. Laat leeg om te starten als de regel eindigt.",
           "boot_answer": "Beëindigt de opstartvertraging zodra het apparaat op het netwerk antwoordt. Een apparaat dat niet antwoordt, of de hele tijd al antwoordde, wacht de hele vertraging af.",
+          "boot_auto": "Als 3 van de laatste starts langer duurden dan de opstartvertraging, wordt die langer: hooguit één keer per dag, nooit meer dan 900 s, en nooit korter. Niet samen met ‘Klaar zodra het antwoordt’.",
           "note": "Bijvoorbeeld waarom de regel er is. Staat op de rij in het overzicht, en alleen voor beheerders.",
           "stored_at": "Voor een apparaat dat is opgeborgen, bijvoorbeeld: zolder, blauwe doos. Staat op de rij zolang het in rust is, en alleen voor beheerders."
         }
@@ -199,7 +201,8 @@
       "automations_too_many": "Kies hooguit 20 automatiseringen.",
       "value_limits": "Vul een grens in. Bij twee moet de onderste lager zijn dan de bovenste.",
       "value_entity": "Kies de waarde om te bewaken.",
-      "text_long": "Voer een notitie in van hoogstens 500 tekens en een plaats van hoogstens 100."
+      "text_long": "Voer een notitie in van hoogstens 500 tekens en een plaats van hoogstens 100.",
+      "answer_and_auto": "Kies er één: Klaar zodra het antwoordt, of een opstartvertraging die vanzelf langer wordt."
     }
   },
   "selector": {

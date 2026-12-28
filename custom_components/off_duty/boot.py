@@ -8,13 +8,19 @@ Off Duty keeps the last few starts of each device. A start is one of two things:
   `seconds` is the time from the end of the rule to the first entity that was available again. Home
   Assistant and Off Duty try again at set moments, so this is a little more than the device needed.
 
-Nothing here changes a boot delay: it only says what to suggest.
+A start whose wait was cut short (its device answered on the network, or somebody woke it) and that did not work
+at once is not kept: the tries came sooner, so when they worked says little about what the device needs.
+
+Nothing here changes a boot delay: `learned` says what to suggest, and `longer` what a rule that lets its boot
+delay follow the starts (`boot_auto`) goes to. That is only ever a longer one. When every start is ready in time
+nothing says how much less would also do, and trying it out would make starts fail, which would make it longer
+again, and so on for ever. This way it stops by itself: a delay that covers the starts is not changed.
 """
 
 from __future__ import annotations
 
 import math
-from datetime import datetime
+from datetime import datetime, timedelta
 from statistics import median
 from typing import Any
 
@@ -25,6 +31,9 @@ MIN_MEASURED = 3
 # The longest boot delay somebody can set. A start that took longer was not a device booting: somebody
 # switched it on later, or it was broken.
 LONGEST = 900
+# The shortest a learned boot delay can be, and how often one changes at most.
+SHORTEST = 5
+CHANGE_EVERY = timedelta(days=1)
 # An integration that started on the first try may write its states a moment later: still ready in time.
 GRACE = 10
 # How much is added to what the device usually needs.
@@ -61,6 +70,21 @@ def suggested(measured: list[int]) -> int:
     Never less than the longest start: the measurements are already a little more than the device needed.
     """
     return rounded(max(median(measured) * HEADROOM, max(measured)))
+
+
+def longer(starts: list[dict[str, Any]], delay: int) -> tuple[int, int] | None:
+    """The longer boot delay for a rule that follows its starts, and what the device needed. None to stay at `delay`.
+
+    As `learned` suggests one, from at least 3 starts that took longer than `delay`. But nobody looks at this one
+    first, so one start that took far longer than the others (an update, a plug somebody forgot) does not decide:
+    it is at most twice what the late starts usually took.
+    """
+    late = [s["seconds"] for s in starts if s["measured"] and s["seconds"] > delay]
+    if len(late) < MIN_MEASURED:
+        return None
+    usual = median(late)
+    wanted = max(SHORTEST, rounded(min(max(usual * HEADROOM, max(late)), usual * 2)))
+    return (wanted, round(usual)) if wanted > delay else None
 
 
 def learned(starts: list[dict[str, Any]], delay: int) -> dict[str, Any] | None:

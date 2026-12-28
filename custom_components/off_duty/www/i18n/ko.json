@@ -1461,5 +1461,11 @@
   "In use while it is": "사용 중으로 보는 상태",
   "Any change": "모든 변화",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "상태를 고르지 않으면 엔티티의 모든 변화를 사용으로 봅니다. 기기 자체의 엔티티는 선택할 수 없습니다. 통합구성요소와 함께 사라지기 때문입니다.",
-  "No use seen since {time}": "{time}부터 사용 없음"
+  "No use seen since {time}": "{time}부터 사용 없음",
+  "Boot delay changed": "부팅 지연 변경됨",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin}초에서 {seconds}초로: 약 {needed}초가 필요했음",
+  "Make it longer by itself": "자동으로 늘리기",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "최근 시작 중 3번이 부팅 지연보다 오래 걸리면 지연이 늘어납니다. 하루에 한 번까지만 바뀌고, {seconds}초를 넘지 않으며, 줄어들지 않습니다. “응답하면 준비 완료”와 함께 쓸 수 없습니다.",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "지금은 {seconds}초입니다. 시작이 처음의 {start}초보다 오래 걸렸기 때문입니다. 마지막 변경: {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "지금은 설정한 대로 {seconds}초입니다. 더 긴 시간이 필요하지 않았습니다."
 }

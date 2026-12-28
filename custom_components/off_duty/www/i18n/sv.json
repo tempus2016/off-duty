@@ -1555,5 +1555,11 @@
   "In use while it is": "Används medan den är",
   "Any change": "Varje ändring",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Utan ett tillstånd räknas varje ändring av entiteten som användning. En entitet från enheten själv kan inte väljas: den försvinner tillsammans med integrationen.",
-  "No use seen since {time}": "Ingen användning sedd sedan {time}"
+  "No use seen since {time}": "Ingen användning sedd sedan {time}",
+  "Boot delay changed": "Startfördröjning ändrad",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} s till {seconds} s: den behövde cirka {needed} s",
+  "Make it longer by itself": "Gör den längre av sig själv",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "När 3 av de senaste starterna tog längre tid än startfördröjningen blir den längre: högst en gång om dagen, aldrig över {seconds} s och aldrig kortare. Inte tillsammans med ”Klar när den svarar”.",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Använder {seconds} s nu, eftersom starterna tog längre tid än de {start} s den började med. Senast ändrad {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Använder {seconds} s nu, som inställt: starterna krävde inte mer."
 }

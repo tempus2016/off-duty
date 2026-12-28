@@ -1555,5 +1555,11 @@
   "In use while it is": "Käytössä, kun sen tila on",
   "Any change": "Mikä tahansa muutos",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Ilman tilaa jokainen entiteetin muutos lasketaan käytöksi. Laitteen omaa entiteettiä ei voi valita: se katoaa integraation mukana.",
-  "No use seen since {time}": "Käyttöä ei havaittu {time} jälkeen"
+  "No use seen since {time}": "Käyttöä ei havaittu {time} jälkeen",
+  "Boot delay changed": "Käynnistysviivettä muutettu",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} s → {seconds} s: se tarvitsi noin {needed} s",
+  "Make it longer by itself": "Pidennä automaattisesti",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Kun 3 viimeisistä käynnistyksistä kesti käynnistysviivettä kauemmin, viive pitenee: enintään kerran päivässä, ei koskaan yli {seconds} s, eikä se koskaan lyhene. Ei yhdessä asetuksen ”Valmis, kun se vastaa” kanssa.",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Käyttää nyt {seconds} s, koska käynnistykset kestivät kauemmin kuin alun {start} s. Muutettu viimeksi {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Käyttää nyt {seconds} s, kuten asetettu: käynnistykset eivät vaatineet enempää."
 }

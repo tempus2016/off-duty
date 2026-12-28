@@ -85,6 +85,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_DEVICES,
     CONF_DND,
@@ -418,6 +419,11 @@ class DeviceState:
     starts: list[dict[str, Any]] = field(default_factory=list)
     # The suggested boot delay somebody did not want to hear of again, or 0.
     boot_ignored: int = 0
+    # For a rule whose boot delay follows the starts: the seconds it is now (0 for none learned), the delay it began
+    # with, and when it last changed. With another one to begin with it counts for nothing.
+    boot_learned: int = 0
+    boot_learned_from: int = 0
+    boot_learned_at: datetime | None = None
     # A start that is being timed: when its rule ended, when the first try to set its integration up was made,
     # and whether that try failed. Never stored: a reload or a restart in between says nothing about the device.
     boot_from: datetime | None = None
@@ -503,6 +509,9 @@ class DeviceState:
 
     def end_timing(self) -> None:
         self.boot_from, self.boot_tried, self.boot_failed = None, None, False
+
+    def end_learned(self) -> None:
+        self.boot_learned, self.boot_learned_from, self.boot_learned_at = 0, 0, None
 
     def end_wake(self) -> None:
         self.woken = False
@@ -663,6 +672,13 @@ class DeviceState:
             "reloaded_at": _iso(self.reloaded_at),
             "starts": self.starts,
             "boot_ignored": self.boot_ignored,
+            "boot_learned": {
+                "seconds": self.boot_learned,
+                "from": self.boot_learned_from,
+                "at": _iso(self.boot_learned_at),
+            }
+            if self.boot_learned
+            else None,
         }
 
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
@@ -741,6 +757,10 @@ class DeviceState:
         # What was measured is about the device, whatever its rule is now.
         self.starts = boot.kept(saved.get("starts"))
         self.boot_ignored = _count(saved.get("boot_ignored"))
+        learned = saved.get("boot_learned")
+        if isinstance(learned, dict) and boot.SHORTEST <= _count(learned.get("seconds")) <= boot.LONGEST:
+            self.boot_learned, self.boot_learned_from = _count(learned["seconds"]), _count(learned.get("from"))
+            self.boot_learned_at = _parse(learned.get("at"))
         self.since = _parse(saved.get("since"))
         # The tries go on whatever changed in the rule: its integration is still not running.
         self.tries = _count(saved.get("tries"))
@@ -2804,7 +2824,37 @@ class OffDutyManager:
         )
 
     def _delay(self, state: DeviceState) -> int:
-        return int(state.rule.get(CONF_BOOT_DELAY, self.boot_delay))
+        return self.delay_of(state.device_id, state.rule)
+
+    def delay_of(self, device_id: str, rule: dict[str, Any]) -> int:
+        """The boot delay of a device with this rule: the one of the rule or the settings, or what it learned since."""
+        begin = int(rule.get(CONF_BOOT_DELAY, self.boot_delay))
+        state = self.devices.get(device_id)
+        if state and _learns(rule) and state.boot_learned and state.boot_learned_from == begin:
+            return state.boot_learned
+        return begin
+
+    def _learn(self, state: DeviceState, now: datetime) -> bool:
+        """Make the boot delay longer when the starts ask for it and the rule lets it. True when something changed.
+
+        Not in the middle of a start, and at most once a day. What was learned began with the boot delay of the rule
+        or the settings: when somebody changes that, it begins again from there.
+        """
+        begin = int(state.rule.get(CONF_BOOT_DELAY, self.boot_delay))
+        if state.boot_learned and (not _learns(state.rule) or state.boot_learned_from != begin):
+            state.end_learned()
+            return True
+        if not _learns(state.rule) or state.mark_only or state.boot_from is not None:
+            return False
+        if state.boot_learned_at and timedelta(0) <= now - state.boot_learned_at < boot.CHANGE_EVERY:
+            return False
+        delay = self._delay(state)
+        if (found := boot.longer(state.starts, delay)) is None:
+            return False
+        state.boot_learned, needed = found
+        state.boot_learned_from, state.boot_learned_at = begin, now
+        self.log_action(state, "boot_changed", f"{delay} s to {state.boot_learned} s: it needed about {needed} s")
+        return True
 
     # ------------------------------------------------------------------ acting on entries
 
@@ -2936,6 +2986,7 @@ class OffDutyManager:
         self._ask_for_answers(by_entry, dt_util.utcnow())
         for state in self.devices.values():
             changed |= self._time_start(state)
+            changed |= self._learn(state, dt_util.utcnow())
             state.unloaded = state.entry_id in unloaded
             if state.unloaded:
                 setup_at = unloaded[state.entry_id].get("setup_at")
@@ -3172,7 +3223,8 @@ class OffDutyManager:
 
         Not noted: a start that is off duty again before it answered, one that ended in the "not back" alert
         or took longer than the longest boot delay (somebody switched the device on later), one that Off
-        Duty gave up on, and one whose integration somebody disabled.
+        Duty gave up on, one whose integration somebody disabled, and one that was tried before its boot delay
+        was over (the device answered, or somebody woke it) and did not work at once.
         """
         if state.boot_from is None:
             return False
@@ -3202,7 +3254,7 @@ class OffDutyManager:
             noted = boot.start(now, delay if abs(tried - delay) < 3 else tried, False)
         else:
             seconds = (max(answered, state.boot_tried) - state.boot_from).total_seconds()
-            if seconds > boot.LONGEST:
+            if seconds > boot.LONGEST or self._delay(state) - tried >= 3:
                 state.end_timing()
                 return False
             noted = boot.start(now, seconds, True)
@@ -4157,6 +4209,8 @@ class OffDutyManager:
             ),
             # How its last starts went, and the boot delay they ask for. None before the first one.
             "boot": self._boot(state),
+            # The boot delay it uses when that follows the starts by itself. None for any other rule.
+            "boot_auto": self._boot_auto(state),
             # Its rule is on trial: until when, and what it would have done so far. None for a rule that is real.
             "trial": state.trial.shown(state.rule, dt_util.utcnow()) if state.on_trial else None,
             # Off Duty is paused: without that the device would be off duty now, and why.
@@ -4259,8 +4313,18 @@ class OffDutyManager:
             return None
         hidden = self._boot_hidden(state, found)
         found["ignored"] = hidden
+        if _learns(state.rule):
+            # Nothing to press: it follows by itself, within a day.
+            found |= {"suggest": None, "failing": False}
         found["card"] = found["failing"] and state.source is None and not hidden and self.scanner.enabled
         return found
+
+    def _boot_auto(self, state: DeviceState) -> dict[str, Any] | None:
+        """The boot delay of a rule that lets it follow the starts: the seconds now, what it began with, and since when."""
+        if state.must_stay_on or not _learns(state.rule):
+            return None
+        delay, begin = self._delay(state), int(state.rule.get(CONF_BOOT_DELAY, self.boot_delay))
+        return {"seconds": delay, "start": begin, "at": _iso(state.boot_learned_at) if delay != begin else None}
 
     def _boot_hidden(self, state: DeviceState, found: dict[str, Any] | None = None) -> bool:
         """Somebody ignored the boot delay that is suggested for this device. A longer one is suggested again."""
@@ -4538,6 +4602,11 @@ def _early_reason(state: DeviceState, first: DeviceState) -> str:
     if state.early_until is None:
         return f"Together with {first.name}"
     return f"Its rule ends at {dt_util.as_local(state.early_until).strftime('%H:%M')}"
+
+
+def _learns(rule: dict[str, Any]) -> bool:
+    """This rule lets its boot delay follow the starts. Not with one that ends when the device answers."""
+    return bool(rule.get(CONF_BOOT_AUTO)) and not rule.get(CONF_BOOT_ANSWER)
 
 
 def _sooner(info: dict[str, Any], now: datetime) -> Boot | None:

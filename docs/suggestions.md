@@ -194,6 +194,8 @@ A device that has a rule can be suggested too. Off Duty [times how long each dev
 
 **Review** opens the editor at **More options**, where **Use 120 s** fills in the boot delay. Nothing changes until you save. **Ignore**, next to it, takes the suggestion out of the Overview until the device needs even longer. It stays in the editor.
 
+A rule with [Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) turned on is never listed here: its boot delay changes without you.
+
 This needs no history: Off Duty measures it itself. Devices that have their rule from a [label or a room](rules.md#a-rule-for-a-label-or-a-room) are not listed here, because that rule has one boot delay for all its devices. Their editor shows the measurement when you give them a rule of their own.
 
 ## A rule that is not used

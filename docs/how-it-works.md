@@ -67,7 +67,7 @@ When at least 3 of those starts took longer than the boot delay, the editor show
 
 ![Under the boot delay of 60 s: It needs about 95 s, measured on the last 8 starts, with a button Use 120 s](images/boot-delay.png)
 
-The bars are the starts, and the dashed line is the boot delay of now. **Use 120 s** fills in the field: **nothing changes until you save.** The value is what the device usually needs plus a quarter, and never less than its longest start. It is rounded up to 10 seconds, or to 30 seconds above 2 minutes. Off Duty never changes a boot delay by itself.
+The bars are the starts, and the dashed line is the boot delay of now. **Use 120 s** fills in the field: **nothing changes until you save.** The value is what the device usually needs plus a quarter, and never less than its longest start. It is rounded up to 10 seconds, or to 30 seconds above 2 minutes. If you would rather not press that button each time, let Off Duty [make the delay longer by itself](#a-boot-delay-that-gets-longer-by-itself).
 
 When the first try failed 3 times in a row, the device also shows up under [Suggestions](suggestions.md#a-longer-boot-delay) in the Overview.
 
@@ -78,10 +78,30 @@ These starts are not timed, because they say nothing about how long the device n
 - **Wake**, and something set by hand or a holiday that ends: the device may have been on or off for hours.
 - A start that was going on while Home Assistant restarted or Off Duty reloaded, for example because you saved a rule.
 - A device that went off duty again before it answered.
+- A start that was tried before the boot delay was over, because the device [answered on the network](#ready-when-it-answers) or somebody woke it, and that did not work at once. The later tries then came sooner too.
 - A start that took longer than 15 minutes, ended in the [did not come back](alerts-and-notifications.md) alert, or that Off Duty gave up on: somebody switched the device on later.
 - A device that is [marked only](#marked-only): its integration was never unloaded.
 
 A rule that ends before the device has power, such as a time rule with a timer plug that switches a minute later, counts that minute too. That is right: the boot delay has to cover it.
+
+### A boot delay that gets longer by itself
+
+Under **More options**, **Make it longer by itself** lets the boot delay of a device follow [its last starts](#how-long-a-device-needs). It is off at first, and Off Duty never changes the delay of a rule without it.
+
+- **When it gets longer:** when at least 3 of the last 8 starts took longer than the boot delay. The new one is worked out as for the button: what the device usually needs plus a quarter, and never less than its longest start. One start that took far longer than the others does not decide: the new delay is at most twice what those starts usually took.
+- **How often:** once a day at most, and never in the middle of a start. It never goes over 900 seconds.
+- **It never gets shorter.** When every first try works, nothing says how much less would also do. Trying it out would make starts fail, after which the delay would have to grow again.
+
+Each change is a line in the log: *Boot delay changed · 60 s to 120 s: it needed about 95 s*. The editor says which delay it uses now, and why: *Uses 120 s now, because its starts took longer than the 60 s it began with. Last changed on 28 Dec 2026.*
+
+The boot delay in the field, or the default of the settings when it is empty, is where it begins. It stays as you set it. **To begin again**, for example with a shorter delay, change the field and save. If the starts Off Duty remembers took longer than that, it gets longer again at once.
+
+Good to know:
+
+- It does not go together with [Ready when it answers](#ready-when-it-answers): a delay that ends early says little about how long the device needs. Turning one on in the editor turns the other off. A file of rules that has both for one device is refused for that device.
+- What it learned is kept through a restart, and comes back with *Undo*. It is not in a [file of rules](the-panel.md#rules-as-a-file), because it is about this device in this house.
+- It is for the rule of one device, not for a rule of a [label or a room](rules.md#a-rule-for-a-label-or-a-room), and it is not copied to other devices.
+- When devices share an integration, that still waits for the one with the longest boot delay.
 
 ## Marked only
 

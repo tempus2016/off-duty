@@ -201,8 +201,8 @@ _RULE = (
     CONF_STUCK_HOURS,
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), and how early an integration
-# starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER), and that its alerts can wait
-# (CONF_CAN_WAIT). They are nothing the overview shows.
+# starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
+# (CONF_BOOT_AUTO), and that its alerts can wait (CONF_CAN_WAIT). They are nothing the overview shows.
 # Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
@@ -222,6 +222,7 @@ LOG_REASONS = frozenset(
         "set_up",
         "set_up_failed",
         "not_started",
+        "boot_changed",
         "missing",
         "found",
         "not_back",
@@ -389,6 +390,7 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "uptime": _named(device.get("uptime"), _UPTIME),
         # A longer boot delay and a rule nobody needs are suggestions: things to decide.
         "boot": None,
+        "boot_auto": None,
         "unused": None,
     }
 

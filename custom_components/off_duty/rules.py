@@ -15,6 +15,7 @@ from .const import (
     CONF_AUTOMATIONS,
     CONF_BELOW,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CONDITION,
     CONF_CONDITIONS,
@@ -415,6 +416,7 @@ def event_now(events: list[CalendarEvent], now: datetime, word: str | None = Non
 _OF_THE_RULE = (
     CONF_BOOT_DELAY,
     CONF_BOOT_ANSWER,
+    CONF_BOOT_AUTO,
     CONF_WHOLE,
     CONF_MARK_ONLY,
     CONF_WAIT,

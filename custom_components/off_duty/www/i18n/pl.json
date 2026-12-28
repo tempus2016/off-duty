@@ -1749,5 +1749,11 @@
   "In use while it is": "W użyciu, gdy ma stan",
   "Any change": "Każda zmiana",
   "Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.": "Bez stanu każda zmiana encji liczy się jako użycie. Nie można wybrać encji samego urządzenia: znika razem z integracją.",
-  "No use seen since {time}": "Brak użycia od {time}"
+  "No use seen since {time}": "Brak użycia od {time}",
+  "Boot delay changed": "Zmieniono opóźnienie startu",
+  "{begin} s to {seconds} s: it needed about {needed} s": "{begin} s na {seconds} s: potrzebowało około {needed} s",
+  "Make it longer by itself": "Wydłużaj automatycznie",
+  "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over {seconds} s, and never shorter. Not together with “Ready when it answers”.": "Gdy 3 z ostatnich startów trwały dłużej niż opóźnienie startu, wydłuża się ono: najwyżej raz dziennie, nigdy powyżej {seconds} s i nigdy się nie skraca. Nie razem z „Gotowe, gdy odpowie”.",
+  "Uses {seconds} s now, because its starts took longer than the {start} s it began with. Last changed on {date}.": "Teraz używa {seconds} s, bo starty trwały dłużej niż początkowe {start} s. Ostatnia zmiana: {date}.",
+  "Uses {seconds} s now, as set: its starts did not ask for longer.": "Teraz używa {seconds} s, jak ustawiono: starty nie wymagały więcej."
 }

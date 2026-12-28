@@ -77,6 +77,7 @@
           "wake_switch": "Herätys kytkee tämän ensin päälle",
           "start_early": "Käynnistä etuajassa",
           "boot_answer": "Valmis, kun se vastaa",
+          "boot_auto": "Pidennä käynnistysviivettä automaattisesti",
           "note": "Muistiinpano",
           "stored_at": "Missä sitä säilytetään"
         },
@@ -120,6 +121,7 @@
           "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
           "start_early": "Sen integraatio käynnistyy näin paljon ennen säännön päättymistä. Laite pysyy levossa siihen asti. Jätä tyhjäksi, niin se käynnistyy säännön päättyessä.",
           "boot_answer": "Päättää käynnistysviiveen heti, kun laite vastaa verkossa. Laite, joka ei vastaa tai joka vastasi koko ajan, odottaa koko viiveen.",
+          "boot_auto": "Kun 3 viimeisistä käynnistyksistä kesti käynnistysviivettä kauemmin, viive pitenee: enintään kerran päivässä, ei koskaan yli 900 s, eikä se koskaan lyhene. Ei yhdessä asetuksen ”Valmis, kun se vastaa” kanssa.",
           "note": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
           "stored_at": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille."
         }
@@ -199,7 +201,8 @@
       "automations_too_many": "Valitse enintään 20 automaatiota.",
       "value_limits": "Anna raja. Jos niitä on kaksi, alarajan on oltava ylärajaa pienempi.",
       "value_entity": "Valitse seurattava arvo.",
-      "text_long": "Anna enintään 500 merkin muistiinpano ja enintään 100 merkin paikka."
+      "text_long": "Anna enintään 500 merkin muistiinpano ja enintään 100 merkin paikka.",
+      "answer_and_auto": "Valitse toinen: Valmis, kun se vastaa, tai käynnistysviive, joka pitenee automaattisesti."
     }
   },
   "selector": {
