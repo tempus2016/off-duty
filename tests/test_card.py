@@ -18,16 +18,19 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.const import DOMAIN, PANEL_STATIC_URL
+from custom_components.off_duty.panel import _digest
 from custom_components.off_duty.uptime import OUTAGE_SECONDS
 
 from .conftest import add_off_duty
 from .test_holiday_auto import AWAY, House, _away_house, _everybody
+from .test_readers import READ
 from .test_stay_on import Freezer
 from .test_wake_button_switch import PLUG_OFF, SENSOR, _tv
 
 ROOT = Path(__file__).parents[1] / "custom_components/off_duty"
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
 PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
+BARS = (ROOT / "www/off-duty-bars.js").read_text(encoding="utf-8")
 HOLIDAY = "switch.off_duty_holiday"
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
@@ -102,8 +105,11 @@ def test_the_card_translates_only_reasons_the_panel_knows() -> None:
 
 
 def test_the_card_asks_nothing_only_an_administrator_may_ask() -> None:
-    """Dashboards are for everybody: states and ordinary actions only, never the panel's commands."""
-    assert "callWS" not in CARD and "off_duty/" not in CARD and "sendMessagePromise" not in CARD
+    """Dashboards are for everybody: states and ordinary actions. Only the timeline is asked for, as in the panel."""
+    first, timeline = CARD.split("/* How far back the bars of a timeline go. */")
+    assert "callWS" not in first and "off_duty/" not in first and "sendMessagePromise" not in CARD
+    assert set(re.findall(r'"(off_duty/[\w/]+)"', timeline)) == {"off_duty/timeline", "off_duty/timeline/long"} <= READ
+    assert timeline.count("callWS") == 1 and "callWS" not in BARS and "off_duty/" not in BARS
     assert set(re.findall(r'callService\("(\w+)", "(\w+)"', CARD)) == {
         ("button", "press"),
         ("switch", "turn_on"),
@@ -117,15 +123,56 @@ def test_the_card_uses_only_public_elements_of_home_assistant() -> None:
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b(?![^\n]*\*/)", re.sub(r"&#39;", "", CARD))
 
 
-def test_the_second_card_is_there_and_the_first_one_has_its_name() -> None:
-    assert re.findall(r'customElements\.define\("([\w-]+)"', CARD) == ["off-duty-card", "off-duty-must-stay-on-card"]
-    assert re.findall(r'^    type: "([\w-]+)",$', CARD, re.M) == ["off-duty-card", "off-duty-must-stay-on-card"]
+def test_all_cards_are_there_and_the_first_one_has_its_name() -> None:
+    assert re.findall(r'customElements\.define\("([\w-]+)"', CARD) == [
+        "off-duty-card",
+        "off-duty-must-stay-on-card",
+        "off-duty-timeline-card",
+    ]
+    assert re.findall(r'^    type: "([\w-]+)",$', CARD, re.M) == [
+        "off-duty-card",
+        "off-duty-must-stay-on-card",
+        "off-duty-timeline-card",
+    ]
 
 
 def test_the_card_draws_its_days_by_the_rule_of_the_panel() -> None:
     """What the card reads, the sensor gives (tests/test_uptime.py), and a red day in both is the same day."""
     assert 'const kind = !known ? "n" : outages || down >= 60 ? "b" : "";' in PANEL
     assert OUTAGE_SECONDS == 60
+
+
+def test_the_timeline_is_drawn_by_one_file_for_the_panel_and_the_card() -> None:
+    for script in (CARD, PANEL):
+        # With the address of the script itself, so that an update brings a new one. And not with every page.
+        assert script.count("drawingLoad ??= import(new URL(`off-duty-bars.js${from.search}${again}`, from))") == 1
+        assert not re.search(r"^import ", script, re.M)
+        used = set(re.findall(r"\bdrawing\.(\w+)", script))
+        assert used == {"STYLE", "withBars", "weekBars", "longBars"}
+        for name in used:
+            assert re.search(rf"^export (?:const|function) {name}\b", BARS, re.M)
+    # The lines of the style that the panel needs before it, for the bars of a suggestion.
+    for line in BARS[BARS.index("export const STYLE = `\n") :].split("\n")[1:4]:
+        assert line.startswith(".lane") and line in PANEL
+
+
+def test_another_way_to_draw_the_timeline_gives_new_addresses(tmp_path: Path) -> None:
+    """The file has the address of who loads it, so that one has to change too."""
+    for name in ("off-duty-panel.js", "off-duty-card.js", "off-duty-bars.js"):
+        (tmp_path / name).write_text(name)
+    scripts = [tmp_path / "off-duty-panel.js", tmp_path / "off-duty-card.js"]
+    before = [_digest(script) for script in scripts]
+    (tmp_path / "off-duty-bars.js").write_text("new")
+    after = [_digest(script) for script in scripts]
+    assert not set(before) & set(after)
+
+
+async def test_what_draws_the_timeline_is_served(hass: HomeAssistant, hass_client: Any) -> None:
+    await add_off_duty(hass, {})
+    answer = await (await hass_client()).get(f"{PANEL_STATIC_URL}/off-duty-bars.js?v=1")
+    assert answer.status == 200
+    # A browser refuses a module that is served as something else.
+    assert answer.content_type in ("text/javascript", "application/javascript")
 
 
 # ---------------------------------------------------------------------- what the card reads from the sensors

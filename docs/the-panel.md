@@ -437,6 +437,8 @@ For a rule with [public holidays](rules.md#public-holidays), a day nobody can te
 
 The name of a device opens [its page](#the-page-of-a-device). The search field and the lists of rooms and rules are those of the [Overview](#search-and-filter), and what you typed there is still typed here.
 
+The same bars can be on a dashboard, for the devices you choose: see [the card with the timeline](dashboard-card.md#timeline).
+
 **Where it comes from.** Home Assistant's recorder, which keeps what Off Duty's own sensors said: `binary_sensor.off_duty_<device>` and, for a device that must stay on, `binary_sensor.off_duty_<device>_missing`. Nothing is read until you open the tab, and it is read again when you open it again or after 5 minutes.
 
 **Not known** is time Off Duty will not guess about:

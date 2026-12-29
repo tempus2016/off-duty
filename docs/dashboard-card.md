@@ -1,9 +1,10 @@
 # Dashboard cards
 
-Two cards for any dashboard:
+Three cards for any dashboard:
 
 - **Off Duty**: the devices that are off duty, a button to wake each one, and the holiday switch. Most of this page is about this one.
 - **[Off Duty (must stay on)](#must-stay-on)**: the devices that must stay on, with their uptime, battery and outages.
+- **[Off Duty (Timeline)](#timeline)**: when each device was off duty, as the bars of the panel's Timeline.
 
 ![The Off Duty card: two devices off on purpose, each with a Wake button, a freezer that must stay on and is off, a fan that is waking up, and the holiday switch](images/card.png)
 
@@ -114,7 +115,45 @@ The figures come from the [uptime sensor](entities.md#uptime-sensor) of the devi
 
 This card changes nothing, so everybody who can open the dashboard can have it.
 
+## The card with the timeline { #timeline }
+
+The bars of the [Timeline](the-panel.md#timeline) in the panel, for all your devices or for the ones you choose. Search for **Off Duty (Timeline)** in the card picker, or in YAML:
+
+```yaml
+type: custom:off-duty-timeline-card
+```
+
+Blue is on duty, grey is off duty, and red is an alert of a device that must stay on. An empty part is not known. The panel's page has [what each colour means](the-panel.md#timeline) and where the bars come from. Devices that must stay on are at the bottom, as in the panel. Press the name of a device to open what Home Assistant knows about its Off Duty sensor.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `title` | `The last 7 days` | The heading, by default the one of the span. `""` leaves only the dates |
+| `devices` | all | Show only these devices. A list of their `binary_sensor.off_duty_…` entities, or of device ids |
+| `areas` | all | Show only devices in these rooms. A list of area ids |
+| `span` | `week` | `week` for 7 days, `month` for a column for each of [30 days](the-panel.md#30-days-and-a-year), `year` for a column for each week of a year |
+| `show_legend` | `true` | What the colours mean, and the notes under the bars |
+
+```yaml
+type: custom:off-duty-timeline-card
+title: Downstairs
+span: month
+areas:
+  - living_room
+  - kitchen
+show_legend: false
+```
+
+In the form, *What the colours mean* shows as off here too when it was never set, although the card shows it. When you give the card a number of rows in a sections view that is too few for its devices, it scrolls.
+
+**The hours of the rules** are not on the card: they are in the panel, under each bar.
+
+**Who sees it.** The bars are not in the state of any entity, so the card has to ask for them, as the panel does. Home Assistant answers administrators, and users who [can look at the panel](the-panel.md#who-sees-the-panel). Anybody else reads *You cannot see the timeline* on the card, and what an administrator can do about it. Think about this for a wall tablet with a user of its own: letting that user look shows them the whole panel, not only this card. When you take that away again, bars that are on a screen stay there until the card asks again, at most half an hour later, or until the page is loaded again.
+
+**How fresh it is.** A dashboard can stay open all day, so the card asks for new bars every half hour, which is a pixel or two of a week. When a device goes off duty or comes back, it asks sooner, at most once a minute. It does not ask while nobody can see it: on another tab, or further down the page. Several of these cards on one page share one answer.
+
 ## Who can use it { #who-can-use-it }
+
+This is about the first two cards. [The card with the timeline](#timeline) is for administrators and for users who can look at the panel.
 
 The Off Duty panel is for administrators, and for the users an administrator lets [look at it](the-panel.md#who-sees-the-panel), who can change nothing there. The card is not: it works for **everybody who can open the dashboard**, also on a wall tablet that is logged in as an ordinary user. It only reads the states of Off Duty's entities, and presses the same [Wake button](entities.md#wake-button-and-switch) and [holiday switch](entities.md#the-holiday-switch) anybody could put on a dashboard.
 

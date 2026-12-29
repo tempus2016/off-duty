@@ -2276,5 +2276,8 @@
   "Needs a look before it is back": "Нужно проверить до возвращения",
   "Looked at before it is back": "Проверено до возвращения",
   "It was looked at": "Проверено",
-  "days": "дней"
+  "days": "дней",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Когда каждое устройство было в покое, полосами: 7 дней, 30 дней или год.",
+  "You cannot see the timeline.": "Вы не можете видеть хронологию.",
+  "What the colours mean": "Что означают цвета"
 }

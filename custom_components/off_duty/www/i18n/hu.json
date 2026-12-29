@@ -2060,5 +2060,8 @@
   "Needs a look before it is back": "Visszatérés előtt meg kell nézni",
   "Looked at before it is back": "Visszatérés előtt megnézve",
   "It was looked at": "Meg lett nézve",
-  "days": "nap"
+  "days": "nap",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Mikor volt az egyes eszközök pihenőben, sávokkal: 7 nap, 30 nap vagy egy év.",
+  "You cannot see the timeline.": "Nem láthatja az idővonalat.",
+  "What the colours mean": "Mit jelentenek a színek"
 }

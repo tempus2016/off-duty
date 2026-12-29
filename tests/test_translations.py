@@ -16,6 +16,8 @@ ROOT = Path(__file__).parent.parent / "custom_components/off_duty"
 PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
 # The dashboard card has its texts in the same files.
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
+# What both draw the timeline with.
+BARS = (ROOT / "www/off-duty-bars.js").read_text(encoding="utf-8")
 
 
 def _list(script: str, name: str) -> list[str]:
@@ -90,7 +92,9 @@ def test_panel(language: str) -> None:
     texts = _load(ROOT / f"www/i18n/{language}.json")
     card, card_counted = _texts(CARD)
     assert len(card) > 30 and len(card_counted) == 4
-    plain, counted = plain | card, counted | card_counted
+    bars, bars_counted = _texts(BARS)
+    assert len(bars) > 20 and len(bars_counted) == 2
+    plain, counted = plain | card | bars, counted | card_counted | bars_counted
     assert set(texts) == plain | counted
     for english, translated in texts.items():
         if english in counted:

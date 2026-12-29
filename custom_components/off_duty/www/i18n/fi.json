@@ -2062,5 +2062,8 @@
   "Needs a look before it is back": "Tarkistettava ennen paluuta",
   "Looked at before it is back": "Tarkistettu ennen paluuta",
   "It was looked at": "Se on tarkistettu",
-  "days": "päivää"
+  "days": "päivää",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Milloin kukin laite oli levossa, palkkeina: 7 päivää, 30 päivää tai vuosi.",
+  "You cannot see the timeline.": "Et voi nähdä aikajanaa.",
+  "What the colours mean": "Mitä värit tarkoittavat"
 }
