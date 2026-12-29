@@ -1966,5 +1966,14 @@
   "It has the people of today. Add new ones yourself.": "Den har de personer, der er i dag. Tilføj selv nye.",
   "Copied": "Kopieret",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Din browser lod ikke Off Duty kopiere. Teksten er markeret: kopiér den selv.",
-  "The rule as an automation, to read and to take further.": "Reglen som en automatisering, til at læse og arbejde videre med."
+  "The rule as an automation, to read and to take further.": "Reglen som en automatisering, til at læse og arbejde videre med.",
+  "A year": "Et år",
+  "The last 30 days": "De seneste 30 dage",
+  "The last 12 months": "De seneste 12 måneder",
+  "How far back": "Hvor langt tilbage",
+  "{time} off duty, {percent} of the time": "{time} i hvile, {percent} af tiden",
+  "{time} with an alert": "{time} med alarm",
+  "Each bar is a week, from Monday to Sunday.": "Hver søjle er en uge fra mandag til søndag.",
+  "Each bar is a day.": "Hver søjle er en dag.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty har selv talt dette siden {date}. Hvad der var før, er ikke kendt."
 }

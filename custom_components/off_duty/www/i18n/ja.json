@@ -1866,5 +1866,14 @@
   "It has the people of today. Add new ones yourself.": "今日の時点の人が入っています。新しい人は自分で追加してください。",
   "Copied": "コピーしました",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "ブラウザーが Off Duty のコピーを許可しませんでした。テキストは選択されています。自分でコピーしてください。",
-  "The rule as an automation, to read and to take further.": "ルールをオートメーションとして表示します。読んだり、発展させたりできます。"
+  "The rule as an automation, to read and to take further.": "ルールをオートメーションとして表示します。読んだり、発展させたりできます。",
+  "A year": "1 年",
+  "The last 30 days": "過去 30 日間",
+  "The last 12 months": "過去 12 か月",
+  "How far back": "さかのぼる期間",
+  "{time} off duty, {percent} of the time": "休止 {time}、全体の {percent}",
+  "{time} with an alert": "アラート {time}",
+  "Each bar is a week, from Monday to Sunday.": "棒 1 本が月曜日から日曜日までの 1 週間です。",
+  "Each bar is a day.": "棒 1 本が 1 日です。",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty が {date} から自分で数えています。それより前は不明です。"
 }

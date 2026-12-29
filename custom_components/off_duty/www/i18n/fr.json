@@ -1966,5 +1966,14 @@
   "It has the people of today. Add new ones yourself.": "Elle contient les personnes d’aujourd’hui. Ajoutez vous-même les nouvelles.",
   "Copied": "Copié",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Votre navigateur n’a pas laissé Off Duty copier. Le texte est sélectionné : copiez-le vous-même.",
-  "The rule as an automation, to read and to take further.": "La règle sous forme d’automatisation, à lire et à poursuivre."
+  "The rule as an automation, to read and to take further.": "La règle sous forme d’automatisation, à lire et à poursuivre.",
+  "A year": "Un an",
+  "The last 30 days": "Les 30 derniers jours",
+  "The last 12 months": "Les 12 derniers mois",
+  "How far back": "Jusqu’où remonter",
+  "{time} off duty, {percent} of the time": "{time} au repos, {percent} du temps",
+  "{time} with an alert": "{time} avec une alerte",
+  "Each bar is a week, from Monday to Sunday.": "Chaque barre est une semaine, du lundi au dimanche.",
+  "Each bar is a day.": "Chaque barre est un jour.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty compte cela lui-même depuis {date}. Ce qui précède est inconnu."
 }

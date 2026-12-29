@@ -34,7 +34,14 @@ from custom_components.off_duty.websocket import NOT_IN_A_FILE
 from .conftest import add_fake_entry, add_off_duty, device_id, evaluate, install_fake
 
 # The commands a user who may look can call. Everything else Off Duty registers must be in ADMIN below.
-READ = {"off_duty/subscribe", "off_duty/log", "off_duty/timeline", "off_duty/coming", "off_duty/what_if"}
+READ = {
+    "off_duty/subscribe",
+    "off_duty/log",
+    "off_duty/timeline",
+    "off_duty/timeline/long",
+    "off_duty/coming",
+    "off_duty/what_if",
+}
 # For administrators only: everything that changes something, and what shows more than the overview does
 # (the file of rules, the users, the editor's answers about hosts, templates and calendars).
 ADMIN = {
@@ -265,7 +272,9 @@ async def test_a_user_who_was_not_chosen_gets_nothing(
     # Opening the panel without being chosen is nothing wrong: no error in the log for what it asks.
     caplog.clear()
     for command in READ:
-        more = {"at": "2026-12-31T23:30"} if command == "off_duty/what_if" else {}
+        more = {"off_duty/what_if": {"at": "2026-12-31T23:30"}, "off_duty/timeline/long": {"span": "year"}}.get(
+            command, {}
+        )
         await client.send_json_auto_id({"type": command, **more})
         assert (await client.receive_json())["error"]["code"] == "unauthorized"
     assert "Error handling message" not in caplog.text

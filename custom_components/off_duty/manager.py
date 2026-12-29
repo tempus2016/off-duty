@@ -201,6 +201,7 @@ from .const import (
     TURN_ON_WAIT_SECONDS,
     WAKE_SWITCH_SECONDS,
 )
+from .daily import daily
 from .devices import (
     away_people,
     calendar_gone,
@@ -287,7 +288,7 @@ from .start_order import StartOrder, can_be_first
 from .summary import Summary
 from .sun import SunTimes
 from .templates import Templates, refused_listens
-from .timeline import Timeline
+from .timeline import BAD, OFF, ON, Timeline
 from .trial import Trial, on_trial
 from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
@@ -1080,6 +1081,8 @@ class OffDutyManager:
         self._maintenance_timers: dict[str, tuple[datetime, Any]] = {}
         # The earlier versions of the rules. Not this manager's own: it outlives a reload.
         self.history = history(hass)
+        # How long each device was off duty on each day. It outlives a reload as well. See daily.py.
+        self.daily = daily(hass)
         self.names = EntryNames(hass, self._save_now)
         self.automations = Automations(hass)
         self.alerts = Alerts(hass, self)
@@ -1245,6 +1248,7 @@ class OffDutyManager:
 
         # Every way to change a rule ends in a start with other rules: what they were is kept. See versions.py.
         await self.history.async_look(self.watched, self.groups)
+        await self.daily.async_load()
 
         dev_reg = dr.async_get(self.hass)
         own: dict[str, tuple[dict, Source | None]] = {k: (rule, None) for k, rule in self.watched.items()}
@@ -1328,11 +1332,14 @@ class OffDutyManager:
         """Home Assistant is about to stop. Written now: whoever stops it may not wait for the last writes."""
         self.power.leaving = True
         await self._save_now()
+        await self.daily.async_save()
 
     async def async_backing_up(self, backing_up: bool) -> None:
         """A backup is about to be made, or is made. What it has of the store must not look like a power cut."""
         self.power.backing_up = backing_up
         await self._save_now()
+        if backing_up:
+            await self.daily.async_save()
 
     async def async_stop(self, restore: bool) -> None:
         """Stop listening. With `restore`, set up again every entry Off Duty unloaded."""
@@ -1368,6 +1375,7 @@ class OffDutyManager:
             self.power.leaving = True
             # Written now, not later: on a reload the next manager reads it straight away.
             await self._store.async_save(self._data())
+            self.daily.async_save_later()
 
     @callback
     def _cancel_timers(self) -> None:
@@ -1706,6 +1714,8 @@ class OffDutyManager:
                 changed |= note_gone(self.hass, read, self.gone_since, now)
             for device_id in self._order:
                 changed |= self._evaluate_device(self.devices[device_id], now, local)
+            if self._started and not self._stopping:
+                self.daily.look(now, {device_id: _kind(state) for device_id, state in self.devices.items()})
             changed = self._evaluate_causes(now) or changed
             changed = self._evaluate_seen(now) or changed
             changed = self._evaluate_charges(now) or changed
@@ -5661,6 +5671,13 @@ class OffDutyManager:
                 **self._returning["switches"],
             },
         }
+
+
+def _kind(state: DeviceState) -> int:
+    """What a device is now, in the words of the timeline: as its two sensors say it."""
+    if state.off_duty or state.maintenance:
+        return OFF
+    return BAD if state.missing or state.switched_off else ON
 
 
 def wake_end(now: datetime, minutes: int | None, at: time | None) -> datetime | None:

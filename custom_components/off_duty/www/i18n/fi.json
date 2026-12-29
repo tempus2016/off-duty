@@ -1966,5 +1966,14 @@
   "It has the people of today. Add new ones yourself.": "Siinä ovat tämän päivän henkilöt. Lisää uudet itse.",
   "Copied": "Kopioitu",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Selaimesi ei antanut Off Dutyn kopioida. Teksti on valittuna: kopioi se itse.",
-  "The rule as an automation, to read and to take further.": "Sääntö automaationa, luettavaksi ja jatkettavaksi."
+  "The rule as an automation, to read and to take further.": "Sääntö automaationa, luettavaksi ja jatkettavaksi.",
+  "A year": "Vuosi",
+  "The last 30 days": "Viimeiset 30 päivää",
+  "The last 12 months": "Viimeiset 12 kuukautta",
+  "How far back": "Kuinka kauas taaksepäin",
+  "{time} off duty, {percent} of the time": "{time} levossa, {percent} ajasta",
+  "{time} with an alert": "{time} hälytystilassa",
+  "Each bar is a week, from Monday to Sunday.": "Jokainen palkki on viikko maanantaista sunnuntaihin.",
+  "Each bar is a day.": "Jokainen palkki on yksi päivä.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty on laskenut tämän itse {date} alkaen. Sitä edeltävä aika ei ole tiedossa."
 }

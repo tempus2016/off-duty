@@ -737,6 +737,8 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
         "guide_seen": manager.guide_seen,
         # How many versions of how many rules are kept, and nothing of what is in them. See versions.py.
         "rule_versions": manager.history.counts,
+        # How many days of how many devices are counted. See daily.py.
+        "daily_totals": manager.daily.counts,
         "log_lines": len(manager.log),
         "log_size": LOG_SIZE,
         "log": _log(manager, alias),

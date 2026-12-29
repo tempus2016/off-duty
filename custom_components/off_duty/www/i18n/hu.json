@@ -1964,5 +1964,14 @@
   "It has the people of today. Add new ones yourself.": "A mai személyek vannak benne. Az újakat Ön adja hozzá.",
   "Copied": "Másolva",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "A böngészője nem engedte másolni az Off Dutyt. A szöveg ki van jelölve: másolja ki Ön.",
-  "The rule as an automation, to read and to take further.": "A szabály automatizmusként, elolvasásra és továbbfejlesztésre."
+  "The rule as an automation, to read and to take further.": "A szabály automatizmusként, elolvasásra és továbbfejlesztésre.",
+  "A year": "Egy év",
+  "The last 30 days": "Az elmúlt 30 nap",
+  "The last 12 months": "Az elmúlt 12 hónap",
+  "How far back": "Meddig visszamenőleg",
+  "{time} off duty, {percent} of the time": "{time} pihenőben, az idő {percent} része",
+  "{time} with an alert": "{time} riasztással",
+  "Each bar is a week, from Monday to Sunday.": "Minden oszlop egy hét, hétfőtől vasárnapig.",
+  "Each bar is a day.": "Minden oszlop egy nap.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Az Off Duty ezt maga számolja, a kezdete: {date}. Ami előtte volt, nem ismert."
 }
