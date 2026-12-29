@@ -197,6 +197,7 @@ from .const import (
     RULE_SWITCH,
     RULE_TEMPLATE,
     SEEN_HOURS,
+    SIGNAL_DECIDED,
     SIGNAL_UPDATE,
     START_EARLY_LOST_SECONDS,
     START_EARLY_SLACK,
@@ -1852,6 +1853,8 @@ class OffDutyManager:
                 )
             if self._started:
                 self._rule_issues()
+                # Before their entities are unavailable: whoever leaves out what is off on purpose has to know first.
+                async_dispatcher_send(self.hass, SIGNAL_DECIDED)
                 changed |= await self._act(now)
                 changed |= await self._evaluate_checklists(now)
                 changed |= await self._evaluate_season_starts(now)

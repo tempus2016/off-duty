@@ -456,7 +456,9 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
   it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
   `since`, and for the dashboard card `today`, `days` and `outage_days`.
-- `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
+- `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`. The first one lists in
+  `entities` and `device_ids` everything that is off on purpose, so your own alerts about unavailable
+  entities can leave it out.
 - `button.off_duty_<device>_wake` and `switch.off_duty_<device>_manual` for each device with an
   off-duty rule: press the button to wake it, turn the switch on to set it off duty by hand. For a
   dashboard, or an automation that wakes the printer before a print.

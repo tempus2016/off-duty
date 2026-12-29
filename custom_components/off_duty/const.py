@@ -608,6 +608,8 @@ NEVER_UNLOAD: Final = frozenset(
 SUN_ENTITY: Final = "sun.sun"
 
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
+# Who is off duty was worked out, and nothing was unloaded or started for it yet.
+SIGNAL_DECIDED: Final = f"{DOMAIN}_decided"
 
 EVENT_CHANGED: Final = f"{DOMAIN}_changed"
 EVENT_MISSING: Final = f"{DOMAIN}_missing"

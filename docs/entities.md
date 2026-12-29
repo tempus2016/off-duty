@@ -17,7 +17,7 @@ All of them belong to one service device named *Off Duty*.
 | `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |
 | `calendar.off_duty` | Off Duty | The [off duty hours and dates that are planned](#the-calendar), of all devices |
 
-The two counts have a `devices` attribute with the names.
+The two counts have a `devices` attribute with the names. The first one also says [what is off on purpose](#off-on-purpose), for other automations and tools.
 
 `switch.off_duty_paused` has `until`, the moment a pause ends by itself (empty for one that lasts until you resume), and `devices`, how many devices would be off duty now.
 
@@ -158,6 +158,28 @@ Everybody who can control this switch can start and end a holiday, unless you le
 | `from` | Where the rule is from when it is not the device's own: `label:<label id>` or `area:<area id>`. See [a rule for a label or a room](rules.md#a-rule-for-a-label-or-a-room). Empty otherwise |
 
 Reasons and notes are always in English, so automations can rely on them.
+
+## What is off on purpose, for other alerts { #off-on-purpose }
+
+`sensor.off_duty_devices_off_duty` has two lists of everything that is off on purpose at this moment. Your own automations and templates, and other tools that can read a state, can leave those out. There are [examples to copy](automation-examples.md#silence-other-alerts).
+
+| Attribute | Meaning |
+| --- | --- |
+| `entities` | The entity ids of all entities of those devices, hidden ones too. Not those that are disabled, and not Off Duty's own |
+| `device_ids` | The device ids of those devices |
+
+In the lists:
+
+- Devices that are off duty, also when they are [marked only](how-it-works.md#marked-only), and the devices that follow their rule (*Include all devices of this integration*).
+- Devices that are on duty again while Off Duty has not started their integration yet: during the boot delay, and while they wait for another device. From the first try to start it they are out of the lists, whether it works or not.
+
+Never in the lists, because that could hide a fault:
+
+- Devices that [must stay on](must-stay-on.md), also while somebody is working on them.
+- Devices that should be back and are not (`not_back`).
+- Devices whose rule is [on trial](rules.md#try-a-rule-first), and devices that are only on duty because Off Duty is [paused](pause.md).
+
+An entity that gets another id is in the list under its new one at once. The lists are not kept in the history. Everybody who may see this sensor can read them: they hold ids and no reasons.
 
 ## Attributes of `binary_sensor.off_duty_<device>_missing`
 

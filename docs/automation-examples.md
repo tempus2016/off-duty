@@ -26,6 +26,90 @@ content: >
      or 'Nothing is off duty' }}
 ```
 
+## Leave out what is off on purpose { #silence-other-alerts }
+
+Many people have an automation or a template that reports entities that are unavailable. It also reports the TV you switched off. [`sensor.off_duty_devices_off_duty`](entities.md#off-on-purpose) lists every entity and every device that is off on purpose, so those can be left out.
+
+If your Home Assistant is not in English, this sensor may have another entity id. Look it up under *Settings → Devices & services → Off Duty*.
+
+### A list of what is unavailable
+
+A template sensor for `configuration.yaml` that counts the entities that are unavailable and *not* off on purpose, and names them:
+
+```yaml
+template:
+  - sensor:
+      - name: Unavailable by surprise
+        unique_id: unavailable_by_surprise
+        icon: mdi:alert-circle-outline
+        state: >
+          {% set skip = state_attr('sensor.off_duty_devices_off_duty', 'entities') or [] %}
+          {{ states | selectattr('state', 'eq', 'unavailable')
+             | rejectattr('entity_id', 'in', skip) | list | count }}
+        attributes:
+          entities: >
+            {% set skip = state_attr('sensor.off_duty_devices_off_duty', 'entities') or [] %}
+            {{ states | selectattr('state', 'eq', 'unavailable')
+               | rejectattr('entity_id', 'in', skip) | map(attribute='entity_id') | list }}
+```
+
+To be told, let an automation look at that sensor. The five minutes matter: an entity is also unavailable for a moment when its integration starts, or when Off Duty does.
+
+```yaml
+alias: Tell me what is unavailable by surprise
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.unavailable_by_surprise
+    above: 0
+    for: "00:05:00"
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Unavailable
+      message: "{{ state_attr('sensor.unavailable_by_surprise', 'entities') | join(', ') }}"
+```
+
+It tells you when the count goes from 0 to more, and not again before it was 0. If some entities are always unavailable in your house, remove them, or set `above` to how many there are.
+
+### A condition in an automation you have
+
+For an automation that is started by an entity that becomes unavailable:
+
+```yaml
+alias: Tell me when a sensor is lost
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.workshop_printer_nozzle
+      - sensor.garage_door_battery
+    to: unavailable
+    for: "00:05:00"
+conditions:
+  - condition: template
+    value_template: >
+      {{ trigger.entity_id not in
+         (state_attr('sensor.off_duty_devices_off_duty', 'entities') or []) }}
+actions:
+  - action: persistent_notification.create
+    data:
+      message: "{{ trigger.entity_id }} is unavailable"
+```
+
+This looks once, five minutes after the entity became unavailable. If the device was off duty then and does not come back later, this automation does not start again. Off Duty's own *did not come back* alert tells you about that, and so does the list above.
+
+To ask about a device instead of an entity:
+
+```yaml
+{{ device_id('sensor.workshop_printer_nozzle') in
+   (state_attr('sensor.off_duty_devices_off_duty', 'device_ids') or []) }}
+```
+
+### When Off Duty is not running
+
+Then there is no list. Keep the `or []` in the templates: without it they end in an error, and you hear nothing at all. With it nothing is left out, so you get an alert too many instead of one too few. While Off Duty is turned off this is right as well, because it has started all integrations again and nothing is off on purpose any more.
+
+When you change a rule, Off Duty starts again and the list is gone for a second or so. A template that looks at all entities is worked out at most once a minute, so its count can be too high for that long. The five minutes above cover that.
+
 ## Guest room devices follow the guest
 
 You may not need an automation: the rule [*When another entity is in a certain state*](rules.md#when-another-entity-is-in-a-certain-state) does this for each device. With an Off Duty switch instead:
