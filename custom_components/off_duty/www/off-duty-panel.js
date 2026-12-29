@@ -4576,14 +4576,6 @@ class OffDutyPanel extends HTMLElement {
     button.disabled = false;
   }
 
-  /** An error with what it is about: the device that cannot have it, or what a refused template reads. */
-  _refusal(err) {
-    const { name, entity, error } = err?.translation_placeholders || {};
-    if (!name && !entity && !error) return err;
-    const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
-    return new Error(name ? `${name}: ${text}` : text);
-  }
-
   /** How a mode starts and ends by itself (auto_modes.py): as holiday mode does, but away from a zone somebody chooses. */
   _modeByItself(auto) {
     const zones = Object.keys(this._hass.states).filter((id) => id.startsWith("zone.")).map((id) => ({ id, name: this._entityName(id) })).sort(byName);
@@ -6101,7 +6093,7 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn fill" type="button" data-do="version-use" data-version="${esc(id)}">${t("Use again")}</button></div>`);
   }
 
-  /** Why a rule was refused. The device that cannot have it is named, and a template comes with what it is about. */
+  /** Why a rule, or a condition for several rules, was refused. The device that cannot have it is named, and a template comes with what it is about. */
   _refusal(err) {
     const { name, entity, error } = err?.translation_placeholders || {};
     if (!name && !entity && !error) return err;

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -12,6 +14,7 @@ from homeassistant.components import frontend
 from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
 from homeassistant.core import HomeAssistant
 
+from custom_components.off_duty import panel
 from custom_components.off_duty.const import PANEL_URL_PATH
 
 from .conftest import add_fake_entry, add_off_duty, device_id, evaluate, install_fake
@@ -339,3 +342,16 @@ async def test_the_second_condition_is_checked_too(hass: HomeAssistant, hass_ws_
     rule = {"rule": "sun_down", "join": "or", "second": {**own, "entity": "sensor.other"}}
     assert (await _call(client, "rule/set", device_id=dev, rule=rule))["success"]
     assert od.options["devices"] == {dev: rule}
+
+
+def test_no_class_of_the_scripts_has_two_methods_of_one_name() -> None:
+    """The second one would silently take the place of the first. A getter and a setter are a pair."""
+    for script in sorted((Path(panel.__file__).parent / "www").glob("*.js")):
+        found: list[str] = []
+        for line in script.read_text().splitlines():
+            if re.match(r"(?:export )?class |const \w+ = class", line):
+                found = []
+            elif method := re.match(r"  ((?:(?:static|async|get|set) )*[*#]?\w+)\(.*\) \{", line):
+                name = method[1].replace("async ", "")
+                assert name not in found, f"{script.name}: {name}"
+                found.append(name)
