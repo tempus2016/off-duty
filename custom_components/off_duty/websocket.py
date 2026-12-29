@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import timedelta
 from math import isfinite
 from typing import Any
+from uuid import uuid4
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -102,6 +103,7 @@ from .const import (
     CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
+    CONF_MODES,
     CONF_NOT_BACK_MINUTES,
     CONF_NOTE,
     CONF_NOTIFY,
@@ -311,6 +313,10 @@ from .idle import IdleTrack, count_for, use_shown
 from .internet import INTERNET_CLOUD, INTERNET_GONE, INTERNET_KIND, INTERNET_UNLOADS, refused_internet
 from .loans import MAX_NAME, fits
 from .manager import OffDutyManager, wake_end
+from .modes import FIELDS as MODE_FIELDS
+from .modes import MAX_MODES, MODE_NAME, MODE_NO_DEVICES, MODE_TOO_MANY
+from .modes import refused as refused_mode
+from .modes import saved as saved_modes
 from .new_devices import MOST as MOST_NEW
 from .past import PastError, async_test
 from .pings import clean_host, refused_host
@@ -351,7 +357,7 @@ from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spa
 from .start_order import first_of, refused_order
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
-from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
+from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group, remember_mode
 from .versions import history
 from .weak_spots import weak_spots
 from .why_not import WhyNot
@@ -443,6 +449,9 @@ _REFUSED = {
     AUTOMATION_DISABLED: "{entity} is disabled in Home Assistant, so there is nothing to switch off.",
     UNDO_GONE: "That can no longer be undone.",
     UNDO_CHANGED: "A rule or a setting was changed since, so nothing was put back.",
+    MODE_NAME: "There is a mode with that name already. Choose another name.",
+    MODE_NO_DEVICES: "Choose at least one device.",
+    MODE_TOO_MANY: f"There can be {MAX_MODES} modes. Delete one first.",
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
     VERSION_GONE: "This earlier rule is not kept any more.",
@@ -1214,6 +1223,9 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_group_set,
         ws_group_remove,
         ws_undo,
+        ws_mode_save,
+        ws_mode_remove,
+        ws_mode_turn,
         ws_settings,
         ws_users,
         ws_notify_test,
@@ -2262,6 +2274,9 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         # An import: only while the rules and settings are still as it left them.
         if dict(manager.entry.options) != deleted.after:
             refused = UNDO_CHANGED
+    elif deleted.mode is not None:
+        others = saved_modes(manager.entry.options)
+        refused = refused_mode(others, deleted.mode["name"], deleted.mode["devices"])
     elif deleted.group is not None:
         if target_of(deleted.group) in map(target_of, manager.groups):
             refused = UNDO_OTHER_RULE
@@ -2271,6 +2286,16 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         refused = UNDO_DEVICE_GONE
     if deleted is None or refused:
         connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
+        return
+    if deleted.mode is not None:
+        modes = saved_modes(manager.entry.options)
+        modes.insert(deleted.index, deleted.mode)
+        if deleted.mode_since:
+            # This manager writes it to the store when it stops, and the next one finds the mode it is about.
+            manager.modes.on[deleted.mode["id"]] = deleted.mode_since
+        _update_options(hass, manager, {CONF_MODES: modes})
+        forget(hass, msg["undo"])
+        connection.send_result(msg["id"])
         return
     # A device of a label or a room that got a rule of its own meanwhile keeps that, and what is known about it.
     back = [k for k in deleted.states if deleted.group is None or k not in manager.watched]
@@ -2290,6 +2315,67 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     else:
         _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **deleted.rules}})
     forget(hass, msg["undo"])
+    connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/mode/save", vol.Optional("mode"): vol.All(str, vol.Length(max=64)), **MODE_FIELDS}
+)
+@callback
+def ws_mode_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Make a mode, or change the one with the id `mode`. One that is on stays on, with its new devices.
+
+    A device that is not watched or that must stay on is left out: a mode can do nothing with it.
+    """
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    modes = saved_modes(manager.entry.options)
+    at = next((index for index, one in enumerate(modes) if one["id"] == msg.get("mode")), None)
+    if "mode" in msg and at is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "There is no such mode any more.")
+        return
+    watched = manager.devices
+    devices = [d for d in dict.fromkeys(msg["devices"]) if d in watched and not watched[d].must_stay_on]
+    if refused := refused_mode([one for index, one in enumerate(modes) if index != at], msg["name"], devices):
+        connection.send_error(msg["id"], refused, _REFUSED[refused], refused, DOMAIN)
+        return
+    mode = {"id": msg.get("mode") or uuid4().hex[:12], **{key: msg[key] for key in ("name", "icon", "does")}}
+    modes[slice(at, at + 1) if at is not None else slice(len(modes), None)] = [{**mode, "devices": devices}]
+    _update_options(hass, manager, {CONF_MODES: modes})
+    connection.send_result(msg["id"], {"mode": mode["id"]})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/mode/remove", vol.Required("mode"): str})
+@callback
+def ws_mode_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Delete a mode. When it is on, the rules of its devices decide again at once."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    undo = remember_mode(hass, manager, msg["mode"])
+    if (mode := manager.modes.get(msg["mode"])) and mode.id in manager.modes.on:
+        manager.mode_turned(mode, False)
+    modes = [one for one in saved_modes(manager.entry.options) if one["id"] != msg["mode"]]
+    # Without one left, the options are as they were before the first one.
+    options = {key: value for key, value in manager.entry.options.items() if key != CONF_MODES}
+    hass.config_entries.async_update_entry(manager.entry, options=options | ({CONF_MODES: modes} if modes else {}))
+    connection.send_result(msg["id"], {"undo": undo})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/mode/turn", vol.Required("mode"): str, vol.Required("on"): bool}
+)
+@websocket_api.async_response
+async def ws_mode_turn(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Turn a mode on or off, as its switch does."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    if manager.modes.get(msg["mode"]) is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "There is no such mode any more.")
+        return
+    await manager.async_turn_mode(msg["mode"], msg["on"])
     connection.send_result(msg["id"])
 
 

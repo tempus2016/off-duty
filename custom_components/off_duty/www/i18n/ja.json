@@ -2059,5 +2059,64 @@
   "Choose a rule": "ルールを選ぶ",
   "This rule is also for {n} other devices.": {
     "other": "このルールはほかの {n} 台のデバイスにも適用されます。"
-  }
+  },
+  "A mode is on": "モードがオン",
+  "Add a device first. One that must stay on cannot be in a mode.": "先にデバイスを追加してください。常時オンのデバイスはモードに入れられません。",
+  "Add a mode": "モードを追加",
+  "Briefcase": "かばん",
+  "Broom": "ほうき",
+  "Delete mode": "モードを削除",
+  "Enter a name.": "名前を入力してください。",
+  "Film": "映画",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "たとえば「来客」や「夜」。モードがオンの間は、ルールにかかわらず、選んだデバイスを休止させるか、稼働中のままにします。各モードはスイッチで、オートメーションからも使えます。",
+  "Its mode is off": "モードがオフ",
+  "Keep these devices on duty": "これらのデバイスを稼働中のままにする",
+  "Leaving home": "外出",
+  "Mode turned off": "モードをオフにしました",
+  "Mode turned on": "モードをオンにしました",
+  "Modes": "モード",
+  "Moon": "月",
+  "Name": "名前",
+  "New mode": "新しいモード",
+  "On since {time}": "{time} からオン",
+  "On the overview: {names}": "概要に表示: {names}",
+  "Party": "パーティー",
+  "People": "人",
+  "Picture": "画像",
+  "Pram": "ベビーカー",
+  "Set these devices off duty": "これらのデバイスを休止させる",
+  "Sliders": "スライダー",
+  "Snowflake": "雪の結晶",
+  "Sun": "太陽",
+  "The mode {name} is deleted": "モード {name} を削除しました",
+  "The mode {name} is on": "モード {name} がオン",
+  "There can be 8 modes. Delete one first.": "モードは 8 個までです。先に 1 つ削除してください。",
+  "There is a mode with that name already. Choose another name.": "その名前のモードはすでにあります。別の名前を選んでください。",
+  "There is no such mode any more.": "そのモードはもうありません。",
+  "Tools": "工具",
+  "When it is turned off, their rules decide again at once.": "オフにすると、すぐにルールの判断に戻ります。",
+  "While it is on": "オンの間",
+  "Your own modes": "自分のモード",
+  "left out": "対象外",
+  "replaces the one here": "ここにあるものを置き換え",
+  "the same here already": "ここにすでに同じものあり",
+  "Import {n} modes?": {
+    "other": "{n} 個のモードをインポートしますか？"
+  },
+  "Keeps {n} devices on duty": {
+    "other": "{n} 台のデバイスを稼働中のままにする"
+  },
+  "Sets {n} devices off duty": {
+    "other": "{n} 台のデバイスを休止させる"
+  },
+  "{n} devices of the file left out": {
+    "other": "ファイルのデバイス {n} 台は対象外"
+  },
+  "{n} modes": {
+    "other": "モード {n} 個"
+  },
+  "{n} modes imported": {
+    "other": "{n} 個のモードをインポートしました"
+  },
+  "none of its devices can be in a mode here": "ここではどのデバイスもモードに入れられません"
 }

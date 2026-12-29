@@ -114,6 +114,7 @@ _DEVICE = (
     "integration",
     "off_duty",
     "by_hand",
+    "mode",
     "woken",
     "woken_until",
     "since",
@@ -183,6 +184,8 @@ _ENERGY_DEVICE = ("id", "kwh", "hours", "watts", "low", "off", "counted")
 _ENERGY_NONE = ("id", "why")
 _PAUSE = ("on", "until", "count", "entity")
 _HOLIDAY = ("devices", "until", "chosen")
+# A mode is a switch in Home Assistant, so whoever may look sees its name there as well.
+_MODE = ("id", "name", "icon", "does", "entity", "on", "since", "devices")
 # Of holiday mode by itself only what started the holiday that runs, and its calendar: the calendar is named
 # in the line about a holiday that an event started. The word it looks for is not.
 _HOLIDAY_AUTO = ("by", "since", "calendar")
@@ -298,6 +301,8 @@ LOG_REASONS = frozenset(
         "holiday_started",
         "holiday_ended",
         "holiday_report",
+        "mode_on",
+        "mode_off",
         "cause",
         "cause_over",
         "maintenance_started",
@@ -602,6 +607,7 @@ def for_reader(snapshot: dict[str, Any]) -> dict[str, Any]:
         "energy": _energy(snapshot.get("energy")),
         "pause": _named(snapshot.get("pause"), _PAUSE),
         "holiday": _named(snapshot.get("holiday"), _HOLIDAY),
+        "modes": _each(snapshot.get("modes"), _MODE),
         "holiday_auto": {key: (snapshot.get("holiday_auto") or {}).get(key) for key in _HOLIDAY_AUTO},
         "suggestions": {"enabled": False, "at": None, "ignored": 0, "items": []},
         "guide": False,

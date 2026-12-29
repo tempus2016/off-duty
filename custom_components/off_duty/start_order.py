@@ -365,7 +365,7 @@ class StartOrder:
         if entry is None or entry.disabled_by is not None:
             return False
         if not self._on_duty(state):
-            if state.device_id in self.manager.overrides:
+            if state.device_id in self.manager.overrides or self.manager.modes.of(state.device_id):
                 return False
             return until > now and self.manager._rule_end(state, now, until)[1] is not None
         # An integration that failed and is not tried again.

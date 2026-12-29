@@ -196,15 +196,33 @@ const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-
  * is not one of them: it is always at the top. A new section goes in all three, and in SECTIONS.
  */
 const PLACES = {
-  3: [["pinned", "off", "waking", "trial", "coming"], ["must", "suggestions"], ["on", "groups", "energy"]],
-  2: [["pinned", "off", "waking", "trial", "coming", "suggestions"], ["must", "on", "groups", "energy"]],
-  1: [["pinned", "off", "must", "on", "waking", "trial", "coming", "suggestions", "groups", "energy"]],
+  3: [["pinned", "off", "modes", "waking", "trial", "coming"], ["must", "suggestions"], ["on", "groups", "energy"]],
+  2: [["pinned", "off", "modes", "waking", "trial", "coming", "suggestions"], ["must", "on", "groups", "energy"]],
+  1: [["pinned", "off", "modes", "must", "on", "waking", "trial", "coming", "suggestions", "groups", "energy"]],
 };
-const SECTIONS = { pinned: N("Pinned"), off: N("Off duty"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
+const SECTIONS = { pinned: N("Pinned"), off: N("Off duty"), modes: N("Modes"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
 /** What a line of Coming up says of its devices. The kinds are of coming.py. */
 const COMING = { off: N("Off duty"), on: N("Back on duty"), planned: N("Planned off duty: {time}"), decides: N("The rule decides again"), trial: N("Trial ends"), watched: N("Watched again"), holiday: N("Holiday mode ends"), loan: N("Due back") };
 /** Where Home Assistant keeps the layout: with the user, so it is the same in every browser. */
 const LAYOUT_KEY = "off_duty_overview";
+/** The most modes there can be, and how long a name can be: as in modes.py. */
+const MAX_MODES = 8;
+const MAX_MODE_NAME = 40;
+/** The pictures a mode can have, with a word for who does not see them. One from a file or from Home Assistant can be another. */
+const MODE_ICONS = {
+  "mdi:tune-variant": N("Sliders"),
+  "mdi:account-multiple": N("People"),
+  "mdi:weather-night": N("Moon"),
+  "mdi:white-balance-sunny": N("Sun"),
+  "mdi:snowflake": N("Snowflake"),
+  "mdi:hammer-wrench": N("Tools"),
+  "mdi:broom": N("Broom"),
+  "mdi:party-popper": N("Party"),
+  "mdi:movie-open": N("Film"),
+  "mdi:baby-carriage": N("Pram"),
+  "mdi:briefcase": N("Briefcase"),
+  "mdi:home-export-outline": N("Leaving home"),
+};
 /** The most devices one user can pin. With more it is the whole list again. */
 const MAX_PINS = 12;
 
@@ -647,6 +665,9 @@ const ACTIONS = {
   // Of holiday mode that started or ended by itself.
   holiday_started: N("Holiday mode started"),
   holiday_ended: N("Holiday mode ended"),
+  // A mode was turned on or off. The reason is its name. See modes.py.
+  mode_on: N("Mode turned on"),
+  mode_off: N("Mode turned off"),
   // Of a holiday of a day or more, however it ended. See holiday_report.py.
   holiday_report: N("Holiday report"),
   // Of a device that must stay on: somebody works on it, so it is not watched for a while.
@@ -720,6 +741,9 @@ const REASONS = [
   N("Not: {reason}"),
   // Before "{entity} is {state}", which would take it for a state.
   N("{old} is now {new}"),
+  // Of a mode, which can have any name.
+  N("The mode {name} is on"),
+  N("Its mode is off"),
   // Of an integration that starts before its rule ends. Before "{entity} is {state}": a device can have any name.
   N("Its rule ends at {time}"),
   N("Together with {device}"),
@@ -910,6 +934,7 @@ const VALUES = {
   entity: "[a-z_]+\\.[a-z0-9_]+(?: \\([^()]+\\))?",
   state: ".+",
   device: ".+",
+  name: ".+",
   person: ".+",
   calendar: ".+",
   label: ".+",
@@ -988,6 +1013,11 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That is the switch of the device itself. Choose another one as its spare."),
   N("That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare."),
   N("Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare."),
+  // Of a mode.
+  N("There is a mode with that name already. Choose another name."),
+  N("Choose at least one device."),
+  N("There can be 8 modes. Delete one first."),
+  N("There is no such mode any more."),
   N("That can no longer be undone."),
   N("This outage is not kept any more."),
   N("A rule or a setting was changed since, so nothing was put back."),
@@ -1086,6 +1116,7 @@ const WHAT_IF = {
   seen: N("Set by hand until it is seen again"),
   holiday: N("Holiday mode"),
   planned: N("Off duty once"),
+  mode: N("A mode is on"),
   woken: N("Woken by hand"),
   paused: N("Off Duty is paused"),
   trial: N("Its rule is on trial"),
@@ -1474,6 +1505,8 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .options, .ways, .starts { border-top: 1px solid var(--line); } .starts .set { flex-wrap: nowrap; } .starts .set > div { flex: 1 1 0; } .starts > small { display: block; padding-bottom: 4px; color: var(--muted); } :is(.options, .ways, .starts, .whynot) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
+.week.icons { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-block: 4px 12px; } .week.icons ha-icon { --mdc-icon-size: 22px; }
+.flips { display: flex; align-items: center; justify-content: center; flex: none; min-width: 44px; min-height: 44px; margin-inline-end: 16px; cursor: pointer; }
 .week input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .week span { display: block; padding: 8px 0; text-align: center; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; }
 .week input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--text-primary-color, #fff); }
@@ -2336,6 +2369,8 @@ class OffDutyPanel extends HTMLElement {
       this._mapAgain();
       this._showTests();
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
+      const modes = this._main.querySelector("#modesaid");
+      if (modes) this._drawModes(modes);
     } else this._render();
     // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
     if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
@@ -2363,7 +2398,7 @@ class OffDutyPanel extends HTMLElement {
   /** What Coming up hangs on, as far as an update tells: anything else that changes is seen within the hour. */
   _comingOf() {
     const { devices, pause, holiday, public_holidays: from } = this._data;
-    const of = (d) => [d.id, d.rule, d.off_duty, d.by_hand, d.reason, d.woken, d.woken_until, d.waiting_until, d.planned, d.problem, d.trial?.until, d.maintenance?.until, d.maintenance?.until_back, d.lent?.back, d.lent?.due];
+    const of = (d) => [d.id, d.rule, d.off_duty, d.by_hand, d.mode, d.reason, d.woken, d.woken_until, d.waiting_until, d.planned, d.problem, d.trial?.until, d.maintenance?.until, d.maintenance?.until_back, d.lent?.back, d.lent?.due];
     return JSON.stringify([devices.map(of), pause?.on, pause?.until, holiday?.until, holiday?.devices, from]);
   }
 
@@ -2563,7 +2598,7 @@ class OffDutyPanel extends HTMLElement {
   /** What the answer hangs on, as far as an update tells. Not whether a device is off duty now: that changes all day. */
   _whatIfOf() {
     const { devices, pause, holiday, public_holidays: from } = this._data;
-    return JSON.stringify([devices.map((d) => [d.id, d.rule, d.by_hand, d.woken, d.woken_until, d.planned, d.problem]), pause?.on, pause?.until, holiday?.until, holiday?.devices, from]);
+    return JSON.stringify([devices.map((d) => [d.id, d.rule, d.by_hand, d.mode, d.woken, d.woken_until, d.planned, d.problem]), pause?.on, pause?.until, holiday?.until, holiday?.devices, from]);
   }
 
   /** The devices of the answer that are still watched, and that the search asks for. */
@@ -3559,7 +3594,7 @@ class OffDutyPanel extends HTMLElement {
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
     const offRows = off.map((d) => this._offRow(d)).join("");
-    const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up"), trial.length && tn(trial.length, "{n} on trial", "{n} on trial")].filter(Boolean).join(" · ");
+    const counts = [on.length && t("{n} on duty", { n: on.length }), waking.length && tn(waking.length, "{n} waking up", "{n} waking up"), trial.length && tn(trial.length, "{n} on trial", "{n} on trial"), ...this._modes().filter((mode) => mode.on).map((mode) => esc(`${t("The mode {name} is on", { name: mode.name })}, ${t("since {when}", { when: this._when(mode.since) })}`))].filter(Boolean).join(" · ");
     const buttons = [!holiday && `<button class="btn soft" data-do="holiday">${t("Holiday mode")}</button>`, !paused && `<button class="btn soft" data-do="pause">${t("Pause")}</button>`].filter(Boolean).join("");
     const start = devices.some((d) => !isMust(d)) && buttons ? `<div class="foot">${buttons}</div>` : "";
     // The figures are under the first line of the page. Where that line is not there, they have a card of their own.
@@ -3576,6 +3611,7 @@ class OffDutyPanel extends HTMLElement {
         : finding && !off.length
           ? alone
           : this._card("off", lead, figures + (off.length ? this._everyBox(t("Off duty")) : "") + offRows + start, true, "lead"),
+      modes: finding ? "" : this._modesCard(),
       waking: this._section("waking", t("Waking up"), waking, (d) => this._wakingRow(d)),
       trial: this._section("trial", t("On trial"), trial, (d) => this._trialRow(d), "", trial.length, MARKS.waking),
       coming: finding ? "" : this._comingCard(),
@@ -4167,6 +4203,116 @@ class OffDutyPanel extends HTMLElement {
     const why = by === "away" && since ? t("Started by itself: everybody away since {time}", { time: esc(this._when(since)) }) : by === "calendar" ? t("Started by itself: an event of {calendar}", { calendar: esc(this._entityName(calendar)) }) : "";
     return `<div class="banner"><span><b>${until ? t("Holiday mode until {date}", { date: esc(this._date(until)) }) : t("Holiday mode is on")}</b>${why ? `${why} · ` : ""}${tn(devices.length, "{n} device off duty", "{n} devices off duty")}</span>
       <span class="end"><button class="btn" data-do="holiday">${t("Change")}</button><button class="btn" data-do="end-holiday">${t("End now")}</button></span></div>`;
+  }
+
+  /* ---------------------------------------------------------------- modes beside holiday mode */
+
+  /** None with an Off Duty from before them, until Home Assistant has restarted. */
+  _modes() {
+    return this._data.modes || [];
+  }
+
+  /** What a mode does: "Sets 5 devices off duty". */
+  _modeDoes({ does, devices }) {
+    const n = Array.isArray(devices) ? devices.length : devices;
+    return does === "on_duty" ? tn(n, "Keeps {n} device on duty", "Keeps {n} devices on duty") : tn(n, "Sets {n} device off duty", "Sets {n} devices off duty");
+  }
+
+  /** The modes with their switches. Only there once somebody made one: the way to the first is in Settings. */
+  _modesCard() {
+    const modes = this._modes();
+    if (!modes.length) return "";
+    const looks = this._onlyLooks();
+    const row = (mode) => {
+      const said = [mode.on && t("On since {time}", { time: this._when(mode.since) }), this._modeDoes(mode)].filter(Boolean).join(" · ");
+      const line = `<span class="ico"><ha-icon aria-hidden="true" icon="${esc(mode.icon)}"></ha-icon></span><span><b>${esc(mode.name)}</b><small>${esc(said)}</small></span>`;
+      if (looks) return `<div class="row"><div class="open still">${line}</div></div>`;
+      return `<div class="row"><button class="open" data-do="mode" data-id="${esc(mode.id)}">${line}</button>
+        <label class="flips"><input type="checkbox" role="switch" data-do="mode-turn" data-id="${esc(mode.id)}" aria-label="${esc(mode.name)}" ${mode.on ? "checked" : ""}></label></div>`;
+    };
+    const more = looks || modes.length >= MAX_MODES ? "" : `<div class="foot">${this._newMode()}</div>`;
+    return this._card("modes", `<h2>${t("Modes")} <span class="count">${modes.length}</span></h2>`, modes.map(row).join("") + more);
+  }
+
+  /** An update while Settings is open. */
+  _drawModes(row) {
+    const html = this._modeRows();
+    if (this._modesDrawn === html) return;
+    this._modesDrawn = html;
+    const focused = row.contains(this.shadowRoot.activeElement);
+    row.outerHTML = html;
+    if (focused) this._main.querySelector("#modesaid button")?.focus({ preventScroll: true });
+  }
+
+  _newMode() {
+    return `<button class="btn soft" type="button" data-do="mode-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a mode")}</button>`;
+  }
+
+  /** The part of Settings about modes: what they are, and the way to the first one. */
+  _modeRows() {
+    const modes = this._modes();
+    return `<div class="set" id="modesaid"><div><b>${t("Your own modes")}</b><small>${t("For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.")}</small>
+        ${modes.length ? `<small>${t("On the overview: {names}", { names: esc(modes.map((mode) => mode.name).join(", ")) })}</small>` : ""}</div>${modes.length < MAX_MODES ? this._newMode() : ""}</div>`;
+  }
+
+  /** The dialog of a mode, or of a new one. */
+  _askMode(id) {
+    const mode = this._modes().find((one) => one.id === id);
+    if (id && !mode) return;
+    const { name = "", icon = "mdi:tune-variant", does = "off_duty", devices = [], entity } = mode || {};
+    const all = this._data.devices.filter((d) => d.rule.rule !== "must_stay_on").sort(byName);
+    const picked = new Set(devices);
+    const icons = MODE_ICONS[icon] ? Object.entries(MODE_ICONS) : [[icon, icon], ...Object.entries(MODE_ICONS)];
+    const opt = (value, label) => `<div class="opt"><input type="radio" name="mode_does" id="m-${value}" value="${value}" ${value === does ? "checked" : ""}><label for="m-${value}">${label}</label></div>`;
+    this._open(`<h2 id="title" tabindex="-1">${mode ? esc(name) : t("New mode")}</h2>
+      <div class="say" role="status"><b></b><span>${t("When it is turned off, their rules decide again at once.")}</span></div>
+      <div class="body"><div class="wakes todo"><label for="mode-name"><b>${t("Name")}</b></label>
+          <input class="field" id="mode-name" name="mode_name" maxlength="${MAX_MODE_NAME}" dir="auto" autocomplete="off" value="${esc(name)}"></div>
+        <div class="week icons" role="radiogroup" aria-label="${t("Picture")}">${icons.map(([value, label]) => `<label title="${esc(t(label))}"><input type="radio" name="mode_icon" value="${esc(value)}" aria-label="${esc(t(label))}" ${value === icon ? "checked" : ""}><span><ha-icon aria-hidden="true" icon="${esc(value)}"></ha-icon></span></label>`).join("")}</div>
+        <fieldset aria-label="${t("While it is on")}">
+          ${opt("off_duty", t("Set these devices off duty"))}
+          ${opt("on_duty", t("Keep these devices on duty"))}</fieldset>
+        ${all.length ? `<div class="holiday"><label><input type="checkbox" id="everything"><b>${t("All devices")}</b></label>
+          ${all.map((d) => `<label><input type="checkbox" name="mode_device" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(this._name(d.id, d.name))}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>` : `<p>${t("Add a device first. One that must stay on cannot be in a mode.")}</p>`}
+        ${entity ? `<p class="entity">${t("Also as {entity}, for automations.", { entity: `<code>${esc(entity)}</code>` })}</p>` : ""}</div>
+      <div class="acts">${mode ? `<button class="btn danger" type="button" data-do="mode-remove" data-id="${esc(id)}">${t("Delete mode")}</button>` : ""}<span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="mode-save" data-id="${esc(id)}" ${all.length ? "" : "disabled"}>${t("Save")}</button></div>`);
+    const boxes = [...this._dialog.querySelectorAll("[name=mode_device]")];
+    const everything = this._dialog.querySelector("#everything");
+    const count = () => {
+      const n = boxes.filter((box) => box.checked).length;
+      if (everything) {
+        everything.checked = n > 0 && n === boxes.length;
+        everything.indeterminate = n > 0 && n < boxes.length;
+      }
+      this._dialog.querySelector(".say b").textContent = n ? this._modeDoes({ does: this._dialog.querySelector("[name=mode_does]:checked").value, devices: n }) : t("Choose at least one device.");
+    };
+    everything?.addEventListener("change", () => {
+      for (const box of boxes) box.checked = everything.checked;
+      count();
+    });
+    this._dialog.querySelector(".body").addEventListener("input", (ev) => ev.target !== everything && count());
+    count();
+  }
+
+  _readMode() {
+    const field = this._dialog.querySelector("[name=mode_name]");
+    const name = field.value.trim();
+    if (!name) throw mistake(t("Enter a name."), field);
+    const devices = [...this._dialog.querySelectorAll("[name=mode_device]:checked")].map((box) => box.value);
+    if (!devices.length) throw mistake(t("Choose at least one device."), this._dialog.querySelector("[name=mode_device]"));
+    const chosen = (what) => this._dialog.querySelector(`[name=mode_${what}]:checked`).value;
+    return { name, icon: chosen("icon"), does: chosen("does"), devices };
+  }
+
+  /** The switch of a mode. It shows what Off Duty says: when that refuses, it goes back. */
+  async _turnMode(id, on) {
+    try {
+      await this._hass.callWS({ type: "off_duty/mode/turn", mode: id, on });
+    } catch (err) {
+      this._toast(t(problem(err)));
+    }
+    if (this._tab === "overview") this._render();
   }
 
   /** While Off Duty is paused: until when, and how many devices would be off duty without it. */
@@ -4988,8 +5134,9 @@ class OffDutyPanel extends HTMLElement {
       return this._row(d, this._waiting(this._reason(d.waiting_reason), d.held_since, d.waiting_until), this._button("wait-now", d, t("Now"), t("Off duty now")), "waits");
     }
     if (d.woken && d.woken_until) return this._row(d, this._woken(d.woken_until, this._from(d)), this._button("longer", d, t("Longer"), t("Keep awake longer")), "woken");
-    const text = d.woken ? t("Woken by hand, until its rule next changes") : this._rule(d.rule);
-    return this._row(d, [text, this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")));
+    const mode = !d.woken && this._modes().find((one) => one.id === d.mode && one.does === "on_duty");
+    const text = d.woken ? t("Woken by hand, until its rule next changes") : mode ? t("The mode {name} is on", { name: mode.name }) : this._rule(d.rule);
+    return this._row(d, [text, mode ? "" : this._from(d)].filter(Boolean).join(" · "), this._button("set", d, t("Set off"), t("Set off duty")));
   }
 
   /** What is wrong with the rule of a device. Of a rule from a label or a room: only what is about this device, the rest shows on that rule. */
@@ -5899,6 +6046,7 @@ class OffDutyPanel extends HTMLElement {
         <input id="forecast" name="battery_forecast" type="checkbox" role="switch" ${this._data.battery_forecast ? "checked" : ""}></label>`}
         ${this._data.season_check === undefined ? "" : number("season", "season_check", t("Look ahead before a device comes back"), t("This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off."), this._data.season_check, t("days"), 'inputmode="numeric" step="1" min="0" max="30"')}
         ${this._disturb()}`)}
+      ${this._data.modes ? card("s-modes", t("Modes"), this._modeRows()) : ""}
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
       ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
@@ -6423,6 +6571,8 @@ class OffDutyPanel extends HTMLElement {
    * what guards a device that must stay on, comes before every other kind: it is never ticked by itself.
    */
   _importPart(item) {
+    // Those are not rules: one line for all of them.
+    if (item.kind === "mode") return item.status === "new" || item.status === "replace" ? "modes" : "nomodes";
     if (item.status === "same") return "same";
     if (item.status === "refused") return "refused";
     if (item.status !== "new" && item.status !== "replace") return "notfound";
@@ -6498,14 +6648,21 @@ class OffDutyPanel extends HTMLElement {
       of(part).length ? `<label class="${Array.isArray(help) ? "long" : ""}"><input type="checkbox" name="part" value="${part}" ${ticked ? "checked" : ""} ${off ? "disabled" : ""}><span><b>${esc(title)}</b>${[help].flat().map((line) => `<small>${esc(line)}</small>`).join("")}</span></label>` : "";
     const news = (part) => t("{new} new, {replace} replace a rule of today", { new: of(part).filter((i) => i.status === "new").length, replace: of(part).filter((i) => i.status === "replace").length });
     const when = Number.isNaN(Date.parse(exported)) ? "" : this._date(new Date(exported).toISOString().slice(0, 10));
-    const wanted = items.filter((item) => item.status === "new" || item.status === "replace");
+    const rules = items.filter((item) => item.kind !== "mode").length;
+    const wanted = items.filter((item) => item.kind !== "mode" && (item.status === "new" || item.status === "replace"));
+    // Each mode with what it would do, also the ones that stay out, with why.
+    const modes = [...of("modes"), ...of("nomodes")].map((item) => {
+      const { does, devices, without } = item.mode || {};
+      const why = item.status === "same" ? t("the same here already") : item.problem === "mode_no_devices" ? t("none of its devices can be in a mode here") : item.status === "refused" ? lower(this._importWhy(item)) : item.mode ? "" : t("left out");
+      return `${called(item)}: ${item.mode ? [lower(this._modeDoes({ does, devices })), item.status === "replace" && t("replaces the one here"), without && tn(without, "{n} device of the file left out", "{n} devices of the file left out")].filter(Boolean).join("; ") : why}`;
+    });
     const n = (part) => of(part).length;
     // Each rule that does more, with all of what it would do. Not more lines than somebody reads.
     const most = 12;
     const acts = of("acts").slice(0, n("acts") > most ? most - 1 : most).map((item) => `${called(item)}: ${this._importNotes(item).join("; ")}`);
     if (n("acts") > acts.length) acts.push(tn(n("acts") - acts.length, "and {n} more like these", "and {n} more like these"));
     acts.push(t("Not ticked for you. Tick it only when you want Off Duty to do this."));
-    this._open(`<h2 id="title" tabindex="-1">${tn(items.length, "Import {n} rule?", "Import {n} rules?")}</h2>
+    this._open(`<h2 id="title" tabindex="-1">${rules || !modes.length ? tn(rules, "Import {n} rule?", "Import {n} rules?") : tn(modes.length, "Import {n} mode?", "Import {n} modes?")}</h2>
       <div class="body"><p>${esc(when ? t("From {file}, exported {date}.", { file: name, date: when }) : t("From {file}.", { file: name }))} ${t("Rules that are not in the file stay as they are.")}</p>
         <div class="holiday">
           ${row("found", true, tn(n("found"), "{n} rule for a device found here", "{n} rules for devices found here"), news("found"))}
@@ -6516,6 +6673,7 @@ class OffDutyPanel extends HTMLElement {
           ${row("notfound", false, tn(n("notfound"), "{n} rule for a device not found", "{n} rules for devices not found"), t("{names}: left out", { names: names("notfound") }), true)}
           ${row("refused", false, tn(n("refused"), "{n} rule that cannot work here", "{n} rules that cannot work here"), t("{names}: left out", { names: some(of("refused").map((item) => `${called(item)} (${this._importWhy(item)})`), 3) }), true)}
           ${row("same", false, tn(n("same"), "{n} rule is the same here already", "{n} rules are the same here already"), names("same"), true)}
+          ${modes.length ? `<label class="long"><input type="checkbox" name="part" value="modes" ${of("modes").length ? "checked" : "disabled"}><span><b>${tn(modes.length, "{n} mode", "{n} modes")}</b>${modes.map((line) => `<small>${esc(line)}</small>`).join("")}</span></label>` : ""}
           ${settings.length ? `<label class="long"><input type="checkbox" name="settings"><span><b>${t("The settings too")}</b>${settings.map((change) => `<small>${esc(this._importSetting(change))}</small>`).join("")}<small>${t("Where alerts are sent stays as it is.")}</small></span></label>` : ""}
         </div>
         ${wanted.length ? `<pre class="filecode" tabindex="0" aria-label="${t("The rules of the file")}">${esc(wanted.map((item) => ruleText(item, item.kind === "device" ? t("device") : item.kind === "label" ? t("label") : t("room"))).join("\n"))}</pre>` : ""}</div>
@@ -6524,7 +6682,7 @@ class OffDutyPanel extends HTMLElement {
     const count = () => {
       const chosen = this._readImport();
       const button = this._dialog.querySelector("[data-do=import-now]");
-      const rules = chosen.rules.length + chosen.groups.length;
+      const rules = chosen.rules.length + chosen.groups.length + (chosen.modes?.length || 0);
       button.textContent = rules || !chosen.settings ? t("Import {n}", { n: rules }) : t("Import the settings");
       button.disabled = !rules && !chosen.settings;
     };
@@ -6538,7 +6696,9 @@ class OffDutyPanel extends HTMLElement {
     const chosen = this._import.items.filter((item) => ticked.has(this._importPart(item)));
     return {
       rules: chosen.filter((item) => item.kind === "device").map((item) => item.index),
-      groups: chosen.filter((item) => item.kind !== "device").map((item) => item.index),
+      groups: chosen.filter((item) => !["device", "mode"].includes(item.kind)).map((item) => item.index),
+      // Not with an Off Duty from before them, until Home Assistant has restarted: it does not know the word.
+      ...(ticked.has("modes") ? { modes: chosen.filter((item) => item.kind === "mode").map((item) => item.index) } : {}),
       settings: Boolean(this._dialog.querySelector("[name=settings]")?.checked),
     };
   }
@@ -9212,6 +9372,8 @@ class OffDutyPanel extends HTMLElement {
       case "hand":
       case "holiday":
         return first(reason);
+      case "mode":
+        return first(t("The mode {name} is on", { name: found.name }));
       case "planned":
         return this._planSaid([found]);
       case "wait":
@@ -10527,7 +10689,7 @@ class OffDutyPanel extends HTMLElement {
             throw new Error(name ? `${name}: ${text}` : text);
           }
           this._import = null;
-          this._offerUndo(done.undo, rules ? tn(rules, "{n} rule imported", "{n} rules imported") : t("Settings imported"));
+          this._offerUndo(done.undo, rules ? tn(rules, "{n} rule imported", "{n} rules imported") : chosen.modes ? tn(chosen.modes.length, "{n} mode imported", "{n} modes imported") : t("Settings imported"));
         });
         return;
       case "layout-mode":
@@ -10637,6 +10799,23 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "holiday":
         this._askHoliday();
+        return;
+      case "mode":
+        this._askMode(id);
+        return;
+      case "mode-new":
+        this._askMode("");
+        return;
+      case "mode-save":
+        await this._run(el, () => send("mode/save", { ...(id ? { mode: id } : {}), ...this._readMode() }));
+        return;
+      case "mode-remove": {
+        const text = t("The mode {name} is deleted", { name: this._modes().find((one) => one.id === id)?.name || "" });
+        await this._run(el, async () => this._offerUndo((await send("mode/remove", { mode: id }))?.undo, text));
+        return;
+      }
+      case "mode-turn":
+        await this._turnMode(id, el.checked);
         return;
       case "leaving-device":
         this._openFromLeaving(id);

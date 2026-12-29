@@ -12,6 +12,7 @@ All of them belong to one service device named *Off Duty*.
 | `switch.off_duty_<device>` | Each device with the rule *With a switch for automations* | `on` means off duty |
 | `switch.off_duty_paused` | Off Duty | `on` while Off Duty is [paused](pause.md). Turning it on pauses until you turn it off |
 | `switch.off_duty_holiday` | Off Duty | `on` while [holiday mode](holiday-mode.md) is on. See [the holiday switch](#the-holiday-switch) |
+| `switch.off_duty_mode_<name>` | Off Duty | One for each [mode](modes.md#from-a-dashboard-or-an-automation) you made: `on` while it is on |
 | `sensor.off_duty_<device>_uptime` | Each must-stay-on device | The percentage of the last 30 days it was [there](must-stay-on.md#uptime). See below |
 | `sensor.off_duty_devices_off_duty` | Off Duty | How many devices are off duty |
 | `sensor.off_duty_devices_missing` | Off Duty | How many must-stay-on devices are missing or switched off |

@@ -93,6 +93,8 @@ CONF_HOLIDAY_END_HOME: Final = "holiday_end_home"
 CONF_HOLIDAY_NEAR: Final = "holiday_near"
 MIN_HOLIDAY_NEAR: Final = 1
 MAX_HOLIDAY_NEAR: Final = 50
+# Modes beside holiday mode: a list, each with an id, a name, an icon, what it does and its devices. See modes.py.
+CONF_MODES: Final = "modes"
 # Devices that went missing within this many seconds of each other went missing together.
 CAUSE_WINDOW_SECONDS: Final = 120
 # "Everything went missing at once" needs at least this many devices, from at least two integrations.

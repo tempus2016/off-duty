@@ -18,6 +18,8 @@ The devices are off duty whatever their rule says. On the day after your last da
 
 Holiday mode does not switch anything off. It tells Off Duty that these devices are off on purpose.
 
+For other occasions, such as guests or a workshop that is closed, make a [mode of your own](modes.md).
+
 ## Before you go
 
 Under the last day the dialog lists what is worth a look while you can still do something about it, the most serious first:

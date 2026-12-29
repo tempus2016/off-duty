@@ -27,6 +27,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Watch it** | Gives a [suggested device](suggestions.md#a-device-that-must-stay-on) the rule Must stay on |
 | **Yes**, **No** | On a [new device](suggestions.md#a-device-that-is-new): **Yes** opens the editor, **No** ends the question |
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
+| The switches under **Modes** | Turn a [mode](modes.md) of your own on or off. The card is there once you made one, in [Settings](#settings). Choose a mode to change it or to delete it |
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |
 | **I am on it** | Under **Needs attention**: the alerts of that row are not repeated for 24 hours, and the others are told that [somebody is on it](alerts-and-notifications.md#i-am-on-it). Only there when alerts are repeated or go to more than one place |
 | **Note** | On a must-stay-on device with an open alert: [its outages](must-stay-on.md#outages-with-your-notes), to write down what it was |
@@ -345,7 +346,7 @@ The [exceptions](rules.md#exceptions) of the rule stand below them, under **Neve
 
 A rule is not all that counts. Below the conditions stands what goes before the rule or keeps the integration loaded, when there is such a thing:
 
-- The device was woken, was set off duty by hand, or is on holiday, or an exception of its rule holds. These go before the rule, in [this order](rules.md#what-goes-first).
+- The device was woken, was set off duty by hand, or is on holiday, a [mode](modes.md) decides for it, or an exception of its rule holds. These go before the rule, in [this order](rules.md#what-goes-first).
 - Something is [planned once](rules.md#off-duty-once) for later.
 - The [wait before unloading](rules.md#wait-before-unloading) is still running, the rule is [on trial](rules.md#try-a-rule-first), or Off Duty is [paused](pause.md).
 - The integration is being set up again, or did not start and is tried again.
@@ -400,7 +401,7 @@ Only administrators see them. They are kept in Home Assistant's own storage and 
 
 ### Undo after deleting a rule
 
-After **Stop watching**, **Delete rule** or **Remove**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
+After **Stop watching**, **Delete rule**, **Remove** or **Delete mode**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
 
 **Undo** puts back:
 
@@ -486,7 +487,7 @@ Above the bars you can ask which devices are off duty at another time: choose a 
 
 | | |
 | --- | --- |
-| **Off duty** | Certain, from what is known now. Under the name is why: its rule, *Set by hand*, *Holiday mode* or *Off duty once*. |
+| **Off duty** | Certain, from what is known now. Under the name is why: its rule, *Set by hand*, *Holiday mode*, *Off duty once* or *A mode is on*. |
 | **It depends** | Nobody can know it ahead. Under the name is what it hangs on, such as *Depends on: TV plug*. |
 | **On duty** | Certain as well. This list is folded. Under the name is its rule, or what keeps it on duty: *Its wait is not over then*, *Woken by hand*, *Its rule is on trial* or *Off Duty is paused*. |
 
@@ -494,7 +495,7 @@ Only what decides at that moment counts. A device with the rule *between 23:00 a
 
 **What is known ahead** is the clock, dates, the sun, the events that are in a calendar now, public holidays as far as your source knows them, and what was done by hand: a wake, a pause, [holiday mode](holiday-mode.md), a time that is [planned once](rules.md#off-duty-once), or a device set off duty, each until the end that was given. The exceptions and the wait of a rule are counted in, and a device that follows another one goes by what that one does. A plug, a person, a number, an access point, a template or an address is never known ahead.
 
-**What is not counted** is what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. A pause, or a device set off duty, without an end is taken to go on. A holiday that [started by itself](holiday-mode.md#start-by-itself) ends when somebody is home, so its devices are under *It depends*. Devices that must stay on are left out, because they are never off duty.
+**What is not counted** is what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. A pause, or a device set off duty, without an end is taken to go on. A holiday that [started by itself](holiday-mode.md#start-by-itself) ends when somebody is home, so its devices are under *It depends*. So are the devices of a [mode](modes.md) that is on, unless their rule says the same as the mode. Devices that must stay on are left out, because they are never off duty.
 
 **When the clocks change**, a time can be missing on that day, or come twice. For a missing time you see the moment the clocks change. Of a time that comes twice you see the first, with a button for the second.
 
@@ -558,6 +559,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Tell me when a battery runs out soon | Off | On or off |
 | Look ahead before a device comes back | 7 days | 0 (off) to 30 days |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
+| Modes | None | Up to 8 [modes](modes.md) of your own: here you make the first one |
 | Public holidays: where they come from | Not set | A calendar or a Workday sensor |
 | Weekly summary | Off | On or off, a day of the week and a time |
 | Suggest devices | On | On or off |
@@ -675,6 +677,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
 | The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) and the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) |
+| Your [modes](modes.md): name, picture, what each does, and its devices | Which of them are on |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them), and [earlier rules](#earlier-rules) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 
@@ -702,6 +705,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 - **Rules that read something that is not here** are not ticked: an entity of the rule is not in this Home Assistant. You can import them; Off Duty then [points them out](troubleshooting.md#a-rule-that-cannot-work) as rules that cannot work until the entity is there.
 - **Rules that contain a template** are not ticked. Home Assistant runs a template, so read it (the rules are shown under the ticks) and only import one when you know what it does. A template is not worked out before you import it.
 - **Rules for devices not found**, **rules that cannot work here** and rules that are **the same already** cannot be ticked. They are left out.
+- **Modes** are ticked, on one line that says what each of them does here. A mode with a name you have already is replaced, and one that is on stays on. Devices that are not found here, have no rule here or must stay on are left out of it, and so is a mode with no devices left or one that would be the ninth.
 - **The settings too** is not ticked. Under it is each setting the file would change, as it is now and as the file has it, for example *Must-stay-on devices: Alert after: 5 min → 1,440 min*. Settings that are the same already are not listed. Where alerts are sent is never changed by an import, and neither is [holiday mode by itself](holiday-mode.md#start-by-itself): a file never turns it on, and never carries its calendar or persons.
 
 A rule can be under one tick only, and the tick that asks the most of you wins. So a rule under *do more* also says when it contains a template or reads something that is not here.
@@ -743,7 +747,7 @@ Choose *Can look* for a user and press *Save*.
 
 **What somebody who can look sees.** The **Overview**, the **Timeline** and the **Log**, with *Read only* at the top. The search, the filters and the CSV file of the log work. That is all:
 
-- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery) or a [device to run](rules.md#remind-me-to-run-it): they read the line, without the button and without what to do. A tap on a device opens [its page](#the-page-of-a-device) with its state, uptime, rule, timeline and log, and without **Change rule**, *Why is it on duty?*, the settings of the rule and the outages. They can [pin](#pinned-devices) devices for themselves, and ask [which devices are off duty at another time](#what-if-it-were-another-time). That answer has nothing they do not see elsewhere: a device that is lent out is *Set by hand* there too.
+- No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no switch on a [mode](modes.md), no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery) or a [device to run](rules.md#remind-me-to-run-it): they read the line, without the button and without what to do. A tap on a device opens [its page](#the-page-of-a-device) with its state, uptime, rule, timeline and log, and without **Change rule**, *Why is it on duty?*, the settings of the rule and the outages. They can [pin](#pinned-devices) devices for themselves, and ask [which devices are off duty at another time](#what-if-it-were-another-time). That answer has nothing they do not see elsewhere: a device that is lent out is *Set by hand* there too.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
@@ -773,7 +777,7 @@ Only administrators can change rules and settings. The [actions](actions-and-eve
 | | Everybody (the default) | Administrators only |
 | --- | --- | --- |
 | Pause and resume, start and end a holiday, start and end work on a must-stay-on device, say that somebody is on an alert, set a device off duty by hand, plan that ahead, and clear or take that back | Every user | Administrators |
-| All switches of Off Duty: paused, holiday, by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
+| All switches of Off Duty: paused, holiday, [modes](modes.md), by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
 | Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user, or administrators when the others [have to ask](#ask-for-a-wake) |
 | Turn on the switch a rule names for that, by waking the device | Every user | Whoever may wake it |
 | Start the script a rule names for when the device is back, by waking it | Every user | Whoever may wake it |

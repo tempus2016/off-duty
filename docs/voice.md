@@ -43,7 +43,7 @@ Voice is off for every device until you turn it on. Go to *Settings → Voice as
 
 Only that sensor counts. Home Assistant exposes many new lights, switches and media players by itself, so an exposed entity of the device itself does not give voice to Off Duty.
 
-The [by-hand switch](entities.md#wake-button-and-switch) and the [holiday switch](entities.md#the-holiday-switch) are not exposed by themselves either. Expose one if you want to turn it on and off by voice.
+The [by-hand switch](entities.md#wake-button-and-switch), the [holiday switch](entities.md#the-holiday-switch) and the switches of your [modes](modes.md) are not exposed by themselves either. Expose one if you want to turn it on and off by voice.
 
 A device that is not exposed is like one that does not exist: Off Duty does not hear a question about it, so Assist says in its own words that it does not know it, and *What is off duty?* leaves it out. A sentence of your own or an assistant with a language model gets *Off Duty watches no device called dishwasher that I may use.*
 

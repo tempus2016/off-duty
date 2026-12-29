@@ -2383,5 +2383,82 @@
     "few": "Ta reguła jest też dla {n} innych urządzeń.",
     "many": "Ta reguła jest też dla {n} innych urządzeń.",
     "other": "Ta reguła jest też dla {n} innych urządzeń."
-  }
+  },
+  "A mode is on": "Włączony jest tryb",
+  "Add a device first. One that must stay on cannot be in a mode.": "Najpierw dodaj urządzenie. Takie, które musi pozostać włączone, nie może być w trybie.",
+  "Add a mode": "Dodaj tryb",
+  "Briefcase": "Teczka",
+  "Broom": "Miotła",
+  "Delete mode": "Usuń tryb",
+  "Enter a name.": "Wpisz nazwę.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Na przykład Goście albo Noc. Gdy tryb jest włączony, ustawia wybrane urządzenia w spoczynek albo utrzymuje je w użyciu, bez względu na ich regułę. Każdy tryb jest przełącznikiem, także dla automatyzacji.",
+  "Its mode is off": "Jego tryb jest wyłączony",
+  "Keep these devices on duty": "Utrzymuj te urządzenia w użyciu",
+  "Leaving home": "Wyjście z domu",
+  "Mode turned off": "Tryb wyłączony",
+  "Mode turned on": "Tryb włączony",
+  "Modes": "Tryby",
+  "Moon": "Księżyc",
+  "Name": "Nazwa",
+  "New mode": "Nowy tryb",
+  "On since {time}": "Włączony od {time}",
+  "On the overview: {names}": "W przeglądzie: {names}",
+  "Party": "Impreza",
+  "People": "Osoby",
+  "Picture": "Obrazek",
+  "Pram": "Wózek dziecięcy",
+  "Set these devices off duty": "Ustaw te urządzenia w spoczynek",
+  "Sliders": "Suwaki",
+  "Snowflake": "Płatek śniegu",
+  "Sun": "Słońce",
+  "The mode {name} is deleted": "Usunięto tryb {name}",
+  "The mode {name} is on": "Tryb {name} jest włączony",
+  "There can be 8 modes. Delete one first.": "Może być 8 trybów. Najpierw usuń jeden.",
+  "There is a mode with that name already. Choose another name.": "Istnieje już tryb o tej nazwie. Wybierz inną nazwę.",
+  "There is no such mode any more.": "Tego trybu już nie ma.",
+  "Tools": "Narzędzia",
+  "When it is turned off, their rules decide again at once.": "Po jego wyłączeniu od razu znów decydują ich reguły.",
+  "While it is on": "Gdy jest włączony",
+  "Your own modes": "Twoje własne tryby",
+  "left out": "pominięto",
+  "replaces the one here": "zastępuje tutejszy",
+  "the same here already": "tutaj już taki sam",
+  "Import {n} modes?": {
+    "one": "Zaimportować {n} tryb?",
+    "few": "Zaimportować {n} tryby?",
+    "many": "Zaimportować {n} trybów?",
+    "other": "Zaimportować {n} trybów?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Utrzymuje {n} urządzenie w użyciu",
+    "few": "Utrzymuje {n} urządzenia w użyciu",
+    "many": "Utrzymuje {n} urządzeń w użyciu",
+    "other": "Utrzymuje {n} urządzeń w użyciu"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Ustawia {n} urządzenie w spoczynek",
+    "few": "Ustawia {n} urządzenia w spoczynek",
+    "many": "Ustawia {n} urządzeń w spoczynek",
+    "other": "Ustawia {n} urządzeń w spoczynek"
+  },
+  "{n} devices of the file left out": {
+    "one": "Pominięto {n} urządzenie z pliku",
+    "few": "Pominięto {n} urządzenia z pliku",
+    "many": "Pominięto {n} urządzeń z pliku",
+    "other": "Pominięto {n} urządzeń z pliku"
+  },
+  "{n} modes": {
+    "one": "{n} tryb",
+    "few": "{n} tryby",
+    "many": "{n} trybów",
+    "other": "{n} trybów"
+  },
+  "{n} modes imported": {
+    "one": "Zaimportowano {n} tryb",
+    "few": "Zaimportowano {n} tryby",
+    "many": "Zaimportowano {n} trybów",
+    "other": "Zaimportowano {n} trybów"
+  },
+  "none of its devices can be in a mode here": "żadne z jego urządzeń nie może tu być w trybie"
 }

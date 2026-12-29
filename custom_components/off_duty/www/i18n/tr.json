@@ -2101,5 +2101,64 @@
   "Choose a rule": "Kural seç",
   "This rule is also for {n} other devices.": {
     "other": "Bu kural {n} cihaz için de geçerli."
-  }
+  },
+  "A mode is on": "Bir mod açık",
+  "Add a device first. One that must stay on cannot be in a mode.": "Önce bir cihaz ekleyin. Açık kalması gereken bir cihaz modda olamaz.",
+  "Add a mode": "Mod ekle",
+  "Briefcase": "Evrak çantası",
+  "Broom": "Süpürge",
+  "Delete mode": "Modu sil",
+  "Enter a name.": "Bir ad girin.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Örneğin Misafirler veya Gece. Bir mod açıkken, kuralları ne derse desin seçtiğiniz cihazları dinlenmeye alır veya görevde tutar. Her mod bir anahtardır, otomasyonlar için de.",
+  "Its mode is off": "Modu kapalı",
+  "Keep these devices on duty": "Bu cihazları görevde tut",
+  "Leaving home": "Evden çıkış",
+  "Mode turned off": "Mod kapatıldı",
+  "Mode turned on": "Mod açıldı",
+  "Modes": "Modlar",
+  "Moon": "Ay",
+  "Name": "Ad",
+  "New mode": "Yeni mod",
+  "On since {time}": "Açık, başlangıç: {time}",
+  "On the overview: {names}": "Genel bakışta: {names}",
+  "Party": "Parti",
+  "People": "Kişiler",
+  "Picture": "Resim",
+  "Pram": "Bebek arabası",
+  "Set these devices off duty": "Bu cihazları dinlenmeye al",
+  "Sliders": "Sürgüler",
+  "Snowflake": "Kar tanesi",
+  "Sun": "Güneş",
+  "The mode {name} is deleted": "{name} modu silindi",
+  "The mode {name} is on": "{name} modu açık",
+  "There can be 8 modes. Delete one first.": "En fazla 8 mod olabilir. Önce birini silin.",
+  "There is a mode with that name already. Choose another name.": "Bu ada sahip bir mod zaten var. Başka bir ad seçin.",
+  "There is no such mode any more.": "Bu mod artık yok.",
+  "Tools": "Aletler",
+  "When it is turned off, their rules decide again at once.": "Kapatıldığında hemen yeniden kuralları karar verir.",
+  "While it is on": "Açıkken",
+  "Your own modes": "Kendi modlarınız",
+  "left out": "dışarıda bırakıldı",
+  "replaces the one here": "buradakinin yerine geçer",
+  "the same here already": "burada zaten aynı",
+  "Import {n} modes?": {
+    "other": "{n} mod içe aktarılsın mı?"
+  },
+  "Keeps {n} devices on duty": {
+    "other": "{n} cihazı görevde tutar"
+  },
+  "Sets {n} devices off duty": {
+    "other": "{n} cihazı dinlenmeye alır"
+  },
+  "{n} devices of the file left out": {
+    "other": "Dosyadaki {n} cihaz dışarıda bırakıldı"
+  },
+  "{n} modes": {
+    "other": "{n} mod"
+  },
+  "{n} modes imported": {
+    "other": "{n} mod içe aktarıldı"
+  },
+  "none of its devices can be in a mode here": "cihazlarından hiçbiri burada modda olamaz"
 }

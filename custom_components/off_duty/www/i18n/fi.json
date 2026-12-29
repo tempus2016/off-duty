@@ -2161,5 +2161,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Sääntö koskee myös {n} muuta laitetta.",
     "other": "Sääntö koskee myös {n} muuta laitetta."
-  }
+  },
+  "A mode is on": "Jokin tila on päällä",
+  "Add a device first. One that must stay on cannot be in a mode.": "Lisää ensin laite. Päällä pidettävä laite ei voi kuulua tilaan.",
+  "Add a mode": "Lisää tila",
+  "Briefcase": "Salkku",
+  "Broom": "Luuta",
+  "Delete mode": "Poista tila",
+  "Enter a name.": "Anna nimi.",
+  "Film": "Elokuva",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Esimerkiksi Vieraat tai Yö. Kun tila on päällä, se asettaa valitsemasi laitteet lepoon tai pitää ne käytössä säännöstä riippumatta. Jokainen tila on kytkin, myös automaatioille.",
+  "Its mode is off": "Sen tila on pois päältä",
+  "Keep these devices on duty": "Pidä nämä laitteet käytössä",
+  "Leaving home": "Kotoa lähtö",
+  "Mode turned off": "Tila kytketty pois",
+  "Mode turned on": "Tila kytketty päälle",
+  "Modes": "Tilat",
+  "Moon": "Kuu",
+  "Name": "Nimi",
+  "New mode": "Uusi tila",
+  "On since {time}": "Päällä alkaen {time}",
+  "On the overview: {names}": "Yleiskatsauksessa: {names}",
+  "Party": "Juhlat",
+  "People": "Ihmiset",
+  "Picture": "Kuva",
+  "Pram": "Lastenvaunut",
+  "Set these devices off duty": "Aseta nämä laitteet lepoon",
+  "Sliders": "Liukusäätimet",
+  "Snowflake": "Lumihiutale",
+  "Sun": "Aurinko",
+  "The mode {name} is deleted": "Tila {name} on poistettu",
+  "The mode {name} is on": "Tila {name} on päällä",
+  "There can be 8 modes. Delete one first.": "Tiloja voi olla 8. Poista ensin yksi.",
+  "There is a mode with that name already. Choose another name.": "Samanniminen tila on jo olemassa. Valitse toinen nimi.",
+  "There is no such mode any more.": "Tätä tilaa ei enää ole.",
+  "Tools": "Työkalut",
+  "When it is turned off, their rules decide again at once.": "Kun se kytketään pois, niiden säännöt päättävät heti taas.",
+  "While it is on": "Kun se on päällä",
+  "Your own modes": "Omat tilasi",
+  "left out": "jätetty pois",
+  "replaces the one here": "korvaa täällä olevan",
+  "the same here already": "täällä jo samanlainen",
+  "Import {n} modes?": {
+    "one": "Tuodaanko {n} tila?",
+    "other": "Tuodaanko {n} tilaa?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Pitää {n} laitteen käytössä",
+    "other": "Pitää {n} laitetta käytössä"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Asettaa {n} laitteen lepoon",
+    "other": "Asettaa {n} laitetta lepoon"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} tiedoston laite jätetty pois",
+    "other": "{n} tiedoston laitetta jätetty pois"
+  },
+  "{n} modes": {
+    "one": "{n} tila",
+    "other": "{n} tilaa"
+  },
+  "{n} modes imported": {
+    "one": "{n} tila tuotu",
+    "other": "{n} tilaa tuotu"
+  },
+  "none of its devices can be in a mode here": "mikään sen laitteista ei voi kuulua tilaan täällä"
 }

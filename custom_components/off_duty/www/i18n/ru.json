@@ -2383,5 +2383,82 @@
     "few": "Это правило также для {n} других устройств.",
     "many": "Это правило также для {n} других устройств.",
     "other": "Это правило также для {n} других устройств."
-  }
+  },
+  "A mode is on": "Включён режим",
+  "Add a device first. One that must stay on cannot be in a mode.": "Сначала добавьте устройство. Устройство, которое должно быть включено, не может входить в режим.",
+  "Add a mode": "Добавить режим",
+  "Briefcase": "Портфель",
+  "Broom": "Метла",
+  "Delete mode": "Удалить режим",
+  "Enter a name.": "Введите название.",
+  "Film": "Фильм",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Например, «Гости» или «Ночь». Пока режим включён, он переводит выбранные устройства в покой или оставляет их в работе, независимо от их правил. Каждый режим — это переключатель, в том числе для автоматизаций.",
+  "Its mode is off": "Его режим выключен",
+  "Keep these devices on duty": "Оставлять эти устройства в работе",
+  "Leaving home": "Уход из дома",
+  "Mode turned off": "Режим выключен",
+  "Mode turned on": "Режим включён",
+  "Modes": "Режимы",
+  "Moon": "Луна",
+  "Name": "Название",
+  "New mode": "Новый режим",
+  "On since {time}": "Включён с {time}",
+  "On the overview: {names}": "В обзоре: {names}",
+  "Party": "Вечеринка",
+  "People": "Люди",
+  "Picture": "Картинка",
+  "Pram": "Коляска",
+  "Set these devices off duty": "Переводить эти устройства в покой",
+  "Sliders": "Ползунки",
+  "Snowflake": "Снежинка",
+  "Sun": "Солнце",
+  "The mode {name} is deleted": "Режим {name} удалён",
+  "The mode {name} is on": "Режим {name} включён",
+  "There can be 8 modes. Delete one first.": "Может быть 8 режимов. Сначала удалите один.",
+  "There is a mode with that name already. Choose another name.": "Режим с таким названием уже есть. Выберите другое название.",
+  "There is no such mode any more.": "Этого режима больше нет.",
+  "Tools": "Инструменты",
+  "When it is turned off, their rules decide again at once.": "Когда он выключается, сразу снова решают их правила.",
+  "While it is on": "Пока он включён",
+  "Your own modes": "Ваши собственные режимы",
+  "left out": "пропущен",
+  "replaces the one here": "заменяет здешний",
+  "the same here already": "здесь уже такой же",
+  "Import {n} modes?": {
+    "one": "Импортировать {n} режим?",
+    "few": "Импортировать {n} режима?",
+    "many": "Импортировать {n} режимов?",
+    "other": "Импортировать {n} режимов?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Оставляет {n} устройство в работе",
+    "few": "Оставляет {n} устройства в работе",
+    "many": "Оставляет {n} устройств в работе",
+    "other": "Оставляет {n} устройств в работе"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Переводит {n} устройство в покой",
+    "few": "Переводит {n} устройства в покой",
+    "many": "Переводит {n} устройств в покой",
+    "other": "Переводит {n} устройств в покой"
+  },
+  "{n} devices of the file left out": {
+    "one": "Пропущено {n} устройство из файла",
+    "few": "Пропущено {n} устройства из файла",
+    "many": "Пропущено {n} устройств из файла",
+    "other": "Пропущено {n} устройств из файла"
+  },
+  "{n} modes": {
+    "one": "{n} режим",
+    "few": "{n} режима",
+    "many": "{n} режимов",
+    "other": "{n} режимов"
+  },
+  "{n} modes imported": {
+    "one": "Импортирован {n} режим",
+    "few": "Импортировано {n} режима",
+    "many": "Импортировано {n} режимов",
+    "other": "Импортировано {n} режимов"
+  },
+  "none of its devices can be in a mode here": "ни одно из его устройств не может входить здесь в режим"
 }

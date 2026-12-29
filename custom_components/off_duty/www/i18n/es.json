@@ -2161,5 +2161,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Esta regla también es para {n} dispositivo más.",
     "other": "Esta regla también es para {n} dispositivos más."
-  }
+  },
+  "A mode is on": "Hay un modo activado",
+  "Add a device first. One that must stay on cannot be in a mode.": "Añade primero un dispositivo. Uno que debe seguir encendido no puede estar en un modo.",
+  "Add a mode": "Añadir un modo",
+  "Briefcase": "Maletín",
+  "Broom": "Escoba",
+  "Delete mode": "Eliminar modo",
+  "Enter a name.": "Escribe un nombre.",
+  "Film": "Película",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Por ejemplo, Invitados o Noche. Mientras un modo está activado, pone en descanso los dispositivos que elijas o los mantiene en servicio, diga lo que diga su regla. Cada modo es un interruptor, también para automatizaciones.",
+  "Its mode is off": "Su modo está desactivado",
+  "Keep these devices on duty": "Mantener estos dispositivos en servicio",
+  "Leaving home": "Salir de casa",
+  "Mode turned off": "Modo desactivado",
+  "Mode turned on": "Modo activado",
+  "Modes": "Modos",
+  "Moon": "Luna",
+  "Name": "Nombre",
+  "New mode": "Nuevo modo",
+  "On since {time}": "Activado desde {time}",
+  "On the overview: {names}": "En el resumen: {names}",
+  "Party": "Fiesta",
+  "People": "Personas",
+  "Picture": "Imagen",
+  "Pram": "Cochecito",
+  "Set these devices off duty": "Poner estos dispositivos en descanso",
+  "Sliders": "Controles deslizantes",
+  "Snowflake": "Copo de nieve",
+  "Sun": "Sol",
+  "The mode {name} is deleted": "Se eliminó el modo {name}",
+  "The mode {name} is on": "El modo {name} está activado",
+  "There can be 8 modes. Delete one first.": "Puede haber 8 modos. Elimina uno primero.",
+  "There is a mode with that name already. Choose another name.": "Ya hay un modo con ese nombre. Elige otro nombre.",
+  "There is no such mode any more.": "Ese modo ya no existe.",
+  "Tools": "Herramientas",
+  "When it is turned off, their rules decide again at once.": "Al desactivarlo, sus reglas vuelven a decidir enseguida.",
+  "While it is on": "Mientras está activado",
+  "Your own modes": "Tus propios modos",
+  "left out": "omitido",
+  "replaces the one here": "sustituye al de aquí",
+  "the same here already": "ya es igual aquí",
+  "Import {n} modes?": {
+    "one": "¿Importar {n} modo?",
+    "other": "¿Importar {n} modos?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Mantiene {n} dispositivo en servicio",
+    "other": "Mantiene {n} dispositivos en servicio"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Pone {n} dispositivo en descanso",
+    "other": "Pone {n} dispositivos en descanso"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} dispositivo del archivo omitido",
+    "other": "{n} dispositivos del archivo omitidos"
+  },
+  "{n} modes": {
+    "one": "{n} modo",
+    "other": "{n} modos"
+  },
+  "{n} modes imported": {
+    "one": "{n} modo importado",
+    "other": "{n} modos importados"
+  },
+  "none of its devices can be in a mode here": "ninguno de sus dispositivos puede estar en un modo aquí"
 }

@@ -12,6 +12,7 @@ JSON, as `export` builds it:
       "exported": "2026-12-24T10:00:00+00:00",
       "rules": [{"device": {"id", "name", "integration", "manufacturer", "model"}, "rule": {...}}],
       "groups": [{"label": {"id", "name"}, "rule": {...}}, {"area": {"id", "name"}, "rule": {...}}],
+      "modes": [{"name", "icon", "does", "devices": [{"id", "name", ...}]}],      only there with a mode
       "settings": {"boot_delay": 60, ...}
     }
 
@@ -22,6 +23,9 @@ device only what is needed to find it again in another Home Assistant: its name,
 its manufacturer and its model. Never its serial number, its addresses, its identifiers, anything of its
 config entry, the log, or what Off Duty stores about it. Of the settings everything but where alerts are sent:
 those are phones, and they are another house's.
+
+A mode (modes.py) is in it without whether it is on. By its name it is the same one here or a new one, and it gets the
+devices of the file that are here and have a rule that can take them off duty. A new one is off.
 
 A FILE IS NOT TRUSTED
 
@@ -59,8 +63,10 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+from uuid import uuid4
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -97,6 +103,7 @@ from .const import (
     CONF_LABEL,
     CONF_MARK_ONLY,
     CONF_MISSING_MINUTES,
+    CONF_MODES,
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY_REPEAT,
     CONF_POWER_REPORT,
@@ -147,6 +154,9 @@ from .groups import target as target_of
 from .health import battery, quiet_problem
 from .manager import OffDutyManager
 from .migrate import ENTRY_STEPS, _run
+from .modes import FIELDS as MODE_FIELDS
+from .modes import MAX_MODES, MODE_NO_DEVICES, MODE_TOO_MANY
+from .modes import saved as saved_modes
 from .reached import refused_others
 from .rule_health import inputs, is_gone
 from .rules import everything
@@ -305,6 +315,12 @@ _FILE = vol.Schema(
                 {vol.Required(CONF_AREA): _NAMED, vol.Required("rule"): dict},
             )
         ],
+        # A mode is short: one that is not as Off Duty writes it refuses the file.
+        vol.Optional("modes", default=list): vol.All(
+            list,
+            vol.Length(max=MAX_MODES),
+            [{**MODE_FIELDS, vol.Required("devices"): vol.All(list, vol.Length(max=MAX_RULES), [_DEVICE])}],
+        ),
         vol.Optional("settings", default=dict): dict,
     }
 )
@@ -362,6 +378,19 @@ def _kept_where(rule: dict[str, Any], old: dict[str, Any] | None) -> dict[str, A
     return rule
 
 
+def _modes(hass: HomeAssistant, manager: OffDutyManager) -> list[dict[str, Any]]:
+    """The modes as the file has them: with their devices as those of the rules, and not whether they are on."""
+    return [
+        {
+            "name": mode.name,
+            "icon": mode.icon,
+            "does": mode.does,
+            "devices": [_described(hass, device_id) for device_id in manager.mode_devices(mode)],
+        }
+        for mode in manager.modes.all
+    ]
+
+
 async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]:
     """Every rule and the settings, as the file has them."""
     options = manager.entry.options
@@ -382,6 +411,7 @@ async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]
             for device_id, rule in manager.watched.items()
         ],
         "groups": groups,
+        **({"modes": modes} if (modes := _modes(hass, manager)) else {}),
         "settings": {key: options[key] for key in SETTINGS if key in options and key not in NOT_IN_A_FILE},
     }
 
@@ -412,6 +442,8 @@ class File:
     # Each with "kind" (label or area), "id", "name" and "rule" (not checked yet).
     groups: list[dict[str, Any]]
     settings: dict[str, Any]
+    # Each with "name", "icon", "does" and "devices" (as `_described` wrote them).
+    modes: list[dict[str, Any]] = field(default_factory=list)
 
 
 def read(text: Any) -> File:
@@ -434,7 +466,7 @@ def read(text: Any) -> File:
     except (ValueError, RecursionError) as err:
         raise FileRefused(NOT_JSON) from err
     # Before its shape, which looks at every rule.
-    if any(isinstance(found.get(key), list) and len(found[key]) > MAX_RULES for key in ("rules", "groups")):
+    if any(isinstance(found.get(key), list) and len(found[key]) > MAX_RULES for key in ("rules", "groups", "modes")):
         raise FileRefused(TOO_MANY)
     if isinstance(found.get("settings"), dict) and len(found["settings"]) > len(SETTINGS):
         raise FileRefused(INVALID)
@@ -481,7 +513,7 @@ def read(text: Any) -> File:
         settings = _SETTINGS({key: value for key, value in options.items() if key not in (CONF_DEVICES, CONF_GROUPS)})
     except (vol.Invalid, KeyError, IndexError, TypeError, AttributeError, ValueError, OverflowError) as err:
         raise FileRefused(INVALID) from err
-    return File(found.get("off_duty", ""), found.get("exported", ""), rules, groups, settings)
+    return File(found.get("off_duty", ""), found.get("exported", ""), rules, groups, settings, found["modes"])
 
 
 @dataclass
@@ -489,7 +521,7 @@ class Item:
     """One rule of the file, for a device or for a label or a room, and what it is here."""
 
     index: int
-    # "device", "label" or "area".
+    # "device", "label", "area" or "mode".
     kind: str
     name: str
     status: str
@@ -510,6 +542,14 @@ class Item:
     # What it would do besides taking its own device off duty: each with "what" (an ACT_ above) and what
     # that is about. Somebody has to choose such a rule on purpose.
     acts: list[dict[str, Any]] = field(default_factory=list)
+    # Of a mode: as it would be saved, and how many devices of the file it does not get here.
+    mode: dict[str, Any] = field(default_factory=dict)
+    without: int = 0
+
+    @property
+    def where(self) -> tuple[str, int]:
+        """Its place in the file, as the panel says which ones it wants."""
+        return {"device": "rule", "mode": "mode"}.get(self.kind, "group"), self.index
 
     @property
     def wanted(self) -> bool:
@@ -539,6 +579,11 @@ class Item:
             "template": self.template,
             "stay_on": self.stay_on,
             "acts": self.acts,
+            **(
+                {"mode": {"does": self.mode["does"], "devices": len(self.mode["devices"]), "without": self.without}}
+                if self.mode
+                else {}
+            ),
         }
 
 
@@ -712,6 +757,7 @@ class Plan:
     # With the chosen rules in place.
     devices: dict[str, dict[str, Any]]
     groups: list[dict[str, Any]]
+    modes: list[dict[str, Any]]
 
 
 async def plan(
@@ -723,7 +769,7 @@ async def plan(
     """Hold every rule of the file against this Home Assistant.
 
     Without `chosen`: for showing. Every rule that could be imported counts as chosen, and templates are not
-    worked out. With `chosen` (pairs of "rule" or "group" and the place in the file): for saving. Only those
+    worked out. With `chosen` (pairs of "rule", "group" or "mode" and the place in the file): for saving. Only those
     are in `devices` and `groups`, and their templates are worked out and checked.
     """
     saving = chosen is not None
@@ -817,7 +863,7 @@ async def plan(
     def is_chosen(entry: Item) -> bool:
         if not saving:
             return entry.wanted
-        return ("rule" if entry.kind == "device" else "group", entry.index) in chosen
+        return entry.where in chosen
 
     if saving and any(is_chosen(entry) and not entry.wanted for entry in items):
         # Something ticked cannot be imported (any more): the file or this Home Assistant is not as it was shown.
@@ -857,6 +903,7 @@ async def plan(
             continue
         if refused:
             entry.status, entry.problem, entry.about = REFUSED, refused[0], refused[1]
+    modes = _plan_modes(manager, file, devices, every, items, is_chosen)
     if broke:
         # Never what the file says: only what kind of mistake it was.
         _LOGGER.warning(
@@ -865,7 +912,55 @@ async def plan(
             ", ".join(sorted(set(broke))),
         )
     settings = {key: value for key, value in file.settings.items() if manager.entry.options.get(key) != value}
-    return Plan(file, items, settings, rules, groups)
+    return Plan(file, items, settings, rules, groups, modes)
+
+
+def _plan_modes(
+    manager: OffDutyManager,
+    file: File,
+    devices: _Devices,
+    every: dict[str, dict[str, Any]],
+    items: list[Item],
+    is_chosen: Callable[[Item], bool],
+) -> list[dict[str, Any]]:
+    """The modes with the ones of the file in place, which are added to `items`. After the rules: a mode needs devices
+    that have one, and can do nothing with a device that must stay on."""
+    modes = saved_modes(manager.entry.options)
+    names: set[str] = set()
+    for index, wanted in enumerate(file.modes):
+        name = wanted["name"].casefold()
+        at = next((place for place, mode in enumerate(modes) if mode["name"].casefold() == name), None)
+        taken: set[str] = set()
+        for described in wanted["devices"]:
+            device_id, _ = _find_device(devices, described, taken)
+            taken.add(device_id)
+        can = [device_id for device_id, rule in every.items() if rule[CONF_RULE] != RULE_MUST_STAY_ON]
+        fits = [device_id for device_id in can if device_id in taken]
+        entry = Item(index, "mode", wanted["name"], NEW, without=len(wanted["devices"]) - len(fits))
+        items.append(entry)
+        entry.mode = {
+            "id": modes[at]["id"] if at is not None else uuid4().hex[:12],
+            **{key: wanted[key] for key in ("name", "icon", "does")},
+            "devices": fits,
+        }
+        if name in names:
+            entry.status = SEVERAL
+        elif not fits:
+            entry.status, entry.problem = REFUSED, MODE_NO_DEVICES
+        elif at is not None:
+            old = modes[at]
+            same = set(old["devices"]) & set(can) == set(fits) and all(
+                old[key] == entry.mode[key] for key in ("name", "icon", "does")
+            )
+            entry.status = SAME if same else REPLACE
+            if not same and is_chosen(entry):
+                modes[at] = entry.mode
+        elif is_chosen(entry) and len(modes) >= MAX_MODES:
+            entry.status, entry.problem = REFUSED, MODE_TOO_MANY
+        elif is_chosen(entry):
+            modes.append(entry.mode)
+        names.add(name)
+    return modes
 
 
 def changes(manager: OffDutyManager, settings: dict[str, Any]) -> list[dict[str, Any]]:
@@ -965,6 +1060,7 @@ _PLACES = vol.All([vol.All(int, vol.Range(min=0))], vol.Unique())
         # The rules to import, by their place in the file: of devices, and of labels and rooms.
         vol.Optional("rules", default=list): _PLACES,
         vol.Optional("groups", default=list): _PLACES,
+        vol.Optional("modes", default=list): _PLACES,
         vol.Optional("settings", default=False): bool,
     }
 )
@@ -978,10 +1074,11 @@ async def ws_import_apply(hass: HomeAssistant, connection: websocket_api.ActiveC
     if (manager := _require_manager(hass, connection, msg)) is None:
         return
     chosen = {("rule", at) for at in msg["rules"]} | {("group", at) for at in msg["groups"]}
+    chosen |= {("mode", at) for at in msg["modes"]}
     before = dict(manager.entry.options)
     try:
         file = await hass.async_add_executor_job(read, msg["text"])
-        if any(at >= len(file.rules) for at in msg["rules"]) or any(at >= len(file.groups) for at in msg["groups"]):
+        if any(at >= len(getattr(file, key)) for key in ("rules", "groups", "modes") for at in msg[key]):
             raise FileRefused(CHANGED)
         found = await plan(hass, manager, file, chosen)
     except FileRefused as err:
@@ -993,8 +1090,12 @@ async def ws_import_apply(hass: HomeAssistant, connection: websocket_api.ActiveC
     if dict(manager.entry.options) != before:
         _error(connection, msg, FileRefused(CHANGED))
         return
-    imported = [item for item in found.items if (("rule" if item.kind == "device" else "group", item.index) in chosen)]
+    imported = [item for item in found.items if item.where in chosen]
     for item in imported:
+        if not item.wanted and not item.problem:
+            # A mode that is the same here, or is in the file twice: the panel never sends one.
+            _error(connection, msg, FileRefused(CHANGED))
+            return
         if item.status == REFUSED:
             # All or nothing: the first rule that cannot be saved is named, and nothing is.
             names = item.about | {"name": item.name}
@@ -1015,9 +1116,11 @@ def _save(
     after = {**manager.entry.options, **settings, CONF_DEVICES: found.devices}
     if found.groups:
         after[CONF_GROUPS] = found.groups
+    if found.modes:
+        after[CONF_MODES] = found.modes
     changed = [item.target for item in imported if item.kind == "device"]
     for item in imported:
-        if item.kind != "device":
+        if item.kind not in ("device", "mode"):
             changed += [
                 k
                 for k, s in manager.devices.items()

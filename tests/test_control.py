@@ -44,8 +44,9 @@ class House:
         names = ["lounge_tv", "radio", "freezer"]
         for name in names:
             await add_fake_entry(hass, [name])
-        self.od = await add_off_duty(hass, {}, **options)
         self.tv, self.radio, self.freezer = (device_id(hass, name) for name in names)
+        modes = [{"id": "m1", "name": "Guests", "icon": "mdi:sofa", "does": "on_duty", "devices": [self.tv]}]
+        self.od = await add_off_duty(hass, {}, **{"modes": modes, **options})
         rules = {
             self.tv: {"rule": "plug_off", "entity_id": "switch.plug"},
             self.radio: {"rule": "switch"},
@@ -120,9 +121,9 @@ async def test_a_user_is_refused_and_nothing_changes(hass: HomeAssistant) -> Non
     assert "manual" not in str(house.manager.overrides)
     assert not house.manager.devices[house.freezer].maintenance
 
-    # The switches do the same things: pause, holiday, by hand for two devices, and the one of a rule.
+    # The switches do the same things: pause, holiday, a mode, by hand for two devices, and the one of a rule.
     switches = house.switches()
-    assert len(switches) == 5
+    assert len(switches) == 6
     house.manager.remember_holiday_devices([house.tv])
     for switch in switches:
         for service in ("turn_on", "toggle"):

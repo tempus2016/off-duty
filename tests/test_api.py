@@ -36,7 +36,7 @@ PLUG_OFF = {"rule": "plug_off", "entity": PLUG}
 SENSOR = "binary_sensor.off_duty_lounge_tv"
 PAGE = (Path(__file__).parent.parent / "docs/for-developers.md").read_text()
 PROMISED = {
-    "away", "by_hand", "calendar", "dates", "entity", "follows", "gone", "holiday", "idle", "maintenance", "no_answer",
+    "away", "by_hand", "calendar", "dates", "entity", "follows", "gone", "holiday", "idle", "maintenance", "mode", "no_answer",
     "number", "other", "planned", "plug_off", "plug_power", "room", "sun_down", "switch", "template", "times",
 }  # fmt: skip
 

@@ -2159,5 +2159,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Ez a szabály még {n} eszközre vonatkozik.",
     "other": "Ez a szabály még {n} eszközre vonatkozik."
-  }
+  },
+  "A mode is on": "Egy mód be van kapcsolva",
+  "Add a device first. One that must stay on cannot be in a mode.": "Előbb adjon hozzá egy eszközt. Bekapcsolva tartandó eszköz nem lehet módban.",
+  "Add a mode": "Mód hozzáadása",
+  "Briefcase": "Aktatáska",
+  "Broom": "Seprű",
+  "Delete mode": "Mód törlése",
+  "Enter a name.": "Adjon meg egy nevet.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Például Vendégek vagy Éjszaka. Amíg egy mód be van kapcsolva, pihenőbe küldi vagy üzemben tartja a kiválasztott eszközöket, bármit mond is a szabályuk. Minden mód egy kapcsoló, automatizálásokhoz is.",
+  "Its mode is off": "A módja ki van kapcsolva",
+  "Keep these devices on duty": "Ezek az eszközök üzemben maradnak",
+  "Leaving home": "Távozás otthonról",
+  "Mode turned off": "Mód kikapcsolva",
+  "Mode turned on": "Mód bekapcsolva",
+  "Modes": "Módok",
+  "Moon": "Hold",
+  "Name": "Név",
+  "New mode": "Új mód",
+  "On since {time}": "Bekapcsolva: {time} óta",
+  "On the overview: {names}": "Az áttekintésben: {names}",
+  "Party": "Buli",
+  "People": "Emberek",
+  "Picture": "Kép",
+  "Pram": "Babakocsi",
+  "Set these devices off duty": "Ezek az eszközök pihenőbe kerülnek",
+  "Sliders": "Csúszkák",
+  "Snowflake": "Hópehely",
+  "Sun": "Nap",
+  "The mode {name} is deleted": "A(z) {name} mód törölve",
+  "The mode {name} is on": "A(z) {name} mód be van kapcsolva",
+  "There can be 8 modes. Delete one first.": "Legfeljebb 8 mód lehet. Előbb töröljön egyet.",
+  "There is a mode with that name already. Choose another name.": "Már van ilyen nevű mód. Válasszon másik nevet.",
+  "There is no such mode any more.": "Ez a mód már nem létezik.",
+  "Tools": "Szerszámok",
+  "When it is turned off, their rules decide again at once.": "Kikapcsolásakor azonnal újra a szabályaik döntenek.",
+  "While it is on": "Amíg be van kapcsolva",
+  "Your own modes": "Saját módok",
+  "left out": "kihagyva",
+  "replaces the one here": "lecseréli az ittenit",
+  "the same here already": "itt már ugyanilyen",
+  "Import {n} modes?": {
+    "one": "Importál {n} módot?",
+    "other": "Importál {n} módot?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "{n} eszközt üzemben tart",
+    "other": "{n} eszközt üzemben tart"
+  },
+  "Sets {n} devices off duty": {
+    "one": "{n} eszközt pihenőbe küld",
+    "other": "{n} eszközt pihenőbe küld"
+  },
+  "{n} devices of the file left out": {
+    "one": "A fájl {n} eszköze kihagyva",
+    "other": "A fájl {n} eszköze kihagyva"
+  },
+  "{n} modes": {
+    "one": "{n} mód",
+    "other": "{n} mód"
+  },
+  "{n} modes imported": {
+    "one": "{n} mód importálva",
+    "other": "{n} mód importálva"
+  },
+  "none of its devices can be in a mode here": "itt egyik eszköze sem lehet módban"
 }
