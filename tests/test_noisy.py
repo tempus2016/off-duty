@@ -27,7 +27,7 @@ from .conftest import FAKE, add_fake_entry, add_off_duty, device_id, evaluate, i
 
 LOG = logging.getLogger(f"custom_components.{FAKE}.sensor")
 TV = "sensor.lounge_tv"
-SECRET = "SECRET 192.0.2.7 token=abc"
+MARKER = "PRIVATEWORD 192.0.2.7"
 PLUG = {"rule": "plug_off", "entity": "switch.plug"}
 PLUG_MARKED = {**PLUG, "mark_only": True}
 
@@ -72,7 +72,7 @@ class Home:
     async def write(self, lines: int, log: logging.Logger = LOG) -> None:
         """Lines, and the moment they are looked at."""
         for _ in range(lines):
-            log.error("%s: cannot reach it", SECRET)
+            log.error("%s: cannot reach it", MARKER)
         await self.hass.async_block_till_done()
         await self.go(BATCH + 1)
 
@@ -437,7 +437,7 @@ async def test_nothing_of_a_line_is_kept(hass: HomeAssistant, home: Home, hass_s
     await home.build()
     assert "noisy" not in home.od.runtime_data._data()  # noqa: SLF001
     for _ in range(3):
-        await home.night(log=logging.getLogger(f"custom_components.{FAKE}.{SECRET}"))
+        await home.night(log=logging.getLogger(f"custom_components.{FAKE}.{MARKER}"))
     assert home.shown
     await home.od.runtime_data._save_now()  # noqa: SLF001
     stored = hass_storage[STORAGE_KEY]["data"]
@@ -446,7 +446,7 @@ async def test_nothing_of_a_line_is_kept(hass: HomeAssistant, home: Home, hass_s
     file = await async_get_config_entry_diagnostics(hass, home.od)
     assert file["suggestions"]["noisy"] == 1
     for text in (stored, home.shown, home.od.runtime_data.log, file):
-        assert "SECRET" not in json.dumps(text, default=str) and "192.0.2.7" not in json.dumps(text, default=str)
+        assert "PRIVATEWORD" not in json.dumps(text, default=str) and "192.0.2.7" not in json.dumps(text, default=str)
 
 
 async def test_it_is_written_seldom(hass: HomeAssistant, home: Home, monkeypatch: pytest.MonkeyPatch) -> None:
