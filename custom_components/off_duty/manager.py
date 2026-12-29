@@ -24,7 +24,16 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     UnitOfPower,
 )
-from homeassistant.core import CoreState, Event, EventStateChangedData, HassJob, HomeAssistant, State, callback
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    CoreState,
+    Event,
+    EventStateChangedData,
+    HassJob,
+    HomeAssistant,
+    State,
+    callback,
+)
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
@@ -115,6 +124,7 @@ from .const import (
     CONF_POWER_REPORT,
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
@@ -162,6 +172,7 @@ from .const import (
     QUIET_RESTART_MINUTES,
     RELOAD_EVERY_MINUTES,
     RELOAD_WAIT_SECONDS,
+    ROOM_GONE,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_ENTITY,
@@ -172,6 +183,7 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
@@ -224,6 +236,8 @@ from .pings import Arrival, Pings
 from .planned_off import PlannedOff
 from .power import Power, async_power
 from .public_holidays import PublicHolidays
+from .rooms import RoomTrack, refused_room, room_name, room_track, sensors_in
+from .rooms import choices as room_choices
 from .rule_health import (
     ENTITY_UNAVAILABLE,
     NEVER_AGAIN,
@@ -338,7 +352,9 @@ class Check:
 
 
 def _check(condition: dict) -> Check:
-    """A condition that was not looked at yet. An idle one has more to remember than the others."""
+    """A condition that was not looked at yet. An idle one and a room have more to remember than the others."""
+    if condition.get(CONF_RULE) == RULE_ROOM:
+        return Check(track=room_track(condition))
     return Check(track=IdleTrack()) if condition.get(CONF_RULE) == RULE_IDLE else Check()
 
 
@@ -523,7 +539,7 @@ class DeviceState:
 
     @property
     def idles(self) -> list[tuple[dict, IdleTrack]]:
-        """The conditions of its rule that wait for an entity nobody uses, each with its count. See idle.py."""
+        """The conditions of its rule that wait for an entity nobody uses or an empty room, each with its count. See idle.py."""
         found = zip(everything(self.rule), self.checks, strict=True)
         return [(condition, check.track) for condition, check in found if isinstance(check.track, IdleTrack)]
 
@@ -1081,6 +1097,9 @@ class OffDutyManager:
         self.power = Power(hass, "")
         # The conditions that wait for an entity nobody uses, with their count, by that entity. See idle.py.
         self._idles: dict[str, list[tuple[dict, IdleTrack]]] = {}
+        # The sensors of the rooms the rules go by, and what stops listening to them. See rooms.py.
+        self._room_sensors: set[str] = set()
+        self._unsub_rooms: CALLBACK_TYPE | None = None
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
         self.templates = Templates(hass, self._calendar_changed)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
@@ -1282,6 +1301,7 @@ class OffDutyManager:
                 if condition.get(CONF_RULE) == RULE_TEMPLATE and condition.get(CONF_TEMPLATE)
             }
         )
+        self._look_rooms()
         self._read_idles()
         # Overrides for devices that are no longer watched are dropped.
         self.overrides = {k: v for k, v in self.overrides.items() if k in self.devices}
@@ -1354,6 +1374,9 @@ class OffDutyManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        if self._unsub_rooms:
+            self._unsub_rooms()
+            self._unsub_rooms = None
         for timers in (
             self._wait_timers,
             self._wake_timers,
@@ -1448,7 +1471,10 @@ class OffDutyManager:
         if self._started and not self._stopping:
             # The same for one that waits for an entity nobody uses: a short use is use.
             for condition, track in self._idles.get(event.data["entity_id"], ()):
-                look_at(track, condition, new, dt_util.utcnow())
+                if isinstance(track, RoomTrack):
+                    track.look_in(self.hass, dt_util.utcnow(), new)
+                else:
+                    look_at(track, condition, new, dt_util.utcnow())
         if event.data["entity_id"] in self._word_calendars:
             # An event was added, changed or removed, or one began or ended.
             self.calendars.stale(event.data["entity_id"])
@@ -1516,17 +1542,48 @@ class OffDutyManager:
             if rule != state.rule:
                 state.rule = self._rules[device_id] = rule
                 moved = True
+        # Before the state of the new id comes: the count of a room goes on with it.
+        self._look_rooms()
         if moved:
             self._read_idles()
             self._save()
 
     @callback
     def _read_idles(self) -> None:
-        """Which counts of an entity nobody uses each entity is for. Asked on every change of an entity."""
+        """Which counts of an entity nobody uses, or of an empty room, each entity is for. Asked on every change of one."""
         self._idles = {}
         for state in self.devices.values():
             for condition, track in state.idles:
-                self._idles.setdefault(condition.get(CONF_ENTITY, ""), []).append((condition, track))
+                reads = track.sensors if isinstance(track, RoomTrack) else [condition.get(CONF_ENTITY, "")]
+                for entity in reads:
+                    self._idles.setdefault(entity, []).append((condition, track))
+
+    @callback
+    def _look_rooms(self) -> None:
+        """Look up which sensors each room has now: one was added, moved, disabled or removed, or got another id.
+
+        On every pass, which is every 15 seconds at least. Nothing is read or written for it but the registries.
+        """
+        if self._closed:
+            return
+        resting = unloaded_entries(self.hass)
+        found: set[str] = set()
+        changed = False
+        for device_id in self.devices:
+            for condition, track in self._rooms_of(device_id):
+                sensors = sensors_in(self.hass, device_id, condition.get(CONF_ROOM, ""), resting)
+                changed |= sensors != track.sensors
+                track.sensors = sensors
+                found.update(sensors)
+        if changed:
+            self._read_idles()
+        if found != self._room_sensors:
+            self._room_sensors = found
+            if self._unsub_rooms:
+                self._unsub_rooms()
+            self._unsub_rooms = (
+                async_track_state_change_event(self.hass, sorted(found), self._state_changed) if found else None
+            )
 
     @callback
     def _stop_idles(self) -> None:
@@ -1636,6 +1693,7 @@ class OffDutyManager:
             self.calendars.refresh(self._word_calendars, now)
             changed |= self.public_holidays.look(now, self._started)
             self._found = None
+            self._look_rooms()
             if self._started and not self._stopping:
                 # Before the devices: a holiday that starts or ends now is done in this pass.
                 changed |= self.holiday.look(now)
@@ -2132,14 +2190,18 @@ class OffDutyManager:
         read |= {rule[CONF_SPARE] for rule in self._rules.values() if rule.get(CONF_SPARE)}
         return read | {script for rule in self._rules.values() for script in scripts.scripts_of(rule)}
 
-    def _read_by(self, device_id: str) -> set[str]:
+    def _read_by(self, device_id: str, skip_rooms: bool = False) -> set[str]:
         """The entities the rule of this device reads."""
         rule = self._rules[device_id]
         found = {entity for _, entity in inputs(rule)}
         for index, condition in enumerate(everything(rule)):
             if condition.get(CONF_RULE) == RULE_TEMPLATE and (said := self.templates.answer(device_id, index)):
                 found |= said.listens.entities
-        return found
+        return found if skip_rooms else found.union(*(track.sensors for _, track in self._rooms_of(device_id)))
+
+    def _rooms_of(self, device_id: str) -> list[tuple[dict, RoomTrack]]:
+        """The conditions of this device that wait for an empty room."""
+        return [(c, track) for c, track in self.devices[device_id].idles if isinstance(track, RoomTrack)]
 
     def _switch_health(self, state: DeviceState, now: datetime) -> list[Problem]:
         """What is wrong with the rule of a must-stay-on device: its switch, a value, or its Last seen sensor."""
@@ -2173,6 +2235,27 @@ class OffDutyManager:
             wait=gone_wait(self._delay(state)),
             resting=unloaded_entries(self.hass),
         )
+
+    def _look_in(self, state: DeviceState, condition: dict, check: Check, index: int, now: datetime) -> bool:
+        """Have a room rule look at its sensors. False when there is nothing to judge: it cannot work, or the last
+        answer stands."""
+        track, room = check.track, condition.get(CONF_ROOM, "")
+        assert isinstance(track, RoomTrack)
+        if problem := refused_room(self.hass, state.device_id, room):
+            track.without = track.without or now
+            if problem != ROOM_GONE and now - track.without < gone_wait(self._delay(state)):
+                # Perhaps only for a moment: MQTT discovery deletes an entity and makes it again.
+                track.look_in(self.hass, now)
+                return False
+            state.problem = state.problem or problem
+            state.health.append(Problem(problem, index))
+            check.fail(now)
+            return False
+        track.without = None
+        for sensor in track.sensors:
+            if wrong := self._entity_problem(state, sensor, now):
+                state.health.append(Problem(wrong[0], index, sensor, wrong[1]))
+        return track.look_in(self.hass, now)
 
     def group_health(self, key: str) -> list[Problem]:
         """What is wrong with what the rule of a label or a room reads. The same for each of its devices."""
@@ -2241,6 +2324,10 @@ class OffDutyManager:
 
         An idle rule has its count of how long nobody used its entity in `check.track` (idle.py). While the entity
         has no usable state the count stands still.
+
+        A room rule has its count in there as well (rooms.py). While one of its sensors has no usable state, and none
+        of the others is on, the count stands still and the last answer stands. A room that is gone leaves the device on
+        duty, and so does one without a sensor, once that lasted a while (`gone_wait`).
 
         A follows rule takes the answer the other device got just before, in the same pass (`_order`). That
         device counts as on duty from the moment its rule ends, so while it is still waiting for its boot
@@ -2345,7 +2432,10 @@ class OffDutyManager:
                 resting = unloaded_entries(self.hass)
                 if missing := attribute_problem(self.hass, condition, self.unseen_since, now, resting):
                     broken(ENTITY_UNAVAILABLE, index, reads_of(condition), missing)
-            if isinstance(check.track, IdleTrack):
+            if isinstance(check.track, RoomTrack):
+                if not self._started or self._stopping or not self._look_in(state, condition, check, index, now):
+                    continue
+            elif isinstance(check.track, IdleTrack):
                 if not self._started or self._stopping:
                     # An entity that is still to come would look as if somebody used it.
                     continue
@@ -2418,6 +2508,7 @@ class OffDutyManager:
                 person_name=people[0].name if people else "",
                 events=events,
                 calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
+                room_name=room_name(self.hass, condition.get(CONF_ROOM)) if kind == RULE_ROOM else "",
                 answers=answers,
                 template_true=template_true,
                 unit=condition_unit(self.hass, condition) if kind == RULE_NUMBER else "",
@@ -3979,6 +4070,9 @@ class OffDutyManager:
         integration unloaded nobody sees the power come back, so both would stay unloaded for good. Found by
         going from the devices of this entry to what their rules read, on to the devices those rules follow, and
         to the devices of any other integration Off Duty may unload that is read on the way.
+
+        A room has several sensors. With one that Off Duty never unloads, somebody who comes in is always seen: two
+        cameras in one room may then both be unloaded.
         """
         ent_reg = er.async_get(self.hass)
         internet = ent_reg.async_get(self.internet) if self.internet else None
@@ -3998,7 +4092,7 @@ class OffDutyManager:
                 continue
             seen.add(device_id)
             todo.extend(followed(self._rules[device_id]))
-            for entity_id in self._read_by(device_id):
+            for entity_id in self._needed_by(device_id):
                 entity = ent_reg.async_get(entity_id)
                 if entity is None or entity.config_entry_id is None:
                     continue
@@ -4008,6 +4102,24 @@ class OffDutyManager:
                 if not any(s.must_stay_on or s.mark_only for s in others):
                     todo.extend(s.device_id for s in others)
         return False
+
+    def _needed_by(self, device_id: str) -> set[str]:
+        """The entities the rule of this device cannot do without. As `_read_by`, but for its rooms."""
+        ent_reg = er.async_get(self.hass)
+        unloads = {s.entry_id for s in self.devices.values() if not s.must_stay_on and not s.mark_only}
+
+        def stays(entity_id: str) -> bool:
+            entity = ent_reg.async_get(entity_id)
+            entry = self.hass.config_entries.async_get_entry(entity.config_entry_id or "") if entity else None
+            return entry is None or entry.domain in NEVER_UNLOAD or entry.entry_id not in unloads
+
+        found = self._read_by(device_id, skip_rooms=True)
+        for condition, _ in self._rooms_of(device_id):
+            # Also the ones that rest now: what is asked is whether they may.
+            every = sensors_in(self.hass, device_id, condition.get(CONF_ROOM, ""))
+            if not any(stays(sensor) for sensor in every):
+                found.update(every)
+        return found
 
     def _time_start(self, state: DeviceState) -> bool:
         """Note how long the device took to answer after its rule ended. True when a start was noted.
@@ -5400,6 +5512,8 @@ class OffDutyManager:
             "host": find_host(self.hass, device_id),
             # Whether it can be woken over the network. The address itself stays here.
             "wake_lan": bool(wake_lan.addresses(self.hass, device_id)),
+            # The rooms with a sensor that says whether somebody is there, for the room rule.
+            "rooms": room_choices(self.hass, device_id),
             # A router that sees it: one of the ways to tell that it is off, in the editor's help.
             "tracker": find_tracker(self.hass, device_id),
             # For the two warnings of a must-stay-on device: its battery now (None: it has no battery sensor),

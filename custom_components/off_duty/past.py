@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, tzinfo
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_ON, UnitOfPower
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -53,6 +53,7 @@ from .const import (
     CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PUBLIC_HOLIDAYS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_START,
     DOMAIN,
@@ -67,14 +68,16 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SUN_DOWN,
     RULE_TIMES,
     STATE_HOME,
 )
 from .devices import away_people, reading
-from .idle import IdleTrack, lasts, mark_of
+from .idle import IN_USE, NOT_IN_USE, IdleTrack, lasts, mark_of
 from .manager import unloaded_entries
 from .planned import MAX_SOURCE_EVENTS, calendars_of, sunny
+from .rooms import sensors_in
 from .rules import (
     UNSEEN,
     Planned,
@@ -216,7 +219,11 @@ class Question:
     @property
     def begin(self) -> datetime:
         """From when the rule is worked out. What nobody used for 100 hours takes so much more to look at."""
-        unused = [lasts(condition) for condition in everything(self.rule) if condition.get(CONF_RULE) == RULE_IDLE]
+        unused = [
+            lasts(condition)
+            for condition in everything(self.rule)
+            if condition.get(CONF_RULE) in (RULE_IDLE, RULE_ROOM)
+        ]
         return self.now - timedelta(days=self.days) - LEAD - max(unused, default=timedelta(0))
 
 
@@ -347,11 +354,20 @@ def with_gaps(points: Points, runs: Runs | None) -> Points:
     return found + points[place:]
 
 
-def replay_idle(condition: dict, points: Points, begin: datetime, now: datetime, deadline: Deadline) -> Answers:
+def mark_of_room(states: tuple) -> str:
+    """What the sensors of a room say together, as the mark of an idle count. See rooms.py."""
+    if STATE_ON in states:
+        return IN_USE
+    return "" if any(state is None or state in UNSEEN for state in states) else NOT_IN_USE
+
+
+def replay_idle(
+    condition: dict, points: Points, begin: datetime, now: datetime, deadline: Deadline, marked: bool = False
+) -> Answers:
     """As `replay`, for a condition that waits for an entity nobody uses. The count is the one of the manager.
 
     It begins at the first state on record. How long the entity was that before nobody knows, so until the time is over
-    or somebody used it, the answer is not known.
+    or somebody used it, the answer is not known. `marked`: the points are marks already, those of a room.
     """
     track, wait = IdleTrack(), lasts(condition)
     low = begin.timestamp()
@@ -369,7 +385,7 @@ def replay_idle(condition: dict, points: Points, begin: datetime, now: datetime,
         deadline.tick()
         moment = dt_util.utc_from_timestamp(at)
         before = track.mark
-        track.look(mark_of(condition, state), moment, moment)
+        track.look(state if marked else mark_of(condition, state), moment, moment)
         if not track.mark or track.away:
             continue  # the last answer stands
         known = known or track.below_since is None or (bool(before) and before != track.mark)
@@ -456,6 +472,10 @@ def answers_of(
         elif kind == RULE_IDLE:
             points = with_gaps(points_of(history.get(reads[0], []), question.current.get(reads[0])), runs)
             found.append(replay_idle(condition, points, question.begin, question.now, deadline))
+        elif kind == RULE_ROOM:
+            series = [with_gaps(points_of(history.get(s, []), question.current.get(s)), runs) for s in reads]
+            points = merged(series, mark_of_room, deadline)
+            found.append(replay_idle(condition, points, question.begin, question.now, deadline, marked=True))
         elif isinstance(reads[0], tuple) and all(change.state == UNAVAILABLE for change in history.get(reads[0], [])):
             # Home Assistant leaves some attributes out of its records, and all of them when they are very long.
             found.append(None)
@@ -868,6 +888,11 @@ async def _async_ask(hass: HomeAssistant, manager: OffDutyManager, device_id: st
             reads = [person.entity_id for person in away_people(hass, condition)]
             if not reads or len(entities.union(reads)) > MAX_ENTITIES:
                 reads = None
+        elif kind == RULE_ROOM:
+            # The sensors that count now: which ones the room had then, nobody kept.
+            reads = list(sensors_in(hass, device_id, condition[CONF_ROOM]))
+            if not reads or len(entities.union(reads)) > MAX_ENTITIES:
+                reads = None
         elif kind in _WORKED_OUT:
             reads = []
         question.reads.append(reads)
@@ -965,7 +990,7 @@ async def async_alone[T](hass: HomeAssistant, name: str, prepare: Callable[[], A
 
 def can_tell(rule: dict) -> bool:
     """Whether the past says anything about this rule. Not for one of which it only knows the exceptions."""
-    return any(c.get(CONF_RULE) in (*_RECORDED, *_WORKED_OUT, RULE_AWAY) for c in conditions(rule))
+    return any(c.get(CONF_RULE) in (*_RECORDED, *_WORKED_OUT, RULE_AWAY, RULE_ROOM) for c in conditions(rule))
 
 
 async def async_test(

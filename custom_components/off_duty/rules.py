@@ -38,6 +38,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_PERSON,
     CONF_PUBLIC_HOLIDAYS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_SECOND,
     CONF_START_AFTER,
@@ -63,6 +64,7 @@ from .const import (
     DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
     DEFAULT_NUMBER_MINUTES,
+    DEFAULT_ROOM_MINUTES,
     DEFAULT_TRIES,
     EXCEPTIONS,
     FOLLOW_GONE,
@@ -96,6 +98,7 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
@@ -354,7 +357,7 @@ class PowerTrack:
 
     The away rule keeps the moment somebody was first seen to be away in it too, the no_answer rule the
     moment its host first did not answer, and the number rule the moment its number first passed the limit.
-    The idle rule has more to remember than that: see idle.py.
+    The idle rule and the room rule have more to remember than that: see idle.py and rooms.py.
     """
 
     below_since: datetime | None = None
@@ -439,7 +442,12 @@ def minutes_of(rule: dict) -> float:
         return float(rule.get(CONF_MINUTES, 0))
     if kind == RULE_IDLE:
         return float(rule.get(CONF_HOURS, DEFAULT_IDLE_HOURS)) * 60
-    usual = {RULE_NUMBER: DEFAULT_NUMBER_MINUTES, RULE_AWAY: DEFAULT_AWAY_MINUTES, RULE_NO_ANSWER: DEFAULT_MINUTES}
+    usual = {
+        RULE_NUMBER: DEFAULT_NUMBER_MINUTES,
+        RULE_AWAY: DEFAULT_AWAY_MINUTES,
+        RULE_NO_ANSWER: DEFAULT_MINUTES,
+        RULE_ROOM: DEFAULT_ROOM_MINUTES,
+    }
     return float(rule.get(CONF_MINUTES, usual[kind])) if kind in usual else 0.0
 
 
@@ -447,7 +455,7 @@ def last_stands(rule: dict, state: Said) -> bool:
     """True when this state of the entity a condition reads is nothing to go by: the last answer stands.
 
     Not for the kinds that wait for some minutes with a state that is not there: `power_low` and `away_long`
-    look at that themselves, because their minutes go on.
+    look at that themselves, because their minutes go on. Nor for a room, which has several: see rooms.py.
     """
     kind = rule.get(CONF_RULE)
     if kind == RULE_NUMBER:
@@ -754,11 +762,11 @@ def too_much(rule: dict) -> str | None:
 
 
 def _named(condition: dict) -> bool:
-    """A reason that starts with the name of a device or a person keeps its capital."""
+    """A reason that starts with the name of a device, a person or a room keeps its capital."""
     if condition.get(CONF_NEGATE):
         return False
     kind = condition.get(CONF_RULE)
-    return kind == RULE_FOLLOWS or (kind == RULE_AWAY and bool(condition.get(CONF_PERSON)))
+    return kind in (RULE_FOLLOWS, RULE_ROOM) or (kind == RULE_AWAY and bool(condition.get(CONF_PERSON)))
 
 
 def _joined(join: str, answers: list[tuple[bool, list]]) -> tuple[bool, list]:
@@ -1079,6 +1087,7 @@ def rule_says_off(
     template_true: bool = False,
     unit: str = "",
     public: PublicDays | None = None,
+    room_name: str = "",
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -1093,7 +1102,7 @@ def rule_says_off(
     template gives true. The template itself is too long for a reason, and may say more than a log should.
     `unit` is for a number rule: the unit of its entity, for the reason. `entity_state` is what the condition reads:
     of one that looks at an attribute, what `attribute_says` makes of that. `public` tells the public holidays, for
-    times that treat those in their own way.
+    times that treat those in their own way. `room_name` is the name of the room of a room rule.
 
     A condition that is turned round gives the opposite of this, in `_said`. Its minutes are those of the condition
     itself: "not nobody is home for 5 min" ends 5 minutes after the last one left, and holds again as
@@ -1160,6 +1169,11 @@ def rule_says_off(
         if track.below_since is None or now - track.below_since < timedelta(minutes=minutes_of(rule)):
             return False, ""
         return True, f"{rule.get('entity')} was not used for {minutes_of(rule) / 60:g} h"
+    if kind == RULE_ROOM:
+        # Counted as for an idle rule. None: somebody is there, or nobody knows.
+        if track.below_since is None or now - track.below_since < timedelta(minutes=minutes_of(rule)):
+            return False, ""
+        return True, f"{room_name or rule.get(CONF_ROOM)} has been empty for {minutes_of(rule):g} min"
     if kind == RULE_FOLLOWS:
         is_off, name = followed_off
         return _said(rule, is_off, f"{name} is off duty")
@@ -1242,7 +1256,7 @@ def _judge_plain(
 ):
     """What tells whether a condition holds at a moment to come, or None when nobody can know that.
 
-    The clock, the calendar and the sunsets are known ahead. A plug, an entity, a number, a person, an event, a host,
+    The clock, the calendar and the sunsets are known ahead. A plug, an entity, a number, a room, a person, an event, a host,
     another device and a template are not, and neither is how high the sun stands. The events of a calendar
     are only known to who has read them: `planned` has them by the entity id of the calendar, for the days
     that are asked about.

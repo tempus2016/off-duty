@@ -24,6 +24,7 @@ IN_THE_MAP = {
     "entity",
     "person",
     "device",
+    "room",
     "wake_switch",
     "spare",
     "value_entity",
@@ -290,6 +291,7 @@ KINDS: dict[str, tuple[dict[str, Any], str | None]] = {
     "attribute": ({"entity": "climate.x", "attribute": "mode", "state": "off"}, "climate.x"),
     "number": ({"entity": "sensor.x", "below": 5}, "sensor.x"),
     "idle": ({"entity": "light.x", "hours": 5}, "light.x"),
+    "room": ({"room": "study", "minutes": 30}, "study"),
     "not": ({"condition": {"rule": "entity", "entity": "input_boolean.x", "state": "on"}}, "input_boolean.x"),
     "follows": ({"device": "PRINTER"}, "PRINTER"),
     "away": ({"person": "person.x"}, "person.x"),
@@ -341,6 +343,39 @@ async def test_every_kind_of_rule(hass: HomeAssistant, home: dict[str, str], has
     # What a template reads is not looked into: only that there is one.
     assert answer["templates"] == (kind == "template")
     assert "light.secret" not in str(answer)
+
+
+async def test_a_room_and_its_sensors(hass: HomeAssistant, home: dict[str, str], hass_ws_client: Any) -> None:
+    """A rule for an empty room needs the room and the sensors in it, but not those of the device itself."""
+    mesh = _mesh(hass)
+    motion = _device(hass, mesh, "Motion", via=(hub := _device(hass, mesh, "Hub")))
+    _entity(hass, mesh, "binary_sensor.motion", motion)
+    tv, lamp = home["tv"], home["lamp"]
+    camera = er.async_get(hass).async_get_or_create("binary_sensor", "other", "camera", device_id=tv).entity_id
+    for entity in ("binary_sensor.motion", camera):
+        er.async_get(hass).async_update_entity(entity, device_class="motion")
+    study = ar.async_get(hass).async_create("Study").id
+    for device in (motion, tv):
+        dr.async_get(hass).async_update_device(device, area_id=study)
+    empty = {"rule": "room", "room": study, "minutes": 30}
+    second = {"rule": "plug_off", "entity": "switch.x", "join": "and", "second": empty}
+    label = lr.async_get(hass).async_create("Seasonal").label_id
+    dr.async_get(hass).async_update_device(lamp, labels={label})
+    await add_off_duty(hass, {tv: second}, groups=[{"label": label, **empty}])
+    answer = await _ask(await hass_ws_client(hass))
+    of_tv = {"for": "device", "id": tv, "use": "condition", "index": 1}
+    of_label = {"for": "label", "id": label, "use": "condition", "index": 0}
+    assert _uses(answer, "area", study) == [of_tv, of_label]
+    seen = {"entity": "binary_sensor.motion"}
+    assert _uses(answer, "device", motion) == [{**of_tv, **seen}, {**of_label, **seen}]
+    assert [(use["id"], use["use"]) for use in _uses(answer, "device", hub)] == [(tv, "via"), (label, "via")]
+    # For the label its sensor counts: another device with that label would go by it.
+    assert _uses(answer, "device", tv) == [{**of_label, "entity": camera}]
+    # A room that is gone is told.
+    ar.async_get(hass).async_delete(study)
+    await hass.async_block_till_done()
+    answer = await _ask(await hass_ws_client(hass))
+    assert [(t["gone"], len(t["uses"])) for t in answer["things"] if t["id"] == study] == [(True, 2)]
 
 
 async def test_a_plug_is_one_thing_with_its_hub_and_its_integration(

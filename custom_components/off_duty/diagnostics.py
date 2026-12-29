@@ -87,6 +87,7 @@ from .const import (
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
     CONF_READERS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -352,6 +353,9 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = _text(value)
         elif key in (CONF_LABEL, CONF_AREA):
             out[key] = alias.of(key, value)
+        elif key == CONF_ROOM:
+            # The same room as in the rule of a room.
+            out[key] = alias.of(CONF_AREA, value)
         elif key in (CONF_SECOND, CONF_CONDITION):
             out[key] = redacted_rule(value, alias)
         elif key in (CONF_CONDITIONS, CONF_UNLESS):

@@ -1918,5 +1918,26 @@
   "Used by a rule": "Säännön käytössä",
   "Without one of these, the rules under it no longer do what you meant.": "Ilman jotakin näistä sen alla olevat säännöt eivät enää tee sitä, mitä tarkoitit.",
   "Hubs and integrations": "Keskittimet ja integraatiot",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Mikään sääntö ei nimeä näitä, mutta laitteet tarvitsevat niitä. Integraatio on tässä vain, kun vähintään kaksi tarvitsee sitä."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Mikään sääntö ei nimeä näitä, mutta laitteet tarvitsevat niitä. Integraatio on tässä vain, kun vähintään kaksi tarvitsee sitä.",
+  "Choose a room.": "Valitse huone.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "Sen sääntö ei toimi: sen huoneessa ei enää ole läsnäolo- tai liiketunnistinta",
+  "Its rule does not work: its room is not in Home Assistant any more": "Sen sääntö ei toimi: sen huonetta ei enää ole Home Assistantissa",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "Sen sääntö ei toimi: sen huoneen ainoat läsnäolo- ja liiketunnistimet katoavat laitteen mukana",
+  "No room has such a sensor": "Missään huoneessa ei ole tällaista tunnistinta",
+  "One you add later counts too.": "Myös myöhemmin lisäämäsi lasketaan mukaan.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Sijoita ensin läsnäolo- tai liiketunnistin johonkin Home Assistantin huoneeseen. Laitteen omaa tunnistinta ei lasketa.",
+  "Somebody is in {room} now": "{room}: siellä on nyt joku",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Siinä huoneessa ei ole läsnäolo- tai liiketunnistinta, joten kukaan ei voi sanoa, että se on tyhjä.",
+  "That room is not in Home Assistant.": "Tuota huonetta ei ole Home Assistantissa.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "Sen huoneen ainoat läsnäolo- ja liiketunnistimet katoavat tämän laitteen mukana, joten kenenkään ei nähtäisi tulevan sisään.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "{room}: käyttää {n} läsnäolo- tai liiketunnistinta.",
+    "other": "{room}: käyttää {n} läsnäolo- ja liiketunnistinta."
+  },
+  "While a room is empty": "Kun huone on tyhjä",
+  "when {room} has been empty for {minutes} min": "kun {room} on ollut tyhjä {minutes} min",
+  "while its room is empty": "kun sen huone on tyhjä",
+  "{room} (its own room)": "{room} (sen oma huone)",
+  "{room} has been empty for {minutes} min": "{room} on ollut tyhjä {minutes} min",
+  "{room} has been empty since {time}": "{room}: tyhjä {time} alkaen"
 }

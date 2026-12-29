@@ -141,7 +141,7 @@ Everybody who can control this switch can start and end a holiday, unless you le
 | Attribute | Meaning |
 | --- | --- |
 | `device_id` | The watched device |
-| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `number`, `idle`, `follows`, `away`, `calendar`, `no_answer`, `template`, `switch` or `manual`. With [more than one condition](rules.md#more-than-one-condition): the kind of the first one |
+| `rule` | `plug_off`, `plug_power`, `times`, `dates`, `sun_down`, `entity`, `number`, `idle`, `room`, `follows`, `away`, `calendar`, `no_answer`, `template`, `switch` or `manual`. With [more than one condition](rules.md#more-than-one-condition): the kind of the first one |
 | `reason` | Why it is off duty, for example `Its plug is off (switch.printer_plug)`. Empty while it is on duty |
 | `since` | When it last went off or back on duty |
 | `unloaded` | `true` while its integration is unloaded. `false` while the sensor is on means that the device is [marked only](how-it-works.md#marked-only), or that its integration [started early](rules.md#start-early) and its rule has not ended yet |

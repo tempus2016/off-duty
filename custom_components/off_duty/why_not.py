@@ -43,6 +43,7 @@ from .const import (
     RULE_FOLLOWS,
     RULE_IDLE,
     RULE_NO_ANSWER,
+    RULE_ROOM,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
@@ -63,6 +64,7 @@ from .manager import (
     _override_reason,
     _planned_until,
 )
+from .rooms import RoomTrack, room_shown
 from .rule_health import ENTITY_UNAVAILABLE
 from .rules import (
     UNSEEN,
@@ -226,7 +228,9 @@ def _condition(
     works = check.how != CANNOT_WORK and (problem is None or problem.key == ENTITY_UNAVAILABLE)
     now = _reads(hass, manager, state, index, condition) if works else None
     # Two kinds are judged without a usable state as well, because their minutes go on.
-    unread = now is not None and (now.get("state", "") in (None, *UNSEEN) or now.get("away", True) is None)
+    unread = now is not None and (
+        now.get("state", "") in (None, *UNSEEN) or now.get("away", True) is None or now.get("occupied", True) is None
+    )
     return {
         "rule": condition,
         "off": off,
@@ -266,6 +270,8 @@ def _reads(
         # Since when nobody used it. Nothing while it is in use.
         unused = use_shown(condition, state.checks[index].track, dt_util.utcnow())["since"]
         return {**_state_of(hass, entity), "unused": unused}
+    if kind == RULE_ROOM and isinstance(track := state.checks[index].track, RoomTrack):
+        return room_shown(hass, condition, track, dt_util.utcnow())
     if entity:
         return _state_of(hass, entity)
     if CONF_PUBLIC_HOLIDAYS in condition:

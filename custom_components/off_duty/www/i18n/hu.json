@@ -1916,5 +1916,26 @@
   "Used by a rule": "Szabály használja",
   "Without one of these, the rules under it no longer do what you meant.": "Ezek valamelyike nélkül az alatta lévő szabályok már nem azt teszik, amit szeretett volna.",
   "Hubs and integrations": "Hubok és integrációk",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Egyik szabály sem nevezi meg őket, de az eszközöknek szükségük van rájuk. Egy integráció csak akkor van itt, ha legalább kettőnek szüksége van rá."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Egyik szabály sem nevezi meg őket, de az eszközöknek szükségük van rájuk. Egy integráció csak akkor van itt, ha legalább kettőnek szüksége van rá.",
+  "Choose a room.": "Válasszon szobát.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "A szabálya nem működik: a szobájában már nincs jelenlét- vagy mozgásérzékelő",
+  "Its rule does not work: its room is not in Home Assistant any more": "A szabálya nem működik: a szobája már nincs a Home Assistantban",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "A szabálya nem működik: a szobájában lévő egyetlen jelenlét- és mozgásérzékelők az eszközzel együtt eltűnnek",
+  "No room has such a sensor": "Egyik szobában sincs ilyen érzékelő",
+  "One you add later counts too.": "A később hozzáadott is számít.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Először tegyen egy jelenlét- vagy mozgásérzékelőt a Home Assistant egyik szobájába. Az eszköz saját érzékelője nem számít.",
+  "Somebody is in {room} now": "{room}: most van ott valaki",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Ebben a szobában nincs jelenlét- vagy mozgásérzékelő, így senki sem tudja megmondani, hogy üres-e.",
+  "That room is not in Home Assistant.": "Ez a szoba nincs a Home Assistantban.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "A szobában lévő egyetlen jelenlét- és mozgásérzékelők ezzel az eszközzel együtt eltűnnek, így senki sem látná, ha valaki bejön.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "{room}: {n} jelenlét- vagy mozgásérzékelőt használ.",
+    "other": "{room}: {n} jelenlét- és mozgásérzékelőt használ."
+  },
+  "While a room is empty": "Amíg egy szoba üres",
+  "when {room} has been empty for {minutes} min": "amikor {room} már {minutes} perce üres",
+  "while its room is empty": "amíg a szobája üres",
+  "{room} (its own room)": "{room} (a saját szobája)",
+  "{room} has been empty for {minutes} min": "{room}: {minutes} perce üres",
+  "{room} has been empty since {time}": "{room}: üres {time} óta"
 }

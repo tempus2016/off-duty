@@ -28,6 +28,7 @@ from .const import (
     CONF_NEGATE,
     CONF_ON_DUTY,
     CONF_PERSON,
+    CONF_ROOM,
     CONF_RULE,
     CONF_START,
     CONF_START_OFFSET,
@@ -41,12 +42,14 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
     RULE_TIMES,
 )
 from .devices import condition_unit, device_name
+from .rooms import room_name
 from .rules import PublicDays, off_for_public_holiday, state_among, states_of, with_unit
 
 _TEXTS = {
@@ -97,6 +100,8 @@ async def _text(
         state = hass.states.get(condition[CONF_ENTITY])
         name = state.name if state else condition[CONF_ENTITY]
         return await message_text(hass, "why_idle", language, entity=name)
+    if kind == RULE_ROOM:
+        return await message_text(hass, "why_room", language, room=room_name(hass, condition[CONF_ROOM]))
     if kind == RULE_FOLLOWS:
         device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
         name = device_name(device) if device else condition[CONF_FOLLOWED]

@@ -1819,5 +1819,25 @@
   "Used by a rule": "ルールが使用",
   "Without one of these, the rules under it no longer do what you meant.": "これらのどれかがなくなると、その下のルールは意図したとおりに動かなくなります。",
   "Hubs and integrations": "ハブと統合",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "どのルールにも名前は出てきませんが、デバイスに必要です。統合は、2 つ以上が必要とするときだけここに出ます。"
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "どのルールにも名前は出てきませんが、デバイスに必要です。統合は、2 つ以上が必要とするときだけここに出ます。",
+  "Choose a room.": "部屋を選んでください。",
+  "Its rule does not work: its room has no presence or motion sensor any more": "ルールが機能しません: 部屋に在室センサーも動きセンサーももうありません",
+  "Its rule does not work: its room is not in Home Assistant any more": "ルールが機能しません: 部屋が Home Assistant にもうありません",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "ルールが機能しません: 部屋にある在室センサーと動きセンサーが、すべてデバイスと一緒に消えてしまいます",
+  "No room has such a sensor": "そのようなセンサーのある部屋がありません",
+  "One you add later counts too.": "あとから追加したものも数えます。",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "先に、在室センサーか動きセンサーを Home Assistant の部屋に割り当ててください。デバイス自身のセンサーは数えません。",
+  "Somebody is in {room} now": "{room} に今、人がいます",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "その部屋には在室センサーも動きセンサーもないので、空いているかどうかがわかりません。",
+  "That room is not in Home Assistant.": "その部屋は Home Assistant にありません。",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "その部屋の在室センサーと動きセンサーは、すべてこのデバイスと一緒に消えるので、人が入ってきてもわかりません。",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "other": "{room} の在室センサーと動きセンサー {n} 個を使います。"
+  },
+  "While a room is empty": "部屋に人がいない間",
+  "when {room} has been empty for {minutes} min": "{room} に {minutes} 分間人がいないとき",
+  "while its room is empty": "部屋に人がいない間",
+  "{room} (its own room)": "{room}(デバイスのある部屋)",
+  "{room} has been empty for {minutes} min": "{room} に {minutes} 分間人がいない",
+  "{room} has been empty since {time}": "{room} には {time} から人がいません"
 }

@@ -259,7 +259,7 @@ For a new rule, **Start from an example** fills in the editor for you: a TV behi
 - Dates, and times that [skip weeks](rules.md#every-other-week), or that treat [public holidays](rules.md#public-holidays) in their own way, are looked for up to a year ahead, everything else for a week.
 - With public holidays from a Workday sensor nobody knows the days to come. Where that makes a difference the line says *at the earliest* or *at the latest*, and ends with *the public holidays to come are not known*.
 
-Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity. A rule that has such a condition next to a time says what it can:
+Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity or comes into a room. A rule that has such a condition next to a time says what it can:
 
 | The rule | It says |
 |---|---|
@@ -268,7 +268,7 @@ Nobody can know ahead when a plug is switched off, a number passes its limit, so
 
 With another wait at other hours, a plug that goes off shortly before 23:00 can have begun a longer wait than the one that starts at 23:00. The line then adds the last moment that is possible: *tomorrow at 00:00 at the latest, if a wait began earlier*.
 
-A rule for [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) says when its hours are over if nobody uses the entity until then: *Off duty today at 21:40 at the earliest*. Nobody knows when it is used again, so the timeline and the calendar leave it out.
+A rule for [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) says when its hours are over if nobody uses the entity until then: *Off duty today at 21:40 at the earliest*. Nobody knows when it is used again, so the timeline and the calendar leave it out. A rule for [an empty room](rules.md#while-a-room-is-empty) does the same with its minutes.
 
 On the bar, hours in which the rule only holds if such a condition does are striped. What is [planned once](rules.md#off-duty-once) for the device stands behind it. A rule without any time, date or sun condition has no other preview, and neither has the sun rule with a height: how high the sun will stand is not worked out ahead.
 
@@ -313,6 +313,7 @@ What you should know:
 
 - The recorder keeps 10 days unless you changed that. With fewer days, the bars begin later and the text says so.
 - For [an entity that was not used for a while](rules.md#when-an-entity-was-not-used-for-a-while) the count begins at the first state on record. Until those hours are over or somebody used it, the bar is empty. The time Home Assistant was off is not counted, except after a crash: the recorder does not know then how long that was.
+- For [an empty room](rules.md#while-a-room-is-empty) the test reads the sensors that are in the room now, also for the days before you put them there. While one of them has nothing on record and no other one is on, the bar is empty.
 - Only the rule is tested. *Set off*, *Wake*, holiday mode and a pause in those days play no part, and with *Include all devices of this integration* only the device you are editing is looked at.
 - Calendar events are read as they are in the calendar now. An event that was moved or deleted since then counts as it is today.
 - Of an entity with very many changes, only the newest 100,000 are read, and the time before them stays empty. For [an attribute](rules.md#an-attribute-of-the-entity) it is the newest 20,000.
@@ -324,7 +325,7 @@ For a device that has a rule already, the editor also has **Why is it on duty?**
 
 Each condition has a tick when it holds and a cross when it does not. Under it stands what Off Duty goes by:
 
-- What it reads now: *TV plug is on now*, *Alex is home now*, *192.168.1.40 answers now*.
+- What it reads now: *TV plug is on now*, *Alex is home now*, *Somebody is in Study now* with the sensor that says so, *192.168.1.40 answers now*.
 - **Holds in 4 min if this lasts**: it is true already, but has to last some minutes. Off Duty's own count is shown, so it also is right after a restart.
 - **The rule keeps its last answer**: what it reads is unavailable. The tick or cross is the answer from before that.
 - Since when the answer is what it is, when Off Duty saw it change.
@@ -586,7 +587,7 @@ Before you take a plug, a hub or a calendar out of your home, look here: **Show*
 
 Each line is one thing, with the number of devices, labels, rooms and settings that use it. The most used is at the top. Open a line to see who uses it and what for, and press a name to go to that device, rule or setting.
 
-- **Used by a rule**: plugs, sensors, persons, calendars, scripts, automations and other devices that a rule names, and what holiday mode, public holidays and the sensor for the internet read. A plug is one line, also when one rule looks at its switch and another at its power. A label or room is here with the devices that have their rule from it.
+- **Used by a rule**: plugs, sensors, persons, calendars, scripts, automations and other devices that a rule names, and what holiday mode, public holidays and the sensor for the internet read. A plug is one line, also when one rule looks at its switch and another at its power. A label or room is here with the devices that have their rule from it. A room is also here with the rules that wait [until it is empty](rules.md#while-a-room-is-empty), and so is each presence or motion sensor in it.
 - **Hubs and integrations**: no rule names these, but a device with a rule, or a plug that a rule looks at, is connected through that hub or belongs to that integration, as far as Home Assistant knows it. An integration is only listed when two or more need it.
 
 Something that is not in Home Assistant any more is in the list too, with *not found* behind its name.

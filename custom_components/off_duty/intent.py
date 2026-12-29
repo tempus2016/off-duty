@@ -42,6 +42,7 @@ from .const import (
     RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
@@ -61,7 +62,16 @@ INTENT_LIST = "OffDutyList"
 MAX_NAMES = 5
 
 # The reasons that read well behind "because": the others are put between brackets.
-_BECAUSE = {RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_SUN_DOWN, RULE_SWITCH, RULE_AWAY, RULE_NO_ANSWER, RULE_TEMPLATE}
+_BECAUSE = {
+    RULE_ROOM,
+    RULE_PLUG_OFF,
+    RULE_PLUG_POWER,
+    RULE_SUN_DOWN,
+    RULE_SWITCH,
+    RULE_AWAY,
+    RULE_NO_ANSWER,
+    RULE_TEMPLATE,
+}
 
 
 async def async_setup_intents(hass: HomeAssistant) -> None:

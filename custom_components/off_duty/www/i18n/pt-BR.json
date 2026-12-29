@@ -1918,5 +1918,26 @@
   "Used by a rule": "Usado por uma regra",
   "Without one of these, the rules under it no longer do what you meant.": "Sem um destes, as regras abaixo dele não fazem mais o que você queria.",
   "Hubs and integrations": "Hubs e integrações",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Nenhuma regra os menciona, mas os dispositivos precisam deles. Uma integração só aparece aqui quando dois ou mais precisam dela."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Nenhuma regra os menciona, mas os dispositivos precisam deles. Uma integração só aparece aqui quando dois ou mais precisam dela.",
+  "Choose a room.": "Escolha um cômodo.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "A regra não funciona: o cômodo não tem mais um sensor de presença ou movimento",
+  "Its rule does not work: its room is not in Home Assistant any more": "A regra não funciona: o cômodo não está mais no Home Assistant",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "A regra não funciona: os únicos sensores de presença e movimento do cômodo somem junto com o dispositivo",
+  "No room has such a sensor": "Nenhum cômodo tem um sensor assim",
+  "One you add later counts too.": "Um que você adicionar depois também conta.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Primeiro coloque um sensor de presença ou movimento em um cômodo do Home Assistant. Um sensor do próprio dispositivo não conta.",
+  "Somebody is in {room} now": "Há alguém em {room} agora",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Esse cômodo não tem um sensor de presença ou movimento, então ninguém pode dizer que ele está vazio.",
+  "That room is not in Home Assistant.": "Esse cômodo não está no Home Assistant.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "Os únicos sensores de presença e movimento desse cômodo somem junto com este dispositivo, então ninguém seria visto entrando.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "Usa {n} sensor de presença ou movimento em {room}.",
+    "other": "Usa os {n} sensores de presença e movimento em {room}."
+  },
+  "While a room is empty": "Enquanto um cômodo está vazio",
+  "when {room} has been empty for {minutes} min": "quando não há ninguém em {room} por {minutes} min",
+  "while its room is empty": "enquanto o cômodo está vazio",
+  "{room} (its own room)": "{room} (o próprio cômodo)",
+  "{room} has been empty for {minutes} min": "Ninguém em {room} há {minutes} min",
+  "{room} has been empty since {time}": "Ninguém em {room} desde {time}"
 }

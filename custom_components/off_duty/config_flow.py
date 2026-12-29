@@ -61,6 +61,7 @@ from .const import (
     CONF_PUBLIC_FROM,
     CONF_PUBLIC_HOLIDAYS,
     CONF_QUIET_HOURS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_SHOW_REASON,
     CONF_SPARE,
@@ -106,6 +107,7 @@ from .const import (
     DEFAULT_MISSING_MINUTES,
     DEFAULT_NOT_BACK_MINUTES,
     DEFAULT_NUMBER_MINUTES,
+    DEFAULT_ROOM_MINUTES,
     DEFAULT_STAGGER,
     DEFAULT_STUCK_HOURS,
     DEFAULT_SUMMARY_DAY,
@@ -125,6 +127,7 @@ from .const import (
     MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
     MAX_QUIET_HOURS,
+    MAX_ROOM_MINUTES,
     MAX_STAGGER,
     MAX_START_AFTER,
     MAX_START_EARLY,
@@ -149,6 +152,7 @@ from .const import (
     PERSON_DOMAIN,
     PUBLIC_AS_SUNDAY,
     PUBLIC_SKIP,
+    ROOM_SENSORS,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_DATES,
@@ -161,6 +165,7 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
@@ -181,6 +186,7 @@ from .groups import members
 from .health import battery, quiet_problem
 from .hosts import find_host
 from .pings import clean_host, refused_host
+from .rooms import refused_room
 from .rules import (
     UNSEEN,
     closed,
@@ -432,6 +438,11 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
                 if refused := refused_away(self.hass, self._device_id, rule):
                     errors[CONF_PERSON] = refused
+            if self._rule == RULE_ROOM:
+                rule[CONF_ROOM] = user_input[CONF_ROOM]
+                rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+                if refused := refused_room(self.hass, self._device_id, rule[CONF_ROOM]):
+                    errors[CONF_ROOM] = refused
             if self._rule == RULE_NO_ANSWER:
                 rule[CONF_HOST] = clean_host(user_input[CONF_HOST])
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
@@ -668,6 +679,15 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Required(CONF_MINUTES, default=DEFAULT_AWAY_MINUTES)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=1, max=MAX_AWAY_MINUTES, step=1, unit_of_measurement="min", mode="box"
+                )
+            )
+        elif self._rule == RULE_ROOM:
+            fields[vol.Required(CONF_ROOM)] = selector.AreaSelector(
+                selector.AreaSelectorConfig(entity={"domain": "binary_sensor", "device_class": sorted(ROOM_SENSORS)})
+            )
+            fields[vol.Required(CONF_MINUTES, default=DEFAULT_ROOM_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=1, max=MAX_ROOM_MINUTES, step=1, unit_of_measurement="min", mode="box"
                 )
             )
         elif self._rule == RULE_NO_ANSWER:

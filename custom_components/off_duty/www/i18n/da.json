@@ -1918,5 +1918,26 @@
   "Used by a rule": "Bruges af en regel",
   "Without one of these, the rules under it no longer do what you meant.": "Uden en af disse gør reglerne under den ikke længere det, du ville.",
   "Hubs and integrations": "Hubs og integrationer",
-  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ingen regel nævner disse, men enhederne har brug for dem. En integration er her kun, når to eller flere har brug for den."
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ingen regel nævner disse, men enhederne har brug for dem. En integration er her kun, når to eller flere har brug for den.",
+  "Choose a room.": "Vælg et rum.",
+  "Its rule does not work: its room has no presence or motion sensor any more": "Dens regel virker ikke: rummet har ikke længere en tilstedeværelses- eller bevægelsessensor",
+  "Its rule does not work: its room is not in Home Assistant any more": "Dens regel virker ikke: rummet findes ikke længere i Home Assistant",
+  "Its rule does not work: the only presence and motion sensors in its room go away with the device": "Dens regel virker ikke: de eneste tilstedeværelses- og bevægelsessensorer i rummet forsvinder sammen med enheden",
+  "No room has such a sensor": "Intet rum har sådan en sensor",
+  "One you add later counts too.": "En, du tilføjer senere, tæller også med.",
+  "Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.": "Placer først en tilstedeværelses- eller bevægelsessensor i et rum i Home Assistant. En sensor fra enheden selv tæller ikke.",
+  "Somebody is in {room} now": "Der er nogen i {room} nu",
+  "That room has no presence or motion sensor, so nobody can say that it is empty.": "Det rum har ingen tilstedeværelses- eller bevægelsessensor, så ingen kan sige, at det er tomt.",
+  "That room is not in Home Assistant.": "Det rum findes ikke i Home Assistant.",
+  "The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in.": "De eneste tilstedeværelses- og bevægelsessensorer i det rum forsvinder sammen med denne enhed, så ingen ville blive set, når de kommer ind.",
+  "Uses the {n} presence and motion sensors in {room}.": {
+    "one": "Bruger {n} tilstedeværelses- eller bevægelsessensor i {room}.",
+    "other": "Bruger de {n} tilstedeværelses- og bevægelsessensorer i {room}."
+  },
+  "While a room is empty": "Mens et rum er tomt",
+  "when {room} has been empty for {minutes} min": "når {room} har været tomt i {minutes} min",
+  "while its room is empty": "mens dens rum er tomt",
+  "{room} (its own room)": "{room} (dens eget rum)",
+  "{room} has been empty for {minutes} min": "{room} har været tomt i {minutes} min",
+  "{room} has been empty since {time}": "{room} har været tomt siden {time}"
 }

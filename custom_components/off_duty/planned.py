@@ -36,6 +36,7 @@ from .const import (
     CONF_ON_DUTY,
     CONF_PERSON,
     CONF_PUBLIC_HOLIDAYS,
+    CONF_ROOM,
     CONF_RULE,
     CONF_START_OFFSET,
     CONF_WAIT_ELSE,
@@ -57,6 +58,7 @@ from .const import (
     RULE_NUMBER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
+    RULE_ROOM,
     RULE_SUN_DOWN,
     RULE_TEMPLATE,
     RULE_TIMES,
@@ -70,6 +72,7 @@ from .rules import (
     conditions,
     everything,
     exceptions,
+    minutes_of,
     not_known_ahead,
     parse_cycle,
     parse_month_day,
@@ -203,6 +206,9 @@ def _words(condition: dict, names: dict[str, str]) -> str:
         return f"{reads_of(condition)} is {side} {with_unit(condition[limit])} for {minutes:g} min"
     if kind == RULE_IDLE:
         return f"{entity} was not used for {float(condition.get(CONF_HOURS, DEFAULT_IDLE_HOURS)):g} h"
+    if kind == RULE_ROOM:
+        room = names.get(f"room:{condition.get(CONF_ROOM)}") or "its room"
+        return f"{room} has been empty for {minutes_of(condition):g} min"
     if kind == RULE_FOLLOWS:
         return f"{names.get(condition.get(CONF_FOLLOWED)) or 'the device it follows'} is off duty"
     if kind == RULE_AWAY:
