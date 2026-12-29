@@ -91,6 +91,8 @@
           "boot_answer": "Listo en cuanto responde",
           "boot_auto": "Alargar la espera de arranque automáticamente",
           "charge_reminder": "Recordarme cargar su batería",
+          "exercise_reminder": "Recordarme ponerlo en marcha",
+          "exercise_text": "Qué hacer",
           "note": "Nota",
           "stored_at": "Dónde se guarda"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Termina la espera de arranque en cuanto el dispositivo responde en la red. Uno que no responde, o que respondía todo el tiempo, espera el tiempo completo.",
           "boot_auto": "Cuando 3 de los últimos arranques han tardado más que la espera de arranque, esta se alarga: una vez al día como máximo, nunca más de 900 s y nunca se acorta. No junto con «Listo en cuanto responde».",
           "charge_reminder": "Cuenta los días en descanso y vuelve a empezar cuando ha estado en servicio un día en total. Off Duty no sabe cuánta carga tiene la batería. Déjalo vacío para no recibir recordatorios.",
+          "exercise_reminder": "Para un dispositivo al que le perjudica estar parado, como una impresora de tinta o una bomba. Cuenta sus propios días de la misma manera. Off Duty nunca lo enciende por esto. Déjalo vacío para no recibir recordatorios.",
+          "exercise_text": "Por ejemplo: imprimir una página para que la tinta no se seque. Se muestra con el recordatorio en el resumen, y solo a los administradores. No está en la notificación.",
           "note": "Por ejemplo, por qué existe la regla. Se muestra en su fila del resumen, y solo a los administradores.",
           "stored_at": "Para un dispositivo que está guardado, por ejemplo: desván, caja azul. Se muestra en su fila mientras está en descanso, y solo a los administradores."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Carga la batería de {name}",
     "charges_title": "Carga {count} baterías",
     "charge": "{name}: en descanso durante {days} días.",
+    "exercise_title": "Es hora de poner en marcha {name}",
+    "exercises_title": "Es hora de poner en marcha {count} dispositivos",
+    "reminders_title": "{count} recordatorios",
+    "charge_line": "{name} · Carga su batería · En descanso durante {days} días",
+    "exercise_line": "{name} · Es hora de ponerlo en marcha · En descanso durante {days} días",
     "forecast_title": "La batería de {name} se agotará pronto",
     "forecasts_title": "{count} baterías se agotarán pronto",
     "forecast_below": "{name}: al {level} %, probablemente por debajo del {below} % en menos de 2 semanas.",

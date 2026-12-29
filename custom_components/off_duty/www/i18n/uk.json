@@ -2231,5 +2231,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Можливо, у цей час щось запускається, наприклад перезапуск роутера чи резервне копіювання.",
   "Perhaps they share a fuse, a socket or a network device.": "Можливо, у них спільний запобіжник, розетка або мережевий пристрій.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Ані в годинах, ані в днях, ані в інших пристроях немає нічого понад випадковість.",
-  "Half of them were over within {time}, the longest took {longest}.": "Половина закінчилася за {time}, найдовший тривав {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "Половина закінчилася за {time}, найдовший тривав {longest}.",
+  "Remind me to run it": "Нагадувати про запуск",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Для пристрою, якому шкодить довго стояти, наприклад струменевого принтера або насоса. Так само рахує власні дні. Off Duty ніколи не вмикає його для цього.",
+  "What to do": "Що зробити",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Наприклад: надрукувати сторінку, щоб чорнило не засохло. Видно разом із нагадуванням в огляді, і лише адміністраторам. У сповіщенні цього немає.",
+  "Time to run it": "Час його запустити",
+  "Reminder to run it": "Нагадування про запуск",
+  "Reminder to run it over": "Нагадування про запуск знято",
+  "Somebody ran it": "Хтось запустив його",
+  "It has run": "Він попрацював"
 }

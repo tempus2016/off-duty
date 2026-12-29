@@ -17,8 +17,8 @@ Never asked about:
 - one whose rule is the one of a label or a room, which is not its own to delete;
 - one whose rule cannot work: that is pointed out already.
 
-And nobody is asked about one device twice in a week. The reminder to charge its battery (charge.py) goes first,
-and pressing "Done" there says that the device is still around. A rule nobody needs (unused.py) waits after this
+And nobody is asked about one device twice in a week. The reminders to charge its battery and to run it (charge.py)
+go first, and pressing "Done" there says that the device is still around. A rule nobody needs (unused.py) waits after this
 question.
 """
 
@@ -30,7 +30,7 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .charge import Charge
+from .charge import Count
 from .const import CONF_RULE, RULE_DATES
 from .rules import everything
 
@@ -48,14 +48,14 @@ def seasonal(rule: dict) -> bool:
     return any(condition.get(CONF_RULE) == RULE_DATES for condition in everything(rule))
 
 
-def charge_near(charge: Charge, days: int, now: datetime) -> bool:
-    """Whether the reminder to charge the battery came less than a week ago, or comes within a week.
+def reminder_near(count: Count, days: int, now: datetime) -> bool:
+    """Whether a reminder to charge the battery, or to run the device, came less than a week ago, or comes within a week.
 
     One that comes every two weeks or more often leaves no room for this question. It asks for the device itself.
     """
-    if charge.at is None:
+    if count.at is None:
         return True
-    gone = charge.off - charge.told + (now - charge.at)
+    gone = count.off - count.told + (now - count.at)
     return gone < APART or timedelta(days=days) - gone < APART
 
 
@@ -65,7 +65,7 @@ class Forgotten:
 
     # Since when it is off duty without a break. None: it is on duty.
     since: datetime | None = None
-    # When somebody last said that it is still around: "ask again in 6 months", or its battery was charged.
+    # When somebody last said that it is still around: "ask again in 6 months", or that it was charged or run.
     answered: datetime | None = None
     # Somebody said "do not ask again".
     kept: bool = False

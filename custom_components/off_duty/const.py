@@ -255,17 +255,23 @@ CONF_START_EARLY: Final = "start_early"
 CONF_CHARGE: Final = "charge_reminder"
 MIN_CHARGE_DAYS: Final = 7
 MAX_CHARGE_DAYS: Final = 365
+# The same count for another reminder: to run the device, because it suffers from standing still. With what to do then
+# in somebody's own words, which is private: see RULE_TEXTS. Off Duty never turns the device on for it.
+CONF_EXERCISE: Final = "exercise_reminder"
+CONF_EXERCISE_TEXT: Final = "exercise_text"
+MAX_EXERCISE_TEXT_LENGTH: Final = 100
 MAX_START_EARLY: Final = 60
 # An end that moves up to this many minutes further away than that does not unload the integration again.
 START_EARLY_SLACK: Final = 10
 # And one that is not certain any more has this many seconds to be so again: a plug that drops out for a moment.
 START_EARLY_LOST_SECONDS: Final = 60
-# Two texts somebody wrote about the device: why it has this rule, and where it is kept while it is packed away.
-# They are for administrators who look at the panel, and for nothing else: never in a reason, the log, a calendar,
-# an answer by voice, the diagnostics or what a reader gets. Only the note is in a file of rules.
+# The texts somebody wrote about the device: why it has this rule, where it is kept while it is packed away, and what
+# to do when it is time to run it (CONF_EXERCISE_TEXT). They are for administrators who look at the panel, and for
+# nothing else: never in a reason, the log, a notification, a calendar, an answer by voice, the diagnostics or what a
+# reader gets. All but the place are in a file of rules.
 CONF_NOTE: Final = "note"
 CONF_STORED_AT: Final = "stored_at"
-RULE_TEXTS: Final = (CONF_NOTE, CONF_STORED_AT)
+RULE_TEXTS: Final = (CONF_NOTE, CONF_STORED_AT, CONF_EXERCISE_TEXT)
 MAX_NOTE_LENGTH: Final = 500
 MAX_STORED_AT_LENGTH: Final = 100
 MAX_AUTOMATIONS: Final = 20

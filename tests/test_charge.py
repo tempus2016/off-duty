@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.access import for_reader
 from custom_components.off_duty.buttons import EVENT
-from custom_components.off_duty.charge import DUE, IN_USE, Charge, last_look
+from custom_components.off_duty.charge import DUE, IN_USE, Count, last_look
 from custom_components.off_duty.const import DOMAIN
 from custom_components.off_duty.manager import DeviceState
 from custom_components.off_duty.websocket import GROUP_RULE_SCHEMA, RULE_SCHEMA, _copied_rule
@@ -122,7 +122,7 @@ def test_the_last_look_is_ten_in_the_morning_at_home() -> None:
 
 def test_what_counts() -> None:
     now = START
-    charge = Charge()
+    charge = Count()
     assert charge.add(now, True, now - 5 * DAY) == "" and charge.days == 5
     charge.add(now + 3 * DAY, True, None)
     assert charge.days == 8
@@ -137,13 +137,13 @@ def test_what_counts() -> None:
 
 
 def test_a_day_on_duty_ends_a_reminder() -> None:
-    charge = Charge(off=90 * DAY, at=START, looked=START, due=True, told=90 * DAY)
+    charge = Count(off=90 * DAY, at=START, looked=START, due=True, told=90 * DAY)
     assert charge.add(START + DAY, False, None) == IN_USE
     assert not charge.due and not charge.off
 
 
 def test_it_looks_once_a_day_and_tells_once_for_so_many_days() -> None:
-    charge = Charge()
+    charge = Count()
     charge.add(START, True, START - 200 * DAY)
     # The days were over already when it began: not before the next look.
     assert charge.look(START, 90) == ""
@@ -163,12 +163,12 @@ def test_it_looks_once_a_day_and_tells_once_for_so_many_days() -> None:
      {"off": 1, "on": 0, "told": 0, "due": True, "to_tell": True, "at": "2026-09-01T00:00:00", "looked": "2026-09-01T00:00:00"}],
 )  # fmt: skip
 def test_a_store_that_is_not_right_begins_again(stored: Any) -> None:
-    assert Charge.restored(stored) == Charge()
+    assert Count.restored(stored) == Count()
 
 
 def test_what_is_stored_comes_back() -> None:
-    charge = Charge(95 * DAY, 3 * HOUR, START, START - HOUR, True, 90 * DAY, True)
-    assert Charge.restored(json.loads(json.dumps(charge.saved()))) == charge
+    charge = Count(95 * DAY, 3 * HOUR, START, START - HOUR, True, 90 * DAY, True)
+    assert Count.restored(json.loads(json.dumps(charge.saved()))) == charge
 
 
 # --------------------------------------------------------------------- the reminder
@@ -378,7 +378,7 @@ async def test_the_time_home_assistant_was_off_counts(house: House) -> None:
     state = DeviceState(house.ids[0], "Robot Mower", RULE)
     state.restore(saved, reloading=False)
     house.freezer.tick(5 * DAY)
-    house.manager._count_charge(state, dt_util.utcnow())
+    house.manager._count_reminders(state, dt_util.utcnow())
     assert state.charge.days == 15
 
 

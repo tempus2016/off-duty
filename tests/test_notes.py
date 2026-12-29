@@ -390,7 +390,14 @@ async def test_the_texts_are_for_administrators_who_look_and_nowhere_else(
     od = await add_off_duty(
         hass,
         {
-            tv: {**PLUG_OFF, "join": "or", "second": WINTER, **TEXTS},
+            tv: {
+                **PLUG_OFF,
+                "join": "or",
+                "second": WINTER,
+                **TEXTS,
+                "exercise_reminder": 7,
+                "exercise_text": "MARKERTODO",
+            },
             home["radio"]: {"rule": "times", "start": "22:00", "end": "06:00", **TEXTS},
             frost: {**MUST, "note": NOTE},
         },

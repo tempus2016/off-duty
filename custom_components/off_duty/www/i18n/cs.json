@@ -2228,5 +2228,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Možná v tu hodinu něco běží, například restart routeru nebo zálohování.",
   "Perhaps they share a fuse, a socket or a network device.": "Možná mají společnou pojistku, zásuvku nebo síťové zařízení.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Nic v hodinách, dnech ani v ostatních zařízeních není víc, než by způsobila náhoda.",
-  "Half of them were over within {time}, the longest took {longest}.": "Polovina skončila do {time}, nejdelší trval {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "Polovina skončila do {time}, nejdelší trval {longest}.",
+  "Remind me to run it": "Připomenout spuštění",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Pro zařízení, kterému škodí dlouhé stání, například inkoustovou tiskárnu nebo čerpadlo. Počítá stejným způsobem vlastní dny. Off Duty ho kvůli tomu nikdy nezapne.",
+  "What to do": "Co udělat",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Například: vytisknout stránku, aby inkoust nezaschl. Zobrazuje se s připomínkou v přehledu, a jen správcům. V oznámení není.",
+  "Time to run it": "Je čas ho spustit",
+  "Reminder to run it": "Připomínka spuštění",
+  "Reminder to run it over": "Připomínka spuštění skončila",
+  "Somebody ran it": "Někdo ho spustil",
+  "It has run": "Bylo spuštěno"
 }

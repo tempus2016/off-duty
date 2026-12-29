@@ -241,7 +241,7 @@ Off Duty does not ask about:
 - a device with the rule of a label or a room, because it has no rule of its own to delete;
 - a device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work): that is pointed out already.
 
-You are not asked about one device twice in a week. The question keeps a week away from the [reminder to charge its battery](rules.md#remind-me-to-charge-its-battery), and pressing *Done* there counts as an answer. With a reminder every 14 days or more often there is no room for it. A [rule that is not used](#a-rule-that-is-not-used) is pointed out a week after this question at the earliest.
+You are not asked about one device twice in a week. The question keeps a week away from the reminders to [charge its battery](rules.md#remind-me-to-charge-its-battery) and to [run it](rules.md#remind-me-to-run-it), and pressing *Done* there counts as an answer. With a reminder every 14 days or more often there is no room for it. A [rule that is not used](#a-rule-that-is-not-used) is pointed out a week after this question at the earliest.
 
 ## One rule instead of many
 

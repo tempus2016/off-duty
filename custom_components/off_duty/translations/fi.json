@@ -91,6 +91,8 @@
           "boot_answer": "Valmis, kun se vastaa",
           "boot_auto": "Pidennä käynnistysviivettä automaattisesti",
           "charge_reminder": "Muistuta akun lataamisesta",
+          "exercise_reminder": "Muistuta käyttämään sitä",
+          "exercise_text": "Mitä tehdä",
           "note": "Muistiinpano",
           "stored_at": "Missä sitä säilytetään"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Päättää käynnistysviiveen heti, kun laite vastaa verkossa. Laite, joka ei vastaa tai joka vastasi koko ajan, odottaa koko viiveen.",
           "boot_auto": "Kun 3 viimeisistä käynnistyksistä kesti käynnistysviivettä kauemmin, viive pitenee: enintään kerran päivässä, ei koskaan yli 900 s, eikä se koskaan lyhene. Ei yhdessä asetuksen ”Valmis, kun se vastaa” kanssa.",
           "charge_reminder": "Laskee päivät, jotka laite on levossa, ja alkaa alusta, kun se on ollut käytössä yhteensä vuorokauden. Off Duty ei tiedä, kuinka täynnä akku on. Jätä tyhjäksi, jos et halua muistutusta.",
+          "exercise_reminder": "Laitteelle, jolle pitkä seisominen on pahaksi, kuten mustesuihkutulostimelle tai pumpulle. Laskee omat päivänsä samalla tavalla. Off Duty ei koskaan kytke sitä päälle tämän vuoksi. Jätä tyhjäksi, jos et halua muistutusta.",
+          "exercise_text": "Esimerkiksi: tulosta sivu, jotta muste ei kuivu. Näkyy muistutuksen kanssa yleiskatsauksessa, ja vain järjestelmänvalvojille. Se ei ole ilmoituksessa.",
           "note": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
           "stored_at": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Lataa laitteen {name} akku",
     "charges_title": "Lataa {count} akkua",
     "charge": "{name}: levossa {days} päivää.",
+    "exercise_title": "Aika käyttää laitetta {name}",
+    "exercises_title": "Aika käyttää {count} laitetta",
+    "reminders_title": "{count} muistutusta",
+    "charge_line": "{name} · Lataa sen akku · Levossa {days} päivää",
+    "exercise_line": "{name} · Aika käyttää sitä · Levossa {days} päivää",
     "forecast_title": "Laitteen {name} akku on pian tyhjä",
     "forecasts_title": "{count} akkua on pian tyhjiä",
     "forecast_below": "{name}: {level} %, todennäköisesti alle {below} % 2 viikon kuluessa.",

@@ -2231,5 +2231,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Być może o tej porze coś się uruchamia, na przykład restart routera lub kopia zapasowa.",
   "Perhaps they share a fuse, a socket or a network device.": "Być może mają wspólny bezpiecznik, gniazdko lub urządzenie sieciowe.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Nic w godzinach, dniach ani innych urządzeniach nie wykracza poza przypadek.",
-  "Half of them were over within {time}, the longest took {longest}.": "Połowa skończyła się w ciągu {time}, najdłuższa trwała {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "Połowa skończyła się w ciągu {time}, najdłuższa trwała {longest}.",
+  "Remind me to run it": "Przypomnij o uruchomieniu",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Dla urządzenia, któremu szkodzi długi postój, na przykład drukarki atramentowej lub pompy. Liczy własne dni w ten sam sposób. Off Duty nigdy go z tego powodu nie włącza.",
+  "What to do": "Co zrobić",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Na przykład: wydrukować stronę, żeby atrament nie zasechł. Widoczne z przypomnieniem w przeglądzie, i tylko dla administratorów. Nie ma tego w powiadomieniu.",
+  "Time to run it": "Pora je uruchomić",
+  "Reminder to run it": "Przypomnienie o uruchomieniu",
+  "Reminder to run it over": "Koniec przypomnienia o uruchomieniu",
+  "Somebody ran it": "Ktoś je uruchomił",
+  "It has run": "Zostało uruchomione"
 }

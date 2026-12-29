@@ -75,6 +75,8 @@ This one is no alert: nothing is wrong. A rule can [remind you to charge the bat
 - It is not [repeated](#repeating) every few hours. It comes again after as many days as the rule says, until somebody presses *Done*.
 - It raises no Repairs issue.
 
+A rule can also [remind you to run a device](rules.md#remind-me-to-run-it) that suffers from standing still, such as an inkjet printer: *Time to run Photo printer*. That one works in the same way, and both are in the **same message**. When there are reminders of the two kinds, the message is called *3 reminders*, and each line says which one it is. What you wrote under *What to do* is not in it.
+
 ## A device that is due back
 
 On the day a device you [lent out](rules.md#lent-out) should be back, there is one reminder, at 10:00 or at the end of [Do not disturb](#do-not-disturb): *Due back*, with the name of the device and not to whom it is lent. It has no buttons and is not repeated, and there is no Repairs issue. The line under **Needs attention** stays until you say what happened. Several devices are one message.
@@ -271,7 +273,7 @@ An alert that goes to a phone with the Home Assistant app has buttons under it, 
 | **Is switched off**, **Is missing** | It is off on purpose | No alerts and no turning on **until the device is back**: its switch is on again and it is available. From then on it is watched as before. Its rule is not changed: it stays a must-stay-on device |
 | | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
 | **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
-| [**A battery to charge**](#a-battery-to-charge) | Done | You charged it: the reminder goes from every phone and from the Overview, and the days are counted again. The button works for 14 days, and only when the message is about one device |
+| [**A battery to charge**](#a-battery-to-charge) | Done | You charged it: the reminder goes from every phone and from the Overview, and the days are counted again. The button works for 14 days, and only when the message has one reminder. The same goes for a reminder [to run a device](rules.md#remind-me-to-run-it): you ran it |
 
 To have no buttons, turn off **Buttons on phone alerts** under **Settings → Where alerts go**. The alerts still come, and buttons under a notification you already got stop working.
 
@@ -298,7 +300,7 @@ Things to know:
 
 ??? note "Can somebody else press them?"
 
-    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, silence an alert that is open or its repeats, and say that a battery is charged. They never change or delete a rule.
+    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, silence an alert that is open or its repeats, and say that a battery is charged or that a device has run. They never change or delete a rule.
 
 ## Repeating
 
@@ -367,7 +369,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | The answer to a [button](#buttons-on-a-phone) you pressed, and *already handled* | Always sent at once |
 | The reminder that a device is [still marked as being worked on](#while-you-work-on-a-device) | Waits |
 | [A battery that runs out soon](#a-battery-that-runs-out-soon) | Waits, and comes as its own message |
-| [A battery to charge](#a-battery-to-charge) | Waits, and comes as its own message |
+| [A battery to charge, or a device to run](#a-battery-to-charge) | Waits, and comes as its own message |
 | [A device that is due back](#a-device-that-is-due-back) | Waits, and comes as its own message |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |

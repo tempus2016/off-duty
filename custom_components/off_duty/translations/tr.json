@@ -91,6 +91,8 @@
           "boot_answer": "Yanıt verince hazır",
           "boot_auto": "Başlatma gecikmesini kendiliğinden uzat",
           "charge_reminder": "Pilini şarj etmeyi hatırlat",
+          "exercise_reminder": "Çalıştırmayı hatırlat",
+          "exercise_text": "Yapılacak iş",
           "note": "Not",
           "stored_at": "Nerede saklandığı"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Cihaz ağda yanıt verir vermez başlatma gecikmesini bitirir. Yanıt vermeyen ya da baştan beri yanıt veren bir cihaz gecikmenin tamamını bekler.",
           "boot_auto": "Son başlatmalardan 3’ü başlatma gecikmesinden uzun sürerse gecikme uzar: günde en fazla bir kez, 900 sn’yi hiç aşmaz ve hiç kısalmaz. “Yanıt verince hazır” ile birlikte kullanılmaz.",
           "charge_reminder": "Dinlenmede geçen günleri sayar ve toplam bir gün görevde kalınca yeniden başlar. Off Duty pilin ne kadar dolu olduğunu bilmez. Hatırlatma istemiyorsanız boş bırakın.",
+          "exercise_reminder": "Mürekkep püskürtmeli yazıcı veya pompa gibi, uzun süre durması zararlı olan bir cihaz için. Kendi günlerini aynı şekilde sayar. Off Duty bunun için onu asla açmaz. Hatırlatma istemiyorsanız boş bırakın.",
+          "exercise_text": "Örneğin: mürekkep kurumasın diye bir sayfa yazdır. Genel bakışta hatırlatmayla birlikte ve yalnızca yöneticilere gösterilir. Bildirimde yer almaz.",
           "note": "Örneğin kuralın neden var olduğu. Genel bakıştaki satırında ve yalnızca yöneticilere gösterilir.",
           "stored_at": "Kaldırılmış bir cihaz için, örneğin: tavan arası, mavi kutu. Dinlenmedeyken satırında ve yalnızca yöneticilere gösterilir."
         }
@@ -835,6 +839,11 @@
     "charge_title": "{name} pilini şarj edin",
     "charges_title": "{count} pili şarj edin",
     "charge": "{name}: {days} gündür dinlenmede.",
+    "exercise_title": "Çalıştırma zamanı: {name}",
+    "exercises_title": "{count} cihazı çalıştırma zamanı",
+    "reminders_title": "{count} hatırlatma",
+    "charge_line": "{name} · Pilini şarj edin · {days} gündür dinlenmede",
+    "exercise_line": "{name} · Çalıştırma zamanı · {days} gündür dinlenmede",
     "forecast_title": "{name} pili yakında bitecek",
     "forecasts_title": "{count} pil yakında bitecek",
     "forecast_below": "{name}: %{level}, büyük olasılıkla 2 hafta içinde %{below} altında.",

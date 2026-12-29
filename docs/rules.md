@@ -958,6 +958,24 @@ The time between *on duty* and really back, when its integration is not set up y
 - The rule of [a label or a room](#a-rule-for-a-label-or-a-room) can have it. Each device has its own count and its own *Done*.
 - The timeline and the [calendar](entities.md#the-calendar) do not show when a reminder comes. The Log has *Charge reminder* when it comes and *Charge reminder over* when it ends.
 
+## Remind me to run it
+
+Some things suffer from standing still. The ink of a printer dries, a pump gets stuck, water in a dehumidifier goes bad. Under *More options* in the editor, **Remind me to run it** takes a number of days, 7 to 365. Leave it empty for no reminder. Once there are days, **What to do** is a field for your own words, at most 100 characters: *print a page so the ink does not dry*.
+
+With 45 days, and a photo printer that went off duty on 2 November, the reminder comes in the middle of December, at 10:00:
+
+- a notification to [where alerts go](alerts-and-notifications.md#a-battery-to-charge): *Time to run Photo printer. Photo printer: off duty for 45 days.*;
+- a line in orange under **Needs attention** in the Overview, with the button **Done**: *Time to run it · off duty for 45 days · print a page so the ink does not dry*. Press it when it has run. The line goes, and the days are counted again from 0.
+
+**Off Duty only reminds you.** It never turns the device on for this, and never wakes it. It also does not know whether the device ran: only *Done* says so.
+
+The days are [counted in the same way](#what-is-counted) as those for the battery, and what is [good to know](#good-to-know) about that reminder holds here too. The two are apart: a rule can have both, each with its own days and its own *Done*. When both are due on one day, they come in one notification. The Log has *Reminder to run it* when it comes and *Reminder to run it over* when it ends.
+
+**Only administrators see what to do**, in the Overview, on the page of the device and in the editor. It is not in the notification, because that can go to a phone or a screen that others look at. It is [as private as a note](#a-note-and-where-the-device-is-kept). Like the note it is in a [file of rules](the-panel.md#rules-as-a-file), so read that file before you post it.
+
+!!! note "After going back to an older version"
+    Off Duty 1.0.1 and older leave this reminder out, and go by the rest of the rule as before.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -982,7 +1000,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for [the reminder to charge its battery](#remind-me-to-charge-its-battery) and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -1024,7 +1042,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Start after](how-it-works.md#one-device-after-another).** Its devices would have to wait for each other.
 - **[Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself).** Each device needs its own time.
-- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine, and so is [Remind me to charge its battery](#remind-me-to-charge-its-battery): each device has its own count. [Wake it over the network](#wake-it-over-the-network) is fine too: each device has its own network card.
+- **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine, and so are [Remind me to charge its battery](#remind-me-to-charge-its-battery) and [Remind me to run it](#remind-me-to-run-it): each device has its own count. [Wake it over the network](#wake-it-over-the-network) is fine too: each device has its own network card.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.
 
@@ -1097,7 +1115,7 @@ When it meets something else:
 | You change the rule | It stays, unless the device must stay on from then |
 | You delete the rule | It goes too, and *Undo* brings it back |
 
-What else a rule does works here as with any other off duty time: [Start early](#start-early) before its end, the [scripts](#scripts-before-and-after), the [automations](#switch-automations-off-too) and the days that count for [charging the battery](#remind-me-to-charge-its-battery). [Wait before unloading](#wait-before-unloading) does not: a planned time begins at once. `off_duty.clear`, and turning the [by-hand switch](entities.md#wake-button-and-switch) off, end one that is going on.
+What else a rule does works here as with any other off duty time: [Start early](#start-early) before its end, the [scripts](#scripts-before-and-after), the [automations](#switch-automations-off-too) and the days that count for [charging the battery](#remind-me-to-charge-its-battery) and for [running it](#remind-me-to-run-it). [Wait before unloading](#wait-before-unloading) does not: a planned time begins at once. `off_duty.clear`, and turning the [by-hand switch](entities.md#wake-button-and-switch) off, end one that is going on.
 
 !!! note "After going back to an older version"
 

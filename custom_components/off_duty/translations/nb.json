@@ -91,6 +91,8 @@
           "boot_answer": "Klar når den svarer",
           "boot_auto": "Gjør oppstartsforsinkelsen lengre av seg selv",
           "charge_reminder": "Minn meg på å lade batteriet",
+          "exercise_reminder": "Minn meg på å la den gå",
+          "exercise_text": "Hva som skal gjøres",
           "note": "Notat",
           "stored_at": "Hvor den oppbevares"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Avslutter oppstartsforsinkelsen så snart enheten svarer på nettverket. En som ikke svarer, eller som svarte hele tiden, venter hele forsinkelsen.",
           "boot_auto": "Når 3 av de siste startene tok lengre tid enn oppstartsforsinkelsen, blir den lengre: høyst én gang om dagen, aldri over 900 s og aldri kortere. Ikke sammen med «Klar når den svarer».",
           "charge_reminder": "Teller dagene den er i hvile, og begynner på nytt når den har vært i drift i til sammen ett døgn. Off Duty vet ikke hvor fullt batteriet er. La stå tomt for ingen påminnelse.",
+          "exercise_reminder": "For en enhet som ikke har godt av å stå stille, for eksempel en blekkskriver eller en pumpe. Teller sine egne dager på samme måte. Off Duty slår den aldri på for dette. La stå tomt for ingen påminnelse.",
+          "exercise_text": "For eksempel: skriv ut en side så blekket ikke tørker. Vises sammen med påminnelsen i oversikten, og bare for administratorer. Det står ikke i varselet.",
           "note": "For eksempel hvorfor regelen finnes. Vises på raden i oversikten, og bare for administratorer.",
           "stored_at": "For en enhet som er pakket bort, for eksempel: loftet, blå eske. Vises på raden mens den er i hvile, og bare for administratorer."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Lad batteriet i {name}",
     "charges_title": "Lad {count} batterier",
     "charge": "{name}: i hvile i {days} dager.",
+    "exercise_title": "På tide å la {name} gå",
+    "exercises_title": "På tide å la {count} enheter gå",
+    "reminders_title": "{count} påminnelser",
+    "charge_line": "{name} · Lad batteriet · I hvile i {days} dager",
+    "exercise_line": "{name} · På tide å la den gå · I hvile i {days} dager",
     "forecast_title": "Batteriet i {name} er snart tomt",
     "forecasts_title": "{count} batterier er snart tomme",
     "forecast_below": "{name}: på {level} %, sannsynligvis under {below} % innen 2 uker.",

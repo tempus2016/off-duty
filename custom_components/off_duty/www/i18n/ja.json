@@ -1916,5 +1916,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "その時間帯に、ルーターの再起動やバックアップなどが動いているのかもしれません。",
   "Perhaps they share a fuse, a socket or a network device.": "ヒューズ、コンセント、ネットワーク機器を共有しているのかもしれません。",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "時間帯、曜日、ほかのデバイスのどれにも、偶然を超えるものはありません。",
-  "Half of them were over within {time}, the longest took {longest}.": "半数は {time} 以内に終わり、最長は {longest} でした。"
+  "Half of them were over within {time}, the longest took {longest}.": "半数は {time} 以内に終わり、最長は {longest} でした。",
+  "Remind me to run it": "動かす時期を知らせる",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "インクジェットプリンターやポンプなど、長く動かさないと傷むデバイス用です。同じ方法で日数を別に数えます。Off Duty がこのために電源を入れることはありません。",
+  "What to do": "すること",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "例: インクが乾かないように 1 ページ印刷する。概要にお知らせと一緒に、管理者にだけ表示されます。通知には含まれません。",
+  "Time to run it": "動かす時期です",
+  "Reminder to run it": "動かすお知らせ",
+  "Reminder to run it over": "動かすお知らせ終了",
+  "Somebody ran it": "誰かが動かしました",
+  "It has run": "動かしました"
 }

@@ -2015,5 +2015,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Talán fut valami abban az órában, például a router újraindítása vagy egy biztonsági mentés.",
   "Perhaps they share a fuse, a socket or a network device.": "Talán közös a biztosítékuk, az aljzatuk vagy egy hálózati eszközük.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Sem az órákban, sem a napokban, sem a többi eszközben nincs több, mint amit a véletlen adna.",
-  "Half of them were over within {time}, the longest took {longest}.": "A felük {time} alatt véget ért, a leghosszabb {longest} volt."
+  "Half of them were over within {time}, the longest took {longest}.": "A felük {time} alatt véget ért, a leghosszabb {longest} volt.",
+  "Remind me to run it": "Emlékeztessen a járatására",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Olyan eszközhöz, amelynek árt az állás, például tintasugaras nyomtatóhoz vagy szivattyúhoz. Ugyanígy számolja a saját napjait. Az Off Duty ezért soha nem kapcsolja be.",
+  "What to do": "Mi a teendő",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Például: nyomtass egy oldalt, hogy ne száradjon be a tinta. Az emlékeztetővel együtt látszik az áttekintésben, és csak az adminisztrátoroknak. Az értesítésben nincs benne.",
+  "Time to run it": "Ideje járatni",
+  "Reminder to run it": "Járatási emlékeztető",
+  "Reminder to run it over": "A járatási emlékeztető véget ért",
+  "Somebody ran it": "Valaki járatta",
+  "It has run": "Járt"
 }

@@ -169,7 +169,9 @@ are new. A week with nothing in it sends nothing.
 
 A rule can also **remind you to charge the battery** of a device that has been off duty for a number of
 days, such as a robot mower in winter: one message at 10:00, and a line in the panel until you press
-*Done*. Off Duty counts the days, it does not know how full the battery is.
+*Done*. Off Duty counts the days, it does not know how full the battery is. In the same way it can
+**remind you to run** a device that suffers from standing still, such as an inkjet printer or a pump,
+with what to do in your own words. It never turns the device on by itself.
 
 A device you lend to somebody can be **lent out**: off duty until you say it is back, with to whom and
 until when in the panel, for administrators only, and a reminder on the day.

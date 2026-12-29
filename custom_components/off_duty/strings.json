@@ -91,6 +91,8 @@
           "boot_answer": "Ready when it answers",
           "boot_auto": "Make the boot delay longer by itself",
           "charge_reminder": "Remind me to charge its battery",
+          "exercise_reminder": "Remind me to run it",
+          "exercise_text": "What to do",
           "note": "Note",
           "stored_at": "Where it is kept"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Ends the boot delay as soon as the device answers on the network. One that does not answer, or answered all the time, waits the whole delay.",
           "boot_auto": "When 3 of the last starts took longer than the boot delay, it gets longer: once a day at most, never over 900 s, and never shorter. Not together with “Ready when it answers”.",
           "charge_reminder": "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is. Leave empty for no reminder.",
+          "exercise_reminder": "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this. Leave empty for no reminder.",
+          "exercise_text": "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.",
           "note": "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.",
           "stored_at": "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Charge the battery of {name}",
     "charges_title": "Charge {count} batteries",
     "charge": "{name}: off duty for {days} days.",
+    "exercise_title": "Time to run {name}",
+    "exercises_title": "Time to run {count} devices",
+    "reminders_title": "{count} reminders",
+    "charge_line": "{name} · Charge its battery · Off duty for {days} days",
+    "exercise_line": "{name} · Time to run it · Off duty for {days} days",
     "forecast_title": "The battery of {name} runs out soon",
     "forecasts_title": "{count} batteries run out soon",
     "forecast_below": "{name}: at {level}%, probably under {below}% within 2 weeks.",

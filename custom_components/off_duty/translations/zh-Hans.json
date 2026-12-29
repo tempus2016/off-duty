@@ -91,6 +91,8 @@
           "boot_answer": "应答后即就绪",
           "boot_auto": "自动延长启动延迟",
           "charge_reminder": "提醒我给电池充电",
+          "exercise_reminder": "提醒我运行它",
+          "exercise_text": "要做什么",
           "note": "备注",
           "stored_at": "存放位置"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "设备在网络上应答后，立即结束启动延迟。没有应答或一直都有应答的设备会等满整个延迟。",
           "boot_auto": "最近的启动中有 3 次比启动延迟更久时，延迟会变长：每天最多一次，不超过 900 秒，也不会缩短。不能与“应答后即就绪”同时使用。",
           "charge_reminder": "统计休息中的天数，累计工作满一天后重新计算。Off Duty 不知道电池还有多少电。留空则不提醒。",
+          "exercise_reminder": "用于久置会受损的设备，例如喷墨打印机或水泵。以同样的方式单独计算天数。Off Duty 绝不会为此打开它。留空则不提醒。",
+          "exercise_text": "例如：打印一页，防止墨水变干。与提醒一起显示在概览中，仅管理员可见。通知中不包含此内容。",
           "note": "例如这条规则存在的原因。显示在概览中它的那一行，仅管理员可见。",
           "stored_at": "用于已收起来的设备，例如：阁楼，蓝色箱子。休息中时显示在它的那一行，仅管理员可见。"
         }
@@ -835,6 +839,11 @@
     "charge_title": "请给 {name} 的电池充电",
     "charges_title": "请给 {count} 块电池充电",
     "charge": "{name}：已休息 {days} 天。",
+    "exercise_title": "该运行 {name} 了",
+    "exercises_title": "该运行 {count} 台设备了",
+    "reminders_title": "{count} 条提醒",
+    "charge_line": "{name} · 请给它的电池充电 · 已休息 {days} 天",
+    "exercise_line": "{name} · 该运行它了 · 已休息 {days} 天",
     "forecast_title": "{name} 的电池即将耗尽",
     "forecasts_title": "{count} 块电池即将耗尽",
     "forecast_below": "{name}：电量 {level}%，很可能在 2 周内低于 {below}%。",

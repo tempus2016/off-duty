@@ -1916,5 +1916,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "也许那个时段有什么在运行，例如路由器重启或备份。",
   "Perhaps they share a fuse, a socket or a network device.": "它们可能共用保险丝、插座或网络设备。",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "时段、日期和其他设备中都没有超出偶然的情况。",
-  "Half of them were over within {time}, the longest took {longest}.": "一半在 {time} 内结束，最长的持续了 {longest}。"
+  "Half of them were over within {time}, the longest took {longest}.": "一半在 {time} 内结束，最长的持续了 {longest}。",
+  "Remind me to run it": "提醒我运行它",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "用于久置会受损的设备，例如喷墨打印机或水泵。以同样的方式单独计算天数。Off Duty 绝不会为此打开它。",
+  "What to do": "要做什么",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "例如：打印一页，防止墨水变干。与提醒一起显示在概览中，仅管理员可见。通知中不包含此内容。",
+  "Time to run it": "该运行它了",
+  "Reminder to run it": "运行提醒",
+  "Reminder to run it over": "运行提醒结束",
+  "Somebody ran it": "有人运行了它",
+  "It has run": "它已运行过"
 }

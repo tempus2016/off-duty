@@ -2017,5 +2017,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Ehkä siihen aikaan tapahtuu jotain, kuten reitittimen uudelleenkäynnistys tai varmuuskopiointi.",
   "Perhaps they share a fuse, a socket or a network device.": "Ehkä niillä on yhteinen sulake, pistorasia tai verkkolaite.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Mikään kellonajoissa, päivissä tai muissa laitteissa ei ole enempää kuin sattuma tuottaisi.",
-  "Half of them were over within {time}, the longest took {longest}.": "Puolet oli ohi ajassa {time}, pisin kesti {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "Puolet oli ohi ajassa {time}, pisin kesti {longest}.",
+  "Remind me to run it": "Muistuta käyttämään sitä",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Laitteelle, jolle pitkä seisominen on pahaksi, kuten mustesuihkutulostimelle tai pumpulle. Laskee omat päivänsä samalla tavalla. Off Duty ei koskaan kytke sitä päälle tämän vuoksi.",
+  "What to do": "Mitä tehdä",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Esimerkiksi: tulosta sivu, jotta muste ei kuivu. Näkyy muistutuksen kanssa yleiskatsauksessa, ja vain järjestelmänvalvojille. Se ei ole ilmoituksessa.",
+  "Time to run it": "Aika käyttää sitä",
+  "Reminder to run it": "Käyttömuistutus",
+  "Reminder to run it over": "Käyttömuistutus päättyi",
+  "Somebody ran it": "Joku käytti sitä",
+  "It has run": "Sitä on käytetty"
 }
