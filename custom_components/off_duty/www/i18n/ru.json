@@ -2357,5 +2357,31 @@
   "Report after a holiday": "Отчёт после отпуска",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Одно сообщение, когда закончится отпуск на день или дольше: сколько устройств было в покое, сбои того, что должно быть включено, примерно сколько энергии не израсходовано и что не вернулось.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "С {first} по {last}, устройств в покое: {count}, сбоев: {total}, не вернулось: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "С {first} по {last}, устройств в покое: {count}, сбоев: {total}, не вернулось: {left}, примерно {kwh} кВт·ч не израсходовано"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "С {first} по {last}, устройств в покое: {count}, сбоев: {total}, не вернулось: {left}, примерно {kwh} кВт·ч не израсходовано",
+  "New in Home Assistant": "Новое в Home Assistant",
+  "is it ever off on purpose?": "бывает ли оно выключено намеренно?",
+  "must it always be on?": "должно ли оно быть всегда включено?",
+  "Yes": "Да",
+  "{n} new devices of {name}": {
+    "one": "{n} новое устройство из {name}",
+    "few": "{n} новых устройства из {name}",
+    "many": "{n} новых устройств из {name}",
+    "other": "{n} новых устройств из {name}"
+  },
+  "{n} new devices": {
+    "one": "{n} новое устройство",
+    "few": "{n} новых устройства",
+    "many": "{n} новых устройств",
+    "other": "{n} новых устройств"
+  },
+  "Which are off on purpose, and which must stay on?": "Какие выключены намеренно, а какие должны быть включены?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Отметьте те, у которых может быть одно правило. Остальные останутся в этом списке.",
+  "None of them": "Ни одно из них",
+  "Choose a rule": "Выбрать правило",
+  "This rule is also for {n} other devices.": {
+    "one": "Это правило также для {n} другого устройства.",
+    "few": "Это правило также для {n} других устройств.",
+    "many": "Это правило также для {n} других устройств.",
+    "other": "Это правило также для {n} других устройств."
+  }
 }

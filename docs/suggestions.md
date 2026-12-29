@@ -184,7 +184,39 @@ What is left out:
 
 Zigbee, Z-Wave and Matter devices are suggested here like any other. Their integrations are never unloaded, but watching a device unloads nothing.
 
-At most 5 suggestions are shown until you press **Show all**. Devices that must stay on come last, with smoke sensors first and the ones known only by their name last.
+At most 5 suggestions are shown until you press **Show all**. Devices that must stay on come after the ones that are off on purpose, with smoke sensors first and the ones known only by their name last.
+
+## A device that is new
+
+A new TV or a new smoke alarm has no history yet, so nothing above can say anything about it. The Overview asks instead, once, at the end of the suggestions:
+
+*Kitchen TV · New in Home Assistant · is it ever off on purpose?*
+
+*Hall smoke alarm · New in Home Assistant · smoke sensor · must it always be on?*
+
+The second question is only for the kinds in the [table above](#a-device-that-must-stay-on).
+
+- **Yes** opens the editor. For the first question it starts with *It does not answer on the network* when Home Assistant knows the address of the device, and with *Its plug is off* when it does not. For the second with *Must stay on*. Nothing changes until you save.
+- **No** is remembered. It is the same as **Ignore**: Off Duty does not suggest the device again, also not from its history. *Suggest again* in the settings brings the question back while the device is new.
+
+The question goes away after your answer, once the device has a rule, or 30 days after the device was added. It does not come back when you delete that rule. When Off Duty has a suggestion from the history for the device, you only see that one.
+
+**Many at once.** An integration that adds 5 or more devices gets one line, such as *12 new devices of UniFi*. So do 20 or more devices of other integrations together. **Review** opens a list of them:
+
+- Tick the ones that are off for the same reason and press **Choose a rule**: the editor opens with a rule for all of them.
+- Tick the ones that should always be on and press **Must stay on**.
+- **None of them** takes the line away. What the history shows about one of these devices later can still be suggested, except for a smoke, gas or leak sensor, a fridge or a freezer: the history would ask the same thing again.
+
+You are not asked about:
+
+- devices that were there before Off Duty, or before the update that brought this;
+- a device that you removed and added again within 30 days: Home Assistant still knows it;
+- service devices, disabled devices, and devices of helpers and online services;
+- a device behind another one of the same integration, such as the filament unit of a printer, unless it is one that should always be on;
+- a device Home Assistant only tracks, such as a phone your router sees;
+- devices of integrations that are [never unloaded](how-it-works.md#never-unloaded), such as Zigbee and MQTT, unless it is one that should always be on.
+
+New devices take only the places the other suggestions leave, and at most 3, until you press **Show all**. They send no notification and are not counted in the [weekly summary](alerts-and-notifications.md). Only administrators see them.
 
 ## A longer boot delay
 
@@ -279,9 +311,9 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules or devices that could have one rule together, and does not ask about devices that never come back. Off Duty also stops recording which integrations cannot connect.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, the boot delays you ignored, the unused rules you kept, the devices you still have, and the rooms and labels you do not want one rule for.
+- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the devices you still have, and the rooms and labels you do not want one rule for.
 
 ## How far back
 

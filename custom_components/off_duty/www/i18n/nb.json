@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Rapport etter en ferie",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Én melding når en ferie på en dag eller mer er over: hvor mange enheter som var i hvile, utfallene til det som må være på, omtrent hvor mye energi som ikke ble brukt, og hva som ikke er tilbake.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Fra {first} til {last}, enheter i hvile: {count}, utfall: {total}, ikke tilbake: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Fra {first} til {last}, enheter i hvile: {count}, utfall: {total}, ikke tilbake: {left}, omtrent {kwh} kWh ikke brukt"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Fra {first} til {last}, enheter i hvile: {count}, utfall: {total}, ikke tilbake: {left}, omtrent {kwh} kWh ikke brukt",
+  "New in Home Assistant": "Ny i Home Assistant",
+  "is it ever off on purpose?": "er den noen gang av med vilje?",
+  "must it always be on?": "må den alltid være på?",
+  "Yes": "Ja",
+  "{n} new devices of {name}": {
+    "other": "{n} nye enheter fra {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} nye enheter"
+  },
+  "Which are off on purpose, and which must stay on?": "Hvilke er av med vilje, og hvilke må være på?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Kryss av for dem som kan ha samme regel. De andre blir i denne listen.",
+  "None of them": "Ingen av dem",
+  "Choose a rule": "Velg en regel",
+  "This rule is also for {n} other devices.": {
+    "one": "Regelen gjelder også for {n} annen enhet.",
+    "other": "Regelen gjelder også for {n} andre enheter."
+  }
 }

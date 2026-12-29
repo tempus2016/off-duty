@@ -2042,5 +2042,22 @@
   "Report after a holiday": "休暇後のレポート",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "1 日以上の休暇が終わると、通知を 1 件送ります。休止中だったデバイスの数、常時オンのデバイスの停止、使わずに済んだおおよその電力量、戻っていないデバイスをお知らせします。",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} から {last} まで、休止したデバイス: {count} 台、停止: {total} 回、戻っていない: {left} 台",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} から {last} まで、休止したデバイス: {count} 台、停止: {total} 回、戻っていない: {left} 台、約 {kwh} kWh を使わずに済みました"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} から {last} まで、休止したデバイス: {count} 台、停止: {total} 回、戻っていない: {left} 台、約 {kwh} kWh を使わずに済みました",
+  "New in Home Assistant": "Home Assistant に新しく追加",
+  "is it ever off on purpose?": "意図的にオフにすることがありますか?",
+  "must it always be on?": "常にオンである必要がありますか?",
+  "Yes": "はい",
+  "{n} new devices of {name}": {
+    "other": "{name} の新しいデバイス {n} 台"
+  },
+  "{n} new devices": {
+    "other": "新しいデバイス {n} 台"
+  },
+  "Which are off on purpose, and which must stay on?": "意図的にオフにするものと、常時オンのものはどれですか?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "同じルールにできるものにチェックを入れてください。ほかはこのリストに残ります。",
+  "None of them": "どれも該当しない",
+  "Choose a rule": "ルールを選ぶ",
+  "This rule is also for {n} other devices.": {
+    "other": "このルールはほかの {n} 台のデバイスにも適用されます。"
+  }
 }

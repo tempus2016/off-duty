@@ -2084,5 +2084,22 @@
   "Report after a holiday": "Tatil sonrası rapor",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Bir gün veya daha uzun bir tatil bitince tek bir mesaj: kaç cihazın dinlenmede olduğu, açık kalması gerekenlerin kesintileri, yaklaşık ne kadar enerjinin kullanılmadığı ve neyin geri gelmediği.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} – {last}, dinlenmedeki cihaz: {count}, kesinti: {total}, geri gelmeyen: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} – {last}, dinlenmedeki cihaz: {count}, kesinti: {total}, geri gelmeyen: {left}, yaklaşık {kwh} kWh kullanılmadı"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} – {last}, dinlenmedeki cihaz: {count}, kesinti: {total}, geri gelmeyen: {left}, yaklaşık {kwh} kWh kullanılmadı",
+  "New in Home Assistant": "Home Assistant'ta yeni",
+  "is it ever off on purpose?": "bilerek kapatıldığı olur mu?",
+  "must it always be on?": "her zaman açık mı olmalı?",
+  "Yes": "Evet",
+  "{n} new devices of {name}": {
+    "other": "{name}: {n} yeni cihaz"
+  },
+  "{n} new devices": {
+    "other": "{n} yeni cihaz"
+  },
+  "Which are off on purpose, and which must stay on?": "Hangileri bilerek kapalı, hangileri açık kalmalı?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Aynı kurala sahip olabilecekleri işaretleyin. Diğerleri bu listede kalır.",
+  "None of them": "Hiçbiri",
+  "Choose a rule": "Kural seç",
+  "This rule is also for {n} other devices.": {
+    "other": "Bu kural {n} cihaz için de geçerli."
+  }
 }

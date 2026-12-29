@@ -246,6 +246,7 @@ from .idle import IdleTrack, look_at, same_use
 from .internet import is_up, may_follow, needs_internet
 from .migrate import OPTIONS, OffDutyStore, updates
 from .names import EntryNames, suffix, why
+from .new_devices import NewDevices
 from .pings import Arrival, Pings
 from .planned_off import PlannedOff
 from .power import Power, async_power
@@ -1192,6 +1193,8 @@ class OffDutyManager:
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
         # The integrations that cannot connect right now, for devices without a rule. See failing.py.
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
+        # The devices that are new in Home Assistant, to ask about once. See new_devices.py.
+        self.new_devices = NewDevices(hass, self, self._suggestions_changed)
         # One notification a week about the week. See summary.py.
         self.summary = Summary(hass, self, self._save)
         # Holiday mode that starts and ends by itself. See holidays.py.
@@ -1329,6 +1332,7 @@ class OffDutyManager:
         self.scanner.restore(stored.get("suggestions", {}))
         # A store from before failing integrations were suggested has no such key.
         self.failing.restore(stored.get("failing"))
+        self.new_devices.restore(stored.get("new_devices"))
         # A store from before the weekly summary has no such key.
         self.summary.restore(stored.get("summary"))
         # A store from before holiday mode could start by itself has no such key.
@@ -1443,6 +1447,7 @@ class OffDutyManager:
         self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._entity_changed))
         self._unsubs.append(self.hass.async_add_shutdown_job(HassJob(self._leaving, "off_duty orderly stop")))
         self.failing.async_start()
+        self.new_devices.async_start()
         # Until this is written, a power cut would look like an orderly stop.
         self._save()
 
@@ -1466,6 +1471,7 @@ class OffDutyManager:
         self.spares.drop()
         self.scanner.async_stop()
         self.failing.async_stop()
+        self.new_devices.async_stop()
         self.summary.async_stop()
         self.energy.async_stop()
         self.pings.stop()
@@ -6220,6 +6226,7 @@ class OffDutyManager:
             "pause": {"until": _iso(self.paused_until), "since": _iso(self.paused_since)} if self.paused else None,
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),
+            "new_devices": self.new_devices.saved(),
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
             "holiday_report": self.holiday_report.saved(),

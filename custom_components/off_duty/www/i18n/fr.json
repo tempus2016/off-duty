@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Rapport après des vacances",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Un message à la fin de vacances d’un jour ou plus : combien d’appareils étaient au repos, les pannes de ce qui doit rester allumé, environ combien d’énergie n’a pas été consommée et ce qui n’est pas revenu.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Du {first} au {last}, appareils au repos : {count}, pannes : {total}, pas revenus : {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Du {first} au {last}, appareils au repos : {count}, pannes : {total}, pas revenus : {left}, environ {kwh} kWh non consommés"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Du {first} au {last}, appareils au repos : {count}, pannes : {total}, pas revenus : {left}, environ {kwh} kWh non consommés",
+  "New in Home Assistant": "Nouveau dans Home Assistant",
+  "is it ever off on purpose?": "est-il parfois éteint volontairement ?",
+  "must it always be on?": "doit-il toujours être allumé ?",
+  "Yes": "Oui",
+  "{n} new devices of {name}": {
+    "other": "{n} nouveaux appareils de {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} nouveaux appareils"
+  },
+  "Which are off on purpose, and which must stay on?": "Lesquels sont éteints volontairement, et lesquels doivent rester allumés ?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Cochez ceux qui peuvent avoir la même règle. Les autres restent dans cette liste.",
+  "None of them": "Aucun",
+  "Choose a rule": "Choisir une règle",
+  "This rule is also for {n} other devices.": {
+    "one": "Cette règle vaut aussi pour {n} autre appareil.",
+    "other": "Cette règle vaut aussi pour {n} autres appareils."
+  }
 }

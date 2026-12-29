@@ -25,6 +25,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Done** | On a device that is being worked on: watching starts again from now |
 | **Review** | Opens a [suggestion](suggestions.md) in the editor. The arrow beside it shows [what Off Duty saw](suggestions.md#show-why) |
 | **Watch it** | Gives a [suggested device](suggestions.md#a-device-that-must-stay-on) the rule Must stay on |
+| **Yes**, **No** | On a [new device](suggestions.md#a-device-that-is-new): **Yes** opens the editor, **No** ends the question |
 | **Holiday mode** | Starts [holiday mode](holiday-mode.md) |
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |
 | **I am on it** | Under **Needs attention**: the alerts of that row are not repeated for 24 hours, and the others are told that [somebody is on it](alerts-and-notifications.md#i-am-on-it). Only there when alerts are repeated or go to more than one place |

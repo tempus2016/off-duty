@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Rapport efter en semester",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Ett meddelande när en semester på en dag eller mer är över: hur många enheter som var i vila, avbrotten för det som måste vara på, ungefär hur mycket energi som inte användes och vad som inte är tillbaka.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Från {first} till {last}, enheter i vila: {count}, avbrott: {total}, inte tillbaka: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Från {first} till {last}, enheter i vila: {count}, avbrott: {total}, inte tillbaka: {left}, ungefär {kwh} kWh inte använda"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Från {first} till {last}, enheter i vila: {count}, avbrott: {total}, inte tillbaka: {left}, ungefär {kwh} kWh inte använda",
+  "New in Home Assistant": "Ny i Home Assistant",
+  "is it ever off on purpose?": "är den någonsin av med flit?",
+  "must it always be on?": "måste den alltid vara på?",
+  "Yes": "Ja",
+  "{n} new devices of {name}": {
+    "other": "{n} nya enheter från {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} nya enheter"
+  },
+  "Which are off on purpose, and which must stay on?": "Vilka är av med flit, och vilka måste vara på?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Markera dem som kan ha samma regel. De andra blir kvar i listan.",
+  "None of them": "Ingen av dem",
+  "Choose a rule": "Välj en regel",
+  "This rule is also for {n} other devices.": {
+    "one": "Regeln gäller också {n} annan enhet.",
+    "other": "Regeln gäller också {n} andra enheter."
+  }
 }

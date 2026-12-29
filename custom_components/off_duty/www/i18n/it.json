@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Resoconto dopo una vacanza",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Un messaggio quando finisce una vacanza di un giorno o più: quanti dispositivi erano a riposo, le interruzioni di ciò che deve restare acceso, circa quanta energia non è stata consumata e che cosa non è tornato.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Dal {first} al {last}, dispositivi a riposo: {count}, interruzioni: {total}, non tornati: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Dal {first} al {last}, dispositivi a riposo: {count}, interruzioni: {total}, non tornati: {left}, circa {kwh} kWh non consumati"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Dal {first} al {last}, dispositivi a riposo: {count}, interruzioni: {total}, non tornati: {left}, circa {kwh} kWh non consumati",
+  "New in Home Assistant": "Nuovo in Home Assistant",
+  "is it ever off on purpose?": "è mai spento di proposito?",
+  "must it always be on?": "deve essere sempre acceso?",
+  "Yes": "Sì",
+  "{n} new devices of {name}": {
+    "other": "{n} nuovi dispositivi di {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} nuovi dispositivi"
+  },
+  "Which are off on purpose, and which must stay on?": "Quali sono spenti di proposito e quali devono restare accesi?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Spunta quelli che possono avere la stessa regola. Gli altri restano in questo elenco.",
+  "None of them": "Nessuno",
+  "Choose a rule": "Scegli una regola",
+  "This rule is also for {n} other devices.": {
+    "one": "Questa regola vale anche per {n} altro dispositivo.",
+    "other": "Questa regola vale anche per altri {n} dispositivi."
+  }
 }

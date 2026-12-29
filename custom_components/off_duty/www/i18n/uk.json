@@ -2357,5 +2357,31 @@
   "Report after a holiday": "Звіт після відпустки",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Одне повідомлення, коли закінчиться відпустка на день або довше: скільки пристроїв були у спокої, збої того, що має бути ввімкнене, приблизно скільки енергії не використано і що не повернулося.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "З {first} до {last}, пристроїв у спокої: {count}, збоїв: {total}, не повернулося: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "З {first} до {last}, пристроїв у спокої: {count}, збоїв: {total}, не повернулося: {left}, приблизно {kwh} кВт·год не використано"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "З {first} до {last}, пристроїв у спокої: {count}, збоїв: {total}, не повернулося: {left}, приблизно {kwh} кВт·год не використано",
+  "New in Home Assistant": "Нове в Home Assistant",
+  "is it ever off on purpose?": "чи буває він вимкнений навмисно?",
+  "must it always be on?": "чи має він бути завжди ввімкнений?",
+  "Yes": "Так",
+  "{n} new devices of {name}": {
+    "one": "{n} новий пристрій із {name}",
+    "few": "{n} нові пристрої з {name}",
+    "many": "{n} нових пристроїв із {name}",
+    "other": "{n} нових пристроїв із {name}"
+  },
+  "{n} new devices": {
+    "one": "{n} новий пристрій",
+    "few": "{n} нові пристрої",
+    "many": "{n} нових пристроїв",
+    "other": "{n} нових пристроїв"
+  },
+  "Which are off on purpose, and which must stay on?": "Які вимкнено навмисно, а які мають бути ввімкнені?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Позначте ті, що можуть мати однакове правило. Решта залишаться в цьому списку.",
+  "None of them": "Жоден із них",
+  "Choose a rule": "Вибрати правило",
+  "This rule is also for {n} other devices.": {
+    "one": "Це правило також для {n} іншого пристрою.",
+    "few": "Це правило також для {n} інших пристроїв.",
+    "many": "Це правило також для {n} інших пристроїв.",
+    "other": "Це правило також для {n} інших пристроїв."
+  }
 }

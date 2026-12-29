@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Informe tras unas vacaciones",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Un mensaje cuando terminan unas vacaciones de un día o más: cuántos dispositivos estuvieron en descanso, los cortes de lo que debe seguir encendido, más o menos cuánta energía no se usó y qué no ha vuelto.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Del {first} al {last}, dispositivos en descanso: {count}, cortes: {total}, sin volver: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Del {first} al {last}, dispositivos en descanso: {count}, cortes: {total}, sin volver: {left}, unos {kwh} kWh no usados"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Del {first} al {last}, dispositivos en descanso: {count}, cortes: {total}, sin volver: {left}, unos {kwh} kWh no usados",
+  "New in Home Assistant": "Nuevo en Home Assistant",
+  "is it ever off on purpose?": "¿se apaga alguna vez a propósito?",
+  "must it always be on?": "¿debe estar siempre encendido?",
+  "Yes": "Sí",
+  "{n} new devices of {name}": {
+    "other": "{n} dispositivos nuevos de {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} dispositivos nuevos"
+  },
+  "Which are off on purpose, and which must stay on?": "¿Cuáles se apagan a propósito y cuáles deben seguir encendidos?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Marca los que pueden tener la misma regla. Los demás se quedan en esta lista.",
+  "None of them": "Ninguno",
+  "Choose a rule": "Elegir una regla",
+  "This rule is also for {n} other devices.": {
+    "one": "Esta regla también es para {n} dispositivo más.",
+    "other": "Esta regla también es para {n} dispositivos más."
+  }
 }

@@ -2357,5 +2357,31 @@
   "Report after a holiday": "Raport po urlopie",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Jedna wiadomość, gdy skończy się urlop trwający dzień lub dłużej: ile urządzeń było w spoczynku, przerwy w działaniu tego, co musi pozostać włączone, około ile energii nie zużyto i co nie wróciło.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Od {first} do {last}, urządzenia w spoczynku: {count}, przerwy: {total}, nie wróciły: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Od {first} do {last}, urządzenia w spoczynku: {count}, przerwy: {total}, nie wróciły: {left}, około {kwh} kWh nie zużyto"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Od {first} do {last}, urządzenia w spoczynku: {count}, przerwy: {total}, nie wróciły: {left}, około {kwh} kWh nie zużyto",
+  "New in Home Assistant": "Nowe w Home Assistant",
+  "is it ever off on purpose?": "czy bywa celowo wyłączane?",
+  "must it always be on?": "czy musi być zawsze włączone?",
+  "Yes": "Tak",
+  "{n} new devices of {name}": {
+    "one": "{n} nowe urządzenie z {name}",
+    "few": "{n} nowe urządzenia z {name}",
+    "many": "{n} nowych urządzeń z {name}",
+    "other": "{n} nowych urządzeń z {name}"
+  },
+  "{n} new devices": {
+    "one": "{n} nowe urządzenie",
+    "few": "{n} nowe urządzenia",
+    "many": "{n} nowych urządzeń",
+    "other": "{n} nowych urządzeń"
+  },
+  "Which are off on purpose, and which must stay on?": "Które są celowo wyłączone, a które muszą pozostać włączone?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Zaznacz te, które mogą mieć tę samą regułę. Pozostałe zostaną na tej liście.",
+  "None of them": "Żadne z nich",
+  "Choose a rule": "Wybierz regułę",
+  "This rule is also for {n} other devices.": {
+    "one": "Ta reguła jest też dla {n} innego urządzenia.",
+    "few": "Ta reguła jest też dla {n} innych urządzeń.",
+    "many": "Ta reguła jest też dla {n} innych urządzeń.",
+    "other": "Ta reguła jest też dla {n} innych urządzeń."
+  }
 }

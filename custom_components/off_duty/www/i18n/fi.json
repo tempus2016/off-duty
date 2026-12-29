@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Raportti loman jälkeen",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Yksi viesti, kun päivän tai pidempi loma on ohi: montako laitetta oli levossa, päällä pidettävien laitteiden katkokset, noin kuinka paljon energiaa jäi käyttämättä ja mikä ei ole palannut.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first}–{last}, laitteita levossa: {count}, katkoksia: {total}, palaamatta: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first}–{last}, laitteita levossa: {count}, katkoksia: {total}, palaamatta: {left}, noin {kwh} kWh käyttämättä"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first}–{last}, laitteita levossa: {count}, katkoksia: {total}, palaamatta: {left}, noin {kwh} kWh käyttämättä",
+  "New in Home Assistant": "Uusi Home Assistantissa",
+  "is it ever off on purpose?": "onko se joskus tarkoituksella pois päältä?",
+  "must it always be on?": "pitääkö sen olla aina päällä?",
+  "Yes": "Kyllä",
+  "{n} new devices of {name}": {
+    "other": "{n} uutta laitetta, integraatio {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} uutta laitetta"
+  },
+  "Which are off on purpose, and which must stay on?": "Mitkä ovat tarkoituksella pois päältä ja mitkä pidettävä päällä?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Valitse ne, joilla voi olla sama sääntö. Muut jäävät tähän luetteloon.",
+  "None of them": "Ei mikään niistä",
+  "Choose a rule": "Valitse sääntö",
+  "This rule is also for {n} other devices.": {
+    "one": "Sääntö koskee myös {n} muuta laitetta.",
+    "other": "Sääntö koskee myös {n} muuta laitetta."
+  }
 }

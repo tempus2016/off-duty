@@ -2042,5 +2042,22 @@
   "Report after a holiday": "휴가 후 보고",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "하루 이상의 휴가가 끝나면 메시지 하나를 보냅니다. 휴식 중이던 기기 수, 항상 켜짐 기기의 중단, 사용하지 않은 대략적인 에너지, 돌아오지 않은 기기를 알려 줍니다.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first}~{last}, 휴식한 기기: {count}대, 중단: {total}회, 돌아오지 않음: {left}대",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first}~{last}, 휴식한 기기: {count}대, 중단: {total}회, 돌아오지 않음: {left}대, 약 {kwh} kWh 사용하지 않음"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first}~{last}, 휴식한 기기: {count}대, 중단: {total}회, 돌아오지 않음: {left}대, 약 {kwh} kWh 사용하지 않음",
+  "New in Home Assistant": "Home Assistant에 새로 추가됨",
+  "is it ever off on purpose?": "일부러 꺼 두는 때가 있나요?",
+  "must it always be on?": "항상 켜져 있어야 하나요?",
+  "Yes": "예",
+  "{n} new devices of {name}": {
+    "other": "{name}의 새 기기 {n}개"
+  },
+  "{n} new devices": {
+    "other": "새 기기 {n}개"
+  },
+  "Which are off on purpose, and which must stay on?": "일부러 꺼 두는 기기와 항상 켜져 있어야 하는 기기는 무엇인가요?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "같은 규칙을 쓸 수 있는 기기를 선택하세요. 나머지는 이 목록에 남습니다.",
+  "None of them": "해당 없음",
+  "Choose a rule": "규칙 선택",
+  "This rule is also for {n} other devices.": {
+    "other": "이 규칙은 다른 기기 {n}개에도 적용됩니다."
+  }
 }

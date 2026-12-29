@@ -178,7 +178,7 @@ The file is made to be posted in public. It has:
 - every watched device: the shape of its rule (which kinds of conditions, joined how, with their numbers, times and dates), whether it is off duty and since when, what each condition last said, waits, tries, wakes, trials, by hand or holiday, and for a must-stay-on device its switch, battery and maintenance;
 - of the integration of each device: which integration it is and whether it is loaded;
 - what is wrong with a rule, as Off Duty sees it;
-- the last look for suggestions: when, how long, how many of each kind;
+- the last look for suggestions: when, how long, how many of each kind, and how many new devices are asked about;
 - the timers that are running, the pause and holiday mode;
 - the last 100 lines of the log: the time, the device and the kind of line.
 
