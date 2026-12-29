@@ -49,7 +49,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, disturb, loans, planned_off, sample, scripts, unused, wake_lan
+from . import boot, checklist, disturb, loans, planned_off, sample, scripts, unused, wake_lan
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -100,6 +100,7 @@ from .const import (
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
+    CONF_CHECKLIST,
     CONF_DEVICES,
     CONF_DND,
     CONF_DND_FROM,
@@ -509,6 +510,10 @@ class DeviceState:
     exercise: Count = field(default_factory=Count)
     # Since when it is off duty without a break, and what was said about that. See forgotten.py.
     forgotten: Forgotten = field(default_factory=Forgotten)
+    # This time off duty, for a rule with lines for a to-do list. See checklist.py. `season_asked`: when it was last asked
+    # whether it is certain that it lasts. Never stored.
+    season: checklist.Season = field(default_factory=checklist.Season)
+    season_asked: datetime | None = None
     # The off duty times that are planned once, beside its rule, the first one first. See planned_off.py.
     planned: list[PlannedOff] = field(default_factory=list)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
@@ -786,6 +791,8 @@ class DeviceState:
             **({"forgotten": found} if not self.must_stay_on and (found := self.forgotten.saved()) else {}),
             # Only when something is planned. A device that must stay on has nothing.
             **({"planned_off": [one.saved() for one in self.planned]} if self.planned else {}),
+            # Only while it is off duty, or a list still has to be put on its to-do list.
+            **({"season": found} if CONF_CHECKLIST in self.rule and (found := self.season.saved()) else {}),
             # Only when it is not what its duty says: a store without it is one from before, or of most devices.
             **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
@@ -895,6 +902,11 @@ class DeviceState:
             # About the device as well: with other days, or another condition, the count goes on.
             setattr(self, kind, Count.restored(saved.get(kind)))
         self.forgotten = Forgotten.restored(saved.get("forgotten"))
+        if CONF_CHECKLIST in self.rule:
+            # Off duty already when its rule got a list: too late for the first one.
+            since = self.forgotten.since or _parse(saved.get("since")) or dt_util.utcnow()
+            gone = since if self.turn == scripts.AWAY else None
+            self.season = checklist.Season.restored(saved.get("season"), gone)
         if not self.must_stay_on:
             # About the device, whatever its rule is now. What was missed goes on the first pass.
             self.planned = planned_off.restored(saved.get("planned_off"))
@@ -1041,6 +1053,13 @@ def unloaded_entries(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     entries it unloaded must stay unloaded.
     """
     return hass.data.setdefault(DOMAIN, {}).setdefault("unloaded", {})
+
+
+@callback
+def _tell_of_checklist(hass: HomeAssistant, device_id: str, entity: str, put: int, still: int, complete: bool) -> None:
+    """Tell the manager of now: Off Duty may have started again since."""
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        entry.runtime_data.checklist_done(device_id, entity, put, still, complete)
 
 
 class OffDutyManager:
@@ -1757,6 +1776,7 @@ class OffDutyManager:
             if self._started:
                 self._rule_issues()
                 changed |= await self._act(now)
+                changed |= await self._evaluate_checklists(now)
                 if not self._stopping:
                     await self._show_reasons()
                     if await self._switch_automations(now):
@@ -1839,9 +1859,10 @@ class OffDutyManager:
             changed = True
         if self._started:
             # They do not decide anything, so nothing changes for the device.
-            for script in scripts.scripts_of(state.rule):
-                if wrong := self._entity_problem(state, script, now):
-                    state.health.append(Problem(wrong[0], NO_CONDITION, script, wrong[1]))
+            started = scripts.scripts_of(state.rule)
+            for entity in [*started, state.rule[CONF_CHECKLIST]] if CONF_CHECKLIST in state.rule else started:
+                if wrong := self._entity_problem(state, entity, now):
+                    state.health.append(Problem(wrong[0], NO_CONDITION, entity, wrong[1]))
         waits = True
         by_hand = False
 
@@ -2216,7 +2237,7 @@ class OffDutyManager:
     def _read_entities(self) -> set[str]:
         """Every entity a rule reads: by its id, or in a template. And its scripts: what is wrong with those is told too."""
         read = {entity for device_id in self._rules for entity in self._read_by(device_id)}
-        read |= {rule[CONF_SPARE] for rule in self._rules.values() if rule.get(CONF_SPARE)}
+        read |= {rule[key] for rule in self._rules.values() for key in (CONF_SPARE, CONF_CHECKLIST) if rule.get(key)}
         return read | {script for rule in self._rules.values() for script in scripts.scripts_of(rule)}
 
     def _read_by(self, device_id: str, skip_rooms: bool = False) -> set[str]:
@@ -3909,6 +3930,76 @@ class OffDutyManager:
             self.log_action(state, "script_started", said)
             scripts.async_run(self.hass, script, state.device_id, state.name, key)
         return changed
+
+    async def _evaluate_checklists(self, now: datetime) -> bool:
+        """Put the lines of a rule on its to-do list, when its device went off duty for long or is back from that."""
+        if self._closed or self._stopping:
+            return False
+        due: list[tuple[DeviceState, list[str]]] = []
+        changed = False
+        for state in self.devices.values():
+            if CONF_CHECKLIST not in state.rule or state.must_stay_on:
+                continue
+            season, entity = state.season, state.rule[CONF_CHECKLIST]
+            if state.on_trial:
+                # Nothing real: what is set by hand meanwhile is not followed either.
+                changed |= season != checklist.Season()
+                state.season = checklist.Season()
+                continue
+            away = state.turn in (scripts.LEAVING, scripts.AWAY)
+            if not away and state.problem:
+                # On duty because its rule is broken: that says nothing about the device.
+                continue
+            lasts = False
+            asked = state.season_asked
+            if away and season.ask(now) and not (asked and timedelta(0) <= now - asked < checklist.ASK_EVERY):
+                state.season_asked = now
+                until = (season.since or now) + checklist.LASTS
+                lasts = await checklist.async_will_last(self.hass, self, state, now, until)
+            changed |= season.look(now, away, lasts, not state.woken and not self._excepted(state))
+            if not away:
+                state.season_asked = None
+            if not (kind := season.now_due):
+                continue
+            lines = state.rule.get(checklist.LISTS[kind]) or []
+            failed = checklist.give_up(self.hass, entity, season, now) if lines else True
+            if failed is None:
+                continue
+            season.done(not failed)
+            changed = True
+            if lines and failed:
+                self.checklist_done(state.device_id, entity, 0, 0, False)
+            elif lines:
+                due.append((state, lines))
+        if due:
+            # Before the first item: a crash must not put a list on it twice.
+            await self._save_now()
+        for state, lines in due:
+            entity = state.rule[CONF_CHECKLIST]
+            done = partial(_tell_of_checklist, self.hass, state.device_id, entity)
+            checklist.async_put(self.hass, entity, state.name, lines, done)
+        return changed
+
+    def _excepted(self, state: DeviceState) -> bool:
+        """The device is on duty for an exception of its rule, and would be off duty without that."""
+        offs = [check.off for check in state.checks]
+        if not exceptions(state.rule) or not exception_holds(state.rule, offs):
+            return False
+        rule = without_exceptions(state.rule)
+        return combine(rule, [(off, "") for off in offs[: len(everything(rule))]])[0]
+
+    @callback
+    def checklist_done(self, device_id: str, entity: str, put: int, still: int, complete: bool) -> None:
+        """The lines of a rule were put on its to-do list, or not all of them."""
+        if self._closed or (state := self.devices.get(device_id)) is None:
+            return
+        if not complete:
+            self.log_action(state, "checklist_failed", f"Could not put everything on {entity}")
+        elif still:
+            self.log_action(state, "checklist_added", f"Put on {entity}: {put}, still on it: {still}")
+        else:
+            self.log_action(state, "checklist_added", f"Put on {entity}: {put}")
+        self._save()
 
     def _script_first(self, states: list[DeviceState]) -> bool:
         """A script that runs before one of these devices goes off duty is not done yet, and its time is not up."""

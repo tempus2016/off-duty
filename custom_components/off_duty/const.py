@@ -248,6 +248,16 @@ CONF_RUN_BEFORE: Final = "run_before"
 CONF_RUN_AFTER: Final = "run_after"
 RULE_SCRIPTS: Final = (CONF_RUN_BEFORE, CONF_RUN_AFTER)
 SCRIPT_DOMAIN: Final = "script"
+# What to do when the device goes off duty for long, and when it is back: the to-do list the items go on, and the lines
+# of each. Not for a device that must stay on, nor in the rule of a label or a room. The lines are private: see
+# RULE_TEXTS. See checklist.py.
+CONF_CHECKLIST: Final = "checklist"
+CONF_CHECKLIST_OFF: Final = "checklist_off"
+CONF_CHECKLIST_BACK: Final = "checklist_back"
+RULE_CHECKLISTS: Final = (CONF_CHECKLIST_OFF, CONF_CHECKLIST_BACK)
+MAX_CHECKLIST: Final = 10
+MAX_CHECKLIST_LINE: Final = 100
+TODO_DOMAIN: Final = "todo"
 # So many minutes before the known end of the rule its integration is set up. The device stays off duty until then.
 CONF_START_EARLY: Final = "start_early"
 # Optional on every rule but must stay on: ask to charge the battery of the device after so many days off duty, and
@@ -266,12 +276,13 @@ START_EARLY_SLACK: Final = 10
 # And one that is not certain any more has this many seconds to be so again: a plug that drops out for a moment.
 START_EARLY_LOST_SECONDS: Final = 60
 # The texts somebody wrote about the device: why it has this rule, where it is kept while it is packed away, and what
-# to do when it is time to run it (CONF_EXERCISE_TEXT). They are for administrators who look at the panel, and for
-# nothing else: never in a reason, the log, a notification, a calendar, an answer by voice, the diagnostics or what a
-# reader gets. All but the place are in a file of rules.
+# to do when it is time to run it (CONF_EXERCISE_TEXT), or when it goes off duty for long and is back (RULE_CHECKLISTS,
+# which are lists of texts). They are for administrators who look at the panel, and for nothing else: never in a reason,
+# the log, a notification, a calendar, an answer by voice, the diagnostics or what a reader gets. All but the place are
+# in a file of rules. The lines of a checklist also go on the to-do list that was chosen for them, and nowhere else.
 CONF_NOTE: Final = "note"
 CONF_STORED_AT: Final = "stored_at"
-RULE_TEXTS: Final = (CONF_NOTE, CONF_STORED_AT, CONF_EXERCISE_TEXT)
+RULE_TEXTS: Final = (CONF_NOTE, CONF_STORED_AT, CONF_EXERCISE_TEXT, *RULE_CHECKLISTS)
 MAX_NOTE_LENGTH: Final = 500
 MAX_STORED_AT_LENGTH: Final = 100
 MAX_AUTOMATIONS: Final = 20

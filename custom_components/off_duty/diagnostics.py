@@ -45,6 +45,7 @@ from .const import (
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_CHARGE,
+    CONF_CHECKLIST,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_CYCLE,
@@ -314,6 +315,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             CONF_WAKE_SWITCH,
             CONF_SPARE,
             *RULE_SCRIPTS,
+            CONF_CHECKLIST,
         ):
             out[key] = alias.entity(value)
         elif key == CONF_AUTOMATIONS:

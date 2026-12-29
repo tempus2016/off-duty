@@ -46,6 +46,7 @@ from .const import (
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BELOW,
+    CONF_CHECKLIST,
     CONF_DAYS,
     CONF_END_OFFSET,
     CONF_ENTITY,
@@ -473,7 +474,7 @@ def automation(hass: HomeAssistant, rule: dict, name: str, helper: str) -> tuple
         notes.add(WAITS)
     elif rule.get(CONF_WAIT):
         notes.add(WAIT)
-    if rule.get(CONF_AUTOMATIONS) or any(rule.get(key) for key in RULE_SCRIPTS):
+    if rule.get(CONF_AUTOMATIONS) or any(rule.get(key) for key in (*RULE_SCRIPTS, CONF_CHECKLIST)):
         notes.add(ACTS)
     if rule.get(CONF_TRIAL_UNTIL):
         notes.add(TRIAL)

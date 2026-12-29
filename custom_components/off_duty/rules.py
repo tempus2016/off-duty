@@ -22,6 +22,7 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CHARGE,
+    CONF_CHECKLIST,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_CYCLE,
@@ -564,6 +565,7 @@ _OF_THE_RULE = (
     CONF_BOOT_ANSWER,
     CONF_BOOT_AUTO,
     CONF_CHARGE,
+    CONF_CHECKLIST,
     CONF_EXERCISE,
     CONF_WAKE_LAN,
     CONF_WHOLE,
@@ -663,6 +665,15 @@ def without_exceptions(rule: dict) -> dict:
     """What a rule with exceptions says apart from those. Nothing for one that has no rule in it: that never holds."""
     inner = rule.get(CONF_CONDITION)
     return inner if isinstance(inner, dict) and inner.get(CONF_RULE) != RULE_UNLESS else {}
+
+
+def each_once(lines: list[str]) -> list[str]:
+    """The lines of a checklist without the space around them, none empty and none twice, whatever its capitals."""
+    found: dict[str, str] = {}
+    for line in lines:
+        if line := " ".join(line.split()):
+            found.setdefault(line.casefold(), line)
+    return list(found.values())
 
 
 def without_texts(rule: dict) -> dict:
