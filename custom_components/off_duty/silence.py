@@ -24,7 +24,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_WHOLE
 from .devices import device_entities
 
 if TYPE_CHECKING:
@@ -41,21 +40,29 @@ def _is_silent(manager: OffDutyManager, state: DeviceState, device: dr.DeviceEnt
     return state.off_duty or device.config_entry_id in manager.unloaded
 
 
+def followed_by(manager: OffDutyManager) -> dict[str, list[DeviceState]]:
+    """The devices without a rule that follow others, by id, each with the watched devices it follows."""
+    found: dict[str, list[DeviceState]] = {}
+    for state in manager.devices.values():
+        for device_id in manager.included(state):
+            found.setdefault(device_id, []).append(state)
+    return found
+
+
 def silent_devices(manager: OffDutyManager) -> list[str]:
     """The ids of the devices that are off on purpose."""
     dev_reg = dr.async_get(manager.hass)
-    silent: set[str] = set()
-    following: set[str] = set()
-    loud: set[str] = set()
-    for state in manager.devices.values():
-        if (device := dev_reg.async_get(state.device_id)) is None:
-            continue
-        if _is_silent(manager, state, device):
-            silent.add(state.device_id)
-            following.update(manager.included(state))
-        elif state.rule.get(CONF_WHOLE):
-            loud.update(manager.included(state))
-    return sorted(silent | (following - loud))
+    silent = {
+        state.device_id
+        for state in manager.devices.values()
+        if (device := dev_reg.async_get(state.device_id)) and _is_silent(manager, state, device)
+    }
+    following = {
+        device_id
+        for device_id, followed in followed_by(manager).items()
+        if all(state.device_id in silent for state in followed)
+    }
+    return sorted(silent | following)
 
 
 class SilentEntities:
