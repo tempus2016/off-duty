@@ -1084,6 +1084,8 @@ class OffDutyManager:
         self._lent_due: set[str] = set()
         # A message about the next start of a device is out. See season_start.py.
         self._season_told = False
+        # Since when that is looked at: the start of Home Assistant, or of Off Duty.
+        self._season_from: datetime | None = None
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
         # Somebody saw the first time guide, or had rules before there was one. See `async_start`.
         self.guide_seen = False
@@ -4044,7 +4046,10 @@ class OffDutyManager:
             if found and not start.told:
                 due.append((state, found))
         # During Do not disturb it waits here, and after a start of Home Assistant until the phones are there.
-        settling = self._settled_at and now < self._settled_at
+        # And until an entity that is gone counts as gone, or that one would miss the only message there is.
+        self._season_from = self._season_from or now
+        judged = max((gone_wait(self._delay(state)) for state in self.devices.values()), default=timedelta(0))
+        settling = (self._settled_at and now < self._settled_at) or now - self._season_from <= judged
         if due and not settling and self.alerts.quiet_window is None:
             for state, _found in due:
                 state.season_start.told = True

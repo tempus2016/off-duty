@@ -191,6 +191,16 @@ async def test_a_day_that_was_set_by_hand_is_one_too(garden: Garden) -> None:
     assert garden.told() == [] and garden.shown is None
 
 
+async def test_holiday_mode_until_a_day_is_one_too(garden: Garden) -> None:
+    await garden.start({"rule": "manual"})
+    await garden.expired()
+    await garden.do("start_holiday", device_id=garden.ids, until=date(2026, 9, 20))
+    await garden.pass_time(DAY)
+    assert garden.state.off_duty
+    await garden.pass_time(15 * DAY)
+    assert garden.told() == [("Robot Mower is back on 2026-09-21", SIGN_IN)]
+
+
 async def test_a_look_at_it_in_between_does_not_begin_a_new_season(garden: Garden) -> None:
     await garden.start(SEASON)
     await garden.until(BACK - 9 * DAY)
@@ -325,8 +335,23 @@ async def test_a_reload_says_nothing_twice_and_a_deleted_rule_takes_it_away(gard
     assert garden.sent == [] and len(garden.said) == 1 and garden.shown
     garden.hass.config_entries.async_update_entry(garden.od, options={**garden.od.options, "devices": {}})
     await garden.hass.async_block_till_done()
-    await garden.look()
+    await garden.pass_time(HOUR)
     assert [sent["message"] for _, sent in garden.sent] == ["clear_notification"]
+
+
+async def test_after_a_start_it_waits_until_what_is_gone_counts_as_gone(garden: Garden) -> None:
+    await garden.start({**SEASON, "wake_switch": WAKE})
+    garden.hass.states.async_set(WAKE, "off")
+    await garden.until(LOOK - 2 * MINUTE)
+    await garden.expired()
+    garden.hass.states.async_remove(WAKE)
+    garden.sent.clear()
+    await garden.reload()
+    await garden.pass_time(5 * MINUTE, MINUTE)
+    assert garden.shown and garden.told() == []
+    await garden.pass_time(2 * MINUTE, MINUTE)
+    # Everything in the one message.
+    assert garden.told() == [(TITLE, f"{SIGN_IN}\n{WAKE} is not in Home Assistant any more")]
 
 
 async def test_done(garden: Garden, hass: HomeAssistant, hass_ws_client: Any, hass_admin_user: User) -> None:

@@ -1003,6 +1003,8 @@ The second list comes 5 minutes after the device is on duty again, if the time b
 - **You add a list while the device is off duty already.** The first list does not come any more this time, the second does.
 - **You delete the rule** while the device is off duty. The second list does not come.
 
+The day such a season ends can be known too. Then Off Duty [looks ahead](alerts-and-notifications.md#before-a-device-comes-back) some days before, with or without a checklist, and tells you when something will be in the way.
+
 ### Never twice
 
 Each list comes once for each season. Off Duty writes down that it is done before the first item goes on the list, so a crash in that moment can cost items, and never doubles them. An item that is **still open** from last year is not added again. The Log has *Checklist added* with how many items there were, and how many were still on the list.

@@ -81,6 +81,42 @@ A rule can also [remind you to run a device](rules.md#remind-me-to-run-it) that 
 
 On the day a device you [lent out](rules.md#lent-out) should be back, there is one reminder, at 10:00 or at the end of [Do not disturb](#do-not-disturb): *Due back*, with the name of the device and not to whom it is lent. It has no buttons and is not repeated, and there is no Repairs issue. The line under **Needs attention** stays until you say what happened. Several devices are one message.
 
+## Before a device comes back
+
+A robot mower that was off duty all winter comes back on 1 April, and only then you see that its login has expired. **7 days before** such a device comes back, Off Duty looks at what it knows, and sends one message when something needs a look:
+
+> **Robot mower is back on 2027-04-01**
+> Its integration asks to sign in again
+> switch.garden_plug is not in Home Assistant any more
+
+**When nothing is wrong, nothing is sent.** The days are in **Settings → Where alerts go → Look ahead before a device comes back**: 0 to 30, and 0 turns it off.
+
+### What it looks at
+
+Off Duty does not load the integration for this, so it can only tell what it knew before, or sees without it:
+
+| | When it needs a look |
+| --- | --- |
+| Its login | The integration asked to sign in again when it was last unloaded. [Wake the device](rules.md#set-off-and-wake) to sign in: an integration that is not loaded cannot ask |
+| Its integration | Somebody disabled it in Home Assistant |
+| Its battery | It was at 20 % or less when the integration was last unloaded, or a sensor said that it was low. A device that is only marked still says it now. Also when the [reminder to charge it](#a-battery-to-charge) is open |
+| An entity its rule uses | It was deleted, disabled, or is [unavailable for a long time](rules.md#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable): a plug, a script, a to-do list, or the [switch that a wake turns on](rules.md#wake-turns-a-plug-on) |
+
+No message is no promise that the device starts. A login that expires during the winter, for example, is only seen when the integration is loaded again. And a battery that lay in a shed for months is probably lower than it was when it went.
+
+### Which devices
+
+- One that was off duty for **10 days or more** when it comes back. That is the same season as for the [checklist](rules.md#only-for-a-time-that-lasts), and somebody who wakes the device for a look does not end it.
+- One where it is **certain when it comes back**: by dates, times or a calendar in its rule, by [holiday mode](holiday-mode.md) until a date, or because you set it off duty until a date. Nobody knows when a plug goes on again, or when somebody is home.
+- Not one that must stay on, is [on trial](rules.md#try-a-rule-first), is awake, or is [lent out](#a-device-that-is-due-back), which has a reminder of its own.
+
+### How it is told
+
+- It comes **at 10:00**, or later when [Do not disturb](#do-not-disturb) is on at that time. Several devices are one message.
+- A device is told **once for each season**. When something goes wrong in the last days, the message comes then.
+- The device is under **Needs attention** in the Overview, in orange, with the day it is back. **Done** there takes the row and the message away until the next season. They also go by themselves when it is solved, or when the device is back.
+- The Log has *Needs a look before it is back*, without what it was. There is no Repairs issue and no event.
+
 ## One alert for one cause
 
 When a Zigbee hub dies, every device behind it goes missing. Off Duty then sends **one** alert that names the hub, not one for each of its devices. It does so only when Home Assistant's own data shows the cause. There are three such cases:
@@ -371,6 +407,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | [A battery that runs out soon](#a-battery-that-runs-out-soon) | Waits, and comes as its own message |
 | [A battery to charge, or a device to run](#a-battery-to-charge) | Waits, and comes as its own message |
 | [A device that is due back](#a-device-that-is-due-back) | Waits, and comes as its own message |
+| [Something to look at before a device comes back](#before-a-device-comes-back) | Waits, and comes as its own message |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
 | [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |

@@ -29,7 +29,7 @@ The mark in front of a heading shows the state: a ring is off duty, half filled 
 | **Pause** | [Pauses](pause.md) Off Duty while you are fault finding: nothing is unloaded, for an hour, until a time, or until you resume |
 | **I am on it** | Under **Needs attention**: the alerts of that row are not repeated for 24 hours, and the others are told that [somebody is on it](alerts-and-notifications.md#i-am-on-it). Only there when alerts are repeated or go to more than one place |
 | **Note** | On a must-stay-on device with an open alert: [its outages](must-stay-on.md#outages-with-your-notes), to write down what it was |
-| **Done** under **Needs attention** | On a device whose [battery is to be charged](rules.md#remind-me-to-charge-its-battery): you charged it, and its days are counted again. On a device that it is [time to run](rules.md#remind-me-to-run-it): it has run |
+| **Done** under **Needs attention** | On a device whose [battery is to be charged](rules.md#remind-me-to-charge-its-battery): you charged it, and its days are counted again. On a device that it is [time to run](rules.md#remind-me-to-run-it): it has run. On a device that [comes back soon](alerts-and-notifications.md#before-a-device-comes-back) and needs a look first: you looked at it, and it is not said again this season |
 | **It is back**, **Still lent** | On a device that is [lent out](rules.md#lent-out): the loan is over, or it gets another day |
 | **Decide** | On a device that has been off duty for half a year: [do you still have it?](suggestions.md#a-device-that-never-comes-back) |
 | **Resume** | On the line that says Off Duty is paused: ends the pause |
@@ -41,6 +41,8 @@ A must-stay-on device with a [low battery, or one that has sent nothing for hour
 A device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work) is listed there too, in orange, with the reason and the button **Fix rule**: *Office printer · Its rule uses switch.office_plug, which does not exist any more*, or *Garden fountain · Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer*. **Fix rule** opens the editor with the reason at the top. The row is red when the device is off duty by that very part of its rule, so on an answer that cannot change. The device also stays in its own list, where its buttons are. For the rule of a label or a room the reason is on the card **Rules for labels and rooms**, once, and not on each of its devices.
 
 A device with [Remind me to charge its battery](rules.md#remind-me-to-charge-its-battery) in its rule is listed there in orange once it was off duty for that many days: *Charge its battery · off duty for 90 days*. It also stays in its own list. So does one with [Remind me to run it](rules.md#remind-me-to-run-it), with what you wrote to do, and a device you [lent out](rules.md#lent-out), from the day it should be back.
+
+A device that comes back from 10 days or more off duty within a week, and that will probably not start well, is there too: *Back on 1 Apr · It asks to sign in again: wake it to sign in*. [What Off Duty looks at](alerts-and-notifications.md#before-a-device-comes-back).
 
 A must-stay-on device shows its [uptime](must-stay-on.md#uptime) on its row: the percentage of the last 30 days it was there, and a bar for each of those days. Red is a day with an outage.
 
@@ -547,6 +549,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | When nobody reacts | Off | Any notifier, after 5 to 240 min (15 to begin with) |
 | Report after a power cut | On | On or off |
 | Tell me when a battery runs out soon | Off | On or off |
+| Look ahead before a device comes back | 7 days | 0 (off) to 30 days |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
 | Public holidays: where they come from | Not set | A calendar or a Workday sensor |
 | Weekly summary | Off | On or off, a day of the week and a time |
@@ -568,6 +571,8 @@ The list of sections beside the page stays in view and marks where you are. Choo
 **Report after a power cut** sends one message when Home Assistant went down without warning and several devices were gone after that: when it was, and which devices are not back. [When it comes, and how sure it is](alerts-and-notifications.md#after-a-power-cut).
 
 **Tell me when a battery runs out soon** sends one message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. [What it goes by](alerts-and-notifications.md#a-battery-that-runs-out-soon).
+
+**Look ahead before a device comes back** sends one message when a device comes back from 10 days or more off duty within this many days, and something will be in the way: a login, a battery, an entity its rule uses. When nothing is wrong, nothing is sent. [What it looks at](alerts-and-notifications.md#before-a-device-comes-back).
 
 **Do not disturb** keeps warnings and other messages that can wait until the hours are over, and then sends them as one. A must-stay-on device that is gone, or that has a value that is wrong or stuck, is still told at once, and repeated as you chose. [What waits and what does not](alerts-and-notifications.md#do-not-disturb).
 
@@ -733,7 +738,7 @@ Choose *Can look* for a user and press *Save*.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
-- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent, and neither are its [earlier rules](#earlier-rules). Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. Their [Coming up](#coming-up) says nothing about it either. On the day it should be back, their log has *Due back* with the name of the device.
+- What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent, and neither are its [earlier rules](#earlier-rules). Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. Their [Coming up](#coming-up) says nothing about it either. On the day it should be back, their log has *Due back* with the name of the device. What needs a look [before a device comes back](alerts-and-notifications.md#before-a-device-comes-back) is not sent either: their log only says that something does.
 - Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.
 - In the **Log**, the lines *Alert not sent*, *Unload failed* and *Could not turn it on* come without their reason. That reason can be what another integration said when it failed, and where the alert was going. The same goes for *Rule updated* when the switch [a wake turns on](rules.md#wake-turns-a-plug-on) got another entity ID: which switch that is, is not told either. The three lines about [a spare](must-stay-on.md#a-spare-that-takes-over) do not name it, and nor does anything else they see. That a device is [woken over the network](rules.md#wake-it-over-the-network) is only told by the line *Wake-up signal sent*, never with an address. Which [scripts](rules.md#scripts-before-and-after) your rules start is left out completely: there is no line for a script in their log, and no word about one that is gone. The two lines about [a checklist](rules.md#a-season-checklist) say neither which to-do list nor what is on it. Every other line reads as it does for you.
 
