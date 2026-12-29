@@ -2563,5 +2563,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Наклейка работает только там, где работает этот адрес, и только для того, кто может там войти.",
   "Print": "Печать",
   "Save picture": "Сохранить картинку",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Окно печати не открылось? Значит, это приложение не умеет печатать. Сохраните картинку и напечатайте её."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Окно печати не открылось? Значит, это приложение не умеет печатать. Сохраните картинку и напечатайте её.",
+  "Describe it in a sentence": "Описать одной фразой",
+  "When is it off duty?": "Когда устройство в покое?",
+  "For example: off when its plug is off after 22:00": "Например: выключено, когда его розетка выключена после 22:00",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Когда вы нажмёте «Заполнить», {name} получит эту фразу, название устройства, а также названия и идентификаторы подходящих объектов (не более {n}). Без состояний, адресов, людей и заметок.",
+  "Fill in": "Заполнить",
+  "Show what is sent": "Показать, что отправляется",
+  "What is sent": "Что отправляется",
+  "Write first when the device is off duty.": "Сначала напишите, когда устройство в покое.",
+  "Waiting for {name}…": "Ожидание ответа: {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Заполнено ниже. Прочитайте перед сохранением: ИИ может ошибаться.",
+  "That AI is not there any more. Close the editor and open it again.": "Этого ИИ больше нет. Закройте редактор и откройте его снова.",
+  "The AI is busy with another question. Try again in a minute.": "ИИ занят другим вопросом. Попробуйте ещё раз через минуту.",
+  "The AI took too long. Nothing was changed.": "ИИ отвечал слишком долго. Ничего не изменено.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "ИИ сообщил об ошибке. Ничего не изменено. Проверьте его интеграцию в Home Assistant.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "ИИ не смог составить из этого правило. Ничего не изменено. Попробуйте другие слова или выберите правило сами.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "ИИ назвал объект, которого не было в списке. Ничего не изменено. Используйте название, которое объект имеет в Home Assistant.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Ответ ИИ не является правилом, которое может использовать Off Duty. Ничего не изменено. Попробуйте другие слова."
 }

@@ -58,6 +58,35 @@ The editor of a **new** rule has **Start from an example**, above the choice of 
 - **Use** replaces the condition that is in the editor. A plug you chose already stays when the example needs one too. With a second condition the examples are gone, so nothing you built is thrown away.
 - A new [rule for a label or a room](#a-rule-for-a-label-or-a-room) has the examples without a plug. *Christmas lights* on a label is one rule for all of them.
 
+### Describe it in a sentence
+
+When Home Assistant has an AI that can generate data, the editor also has **Describe it in a sentence**. Write when the device is off duty, for example *off when its plug is off, or at night, but never on Friday evening*, and press **Fill in**. The answer of the AI fills in the editor.
+
+- **Nothing is saved until you press Save.** Read the sentence at the top of the editor first: it says what the rule does, in the words of Off Duty and not of the AI. An AI can misunderstand you.
+- **Undo** puts back what was in the editor before.
+- The AI fills in the rule, with its exceptions and the wait. Everything else in the editor, such as *More options*, stays as it is.
+- When the AI cannot make a rule of it, or its answer is not a rule Off Duty can use, the editor says so and nothing changes.
+
+You need an integration with an *AI task* entity, for example one of the AI services or a model that runs at home. Off Duty asks the one you chose for generating data in the settings of Home Assistant, or else the first there is. Without such an entity there is no trace of this in the editor. A conversation agent is not used for it, because it may have tools that switch things in your home.
+
+#### What is sent
+
+Nothing is sent before you press the button. The editor names the AI beside it, and **Show what is sent** lists it for the sentence as it is now, without sending anything. What goes to that AI is:
+
+- your sentence,
+- the name of the device,
+- the names and entity ids of **at most 60 entities** that may fit: those whose name is in your sentence or is like the name of the device, those of the device or in its room, and your plugs and power sensors.
+
+Never sent are states, attributes and history, addresses, notes and where a device is kept, whom it is lent to, people and trackers, calendars, and the rules you have. Names can say something too: when an entity is named after somebody, that name can be in the list. If the AI runs in the cloud, its maker gets what is on the list, under the terms you have with them.
+
+Off Duty keeps neither the sentence nor the answer, and writes neither in a log. The integration of the AI can do so: many of them write what they send in the log of Home Assistant when you turn on debug logging for them.
+
+#### What it can make
+
+The AI can use a plug, a power sensor, times, dates, the sun, the state of an entity, a number, an entity that is not used, and *nobody is home*, joined with *and* and *or*. It cannot choose one person, a calendar, a room, a template or an address: choose those yourself. It can never fill in something that acts, such as a script, a switch to turn on or an automation.
+
+Only administrators have it. It is not in the [rule of a label or a room](#a-rule-for-a-label-or-a-room), and one question is answered at a time. An answer can take up to 90 seconds; closing the editor drops it.
+
 ## Its plug is off
 
 Off duty while the plug or switch you choose is `off`. This is the best rule for any device with a smart plug.

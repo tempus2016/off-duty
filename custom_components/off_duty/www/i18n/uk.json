@@ -2563,5 +2563,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Наліпка працює лише там, де працює ця адреса, і лише для того, хто може там увійти.",
   "Print": "Друкувати",
   "Save picture": "Зберегти зображення",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Вікно друку не відкрилося? Тоді цей застосунок не вміє друкувати. Збережіть зображення й надрукуйте його."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Вікно друку не відкрилося? Тоді цей застосунок не вміє друкувати. Збережіть зображення й надрукуйте його.",
+  "Describe it in a sentence": "Описати одним реченням",
+  "When is it off duty?": "Коли він у спокої?",
+  "For example: off when its plug is off after 22:00": "Наприклад: вимкнено, коли його розетку вимкнено після 22:00",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Коли ви натиснете «Заповнити», {name} отримає це речення, назву пристрою, а також назви й ідентифікатори сутностей, які можуть підійти (не більше {n}). Без станів, адрес, людей і нотаток.",
+  "Fill in": "Заповнити",
+  "Show what is sent": "Показати, що надсилається",
+  "What is sent": "Що надсилається",
+  "Write first when the device is off duty.": "Спершу напишіть, коли пристрій у спокої.",
+  "Waiting for {name}…": "Очікування відповіді: {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Заповнено нижче. Прочитайте перед збереженням: ШІ може помилятися.",
+  "That AI is not there any more. Close the editor and open it again.": "Цього ШІ більше немає. Закрийте редактор і відкрийте його знову.",
+  "The AI is busy with another question. Try again in a minute.": "ШІ зайнятий іншим запитанням. Спробуйте ще раз за хвилину.",
+  "The AI took too long. Nothing was changed.": "ШІ відповідав задовго. Нічого не змінено.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "ШІ повідомив про помилку. Нічого не змінено. Перевірте його інтеграцію в Home Assistant.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "ШІ не зміг скласти з цього правило. Нічого не змінено. Спробуйте інші слова або виберіть правило самі.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "ШІ назвав сутність, якої не було в списку. Нічого не змінено. Використовуйте назву, яку сутність має в Home Assistant.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Відповідь ШІ не є правилом, яке може використати Off Duty. Нічого не змінено. Спробуйте інші слова."
 }

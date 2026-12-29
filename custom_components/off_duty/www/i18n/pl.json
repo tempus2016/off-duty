@@ -2563,5 +2563,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Naklejka działa tylko tam, gdzie działa ten adres, i tylko dla kogoś, kto może się tam zalogować.",
   "Print": "Drukuj",
   "Save picture": "Zapisz obraz",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Nie ma okna drukowania? W takim razie ta aplikacja nie potrafi drukować. Zapisz obraz i wydrukuj go."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Nie ma okna drukowania? W takim razie ta aplikacja nie potrafi drukować. Zapisz obraz i wydrukuj go.",
+  "Describe it in a sentence": "Opisz to jednym zdaniem",
+  "When is it off duty?": "Kiedy jest w spoczynku?",
+  "For example: off when its plug is off after 22:00": "Na przykład: wyłączone, gdy gniazdko jest wyłączone po 22:00",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Gdy naciśniesz „Wypełnij”, {name} otrzyma to zdanie, nazwę urządzenia oraz nazwy i identyfikatory najwyżej {n} encji, które mogą pasować. Bez stanów, adresów, osób i notatek.",
+  "Fill in": "Wypełnij",
+  "Show what is sent": "Pokaż, co jest wysyłane",
+  "What is sent": "Co jest wysyłane",
+  "Write first when the device is off duty.": "Najpierw napisz, kiedy urządzenie jest w spoczynku.",
+  "Waiting for {name}…": "Oczekiwanie na {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Wypełniono poniżej. Przeczytaj przed zapisaniem: AI może się mylić.",
+  "That AI is not there any more. Close the editor and open it again.": "Tej AI już nie ma. Zamknij edytor i otwórz go ponownie.",
+  "The AI is busy with another question. Try again in a minute.": "AI zajmuje się innym pytaniem. Spróbuj ponownie za minutę.",
+  "The AI took too long. Nothing was changed.": "AI potrzebowała zbyt dużo czasu. Nic nie zmieniono.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "AI zgłosiła błąd. Nic nie zmieniono. Sprawdź jej integrację w Home Assistant.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "AI nie potrafiła zrobić z tego reguły. Nic nie zmieniono. Użyj innych słów albo wybierz regułę samodzielnie.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "AI podała encję, której nie było na liście. Nic nie zmieniono. Użyj nazwy, którą encja ma w Home Assistant.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Odpowiedź AI nie jest regułą, której Off Duty może użyć. Nic nie zmieniono. Użyj innych słów."
 }

@@ -2315,5 +2315,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "A matrica csak ott működik, ahol ez a cím működik, és csak annak, aki ott be tud jelentkezni.",
   "Print": "Nyomtatás",
   "Save picture": "Kép mentése",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Nem nyílt meg a nyomtatási ablak? Akkor ez az alkalmazás nem tud nyomtatni. Mentse el a képet, és nyomtassa ki azt."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Nem nyílt meg a nyomtatási ablak? Akkor ez az alkalmazás nem tud nyomtatni. Mentse el a képet, és nyomtassa ki azt.",
+  "Describe it in a sentence": "Leírás egy mondatban",
+  "When is it off duty?": "Mikor van pihenőben?",
+  "For example: off when its plug is off after 22:00": "Például: ki, amikor a konnektora 22:00 után ki van kapcsolva",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Amikor megnyomja a „Kitöltés” gombot, {name} megkapja ezt a mondatot, az eszköz nevét, valamint legfeljebb {n} szóba jöhető entitás nevét és azonosítóját. Állapotokat, címeket, személyeket vagy jegyzeteket nem.",
+  "Fill in": "Kitöltés",
+  "Show what is sent": "Mutassa, mi lesz elküldve",
+  "What is sent": "Ami el lesz küldve",
+  "Write first when the device is off duty.": "Először írja le, mikor van az eszköz pihenőben.",
+  "Waiting for {name}…": "Várakozás: {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Lent kitöltve. Mentés előtt olvassa el: az MI tévedhet.",
+  "That AI is not there any more. Close the editor and open it again.": "Ez az MI már nincs meg. Zárja be a szerkesztőt, és nyissa meg újra.",
+  "The AI is busy with another question. Try again in a minute.": "Az MI egy másik kérdéssel foglalkozik. Próbálja újra egy perc múlva.",
+  "The AI took too long. Nothing was changed.": "Az MI-nek túl sokáig tartott. Semmi sem változott.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "Az MI hibát adott. Semmi sem változott. Nézze meg az integrációját a Home Assistantban.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "Az MI ebből nem tudott szabályt készíteni. Semmi sem változott. Próbálja más szavakkal, vagy válassza ki maga a szabályt.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "Az MI olyan entitást nevezett meg, amely nem volt a listában. Semmi sem változott. Használja azt a nevet, amelyet az entitás a Home Assistantban visel.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Az MI válasza nem olyan szabály, amelyet az Off Duty használni tud. Semmi sem változott. Próbálja más szavakkal."
 }

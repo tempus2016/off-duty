@@ -190,4 +190,4 @@ Rules, the log, holiday mode, a [pause](pause.md) and anything set by hand or [p
 
 ## Privacy
 
-Everything runs inside Home Assistant. Off Duty sends nothing to the internet by itself. It sends the notifications you choose, and pings to devices on your own network: for the rule *It does not answer on the network*, and before it suggests that rule.
+Everything runs inside Home Assistant. Off Duty sends nothing to the internet by itself. It sends the notifications you choose, and pings to devices on your own network: for the rule *It does not answer on the network*, and before it suggests that rule. When you use [Describe it in a sentence](rules.md#describe-it-in-a-sentence), your sentence and the names of some entities go to the AI you set up in Home Assistant, and only when you press its button.

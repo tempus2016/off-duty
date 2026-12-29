@@ -2203,5 +2203,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "라벨은 이 주소가 열리는 곳에서, 그곳에 로그인할 수 있는 사람에게만 작동합니다.",
   "Print": "인쇄",
   "Save picture": "그림 저장",
-  "No print window? Then this app cannot print. Save the picture and print that.": "인쇄 창이 열리지 않았나요? 그러면 이 앱은 인쇄할 수 없습니다. 그림을 저장해서 인쇄하세요."
+  "No print window? Then this app cannot print. Save the picture and print that.": "인쇄 창이 열리지 않았나요? 그러면 이 앱은 인쇄할 수 없습니다. 그림을 저장해서 인쇄하세요.",
+  "Describe it in a sentence": "문장으로 설명하기",
+  "When is it off duty?": "언제 휴식인가요?",
+  "For example: off when its plug is off after 22:00": "예: 22:00 이후 플러그가 꺼져 있으면 꺼짐",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "‘채우기’를 누르면 {name}에 이 문장, 기기 이름, 그리고 맞을 만한 엔티티 최대 {n}개의 이름과 ID가 전달됩니다. 상태, 주소, 사람, 메모는 보내지 않습니다.",
+  "Fill in": "채우기",
+  "Show what is sent": "보내는 내용 보기",
+  "What is sent": "보내는 내용",
+  "Write first when the device is off duty.": "먼저 기기가 언제 휴식인지 적어 주세요.",
+  "Waiting for {name}…": "{name}의 응답을 기다리는 중…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "아래에 채웠습니다. AI는 틀릴 수 있으니 저장하기 전에 읽어 보세요.",
+  "That AI is not there any more. Close the editor and open it again.": "그 AI는 더 이상 없습니다. 편집기를 닫고 다시 여세요.",
+  "The AI is busy with another question. Try again in a minute.": "AI가 다른 질문을 처리하고 있습니다. 1분 뒤에 다시 시도하세요.",
+  "The AI took too long. Nothing was changed.": "AI가 너무 오래 걸렸습니다. 변경된 것은 없습니다.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "AI에서 오류가 발생했습니다. 변경된 것은 없습니다. Home Assistant에서 해당 통합을 확인하세요.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "AI가 이 문장으로 규칙을 만들지 못했습니다. 변경된 것은 없습니다. 다른 말로 시도하거나 규칙을 직접 선택하세요.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "AI가 목록에 없는 엔티티를 말했습니다. 변경된 것은 없습니다. Home Assistant에 있는 엔티티 이름을 사용하세요.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "AI의 답은 Off Duty가 사용할 수 있는 규칙이 아닙니다. 변경된 것은 없습니다. 다른 말로 시도하세요."
 }

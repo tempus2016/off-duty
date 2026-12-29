@@ -17,7 +17,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import leaving, sample, season_start
+from . import from_sentence, leaving, sample, season_start
 from .access import (
     ADMIN,
     COMING_FOR_READERS,
@@ -511,6 +511,7 @@ _REFUSED = {
     "Choose another one as its spare.",
     SPARE_UNLOADS: "Off Duty may unload the integration of that switch, so it may not be there when it is needed. "
     "Choose another one as the spare.",
+    **from_sentence.SAID,
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -1275,6 +1276,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_coming,
         ws_device,
         ws_preview,
+        ws_sentence,
+        ws_sentence_names,
         ws_test,
         ws_why,
         ws_rule_set,
@@ -1580,6 +1583,8 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         # Why Off Duty would not reload the integration of each switch, or "" when it would.
         info["others_now"] = manager.others_now(msg[ATTR_DEVICE_ID], msg["others"])
         info["plugs"] = {entity: plug_entry(hass, entity)[1] for entity in msg["plugs"]}
+        # The AI that can fill in the editor from a sentence, or None: then the panel says nothing about it.
+        info["ai"] = from_sentence.agent(hass)
         connection.send_result(msg["id"], info)
 
 
@@ -1623,6 +1628,80 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         found["idle"] = [use_shown(c, track, now) for c, track in both if not isinstance(track, RoomTrack)]
         found["rooms"] = [room_shown(hass, c, track, now) for c, track in both if isinstance(track, RoomTrack)]
     connection.send_result(msg["id"], found)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/sentence/names",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # Checked by hand: the error of a schema has the text in it, and Home Assistant writes that in its log.
+        vol.Required("text"): object,
+    }
+)
+@callback
+def ws_sentence_names(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The entities that `off_duty/sentence` would name to the AI for this sentence. Nothing is sent to it here."""
+    if _require_manager(hass, connection, msg) is None:
+        return
+    if dr.async_get(hass).async_get(msg[ATTR_DEVICE_ID]) is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
+        return
+    try:
+        said = from_sentence.sentence(msg["text"])
+    except from_sentence.Unusable as err:
+        connection.send_error(msg["id"], *refusal(err.code))
+        return
+    named = from_sentence.fitting(hass, msg[ATTR_DEVICE_ID], said)
+    connection.send_result(msg["id"], [{"entity": one.entity_id, "name": one.name} for one in named])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/sentence",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # The AI the editor named beside its button: it goes to that one or to none.
+        vol.Required("ai"): cv.entity_domain(from_sentence.AI_TASK),
+        vol.Required("text"): object,
+    }
+)
+@websocket_api.async_response
+async def ws_sentence(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A rule for the editor, made of a sentence by the user's own AI. Nothing is saved. See from_sentence.py.
+
+    It goes through everything a rule goes through that somebody saves, so what is sent back could be saved as it is.
+    """
+    if _require_manager(hass, connection, msg) is None:
+        return
+    device_id = msg[ATTR_DEVICE_ID]
+    if (device := dr.async_get(hass).async_get(device_id)) is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
+        return
+    try:
+        said = from_sentence.sentence(msg["text"])
+        if (found := from_sentence.agent(hass)) is None or found["entity"] != msg["ai"]:
+            raise from_sentence.Unusable(from_sentence.NO_AI)
+        named = from_sentence.fitting(hass, device_id, said)
+        text = from_sentence.instructions(device_name(device), said, named)
+        answer = await from_sentence.async_ask(hass, msg["ai"], text, connection.user.id, connection.context(msg))
+        try:
+            rule = RULE_SCHEMA(from_sentence.answered(answer, named))
+        except vol.Invalid:
+            raise from_sentence.Unusable(from_sentence.NONSENSE) from None
+    except from_sentence.Unusable as err:
+        connection.send_error(msg["id"], *refusal(err.code))
+        return
+    # A minute may have gone by: somebody can have lost their rights, and Off Duty can have been loaded again.
+    if role(hass, connection.user) != ADMIN:
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Unauthorized")
+        return
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    if refused := await refused_rules(hass, manager, device_id, {device_id: with_saved(manager, rule)}):
+        connection.send_error(msg["id"], *refused)
+        return
+    connection.send_result(msg["id"], {"rule": rule})
 
 
 @websocket_api.require_admin

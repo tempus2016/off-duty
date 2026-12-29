@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -29,6 +31,12 @@ from pytest_homeassistant_custom_component.plugins import aiohttp_client  # noqa
 from custom_components.off_duty.const import DOMAIN
 
 FAKE = "fake_tv"
+
+# Home Assistant's `ai_task` imports `camera`, which needs a library for JPEG pictures that is not installed for tests.
+# No test here has a picture.
+if "turbojpeg" not in sys.modules:
+    sys.modules["turbojpeg"] = ModuleType("turbojpeg")
+    sys.modules["turbojpeg"].TurboJPEG = object  # type: ignore[attr-defined]
 
 
 @pytest.fixture(autouse=True)

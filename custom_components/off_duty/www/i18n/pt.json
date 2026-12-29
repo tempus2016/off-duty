@@ -2317,5 +2317,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "A etiqueta só funciona onde este endereço funciona, e para quem puder iniciar sessão aí.",
   "Print": "Imprimir",
   "Save picture": "Guardar imagem",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Não abriu a janela de impressão? Então esta aplicação não consegue imprimir. Guarde a imagem e imprima-a."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Não abriu a janela de impressão? Então esta aplicação não consegue imprimir. Guarde a imagem e imprima-a.",
+  "Describe it in a sentence": "Descrever numa frase",
+  "When is it off duty?": "Quando está em repouso?",
+  "For example: off when its plug is off after 22:00": "Por exemplo: desligado quando a tomada está desligada depois das 22:00",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Quando carrega em “Preencher”, {name} recebe esta frase, o nome do dispositivo e os nomes e IDs de {n} entidades, no máximo, que podem servir. Sem estados, endereços, pessoas ou notas.",
+  "Fill in": "Preencher",
+  "Show what is sent": "Mostrar o que é enviado",
+  "What is sent": "O que é enviado",
+  "Write first when the device is off duty.": "Escreva primeiro quando o dispositivo está em repouso.",
+  "Waiting for {name}…": "A aguardar {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Preenchido abaixo. Leia antes de guardar: uma IA pode enganar-se.",
+  "That AI is not there any more. Close the editor and open it again.": "Essa IA já não existe. Feche o editor e volte a abri-lo.",
+  "The AI is busy with another question. Try again in a minute.": "A IA está ocupada com outra pergunta. Tente de novo daqui a um minuto.",
+  "The AI took too long. Nothing was changed.": "A IA demorou demasiado. Nada foi alterado.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "A IA deu um erro. Nada foi alterado. Veja a integração dela no Home Assistant.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "A IA não conseguiu fazer uma regra com isto. Nada foi alterado. Tente outras palavras ou escolha a regra.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "A IA indicou uma entidade que não estava na lista. Nada foi alterado. Use o nome que a entidade tem no Home Assistant.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "A resposta da IA não é uma regra que o Off Duty possa usar. Nada foi alterado. Tente outras palavras."
 }

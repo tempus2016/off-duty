@@ -2560,5 +2560,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Štítek funguje jen tam, kde funguje tato adresa, a jen pro toho, kdo se tam může přihlásit.",
   "Print": "Vytisknout",
   "Save picture": "Uložit obrázek",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Neotevřelo se okno tisku? Pak tato aplikace neumí tisknout. Uložte obrázek a vytiskněte ten."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Neotevřelo se okno tisku? Pak tato aplikace neumí tisknout. Uložte obrázek a vytiskněte ten.",
+  "Describe it in a sentence": "Popsat jednou větou",
+  "When is it off duty?": "Kdy je v klidu?",
+  "For example: off when its plug is off after 22:00": "Například: vypnuto, když je po 22:00 vypnutá zásuvka",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Když stisknete „Vyplnit“, {name} dostane tuto větu, název zařízení a názvy a ID nejvýše {n} entit, které se mohou hodit. Žádné stavy, adresy, osoby ani poznámky.",
+  "Fill in": "Vyplnit",
+  "Show what is sent": "Ukázat, co se posílá",
+  "What is sent": "Co se posílá",
+  "Write first when the device is off duty.": "Nejprve napište, kdy je zařízení v klidu.",
+  "Waiting for {name}…": "Čeká se na {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Vyplněno níže. Než uložíte, přečtěte si to: AI se může mýlit.",
+  "That AI is not there any more. Close the editor and open it again.": "Tato AI už není k dispozici. Zavřete editor a znovu ho otevřete.",
+  "The AI is busy with another question. Try again in a minute.": "AI se věnuje jiné otázce. Zkuste to znovu za minutu.",
+  "The AI took too long. Nothing was changed.": "AI to trvalo příliš dlouho. Nic se nezměnilo.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "AI ohlásila chybu. Nic se nezměnilo. Podívejte se na její integraci v Home Assistantu.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "AI z toho nedokázala udělat pravidlo. Nic se nezměnilo. Zkuste jiná slova nebo pravidlo vyberte sami.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "AI uvedla entitu, která nebyla v seznamu. Nic se nezměnilo. Použijte název, který má entita v Home Assistantu.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Odpověď AI není pravidlo, které Off Duty může použít. Nic se nezměnilo. Zkuste jiná slova."
 }

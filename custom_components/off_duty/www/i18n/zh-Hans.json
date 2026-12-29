@@ -2203,5 +2203,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "只有在能打开此地址的地方，并且能在那里登录的人，标签才有用。",
   "Print": "打印",
   "Save picture": "保存图片",
-  "No print window? Then this app cannot print. Save the picture and print that.": "没有出现打印窗口？那么此应用无法打印。请保存图片，然后打印图片。"
+  "No print window? Then this app cannot print. Save the picture and print that.": "没有出现打印窗口？那么此应用无法打印。请保存图片，然后打印图片。",
+  "Describe it in a sentence": "用一句话描述",
+  "When is it off duty?": "它什么时候休息？",
+  "For example: off when its plug is off after 22:00": "例如：22:00 后插座关闭时视为关闭",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "按下“填写”后，{name} 会收到这句话、设备名称，以及最多 {n} 个可能合适的实体的名称和 ID。不包含状态、地址、人员或备注。",
+  "Fill in": "填写",
+  "Show what is sent": "显示发送的内容",
+  "What is sent": "发送的内容",
+  "Write first when the device is off duty.": "请先写下设备什么时候休息。",
+  "Waiting for {name}…": "正在等待 {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "已在下方填写。AI 可能出错，保存前请先阅读。",
+  "That AI is not there any more. Close the editor and open it again.": "该 AI 已不存在。请关闭编辑器后重新打开。",
+  "The AI is busy with another question. Try again in a minute.": "AI 正在处理另一个问题。请一分钟后再试。",
+  "The AI took too long. Nothing was changed.": "AI 用时过长。未做任何更改。",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "AI 返回了错误。未做任何更改。请在 Home Assistant 中查看其集成。",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "AI 无法据此生成规则。未做任何更改。请换一种说法，或自行选择规则。",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "AI 提到了列表中没有的实体。未做任何更改。请使用该实体在 Home Assistant 中的名称。",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "AI 的回答不是 Off Duty 可以使用的规则。未做任何更改。请换一种说法。"
 }
