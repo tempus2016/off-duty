@@ -140,6 +140,7 @@ from .const import (
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
     CONF_SUMMARY_TIME,
+    CONF_TAGS,
     CONF_TEMPLATE,
     CONF_TRIAL_DAYS,
     CONF_TRIAL_UNTIL,
@@ -374,6 +375,13 @@ from .signal_watch import refused_signal
 from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
 from .start_order import first_of, refused_order
 from .sun import sun_events
+from .tags import DOES as TAG_DOES
+from .tags import MAX_EACH as MAX_TAGS
+from .tags import TAG_GONE, TAG_MUST_STAY_ON, TAG_TAKEN, TAG_TOO_MANY, pruned
+from .tags import known as known_tags
+from .tags import put_back as put_back_tags
+from .tags import refused as refused_tag
+from .tags import saved as saved_tags
 from .templates import Answer, async_check, preview, refused_template
 from .undo import (
     by_hand,
@@ -493,7 +501,11 @@ _REFUSED = {
     VERSION_CHANGED: "The rule was changed in the meantime, so nothing was saved. Look at the earlier rules again.",
     VERSION_UNKNOWN: "This version of Off Duty does not know that rule, so it cannot be used again.",
     VERSION_MISSING: "That rule uses {entity}, which is not in Home Assistant any more. Nothing was changed.",
+    TAG_GONE: "This tag is not in Home Assistant any more.",
+    TAG_TOO_MANY: f"A device can have {MAX_TAGS} tags. Remove one first.",
+    TAG_MUST_STAY_ON: "This device must stay on, so a tag can do nothing for it.",
     # {name} is filled in by the panel, from what is sent along.
+    TAG_TAKEN: "That tag already does something for {name}. Remove it there first.",
     SEVERAL_NOT_WATCHED: "{name} has no rule, so nothing was changed.",
     SEVERAL_GROUP_RULE: "{name} has the rule of a label or a room and none of its own, so nothing was changed.",
     SEVERAL_NO_BOOT_DELAY: "{name} must stay on, so it has no boot delay. Nothing was changed.",
@@ -1306,6 +1318,9 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_mode_turn,
         ws_saved_save,
         ws_saved_remove,
+        ws_tags,
+        ws_tag_link,
+        ws_tag_unlink,
         ws_settings,
         ws_users,
         ws_notify_test,
@@ -2414,7 +2429,7 @@ def ws_group_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         # Without one left, the options are as they were before the first one.
         options = {key: value for key, value in manager.entry.options.items() if key != CONF_GROUPS}
         hass.config_entries.async_update_entry(
-            manager.entry, options=bare_options(options | ({CONF_GROUPS: groups} if groups else {}))
+            manager.entry, options=pruned(hass, bare_options(options | ({CONF_GROUPS: groups} if groups else {})))
         )
         connection.send_result(msg["id"], {"undo": undo})
 
@@ -2470,6 +2485,7 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         return
     # The saved conditions its rules use, or the one that was deleted itself.
     again = {CONF_SAVED_CONDITIONS: put_back(manager.entry.options, deleted.saved)}
+    again |= put_back_tags(manager.entry.options, deleted.tags)
     # A device of a label or a room that got a rule of its own meanwhile keeps that, and what is known about it.
     back = [k for k in deleted.states if deleted.group is None or k not in manager.watched]
     history(hass).put_back(deleted.versions)
@@ -2687,6 +2703,64 @@ def ws_saved_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     undo = remember_saved(hass, manager, msg[CONF_SAVED])
     _update_options(hass, manager, {CONF_SAVED_CONDITIONS: left})
     connection.send_result(msg["id"], {"undo": undo})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/tags"})
+@callback
+def ws_tags(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The NFC tags Home Assistant knows, each with the device it does something for, or None. See tags.py."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    links = {link["tag"]: link["device"] for link in saved_tags(manager.entry.options)}
+    counts = {device_id for device_id, state in manager.devices.items() if not state.must_stay_on}
+    found = [
+        {**tag, "device": device if (device := links.get(tag["tag"])) in counts else None} for tag in known_tags(hass)
+    ]
+    connection.send_result(msg["id"], {"tags": found})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/tag/link",
+        vol.Required(ATTR_DEVICE_ID): vol.All(str, vol.Length(max=64)),
+        vol.Required("tag"): vol.All(str, vol.Length(max=64)),
+        vol.Required("does"): vol.In(TAG_DOES),
+    }
+)
+@callback
+def ws_tag_link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Have a tag do something for a device, or something else than it did for that device."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    device_id, tag = msg[ATTR_DEVICE_ID], msg["tag"]
+    if device_id not in manager.devices:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+        return
+    if found := refused_tag(hass, manager, device_id, tag):
+        connection.send_error(msg["id"], *refusal(found[0], {"name": found[1]} if found[0] == TAG_TAKEN else None))
+        return
+    links = saved_tags(manager.entry.options)
+    link = {"tag": tag, "device": device_id, "does": msg["does"]}
+    # In its place when it does something for this device already.
+    at = next((index for index, one in enumerate(links) if one["tag"] == tag), len(links))
+    links[at : at + 1] = [link]
+    _update_options(hass, manager, {CONF_TAGS: links})
+    connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/tag/unlink", vol.Required("tag"): vol.All(str, vol.Length(max=64))}
+)
+@callback
+def ws_tag_unlink(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Have a tag do nothing any more. Also for one that was deleted in Home Assistant."""
+    if manager := _require_manager(hass, connection, msg):
+        left = [link for link in saved_tags(manager.entry.options) if link["tag"] != msg["tag"]]
+        _update_options(hass, manager, {CONF_TAGS: left})
+        connection.send_result(msg["id"])
 
 
 # The settings, each with what it may be. A file that is imported is held against the same ones: see transfer.py.
@@ -3109,4 +3183,5 @@ def _kind(rule: dict) -> str | None:
 @callback
 def _update_options(hass: HomeAssistant, manager: OffDutyManager, changes: dict[str, Any]) -> None:
     """Save the options. Off Duty's update listener reloads it when they really changed."""
-    hass.config_entries.async_update_entry(manager.entry, options=bare_options({**manager.entry.options, **changes}))
+    options = pruned(hass, bare_options({**manager.entry.options, **changes}))
+    hass.config_entries.async_update_entry(manager.entry, options=options)

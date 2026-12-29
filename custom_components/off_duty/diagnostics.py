@@ -117,6 +117,7 @@ from .const import (
     CONF_SUMMARY,
     CONF_SUMMARY_DAY,
     CONF_SUMMARY_TIME,
+    CONF_TAGS,
     CONF_TEMPLATE,
     CONF_TRIAL_DAYS,
     CONF_TRIAL_UNTIL,
@@ -160,6 +161,7 @@ from .manager import DeviceState, OffDutyManager, unloaded_entries
 from .modes import saved as saved_modes
 from .saved_conditions import saved as saved_conditions
 from .system_health import counts, last_error
+from .tags import saved as saved_tags
 
 # How many lines of the log go in the download, each as a moment, a device id and a code.
 LOG_LINES = 100
@@ -460,6 +462,12 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
             }
             for one in saved_conditions(options)
         ]
+    # What the NFC tags do, never the name of one.
+    if CONF_TAGS in options:
+        out[CONF_TAGS] = [
+            {"tag": alias.of("tag", link["tag"]), "device": alias.id(link["device"]), "does": link["does"]}
+            for link in saved_tags(options)
+        ]
     # How many users may look at the panel without being an administrator, never who.
     if CONF_READERS in options:
         chosen = options[CONF_READERS]
@@ -473,6 +481,7 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         CONF_INTERNET,
         CONF_MODES,
         CONF_SAVED_CONDITIONS,
+        CONF_TAGS,
     }
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:

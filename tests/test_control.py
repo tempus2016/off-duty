@@ -7,6 +7,7 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
 from homeassistant.auth.models import User
 from homeassistant.core import Context, HomeAssistant
@@ -23,6 +24,7 @@ from custom_components.off_duty.websocket import NOT_IN_A_FILE
 from .conftest import add_fake_entry, add_off_duty, device_id, evaluate, install_fake
 
 OPEN = {"wake"}
+TAG = "0f3c2a1b-sim-tag"
 
 
 @pytest.fixture(autouse=True)
@@ -78,6 +80,24 @@ class House:
             "end_maintenance": {"device_id": [self.freezer]},
             "seen": {"device_id": [self.freezer]},
         }
+
+    async def add_tag(self, freezer: FrozenDateTimeFactory) -> None:
+        self.freezer_clock = freezer
+        assert await async_setup_component(self.hass, "tag", {})
+        await self.hass.data["tag"].async_create_item({"tag_id": TAG, "name": "Sim tag"})
+        await self.hass.async_block_till_done()
+
+    async def scan_ready(self, does: str, off: bool) -> None:
+        """The tag does this now, the TV is off duty by hand or on duty, and the last scan is long ago."""
+        entity = er.async_get(self.hass).async_get_entity_id("tag", "tag", TAG)
+        link = {"tag": er.async_get(self.hass).async_get(entity).id, "device": self.tv, "does": does}
+        self.hass.config_entries.async_update_entry(self.od, options={**self.od.options, "tags": [link]})
+        await self.hass.async_block_till_done()
+        await self.manager.async_clear([self.tv])
+        if off:
+            await self.manager.async_set([self.tv], None, False)
+        self.freezer_clock.tick(60)
+        await self.hass.async_block_till_done()
 
     def switches(self) -> list[str]:
         registry = er.async_get(self.hass)
@@ -174,6 +194,46 @@ async def test_administrators_and_automations_are_never_refused(hass: HomeAssist
             assert await house.call("turn_off", {"entity_id": switch}, context, "switch")
     # Somebody who was deleted is no administrator.
     assert not await house.call("pause", {}, Context(user_id="gone"))
+
+
+async def _scans(house: House, context: Context) -> list[bool]:
+    """What a scan of a tag does for this user: whether it wakes the TV, sets it off duty, and does either in turn."""
+    done = []
+    for does, start in (("wake", True), ("off", False), ("switch", True), ("switch", False)):
+        await house.scan_ready(does, start)
+        house.hass.bus.async_fire("tag_scanned", {"tag_id": TAG, "device_id": None}, context=context)
+        await house.hass.async_block_till_done()
+        done.append(house.manager.devices[house.tv].off_duty is not start)
+    return done
+
+
+@pytest.mark.parametrize(
+    ("options", "user", "nobody"),
+    [
+        ({}, [True] * 4, [True] * 4),
+        ({"ask_to_wake": True}, [True] * 4, [True] * 4),
+        ({"admins_control": True}, [True, False, True, False], [False] * 4),
+        ({"admins_control": True, "ask_to_wake": True}, [False] * 4, [False] * 4),
+    ],
+)
+async def test_the_scan_of_a_tag_is_a_way_in_as_well(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    options: dict[str, bool],
+    user: list[bool],
+    nobody: list[bool],
+) -> None:
+    """The user who scanned needs what the action needs. Unlike an action, a scan nobody stands for is refused."""
+    house = await House().build(hass, **options)
+    await house.add_tag(freezer)
+    person, admin, off = await _user(hass), await _user(hass, GROUP_ID_ADMIN), await _user(hass, GROUP_ID_ADMIN)
+    assert await _scans(house, person) == user
+    assert await _scans(house, admin) == [True] * 4
+    assert await _scans(house, Context()) == nobody
+    # Never by somebody who was deleted or whose account is turned off, also when everybody may.
+    await hass.auth.async_deactivate_user(await hass.auth.async_get_user(off.user_id))
+    assert await _scans(house, off) == [False] * 4
+    assert await _scans(house, Context(user_id="gone")) == [False] * 4
 
 
 async def test_an_automation_set_off_by_a_user_works_and_a_script_they_start_does_not(hass: HomeAssistant) -> None:

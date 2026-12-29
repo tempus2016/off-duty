@@ -82,6 +82,9 @@ ADMIN = {
     "off_duty/mode/save",
     "off_duty/saved/save",
     "off_duty/saved/remove",
+    "off_duty/tags",
+    "off_duty/tag/link",
+    "off_duty/tag/unlink",
     "off_duty/mode/remove",
     "off_duty/mode/turn",
     "off_duty/settings",
@@ -148,6 +151,7 @@ NO_REASON = {
     "wake_allowed",
     "wake_refused",
     "wake_unanswered",
+    "tag",
 } | {
     "checklist_added",
     "checklist_failed",
@@ -749,7 +753,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "signal_weak", "signal", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "updates_at", "updates_now", "diary", "planned", "earlier", "better",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "signal_weak", "signal", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "updates_at", "updates_now", "diary", "tags", "planned", "earlier", "better",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",

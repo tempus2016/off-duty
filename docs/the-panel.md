@@ -219,6 +219,7 @@ Tap a device in the Overview, in **Coming up** or in the Timeline, and one page 
 - **[Why is it on duty?](#why-is-it-on-duty)**, or why it is off duty: closed until you open it.
 - **[Uptime](must-stay-on.md#uptime)**, for a device that must stay on.
 - **Rule**: what it says, whether it comes from a label or a room, the settings that differ from the usual ones, and your [note](rules.md#a-note-and-where-the-device-is-kept).
+- **[NFC tags](#nfc-tags)** that do something for the device.
 - **[Outages](must-stay-on.md#outages-with-your-notes)**, with your notes on them, once a device that must stay on had one.
 - **[Uptime by month](must-stay-on.md#month-by-month)** of a device that must stay on, for two years, with *Copy as text*. Users who may only look see it too.
 - **The last 7 days**: the bar of the device from the [Timeline](#timeline).
@@ -275,6 +276,39 @@ Good to know:
 - For a device that was removed, or has no rule any more, the page [says so](#the-page-of-a-device). A device that you remove from Home Assistant and add again can be a new one, which needs a new label.
 - The code is made in your browser. Nothing is sent anywhere for it.
 - Only administrators can make labels.
+
+### NFC tags
+
+Stick an NFC tag on the machine in the workshop, hold your phone to it, and Off Duty wakes the machine or sets it off duty. You need the Home Assistant app on the phone, or a tag reader that Home Assistant knows.
+
+The tags are Home Assistant's own. Add them, write them and give them a name under *Settings → Tags*. A name helps: it is what you choose from here. Then open the page of the device in Off Duty and press **Link a tag**:
+
+1. Choose the **tag**. The one that was scanned last is at the top, so for a tag without a name, scan it first and take the top one.
+2. Choose what a scan does:
+
+| Choice | What a scan does |
+| --- | --- |
+| **Switch between on duty and off duty** | Wakes the device when it is off duty, and sets it off duty when it is on duty |
+| **Wake it** | The same as **Wake**: until its rule next changes. With the [switch](rules.md#wake-turns-a-plug-on) and the [scripts](rules.md#scripts-before-and-after) of its rule |
+| **Set it off duty** | The same as **Set off** without an end: until somebody wakes it. When its rule says off duty anyway, because somebody woke the device or because it still waits some minutes, the rule decides again and nothing is set by hand |
+
+A tag does one thing for one device. A device can have 5 tags. **Change** beside a tag has the other choices, and **Remove** takes the link away. The tag itself stays in Home Assistant.
+
+**Who can use a tag.** The user who is logged in to the app on the phone that scans. They need what the button needs, so with [*Administrators only*](#who-may-control-it) the tag does nothing for anybody else. A reader on the wall has no user: nobody can tell who held the tag to it. It works for everybody while *Who may control it* is *Everybody*, and not at all with *Administrators only*. A scan that is refused changes nothing, and is only in the log of Home Assistant.
+
+!!! warning "A tag is no lock"
+
+    Every user of Home Assistant can read the ID of a tag there, and whoever has that ID can send a scan without holding the tag. So a tag does not prove that somebody stands at the device. The protection is *Who may control it*, not the tag. Off Duty itself never shows the ID: not in the panel, the log, a file of rules or the diagnostics.
+
+Good to know:
+
+- The log has the line *Its tag was scanned* with the name of the tag, and after it what happened.
+- A second scan of the same tag within 5 seconds does nothing. Some phones send a scan twice.
+- A device that must stay on has no tags, because it is never off duty.
+- When you delete the tag in Home Assistant, its line here says so. **Remove the line too**: Home Assistant makes a tag again when it is scanned, and then it works here again.
+- When you delete the rule of a device, its links go with it, and **Undo** brings them back.
+- Links are not in a [file of rules](#rules-as-a-file). Importing a file leaves them as they are.
+- Only administrators see the links and can change them. Somebody who can only look has the line in the log, without the name of the tag.
 
 ## The editor
 
@@ -821,6 +855,7 @@ Only administrators can change rules and settings. The [actions](actions-and-eve
 | Pause and resume, start and end a holiday, start and end work on a must-stay-on device, say that somebody is on an alert, set a device off duty by hand, plan that ahead, and clear or take that back | Every user | Administrators |
 | All switches of Off Duty: paused, holiday, [modes](modes.md), by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
 | Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user, or administrators when the others [have to ask](#ask-for-a-wake) |
+| Wake a device or set it off duty with an [NFC tag](#nfc-tags) | Everybody who scans it | As above, by the user of the phone. A reader without a user can do neither |
 | Turn on the switch a rule names for that, by waking the device | Every user | Whoever may wake it |
 | Start the script a rule names for when the device is back, by waking it | Every user | Whoever may wake it |
 | Start the script a rule names for before it goes off duty, by setting it off duty | Every user | Administrators |

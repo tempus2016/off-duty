@@ -61,6 +61,7 @@ from . import (
     saved_conditions,
     scripts,
     season_start,
+    tags,
     unused,
     wake_lan,
 )
@@ -1151,6 +1152,10 @@ class OffDutyManager:
         self._first_names: dict[str, str] = {}
         self.log: list[dict[str, Any]] = []
         self.overrides: dict[str, dict[str, Any]] = {}
+        # What the NFC tags do, by device. The options do not change while a manager runs. See tags.py.
+        self._tags: dict[str, list[dict[str, str]]] = {}
+        for link in tags.saved(entry.options):
+            self._tags.setdefault(link["device"], []).append(link)
         # The devices that should be back from a loan, as of the last pass. See loans.py.
         self._lent_due: set[str] = set()
         # A message about the next start of a device is out. See season_start.py.
@@ -5203,6 +5208,12 @@ class OffDutyManager:
     def on_holiday(self) -> list[str]:
         return [device_id for device_id, override in self.overrides.items() if override.get("holiday")]
 
+    async def async_end_wake(self, device_id: str) -> None:
+        """End only the wake. What had the device off duty before it, by hand or by its rule, decides again."""
+        self.devices[device_id].end_wake()
+        self._save()
+        await self.async_evaluate()
+
     async def async_clear(self, device_ids: list[str]) -> None:
         """Let the rule decide again. A planned time that is going on ends too; what is planned for later stays."""
         now = dt_util.utcnow()
@@ -5828,7 +5839,7 @@ class OffDutyManager:
             "note": state.note or None,
             "not_back": state.not_back,
             # On duty only because somebody woke it: its rule, a holiday or something set by hand says off duty.
-            "woken": self._held_awake(state),
+            "woken": self.held_awake(state),
             # When a wake for a while ends, or None.
             "woken_until": _iso(state.woken_until),
             "included_devices": self.included(state),
@@ -5978,8 +5989,8 @@ class OffDutyManager:
             # The off duty times that are planned once, also the one that is going on.
             "planned": [one.shown() for one in state.planned],
             # Still held awake against its rule, not just woken once.
-            "woken": self._held_awake(state),
-            "woken_until": _iso(state.woken_until) if self._held_awake(state) else None,
+            "woken": self.held_awake(state),
+            "woken_until": _iso(state.woken_until) if self.held_awake(state) else None,
             "reason": state.reason,
             "since": _iso(state.since),
             # Its rule holds, but not long enough yet: since when, until when, and what the rule says.
@@ -6082,6 +6093,8 @@ class OffDutyManager:
             "asked": self.asking.shown(state.device_id),
             # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
             "lent": loans.shown(self.overrides.get(state.device_id)),
+            # The NFC tags that do something for it: what, and the name of each, never its id. PRIVATE: see tags.py.
+            "tags": [] if state.must_stay_on else tags.shown(self.hass, self._tags.get(state.device_id, [])),
             # How many earlier versions of its own rule there are. The panel asks for them. PRIVATE: see versions.py.
             "earlier": 0 if state.source else self.history.earlier(state.device_id),
         }
@@ -6247,7 +6260,7 @@ class OffDutyManager:
         same = [s for s in self.devices.values() if s.entry_id == state.entry_id and not s.must_stay_on]
         return max(tries_of(s.rule) for s in [state, *same])
 
-    def _held_awake(self, state: DeviceState) -> bool:
+    def held_awake(self, state: DeviceState) -> bool:
         """Woken, and its rule, a holiday or something set by hand would have it off duty."""
         if not state.woken:
             return False

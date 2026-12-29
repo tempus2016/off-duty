@@ -23,7 +23,8 @@ device, and Off Duty would switch it on.
 A mode (modes.py) that was deleted comes back as it was, also when it was on, by hand or by itself. It has nothing to do with a rule: only the
 mode is in the copy.
 
-The earlier versions of a rule (versions.py) go with it, and are in the copy as well.
+The earlier versions of a rule (versions.py) go with it, and are in the copy as well. So does what its NFC tags do
+(tags.py): that comes back but for a tag somebody linked with something else meanwhile.
 
 Not brought back, because Off Duty never kept it per rule: the log is as it happened (it shows the
 integration being set up and unloaded again), and an alert that was open is raised again without a new
@@ -45,6 +46,7 @@ from .groups import target
 from .modes import saved
 from .saved_conditions import saved as saved_conditions
 from .saved_conditions import used_of
+from .tags import saved as saved_tags
 from .versions import history, key_of
 
 if TYPE_CHECKING:
@@ -82,6 +84,8 @@ class Deleted:
     # The saved conditions those rules use, as the options had them: one can be deleted as well meanwhile. Or the one that
     # was deleted itself, with nothing else in here. See saved_conditions.py.
     saved: list[dict[str, Any]] = field(default_factory=list)
+    # What the NFC tags of those devices do. See tags.py.
+    tags: list[dict[str, str]] = field(default_factory=list)
     # The earlier versions of those rules. See versions.py.
     versions: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
@@ -111,6 +115,7 @@ def _remember(hass: HomeAssistant, manager: OffDutyManager, deleted: Deleted, de
     deleted.versions = history(hass).copy(only)
     if deleted.rules or deleted.group:
         deleted.saved = used_of(manager.entry.options, [*deleted.rules.values(), deleted.group or {}])
+    deleted.tags = [link for link in saved_tags(manager.entry.options) if link["device"] in device_ids]
     key = uuid4().hex
     _kept(hass)[key] = deleted
     return key

@@ -163,6 +163,9 @@ const FEW_NEW = 3;
 const LEAVING = ["paused", "nowhere", "missing", "switched_off", "value_wrong", "stuck", "work", "battery_low", "quiet", "signal_weak", "battery_empty", "plug_on"];
 // The lines of the log the page of a device begins with.
 const PAGE_LINES = 10;
+// NFC tags of one device. See tags.py.
+const MAX_TAGS = 5;
+const TAG_DOES = { switch: N("Switch between on duty and off duty"), wake: N("Wake it"), off: N("Set it off duty") };
 // How sure a suggestion is, surest first. The panel works it out from the matcher's numbers (_sure).
 const SURE = [N("Very sure"), N("Sure"), N("Fairly sure")];
 // The first time guide: its steps, and how many suggestions it shows.
@@ -712,6 +715,8 @@ const ACTIONS = {
   maintenance_reminder: N("Still being worked on"),
   // Somebody pressed a button under an alert on a phone. The reason says which one.
   button: N("Button on a notification"),
+  // The reason is the name of the tag. What the scan did is a line of its own.
+  tag: N("Its tag was scanned"),
   // Somebody said "I am on it": the alert is not repeated for a day. And the end of that, while it is still open.
   seen: N("Somebody is on it"),
   seen_over: N("Alerted again"),
@@ -1063,6 +1068,9 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("An empty room or an access point cannot be turned round or be an exception."),
   N("There is a saved condition with that name already. Choose another name."),
   N("There can be 20 saved conditions. Delete one first."),
+  N("A device can have 5 tags. Remove one first."),
+  N("This device must stay on, so a tag can do nothing for it."),
+  N("That tag already does something for {name}. Remove it there first."),
   N("It is used, so it was not deleted. Take it out of these rules first: {names}"),
   N("Something changed in the meantime, so nothing was saved. Try again."),
   N("There is no such condition any more."),
@@ -1323,7 +1331,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
 .body > .banner { margin-bottom: 8px; } .banner.care { padding-block: 12px; padding-inline-end: 16px; background: color-mix(in srgb, var(--warn) 16%, var(--card-background-color)); }
-.banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner a { color: var(--primary-color); } .banner .end { margin-inline-start: auto; }
+.banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner a, .goes { color: var(--primary-color); } .banner .end { margin-inline-start: auto; }
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
@@ -4576,14 +4584,6 @@ class OffDutyPanel extends HTMLElement {
     button.disabled = false;
   }
 
-  /** An error with what it is about: the device that cannot have it, or what a refused template reads. */
-  _refusal(err) {
-    const { name, entity, error } = err?.translation_placeholders || {};
-    if (!name && !entity && !error) return err;
-    const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
-    return new Error(name ? `${name}: ${text}` : text);
-  }
-
   /** How a mode starts and ends by itself (auto_modes.py): as holiday mode does, but away from a zone somebody chooses. */
   _modeByItself(auto) {
     const zones = Object.keys(this._hass.states).filter((id) => id.startsWith("zone.")).map((id) => ({ id, name: this._entityName(id) })).sort(byName);
@@ -5389,6 +5389,54 @@ class OffDutyPanel extends HTMLElement {
     return rows.length ? `<h3 tabindex="-1">${t("Updates")}</h3>${rows.join("")}` : "";
   }
 
+  /** On the page of a device: the NFC tags that do something for it. Not for one that must stay on: a tag can do nothing there. */
+  _tagsPart(d) {
+    if (!d.tags || isMust(d)) return "";
+    const rows = d.tags.map(({ tag, does, name, gone }) => {
+      const said = gone ? t("This tag is not in Home Assistant any more.") : t(TAG_DOES[does]);
+      const button = gone ? ["tag-unlink", t("Remove")] : ["tag", t("Change")];
+      const called = name || t("Tag without a name");
+      return `<div class="row ${gone ? "bad" : ""}"><div class="what"><span><b><bdi>${esc(called)}</bdi></b><small>${said}</small></span></div><button class="btn" type="button" data-do="${button[0]}" data-id="${esc(tag)}" aria-label="${button[1]}: ${esc(called)}">${button[1]}</button></div>`;
+    });
+    const add = d.tags.length < MAX_TAGS ? `<button class="btn soft" type="button" data-do="tag-new" data-id="${esc(d.id)}"><ha-icon aria-hidden="true" icon="mdi:nfc-variant"></ha-icon> ${t("Link a tag")}</button>` : "";
+    const none = `<p>${t("Scan a tag at the device to wake it or to set it off duty.")}</p>`;
+    return `<h3 tabindex="-1">${t("NFC tags")}</h3>${rows.join("") || none}${add}`;
+  }
+
+  /** The dialog of a tag: what a scan does, and for a new link which tag. The tags are Home Assistant's own, and so is the page that makes them. */
+  async _askTag(device, link) {
+    let tags = [];
+    if (!link) {
+      tags = (await this._hass.callWS({ type: "off_duty/tags" })).tags;
+      // Closed, or another one opened, while that was loading.
+      if (!this._pageShown() || this._page.id !== device.id) return;
+    }
+    const called = (tag) => tag.name || t("Tag without a name");
+    const said = (tag) => {
+      // Without a name, when it was scanned is the way to find it: scan it, and look for the newest.
+      const user = tag.device && this._data.devices.find((d) => d.id === tag.device);
+      const more = user ? t("used for {name}", { name: this._name(user.id, user.name) }) : tag.scanned ? t("scanned {when}", { when: this._when(tag.scanned) }) : t("never scanned");
+      return `<option value="${esc(tag.tag)}" ${user ? "disabled" : ""}>${esc(`${called(tag)} · ${more}`)}</option>`;
+    };
+    const free = tags.filter((tag) => !tag.device);
+    const newest = (a, b) => Boolean(a.device) - Boolean(b.device) || (b.scanned || "").localeCompare(a.scanned || "") || called(a).localeCompare(called(b));
+    const own = `<a class="goes" href="/config/tags">${t("Open the tags of Home Assistant")}</a>`;
+    const does = link?.does || "switch";
+    const opt = (value, label) => `<div class="opt"><input type="radio" name="tag_does" id="t-${value}" value="${value}" ${value === does ? "checked" : ""}>
+      <label for="t-${value}">${label}</label></div>`;
+    const choose = link || free.length;
+    const which = link
+      ? ""
+      : free.length
+        ? `<div class="wakes todo"><label for="tag-which"><b>${t("Tag")}</b></label><select class="field" id="tag-which" name="tag_which">${tags.sort(newest).map(said).join("")}</select></div><p><small class="about">${t("A tag that is not in the list yet appears when it is scanned.")} ${own}</small></p>`
+        : `<p>${tags.length ? t("Every tag of Home Assistant is used already.") : t("Home Assistant does not know any tag yet.")} ${t("Add a tag there, then come back.")}</p><p>${own}</p>`;
+    this._open(`<h2 id="title" tabindex="-1">${link ? esc(called(link)) : t("Link a tag to {name}", { name: esc(this._name(device.id, device.name)) })}</h2>
+      <div class="body">${which}${choose ? `<fieldset aria-label="${t("What a scan does")}">
+        ${Object.entries(TAG_DOES).map(([value, label]) => opt(value, t(label))).join("")}</fieldset>` : ""}</div>
+      <div class="acts">${link ? `<button class="btn danger" type="button" data-do="tag-unlink" data-id="${esc(link.tag)}">${t("Remove")}</button>` : ""}<span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        ${choose ? `<button class="btn fill" type="button" data-do="tag-save" data-id="${esc(device.id)}" data-tag="${esc(link?.tag || "")}">${t("Save")}</button>` : ""}</div>`);
+  }
+
   /** The row of a device, or of a suggestion. A device can be pinned from it: see _pinMenu. */
   _row(device, text, button = "", kind = "", under = "") {
     const watched = device.off_duty !== undefined;
@@ -6101,7 +6149,7 @@ class OffDutyPanel extends HTMLElement {
         <button class="btn fill" type="button" data-do="version-use" data-version="${esc(id)}">${t("Use again")}</button></div>`);
   }
 
-  /** Why a rule was refused. The device that cannot have it is named, and a template comes with what it is about. */
+  /** Why a rule, or a condition for several rules, was refused. The device that cannot have it is named, and a template comes with what it is about. */
   _refusal(err) {
     const { name, entity, error } = err?.translation_placeholders || {};
     if (!name && !entity && !error) return err;
@@ -9643,7 +9691,7 @@ class OffDutyPanel extends HTMLElement {
       const where = [this._area(d.id), d.integration].filter(Boolean).join(" · ");
       this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
           <h2 id="title" tabindex="-1">${esc(this._name(d.id, d.name))}<small>${esc(where)}</small></h2>${this._pinButton(d.id)}</div>
-        <div class="body" data-page>${["state", "updates", "why", "uptime", "rule", "outages", "months", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
+        <div class="body" data-page>${["state", "updates", "why", "uptime", "rule", "tags", "outages", "months", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
         <div class="acts"><button class="btn" type="button" data-do="close">${t("Close")}</button><span class="gap"></span>${this._onlyLooks() ? "" : `<button class="btn" type="button" data-do="label" data-id="${esc(d.id)}">${t("QR label")}</button><button class="btn fill" type="button" data-do="edit" data-id="${esc(d.id)}">${t("Change rule")}</button>`}</div>`, "full device");
     }
     const parts = this._pageParts(d);
@@ -9702,6 +9750,7 @@ class OffDutyPanel extends HTMLElement {
       why: { html: why, key: String(Boolean(why)) },
       uptime: { html: figure ? `${head(t("Uptime"))}<div class="up">${figure}${days}</div>` : "" },
       rule: { html: rule },
+      tags: { html: looks ? "" : this._tagsPart(d) },
       outages: { html: outages, key: outages && JSON.stringify(d.diary) },
       months: this._monthsPart(d),
       week: { html: `${head(t("The last 7 days"))}${this._pageWeek(d)}` },
@@ -11346,6 +11395,31 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "pick-all":
         this._pickEvery(el);
+        return;
+      case "tag":
+      case "tag-new": {
+        const of = el.dataset.do === "tag" ? this._data.devices.find((d) => d.tags?.some((one) => one.tag === id)) : device;
+        if (!of) return;
+        try {
+          await this._askTag(of, of.tags.find((one) => one.tag === id));
+        } catch (err) {
+          this._toast(t(problem(err)));
+        }
+        return;
+      }
+      case "tag-save":
+        await this._run(el, async () => {
+          const tag = el.dataset.tag || this._dialog.querySelector("[name=tag_which]").value;
+          try {
+            await send("tag/link", { device_id: id, tag, does: this._dialog.querySelector("[name=tag_does]:checked").value });
+          } catch (err) {
+            // Somebody used it for another device meanwhile: the text says which.
+            throw err?.message ? new Error(t(err.message, err.translation_placeholders || {})) : err;
+          }
+        });
+        return;
+      case "tag-unlink":
+        await this._run(el, () => send("tag/unlink", { tag: id }));
         return;
       case "label":
       case "several-label":
