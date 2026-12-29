@@ -387,6 +387,8 @@ async def test_the_command(hass: HomeAssistant, tv: str, hass_ws_client: Any) ->
         "wait": 12,
         "automations": ["automation.private_one"],
         "run_before": "script.private_two",
+        "checklist": "todo.private_six",
+        "checklist_off": ["private seven"],
         "note": "private three",
         "stored_at": "private four",
         "trial_until": "2099-01-01T00:00:00+00:00",

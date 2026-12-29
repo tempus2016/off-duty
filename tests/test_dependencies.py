@@ -31,6 +31,7 @@ IN_THE_MAP = {
     "stuck_entity",
     "run_before",
     "run_after",
+    "checklist",
     "automations",
     "start_after",
     "public_holidays",
@@ -86,6 +87,8 @@ NAMES_NOTHING = {
         "charge_reminder",
         "exercise_reminder",
         "exercise_text",
+        "checklist_off",
+        "checklist_back",
         "wake_lan",
         "event_switch",
         "start_early",
@@ -222,6 +225,8 @@ async def test_every_key_in_the_map_is_found(hass: HomeAssistant, home: dict[str
                 "event_switch": True,
                 "run_before": "script.before",
                 "run_after": "script.after",
+                "checklist": "todo.garden",
+                "checklist_off": ["Drain the pump"],
                 "automations": ["automation.one", "automation.two"],
                 "start_after": [lamp],
             },
@@ -259,6 +264,8 @@ async def test_every_key_in_the_map_is_found(hass: HomeAssistant, home: dict[str
     assert _uses(answer, "entity", "switch.tv_plug") == [use(tv, "wake_switch")]
     assert _uses(answer, "entity", "script.before") == [use(tv, "run_before")]
     assert _uses(answer, "entity", "script.after") == [use(tv, "run_after")]
+    assert _uses(answer, "entity", "todo.garden") == [use(tv, "checklist")]
+    assert "Drain" not in str(answer)
     assert _uses(answer, "entity", "automation.two") == [use(tv, "automations")]
     assert _uses(answer, "device", lamp) == [use(tv, "start_after")]
     assert _uses(answer, "entity", "switch.freezer") == [use(freezer, "entity")]
