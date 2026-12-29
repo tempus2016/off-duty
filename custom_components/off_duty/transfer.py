@@ -13,6 +13,7 @@ JSON, as `export` builds it:
       "rules": [{"device": {"id", "name", "integration", "manufacturer", "model"}, "rule": {...}}],
       "groups": [{"label": {"id", "name"}, "rule": {...}}, {"area": {"id", "name"}, "rule": {...}}],
       "modes": [{"name", "icon", "does", "devices": [{"id", "name", ...}], "by_itself"}],      only with a mode
+      "saved_conditions": [{"id", "name", "condition": {...}}],      only with one: what "saved" in a rule is about
       "settings": {"boot_delay": 60, ...}
     }
 
@@ -28,6 +29,11 @@ A mode (modes.py) is in it without whether it is on. By its name it is the same 
 devices of the file that are here and have a rule that can take them off duty. A new one is off. When it starts and ends
 by itself the file only says so (`by_itself`): the persons, the zone and the calendar are of the house it was written in.
 A mode that is replaced keeps those it has here.
+
+A saved condition (saved_conditions.py) comes along with a rule that uses it, and only then. When the same one is here,
+with that name and that content, the rule uses that. Otherwise it is a new one, also when there is one here with its name
+and another content: then it gets a number behind its name, and the one that is here stays as it is. A rule whose saved
+condition is not in the file, or is none, is left out.
 
 A FILE IS NOT TRUSTED
 
@@ -89,6 +95,7 @@ from .const import (
     CONF_BATTERY_FORECAST,
     CONF_BOOT_DELAY,
     CONF_CHECKLIST,
+    CONF_CONDITION,
     CONF_DEVICES,
     CONF_DND,
     CONF_DND_FROM,
@@ -113,6 +120,8 @@ from .const import (
     CONF_RULE,
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
+    CONF_SAVED,
+    CONF_SAVED_CONDITIONS,
     CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
     CONF_SPARE,
@@ -143,12 +152,14 @@ from .const import (
     MAX_CONDITIONS,
     MAX_EXCEPTIONS,
     MAX_GROUPS,
+    MAX_SAVED,
     NO_BATTERY,
     RULE_CHECKLISTS,
     RULE_FOLLOWS,
     RULE_GONE,
     RULE_MUST_STAY_ON,
     RULE_TEMPLATE,
+    SAVED_TOO_MANY,
 )
 from .devices import device_name
 from .groups import KINDS, members, name_of, rule_of
@@ -161,7 +172,10 @@ from .modes import MAX_MODES, MODE_NO_DEVICES, MODE_TOO_MANY
 from .modes import saved as saved_modes
 from .reached import refused_others
 from .rule_health import inputs, is_gone
-from .rules import everything
+from .rules import each_saved, everything, saved_in
+from .saved_conditions import NAME as SAVED_NAMES
+from .saved_conditions import bare, bare_options, fill, filled, free_name
+from .saved_conditions import saved as saved_conditions
 from .scripts import scripts_of
 from .spare import refused_spare
 from .start_order import first_of, refused_order
@@ -171,6 +185,7 @@ from .websocket import (
     GROUP_RULE_SCHEMA,
     NOT_IN_A_FILE,
     RULE_SCHEMA,
+    SAVED_SCHEMA,
     SETTINGS,
     _checked,
     _kind,
@@ -178,6 +193,7 @@ from .websocket import (
     _refused_automation,
     _refused_wake,
     _require_manager,
+    settled,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -329,6 +345,18 @@ _FILE = vol.Schema(
                 }
             ],
         ),
+        # What each may be is checked by itself, as a rule is.
+        vol.Optional(CONF_SAVED_CONDITIONS, default=list): vol.All(
+            list,
+            vol.Length(max=MAX_SAVED),
+            [
+                {
+                    vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)),
+                    vol.Required("name"): SAVED_NAMES,
+                    vol.Required(CONF_CONDITION): dict,
+                }
+            ],
+        ),
         vol.Optional("settings", default=dict): dict,
     }
 )
@@ -408,7 +436,9 @@ async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]
     for group in manager.groups:
         kind, group_id = target_of(group)
         name = name_of(hass, kind, group_id)
-        groups.append({kind: {"id": group_id} | ({"name": name} if name else {}), "rule": _for_a_file(rule_of(group))})
+        groups.append(
+            {kind: {"id": group_id} | ({"name": name} if name else {}), "rule": _for_a_file(bare(rule_of(group)))}
+        )
     return {
         "format": FORMAT,
         "format_version": FORMAT_VERSION,
@@ -416,11 +446,12 @@ async def export(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]
         "options_version": list(_version()),
         "exported": dt_util.utcnow().replace(microsecond=0).isoformat(),
         "rules": [
-            {"device": _described(hass, device_id), "rule": _without_gone(_for_a_file(rule), manager.rules)}
+            {"device": _described(hass, device_id), "rule": _without_gone(_for_a_file(bare(rule)), manager.rules)}
             for device_id, rule in manager.watched.items()
         ],
         "groups": groups,
         **({"modes": modes} if (modes := _modes(hass, manager)) else {}),
+        **({CONF_SAVED_CONDITIONS: kept} if (kept := saved_conditions(options)) else {}),
         "settings": {key: options[key] for key in SETTINGS if key in options and key not in NOT_IN_A_FILE},
     }
 
@@ -453,6 +484,8 @@ class File:
     settings: dict[str, Any]
     # Each with "name", "icon", "does" and "devices" (as `_described` wrote them).
     modes: list[dict[str, Any]] = field(default_factory=list)
+    # Each with "id" (as the rules of the file use it), "name" and "condition" (not checked yet).
+    saved: list[dict[str, Any]] = field(default_factory=list)
 
 
 def read(text: Any) -> File:
@@ -500,11 +533,13 @@ def read(text: Any) -> File:
         CONF_DEVICES: {str(at): item["rule"] for at, item in enumerate(found["rules"])},
         # Each as a rule for a label, as the options have them: which label or room it is for is in the file.
         CONF_GROUPS: [{**item["rule"], CONF_LABEL: str(at)} for at, item in enumerate(found["groups"])],
+        CONF_SAVED_CONDITIONS: found[CONF_SAVED_CONDITIONS],
     }
     if any(kind in item["rule"] for item in found["groups"] for kind in KINDS):
         # What a rule is for is said next to it. A rule that says so itself is not one Off Duty wrote.
         raise FileRefused(INVALID)
-    if CONF_DEVICES in found["settings"] or CONF_GROUPS in found["settings"]:
+    beside = (CONF_DEVICES, CONF_GROUPS, CONF_SAVED_CONDITIONS)
+    if any(key in found["settings"] for key in beside):
         # Rules are never among the settings.
         raise FileRefused(INVALID)
     try:
@@ -519,10 +554,11 @@ def read(text: Any) -> File:
             groups.append(
                 {"kind": kind, "id": described.get("id", ""), "name": described.get("name", ""), "rule": rule}
             )
-        settings = _SETTINGS({key: value for key, value in options.items() if key not in (CONF_DEVICES, CONF_GROUPS)})
+        settings = _SETTINGS({key: value for key, value in options.items() if key not in beside})
+        saved = saved_conditions(options)
     except (vol.Invalid, KeyError, IndexError, TypeError, AttributeError, ValueError, OverflowError) as err:
         raise FileRefused(INVALID) from err
-    return File(found.get("off_duty", ""), found.get("exported", ""), rules, groups, settings, found["modes"])
+    return File(found.get("off_duty", ""), found.get("exported", ""), rules, groups, settings, found["modes"], saved)
 
 
 @dataclass
@@ -551,6 +587,8 @@ class Item:
     # What it would do besides taking its own device off duty: each with "what" (an ACT_ above) and what
     # that is about. Somebody has to choose such a rule on purpose.
     acts: list[dict[str, Any]] = field(default_factory=list)
+    # The saved conditions the rule brings along: each with "name", and "as" when it gets another name here.
+    brings: list[dict[str, str]] = field(default_factory=list)
     # Of a mode: as it would be saved, and how many devices of the file it does not get here.
     mode: dict[str, Any] = field(default_factory=dict)
     without: int = 0
@@ -590,6 +628,7 @@ class Item:
             "template": self.template,
             "stay_on": self.stay_on,
             "acts": self.acts,
+            **({"brings": self.brings} if self.brings else {}),
             **(
                 {
                     "mode": {
@@ -776,6 +815,41 @@ class Plan:
     devices: dict[str, dict[str, Any]]
     groups: list[dict[str, Any]]
     modes: list[dict[str, Any]]
+    # The saved conditions of today, with the new ones the chosen rules use.
+    saved: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _saved_here(
+    file: File, ids: dict[str, str], own: list[dict[str, Any]]
+) -> tuple[dict[str, str], dict[str, dict[str, Any]]]:
+    """What the saved conditions of the file are here: the id each one has here, and the new ones by that id.
+
+    One is the same as one here when the condition is, and its id or its name as well. One that is not a condition that
+    can be saved is left out, so the rules that use it are refused.
+    """
+    here: dict[str, str] = {}
+    new: dict[str, dict[str, Any]] = {}
+    for one in file.saved:
+        condition = one[CONF_CONDITION]
+        if _too_long(condition):
+            continue
+        try:
+            condition = _here(SAVED_SCHEMA(condition), ids)
+        except vol.Invalid:
+            continue
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("A saved condition of an imported file was left out: %s", type(err).__name__)
+            continue
+        same = [other for other in own if other[CONF_CONDITION] == condition]
+        found = next((other for other in same if other["id"] == one["id"]), None) or next(
+            (other for other in same if other["name"].casefold() == one["name"].casefold()), None
+        )
+        if found is None:
+            name = free_name(one["name"], [*own, *new.values()])
+            found = {"id": uuid4().hex[:12], "name": name, CONF_CONDITION: condition}
+            new[found["id"]] = found
+        here[one["id"]] = found["id"]
+    return here, new
 
 
 async def plan(
@@ -797,12 +871,23 @@ async def plan(
     # A rule that breaks something nobody thought of is left out as any other that is not one. Said once.
     broke: list[str] = []
 
+    own = saved_conditions(manager.entry.options)
+
     def judged(entry: Item, schema: Any, rule: Any, ids: dict[str, str]) -> bool:
         """Hold the rule against what a rule may be. False: it is left out, and the entry says why."""
         try:
             if problem := _too_long(rule):
                 raise vol.Invalid(problem)
-            entry.rule = _here(schema(rule), ids)
+            # One that is not in the file is no other one that happens to be here.
+            entry.rule = _here(
+                each_saved(schema(rule), lambda one: {**one, CONF_SAVED: here.get(one[CONF_SAVED], "")}), ids
+            )
+            entry.rule = settled(fill(entry.rule, kept))
+            entry.brings = [
+                {"name": was_named[one], **({"as": new[one]["name"]} if new[one]["name"] != was_named[one] else {})}
+                for one in saved_in(entry.rule)
+                if one in new
+            ]
             entry.template = _has_template(entry.rule)
         except vol.Invalid as err:
             entry.status, entry.problem, entry.about = REFUSED, "invalid", _invalid(err)
@@ -829,6 +914,10 @@ async def plan(
         for item, (device_id, _) in zip(file.rules, found, strict=True)
         if device_id and "id" in item["device"]
     }
+
+    here, new = _saved_here(file, ids, own)
+    was_named = {here[one["id"]]: one["name"] for one in file.saved if one["id"] in here}
+    kept = {one["id"]: one[CONF_CONDITION] for one in (*own, *new.values())}
 
     for at, (item, (device_id, why)) in enumerate(zip(file.rules, found, strict=True)):
         device = devices.get(device_id) if device_id else None
@@ -900,9 +989,15 @@ async def plan(
     for device_id, (_, source) in resolved.items():
         inside.setdefault((source.kind, source.id), []).append(device_id)
 
+    saved = list(own)
     for entry in items:
         if not is_chosen(entry):
             continue
+        more = [new[one] for one in saved_in(entry.rule) if one in new and new[one] not in saved]
+        if len(saved) + len(more) > MAX_SAVED and more:
+            entry.status, entry.problem = REFUSED, SAVED_TOO_MANY
+            continue
+        saved += more
         try:
             # Worked out only for what somebody chose to import: to work a template out is to run it.
             checked = await _checked(hass, entry.rule) if saving else {}
@@ -930,7 +1025,7 @@ async def plan(
             ", ".join(sorted(set(broke))),
         )
     settings = {key: value for key, value in file.settings.items() if manager.entry.options.get(key) != value}
-    return Plan(file, items, settings, rules, groups, modes)
+    return Plan(file, items, settings, rules, groups, modes, saved)
 
 
 def _plan_modes(
@@ -1139,6 +1234,8 @@ def _save(
         after[CONF_GROUPS] = found.groups
     if found.modes:
         after[CONF_MODES] = found.modes
+    if found.saved:
+        after[CONF_SAVED_CONDITIONS] = found.saved
     changed = [item.target for item in imported if item.kind == "device"]
     for item in imported:
         if item.kind not in ("device", "mode"):
@@ -1153,10 +1250,11 @@ def _save(
 @callback
 def save_with_undo(hass: HomeAssistant, manager: OffDutyManager, after: dict[str, Any], changed: list[str]) -> str:
     """One change of the options, so one reload. What is known about a device whose rule is replaced is kept for the undo."""
-    devices = after[CONF_DEVICES]
+    after = bare_options(after)
+    devices, groups = filled(after)
     key = remember_import(hass, manager, after, changed)
     rules = manager.rules
-    resolved = members(hass, devices, after.get(CONF_GROUPS, []))
+    resolved = members(hass, devices, groups)
     for device_id in {*changed, *resolved}:
         old = rules.get(device_id)
         new = devices.get(device_id) or (resolved[device_id][0] if device_id in resolved else None)

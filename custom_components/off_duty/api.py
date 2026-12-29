@@ -48,6 +48,7 @@ from .const import (
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_ROOM,
+    RULE_SAVED,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
@@ -117,6 +118,8 @@ _CODES: Final = {
     RULE_COMBINED: "other",
     RULE_NOT: "other",
     RULE_UNLESS: "other",
+    # Read as what is saved, or gone.
+    RULE_SAVED: "other",
 }
 
 

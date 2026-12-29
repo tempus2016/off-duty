@@ -91,6 +91,9 @@ A rule can have up to three **exceptions**: off duty between 23:00 and 07:00, *n
 over 40 W. While one of them holds, the device is on duty whatever the conditions say. Only what you set by
 hand, holiday mode and a mode of your own go before it.
 
+Several rules with the same condition, such as *School holidays*? **Save** it with a name, use it in each of those
+rules, and change it in one place, in *Settings*.
+
 ## How it keeps things quiet
 
 Off Duty unloads the device's integration entry, the same as Home Assistant does when you reload an

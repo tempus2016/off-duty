@@ -697,6 +697,39 @@ So an exception does not stop you from setting the device off yourself, and it d
 
     Off Duty 1.0.1 and older do not know exceptions. There, a rule that has one never holds: the device stays on duty until you update again.
 
+## Saved conditions
+
+Several rules with the same condition, such as the school holidays or a workshop that is closed? Give that condition a name of its own and use it in each of those rules. When it changes, you change it in one place.
+
+**Save one** in the editor of a rule: fill in the condition, choose **Save this condition for other rules** below the list, and give it a name. The rule you are editing uses it from then on, once you save the rule as well. Or make one in **Settings**, at **Saved conditions**.
+
+**Use one:** as soon as there is a saved condition, the editor has **A saved condition** at the end of its list. It can be the only condition of a rule, one of several, in a [group](#groups), or an [exception](#exceptions). A rule for [a label or a room](#a-rule-for-a-label-or-a-room) can use it too. Each rule can take it [the other way round](#the-other-way-round) with its own tick.
+
+**Change, rename or delete one** in **Settings**, at **Saved conditions**. Each line says what the condition looks at and how many rules use it, and **Change** names those rules.
+
+What can be saved is everything an [exception](#exceptions) can look at, also turned round, and besides that [an empty room](#while-a-room-is-empty) and [an access point that is down](#while-its-access-point-is-down). Those two cannot be an exception or be turned round, here either. A plug, its power, a ping and an entity that was not used are about one device, so they stay in the rule of that device. There can be 20 saved conditions, each with one condition: not a group, and not another saved one.
+
+### When you change one
+
+- **It counts for all its rules at once.** For each of them it is as if you had changed the condition in that rule: a [wait](#wait-before-unloading) and the minutes of the condition begin again, and so does what a [trial](#try-a-rule-first) has seen. When its first condition becomes one of another kind, a device that you set off duty by hand follows its rule again.
+- **Another name changes nothing** in the rules.
+- **All of them can have it, or nothing is saved.** Some conditions do not fit every device: a rule cannot read an entity of the integration it would unload, for example. The error then names the device, label or room that cannot have it.
+- **Nothing else in the rules changes.** A device that must stay on has no conditions, so a saved condition can never take it off duty.
+
+### When you delete one
+
+One that a rule uses cannot be deleted: first choose another condition in those rules. Otherwise it goes, with a bar to [undo](the-panel.md#undo-after-deleting-a-rule).
+
+If a rule asks for one that is not there after all, because somebody edited Home Assistant's storage for example, that condition is never true. As an exception it always holds. Either way it does not take the device off duty. The device is listed under **Needs attention**, as a [rule that cannot work](troubleshooting.md#a-rule-that-cannot-work).
+
+### Who sees the name
+
+Only administrators, in the panel and in a [file of rules](the-panel.md#rules-as-a-file). Reasons, the log, notifications and entities say what the condition looks at, as they do for any condition, and never its name.
+
+!!! note "Going back to an older version"
+
+    Off Duty 1.0.1 and older do not know saved conditions. There, such a condition is never true, so a rule that has only that one leaves its device on duty until you update again.
+
 ## Wake it for an event
 
 *Film night* in the family calendar, and the TV is ready: choose **Wake it for an event** below the condition in the editor. This fills in an [exception](#exceptions) for a calendar, so the device is on duty from the start to the end of each event, whatever its rule says. Choose the calendar and enter a word from the name of the event, for example `film`. As in any calendar rule, only events with that word count.

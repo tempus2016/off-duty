@@ -294,6 +294,8 @@ const CONDITIONS = {
 const MAX_CONDITIONS = 6;
 // Not a kind of its own: the way to a number condition that is over a limit, with only the prices to choose from.
 const COSTLY = N("When electricity costs more than a limit");
+// Nor is this one: a condition with a name of its own that several rules use. See saved_conditions.py.
+const SAVED = N("A saved condition");
 // That one entity condition can wait for. As in const.py.
 const MAX_STATES = 10;
 const MAX_GROUPS = 3;
@@ -353,6 +355,11 @@ const TURNABLE = ["dates", "sun_down", "entity", "number", "follows", "away", "c
 // The kinds an exception can be. As EXCEPTIONS in const.py.
 const EXCEPTIONS = [...TURNABLE, "times"];
 
+// The kinds that can be saved with a name, for several rules. As SAVABLE in const.py. And how many, and how long a name can be.
+const SAVABLE = [...EXCEPTIONS, "room", "gone"];
+const MAX_SAVED = 20;
+const MAX_SAVED_NAME = 40;
+
 // The most days on, and off, of a pattern. As MAX_CYCLE_DAYS in const.py.
 const MAX_CYCLE = 180;
 
@@ -382,8 +389,22 @@ const dayIn = ({ on, off, from }, at) => {
   return ((Math.round((at - dayOf(from)) / 864e5) % all) + all) % all;
 };
 
-/** A condition as everything here reads it: one that is turned round is kept inside one of the kind "not". As _opened in rules.py. */
+/**
+ * A condition as everything here reads it: one that is turned round is kept inside one of the kind "not". As _opened in rules.py.
+ *
+ * A saved one is the condition that is saved, which the server puts in it. It also says which one it is (`saved`), what was put
+ * in (`kept`) and whether the rule turns it round (`turned`), for `closed`. One that is not there any more has the kind "saved".
+ */
 const opened = (c) => {
+  if (c.rule === "saved") {
+    const inner = c.condition && opened(c.condition);
+    return { ...(SAVABLE.includes(inner?.rule) ? inner : { rule: "saved" }), saved: c.saved ?? "", kept: c.condition };
+  }
+  if (c.rule === "not" && c.condition?.rule === "saved") {
+    const inner = opened(c.condition);
+    if (inner.rule === "times") return { ...inner, on_duty: !inner.on_duty, turned: true };
+    return EXCEPTIONS.includes(inner.rule) ? { ...inner, negate: !inner.negate, turned: true } : { rule: "saved", saved: inner.saved, kept: inner.kept, turned: true };
+  }
   // One that looks at an attribute is kept as a kind of its own: here it is an entity or a number condition.
   if (c.rule === "attribute") return c.attribute ? { ...c, rule: c.above !== undefined || c.below !== undefined ? "number" : "entity" } : { rule: "attribute" };
   // Times that are not the same every week as well: they are never read as times of every week.
@@ -394,7 +415,11 @@ const opened = (c) => {
 };
 
 /** And as it is kept. As closed in rules.py. */
-const closed = ({ negate, ...c }) => {
+const closed = ({ negate, saved, kept, turned, ...c }) => {
+  if (saved !== undefined) {
+    const one = { rule: "saved", saved, ...(kept ? { condition: kept } : {}) };
+    return turned ? { rule: "not", condition: one } : one;
+  }
   const condition = c.attribute ? { ...c, rule: "attribute" } : c.rule === "times" && (c.weeks || c.cycle || c.public_holidays) ? { ...c, rule: "weeks" } : c;
   return negate ? { rule: "not", condition } : condition;
 };
@@ -540,6 +565,7 @@ Object.assign(BROKEN, {
 
 // Why a calendar rule cannot work.
 BROKEN.calendar_gone = N("Its rule does not work: its calendar is not in Home Assistant any more");
+BROKEN.saved_gone = N("Its rule does not work: its saved condition is not there any more");
 // Why a rule that waits for an empty room cannot work.
 Object.assign(BROKEN, {
   room_gone: N("Its rule does not work: its room is not in Home Assistant any more"),
@@ -1019,6 +1045,14 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("There is a mode with that name already. Choose another name."),
   N("Choose at least one device."),
   N("There can be 8 modes. Delete one first."),
+  // Of a saved condition.
+  N("The saved condition of this rule is not there any more. Choose another condition."),
+  N("An empty room or an access point cannot be turned round or be an exception."),
+  N("There is a saved condition with that name already. Choose another name."),
+  N("There can be 20 saved conditions. Delete one first."),
+  N("It is used, so it was not deleted. Take it out of these rules first: {names}"),
+  N("Something changed in the meantime, so nothing was saved. Try again."),
+  N("There is no such condition any more."),
   N("There is no such mode any more."),
   N("That can no longer be undone."),
   N("This outage is not kept any more."),
@@ -1396,7 +1430,7 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .device th:nth-child(2):not([colspan]), .device td:nth-child(2) { display: none; } .device :is(th, td) { padding-inline: 0 12px; } .device .day { padding-inline: 0; }
 /* What changes when an earlier rule is used again. */
 h2 small.whose { display: block; overflow-wrap: anywhere; line-height: 1.4; } .change { padding-block: 8px; overflow-wrap: anywhere; } .change + .change { border-top: 1px solid var(--line); } .change b { display: block; font-weight: 500; } .change small { display: block; white-space: pre-line; } .change .filecode { margin: 4px 0; } .banner .act { display: block; margin-top: 4px; }
-.wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
+.wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .keep { padding: 12px 0; } .keep > .wakes { border-top: 0; padding: 0; } .keep .btn { max-width: 100%; height: auto; min-height: 40px; white-space: normal; text-align: start; } #savedsaid > .set b { overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
 .holiday b { display: block; font-weight: 400; }
 /* The field goes below its label when large text leaves the label no room. */
 .body .set { display: flex; flex-wrap: wrap; padding: 12px 0; } .body .set > div { flex: 1 1 10em; min-width: 0; }
@@ -2238,7 +2272,8 @@ class OffDutyPanel extends HTMLElement {
       this.shadowRoot.addEventListener("keydown", (ev) => {
         this._tabKey(ev);
         // Enter in a field saves, as in any form.
-        if (ev.key === "Enter" && ev.target.matches?.("input:not(.search)")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
+        if (ev.key === "Enter" && ev.target.name === "keep_name") this._dialog.querySelector("[data-do=keep-save]").click();
+        else if (ev.key === "Enter" && ev.target.matches?.("input:not(.search)")) ev.target.closest("form")?.querySelector(".btn.fill")?.click();
         if (ev.key === "Enter" && ev.target.name === "ask_time") this._whatIf();
       });
       // A tap next to the dialog closes it, but does not throw away what somebody filled in. With a list open it closes that.
@@ -2374,6 +2409,8 @@ class OffDutyPanel extends HTMLElement {
       this._main.querySelector("#weeknext").outerHTML = this._weeklyNext();
       const modes = this._main.querySelector("#modesaid");
       if (modes) this._drawModes(modes);
+      const saved = this._main.querySelector("#savedsaid");
+      if (saved) this._drawSaved(saved);
     } else this._render();
     // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
     if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
@@ -3004,6 +3041,8 @@ class OffDutyPanel extends HTMLElement {
         return t("when {host} does not answer for {minutes} min", { host: rule.host, minutes: formatNumber(rule.minutes ?? 2) });
       case "template":
         return mine ? t("while your template is true") : t("while its template is true");
+      case "saved":
+        return t("when its saved condition is met, which is not there any more");
       case "switch":
         return t("when its Off Duty switch is on");
       default:
@@ -3329,7 +3368,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The words of the rule select: every kind of condition a rule can have. */
   _kindName(kind) {
-    const other = { must_stay_on: N("Must stay on"), manual: N("By hand, in this panel"), switch: N("With a switch for automations") };
+    const other = { saved: SAVED, must_stay_on: N("Must stay on"), manual: N("By hand, in this panel"), switch: N("With a switch for automations") };
     return t(other[kind] || CONDITIONS[kind] || kind);
   }
 
@@ -4318,6 +4357,170 @@ class OffDutyPanel extends HTMLElement {
     this._wordField();
     this._dialog.querySelector(".byitself").addEventListener("change", () => this._drawUnseen());
     this._drawUnseen();
+  }
+
+  /* ---------------------------------------------------------------- saved conditions */
+
+  /** The conditions with a name of their own. None with an Off Duty from before them, until Home Assistant has restarted. */
+  _savedOnes() {
+    return this._data.saved_conditions || [];
+  }
+
+  _savedName(id) {
+    return this._savedOnes().find((one) => one.id === id)?.name || t("not there any more");
+  }
+
+  /** The rules that use one, by the name of their device, label or room. A rule of a label or a room counts once. */
+  _usesOf(id) {
+    const uses = (rule) => everything(rule).some((c) => c.saved === id);
+    return [...this._data.devices.filter((d) => !d.from && uses(d.rule)).map((d) => this._name(d.id, d.name)), ...(this._data.groups || []).filter((g) => uses(g.rule)).map((g) => this._groupTitle(g))];
+  }
+
+  /** What one looks at, as a sentence of its own: "Between 1 Jul and 31 Aug, every year". */
+  _savedSays(one) {
+    return upper(this._condition(opened(one.condition)));
+  }
+
+  /** The part of Settings about them: a line each, with how many rules use it. */
+  _savedRows() {
+    const all = this._savedOnes();
+    const add = all.length < MAX_SAVED ? `<button class="btn soft" type="button" data-do="saved-new"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Save condition")}</button>` : "";
+    const row = (one) => {
+      const n = this._usesOf(one.id).length;
+      return `<div class="set"><div><b dir="auto">${esc(one.name)}</b><small>${esc(this._savedSays(one))}</small><small>${n ? tn(n, "Used by {n} rule", "Used by {n} rules") : t("No rule uses it yet")}</small></div>
+        <button class="btn" type="button" data-do="saved" data-id="${esc(one.id)}" aria-label="${esc(t("Change: {name}", { name: one.name }))}">${t("Change")}</button></div>`;
+    };
+    return `<div id="savedsaid"><div class="set"><div><b>${t("Conditions for several rules")}</b><small>${t("Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.")}</small></div>${add}</div>${[...all].sort(byName).map(row).join("")}</div>`;
+  }
+
+  /** An update while Settings is open. */
+  _drawSaved(box) {
+    const html = this._savedRows();
+    if (this._savedDrawn === html) return;
+    this._savedDrawn = html;
+    const focused = box.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset : null;
+    box.outerHTML = html;
+    if (focused) (this._main.querySelector(`#savedsaid [data-do=saved][data-id="${CSS.escape(focused.id || "")}"]`) || this._main.querySelector("#savedsaid button"))?.focus({ preventScroll: true });
+  }
+
+  /** Whether the open dialog is that of a saved condition: it has the form of the editor, and no rule. */
+  _atSaved() {
+    return Boolean(this._dialog.querySelector("[data-saved]"));
+  }
+
+  /** The dialog of a saved condition, or of a new one. Its fields are those of the editor. */
+  async _askSaved(id) {
+    const one = this._savedOnes().find((other) => other.id === id);
+    if (id && !one) return;
+    const first = one ? opened(one.condition) : { rule: "dates", start: "11-01", end: "03-31" };
+    // As the rule of a label or a room: it is of no device.
+    const nobody = "group:new";
+    try {
+      await this._askFacts(nobody, [first], { isNew: true });
+    } catch (err) {
+      this._toast(t(problem(err)));
+      return;
+    }
+    const uses = id ? this._usesOf(id) : [];
+    const names = (uses.length > 12 ? [...uses.slice(0, 12), t("{count} more", { count: uses.length - 12 })] : uses).join(", ");
+    const said = uses.length
+      ? `<p><b>${esc(tn(uses.length, "Used by {n} rule: {names}", "Used by {n} rules: {names}", { names }))}</b> ${t("A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.")}</p>`
+      : `<p>${t("To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.")}</p>`;
+    this._group = { isNew: true, key: "" };
+    this._editing = nobody;
+    this._items = [first];
+    this._unless = [];
+    this._join = "or";
+    this._at = [0];
+    this._eventSwitch = false;
+    this._also = new Set();
+    this._lists = new Map([["#all-entities", () => this._allEntities(nobody)]]);
+    this._open(`<h2 id="title" tabindex="-1">${one ? esc(one.name) : t("Save condition")}</h2>
+      <div class="say" role="status" data-id="${nobody}"><b></b><span></span></div>
+      <div class="body" data-saved><input type="radio" name="mode" value="off" checked hidden>${said}
+        <div class="wakes todo"><label for="saved-name"><b>${t("Name")}</b></label>
+          <input class="field" id="saved-name" name="saved_name" maxlength="${MAX_SAVED_NAME}" dir="auto" autocomplete="off" value="${esc(one?.name || "")}"></div>
+        <fieldset data-form></fieldset><datalist id="all-entities"></datalist></div>
+      <div class="acts">${one && !uses.length ? `<button class="btn danger" type="button" data-do="saved-remove" data-id="${esc(id)}">${t("Delete")}</button>` : ""}<span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="saved-save" data-id="${esc(id)}">${t("Save")}</button></div>`);
+    this._dialog.querySelector("[data-form]").innerHTML = this._formHtml(nobody);
+    const form = this._dialog.querySelector("form");
+    form.addEventListener("input", () => this._refresh());
+    form.addEventListener("change", (ev) => {
+      this._refresh();
+      if (ev.target.name === "rule") this._showChosen();
+    });
+    this._bindEntity("");
+    this._refresh();
+  }
+
+  /** The sentence on top of that dialog: what it looks at, and whether that is so now. */
+  _saySaved() {
+    let [text, now] = ["", ""];
+    try {
+      const condition = this._readCondition(this._formKind(), "");
+      const { off, fact, facts, wait } = this._holds(condition, this._editing);
+      text = upper(this._condition(condition, true));
+      const so = off === null ? t("That can't be told right now.") : wait ? t("Right now this is not so yet.") : off ? t("Right now this is so.") : t("Right now this is not so.");
+      now = [...(facts || [fact]).filter(Boolean).map((one) => `${one}.`), so].join(" ");
+    } catch (err) {
+      text = err.message;
+    }
+    const box = this._dialog.querySelector(".say");
+    for (const [el, value] of [[box.firstElementChild, text], [box.lastElementChild, now]]) if (el.textContent !== value) el.textContent = value;
+  }
+
+  _readSaved(field = "saved_name") {
+    const el = this._dialog.querySelector(`[name=${field}]`);
+    const name = el.value.trim();
+    if (!name) throw mistake(t("Enter a name."), el);
+    return { name, condition: closed(this._readCondition(this._formKind(), "")) };
+  }
+
+  /** The way to save the condition in the form for other rules: a button, and a name once it is pressed. */
+  _drawKeep(asked = false) {
+    const box = this._dialog.querySelector("[data-keep]");
+    if (!box) return;
+    const kind = this._formKind();
+    box.hidden = !this._data.saved_conditions || !this._at || this._savedOnes().length >= MAX_SAVED || !SAVABLE.includes(kind);
+    if (asked) {
+      box.innerHTML = `<div class="wakes"><label for="keep-name"><b>${t("Save this condition for other rules")}</b></label>
+        <input class="field" id="keep-name" name="keep_name" maxlength="${MAX_SAVED_NAME}" dir="auto" autocomplete="off" placeholder="${t("Name")}" aria-describedby="keep-says">
+        <small id="keep-says">${t("This rule then uses it too. You find it in Settings, to change it for all its rules at once.")}</small></div>
+        <button class="btn soft" type="button" data-do="keep-save">${t("Save condition")}</button>`;
+      box.querySelector("input").focus();
+    } else if (!box.innerHTML) box.innerHTML = `<button class="btn soft" type="button" data-do="keep-ask"><ha-icon aria-hidden="true" icon="mdi:content-save-outline"></ha-icon> ${t("Save this condition for other rules")}</button>`;
+  }
+
+  /** Save the condition in the form with a name, and let the rule in the editor use it. The rule itself is not saved yet. */
+  async _keepCondition(button) {
+    this._dialog.querySelector(".error")?.remove();
+    button.disabled = true;
+    try {
+      const { name, condition } = this._readSaved("keep_name");
+      const place = this._at;
+      const { saved } = await this._hass.callWS({ type: "off_duty/saved/save", name, condition });
+      // Known here before the update that brings it.
+      if (!this._savedOnes().some((one) => one.id === saved)) this._data.saved_conditions = [...this._savedOnes(), { id: saved, name, condition }];
+      this._toast(t("Saved as “{name}”. Save the rule as well, to use it here.", { name }));
+      if (!button.isConnected || this._at !== place) return;
+      const [list, index] = this._place(place);
+      list[index] = opened({ rule: "saved", saved, condition });
+      this._edited = true;
+      this._show("[name=rule]:checked");
+    } catch (err) {
+      if (button.isConnected) this._fail(this._refusal(err));
+      else this._toast(t(problem(err)));
+    }
+    button.disabled = false;
+  }
+
+  /** An error with what it is about: the device that cannot have it, or what a refused template reads. */
+  _refusal(err) {
+    const { name, entity, error } = err?.translation_placeholders || {};
+    if (!name && !entity && !error) return err;
+    const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
+    return new Error(name ? `${name}: ${text}` : text);
   }
 
   /** How a mode starts and ends by itself (auto_modes.py): as holiday mode does, but away from a zone somebody chooses. */
@@ -5780,6 +5983,8 @@ class OffDutyPanel extends HTMLElement {
     add("rule", t("Rule"), this._versionSaid(now), this._versionSaid(then));
     const templates = (rule) => everything(rule).filter((c) => c.template).map((c) => c.template).join("\n\n");
     add("template", t("Template"), templates(now), templates(then));
+    const saved = (rule) => everything(rule).filter((c) => c.saved !== undefined).map((c) => this._savedName(c.saved)).join(", ") || "–";
+    add("saved", t("Saved conditions"), saved(now), saved(then));
     if (!changes.length) {
       // Said the same, and not the same: two entities or devices with one name.
       const reads = (rule) => everything(rule).flatMap((c) => [readsOf(c), c.person, c.device, c.host, ...(c.rule === "entity" ? statesOf(c) : [])]).filter(Boolean).join(", ");
@@ -6139,6 +6344,7 @@ class OffDutyPanel extends HTMLElement {
         ${this._data.season_check === undefined ? "" : number("season", "season_check", t("Look ahead before a device comes back"), t("This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off."), this._data.season_check, t("days"), 'inputmode="numeric" step="1" min="0" max="30"')}
         ${this._disturb()}`)}
       ${this._data.modes ? card("s-modes", t("Modes"), this._modeRows()) : ""}
+      ${this._data.saved_conditions ? card("s-saved", t("Saved conditions"), this._savedRows()) : ""}
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
       ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
@@ -6753,6 +6959,8 @@ class OffDutyPanel extends HTMLElement {
       const why = item.status === "same" ? t("the same here already") : item.problem === "mode_no_devices" ? t("none of its devices can be in a mode here") : item.status === "refused" ? lower(this._importWhy(item)) : item.mode ? "" : t("left out");
       return `${called(item)}: ${item.mode ? [lower(this._modeDoes({ does, devices })), item.status === "replace" && t("replaces the one here"), without && tn(without, "{n} device of the file left out", "{n} devices of the file left out"), by_hand && t("when it starts by itself is not in the file")].filter(Boolean).join("; ") : why}`;
     });
+    // What the rules of the file use that is not here yet, with the name it gets when another one has that name.
+    const brings = [...new Map(wanted.flatMap((item) => item.brings || []).map((one) => [one.name, one.as ? t("{name} (here: {new})", { name: visible(one.name), new: visible(one.as) }) : visible(one.name)])).values()];
     const n = (part) => of(part).length;
     // Each rule that does more, with all of what it would do. Not more lines than somebody reads.
     const most = 12;
@@ -6761,6 +6969,7 @@ class OffDutyPanel extends HTMLElement {
     acts.push(t("Not ticked for you. Tick it only when you want Off Duty to do this."));
     this._open(`<h2 id="title" tabindex="-1">${rules || !modes.length ? tn(rules, "Import {n} rule?", "Import {n} rules?") : tn(modes.length, "Import {n} mode?", "Import {n} modes?")}</h2>
       <div class="body"><p>${esc(when ? t("From {file}, exported {date}.", { file: name, date: when }) : t("From {file}.", { file: name }))} ${t("Rules that are not in the file stay as they are.")}</p>
+        ${brings.length ? `<p>${esc(tn(brings.length, "Comes with {n} saved condition: {names}", "Comes with {n} saved conditions: {names}", { names: some(brings) }))}</p>` : ""}
         <div class="holiday">
           ${row("found", true, tn(n("found"), "{n} rule for a device found here", "{n} rules for devices found here"), news("found"))}
           ${row("groups", true, tn(n("groups"), "{n} rule for a label or a room", "{n} rules for labels and rooms"), `${names("groups")}: ${news("groups")}`)}
@@ -8533,6 +8742,8 @@ class OffDutyPanel extends HTMLElement {
   /** A condition as a line in the list: what it looks at, and its own choice in a few words. */
   _line(c, besides = false) {
     const name = (id) => (id ? this._entityName(id) : "");
+    // By its own name, with what is in it beside that.
+    if (c.saved !== undefined) return c.rule === "saved" ? [t(SAVED), t("not there any more")] : [this._savedName(c.saved), this._condition(c, true, true)];
     if (besides && c.on_duty) return [t(CONDITIONS.times), this._condition(c)];
     // The title says what it looks at, not that it is so.
     if (c.negate) return [t(CONDITIONS[c.rule]), this._condition(c, true, true)];
@@ -8664,26 +8875,46 @@ class OffDutyPanel extends HTMLElement {
     const rule = list[index];
     const known = this._data.devices.find((d) => d.id === id);
     const total = this._total();
-    const chosen = rule.rule === "manual" || rule.rule === "switch" ? "hand" : !this._atException() && this._costly(rule) ? "price" : rule.rule;
+    const chosen = rule.saved !== undefined ? "saved" : rule.rule === "manual" || rule.rule === "switch" ? "hand" : !this._atException() && this._costly(rule) ? "price" : rule.rule;
     const opt = (value, label, more = "") => `<div class="opt"><input type="radio" name="rule" id="r-${value}" value="${value}" ${chosen === value ? "checked" : ""}>
       <label for="r-${value}">${label}</label>${more ? `<div class="more">${more}</div>` : ""}</div>`;
     const option = (value, label, more = "") => `<option value="${value}" ${value === rule.rule ? "selected" : ""} ${more}>${label}</option>`;
     const fields = this._conditionFields(id, rule, "");
+    const kinds = Object.entries(CONDITIONS);
+    if (this._atSaved()) return `<legend>${t("Off duty when")}</legend>${kinds.filter(([value]) => SAVABLE.includes(value)).map(([value, label]) => opt(value, t(label), fields[value])).join("")}`;
+    const saved = this._savedFields(rule);
     // By hand is a rule of its own. With a switch it can have one more condition, as ever, and it is never in a group.
     const byHand = !this._group && this._at.length === 1 && !this._at[0] && total <= 2 && !this._items.some((item) => item.conditions);
     if (this._atException()) {
       // Which of them it is matters to nobody: one of them is enough.
-      return `<legend>${t("Never off duty")}</legend>${Object.entries(CONDITIONS).filter(([value]) => EXCEPTIONS.includes(value)).map(([value, label]) => opt(value, t(label), fields[value])).join("")}`;
+      return `<legend>${t("Never off duty")}</legend>${kinds.filter(([value]) => EXCEPTIONS.includes(value)).map(([value, label]) => opt(value, t(label), fields[value])).join("")}${saved && opt("saved", t(SAVED), saved)}`;
     }
     // Most homes have no price in Home Assistant: they do not see the choice.
     const prices = Object.values(this._hass.states).some(isPrice);
     const place = { n: this._items.slice(0, this._at[0]).reduce((count, item) => count + (item.conditions?.length ?? 1), 0) + (this._at[1] ?? 0) + 1, count: total };
     return `<legend>${total > 1 ? t("Condition {n} of {count}", place) : t("Off duty when")}</legend>
       ${this._waysHtml()}
-      ${Object.entries(CONDITIONS).map(([value, label]) => opt(value, t(label), fields[value]) + (value === "number" && prices ? opt("price", t(COSTLY), fields.price) : "")).join("")}
+      ${kinds.map(([value, label]) => opt(value, t(label), fields[value]) + (value === "number" && prices ? opt("price", t(COSTLY), fields.price) : "")).join("")}${saved && opt("saved", t(SAVED), saved)}
       ${byHand ? opt("hand", t("I decide, by hand or with an automation"), `<select class="field wide" name="how" aria-label="${t("How")}">${option("manual", t("By hand, in this panel"), total > 1 ? "disabled" : "")}${option("switch", t("With a switch for automations"))}</select>
         <span class="more" data-how="manual">${this._untilFields(`<option value="">${known?.by_hand ? t("as it is now") : t("not now")}</option>`)}</span>
         <span data-how="switch">${t("Off Duty creates a switch for your automations to turn on and off.")}</span>`) : ""}`;
+  }
+
+  /** Whether a saved condition can be turned round and be an exception: not an empty room or an access point. */
+  _canTurn(one) {
+    return EXCEPTIONS.includes(opened(one.condition).rule);
+  }
+
+  /** The choice between the saved conditions. Nothing at all as long as there is none: then nobody has to read about them here. */
+  _savedFields(rule) {
+    const all = this._savedOnes().filter((one) => !this._atException() || this._canTurn(one)).sort(byName);
+    const lost = rule.saved !== undefined && !all.some((one) => one.id === rule.saved);
+    if (!all.length && !lost) return "";
+    const first = lost ? `<option value="">${t("{name} (not found)", { name: t(SAVED) })}</option>` : rule.saved === undefined ? `<option value="">${t("Choose…")}</option>` : "";
+    return `<select class="field wide" name="saved_id" aria-label="${t(SAVED)}">${first}${all.map((one) => `<option value="${esc(one.id)}" ${one.id === rule.saved ? "selected" : ""}>${esc(one.name)}</option>`).join("")}</select>
+        <small data-saved-says></small>
+        <span class="unit line" data-saved-turn><label class="tick"><input type="checkbox" name="saved_not" ${rule.turned ? "checked" : ""}> ${this._atException() ? t("The other way round: on duty when this is not so") : t("The other way round: off duty when this is not so")}</label></span>
+        <small>${t("Change it in Settings, for all its rules at once.")}</small>`;
   }
 
   /** The conditions as a list, with how they are joined between them. A group is a box of its own. */
@@ -8733,6 +8964,7 @@ class OffDutyPanel extends HTMLElement {
     find("[data-view=list]").hidden = Boolean(this._at);
     // Only one of the two is there: both have a choice between And and Or with the same name.
     find("[data-form]").innerHTML = this._at ? this._formHtml(this._editing) : "";
+    find("[data-keep]").innerHTML = "";
     find("[data-view=list]").innerHTML = this._at ? "" : this._listHtml();
     const unless = find("[data-unless]");
     unless.innerHTML = this._unlessHtml();
@@ -8760,32 +8992,10 @@ class OffDutyPanel extends HTMLElement {
     this._dialog.querySelector("[name=rule]:checked")?.closest(".opt").scrollIntoView({ block: "nearest" });
   }
 
-  /** What the editor shows follows what is chosen in it. Runs on every change. */
-  _refresh() {
+  /** The fields of the condition in the form: which of them count, and what is said beside them. */
+  _refreshFields() {
     const id = this._editing;
     const find = (selector) => this._dialog.querySelector(selector);
-    const kind = this._kind();
-    this._passEvent();
-    for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
-    for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
-    // Only marked: nothing is set up again, so there is no boot delay and no next try.
-    const marked = kind !== "must_stay_on" && !!find("[name=mark_only]")?.checked;
-    for (const el of this._dialog.querySelectorAll("[data-unloads]")) el.hidden = marked || (el.dataset.mode !== undefined && el.hidden);
-    // What to do is asked once there are days to do it after.
-    const run = find("[name=exercise_reminder]");
-    for (const el of this._dialog.querySelectorAll("[data-checklist]")) el.hidden ||= !find("[name=checklist]").value;
-    find("[data-todo]").hidden ||= run.value === "" && run.checkValidity();
-    const tries = Number(find("[name=tries]").value || DEFAULT_TRIES);
-    find("[data-tries]").textContent = this._triesText(Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES ? tries : DEFAULT_TRIES);
-    // A boot delay that covers the longest start needs no suggestion: the box goes as soon as the field says so.
-    const box = find("[data-learned=box]");
-    if (box && kind !== "must_stay_on") {
-      const typed = find("[name=boot_delay]").value;
-      // One that gets longer by itself has nothing to press.
-      const covered = !!find("[name=boot_auto]")?.checked || (typed === "" ? this._data.boot_delay : Number(typed)) >= Number(box.dataset.high);
-      box.hidden = covered;
-      find("[data-learned=quiet]").hidden = !covered;
-    }
     for (const el of this._dialog.querySelectorAll("[data-duty]")) el.hidden = el.dataset.is !== find(`[name=${el.dataset.duty}]:checked`).value;
     if (this._at) {
       const height = find("[name=sun_height]").checked;
@@ -8823,6 +9033,49 @@ class OffDutyPanel extends HTMLElement {
     }
     for (const el of this._dialog.querySelectorAll("[data-room]")) el.textContent = this._roomSaid(find(`[name=${el.dataset.room}]`).value);
     for (const el of this._dialog.querySelectorAll("[data-behind]")) el.textContent = this._behindSaid(find(`[name=${el.dataset.behind}]`).value);
+    const says = find("[data-saved-says]");
+    if (says) {
+      const one = this._savedOnes().find((other) => other.id === find("[name=saved_id]").value);
+      const text = one ? this._savedSays(one) : "";
+      if (says.textContent !== text) says.textContent = text;
+      find("[data-saved-turn]").hidden = !one || !this._canTurn(one);
+    }
+    this._drawKeep();
+  }
+
+  /** What the editor shows follows what is chosen in it. Runs on every change. */
+  _refresh() {
+    if (this._atSaved()) {
+      this._refreshFields();
+      this._fillLists();
+      this._saySaved();
+      return;
+    }
+    const id = this._editing;
+    const find = (selector) => this._dialog.querySelector(selector);
+    const kind = this._kind();
+    this._passEvent();
+    for (const el of this._dialog.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== (kind === "must_stay_on" ? "on" : "off");
+    for (const el of this._dialog.querySelectorAll("[data-how]")) el.hidden = el.dataset.how !== kind;
+    // Only marked: nothing is set up again, so there is no boot delay and no next try.
+    const marked = kind !== "must_stay_on" && !!find("[name=mark_only]")?.checked;
+    for (const el of this._dialog.querySelectorAll("[data-unloads]")) el.hidden = marked || (el.dataset.mode !== undefined && el.hidden);
+    // What to do is asked once there are days to do it after.
+    const run = find("[name=exercise_reminder]");
+    for (const el of this._dialog.querySelectorAll("[data-checklist]")) el.hidden ||= !find("[name=checklist]").value;
+    find("[data-todo]").hidden ||= run.value === "" && run.checkValidity();
+    const tries = Number(find("[name=tries]").value || DEFAULT_TRIES);
+    find("[data-tries]").textContent = this._triesText(Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES ? tries : DEFAULT_TRIES);
+    // A boot delay that covers the longest start needs no suggestion: the box goes as soon as the field says so.
+    const box = find("[data-learned=box]");
+    if (box && kind !== "must_stay_on") {
+      const typed = find("[name=boot_delay]").value;
+      // One that gets longer by itself has nothing to press.
+      const covered = !!find("[name=boot_auto]")?.checked || (typed === "" ? this._data.boot_delay : Number(typed)) >= Number(box.dataset.high);
+      box.hidden = covered;
+      find("[data-learned=quiet]").hidden = !covered;
+    }
+    this._refreshFields();
     // By hand has no other condition; with a switch there can be one more, as ever. Otherwise up to the limits.
     const first = this._at?.length === 1 && !this._at[0] ? this._formKind() : this._items[0].rule;
     const hand = first === "manual" || first === "switch";
@@ -9025,6 +9278,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The sentence on top of the editor: what the rule does, and what it would do right now. */
   _say() {
+    if (this._atSaved()) return this._saySaved();
     this._whyDraw();
     const box = this._dialog.querySelector(".say[data-id]");
     if (!box) return;
@@ -9751,7 +10005,8 @@ class OffDutyPanel extends HTMLElement {
     };
     const { off, wait } = together(join, items.map((item) => (item.conditions ? together(item.join, item.conditions.map(holds)) : holds(item))));
     // An exception goes before the rule. One whose minutes are not over does not count yet.
-    const besides = unless.map(holds);
+    // One that is not there any more always holds, so the device stays on duty.
+    const besides = unless.map((one) => ({ ...holds(one), ...(one.rule === "saved" ? { off: true } : {}) }));
     const holding = besides.some((one) => one.off && !one.wait);
     const later = besides.find((one) => one.off && one.wait);
     // Not for times that do not count every week: then no two weeks have to be the same.
@@ -9779,6 +10034,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   _plainHolds(rule, id) {
+    if (rule.rule === "saved") return { off: false, broken: true, fact: t(BROKEN.saved_gone) };
     if (rule.rule === "calendar") {
       const state = this._hass.states[rule.entity];
       if (!state) return { off: false, broken: true, fact: t(BROKEN.calendar_gone) };
@@ -10138,27 +10394,12 @@ class OffDutyPanel extends HTMLElement {
     if (device?.better) await this._edit(id, Boolean(device.from), null, [], device.better);
   }
 
-  /** `own` opens the editor for a device that has its rule from a label or a room. `group` is for the rule of one. `better` is another rule to begin with. */
-  async _edit(id, own = false, group = null, also = [], better = null) {
-    const member = group ? null : this._data.devices.find((d) => d.id === id);
-    if (member?.from && !own) {
-      this._askMember(member);
-      return;
-    }
-    let info;
-    try {
-      const saved = group ? group.rule : member?.rule;
-      if (group) this._groupChoices = await this._hass.callWS({ type: "off_duty/groups" });
-      const of = (kind, key) => everything(saved).filter((condition) => condition.rule === kind).map((condition) => condition[key]);
-      const [calendars, hosts, templates] = [of("calendar", "entity"), of("no_answer", "host"), of("template", "template")];
-      // Without the key when there is none: a server from before the calendar rule refuses it.
-      const plug = saved?.rule === "must_stay_on" && saved.entity;
-      info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(plug ? { plugs: [plug] } : {}), ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}), ...(templates.length ? { templates: [...new Set(templates)] } : {}) });
-    } catch (err) {
-      this._open(`<h2 id="title" tabindex="-1">${t("Can't open this device")}</h2><div class="body"><p>${esc(t(problem(err)))}</p></div>
-        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
-      return;
-    }
+  /** What the fields of the editor need to know from the server, about a device and about these conditions. */
+  async _askFacts(id, conditions, group, plug) {
+    const of = (kind, key) => conditions.filter((condition) => condition.rule === kind).map((condition) => condition[key]);
+    const [calendars, hosts, templates] = [of("calendar", "entity"), of("no_answer", "host"), of("template", "template")];
+    // Without the key when there is none: a server from before the calendar rule refuses it.
+    const info = await this._hass.callWS({ type: "off_duty/device", device_id: id, ...(plug ? { plugs: [plug] } : {}), ...(calendars.length ? { calendars: [...new Set(calendars)] } : {}), ...(hosts.length ? { hosts: [...new Set(hosts)] } : {}), ...(templates.length ? { templates: [...new Set(templates)] } : {}) });
     this._sun = info.sun;
     // A rule for a label or a room is for many devices: no address fits them all.
     this._host = (!group && info.host) || "";
@@ -10172,6 +10413,26 @@ class OffDutyPanel extends HTMLElement {
     this._pings = { ...info.pings };
     this._plugs = { ...info.plugs };
     this._templates = Object.fromEntries(Object.entries(info.templates || {}).map(([text, said]) => [text, { ...said, at: Date.now() }]));
+    return info;
+  }
+
+  /** `own` opens the editor for a device that has its rule from a label or a room. `group` is for the rule of one. `better` is another rule to begin with. */
+  async _edit(id, own = false, group = null, also = [], better = null) {
+    const member = group ? null : this._data.devices.find((d) => d.id === id);
+    if (member?.from && !own) {
+      this._askMember(member);
+      return;
+    }
+    let info;
+    try {
+      const saved = group ? group.rule : member?.rule;
+      if (group) this._groupChoices = await this._hass.callWS({ type: "off_duty/groups" });
+      info = await this._askFacts(id, everything(saved), group, saved?.rule === "must_stay_on" && saved.entity);
+    } catch (err) {
+      this._open(`<h2 id="title" tabindex="-1">${t("Can't open this device")}</h2><div class="body"><p>${esc(t(problem(err)))}</p></div>
+        <div class="acts"><span class="gap"></span><button class="btn fill" type="button" data-do="close">${t("Close")}</button></div>`);
+      return;
+    }
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
@@ -10273,7 +10534,7 @@ class OffDutyPanel extends HTMLElement {
           <div class="past" data-main data-past hidden><button class="btn soft" type="button" data-do="test-past"><ha-icon aria-hidden="true" icon="mdi:history"></ha-icon> ${t("Test on the last 10 days")}</button><div role="status"></div></div>
           ${known || (group && !group.isNew) ? "" : `<details class="starts" data-main data-starts></details>`}
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
-            <fieldset data-form></fieldset></div>
+            <fieldset data-form></fieldset><div class="keep" data-keep hidden></div></div>
           <datalist id="all-entities"></datalist>
           <div class="conds" data-view="list"></div>
           <div class="adds" data-main data-adds><button class="btn soft" type="button" data-do="add-condition">${plus} ${t("Add a condition")}</button><button class="btn soft" type="button" data-do="add-group">${plus} ${t("Add a group")}</button>
@@ -10385,6 +10646,12 @@ class OffDutyPanel extends HTMLElement {
     const field = (name) => this._dialog.querySelector(`[name=${prefix}${name}]`);
     const value = (name) => field(name).value.trim();
     const number = (name, label) => this._readNumber(`${prefix}${name}`, label);
+    if (kind === "saved") {
+      const one = this._savedOnes().find((other) => other.id === value("saved_id"));
+      if (!one) throw mistake(t("Choose a saved condition."), field("saved_id"));
+      const condition = { rule: "saved", saved: one.id, condition: one.condition };
+      return opened(field("saved_not").checked && this._canTurn(one) ? { rule: "not", condition } : condition);
+    }
     const rule = { rule: kind };
     if (kind === "plug_off" || kind === "plug_power") {
       rule.entity = value(`${kind}_entity`);
@@ -10817,10 +11084,7 @@ class OffDutyPanel extends HTMLElement {
             done = await send("import/apply", { text: this._import.text, ...chosen });
           } catch (err) {
             // Nothing was imported: say which rule stopped it. A refused template comes with what it is about.
-            const { name, entity, error } = err?.translation_placeholders || {};
-            if (!name && !entity && !error) throw err;
-            const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
-            throw new Error(name ? `${name}: ${text}` : text);
+            throw this._refusal(err);
           }
           this._import = null;
           this._offerUndo(done.undo, rules ? tn(rules, "{n} rule imported", "{n} rules imported") : chosen.modes ? tn(chosen.modes.length, "{n} mode imported", "{n} modes imported") : t("Settings imported"));
@@ -10906,10 +11170,7 @@ class OffDutyPanel extends HTMLElement {
             await send("group/set", { [key.split(":")[0]]: key.slice(key.indexOf(":") + 1), rule });
           } catch (err) {
             // One of its devices refused the rule: say which. A refused template comes with what it is about.
-            const { name, entity, error } = err?.translation_placeholders || {};
-            if (!name && !entity && !error) throw err;
-            const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
-            throw new Error(name ? `${name}: ${text}` : text);
+            throw this._refusal(err);
           }
         });
         return;
@@ -10950,6 +11211,38 @@ class OffDutyPanel extends HTMLElement {
       }
       case "mode-turn":
         await this._turnMode(id, el.checked);
+        return;
+      case "saved":
+      case "saved-new":
+        await this._askSaved(id || "");
+        return;
+      case "saved-save":
+        await this._run(el, async () => {
+          try {
+            await send("saved/save", { ...(id ? { saved: id } : {}), ...this._readSaved() });
+          } catch (err) {
+            throw this._refusal(err);
+          }
+        });
+        return;
+      case "saved-remove": {
+        const text = t("The saved condition {name} is deleted", { name: this._savedName(id) });
+        await this._run(el, async () => {
+          try {
+            this._offerUndo((await send("saved/remove", { saved: id }))?.undo, text);
+          } catch (err) {
+            // A rule that got it meanwhile.
+            const names = err?.translation_placeholders?.names;
+            throw names ? new Error(t(err.message, { names })) : err;
+          }
+        });
+        return;
+      }
+      case "keep-ask":
+        this._drawKeep(true);
+        return;
+      case "keep-save":
+        await this._keepCondition(el);
         return;
       case "leaving-device":
         this._openFromLeaving(id);
@@ -11281,10 +11574,7 @@ class OffDutyPanel extends HTMLElement {
             await send("rule/set", { device_id: id, ...this._readRule() });
           } catch (err) {
             // One of the other devices refused the rule: say which. A refused template comes with what it is about.
-            const { name, entity, error } = err?.translation_placeholders || {};
-            if (!name && !entity && !error) throw err;
-            const text = t(err.message, { error, entity: entity?.includes(".") ? this._entityName(entity) : entity });
-            throw new Error(name ? `${name}: ${text}` : text);
+            throw this._refusal(err);
           }
         });
         return;

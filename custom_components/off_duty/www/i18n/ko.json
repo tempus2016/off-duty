@@ -2142,5 +2142,43 @@
   "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
     "other": "통합구성요소가 {n}일 동안 남긴 경고와 오류 {lines}개 중 약 {gone}개가 휴식 중이거나 사용할 수 없는 상태일 때 나왔습니다"
   },
-  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "그때 일부러 꺼 두나요? 그 시간에 대한 규칙이 오류를 없앱니다. 켜져 있어야 한다면 먼저 Home Assistant 로그를 확인하세요. 실제 고장일 수 있습니다."
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "그때 일부러 꺼 두나요? 그 시간에 대한 규칙이 오류를 없앱니다. 켜져 있어야 한다면 먼저 Home Assistant 로그를 확인하세요. 실제 고장일 수 있습니다.",
+  "A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.": "변경 사항은 각 규칙을 직접 변경한 것처럼 모두에 적용됩니다. 삭제하려면 먼저 이 규칙들에서 다른 조건을 선택하세요.",
+  "A saved condition": "저장된 조건",
+  "An empty room or an access point cannot be turned round or be an exception.": "빈 방이나 액세스 포인트는 반대로 하거나 예외로 사용할 수 없습니다.",
+  "Change it in Settings, for all its rules at once.": "설정에서 모든 규칙에 대해 한 번에 변경하세요.",
+  "Choose a saved condition.": "저장된 조건을 선택하세요.",
+  "Comes with {n} saved conditions: {names}": {
+    "other": "저장된 조건 {n}개가 함께 옵니다: {names}"
+  },
+  "Conditions for several rules": "여러 규칙에 쓰는 조건",
+  "Delete": "삭제",
+  "Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.": "조건에 방학과 같은 이름을 지정하고 각 규칙의 편집기에서 선택하세요. 그러면 한 곳에서 변경할 수 있습니다.",
+  "It is used, so it was not deleted. Take it out of these rules first: {names}": "사용 중이므로 삭제되지 않았습니다. 먼저 다음 규칙에서 빼세요: {names}",
+  "Its rule does not work: its saved condition is not there any more": "규칙이 작동하지 않음: 저장된 조건이 더 이상 없습니다",
+  "No rule uses it yet": "아직 사용하는 규칙이 없습니다",
+  "Right now this is not so yet.": "지금은 아직 해당하지 않습니다.",
+  "Right now this is not so.": "지금은 해당하지 않습니다.",
+  "Right now this is so.": "지금 해당합니다.",
+  "Save condition": "조건 저장",
+  "Save this condition for other rules": "이 조건을 다른 규칙용으로 저장",
+  "Saved as “{name}”. Save the rule as well, to use it here.": "“{name}”(으)로 저장되었습니다. 여기서 사용하려면 규칙도 저장하세요.",
+  "Saved conditions": "저장된 조건",
+  "Something changed in the meantime, so nothing was saved. Try again.": "그사이에 무언가 변경되어 아무것도 저장되지 않았습니다. 다시 시도하세요.",
+  "The saved condition of this rule is not there any more. Choose another condition.": "이 규칙의 저장된 조건이 더 이상 없습니다. 다른 조건을 선택하세요.",
+  "The saved condition {name} is deleted": "저장된 조건 {name}이(가) 삭제되었습니다",
+  "There can be 20 saved conditions. Delete one first.": "저장된 조건은 20개까지 만들 수 있습니다. 먼저 하나를 삭제하세요.",
+  "There is a saved condition with that name already. Choose another name.": "같은 이름의 저장된 조건이 이미 있습니다. 다른 이름을 선택하세요.",
+  "There is no such condition any more.": "그 조건은 더 이상 없습니다.",
+  "This rule then uses it too. You find it in Settings, to change it for all its rules at once.": "그러면 이 규칙도 이 조건을 사용합니다. 설정에서 모든 규칙에 대해 한 번에 변경할 수 있습니다.",
+  "To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.": "사용하려면 규칙 편집기에서 “저장된 조건”을 선택하세요. 예외로 사용하면 기기를 계속 작동 중으로 둡니다.",
+  "Used by {n} rules": {
+    "other": "규칙 {n}개에서 사용"
+  },
+  "not there any more": "더 이상 없음",
+  "when its saved condition is met, which is not there any more": "저장된 조건이 충족될 때(그 조건은 더 이상 없음)",
+  "{name} (here: {new})": "{name}(여기서는: {new})",
+  "Used by {n} rules: {names}": {
+    "other": "규칙 {n}개에서 사용: {names}"
+  }
 }

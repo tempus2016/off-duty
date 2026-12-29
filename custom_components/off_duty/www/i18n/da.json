@@ -2253,5 +2253,46 @@
     "one": "Omkring {gone} af de {lines} advarsler og fejl, som dens integration skrev på {n} dage, kom, mens den var i hvile eller utilgængelig",
     "other": "Omkring {gone} af de {lines} advarsler og fejl, som dens integration skrev på {n} dage, kom, mens den var i hvile eller utilgængelig"
   },
-  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Er den slukket med vilje på de tidspunkter? En regel for dem stopper fejlene. Hvis den burde være tændt, så se først i Home Assistants log: det kan være en rigtig fejl."
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Er den slukket med vilje på de tidspunkter? En regel for dem stopper fejlene. Hvis den burde være tændt, så se først i Home Assistants log: det kan være en rigtig fejl.",
+  "A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.": "En ændring gælder for dem alle, som om du ændrede hver regel. Vælg først en anden betingelse i disse regler for at slette den.",
+  "A saved condition": "En gemt betingelse",
+  "An empty room or an access point cannot be turned round or be an exception.": "Et tomt rum eller et adgangspunkt kan ikke vendes om eller være en undtagelse.",
+  "Change it in Settings, for all its rules at once.": "Skift den i Indstillinger for alle dens regler på én gang.",
+  "Choose a saved condition.": "Vælg en gemt betingelse.",
+  "Comes with {n} saved conditions: {names}": {
+    "one": "Medbringer {n} gemt betingelse: {names}",
+    "other": "Medbringer {n} gemte betingelser: {names}"
+  },
+  "Conditions for several rules": "Betingelser til flere regler",
+  "Delete": "Slet",
+  "Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.": "Giv en betingelse et navn, for eksempel Skoleferie, og vælg den i hver regels editor. Så ændrer du den ét sted.",
+  "It is used, so it was not deleted. Take it out of these rules first: {names}": "Den er i brug og blev derfor ikke slettet. Fjern den først fra disse regler: {names}",
+  "Its rule does not work: its saved condition is not there any more": "Dens regel virker ikke: dens gemte betingelse findes ikke længere",
+  "No rule uses it yet": "Ingen regel bruger den endnu",
+  "Right now this is not so yet.": "Lige nu passer dette ikke endnu.",
+  "Right now this is not so.": "Lige nu passer dette ikke.",
+  "Right now this is so.": "Lige nu passer dette.",
+  "Save condition": "Gem en betingelse",
+  "Save this condition for other rules": "Gem denne betingelse til andre regler",
+  "Saved as “{name}”. Save the rule as well, to use it here.": "Gemt som »{name}«. Gem også reglen for at bruge den her.",
+  "Saved conditions": "Gemte betingelser",
+  "Something changed in the meantime, so nothing was saved. Try again.": "Noget blev ændret i mellemtiden, så intet blev gemt. Prøv igen.",
+  "The saved condition of this rule is not there any more. Choose another condition.": "Denne regels gemte betingelse findes ikke længere. Vælg en anden betingelse.",
+  "The saved condition {name} is deleted": "Den gemte betingelse {name} er slettet",
+  "There can be 20 saved conditions. Delete one first.": "Der kan være 20 gemte betingelser. Slet en først.",
+  "There is a saved condition with that name already. Choose another name.": "Der er allerede en gemt betingelse med det navn. Vælg et andet navn.",
+  "There is no such condition any more.": "Den betingelse findes ikke længere.",
+  "This rule then uses it too. You find it in Settings, to change it for all its rules at once.": "Så bruger denne regel den også. Du finder den i Indstillinger, hvor du ændrer den for alle dens regler på én gang.",
+  "To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.": "Vælg »En gemt betingelse« i en regels editor for at bruge den. Som undtagelse holder den en enhed i drift.",
+  "Used by {n} rules": {
+    "one": "Bruges af {n} regel",
+    "other": "Bruges af {n} regler"
+  },
+  "not there any more": "findes ikke længere",
+  "when its saved condition is met, which is not there any more": "når dens gemte betingelse er opfyldt, men den findes ikke længere",
+  "{name} (here: {new})": "{name} (her: {new})",
+  "Used by {n} rules: {names}": {
+    "one": "Bruges af {n} regel: {names}",
+    "other": "Bruges af {n} regler: {names}"
+  }
 }

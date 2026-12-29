@@ -2493,5 +2493,52 @@
     "many": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був у спокої або недоступний",
     "other": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був у спокої або недоступний"
   },
-  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Він тоді вимкнений навмисно? Правило на цей час припинить помилки. Якщо він має бути ввімкнений, спершу перегляньте журнал Home Assistant: це може бути справжня несправність."
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Він тоді вимкнений навмисно? Правило на цей час припинить помилки. Якщо він має бути ввімкнений, спершу перегляньте журнал Home Assistant: це може бути справжня несправність.",
+  "A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.": "Зміна діє для всіх, ніби ви змінили кожне правило. Щоб видалити її, спочатку виберіть у цих правилах іншу умову.",
+  "A saved condition": "Збережена умова",
+  "An empty room or an access point cannot be turned round or be an exception.": "Порожню кімнату або точку доступу не можна обернути, і вони не можуть бути винятком.",
+  "Change it in Settings, for all its rules at once.": "Змініть її в налаштуваннях, одразу для всіх її правил.",
+  "Choose a saved condition.": "Виберіть збережену умову.",
+  "Comes with {n} saved conditions: {names}": {
+    "one": "Разом із ними {n} збережена умова: {names}",
+    "few": "Разом із ними {n} збережені умови: {names}",
+    "many": "Разом із ними {n} збережених умов: {names}",
+    "other": "Разом із ними {n} збереженої умови: {names}"
+  },
+  "Conditions for several rules": "Умови для кількох правил",
+  "Delete": "Видалити",
+  "Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.": "Дайте умові назву, наприклад «Шкільні канікули», і виберіть її в редакторі кожного правила. Тоді ви змінюєте її в одному місці.",
+  "It is used, so it was not deleted. Take it out of these rules first: {names}": "Вона використовується, тому її не видалено. Спочатку приберіть її з цих правил: {names}",
+  "Its rule does not work: its saved condition is not there any more": "Його правило не працює: його збереженої умови більше немає",
+  "No rule uses it yet": "Її ще не використовує жодне правило",
+  "Right now this is not so yet.": "Зараз це ще не так.",
+  "Right now this is not so.": "Зараз це не так.",
+  "Right now this is so.": "Зараз це так.",
+  "Save condition": "Зберегти умову",
+  "Save this condition for other rules": "Зберегти цю умову для інших правил",
+  "Saved as “{name}”. Save the rule as well, to use it here.": "Збережено як «{name}». Збережіть і правило, щоб використовувати її тут.",
+  "Saved conditions": "Збережені умови",
+  "Something changed in the meantime, so nothing was saved. Try again.": "Тим часом щось змінилося, тому нічого не збережено. Спробуйте ще раз.",
+  "The saved condition of this rule is not there any more. Choose another condition.": "Збереженої умови цього правила більше немає. Виберіть іншу умову.",
+  "The saved condition {name} is deleted": "Збережену умову {name} видалено",
+  "There can be 20 saved conditions. Delete one first.": "Може бути 20 збережених умов. Спочатку видаліть одну.",
+  "There is a saved condition with that name already. Choose another name.": "Збережена умова з такою назвою вже є. Виберіть іншу назву.",
+  "There is no such condition any more.": "Цієї умови вже немає.",
+  "This rule then uses it too. You find it in Settings, to change it for all its rules at once.": "Тоді й це правило використовує її. Ви знайдете її в налаштуваннях, щоб змінювати одразу для всіх її правил.",
+  "To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.": "Щоб використати її, виберіть «Збережена умова» в редакторі правила. Як виняток вона тримає пристрій у роботі.",
+  "Used by {n} rules": {
+    "one": "Використовується в {n} правилі",
+    "few": "Використовується в {n} правилах",
+    "many": "Використовується в {n} правилах",
+    "other": "Використовується в {n} правила"
+  },
+  "not there any more": "більше немає",
+  "when its saved condition is met, which is not there any more": "коли виконано його збережену умову, якої більше немає",
+  "{name} (here: {new})": "{name} (тут: {new})",
+  "Used by {n} rules: {names}": {
+    "one": "Використовується в {n} правилі: {names}",
+    "few": "Використовується в {n} правилах: {names}",
+    "many": "Використовується в {n} правилах: {names}",
+    "other": "Використовується в {n} правила: {names}"
+  }
 }
