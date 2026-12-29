@@ -2136,5 +2136,10 @@
   "Distance from home": "Távolság az otthontól",
   "Home Assistant does not know where home is.": "A Home Assistant nem tudja, hol van az otthon.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "A figyelembe vett személyek közül senkinek sincs telefonja vagy más követője, amely megadja a helyét a térképen.",
-  "Enter a distance of 1 to {n} {unit}.": "Adjon meg 1 és {n} {unit} közötti távolságot."
+  "Enter a distance of 1 to {n} {unit}.": "Adjon meg 1 és {n} {unit} közötti távolságot.",
+  "Holiday report": "Nyaralási jelentés",
+  "Report after a holiday": "Jelentés nyaralás után",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Egy üzenet, amikor véget ér egy legalább egynapos nyaralás: hány eszköz volt pihenőben, a bekapcsolva tartandó eszközök kiesései, körülbelül mennyi energia nem lett felhasználva, és mi nem tért vissza.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} – {last}, eszközök pihenőben: {count}, kiesések: {total}, nem tért vissza: {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} – {last}, eszközök pihenőben: {count}, kiesések: {total}, nem tért vissza: {left}, kb. {kwh} kWh nem lett felhasználva"
 }

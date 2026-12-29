@@ -2138,5 +2138,10 @@
   "Distance from home": "Afstand van huis",
   "Home Assistant does not know where home is.": "Home Assistant weet niet waar thuis is.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "Niemand die meetelt heeft een telefoon of andere tracker die zegt waar die op de kaart is.",
-  "Enter a distance of 1 to {n} {unit}.": "Vul een afstand van 1 tot {n} {unit} in."
+  "Enter a distance of 1 to {n} {unit}.": "Vul een afstand van 1 tot {n} {unit} in.",
+  "Holiday report": "Vakantiebericht",
+  "Report after a holiday": "Bericht na een vakantie",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Eén bericht als een vakantie van een dag of langer voorbij is: hoeveel apparaten in rust waren, de storingen van wat aan moet blijven, ongeveer hoeveel energie niet is verbruikt en wat niet terug is.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Van {first} tot en met {last}, apparaten in rust: {count}, storingen: {total}, niet terug: {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Van {first} tot en met {last}, apparaten in rust: {count}, storingen: {total}, niet terug: {left}, ongeveer {kwh} kWh niet verbruikt"
 }

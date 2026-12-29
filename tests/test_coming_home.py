@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import timedelta
 from typing import Any
 
@@ -497,7 +498,10 @@ async def test_no_place_and_no_distance_gets_anywhere(
     for marker in ("latitude", "longitude", "gps_accuracy", *(f"{HOME[0] + km * KM:.4f}" for km in (47.31, 4.63))):
         assert marker not in text, marker
     for km in ("47.3", "29.7", "13.59", "4.63", "2.87", "4730", "2977", "1359", "4629", "4630", "2869", "2870"):
-        assert km not in text, km
+        # The ids of a registry are random and can hold any digits: a number in metres counts when it stands by itself.
+        # One with a decimal point is in no id, and may go on: 47.3 is also found in 47.3123.
+        pattern = rf"(?<!\d){re.escape(km)}" if "." in km else rf"(?<![A-Za-z0-9]){km}(?![A-Za-z0-9])"
+        assert not re.search(pattern, text), km
     # Nor who it was, in what holiday mode by itself says or keeps.
     kept = json.dumps([house.auto.saved(), house.sent, house.logged("holiday_ended"), house.logged("holiday_started")])
     assert "alex" not in kept.replace("'", "").lower() and "sam" not in kept.lower()

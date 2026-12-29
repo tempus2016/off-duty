@@ -2138,5 +2138,10 @@
   "Distance from home": "Avstånd hemifrån",
   "Home Assistant does not know where home is.": "Home Assistant vet inte var hemmet är.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "Ingen av personerna som räknas har en telefon eller annan spårare som säger var den är på kartan.",
-  "Enter a distance of 1 to {n} {unit}.": "Ange ett avstånd på 1 till {n} {unit}."
+  "Enter a distance of 1 to {n} {unit}.": "Ange ett avstånd på 1 till {n} {unit}.",
+  "Holiday report": "Semesterrapport",
+  "Report after a holiday": "Rapport efter en semester",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Ett meddelande när en semester på en dag eller mer är över: hur många enheter som var i vila, avbrotten för det som måste vara på, ungefär hur mycket energi som inte användes och vad som inte är tillbaka.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Från {first} till {last}, enheter i vila: {count}, avbrott: {total}, inte tillbaka: {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Från {first} till {last}, enheter i vila: {count}, avbrott: {total}, inte tillbaka: {left}, ungefär {kwh} kWh inte använda"
 }

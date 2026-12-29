@@ -2037,5 +2037,10 @@
   "Distance from home": "与家的距离",
   "Home Assistant does not know where home is.": "Home Assistant 不知道家在哪里。",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "计入的人员中，没有人的手机或其他追踪器能提供地图上的位置。",
-  "Enter a distance of 1 to {n} {unit}.": "请输入 1 到 {n} {unit} 的距离。"
+  "Enter a distance of 1 to {n} {unit}.": "请输入 1 到 {n} {unit} 的距离。",
+  "Holiday report": "度假报告",
+  "Report after a holiday": "度假后的报告",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "一天或更长的度假结束后发送一条消息：有多少设备在休息、必须保持开启的设备的中断、大约少用了多少电，以及哪些设备尚未恢复。",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} 至 {last}，休息的设备：{count}，中断：{total}，未恢复：{left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} 至 {last}，休息的设备：{count}，中断：{total}，未恢复：{left}，约 {kwh} kWh 未使用"
 }

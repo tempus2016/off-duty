@@ -2138,5 +2138,10 @@
   "Distance from home": "Etäisyys kotoa",
   "Home Assistant does not know where home is.": "Home Assistant ei tiedä, missä koti on.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "Kenelläkään mukaan laskettavalla ei ole puhelinta tai muuta seurantaa, joka kertoo sijaintinsa kartalla.",
-  "Enter a distance of 1 to {n} {unit}.": "Anna etäisyys 1–{n} {unit}."
+  "Enter a distance of 1 to {n} {unit}.": "Anna etäisyys 1–{n} {unit}.",
+  "Holiday report": "Lomaraportti",
+  "Report after a holiday": "Raportti loman jälkeen",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Yksi viesti, kun päivän tai pidempi loma on ohi: montako laitetta oli levossa, päällä pidettävien laitteiden katkokset, noin kuinka paljon energiaa jäi käyttämättä ja mikä ei ole palannut.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first}–{last}, laitteita levossa: {count}, katkoksia: {total}, palaamatta: {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first}–{last}, laitteita levossa: {count}, katkoksia: {total}, palaamatta: {left}, noin {kwh} kWh käyttämättä"
 }

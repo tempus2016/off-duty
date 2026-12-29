@@ -272,6 +272,20 @@ class Daily:
             if (found := totals.of(day)) is not None
         }
 
+    def unwatched(self, first: date, now: datetime) -> float | None:
+        """The seconds from the beginning of this day until now that nobody watched: of which nothing is known about any
+        device. None when nobody can tell, because the file could not be read. Not further back than what is kept."""
+        if self._hands_off:
+            return None
+        zone = dt_util.get_default_time_zone()
+        first = max(first, now.astimezone(zone).date() - timedelta(days=KEEP_DAYS - 1))
+        start = dt_util.as_utc(datetime.combine(first, time(0), tzinfo=zone))
+        missing = 0.0
+        for day, seconds in split(start, now, zone):
+            known = max((found.known for totals in self._totals.values() if (found := totals.of(day))), default=0.0)
+            missing += max(0.0, seconds - known)
+        return missing
+
     def shown(self, device_ids: Iterable[str], span: str) -> dict[str, Any]:
         """The bars of these devices for the panel: 30 days, or the weeks of a year from Monday.
 

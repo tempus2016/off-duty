@@ -72,6 +72,7 @@ from .const import (
     CONF_HOLIDAY_HOURS,
     CONF_HOLIDAY_NEAR,
     CONF_HOLIDAY_PERSONS,
+    CONF_HOLIDAY_REPORT,
     CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_HOURS,
@@ -215,6 +216,7 @@ _SETTINGS = {
     CONF_SHOW_REASON,
     CONF_ALERT_BUTTONS,
     CONF_POWER_REPORT,
+    CONF_HOLIDAY_REPORT,
     CONF_BATTERY_FORECAST,
     CONF_SEASON_CHECK,
     CONF_DND,
@@ -695,6 +697,17 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             # It ended because somebody was on the way home: since when nobody arrived. Never who or where.
             "expected_since": _iso(holiday.expected),
             "early_done": holiday.early_done,
+            # The holiday that is followed for the report, or the one whose report is still to come.
+            "report": {
+                "began": _iso(trip.began),
+                "ended": _iso(trip.ended),
+                "devices": len(trip.devices),
+                "last": len(trip.last),
+                "unwatched": trip.unwatched,
+                "held": trip.held,
+            }
+            if (trip := manager.holiday_report.trip)
+            else None,
         },
         "unloaded": [
             {

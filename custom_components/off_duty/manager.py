@@ -115,6 +115,7 @@ from .const import (
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
+    CONF_HOLIDAY_REPORT,
     CONF_HOST,
     CONF_INTERNET,
     CONF_LABEL,
@@ -238,6 +239,7 @@ from .forecast import BatteryForecast
 from .forgotten import Forgotten, reminder_near, seasonal
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, fingerprint, last_heard, limit_passed, quiet_problem, value_texts
+from .holiday_report import HolidayReport
 from .holidays import LEAVING_TOLD, AutoHoliday
 from .hosts import find_host, find_tracker
 from .idle import IdleTrack, look_at, same_use
@@ -1194,6 +1196,8 @@ class OffDutyManager:
         self.summary = Summary(hass, self, self._save)
         # Holiday mode that starts and ends by itself. See holidays.py.
         self.holiday = AutoHoliday(hass, self)
+        # One message about a holiday that is over. See holiday_report.py.
+        self.holiday_report = HolidayReport(hass, self)
         # Today's count for the figures at the top of the overview. See figures.py.
         self.figures = Figures()
         # About how long the batteries last. See forecast.py.
@@ -1244,6 +1248,11 @@ class OffDutyManager:
     @property
     def not_back_minutes(self) -> float:
         return float(self.entry.options.get(CONF_NOT_BACK_MINUTES, DEFAULT_NOT_BACK_MINUTES))
+
+    @property
+    def settled_at(self) -> datetime | None:
+        """When the devices had their first minutes after a start of Home Assistant. None: there was no start."""
+        return self._settled_at
 
     @property
     def season_check(self) -> int:
@@ -1324,6 +1333,8 @@ class OffDutyManager:
         self.summary.restore(stored.get("summary"))
         # A store from before holiday mode could start by itself has no such key.
         self.holiday.restore(stored.get("holiday_auto"))
+        # A store from before the holiday report has no such key: a holiday that goes on has no known beginning.
+        self.holiday_report.restore(stored)
         # A store from before public holidays has no such key.
         self.public_holidays.restore(stored.get("public_holidays"))
         # A store from before the figures has no such key.
@@ -1839,7 +1850,14 @@ class OffDutyManager:
             if self._started and not self._stopping:
                 # After the causes, and before what waited for the end of Do not disturb: it may say the same.
                 changed = self.power.look(self, now) or changed
-            if self._started and not self._stopping and not (self._settled_at and now < self._settled_at):
+            settled = not (self._settled_at and now < self._settled_at)
+            if self._started and not self._stopping and (report := self.holiday_report.look(now, settled)):
+                # Before it is sent: a restart in between must not send it again. And it says that the holiday is over,
+                # so what waited for the end of Do not disturb does not have to.
+                self.alerts.holiday_told()
+                await self._save_now()
+                self.hass.async_create_task(self.holiday_report.tell(report), "off_duty holiday report")
+            if self._started and not self._stopping and settled:
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
                 changed = self.forecast.look(now) or changed
@@ -1848,9 +1866,7 @@ class OffDutyManager:
                 # After the alerts: what they told of a spare is not told again.
                 changed = await self.spares.look(now) or changed
                 # Last: it counts from when somebody was told, also in this pass.
-                changed = (
-                    self.escalation.look(now, settled=not (self._settled_at and now < self._settled_at)) or changed
-                )
+                changed = self.escalation.look(now, settled=settled) or changed
             if self._started and not self._stopping:
                 # Before anything is unloaded for the holiday: after that a plug may say nothing any more.
                 changed |= await self._evaluate_leaving(now)
@@ -5650,6 +5666,7 @@ class OffDutyManager:
             "group_alerts": self.group_alerts,
             "alert_buttons": self.alerts.with_buttons,
             "power_report": self.power_report,
+            CONF_HOLIDAY_REPORT: self.holiday_report.enabled,
             CONF_STAGGER: int(self.order.gap.total_seconds()),
             "battery_forecast": self.forecast.enabled,
             "season_check": self.season_check,
@@ -6205,6 +6222,7 @@ class OffDutyManager:
             "failing": self.failing.saved(),
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
+            "holiday_report": self.holiday_report.saved(),
             "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),
             "power": self.power.saved(self),

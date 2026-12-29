@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, tzinfo
 from statistics import median
@@ -56,6 +56,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_ENERGY_PRICE, CONF_ENTITY, CONF_RULE, DOMAIN, RULE_PLUG_OFF, RULE_PLUG_POWER
+from .daily import split
 from .devices import device_entities
 from .rules import conditions
 from .suggestions import MAX_STANDBY, SLOT_SECONDS, Change, Slot, _share_below, read_history, read_power
@@ -257,6 +258,7 @@ class Energy:
         self._cancel_timer: CALLBACK_TYPE | None = None
         self._lock = asyncio.Lock()
         self._stopped = False
+        self._task: asyncio.Task[None] | None = None
         # How often the database was read: for the tests.
         self.reads = 0
 
@@ -385,10 +387,23 @@ class Energy:
             self._start_look()
 
     @callback
+    def async_look_now(self) -> bool:
+        """Somebody needs the figures up to this moment: `looking` says how long that takes. False when that cannot
+        begin now, because a look goes on that began before."""
+        if self._lock.locked():
+            return False
+        self._start_look()
+        return True
+
+    @property
+    def looking(self) -> bool:
+        return self._task is not None and not self._task.done()
+
+    @callback
     def _start_look(self) -> None:
         if self._stopped or self._lock.locked():
             return
-        self.manager.entry.async_create_background_task(self.hass, self._look_quietly(), "off_duty energy")
+        self._task = self.manager.entry.async_create_background_task(self.hass, self._look_quietly(), "off_duty energy")
 
     async def _look_quietly(self) -> None:
         try:
@@ -440,6 +455,34 @@ class Energy:
             self._changed()
 
     # ------------------------------------------------------------------ read side
+
+    def between(self, device_ids: Collection[str], start: datetime, end: datetime, now: datetime) -> float | None:
+        """About how many kWh these devices did not use between two moments in which they were off duty. An estimate, from
+        what is kept. None when that does not go back so far, or none of them has a figure.
+
+        For a holiday: on the days at both ends the device was off duty for all of the part that lies in it, so that
+        part of what the day came to is in it.
+        """
+        zone = dt_util.get_default_time_zone()
+        first = start.astimezone(zone).date()
+        if self.began is None or self.began > first.isoformat():
+            return None
+        if first < now.astimezone(zone).date() - timedelta(days=KEEP_DAYS):
+            return None
+        inside = {date.fromordinal(day).isoformat(): seconds for day, seconds in split(start, end, zone)}
+        # Devices behind one plug have the same power, so it counts once.
+        meters: dict[str, float] = {}
+        for device in self._devices()[0]:
+            record = self.records.get(device["id"])
+            if device["id"] not in device_ids or record is None or _level(record).why_not:
+                continue
+            wh = sum(
+                used * min(1.0, inside[day] / part)
+                for day, (part, used) in _days(record).items()
+                if day in inside and part
+            )
+            meters[device["meter"]] = max(meters.get(device["meter"], 0.0), wh)
+        return sum(meters.values()) / 1000 if meters else None
 
     def snapshot(self) -> dict[str, Any]:
         """What the panel shows: this month, from what is kept. Reads no database."""

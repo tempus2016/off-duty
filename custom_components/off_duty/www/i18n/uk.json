@@ -2352,5 +2352,10 @@
   "Distance from home": "Відстань від дому",
   "Home Assistant does not know where home is.": "Home Assistant не знає, де дім.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "Ніхто з осіб, які враховуються, не має телефона чи іншого трекера, що повідомляє своє місце на карті.",
-  "Enter a distance of 1 to {n} {unit}.": "Введіть відстань від 1 до {n} {unit}."
+  "Enter a distance of 1 to {n} {unit}.": "Введіть відстань від 1 до {n} {unit}.",
+  "Holiday report": "Звіт про відпустку",
+  "Report after a holiday": "Звіт після відпустки",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Одне повідомлення, коли закінчиться відпустка на день або довше: скільки пристроїв були у спокої, збої того, що має бути ввімкнене, приблизно скільки енергії не використано і що не повернулося.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "З {first} до {last}, пристроїв у спокої: {count}, збоїв: {total}, не повернулося: {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "З {first} до {last}, пристроїв у спокої: {count}, збоїв: {total}, не повернулося: {left}, приблизно {kwh} кВт·год не використано"
 }

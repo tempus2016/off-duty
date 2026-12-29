@@ -2037,5 +2037,10 @@
   "Distance from home": "집에서의 거리",
   "Home Assistant does not know where home is.": "Home Assistant가 집의 위치를 모릅니다.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "해당하는 사람 중 지도상의 위치를 알려 주는 휴대폰이나 다른 추적기를 가진 사람이 없습니다.",
-  "Enter a distance of 1 to {n} {unit}.": "1~{n} {unit} 사이의 거리를 입력하세요."
+  "Enter a distance of 1 to {n} {unit}.": "1~{n} {unit} 사이의 거리를 입력하세요.",
+  "Holiday report": "휴가 보고",
+  "Report after a holiday": "휴가 후 보고",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "하루 이상의 휴가가 끝나면 메시지 하나를 보냅니다. 휴식 중이던 기기 수, 항상 켜짐 기기의 중단, 사용하지 않은 대략적인 에너지, 돌아오지 않은 기기를 알려 줍니다.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first}~{last}, 휴식한 기기: {count}대, 중단: {total}회, 돌아오지 않음: {left}대",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first}~{last}, 휴식한 기기: {count}대, 중단: {total}회, 돌아오지 않음: {left}대, 약 {kwh} kWh 사용하지 않음"
 }

@@ -553,6 +553,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Repeat every | 0 (once) | 0 to 168 h |
 | When nobody reacts | Off | Any notifier, after 5 to 240 min (15 to begin with) |
 | Report after a power cut | On | On or off |
+| Report after a holiday | On | On or off |
 | Tell me when a battery runs out soon | Off | On or off |
 | Look ahead before a device comes back | 7 days | 0 (off) to 30 days |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
@@ -574,6 +575,8 @@ The list of sections beside the page stays in view and marks where you are. Choo
 **When nobody reacts** sends an alert about a must-stay-on device to other places too, when nobody has reacted to it for a number of minutes. The places are of this house, so they are not in a [file of rules](#rules-as-a-file). [Which alerts, and what counts as a reaction](alerts-and-notifications.md#when-nobody-reacts).
 
 **Report after a power cut** sends one message when Home Assistant went down without warning and several devices were gone after that: when it was, and which devices are not back. [When it comes, and how sure it is](alerts-and-notifications.md#after-a-power-cut).
+
+**Report after a holiday** sends one message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back. [What is in it, and when it comes](holiday-mode.md#when-you-are-back).
 
 **Tell me when a battery runs out soon** sends one message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. [What it goes by](alerts-and-notifications.md#a-battery-that-runs-out-soon).
 
