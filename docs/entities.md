@@ -195,6 +195,11 @@ The state is a percentage with 2 decimals, over the last 30 days or the days the
 | `downtime_30` | Seconds down in the last 30 days, short outages included |
 | `maintenance_30` | Seconds somebody was [working on it](must-stay-on.md#working-on-it) in the last 30 days. Not in the percentage |
 | `since` | The first day there are numbers for, as a date |
+| `today` | The day the last entry of `days` is about, as a date |
+| `days` | The last 30 days, the oldest first: the seconds down on each. `work` for a day on which somebody was working on it all the time that is known, empty for a day nothing is known about |
+| `outage_days` | The dates of those days that had an outage, the oldest first. The last one is the day of the last outage |
+
+The last three are for [the dashboard card](dashboard-card.md#must-stay-on). They are not kept in the history.
 
 While the device is down the sensor changes about once a minute, not on every look.
 

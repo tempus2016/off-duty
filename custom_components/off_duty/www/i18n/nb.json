@@ -2048,5 +2048,10 @@
   "Put on {entity}: {count}": "Satt på {entity}: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Satt på {entity}: {count}, fortsatt på listen: {total}",
   "Could not put everything on {entity}": "Kunne ikke sette alt på {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "Ikke med: automasjonene, skriptene og gjøremålslisten til regelen."
+  "Not in it: the automations, scripts and to-do list of the rule.": "Ikke med: automasjonene, skriptene og gjøremålslisten til regelen.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Enheter som må være på, med oppetid, batteri og utfall.",
+  "Outages, with a bar for each day": "Utfall, med en søyle for hver dag",
+  "Battery level": "Batterinivå",
+  "Last outage {date}": "Siste utfall {date}",
+  "No device here must stay on": "Ingen enhet her må være på"
 }

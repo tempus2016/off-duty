@@ -12,7 +12,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.const import DOMAIN
-from custom_components.off_duty.uptime import KEEP_DAYS, KEEP_MONTHS, Uptime, percent
+from custom_components.off_duty.sensor import UptimeSensor
+from custom_components.off_duty.uptime import KEEP_DAYS, KEEP_MONTHS, Uptime, day_by_day, percent
 
 from .conftest import add_fake_entry, add_off_duty, device_id, install_fake
 from .test_stay_on import PLUG, SENSOR, Freezer
@@ -461,6 +462,63 @@ async def test_the_state_is_not_written_on_every_look(cold: Freezer) -> None:
     await cold.hass.async_block_till_done()
     # Five minutes down: about once a minute, not 20 times.
     assert 4 <= len(written) <= 6
+
+
+async def test_the_days_for_the_dashboard_card(cold: Freezer) -> None:
+    """The same days as the bars of the panel, and nothing in them that grows while all is well."""
+    await cold.start()
+    about = cold.hass.states.get(UPTIME).attributes
+    assert len(about["days"]) == 30 and about["days"][:-1] == [None] * 29 and about["outage_days"] == []
+    assert about["today"] == _shown(cold)["today"]
+    await _hours(cold, 2)
+    about = cold.hass.states.get(UPTIME).attributes
+    assert about["days"][-1] == 0
+    written: list[str] = []
+    cold.hass.bus.async_listen(
+        "state_changed", lambda e: written.append(e.data["entity_id"]) if e.data["entity_id"] == UPTIME else None
+    )
+    for _ in range(20):
+        await cold.wait(15)
+    await cold.hass.async_block_till_done()
+    assert written == [], "a device that is there gives no new state"
+
+    await cold.plug("off")
+    await cold.wait(30)
+    await cold.plug("on")
+    await cold.wait(60)
+    about = cold.hass.states.get(UPTIME).attributes
+    assert (about["days"][-1], about["outage_days"]) == (30, []), "too short to be an outage, as in the panel"
+    await cold.plug("off")
+    await cold.wait(90)
+    await cold.plug("on")
+    await cold.wait(60)
+    about = cold.hass.states.get(UPTIME).attributes
+    assert (about["days"][-1], about["outage_days"]) == (120, [about["today"]])
+
+
+def test_the_days_are_red_when_the_panel_says_so() -> None:
+    """[seconds down, seconds known, outages, seconds worked on], the oldest first."""
+    days = [
+        None,
+        [0, 0, 0, 0],
+        [0, 0, 0, 900],
+        [0, 80000, 0, 900],
+        [59, 80000, 0, 0],
+        [60, 80000, 0, 0],
+        [5, 80000, 1, 0],
+    ]
+    assert day_by_day({"today": "2027-01-02", "days": days}) == {
+        "today": "2027-01-02",
+        "days": [None, None, "work", 0, 59, 60, 5],
+        "outage_days": ["2027-01-01", "2027-01-02"],
+    }
+    assert day_by_day({}) == {"today": None, "days": [], "outage_days": []}
+
+
+async def test_the_days_are_not_kept_in_the_history(cold: Freezer) -> None:
+    await cold.start()
+    assert UptimeSensor._unrecorded_attributes == {"today", "days", "outage_days"}
+    assert cold.hass.states.get(UPTIME).state_info["unrecorded_attributes"] >= {"today", "days", "outage_days"}
 
 
 async def test_the_tally_survives_a_reload(cold: Freezer) -> None:

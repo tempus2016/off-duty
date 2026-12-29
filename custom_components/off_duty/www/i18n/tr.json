@@ -1989,5 +1989,10 @@
   "Put on {entity}: {count}": "{entity} listesine eklendi: {count}",
   "Put on {entity}: {count}, still on it: {total}": "{entity} listesine eklendi: {count}, hâlâ listede: {total}",
   "Could not put everything on {entity}": "{entity} listesine her şey eklenemedi",
-  "Not in it: the automations, scripts and to-do list of the rule.": "İçinde olmayanlar: kuralın otomasyonları, betikleri ve yapılacaklar listesi."
+  "Not in it: the automations, scripts and to-do list of the rule.": "İçinde olmayanlar: kuralın otomasyonları, betikleri ve yapılacaklar listesi.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Açık kalması gereken cihazlar; çalışma süresi, pil ve kesintileriyle.",
+  "Outages, with a bar for each day": "Kesintiler, her gün için bir çubukla",
+  "Battery level": "Pil düzeyi",
+  "Last outage {date}": "Son kesinti {date}",
+  "No device here must stay on": "Burada açık kalması gereken cihaz yok"
 }

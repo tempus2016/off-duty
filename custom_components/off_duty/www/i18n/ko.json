@@ -1947,5 +1947,10 @@
   "Put on {entity}: {count}": "{entity}에 추가됨: {count}",
   "Put on {entity}: {count}, still on it: {total}": "{entity}에 추가됨: {count}, 아직 남아 있음: {total}",
   "Could not put everything on {entity}": "{entity}에 모두 추가할 수 없음",
-  "Not in it: the automations, scripts and to-do list of the rule.": "들어 있지 않은 것: 규칙의 자동화, 스크립트, 할 일 목록."
+  "Not in it: the automations, scripts and to-do list of the rule.": "들어 있지 않은 것: 규칙의 자동화, 스크립트, 할 일 목록.",
+  "Devices that must stay on, with their uptime, battery and outages.": "항상 켜져 있어야 하는 기기와 그 가동 시간, 배터리, 중단 기록.",
+  "Outages, with a bar for each day": "중단 기록(하루마다 막대 하나)",
+  "Battery level": "배터리 잔량",
+  "Last outage {date}": "마지막 중단 {date}",
+  "No device here must stay on": "여기에는 항상 켜져 있어야 하는 기기가 없습니다"
 }

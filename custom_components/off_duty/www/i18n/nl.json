@@ -2048,5 +2048,10 @@
   "Put on {entity}: {count}": "Op {entity} gezet: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Op {entity} gezet: {count}, er nog op: {total}",
   "Could not put everything on {entity}": "Kon niet alles op {entity} zetten",
-  "Not in it: the automations, scripts and to-do list of the rule.": "Zit er niet in: de automatiseringen, scripts en takenlijst van de regel."
+  "Not in it: the automations, scripts and to-do list of the rule.": "Zit er niet in: de automatiseringen, scripts en takenlijst van de regel.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Apparaten die aan moeten blijven, met hun beschikbaarheid, batterij en storingen.",
+  "Outages, with a bar for each day": "Storingen, met een balkje per dag",
+  "Battery level": "Batterijniveau",
+  "Last outage {date}": "Laatste storing {date}",
+  "No device here must stay on": "Geen apparaat hier moet aan blijven"
 }

@@ -2048,5 +2048,10 @@
   "Put on {entity}: {count}": "Lisätty kohteeseen {entity}: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Lisätty kohteeseen {entity}: {count}, vielä listalla: {total}",
   "Could not put everything on {entity}": "Kaikkea ei voitu lisätä kohteeseen {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "Ei mukana: säännön automaatiot, skriptit ja tehtävälista."
+  "Not in it: the automations, scripts and to-do list of the rule.": "Ei mukana: säännön automaatiot, skriptit ja tehtävälista.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Laitteet, jotka on pidettävä päällä, sekä niiden käytettävyys, akku ja katkokset.",
+  "Outages, with a bar for each day": "Katkokset, palkki jokaiselle päivälle",
+  "Battery level": "Akun varaus",
+  "Last outage {date}": "Viimeisin katkos {date}",
+  "No device here must stay on": "Mitään laitetta ei tässä tarvitse pitää päällä"
 }
