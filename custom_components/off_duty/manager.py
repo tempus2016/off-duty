@@ -251,6 +251,7 @@ from .migrate import OPTIONS, OffDutyStore, updates
 from .modes import Mode, Modes
 from .names import EntryNames, suffix, why
 from .new_devices import NewDevices
+from .noisy import NoisyEntries
 from .pings import Arrival, Pings
 from .planned_off import PlannedOff
 from .power import Power, async_power
@@ -1204,6 +1205,8 @@ class OffDutyManager:
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
         # The devices that are new in Home Assistant, to ask about once. See new_devices.py.
         self.new_devices = NewDevices(hass, self, self._suggestions_changed)
+        # The integrations that fill the log while their device is away. See noisy.py.
+        self.noisy = NoisyEntries(hass, self, self._suggestions_changed)
         # One notification a week about the week. See summary.py.
         self.summary = Summary(hass, self, self._save)
         # Holiday mode that starts and ends by itself. See holidays.py.
@@ -1346,6 +1349,7 @@ class OffDutyManager:
         # A store from before failing integrations were suggested has no such key.
         self.failing.restore(stored.get("failing"))
         self.new_devices.restore(stored.get("new_devices"))
+        self.noisy.restore(stored.get("noisy"))
         # A store from before the weekly summary has no such key.
         self.summary.restore(stored.get("summary"))
         # A store from before holiday mode could start by itself has no such key.
@@ -1465,6 +1469,7 @@ class OffDutyManager:
         self._unsubs.append(self.hass.async_add_shutdown_job(HassJob(self._leaving, "off_duty orderly stop")))
         self.failing.async_start()
         self.new_devices.async_start()
+        self.noisy.async_start()
         # Until this is written, a power cut would look like an orderly stop.
         self._save()
 
@@ -1489,6 +1494,7 @@ class OffDutyManager:
         self.scanner.async_stop()
         self.failing.async_stop()
         self.new_devices.async_stop()
+        self.noisy.async_stop()
         self.summary.async_stop()
         self.energy.async_stop()
         self.pings.stop()
@@ -1573,6 +1579,8 @@ class OffDutyManager:
     def _stop_cb(self, _event: Event) -> None:
         """Every integration is set up at the next start, with its own name."""
         self._stopping = self.power.leaving = True
+        # Off Duty is not unloaded at a stop, and what is written from here on says nothing.
+        self.noisy.async_stop()
         self.pings.stop_arrivals()
         self.names.restore_all()
         # For the figures: what is unloaded ends here. The time Home Assistant is down is not counted.
@@ -6347,6 +6355,10 @@ class OffDutyManager:
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
+    def save_soon(self) -> None:
+        """For a part that keeps something of its own and has nothing to show for it."""
+        self._save()
+
     def _save(self) -> None:
         if self._closed:
             # What it knew was written when it stopped. Written again, it would undo what came after.
@@ -6395,6 +6407,7 @@ class OffDutyManager:
             "suggestions": self.scanner.saved(),
             "failing": self.failing.saved(),
             "new_devices": self.new_devices.saved(),
+            **({"noisy": noisy} if (noisy := self.noisy.saved()) else {}),
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
             "holiday_report": self.holiday_report.saved(),

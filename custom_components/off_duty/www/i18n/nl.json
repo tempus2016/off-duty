@@ -2244,5 +2244,14 @@
   "Send a message when it starts or ends by itself": "Een bericht sturen als hij vanzelf start of eindigt",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Niemand kan zien dat deze personen daar aankomen, omdat ze geen telefoon of tracker met een plek op de kaart hebben: {names}",
   "when it starts by itself is not in the file": "wanneer hij vanzelf start staat niet in het bestand",
-  "That zone is not in Home Assistant.": "Die zone staat niet in Home Assistant."
+  "That zone is not in Home Assistant.": "Die zone staat niet in Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Ongeveer {gone} van de {lines} waarschuwingen en fouten die de integratie in {n} dagen schreef, kwamen terwijl het niet beschikbaar was",
+    "other": "Ongeveer {gone} van de {lines} waarschuwingen en fouten die de integratie in {n} dagen schreef, kwamen terwijl het niet beschikbaar was"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Ongeveer {gone} van de {lines} waarschuwingen en fouten die de integratie in {n} dagen schreef, kwamen terwijl het in rust of niet beschikbaar was",
+    "other": "Ongeveer {gone} van de {lines} waarschuwingen en fouten die de integratie in {n} dagen schreef, kwamen terwijl het in rust of niet beschikbaar was"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Staat het dan bewust uit? Een regel voor die tijden maakt een eind aan de fouten. Hoort het aan te staan, kijk dan eerst in het logboek van Home Assistant: het kan een echte storing zijn."
 }

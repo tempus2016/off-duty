@@ -22,6 +22,10 @@ from pytest_homeassistant_custom_component.common import (
     mock_platform,
 )
 
+# pytest-aiohttp has a fixture of this name too, whose web server takes no new paths once it runs. Which of
+# the two wins depends on the order the plugins were installed in. A name in this file always wins.
+from pytest_homeassistant_custom_component.plugins import aiohttp_client  # noqa: F401
+
 from custom_components.off_duty.const import DOMAIN
 
 FAKE = "fake_tv"

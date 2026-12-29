@@ -2244,5 +2244,14 @@
   "Send a message when it starts or ends by itself": "Send en besked, når den starter eller slutter af sig selv",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ingen kan se disse personer ankomme dertil, fordi de ikke har en telefon eller sporer med et sted på kortet: {names}",
   "when it starts by itself is not in the file": "hvornår den starter af sig selv, står ikke i filen",
-  "That zone is not in Home Assistant.": "Den zone findes ikke i Home Assistant."
+  "That zone is not in Home Assistant.": "Den zone findes ikke i Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Omkring {gone} af de {lines} advarsler og fejl, som dens integration skrev på {n} dage, kom, mens den var utilgængelig",
+    "other": "Omkring {gone} af de {lines} advarsler og fejl, som dens integration skrev på {n} dage, kom, mens den var utilgængelig"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Omkring {gone} af de {lines} advarsler og fejl, som dens integration skrev på {n} dage, kom, mens den var i hvile eller utilgængelig",
+    "other": "Omkring {gone} af de {lines} advarsler og fejl, som dens integration skrev på {n} dage, kom, mens den var i hvile eller utilgængelig"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Er den slukket med vilje på de tidspunkter? En regel for dem stopper fejlene. Hvis den burde være tændt, så se først i Home Assistants log: det kan være en rigtig fejl."
 }

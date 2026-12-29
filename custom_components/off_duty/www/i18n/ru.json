@@ -2480,5 +2480,18 @@
   "Send a message when it starts or ends by itself": "Отправлять сообщение, когда он сам запускается или завершается",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Никто не увидит, что эти люди туда прибыли: у них нет телефона или трекера с местом на карте: {names}",
   "when it starts by itself is not in the file": "когда он запускается самостоятельно, в файле не указано",
-  "That zone is not in Home Assistant.": "Этой зоны нет в Home Assistant."
+  "That zone is not in Home Assistant.": "Этой зоны нет в Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было недоступно",
+    "few": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было недоступно",
+    "many": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было недоступно",
+    "other": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было недоступно"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было в покое или недоступно",
+    "few": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было в покое или недоступно",
+    "many": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было в покое или недоступно",
+    "other": "Около {gone} из {lines} предупреждений и ошибок, записанных интеграцией за {n} дн., появились, когда устройство было в покое или недоступно"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Оно тогда выключено намеренно? Правило на это время прекратит ошибки. Если оно должно быть включено, сначала посмотрите журнал Home Assistant: это может быть настоящая неисправность."
 }

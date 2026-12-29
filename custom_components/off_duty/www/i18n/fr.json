@@ -2244,5 +2244,14 @@
   "Send a message when it starts or ends by itself": "Envoyer un message quand il démarre ou se termine tout seul",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Personne ne peut voir ces personnes arriver là-bas, car elles n’ont ni téléphone ni traceur avec une position sur la carte : {names}",
   "when it starts by itself is not in the file": "quand il démarre tout seul n’est pas dans le fichier",
-  "That zone is not in Home Assistant.": "Cette zone n’est pas dans Home Assistant."
+  "That zone is not in Home Assistant.": "Cette zone n’est pas dans Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Environ {gone} des {lines} avertissements et erreurs écrits par son intégration en {n} jours sont arrivés pendant qu’il était indisponible",
+    "other": "Environ {gone} des {lines} avertissements et erreurs écrits par son intégration en {n} jours sont arrivés pendant qu’il était indisponible"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Environ {gone} des {lines} avertissements et erreurs écrits par son intégration en {n} jours sont arrivés pendant qu’il était au repos ou indisponible",
+    "other": "Environ {gone} des {lines} avertissements et erreurs écrits par son intégration en {n} jours sont arrivés pendant qu’il était au repos ou indisponible"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Est-il alors éteint volontairement ? Une règle pour ces moments met fin aux erreurs. S’il devrait être allumé, regardez d’abord le journal de Home Assistant : ce peut être une vraie panne."
 }

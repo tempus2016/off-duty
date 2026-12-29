@@ -2477,5 +2477,18 @@
   "Send a message when it starts or ends by itself": "Poslat zprávu, když sám začne nebo skončí",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Nikdo neuvidí, že tam tyto osoby dorazily, protože nemají telefon ani sledování s místem na mapě: {names}",
   "when it starts by itself is not in the file": "kdy začíná sám, v souboru není",
-  "That zone is not in Home Assistant.": "Tato zóna v Home Assistantu není."
+  "That zone is not in Home Assistant.": "Tato zóna v Home Assistantu není.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo nedostupné",
+    "few": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo nedostupné",
+    "many": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo nedostupné",
+    "other": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo nedostupné"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo v klidu nebo nedostupné",
+    "few": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo v klidu nebo nedostupné",
+    "many": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo v klidu nebo nedostupné",
+    "other": "Asi {gone} z {lines} varování a chyb, které jeho integrace zapsala za {n} dní, přišlo, když bylo v klidu nebo nedostupné"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Je tehdy záměrně vypnuté? Pravidlo pro tyto doby chyby ukončí. Pokud má být zapnuté, podívejte se nejdřív do protokolu Home Assistantu: může to být skutečná závada."
 }

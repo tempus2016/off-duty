@@ -2135,5 +2135,12 @@
   "Send a message when it starts or ends by itself": "自行开始或结束时发送消息",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "无法得知这些人是否到达那里，因为他们没有能在地图上定位的手机或追踪器：{names}",
   "when it starts by itself is not in the file": "何时自行开始不在文件中",
-  "That zone is not in Home Assistant.": "Home Assistant 中没有该区域。"
+  "That zone is not in Home Assistant.": "Home Assistant 中没有该区域。",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "other": "其集成在 {n} 天内写入的 {lines} 条警告和错误中，约 {gone} 条出现在它不可用期间"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "other": "其集成在 {n} 天内写入的 {lines} 条警告和错误中，约 {gone} 条出现在它休息或不可用期间"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "那时它是有意关闭的吗？为这些时段设置规则即可消除错误。如果它本应开启，请先查看 Home Assistant 的日志：可能是真正的故障。"
 }

@@ -424,6 +424,8 @@ class SuggestionScanner:
             watch = [v for v in items.values() if v["kind"] == "watch"]
             watch.sort(key=lambda v: (WATCH_SIGNALS.index(v["signal"]), device_name(dev_reg.async_get(v["device_id"]))))
             items = {k: v for k, v in items.items() if v["kind"] != "watch"} | {v["device_id"]: v for v in watch}
+        # An integration one of whose devices has a suggestion already is not suggested twice.
+        noisy = self.manager.noisy.items(suggested=items)
         return {
             "enabled": self.enabled,
             "at": self.at.isoformat() if self.at else None,
@@ -435,10 +437,13 @@ class SuggestionScanner:
             + self.manager.unused_kept
             + self.manager.forgotten_kept
             + self.manager.better_ignored
-            + self.manager.new_devices.left_out,
+            + self.manager.new_devices.left_out
+            + self.manager.noisy.left_out,
             "items": [self._describe(item) for item in items.values()],
             # New devices to ask about. Not in `items`: the summary counts those, and tells them.
-            "new": self.manager.new_devices.lines(items) if self.enabled else [],
+            "new": self.manager.new_devices.lines({*items, *(item["id"] for item in noisy)}) if self.enabled else [],
+            # Integrations that fill the log while their device is away. Not in `items` either: the count is an estimate.
+            "noisy": noisy,
             # Rooms and labels whose devices could have one rule together, and how many of them were ignored.
             "tidy": self._tell_tidy(),
             "tidy_ignored": sum(name_of(self.hass, *key.split(":", 1)) is not None for key in self.ignored_tidy),
@@ -509,4 +514,5 @@ class SuggestionScanner:
         self.manager.forget_forgotten_kept()
         self.manager.forget_better_ignored()
         self.manager.new_devices.async_forget()
+        self.manager.noisy.async_forget_ignored()
         self._changed()

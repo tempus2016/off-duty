@@ -3520,8 +3520,11 @@ class OffDutyPanel extends HTMLElement {
     const gone = devices.filter((d) => d.forgotten && !d.boot?.card).map((d) => ({ ...d.forgotten, id: d.id, name: d.name, kind: "forgotten" }));
     // And the ones people wake again and again at the same hour: another rule would do that.
     const wrong = devices.filter((d) => d.better && !d.boot?.card).map((d) => ({ ...d.better, id: d.id, name: d.name, kind: "better" }));
+    // And the integrations that fill the log while their device is away. One row for each device, and this one says the least.
+    const said = new Set([...slow, ...wrong, ...idle, ...gone].map((d) => d.id));
+    const loud = this._loud().filter((d) => !said.has(d.id));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...idle, ...gone, ...this._tidy(), ...this._newOnes()]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes()]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -4755,6 +4758,12 @@ class OffDutyPanel extends HTMLElement {
     return (this._data.suggestions.new || []).map((d) => ({ ...d, kind: "new" }));
   }
 
+  /** The integrations that fill the log while their device is away (noisy.py). */
+  _loud() {
+    // An Off Duty from before this, until Home Assistant has restarted, does not have them.
+    return (this._data.suggestions.noisy || []).map((d) => ({ ...d, kind: "noisy" }));
+  }
+
   /** "12 new devices of UniFi". */
   _newTitle({ devices, integration }) {
     const n = devices.length;
@@ -4875,6 +4884,7 @@ class OffDutyPanel extends HTMLElement {
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
     if (d.kind === "forgotten") return this._row(d, text, this._button("still", d, t("Decide")));
+    if (d.kind === "noisy") return this._row(d, `${text} · ${d.watched ? t("change its rule?") : t("is it ever off on purpose?")}`, this._button("edit", d, t("Review")));
     if (d.kind === "better") return this._row(d, `${text} · ${t("change its rule?")}`, this._button("better", d, t("Review")));
     // What Off Duty saw itself says so in the row: nobody has to wait for the history.
     // The bars are behind an arrow: the list stays short enough to read.
@@ -4980,6 +4990,12 @@ class OffDutyPanel extends HTMLElement {
       const days = this._weekdays(d.days);
       const what = tn(d.of, "", "Woken by hand around {time}, {hits} of the last {n} times", { time: this._clock(d.about), hits: d.hits });
       return [days ? t("{date}: {what}", { date: days, what: lower(what) }) : what, ""];
+    }
+    if (d.kind === "noisy") {
+      const said = { lines: this._number(d.lines, 0), gone: this._number(d.gone, 0) };
+      return [d.watched
+        ? tn(d.days, "", "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable", said)
+        : tn(d.days, "", "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable", said), ""];
     }
     if (d.kind === "new") return [[t("New in Home Assistant"), ...(d.devices ? [] : [t(WATCH[d.signal] || ""), d.signal ? t("must it always be on?") : t("is it ever off on purpose?")])].filter(Boolean).join(" · "), ""];
     if (d.kind === "forgotten") return [`${tn(d.days, "", "Off duty for {n} days without a break")} · ${t("do you still have it?")}`, ""];
@@ -10159,7 +10175,7 @@ class OffDutyPanel extends HTMLElement {
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
-    const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id) || this._newOnes().find((d) => d.id === id || d.devices?.includes(id));
+    const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id) || this._loud().find((d) => d.id === id) || this._newOnes().find((d) => d.id === id || d.devices?.includes(id));
     const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity },
       times: { rule: "times", start: suggestion?.start, end: suggestion?.end, ...(suggestion?.weekdays ? { days: suggestion.weekdays } : {}) } };
     // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
@@ -10170,11 +10186,11 @@ class OffDutyPanel extends HTMLElement {
     suggested.follows = { rule: "follows", device: suggestion?.device };
     // No plug and no time of day explains it. What is left is to ask the device itself.
     suggested.network = { rule: "no_answer", host: this._host, minutes: 2 };
-    if (this._host) suggested.offline = suggested.network;
+    if (this._host) suggested.offline = suggested.noisy = suggested.network;
     // Nothing is known of a new device yet. The address is of this one only: no rule for several.
     suggested.new = suggestion?.signal ? suggested.watch : this._host && !also.length ? suggested.network : undefined;
     const rule = better?.rule || group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
-    const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
+    const evidence = suggestion && suggestion.kind !== "noisy" ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     // Its rule was suggested for a look: why, and the two ways out. "Stop watching" is at the bottom as always.
     const said = better ? this._evidence({ ...better, kind: "better" })[0] : "";
     const wrong = better
@@ -10185,6 +10201,13 @@ class OffDutyPanel extends HTMLElement {
     const idle = known?.unused && !group && !own && !better
       ? `<div class="banner" data-main><span><b>${esc(this._unusedSaid(known.unused))}</b>${tn(known.unused.need, "", "If the rule is no longer needed, stop watching the device. Keep it, and Off Duty asks again after {n} more days without use.")}</span>
           <span class="end"><button class="btn soft" type="button" data-do="keep" data-id="${esc(id)}">${t("Keep it")}</button></span></div>`
+      : "";
+    // The same for one with a rule and for one without: only somebody who looks at the log knows whether it is a fault.
+    const noise = group || better ? null : this._loud().find((d) => d.id === id);
+    const loud = noise
+      ? `<div class="banner" data-main><span><b>${esc(this._evidence(noise)[0])}</b>${t("Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.")}
+          <br>${t("Counted since {date}", { date: esc(this._dayAt(noise.since, false)) })}</span>
+          <span class="end"><button class="btn" type="button" data-do="noisy-ignore" data-id="${esc(id)}">${t("Ignore")}</button></span></div>`
       : "";
     // Its rule cannot work: why, at the top, for whoever came here to fix it.
     const ills = group ? group.health || [] : known && !own ? this._ills(known) : [];
@@ -10241,7 +10264,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2>${known && !group ? this._pinButton(id) : ""}</div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${sick}${wrong}${idle}${evidence ? `<p><b>${esc(evidence)}${suggestion.kind === "new" && !suggestion.devices ? "" : "."}</b></p>` : ""}${group ? "" : `<div data-mode="off"><p data-also-said hidden></p></div>`}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}${group ? "" : this._whyFold(known)}
+      <div class="body">${sick}${wrong}${loud}${idle}${evidence ? `<p><b>${esc(evidence)}${suggestion.kind === "new" && !suggestion.devices ? "" : "."}</b></p>` : ""}${group ? "" : `<div data-mode="off"><p data-also-said hidden></p></div>`}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}${group ? "" : this._whyFold(known)}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div class="next" data-next hidden><b>${t("What happens next")}</b>
@@ -10312,7 +10335,7 @@ class OffDutyPanel extends HTMLElement {
           <input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">
           <div class="holiday others"></div></details>`}
       </div>
-      <div class="acts">${group ? (group.isNew ? "" : `<button class="btn danger" type="button" data-do="group-ask-remove" data-id="${esc(group.key)}">${t("Delete rule")}</button>`) : known && !known.from ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
+      <div class="acts">${group ? (group.isNew ? "" : `<button class="btn danger" type="button" data-do="group-ask-remove" data-id="${esc(group.key)}">${t("Delete rule")}</button>`) : known && !known.from ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion && !noise ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
         <span class="gap"></span><button class="btn fill" type="button" data-do="${group ? "group-save" : "save"}" data-id="${esc(group ? group.key : id)}">${t("Save")}</button></div>`, "full");
     if (group) this._also = new Set();
     else this._bindOthers(id, also);
@@ -10344,8 +10367,8 @@ class OffDutyPanel extends HTMLElement {
     if (starts) starts.innerHTML = this._startsHtml();
     this._show();
     this._dialog.querySelector(".body").scrollTop = 0;
-    // With a better rule filled in, the top says what that is based on: that comes first.
-    if (!must && !better) this._showChosen();
+    // What a better rule is based on, or what is in the log, is at the top: that comes first.
+    if (!must && !better && !noise) this._showChosen();
     // What is filled in is not what is saved.
     this._whyBase = better ? "" : this._ruleKey();
     if (better) this._edited = true;
@@ -10747,6 +10770,12 @@ class OffDutyPanel extends HTMLElement {
       case "better-ignore":
         await this._run(el, async () => {
           await send("suggestions/ignore", { device_id: id, about: "rule" });
+          this._toast(t("Ignored. Settings can suggest it again."));
+        });
+        return;
+      case "noisy-ignore":
+        await this._run(el, async () => {
+          await send("suggestions/ignore", { device_id: id, about: "log" });
           this._toast(t("Ignored. Settings can suggest it again."));
         });
         return;
