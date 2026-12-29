@@ -179,7 +179,7 @@ A doorbell or a heat pump that works through the cloud goes missing when your in
 | [Ping](https://www.home-assistant.io/integrations/ping/) to an address on the internet, such as `1.1.1.1` | A ping to your own router: that one answers without the internet |
 | The connection sensor of your router, when its integration works at home | A sensor of a service on the internet: without the internet it says nothing. Off Duty refuses it |
 
-Off Duty itself contacts nobody. While that sensor is *off*, every must-stay-on device that goes missing and **needs the internet** shares one alert, *The internet is down*. One device is enough, and it does not matter how far apart they went.
+Off Duty does not try the internet itself. While that sensor is *off*, every must-stay-on device that goes missing and **needs the internet** shares one alert, *The internet is down*. One device is enough, and it does not matter how far apart they went.
 
 - **Which devices need the internet** is what their integration says of itself: its page in the Home Assistant documentation has *Cloud polling* or *Cloud push* at the side. Custom integrations say it too, but not all of them.
 - **Devices at home are never in it, and never wait for it.** A freezer that is missing has its own alert at its usual time, whatever the internet does. Its hub, its integration or *everything* can still be its cause, and only the devices at home count for that.
@@ -191,6 +191,52 @@ Off Duty itself contacts nobody. While that sensor is *off*, every must-stay-on 
 - There is no message when the internet is down and no must-stay-on device is missing with it.
 
 Off Duty keeps the integration of that sensor loaded. You cannot choose a sensor of an integration it may unload, and when you make such a rule later, that device is only marked off duty. When the sensor is renamed, Off Duty follows it. Clear the setting while the alert is open, and each device gets its own.
+
+## When Home Assistant itself is down { #outside-watchdog }
+
+Off Duty cannot send an alert when Home Assistant is down, or when Off Duty itself has stopped. Something outside has to notice. With the **outside watchdog**, Off Duty calls an address every 5 minutes while all is well. The service behind that address warns you when the calls stop. **That warning comes from the service, not from Off Duty.** It is off until you give an address.
+
+1. Make a check at a service that waits for calls, such as [Healthchecks](https://healthchecks.io), or a monitor of the type *Push* in [Uptime Kuma](https://uptime.kuma.pet). Off Duty has nothing to do with either of them.
+2. Set these two times there:
+    - **Period:** 5 minutes. Uptime Kuma calls it the heartbeat interval: use 300 seconds.
+    - **Grace time:** 10 minutes. In Uptime Kuma: 2 retries with a retry interval of 300 seconds.
+3. Copy the address the service gives you, and paste it in Off Duty under **Settings → Outside watchdog → Set up**.
+4. Look at the **service** and see that the call is there. Some services answer that all is well to an address they do not know.
+
+### What a call says
+
+A call goes out at the end of a pass, in which Off Duty looked at all its devices. So it says that Home Assistant runs, and that Off Duty gets to the end of its work. When Off Duty hangs, the calls stop as well.
+
+It says nothing about your devices. A freezer that is missing does not stop the calls: Off Duty sends you that alert itself. A pause, holiday mode and work on a device do not stop them either.
+
+| What happens | What the service sees |
+| --- | --- |
+| A normal restart of Home Assistant, or a small update | A gap of a few minutes. The first call comes as soon as Home Assistant has started. With 10 minutes of grace there is no warning |
+| A reload of Off Duty, or new settings | Nothing |
+| An update of the operating system, or a restore | Perhaps a warning, when it takes longer than 15 minutes. Pause the check at the service first |
+| Home Assistant is down, the power is out, or your internet is down | No calls, so it warns you after about 15 minutes |
+| You turn Off Duty off, or remove it | No calls, so it warns you. Delete the check at the service |
+
+A warning can mean that only your internet is down. The service cannot see the difference.
+
+A service in your own house can be used too, such as Uptime Kuma on another machine. It sees when Home Assistant stops, but not when the power or the internet of the house is out. On the same machine as Home Assistant it goes down together with it.
+
+### When a call does not arrive
+
+**Settings → Outside watchdog** shows when the last call arrived, or why the last one did not. **Test** calls at once and shows what came of it. A call that fails is tried again after a minute, and after that every 5 minutes. Off Duty sends you no alert about it, because the service does that. After 10 minutes there is one line in the log of Home Assistant for each outage. When your [sensor for the internet](#the-internet-is-down) says that the internet is down, there is none.
+
+A call is a plain request (GET) that may take 10 seconds. *Arrived* means that the answer had a status from 200 to 299. Off Duty reads nothing else of the answer, and only follows a redirect on the same server.
+
+### The address is private
+
+Whoever has the address can call it, and then the service thinks that all is well. So Off Duty treats it as a password:
+
+- Only administrators can set it. After that the settings show the name of the server, and never the address again. To change it, enter the new one.
+- It is not in the log, in the diagnostics, in an alert or in a [file of rules](the-panel.md#rules-as-a-file).
+- Home Assistant keeps it with its other settings, as it does with the passwords of integrations, so it is in a **backup**. It is also in the debug log of Home Assistant when you save it while debug logging is on for `websocket_api`.
+- The call has nothing about your house in it: no names, no device, no version. The service does see your IP address, as with every request.
+
+An address that begins with `https://` is better than one with `http://`: with `http://` anybody on the way can read it.
 
 ## After a power cut
 

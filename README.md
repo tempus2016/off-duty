@@ -275,7 +275,11 @@ and one that is still missing then gets its own alert. You can turn it off in Se
 
 Choose a **sensor for the internet** in Settings (Ping, or the connection sensor of your router), and
 devices that work through the cloud share the alert *The internet is down* while it is off. Devices at
-home are never in it and never wait for it. Off Duty itself contacts nobody.
+home are never in it and never wait for it. Off Duty does not try the internet itself.
+
+When Home Assistant itself is down, nothing in it can warn you. With an **outside watchdog** Off Duty
+calls an address every 5 minutes, and a service such as Healthchecks or Uptime Kuma warns you when the
+calls stop. It is off until you give an address, and nothing about your house is in the call.
 
 ### Uptime
 

@@ -338,6 +338,7 @@ from .update_guard import UpdateGuard, waiting_now
 from .uptime import Uptime
 from .versions import history
 from .visits import Visited, Visits, wants_visits
+from .watchdog import Watchdog
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1210,6 +1211,8 @@ class OffDutyManager:
         self.causes: dict[str, Group] = {}
         # The sensor that says whether the internet is there, or "". See internet.py.
         self.internet = str(entry.options.get(CONF_INTERNET) or "")
+        # Tells something outside the house that all is well. See watchdog.py.
+        self.watchdog = Watchdog(hass, self)
         # What the causes are in this pass, once somebody asked.
         self._found: dict[str, Found] | None = None
         self.sun_times = SunTimes(hass)
@@ -1963,6 +1966,9 @@ class OffDutyManager:
             if changed:
                 self._save()
             async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+            if self._started and not self._stopping:
+                # Last of all: it says that this pass got to its end.
+                self.watchdog.passed(now)
 
     def _evaluate_device(self, state: DeviceState, now: datetime, local: datetime) -> bool:
         """Work out whether the device is off duty now. Returns True when something changed.
@@ -5932,6 +5938,8 @@ class OffDutyManager:
             "public_holidays": self.public_holidays.snapshot(),
             # The sensor that says whether the internet is there, and what it says. For administrators only.
             "internet": {"entity": self.internet, "up": self.internet_up},
+            # The outside watchdog: the host it calls and what came of it. For administrators only.
+            "watchdog": self.watchdog.shown(),
         }
 
     def _cause_snapshot(self, group: Group) -> dict[str, Any]:

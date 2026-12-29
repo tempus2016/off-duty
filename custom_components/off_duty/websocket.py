@@ -17,7 +17,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import from_sentence, leaving, sample, season_start
+from . import from_sentence, leaving, sample, season_start, watchdog
 from .access import (
     ADMIN,
     COMING_FOR_READERS,
@@ -157,6 +157,7 @@ from .const import (
     CONF_WAITS,
     CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
+    CONF_WATCHDOG,
     CONF_WATTS,
     CONF_WEEKS,
     CONF_WHOLE,
@@ -524,6 +525,7 @@ _REFUSED = {
     SPARE_UNLOADS: "Off Duty may unload the integration of that switch, so it may not be there when it is needed. "
     "Choose another one as the spare.",
     **from_sentence.SAID,
+    **watchdog.SAID,
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -1325,6 +1327,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_users,
         ws_notify_test,
         ws_summary_send,
+        ws_watchdog_set,
+        ws_watchdog_test,
         ws_suggestions_scan,
         ws_suggestions_ignore,
         ws_suggestions_none,
@@ -2839,6 +2843,8 @@ NOT_IN_A_FILE = (
     CONF_HOLIDAY_NEAR,
     CONF_PUBLIC_FROM,
     CONF_INTERNET,
+    # Not one of SETTINGS: it has a command of its own. Named here all the same, so that nobody adds it to a file.
+    CONF_WATCHDOG,
     CONF_ENERGY_PRICE,
     CONF_READERS,
     CONF_ADMINS_CONTROL,
@@ -2979,6 +2985,41 @@ async def ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveCo
             connection.send_error(msg["id"], "notify_failed", f"{target}: {err}")
             return
     connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/watchdog/set",
+        # Checked by hand: a value that does not fit a schema ends up in the log of Home Assistant.
+        vol.Required("address"): object,
+    }
+)
+@callback
+def ws_watchdog_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Save the address of the outside watchdog, or take it away with "". The first call follows by itself."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            address = watchdog.checked(msg["address"])
+        except watchdog.Refused as err:
+            connection.send_error(msg["id"], err.code, _REFUSED[err.code], err.code, DOMAIN)
+            return
+        _update_options(hass, manager, {CONF_WATCHDOG: address})
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/watchdog/test"})
+@websocket_api.async_response
+async def ws_watchdog_test(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Call the saved address now. Answers with what came of it, as the snapshot has it."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            connection.send_result(msg["id"], await manager.watchdog.async_test())
+        except watchdog.Refused as err:
+            connection.send_error(msg["id"], err.code, _REFUSED[err.code], err.code, DOMAIN)
 
 
 @websocket_api.require_admin

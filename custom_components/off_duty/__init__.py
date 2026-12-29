@@ -58,6 +58,7 @@ from .renames import Renames
 from .sentences import Sentences
 from .tags import Tags
 from .versions import history
+from .watchdog import forget as forget_watchdog
 from .websocket import async_register_commands
 
 type OffDutyConfigEntry = ConfigEntry[OffDutyManager]
@@ -301,6 +302,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     # One that runs for a visit at that moment (visits.py) goes on running.
     hass.data[DOMAIN].pop("visit", None)
     forget_requests(hass)
+    forget_watchdog(hass)
     # After the integrations: the automations Off Duty switched off most likely use their entities.
     await manager.async_restore_automations()
     await manager.async_remove_store()

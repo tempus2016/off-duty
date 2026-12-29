@@ -134,6 +134,7 @@ from .const import (
     CONF_WAITS,
     CONF_WAKE_LAN,
     CONF_WAKE_SWITCH,
+    CONF_WATCHDOG,
     CONF_WATTS,
     CONF_WEEKS,
     CONF_WHOLE,
@@ -439,6 +440,9 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     # Whether somebody gave a price for a kWh, not the price.
     if CONF_ENERGY_PRICE in options:
         out[CONF_ENERGY_PRICE] = bool(options[CONF_ENERGY_PRICE])
+    # Whether something outside is called, not which address: it is as good as a password.
+    if CONF_WATCHDOG in options:
+        out[CONF_WATCHDOG] = bool(options[CONF_WATCHDOG])
     # The modes: what each does, and never the name somebody gave it. Of how one starts by itself only how much is chosen:
     # not which persons, which zone, which calendar or which word.
     if CONF_MODES in options:
@@ -479,6 +483,7 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         CONF_HOLIDAY_WORD,
         CONF_PUBLIC_FROM,
         CONF_INTERNET,
+        CONF_WATCHDOG,
         CONF_MODES,
         CONF_SAVED_CONDITIONS,
         CONF_TAGS,
