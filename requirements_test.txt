@@ -3,4 +3,4 @@ habluetooth==7.1.2
 # Home Assistant's own assistant, for the tests of the voice sentences. The versions Home Assistant pins.
 hassil==3.12.1
 home-assistant-intents==2026.10.6
-gazetteer-matcher==1.1.0
+gazetteer-matcher==1.2.0
