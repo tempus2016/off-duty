@@ -297,7 +297,8 @@ open alert, a battery that will not last, a plug that is still on, or alerts tha
 Holiday mode can also start by itself (off until you turn it on): when everybody has been away for
 24 hours, or during the events of a calendar. It ends when the first person is home, or when the
 event is over. You get a notification both times, and a holiday you start yourself is never ended by
-it.
+it. If you like, it already ends when somebody is within a few km and on the way home, so that the
+devices are ready when you walk in. Where somebody is, is never stored or shown.
 
 Automations can use `off_duty.start_holiday` (without devices, it takes the ones you chose last) and
 `off_duty.end_holiday`.

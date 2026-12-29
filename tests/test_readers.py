@@ -859,7 +859,7 @@ ONLY_FOR_ADMINS = {
         "escalate_to",
         "escalate_minutes",
     },  # fmt: skip
-    "holiday_auto": {"away", "hours", "persons", "word", "end_home"},
+    "holiday_auto": {"away", "hours", "persons", "word", "end_home", "near"},
 }
 
 

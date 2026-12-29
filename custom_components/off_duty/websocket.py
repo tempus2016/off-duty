@@ -89,6 +89,7 @@ from .const import (
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_END_HOME,
     CONF_HOLIDAY_HOURS,
+    CONF_HOLIDAY_NEAR,
     CONF_HOLIDAY_PERSONS,
     CONF_HOLIDAY_WORD,
     CONF_HOST,
@@ -187,6 +188,7 @@ from .const import (
     MAX_GONE_MINUTES,
     MAX_HOLIDAY_DEVICES,
     MAX_HOLIDAY_HOURS,
+    MAX_HOLIDAY_NEAR,
     MAX_HOLIDAY_PERSONS,
     MAX_HOST_LENGTH,
     MAX_IDLE_HOURS,
@@ -216,6 +218,7 @@ from .const import (
     MIN_CHARGE_DAYS,
     MIN_ESCALATE_MINUTES,
     MIN_HOLIDAY_HOURS,
+    MIN_HOLIDAY_NEAR,
     MIN_IDLE_HOURS,
     MIN_KEEP_LOGIN,
     MIN_SUN_BELOW,
@@ -2329,6 +2332,8 @@ SETTINGS: dict[str, Any] = {
     CONF_HOLIDAY_CALENDAR: vol.Any("", cv.entity_domain(CALENDAR_DOMAIN)),
     CONF_HOLIDAY_WORD: vol.All(cv.string, vol.Length(max=MAX_WORD_LENGTH)),
     CONF_HOLIDAY_END_HOME: cv.boolean,
+    # In kilometres: it ends already when somebody this near is on the way home. 0 is off. See coming_home.py.
+    CONF_HOLIDAY_NEAR: vol.All(vol.Coerce(float), vol.Any(0, vol.Range(min=MIN_HOLIDAY_NEAR, max=MAX_HOLIDAY_NEAR))),
     # Which days are public holidays: a calendar, or a sensor of the Workday integration. "" is off. See
     # public_holidays.py. Not a part of holiday mode.
     CONF_PUBLIC_FROM: vol.Any("", cv.entity_domain([CALENDAR_DOMAIN, "binary_sensor"])),
@@ -2348,7 +2353,7 @@ _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # A file never turns on holiday mode by itself either: it would unload a house the file was not written for.
 # And the price of a kWh is the one of this house, as are its users: a file never says who may look,
 # or who may control Off Duty. Public holidays come from an entity of this house, too,
-# and so does whether the internet is there.
+# and so does whether the internet is there. Whether anybody is followed on the way home is not for a file to say.
 NOT_IN_A_FILE = (
     CONF_NOTIFY,
     CONF_ESCALATE_TO,
@@ -2356,6 +2361,7 @@ NOT_IN_A_FILE = (
     CONF_HOLIDAY_PERSONS,
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_WORD,
+    CONF_HOLIDAY_NEAR,
     CONF_PUBLIC_FROM,
     CONF_INTERNET,
     CONF_ENERGY_PRICE,

@@ -320,6 +320,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         holiday_calendar="calendar.secretname_rota",
         holiday_word="SECRETNAME trip",
         holiday_end_home=False,
+        holiday_near=7.5,
     )
     await evaluate(hass, od)
     manager = od.runtime_data
@@ -360,6 +361,7 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert (
         settings["holiday_away"] is True and settings["holiday_hours"] == 36 and settings["holiday_end_home"] is False
     )
+    assert settings["holiday_near"] == 7.5
     assert settings["holiday_calendar"].startswith("calendar.entity_")
     assert len(settings["holiday_persons"]) == 1 and "entity_" in settings["holiday_persons"][0]
     assert settings["holiday_word"] == {"length": 15}

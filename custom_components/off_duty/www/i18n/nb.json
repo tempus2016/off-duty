@@ -2130,5 +2130,13 @@
   "Nothing needs a look before you go.": "Ingenting trenger å sjekkes før du drar.",
   "{entity} is still on": "{entity} er fortsatt på",
   "The battery will probably be empty before you are back": "Batteriet er sannsynligvis tomt før du er tilbake",
-  "Nobody gets an alert": "Ingen får varsler"
+  "Nobody gets an alert": "Ingen får varsler",
+  "Somebody is on the way home": "Noen er på vei hjem",
+  "Nobody came home after all": "Det kom ingen hjem likevel",
+  "Already when somebody is on the way home": "Allerede når noen er på vei hjem",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Da er enhetene klare når du kommer inn. Bare for en ferie som startet fordi alle var borte. Off Duty lagrer eller viser aldri hvor noen er.",
+  "Distance from home": "Avstand hjemmefra",
+  "Home Assistant does not know where home is.": "Home Assistant vet ikke hvor hjemmet er.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Ingen av personene som teller, har en telefon eller en annen sporer som sier hvor den er på kartet.",
+  "Enter a distance of 1 to {n} {unit}.": "Angi en avstand på 1 til {n} {unit}."
 }

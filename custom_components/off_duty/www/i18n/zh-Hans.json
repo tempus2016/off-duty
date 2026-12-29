@@ -2029,5 +2029,13 @@
   "Nothing needs a look before you go.": "出发前没有需要查看的内容。",
   "{entity} is still on": "{entity} 仍然开启",
   "The battery will probably be empty before you are back": "电池很可能在您回来之前耗尽",
-  "Nobody gets an alert": "没有人会收到提醒"
+  "Nobody gets an alert": "没有人会收到提醒",
+  "Somebody is on the way home": "有人正在回家路上",
+  "Nobody came home after all": "最终没有人到家",
+  "Already when somebody is on the way home": "有人正在回家路上时就结束",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "这样您进门时设备已准备就绪。仅限因所有人外出而开始的假期。Off Duty 从不保存或显示任何人的位置。",
+  "Distance from home": "与家的距离",
+  "Home Assistant does not know where home is.": "Home Assistant 不知道家在哪里。",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "计入的人员中，没有人的手机或其他追踪器能提供地图上的位置。",
+  "Enter a distance of 1 to {n} {unit}.": "请输入 1 到 {n} {unit} 的距离。"
 }

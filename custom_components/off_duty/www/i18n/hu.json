@@ -2128,5 +2128,13 @@
   "Nothing needs a look before you go.": "Indulás előtt semmit sem kell megnézni.",
   "{entity} is still on": "{entity} még be van kapcsolva",
   "The battery will probably be empty before you are back": "Az akkumulátor valószínűleg lemerül, mielőtt visszaérsz",
-  "Nobody gets an alert": "Senki sem kap riasztást"
+  "Nobody gets an alert": "Senki sem kap riasztást",
+  "Somebody is on the way home": "Valaki úton van hazafelé",
+  "Nobody came home after all": "Végül senki sem jött haza",
+  "Already when somebody is on the way home": "Már akkor, amikor valaki úton van hazafelé",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Így az eszközök készen állnak, amikor belép. Csak olyan nyaralásnál, amely azért indult, mert mindenki távol volt. Az Off Duty soha nem tárolja és nem mutatja, hol van valaki.",
+  "Distance from home": "Távolság az otthontól",
+  "Home Assistant does not know where home is.": "A Home Assistant nem tudja, hol van az otthon.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "A figyelembe vett személyek közül senkinek sincs telefonja vagy más követője, amely megadja a helyét a térképen.",
+  "Enter a distance of 1 to {n} {unit}.": "Adjon meg 1 és {n} {unit} közötti távolságot."
 }
