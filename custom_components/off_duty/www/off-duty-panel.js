@@ -690,6 +690,9 @@ const ACTIONS = {
   value_ok: N("Value fine again"),
   stuck: N("Value stuck"),
   stuck_ok: N("Value changes again"),
+  // And a third warning. See signal_watch.py.
+  signal_weak: N("Weaker signal"),
+  signal_ok: N("Signal fine again"),
   automations_off: N("Automations switched off"),
   automations_on: N("Automations switched on again"),
   automation_failed: N("Automation not switched"),
@@ -838,6 +841,7 @@ const REASONS = [
   N("Back within the limit: {value}"),
   N("{entity} has said the same for {hours} h"),
   N("{entity} says something else again"),
+  N("Signal {now} (it was {usual})"),
   N("Another alert says more"),
   N("Its Last seen sensor is gone"),
   N("By hand"),
@@ -3477,7 +3481,7 @@ class OffDutyPanel extends HTMLElement {
     const isMust = (d) => d.rule.rule === "must_stay_on";
     // One that somebody is working on is not watched: whatever its state, it is no problem for now.
     // A low battery, or nothing heard for hours, is a warning: the device is there, so the section is orange for it.
-    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since || d.battery_low || d.quiet || d.value_wrong || d.stuck) : d.not_back);
+    const isWrong = (d) => (isMust(d) ? !d.maintenance && (d.missing || d.off_since || d.unavailable_since || d.battery_low || d.quiet || d.value_wrong || d.stuck || d.signal_weak) : d.not_back);
     const wrong = devices.filter(isWrong);
     // A rule that cannot work, or reads something that says nothing: a warning of its own, whatever else the
     // device is doing. Red only when that holds the device off duty.
@@ -3878,7 +3882,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
-    const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
+    const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck", "signal_weak"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
     this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`), ...all.sick.filter((d) => d.sign_in).map((d) => `sign|${d.id}`), ...all.sick.filter((d) => d.asked).map((d) => `asked|${d.id}|${d.asked.at}`), ...all.sick.flatMap((d) => (d.season_start?.look || []).map((one) => `season|${d.id}|${one.key}|${one.entity || ""}`))];
     if (this._folds.wrong !== false) return;
     const now = this._wrongNow;
@@ -4921,7 +4925,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The alerts of a device that are open, as the server names them. `shared`: that it is missing is told by the alert of its cause. */
   _openAlerts(d, shared) {
-    return ["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((kind) => d[kind] && !(shared && kind === "missing"));
+    return ["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck", "signal_weak"].filter((kind) => d[kind] && !(shared && kind === "missing"));
   }
 
   /**
@@ -4954,7 +4958,7 @@ class OffDutyPanel extends HTMLElement {
     }
     const alerted = d.missing || d.switched_off;
     // "Must stay on · Battery 9% · last heard 14 h ago": it is there, but maybe not for long.
-    const care = [d.battery_low && this._battery(d.battery), d.quiet && d.last_heard && lower(this._heard(d.last_heard))].filter(Boolean);
+    const care = [d.battery_low && this._battery(d.battery), d.quiet && d.last_heard && lower(this._heard(d.last_heard)), ...this._signalSaid(d)].filter(Boolean);
     // "Must stay on · Freezer temperature: −9 °C (limit −15 °C) · since 13:38": that is as urgent as a device that is gone.
     if (d.stuck) care.unshift(t("{entity}: the same since {when}", { entity: this._stuckAt(d.rule.stuck_entity), when: this._when(d.stuck_since) }));
     if (d.value_wrong) care.unshift(this._pastLimit(d), t("since {when}", { when: this._when(d.value_since) }));
@@ -5241,6 +5245,7 @@ class OffDutyPanel extends HTMLElement {
         ["quiet_hours", t("Alert when it goes quiet"), rule.quiet_hours ? unit(rule.quiet_hours, t("h")) : t("off")],
         ["value_entity", t("Alert when a value is wrong"), rule.value_entity ? `${this._entityBoth(rule.value_entity)}: ${limits}` : t("off")],
         ["stuck_entity", t("Alert when a value is stuck"), rule.stuck_entity ? `${this._entityBoth(rule.stuck_entity)}: ${unit(rule.stuck_hours ?? 48, t("h"))}` : t("off")],
+        ["signal_entity", t("Warn when its signal gets weaker"), rule.signal_entity ? this._entityBoth(rule.signal_entity) : t("off")],
         ["can_wait", t("Its alerts can wait"), yes("can_wait")],
         note,
       ];
@@ -5389,6 +5394,15 @@ class OffDutyPanel extends HTMLElement {
   /** "Battery 9%", or "Battery low" for a device whose sensor only says that. */
   _battery(level) {
     return level === null || level === undefined ? t("Battery low") : t("Battery {n}%", { n: formatNumber(Math.round(level)) });
+  }
+
+  /** "Signal −88 dBm, 17 dB weaker than before", and "it dropped out at −92 dBm before" when that is known. */
+  _signalSaid({ signal_weak: weak, signal }) {
+    if (!weak || !signal) return [];
+    const said = (value, unit = signal.unit) => withUnit(this._number(value, 0), unit);
+    // The difference between two levels in dBm is in dB.
+    const fall = said(signal.usual - signal.now, signal.unit === "dBm" ? "dB" : signal.unit);
+    return [t("Signal {now}, {fall} weaker than before", { now: said(signal.now), fall }), signal.limit !== null && lower(t("It dropped out at {limit} before", { limit: said(signal.limit) }))];
   }
 
   /** "Last heard 14 h ago": to the minute under two hours, then in whole hours, and in days from two days on. */
@@ -7299,17 +7313,23 @@ class OffDutyPanel extends HTMLElement {
     how.innerHTML = found ? this._forecastHow(found, open) : "";
   }
 
+  /** The level of each day, [day, level] with the first day 0, as a curve over a dashed line at `limit`, if there is one. */
+  _curve(points, limit = null) {
+    const levels = points.map(([, level]) => level);
+    const top = Math.max(...levels, limit ?? -Infinity);
+    const low = Math.min(...levels, limit ?? Infinity);
+    // One that never moved, or one day alone, is a flat line.
+    const at = (level) => Math.round((4 + ((top - level) / (top - low || 1)) * 52) * 10) / 10;
+    const last = points.at(-1)[0] || 1;
+    const line = (points.length > 1 ? points : [points[0], [1, points[0][1]]]).map(([day, level]) => `${Math.round((day / last) * 3000) / 10},${at(level)}`).join(" ");
+    return `<svg class="fell" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">${limit === null ? "" : `<line x1="0" x2="300" y1="${at(limit)}" y2="${at(limit)}"/>`}<polyline points="${line}"/></svg>`;
+  }
+
   /** Where the forecast comes from: the level of each day as a curve, with the limit, and in words. */
   _forecastHow({ since, from, to, below, points }, open) {
-    const levels = points.map(([, level]) => level);
-    const top = Math.max(...levels);
-    const low = Math.min(below, ...levels);
-    const at = (level) => Math.round((4 + ((top - level) / (top - low)) * 52) * 10) / 10;
-    const last = points.at(-1)[0];
-    const line = points.map(([day, level]) => `${Math.round((day / last) * 3000) / 10},${at(level)}`).join(" ");
     const day = this._dayAt(`${since}T12:00:00Z`, false);
     return `<details class="counted fold" ${open ? "open" : ""}><summary>${t("How this is counted")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
-      <svg class="fell" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="${at(below)}" y2="${at(below)}"/><polyline points="${line}"/></svg>
+      ${this._curve(points, below)}
       <p>${esc(t("An estimate from the readings since {date}: the battery went from {from}% to {to}%. Cold weather or more use makes it sooner.", { date: day, from: formatNumber(from), to: formatNumber(to) }))}</p></details>`;
   }
 
@@ -7372,6 +7392,59 @@ class OffDutyPanel extends HTMLElement {
     if (!this._data.do_not_disturb && !waits) return "";
     return `<div class="set"><div><label for="can_wait"><b>${t("Its alerts can wait")}</b></label><small>${t("During Do not disturb they come at the end, also when the device is gone.")}</small></div>
         <span class="unit"><input type="checkbox" id="can_wait" role="switch" name="can_wait" ${waits ? "checked" : ""}></span></div>`;
+  }
+
+  /**
+   * The warning when its signal gets weaker (signal_watch.py). Not there for a device without such a sensor. With one
+   * that cannot be used it says why, because a signal sensor is often disabled until somebody enables it.
+   */
+  _signalField(rule, info) {
+    const { sensors = [], problem = "no_signal" } = info.signal || {};
+    if (problem === "no_signal") return "";
+    const title = t("Warn when its signal gets weaker");
+    if (problem) return `<div class="set" data-mode="on"><div><b>${title}</b><small>${problem === "signal_disabled" ? t("Its signal sensor is disabled. Enable it in Home Assistant first.") : t("Home Assistant keeps no statistics of its signal sensor.")}</small></div></div>`;
+    const kept = rule.rule === "must_stay_on" && sensors.includes(rule.signal_entity) ? rule.signal_entity : "";
+    const options = sensors.map((entity) => `<option value="${esc(entity)}" ${entity === kept ? "selected" : ""}>${esc(this._entityName(entity))} (${esc(entity)})</option>`).join("");
+    return `<div data-mode="on"><div class="set"><div><label for="signal" id="signal-label"><b>${title}</b></label><small>${t("For a fall that lasts for days, before the device drops out.")} <span data-signal-now></span></small></div>
+        <span class="unit"><input type="checkbox" id="signal" role="switch" name="signal" ${kept ? "checked" : ""}></span></div>
+      <div class="more limits" data-signal hidden><select class="field wide" name="signal_entity" aria-labelledby="signal-label">${options}</select></div><div data-signal-days></div></div>`;
+  }
+
+  /** The list is only there when there is something to choose, and the last days once it is switched on. */
+  _showSignal() {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const field = find("[name=signal_entity]");
+    if (!field) return;
+    const on = this._kind() === "must_stay_on" && find("[name=signal]").checked;
+    find("[data-signal]").hidden = !on || field.options.length < 2;
+    const said = on ? this._saysNow(field.value) : "";
+    find("[data-signal-now]").textContent = said ? t("Now {value}.", { value: said }) : "";
+    this._askSignal(on ? field.value : "");
+  }
+
+  async _askSignal(entity) {
+    const box = this._dialog.querySelector("[data-signal-days]");
+    if ((box.dataset.for || "") === entity) return;
+    box.dataset.for = entity;
+    box.innerHTML = "";
+    if (!entity) return;
+    let found;
+    try {
+      found = await this._hass.callWS({ type: "off_duty/signal", device_id: this._editing, entity_id: entity });
+    } catch {
+      // Only a picture: without it the editor works as well.
+      return;
+    }
+    if (box.isConnected && box.dataset.for === entity) box.innerHTML = this._signalDays(entity, found);
+  }
+
+  /** The signal of the last two weeks as a curve, with the level where the device dropped out before. */
+  _signalDays(entity, found) {
+    const { points = [], limit = null, needs = 9 } = found || {};
+    const few = points.length < needs ? `<p class="fore">${t("Days on record: {n} of {needs}.", { n: formatNumber(points.length), needs: formatNumber(needs) })}</p>` : "";
+    if (!points.length) return few;
+    const line = limit === null ? "" : `<p>${esc(t("It dropped out at {limit} before", { limit: this._valueOf(entity, limit) }))}.</p>`;
+    return `${few}<details class="counted fold"><summary>${t("The last two weeks")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${this._curve(points, limit)}${line}</details>`;
   }
 
   /** Its fields follow its switch too. The entity chosen for a wrong value is the likely one here. */
@@ -8271,6 +8344,7 @@ class OffDutyPanel extends HTMLElement {
     if (hours) hours.disabled = !find("[name=quiet]").checked;
     this._showValue();
     this._showStuck();
+    this._showSignal();
     // A start is for the whole rule: with a second condition it would throw away what somebody made.
     const starts = find("[data-starts]");
     if (starts) starts.hidden = !this._single();
@@ -9666,7 +9740,8 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.keep_login && !rule.update_check && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.keep_login && !rule.update_check && !rule.note && !rule.stored_at && !rule.signal_entity && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+          ${group ? "" : this._signalField(rule, info)}
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -9949,6 +10024,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "must_stay_on" && field("quiet")?.checked) rule.quiet_hours = this._readNumber("quiet_hours", t("The number of hours"));
     if (kind === "must_stay_on" && field("value").checked) Object.assign(rule, this._readValue());
     if (kind === "must_stay_on" && field("stuck").checked) Object.assign(rule, this._readStuck());
+    if (kind === "must_stay_on" && field("signal")?.checked) rule.signal_entity = field("signal_entity").value;
     if (kind === "must_stay_on" && field("can_wait")?.checked) rule.can_wait = true;
     const marked = kind !== "must_stay_on" && !!field("mark_only")?.checked;
     if (marked) rule.mark_only = true;

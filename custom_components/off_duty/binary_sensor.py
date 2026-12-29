@@ -101,6 +101,10 @@ class MissingSensor(OffDutyEntity, BinarySensorEntity):
             # any text, and every attribute is kept in the history.
             "stuck": self._state.stuck,
             "stuck_since": same.isoformat() if self._state.stuck and same else None,
+            # And a warning about its signal: {"now", "usual", "limit", "unit"} while it is there. The numbers change
+            # once a day at most. `limit`: where it dropped out before, or None.
+            "signal_weak": self._state.signal_weak,
+            "signal": self.manager.signal_shown(self._state),
         }
 
 

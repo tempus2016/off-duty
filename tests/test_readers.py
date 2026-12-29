@@ -49,6 +49,7 @@ ADMIN = {
     "off_duty/device",
     "off_duty/preview",
     "off_duty/test",
+    "off_duty/signal",
     "off_duty/why",
     "off_duty/rule/set",
     "off_duty/rule/remove",
@@ -735,7 +736,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "diary", "planned", "earlier",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "signal_weak", "signal", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "diary", "planned", "earlier",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -758,7 +759,16 @@ READER_SHAPE = {
     "devices[].health[]": HEALTH_KEYS,
     "devices[].from": {"kind", "id", "name"},
     # When somebody said "I am on it", by the kind of the alert. Not who.
-    "devices[].seen": {"missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"},
+    "devices[].seen": {
+        "missing",
+        "not_back",
+        "switched_off",
+        "battery_low",
+        "quiet",
+        "value_wrong",
+        "stuck",
+        "signal_weak",
+    },
     "devices[].maintenance": {"since", "until", "reminded", "until_back"},
     "devices[].charge": {"days", "due"},
     "devices[].exercise": {"days", "due"},
@@ -799,6 +809,7 @@ ONLY_FOR_ADMINS = {
         "event_switch",
         "wake_lan",
         "spare",
+        "signal_entity",
         "run_before",
         "run_after",
         "checklist",
@@ -977,6 +988,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         "stuck_hours": 48,
         "can_wait": True,
         "spare": "switch.private_spare",
+        "signal_entity": "sensor.private_signal",
     }
     devices = {
         ids["lounge_tv"]: {

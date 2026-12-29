@@ -2325,5 +2325,16 @@
   "asked, and nobody answered": "požádáno, nikdo neodpověděl",
   "asked, and the answer was no": "požádáno, odpověď byla ne",
   "{who} asks to wake it": "{who} žádá o probuzení",
-  "How long to wake it, in minutes": "Na jak dlouho probudit, v minutách"
+  "How long to wake it, in minutes": "Na jak dlouho probudit, v minutách",
+  "Weaker signal": "Slabší signál",
+  "Signal fine again": "Signál je zase v pořádku",
+  "Signal {now} (it was {usual})": "Signál {now} (dříve {usual})",
+  "Signal {now}, {fall} weaker than before": "Signál {now}, o {fall} slabší než dříve",
+  "It dropped out at {limit} before": "Dříve vypadlo při {limit}",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Jeho senzor signálu je zakázaný. Nejdřív ho povolte v Home Assistantu.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant nevede statistiky jeho senzoru signálu.",
+  "For a fall that lasts for days, before the device drops out.": "Pro pokles, který trvá několik dní, dřív než zařízení vypadne.",
+  "Days on record: {n} of {needs}.": "Zaznamenané dny: {n} z {needs}.",
+  "The last two weeks": "Poslední dva týdny",
+  "Warn when its signal gets weaker": "Upozornit, když signál zeslábne"
 }

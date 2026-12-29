@@ -37,20 +37,21 @@ The issue of *did not come back* also says since when the device is expected, an
 
 When something changed while the dialog was open (the device came back, its rule was removed), the choice does nothing and the dialog says why.
 
-The issues about a value that is wrong or stuck, and the warnings about a battery, a quiet device, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
+The issues about a value that is wrong or stuck, and the warnings about a battery, a quiet device, a weaker signal, a shared cause and a rule that cannot work have no buttons: what solves them is outside Home Assistant, or in the rule itself.
 
-## Two warnings
+## Three warnings { #two-warnings }
 
-A must-stay-on device on a battery can stop without ever showing as unavailable. Two settings of its rule warn you before, or when, that happens:
+A must-stay-on device on a battery can stop without ever showing as unavailable, and one with a bad signal drops out sooner or later. Three settings of its rule warn you before, or when, that happens:
 
 | Warning | When | Default |
 | --- | --- | --- |
 | **Has a low battery** | Its battery is under the number in its rule | Off. 15 % when you turn it on |
 | **Has gone quiet** | Nothing was received from it for the hours in its rule, although it shows as available | Off. 6 hours when you turn it on |
+| **Has a weaker signal** | Its [signal](must-stay-on.md#a-signal-that-gets-weaker) has been much weaker than usual for 3 days | Off |
 
-They are calmer than the alerts above. The device is listed under **Needs attention** in orange, not red. Each has its own Repairs issue, which clears itself, and its own notification, so one about a battery does not replace one that says the device is missing. You get one more message when the battery is fine again, or when the device is heard again. `binary_sensor.off_duty_<device>_missing` stays `off`.
+They are calmer than the alerts above. The device is listed under **Needs attention** in orange, not red. Each has its own Repairs issue, which clears itself, and its own notification, so one about a battery does not replace one that says the device is missing. You get one more message when the battery is fine again, when the device is heard again, or when the signal is better. `binary_sensor.off_duty_<device>_missing` stays `off`.
 
-[How they work](must-stay-on.md#low-battery-and-gone-quiet), and what a restart of Home Assistant does to *gone quiet*, is on the must-stay-on page.
+[How they work](must-stay-on.md#low-battery-and-gone-quiet), and what a restart of Home Assistant does to *gone quiet*, is on the must-stay-on page, and so is [what counts as a weaker signal](must-stay-on.md#a-signal-that-gets-weaker).
 
 ## A battery that runs out soon
 
@@ -145,7 +146,7 @@ Nothing else is grouped. Off Duty does not guess which device hangs on which rou
 - **A hub with one must-stay-on device behind it:** the alert still names the hub, because that is where to look.
 - **A device whose switch is off, or that you are [working on](must-stay-on.md#working-on-it):** left out. The switch has its own alert.
 - **A device that already had its own alert** before the cause appeared keeps that alert.
-- **The alerts about a value that is wrong or stuck and the [two warnings](#two-warnings)** about a battery or a quiet device are never grouped.
+- **The alerts about a value that is wrong or stuck and the [three warnings](#two-warnings)** about a battery, a quiet device or a weaker signal are never grouped.
 
 ### What you get
 
@@ -341,7 +342,7 @@ Things to know:
 - **I am on it**, **It is off on purpose** and **Working on it** stop alerts, so the app asks to unlock the phone first (iPhone, and Android 12 or newer). On an older Android they work on a locked phone too: turn the buttons off if other people can reach it. *Turn on again* works from the lock screen.
 - **Nothing is forgotten for ever.** After *It is off on purpose* and after *Working on it*, Off Duty [reminds you](#while-you-work-on-a-device) after 24 hours, and every 24 hours after that, while the device is still not watched.
 - To end it sooner, press **Done** on the device in Off Duty. For a device that was put off duty, press **Wake**.
-- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck and the [two warnings](#two-warnings) only have *I am on it*. The reminder of *Working on it* and the weekly summary have no buttons.
+- The alert about [one cause](#one-alert-for-one-cause), the alerts about a value that is wrong or stuck and the [three warnings](#two-warnings) only have *I am on it*. The reminder of *Working on it* and the weekly summary have no buttons.
 - An Android phone shows 3 buttons at most, so there are never more. When a device is switched off and *Turn on again* and *I am on it* are both there, *Working on it* is left out: use the panel or the [Repairs issue](#solving-it-from-the-issue) for that.
 
 ??? note "Can somebody else press them?"
@@ -354,7 +355,7 @@ Things to know:
 
 During [Do not disturb](#do-not-disturb) an alert that does not wait is repeated as well, because nobody may have heard the first one. An alert that waits is not repeated until the hours are over.
 
-The [two warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
+The [three warnings](#two-warnings) are repeated once a day at most, also when you chose fewer hours: a low battery every 6 hours is nagging. With `0` they are sent once as well.
 
 ## When nobody reacts
 
@@ -407,7 +408,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | [One alert for one cause](#one-alert-for-one-cause) | Sent at once and repeated as always, unless every device it names can wait. When a device that cannot wait joins one that is waiting, it is sent at that moment |
 | An alert that is sent on [because nobody reacts](#when-nobody-reacts) | Sent on as always, unless the alert can wait |
 | The message [after a power cut](#after-a-power-cut) | Sent at once when a must-stay-on device that cannot wait is not back. Otherwise it waits, and comes as its own message |
-| **Has a low battery**, **has gone quiet**, **did not come back** | Waits, and so do its repeats |
+| **Has a low battery**, **has gone quiet**, **has a weaker signal**, **did not come back** | Waits, and so do its repeats |
 | An alert that is sent again 24 hours after [*I am on it*](#i-am-on-it), or a shared one because another device went missing | Like the alert itself: sent at once, or it waits |
 | What came of turning on [a spare](must-stay-on.md#a-spare-that-takes-over) | Told with the alert of its device: sent at once, or it waits. The spare itself is turned on at once |
 | It is **solved**, or Off Duty turned it on again | Sent at once when the alert itself came during these hours, or somebody pressed *Turn on again* in them. Otherwise it waits |

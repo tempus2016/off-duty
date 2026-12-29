@@ -232,6 +232,13 @@ stuck**, and choose an entity and a number of hours (48 to begin with). When it 
 long, you get the same red alert, until it says something else. Choose something that always moves a little, such
 as a temperature with a decimal: a closed door or a full tank may rightly say the same for days.
 
+### A signal that gets weaker
+
+A device with a bad signal drops out sooner or later. Under *More options* of a must-stay-on device,
+**Warn when its signal gets weaker** compares the last two weeks of its signal once a day, and warns
+when it is much weaker for days on end: *Its signal is -84 dBm now, 14 dB weaker than before*. One bad day
+is not enough. It needs a signal sensor that Home Assistant keeps statistics of, and at least 9 days.
+
 ### Low battery and gone quiet
 
 A leak sensor with an empty battery often still shows as available, so it never goes missing. Turn on
@@ -443,7 +450,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   card's visibility condition to hide tiles while the device is off.
 - `binary_sensor.off_duty_<device>_missing` for each must-stay-on device, and
   `binary_sensor.off_duty_<device>`, which is on while somebody is working on it. The first has the
-  attributes `battery_low`, `battery`, `quiet` and `last_heard` for the two warnings, `value_wrong`,
+  attributes `battery_low`, `battery`, `quiet`, `last_heard`, `signal_weak` and `signal` for the three warnings, `value_wrong`,
   `value` and `value_since` for a value past its limit, `stuck` and `stuck_since` for one that says the
   same all the time, and `cause` while it shares one alert with other devices.
 - `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
@@ -471,7 +478,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   sentences are one file to copy; an assistant with a language model gets the same as tools.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
   together), `off_duty_switched_off`, `off_duty_not_back`, `off_duty_battery_low`,
-  `off_duty_quiet`, `off_duty_value` and `off_duty_stuck`.
+  `off_duty_quiet`, `off_duty_signal`, `off_duty_value` and `off_duty_stuck`.
 - Actions `off_duty.set`, `off_duty.plan`, `off_duty.cancel_plan`, `off_duty.clear`, `off_duty.wake`, `off_duty.start_holiday`,
   `off_duty.end_holiday`, `off_duty.pause`, `off_duty.resume`, `off_duty.start_maintenance`,
   `off_duty.end_maintenance` and `off_duty.seen`.

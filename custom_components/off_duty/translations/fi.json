@@ -81,6 +81,7 @@
           "value_minutes": "Vähintään näin kauan",
           "stuck_entity": "Hälytä, kun arvo on jumissa",
           "stuck_hours": "Sama näin kauan",
+          "signal_entity": "Hälytä, kun signaali heikkenee",
           "can_wait": "Sen hälytykset voivat odottaa",
           "wake_switch": "Herätys kytkee tämän ensin päälle",
           "wake_lan": "Herätä verkon kautta",
@@ -143,6 +144,7 @@
           "value_minutes": "Kuinka kauan arvon on ensin oltava rajan ulkopuolella. Tyhjänä 30 minuuttia.",
           "stuck_entity": "Laitteelle, joka vastaa yhä mutta on jumissa, kuten lämpömittari, joka näyttää samaa lämpötilaa päiväkausia. Ei sellaiselle, joka voi aivan oikein pysyä samana, kuten ovi tai täysi säiliö. Jätä tyhjäksi, jos et halua hälytystä.",
           "stuck_hours": "Kuinka kauan sen on ensin ilmoitettava täsmälleen samaa. 48 tuntia, jos kenttä on tyhjä.",
+          "signal_entity": "Tämän laitteen anturi, joka kertoo signaalin voimakkuuden. Off Duty vertaa kahta viime viikkoa ja hälyttää, kun signaali on selvästi heikompi päiväkausia. Jätä tyhjäksi, jos et halua hälytystä.",
           "can_wait": "Älä häiritse -aikana ne tulevat vasta lopussa, myös kun laite on kadonnut.",
           "wake_switch": "Vain kun joku herättää laitteen ja tämä on pois päältä. Laite saa sitten käynnistysviiveensä käynnistymiseen. Off Duty ei koskaan kytke tätä takaisin pois päältä. Kaikki, jotka voivat herättää laitteen, voivat kytkeä tämän näin päälle.",
           "wake_lan": "Lähettää Wake-on-LAN-signaalin, kun joku herättää laitteen. Myös silloin, kun laite palaa eikä mikään kerro sen olevan päällä, esimerkiksi kellonajan tai loman jälkeen. Laite saa sitten käynnistysviiveensä ajan käynnistyä. Kukaan ei voi tietää, menikö signaali perille.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: arvo on jumissa",
       "description": "{name} on pidettävä päällä. Se vastaa yhä, mutta {entity} on ilmoittanut täsmälleen samaa vähintään {hours} tuntia. Tarkista laite. Tämä poistuu itsestään, kun arvo muuttuu."
+    },
+    "signal_weak": {
+      "title": "Laitteen {name} signaali on heikentynyt",
+      "description": "{name} on pidettävä päällä. Sen signaali on ollut päiväkausia paljon heikompi: {now}, aiemmin {usual}. Yhteys voi katketa. Siirrä laite lähemmäs tai lisää väliin toistin. Tämä poistuu itsestään, kun signaali on taas parempi."
     },
     "cause_hub": {
       "title": "{name} ei ole saatavilla",
@@ -897,6 +903,11 @@
     "stuck": "{entity} on ilmoittanut täsmälleen samaa {lasted}.",
     "stuck_ok_title": "{name}: arvo muuttuu taas",
     "stuck_ok": "{entity} ilmoittaa taas jotain muuta.",
+    "signal_weak_title": "Laitteen {name} signaali on heikentynyt",
+    "signal_weak": "Sen signaali on nyt {now}, {fall} heikompi kuin ennen. Siirrä laite lähemmäs tai lisää väliin toistin.",
+    "signal_weak_near": "Sen signaali on nyt {now}, {fall} heikompi kuin ennen. Yhteys on aiemmin katkennut tasolla {limit}. Siirrä laite lähemmäs tai lisää väliin toistin.",
+    "signal_ok_title": "Laitteen {name} signaali on taas parempi",
+    "signal_ok": "Sen signaali on nyt {now}.",
     "cause_hub_title": "{name} ei ole saatavilla",
     "cause_hub": "Sen takana olevia laitteita, jotka ovat myös poissa: {count}. Pidettävä päällä: {watched} ({names}). Yksi hälytys kaikista.",
     "cause_integration_title": "{name}: sen laitteet ovat kateissa",

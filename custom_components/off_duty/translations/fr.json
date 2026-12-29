@@ -81,6 +81,7 @@
           "value_minutes": "Pendant au moins",
           "stuck_entity": "Alerter quand une valeur est figée",
           "stuck_hours": "Identique pendant",
+          "signal_entity": "Alerter quand son signal faiblit",
           "can_wait": "Ses alertes peuvent attendre",
           "wake_switch": "Réveiller allume d’abord ceci",
           "wake_lan": "Le réveiller par le réseau",
@@ -143,6 +144,7 @@
           "value_minutes": "Combien de temps la valeur doit d'abord être hors limite. 30 minutes si le champ est vide.",
           "stuck_entity": "Pour un appareil qui répond encore mais qui est bloqué, comme un thermomètre qui affiche la même température pendant des jours. Pas pour ce qui peut à juste titre rester identique, comme une porte ou un réservoir plein. Laissez vide pour ne pas alerter.",
           "stuck_hours": "Combien de temps il doit d'abord indiquer exactement la même chose. 48 heures si le champ est vide.",
+          "signal_entity": "Le capteur de cet appareil qui indique la force de son signal. Off Duty compare les deux dernières semaines et alerte quand il baisse nettement pendant des jours. Laissez vide pour ne pas alerter.",
           "can_wait": "Pendant Ne pas déranger, elles arrivent à la fin, même quand l’appareil a disparu.",
           "wake_switch": "Seulement quand quelqu’un réveille l’appareil et que ceci est éteint. L’appareil dispose ensuite de son délai de démarrage. Off Duty ne l’éteint jamais ensuite. Toute personne qui peut réveiller l’appareil peut l’allumer ainsi.",
           "wake_lan": "Envoie un signal Wake-on-LAN quand quelqu’un le réveille. Aussi quand il revient et que rien n’indique qu’il est allumé, par exemple après une heure ou des vacances. L’appareil a ensuite son délai de démarrage pour s’allumer. Personne ne peut dire si le signal est arrivé.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name} : une valeur est figée",
       "description": "{name} doit rester allumé. Il répond encore, mais {entity} indique exactement la même chose depuis {hours} heures ou plus. Vérifiez l'appareil. Ce signalement disparaît de lui-même quand la valeur change."
+    },
+    "signal_weak": {
+      "title": "Le signal de {name} est plus faible",
+      "description": "{name} doit rester allumé. Son signal est bien plus faible depuis des jours : {now}, contre {usual} avant. L’appareil risque de décrocher. Rapprochez-le ou placez un répéteur entre les deux. Ce signalement disparaît de lui-même quand le signal est de nouveau meilleur."
     },
     "cause_hub": {
       "title": "{name} est indisponible",
@@ -897,6 +903,11 @@
     "stuck": "{entity} indique exactement la même chose depuis {lasted}.",
     "stuck_ok_title": "{name} : la valeur change de nouveau",
     "stuck_ok": "{entity} indique de nouveau autre chose.",
+    "signal_weak_title": "Le signal de {name} est plus faible",
+    "signal_weak": "Son signal est maintenant de {now}, soit {fall} de moins qu’avant. Rapprochez l’appareil ou placez un répéteur entre les deux.",
+    "signal_weak_near": "Son signal est maintenant de {now}, soit {fall} de moins qu’avant. L’appareil a déjà décroché à {limit}. Rapprochez-le ou placez un répéteur entre les deux.",
+    "signal_ok_title": "Le signal de {name} est de nouveau meilleur",
+    "signal_ok": "Son signal est maintenant de {now}.",
     "cause_hub_title": "{name} est indisponible",
     "cause_hub": "Appareils derrière lui qui ont aussi disparu : {count}. Doivent rester allumés : {watched} ({names}). Une alerte pour tous.",
     "cause_integration_title": "{name} : ses appareils sont absents",

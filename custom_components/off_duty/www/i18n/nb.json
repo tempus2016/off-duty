@@ -2114,5 +2114,16 @@
   "asked, and nobody answered": "spurt, men ingen svarte",
   "asked, and the answer was no": "spurt, og svaret var nei",
   "{who} asks to wake it": "{who} ber om å vekke den",
-  "How long to wake it, in minutes": "Hvor lenge den vekkes, i minutter"
+  "How long to wake it, in minutes": "Hvor lenge den vekkes, i minutter",
+  "Weaker signal": "Svakere signal",
+  "Signal fine again": "Signalet er i orden igjen",
+  "Signal {now} (it was {usual})": "Signal {now} (det var {usual})",
+  "Signal {now}, {fall} weaker than before": "Signal {now}, {fall} svakere enn før",
+  "It dropped out at {limit} before": "Den har falt ut ved {limit} tidligere",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Signalsensoren er deaktivert. Aktiver den først i Home Assistant.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant lagrer ingen statistikk for signalsensoren.",
+  "For a fall that lasts for days, before the device drops out.": "For et fall som varer i flere dager, før enheten faller ut.",
+  "Days on record: {n} of {needs}.": "Registrerte dager: {n} av {needs}.",
+  "The last two weeks": "De siste to ukene",
+  "Warn when its signal gets weaker": "Varsle når signalet blir svakere"
 }

@@ -29,6 +29,7 @@ IN_THE_MAP = {
     "spare",
     "value_entity",
     "stuck_entity",
+    "signal_entity",
     "run_before",
     "run_after",
     "checklist",
@@ -244,6 +245,7 @@ async def test_every_key_in_the_map_is_found(hass: HomeAssistant, home: dict[str
                 "value_above": 5,
                 "stuck_entity": "sensor.stuck",
                 "stuck_hours": 6,
+                "signal_entity": "sensor.signal",
             },
         },
         public_holidays_from="calendar.public",
@@ -275,6 +277,7 @@ async def test_every_key_in_the_map_is_found(hass: HomeAssistant, home: dict[str
     assert _uses(answer, "entity", "switch.spare") == [use(freezer, "spare")]
     assert _uses(answer, "entity", "sensor.cellar") == [use(freezer, "value_entity")]
     assert _uses(answer, "entity", "sensor.stuck") == [use(freezer, "stuck_entity")]
+    assert _uses(answer, "entity", "sensor.signal") == [use(freezer, "signal_entity")]
     assert _uses(answer, "entity", "calendar.public") == [
         use(printer, "public_holidays", index=0),
         setting("public_holidays_from"),

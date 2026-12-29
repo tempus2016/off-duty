@@ -2114,5 +2114,16 @@
   "asked, and nobody answered": "pyydetty, kukaan ei vastannut",
   "asked, and the answer was no": "pyydetty, vastaus oli ei",
   "{who} asks to wake it": "{who} pyytää herättämään",
-  "How long to wake it, in minutes": "Kuinka pitkäksi aikaa herätetään, minuutteina"
+  "How long to wake it, in minutes": "Kuinka pitkäksi aikaa herätetään, minuutteina",
+  "Weaker signal": "Heikompi signaali",
+  "Signal fine again": "Signaali taas kunnossa",
+  "Signal {now} (it was {usual})": "Signaali {now} (aiemmin {usual})",
+  "Signal {now}, {fall} weaker than before": "Signaali {now}, {fall} heikompi kuin ennen",
+  "It dropped out at {limit} before": "Yhteys on aiemmin katkennut tasolla {limit}",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Sen signaalianturi on poistettu käytöstä. Ota se ensin käyttöön Home Assistantissa.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant ei pidä tilastoja sen signaalianturista.",
+  "For a fall that lasts for days, before the device drops out.": "Päiväkausia kestävään heikkenemiseen, ennen kuin laitteen yhteys katkeaa.",
+  "Days on record: {n} of {needs}.": "Tallennettuja päiviä: {n}/{needs}.",
+  "The last two weeks": "Kaksi viime viikkoa",
+  "Warn when its signal gets weaker": "Hälytä, kun signaali heikkenee"
 }

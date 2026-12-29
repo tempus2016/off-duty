@@ -81,6 +81,7 @@
           "value_minutes": "至少持续",
           "stuck_entity": "数值卡住时提醒",
           "stuck_hours": "保持不变的时间",
+          "signal_entity": "信号变弱时提醒",
           "can_wait": "它的提醒可以等待",
           "wake_switch": "唤醒时先打开此项",
           "wake_lan": "通过网络唤醒",
@@ -143,6 +144,7 @@
           "value_minutes": "数值需要先超出限值多久。留空则为 30 分钟。",
           "stuck_entity": "适用于仍有响应但已卡住的设备，例如连续几天显示同一温度的温度计。不适用于本来就可能保持不变的东西，例如门或装满的水箱。留空则不提醒。",
           "stuck_hours": "需要先连续多久报告完全相同的内容。留空则为 48 小时。",
+          "signal_entity": "此设备中显示信号强度的传感器。Off Duty 会比较最近两周，信号连续几天明显变弱时提醒。留空则不提醒。",
           "can_wait": "勿扰期间，它们会在结束时发送，即使设备不见了也是如此。",
           "wake_switch": "仅当有人唤醒设备且此项关闭时。随后设备有启动延迟的时间来启动。Off Duty 绝不会再将其关闭。所有可以唤醒设备的人都可以用这种方式打开它。",
           "wake_lan": "有人唤醒设备时发送 Wake-on-LAN 信号。设备恢复而无法得知它是否已开机时也会发送，例如在某个时间或假期之后。随后设备有启动延迟的时间来启动。没有人能知道信号是否送达。",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}：数值卡住",
       "description": "{name} 必须保持开启。它仍有响应，但 {entity} 报告完全相同的内容已达 {hours} 小时或更久。请检查设备。数值变化后，此问题会自动消失。"
+    },
+    "signal_weak": {
+      "title": "{name} 的信号变弱了",
+      "description": "{name} 必须保持开启。它的信号已连续几天弱得多：现在 {now}，之前 {usual}。它可能会掉线。请把它移近一些，或在中间加一个中继器。信号恢复后，此问题会自动消失。"
     },
     "cause_hub": {
       "title": "{name} 不可用",
@@ -897,6 +903,11 @@
     "stuck": "{entity} 已有 {lasted} 报告完全相同的内容。",
     "stuck_ok_title": "{name}：数值又有变化",
     "stuck_ok": "{entity} 又报告了不同的内容。",
+    "signal_weak_title": "{name} 的信号变弱了",
+    "signal_weak": "它现在的信号为 {now}，比之前弱 {fall}。请把它移近一些，或在中间加一个中继器。",
+    "signal_weak_near": "它现在的信号为 {now}，比之前弱 {fall}。它之前在 {limit} 时掉过线。请把它移近一些，或在中间加一个中继器。",
+    "signal_ok_title": "{name} 的信号又变好了",
+    "signal_ok": "它现在的信号为 {now}。",
     "cause_hub_title": "{name} 不可用",
     "cause_hub": "它后面同样掉线的设备：{count}。必须保持开启：{watched}（{names}）。所有设备共用一条警报。",
     "cause_integration_title": "{name}：设备丢失",

@@ -90,7 +90,7 @@ Each row has:
 - **A bar for each of the last 30 days.** Green is a day without an outage, red a day with one, grey a day there are no numbers for. Hold the pointer over a bar for the date and how long the device was down.
 - **Its [uptime](must-stay-on.md#uptime)**, with the days it is over: 30, or fewer while Off Duty has not counted that long.
 
-Devices with a problem are at the top, in red, then the ones with a low battery or that [went quiet](must-stay-on.md#gone-quiet). Press a device to open what Home Assistant knows about its sensor.
+Devices with a problem are at the top, in red, then the ones with a low battery, a [weaker signal](must-stay-on.md#a-signal-that-gets-weaker), or that [went quiet](must-stay-on.md#gone-quiet). Press a device to open what Home Assistant knows about its sensor.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

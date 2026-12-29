@@ -81,6 +81,7 @@
           "value_minutes": "En az bu süre",
           "stuck_entity": "Bir değer takılı kalınca uyar",
           "stuck_hours": "Bu kadar süre aynı",
+          "signal_entity": "Sinyali zayıflayınca uyar",
           "can_wait": "Uyarıları bekleyebilir",
           "wake_switch": "Uyandırma önce bunu açar",
           "wake_lan": "Ağ üzerinden uyandır",
@@ -143,6 +144,7 @@
           "value_minutes": "Değerin önce ne kadar süre sınırın dışında kalması gerektiği. Boş bırakılırsa 30 dakika.",
           "stuck_entity": "Hâlâ yanıt veren ama takılmış bir cihaz için, örneğin günlerce aynı sıcaklığı gösteren bir termometre. Kapı ya da dolu bir depo gibi haklı olarak aynı kalabilecek şeyler için değil. Uyarı istemiyorsanız boş bırakın.",
           "stuck_hours": "Önce ne kadar süre tam olarak aynı şeyi bildirmesi gerektiği. Boş bırakılırsa 48 saat.",
+          "signal_entity": "Bu cihazın sinyalinin ne kadar güçlü olduğunu söyleyen sensör. Off Duty son iki haftayı karşılaştırır ve sinyal günlerce belirgin biçimde zayıf kalınca uyarır. Uyarı istemiyorsanız boş bırakın.",
           "can_wait": "Rahatsız etmeyin sırasında, cihaz kaybolduğunda bile sonda gelirler.",
           "wake_switch": "Yalnızca biri cihazı uyandırdığında ve bu kapalıyken. Cihaz ardından başlamak için başlatma gecikmesi kadar süre alır. Off Duty bunu bir daha asla kapatmaz. Cihazı uyandırabilen herkes bunu bu yolla açabilir.",
           "wake_lan": "Biri cihazı uyandırdığında Wake-on-LAN sinyali gönderir. Cihaz geri döndüğünde açık olduğunu hiçbir şey göstermiyorsa da gönderir, örneğin bir saatten ya da tatilden sonra. Cihazın başlamak için başlatma gecikmesi kadar süresi olur. Sinyalin ulaşıp ulaşmadığını kimse bilemez.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: bir değer takılı kaldı",
       "description": "{name} açık kalmalı. Hâlâ yanıt veriyor ama {entity} en az {hours} saattir tam olarak aynı şeyi bildiriyor. Cihazı kontrol edin. Değer değiştiğinde bu bildirim kendiliğinden kalkar."
+    },
+    "signal_weak": {
+      "title": "{name}: sinyal zayıfladı",
+      "description": "{name} açık kalmalı. Sinyali günlerdir çok daha zayıf: {now}, önceden {usual}. Bağlantısı kopabilir. Yaklaştırın ya da araya bir tekrarlayıcı koyun. Sinyal yeniden iyileşince bu bildirim kendiliğinden kalkar."
     },
     "cause_hub": {
       "title": "{name} kullanılamıyor",
@@ -897,6 +903,11 @@
     "stuck": "{entity} {lasted} süredir tam olarak aynı şeyi bildiriyor.",
     "stuck_ok_title": "{name}: değer yeniden değişiyor",
     "stuck_ok": "{entity} yeniden başka bir şey bildiriyor.",
+    "signal_weak_title": "{name}: sinyal zayıfladı",
+    "signal_weak": "Sinyali şimdi {now}, öncekinden {fall} daha zayıf. Cihazı yaklaştırın ya da araya bir tekrarlayıcı koyun.",
+    "signal_weak_near": "Sinyali şimdi {now}, öncekinden {fall} daha zayıf. Daha önce şu düzeyde bağlantısı koptu: {limit}. Cihazı yaklaştırın ya da araya bir tekrarlayıcı koyun.",
+    "signal_ok_title": "{name}: sinyal yeniden iyi",
+    "signal_ok": "Sinyali şimdi {now}.",
     "cause_hub_title": "{name} kullanılamıyor",
     "cause_hub": "Arkasında olup giden cihazlar: {count}. Açık kalması gerekenler: {watched} ({names}). Hepsi için tek uyarı.",
     "cause_integration_title": "{name}: cihazları kayıp",

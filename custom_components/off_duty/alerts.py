@@ -45,6 +45,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
     CONF_QUIET_HOURS,
+    CONF_SIGNAL_ENTITY,
     CONF_STUCK_HOURS,
     CONF_VALUE_MINUTES,
     DEFAULT_STUCK_HOURS,
@@ -56,6 +57,7 @@ from .const import (
     SIGNAL_UPDATE,
     TURN_ON_PER_HOUR,
 )
+from .devices import unit_of
 from .disturb import Window, window
 from .escalation import Step
 from .health import stuck_text, value_texts
@@ -85,8 +87,10 @@ QUIET = "quiet"
 # It is there, but a value it reports is past its limit. As urgent as the first three, so repeated as they are.
 VALUE_WRONG = "value_wrong"
 STUCK = "stuck"
-ATTENTION = (BATTERY_LOW, QUIET, VALUE_WRONG, STUCK)
-# As urgent as a device that is gone. The other two are warnings, and are told once a day at most.
+# A warning again, as the first two: its signal got much weaker (signal_watch.py).
+SIGNAL_WEAK = "signal_weak"
+ATTENTION = (BATTERY_LOW, QUIET, VALUE_WRONG, STUCK, SIGNAL_WEAK)
+# As urgent as a device that is gone. The others are warnings, and are told once a day at most.
 URGENT = (VALUE_WRONG, STUCK)
 # The alerts "I am on it" can be said about, each for itself. The one that devices share has it too.
 SEEN_KINDS = (*KINDS, *ATTENTION)
@@ -124,6 +128,7 @@ _OVER_TITLES = {
     QUIET: "heard_again_title",
     VALUE_WRONG: "value_ok_title",
     STUCK: "stuck_ok_title",
+    SIGNAL_WEAK: "signal_ok_title",
 }
 # Only of a must-stay-on device, and these do not wait, nor do their repeats, unless its rule says that they can.
 CRITICAL = (MISSING, SWITCHED_OFF, *URGENT)
@@ -613,6 +618,9 @@ class Alerts:
             about["entity"] = stuck_text(self.hass, state.rule, value=False)
             about["hours"] = f"{state.rule.get(CONF_STUCK_HOURS, DEFAULT_STUCK_HOURS):g}"
             used = ("name", "entity", "hours")
+        elif kind == SIGNAL_WEAK:
+            about |= self._signal(state)
+            used = ("name", "now", "usual")
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -649,6 +657,8 @@ class Alerts:
             elif kind == STUCK:
                 entity = stuck_text(self.hass, state.rule)
                 self._send(state, "stuck_ok_title", "stuck_ok", tag=kind, to=to, entity=entity)
+            elif kind == SIGNAL_WEAK:
+                self._send(state, "signal_ok_title", "signal_ok", tag=kind, **self._signal(state))
             else:
                 self._send(state, "heard_again_title", "heard_again", tag=kind)
         self._note_told(state, kind, None)
@@ -692,6 +702,10 @@ class Alerts:
             minutes = round((now - state.stuck_since).total_seconds() / 60) if state.stuck_since else 0
             entity = stuck_text(self.hass, state.rule)
             self._send(state, "stuck_title", "stuck", minutes, tag=kind, buttons=ids, **on, entity=entity)
+        elif kind == SIGNAL_WEAK:
+            about = self._signal(state)
+            text = "signal_weak_near" if about["limit"] else "signal_weak"
+            self._send(state, "signal_weak_title", text, tag=kind, buttons=ids, **about)
         elif state.battery is None:
             self._send(state, "battery_low_title", "battery_low_no_level", tag=kind, buttons=ids)
         else:
@@ -700,6 +714,14 @@ class Alerts:
 
     def _value(self, state: DeviceState) -> dict[str, str]:
         return value_texts(self.hass, state.rule, state.value)
+
+    def _signal(self, state: DeviceState) -> dict[str, str]:
+        return state.signal.texts(unit_of(self.hass, state.rule.get(CONF_SIGNAL_ENTITY)))
+
+    @callback
+    def signal_moved(self, state: DeviceState) -> None:
+        """The signal is still weak and says another number: the Repairs issue has it. Nobody is told again."""
+        self._create_attention(state, SIGNAL_WEAK)
 
     @callback
     def repeat(self, state: DeviceState, kind: str, now: datetime) -> bool:

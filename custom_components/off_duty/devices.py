@@ -35,8 +35,14 @@ def device_name(device: dr.DeviceEntry) -> str:
 
 def unit_of(hass: HomeAssistant, entity_id: str | None) -> str:
     """The unit of an entity, or nothing. No longer than a unit is: an integration can write anything there."""
-    state = hass.states.get(entity_id) if entity_id else None
-    return str(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or "")[:20] if state else ""
+    if not entity_id:
+        return ""
+    state = hass.states.get(entity_id)
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
+    if unit is None and (entity := er.async_get(hass).async_get(entity_id)):
+        # While Home Assistant starts, an entity may have no state yet.
+        unit = entity.unit_of_measurement
+    return str(unit or "")[:20]
 
 
 def reading(hass: HomeAssistant, condition: dict) -> Said:
@@ -67,8 +73,9 @@ def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:
     return [d for d in dr.async_entries_for_config_entry(dev_reg, entry.entry_id) if d.id != device_id]
 
 
-def device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
-    return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
+def device_entities(ent_reg: er.EntityRegistry, device_id: str, disabled: bool = False) -> list[er.RegistryEntry]:
+    """The entities of a device without those of Off Duty. `disabled`: with those that somebody has to enable first."""
+    return [e for e in er.async_entries_for_device(ent_reg, device_id, disabled) if e.platform != DOMAIN]
 
 
 def telling_entities(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:

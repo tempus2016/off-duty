@@ -81,6 +81,7 @@
           "value_minutes": "Po dobu alespoň",
           "stuck_entity": "Upozornit, když se hodnota zasekne",
           "stuck_hours": "Stejná po dobu",
+          "signal_entity": "Upozornit, když signál zeslábne",
           "can_wait": "Jeho upozornění mohou počkat",
           "wake_switch": "Probuzení nejdřív zapne toto",
           "wake_lan": "Probudit po síti",
@@ -143,6 +144,7 @@
           "value_minutes": "Jak dlouho musí být hodnota mimo limit. Prázdné znamená 30 minut.",
           "stuck_entity": "Pro zařízení, které stále odpovídá, ale zaseklo se, například teploměr, který celé dny ukazuje stejnou teplotu. Ne pro něco, co může právem zůstat stejné, jako dveře nebo plná nádrž. Prázdné znamená bez upozornění.",
           "stuck_hours": "Jak dlouho musí nejdřív hlásit přesně totéž. Prázdné znamená 48 hodin.",
+          "signal_entity": "Senzor tohoto zařízení, který říká, jak silný je jeho signál. Off Duty porovnává poslední dva týdny a upozorní, když signál na několik dní zřetelně klesne. Prázdné znamená bez upozornění.",
           "can_wait": "Během režimu Nerušit přijdou až na konci, i když zařízení zmizí.",
           "wake_switch": "Jen když někdo zařízení probudí a toto je vypnuté. Zařízení pak dostane svou prodlevu po startu. Off Duty to už nikdy nevypne. Každý, kdo může zařízení probudit, to takto může zapnout.",
           "wake_lan": "Když zařízení někdo probudí, pošle signál Wake-on-LAN. Také když se zařízení vrací a nic neříká, že je zapnuté, například po určitém čase nebo po dovolené. Zařízení pak má na spuštění svou prodlevu po startu. Jestli signál dorazil, nikdo nepozná.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: hodnota se zasekla",
       "description": "{name} musí zůstat zapnuté. Stále odpovídá, ale {entity} už {hours} hodin nebo déle hlásí přesně totéž. Zkontrolujte zařízení. Samo to zmizí, až se hodnota změní."
+    },
+    "signal_weak": {
+      "title": "{name} má slabší signál",
+      "description": "{name} musí zůstat zapnuté. Jeho signál je už několik dní mnohem slabší: {now}, dříve {usual}. Může vypadnout. Přibližte ho, nebo dejte mezi ně opakovač. Samo to zmizí, až bude signál zase lepší."
     },
     "cause_hub": {
       "title": "{name} je nedostupné",
@@ -897,6 +903,11 @@
     "stuck": "{entity} hlásí přesně totéž už {lasted}.",
     "stuck_ok_title": "{name}: hodnota se zase mění",
     "stuck_ok": "{entity} zase hlásí něco jiného.",
+    "signal_weak_title": "{name} má slabší signál",
+    "signal_weak": "Jeho signál je teď {now}, o {fall} slabší než dříve. Přibližte ho, nebo dejte mezi ně opakovač.",
+    "signal_weak_near": "Jeho signál je teď {now}, o {fall} slabší než dříve. Už dříve vypadlo při {limit}. Přibližte ho, nebo dejte mezi ně opakovač.",
+    "signal_ok_title": "{name} má zase lepší signál",
+    "signal_ok": "Jeho signál je teď {now}.",
     "cause_hub_title": "{name} je nedostupné",
     "cause_hub": "Zařízení za ním, která jsou také pryč: {count}. Musí zůstat zapnutá: {watched} ({names}). Jedno upozornění za všechna.",
     "cause_integration_title": "{name}: jeho zařízení chybí",

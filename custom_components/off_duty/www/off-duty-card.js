@@ -891,7 +891,7 @@ class MustStayOnCard extends OffDutyCard {
     for (const device of found.must) {
       const { about } = device;
       device.trouble = about.maintenance ? [] : this._trouble(device);
-      const care = !about.maintenance && (about.battery_low || about.quiet);
+      const care = !about.maintenance && (about.battery_low || about.quiet || about.signal_weak);
       lists[device.trouble.length ? 0 : care ? 1 : 2].push(device);
     }
     const kinds = ["bad", "care", ""];
@@ -914,6 +914,7 @@ class MustStayOnCard extends OffDutyCard {
     const text = [
       ...(work || device.trouble),
       !work && !device.trouble.length && about.quiet && t("Gone quiet"),
+      !work && !device.trouble.length && about.signal_weak && t("Weaker signal"),
       // While it is gone, the outage that goes on is the last one.
       !device.on && !work && shown("show_outages") && known && (last ? t("Last outage {date}", { date: this._shortDay(last) }) : t("No outage")),
       shown("show_battery") && this._batteryText(device),

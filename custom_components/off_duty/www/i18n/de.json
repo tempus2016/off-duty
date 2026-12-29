@@ -2114,5 +2114,16 @@
   "asked, and nobody answered": "gefragt, niemand hat geantwortet",
   "asked, and the answer was no": "gefragt, die Antwort war nein",
   "{who} asks to wake it": "{who} bittet, es zu wecken",
-  "How long to wake it, in minutes": "Wie lange geweckt wird, in Minuten"
+  "How long to wake it, in minutes": "Wie lange geweckt wird, in Minuten",
+  "Weaker signal": "Schwächeres Signal",
+  "Signal fine again": "Signal wieder in Ordnung",
+  "Signal {now} (it was {usual})": "Signal {now} (vorher {usual})",
+  "Signal {now}, {fall} weaker than before": "Signal {now}, {fall} schwächer als vorher",
+  "It dropped out at {limit} before": "Bei {limit} ist es schon einmal ausgefallen",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Sein Signalsensor ist deaktiviert. Aktiviere ihn zuerst in Home Assistant.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant führt keine Statistik über seinen Signalsensor.",
+  "For a fall that lasts for days, before the device drops out.": "Für einen Abfall, der tagelang anhält, bevor das Gerät ausfällt.",
+  "Days on record: {n} of {needs}.": "Aufgezeichnete Tage: {n} von {needs}.",
+  "The last two weeks": "Die letzten zwei Wochen",
+  "Warn when its signal gets weaker": "Melden, wenn das Signal schwächer wird"
 }

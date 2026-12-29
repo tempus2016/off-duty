@@ -61,6 +61,7 @@ from .const import (
     CONF_ROOM,
     CONF_RULE,
     CONF_SECOND,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_START,
     CONF_START_OFFSET,
@@ -95,7 +96,7 @@ from .const import (
     WAIT_MINUTES,
     WAIT_TO,
 )
-from .rule_health import NO_CONDITION, inputs
+from .rule_health import NO_CONDITION, shown_inputs
 
 ADMIN = "admin"
 READER = "reader"
@@ -145,6 +146,8 @@ _DEVICE = (
     "value_since",
     "stuck",
     "stuck_since",
+    "signal_weak",
+    "signal",
 )
 # Of the reminders to charge its battery and to run it: only one that is due.
 _CHARGE = ("days", "due")
@@ -171,7 +174,7 @@ _UPTIME = (
 _GROUP = ("kind", "id", "name", "devices")
 _CAUSE = ("key", "kind", "name", "since", "behind", "devices", "back", "seen")
 # The alerts somebody is on, by kind, and since when. Nobody is told who: Off Duty does not keep that.
-_SEEN = ("missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck")
+_SEEN = ("missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck", "signal_weak")
 _WEEK = ("unloaded", "set_up", "failed", "cut_at")
 _FIGURES = ("tries", "unloaded", "set_up", "since")
 # With the price of a kWh: the card on the overview shows the money, so somebody who looks sees it anyway.
@@ -238,7 +241,7 @@ _RULE = (
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), also for an event (CONF_EVENT_SWITCH), its two scripts (RULE_SCRIPTS), its to-do list (CONF_CHECKLIST), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
 # (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE) or to run it (CONF_EXERCISE), that its integration runs for a minute at night (CONF_KEEP_LOGIN, CONF_UPDATE_CHECK), that its alerts can wait
-# (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
+# (CONF_CAN_WAIT), and of a device that must stay on its spare (CONF_SPARE) and the sensor of its signal (CONF_SIGNAL_ENTITY). They are nothing the overview shows.
 # Nor the texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
@@ -322,6 +325,8 @@ LOG_REASONS = frozenset(
         "value_ok",
         "stuck",
         "stuck_ok",
+        "signal_weak",
+        "signal_ok",
         "automations_off",
         "automations_on",
         "automation_failed",
@@ -456,12 +461,14 @@ def _reason(text: Any) -> str:
 
 
 def _health(device: dict[str, Any]) -> list[dict[str, Any]]:
-    """What is wrong with the rule of a device, without what is about its scripts, its spare or its to-do list: those are not shown."""
+    """What is wrong with the rule of a device, without what is about its scripts, its spare, its to-do list or its
+    signal: those are not shown.
+    """
     rule = device.get("rule") or {}
-    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE, CONF_CHECKLIST) if rule.get(key)}
+    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE, CONF_CHECKLIST, CONF_SIGNAL_ENTITY) if rule.get(key)}
     if rule.get("rule") == RULE_MUST_STAY_ON:
-        # A spare that is watched as well is told of.
-        hidden -= {entity for _, entity in inputs(rule)}
+        # A spare or a signal that is watched for something else as well is told of.
+        hidden -= shown_inputs(rule)
     found = device.get("health") or []
     return _each([p for p in found if p.get("index") != NO_CONDITION or p.get("entity") not in hidden], _HEALTH)
 

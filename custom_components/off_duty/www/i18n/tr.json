@@ -2055,5 +2055,16 @@
   "asked, and nobody answered": "istendi, kimse yanıtlamadı",
   "asked, and the answer was no": "istendi, yanıt hayır oldu",
   "{who} asks to wake it": "{who} uyandırılmasını istiyor",
-  "How long to wake it, in minutes": "Kaç dakika uyanık kalsın"
+  "How long to wake it, in minutes": "Kaç dakika uyanık kalsın",
+  "Weaker signal": "Daha zayıf sinyal",
+  "Signal fine again": "Sinyal yeniden iyi",
+  "Signal {now} (it was {usual})": "Sinyal {now} (önceden {usual})",
+  "Signal {now}, {fall} weaker than before": "Sinyal {now}, öncekinden {fall} daha zayıf",
+  "It dropped out at {limit} before": "Daha önce şu düzeyde bağlantısı koptu: {limit}",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Sinyal sensörü devre dışı. Önce Home Assistant'ta etkinleştirin.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant, sinyal sensörünün istatistiğini tutmuyor.",
+  "For a fall that lasts for days, before the device drops out.": "Cihazın bağlantısı kopmadan önce, günlerce süren bir zayıflama için.",
+  "Days on record: {n} of {needs}.": "Kayıtlı gün: {n} / {needs}.",
+  "The last two weeks": "Son iki hafta",
+  "Warn when its signal gets weaker": "Sinyali zayıflayınca uyar"
 }
