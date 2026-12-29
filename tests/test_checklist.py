@@ -165,7 +165,7 @@ def test_the_season_of_every_device_is_stored_and_a_list_that_is_added_in_one_co
     # Its next start is looked at too (season_start.py), so without a list as well.
     saved = state.saved()
     assert saved["season"]["since"] == START.isoformat()
-    for rule, going in ((PLAIN, MISSED), (RULE, MISSED)):
+    for rule, going in ((PLAIN, ""), (RULE, MISSED)):
         again = DeviceState("id", "TV", rule)
         again.restore(saved, True)
         assert again.season.since == START and again.season.going == going

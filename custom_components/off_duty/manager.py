@@ -910,8 +910,8 @@ class DeviceState:
             since = self.forgotten.since or _parse(saved.get("since")) or dt_util.utcnow()
             gone = since if self.turn == scripts.AWAY else None
             self.season = checklist.Season.restored(saved.get("season"), gone)
-            before = saved.get("rule")
-            if self.season.since and not self.season.going and CONF_CHECKLIST not in (before or {}):
+            new = CONF_CHECKLIST in self.rule and CONF_CHECKLIST not in (saved.get("rule") or {})
+            if new and self.season.since and not self.season.going:
                 # Off duty already when its rule got a list: too late for the first one.
                 self.season.going = checklist.MISSED
             self.season_start = season_start.SeasonStart.restored(saved.get("season_start"))
