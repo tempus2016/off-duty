@@ -435,6 +435,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   uptime, a bar for each of the last 30 days, its last outage and its battery.
 - A third card, `custom:off-duty-timeline-card`: when each device was off duty over 7 days, 30 days or
   a year. For administrators, and the users you let look at the panel.
+- `custom:off-duty-wrap`, which holds any other card and dims or hides it while its device is off duty.
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
   `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
   card's visibility condition to hide tiles while the device is off.

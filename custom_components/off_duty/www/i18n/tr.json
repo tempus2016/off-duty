@@ -2022,5 +2022,12 @@
   "No update is waiting": "Bekleyen güncelleme yok",
   "Its integration did not start": "Entegrasyonu başlamadı",
   "The device did not say whether there is an update": "Cihaz güncelleme olup olmadığını söylemedi",
-  "The days for its login": "Oturum için gün sayısı"
+  "The days for its login": "Oturum için gün sayısı",
+  "Holds another card, and dims or hides it while its device is off duty.": "Başka bir kartı içinde tutar ve cihazı dinlenmedeyken onu soluklaştırır veya gizler.",
+  "Dim or hide a card": "Bir kartı soluklaştır veya gizle",
+  "While it is off duty": "Dinlenmedeyken",
+  "Dim the card and say why": "Kartı soluklaştır ve nedenini göster",
+  "Hide the card": "Kartı gizle",
+  "Only say why": "Yalnızca nedenini göster",
+  "Leave it empty for the device of the card's entity.": "Kartın varlığına ait cihaz için boş bırakın."
 }

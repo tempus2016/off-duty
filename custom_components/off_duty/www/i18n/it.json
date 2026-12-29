@@ -2081,5 +2081,12 @@
   "No update is waiting": "Nessun aggiornamento in attesa",
   "Its integration did not start": "La sua integrazione non si è avviata",
   "The device did not say whether there is an update": "Il dispositivo non ha detto se c’è un aggiornamento",
-  "The days for its login": "I giorni per il suo accesso"
+  "The days for its login": "I giorni per il suo accesso",
+  "Holds another card, and dims or hides it while its device is off duty.": "Contiene un'altra scheda e la attenua o la nasconde mentre il suo dispositivo è a riposo.",
+  "Dim or hide a card": "Attenua o nascondi una scheda",
+  "While it is off duty": "Mentre è a riposo",
+  "Dim the card and say why": "Attenua la scheda e indica il motivo",
+  "Hide the card": "Nascondi la scheda",
+  "Only say why": "Indica solo il motivo",
+  "Leave it empty for the device of the card's entity.": "Lascia vuoto per usare il dispositivo dell'entità della scheda."
 }

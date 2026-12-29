@@ -31,6 +31,8 @@ ROOT = Path(__file__).parents[1] / "custom_components/off_duty"
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
 PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
 BARS = (ROOT / "www/off-duty-bars.js").read_text(encoding="utf-8")
+WRAP_EDITOR = (ROOT / "www/off-duty-wrap-editor.js").read_text(encoding="utf-8")
+WRAP = CARD[CARD.index("/* What the wrapper does") : CARD.index("// Home Assistant loads this file once.")]
 HOLIDAY = "switch.off_duty_holiday"
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
@@ -128,11 +130,13 @@ def test_all_cards_are_there_and_the_first_one_has_its_name() -> None:
         "off-duty-card",
         "off-duty-must-stay-on-card",
         "off-duty-timeline-card",
+        "off-duty-wrap",
     ]
     assert re.findall(r'^    type: "([\w-]+)",$', CARD, re.M) == [
         "off-duty-card",
         "off-duty-must-stay-on-card",
         "off-duty-timeline-card",
+        "off-duty-wrap",
     ]
 
 
@@ -158,21 +162,62 @@ def test_the_timeline_is_drawn_by_one_file_for_the_panel_and_the_card() -> None:
 
 def test_another_way_to_draw_the_timeline_gives_new_addresses(tmp_path: Path) -> None:
     """The file has the address of who loads it, so that one has to change too."""
-    for name in ("off-duty-panel.js", "off-duty-card.js", "off-duty-bars.js"):
+    later = ("off-duty-bars.js", "off-duty-wrap-editor.js")
+    for name in ("off-duty-panel.js", "off-duty-card.js", *later):
         (tmp_path / name).write_text(name)
     scripts = [tmp_path / "off-duty-panel.js", tmp_path / "off-duty-card.js"]
-    before = [_digest(script) for script in scripts]
-    (tmp_path / "off-duty-bars.js").write_text("new")
-    after = [_digest(script) for script in scripts]
-    assert not set(before) & set(after)
+    seen = {_digest(script) for script in scripts}
+    for name in later:
+        (tmp_path / name).write_text("new")
+        after = {_digest(script) for script in scripts}
+        assert not seen & after
+        seen |= after
 
 
-async def test_what_draws_the_timeline_is_served(hass: HomeAssistant, hass_client: Any) -> None:
+@pytest.mark.parametrize("name", ["off-duty-bars.js", "off-duty-wrap-editor.js"])
+async def test_what_the_card_loads_later_is_served(hass: HomeAssistant, hass_client: Any, name: str) -> None:
     await add_off_duty(hass, {})
-    answer = await (await hass_client()).get(f"{PANEL_STATIC_URL}/off-duty-bars.js?v=1")
+    answer = await (await hass_client()).get(f"{PANEL_STATIC_URL}/{name}?v=1")
     assert answer.status == 200
     # A browser refuses a module that is served as something else.
     assert answer.content_type in ("text/javascript", "application/javascript")
+
+
+# ---------------------------------------------------------------------- the card that holds another one
+
+
+def test_the_wrapper_reads_states_only() -> None:
+    """It is for everybody who can open the dashboard, and presses nothing."""
+    for script in (WRAP, WRAP_EDITOR):
+        assert not re.search(r"callWS|callService|callApi|connection\b|fetch\(", script)
+    # What a state says is written as text, never as HTML.
+    assert "line.textContent = text;" in WRAP
+    assert re.findall(r"innerHTML = `(.*?)`;", WRAP) == ["<style>${WRAP_STYLE}</style><slot></slot><p hidden></p>"]
+    assert re.findall(r"\$\{([^}]*)\}", re.search(r"innerHTML = `(.*?)`;", WRAP_EDITOR)[1]) == ["STYLE"]
+
+
+def test_the_editor_of_the_wrapper_comes_when_it_is_opened() -> None:
+    """The card is on every page, its editor is not. With the address of the script, so that an update brings a new one."""
+    assert WRAP.count("import(new URL(`off-duty-wrap-editor.js${from.search}`, from))") == 1
+    assert "off-duty-wrap-editor.js" not in CARD.replace(WRAP, "")
+    assert "export const createEditor = " in WRAP_EDITOR
+
+
+async def test_what_the_wrapper_goes_by(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """The rules that say a sensor is of a device that must stay on, and what is with one that is off duty."""
+    assert '!["must_stay_on", "maintenance"].includes(attributes.rule)' in CARD
+    cold = Freezer(hass, freezer)
+    await cold.start()
+    mine = [s for s in hass.states.async_all("binary_sensor") if "device_id" in s.attributes]
+    assert {s.attributes["rule"] for s in mine} == {"must_stay_on", "maintenance"}
+
+
+async def test_the_sensor_of_a_device_that_is_off_duty_has_all_the_wrapper_says(hass: HomeAssistant) -> None:
+    await _tv(hass, {**PLUG_OFF}, plug="off")
+    state = hass.states.get(SENSOR)
+    assert state.state == "on" and state.attributes["rule"] not in ("must_stay_on", "maintenance")
+    assert {"device_id", "reason", "since", "not_back", "included_devices"} <= set(state.attributes)
+    assert state.attributes["not_back"] is False
 
 
 # ---------------------------------------------------------------------- what the card reads from the sensors

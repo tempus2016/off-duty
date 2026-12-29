@@ -18,6 +18,8 @@ PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
 # What both draw the timeline with.
 BARS = (ROOT / "www/off-duty-bars.js").read_text(encoding="utf-8")
+# It says its texts with words of Home Assistant or of the card, and has none of its own.
+WRAP_EDITOR = (ROOT / "www/off-duty-wrap-editor.js").read_text(encoding="utf-8")
 
 
 def _list(script: str, name: str) -> list[str]:
@@ -94,6 +96,7 @@ def test_panel(language: str) -> None:
     assert len(card) > 30 and len(card_counted) == 4
     bars, bars_counted = _texts(BARS)
     assert len(bars) > 20 and len(bars_counted) == 2
+    assert _texts(WRAP_EDITOR) == (set(), set())
     plain, counted = plain | card | bars, counted | card_counted | bars_counted
     assert set(texts) == plain | counted
     for english, translated in texts.items():
