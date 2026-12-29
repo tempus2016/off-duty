@@ -189,6 +189,7 @@ It leaves out, or replaces:
 |---|---|
 | Names of devices, rooms, labels and integrations | Nothing. A device is its id, a random text Home Assistant made. |
 | Entity ids: plugs, sensors, people, calendars, automations, scripts, to-do lists | A number, the same one everywhere in the file: `switch.entity_3`. So it still shows that two rules read the same plug. |
+| The [app](rules.md#stop-an-app-too) a rule stops | `app_1`, and whether Off Duty stopped it. |
 | The address or name of a *no answer* rule | `host_1`, and whether it is an address or a name. |
 | The text of a template | How long it is, and a mark that only shows whether two templates are the same. |
 | The word of a calendar rule | How long it is. |

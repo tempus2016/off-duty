@@ -87,6 +87,7 @@
           "wake_lan": "Über das Netzwerk wecken",
           "run_before": "Bevor es außer Dienst geht, ausführen",
           "run_after": "Wenn es zurück ist, ausführen",
+          "stop_app": "Auch eine App stoppen",
           "checklist": "Auf eine To-do-Liste setzen",
           "checklist_off": "Wenn es außer Dienst geht",
           "checklist_back": "Wenn es zurück ist",
@@ -150,6 +151,7 @@
           "wake_lan": "Sendet ein Wake-on-LAN-Signal, wenn jemand das Gerät weckt. Auch wenn es zurückkommt und nichts sagt, dass es an ist, zum Beispiel nach einer Uhrzeit oder einem Urlaub. Das Gerät hat dann seine Startverzögerung zum Starten. Ob das Signal angekommen ist, kann niemand sagen.",
           "run_before": "Seine Integration bleibt geladen, bis das Skript fertig ist, höchstens 10 Sekunden. Wenn es der Stecker des Geräts ist, der ausgeht, ist das Gerät dann schon weg.",
           "run_after": "Sobald seine Integration läuft und das Gerät antwortet. Ohne Antwort läuft es eine Minute später. Alle, die das Gerät wecken oder außer Dienst setzen können, können diese Skripte so starten.",
+          "stop_app": "Wird gestoppt, wenn das Gerät außer Dienst und seine Integration entladen ist, und vor dieser Integration wieder gestartet. Alle, die das Gerät wecken oder außer Dienst setzen können, können die App so stoppen und starten.",
           "checklist": "Was zu tun ist, wenn es 10 Tage oder länger außer Dienst geht, etwa im Winter, und wenn es zurück ist. Alle, die diese Liste öffnen können, können es lesen, und auch der Dienst, der sie aufbewahrt.",
           "checklist_off": "Ein Eintrag pro Zeile, höchstens 10. Sie kommen sofort, wenn die Regel oder ein Datum sagt, dass es so lange außer Dienst bleibt, und sonst nach 10 Tagen.",
           "checklist_back": "Vor jedem Eintrag steht der Name des Geräts. Einer, der auf der Liste noch offen ist, wird nicht noch einmal hinzugefügt.",
@@ -274,7 +276,10 @@
       "spare_own": "Das ist ein Schalter von Off Duty selbst und kann deshalb kein Ersatz sein.",
       "spare_plug": "Das ist der Schalter des Geräts selbst. Wähle einen anderen als Ersatz.",
       "spare_same": "Dieser Schalter gehört zum Gerät selbst oder zu seiner Integration und kann deshalb gleichzeitig weg sein. Wähle einen anderen als Ersatz.",
-      "spare_unloads": "Off Duty kann die Integration dieses Schalters entladen. Dann ist er vielleicht nicht da, wenn er gebraucht wird. Wähle einen anderen als Ersatz."
+      "spare_unloads": "Off Duty kann die Integration dieses Schalters entladen. Dann ist er vielleicht nicht da, wenn er gebraucht wird. Wähle einen anderen als Ersatz.",
+      "app_system": "Diese App gehört zum System oder stellt anderen etwas bereit, deshalb stoppt Off Duty sie nie.",
+      "app_needed": "Diese App wird auch von etwas anderem gebraucht, deshalb kann Off Duty sie nicht stoppen.",
+      "app_unknown": "Im Moment lässt sich nicht sagen, was diese App braucht. Versuche es gleich noch einmal."
     }
   },
   "selector": {

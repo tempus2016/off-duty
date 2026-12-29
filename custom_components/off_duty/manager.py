@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from functools import partial
@@ -96,6 +96,7 @@ from .alerts import (
     Alerts,
     targets,
 )
+from .apps import Apps
 from .asking import asking
 from .auto_modes import AutoModes
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
@@ -1215,6 +1216,7 @@ class OffDutyManager:
         self.internet = str(entry.options.get(CONF_INTERNET) or "")
         # Tells something outside the house that all is well. See watchdog.py.
         self.watchdog = Watchdog(hass, self)
+        self.apps = Apps(self)
         # What the causes are in this pass, once somebody asked.
         self._found: dict[str, Found] | None = None
         self.sun_times = SunTimes(hass)
@@ -1401,6 +1403,8 @@ class OffDutyManager:
         self.holiday.restore(stored.get("holiday_auto"))
         # A store from before the modes has no such key, nor has one while none is on.
         self.modes.restore(stored.get("modes"))
+        # Nor has one from before apps could be stopped, or while none is.
+        self.apps.restore(stored.get("apps"))
         self.auto_modes.restore(stored.get("modes_auto"))
         # A store from before the holiday report has no such key: a holiday that goes on has no known beginning.
         self.holiday_report.restore(stored)
@@ -1550,6 +1554,8 @@ class OffDutyManager:
             self._cancel_timers()
             self._stop_idles()
             if restore:
+                # Before their integrations, as when a device comes back.
+                await self.apps.async_release_all()
                 for entry_id in list(unloaded_entries(self.hass)):
                     await self._setup(entry_id, "Off Duty was turned off", None)
                     self._runs_again(entry_id)
@@ -1617,6 +1623,15 @@ class OffDutyManager:
             return
         self.automations.restore(stored.get("automations"))
         await self.automations.async_release_all()
+
+    async def async_restore_apps(self) -> None:
+        """Start again the apps an earlier manager stopped, before Off Duty is gone."""
+        try:
+            stored = await self._store.async_load() or {}
+        except UnsupportedStorageVersionError:
+            stored = {}
+        self.apps.restore(stored.get("apps"))
+        await self.apps.async_release_all()
 
     async def async_remove_store(self) -> None:
         await self._store.async_remove()
@@ -4035,6 +4050,8 @@ class OffDutyManager:
                 by_entry.setdefault(entry_id, []).append(state)
 
         changed |= await self._start_scripts(scripts.LEAVING, now)
+        # Before anything is set up: an integration waits for the app it needs.
+        changed |= self.apps.look_start(now)
         unloaded = unloaded_entries(self.hass)
         dev_reg = dr.async_get(self.hass)
         self.order.begin(now)
@@ -4123,7 +4140,7 @@ class OffDutyManager:
                     self.order.forget(unloaded[entry_id], by_hand=False)
                     unloaded[entry_id] |= {"setup_at": due, "boot": Boot(now, due, waits)}
                     self._unsubs.append(async_call_later(self.hass, delay + 0.5, self._setup_due))
-                elif now >= pending and self.order.may_start(entry_id, states):
+                elif now >= pending and not self.apps.holds(entry_id, now) and self.order.may_start(entry_id, states):
                     sooner, kept = _sooner(unloaded[entry_id], now), self.order.kept(unloaded[entry_id])
                     turn = kept.get("turn")
                     waited = (dt_util.utcnow() - pending).total_seconds() if turn else 0
@@ -4173,13 +4190,14 @@ class OffDutyManager:
         self._plan(self._order_timers, "next", self.order.look_at, dt_util.utcnow())
 
         # Entries unloaded for devices that are no longer watched (or no longer on that entry).
-        for entry_id in [e for e in unloaded if e not in by_entry]:
+        for entry_id in [e for e in unloaded if e not in by_entry and not self.apps.holds(e, now)]:
             await self._setup(entry_id, "No longer watched", None)
             self._runs_again(entry_id)
             changed = True
 
         changed |= await self._start_scripts(scripts.RETURNING, dt_util.utcnow())
         changed |= await self.visits.look(by_entry)
+        self.apps.look_stop(dt_util.utcnow())
         self._plan(self._visit_timers, "visit", self.visits.look_at, dt_util.utcnow())
         self._ask_for_answers(by_entry, dt_util.utcnow())
         for state in self.devices.values():
@@ -4572,6 +4590,9 @@ class OffDutyManager:
         One that was unloaded is set up, once, when it is its turn. One that is loaded, because its device only just
         went off duty or because Home Assistant was restarted, stays so. A start that fails is tried again as any other.
         """
+        if entry.entry_id in unloaded_entries(self.hass) and self.apps.holds(entry.entry_id, now):
+            # Its app is being started first.
+            return False
         if entry.entry_id in unloaded_entries(self.hass) and not self.order.may_start(entry.entry_id, states):
             # Still waiting when the rule ends: then it starts as without an early start.
             return False
@@ -6015,6 +6036,8 @@ class OffDutyManager:
             "waits_answer": self.waits_answer(state),
             # The devices that have to be back first. With any, that is the latest moment too.
             "waits_for": waits_for,
+            # The app its rule stops. For administrators only.
+            "app": self.apps.shown(state),
             # A wake starts it over the network: its rule says so, and there is somewhere to send it.
             "wake_lan": bool(state.rule.get(CONF_WAKE_LAN) and wake_lan.addresses(self.hass, state.device_id)),
             # Its integration did not start: the tries so far, of how many, and when the next one is. Without a
@@ -6441,6 +6464,12 @@ class OffDutyManager:
     def log_action(self, state: DeviceState, action: str, reason: str) -> None:
         self._log_raw(state.device_id, state.name, action, reason)
 
+    def log_app(self, states: Iterable[DeviceState], action: str, reason: str) -> None:
+        """A line about an app for each device whose rule names it. Without one (any more) it is about none."""
+        about = [(state.device_id, state.name) for state in states]
+        for device_id, name in about or [(None, self.entry.title)]:
+            self._log_raw(device_id, name, action, reason)
+
     def _log_raw(self, device_id: str | None, name: str, action: str, reason: str, private: bool = False) -> None:
         now = dt_util.utcnow()
         self.summary.note(device_id, name, action, now)
@@ -6549,6 +6578,7 @@ class OffDutyManager:
             "holiday_auto": self.holiday.saved(),
             "holiday_report": self.holiday_report.saved(),
             **({"modes": on} if (on := self.modes.saved()) else {}),
+            **({"apps": apps} if (apps := self.apps.saved()) else {}),
             **({"modes_auto": auto} if (auto := self.auto_modes.saved()) else {}),
             "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),

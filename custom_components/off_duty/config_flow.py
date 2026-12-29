@@ -14,6 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from . import disturb, season_start
 from .alerts import targets
+from .apps import async_choices, async_refused
 from .automations import refused_automation
 from .charge import REMINDERS
 from .const import (
@@ -78,6 +79,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_STATES,
+    CONF_STOP_APP,
     CONF_STORED_AT,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
@@ -366,6 +368,22 @@ class OffDutyOptionsFlow(OptionsFlow):
             return []
         return found
 
+    async def _app_field(self, written: dict[str, Any], user_input: dict[str, Any] | None) -> dict[Any, Any]:
+        """The app that is stopped with the device, where there is one that can be, or where the rule has it already."""
+        found = await async_choices(self.hass, self.config_entry.runtime_data, self._device_id) or []
+        choices = {one["slug"]: one["name"] for one in found}
+        if now := written.get(CONF_STOP_APP):
+            choices.setdefault(now, now)
+        if not choices:
+            return {}
+        app = {"suggested_value": (written if user_input is None else user_input).get(CONF_STOP_APP)}
+        options = [selector.SelectOptionDict(value=slug, label=name) for slug, name in choices.items()]
+        return {
+            vol.Optional(CONF_STOP_APP, description=app): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=options, mode="dropdown")
+            )
+        }
+
     def _visit_fields(self, written: dict[str, Any], user_input: dict[str, Any] | None) -> dict[Any, Any]:
         """The minute at night for its login and its updates, where it can work, or where the rule has it already."""
         fields: dict[Any, Any] = {}
@@ -619,6 +637,14 @@ class OffDutyOptionsFlow(OptionsFlow):
                 # As the panel: a device without power says nothing about its updates.
                 if user_input.get(CONF_UPDATE_CHECK) and not without_power(rule):
                     rule[CONF_UPDATE_CHECK] = True
+            if self._rule != RULE_MUST_STAY_ON and (app := user_input.get(CONF_STOP_APP)):
+                rule[CONF_STOP_APP] = app
+                if app != self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {}).get(
+                    CONF_STOP_APP
+                ) and (
+                    refused := await async_refused(self.hass, self.config_entry.runtime_data, self._device_id, rule)
+                ):
+                    errors[CONF_STOP_APP] = refused
             if self._rule != RULE_MUST_STAY_ON and (first := user_input.get(CONF_START_AFTER)):
                 rule[CONF_START_AFTER] = first
                 every = {**self._every_rule(), self._device_id: rule}
@@ -848,6 +874,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                 fields[vol.Optional(key, description=script)] = selector.EntitySelector(
                     selector.EntitySelectorConfig(domain=SCRIPT_DOMAIN)
                 )
+            fields.update(await self._app_field(written, user_input))
             for key in (CONF_CHECKLIST, *RULE_CHECKLISTS):
                 kept = {"suggested_value": (written if user_input is None else user_input).get(key)}
                 fields[vol.Optional(key, description=kept)] = (

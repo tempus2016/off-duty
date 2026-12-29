@@ -413,6 +413,7 @@ def test_the_panel_ticks_nothing_that_switches_something() -> None:
         "spare",
         "run_before",
         "run_after",
+        "stop_app",
         "checklist",
         "automations",
         "whole_integration",

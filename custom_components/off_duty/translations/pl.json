@@ -87,6 +87,7 @@
           "wake_lan": "Wybudź przez sieć",
           "run_before": "Przed przejściem w spoczynek uruchom",
           "run_after": "Gdy wróci, uruchom",
+          "stop_app": "Zatrzymaj też aplikację",
           "checklist": "Umieść na liście zadań",
           "checklist_off": "Gdy przechodzi w spoczynek",
           "checklist_back": "Gdy wróci",
@@ -150,6 +151,7 @@
           "wake_lan": "Wysyła sygnał Wake-on-LAN, gdy ktoś wybudza urządzenie. Także wtedy, gdy urządzenie wraca i nic nie mówi, że jest włączone, na przykład po określonej godzinie albo po urlopie. Urządzenie ma potem na uruchomienie swoje opóźnienie startu. Nikt nie wie, czy sygnał dotarł.",
           "run_before": "Jego integracja pozostaje załadowana do końca skryptu, najwyżej 10 sekund. Gdy to wtyczka urządzenia się wyłącza, urządzenia już wtedy nie ma.",
           "run_after": "Gdy jego integracja działa, a urządzenie odpowiada. Bez odpowiedzi uruchamia się minutę później. Każdy, kto może wybudzić urządzenie lub wprowadzić je w spoczynek, może w ten sposób uruchomić te skrypty.",
+          "stop_app": "Zatrzymywana, gdy urządzenie jest w spoczynku, a jego integracja jest wyładowana, i uruchamiana ponownie przed tą integracją. Każdy, kto może wybudzić urządzenie lub wprowadzić je w spoczynek, może w ten sposób zatrzymać i uruchomić aplikację.",
           "checklist": "Co zrobić, gdy przechodzi w spoczynek na 10 dni lub dłużej, na przykład na zimę, i gdy wróci. Każdy, kto może otworzyć tę listę, może to przeczytać, tak samo jak usługa, która ją przechowuje.",
           "checklist_off": "Jedno zadanie w wierszu, najwyżej 10. Pojawiają się od razu, gdy reguła lub data mówi, że urządzenie zostanie w spoczynku tak długo, a w przeciwnym razie po 10 dniach.",
           "checklist_back": "Przed każdym zadaniem stoi nazwa urządzenia. Zadanie, które jest jeszcze otwarte na liście, nie jest dodawane ponownie.",
@@ -274,7 +276,10 @@
       "spare_own": "To przełącznik samego Off Duty, więc nie może być zapasem.",
       "spare_plug": "To przełącznik samego urządzenia. Wybierz inny jako zapas.",
       "spare_same": "Ten przełącznik należy do samego urządzenia albo do jego integracji, więc może zniknąć w tym samym czasie. Wybierz inny jako zapas.",
-      "spare_unloads": "Off Duty może wyładować integrację tego przełącznika, więc może go nie być, gdy będzie potrzebny. Wybierz inny jako zapas."
+      "spare_unloads": "Off Duty może wyładować integrację tego przełącznika, więc może go nie być, gdy będzie potrzebny. Wybierz inny jako zapas.",
+      "app_system": "Ta aplikacja należy do systemu lub udostępnia coś innym, więc Off Duty nigdy jej nie zatrzymuje.",
+      "app_needed": "Tej aplikacji potrzebuje też coś innego, więc Off Duty nie może jej zatrzymać.",
+      "app_unknown": "Nie można teraz stwierdzić, co potrzebuje tej aplikacji. Spróbuj ponownie za chwilę."
     }
   },
   "selector": {

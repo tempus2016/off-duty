@@ -87,6 +87,7 @@
           "wake_lan": "Le réveiller par le réseau",
           "run_before": "Avant sa mise au repos, exécuter",
           "run_after": "À son retour, exécuter",
+          "stop_app": "Arrêter aussi une application",
           "checklist": "Mettre sur une liste de tâches",
           "checklist_off": "À sa mise au repos",
           "checklist_back": "À son retour",
@@ -150,6 +151,7 @@
           "wake_lan": "Envoie un signal Wake-on-LAN quand quelqu’un le réveille. Aussi quand il revient et que rien n’indique qu’il est allumé, par exemple après une heure ou des vacances. L’appareil a ensuite son délai de démarrage pour s’allumer. Personne ne peut dire si le signal est arrivé.",
           "run_before": "Son intégration reste chargée jusqu’à la fin du script, 10 secondes au plus. Si c’est la prise de l’appareil qui s’éteint, l’appareil a déjà disparu à ce moment-là.",
           "run_after": "Dès que son intégration fonctionne et que l’appareil répond. Sans réponse, il s’exécute une minute plus tard. Toute personne qui peut réveiller l’appareil ou le mettre au repos peut lancer ces scripts ainsi.",
+          "stop_app": "Arrêtée quand l’appareil est au repos et que son intégration est déchargée, puis relancée avant cette intégration. Toute personne qui peut réveiller l’appareil ou le mettre au repos peut arrêter et lancer l’application ainsi.",
           "checklist": "Ce qu’il faut faire quand il est mis au repos pour 10 jours ou plus, en hiver par exemple, et à son retour. Toute personne qui peut ouvrir cette liste peut le lire, ainsi que le service qui la conserve.",
           "checklist_off": "Une tâche par ligne, 10 au maximum. Elles arrivent tout de suite si la règle ou une date indique qu’il reste au repos aussi longtemps, et sinon après 10 jours.",
           "checklist_back": "Chaque tâche commence par le nom de l’appareil. Une tâche encore ouverte sur la liste n’est pas ajoutée de nouveau.",
@@ -274,7 +276,10 @@
       "spare_own": "C’est un interrupteur d’Off Duty, il ne peut donc pas servir de remplaçant.",
       "spare_plug": "C’est l’interrupteur de l’appareil lui-même. Choisissez-en un autre comme remplaçant.",
       "spare_same": "Cet interrupteur fait partie de l’appareil lui-même ou de son intégration, il peut donc disparaître en même temps. Choisissez-en un autre comme remplaçant.",
-      "spare_unloads": "Off Duty peut décharger l’intégration de cet interrupteur, il risque donc de manquer au moment voulu. Choisissez-en un autre comme remplaçant."
+      "spare_unloads": "Off Duty peut décharger l’intégration de cet interrupteur, il risque donc de manquer au moment voulu. Choisissez-en un autre comme remplaçant.",
+      "app_system": "Cette application fait partie du système ou fournit quelque chose à d’autres : Off Duty ne l’arrête jamais.",
+      "app_needed": "Autre chose a aussi besoin de cette application : Off Duty ne peut pas l’arrêter.",
+      "app_unknown": "Impossible de savoir pour l’instant ce qui a besoin de cette application. Réessayez dans un moment."
     }
   },
   "selector": {

@@ -83,6 +83,7 @@ ADMIN = {
     "off_duty/saved/save",
     "off_duty/saved/remove",
     "off_duty/tags",
+    "off_duty/apps",
     "off_duty/tag/link",
     "off_duty/tag/unlink",
     "off_duty/mode/remove",
@@ -147,6 +148,10 @@ NO_REASON = {
     "turn_on_failed",
     "script_started",
     "script_failed",
+    "app_stopped",
+    "app_started",
+    "app_kept",
+    "app_failed",
     "lent_due",
     "updates_read",
     "wake_asked",
@@ -827,7 +832,8 @@ ONLY_FOR_ADMINS = {
     # How a mode starts by itself: who has to be away, from which zone, which calendar, and why it is on now.
     "modes[]": {"auto"},
     # That a wake sends it a signal over the network: its rule says so and an address is known. Never the address.
-    "devices[]": {"wake_lan"},
+    # And the app its rule stops.
+    "devices[]": {"wake_lan", "app"},
     # Which switch a wake turns on, which scripts it starts, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
     "devices[].rule": {
         "wake_switch",
@@ -837,6 +843,7 @@ ONLY_FOR_ADMINS = {
         "signal_entity",
         "run_before",
         "run_after",
+        "stop_app",
         "checklist",
         "checklist_off",
         "checklist_back",
@@ -1037,6 +1044,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "event_switch": True,
             "run_before": "script.private_before",
             "run_after": "script.private_after",
+            "stop_app": "a_private_app",
             "checklist": "todo.private_list",
             "checklist_off": ["a private line"],
             "checklist_back": ["another private line"],
@@ -1130,6 +1138,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
                     "devices[].boot",
                     "devices[].unused",
                     "devices[].better",
+                    "devices[].app",
                     "devices[].diary",
                 )
             )

@@ -87,6 +87,7 @@
           "wake_lan": "Probudit po síti",
           "run_before": "Než přejde do klidu, spustit",
           "run_after": "Až bude zpět, spustit",
+          "stop_app": "Zastavit i aplikaci",
           "checklist": "Dát na seznam úkolů",
           "checklist_off": "Když přejde do klidu",
           "checklist_back": "Až bude zpět",
@@ -150,6 +151,7 @@
           "wake_lan": "Když zařízení někdo probudí, pošle signál Wake-on-LAN. Také když se zařízení vrací a nic neříká, že je zapnuté, například po určitém čase nebo po dovolené. Zařízení pak má na spuštění svou prodlevu po startu. Jestli signál dorazil, nikdo nepozná.",
           "run_before": "Jeho integrace zůstane načtená, dokud skript neskončí, nejvýše 10 sekund. Když se vypíná zásuvka zařízení, je už v tu chvíli zařízení pryč.",
           "run_after": "Jakmile jeho integrace běží a zařízení odpovídá. Bez odpovědi se spustí o minutu později. Každý, kdo může zařízení probudit nebo ho dát do klidu, může tyto skripty takto spustit.",
+          "stop_app": "Zastaví se, když je zařízení v klidu a jeho integrace je uvolněná, a před touto integrací se znovu spustí. Každý, kdo může zařízení probudit nebo ho dát do klidu, může aplikaci takto zastavit a spustit.",
           "checklist": "Co udělat, když přejde do klidu na 10 dní nebo déle, například na zimu, a až bude zpět. Přečte si to každý, kdo může seznam otevřít, a také služba, která ho uchovává.",
           "checklist_off": "Jeden úkol na řádek, nejvýše 10. Přidají se hned, když pravidlo nebo datum říká, že bude v klidu tak dlouho, a jinak po 10 dnech.",
           "checklist_back": "Před každým úkolem je název zařízení. Úkol, který je na seznamu ještě otevřený, se znovu nepřidá.",
@@ -274,7 +276,10 @@
       "spare_own": "To je spínač samotného Off Duty, takže nemůže být náhradou.",
       "spare_plug": "To je spínač samotného zařízení. Vyberte jako náhradu jiný.",
       "spare_same": "Tento spínač patří k samotnému zařízení nebo k jeho integraci, takže může zmizet zároveň s ním. Vyberte jako náhradu jiný.",
-      "spare_unloads": "Off Duty může integraci tohoto spínače uvolnit, takže nemusí být k dispozici, až bude potřeba. Vyberte jako náhradu jiný."
+      "spare_unloads": "Off Duty může integraci tohoto spínače uvolnit, takže nemusí být k dispozici, až bude potřeba. Vyberte jako náhradu jiný.",
+      "app_system": "Tato aplikace patří k systému nebo něco poskytuje ostatním, takže ji Off Duty nikdy nezastaví.",
+      "app_needed": "Tuto aplikaci potřebuje i něco jiného, takže ji Off Duty nemůže zastavit.",
+      "app_unknown": "Teď nelze zjistit, co tuto aplikaci potřebuje. Zkuste to za chvíli znovu."
     }
   },
   "selector": {

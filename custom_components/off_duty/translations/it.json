@@ -87,6 +87,7 @@
           "wake_lan": "Sveglialo tramite la rete",
           "run_before": "Prima di andare a riposo, esegui",
           "run_after": "Quando è tornato, esegui",
+          "stop_app": "Arresta anche un’app",
           "checklist": "Metti in una lista di cose da fare",
           "checklist_off": "Quando va a riposo",
           "checklist_back": "Quando è tornato",
@@ -150,6 +151,7 @@
           "wake_lan": "Invia un segnale Wake-on-LAN quando qualcuno lo sveglia. Anche quando torna e niente dice che è acceso, per esempio dopo un orario o una vacanza. Il dispositivo ha poi la sua attesa di avvio per accendersi. Nessuno può dire se il segnale è arrivato.",
           "run_before": "La sua integrazione resta caricata finché lo script non è finito, per 10 secondi al massimo. Se a spegnersi è la presa del dispositivo, a quel punto il dispositivo non c’è già più.",
           "run_after": "Appena la sua integrazione funziona e il dispositivo risponde. Senza risposta viene eseguito un minuto dopo. Chiunque possa svegliare il dispositivo o metterlo a riposo può avviare questi script in questo modo.",
+          "stop_app": "Viene arrestata quando il dispositivo è a riposo e la sua integrazione è scaricata, e riavviata prima di quell’integrazione. Chiunque possa svegliare il dispositivo o metterlo a riposo può arrestare e avviare l’app in questo modo.",
           "checklist": "Che cosa fare quando va a riposo per 10 giorni o più, per esempio d’inverno, e quando è tornato. Chiunque possa aprire quella lista può leggerlo, e anche il servizio che la conserva.",
           "checklist_off": "Una voce per riga, al massimo 10. Arrivano subito se la regola o una data dice che resta a riposo così a lungo, altrimenti dopo 10 giorni.",
           "checklist_back": "Ogni voce ha davanti il nome del dispositivo. Una ancora aperta nella lista non viene aggiunta di nuovo.",
@@ -274,7 +276,10 @@
       "spare_own": "È un interruttore di Off Duty stesso, quindi non può fare da riserva.",
       "spare_plug": "È l’interruttore del dispositivo stesso. Scegline un altro come riserva.",
       "spare_same": "Quell’interruttore appartiene al dispositivo stesso o alla sua integrazione, quindi può mancare nello stesso momento. Scegline un altro come riserva.",
-      "spare_unloads": "Off Duty può scaricare l’integrazione di quell’interruttore, quindi potrebbe non esserci quando serve. Scegline un altro come riserva."
+      "spare_unloads": "Off Duty può scaricare l’integrazione di quell’interruttore, quindi potrebbe non esserci quando serve. Scegline un altro come riserva.",
+      "app_system": "Quell’app fa parte del sistema o fornisce qualcosa ad altri, quindi Off Duty non la arresta mai.",
+      "app_needed": "Quell’app serve anche a qualcos’altro, quindi Off Duty non può arrestarla.",
+      "app_unknown": "Ora non è possibile sapere che cosa ha bisogno di quell’app. Riprova tra un momento."
     }
   },
   "selector": {

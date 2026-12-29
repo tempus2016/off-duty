@@ -87,6 +87,7 @@
           "wake_lan": "Wake it over the network",
           "run_before": "Before it goes off duty, run",
           "run_after": "When it is back, run",
+          "stop_app": "Also stop an app",
           "checklist": "Put on a to-do list",
           "checklist_off": "When it goes off duty",
           "checklist_back": "When it is back",
@@ -150,6 +151,7 @@
           "wake_lan": "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.",
           "run_before": "Its integration stays loaded until the script is done, for at most 10 seconds. When the plug of the device is what goes off, the device is already gone by then.",
           "run_after": "Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way.",
+          "stop_app": "Stopped when the device is off duty and its integration is unloaded, and started again before that integration. Everybody who can wake the device, or set it off duty, can stop and start the app that way.",
           "checklist": "What to do when it goes off duty for 10 days or more, such as in winter, and when it is back. Everybody who can open that list can read it, and so can the service that keeps it.",
           "checklist_off": "One item on each line, at most 10. They come at once when the rule or a date says that it stays off duty that long, and otherwise after 10 days.",
           "checklist_back": "Each item gets the name of the device in front. One that is still open on the list is not added again.",
@@ -274,7 +276,10 @@
       "spare_own": "That is a switch of Off Duty itself, so it cannot be a spare.",
       "spare_plug": "That is the switch of the device itself. Choose another one as its spare.",
       "spare_same": "That switch belongs to the device itself or to its integration, so it may be gone at the same time. Choose another one as its spare.",
-      "spare_unloads": "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare."
+      "spare_unloads": "Off Duty may unload the integration of that switch, so it may not be there when it is needed. Choose another one as the spare.",
+      "app_system": "That app belongs to the system, or gives something to other things, so Off Duty never stops it.",
+      "app_needed": "Something else needs that app too, so Off Duty cannot stop it.",
+      "app_unknown": "Nobody can tell now what needs that app. Try again in a moment."
     }
   },
   "selector": {

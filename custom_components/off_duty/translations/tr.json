@@ -87,6 +87,7 @@
           "wake_lan": "Ağ üzerinden uyandır",
           "run_before": "Dinlenmeye geçmeden önce çalıştır",
           "run_after": "Geri döndüğünde çalıştır",
+          "stop_app": "Bir uygulamayı da durdur",
           "checklist": "Yapılacaklar listesine ekle",
           "checklist_off": "Dinlenmeye geçtiğinde",
           "checklist_back": "Geri döndüğünde",
@@ -150,6 +151,7 @@
           "wake_lan": "Biri cihazı uyandırdığında Wake-on-LAN sinyali gönderir. Cihaz geri döndüğünde açık olduğunu hiçbir şey göstermiyorsa da gönderir, örneğin bir saatten ya da tatilden sonra. Cihazın başlamak için başlatma gecikmesi kadar süresi olur. Sinyalin ulaşıp ulaşmadığını kimse bilemez.",
           "run_before": "Betik bitene kadar, en fazla 10 saniye, entegrasyonu yüklü kalır. Kapanan şey cihazın prizi ise cihaz o anda zaten yoktur.",
           "run_after": "Entegrasyonu çalışıp cihaz yanıt verdiğinde. Yanıt yoksa bir dakika sonra çalışır. Cihazı uyandırabilen veya dinlenmeye alabilen herkes bu betikleri bu yolla başlatabilir.",
+          "stop_app": "Cihaz dinlenmedeyken ve entegrasyonu kaldırılmışken durdurulur, o entegrasyondan önce yeniden başlatılır. Cihazı uyandırabilen veya dinlenmeye alabilen herkes uygulamayı bu yolla durdurup başlatabilir.",
           "checklist": "Kış gibi 10 gün veya daha uzun süre dinlenmeye geçtiğinde ve geri döndüğünde yapılacaklar. Bu listeyi açabilen herkes okuyabilir, listeyi saklayan hizmet de.",
           "checklist_off": "Her satıra bir iş, en fazla 10. Kural veya bir tarih bu kadar uzun süre dinlenmede kalacağını söylüyorsa hemen, yoksa 10 gün sonra eklenir.",
           "checklist_back": "Her işin önünde cihazın adı yer alır. Listede hâlâ açık olan bir iş yeniden eklenmez.",
@@ -274,7 +276,10 @@
       "spare_own": "Bu, Off Duty’nin kendi anahtarı, bu yüzden yedek olamaz.",
       "spare_plug": "Bu, cihazın kendi anahtarı. Yedek olarak başka birini seçin.",
       "spare_same": "Bu anahtar cihazın kendisine veya entegrasyonuna ait, bu yüzden aynı anda yok olabilir. Yedek olarak başka birini seçin.",
-      "spare_unloads": "Off Duty bu anahtarın entegrasyonunu kaldırabilir, bu yüzden gerektiğinde orada olmayabilir. Yedek olarak başka birini seçin."
+      "spare_unloads": "Off Duty bu anahtarın entegrasyonunu kaldırabilir, bu yüzden gerektiğinde orada olmayabilir. Yedek olarak başka birini seçin.",
+      "app_system": "Bu uygulama sisteme aittir veya başkalarına bir şey sağlar, bu yüzden Off Duty onu asla durdurmaz.",
+      "app_needed": "Bu uygulamaya başka bir şeyin de ihtiyacı var, bu yüzden Off Duty onu durduramaz.",
+      "app_unknown": "Bu uygulamaya neyin ihtiyaç duyduğu şu anda bilinemiyor. Biraz sonra yeniden deneyin."
     }
   },
   "selector": {

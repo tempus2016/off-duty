@@ -322,7 +322,7 @@ const MAX_CHECKLIST_LINE = 100;
 const CHECKLIST_DAYS = 10;
 const CHECKLISTS = ["checklist_off", "checklist_back"];
 const MAX_WAITS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "exercise_reminder", "exercise_text", "keep_login", "update_check", "checklist", "checklist_off", "checklist_back", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "stop_app", "start_early", "start_after", "charge_reminder", "exercise_reminder", "exercise_text", "keep_login", "update_check", "checklist", "checklist_off", "checklist_back", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -629,6 +629,9 @@ Object.assign(BROKEN, {
 // Why the server refuses a template, as it says so itself when a rule is saved.
 const TEMPLATE_REFUSED = {
   template_error: N("Your template does not work: {error}"),
+  app_system: N("That app belongs to the system, or gives something to other things, so Off Duty never stops it."),
+  app_needed: N("Something else needs that app too, so Off Duty cannot stop it."),
+  app_unknown: N("Nobody can tell now what needs that app. Try again in a moment."),
   template_own_entity: N("Your template reads {entity}, which belongs to the integration Off Duty would unload, so it could never bring the device back."),
   template_off_duty_entity: N("Your template reads {entity}, which is Off Duty's own, so the rule could end up waiting for itself."),
   template_own_domain: N("Your template reads every {entity} entity, and the integration Off Duty would unload has one of those. Name the entities it needs instead."),
@@ -765,13 +768,18 @@ const ACTIONS = {
   // The scripts of its rule: one before it goes off duty, one when it is back.
   script_started: N("Script started"),
   script_failed: N("Script failed"),
+  // The app of its rule. See apps.py.
+  app_stopped: N("App stopped"),
+  app_started: N("App started"),
+  app_kept: N("App not stopped"),
+  app_failed: N("App did not respond"),
   // Its lines for a to-do list.
   checklist_added: N("Checklist added"),
   checklist_failed: N("Checklist failed"),
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "login_expired", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "checklist_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "login_expired", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "app_failed", "checklist_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -906,6 +914,11 @@ const REASONS = [
   N("Before it goes off duty: {entity}"),
   N("Now that it is back: {entity}"),
   N("Could not start {entity}"),
+  // Of the app of a rule.
+  N("Could not start {name}"),
+  N("Could not stop {name}"),
+  N("Not stopped, it is needed: {name}"),
+  N("Not stopped, it is not there: {name}"),
   N("{entity} stopped with an error"),
   // Of its lines for a to-do list.
   N("Put on {entity}: {count}"),
@@ -6112,6 +6125,7 @@ class OffDutyPanel extends HTMLElement {
         ["wake_lan", t("Wake it over the network"), yes("wake_lan")],
         ["run_before", t("Before it goes off duty, run"), names(rule.run_before && [rule.run_before], t("No script"))],
         ["run_after", t("When it is back, run"), names(rule.run_after && [rule.run_after], t("No script"))],
+        ["stop_app", t("Also stop an app"), this._appSaid(rule.stop_app)],
         ["checklist", t("Put on a to-do list"), names(rule.checklist && [rule.checklist], t("No to-do list"))],
         ["checklist_off", t("When it goes off duty"), rule.checklist_off?.join(" · ") || "–"],
         ["checklist_back", t("When it is back"), rule.checklist_back?.join(" · ") || "–"],
@@ -7146,6 +7160,7 @@ class OffDutyPanel extends HTMLElement {
       else if (act.what === "spare") notes.push(t("would turn {entity} on when the device is gone", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_before") notes.push(t("would start {entity} when the device goes off duty", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_after") notes.push(t("would start {entity} when the device is back", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "stop_app") notes.push(t("would stop the app {name} while the device is off duty", { name: act.app }));
       else if (act.what === "checklist") notes.push(t("would put items on {entity}", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "automations") notes.push(tn(act.entities.length, "would switch off the automation {names} while it is off duty", "would switch off the automations {names} while it is off duty", { names: act.entities.map((id) => this._entityBoth(id)).join(", ") }));
       else if (act.what === "whole_integration") notes.push(tn(act.count, "would unload the whole integration with {n} more device", "would unload the whole integration with {n} more devices"));
@@ -8153,8 +8168,52 @@ class OffDutyPanel extends HTMLElement {
       + field("run_after", t("When it is back, run"), t("Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way."));
   }
 
+  /** The name of an app a rule stops, and that it is stopped now. An app is only known by name while a rule of today has it. */
+  _appSaid(slug) {
+    if (!slug) return t("No app");
+    const app = this._data.devices.find((device) => device.app?.slug === slug)?.app;
+    return app?.stopped ? t("{name}, stopped now", { name: app.name }) : app?.name || slug;
+  }
+
+  /** The app that is stopped with the device. Without a Supervisor, or without an app that can be, nothing is shown: `_fillApps`. */
+  _appField(rule) {
+    const slug = rule.stop_app || "";
+    return `<div data-mode="off"><div class="wakes" data-apps ${slug ? "" : "hidden"}><label for="stop_app"><b>${t("Also stop an app")}</b></label>
+            <select class="field" id="stop_app" name="stop_app" aria-describedby="stop_app-says"><option value="">${t("No app")}</option>${slug ? `<option value="${esc(slug)}" selected>${esc(this._appNamed(slug))}</option>` : ""}</select>
+            <small class="bad" data-app-refused hidden>${t("The app of this rule is not stopped now: something else may need it, or it is not there.")}</small>
+            <small id="stop_app-says">${t("Stopped when the device is off duty and its integration is unloaded, and started again before that integration. Everybody who can wake the device, or set it off duty, can stop and start the app that way.")}</small>
+            <small>${t("Only apps that nothing else needs are in this list, as far as Home Assistant can tell. It does not know who opens an app in a browser.")}</small></div></div>`;
+  }
+
+  _appNamed(slug) {
+    return this._data.devices.find((device) => device.app?.slug === slug)?.app.name || slug;
+  }
+
+  /** Which apps can be stopped, asked once when More options is open. */
+  async _fillApps() {
+    const block = this._dialog.querySelector("[data-apps]");
+    if (!block || block.dataset.filled || !block.closest("details").open || this._kind() === "must_stay_on") return;
+    block.dataset.filled = "1";
+    let apps = null;
+    try {
+      apps = (await this._hass.callWS({ type: "off_duty/apps", device_id: this._editing })).apps;
+    } catch {
+      // Then there is nothing to choose from, and what the rule has stays.
+    }
+    if (!block.isConnected || !apps) return;
+    const field = block.querySelector("select");
+    const now = field.value;
+    const known = apps.some((app) => app.slug === now);
+    const every = now && !known ? [{ slug: now, name: this._appNamed(now) }, ...apps] : apps;
+    if (!every.length) return;
+    field.innerHTML = `<option value="">${t("No app")}</option>${every.map((app) => `<option value="${esc(app.slug)}" ${app.slug === now ? "selected" : ""}>${esc(app.name)}</option>`).join("")}`;
+    block.querySelector("[data-app-refused]").hidden = !now || known;
+    block.hidden = false;
+  }
+
   /** Their lists, and the to-do lists, once More options is open. */
   _fillScripts() {
+    this._fillApps();
     const list = this._dialog.querySelector("[name=checklist]");
     if (list && !list.dataset.filled && list.closest("details").open && this._kind() !== "must_stay_on") {
       list.dataset.filled = "1";
@@ -10930,7 +10989,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.keep_login && !rule.update_check && !rule.note && !rule.stored_at && !rule.signal_entity && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.stop_app && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.keep_login && !rule.update_check && !rule.note && !rule.stored_at && !rule.signal_entity && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           ${group ? "" : this._signalField(rule, info)}
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
@@ -10942,7 +11001,7 @@ class OffDutyPanel extends HTMLElement {
           ${group ? "" : `<div class="wakes" data-mode="off"><label for="wake-switch"><b>${t("Waking turns this on first")}</b></label>
             <select class="field" id="wake-switch" name="wake_switch">${this._entityOptions(id, rule.wake_switch || "", () => false, false, t("No switch"))}</select>
             <small data-wake-says>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small>
-            <small data-event-says hidden>${t("When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}${this._checklistFields(id, rule)}`}
+            <small data-event-says hidden>${t("When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}${this._appField(rule)}${this._checklistFields(id, rule)}`}
           ${group || info.wake_lan || rule.wake_lan ? `<label class="set" data-mode="off"><div><b>${t("Wake it over the network")}</b><small>${t("Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.")}</small>
             ${group ? `<small>${t("Devices whose network card Home Assistant does not know get no signal.")}</small>` : info.wake_lan ? "" : `<small>${t("Home Assistant does not know its network card now, so nothing is sent.")}</small>`}</div>
             <input type="checkbox" name="wake_lan" role="switch" ${rule.wake_lan ? "checked" : ""}></label>` : ""}
@@ -11237,6 +11296,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind !== "must_stay_on" && field("wake_switch")?.value) rule.wake_switch = field("wake_switch").value;
     if (rule.wake_switch && this._eventSwitch && this._hasEvent(exceptionsOf(rule))) rule.event_switch = true;
     for (const key of ["run_before", "run_after"]) if (kind !== "must_stay_on" && field(key)?.value) rule[key] = field(key).value;
+    if (kind !== "must_stay_on" && field("stop_app")?.value) rule.stop_app = field("stop_app").value;
     if (kind !== "must_stay_on" && field("checklist")?.value) {
       const lists = CHECKLISTS.map((key) => [key, this._readChecklist(key)]).filter(([, lines]) => lines.length);
       if (lists.length) Object.assign(rule, { checklist: field("checklist").value }, Object.fromEntries(lists));

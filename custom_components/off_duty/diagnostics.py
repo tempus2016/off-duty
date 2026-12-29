@@ -111,6 +111,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_STATES,
+    CONF_STOP_APP,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
     CONF_SUGGESTIONS,
@@ -362,6 +363,8 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             )
         elif key == CONF_HOST:
             out[key] = _host(value, alias)
+        elif key == CONF_STOP_APP:
+            out[key] = alias.of("app", value)
         elif key == CONF_TEMPLATE:
             out[key] = _text(value, digest=True)
         elif key == CONF_CYCLE:
@@ -789,6 +792,18 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             if (trip := manager.holiday_report.trip)
             else None,
         },
+        # The apps that were dealt with for this time off duty. See apps.py.
+        "apps": [
+            {
+                "app": alias.of("app", slug),
+                "since": _iso(one.since),
+                "ours": one.ours,
+                "seen": one.seen,
+                "tries": one.tries,
+                "wanted": _iso(one.wanted),
+            }
+            for slug, one in manager.apps.records.items()
+        ],
         "unloaded": [
             {
                 "entry_id": alias.id(entry_id),

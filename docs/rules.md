@@ -993,6 +993,78 @@ If a script still runs when Off Duty starts it again, the script's own *mode* de
 
 These two are for one device: not for a device that must stay on, not for a [rule for a label or a room](#a-rule-for-a-label-or-a-room), and [not copied](#one-rule-for-several-devices) to other devices. To do more than start a script, use the [triggers](actions-and-events.md#triggers-and-conditions) of Off Duty in an automation.
 
+## Stop an app too
+
+Some [apps](https://www.home-assistant.io/apps/) of Home Assistant (add-ons, as they were called before) are only of use while one device is on: a server for the printer, a slicer, a small program that talks to one machine. Under *More options* in the editor, **Also stop an app** stops one app while the device is off duty. That gives its memory and its processor time back.
+
+This is only there when Home Assistant has apps: with Home Assistant OS, or another installation with the Supervisor. The field appears when there is at least one app that can be stopped.
+
+1. The device goes off duty. A [script before](#scripts-before-and-after) runs, and the integration is unloaded.
+2. The app is stopped.
+3. The rule ends, or somebody wakes the device. The app is started first.
+4. When the app has started, the [boot delay](how-it-works.md#coming-back) is over, and the devices this one [starts after](how-it-works.md#one-device-after-another) are back, the integration is set up.
+
+The integration waits **at most 90 seconds** for the app. It is set up anyway after that, or when the app cannot be started. *Started* is what the Supervisor says: a program that needs longer until it answers may need a longer boot delay.
+
+It goes the same way whatever takes the device off duty and brings it back: its rule, *Set off*, *Wake*, a [pause](pause.md), a [mode](modes.md) or a [holiday](holiday-mode.md). A rule that is only [being tried](#try-a-rule-first) stops nothing. For a device that is [only marked](#only-mark-it) the app is stopped as well, while its integration stays loaded.
+
+**Several rules can name the same app.** It is stopped when all of their devices are off duty, and started when the first one is back.
+
+### Which apps it never stops
+
+Stopping the wrong app can take down half a house. So Off Duty asks the Supervisor about every app, when you choose one and again each time before it stops one. It does not offer or stop:
+
+- the official apps, such as Mosquitto broker, File editor, Samba share, and Terminal & SSH;
+- apps that start before Home Assistant, that the system manages, or that offer something to integrations by themselves, such as a broker or a database;
+- apps that need or offer MQTT, that may use a serial port or the pins of the machine, or that have more rights than an ordinary app, such as access to Home Assistant, to Docker or to the whole machine;
+- apps on the ports 80 and 443, and apps whose name says what they are for: Zigbee, Z-Wave, a database, a proxy, a VPN, DNS, a backup, an editor;
+- an app that an integration needs: one whose settings have the name or the address of the app in them. The integrations that are unloaded together with the app do not count;
+- an app that is named in the settings of another app;
+- an app with a device that must stay on, and an app whose own entities a rule reads.
+
+When the Supervisor does not answer, or says something Off Duty does not understand, nothing is stopped.
+
+!!! warning "What Off Duty cannot see"
+    It does not know who opens an app **in a browser**, which programs on **other machines** use it, and what is set up for it **in YAML**: a REST sensor, a command, an automation. It does not see either what an integration found by itself and keeps nowhere. Think of those before you choose an app. If something else in the house uses it, leave it running.
+
+If an app that you chose is needed by something later, it is not stopped any more. The [log](the-panel.md#log) says *App not stopped* with the reason, and the editor says so under the field.
+
+### It always starts again
+
+An app that stays stopped is worse than one that goes on running. Off Duty writes down that it is going to stop an app before it does so, and starts it again:
+
+- when one of its devices is back;
+- when you take the app out of the rule, delete the rule or remove the device;
+- when you disable or remove Off Duty;
+- after a restart of Home Assistant, if one of these happened meanwhile.
+
+If the start fails, the log says *App did not respond* once. Off Duty tries again after 1, 5, 15 and 60 minutes, and then every hour. A stop that fails is not tried again until the next time off duty: the app goes on running.
+
+**What you do yourself goes first.** An app that was stopped already when the device went off duty stays stopped afterwards. If you start the app while the device is off duty, it keeps running until the next time.
+
+!!! warning "Remove Off Duty before you delete its files"
+    When its files are gone, nobody starts the app again. [Remove or disable Off Duty](installation.md#removing-it) in Home Assistant first, or start the app yourself.
+
+### Watchdog, Start on boot and updates
+
+Off Duty does not change the settings of an app.
+
+- **Watchdog**, the setting that starts an app again when it crashes, leaves an app alone that was stopped on request. So it does not work against Off Duty.
+- **Start on boot** starts the app when the whole machine starts, also while its device is off duty. That counts as started by you: the app runs until the next time off duty. A restart of Home Assistant alone does not start it. Off Duty never turns this setting off, because then the app would stay stopped if Off Duty were gone.
+- **An update** of the app, or of the device, is not interrupted. The app is stopped or started when it is done.
+- **An automation of yours** that starts the app when it is stopped does work against Off Duty. Off Duty does not stop it again.
+
+### Who can stop and start it
+
+Only an administrator chooses the app. But as with a script, everybody who can wake the device starts the app that way, and everybody who can set it off duty stops it. See [Who may control it](the-panel.md#who-may-control-it). An [import](the-panel.md#rules-as-a-file) never sets it by itself: a rule in a file that names an app is not ticked, and says which one it would stop.
+
+This is for one device: not for a device that must stay on, not for a [rule for a label or a room](#a-rule-for-a-label-or-a-room), and [not copied](#one-rule-for-several-devices) to other devices. A device with an app has no [minute at night](#a-minute-at-night-for-its-login-and-its-updates) while the app is stopped, because its integration would find nothing there.
+
+To stop more than one app, or an app that is not in the list, use the [triggers](actions-and-events.md#triggers-and-conditions) of Off Duty in an automation with the actions `hassio.app_stop` and `hassio.app_start`. Then you decide yourself what is safe, and you have to start the app again yourself.
+
+!!! note "After going back to an older version"
+    Off Duty 1.0.1 and older stop and start no app, and go by the rest of the rule as before. Take the app out of the rule before you go back, so that it runs.
+
 ## Remind me to charge its battery
 
 A battery that lies empty for months may not survive it: the one of the robot mower in the shed, or of the e-bike in winter. Under *More options* in the editor, **Remind me to charge its battery** takes a number of days, 7 to 365. Leave it empty for no reminder.
@@ -1070,6 +1142,7 @@ You get one message, at 10:00 in the morning: [*Robot mower asks to sign in agai
 - **Nothing tells of updates.** *Look for updates* is only there for a device with an update entity in use.
 - **Another rule or a setting of Off Duty uses an entity of that integration.** For a minute it would get another answer, and could send another device back on duty at night.
 - **The integration ran not long ago.** The days count from when it last ran, whatever the reason was. If you restart Home Assistant every week, its integrations run each time, and there is no need for more.
+- **Its rule [stopped an app](#stop-an-app-too).** The app stays stopped at night, and the integration may need it.
 - Not while Off Duty is [paused](pause.md), nor right before the rule ends, nor for a rule [on trial](#try-a-rule-first).
 
 If somebody [wakes](#set-off-and-wake) the device in that very minute, its integration stays loaded. After a restart of Home Assistant or of Off Duty in the middle, everything is as it was, and nothing is repeated that night.
@@ -1162,7 +1235,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for its [checklist](#a-season-checklist), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), for the [minute at night](#a-minute-at-night-for-its-login-and-its-updates), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [app it stops](#stop-an-app-too), for its [checklist](#a-season-checklist), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), for the [minute at night](#a-minute-at-night-for-its-login-and-its-updates), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -1200,6 +1273,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 - **[Waking turns this on first](#wake-turns-a-plug-on)**, also [for an event](#wake-it-for-an-event). Each device has its own plug.
 - **[Scripts before and after](#scripts-before-and-after).** Each device has its own.
+- **[Also stop an app](#stop-an-app-too).** An app belongs to one device, and not to every device that gets a label.
 - **[A season checklist](#a-season-checklist).** What to do with a pump is not what to do with a mower.
 - **[Start early](#start-early).** Each device needs its own time.
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.

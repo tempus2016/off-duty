@@ -101,6 +101,8 @@ NAMES_NOTHING = {
     *("stuck_hours", "can_wait"),
     # Which saved condition: what that looks at is in the map, as if it was written in the rule.
     "saved",
+    # An app: the rule does not need it, and goes on without it.
+    "stop_app",
 }
 # The settings that name an entity a rule or holiday mode reads.
 SETTINGS_IN_THE_MAP = {"holiday_persons", "holiday_calendar", "public_holidays_from", "internet_entity"}

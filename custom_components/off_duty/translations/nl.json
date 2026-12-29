@@ -87,6 +87,7 @@
           "wake_lan": "Via het netwerk wekken",
           "run_before": "Voordat het in rust gaat, uitvoeren",
           "run_after": "Als het terug is, uitvoeren",
+          "stop_app": "Ook een app stoppen",
           "checklist": "Op een takenlijst zetten",
           "checklist_off": "Als het in rust gaat",
           "checklist_back": "Als het terug is",
@@ -150,6 +151,7 @@
           "wake_lan": "Stuurt een Wake-on-LAN-signaal als iemand het apparaat wekt. Ook als het terugkomt en niets zegt dat het aan is, bijvoorbeeld na een tijd of een vakantie. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Niemand kan zeggen of het signaal is aangekomen.",
           "run_before": "De integratie blijft geladen tot het script klaar is, hoogstens 10 seconden. Als het de stekker van het apparaat is die uitgaat, is het apparaat dan al weg.",
           "run_after": "Zodra de integratie draait en het apparaat antwoordt. Zonder antwoord een minuut later. Iedereen die het apparaat kan wekken of in rust kan zetten, kan deze scripts zo starten.",
+          "stop_app": "Wordt gestopt als het apparaat in rust is en de integratie ontladen is, en weer gestart vóór die integratie. Iedereen die het apparaat kan wekken of in rust kan zetten, kan de app zo stoppen en starten.",
           "checklist": "Wat er te doen is als het 10 dagen of langer in rust gaat, zoals in de winter, en als het terug is. Iedereen die deze lijst kan openen kan het lezen, en ook de dienst die de lijst bewaart.",
           "checklist_off": "Eén taak per regel, hooguit 10. Ze komen meteen als de regel of een datum zegt dat het zo lang in rust blijft, en anders na 10 dagen.",
           "checklist_back": "Voor elke taak staat de naam van het apparaat. Een taak die nog openstaat op de lijst wordt niet nog eens toegevoegd.",
@@ -274,7 +276,10 @@
       "spare_own": "Dat is een schakelaar van Off Duty zelf, dus die kan geen reserve zijn.",
       "spare_plug": "Dat is de schakelaar van het apparaat zelf. Kies een andere als reserve.",
       "spare_same": "Die schakelaar hoort bij het apparaat zelf of bij de integratie ervan, dus die kan tegelijk weg zijn. Kies een andere als reserve.",
-      "spare_unloads": "Off Duty kan de integratie van die schakelaar ontladen, dus misschien is die er niet als je hem nodig hebt. Kies een andere als reserve."
+      "spare_unloads": "Off Duty kan de integratie van die schakelaar ontladen, dus misschien is die er niet als je hem nodig hebt. Kies een andere als reserve.",
+      "app_system": "Die app hoort bij het systeem of levert iets aan andere dingen, dus Off Duty stopt hem nooit.",
+      "app_needed": "Iets anders heeft die app ook nodig, dus Off Duty kan hem niet stoppen.",
+      "app_unknown": "Nu is niet te zien wat die app nodig heeft. Probeer het zo nog eens."
     }
   },
   "selector": {

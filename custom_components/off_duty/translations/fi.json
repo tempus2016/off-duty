@@ -87,6 +87,7 @@
           "wake_lan": "Herätä verkon kautta",
           "run_before": "Suorita ennen lepoon siirtymistä",
           "run_after": "Suorita, kun se on palannut",
+          "stop_app": "Pysäytä myös sovellus",
           "checklist": "Lisää tehtävälistalle",
           "checklist_off": "Kun se siirtyy lepoon",
           "checklist_back": "Kun se on palannut",
@@ -150,6 +151,7 @@
           "wake_lan": "Lähettää Wake-on-LAN-signaalin, kun joku herättää laitteen. Myös silloin, kun laite palaa eikä mikään kerro sen olevan päällä, esimerkiksi kellonajan tai loman jälkeen. Laite saa sitten käynnistysviiveensä ajan käynnistyä. Kukaan ei voi tietää, menikö signaali perille.",
           "run_before": "Sen integraatio pysyy ladattuna, kunnes skripti on valmis, enintään 10 sekuntia. Jos laitteen pistoke on se, joka menee pois päältä, laite on silloin jo poissa.",
           "run_after": "Kun sen integraatio on käynnissä ja laite vastaa. Ilman vastausta se suoritetaan minuuttia myöhemmin. Kaikki, jotka voivat herättää laitteen tai asettaa sen lepoon, voivat käynnistää nämä skriptit näin.",
+          "stop_app": "Pysäytetään, kun laite on levossa ja sen integraation lataus on purettu, ja käynnistetään uudelleen ennen tuota integraatiota. Kaikki, jotka voivat herättää laitteen tai asettaa sen lepoon, voivat pysäyttää ja käynnistää sovelluksen näin.",
           "checklist": "Mitä tehdään, kun laite siirtyy lepoon vähintään 10 päiväksi, esimerkiksi talveksi, ja kun se on palannut. Kaikki, jotka voivat avata listan, voivat lukea sen, ja niin voi myös palvelu, joka säilyttää sitä.",
           "checklist_off": "Yksi tehtävä riviä kohti, enintään 10. Ne tulevat heti, kun sääntö tai päivämäärä kertoo laitteen olevan levossa niin kauan, ja muuten 10 päivän kuluttua.",
           "checklist_back": "Jokaisen tehtävän eteen tulee laitteen nimi. Tehtävää, joka on listalla vielä avoinna, ei lisätä uudelleen.",
@@ -274,7 +276,10 @@
       "spare_own": "Se on Off Dutyn oma kytkin, joten se ei voi olla varalaite.",
       "spare_plug": "Se on laitteen oma kytkin. Valitse varalaitteeksi jokin muu.",
       "spare_same": "Kytkin kuuluu laitteeseen itseensä tai sen integraatioon, joten se voi olla poissa samaan aikaan. Valitse varalaitteeksi jokin muu.",
-      "spare_unloads": "Off Duty voi purkaa kytkimen integraation latauksen, joten se ei ehkä ole käytettävissä, kun sitä tarvitaan. Valitse varalaitteeksi jokin muu."
+      "spare_unloads": "Off Duty voi purkaa kytkimen integraation latauksen, joten se ei ehkä ole käytettävissä, kun sitä tarvitaan. Valitse varalaitteeksi jokin muu.",
+      "app_system": "Tuo sovellus kuuluu järjestelmään tai tarjoaa jotain muille, joten Off Duty ei koskaan pysäytä sitä.",
+      "app_needed": "Jokin muukin tarvitsee tuota sovellusta, joten Off Duty ei voi pysäyttää sitä.",
+      "app_unknown": "Nyt ei voi tietää, mikä tarvitsee tuota sovellusta. Yritä hetken päästä uudelleen."
     }
   },
   "selector": {

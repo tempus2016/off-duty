@@ -413,6 +413,8 @@ class Visits:
             and not self.manager.unloaded[entry_id].get("setup_at")
             and not self.manager.in_use(entry_id)
             and not self._asks(entry)
+            # Without its app it could not do anything.
+            and not self.manager.apps.stopped_for(entry_id)
             and all(self._rests(state, now) for state in states)
             and not self.read_elsewhere(entry_id)
         )

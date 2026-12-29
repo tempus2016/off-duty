@@ -432,6 +432,7 @@ def test_no_other_key_gets_in() -> None:
     every = _keys_of_a_rule()
     assert {
         "run_before",
+        "stop_app",
         "wake_switch",
         "event_switch",
         "automations",
