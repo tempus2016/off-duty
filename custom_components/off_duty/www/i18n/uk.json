@@ -2220,5 +2220,16 @@
     "few": "Через неї під’єднано {n} пристрої, за якими стежать.",
     "many": "Через неї під’єднано {n} пристроїв, за якими стежать.",
     "other": "Через неї під’єднано {n} пристрою, за яким стежать."
-  }
+  },
+  "What stands out": "Що виділяється",
+  "No pattern": "Закономірності немає",
+  "Weekend": "Вихідні",
+  "Outages since {day}: {n}": "Збої з {day}: {n}",
+  "Began then: {count} of {total}": "Почалося в цей час: {count} з {total}",
+  "Both went within 2 minutes: {count} of {total}": "Обидва зникли в межах 2 хвилин: {count} з {total}",
+  "Others that went with it: {n}": "Інші, що зникли разом із ним: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Можливо, у цей час щось запускається, наприклад перезапуск роутера чи резервне копіювання.",
+  "Perhaps they share a fuse, a socket or a network device.": "Можливо, у них спільний запобіжник, розетка або мережевий пристрій.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Ані в годинах, ані в днях, ані в інших пристроях немає нічого понад випадковість.",
+  "Half of them were over within {time}, the longest took {longest}.": "Половина закінчилася за {time}, найдовший тривав {longest}."
 }

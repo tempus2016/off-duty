@@ -65,6 +65,7 @@ ADMIN = {
     "off_duty/battery",
     "off_duty/diary",
     "off_duty/diary/note",
+    "off_duty/diary/pattern",
     "off_duty/lend",
     "off_duty/plan",
     "off_duty/plan/cancel",

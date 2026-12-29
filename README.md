@@ -265,6 +265,8 @@ not downtime.
 
 Write down what an outage was, and what helped. The note is on the row of the device when it is
 missing again. The last 50 outages of each device are kept, and only administrators see the notes.
+From five outages on it also says what stands out: an hour (*7 of 9 between 02:00 and 03:00*), a weekday, or
+another device that goes at the same time. When chance could explain it, it says *No pattern*.
 
 ## Holiday mode
 

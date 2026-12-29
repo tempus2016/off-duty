@@ -2220,5 +2220,16 @@
     "few": "{n} obserwowane urządzenia są połączone przez nie.",
     "many": "{n} obserwowanych urządzeń jest połączonych przez nie.",
     "other": "{n} obserwowanego urządzenia jest połączone przez nie."
-  }
+  },
+  "What stands out": "Co się wyróżnia",
+  "No pattern": "Brak wzorca",
+  "Weekend": "Weekend",
+  "Outages since {day}: {n}": "Przerwy od {day}: {n}",
+  "Began then: {count} of {total}": "Zaczęło się wtedy: {count} z {total}",
+  "Both went within 2 minutes: {count} of {total}": "Oba zniknęły w ciągu 2 minut: {count} z {total}",
+  "Others that went with it: {n}": "Inne, które zniknęły razem z nim: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Być może o tej porze coś się uruchamia, na przykład restart routera lub kopia zapasowa.",
+  "Perhaps they share a fuse, a socket or a network device.": "Być może mają wspólny bezpiecznik, gniazdko lub urządzenie sieciowe.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Nic w godzinach, dniach ani innych urządzeniach nie wykracza poza przypadek.",
+  "Half of them were over within {time}, the longest took {longest}.": "Połowa skończyła się w ciągu {time}, najdłuższa trwała {longest}."
 }

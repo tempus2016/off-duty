@@ -1277,6 +1277,9 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .row small.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* The outages of a device, with a field below the one that is being written about. */
 .outage + .outage { border-top: 1px solid var(--line); } .body .outage > .writes { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .writes .field { flex: 1 1 100%; }
+.common { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); } .common b { display: block; margin-top: 8px; font-weight: 500; overflow-wrap: anywhere; } .common b:first-child { margin-top: 0; } .common small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+/* When they began: a bar for each hour of the day, those of the pattern in the accent colour. */
+.byhour { display: block; max-width: 340px; margin: 8px 0; } .byhour > span { display: flex; align-items: flex-end; gap: 2px; height: 36px; border-bottom: 1px solid var(--line); } .byhour i { flex: 1; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--muted) 40%, transparent); } .byhour i.in { background: var(--accent); } .byhour > small { display: flex; justify-content: space-between; }
 .set small.found { color: var(--primary-text-color); }
 .set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
 .tidy h3 { margin: 16px 0 0; font-size: 15px; font-weight: 500; }
@@ -4929,9 +4932,12 @@ class OffDutyPanel extends HTMLElement {
     const box = this._dialog.querySelector("[data-diary]");
     box.innerHTML = `<p role="status">${t("Loading…")}</p>`;
     try {
-      const outages = await this._hass.callWS({ type: "off_duty/diary", device_id: box.dataset.diary });
+      const ask = (type) => this._hass.callWS({ type, device_id: box.dataset.diary });
+      // Without an answer about what they have in common, the list is still there.
+      const [outages, common] = await Promise.all([ask("off_duty/diary"), ask("off_duty/diary/pattern").catch(() => null)]);
       if (!box.isConnected) return;
       this._outages = outages;
+      this._common = common;
       this._drawDiary(outage);
     } catch (err) {
       if (!box.isConnected) return;
@@ -4942,9 +4948,42 @@ class OffDutyPanel extends HTMLElement {
 
   _drawDiary(outage = "", focus = outage) {
     const box = this._dialog.querySelector("[data-diary]");
-    box.innerHTML = this._diary(box.dataset.diary, this._outages, outage);
+    box.innerHTML = this._inCommon(this._common) + this._diary(box.dataset.diary, this._outages, outage);
     const field = box.querySelector("textarea");
     (field || [...box.querySelectorAll("[data-do=outage-edit]")].find((el) => el.dataset.outage === focus))?.focus();
+  }
+
+  /**
+   * What the outages have in common (weak_spots.py), above the list. Nothing for fewer than five. Without a pattern
+   * there is no chart either: people see a pattern in every chart.
+   */
+  _inCommon(found) {
+    if (!found) return "";
+    const { count: total, hours, weekday, length } = found;
+    const part = (what, says, more = "") => `<b>${esc(what)}</b><small>${esc(says)}</small>${more}`;
+    const began = (count) => t("Began then: {count} of {total}", { count, total });
+    const parts = [];
+    if (hours) {
+      const clock = (hour) => this._clock(`${hour}:00`);
+      const inside = (hour) => (hour - hours.from + 24) % 24 < (hours.to - hours.from + 24) % 24;
+      const high = Math.max(...hours.bars);
+      parts.push(part(t("{start} to {end}", { start: clock(hours.from), end: clock(hours.to) }), began(hours.count), `<span class="byhour" aria-hidden="true"><span>${hours.bars.map((n, hour) => `<i ${inside(hour) ? 'class="in"' : ""} style="height:${Math.round((100 * n) / high)}%"></i>`).join("")}</span><small><span>${esc(clock(0))}</span><span>${esc(clock(12))}</span><span>${esc(clock(0))}</span></small></span>${
+        // Something that runs once a day does it at one time.
+        (hours.to - hours.from + 24) % 24 > 2 ? "" : `<small>${t("Perhaps something runs at that hour, such as a router restart or a backup.")}</small>`
+      }`));
+    }
+    if (weekday) {
+      const day = weekday.day === "weekend" ? t("Weekend") : new Intl.DateTimeFormat(this._locale(), { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + weekday.day));
+      parts.push(part(day, began(weekday.count)));
+    }
+    if (found.with.length) {
+      const [some, more] = [found.with.slice(0, 3), found.with.length - 3];
+      parts.push(...some.map(({ id, count }) => part(this._watchedName(id), t("Both went within 2 minutes: {count} of {total}", { count, total }))));
+      parts.push(`${more > 0 ? `<small>${t("Others that went with it: {n}", { n: more })}</small>` : ""}<small>${t("Perhaps they share a fuse, a socket or a network device.")}</small>`);
+    }
+    return `<div class="common"><b>${parts.length ? t("What stands out") : t("No pattern")}</b><small>${esc(t("Outages since {day}: {n}", { day: this._dayAt(found.since, false), n: total }))}</small>${length ? `<small>${esc(t("Half of them were over within {time}, the longest took {longest}.", { time: this._downFor(length.half), longest: this._downFor(length.longest) }))}</small>` : ""}${
+      parts.length ? parts.join("") : `<small>${t("Nothing in the hours, the days or the other devices is more than chance would give.")}</small>`
+    }</div>`;
   }
 
   /** The diary itself: every outage that is kept, the newest first. `writing`: the one with a field for its note. */

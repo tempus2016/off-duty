@@ -2220,5 +2220,16 @@
     "few": "Через неё подключены {n} отслеживаемых устройства.",
     "many": "Через неё подключено {n} отслеживаемых устройств.",
     "other": "Через неё подключено {n} отслеживаемого устройства."
-  }
+  },
+  "What stands out": "Что выделяется",
+  "No pattern": "Закономерности нет",
+  "Weekend": "Выходные",
+  "Outages since {day}: {n}": "Сбои с {day}: {n}",
+  "Began then: {count} of {total}": "Началось в это время: {count} из {total}",
+  "Both went within 2 minutes: {count} of {total}": "Оба пропали в пределах 2 минут: {count} из {total}",
+  "Others that went with it: {n}": "Другие, пропавшие вместе с ним: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Возможно, в это время что-то запускается, например перезагрузка роутера или резервное копирование.",
+  "Perhaps they share a fuse, a socket or a network device.": "Возможно, у них общий предохранитель, розетка или сетевое устройство.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Ни в часах, ни в днях, ни в других устройствах нет ничего сверх случайного.",
+  "Half of them were over within {time}, the longest took {longest}.": "Половина закончилась за {time}, самый долгий длился {longest}."
 }

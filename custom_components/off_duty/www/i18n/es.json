@@ -2006,5 +2006,16 @@
   "{n} watched devices are reached through it.": {
     "one": "{n} dispositivo vigilado está conectado a través de él.",
     "other": "{n} dispositivos vigilados están conectados a través de él."
-  }
+  },
+  "What stands out": "Lo que destaca",
+  "No pattern": "Sin patrón",
+  "Weekend": "Fin de semana",
+  "Outages since {day}: {n}": "Cortes desde el {day}: {n}",
+  "Began then: {count} of {total}": "Empezaron entonces: {count} de {total}",
+  "Both went within 2 minutes: {count} of {total}": "Ambos cayeron en 2 minutos: {count} de {total}",
+  "Others that went with it: {n}": "Otros que cayeron con él: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Quizá algo se ejecuta a esa hora, como un reinicio del router o una copia de seguridad.",
+  "Perhaps they share a fuse, a socket or a network device.": "Quizá comparten un fusible, un enchufe o un dispositivo de red.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Nada en las horas, los días o los demás dispositivos es más de lo que daría el azar.",
+  "Half of them were over within {time}, the longest took {longest}.": "La mitad terminó en {time}, el más largo duró {longest}."
 }

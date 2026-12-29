@@ -2006,5 +2006,16 @@
   "{n} watched devices are reached through it.": {
     "one": "{n} valvottu laite on yhteydessä sen kautta.",
     "other": "{n} valvottua laitetta on yhteydessä sen kautta."
-  }
+  },
+  "What stands out": "Mikä erottuu",
+  "No pattern": "Ei säännönmukaisuutta",
+  "Weekend": "Viikonloppu",
+  "Outages since {day}: {n}": "Katkoksia alkaen {day}: {n}",
+  "Began then: {count} of {total}": "Alkoi silloin: {count}/{total}",
+  "Both went within 2 minutes: {count} of {total}": "Molemmat katosivat 2 minuutin sisällä: {count}/{total}",
+  "Others that went with it: {n}": "Muita samalla kadonneita: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Ehkä siihen aikaan tapahtuu jotain, kuten reitittimen uudelleenkäynnistys tai varmuuskopiointi.",
+  "Perhaps they share a fuse, a socket or a network device.": "Ehkä niillä on yhteinen sulake, pistorasia tai verkkolaite.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Mikään kellonajoissa, päivissä tai muissa laitteissa ei ole enempää kuin sattuma tuottaisi.",
+  "Half of them were over within {time}, the longest took {longest}.": "Puolet oli ohi ajassa {time}, pisin kesti {longest}."
 }

@@ -2217,5 +2217,16 @@
     "few": "Jsou přes něj připojena {n} sledovaná zařízení.",
     "many": "Je přes něj připojeno {n} sledovaného zařízení.",
     "other": "Je přes něj připojeno {n} sledovaných zařízení."
-  }
+  },
+  "What stands out": "Co vyčnívá",
+  "No pattern": "Žádný vzorec",
+  "Weekend": "Víkend",
+  "Outages since {day}: {n}": "Výpadky od {day}: {n}",
+  "Began then: {count} of {total}": "Začalo tehdy: {count} z {total}",
+  "Both went within 2 minutes: {count} of {total}": "Vypadla obě do 2 minut: {count} z {total}",
+  "Others that went with it: {n}": "Další, které vypadly s ním: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Možná v tu hodinu něco běží, například restart routeru nebo zálohování.",
+  "Perhaps they share a fuse, a socket or a network device.": "Možná mají společnou pojistku, zásuvku nebo síťové zařízení.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Nic v hodinách, dnech ani v ostatních zařízeních není víc, než by způsobila náhoda.",
+  "Half of them were over within {time}, the longest took {longest}.": "Polovina skončila do {time}, nejdelší trval {longest}."
 }

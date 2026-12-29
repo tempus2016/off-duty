@@ -2006,5 +2006,16 @@
   "{n} watched devices are reached through it.": {
     "one": "{n} overvåket enhet nås gjennom den.",
     "other": "{n} overvåkede enheter nås gjennom den."
-  }
+  },
+  "What stands out": "Det som skiller seg ut",
+  "No pattern": "Ikke noe mønster",
+  "Weekend": "Helg",
+  "Outages since {day}: {n}": "Utfall siden {day}: {n}",
+  "Began then: {count} of {total}": "Begynte da: {count} av {total}",
+  "Both went within 2 minutes: {count} of {total}": "Begge falt ut innen 2 minutter: {count} av {total}",
+  "Others that went with it: {n}": "Andre som falt ut samtidig: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Kanskje noe kjører på den tiden, for eksempel en omstart av ruteren eller en sikkerhetskopi.",
+  "Perhaps they share a fuse, a socket or a network device.": "Kanskje de deler en sikring, en stikkontakt eller en nettverksenhet.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Ingenting ved timene, dagene eller de andre enhetene er mer enn tilfeldigheter ville gitt.",
+  "Half of them were over within {time}, the longest took {longest}.": "Halvparten var over innen {time}, det lengste varte i {longest}."
 }

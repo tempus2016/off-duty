@@ -1947,5 +1947,16 @@
   "{n} watched devices are reached through it.": {
     "one": "İzlenen {n} cihazın bağlantısı bundan geçiyor.",
     "other": "İzlenen {n} cihazın bağlantısı bundan geçiyor."
-  }
+  },
+  "What stands out": "Öne çıkanlar",
+  "No pattern": "Örüntü yok",
+  "Weekend": "Hafta sonu",
+  "Outages since {day}: {n}": "{day} tarihinden beri kesinti: {n}",
+  "Began then: {count} of {total}": "O zaman başlayan: {count} / {total}",
+  "Both went within 2 minutes: {count} of {total}": "İkisi de 2 dakika içinde gitti: {count} / {total}",
+  "Others that went with it: {n}": "Onunla birlikte giden diğerleri: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Belki o saatte yönlendiricinin yeniden başlaması veya yedekleme gibi bir şey çalışıyordur.",
+  "Perhaps they share a fuse, a socket or a network device.": "Belki ortak bir sigortaları, prizleri veya ağ cihazları vardır.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Saatlerde, günlerde veya diğer cihazlarda rastlantının vereceğinden fazlası yok.",
+  "Half of them were over within {time}, the longest took {longest}.": "Yarısı {time} içinde bitti, en uzunu {longest} sürdü."
 }
