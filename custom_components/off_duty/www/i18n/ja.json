@@ -1961,5 +1961,8 @@
   "Needs a look before it is back": "復帰前に確認が必要",
   "Looked at before it is back": "復帰前に確認済み",
   "It was looked at": "確認しました",
-  "days": "日"
+  "days": "日",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "各デバイスが休止していた時間を棒で表示: 7 日間、30 日間、または 1 年。",
+  "You cannot see the timeline.": "タイムラインを表示できません。",
+  "What the colours mean": "色の意味"
 }

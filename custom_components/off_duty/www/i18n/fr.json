@@ -2062,5 +2062,8 @@
   "Needs a look before it is back": "À vérifier avant son retour",
   "Looked at before it is back": "Vérifié avant son retour",
   "It was looked at": "C'est vérifié",
-  "days": "jours"
+  "days": "jours",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Quand chaque appareil était au repos, sous forme de barres : 7 jours, 30 jours ou un an.",
+  "You cannot see the timeline.": "Vous ne pouvez pas voir la chronologie.",
+  "What the colours mean": "Ce que signifient les couleurs"
 }

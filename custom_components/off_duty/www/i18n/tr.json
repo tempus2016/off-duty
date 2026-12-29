@@ -2003,5 +2003,8 @@
   "Needs a look before it is back": "Dönmeden önce bakılmalı",
   "Looked at before it is back": "Dönmeden önce bakıldı",
   "It was looked at": "Bakıldı",
-  "days": "gün"
+  "days": "gün",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Her cihazın ne zaman dinlenmede olduğu, çubuklarla: 7 gün, 30 gün veya bir yıl.",
+  "You cannot see the timeline.": "Zaman çizelgesini göremezsiniz.",
+  "What the colours mean": "Renklerin anlamı"
 }

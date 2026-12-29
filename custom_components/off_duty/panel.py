@@ -1,4 +1,4 @@
-"""The Off Duty sidebar panel and dashboard card: serves their scripts, adds or removes the sidebar entry,
+"""The Off Duty sidebar panel and dashboard cards: serves their scripts, adds or removes the sidebar entry,
 and has every page of Home Assistant load the card."""
 
 from __future__ import annotations
@@ -16,6 +16,8 @@ from .const import DOMAIN, PANEL_ELEMENT, PANEL_STATIC_URL, PANEL_URL_PATH
 
 _FILE = Path(__file__).parent / "www" / "off-duty-panel.js"
 _CARD = _FILE.with_name("off-duty-card.js")
+# The panel and the card load it when they first draw a timeline, with the address they have themselves.
+_BARS = "off-duty-bars.js"
 # The address every page loads the card from, while Off Duty is set up.
 _CARD_URL: HassKey[str] = HassKey(f"{DOMAIN}_card_url")
 # Whether the sidebar entry is there for administrators only, as it was added last.
@@ -23,9 +25,9 @@ _ADMIN_ONLY: HassKey[bool] = HassKey(f"{DOMAIN}_panel_admin_only")
 
 
 def _digest(script: Path = _FILE) -> str:
-    """Changes when the script or one of its translations does."""
+    """Changes when the script, what it draws the timeline with, or one of its translations does."""
     found = hashlib.sha256()
-    for file in (script, *sorted(script.parent.glob("i18n/*.json"))):
+    for file in (script, script.with_name(_BARS), *sorted(script.parent.glob("i18n/*.json"))):
         found.update(file.read_bytes())
     return found.hexdigest()[:10]
 

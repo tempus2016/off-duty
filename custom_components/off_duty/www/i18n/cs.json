@@ -2273,5 +2273,8 @@
   "Needs a look before it is back": "Zkontrolovat před návratem",
   "Looked at before it is back": "Zkontrolováno před návratem",
   "It was looked at": "Je zkontrolováno",
-  "days": "dní"
+  "days": "dní",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Kdy bylo které zařízení v klidu, jako pruhy: 7 dní, 30 dní nebo rok.",
+  "You cannot see the timeline.": "Časovou osu nemůžete vidět.",
+  "What the colours mean": "Co znamenají barvy"
 }

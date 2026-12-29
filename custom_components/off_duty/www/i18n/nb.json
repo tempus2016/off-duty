@@ -2062,5 +2062,8 @@
   "Needs a look before it is back": "Må sjekkes før den er tilbake",
   "Looked at before it is back": "Sjekket før den er tilbake",
   "It was looked at": "Den er sjekket",
-  "days": "dager"
+  "days": "dager",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Når hver enhet var i hvile, som stolper: 7 dager, 30 dager eller et år.",
+  "You cannot see the timeline.": "Du kan ikke se tidslinjen.",
+  "What the colours mean": "Hva fargene betyr"
 }

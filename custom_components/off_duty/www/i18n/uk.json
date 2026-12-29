@@ -2276,5 +2276,8 @@
   "Needs a look before it is back": "Треба перевірити до повернення",
   "Looked at before it is back": "Перевірено до повернення",
   "It was looked at": "Перевірено",
-  "days": "днів"
+  "days": "днів",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "Коли кожен пристрій був у спокої, смугами: 7 днів, 30 днів або рік.",
+  "You cannot see the timeline.": "Ви не можете бачити часову шкалу.",
+  "What the colours mean": "Що означають кольори"
 }

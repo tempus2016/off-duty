@@ -1961,5 +1961,8 @@
   "Needs a look before it is back": "恢复前需要查看",
   "Looked at before it is back": "恢复前已查看",
   "It was looked at": "已查看",
-  "days": "天"
+  "days": "天",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "以条形显示各设备的休息时间：7 天、30 天或一年。",
+  "You cannot see the timeline.": "你无法查看时间线。",
+  "What the colours mean": "颜色的含义"
 }

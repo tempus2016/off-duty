@@ -1,11 +1,13 @@
 /*
  * Off Duty dashboard cards. off-duty-card: the devices that are off duty, a button to wake each one, and the holiday
  * switch. off-duty-must-stay-on-card: the devices that must stay on, with their uptime, battery and outages.
+ * off-duty-timeline-card: the bars of the panel's timeline.
  * Plain web component, no build step. Home Assistant loads it on every page while Off Duty is set up.
  *
- * They read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off), so
- * they work for everybody who can see the dashboard, not only for administrators. The panel's commands are
- * never used here.
+ * The first two read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off),
+ * so they work for everybody who can see the dashboard, not only for administrators. The timeline is not in any
+ * state: that card asks for it as the panel does, with a command for administrators and the users who may look,
+ * and says so to everybody else. What draws it (off-duty-bars.js) is only loaded when there is such a card.
  */
 
 const esc = (value) =>
@@ -72,6 +74,13 @@ const PICKED = [
     preview: true,
     documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/#must-stay-on",
   },
+  {
+    type: "off-duty-timeline-card",
+    name: "Off Duty (Timeline)",
+    description: N("When each device was off duty, as bars: 7 days, 30 days or a year."),
+    preview: true,
+    documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/#timeline",
+  },
 ];
 const DESCRIPTIONS = PICKED.map((card) => card.description);
 
@@ -99,6 +108,7 @@ const useLanguage = async (code) => {
   loading = "";
   PICKED.forEach((card, index) => (card.description = t(DESCRIPTIONS[index])));
   PICKED[1].name = t("{name} (must stay on)", { name: "Off Duty" });
+  PICKED[2].name = `Off Duty (${t("Timeline")})`;
   for (const card of cards) card._draw(true);
 };
 
@@ -195,6 +205,8 @@ const LABELS = {
   show_uptime: N("Uptime"),
   show_outages: N("Outages, with a bar for each day"),
   show_battery: N("Battery level"),
+  span: N("How far back"),
+  show_legend: N("What the colours mean"),
 };
 const SWITCHES = ["show_off_duty", "show_problems", "show_waking", "show_wake", "show_holiday"];
 // The same of the card for devices that must stay on.
@@ -243,6 +255,12 @@ small { display: block; color: var(--secondary-text-color); font-size: 12px; fon
 .none, .error { margin: 0; padding: 12px 16px; border-top: 1px solid var(--divider-color); color: var(--secondary-text-color); overflow-wrap: anywhere; }
 .error { color: var(--error-color); }
 h2 + .none { padding-top: 0; border-top: 0; }
+/* What the bars of the timeline are coloured with: see off-duty-bars.js. */
+.bars { --line: var(--divider-color); --accent: var(--primary-color); --chip: var(--secondary-background-color); --bad: var(--error-color); --muted: var(--secondary-text-color); }
+/* In a sections view with a number of rows somebody chose, the rest is a scroll away. Without one it is as high as it needs. */
+:host(off-duty-timeline-card) { height: 100%; } :host(off-duty-timeline-card) ha-card { box-sizing: border-box; height: 100%; overflow: auto; }
+.bars button { color: inherit; font: inherit; }
+.bars.plain .tlkey, .bars.plain .tlnote { display: none; }
 button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
 .toggle:focus-visible { outline-offset: -10px; }
 @media (prefers-reduced-motion: reduce) { .toggle::after { transition: none; } }
@@ -505,6 +523,15 @@ class OffDutyCard extends HTMLElement {
       return t(reason, shown);
     }
     return "";
+  }
+
+  /** "35 s", "12 min" or "2 h 5 min". As in the panel. */
+  _downFor(seconds) {
+    if (seconds < 60) return `${formatNumber(seconds)} ${t("s")}`;
+    const minutes = Math.round(seconds / 60);
+    const rest = minutes % 60;
+    if (minutes < 120) return `${formatNumber(minutes)} ${t("min")}`;
+    return `${formatNumber((minutes - rest) / 60)} ${t("h")}${rest ? ` ${formatNumber(rest)} ${t("min")}` : ""}`;
   }
 
   /* ------------------------------------------------------------------ drawing */
@@ -830,14 +857,259 @@ class MustStayOnCard extends OffDutyCard {
   _shortDay(iso) {
     return this._monthDay(iso.slice(5));
   }
+}
 
-  /** "35 s", "12 min" or "2 h 5 min". As in the panel. */
-  _downFor(seconds) {
-    if (seconds < 60) return `${formatNumber(seconds)} ${t("s")}`;
-    const minutes = Math.round(seconds / 60);
-    const rest = minutes % 60;
-    if (minutes < 120) return `${formatNumber(minutes)} ${t("min")}`;
-    return `${formatNumber((minutes - rest) / 60)} ${t("h")}${rest ? ` ${formatNumber(rest)} ${t("min")}` : ""}`;
+/* How far back the bars of a timeline go. */
+const SPANS = { week: N("The last 7 days"), month: N("The last 30 days"), year: N("The last 12 months") };
+// Half an hour is a pixel or two of a week. So a dashboard that stays open asks seldom,
+// and sooner when a device went off duty, came back or got another rule: then after a minute at the earliest.
+const OLD_MS = 30 * 60000;
+const CHANGED_MS = 60000;
+const LOOK_MS = 20000;
+// Below this width a year has room for the name of every second month. As in the panel.
+const NARROW = 640;
+
+// What draws the bars, once it is loaded: the same file as the panel's.
+let drawing = null;
+let drawingLoad = null;
+let drawingTries = 0;
+
+/** Load what draws the bars, once for all cards. With the version of this script, so that an update brings a new one. */
+const loadDrawing = () => {
+  const from = new URL(import.meta.url);
+  // A browser keeps a file that failed as failed.
+  const again = drawingTries ? `${from.search ? "&" : "?"}again=${drawingTries}` : "";
+  drawingLoad ??= import(new URL(`off-duty-bars.js${from.search}${again}`, from)).then(
+    (found) => (drawing = found),
+    () => {
+      drawingLoad = null;
+      drawingTries++;
+      // As a lost connection, which it is.
+      throw new Error();
+    },
+  );
+  return drawingLoad;
+};
+
+/*
+ * The answers of Home Assistant, one for each span and for all cards on the page together: two cards with other
+ * devices ask once. `at` is when it was asked, `of` what the sensors said then, `wait` how long the answer is good
+ * for when nothing changes.
+ */
+const asked = Object.fromEntries(Object.keys(SPANS).map((span) => [span, { at: 0, of: "", wait: 0, answer: null, error: "", refused: false, busy: false }]));
+// The timeline cards somebody can see now. Only they ask.
+const inView = new Set();
+let looking;
+
+const askFor = async (span, hass, of) => {
+  const one = asked[span];
+  // Without the sign: the clock of a tablet may be set back.
+  const passed = Math.abs(Date.now() - one.at);
+  const changed = one.answer && one.of !== of;
+  if (one.busy || passed < (changed ? Math.min(CHANGED_MS, one.wait) : one.wait)) return;
+  one.busy = true;
+  one.at = Date.now();
+  const was = [one.answer, one.error, one.refused];
+  try {
+    const command = span === "week" ? { type: "off_duty/timeline" } : { type: "off_duty/timeline/long", span };
+    [one.answer] = await Promise.all([hass.callWS(command), loadDrawing()]);
+    one.error = "";
+    one.refused = false;
+    one.of = of;
+    one.wait = OLD_MS;
+  } catch (err) {
+    one.wait = CHANGED_MS;
+    if (err?.code === "unauthorized") {
+      // Asked again now and then: an administrator can let this user look at any time.
+      Object.assign(one, { refused: true, answer: null, error: "", wait: OLD_MS });
+    } else if (err?.code === "not_loaded") {
+      // Off Duty is reloading. What is shown stays.
+      one.wait = RELOAD_MS;
+    } else one.error = err?.code === "history_failed" ? N("The history could not be read. The Home Assistant log says why.") : err?.message || N("Lost the connection to Home Assistant. Try again when it is back.");
+  }
+  one.busy = false;
+  if (was[0] === one.answer && was[1] === one.error && was[2] === one.refused) return;
+  for (const card of cards) if (card instanceof TimelineCard && card._span === span) card._again();
+};
+
+const lookAgain = () => {
+  for (const card of inView) card._ask();
+};
+
+/** The bars of the panel's timeline for all watched devices, or for some of them. */
+class TimelineCard extends OffDutyCard {
+  static getStubConfig() {
+    return { span: "week", show_legend: true };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        { name: "devices", selector: { entity: { multiple: true, filter: { integration: "off_duty", domain: "binary_sensor" } } } },
+        { name: "areas", selector: { area: { multiple: true } } },
+        { name: "span", selector: { select: { mode: "dropdown", options: Object.entries(SPANS).map(([value, label]) => ({ value, label: t(label) })) } } },
+        { name: "show_legend", selector: { boolean: {} } },
+      ],
+      computeLabel: (schema) => t(LABELS[schema.name] ?? schema.name),
+    };
+  }
+
+  setConfig(config) {
+    if (config?.span !== undefined && !Object.hasOwn(SPANS, config.span)) throw new Error('"span" must be week, month or year');
+    super.setConfig(config);
+  }
+
+  get _span() {
+    return this._config.span || "week";
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    // A little before it is scrolled into view. A card in a tab or behind a condition is not in view.
+    this._watcher ??= new IntersectionObserver((seen) => this._isInView(seen.at(-1).isIntersecting), { rootMargin: "200px" });
+    this._watcher.observe(this);
+    this._sizer ??= new ResizeObserver(() => {
+      if (this._span === "year" && this._found && this._narrow !== this._isNarrow()) this._again();
+    });
+    this._sizer.observe(this);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._watcher.disconnect();
+    this._sizer.disconnect();
+    this._isInView(false);
+  }
+
+  _isInView(yes) {
+    if (yes) inView.add(this);
+    else inView.delete(this);
+    // One clock for all cards, and none when nobody sees one.
+    if (inView.size && !looking) {
+      looking = setInterval(lookAgain, LOOK_MS);
+      document.addEventListener("visibilitychange", lookAgain);
+    } else if (!inView.size && looking) {
+      looking = clearInterval(looking);
+      document.removeEventListener("visibilitychange", lookAgain);
+    }
+    if (yes) this._ask();
+  }
+
+  /** Ask for the bars when they are not there or are old. */
+  _ask() {
+    if (!inView.has(this) || document.visibilityState === "hidden" || !this._found?.devices.length) return;
+    askFor(this._span, this._hass, this._found.of);
+  }
+
+  /** Draw it with what was found last: the bars came, or there is another width. */
+  _again() {
+    if (this._found) this._render(this._found);
+  }
+
+  /** A bar with some text, twice for a span whose bars are higher. */
+  getCardSize() {
+    return 1 + Math.ceil(this._rows * (this._span === "week" ? 0.8 : 1.3));
+  }
+
+  getGridOptions() {
+    return { columns: 12, min_columns: 9, min_rows: 1 };
+  }
+
+  _shownFrom(ids) {
+    return ids.filter((id) => id.startsWith("binary_sensor."));
+  }
+
+  _read(ids) {
+    const found = { devices: [], of: "", any: false, gone: false };
+    const devices = new Map();
+    const of = [];
+    for (const id of this._shownFrom(ids)) {
+      const state = this._hass.states[id];
+      if (!state) continue;
+      found.any = true;
+      const about = state.attributes || {};
+      // Without attributes nobody knows whose sensor it is: Off Duty is reloading, or it is not running.
+      if (GONE.has(state.state)) found.gone = true;
+      if (!about.device_id) continue;
+      of.push(`${id} ${state.last_changed}`);
+      const device = devices.get(about.device_id) || { id: about.device_id, entity: id, must: false, wanted: false };
+      // A device that must stay on has two: one for its alert, and one for when somebody works on it. Either can be chosen.
+      if (about.rule === "must_stay_on") Object.assign(device, { entity: id, must: true });
+      device.wanted ||= this._wanted(id, about.device_id);
+      devices.set(device.id, device);
+    }
+    found.devices = [...devices.values()].filter((device) => device.wanted);
+    // The same for every card, whatever devices it is for: they share the answer.
+    found.of = of.sort().join();
+    return found;
+  }
+
+  _isNarrow() {
+    return this.clientWidth < NARROW;
+  }
+
+  _render(found) {
+    this._found = found;
+    this._narrow = this._isNarrow();
+    const { answer, error, refused } = asked[this._span];
+    this._nameAll(found.devices);
+    // The ones that must stay on come last: their bars say something else. As in the panel.
+    const devices = [false, true].flatMap((must) => this._sort(found.devices.filter((device) => device.must === must)));
+    const line = (text) => `<p class="none">${esc(text)}</p>`;
+    let html = "";
+    let sub = "";
+    let shown = [];
+    if (!found.any || (found.gone && !devices.length)) html = line(t("Off Duty is not loaded"));
+    else if (refused) html = line(`${t("You cannot see the timeline.")} ${t("An administrator can let you look: in Off Duty, under Settings, at Who sees the panel.")}`);
+    else if (!devices.length) html = line(this._config.devices?.length || this._config.areas?.length ? t("No device matches.") : t("No devices yet"));
+    else {
+      shown = answer && drawing ? drawing.withBars(answer, devices) : [];
+      const drawn = shown.length && (this._span === "week" ? drawing.weekBars(answer, shown, this._say()) : drawing.longBars(answer, shown, this._say(), this._span === "year", this._narrow));
+      if (error) html = `<p class="error" role="alert">${esc(t(error))} <button class="btn" type="button" data-key="again" data-again>${esc(t("Try again"))}</button></p>`;
+      if (drawn) {
+        html += `<div class="bars${this._config.show_legend === false ? " plain" : ""}">${drawn.lanes}</div>`;
+        sub = `<span class="count">${esc(drawn.sub)}</span>`;
+      } else if (!error) html = line(answer ? t("No history") : t("Loading…"));
+    }
+    this._rows = shown.length || 1;
+    this._paint(this._head("mdi:chart-gantt", this._config.title ?? t(SPANS[this._span]), sub) + html);
+    this._ask();
+  }
+
+  /** With the style of the bars, which comes with what draws them, before the card's own. */
+  _paint(html) {
+    super._paint(html);
+    if (!drawing) return;
+    const style = document.createElement("style");
+    style.textContent = drawing.STYLE;
+    this.shadowRoot.prepend(style);
+  }
+
+  /** How the card says what is with the bars. Without a rule in words: no state has it. */
+  _say() {
+    return {
+      t, tn, esc, lower, language,
+      zone: this._hass.config?.time_zone,
+      duration: (minutes) => this._downFor(minutes * 60),
+      dayAt: (at, time) => this._dayAt(at, time),
+      name: (device) => device.shown,
+      must: (device) => device.must,
+      press: (device) => `data-key="open ${esc(device.entity)}" data-info="${esc(device.entity)}"`,
+    };
+  }
+
+  /** A moment as "Mon 28 Dec, 19:00" where Home Assistant is, or only the day. As in the panel. */
+  _dayAt(at, time = true) {
+    const hourCycle = { 12: "h12", 24: "h23" }[this._hass.locale?.time_format];
+    const clock = time ? { hour: "2-digit", minute: "2-digit", hourCycle } : {};
+    return new Intl.DateTimeFormat(language, { weekday: "short", day: "numeric", month: "short", ...clock, timeZone: this._hass.config?.time_zone }).format(new Date(at));
+  }
+
+  _clicked(ev) {
+    if (!ev.target.closest("[data-again]")) return super._clicked(ev);
+    asked[this._span].wait = 0;
+    this._ask();
   }
 }
 
@@ -845,6 +1117,7 @@ class MustStayOnCard extends OffDutyCard {
 if (!customElements.get("off-duty-card")) {
   customElements.define("off-duty-card", OffDutyCard);
   customElements.define("off-duty-must-stay-on-card", MustStayOnCard);
+  customElements.define("off-duty-timeline-card", TimelineCard);
   window.customCards = window.customCards || [];
   window.customCards.push(...PICKED);
 }

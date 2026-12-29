@@ -1961,5 +1961,8 @@
   "Needs a look before it is back": "복귀 전에 확인 필요",
   "Looked at before it is back": "복귀 전에 확인함",
   "It was looked at": "확인했습니다",
-  "days": "일"
+  "days": "일",
+  "When each device was off duty, as bars: 7 days, 30 days or a year.": "각 기기가 휴식한 때를 막대로 표시: 7일, 30일 또는 1년.",
+  "You cannot see the timeline.": "타임라인을 볼 수 없습니다.",
+  "What the colours mean": "색상의 의미"
 }
