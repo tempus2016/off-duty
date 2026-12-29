@@ -291,7 +291,8 @@ another device that goes at the same time. When chance could explain it, it says
 *Holiday mode* on the Overview puts the devices you tick off duty until the day you are back, and
 remembers your choice for next time. On the day after your last day away, or when you choose *End
 now*, the rules decide again. A device you had already set off duty by hand stays that way, and
-must-stay-on devices keep their alerts.
+must-stay-on devices keep their alerts. Under *Before you go* it lists what is worth a look first: an
+open alert, a battery that will not last, a plug that is still on, or alerts that reach nobody.
 
 Holiday mode can also start by itself (off until you turn it on): when everybody has been away for
 24 hours, or during the events of a calendar. It ends when the first person is home, or when the

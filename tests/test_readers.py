@@ -50,6 +50,7 @@ ADMIN = {
     "off_duty/preview",
     "off_duty/test",
     "off_duty/signal",
+    "off_duty/leaving",
     "off_duty/why",
     "off_duty/rule/set",
     "off_duty/rule/remove",

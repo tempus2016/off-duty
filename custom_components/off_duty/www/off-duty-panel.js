@@ -156,6 +156,8 @@ const SEVERAL = { boot: (d) => !d.from && !isMust(d), set: (d) => !isMust(d) && 
 
 // Suggestions shown before "Show all".
 const FEW = 5;
+// What is worth a look before a holiday, the most serious first. As ORDER in leaving.py.
+const LEAVING = ["paused", "nowhere", "missing", "switched_off", "value_wrong", "stuck", "work", "battery_low", "quiet", "signal_weak", "battery_empty", "plug_on"];
 // The lines of the log the page of a device begins with.
 const PAGE_LINES = 10;
 // How sure a suggestion is, surest first. The panel works it out from the matcher's numbers (_sure).
@@ -1411,6 +1413,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; }
 .opt input[type=radio] { grid-area: 1 / 1; align-self: center; }
 /* Holiday mode by itself: each way to start is a tick box, with its fields under it when it is ticked. */
+.leaving { padding-bottom: 8px; } .leaving h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; } .leaving h3:focus { outline: none; } .leaving :is(.open, .what) { padding-inline: 0; } .leaving small { color: var(--muted); overflow-wrap: anywhere; } .leaving .bad small { color: var(--badtext); } .leaving + .holiday { border-top: 1px solid var(--line); }
 .byitself { margin-top: 16px; } .byitself > p { margin: 12px 0 0; } .byitself h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; }
 .byitself .opt > input[type=checkbox] { grid-area: 1 / 1; align-self: start; margin-top: 12px; }
 .byitself .opt > label small { color: var(--muted); font-size: 13px; }
@@ -2052,6 +2055,7 @@ class OffDutyPanel extends HTMLElement {
     this._unsub = null;
     clearInterval(this._timer);
     this._tab = "overview";
+    this._under = null;
     if (this._dialog.open) this._dialog.close();
     this._dialog.innerHTML = "";
     this._renderHeader();
@@ -4200,6 +4204,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="say" role="status"><b></b><span>${t("These devices are off duty while you are away, whatever their rule says. Must-stay-on devices keep their alerts.")}</span></div>
       <div class="body"><div class="set"><div><label for="last"><b>${t("Last day away")}</b></label><small>${t("Leave empty to end it yourself.")}</small></div>
           <input class="field" id="last" name="last" type="date" data-clear min="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" value="${esc(devices.length ? until || "" : tomorrow)}"></div>
+        ${devices.length ? "" : `<div class="leaving" data-leaving hidden></div>`}
         <div class="holiday"><label><input type="checkbox" id="everything"><b>${t("All devices")}</b></label>
           ${all.map((d) => `<label><input type="checkbox" name="away" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>
         ${this._byItself()}</div>
@@ -4218,7 +4223,10 @@ class OffDutyPanel extends HTMLElement {
         : last.value
           ? tn(n, "{n} device off duty until {date}", "{n} devices off duty until {date}", { date: this._date(last.value) })
           : tn(n, "{n} device off duty", "{n} devices off duty");
+      this._drawLeaving();
     };
+    this._leaving = null;
+    this._leavingAll = false;
     everything.addEventListener("change", () => {
       for (const box of boxes) box.checked = everything.checked;
       count();
@@ -4233,6 +4241,125 @@ class OffDutyPanel extends HTMLElement {
       if (only.checked) word.focus();
     });
     able();
+    this._loadLeaving();
+  }
+
+  /* What is worth a look before a holiday (leaving.py): a list in the dialog that starts one. Starting never waits for it. */
+
+  async _loadLeaving() {
+    const box = this._dialog.querySelector("[data-leaving]");
+    if (!box) return;
+    try {
+      const found = await this._hass.callWS({ type: "off_duty/leaving" });
+      if (!box.isConnected) return;
+      this._leaving = found;
+      this._drawLeaving();
+    } catch {
+      // Without the list the dialog is what it was. So it is until Home Assistant has restarted after an update.
+    }
+  }
+
+  /** What matters for the devices that are ticked and the last day in the dialog, the most serious first. As `fitting` in leaving.py. */
+  _leavingFor(found) {
+    const ticked = new Set([...this._dialog.querySelectorAll("[name=away]:checked")].map((box) => box.value));
+    const last = this._dialog.querySelector("#last").value;
+    const rank = ({ key }) => LEAVING.indexOf(key);
+    return found
+      .filter((item) => (item.key === "plug_on" ? item.needed.every((id) => ticked.has(id)) : item.key === "battery_empty" ? last && item.date <= last : true))
+      .sort((a, b) => rank(a) - rank(b));
+  }
+
+  _leavingSaid({ key, entity, level }, d) {
+    switch (key) {
+      case "missing":
+        return d.unavailable_since ? t("Unavailable since {when}", { when: this._when(d.unavailable_since) }) : t("Unavailable");
+      case "switched_off":
+        return d.off_since ? t("Off since {when}", { when: this._when(d.off_since) }) : t("Switched off");
+      case "value_wrong":
+        return this._pastLimit(d);
+      case "stuck":
+        return t("{entity}: the same since {when}", { entity: this._stuckAt(d.rule.stuck_entity), when: this._when(d.stuck_since) });
+      case "work":
+        return t("Being worked on");
+      case "battery_low":
+        return this._battery(level);
+      case "quiet":
+        return d.last_heard ? this._heard(d.last_heard) : t("Gone quiet");
+      case "signal_weak":
+        return this._signalSaid(d)[0] || t("Weaker signal");
+      case "battery_empty":
+        return t("The battery will probably be empty before you are back");
+      default:
+        return t("{entity} is still on", { entity: this._entityName(entity) });
+    }
+  }
+
+  _drawLeaving() {
+    const box = this._dialog.querySelector("[data-leaving]");
+    if (!box || !this._leaving) return;
+    const devices = new Map(this._data.devices.map((d) => [d.id, d]));
+    const rows = new Map();
+    for (const item of this._leavingFor(this._leaving)) {
+      const d = devices.get(item.id);
+      // A device whose rule was deleted since then.
+      if (item.id && !d) continue;
+      const at = item.id || item.key;
+      if (!rows.has(at)) rows.set(at, { at, d, first: item.key, said: [] });
+      if (d) {
+        const said = this._leavingSaid(item, d);
+        const after = rows.get(at).said.length && ["quiet", "battery_empty"].includes(item.key);
+        rows.get(at).said.push(after ? lower(said) : said);
+      }
+    }
+    const row = ({ at, d, first, said }) => {
+      const [icon, name, text] = d
+        ? [this._icon(d.id), this._name(d.id, d.name), said.join(" · ")]
+        : at === "paused"
+          ? ["mdi:pause", t("Off Duty is paused"), t("Everything loads as normal.")]
+          : ["mdi:bell-off-outline", t("Nobody gets an alert"), `${t("Settings")}: ${t("Where alerts go")}`];
+      const what = `<span class="ico"><ha-icon aria-hidden="true" icon="${icon}"></ha-icon></span><span><b>${esc(name)}</b><small>${esc(text)}</small></span>`;
+      const bad = ["missing", "switched_off", "value_wrong", "stuck"].includes(first) ? "bad" : "";
+      return `<div class="row ${bad}">${d ? `<button class="open" type="button" data-do="leaving-device" data-id="${esc(d.id)}">${what}</button>` : `<div class="what">${what}</div>`}</div>`;
+    };
+    const all = [...rows.values()];
+    const shown = this._leavingAll ? all : all.slice(0, FEW);
+    const more = all.length > shown.length ? `<button class="btn soft" type="button" data-do="leaving-all">${t("Show all {n}", { n: formatNumber(all.length) })}</button>` : "";
+    const html = all.length ? `<h3 tabindex="-1">${t("Before you go")}</h3>${shown.map(row).join("")}${more}` : `<small>${t("Nothing needs a look before you go.")}</small>`;
+    box.hidden = false;
+    if (box.dataset.html === html) return;
+    const held = box.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement.dataset.id : null;
+    box.innerHTML = html;
+    box.dataset.html = html;
+    if (held !== null) this._focusLeaving(held);
+  }
+
+  _focusLeaving(id) {
+    const box = this._dialog.querySelector("[data-leaving]");
+    (box.querySelector(id ? `[data-id="${CSS.escape(id)}"]` : "h3") || this._dialog.querySelector("#title")).focus();
+  }
+
+  /** The page of a device from the list. What was chosen in the dialog is kept, and is there again when the page is closed. */
+  _openFromLeaving(id) {
+    const form = this._dialog.firstElementChild;
+    const under = { form, id, opener: this._opener, edited: this._edited, top: form.querySelector(".body").scrollTop };
+    this._openPage(id);
+    this._under = under;
+  }
+
+  /** Back to the holiday dialog that a page was opened from. */
+  _backUnder() {
+    const under = this._under;
+    this._under = null;
+    if (!under || !this.isConnected || this._tab !== "overview") return;
+    this._dialog.className = "";
+    this._dialog.replaceChildren(under.form);
+    this._opener = under.opener;
+    this._edited = under.edited;
+    this._dialog.showModal();
+    under.form.querySelector(".body").scrollTop = under.top;
+    this._focusLeaving(under.id);
+    // Something may have been put right there.
+    this._loadLeaving();
   }
 
   /**
@@ -8631,7 +8758,9 @@ class OffDutyPanel extends HTMLElement {
   /** The dialog was closed, however that was done. What was over the page leaves the page, and closing the page leaves its address. */
   _pageClosed() {
     const page = this._page;
-    if (!page || this._dialog.open) return;
+    if (this._dialog.open) return;
+    // Closed with Back in the browser.
+    if (!page) return this._backUnder();
     if (page.over) {
       if (window.history.state?.offDutyOver) window.history.back();
       this._showPage(page.id, page.over);
@@ -8640,11 +8769,13 @@ class OffDutyPanel extends HTMLElement {
     this._page = null;
     if (window.history.state?.offDutyPage) window.history.back();
     else this._clearUrl();
+    this._backUnder();
   }
 
   /** Off Duty does not watch the device any more, by what somebody chose over its page: both are closed. */
   _leavePage() {
     if (!this._page) return;
+    this._under = null;
     const { offDutyPage, offDutyOver } = window.history.state || {};
     this._page = null;
     const steps = Boolean(offDutyPage) + Boolean(offDutyOver);
@@ -10370,6 +10501,13 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "holiday":
         this._askHoliday();
+        return;
+      case "leaving-device":
+        this._openFromLeaving(id);
+        return;
+      case "leaving-all":
+        this._leavingAll = true;
+        this._drawLeaving();
         return;
       case "start-holiday":
         await this._run(el, () => this._saveHoliday(true));

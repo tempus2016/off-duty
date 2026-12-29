@@ -2066,5 +2066,10 @@
   "For a fall that lasts for days, before the device drops out.": "Cihazın bağlantısı kopmadan önce, günlerce süren bir zayıflama için.",
   "Days on record: {n} of {needs}.": "Kayıtlı gün: {n} / {needs}.",
   "The last two weeks": "Son iki hafta",
-  "Warn when its signal gets weaker": "Sinyali zayıflayınca uyar"
+  "Warn when its signal gets weaker": "Sinyali zayıflayınca uyar",
+  "Before you go": "Gitmeden önce",
+  "Nothing needs a look before you go.": "Gitmeden önce bakılması gereken bir şey yok.",
+  "{entity} is still on": "{entity} hâlâ açık",
+  "The battery will probably be empty before you are back": "Pil büyük olasılıkla siz dönmeden biter",
+  "Nobody gets an alert": "Uyarıları kimse almıyor"
 }

@@ -2123,5 +2123,10 @@
   "For a fall that lasts for days, before the device drops out.": "Napokig tartó gyengüléshez, mielőtt megszakad az eszköz kapcsolata.",
   "Days on record: {n} of {needs}.": "Rögzített napok: {n} / {needs}.",
   "The last two weeks": "Az utolsó két hét",
-  "Warn when its signal gets weaker": "Riasztás, ha gyengül a jele"
+  "Warn when its signal gets weaker": "Riasztás, ha gyengül a jele",
+  "Before you go": "Mielőtt elindulsz",
+  "Nothing needs a look before you go.": "Indulás előtt semmit sem kell megnézni.",
+  "{entity} is still on": "{entity} még be van kapcsolva",
+  "The battery will probably be empty before you are back": "Az akkumulátor valószínűleg lemerül, mielőtt visszaérsz",
+  "Nobody gets an alert": "Senki sem kap riasztást"
 }

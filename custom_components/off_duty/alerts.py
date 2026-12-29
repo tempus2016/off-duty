@@ -142,6 +142,9 @@ LENT_TAG = "off_duty_lent"
 FORECAST_TAG = "off_duty_battery_forecast"
 SEASON_TAG = "off_duty_season_start"
 SIGN_IN_TAG = "off_duty_sign_in"
+LEAVING_TAG = "off_duty_leaving"
+# The lines of that message that do not have the title of an alert.
+_LEAVING = {"work": "asked_working_title", "battery_empty": "leaving_battery", "plug_on": "leaving_plug"}
 # Of a request to wake a device, with its id behind it.
 ASK_TAG = "off_duty_ask_"
 POWER_TAG = "off_duty_power"
@@ -239,6 +242,12 @@ class Alerts:
     @property
     def notify(self) -> list[str]:
         return list(self.manager.entry.options.get(CONF_NOTIFY, []))
+
+    @property
+    def reaches_somebody(self) -> bool:
+        """Whether one of the places alerts go to is there. A phone that was removed is not."""
+        has, states = self.hass.services.has_service, self.hass.states
+        return any(has(NOTIFY, place.removeprefix(f"{NOTIFY}.")) or states.get(place) for place in self.notify)
 
     @property
     def buttons(self) -> Buttons:
@@ -1085,6 +1094,28 @@ class Alerts:
         """Nothing of it needs a look any more: take the message away."""
         for target in self.notify:
             self.hass.async_create_task(self._take_away(target, SEASON_TAG), "off_duty notify")
+
+    @callback
+    def leaving(self, items: list[dict[str, Any]]) -> None:
+        """Tell what is worth a look while nobody is home, in the order it is in: one message (leaving.py)."""
+        lines: list[_Line] = []
+        for item in items:
+            about = {"name": self.manager.devices[item["id"]].name}
+            if entity := item.get("entity"):
+                about["entity"] = self._entity_name(entity)
+            lines.append((_LEAVING.get(item["key"], f"{item['key']}_title"), about))
+        if len(lines) > LINES:
+            lines[LINES:] = [("summary_more", {"count": str(len(lines) - LINES)})]
+        for target in self.notify:
+            self.hass.async_create_task(
+                self._send_lines(target, "leaving_title", lines, LEAVING_TAG), "off_duty notify"
+            )
+
+    @callback
+    def leaving_over(self) -> None:
+        """The holiday is over: take the message away."""
+        for target in self.notify:
+            self.hass.async_create_task(self._take_away(target, LEAVING_TAG), "off_duty notify")
 
     # ------------------------------------------------------------------ a login that has expired
 

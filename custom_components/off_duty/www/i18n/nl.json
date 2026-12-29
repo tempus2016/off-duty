@@ -2125,5 +2125,10 @@
   "For a fall that lasts for days, before the device drops out.": "Voor een daling die dagen duurt, voordat het apparaat wegvalt.",
   "Days on record: {n} of {needs}.": "Vastgelegde dagen: {n} van {needs}.",
   "The last two weeks": "De laatste twee weken",
-  "Warn when its signal gets weaker": "Melden als het signaal zwakker wordt"
+  "Warn when its signal gets weaker": "Melden als het signaal zwakker wordt",
+  "Before you go": "Voordat je weggaat",
+  "Nothing needs a look before you go.": "Er is niets om naar te kijken voordat je weggaat.",
+  "{entity} is still on": "{entity} is nog aan",
+  "The battery will probably be empty before you are back": "De batterij is waarschijnlijk leeg voordat je terug bent",
+  "Nobody gets an alert": "Niemand krijgt een melding"
 }

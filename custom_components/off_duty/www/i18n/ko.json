@@ -2024,5 +2024,10 @@
   "For a fall that lasts for days, before the device drops out.": "며칠 동안 이어지는 신호 저하를 기기 연결이 끊기기 전에 알립니다.",
   "Days on record: {n} of {needs}.": "기록된 날: {needs}일 중 {n}일.",
   "The last two weeks": "최근 2주",
-  "Warn when its signal gets weaker": "신호가 약해지면 경고"
+  "Warn when its signal gets weaker": "신호가 약해지면 경고",
+  "Before you go": "떠나기 전에",
+  "Nothing needs a look before you go.": "떠나기 전에 확인할 것이 없습니다.",
+  "{entity} is still on": "{entity}이(가) 아직 켜져 있습니다",
+  "The battery will probably be empty before you are back": "돌아오기 전에 배터리가 방전될 것 같습니다",
+  "Nobody gets an alert": "아무도 경고를 받지 않습니다"
 }

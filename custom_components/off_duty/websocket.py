@@ -16,7 +16,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import sample, season_start
+from . import leaving, sample, season_start
 from .access import (
     ADMIN,
     COMING_FOR_READERS,
@@ -1176,6 +1176,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_log,
         ws_battery,
         ws_signal,
+        ws_leaving,
         ws_diary,
         ws_diary_note,
         ws_diary_pattern,
@@ -1322,6 +1323,16 @@ async def ws_battery(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     """About when the battery of a device gets under a limit, or None when nobody can say. See forecast.py."""
     if manager := _require_manager(hass, connection, msg):
         connection.send_result(msg["id"], await manager.forecast.async_ask(msg[ATTR_DEVICE_ID], msg["below"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/leaving"})
+@websocket_api.async_response
+async def ws_leaving(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """What is worth a look before a holiday, for the dialog that starts one. Nothing is changed. See leaving.py."""
+    if manager := _require_manager(hass, connection, msg):
+        found = leaving.look(hass, manager)
+        connection.send_result(msg["id"], found + await leaving.async_batteries(manager, found, dt_util.utcnow()))
 
 
 @websocket_api.require_admin

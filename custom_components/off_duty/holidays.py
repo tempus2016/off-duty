@@ -25,7 +25,7 @@ A whole house is unloaded by this, so it is careful:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant, callback
@@ -54,6 +54,8 @@ _LOGGER = logging.getLogger(__name__)
 
 AWAY, CALENDAR = "away", "calendar"
 TAG = "off_duty_holiday"
+# Where the message about what is worth a look is: still to be made, or sent and to be taken away at the end.
+LEAVING_DUE, LEAVING_TOLD = "due", "told"
 # How many events are remembered as done. Each is dropped when it is over.
 EVENTS_KEPT = 20
 
@@ -109,6 +111,8 @@ class AutoHoliday:
         self.events_done: list[list[str]] = []
         # Somebody decided by hand while the calendar could not be read: the event that is going on then is done.
         self.event_next_done = False
+        # The message about what is worth a look in this holiday (leaving.py): "", LEAVING_DUE or LEAVING_TOLD.
+        self.leaving = ""
 
     # ------------------------------------------------------------------ settings
 
@@ -171,6 +175,7 @@ class AutoHoliday:
             if isinstance(event, list) and len(event) == 2
         ]
         self.event_next_done = bool(saved.get("event_next_done"))
+        self.leaving = saved.get("leaving") if saved.get("leaving") in (LEAVING_DUE, LEAVING_TOLD) else ""
 
     def saved(self) -> dict[str, Any]:
         return {
@@ -182,6 +187,8 @@ class AutoHoliday:
             "away_who": self.away_who,
             "events_done": self.events_done,
             "event_next_done": self.event_next_done,
+            # Only in a holiday that started by itself: a store without it is one from before, or has none.
+            **({"leaving": self.leaving} if self.leaving else {}),
         }
 
     def snapshot(self) -> dict[str, Any]:
@@ -225,6 +232,11 @@ class AutoHoliday:
         chosen = self.manager.holiday_devices
         wanted = [d for d in chosen if d in devices] if chosen is not None else list(devices)
         return [d for d in wanted if not devices[d].must_stay_on]
+
+    def last_day(self, now: datetime) -> date | None:
+        """The last day of this holiday, when that is known: of an event of the calendar."""
+        event = self._event(now)[1] if self.by == CALENDAR else None
+        return dt_util.as_local(event.end - timedelta(seconds=1)).date() if event else None
 
     # ------------------------------------------------------------------ by hand
 
@@ -354,6 +366,7 @@ class AutoHoliday:
             return False
         self.by = by
         self.left = by == AWAY
+        self.leaving = LEAVING_DUE
         if by == AWAY:
             self.since = self.away_since
             self.away_done = True

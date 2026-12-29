@@ -50,7 +50,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, checklist, disturb, loans, planned_off, sample, scripts, season_start, unused, wake_lan
+from . import boot, checklist, disturb, leaving, loans, planned_off, sample, scripts, season_start, unused, wake_lan
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -238,7 +238,7 @@ from .forecast import BatteryForecast
 from .forgotten import Forgotten, reminder_near, seasonal
 from .groups import Source, members, name_of, rule_of, target
 from .health import battery, battery_low, fingerprint, last_heard, limit_passed, quiet_problem, value_texts
-from .holidays import AutoHoliday
+from .holidays import LEAVING_TOLD, AutoHoliday
 from .hosts import find_host, find_tracker
 from .idle import IdleTrack, look_at, same_use
 from .internet import is_up, may_follow, needs_internet
@@ -1851,6 +1851,9 @@ class OffDutyManager:
                 changed = (
                     self.escalation.look(now, settled=not (self._settled_at and now < self._settled_at)) or changed
                 )
+            if self._started and not self._stopping:
+                # Before anything is unloaded for the holiday: after that a plug may say nothing any more.
+                changed |= await self._evaluate_leaving(now)
             if self._started:
                 self._rule_issues()
                 # Before their entities are unavailable: whoever leaves out what is off on purpose has to know first.
@@ -4153,6 +4156,45 @@ class OffDutyManager:
             done = partial(_tell_of_checklist, self.hass, state.device_id, entity)
             checklist.async_put(self.hass, entity, state.name, lines, done)
         return changed
+
+    async def _evaluate_leaving(self, now: datetime) -> bool:
+        """A holiday started by itself: tell once what is worth a look, when there is something. See leaving.py."""
+        holiday = self.holiday
+        if not holiday.leaving:
+            return False
+        if not self.on_holiday:
+            if holiday.leaving == LEAVING_TOLD:
+                self.alerts.leaving_over()
+            holiday.leaving = ""
+            return True
+        if holiday.leaving == LEAVING_TOLD:
+            return False
+        if holiday.by is None:
+            # Somebody changed it: they saw the panel.
+            holiday.leaving = ""
+            return True
+        if (self._settled_at and now < self._settled_at) or self.alerts.quiet_window:
+            return False
+        holiday.leaving = ""
+        # Before it is sent: a restart in between must not send it again.
+        await self._save_now()
+        if self.alerts.notify:
+            found, chosen, until = leaving.look(self.hass, self), set(self.on_holiday), holiday.last_day(now)
+            self.hass.async_create_task(self._async_tell_leaving(found, chosen, until, now), "off_duty leaving")
+        return False
+
+    async def _async_tell_leaving(
+        self, found: list[leaving.Item], chosen: set[str], until: date | None, now: datetime
+    ) -> None:
+        """Not in the pass: the recorder may take a moment."""
+        if self.forecast.enabled and until:
+            found = found + await leaving.async_batteries(self, found, now)
+        # Only what is about a device: a pause or a place that is gone is nothing to tell there.
+        found = [item for item in leaving.fitting(found, chosen, until) if "id" in item]
+        if found and self.on_holiday and not self._closed:
+            self.holiday.leaving = LEAVING_TOLD
+            self._save()
+            self.alerts.leaving(found)
 
     async def _evaluate_season_starts(self, now: datetime) -> bool:
         """Some days before a device comes back from a season: look whether it will start, and tell of what is in the way."""

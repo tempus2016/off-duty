@@ -689,6 +689,7 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "away_who": len(holiday.away_who) if holiday.away_who is not None else None,
             "events_done": len(holiday.events_done),
             "event_next_done": holiday.event_next_done,
+            "leaving": holiday.leaving,
         },
         "unloaded": [
             {
