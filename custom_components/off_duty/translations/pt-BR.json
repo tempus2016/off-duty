@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Não há nada planejado para esse horário."
+    },
+    "ask_to_wake": {
+      "message": "Somente um administrador pode acordar um dispositivo aqui. Você pode pedir no cartão do painel de controle ou no painel do Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} está em repouso.",
     "voice_many": "{count} dispositivos estão em repouso: {names}.",
     "voice_many_more": "{count} dispositivos estão em repouso: {names} e mais {more}.",
-    "voice_not_running": "O Off Duty não está em execução."
+    "voice_not_running": "O Off Duty não está em execução.",
+    "ask_title": "{who} pede: acordar {name}",
+    "ask_somebody": "Alguém",
+    "ask": "Está em repouso. Você pode responder durante uma hora.",
+    "ask_answered_title": "Respondido: acordar {name}",
+    "answered_ask_while": "{who} disse sim, por 30 minutos.",
+    "answered_ask_rule": "{who} disse sim, até a regra mudar.",
+    "answered_ask_no": "{who} disse não.",
+    "button_ask_while": "30 minutos",
+    "button_ask_rule": "Até a regra mudar",
+    "button_ask_no": "Não",
+    "voice_wake_ask": "Somente um administrador pode acordar {name}. Você pode pedir no painel de controle ou no painel do Off Duty."
   },
   "system_health": {
     "info": {

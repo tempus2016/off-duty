@@ -319,6 +319,7 @@ An alert that goes to a phone with the Home Assistant app has buttons under it, 
 | | Working on it | Marks the device as [being worked on](must-stay-on.md#working-on-it), without an end: no alerts and no turning on until you press **Done** in Off Duty |
 | **Did not come back** | It is off on purpose | Puts the device off duty by hand, as **Set off** in the panel does: its integration is unloaded and the alert is over. Its rule is not changed. Choose **Wake** in Off Duty when the device is on again |
 | [**A battery to charge**](#a-battery-to-charge) | Done | You charged it: the reminder goes from every phone and from the Overview, and the days are counted again. The button works for 14 days, and only when the message has one reminder. The same goes for a reminder [to run a device](rules.md#remind-me-to-run-it): you ran it |
+| [**Sam asks: wake Games console**](the-panel.md#ask-for-a-wake) | 30 minutes, Until its rule changes, No | Answers a user who asks for a wake. Only the phones of administrators get it |
 
 To have no buttons, turn off **Buttons on phone alerts** under **Settings → Where alerts go**. The alerts still come, and buttons under a notification you already got stop working.
 
@@ -345,7 +346,7 @@ Things to know:
 
 ??? note "Can somebody else press them?"
 
-    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, silence an alert that is open or its repeats, and say that a battery is charged or that a device has run. They never change or delete a rule.
+    Home Assistant sends the same event, `mobile_app_notification_action`, for the buttons of every notification in the house, and an automation or another integration can send it too. So what a button sends back is a random number that Off Duty made for that one button of that one alert, and keeps in memory only. It holds no name and no id of a device. A number Off Duty does not know does nothing, and Off Duty looks whether the alert is still open before it acts. What the buttons can do is limited as well: turn on the switch of a must-stay-on device, at most 3 times an hour, silence an alert that is open or its repeats, say that a battery is charged or that a device has run, and answer a request for a wake, which counts only from the phone of an administrator. They never change or delete a rule.
 
 ## Repeating
 
@@ -417,6 +418,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | [A battery to charge, or a device to run](#a-battery-to-charge) | Waits, and comes as its own message |
 | [A device that is due back](#a-device-that-is-due-back) | Waits, and comes as its own message |
 | [Something to look at before a device comes back](#before-a-device-comes-back) | Waits, and comes as its own message |
+| [Somebody asks for a wake](the-panel.md#ask-for-a-wake) | Not sent, also not afterwards: it is in the panel |
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
 | [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |

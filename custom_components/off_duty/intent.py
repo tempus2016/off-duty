@@ -23,12 +23,14 @@ import probatio
 from homeassistant.components.homeassistant.exposed_entities import async_should_expose
 from homeassistant.const import STATE_OFF
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import intent
 from homeassistant.util import dt as dt_util
 
+from .access import async_check_wake
 from .alerts import lasted_text, message_text
 from .const import (
     CONF_END_OFFSET,
@@ -366,6 +368,12 @@ class WakeHandler(_Handler):
         if not state.off_duty:
             response.async_set_speech_slots(facts)
             response.async_set_speech(await say("wake_on", name=state.name))
+            return response
+        try:
+            await async_check_wake(hass, intent_obj.context)
+        except ServiceValidationError:
+            response.async_set_speech_slots(facts)
+            response.async_set_error(refused, await say("wake_ask", name=state.name))
             return response
         plugs = [
             condition[CONF_ENTITY]

@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "O zaman için planlanan bir şey yok."
+    },
+    "ask_to_wake": {
+      "message": "Burada bir cihazı yalnızca bir yönetici uyandırabilir. Bunu pano kartında veya Off Duty panelinde isteyebilirsiniz."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} dinlenmede.",
     "voice_many": "{count} cihaz dinlenmede: {names}.",
     "voice_many_more": "{count} cihaz dinlenmede: {names} ve {more} tane daha.",
-    "voice_not_running": "Off Duty çalışmıyor."
+    "voice_not_running": "Off Duty çalışmıyor.",
+    "ask_title": "{who} istiyor: {name} uyandırılsın",
+    "ask_somebody": "Birisi",
+    "ask": "Dinlenmede. Bir saat içinde yanıtlayabilirsiniz.",
+    "ask_answered_title": "Yanıtlandı: {name} uyandırılsın",
+    "answered_ask_while": "{who} evet dedi, 30 dakika için.",
+    "answered_ask_rule": "{who} evet dedi, kuralı değişene kadar.",
+    "answered_ask_no": "{who} hayır dedi.",
+    "button_ask_while": "30 dakika",
+    "button_ask_rule": "Kuralı değişene kadar",
+    "button_ask_no": "Hayır",
+    "voice_wake_ask": "{name} cihazını yalnızca bir yönetici uyandırabilir. Bunu panoda veya Off Duty panelinde isteyebilirsiniz."
   },
   "system_health": {
     "info": {

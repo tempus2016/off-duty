@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "На это время ничего не запланировано."
+    },
+    "ask_to_wake": {
+      "message": "Разбудить устройство здесь может только администратор. Попросить можно на карточке панели управления или на панели Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} в покое.",
     "voice_many": "Устройств в покое: {count}. {names}.",
     "voice_many_more": "Устройств в покое: {count}. {names} и ещё {more}.",
-    "voice_not_running": "Off Duty не запущен."
+    "voice_not_running": "Off Duty не запущен.",
+    "ask_title": "{who} просит: разбудить {name}",
+    "ask_somebody": "Кто-то",
+    "ask": "Устройство в покое. Ответить можно в течение часа.",
+    "ask_answered_title": "Есть ответ: разбудить {name}",
+    "answered_ask_while": "{who}: да, на 30 минут.",
+    "answered_ask_rule": "{who}: да, до изменения правила.",
+    "answered_ask_no": "{who}: нет.",
+    "button_ask_while": "30 минут",
+    "button_ask_rule": "До изменения правила",
+    "button_ask_no": "Нет",
+    "voice_wake_ask": "Разбудить {name} может только администратор. Попросить можно на панели управления или на панели Off Duty."
   },
   "system_health": {
     "info": {

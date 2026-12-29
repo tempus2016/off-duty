@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Ingenting er planlagt til da."
+    },
+    "ask_to_wake": {
+      "message": "Bare en administrator kan vekke en enhet her. Du kan be om det på dashbordkortet eller i Off Duty-panelet."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} er i hvile.",
     "voice_many": "{count} enheter er i hvile: {names}.",
     "voice_many_more": "{count} enheter er i hvile: {names} og {more} til.",
-    "voice_not_running": "Off Duty kjører ikke."
+    "voice_not_running": "Off Duty kjører ikke.",
+    "ask_title": "{who} spør: vekk {name}",
+    "ask_somebody": "Noen",
+    "ask": "Den er i hvile. Du kan svare i en time.",
+    "ask_answered_title": "Besvart: vekk {name}",
+    "answered_ask_while": "{who} sa ja, i 30 minutter.",
+    "answered_ask_rule": "{who} sa ja, til regelen endrer seg.",
+    "answered_ask_no": "{who} sa nei.",
+    "button_ask_while": "30 minutter",
+    "button_ask_rule": "Til regelen endrer seg",
+    "button_ask_no": "Nei",
+    "voice_wake_ask": "Bare en administrator kan vekke {name}. Du kan be om det på dashbordet eller i Off Duty-panelet."
   },
   "system_health": {
     "info": {

@@ -6,7 +6,8 @@
  * Plain web component, no build step. Home Assistant loads it on every page while Off Duty is set up.
  *
  * All but the timeline read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off),
- * so they work for everybody who can see the dashboard, not only for administrators. The timeline is not in any
+ * so they work for everybody who can see the dashboard, not only for administrators. Where waking is for administrators
+ * only, the first card asks for a wake instead: with a command that every user has. The timeline is not in any
  * state: that card asks for it as the panel does, with a command for administrators and the users who may look,
  * and says so to everybody else. What draws it (off-duty-bars.js) is only loaded when there is such a card.
  */
@@ -287,6 +288,7 @@ class OffDutyCard extends HTMLElement {
     this._config = {};
     this._seen = []; // the states the card was last drawn from
     this._busy = new Set(); // the entities an action is running for
+    this._asks = null; // whether this user asks for a wake, and their requests
     this._rows = 0;
     this.shadowRoot.addEventListener("click", (ev) => this._clicked(ev));
   }
@@ -329,7 +331,24 @@ class OffDutyCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     useLanguage(hass.locale?.language || "en");
+    this._followAsks();
     this._draw();
+  }
+
+  /** Follow whether this user has to ask for a wake: the server says so. Not for an administrator, who never has to. */
+  _followAsks() {
+    if (this._asksUnsub || !this._showsWake() || !this.isConnected || !this._hass.connection || this._hass.user?.is_admin !== false) return;
+    this._asksUnsub = this._hass.connection.subscribeMessage((asks) => {
+      this._asks = asks;
+      this._draw(true);
+    }, { type: "off_duty/ask/subscribe" });
+    // An Off Duty from before it. Not asked again: nothing changes that but another Off Duty, and a new page.
+    this._asksUnsub.catch(() => {});
+  }
+
+  /** Only this card has the button, and none of the cards made from it. */
+  _showsWake() {
+    return this.constructor === OffDutyCard && this._config.show_wake !== false;
   }
 
   /** Home Assistant says when the dashboard is being edited. */
@@ -345,12 +364,17 @@ class OffDutyCard extends HTMLElement {
 
   connectedCallback() {
     cards.add(this);
-    if (this._hass) this._draw(true);
+    if (this._hass) {
+      this._followAsks();
+      this._draw(true);
+    }
   }
 
   disconnectedCallback() {
     cards.delete(this);
     clearTimeout(this._later);
+    this._asksUnsub?.then((unsub) => unsub()).catch(() => {});
+    this._asksUnsub = null;
   }
 
   /** In rows of 50 px, for a view that puts cards in columns. */
@@ -642,11 +666,23 @@ class OffDutyCard extends HTMLElement {
   _offRow(device, wake) {
     const when = device.about.since && this._when(device.about.since);
     const since = when ? t("since {when}", { when }) : "";
-    const entity = this._config.show_wake !== false && wake.get(device.id);
+    const entity = this._showsWake() && wake.get(device.id);
+    if (this._showsWake() && this._asks?.ask) return this._askRow(device, since);
     const button = entity
       ? `<button class="btn" type="button" data-key="wake ${esc(entity)}" data-wake="${esc(entity)}" aria-label="${esc(`${t("Wake now")}: ${device.shown}`)}" ${this._busy.has(entity) ? "disabled" : ""}>${esc(t("Wake"))}</button>`
       : "";
     return this._row(device, [this._reason(device.about.reason), since].filter(Boolean).join(" · "), button);
+  }
+
+  /** For a user who has to ask for a wake: "Ask", or what became of it. */
+  _askRow(device, since) {
+    const mine = this._asks.devices[device.id];
+    const said = !mine ? "" : mine.state === "waiting" ? t("asked at {when}, waiting for an answer", { when: this._when(mine.at) }) : mine.state === "no" ? t("asked, and the answer was no") : t("asked, and nobody answered");
+    const button =
+      mine?.state === "waiting"
+        ? ""
+        : `<button class="btn" type="button" data-key="ask ${esc(device.id)}" data-ask="${esc(device.id)}" aria-label="${esc(`${t("Ask to wake it")}: ${device.shown}`)}" ${this._busy.has(device.id) ? "disabled" : ""}>${esc(t("Ask"))}</button>`;
+    return this._row(device, [this._reason(device.about.reason), since, said].filter(Boolean).join(" · "), button);
   }
 
   /** A device that must stay on and is gone or off, or one that did not come back when its rule ended. */
@@ -703,24 +739,27 @@ class OffDutyCard extends HTMLElement {
       this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: el.dataset.info } }));
     } else if (el.dataset.wake) {
       this._call(el.dataset.wake, "press");
+    } else if (el.dataset.ask) {
+      this._call(el.dataset.ask, "ask");
     } else if (el.dataset.holiday) {
       this._call(el.dataset.holiday, el.getAttribute("aria-checked") === "true" ? "turn_off" : "turn_on");
     }
   }
 
-  /** An ordinary action on one entity. Home Assistant says in the user's language why it failed. */
+  /** An ordinary action on one entity, or `ask` for one device. Home Assistant says in the user's language why it failed. */
   async _call(entity, service) {
     if (this._busy.has(entity)) return;
     this._busy.add(entity);
     this._error = "";
     this._draw(true);
     try {
-      if (service === "press") await this._hass.callService("button", "press", { entity_id: entity });
+      if (service === "ask") await this._hass.callWS({ type: "off_duty/ask", device_id: entity });
+      else if (service === "press") await this._hass.callService("button", "press", { entity_id: entity });
       else if (service === "turn_on") await this._hass.callService("switch", "turn_on", { entity_id: entity });
       else await this._hass.callService("switch", "turn_off", { entity_id: entity });
     } catch (err) {
       // A lost connection comes without a message.
-      this._error = err?.message || t("Lost the connection to Home Assistant. Try again when it is back.");
+      this._error = (service === "ask" ? err?.message && t(err.message) : err?.message) || t("Lost the connection to Home Assistant. Try again when it is back.");
     }
     this._busy.delete(entity);
     this._draw(true);

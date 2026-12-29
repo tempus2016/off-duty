@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "그때 예정된 것이 없습니다."
+    },
+    "ask_to_wake": {
+      "message": "여기에서는 관리자만 기기를 깨울 수 있습니다. 대시보드 카드나 Off Duty 패널에서 요청할 수 있습니다."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names}이(가) 휴식 중입니다.",
     "voice_many": "기기 {count}개가 휴식 중입니다: {names}.",
     "voice_many_more": "기기 {count}개가 휴식 중입니다: {names} 외 {more}개.",
-    "voice_not_running": "Off Duty가 실행되고 있지 않습니다."
+    "voice_not_running": "Off Duty가 실행되고 있지 않습니다.",
+    "ask_title": "{who} 님의 요청: {name} 깨우기",
+    "ask_somebody": "누군가",
+    "ask": "휴식 중입니다. 한 시간 동안 답할 수 있습니다.",
+    "ask_answered_title": "답함: {name} 깨우기",
+    "answered_ask_while": "{who} 님이 30분 동안 허용했습니다.",
+    "answered_ask_rule": "{who} 님이 규칙이 바뀔 때까지 허용했습니다.",
+    "answered_ask_no": "{who} 님이 거절했습니다.",
+    "button_ask_while": "30분",
+    "button_ask_rule": "규칙이 바뀔 때까지",
+    "button_ask_no": "아니요",
+    "voice_wake_ask": "{name}은(는) 관리자만 깨울 수 있습니다. 대시보드나 Off Duty 패널에서 요청할 수 있습니다."
   },
   "system_health": {
     "info": {

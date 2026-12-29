@@ -32,7 +32,7 @@ type: custom:off-duty-card
 
 Devices that are on duty and fine are not listed. Press a device to open what Home Assistant knows about its Off Duty sensor.
 
-**Wake** does what *Wake* in the panel does: the device is back on duty now, without the boot delay, until its rule next changes.
+**Wake** does what *Wake* in the panel does: the device is back on duty now, without the boot delay, until its rule next changes. Where administrators chose that others [ask for a wake](the-panel.md#ask-for-a-wake), those users have **Ask** there, and the row says what became of it.
 
 The card is in your language, as the panel is.
 
@@ -48,7 +48,7 @@ Every option can be left out.
 | `show_off_duty` | `true` | The devices that are off duty |
 | `show_problems` | `true` | The must-stay-on devices with a problem (missing, switched off or a value that is [wrong](must-stay-on.md#a-value-that-is-wrong) or [stuck](must-stay-on.md#a-value-that-is-stuck)), and devices that did not come back |
 | `show_waking` | `true` | The devices that are waking up |
-| `show_wake` | `true` | The **Wake** button on each device that is off duty |
+| `show_wake` | `true` | The **Wake** button on each device that is off duty, or **Ask** |
 | `show_holiday` | `true` | The holiday switch |
 | `empty` | *Nothing is off duty* | The text when there is nothing to list |
 | `hide_empty` | `false` | Hide the whole card while there is nothing to list. It stays visible while you edit the dashboard |
@@ -203,12 +203,12 @@ This is about the first two cards. [The card with the timeline](#timeline) is fo
 
 The Off Duty panel is for administrators, and for the users an administrator lets [look at it](the-panel.md#who-sees-the-panel), who can change nothing there. The card is not: it works for **everybody who can open the dashboard**, also on a wall tablet that is logged in as an ordinary user. It only reads the states of Off Duty's entities, and presses the same [Wake button](entities.md#wake-button-and-switch) and [holiday switch](entities.md#the-holiday-switch) anybody could put on a dashboard.
 
-So on a shared dashboard, everybody who sees the card can:
+So on a shared dashboard, everybody who sees the card can, until you change [who may control it](the-panel.md#who-may-control-it):
 
 - **wake a device**, which sets its integration up again, and turns its plug on if an administrator [chose that for the device](rules.md#wake-turns-a-plug-on), and starts [the script for when it is back](rules.md#scripts-before-and-after) if there is one,
 - **start and end holiday mode**, for the devices that were last chosen for a holiday in the panel.
 
-Nobody can change a rule from the card, choose other devices for a holiday, or switch anything off. If that is still too much for a dashboard, set `show_wake: false` and `show_holiday: false` on its card. That only hides them there. To leave the holiday switch and the other controls to administrators everywhere, use [Who may control it](the-panel.md#who-may-control-it): the card then shows the switch to other users, but they cannot press it.
+Nobody can change a rule from the card, choose other devices for a holiday, or switch anything off. If that is still too much for a dashboard, set `show_wake: false` and `show_holiday: false` on its card. That only hides them there. To leave the holiday switch and the other controls to administrators everywhere, use [Who may control it](the-panel.md#who-may-control-it): the card then shows the switch to other users, but they cannot press it. With [Others ask before a device is woken](the-panel.md#ask-for-a-wake) they do not wake a device either: they ask an administrator.
 
 Home Assistant's own rules apply too: a user who may not control an entity cannot press its button from the card, and an entity you hide or disable is left out. Hide a device's Wake button under **Settings → Devices & services → Entities** and its row has no button, for every card.
 

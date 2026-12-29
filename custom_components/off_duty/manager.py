@@ -80,6 +80,7 @@ from .alerts import (
     Alerts,
     targets,
 )
+from .asking import asking
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
@@ -95,6 +96,7 @@ from .coming import Coming
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_GONE,
+    CONF_ASK_TO_WAKE,
     CONF_ATTRIBUTE,
     CONF_BATTERY_BELOW,
     CONF_BELOW,
@@ -1178,6 +1180,9 @@ class OffDutyManager:
         # Loads an integration for a minute at night while its devices stay off duty. See visits.py.
         self.visits = Visits(self)
         self._visit_timers: dict[str, tuple[datetime, Any]] = {}
+        # The requests to wake a device, which outlive this manager, and when the next one ends. See asking.py.
+        self.asking = asking(hass)
+        self._ask_timers: dict[str, tuple[datetime, Any]] = {}
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
         # What is going to change in the next days, worked out when the panel asks. See coming.py.
@@ -1465,6 +1470,7 @@ class OffDutyManager:
             self._try_timers,
             self._order_timers,
             self._visit_timers,
+            self._ask_timers,
             self._early_timers,
             self._planned_timers,
             self._pause_timers,
@@ -1821,6 +1827,8 @@ class OffDutyManager:
                 changed |= await self._evaluate_season_starts(now)
                 changed |= self.visits.tell(now)
                 if not self._stopping:
+                    changed |= self.asking.look(self, now)
+                    self._plan(self._ask_timers, "ask", self.asking.next_end, now)
                     await self._show_reasons()
                     if await self._switch_automations(now):
                         # Now: an automation that is off stays off through a restart, so what Off Duty
@@ -5518,6 +5526,8 @@ class OffDutyManager:
             "readers": readers(self.hass),
             # Whether the actions and switches are for administrators only.
             "admins_control": admins_control(self.hass),
+            # And whether others ask for a wake. As it is saved: it only counts together with the one before it.
+            "ask_to_wake": bool(self.entry.options.get(CONF_ASK_TO_WAKE, False)),
             # True until somebody saw the first time guide: the panel opens it by itself.
             "guide": not self.guide_seen,
             "suggestions": self.scanner.snapshot(),
@@ -5688,6 +5698,8 @@ class OffDutyManager:
             "sign_in": self.visits.expired(state) and not self._season_login(state, dt_util.utcnow()),
             # The versions that waited for it at the last look, while it is off duty. See visits.py.
             "updates": state.visited.updates if state.off_duty else [],
+            # A user asked an administrator to wake it: who, and since when. PRIVATE: see asking.py.
+            "asked": self.asking.shown(state.device_id),
             # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
             "lent": loans.shown(self.overrides.get(state.device_id)),
             # How many earlier versions of its own rule there are. The panel asks for them. PRIVATE: see versions.py.

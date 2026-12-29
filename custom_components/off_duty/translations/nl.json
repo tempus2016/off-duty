@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Voor dan is niets gepland."
+    },
+    "ask_to_wake": {
+      "message": "Hier kan alleen een beheerder een apparaat wekken. Je kunt erom vragen op de dashboardkaart of in het Off Duty-paneel."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} is in rust.",
     "voice_many": "{count} apparaten zijn in rust: {names}.",
     "voice_many_more": "{count} apparaten zijn in rust: {names} en nog {more}.",
-    "voice_not_running": "Off Duty draait niet."
+    "voice_not_running": "Off Duty draait niet.",
+    "ask_title": "{who} vraagt: {name} wekken",
+    "ask_somebody": "Iemand",
+    "ask": "Het is in rust. Je kunt een uur lang antwoorden.",
+    "ask_answered_title": "Beantwoord: {name} wekken",
+    "answered_ask_while": "{who} zei ja, voor 30 minuten.",
+    "answered_ask_rule": "{who} zei ja, tot de regel verandert.",
+    "answered_ask_no": "{who} zei nee.",
+    "button_ask_while": "30 minuten",
+    "button_ask_rule": "Tot de regel verandert",
+    "button_ask_no": "Nee",
+    "voice_wake_ask": "Alleen een beheerder kan {name} wekken. Je kunt erom vragen op het dashboard of in het Off Duty-paneel."
   },
   "system_health": {
     "info": {

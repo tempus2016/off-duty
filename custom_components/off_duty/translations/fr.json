@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Rien n’est planifié pour ce moment."
+    },
+    "ask_to_wake": {
+      "message": "Seul un administrateur peut réveiller un appareil ici. Vous pouvez le demander sur la carte du tableau de bord ou dans le panneau Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} est au repos.",
     "voice_many": "{count} appareils sont au repos : {names}.",
     "voice_many_more": "{count} appareils sont au repos : {names} et {more} autres.",
-    "voice_not_running": "Off Duty ne fonctionne pas."
+    "voice_not_running": "Off Duty ne fonctionne pas.",
+    "ask_title": "{who} demande : réveiller {name}",
+    "ask_somebody": "Quelqu’un",
+    "ask": "Il est au repos. Vous pouvez répondre pendant une heure.",
+    "ask_answered_title": "Répondu : réveiller {name}",
+    "answered_ask_while": "{who} a dit oui, pour 30 minutes.",
+    "answered_ask_rule": "{who} a dit oui, jusqu’à ce que sa règle change.",
+    "answered_ask_no": "{who} a dit non.",
+    "button_ask_while": "30 minutes",
+    "button_ask_rule": "Jusqu’à ce que sa règle change",
+    "button_ask_no": "Non",
+    "voice_wake_ask": "Seul un administrateur peut réveiller {name}. Vous pouvez le demander sur le tableau de bord ou dans le panneau Off Duty."
   },
   "system_health": {
     "info": {
