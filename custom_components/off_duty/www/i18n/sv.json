@@ -2026,5 +2026,13 @@
   "Reminder to run it": "Påminnelse om att köra den",
   "Reminder to run it over": "Påminnelse om att köra den över",
   "Somebody ran it": "Någon har kört den",
-  "It has run": "Den har körts"
+  "It has run": "Den har körts",
+  "Uptime by month": "Drifttid per månad",
+  "Uptime of {name}": "Drifttid för {name}",
+  "The 12 months before": "De 12 månaderna innan",
+  "Outages: {n}": "Avbrott: {n}",
+  "Worked on: {time}": "Under arbete: {time}",
+  "Not watched: {time}": "Inte övervakat: {time}",
+  "Copy as text": "Kopiera som text",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Tid då ingen höll koll, till exempel när Home Assistant var av, och arbete på enheten ingår inte i procenttalet."
 }

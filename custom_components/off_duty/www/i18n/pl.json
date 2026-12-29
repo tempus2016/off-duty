@@ -2240,5 +2240,13 @@
   "Reminder to run it": "Przypomnienie o uruchomieniu",
   "Reminder to run it over": "Koniec przypomnienia o uruchomieniu",
   "Somebody ran it": "Ktoś je uruchomił",
-  "It has run": "Zostało uruchomione"
+  "It has run": "Zostało uruchomione",
+  "Uptime by month": "Dostępność według miesięcy",
+  "Uptime of {name}": "Dostępność: {name}",
+  "The 12 months before": "Wcześniejsze 12 miesięcy",
+  "Outages: {n}": "Przerwy: {n}",
+  "Worked on: {time}": "Prace: {time}",
+  "Not watched: {time}": "Nieobserwowane: {time}",
+  "Copy as text": "Kopiuj jako tekst",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Czas, w którym nikt nie obserwował, na przykład gdy Home Assistant był wyłączony, oraz prace przy urządzeniu nie wchodzą do wartości procentowej."
 }

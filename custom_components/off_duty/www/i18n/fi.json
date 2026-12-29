@@ -2026,5 +2026,13 @@
   "Reminder to run it": "Käyttömuistutus",
   "Reminder to run it over": "Käyttömuistutus päättyi",
   "Somebody ran it": "Joku käytti sitä",
-  "It has run": "Sitä on käytetty"
+  "It has run": "Sitä on käytetty",
+  "Uptime by month": "Käytettävyys kuukausittain",
+  "Uptime of {name}": "Käytettävyys: {name}",
+  "The 12 months before": "Edelliset 12 kuukautta",
+  "Outages: {n}": "Katkoksia: {n}",
+  "Worked on: {time}": "Huollossa: {time}",
+  "Not watched: {time}": "Ei valvottu: {time}",
+  "Copy as text": "Kopioi tekstinä",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Aika, jolloin kukaan ei valvonut, esimerkiksi kun Home Assistant oli pois päältä, ja laitteen huolto eivät ole prosentissa mukana."
 }

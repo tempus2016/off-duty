@@ -212,6 +212,7 @@ Tap a device in the Overview, in **Coming up** or in the Timeline, and one page 
 - **[Uptime](must-stay-on.md#uptime)**, for a device that must stay on.
 - **Rule**: what it says, whether it comes from a label or a room, the settings that differ from the usual ones, and your [note](rules.md#a-note-and-where-the-device-is-kept).
 - **[Outages](must-stay-on.md#outages-with-your-notes)**, with your notes on them, once a device that must stay on had one.
+- **[Uptime by month](must-stay-on.md#month-by-month)** of a device that must stay on, for two years, with *Copy as text*. Users who may only look see it too.
 - **The last 7 days**: the bar of the device from the [Timeline](#timeline).
 - **Log**: the 10 newest lines about this device. **Show all** has the rest.
 

@@ -2237,5 +2237,13 @@
   "Reminder to run it": "Připomínka spuštění",
   "Reminder to run it over": "Připomínka spuštění skončila",
   "Somebody ran it": "Někdo ho spustil",
-  "It has run": "Bylo spuštěno"
+  "It has run": "Bylo spuštěno",
+  "Uptime by month": "Dostupnost po měsících",
+  "Uptime of {name}": "Dostupnost: {name}",
+  "The 12 months before": "Předchozích 12 měsíců",
+  "Outages: {n}": "Výpadky: {n}",
+  "Worked on: {time}": "Práce na něm: {time}",
+  "Not watched: {time}": "Nesledováno: {time}",
+  "Copy as text": "Kopírovat jako text",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Čas, kdy nikdo nesledoval, například když byl Home Assistant vypnutý, a práce na zařízení nejsou v procentech."
 }

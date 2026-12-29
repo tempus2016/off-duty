@@ -1925,5 +1925,13 @@
   "Reminder to run it": "動かすお知らせ",
   "Reminder to run it over": "動かすお知らせ終了",
   "Somebody ran it": "誰かが動かしました",
-  "It has run": "動かしました"
+  "It has run": "動かしました",
+  "Uptime by month": "月ごとの稼働時間",
+  "Uptime of {name}": "{name} の稼働時間",
+  "The 12 months before": "その前の 12 か月",
+  "Outages: {n}": "停止: {n}",
+  "Worked on: {time}": "作業中: {time}",
+  "Not watched: {time}": "監視なし: {time}",
+  "Copy as text": "テキストとしてコピー",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Home Assistant が停止していたときなど誰も見ていなかった時間と、デバイスの作業時間は割合に含まれません。"
 }

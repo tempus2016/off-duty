@@ -2024,5 +2024,13 @@
   "Reminder to run it": "Járatási emlékeztető",
   "Reminder to run it over": "A járatási emlékeztető véget ért",
   "Somebody ran it": "Valaki járatta",
-  "It has run": "Járt"
+  "It has run": "Járt",
+  "Uptime by month": "Rendelkezésre állás havonta",
+  "Uptime of {name}": "Rendelkezésre állás: {name}",
+  "The 12 months before": "Az azt megelőző 12 hónap",
+  "Outages: {n}": "Kiesések: {n}",
+  "Worked on: {time}": "Munka alatt: {time}",
+  "Not watched: {time}": "Nem figyelt: {time}",
+  "Copy as text": "Másolás szövegként",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Az az idő, amikor senki sem figyelt, például amíg a Home Assistant ki volt kapcsolva, és az eszközön végzett munka nincs benne a százalékban."
 }

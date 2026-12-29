@@ -1925,5 +1925,13 @@
   "Reminder to run it": "运行提醒",
   "Reminder to run it over": "运行提醒结束",
   "Somebody ran it": "有人运行了它",
-  "It has run": "它已运行过"
+  "It has run": "它已运行过",
+  "Uptime by month": "按月的正常运行时间",
+  "Uptime of {name}": "{name} 的正常运行时间",
+  "The 12 months before": "再之前的 12 个月",
+  "Outages: {n}": "中断：{n}",
+  "Worked on: {time}": "维护中：{time}",
+  "Not watched: {time}": "未监视：{time}",
+  "Copy as text": "复制为文本",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "无人监视的时间（例如 Home Assistant 关闭时）以及对设备的维护不计入百分比。"
 }

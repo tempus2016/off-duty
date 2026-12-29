@@ -1106,6 +1106,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_diary_pattern,
         ws_timeline,
         ws_timeline_long,
+        ws_uptime_months,
         ws_coming,
         ws_device,
         ws_preview,
@@ -1314,6 +1315,19 @@ def ws_timeline_long(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     """How much of each day, or of each week of a year, every watched device was off duty. See daily.py."""
     if manager := _require_manager(hass, connection, msg):
         connection.send_result(msg["id"], manager.daily.shown(manager.devices, msg["span"]))
+
+
+@require_read
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/uptime/months", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_uptime_months(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The uptime of a device that must stay on, month by month. See uptime.py."""
+    if manager := _require_manager(hass, connection, msg):
+        state = manager.devices.get(msg[ATTR_DEVICE_ID])
+        if state is None or not state.must_stay_on:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no uptime")
+            return
+        connection.send_result(msg["id"], state.uptime.by_month())
 
 
 @require_read

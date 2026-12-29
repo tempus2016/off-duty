@@ -2026,5 +2026,13 @@
   "Reminder to run it": "Påminnelse om å la den gå",
   "Reminder to run it over": "Påminnelse om å la den gå over",
   "Somebody ran it": "Noen har latt den gå",
-  "It has run": "Den har gått"
+  "It has run": "Den har gått",
+  "Uptime by month": "Oppetid per måned",
+  "Uptime of {name}": "Oppetid for {name}",
+  "The 12 months before": "De 12 månedene før",
+  "Outages: {n}": "Utfall: {n}",
+  "Worked on: {time}": "Under arbeid: {time}",
+  "Not watched: {time}": "Ikke overvåket: {time}",
+  "Copy as text": "Kopier som tekst",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Tid der ingen fulgte med, for eksempel mens Home Assistant var av, og arbeid på enheten er ikke med i prosenten."
 }

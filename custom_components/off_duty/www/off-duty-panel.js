@@ -178,7 +178,7 @@ const REACHES = { week: N("The last 7 days"), month: N("The last 30 days"), year
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 // What somebody who may only look can press: nothing here changes anything. Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second", "months-text", "yaml-copy"]);
 
 /**
  * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
@@ -1286,11 +1286,13 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .common { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); } .common b { display: block; margin-top: 8px; font-weight: 500; overflow-wrap: anywhere; } .common b:first-child { margin-top: 0; } .common small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 /* When they began: a bar for each hour of the day, those of the pattern in the accent colour. */
 .byhour { display: block; max-width: 340px; margin: 8px 0; } .byhour > span { display: flex; align-items: flex-end; gap: 2px; height: 36px; border-bottom: 1px solid var(--line); } .byhour i { flex: 1; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--muted) 40%, transparent); } .byhour i.in { background: var(--accent); } .byhour > small { display: flex; justify-content: space-between; }
+/* The uptime of each month: what it was, and at the end the figure. */
+.month { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; } .month + .month { border-top: 1px solid var(--line); } .month > div { min-width: 0; } .month b { display: block; font-weight: 400; } .month.all b { font-weight: 500; } .month small { display: block; color: var(--muted); overflow-wrap: anywhere; } .month > span { flex: none; font-variant-numeric: tabular-nums; } .month.all > span { font-weight: 500; } .months-foot { margin: 0 0 8px; }
 .set small.found { color: var(--primary-text-color); }
 .set small.about, td small.about { display: block; overflow-wrap: anywhere; white-space: pre-line; } td .noted { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 8px; } td .noted > .btn { margin-block: -8px; flex: none; } td .noted > span { min-width: 0; }
 .tidy h3 { margin: 16px 0 0; font-size: 15px; font-weight: 500; }
 /* The page of a device. On a wide screen always as high as there is room for, so it does not grow while the timeline and the log come. */
-.device .body > section { padding-block: 4px 12px; border-bottom: 1px solid var(--line); } .device .body > section:is(:empty, :last-child) { padding: 0; border: 0; } .device .body > :is([data-part=state], [data-part=why], [data-part=outages]) { padding-block: 0; } .device h3 { margin: 8px 0 4px; font-size: 15px; font-weight: 500; } .device h3:focus { outline: none; }
+.device .body > section { padding-block: 4px 12px; border-bottom: 1px solid var(--line); } .device .body > section:is(:empty, :last-child) { padding: 0; border: 0; } .device .body > :is([data-part=state], [data-part=why], [data-part=outages], [data-part=months]) { padding-block: 0; } .device h3 { margin: 8px 0 4px; font-size: 15px; font-weight: 500; } .device h3:focus { outline: none; }
 .device .row { padding: 0; } .device .row + .row, .device .row + [data-shared] { border-top: 1px solid var(--line); } .device .what { padding-inline: 0; } .device .row b { font-weight: 500; } .device [data-part=state] .btn { margin-inline-end: 0; }
 .device .up { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; } .device .up .days { flex: 1 1 160px; margin: 0; } .device .up .pct { display: flex; gap: 6px; align-items: baseline; margin: 0; text-align: start; } .device .up .pct b { font-weight: 500; }
 .device .rule small { display: block; } .device :is(.rule, .up, .row:not(.bad)) small { color: var(--muted); } .device .rule > * { font-weight: 500; overflow-wrap: anywhere; } .device .rule small { font-weight: 400; } .device section > :is(.options, .whynot) { margin: 0; border: 0; }
@@ -1989,8 +1991,8 @@ class OffDutyPanel extends HTMLElement {
         el.replaceWith(words);
       } else el.remove();
     }
-    // Fields are for the search, the filters and the what-if clock only. The one for a file to import is hidden and never opened.
-    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder, .picks, .asks") && !el.matches(".upload")) (el.closest("label") || el).remove();
+    // Fields are for the search, the filters, the what-if clock and the uptime as text only. The one for a file to import is hidden and never opened.
+    for (const el of this.shadowRoot.querySelectorAll("input, select, textarea")) if (!el.closest(".finder, .picks, .asks") && !el.matches(".upload, .monthly")) (el.closest("label") || el).remove();
   }
 
   /** The server said this user may not see Off Duty, at the start or while the panel was open: nothing is kept. */
@@ -2147,6 +2149,7 @@ class OffDutyPanel extends HTMLElement {
       this._dialog.addEventListener("close", () => this._whyFollow());
       this._dialog.addEventListener("close", () => this._pageClosed());
       this._dialog.addEventListener("toggle", (ev) => ev.target.matches?.("[data-page] [data-outages]") && ev.target.open && !ev.target.querySelector("[data-diary]").innerHTML && this._loadDiary(), true);
+      this._dialog.addEventListener("toggle", (ev) => ev.target.matches?.("[data-months]") && ev.target.open && this._loadMonths(ev.target.dataset.months), true);
       // Of a fold: this event does not bubble.
       this._dialog.addEventListener("toggle", (ev) => ev.target.matches?.("[data-whynot]") && this._whyFollow(), true);
       this._main.addEventListener("click", (ev) => {
@@ -2224,7 +2227,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._onlyLooks()) {
       // Somebody who was an administrator a moment ago: nothing that changes something stays open.
       if (this._tab === "settings") this._tab = "overview";
-      if (this._dialog.open && !this._pageShown()) this._dialog.close();
+      if (this._dialog.open && !this._pageShown() && !this._dialog.querySelector(".monthly")) this._dialog.close();
       if (!looked) this._dialog.innerHTML = "";
       this._pickMode(false, false);
     }
@@ -5380,12 +5383,87 @@ class OffDutyPanel extends HTMLElement {
     // "30 days", or fewer while Off Duty has not counted that long.
     const counted = up.since ? Math.min(up.days.length, Math.round((Date.UTC(year, month - 1, day) - Date.parse(`${up.since}T00:00Z`)) / 864e5) + 1) : 0;
     const span = tn(counted, "{n} day", "{n} days");
-    const figure = up.percent === null || up.percent === undefined ? "–" : new Intl.NumberFormat(this._locale(), { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(up.percent / 100);
+    const figure = this._percent(up.percent);
     const label = t("{date}: {what}", { date: span, what: bad.length ? bad.join(", ") : t("No outage") });
     return [
       `<span class="pct" title="${t("Uptime")}"><b>${esc(figure)}</b><small>${counted ? esc(span) : t("No data yet")}</small></span>`,
       `<span class="days" role="img" aria-label="${esc(label)}">${bars.join("")}</span>`,
     ];
+  }
+
+  /** 0.9998 as "99.98%", or a dash while too little is known. */
+  _percent(percent) {
+    if (percent === null || percent === undefined) return "–";
+    return new Intl.NumberFormat(this._locale(), { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(percent / 100);
+  }
+
+  /** The fold on the page of a device with its uptime month by month (uptime.py). Asked for when it opens, and again when the 30 days say something else. */
+  _monthsPart(d) {
+    if (!d.uptime?.since) return { html: "" };
+    const { days, ...figures } = d.uptime;
+    const mine = this._months?.id === d.id ? this._monthsList(this._months.found) : `<p role="status">${t("Loading…")}</p>`;
+    return {
+      key: JSON.stringify(figures),
+      html: `<details class="options" data-main data-months="${esc(d.id)}"><summary><span>${t("Uptime by month")}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary><div>${mine}</div></details>`,
+    };
+  }
+
+  async _loadMonths(id) {
+    const box = () => [...this._dialog.querySelectorAll("[data-months]")].find((fold) => fold.dataset.months === id)?.lastElementChild;
+    try {
+      const found = await this._hass.callWS({ type: "off_duty/uptime/months", device_id: id });
+      this._months = { id, found };
+      if (box()) box().innerHTML = this._monthsList(found);
+    } catch (err) {
+      if (box()) box().innerHTML = `<p role="alert">${esc(t(problem(err)))}</p>`;
+    }
+  }
+
+  /** What is said about a month, or about 12 of them: "Down for 35 min · Outages: 2 · Not watched: 3 h". */
+  _monthSaid({ percent, down, outages, work, unwatched }) {
+    const time = (seconds) => this._downFor(seconds);
+    return [
+      down ? upper(t("Down for {time}", { time: time(down) })) : percent === null ? "" : upper(t("No outage")),
+      outages && t("Outages: {n}", { n: formatNumber(outages) }),
+      // A minute is what a start of Home Assistant takes.
+      work >= 60 && t("Worked on: {time}", { time: time(work) }),
+      unwatched >= 60 && t("Not watched: {time}", { time: time(unwatched) }),
+    ].filter(Boolean).join(" · ");
+  }
+
+  /** The totals and the months with their names, the newest first. */
+  _monthRows({ months, totals }) {
+    const name = new Intl.DateTimeFormat(this._locale(), { month: "long", year: "numeric", timeZone: "UTC" });
+    // With one month its total says the same again.
+    const all = months.length > 1 ? totals.map((one, index) => ({ ...one, name: index ? t("The 12 months before") : t("The last 12 months"), all: true })) : [];
+    return [...all, ...months.map((one) => ({ ...one, name: upper(name.format(new Date(`${one.month}-01T00:00Z`))) }))];
+  }
+
+  _monthsSince({ since }) {
+    const date = new Intl.DateTimeFormat(this._locale(), { day: "numeric", month: "long", year: "numeric", timeZone: this._hass.config?.time_zone }).format(new Date(since));
+    return t("Counted since {date}", { date });
+  }
+
+  _monthsList(found) {
+    if (!found.since) return `<p>${t("No data yet")}</p>`;
+    return `<p class="months-foot">${esc(this._monthsSince(found))}<br>${this._monthsNote()}</p>${this._monthRows(found)
+      .map((one) => `<div class="month ${one.all ? "all" : ""}"><div><b>${esc(one.name)}</b><small>${esc(this._monthSaid(one))}</small></div><span>${esc(this._percent(one.percent))}</span></div>`)
+      .join("")}<div class="foot"><button class="btn" type="button" data-do="months-text">${t("Copy as text")}</button></div>`;
+  }
+
+  _monthsNote() {
+    return t("Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.");
+  }
+
+  /** The months as text, to read and to copy. In the way of Copy as YAML. */
+  _askMonths() {
+    const { id, found } = this._months;
+    const name = this._watchedName(id);
+    const text = [t("Uptime of {name}", { name }), this._monthsSince(found), "", ...this._monthRows(found).map((one) => `${one.name}: ${[this._percent(one.percent), this._monthSaid(one)].filter(Boolean).join(" · ")}`), "", this._monthsNote()].join("\n");
+    this._open(`<h2 id="title" tabindex="-1">${t("Copy as text")}<small class="whose">${esc(name)}</small></h2>
+      <div class="body" data-yaml><textarea class="filecode yaml monthly" readonly spellcheck="false" dir="auto" aria-label="${t("Uptime by month")}">${esc(text)}</textarea><p role="status"></p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Close")}</button>
+        <button class="btn fill" type="button" data-do="yaml-copy">${t("Copy")}</button></div>`);
   }
 
   /** The uptime figure and the button of a row, as one piece. */
@@ -8444,7 +8522,7 @@ class OffDutyPanel extends HTMLElement {
       const where = [this._area(d.id), d.integration].filter(Boolean).join(" · ");
       this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
           <h2 id="title" tabindex="-1">${esc(this._name(d.id, d.name))}<small>${esc(where)}</small></h2>${this._pinButton(d.id)}</div>
-        <div class="body" data-page>${["state", "why", "uptime", "rule", "outages", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
+        <div class="body" data-page>${["state", "why", "uptime", "rule", "outages", "months", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
         <div class="acts"><button class="btn" type="button" data-do="close">${t("Close")}</button><span class="gap"></span>${this._onlyLooks() ? "" : `<button class="btn fill" type="button" data-do="edit" data-id="${esc(d.id)}">${t("Change rule")}</button>`}</div>`, "full device");
     }
     const parts = this._pageParts(d);
@@ -8500,6 +8578,7 @@ class OffDutyPanel extends HTMLElement {
       uptime: { html: figure ? `${head(t("Uptime"))}<div class="up">${figure}${days}</div>` : "" },
       rule: { html: rule },
       outages: { html: outages, key: outages && JSON.stringify(d.diary) },
+      months: this._monthsPart(d),
       week: { html: `${head(t("The last 7 days"))}${this._pageWeek(d)}` },
       // Under the bars, whose height nobody knows before they are there: until then it would only move.
       log: { html: this._tl || this._tlError ? `${head(t("Log"))}${this._pageLog(d)}` : "" },
@@ -10326,6 +10405,9 @@ class OffDutyPanel extends HTMLElement {
           el.disabled = false;
           this._fail(err);
         }
+        return;
+      case "months-text":
+        this._askMonths();
         return;
       case "yaml-copy":
         await this._yamlCopy();

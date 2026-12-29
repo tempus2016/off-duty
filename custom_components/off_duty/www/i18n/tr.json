@@ -1967,5 +1967,13 @@
   "Reminder to run it": "Çalıştırma hatırlatması",
   "Reminder to run it over": "Çalıştırma hatırlatması bitti",
   "Somebody ran it": "Biri çalıştırdı",
-  "It has run": "Çalıştırıldı"
+  "It has run": "Çalıştırıldı",
+  "Uptime by month": "Aya göre çalışma süresi",
+  "Uptime of {name}": "{name} çalışma süresi",
+  "The 12 months before": "Önceki 12 ay",
+  "Outages: {n}": "Kesinti: {n}",
+  "Worked on: {time}": "Üzerinde çalışıldı: {time}",
+  "Not watched: {time}": "İzlenmedi: {time}",
+  "Copy as text": "Metin olarak kopyala",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Kimsenin izlemediği süre, örneğin Home Assistant kapalıyken, ve cihaz üzerindeki çalışma yüzdeye dahil değildir."
 }
