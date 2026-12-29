@@ -2304,5 +2304,18 @@
   "Kept loaded while an update is being installed": "Holdes indlæst, mens en opdatering installeres",
   "Update waiting, as of {date}: {versions}": "Opdatering venter, set {date}: {versions}",
   "Updates": "Opdateringer",
-  "Version {version}": "Version {version}"
+  "Version {version}": "Version {version}",
+  "QR label": "QR-mærkat",
+  "QR labels": "QR-mærkater",
+  "Size": "Størrelse",
+  "Small": "Lille",
+  "Large": "Stor",
+  "On the label": "På mærkaten",
+  "Anybody who walks past can read it.": "Alle, der går forbi, kan læse det.",
+  "Address in the code": "Adressen i koden",
+  "The one you use now": "Den, du bruger nu",
+  "The label only works where this address works, and for somebody who can sign in there.": "Mærkaten virker kun, hvor denne adresse virker, og kun for en, der kan logge ind der.",
+  "Print": "Udskriv",
+  "Save picture": "Gem billede",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Intet udskriftsvindue? Så kan denne app ikke udskrive. Gem billedet, og udskriv det."
 }

@@ -2547,5 +2547,18 @@
   "Kept loaded while an update is being installed": "Zůstává načtené, dokud se instaluje aktualizace",
   "Update waiting, as of {date}: {versions}": "Čeká aktualizace, stav k {date}: {versions}",
   "Updates": "Aktualizace",
-  "Version {version}": "Verze {version}"
+  "Version {version}": "Verze {version}",
+  "QR label": "QR štítek",
+  "QR labels": "QR štítky",
+  "Size": "Velikost",
+  "Small": "Malý",
+  "Large": "Velký",
+  "On the label": "Na štítku",
+  "Anybody who walks past can read it.": "Může si to přečíst každý, kdo jde kolem.",
+  "Address in the code": "Adresa v kódu",
+  "The one you use now": "Ta, kterou teď používáte",
+  "The label only works where this address works, and for somebody who can sign in there.": "Štítek funguje jen tam, kde funguje tato adresa, a jen pro toho, kdo se tam může přihlásit.",
+  "Print": "Vytisknout",
+  "Save picture": "Uložit obrázek",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Neotevřelo se okno tisku? Pak tato aplikace neumí tisknout. Uložte obrázek a vytiskněte ten."
 }

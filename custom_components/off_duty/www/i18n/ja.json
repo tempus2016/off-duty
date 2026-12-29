@@ -2190,5 +2190,18 @@
   "Kept loaded while an update is being installed": "アップデートのインストール中はロードしたまま",
   "Update waiting, as of {date}: {versions}": "アップデートあり（{date} 時点）: {versions}",
   "Updates": "アップデート",
-  "Version {version}": "バージョン {version}"
+  "Version {version}": "バージョン {version}",
+  "QR label": "QR ラベル",
+  "QR labels": "QR ラベル",
+  "Size": "サイズ",
+  "Small": "小",
+  "Large": "大",
+  "On the label": "ラベルに載せる内容",
+  "Anybody who walks past can read it.": "通りかかった人は誰でも読めます。",
+  "Address in the code": "コード内のアドレス",
+  "The one you use now": "現在使用中のアドレス",
+  "The label only works where this address works, and for somebody who can sign in there.": "ラベルは、このアドレスにつながる場所で、そこにサインインできる人だけが使えます。",
+  "Print": "印刷",
+  "Save picture": "画像を保存",
+  "No print window? Then this app cannot print. Save the picture and print that.": "印刷画面が開きませんか？このアプリでは印刷できません。画像を保存して、それを印刷してください。"
 }

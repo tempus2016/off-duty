@@ -2550,5 +2550,18 @@
   "Kept loaded while an update is being installed": "Лишається завантаженим, доки встановлюється оновлення",
   "Update waiting, as of {date}: {versions}": "Доступне оновлення, станом на {date}: {versions}",
   "Updates": "Оновлення",
-  "Version {version}": "Версія {version}"
+  "Version {version}": "Версія {version}",
+  "QR label": "QR-наліпка",
+  "QR labels": "QR-наліпки",
+  "Size": "Розмір",
+  "Small": "Мала",
+  "Large": "Велика",
+  "On the label": "На наліпці",
+  "Anybody who walks past can read it.": "Це може прочитати кожен, хто проходить повз.",
+  "Address in the code": "Адреса в коді",
+  "The one you use now": "Та, якою ви користуєтеся зараз",
+  "The label only works where this address works, and for somebody who can sign in there.": "Наліпка працює лише там, де працює ця адреса, і лише для того, хто може там увійти.",
+  "Print": "Друкувати",
+  "Save picture": "Зберегти зображення",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Вікно друку не відкрилося? Тоді цей застосунок не вміє друкувати. Збережіть зображення й надрукуйте його."
 }

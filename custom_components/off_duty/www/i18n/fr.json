@@ -2304,5 +2304,18 @@
   "Kept loaded while an update is being installed": "Reste chargé pendant l'installation d'une mise à jour",
   "Update waiting, as of {date}: {versions}": "Mise à jour en attente, vue le {date} : {versions}",
   "Updates": "Mises à jour",
-  "Version {version}": "Version {version}"
+  "Version {version}": "Version {version}",
+  "QR label": "Étiquette QR",
+  "QR labels": "Étiquettes QR",
+  "Size": "Taille",
+  "Small": "Petite",
+  "Large": "Grande",
+  "On the label": "Sur l’étiquette",
+  "Anybody who walks past can read it.": "Toute personne qui passe peut le lire.",
+  "Address in the code": "Adresse dans le code",
+  "The one you use now": "Celle que vous utilisez",
+  "The label only works where this address works, and for somebody who can sign in there.": "L’étiquette ne fonctionne que là où cette adresse fonctionne, et pour quelqu’un qui peut s’y connecter.",
+  "Print": "Imprimer",
+  "Save picture": "Enregistrer l’image",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Pas de fenêtre d’impression ? Alors cette application ne peut pas imprimer. Enregistrez l’image et imprimez-la."
 }

@@ -2550,5 +2550,18 @@
   "Kept loaded while an update is being installed": "Pozostaje wczytane, dopóki instaluje się aktualizacja",
   "Update waiting, as of {date}: {versions}": "Czeka aktualizacja, stan na {date}: {versions}",
   "Updates": "Aktualizacje",
-  "Version {version}": "Wersja {version}"
+  "Version {version}": "Wersja {version}",
+  "QR label": "Naklejka QR",
+  "QR labels": "Naklejki QR",
+  "Size": "Rozmiar",
+  "Small": "Mała",
+  "Large": "Duża",
+  "On the label": "Na naklejce",
+  "Anybody who walks past can read it.": "Może to przeczytać każdy, kto przechodzi obok.",
+  "Address in the code": "Adres w kodzie",
+  "The one you use now": "Ten, którego teraz używasz",
+  "The label only works where this address works, and for somebody who can sign in there.": "Naklejka działa tylko tam, gdzie działa ten adres, i tylko dla kogoś, kto może się tam zalogować.",
+  "Print": "Drukuj",
+  "Save picture": "Zapisz obraz",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Nie ma okna drukowania? W takim razie ta aplikacja nie potrafi drukować. Zapisz obraz i wydrukuj go."
 }

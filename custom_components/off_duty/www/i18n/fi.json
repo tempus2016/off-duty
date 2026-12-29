@@ -2304,5 +2304,18 @@
   "Kept loaded while an update is being installed": "Pidetään ladattuna, kun päivitystä asennetaan",
   "Update waiting, as of {date}: {versions}": "Päivitys odottaa, tilanne {date}: {versions}",
   "Updates": "Päivitykset",
-  "Version {version}": "Versio {version}"
+  "Version {version}": "Versio {version}",
+  "QR label": "QR-tarra",
+  "QR labels": "QR-tarrat",
+  "Size": "Koko",
+  "Small": "Pieni",
+  "Large": "Suuri",
+  "On the label": "Tarrassa",
+  "Anybody who walks past can read it.": "Kuka tahansa ohikulkija voi lukea sen.",
+  "Address in the code": "Osoite koodissa",
+  "The one you use now": "Se, jota käytät nyt",
+  "The label only works where this address works, and for somebody who can sign in there.": "Tarra toimii vain siellä, missä tämä osoite toimii, ja vain sille, joka voi kirjautua sinne.",
+  "Print": "Tulosta",
+  "Save picture": "Tallenna kuva",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Eikö tulostusikkunaa näkynyt? Silloin tämä sovellus ei osaa tulostaa. Tallenna kuva ja tulosta se."
 }

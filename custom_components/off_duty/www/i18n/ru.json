@@ -2550,5 +2550,18 @@
   "Kept loaded while an update is being installed": "Остаётся загруженным, пока устанавливается обновление",
   "Update waiting, as of {date}: {versions}": "Доступно обновление, по данным на {date}: {versions}",
   "Updates": "Обновления",
-  "Version {version}": "Версия {version}"
+  "Version {version}": "Версия {version}",
+  "QR label": "QR-наклейка",
+  "QR labels": "QR-наклейки",
+  "Size": "Размер",
+  "Small": "Маленькая",
+  "Large": "Большая",
+  "On the label": "На наклейке",
+  "Anybody who walks past can read it.": "Это может прочитать любой, кто проходит мимо.",
+  "Address in the code": "Адрес в коде",
+  "The one you use now": "Тот, что используется сейчас",
+  "The label only works where this address works, and for somebody who can sign in there.": "Наклейка работает только там, где работает этот адрес, и только для того, кто может там войти.",
+  "Print": "Печать",
+  "Save picture": "Сохранить картинку",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Окно печати не открылось? Значит, это приложение не умеет печатать. Сохраните картинку и напечатайте её."
 }
