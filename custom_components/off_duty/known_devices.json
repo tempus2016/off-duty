@@ -1,0 +1,78 @@
+[
+  {
+    "integration": "fritz",
+    "manufacturer": "FRITZ!",
+    "model": "^FRITZ!Repeater 1200 AX$",
+    "boot_delay": 120,
+    "source": "https://assets.avm.de/files/docs/fritzwlan/fritz-repeater-1200-ax/fritz-repeater-1200-ax_man_en_GB.pdf",
+    "where": "Page 24: The FRITZ!Repeater starts and reestablishes the Wi-Fi connection. Wait 1-2 minutes."
+  },
+  {
+    "integration": "fritz",
+    "manufacturer": "FRITZ!",
+    "model": "^FRITZ!Repeater 3000$",
+    "boot_delay": 120,
+    "source": "https://assets.avm.de/files/docs/fritzwlan/fritzrepeater-3000/fritzrepeater-3000_man_en_GB.pdf",
+    "where": "Page 27: The FRITZ!Repeater starts and reconnects to the FRITZ!Box via Wi-Fi. Wait 1-2 minutes."
+  },
+  {
+    "integration": "bambu_lab",
+    "manufacturer": "Bambu Lab",
+    "one_thing": true,
+    "source": "https://github.com/greghesp/ha-bambulab/blob/f68d1d3a58fb8f871b51065f0c412b3b0df71194/custom_components/bambu_lab/coordinator.py#L1498-L1546",
+    "where": "The printer, each AMS and the external spool are devices of one entry, linked to the printer."
+  },
+  {
+    "integration": "yamaha_musiccast",
+    "manufacturer": "Yamaha Corporation",
+    "one_thing": true,
+    "source": "https://www.home-assistant.io/integrations/yamaha_musiccast/#configuration--diagnostic-entities",
+    "where": "Entities related to other zones will be assigned to the Home Assistant device of the corresponding zone."
+  },
+  {
+    "integration": "anthemav",
+    "manufacturer": "Anthem",
+    "one_thing": true,
+    "source": "https://github.com/home-assistant/core/blob/2026.10.4/homeassistant/components/anthemav/media_player.py#L88-L114",
+    "where": "Zone 1 is the physical receiver that owns the network MAC; higher zones are via_device children."
+  },
+  {
+    "integration": "arcam_fmj",
+    "manufacturer": "Arcam",
+    "one_thing": true,
+    "source": "https://github.com/home-assistant/core/blob/2026.10.4/homeassistant/components/arcam_fmj/__init__.py#L28-L46",
+    "where": "One connection for each entry, with a device for zone 1 and one for zone 2 that is linked to it."
+  },
+  {
+    "integration": "lyngdorf",
+    "one_thing": true,
+    "source": "https://github.com/home-assistant/core/blob/2026.10.4/homeassistant/components/lyngdorf/__init__.py#L69-L96",
+    "where": "Zone B is a device of its own, linked to the main device of the same entry."
+  },
+  {
+    "integration": "synology_dsm",
+    "manufacturer": "Synology",
+    "one_thing": true,
+    "source": "https://github.com/home-assistant/core/blob/2026.10.4/homeassistant/components/synology_dsm/entity.py#L83-L168",
+    "where": "Volumes, disks and external drives are devices of their own, linked to the NAS of the same entry."
+  },
+  {
+    "integration": "togrill",
+    "one_thing": true,
+    "source": "https://github.com/home-assistant/core/blob/2026.10.4/homeassistant/components/togrill/coordinator.py#L96-L116",
+    "where": "Each probe is a device of its own, linked to the thermometer of the same entry."
+  },
+  {
+    "integration": "arcam_fmj",
+    "manufacturer": "Arcam",
+    "leaves_network": true,
+    "source": "https://www.home-assistant.io/integrations/arcam_fmj/#power-state",
+    "where": "Arcam receivers turn off their network port when in standby. Some newer models can keep it on."
+  },
+  {
+    "integration": "enigma2",
+    "leaves_network": true,
+    "source": "https://www.home-assistant.io/integrations/enigma2/#configuration-options",
+    "where": "When the device is in Deep Standby, it can no longer be reached."
+  }
+]

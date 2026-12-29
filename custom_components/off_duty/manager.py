@@ -263,6 +263,7 @@ from .holidays import LEAVING_TOLD, AutoHoliday
 from .hosts import find_host, find_tracker
 from .idle import IdleTrack, look_at, same_use
 from .internet import is_up, may_follow, needs_internet
+from .known_devices import hints
 from .migrate import OPTIONS, OffDutyStore, updates
 from .modes import Mode, Modes
 from .names import EntryNames, suffix, why
@@ -6293,6 +6294,8 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # What is known about this kind of device, each with its source. See known_devices.py.
+            "known": hints(self.hass, device_id, self._rules),
             # The watched devices that can be back before this one starts.
             "can_be_first": can_be_first(self.hass, self._rules, device_id),
             # Filled in when somebody chooses the no_answer rule. None: Home Assistant does not know it.

@@ -2180,5 +2180,11 @@
   "{name} (here: {new})": "{name}(여기서는: {new})",
   "Used by {n} rules: {names}": {
     "other": "규칙 {n}개에서 사용: {names}"
-  }
+  },
+  "It can leave the network when it is switched off": "꺼지면 네트워크에서 사라질 수 있습니다",
+  "Off Duty can then go by “It does not answer on the network”.": "그러면 Off Duty는 “네트워크에서 응답하지 않음” 조건으로 판단할 수 있습니다.",
+  "Its devices are parts of one thing and go off together": "이 기기들은 한 제품의 일부이며 함께 꺼집니다",
+  "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "“이 통합구성요소의 모든 기기 포함”을 켜면 다음 기기의 통합구성요소도 언로드됩니다: {names}",
+  "Its documentation says that it can take {seconds} s to start": "문서에 따르면 시작하는 데 {seconds}초가 걸릴 수 있습니다",
+  "Source: {site}": "출처: {site}"
 }

@@ -2180,5 +2180,11 @@
   "{name} (here: {new})": "{name} (ここでは: {new})",
   "Used by {n} rules: {names}": {
     "other": "{n} 件のルールで使用: {names}"
-  }
+  },
+  "It can leave the network when it is switched off": "オフにするとネットワークから外れることがあります",
+  "Off Duty can then go by “It does not answer on the network”.": "その場合、Off Duty は「ネットワークで応答しません」で判断できます。",
+  "Its devices are parts of one thing and go off together": "そのデバイスは一つの機器の部品で、一緒にオフになります",
+  "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "「この統合のすべてのデバイスを含める」を使うと、次のデバイスでも統合がアンロードされます: {names}",
+  "Its documentation says that it can take {seconds} s to start": "ドキュメントによると、起動に {seconds} 秒かかることがあります",
+  "Source: {site}": "出典: {site}"
 }

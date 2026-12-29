@@ -49,6 +49,7 @@ from .const import (
 )
 from .daily import daily
 from .entries import async_in_time
+from .known_devices import async_load
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_card, async_add_panel, async_remove_card, async_remove_panel, async_serve_panel
@@ -94,6 +95,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions and commands once; they look up the loaded entry when called."""
     async_register_commands(hass)
     await async_serve_panel(hass)
+    await async_load(hass)
     # Once, and not by the manager: that one is gone during every reload of Off Duty.
     Renames(hass).async_start()
     # Once as well: an alert goes on through a reload of Off Duty, and so do the buttons under it.

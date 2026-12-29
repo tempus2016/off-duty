@@ -2225,5 +2225,11 @@
   "Used by {n} rules: {names}": {
     "one": "{n} kural kullanıyor: {names}",
     "other": "{n} kural kullanıyor: {names}"
-  }
+  },
+  "It can leave the network when it is switched off": "Kapatıldığında ağdan ayrılabilir",
+  "Off Duty can then go by “It does not answer on the network”.": "Off Duty bu durumda “Ağda yanıt vermiyor” koşuluna bakabilir.",
+  "Its devices are parts of one thing and go off together": "Cihazları tek bir bütünün parçalarıdır ve birlikte kapanır",
+  "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "“Bu entegrasyonun tüm cihazlarını dahil et” ile entegrasyonu şunlar için de kaldırılır: {names}.",
+  "Its documentation says that it can take {seconds} s to start": "Belgelerine göre başlaması {seconds} sn sürebilir",
+  "Source: {site}": "Kaynak: {site}"
 }

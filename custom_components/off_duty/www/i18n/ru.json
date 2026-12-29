@@ -2540,5 +2540,11 @@
     "few": "Используется в {n} правилах: {names}",
     "many": "Используется в {n} правилах: {names}",
     "other": "Используется в {n} правила: {names}"
-  }
+  },
+  "It can leave the network when it is switched off": "После выключения может пропасть из сети",
+  "Off Duty can then go by “It does not answer on the network”.": "Тогда Off Duty может ориентироваться на «Не отвечает в сети».",
+  "Its devices are parts of one thing and go off together": "Его устройства — части одного целого и выключаются вместе",
+  "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "С «Включить все устройства этой интеграции» интеграция выгружается и для этих: {names}.",
+  "Its documentation says that it can take {seconds} s to start": "По документации запуск может занять {seconds} с",
+  "Source: {site}": "Источник: {site}"
 }

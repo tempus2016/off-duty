@@ -2294,5 +2294,11 @@
   "Used by {n} rules: {names}": {
     "one": "La usa {n} regla: {names}",
     "other": "La usan {n} reglas: {names}"
-  }
+  },
+  "It can leave the network when it is switched off": "Al apagarse puede salir de la red",
+  "Off Duty can then go by “It does not answer on the network”.": "Off Duty puede guiarse entonces por «No responde en la red».",
+  "Its devices are parts of one thing and go off together": "Sus dispositivos son partes de una misma cosa y se apagan juntos",
+  "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "Con «Incluir todos los dispositivos de esta integración», su integración se descarga también para estos: {names}.",
+  "Its documentation says that it can take {seconds} s to start": "Según su documentación, puede tardar {seconds} s en arrancar",
+  "Source: {site}": "Fuente: {site}"
 }

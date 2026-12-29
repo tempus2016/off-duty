@@ -1103,6 +1103,18 @@ Turn on **Include all devices of this integration** in the printer's rule, and t
 
 A device with a rule of its own keeps that rule. One that must stay on keeps the integration loaded.
 
+## What is known about a device
+
+Of some devices it is written down how they behave: by the maker, or in the documentation or the code of their integration. Off Duty comes with a short list of those. When you open the rule of such a device, the editor says what is known, names the source with a link, and has a button that fills in the field:
+
+- **How long it can take to start**, as a boot delay. For now this is for the FRITZ!Repeater 1200 AX and 3000. Only offered when it is longer than the boot delay you have, and not when Off Duty has [timed a start](how-it-works.md#how-long-a-device-needs) of this device: what was measured in your house goes first.
+- **Its devices are parts of one thing**, for [Include all devices of this integration](#include-all-devices-of-an-integration). Such as a Bambu Lab printer with its AMS, a Synology NAS with its disks, a Yamaha MusicCast, Anthem, Arcam or Lyngdorf receiver with its zones, and a ToGrill thermometer with its probes. The hint names the devices that would follow, because the whole integration is then unloaded. It is only on the printer or the receiver itself, not on its parts, and never where one of the other devices must stay on.
+- **It can leave the network when it is off**, for the rule [It does not answer on the network](#it-does-not-answer-on-the-network). For Arcam receivers in standby, and Enigma2 receivers in deep standby. Only for a device without a rule, whose address Home Assistant knows, and as long as you have not chosen anything else. Some Arcam models can keep their network on, and Enigma2 has an option for deep standby, so check that it fits yours.
+
+**A hint never changes a field by itself, and nothing is saved until you press Save.** The list comes with Off Duty: nothing is loaded from the internet, and nothing about your devices is sent anywhere. The link only opens when you press it.
+
+Do you know another one, with a page that says so? The [list is easy to add to](https://github.com/tempus2016/off-duty/blob/main/CONTRIBUTING.md#known-devices).
+
 ## One rule for several devices
 
 Devices from different integrations often follow the same rule, such as everything in a holiday home that is off from October to May. Enter it once:

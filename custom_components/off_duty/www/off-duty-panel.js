@@ -1310,7 +1310,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .banner { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding-block: 8px; padding-inline: 16px 4px; border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--accent) 14%, var(--card-background-color)); }
 .body > .banner { margin-bottom: 8px; } .banner.care { padding-block: 12px; padding-inline-end: 16px; background: color-mix(in srgb, var(--warn) 16%, var(--card-background-color)); }
-.banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner .end { margin-inline-start: auto; }
+.banner > span:first-child { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; } .banner b { display: block; font-weight: 500; } .banner a { color: var(--primary-color); } .banner .end { margin-inline-start: auto; }
 .big { padding: 28px 20px; text-align: center; } .big h2 { margin: 0 0 8px; font-size: 20px; font-weight: 400; } .big p { max-width: 60ch; margin: 0 auto 12px; color: var(--muted); overflow-wrap: anywhere; }
 .end { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .finder { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; }
@@ -9075,6 +9075,13 @@ class OffDutyPanel extends HTMLElement {
       box.hidden = covered;
       find("[data-learned=quiet]").hidden = !covered;
     }
+    // A hint goes when the editor says it already, and one about the rule as soon as something is chosen.
+    const said = {
+      boot: (value) => !!find("[name=boot_auto]")?.checked || (find("[name=boot_delay]").value === "" ? this._data.boot_delay : Number(find("[name=boot_delay]").value)) >= value,
+      whole: () => find("[name=whole]").checked,
+      silent: () => !this._single() || kind !== "plug_off" || !!find("[name=plug_off_entity]")?.value,
+    };
+    for (const el of this._dialog.querySelectorAll("[data-known]")) el.hidden ||= (marked && el.dataset.known !== "silent") || said[el.dataset.known](Number(el.dataset.says));
     this._refreshFields();
     // By hand has no other condition; with a switch there can be one more, as ever. Otherwise up to the limits.
     const first = this._at?.length === 1 && !this._at[0] ? this._formKind() : this._items[0].rule;
@@ -10380,6 +10387,21 @@ class OffDutyPanel extends HTMLElement {
       <span class="end">${boot.card ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(device.id)}">${t("Ignore")}</button>` : ""}<button class="btn soft" type="button" data-do="use-boot" data-seconds="${boot.suggest}">${t("Use {seconds} s", { seconds: boot.suggest })}</button></span></div>${quiet}`;
   }
 
+  /**
+   * What is known about this kind of device (known_devices.py), each with its source and a button that fills in the
+   * field. What was measured here goes first, and `_refresh` hides what the editor says already.
+   */
+  _knownHints(info, known, also, others) {
+    const { boot_delay: boot, one_thing: one, leaves_network: leaves } = info.known || {};
+    const hint = (what, { source, value }, title, text, button) => `<div class="banner" data-main data-mode="off" data-known="${what}" data-says="${esc(value)}"><span><b>${title}</b>${text} <a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${esc(t("Source: {site}", { site: new URL(source).hostname }))}</a></span><span class="end">${button}</span></div>`;
+    const use = (what, name) => `<button class="btn soft" type="button" data-do="use-known" data-what="${what}" aria-label="${esc(t("Use: {name}", { name }))}">${t("Use")}</button>`;
+    return [
+      leaves && !known && this._host && !also.length && hint("silent", leaves, t("It can leave the network when it is switched off"), t("Off Duty can then go by “It does not answer on the network”."), use("silent", t(CONDITIONS.no_answer))),
+      one && others && hint("whole", one, t("Its devices are parts of one thing and go off together"), esc(t("With “Include all devices of this integration”, its integration is unloaded for these too: {names}.", { names: others })), use("whole", t("Include all devices of this integration"))),
+      boot && !known?.boot && hint("boot", boot, t("Its documentation says that it can take {seconds} s to start", { seconds: boot.value }), "", `<button class="btn soft" type="button" data-do="use-boot" data-seconds="${esc(boot.value)}">${t("Use {seconds} s", { seconds: boot.value })}</button>`),
+    ].filter(Boolean).join("");
+  }
+
   /** The boot delay that follows the starts: the one it uses now, and where that comes from. */
   _autoSaid(auto) {
     const { seconds, start, at } = auto;
@@ -10541,6 +10563,7 @@ class OffDutyPanel extends HTMLElement {
             <small data-limit>${t("A rule can have {conditions} conditions and {groups} groups at most.", { conditions: MAX_CONDITIONS, groups: MAX_GROUPS })}</small></div>
           <div class="conds unless" data-main data-unless></div>
         </div>
+        ${group ? "" : this._knownHints(info, known, also, others)}
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" role="switch" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
@@ -11558,10 +11581,23 @@ class OffDutyPanel extends HTMLElement {
         await this._testPast();
         return;
       }
+      case "use-known": {
+        // Only fills in the editor, as below.
+        if (el.dataset.what === "silent") {
+          this._useStart({ rule: { rule: "no_answer", host: this._host, minutes: 2 } });
+          return;
+        }
+        const all = this._dialog.querySelector("[name=whole]");
+        all.checked = true;
+        all.dispatchEvent(new Event("input", { bubbles: true }));
+        all.focus();
+        return;
+      }
       case "use-boot": {
         // Only fills the field: nothing changes until somebody saves.
         const field = this._dialog.querySelector("[name=boot_delay]");
         field.value = el.dataset.seconds;
+        field.closest("details").open = true;
         field.dispatchEvent(new Event("input", { bubbles: true }));
         field.focus();
         return;
