@@ -1905,5 +1905,16 @@
   "{device} is there now": "{device} 当前在线",
   "{n} watched devices are reached through it.": {
     "other": "有 {n} 台受监视的设备经由它连接。"
-  }
+  },
+  "What stands out": "明显的规律",
+  "No pattern": "没有规律",
+  "Weekend": "周末",
+  "Outages since {day}: {n}": "自 {day} 以来的中断：{n}",
+  "Began then: {count} of {total}": "在此期间开始：{total} 次中有 {count} 次",
+  "Both went within 2 minutes: {count} of {total}": "两者在 2 分钟内相继中断：{total} 次中有 {count} 次",
+  "Others that went with it: {n}": "同时中断的其他设备：{n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "也许那个时段有什么在运行，例如路由器重启或备份。",
+  "Perhaps they share a fuse, a socket or a network device.": "它们可能共用保险丝、插座或网络设备。",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "时段、日期和其他设备中都没有超出偶然的情况。",
+  "Half of them were over within {time}, the longest took {longest}.": "一半在 {time} 内结束，最长的持续了 {longest}。"
 }

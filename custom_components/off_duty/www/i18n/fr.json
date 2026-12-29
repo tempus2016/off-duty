@@ -2006,5 +2006,16 @@
   "{n} watched devices are reached through it.": {
     "one": "{n} appareil surveillé est relié par lui.",
     "other": "{n} appareils surveillés sont reliés par lui."
-  }
+  },
+  "What stands out": "Ce qui ressort",
+  "No pattern": "Aucune régularité",
+  "Weekend": "Week-end",
+  "Outages since {day}: {n}": "Pannes depuis le {day} : {n}",
+  "Began then: {count} of {total}": "Ont commencé à ce moment : {count} sur {total}",
+  "Both went within 2 minutes: {count} of {total}": "Les deux sont partis en moins de 2 minutes : {count} sur {total}",
+  "Others that went with it: {n}": "Autres partis en même temps : {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Peut-être que quelque chose tourne à cette heure, comme un redémarrage du routeur ou une sauvegarde.",
+  "Perhaps they share a fuse, a socket or a network device.": "Peut-être partagent-ils un fusible, une prise ou un appareil réseau.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Rien dans les heures, les jours ou les autres appareils ne dépasse ce que donnerait le hasard.",
+  "Half of them were over within {time}, the longest took {longest}.": "La moitié a duré {time} au plus, la plus longue {longest}."
 }

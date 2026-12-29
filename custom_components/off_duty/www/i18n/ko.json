@@ -1905,5 +1905,16 @@
   "{device} is there now": "{device}이(가) 지금 연결되어 있음",
   "{n} watched devices are reached through it.": {
     "other": "감시 중인 기기 {n}대가 이것을 거쳐 연결됩니다."
-  }
+  },
+  "What stands out": "눈에 띄는 점",
+  "No pattern": "패턴 없음",
+  "Weekend": "주말",
+  "Outages since {day}: {n}": "{day} 이후 중단: {n}",
+  "Began then: {count} of {total}": "이때 시작됨: {total}회 중 {count}회",
+  "Both went within 2 minutes: {count} of {total}": "2분 안에 둘 다 중단됨: {total}회 중 {count}회",
+  "Others that went with it: {n}": "함께 중단된 다른 기기: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "그 시간에 라우터 재시작이나 백업 같은 작업이 실행되는지도 모릅니다.",
+  "Perhaps they share a fuse, a socket or a network device.": "퓨즈, 콘센트 또는 네트워크 장치를 함께 쓰는지도 모릅니다.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "시간, 요일, 다른 기기 어디에도 우연을 넘어서는 점이 없습니다.",
+  "Half of them were over within {time}, the longest took {longest}.": "절반은 {time} 안에 끝났고, 가장 긴 것은 {longest}이었습니다."
 }

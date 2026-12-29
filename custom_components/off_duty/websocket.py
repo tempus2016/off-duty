@@ -324,6 +324,7 @@ from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
 from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group
 from .versions import history
+from .weak_spots import weak_spots
 from .why_not import WhyNot
 
 
@@ -1083,6 +1084,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_battery,
         ws_diary,
         ws_diary_note,
+        ws_diary_pattern,
         ws_timeline,
         ws_timeline_long,
         ws_coming,
@@ -1233,6 +1235,18 @@ def ws_diary(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
             connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
             return
         connection.send_result(msg["id"], state.diary.shown())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/diary/pattern", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_diary_pattern(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """What the outages of a device have in common, or None when there are too few to say. See weak_spots.py."""
+    if manager := _require_manager(hass, connection, msg):
+        if msg[ATTR_DEVICE_ID] not in manager.devices:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
+        connection.send_result(msg["id"], weak_spots(hass, manager.devices, msg[ATTR_DEVICE_ID]))
 
 
 @websocket_api.require_admin

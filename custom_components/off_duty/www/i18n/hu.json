@@ -2004,5 +2004,16 @@
   "{n} watched devices are reached through it.": {
     "one": "{n} figyelt eszköz kapcsolódik rajta keresztül.",
     "other": "{n} figyelt eszköz kapcsolódik rajta keresztül."
-  }
+  },
+  "What stands out": "Ami kitűnik",
+  "No pattern": "Nincs mintázat",
+  "Weekend": "Hétvége",
+  "Outages since {day}: {n}": "Kiesések {day} óta: {n}",
+  "Began then: {count} of {total}": "Ekkor kezdődött: {count} / {total}",
+  "Both went within 2 minutes: {count} of {total}": "Mindkettő 2 percen belül kiesett: {count} / {total}",
+  "Others that went with it: {n}": "További, vele együtt kiesett eszközök: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "Talán fut valami abban az órában, például a router újraindítása vagy egy biztonsági mentés.",
+  "Perhaps they share a fuse, a socket or a network device.": "Talán közös a biztosítékuk, az aljzatuk vagy egy hálózati eszközük.",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "Sem az órákban, sem a napokban, sem a többi eszközben nincs több, mint amit a véletlen adna.",
+  "Half of them were over within {time}, the longest took {longest}.": "A felük {time} alatt véget ért, a leghosszabb {longest} volt."
 }

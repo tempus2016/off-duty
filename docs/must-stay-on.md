@@ -358,6 +358,33 @@ What is in the list:
 - **The last 50 of each device.** When there are more, the oldest one without a note goes first, so a device that drops out every hour does not push out your notes. Once all 50 have a note, the oldest goes.
 - Outages since the version of Off Duty that has this. When the device came back while Home Assistant was off, the outage ends when Home Assistant sees it again.
 
+### What the outages have in common
+
+From the fifth outage on, a few lines above the list say what stands out in them:
+
+- **The hours.** *02:00 to 03:00, began then: 7 of 9*, with a bar for each hour of the day. Perhaps the router restarts then, or a backup runs.
+- **The day.** One weekday, or the weekend.
+- **What went with it.** Another must-stay-on device that went within 2 minutes in most of the outages. Perhaps both hang on one fuse, one socket or one network device. Two devices that Home Assistant already knows to go together are left out: the same plug in their rules, the same hub, the same integration, or both through the internet.
+
+Under the number of outages stands how long they took: half of them were over within this time, and the longest took that.
+
+**No pattern** means that nothing stands out. With 5 to 10 outages some hour or some day always looks special, so Off Duty first works out how likely that is when outages come at any moment. It names a pattern only when chance would give one in fewer than 1 of 500 devices, over everything it looks at together. So 3 of 5 at the same hour is no pattern, and 5 of 5 is. More than half of the outages must fit.
+
+| What | How it is counted |
+| --- | --- |
+| Several outages in a row | Those that begin within 6 hours of the one before are one trouble when a pattern is looked for. A device that dropped out ten times on one evening has no evening pattern. The numbers you see count every outage |
+| Hours Home Assistant was off | Nobody saw an outage then, so it takes more to call the other hours special |
+| Which outages | Those in the list, of the last 12 months at most |
+| Which clock | The one of Home Assistant |
+
+A few things it cannot know:
+
+- Devices that dropped out while Home Assistant was off all seem to have gone when it started, so they can seem to go together.
+- It only compares devices that must stay on: the others have no list of outages.
+- A pattern says *when*, not *why*. The causes it names are guesses.
+
+It is only shown here, to administrators. There is no alert for it.
+
 What happens to the notes:
 
 | When you | The notes |

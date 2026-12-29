@@ -1905,5 +1905,16 @@
   "{device} is there now": "{device} は現在つながっている",
   "{n} watched devices are reached through it.": {
     "other": "監視中の {n} 台がこれを経由しています。"
-  }
+  },
+  "What stands out": "目立つ点",
+  "No pattern": "規則性なし",
+  "Weekend": "週末",
+  "Outages since {day}: {n}": "{day} 以降の停止: {n}",
+  "Began then: {count} of {total}": "この時に始まった回数: {total} 回中 {count} 回",
+  "Both went within 2 minutes: {count} of {total}": "2 分以内に両方が停止: {total} 回中 {count} 回",
+  "Others that went with it: {n}": "一緒に停止したほかのデバイス: {n}",
+  "Perhaps something runs at that hour, such as a router restart or a backup.": "その時間帯に、ルーターの再起動やバックアップなどが動いているのかもしれません。",
+  "Perhaps they share a fuse, a socket or a network device.": "ヒューズ、コンセント、ネットワーク機器を共有しているのかもしれません。",
+  "Nothing in the hours, the days or the other devices is more than chance would give.": "時間帯、曜日、ほかのデバイスのどれにも、偶然を超えるものはありません。",
+  "Half of them were over within {time}, the longest took {longest}.": "半数は {time} 以内に終わり、最長は {longest} でした。"
 }
