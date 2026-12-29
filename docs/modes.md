@@ -38,6 +38,8 @@ Then there are two switches, both on:
 
 ### A second home
 
+This is for a second home whose devices are in this Home Assistant. If it has a Home Assistant of its own, see [Other houses](other-houses.md).
+
 1. In Home Assistant, make a zone of the second home: **Settings → Areas, labels & zones → Zones**.
 2. Make a mode such as *Cottage is empty* with **Set these devices off duty**, and tick the devices that are there.
 3. Under **Start by itself**, tick **When everybody has been away for**, and choose the zone at **Away from**.

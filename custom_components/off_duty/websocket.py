@@ -17,7 +17,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import from_sentence, leaving, sample, season_start, watchdog
+from . import from_sentence, houses, leaving, sample, season_start, watchdog
 from .access import (
     ADMIN,
     COMING_FOR_READERS,
@@ -98,6 +98,7 @@ from .const import (
     CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_HOURS,
+    CONF_HOUSES,
     CONF_INTERNET,
     CONF_JOIN,
     CONF_KEEP_LOGIN,
@@ -529,6 +530,7 @@ _REFUSED = {
     "Choose another one as the spare.",
     **from_sentence.SAID,
     **watchdog.SAID,
+    **houses.SAID,
 }
 
 _HOST = vol.All(cv.string, clean_host, vol.Length(min=1, max=MAX_HOST_LENGTH))
@@ -1341,6 +1343,10 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_summary_send,
         ws_watchdog_set,
         ws_watchdog_test,
+        ws_house_save,
+        ws_house_remove,
+        ws_house_try,
+        ws_house_link,
         ws_suggestions_scan,
         ws_suggestions_ignore,
         ws_suggestions_none,
@@ -2876,6 +2882,7 @@ NOT_IN_A_FILE = (
     CONF_INTERNET,
     # Not one of SETTINGS: it has a command of its own. Named here all the same, so that nobody adds it to a file.
     CONF_WATCHDOG,
+    CONF_HOUSES,
     CONF_ENERGY_PRICE,
     CONF_READERS,
     CONF_ADMINS_CONTROL,
@@ -3050,6 +3057,98 @@ async def ws_watchdog_test(
         try:
             connection.send_result(msg["id"], await manager.watchdog.async_test())
         except watchdog.Refused as err:
+            connection.send_error(msg["id"], err.code, _REFUSED[err.code], err.code, DOMAIN)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/house/save",
+        # The id of one that is there already. An empty address and token then stay as they are.
+        vol.Optional("house"): vol.All(str, vol.Length(max=64)),
+        # Checked by hand: a value that does not fit a schema ends up in the log of Home Assistant.
+        vol.Required("name"): object,
+        vol.Required("address"): object,
+        vol.Required("token"): object,
+    }
+)
+@websocket_api.async_response
+async def ws_house_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Add another house, or change one. Saved only when it answers, and as it should: see houses.py."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+
+    def typed(manager: OffDutyManager) -> dict[str, str]:
+        return houses.checked(manager.entry.options, msg.get("house"), msg["name"], msg["address"], msg["token"])
+
+    try:
+        house = typed(manager)
+        # Another name only needs no try.
+        if house["id"] != msg.get("house"):
+            code, status = await houses.async_check(hass, house)
+            if code != houses.CONNECTED:
+                connection.send_error(
+                    msg["id"],
+                    houses.NOT_REACHED,
+                    houses.WHY[code],
+                    houses.NOT_REACHED,
+                    DOMAIN,
+                    {"code": code, "status": str(status or "")},
+                )
+                return
+        # That took a while: Off Duty may have been reloaded, and another house saved or removed.
+        if (manager := _require_manager(hass, connection, msg)) is None:
+            return
+        house = typed(manager)
+    except houses.Refused as err:
+        connection.send_error(msg["id"], err.code, _REFUSED[err.code], err.code, DOMAIN)
+        return
+    there = houses.saved(manager.entry.options)
+    if "house" in msg:
+        there = [house if one["id"] == msg["house"] else one for one in there]
+    else:
+        there.append(house)
+    _update_options(hass, manager, {CONF_HOUSES: there})
+    connection.send_result(msg["id"])
+
+
+_HOUSE = {vol.Required("house"): vol.All(str, vol.Length(max=64))}
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/house/remove", **_HOUSE})
+@callback
+def ws_house_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Forget another house, with its address and token. There is no undo: nothing keeps the token."""
+    if manager := _require_manager(hass, connection, msg):
+        there = [one for one in houses.saved(manager.entry.options) if one["id"] != msg["house"]]
+        _update_options(hass, manager, {CONF_HOUSES: there})
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/house/try", **_HOUSE})
+@callback
+def ws_house_try(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Connect to another house now, also when that was given up. What comes of it is in the next snapshot."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            manager.houses.again(msg["house"])
+        except houses.Refused as err:
+            connection.send_error(msg["id"], err.code, _REFUSED[err.code], err.code, DOMAIN)
+            return
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/house/link", **_HOUSE})
+@callback
+def ws_house_link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The address of the panel of another house, for the link in an open row. The snapshot has only its host."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            connection.send_result(msg["id"], {"link": manager.houses.link(msg["house"])})
+        except houses.Refused as err:
             connection.send_error(msg["id"], err.code, _REFUSED[err.code], err.code, DOMAIN)
 
 

@@ -49,6 +49,7 @@ from .const import (
 )
 from .daily import daily
 from .entries import async_in_time
+from .houses import forget as forget_houses
 from .known_devices import async_load
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
@@ -305,6 +306,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     hass.data[DOMAIN].pop("visit", None)
     forget_requests(hass)
     forget_watchdog(hass)
+    forget_houses(hass)
     # After the integrations: the automations Off Duty switched off most likely use their entities.
     await manager.async_restore_automations()
     await manager.async_remove_store()

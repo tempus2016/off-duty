@@ -641,6 +641,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Energy that was not used: price of a kWh | 0 (no money shown) | 0 to 1000, in the currency of Home Assistant |
 | Sensor for the internet | Not set | A binary sensor that is on while there is a connection |
 | Outside watchdog | Not set | An address that Off Duty calls every 5 minutes |
+| Other houses | None | Up to 3 other Home Assistants to look at |
 | Who sees the panel | Administrators only | For each other user: *Not shown* or *Can look* |
 | Who may control it | Everybody | *Everybody* or *Administrators only* |
 
@@ -651,6 +652,8 @@ The list of sections beside the page stays in view and marks where you are. Choo
 **Sensor for the internet** is for devices that work through the cloud. While it is off, they share the alert *The internet is down* when they go missing. Under the field you read what it says now. It is about this house, so it is not in a [file of rules](#rules-as-a-file). [Which sensor to choose, and what it changes](alerts-and-notifications.md#the-internet-is-down).
 
 **Outside watchdog** calls an address every 5 minutes while Home Assistant and Off Duty work, so that a service outside can warn you when that stops. It is saved at once, and the address is not shown again. [How to set it up](alerts-and-notifications.md#outside-watchdog).
+
+**Other houses** shows administrators how Off Duty is doing in another Home Assistant, in a section of the overview. It only looks. [How to set it up](other-houses.md).
 
 **When nobody reacts** sends an alert about a must-stay-on device to other places too, when nobody has reacted to it for a number of minutes. The places are of this house, so they are not in a [file of rules](#rules-as-a-file). [Which alerts, and what counts as a reaction](alerts-and-notifications.md#when-nobody-reacts).
 
@@ -753,7 +756,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | --- | --- |
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
-| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) , the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) and the address of the [outside watchdog](alerts-and-notifications.md#outside-watchdog) |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) , the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down), the address of the [outside watchdog](alerts-and-notifications.md#outside-watchdog) and your [other houses](other-houses.md) |
 | Your [modes](modes.md): name, picture, what each does, and its devices | Which of them are on, and the persons, the zone, the calendar and the hours with which one [starts by itself](modes.md#start-by-itself) |
 | Your [saved conditions](rules.md#saved-conditions), with their names | |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them), and [earlier rules](#earlier-rules) |
@@ -830,6 +833,7 @@ Choose *Can look* for a user and press *Save*.
 - No button that changes anything: no *Add*, *Wake*, *Set off*, *Pause*, *Holiday mode*, *Working on it*, *Undo* or *Select*, no switch on a [mode](modes.md), no way to plan or take back a time that is [planned once](rules.md#off-duty-once), which they do see, and no *Done* on a [battery to charge](rules.md#remind-me-to-charge-its-battery) or a [device to run](rules.md#remind-me-to-run-it): they read the line, without the button and without what to do. A tap on a device opens [its page](#the-page-of-a-device) with its state, uptime, rule, timeline and log, and without **Change rule**, *Why is it on duty?*, the settings of the rule and the outages. They can [pin](#pinned-devices) devices for themselves, and ask [which devices are off duty at another time](#what-if-it-were-another-time). That answer has nothing they do not see elsewhere: a device that is lent out is *Set by hand* there too.
 - No **Settings** tab. The settings, where alerts go, and the list of users are not sent to their browser at all.
 - No suggestions and no first time guide: those are things to decide.
+- No [other houses](other-houses.md): who may look there is decided in that house.
 - No export. A [file of rules](#rules-as-a-file) names entities, addresses and templates, and stays with administrators.
 - What an administrator wrote about a device, [the note and where it is kept](rules.md#a-note-and-where-the-device-is-kept), is not sent, and neither are its [earlier rules](#earlier-rules). Neither are the [notes on its outages](must-stay-on.md#outages-with-your-notes), or to whom a device is [lent](rules.md#lent-out), or until when: they read *Set by hand*. Their [Coming up](#coming-up) says nothing about it either. On the day it should be back, their log has *Due back* with the name of the device. What needs a look [before a device comes back](alerts-and-notifications.md#before-a-device-comes-back) is not sent either: their log only says that something does.
 - Four things of a rule are not sent either: the text of a [template](rules.md#while-a-template-is-true), the word a calendar rule looks for in the names of events, the address a rule asks for an answer, and what [an attribute](rules.md#an-attribute-of-the-entity) has to say. The overview then says *during events of Shift rota*, *when its address does not answer for 3 min* and *when Receiver (Source) is …*.

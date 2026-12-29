@@ -24,6 +24,7 @@ nav = [
     { "Holiday mode" = "holiday-mode.md" },
     { "Modes" = "modes.md" },
     { "Pause" = "pause.md" },
+    { "Other houses" = "other-houses.md" },
     { "Suggestions" = "suggestions.md" },
     { "Rule gallery" = "rule-gallery.md" },
   ] },

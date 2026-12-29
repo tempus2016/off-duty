@@ -266,6 +266,7 @@ from .health import battery, battery_low, fingerprint, last_heard, limit_passed,
 from .holiday_report import HolidayReport
 from .holidays import LEAVING_TOLD, AutoHoliday
 from .hosts import find_host, find_tracker
+from .houses import Houses
 from .idle import IdleTrack, look_at, same_use
 from .internet import is_up, may_follow, needs_internet
 from .known_devices import hints
@@ -1216,6 +1217,8 @@ class OffDutyManager:
         self.internet = str(entry.options.get(CONF_INTERNET) or "")
         # Tells something outside the house that all is well. See watchdog.py.
         self.watchdog = Watchdog(hass, self)
+        # What Off Duty says in another house, to look at. See houses.py.
+        self.houses = Houses(hass, self, self._save)
         self.apps = Apps(self)
         # What the causes are in this pass, once somebody asked.
         self._found: dict[str, Found] | None = None
@@ -1406,6 +1409,8 @@ class OffDutyManager:
         # Nor has one from before apps could be stopped, or while none is.
         self.apps.restore(stored.get("apps"))
         self.auto_modes.restore(stored.get("modes_auto"))
+        # Only there while a house is not tried any more.
+        self.houses.restore(stored.get("houses"))
         # A store from before the holiday report has no such key: a holiday that goes on has no known beginning.
         self.holiday_report.restore(stored)
         # A store from before public holidays has no such key.
@@ -1549,6 +1554,7 @@ class OffDutyManager:
         self.energy.async_stop()
         self.pings.stop()
         self.templates.stop()
+        self.houses.stop()
         async with self._lock:
             # A pass that was still going on may have planned another one.
             self._cancel_timers()
@@ -1643,6 +1649,7 @@ class OffDutyManager:
         # Off Duty is not unloaded at a stop, and what is written from here on says nothing.
         self.noisy.async_stop()
         self.pings.stop_arrivals()
+        self.houses.stop()
         self.names.restore_all()
         # For the figures: what is unloaded ends here. The time Home Assistant is down is not counted.
         for entry_id in list(unloaded_entries(self.hass)):
@@ -1666,6 +1673,7 @@ class OffDutyManager:
         self.failing.async_look()
         self.summary.async_start()
         self.energy.async_start()
+        self.houses.start()
         self._debouncer.async_schedule_call()
 
     @callback
@@ -5965,6 +5973,9 @@ class OffDutyManager:
             "internet": {"entity": self.internet, "up": self.internet_up},
             # The outside watchdog: the host it calls and what came of it. For administrators only.
             "watchdog": self.watchdog.shown(),
+            # The other houses: how each is reached and what it says. For administrators only, or two houses that show
+            # each other would send it round and round.
+            "houses": self.houses.shown(),
         }
 
     def _cause_snapshot(self, group: Group) -> dict[str, Any]:
@@ -6580,6 +6591,7 @@ class OffDutyManager:
             **({"modes": on} if (on := self.modes.saved()) else {}),
             **({"apps": apps} if (apps := self.apps.saved()) else {}),
             **({"modes_auto": auto} if (auto := self.auto_modes.saved()) else {}),
+            **({"houses": stopped} if (stopped := self.houses.saved()) else {}),
             "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),
             "power": self.power.saved(self),
