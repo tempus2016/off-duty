@@ -47,6 +47,7 @@ from .const import (
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
+    CONF_HOLIDAY_REPORT,
     CONF_HOST,
     CONF_HOURS,
     CONF_KEEP_LOGIN,
@@ -938,6 +939,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_GROUP_ALERTS] = user_input[CONF_GROUP_ALERTS]
             options[CONF_ALERT_BUTTONS] = user_input[CONF_ALERT_BUTTONS]
             options[CONF_POWER_REPORT] = user_input[CONF_POWER_REPORT]
+            options[CONF_HOLIDAY_REPORT] = user_input[CONF_HOLIDAY_REPORT]
             options[CONF_BATTERY_FORECAST] = user_input[CONF_BATTERY_FORECAST]
             options[CONF_SEASON_CHECK] = int(user_input[CONF_SEASON_CHECK])
             options[CONF_DND] = user_input[CONF_DND]
@@ -995,6 +997,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                 ): selector.BooleanSelector(),
                 vol.Required(
                     CONF_POWER_REPORT, default=current.get(CONF_POWER_REPORT, True)
+                ): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_HOLIDAY_REPORT, default=current.get(CONF_HOLIDAY_REPORT, True)
                 ): selector.BooleanSelector(),
                 vol.Required(
                     CONF_BATTERY_FORECAST, default=current.get(CONF_BATTERY_FORECAST, False)

@@ -41,6 +41,8 @@ CONF_GROUP_ALERTS: Final = "group_alerts"
 CONF_ALERT_BUTTONS: Final = "alert_buttons"
 # One message after a power cut that took Home Assistant down as well. On unless the options say otherwise. See power.py.
 CONF_POWER_REPORT: Final = "power_report"
+# One message when a holiday of a day or more is over. On unless the options say otherwise. See holiday_report.py.
+CONF_HOLIDAY_REPORT: Final = "holiday_report"
 # Tell of a battery that probably runs out within two weeks. Off by default. See forecast.py.
 CONF_BATTERY_FORECAST: Final = "battery_forecast"
 # How many days before a device comes back from a season Off Duty looks whether it will start. 0: not at all. See

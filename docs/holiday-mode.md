@@ -101,6 +101,35 @@ Home Assistant only knows where a person is from that person's device tracker. A
 
 A file of [exported rules](the-panel.md#rules-as-a-file) carries the hours and *End when the first person is home*, but never whether this is on, the calendar, the persons or the distance: those are of your house, and a file from somebody else must not be able to unload it.
 
+## When you are back
+
+After a holiday of a day or more you get one message about it, however it began and ended:
+
+> **Holiday report**
+> From 2026-12-12 to 2026-12-26. Devices that were off duty: 9.
+> Outages of Loft sensor: 2, 40 min in all.
+> About 6.2 kWh not used.
+> Not back yet: Office printer.
+
+| Line | What it says |
+| --- | --- |
+| Devices that were off duty | Every device that was off duty for this holiday at some time, also one you woke before the end |
+| Outages of a device | From the [outages](must-stay-on.md#outages-with-your-notes) of each [must-stay-on](must-stay-on.md) device: how many, and how long they lasted together during the holiday. The longest first, 3 devices at most. When there were none it says *What must stay on had no outage* |
+| Nothing is known about some hours | Home Assistant or Off Duty was off for 2 hours or more in all |
+| Energy that was not used | An estimate, as on the card [Saved this month](the-panel.md#saved-this-month), for the devices of this holiday. Only when there is a figure for them, and it goes back to the first day of the holiday. Off Duty keeps 62 days |
+| Not back yet | The devices that should be there after the holiday, and are not |
+
+A line with nothing to say is left out.
+
+**When it comes.** When every device is back, or had its time: the boot delay and the minutes of *Alert if it is still unavailable after*. After 3 hours it comes in any case. It takes the place of the message *Holiday mode ended* on your phone. During [Do not disturb](alerts-and-notifications.md#do-not-disturb) it waits until the hours are over.
+
+- A holiday you change while it runs is one holiday. So is one that begins again before its report was sent.
+- When it ended because [somebody was on the way home](#ready-when-you-walk-in), the report comes once somebody is home. When nobody arrives and the holiday comes back, there is none until it is really over.
+- When Home Assistant stops at the very moment the report is sent, it may be lost. It is never sent twice.
+- A holiday that was running when you updated to the version with this report gets none, because its beginning was not kept.
+
+The Log has a line *Holiday report* with the days and the numbers, without names of devices. When no place for alerts is chosen, that line is all there is. To have none of this, turn off **Report after a holiday** in **Settings → Where alerts go**.
+
 ## From an automation
 
 Use [`off_duty.start_holiday` and `off_duty.end_holiday`](actions-and-events.md#off_dutystart_holiday). There is an [example](automation-examples.md#holiday-mode-from-a-helper) too, and a [blueprint](blueprints.md#holiday-mode-when-everybody-is-away) that starts it when everybody is away.

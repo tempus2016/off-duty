@@ -91,6 +91,7 @@ from .const import (
     CONF_HOLIDAY_HOURS,
     CONF_HOLIDAY_NEAR,
     CONF_HOLIDAY_PERSONS,
+    CONF_HOLIDAY_REPORT,
     CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_HOURS,
@@ -2303,6 +2304,8 @@ SETTINGS: dict[str, Any] = {
     CONF_ALERT_BUTTONS: cv.boolean,
     # One message after a power cut. See power.py.
     CONF_POWER_REPORT: cv.boolean,
+    # One message when a holiday is over. See holiday_report.py.
+    CONF_HOLIDAY_REPORT: cv.boolean,
     # Tell of a battery that probably runs out within two weeks. See forecast.py.
     CONF_BATTERY_FORECAST: cv.boolean,
     # In days. 0: nobody looks ahead. See season_start.py.

@@ -2138,5 +2138,10 @@
   "Distance from home": "Distance de la maison",
   "Home Assistant does not know where home is.": "Home Assistant ne sait pas où se trouve la maison.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "Aucune des personnes prises en compte n’a de téléphone ou d’autre traceur qui indique sa position sur la carte.",
-  "Enter a distance of 1 to {n} {unit}.": "Saisissez une distance de 1 à {n} {unit}."
+  "Enter a distance of 1 to {n} {unit}.": "Saisissez une distance de 1 à {n} {unit}.",
+  "Holiday report": "Rapport de vacances",
+  "Report after a holiday": "Rapport après des vacances",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Un message à la fin de vacances d’un jour ou plus : combien d’appareils étaient au repos, les pannes de ce qui doit rester allumé, environ combien d’énergie n’a pas été consommée et ce qui n’est pas revenu.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Du {first} au {last}, appareils au repos : {count}, pannes : {total}, pas revenus : {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Du {first} au {last}, appareils au repos : {count}, pannes : {total}, pas revenus : {left}, environ {kwh} kWh non consommés"
 }

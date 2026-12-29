@@ -297,6 +297,7 @@ LOG_REASONS = frozenset(
         "resumed",
         "holiday_started",
         "holiday_ended",
+        "holiday_report",
         "cause",
         "cause_over",
         "maintenance_started",

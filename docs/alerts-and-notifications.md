@@ -423,6 +423,7 @@ During those hours, what can wait is kept. When they are over you get it in **on
 | The [weekly summary](#a-summary-once-a-week) | Comes when the hours are over, as its own message |
 | [Holiday mode](holiday-mode.md#start-by-itself) started or ended by itself | Waits. Started and ended in the same night is not told at all |
 | [What needs a look](holiday-mode.md#before-you-go) in a holiday that started by itself | Waits, and comes as its own message, with what is true then |
+| The [report after a holiday](holiday-mode.md#when-you-are-back) | Waits, and comes as its own message. It then also stands for the message that holiday mode ended |
 | [**Send a test**](#send-a-test) and **Send now** | Always sent at once: you asked for them |
 
 Only notifications wait. The Repairs issue, the Overview, the [events](actions-and-events.md#events), the [entities](entities.md) and the Log follow at once, as always. A switch is [turned on again](must-stay-on.md#turning-it-on-again) and a [spare](must-stay-on.md#a-spare-that-takes-over) is turned on at once too. The Log has a line *Message held back* for each thing that waits, with the time it waits for.

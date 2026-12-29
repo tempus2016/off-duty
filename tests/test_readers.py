@@ -853,6 +853,7 @@ ONLY_FOR_ADMINS = {
         "admins_control",
         "ask_to_wake",
         "power_report",
+        "holiday_report",
         "battery_forecast",
         "season_check",
         "stagger",

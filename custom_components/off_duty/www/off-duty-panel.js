@@ -80,6 +80,7 @@ const SETTING_NAMES = {
   group_alerts: [N("One alert for one cause")],
   alert_buttons: [N("Buttons on phone alerts")],
   power_report: [N("Report after a power cut")],
+  holiday_report: [N("Report after a holiday")],
   battery_forecast: [N("Tell me when a battery runs out soon")],
   season_check: [N("Look ahead before a device comes back")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
@@ -644,6 +645,8 @@ const ACTIONS = {
   // Of holiday mode that started or ended by itself.
   holiday_started: N("Holiday mode started"),
   holiday_ended: N("Holiday mode ended"),
+  // Of a holiday of a day or more, however it ended. See holiday_report.py.
+  holiday_report: N("Holiday report"),
   // Of a device that must stay on: somebody works on it, so it is not watched for a while.
   // Of a hub, an integration or everything: one alert stands for all the devices that went missing with it.
   cause: N("One alert for one cause"),
@@ -787,6 +790,9 @@ const REASONS = [
   N("Somebody is home"),
   N("Somebody is on the way home"),
   N("Nobody came home after all"),
+  // Of the report about a holiday.
+  N("From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}"),
+  N("From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used"),
   N("The event of the calendar is over"),
   N("Woken by hand"),
   N("Woken by hand until {time}"),
@@ -930,6 +936,8 @@ const VALUES = {
   new: "[\\d.]+",
   count: "\\d+",
   total: "\\d+",
+  left: "\\d+",
+  kwh: "[\\d.]+",
   automations: "[a-z0-9_., ]+",
   reason: ".+",
   percent: "\\d+",
@@ -3025,7 +3033,7 @@ class OffDutyPanel extends HTMLElement {
       if (shown.automations) shown.automations = shown.automations.split(", ").map((id) => this._entityName(id)).join(", ");
       for (const key of ["date", "first", "last"]) if (shown[key]) shown[key] = this._date(shown[key]);
       if (/^\d\d:\d\d$/.test(shown.time || "")) shown.time = this._clock(shown.time);
-      for (const key of ["watts", "minutes", "degrees", "hours"]) if (shown[key]) shown[key] = Number(shown[key]);
+      for (const key of ["watts", "minutes", "degrees", "hours", "kwh"]) if (shown[key]) shown[key] = Number(shown[key]);
       for (const key of ["start", "end"]) if (shown[key]) shown[key] = shown[key].includes(":") ? this._clock(shown[key]) : this._monthDay(shown[key]);
       return t(reason, shown);
     }
@@ -5822,6 +5830,8 @@ class OffDutyPanel extends HTMLElement {
         ${this._data.escalate_to === undefined ? "" : `<div id="second">${this._second(this._data.escalate_to, notify, this._data.escalate_minutes)}</div>`}
         ${this._data.power_report === undefined ? "" : `<label class="set" for="power"><span><b>${t("Report after a power cut")}</b><small>${t("One message when Home Assistant went down without warning and several devices were gone after that. It says when that was, and which devices are not back.")}</small></span>
         <input id="power" name="power_report" type="checkbox" role="switch" ${this._data.power_report ? "checked" : ""}></label>`}
+        ${this._data.holiday_report === undefined ? "" : `<label class="set" for="holidayreport"><span><b>${t("Report after a holiday")}</b><small>${t("One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.")}</small></span>
+        <input id="holidayreport" name="holiday_report" type="checkbox" role="switch" ${this._data.holiday_report ? "checked" : ""}></label>`}
         ${this._data.battery_forecast === undefined ? "" : `<label class="set" for="forecast"><span><b>${t("Tell me when a battery runs out soon")}</b><small>${t("One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.")}</small></span>
         <input id="forecast" name="battery_forecast" type="checkbox" role="switch" ${this._data.battery_forecast ? "checked" : ""}></label>`}
         ${this._data.season_check === undefined ? "" : number("season", "season_check", t("Look ahead before a device comes back"), t("This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off."), this._data.season_check, t("days"), 'inputmode="numeric" step="1" min="0" max="30"')}
@@ -6521,6 +6531,7 @@ class OffDutyPanel extends HTMLElement {
       // Not with an Off Duty from before it, until Home Assistant has restarted.
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
       ...(form.power_report ? { power_report: form.power_report.checked } : {}),
+      ...(form.holiday_report ? { holiday_report: form.holiday_report.checked } : {}),
       ...(form.battery_forecast ? { battery_forecast: form.battery_forecast.checked } : {}),
       ...(form.season_check ? { season_check: number("season_check") } : {}),
       ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),

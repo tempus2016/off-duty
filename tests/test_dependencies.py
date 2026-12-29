@@ -107,6 +107,7 @@ SETTINGS_WITHOUT = {
     *("boot_delay", "stagger", "missing_minutes", "suggestions", "show_reason", "group_alerts", "alert_buttons"),
     *(
         "power_report",
+        "holiday_report",
         "battery_forecast",
         "season_check",
         "do_not_disturb",

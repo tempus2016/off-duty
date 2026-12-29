@@ -300,6 +300,9 @@ event is over. You get a notification both times, and a holiday you start yourse
 it. If you like, it already ends when somebody is within a few km and on the way home, so that the
 devices are ready when you walk in. Where somebody is, is never stored or shown.
 
+After a holiday of a day or more you get one message: how many devices were off duty, the outages of what
+must stay on, about how much energy was not used, and what is not back.
+
 Automations can use `off_duty.start_holiday` (without devices, it takes the ones you chose last) and
 `off_duty.end_holiday`.
 

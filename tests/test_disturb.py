@@ -843,7 +843,8 @@ async def test_the_weekly_summary(night: Night) -> None:
 
 
 async def test_holiday_mode_by_itself(night: Night) -> None:
-    await night.begin({"tv": {"rule": "manual"}}, at="23:00")
+    # The report about a holiday comes in the morning too: test_holiday_report.py.
+    await night.begin({"tv": {"rule": "manual"}}, at="23:00", holiday_report=False)
     manager, alerts = night.manager, night.manager.alerts
     tell = manager.holiday._tell  # noqa: SLF001
     tell("holiday_started_title", "holiday_started_away", count="1", hours="24")

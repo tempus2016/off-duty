@@ -1384,6 +1384,12 @@ class Alerts:
             self.log_held(partial(self.manager.log_holiday, "held_back"))
         return True
 
+    @callback
+    def holiday_told(self) -> None:
+        """The report says that the holiday is over: that does not have to be told at the end of Do not disturb."""
+        if self.holiday_held == _HOLIDAY[1]:
+            self.holiday_held = ""
+
     def saved(self) -> dict[str, Any]:
         """What waits and is not kept with a device or a cause. For the store."""
         return {"causes": self.causes_over, "holiday": self.holiday_held}

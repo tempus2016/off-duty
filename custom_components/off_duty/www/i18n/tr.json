@@ -2079,5 +2079,10 @@
   "Distance from home": "Eve uzaklık",
   "Home Assistant does not know where home is.": "Home Assistant evin nerede olduğunu bilmiyor.",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "Sayılan kişilerden hiçbirinin haritadaki yerini bildiren bir telefonu veya başka bir izleyicisi yok.",
-  "Enter a distance of 1 to {n} {unit}.": "1 ile {n} {unit} arasında bir uzaklık girin."
+  "Enter a distance of 1 to {n} {unit}.": "1 ile {n} {unit} arasında bir uzaklık girin.",
+  "Holiday report": "Tatil raporu",
+  "Report after a holiday": "Tatil sonrası rapor",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Bir gün veya daha uzun bir tatil bitince tek bir mesaj: kaç cihazın dinlenmede olduğu, açık kalması gerekenlerin kesintileri, yaklaşık ne kadar enerjinin kullanılmadığı ve neyin geri gelmediği.",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} – {last}, dinlenmedeki cihaz: {count}, kesinti: {total}, geri gelmeyen: {left}",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} – {last}, dinlenmedeki cihaz: {count}, kesinti: {total}, geri gelmeyen: {left}, yaklaşık {kwh} kWh kullanılmadı"
 }

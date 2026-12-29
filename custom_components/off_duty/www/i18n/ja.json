@@ -2037,5 +2037,10 @@
   "Distance from home": "自宅からの距離",
   "Home Assistant does not know where home is.": "Home Assistant は自宅の場所を知りません。",
   "Nobody who counts has a phone or another tracker that says where it is on the map.": "対象の人の中に、地図上の位置を知らせるスマートフォンやトラッカーを持つ人がいません。",
-  "Enter a distance of 1 to {n} {unit}.": "1 から {n} {unit} の距離を入力してください。"
+  "Enter a distance of 1 to {n} {unit}.": "1 から {n} {unit} の距離を入力してください。",
+  "Holiday report": "休暇レポート",
+  "Report after a holiday": "休暇後のレポート",
+  "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "1 日以上の休暇が終わると、通知を 1 件送ります。休止中だったデバイスの数、常時オンのデバイスの停止、使わずに済んだおおよその電力量、戻っていないデバイスをお知らせします。",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} から {last} まで、休止したデバイス: {count} 台、停止: {total} 回、戻っていない: {left} 台",
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} から {last} まで、休止したデバイス: {count} 台、停止: {total} 回、戻っていない: {left} 台、約 {kwh} kWh を使わずに済みました"
 }
