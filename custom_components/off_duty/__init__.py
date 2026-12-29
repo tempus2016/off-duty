@@ -56,6 +56,7 @@ from .panel import async_add_card, async_add_panel, async_remove_card, async_rem
 from .planned_off import PLAN_NONE, moment
 from .renames import Renames
 from .sentences import Sentences
+from .tags import Tags
 from .versions import history
 from .websocket import async_register_commands
 
@@ -100,6 +101,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     Renames(hass).async_start()
     # Once as well: an alert goes on through a reload of Off Duty, and so do the buttons under it.
     buttons(hass).async_start()
+    # And once: somebody who scans a tag during a reload is not left standing there.
+    Tags(hass).async_start()
 
     def manager() -> OffDutyManager:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)

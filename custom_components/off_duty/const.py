@@ -99,6 +99,8 @@ CONF_MODES: Final = "modes"
 # saved_conditions.py.
 CONF_SAVED_CONDITIONS: Final = "saved_conditions"
 MAX_SAVED: Final = 20
+# What a scan of an NFC tag does: a list, each with the tag, the device and what. See tags.py.
+CONF_TAGS: Final = "tags"
 # Devices that went missing within this many seconds of each other went missing together.
 CAUSE_WINDOW_SECONDS: Final = 120
 # "Everything went missing at once" needs at least this many devices, from at least two integrations.

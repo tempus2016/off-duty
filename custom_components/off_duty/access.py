@@ -14,6 +14,8 @@ wakes cannot say which ones. The same goes for the script for when it goes off d
 
 With one more option (`ask_to_wake`, off by default, only together with `admins_control`) waking is for administrators
 as well: the action, the button entity and Assist. Other users ask for it instead, see asking.py.
+
+A scan of an NFC tag is a way in of its own (`async_check_scan`): the user who scanned needs the same as for the action.
 """
 
 from __future__ import annotations
@@ -261,7 +263,7 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # about its to-do list, `checklist_added` and `checklist_failed`, and
 # the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. And `updates_read`: a version is a text of another
 # integration. And the four about a request to wake a device, which name users: `wake_asked`, `wake_allowed`,
-# `wake_refused`, `wake_unanswered`. A new kind of line is not here, so
+# `wake_refused`, `wake_unanswered`. And `tag`: the name somebody gave a tag. A new kind of line is not here, so
 # its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(
     {
@@ -398,6 +400,22 @@ async def async_check_wake(hass: HomeAssistant, context: Context | None) -> None
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="ask_to_wake") from err
 
 
+async def async_check_scan(hass: HomeAssistant, context: Context, wake: bool) -> None:
+    """Refuse the scan of a tag to a user who may not do what it does. See tags.py.
+
+    A scan without a user came from a reader or from an automation. Who held the tag nobody knows, so unlike an action
+    of an automation it is refused as soon as not everybody may control Off Duty, also when it would only wake a device.
+    """
+    if context.user_id is None:
+        allowed = not admins_control(hass)
+    else:
+        user = await hass.auth.async_get_user(context.user_id)
+        allowed = user is not None and user.is_active
+    if not allowed:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="admins_only")
+    await (async_check_wake if wake else async_check_control)(hass, context)
+
+
 @callback
 def role(hass: HomeAssistant, user: User | None) -> str | None:
     """What a user is to Off Duty: an administrator, somebody who may look, or nobody (None)."""
@@ -520,6 +538,8 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "lent": None,
         # What somebody wrote about its outages.
         "diary": None,
+        # Which tag does what is a setting.
+        "tags": [],
         # What its rule was before is for who may change it.
         "earlier": 0,
     }

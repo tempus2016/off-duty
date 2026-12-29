@@ -179,6 +179,7 @@ from .saved_conditions import saved as saved_conditions
 from .scripts import scripts_of
 from .spare import refused_spare
 from .start_order import first_of, refused_order
+from .tags import pruned
 from .undo import kept, remember_import
 from .websocket import (
     _REFUSED,
@@ -1250,7 +1251,7 @@ def _save(
 @callback
 def save_with_undo(hass: HomeAssistant, manager: OffDutyManager, after: dict[str, Any], changed: list[str]) -> str:
     """One change of the options, so one reload. What is known about a device whose rule is replaced is kept for the undo."""
-    after = bare_options(after)
+    after = pruned(hass, bare_options(after))
     devices, groups = filled(after)
     key = remember_import(hass, manager, after, changed)
     rules = manager.rules

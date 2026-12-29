@@ -224,6 +224,7 @@ from .saved_conditions import filled
 from .signal_watch import signal_sensors
 from .spare import refused_spare
 from .start_order import can_be_first, first_of, refused_order
+from .tags import pruned
 from .templates import async_check, refused_template
 from .visits import update_entities
 from .wake_lan import addresses
@@ -638,7 +639,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             if not errors:
                 options = self._options()
                 options[CONF_DEVICES][self._device_id] = closed(rule)
-                return self.async_create_entry(data=options)
+                return self.async_create_entry(data=pruned(self.hass, options))
 
         written = self.config_entry.options.get(CONF_DEVICES, {}).get(self._device_id, {})
         fields: dict[Any, Any] = {}
@@ -910,7 +911,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options = self._options()
             for device_id in user_input[CONF_DEVICES]:
                 options[CONF_DEVICES].pop(device_id, None)
-            return self.async_create_entry(data=options)
+            return self.async_create_entry(data=pruned(self.hass, options))
         choices = [
             selector.SelectOptionDict(value=device_id, label=self._device_name(device_id)) for device_id in devices
         ]

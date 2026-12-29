@@ -210,7 +210,7 @@ async def test_an_exception_does_not_end_a_mode(hass: HomeAssistant) -> None:
 async def test_a_wake_goes_before_a_mode(home: Home, freezer: FrozenDateTimeFactory) -> None:
     await home.turn(CLOSED)
     await home.manager.async_wake([home.tv])
-    assert not home.off and home.manager._held_awake(home.state)  # noqa: SLF001
+    assert not home.off and home.manager.held_awake(home.state)
     # The mode stays on, and looking again changes nothing.
     await home.look()
     assert not home.off and home.hass.states.get(CLOSED).state == "on"
