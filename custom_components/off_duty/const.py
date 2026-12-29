@@ -186,6 +186,8 @@ CONF_PUBLIC_FROM: Final = "public_holidays_from"
 CONF_INTERNET: Final = "internet_entity"
 # The address something outside the house gave: private as a password. See watchdog.py.
 CONF_WATCHDOG: Final = "watchdog_url"
+# The other Home Assistants to look at, each with a name, an address and a token: private as passwords. See houses.py.
+CONF_HOUSES: Final = "houses"
 # For the sun rule: minutes after (or, below zero, before) sunset and sunrise, or a height of the sun instead.
 CONF_START_OFFSET: Final = "start_offset"
 CONF_END_OFFSET: Final = "end_offset"

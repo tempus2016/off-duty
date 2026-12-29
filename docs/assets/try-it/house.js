@@ -32,6 +32,10 @@ export const CANNOT = {
   "off_duty/summary/send": "it has no phone to send anything to.",
   "off_duty/watchdog/set": "it does not call any address.",
   "off_duty/watchdog/test": "it does not call any address.",
+  "off_duty/house/save": "it cannot connect to another house.",
+  "off_duty/house/remove": "it cannot connect to another house.",
+  "off_duty/house/try": "it cannot connect to another house.",
+  "off_duty/house/link": "it cannot connect to another house.",
   "off_duty/tags": "it has no NFC tags.",
   "off_duty/tag/link": "it has no NFC tags.",
   "off_duty/tag/unlink": "it has no NFC tags.",
@@ -553,7 +557,7 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
       pause: { on: Boolean(pause), until: iso(pause?.until), count: pause ? [...list.keys()].filter((id) => about(id).paused).length : 0, entity: "switch.off_duty_paused" },
       holiday: { devices: onHoliday.map(([id]) => id), until: onHoliday[0]?.[1].until ?? null, chosen },
       modes: kept.modes.map(({ id, name, icon, does, devices: members }) => ({ id, name, icon, does, entity: `switch.off_duty_mode_${id}`, on: modesOn.has(id), since: iso(modesOn.get(id)), devices: members.filter((one) => list.has(one) && !isMust(list.get(one).rule)) })),
-      holiday_auto: more.holiday_auto, public_holidays: more.public_holidays, internet: more.internet, watchdog: { host: "" },
+      holiday_auto: more.holiday_auto, public_holidays: more.public_holidays, internet: more.internet, watchdog: { host: "" }, houses: [],
     };
   };
 

@@ -72,8 +72,9 @@ class Deleted:
     overrides: dict[str, dict[str, Any]] = field(default_factory=dict)
     switches: dict[str, bool] = field(default_factory=dict)
     # Or an import: the options as they were before it, and as it left them. See transfer.py.
-    options: dict[str, Any] | None = None
-    after: dict[str, Any] | None = None
+    # Not in a repr: the options also have the address of the outside watchdog, and tokens of other houses.
+    options: dict[str, Any] | None = field(default=None, repr=False)
+    after: dict[str, Any] | None = field(default=None, repr=False)
     # What was set by hand for those devices right after the import: it ends that for a rule of another kind.
     left: dict[str, dict[str, Any]] | None = None
     # Or a mode, as the options had it, its place in the list, and since when it was on. See modes.py.

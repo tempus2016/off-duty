@@ -281,6 +281,12 @@ When Home Assistant itself is down, nothing in it can warn you. With an **outsid
 calls an address every 5 minutes, and a service such as Healthchecks or Uptime Kuma warns you when the
 calls stop. It is off until you give an address, and nothing about your house is in the call.
 
+### Other houses
+
+If you look after a second Home Assistant, the overview can show what is off duty there and what needs
+attention, with a link to its own panel. It only looks, and it needs the token of a user there who is no
+administrator. The page *Other houses* of the documentation has the steps.
+
 ### Uptime
 
 Each must-stay-on device has its uptime on its row: the percentage of the last 30 days it was

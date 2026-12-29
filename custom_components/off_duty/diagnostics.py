@@ -76,6 +76,7 @@ from .const import (
     CONF_HOLIDAY_WORD,
     CONF_HOST,
     CONF_HOURS,
+    CONF_HOUSES,
     CONF_INTERNET,
     CONF_JOIN,
     CONF_KEEP_LOGIN,
@@ -158,6 +159,7 @@ from .const import (
 )
 from .devices import device_entities, telling_entities
 from .escalation import Step
+from .houses import saved as saved_houses
 from .loans import loan
 from .manager import DeviceState, OffDutyManager, unloaded_entries
 from .modes import saved as saved_modes
@@ -446,6 +448,9 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     # Whether something outside is called, not which address: it is as good as a password.
     if CONF_WATCHDOG in options:
         out[CONF_WATCHDOG] = bool(options[CONF_WATCHDOG])
+    # How many other houses are shown, never which.
+    if CONF_HOUSES in options:
+        out[CONF_HOUSES] = len(saved_houses(options))
     # The modes: what each does, and never the name somebody gave it. Of how one starts by itself only how much is chosen:
     # not which persons, which zone, which calendar or which word.
     if CONF_MODES in options:
@@ -487,6 +492,7 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         CONF_PUBLIC_FROM,
         CONF_INTERNET,
         CONF_WATCHDOG,
+        CONF_HOUSES,
         CONF_MODES,
         CONF_SAVED_CONDITIONS,
         CONF_TAGS,
@@ -759,6 +765,8 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "on": sum(one.by is not None for one in manager.auto_modes.all.values()),
             "done": sum(len(one.events_done) + one.away_done for one in manager.auto_modes.all.values()),
         },
+        # What came of the last try to reach each other house. Not its name, its address or anything from there.
+        "houses": [{key: house[key] for key in ("code", "status", "since")} for house in manager.houses.shown()],
         "pause": {
             "on": manager.paused,
             "since": _iso(manager.paused_since),

@@ -66,6 +66,10 @@ Yes, there is a small [interface for developers](for-developers.md). An automati
 
 Not Off Duty: it is down as well then. A service outside can do it with the [outside watchdog](alerts-and-notifications.md#outside-watchdog). Off Duty calls it every 5 minutes, and the service warns you when the calls stop.
 
+## Can I see two Home Assistants in one panel?
+
+Yes, to look at. Under **Settings → Other houses** you add up to three of them, and the overview shows what is off duty there and what needs attention. To change something you open the panel of that house. [How to set it up](other-houses.md).
+
 ## Does Off Duty use AI?
 
 Only if you want it to. When Home Assistant has an AI that can generate data, the editor can fill in a rule [from a sentence](rules.md#describe-it-in-a-sentence). It sends something only when you press the button, and you check the rule before you save it. Off Duty decides everything else without any AI.

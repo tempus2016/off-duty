@@ -211,11 +211,11 @@ const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-
  * is not one of them: it is always at the top. A new section goes in all three, and in SECTIONS.
  */
 const PLACES = {
-  3: [["pinned", "off", "modes", "waking", "trial", "coming"], ["must", "suggestions"], ["on", "groups", "energy"]],
-  2: [["pinned", "off", "modes", "waking", "trial", "coming", "suggestions"], ["must", "on", "groups", "energy"]],
-  1: [["pinned", "off", "modes", "must", "on", "waking", "trial", "coming", "suggestions", "groups", "energy"]],
+  3: [["pinned", "off", "modes", "waking", "trial", "coming"], ["must", "suggestions", "houses"], ["on", "groups", "energy"]],
+  2: [["pinned", "off", "modes", "waking", "trial", "coming", "suggestions"], ["must", "on", "houses", "groups", "energy"]],
+  1: [["pinned", "off", "modes", "must", "on", "waking", "trial", "coming", "suggestions", "houses", "groups", "energy"]],
 };
-const SECTIONS = { pinned: N("Pinned"), off: N("Off duty"), modes: N("Modes"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month") };
+const SECTIONS = { pinned: N("Pinned"), off: N("Off duty"), modes: N("Modes"), waking: N("Waking up"), trial: N("On trial"), coming: N("Coming up"), must: N("Must stay on"), suggestions: N("Suggestions"), on: N("On duty"), groups: N("Rules for labels and rooms"), energy: N("Saved this month"), houses: N("Other houses") };
 /** What a line of Coming up says of its devices. The kinds are of coming.py. */
 const COMING = { off: N("Off duty"), on: N("Back on duty"), planned: N("Planned off duty: {time}"), decides: N("The rule decides again"), trial: N("Trial ends"), watched: N("Watched again"), holiday: N("Holiday mode ends"), loan: N("Due back") };
 /** Where Home Assistant keeps the layout: with the user, so it is the same in every browser. */
@@ -238,6 +238,9 @@ const MODE_ICONS = {
   "mdi:briefcase": N("Briefcase"),
   "mdi:home-export-outline": N("Leaving home"),
 };
+/** The most other houses, and how long the name of one can be: as in houses.py. */
+const MAX_HOUSES = 3;
+const MAX_HOUSE_NAME = 40;
 /** The most devices one user can pin. With more it is the whole list again. */
 const MAX_PINS = 12;
 
@@ -1148,6 +1151,10 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That address has a user name or a password in it. Off Duty does not send those."),
   N("An address can have 500 characters at most."),
   N("There is no address to call."),
+  // Of another house. See houses.py.
+  N("Enter the token of a user in the other house."),
+  N("There can be 3 other houses at most."),
+  N("That house is not in the settings any more."),
   // Of the setting that says whether the internet is there.
   N("Choose a sensor that is on while there is a connection."),
   N("That sensor needs the internet itself, so it could never say that it is down."),
@@ -1176,6 +1183,28 @@ const ICONS = [
   ["switch", "mdi:power-socket"],
 ];
 
+// Why another house is not reached, by the code of houses.py. A code of a newer version reads as `failed`.
+const HOUSE_WHY = {
+  rejected: N("The other house rejects this token."),
+  admin: N("This token belongs to an administrator. Use one of a user who can only look at the panel there."),
+  not_allowed: N("That user may not look at Off Duty in the other house."),
+  no_off_duty: N("Off Duty is not there, or that Home Assistant is still starting."),
+  silent: N("Off Duty does not run in the other house at the moment."),
+  not_home_assistant: N("There is no Home Assistant at that address."),
+  too_much: N("The other house sends something this version of Off Duty cannot read."),
+  nonsense: N("The other house sends something this version of Off Duty cannot read."),
+  closed: N("The other house cannot be reached."),
+  timeout: N("The other house does not answer."),
+  not_found: N("That server was not found."),
+  no_connection: N("The other house cannot be reached."),
+  certificate: N("The certificate of that server is not trusted."),
+  elsewhere: N("That address sends on to another one. Enter the address it ends at."),
+  status: N("That server refuses the connection. The answer had status {status}."),
+  failed: N("The other house cannot be reached."),
+};
+/** What needs attention about a device in another house. The kinds are of houses.py. */
+const HOUSE_KINDS = { missing: N("Unavailable"), switched_off: N("Switched off"), not_back: N("Did not come back"), value_wrong: N("Value wrong"), stuck: N("Value stuck"), battery_low: N("Battery low"), quiet: N("Gone quiet"), signal_weak: N("Weaker signal"), look: N("Needs a look there") };
+const URGENT_THERE = ["missing", "switched_off", "not_back", "value_wrong", "stuck"];
 const mark = (kind) => `<i class="mark ${kind}" aria-hidden="true"></i>`;
 // What a check of the rules can say of a rule. The keys are those of conflicts.py.
 const CONFLICTS = {
@@ -1321,6 +1350,8 @@ header { background: var(--app-header-background-color, var(--card-background-co
 /* A cause that several devices share: not a device, so nothing to open. Its devices are below it, set in. */
 .what { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding-block: 12px; padding-inline: 16px 4px; } .what > span:last-child { min-width: 0; }
 .behind { margin-inline-start: 16px; border-inline-start: 2px solid var(--bad); }
+/* What another house says: set in, and with nothing to press but the way there. */
+.there { margin-inline-start: 16px; border-inline-start: 2px solid var(--line); } .there > p { margin: 0; padding: 8px 16px; color: var(--muted); overflow-wrap: anywhere; } .there .what { padding-block: 8px; } .there a.btn { margin: 4px; min-height: 44px; text-decoration: none; }
 /* Uptime of a must-stay-on device: the figure beside the row, and a bar for each of the last 30 days under its text.
    The figure and the button stay together: on a narrow screen both go below the text. */
 .side { display: flex; flex: none; align-items: center; max-width: 100%; } .side > .btn { margin-block: 6px; }
@@ -2130,7 +2161,8 @@ class OffDutyPanel extends HTMLElement {
     this._laidOut = false; // Home Assistant said how this user left the overview, or that it cannot
     this._arranging = false; // the sections of the overview can be moved now
     this._whyShown = new Set(); // suggestions whose bars somebody opened
-    this._shown = new Set(); // causes whose devices somebody asked to see
+    this._shown = new Set(); // causes whose devices somebody asked to see, and other houses that are open
+    this._houseLinks = new Map(); // the address of the panel of those houses
     this._problems = false; // the log shows only what went wrong
     this._logDevice = ""; // the log shows only the lines of this device (a `logKey`)
     this._undos = []; // deletes that can still be undone, each with its bar
@@ -2467,6 +2499,7 @@ class OffDutyPanel extends HTMLElement {
       const saved = this._main.querySelector("#savedsaid");
       if (saved) this._drawSaved(saved);
       this._drawWatchdog();
+      this._drawHouses();
     } else this._render();
     // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
     if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
@@ -3749,7 +3782,7 @@ class OffDutyPanel extends HTMLElement {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
         <p>${t("Add a device you switch off on purpose, such as a TV or a printer, and say when it is off. Off Duty then unloads its integration while it is off, so nothing retries, fills the log or shows as failed.")}</p>
-        <button class="btn fill" data-do="add">${t("Add a device")}</button></div>`;
+        <button class="btn fill" data-do="add">${t("Add a device")}</button></div>${this._housesCard()}`;
     }
     const { all, held, soon } = this._listsOf(devices);
     return this._narrowed(devices, all, suggestions, held, soon);
@@ -3848,6 +3881,7 @@ class OffDutyPanel extends HTMLElement {
       on: this._fold("on", t("On duty"), on, on.map((d) => this._onRow(d)).join(""), roomy || on.some(soon)),
       groups: finding ? "" : this._groupsCard(),
       energy: finding ? "" : this._energy(),
+      houses: finding ? "" : this._housesCard(),
     };
     const columns = this._columns().map((ids) => ids.map((id) => cards[id]).join("")).filter(Boolean);
     // A column with nothing in it leaves its room to the others. Not while somebody types: the page would jump.
@@ -3858,6 +3892,149 @@ class OffDutyPanel extends HTMLElement {
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
       ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.asked ? this._askedRow(item.asked) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : item.sign ? this._signInRow(item.sign) : item.season ? this._seasonRow(item.season) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- other houses */
+
+  /** Why a house is not reached, or "" while it is. See houses.py. */
+  _houseWhy({ code, status }) {
+    return !code || code === "connected" ? "" : t(HOUSE_WHY[code] || HOUSE_WHY.failed, { status: status ?? "" });
+  }
+
+  /** "3 devices off on purpose · 1 needs attention · Holiday mode is on", of what another house said. */
+  _houseSays({ off_count: off, wrong_count: wrong, paused, holiday }) {
+    return [off ? tn(off, "{n} device off on purpose", "{n} devices off on purpose") : t("Nothing is off duty"), wrong && tn(wrong, "{n} needs attention", "{n} need attention"), paused && t("Off Duty is paused"), holiday && t("Holiday mode is on")].filter(Boolean).join(" · ");
+  }
+
+  /** Other Home Assistants, to look at. For administrators only: a reader gets none, and nothing here counts for this house. */
+  _housesCard() {
+    const houses = this._data.houses || [];
+    if (!houses.length || this._onlyLooks()) return "";
+    return this._card("houses", `<h2>${t("Other houses")} <span class="count">${houses.length}</span></h2>`, houses.map((house) => this._houseRow(house)).join(""));
+  }
+
+  /** One house. Every text in it that came from there is a name, and goes through esc(). */
+  _houseRow(house) {
+    const { id, name, code, since, at, data } = house;
+    const key = `house-${id}`;
+    const open = this._shown.has(key);
+    const why = this._houseWhy(house);
+    const said = why ? [why, since && t("Not reached since {when}", { when: this._when(since) })].filter(Boolean).join(" ") : data ? this._houseSays(data) : t("Connecting…");
+    const kinds = why || !data ? [] : data.wrong.flatMap((row) => row.kinds);
+    const state = why ? MARKS.warn : !code ? MARKS.waking : kinds.some((kind) => URGENT_THERE.includes(kind)) ? MARKS.bad : kinds.length ? MARKS.warn : MARKS.must;
+    const label = open ? t("Hide") : t("Show");
+    const row = (one, text) => `<div class="row"><div class="what"><span><b><bdi>${esc(one.name || t("No name"))}</bdi></b><small>${esc(text)}</small></span></div></div>`;
+    const more = (all, shown) => (all > shown ? `<p>${t("{count} more", { count: formatNumber(all - shown) })}</p>` : "");
+    const when = (iso) => iso && t("since {when}", { when: this._when(iso) });
+    const link = this._houseLinks.get(id);
+    const inside = !open
+      ? ""
+      : `${data && why ? `<p>${t("As it was at {when}", { when: this._when(at) })}: ${esc(this._houseSays(data))}</p>` : ""}${
+          data
+            ? data.wrong.map((one) => row(one, [...one.kinds.map((kind) => t(HOUSE_KINDS[kind] || HOUSE_KINDS.look)), when(one.since)].filter(Boolean).join(" · "))).join("") + more(data.wrong_count, data.wrong.length) + data.off.map((one) => row(one, [t("Off duty"), when(one.since)].filter(Boolean).join(" · "))).join("") + more(data.off_count, data.off.length)
+            : ""
+        }${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="${t("Open its panel")}: ${esc(name)}">${t("Open its panel")}</a>` : ""}`;
+    return `<div class="row"><div class="what"><span><b>${state}<bdi>${esc(name)}</bdi></b><small>${esc(said)}</small></span></div>
+      <button class="btn" type="button" data-do="house-show" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="${esc(key)}" aria-label="${label}: ${esc(name)}">${label}</button></div>
+      <div class="there" id="${esc(key)}" role="group" aria-label="${esc(name)}" ${open ? "" : "hidden"}>${inside}</div>`;
+  }
+
+  /** Open or close a house. Only now is the address of its panel asked for: the snapshot has nothing but the host. */
+  async _showHouse(id) {
+    const key = `house-${id}`;
+    const open = !this._shown.delete(key);
+    this._houseLinks.delete(id);
+    if (open) this._shown.add(key);
+    this._render();
+    if (!open) return;
+    try {
+      const { link } = await this._hass.callWS({ type: "off_duty/house/link", house: id });
+      if (!/^https?:\/\//.test(link) || !this._shown.has(key)) return;
+      this._houseLinks.set(id, link);
+      if (this._tab === "overview") this._render();
+    } catch (err) {
+      this._toast(t(problem(err)));
+    }
+  }
+
+  /** The houses in Settings. What was typed is never here: a house has a name, its host and how it goes. */
+  _houseRows() {
+    const houses = this._data.houses;
+    const button = (what, { id, name }, label, more = "") => `<button class="btn ${more}" type="button" data-do="house-${what}" data-id="${esc(id)}" aria-label="${label}: ${esc(name)}">${label}</button>`;
+    return `<div id="otherhouses"><div class="set"><div><b>${t("Look at Off Duty in another Home Assistant")}</b><small>${t("The overview then also shows administrators what is off duty there and what needs attention. Nothing can be changed there from here, and it counts for nothing in this house.")}</small></div>${houses.length < MAX_HOUSES ? `<button class="btn soft" type="button" data-do="house-ask" data-id="">${t("Add a house")}</button>` : ""}</div>
+      ${houses.map((house) => `<div class="set one"><div><b><bdi>${esc(house.name)}</bdi></b><small dir="ltr">${esc(house.host)}</small><small>${esc(this._houseNow(house))}</small>${house.plain ? `<small class="bad">${t("With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.")}</small>` : ""}</div>
+        <div class="adds">${house.code && house.code !== "connected" ? button("try", house, t("Try again")) : ""}${button("ask", house, t("Change"))}${button("off", house, t("Remove"))}</div></div>`).join("")}</div>`;
+  }
+
+  _houseNow(house) {
+    if (!house.code) return t("Connecting…");
+    return [this._houseWhy(house) || t("Connected"), house.stopped && t("Off Duty does not try again by itself.")].filter(Boolean).join(" ");
+  }
+
+  /** An update while Settings is open. */
+  _drawHouses() {
+    const box = this._main.querySelector("#otherhouses");
+    if (!box || !this._data.houses) return;
+    const html = this._houseRows();
+    if (html === this._housesDrawn) return;
+    this._housesDrawn = html;
+    const { do: what, id } = (box.contains(this.shadowRoot.activeElement) && this.shadowRoot.activeElement.dataset) || {};
+    box.outerHTML = html;
+    if (!what) return;
+    const buttons = [...this._main.querySelectorAll("#otherhouses button")];
+    (buttons.find((one) => one.dataset.do === what && one.dataset.id === id) || buttons.find((one) => one.dataset.id === id) || buttons[0])?.focus({ preventScroll: true });
+  }
+
+  _askHouse(id) {
+    const house = this._data.houses.find((one) => one.id === id);
+    if (id && !house) return;
+    const field = (name, label, more, help = "") => `<div class="wakes todo"><label for="house-${name}"><b>${label}</b></label>
+        <input class="field" id="house-${name}" name="house_${name}" autocomplete="off" ${more}>${help ? `<small>${help}</small>` : ""}</div>`;
+    const typed = 'dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false"';
+    this._open(`<h2 id="title" tabindex="-1">${house ? esc(house.name) : t("Add a house")}</h2>
+      <div class="body"><p>${t("In the other house, make a user who is no administrator, and choose that user there under Who sees the panel. Log in as that user and make a long-lived access token in the profile, under Security.")}</p>
+        ${field("name", t("Name"), `type="text" dir="auto" maxlength="${MAX_HOUSE_NAME}" value="${esc(house?.name || "")}"`)}
+        ${field("address", t("Address of that Home Assistant"), `type="text" inputmode="url" ${typed} maxlength="500" placeholder="https://…"`, house ? t("Leave it empty to keep it. Another address needs the token again.") : "")}
+        <small class="bad" id="house-plain" role="status"></small>
+        ${field("token", t("Token"), `type="password" ${typed} maxlength="2000"`, `${house ? `${t("Leave it empty to keep it.")} ` : ""}${t("Keep it private: with it somebody can do there what that user can. It is not shown again.")}`)}</div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="house-save" data-id="${esc(id)}">${t("Save")}</button></div>`);
+    const find = (name) => this._dialog.querySelector(`[name=house_${name}]`);
+    const [address, token] = [find("address"), find("token")];
+    address.addEventListener("input", () => {
+      const text = /^\s*http:/i.test(address.value) ? t("With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.") : "";
+      const line = this._dialog.querySelector("#house-plain");
+      if (line.textContent !== text) line.textContent = text;
+    });
+    // A closed dialog keeps its fields until the next one: not these.
+    this._dialog.addEventListener("close", () => (address.value = token.value = ""), { once: true });
+  }
+
+  /** The server connects before it saves, so this can take a while. */
+  async _saveHouse(button, id) {
+    const [name, address, token] = ["name", "address", "token"].map((one) => this._dialog.querySelector(`[name=house_${one}]`));
+    button.textContent = t("Connecting…");
+    await this._run(button, async () => {
+      if (!name.value.trim()) throw mistake(t("Enter a name."), name);
+      if (!id && !address.value.trim()) throw mistake(t("Enter a whole address that begins with https:// or http://."), address);
+      if (!token.value.trim() && (!id || address.value.trim())) throw mistake(t("Enter the token of a user in the other house."), token);
+      try {
+        await this._hass.callWS({ type: "off_duty/house/save", ...(id ? { house: id } : {}), name: name.value, address: address.value.trim(), token: token.value.trim() });
+      } catch (err) {
+        const { code, status } = err?.translation_placeholders || {};
+        throw err?.code === "house_not_reached" ? new Error(this._houseWhy({ code, status })) : Object.assign(new Error(problem(err)), { field: { house_name: name, house_token: token, watchdog_address: address, watchdog_user: address, watchdog_long: address }[err?.code] });
+      }
+    });
+    if (button.isConnected) button.textContent = t("Save");
+  }
+
+  _confirmHouseOff(id) {
+    const house = this._data.houses.find((one) => one.id === id);
+    if (!house) return;
+    this._open(`<h2 id="title" tabindex="-1">${t("Remove: {name}", { name: esc(house.name) })}</h2>
+      <div class="body"><p>${t("Off Duty here forgets its address and its token. Delete the token in the other house as well, in the profile of that user.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn danger" type="button" data-do="house-remove" data-id="${esc(id)}">${t("Remove")}</button></div>`);
   }
 
   /* ---------------------------------------------------------------- pinned devices */
@@ -4174,9 +4351,9 @@ class OffDutyPanel extends HTMLElement {
     } else if (now.length < this._wrongSeen.length) this._layoutChange((layout) => (layout.wrong_seen = now)); // solved: should it come back, it is new
   }
 
-  /** The sections somebody can move. One who may only look has no suggestions. */
+  /** The sections somebody can move. One who may only look has no suggestions and no other houses. */
   _movable(columns = this._columns()) {
-    return columns.map((ids) => ids.filter((id) => id !== "suggestions" || !this._onlyLooks()));
+    return columns.map((ids) => ids.filter((id) => !["suggestions", "houses"].includes(id) || !this._onlyLooks()));
   }
 
   /** The overview while its sections are moved: a tile for each, also for one that has nothing in it now. */
@@ -6606,6 +6783,7 @@ class OffDutyPanel extends HTMLElement {
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
       ${this._data.watchdog ? card("s-watchdog", t("Outside watchdog"), this._watchdogRows()) : ""}
+      ${this._data.houses ? card("s-houses", t("Other houses"), (this._housesDrawn = this._houseRows())) : ""}
       ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card("s-suggest", t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
@@ -11806,6 +11984,24 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "watchdog-off":
         await this._run(el, () => send("watchdog/set", { address: "" }));
+        return;
+      case "house-show":
+        await this._showHouse(id);
+        return;
+      case "house-ask":
+        this._askHouse(id);
+        return;
+      case "house-save":
+        await this._saveHouse(el, id);
+        return;
+      case "house-try":
+        await this._run(el, () => send("house/try", { house: id }));
+        return;
+      case "house-off":
+        this._confirmHouseOff(id);
+        return;
+      case "house-remove":
+        await this._run(el, () => send("house/remove", { house: id }));
         return;
       case "saved":
       case "saved-new":
