@@ -44,7 +44,7 @@ A device whose [rule cannot work](troubleshooting.md#a-rule-that-cannot-work) is
 
 A device with [Remind me to charge its battery](rules.md#remind-me-to-charge-its-battery) in its rule is listed there in orange once it was off duty for that many days: *Charge its battery · off duty for 90 days*. It also stays in its own list. So does one with [Remind me to run it](rules.md#remind-me-to-run-it), with what you wrote to do, and a device you [lent out](rules.md#lent-out), from the day it should be back.
 
-So is a device whose [login has expired](rules.md#when-the-login-has-expired), found in a minute at night: *It asks to sign in again: wake it to sign in*. Its row among the devices that are off on purpose can also say *update waiting: 2.1.0*, when its rule [looks for updates](rules.md#a-minute-at-night-for-its-login-and-its-updates). Only administrators see these two.
+So is a device whose [login has expired](rules.md#when-the-login-has-expired), found in a minute at night: *It asks to sign in again: wake it to sign in*. Its row among the devices that are off on purpose can also say *update waiting, as of Mon 7 Dec: 2.1.0*, when its rule [looks for updates](rules.md#a-minute-at-night-for-its-login-and-its-updates). Only administrators see these two. For a device whose integration runs, see [updates that wait](#updates-that-wait).
 
 A device that comes back from 10 days or more off duty within a week, and that will probably not start well, is there too: *Back on 1 Apr · It asks to sign in again: wake it to sign in*. [What Off Duty looks at](alerts-and-notifications.md#before-a-device-comes-back).
 
@@ -214,6 +214,7 @@ Good to know:
 Tap a device in the Overview, in **Coming up** or in the Timeline, and one page shows what is otherwise spread over the panel:
 
 - **Its state** and why, with the buttons it has in the Overview, such as **Wake** or **Working on it**.
+- **[Updates](#updates-that-wait)**, when one waits for it now.
 - **[Why is it on duty?](#why-is-it-on-duty)**, or why it is off duty: closed until you open it.
 - **[Uptime](must-stay-on.md#uptime)**, for a device that must stay on.
 - **Rule**: what it says, whether it comes from a label or a room, the settings that differ from the usual ones, and your [note](rules.md#a-note-and-where-the-device-is-kept).
@@ -239,6 +240,17 @@ tap_action:
 - Loading the page again shows the same device.
 - For a device without a rule the page says *Off Duty does not watch this device*, with **Add a rule**. For one that was removed it says *This device is not in Home Assistant any more*.
 - Somebody who [may only look](#who-sees-the-panel) can use the address too, and sees what they are allowed to see.
+
+### Updates that wait
+
+A device that was off for weeks often has a firmware update waiting when it is back. Its row then has the line *Update waiting: 8.1*, and its page has a part **Updates**, with one line for each update. **Open** shows Home Assistant's own dialog, where you read what is new and install it.
+
+- **Off Duty never installs, skips or hides an update.** One that you skip in Home Assistant is not shown here any more either.
+- The line is about now: it goes by the [update entities](https://www.home-assistant.io/integrations/update/) of the device, and one that is unavailable says nothing. For a device whose integration is unloaded, only [Look for updates](rules.md#a-minute-at-night-for-its-login-and-its-updates) can tell something, with the day it was seen. That one has no button, because its dialog cannot do anything until the device is back.
+- A device that must stay on has no such line. Home Assistant tells you of its updates all the time.
+- There is no message about it, and users who [may only look](#who-sees-the-panel) do not see it.
+
+While an update is being installed, the integration of the device [stays loaded](how-it-works.md#while-an-update-is-being-installed).
 
 ## The editor
 

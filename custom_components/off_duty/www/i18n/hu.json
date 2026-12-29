@@ -2298,5 +2298,9 @@
   "Its devices are parts of one thing and go off together": "Eszközei egy egész részei, és együtt kapcsolnak ki",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "„Az integráció minden eszközének bevonása” esetén az integrációja ezeknél is leáll: {names}.",
   "Its documentation says that it can take {seconds} s to start": "A dokumentációja szerint az indulása {seconds} mp-ig is tarthat",
-  "Source: {site}": "Forrás: {site}"
+  "Source: {site}": "Forrás: {site}",
+  "Kept loaded while an update is being installed": "Betöltve marad, amíg egy frissítés települ",
+  "Update waiting, as of {date}: {versions}": "Frissítés vár, utoljára ellenőrizve: {date}: {versions}",
+  "Updates": "Frissítések",
+  "Version {version}": "{version} verzió"
 }

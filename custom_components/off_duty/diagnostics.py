@@ -618,6 +618,9 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "season_start": {**state.season_start.saved(), "back": _iso(state.season_start.back)},
         # The nights its integration ran for a minute: moments, a count, and how many updates wait. Never which.
         "visited": {**state.visited.saved(), "updates": len(state.visited.updates)},
+        # How many updates wait now, and whether Off Duty leaves its integration alone because one is being installed.
+        "updates_now": len(state.updates_now),
+        "installing": manager.updating.holds(state.entry_id),
         # How many outages are kept, and how many of them have a note. Never what it says.
         "diary": {"outages": len(state.diary.outages), "notes": state.diary.notes},
         "included_devices": len(manager.included(state)),

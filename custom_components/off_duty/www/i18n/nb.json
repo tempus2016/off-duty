@@ -2300,5 +2300,9 @@
   "Its devices are parts of one thing and go off together": "Enhetene er deler av én ting og slås av sammen",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "Med «Ta med alle enhetene i denne integrasjonen» lastes integrasjonen ut også for disse: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Ifølge dokumentasjonen kan den bruke {seconds} s på å starte",
-  "Source: {site}": "Kilde: {site}"
+  "Source: {site}": "Kilde: {site}",
+  "Kept loaded while an update is being installed": "Holdes lastet mens en oppdatering installeres",
+  "Update waiting, as of {date}: {versions}": "Oppdatering venter, sett {date}: {versions}",
+  "Updates": "Oppdateringer",
+  "Version {version}": "Versjon {version}"
 }

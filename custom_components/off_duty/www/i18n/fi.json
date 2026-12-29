@@ -2300,5 +2300,9 @@
   "Its devices are parts of one thing and go off together": "Sen laitteet ovat saman kokonaisuuden osia ja sammuvat yhdessä",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "Valinnalla ”Ota mukaan kaikki tämän integraation laitteet” sen integraatio puretaan myös näiltä: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Dokumentaation mukaan käynnistyminen voi kestää {seconds} s",
-  "Source: {site}": "Lähde: {site}"
+  "Source: {site}": "Lähde: {site}",
+  "Kept loaded while an update is being installed": "Pidetään ladattuna, kun päivitystä asennetaan",
+  "Update waiting, as of {date}: {versions}": "Päivitys odottaa, tilanne {date}: {versions}",
+  "Updates": "Päivitykset",
+  "Version {version}": "Versio {version}"
 }

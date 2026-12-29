@@ -2186,5 +2186,9 @@
   "Its devices are parts of one thing and go off together": "そのデバイスは一つの機器の部品で、一緒にオフになります",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "「この統合のすべてのデバイスを含める」を使うと、次のデバイスでも統合がアンロードされます: {names}",
   "Its documentation says that it can take {seconds} s to start": "ドキュメントによると、起動に {seconds} 秒かかることがあります",
-  "Source: {site}": "出典: {site}"
+  "Source: {site}": "出典: {site}",
+  "Kept loaded while an update is being installed": "アップデートのインストール中はロードしたまま",
+  "Update waiting, as of {date}: {versions}": "アップデートあり（{date} 時点）: {versions}",
+  "Updates": "アップデート",
+  "Version {version}": "バージョン {version}"
 }

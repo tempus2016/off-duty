@@ -2300,5 +2300,9 @@
   "Its devices are parts of one thing and go off together": "Enheterna är delar av en och samma sak och stängs av tillsammans",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "Med ”Ta med alla enheter i den här integrationen” laddas integrationen ur även för dessa: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Enligt dokumentationen kan den ta {seconds} s på sig att starta",
-  "Source: {site}": "Källa: {site}"
+  "Source: {site}": "Källa: {site}",
+  "Kept loaded while an update is being installed": "Hålls laddad medan en uppdatering installeras",
+  "Update waiting, as of {date}: {versions}": "Uppdatering väntar, sedd {date}: {versions}",
+  "Updates": "Uppdateringar",
+  "Version {version}": "Version {version}"
 }

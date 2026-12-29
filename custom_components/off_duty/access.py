@@ -89,6 +89,7 @@ from .const import (
     CYCLE_OFF,
     CYCLE_ON,
     DOMAIN,
+    NOTE_INSTALLING,
     RULE_ATTRIBUTE,
     RULE_MUST_STAY_ON,
     RULE_SCRIPTS,
@@ -510,6 +511,9 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "season_start": None,
         "sign_in": False,
         "updates": [],
+        "updates_at": None,
+        "updates_now": [],
+        "note": "" if device.get("note") == NOTE_INSTALLING else device.get("note"),
         # Who asked to wake it. Whoever asked gets their own requests in another way: see asking.py.
         "asked": None,
         # To whom a device is lent and until when: they read "Set by hand".

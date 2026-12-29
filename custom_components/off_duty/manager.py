@@ -192,6 +192,7 @@ from .const import (
     MAINTENANCE_REMIND_HOURS,
     MAX_WAIT,
     NEVER_UNLOAD,
+    NOTE_INSTALLING,
     ON_FAIL_RELOAD,
     PING_FAILED,
     PUBLIC_UNKNOWN,
@@ -332,6 +333,7 @@ from .timeline import BAD, OFF, ON, Timeline
 from .trial import Trial, on_trial
 from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
+from .update_guard import UpdateGuard, waiting_now
 from .uptime import Uptime
 from .versions import history
 from .visits import Visited, Visits, wants_visits
@@ -558,6 +560,8 @@ class DeviceState:
     season_start: season_start.SeasonStart = field(default_factory=season_start.SeasonStart)
     # The nights its integration ran for a minute, for its login or its updates. See visits.py.
     visited: Visited = field(default_factory=Visited)
+    # The updates that wait for it now, as its entities say. Never stored. See update_guard.py.
+    updates_now: list[dict[str, str]] = field(default_factory=list)
     # The off duty times that are planned once, beside its rule, the first one first. See planned_off.py.
     planned: list[PlannedOff] = field(default_factory=list)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
@@ -1250,6 +1254,8 @@ class OffDutyManager:
         self._order_timers: dict[str, tuple[datetime, Any]] = {}
         # Loads an integration for a minute at night while its devices stay off duty. See visits.py.
         self.visits = Visits(self)
+        # The updates that are being installed: their integrations are left alone. See update_guard.py.
+        self.updating = UpdateGuard(hass)
         self._visit_timers: dict[str, tuple[datetime, Any]] = {}
         # The requests to wake a device, which outlive this manager, and when the next one ends. See asking.py.
         self.asking = asking(hass)
@@ -1885,6 +1891,7 @@ class OffDutyManager:
                 self._end_pause("The time is up")
                 changed = True
             self._plan(self._pause_timers, "pause", self.paused_until if self.paused else None, now)
+            self.updating.look(now)
             self.calendars.refresh(self._word_calendars, now)
             changed |= self.public_holidays.look(now, self._started)
             self._found = None
@@ -3878,7 +3885,7 @@ class OffDutyManager:
         if state.rule.get(CONF_ON_FAIL) != ON_FAIL_RELOAD or state.reload_tried:
             return
         entry, _ = plug_entry(self.hass, entity)
-        if entry is None or entry.state is not ConfigEntryState.LOADED:
+        if entry is None or entry.state is not ConfigEntryState.LOADED or self.updating.holds(entry.entry_id):
             return
         recently = timedelta(minutes=RELOAD_EVERY_MINUTES)
         for other in self.devices.values():
@@ -4071,7 +4078,10 @@ class OffDutyManager:
                 if entry_id in unloaded:
                     unloaded[entry_id]["setup_at"] = None
                     self.order.forget(unloaded[entry_id])
-                if entry.state in _ACTIVE and entry.disabled_by is None and not self._script_first(states):
+                if self.updating.holds(entry_id):
+                    for s in states:
+                        s.note = NOTE_INSTALLING
+                elif entry.state in _ACTIVE and entry.disabled_by is None and not self._script_first(states):
                     if await self._unload(entry, states):
                         unloaded[entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
                         changed = True
@@ -4161,6 +4171,7 @@ class OffDutyManager:
             changed |= self._time_start(state)
             changed |= self._learn(state, dt_util.utcnow())
             state.unloaded = state.entry_id in unloaded
+            changed |= self._look_for_updates(state)
             if state.unloaded:
                 setup_at, waits_for = self.order.shown(state.entry_id)
                 if setup_at is None:
@@ -4187,6 +4198,9 @@ class OffDutyManager:
             if turn == scripts.RETURNING and not self._came_back(state, now):
                 continue
             leaving = turn == scripts.LEAVING
+            if leaving and state.rule.get(CONF_RUN_BEFORE) and self._installs(state):
+                # It may cut the power.
+                continue
             state.turn = scripts.AWAY if leaving else scripts.HERE
             changed = True
             key = CONF_RUN_BEFORE if leaving else CONF_RUN_AFTER
@@ -4206,6 +4220,9 @@ class OffDutyManager:
             self.log_action(state, "script_started", said)
             scripts.async_run(self.hass, script, state.device_id, state.name, key)
         return changed
+
+    def _installs(self, state: DeviceState) -> bool:
+        return self.updating.holds(state.entry_id) or self.updating.holds_device(state.device_id)
 
     async def _evaluate_checklists(self, now: datetime) -> bool:
         """Follow the season of each device, and put the lines of its rule on its to-do list: when the device went off duty
@@ -5660,6 +5677,10 @@ class OffDutyManager:
             if self._closed or state.entry_id in busy_entries(self.hass):
                 return "cannot_start"
             states = [s for s in self.devices.values() if s.entry_id == entry.entry_id and not s.must_stay_on]
+            self.updating.look(dt_util.utcnow())
+            if self.updating.holds(entry.entry_id):
+                # It is silent because it installs an update: starting its integration again could break that off.
+                return "no_answer"
             if entry.state is ConfigEntryState.LOADED and not self._may_restart(entry.entry_id, states):
                 return "cannot_start"
             if entry.state is not ConfigEntryState.NOT_LOADED:
@@ -5777,6 +5798,13 @@ class OffDutyManager:
         state.switch_on = on
         state.end_wake()
         await self.async_evaluate()
+
+    def _look_for_updates(self, state: DeviceState) -> bool:
+        """Read which updates wait for it now. Of one that must stay on Home Assistant tells that by itself all the time."""
+        known = not state.unloaded and not state.must_stay_on
+        found = waiting_now(self.hass, [state.device_id, *self.included(state)]) if known else []
+        changed, state.updates_now = found != state.updates_now, found
+        return changed
 
     # ------------------------------------------------------------------ read side
 
@@ -6045,8 +6073,11 @@ class OffDutyManager:
             "season_start": self._season_shown(state, dt_util.utcnow()),
             # A visit at night found that its login has expired. Not when the row about its season says so.
             "sign_in": self.visits.expired(state) and not self._season_login(state, dt_util.utcnow()),
-            # The versions that waited for it at the last look, while it is off duty. See visits.py.
-            "updates": state.visited.updates if state.off_duty else [],
+            # The versions that waited for it at the last look, while it is unloaded, and when that was. See visits.py.
+            "updates": state.visited.updates if state.off_duty and state.unloaded else [],
+            "updates_at": _iso(state.visited.looked) if state.off_duty and state.unloaded else None,
+            # The updates that wait now, each with its entity: only while its integration runs. See update_guard.py.
+            "updates_now": state.updates_now,
             # A user asked an administrator to wake it: who, and since when. PRIVATE: see asking.py.
             "asked": self.asking.shown(state.device_id),
             # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
