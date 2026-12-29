@@ -11,7 +11,7 @@ hide:
 <h1>Devices you switch off on purpose stop showing as failed</h1>
 <p>Home Assistant treats a device you switched off as a broken one. Off Duty knows which ones are off on purpose, and lets them rest until they are back.</p>
 <p><a class="md-button md-button--primary" href="installation.md">Install Off Duty</a>
-<a class="md-button" href="quick-start.md">Quick start</a></p>
+<a class="md-button" href="try-it.md">Try it in the browser</a></p>
 </div>
 <div class="demo" id="demo">
   <p class="demo-ask">Flip a plug and compare.</p>
@@ -66,6 +66,8 @@ Not sure which devices need one? Off Duty looks through your history and [sugges
 
 | I want to… | Read |
 | --- | --- |
+| Try the panel before I install it | [Try it in the browser](try-it.md) |
+| Set up my first device | [Quick start](quick-start.md) |
 | Know what it does to my integrations | [How it works](how-it-works.md) |
 | Choose who gets alerts | [Alerts and notifications](alerts-and-notifications.md) |
 | Rest several devices while I am away | [Holiday mode](holiday-mode.md) |

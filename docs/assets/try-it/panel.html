@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself sees to it that nothing goes to another server. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<title>Off Duty: an invented house</title>
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="panel.css">
+<script type="module" src="panel.js"></script>
+</head>
+<body>
+<div class="bar">
+  <p><b>This is a demo with an invented house.</b> Nothing is saved, and nothing is sent anywhere.</p>
+  <div class="tools"><a id="back" href="../../try-it/" hidden>Back to the docs</a><label>Language <select id="language"></select></label><button id="again" type="button">Start again</button></div>
+  <div class="house" id="house" role="group" aria-label="Switch something in the house"></div>
+</div>
+<main><p id="loading">Loading the panel…</p><noscript><p>The demo needs JavaScript.</p></noscript></main>
+<div id="said" role="status"></div>
+</body>
+</html>
