@@ -11,6 +11,7 @@ extra_javascript = ["assets/demo.js"]
 nav = [
   { "Home" = "index.md" },
   { "Start" = [
+    { "Try it" = "try-it.md" },
     { "Installation" = "installation.md" },
     { "Quick start" = "quick-start.md" },
     { "How it works" = "how-it-works.md" },

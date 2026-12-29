@@ -1,0 +1,1 @@
+../../../custom_components/off_duty/www/off-duty-label.js

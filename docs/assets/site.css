@@ -76,3 +76,8 @@
   .md-typeset .hero h1 { font-size: 1.7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .track, .track::after { transition: none; } }
+
+/* Try it: the demo has the page to itself on a phone, where one thing that scrolls inside another is a nuisance. */
+.try-it { display: block; box-sizing: border-box; width: 100%; height: max(560px, min(85vh, 960px)); border: 1px solid var(--line); border-radius: 6px; }
+@media (max-width: 44.9em) { .try-it { display: none; } }
+@media (min-width: 45em) { .md-typeset .try-open .md-button { padding: 0.3em 1em; font-size: 0.7rem; } }

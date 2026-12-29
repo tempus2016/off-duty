@@ -1,6 +1,6 @@
 # Installation
 
-Off Duty needs **Home Assistant 2026.10** or newer.
+Off Duty needs **Home Assistant 2026.10** or newer. You can [try the panel in the browser](try-it.md) first, with an invented house.
 
 ## From the Marketplace
 

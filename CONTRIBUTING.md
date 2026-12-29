@@ -58,6 +58,18 @@ pip install -r requirements_docs.txt
 zensical serve
 ```
 
+The page [Try it](docs/try-it.md) shows the real panel with an invented house. The panel and its texts in
+`docs/assets/try-it/` are links to `custom_components/off_duty/www/`, so they are never a copy. `house.js` answers the
+panel there. `tests/test_try_it.py` fails when the panel asks something the house does not know, or when an
+answer of the house does not look like the real one:
+
+- A new command needs an answer in `house.js`, or a line in `CANNOT` that says why a demo cannot do it.
+- A new key in what the panel gets needs the same key there.
+- A new icon goes in `icons.js`, and a new language needs a link in `docs/assets/try-it/i18n/` and its code in
+  `panel.js`.
+
+On Windows, Git makes links only with `core.symlinks` on. Without them the demo does not load in your preview.
+
 CI builds it with `zensical build --strict`, which fails on a broken link.
 
 ## Texts and translations
