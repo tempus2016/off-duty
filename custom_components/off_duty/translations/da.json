@@ -87,6 +87,7 @@
           "wake_lan": "Væk den over netværket",
           "run_before": "Kør, før den går i hvile",
           "run_after": "Kør, når den er tilbage",
+          "stop_app": "Stop også en app",
           "checklist": "Sæt på en to-do-liste",
           "checklist_off": "Når den går i hvile",
           "checklist_back": "Når den er tilbage",
@@ -150,6 +151,7 @@
           "wake_lan": "Sender et Wake-on-LAN-signal, når nogen vækker den. Også når den kommer tilbage, og intet siger, at den er tændt, for eksempel efter et tidspunkt eller en ferie. Enheden får derefter sin opstartsforsinkelse til at starte. Ingen kan se, om signalet nåede frem.",
           "run_before": "Dens integration forbliver indlæst, til scriptet er færdigt, i højst 10 sekunder. Når det er enhedens stikkontakt, der slukkes, er enheden allerede væk på det tidspunkt.",
           "run_after": "Når dens integration kører, og enheden svarer. Uden svar kører det et minut senere. Alle, der kan vække enheden eller sætte den i hvile, kan starte disse scripts på den måde.",
+          "stop_app": "Stoppes, når enheden er i hvile, og dens integration er afindlæst, og startes igen før den integration. Alle, der kan vække enheden eller sætte den i hvile, kan stoppe og starte appen på den måde.",
           "checklist": "Hvad der skal gøres, når den går i hvile i 10 dage eller mere, for eksempel om vinteren, og når den er tilbage. Alle, der kan åbne listen, kan læse det, og det kan tjenesten, der opbevarer den, også.",
           "checklist_off": "Én opgave pr. linje, højst 10. De kommer med det samme, når reglen eller en dato siger, at den er i hvile så længe, og ellers efter 10 dage.",
           "checklist_back": "Hver opgave får enhedens navn foran. En, der stadig er åben på listen, tilføjes ikke igen.",
@@ -274,7 +276,10 @@
       "spare_own": "Det er en kontakt fra Off Duty selv, så den kan ikke være reserve.",
       "spare_plug": "Det er enhedens egen kontakt. Vælg en anden som reserve.",
       "spare_same": "Den kontakt hører til enheden selv eller dens integration, så den kan være væk samtidig. Vælg en anden som reserve.",
-      "spare_unloads": "Off Duty kan afindlæse integrationen for den kontakt, så den er måske ikke der, når der er brug for den. Vælg en anden som reserve."
+      "spare_unloads": "Off Duty kan afindlæse integrationen for den kontakt, så den er måske ikke der, når der er brug for den. Vælg en anden som reserve.",
+      "app_system": "Den app hører til systemet eller leverer noget til andre, så Off Duty stopper den aldrig.",
+      "app_needed": "Noget andet har også brug for den app, så Off Duty kan ikke stoppe den.",
+      "app_unknown": "Det kan ikke ses nu, hvad der har brug for den app. Prøv igen om lidt."
     }
   },
   "selector": {

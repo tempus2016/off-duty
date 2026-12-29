@@ -262,7 +262,8 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # the scripts of a rule, because their reason names one: `script_started`, `script_failed`. For the same reason the two
 # about its to-do list, `checklist_added` and `checklist_failed`, and
 # the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. And `updates_read`: a version is a text of another
-# integration. And the four about a request to wake a device, which name users: `wake_asked`, `wake_allowed`,
+# integration. And the four about the app of a rule, which name it: `app_stopped`, `app_started`, `app_kept`,
+# `app_failed`. And the four about a request to wake a device, which name users: `wake_asked`, `wake_allowed`,
 # `wake_refused`, `wake_unanswered`. And `tag`: the name somebody gave a tag. A new kind of line is not here, so
 # its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(

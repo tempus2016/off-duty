@@ -87,6 +87,7 @@
           "wake_lan": "Väck den över nätverket",
           "run_before": "Kör innan den går i vila",
           "run_after": "Kör när den är tillbaka",
+          "stop_app": "Stoppa även en app",
           "checklist": "Lägg på en att göra-lista",
           "checklist_off": "När den går i vila",
           "checklist_back": "När den är tillbaka",
@@ -150,6 +151,7 @@
           "wake_lan": "Skickar en Wake-on-LAN-signal när någon väcker den. Även när den kommer tillbaka och inget säger att den är på, till exempel efter en tid eller en semester. Enheten får sedan sin startfördröjning på sig att starta. Ingen kan säga om signalen kom fram.",
           "run_before": "Integrationen förblir laddad tills skriptet är klart, i högst 10 sekunder. När det är enhetens plugg som stängs av är enheten redan borta då.",
           "run_after": "När integrationen körs och enheten svarar. Utan svar körs det en minut senare. Alla som kan väcka enheten eller sätta den i vila kan starta de här skripten så.",
+          "stop_app": "Stoppas när enheten är i vila och integrationen är urladdad, och startas igen före den integrationen. Alla som kan väcka enheten eller sätta den i vila kan stoppa och starta appen så.",
           "checklist": "Vad som ska göras när den går i vila i 10 dagar eller mer, till exempel på vintern, och när den är tillbaka. Alla som kan öppna listan kan läsa det, och även tjänsten som förvarar den.",
           "checklist_off": "En uppgift per rad, högst 10. De kommer direkt när regeln eller ett datum säger att den är i vila så länge, och annars efter 10 dagar.",
           "checklist_back": "Varje uppgift får enhetens namn framför sig. En som fortfarande är öppen på listan läggs inte till igen.",
@@ -274,7 +276,10 @@
       "spare_own": "Det är en brytare i Off Duty självt, så den kan inte vara reserv.",
       "spare_plug": "Det är enhetens egen brytare. Välj en annan som reserv.",
       "spare_same": "Den brytaren hör till enheten själv eller dess integration, så den kan vara borta samtidigt. Välj en annan som reserv.",
-      "spare_unloads": "Off Duty kan ladda ur integrationen för den brytaren, så den kanske inte finns där när den behövs. Välj en annan som reserv."
+      "spare_unloads": "Off Duty kan ladda ur integrationen för den brytaren, så den kanske inte finns där när den behövs. Välj en annan som reserv.",
+      "app_system": "Den appen hör till systemet eller tillhandahåller något åt andra, så Off Duty stoppar den aldrig.",
+      "app_needed": "Något annat behöver också den appen, så Off Duty kan inte stoppa den.",
+      "app_unknown": "Det går inte att se nu vad som behöver den appen. Försök igen om en stund."
     }
   },
   "selector": {

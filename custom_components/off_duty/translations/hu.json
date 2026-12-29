@@ -87,6 +87,7 @@
           "wake_lan": "Ébresztés a hálózaton át",
           "run_before": "Futtatás, mielőtt pihenőbe megy",
           "run_after": "Futtatás, amikor visszatért",
+          "stop_app": "Alkalmazás leállítása is",
           "checklist": "Felvétel teendőlistára",
           "checklist_off": "Amikor pihenőbe megy",
           "checklist_back": "Amikor visszatért",
@@ -150,6 +151,7 @@
           "wake_lan": "Wake-on-LAN jelet küld, amikor valaki felébreszti. Akkor is, amikor visszatér, és semmi sem mutatja, hogy be van kapcsolva, például egy időpont vagy nyaralás után. Az eszköznek ezután az indulási késleltetés áll rendelkezésére az induláshoz. Azt senki sem tudja, hogy a jel megérkezett-e.",
           "run_before": "Az integrációja betöltve marad, amíg a szkript be nem fejeződik, legfeljebb 10 másodpercig. Ha az eszköz konnektora kapcsol ki, az eszköz ekkor már nem érhető el.",
           "run_after": "Amint az integrációja fut, és az eszköz válaszol. Válasz nélkül egy perccel később fut le. Aki felébresztheti az eszközt vagy pihenőbe teheti, így ezeket a szkripteket is elindíthatja.",
+          "stop_app": "Akkor áll le, amikor az eszköz pihenőben van, és az integrációja le van állítva, és az integráció előtt újra elindul. Aki felébresztheti az eszközt vagy pihenőbe teheti, így az alkalmazást is leállíthatja és elindíthatja.",
           "checklist": "Mi a teendő, amikor legalább 10 napra pihenőbe megy, például télre, és amikor visszatért. Mindenki elolvashatja, aki meg tudja nyitni a listát, és az a szolgáltatás is, amely tárolja.",
           "checklist_off": "Soronként egy teendő, legfeljebb 10. Azonnal felkerülnek, ha a szabály vagy egy dátum szerint ilyen sokáig pihenőben marad, egyébként 10 nap után.",
           "checklist_back": "Minden teendő elé az eszköz neve kerül. Ami még nyitott a listán, az nem kerül fel újra.",
@@ -274,7 +276,10 @@
       "spare_own": "Ez magának az Off Dutynak a kapcsolója, ezért nem lehet tartalék.",
       "spare_plug": "Ez magának az eszköznek a kapcsolója. Válasszon másikat tartaléknak.",
       "spare_same": "Ez a kapcsoló magához az eszközhöz vagy az integrációjához tartozik, ezért egyszerre tűnhet el vele. Válasszon másikat tartaléknak.",
-      "spare_unloads": "Az Off Duty leállíthatja ennek a kapcsolónak az integrációját, ezért lehet, hogy nem lesz ott, amikor kell. Válasszon másikat tartaléknak."
+      "spare_unloads": "Az Off Duty leállíthatja ennek a kapcsolónak az integrációját, ezért lehet, hogy nem lesz ott, amikor kell. Válasszon másikat tartaléknak.",
+      "app_system": "Ez az alkalmazás a rendszerhez tartozik, vagy másoknak nyújt valamit, ezért az Off Duty soha nem állítja le.",
+      "app_needed": "Erre az alkalmazásra másnak is szüksége van, ezért az Off Duty nem állíthatja le.",
+      "app_unknown": "Most nem lehet megmondani, minek van szüksége erre az alkalmazásra. Próbáld újra kicsit később."
     }
   },
   "selector": {

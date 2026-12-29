@@ -29,6 +29,7 @@ from .access import (
     role,
 )
 from .alerts import SEEN_KINDS
+from .apps import REFUSED_APPS, async_choices, async_refused
 from .asking import NOT_NEEDED, NOT_OFF, OPEN, TOO_MANY, UNKNOWN, CannotAsk, asking
 from .auto_modes import MODE_ZONE_GONE, refused_auto, wanted_auto
 from .automations import refused_automation, wanted_of
@@ -133,6 +134,7 @@ from .const import (
     CONF_START_OFFSET,
     CONF_STATE,
     CONF_STATES,
+    CONF_STOP_APP,
     CONF_STORED_AT,
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
@@ -423,6 +425,7 @@ def _wanted_state(value: Any) -> str:
 
 
 _REFUSED = {
+    **REFUSED_APPS,
     "own_entity": "That entity belongs to the integration Off Duty would unload, "
     "so it could never bring the device back.",
     "off_duty_entity": "That entity is Off Duty's own, so the rule could end up waiting for itself.",
@@ -840,6 +843,9 @@ _LAN = {vol.Optional(CONF_WAKE_LAN): cv.boolean}
 # of one device: one for a label or a room would start it for each of its devices.
 _SCRIPTS = {vol.Optional(key): cv.entity_domain(SCRIPT_DOMAIN) for key in RULE_SCRIPTS}
 
+# The app that is stopped while the device is off duty. For the rule of one device, as its scripts. See apps.py.
+_APP = {vol.Optional(CONF_STOP_APP): vol.All(str, vol.Match(r"^[-_.A-Za-z0-9]{1,100}$"))}
+
 # So many minutes before the rule ends its integration is set up. For the rule of one device, and only kept by one
 # whose end can be known ahead: see `_early_when_known`.
 _EARLY = {vol.Optional(CONF_START_EARLY): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_START_EARLY))}
@@ -1069,6 +1075,7 @@ RULE_SCHEMA = vol.All(
                         **_LAN,
                         **_WAKE,
                         **_SCRIPTS,
+                        **_APP,
                         **_CHECKLIST,
                         **_EARLY,
                         **_STORED,
@@ -1090,6 +1097,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_APP,
                     **_CHECKLIST,
                     **_EARLY,
                     **_STORED,
@@ -1111,6 +1119,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_APP,
                     **_CHECKLIST,
                     **_EARLY,
                     **_STORED,
@@ -1132,6 +1141,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_APP,
                     **_CHECKLIST,
                     **_EARLY,
                     **_STORED,
@@ -1150,6 +1160,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_APP,
                     **_CHECKLIST,
                     **_STORED,
                     **_ANSWER,
@@ -1320,6 +1331,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_mode_turn,
         ws_saved_save,
         ws_saved_remove,
+        ws_apps,
         ws_tags,
         ws_tag_link,
         ws_tag_unlink,
@@ -1893,6 +1905,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
     Nor when to charge its battery or to run it: the other device may have none, and not suffer from standing still.
     Nor which devices have to be back before it starts: that is about how this one is connected.
+    Nor the app that is stopped with it: that acts on something else, and nobody chose it for the other one.
     Nor whether its integration runs for a minute at night: nobody chose that for the other one.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
@@ -1911,6 +1924,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         *RULE_CHECKLISTS,
         CONF_START_EARLY,
         CONF_START_AFTER,
+        CONF_STOP_APP,
         CONF_CHARGE,
         CONF_EXERCISE,
         CONF_EXERCISE_TEXT,
@@ -1941,6 +1955,12 @@ async def refused_rules(
     refused = _refused_wake(hass, device_id, rule) or _refused_checklist(hass, device_id, rule)
     if refused := refused or refused_spare(hass, device_id, rule, manager.rules):
         return refusal(refused)
+    for target, new in rules.items():
+        # One it has already is looked at again before it is stopped: the rest of the rule can be changed meanwhile.
+        named = new.get(CONF_STOP_APP)
+        if named and named != manager.watched.get(target, {}).get(CONF_STOP_APP):
+            if refused := await async_refused(hass, manager, target, new):
+                return refusal(refused)
     checked = await _checked(hass, rule)
     for target in rules:
         if (device := dr.async_get(hass).async_get(target)) is None:
@@ -2707,6 +2727,17 @@ def ws_saved_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     undo = remember_saved(hass, manager, msg[CONF_SAVED])
     _update_options(hass, manager, {CONF_SAVED_CONDITIONS: left})
     connection.send_result(msg["id"], {"undo": undo})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/apps", vol.Required(ATTR_DEVICE_ID): vol.All(str, vol.Length(max=64))}
+)
+@websocket_api.async_response
+async def ws_apps(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The apps the rule of a device can stop. `apps` is null without a Supervisor, or when it does not answer."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], {"apps": await async_choices(hass, manager, msg[ATTR_DEVICE_ID])})
 
 
 @websocket_api.require_admin

@@ -274,6 +274,9 @@ CONF_RUN_BEFORE: Final = "run_before"
 CONF_RUN_AFTER: Final = "run_after"
 RULE_SCRIPTS: Final = (CONF_RUN_BEFORE, CONF_RUN_AFTER)
 SCRIPT_DOMAIN: Final = "script"
+# An app of Home Assistant that is stopped while the device is off duty, by the slug the Supervisor knows it by. Only for
+# the rule of one device that may go off duty. See apps.py.
+CONF_STOP_APP: Final = "stop_app"
 # What to do when the device goes off duty for long, and when it is back: the to-do list the items go on, and the lines
 # of each. Not for a device that must stay on, nor in the rule of a label or a room. The lines are private: see
 # RULE_TEXTS. See checklist.py.

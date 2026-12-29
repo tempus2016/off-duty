@@ -87,6 +87,7 @@
           "wake_lan": "Acordar pela rede",
           "run_before": "Antes de entrar em repouso, executar",
           "run_after": "Quando voltar, executar",
+          "stop_app": "Parar também uma aplicação",
           "checklist": "Pôr numa lista de tarefas",
           "checklist_off": "Quando entra em repouso",
           "checklist_back": "Quando voltar",
@@ -150,6 +151,7 @@
           "wake_lan": "Envia um sinal Wake-on-LAN quando alguém acorda o dispositivo. Também quando ele volta e nada diz que está ligado, por exemplo depois de uma hora ou das férias. O dispositivo tem então o seu atraso de arranque para ligar. Ninguém sabe dizer se o sinal chegou.",
           "run_before": "A integração continua carregada até o script terminar, 10 segundos no máximo. Se o que se desliga é a tomada do dispositivo, nesse momento o dispositivo já não está lá.",
           "run_after": "Assim que a integração funciona e o dispositivo responde. Sem resposta, é executado um minuto depois. Todos os que podem acordar o dispositivo ou pô-lo em repouso podem iniciar estes scripts desta forma.",
+          "stop_app": "Parada quando o dispositivo está em repouso e a integração está descarregada, e iniciada de novo antes dessa integração. Todos os que podem acordar o dispositivo ou pô-lo em repouso podem parar e iniciar a aplicação desta forma.",
           "checklist": "O que fazer quando entra em repouso durante 10 dias ou mais, por exemplo no inverno, e quando voltar. Quem puder abrir essa lista pode lê-lo, tal como o serviço que a guarda.",
           "checklist_off": "Uma tarefa por linha, no máximo 10. São adicionadas logo se a regra ou uma data disser que fica em repouso tanto tempo, e caso contrário ao fim de 10 dias.",
           "checklist_back": "Cada tarefa tem à frente o nome do dispositivo. Uma que ainda esteja por fazer na lista não é adicionada de novo.",
@@ -274,7 +276,10 @@
       "spare_own": "É um interruptor do próprio Off Duty, por isso não pode ser um substituto.",
       "spare_plug": "É o interruptor do próprio dispositivo. Escolha outro como substituto.",
       "spare_same": "Esse interruptor pertence ao próprio dispositivo ou à sua integração, por isso pode faltar ao mesmo tempo. Escolha outro como substituto.",
-      "spare_unloads": "O Off Duty pode descarregar a integração desse interruptor, por isso pode não estar lá quando for preciso. Escolha outro como substituto."
+      "spare_unloads": "O Off Duty pode descarregar a integração desse interruptor, por isso pode não estar lá quando for preciso. Escolha outro como substituto.",
+      "app_system": "Essa aplicação faz parte do sistema ou fornece algo a outros, por isso o Off Duty nunca a para.",
+      "app_needed": "Outra coisa também precisa dessa aplicação, por isso o Off Duty não a pode parar.",
+      "app_unknown": "Agora não é possível saber o que precisa dessa aplicação. Tente de novo daqui a pouco."
     }
   },
   "selector": {

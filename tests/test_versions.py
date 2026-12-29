@@ -444,6 +444,7 @@ async def test_what_it_does_more_is_told_next_to_the_rule_of_today(
     hass.states.async_set("script.bye", "off")
     hass.states.async_set("script.gone", "off")
     first = {**PLUG, "wake_switch": "switch.other", "run_before": "script.bye", "run_after": "script.gone"}
+    first["stop_app"] = "a_slicer"
     await add_off_duty(hass, {tv: first})
     client = await hass_ws_client(hass)
     await _do(hass, client, "rule/set", device_id=tv, rule={**PLUG, "mark_only": True, "run_before": "script.bye"})
@@ -453,6 +454,7 @@ async def test_what_it_does_more_is_told_next_to_the_rule_of_today(
     assert earlier["acts"] == [
         {"what": "wake_switch", "entity": "switch.other"},
         {"what": "run_after", "entity": "script.gone"},
+        {"what": "stop_app", "app": "a_slicer"},
         {"what": "unloads"},
     ]
     assert (earlier["same"], earlier["known"], earlier["missing"]) == (False, True, ["script.gone"])

@@ -294,6 +294,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     async_remove_card(hass)
     manager = OffDutyManager(hass, entry)
     await manager.async_restore_names()
+    # Before the integrations that need them.
+    await manager.async_restore_apps()
     for entry_id in list(unloaded_entries(hass)):
         target = hass.config_entries.async_get_entry(entry_id)
         if target is not None and target.disabled_by is None and target.state is ConfigEntryState.NOT_LOADED:

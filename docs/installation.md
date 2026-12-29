@@ -34,6 +34,6 @@ The Marketplace offers new versions by itself. Installed by hand, replace the fi
 
 ## Removing it
 
-Delete Off Duty from **Settings → Devices & services**. It sets up every integration it had unloaded, then deletes its rules and its log. Disabling it also sets everything up again, but keeps your rules.
+Delete Off Duty from **Settings → Devices & services**. It starts every [app it had stopped](rules.md#stop-an-app-too) and sets up every integration it had unloaded, then deletes its rules and its log. Disabling it also sets everything up again, but keeps your rules.
 
-Remove or disable it there *before* you delete its files.
+Remove or disable it there *before* you delete its files. Without its files nobody starts an app again that it had stopped.

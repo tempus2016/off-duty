@@ -87,6 +87,7 @@
           "wake_lan": "Vekk den over nettverket",
           "run_before": "Kjør før den går i hvile",
           "run_after": "Kjør når den er tilbake",
+          "stop_app": "Stopp også en app",
           "checklist": "Sett på en gjøremålsliste",
           "checklist_off": "Når den går i hvile",
           "checklist_back": "Når den er tilbake",
@@ -150,6 +151,7 @@
           "wake_lan": "Sender et Wake-on-LAN-signal når noen vekker den. Også når den kommer tilbake og ingenting sier at den er på, for eksempel etter et klokkeslett eller en ferie. Enheten får deretter oppstartsforsinkelsen til å starte. Ingen kan si om signalet kom fram.",
           "run_before": "Integrasjonen forblir lastet til skriptet er ferdig, i høyst 10 sekunder. Når det er pluggen til enheten som slås av, er enheten allerede borte da.",
           "run_after": "Når integrasjonen kjører og enheten svarer. Uten svar kjører det et minutt senere. Alle som kan vekke enheten eller sette den i hvile, kan starte disse skriptene slik.",
+          "stop_app": "Stoppes når enheten er i hvile og integrasjonen er lastet ut, og startes igjen før den integrasjonen. Alle som kan vekke enheten eller sette den i hvile, kan stoppe og starte appen slik.",
           "checklist": "Hva som skal gjøres når den går i hvile i 10 dager eller mer, for eksempel om vinteren, og når den er tilbake. Alle som kan åpne listen, kan lese det, og det kan også tjenesten som oppbevarer den.",
           "checklist_off": "Ett gjøremål per linje, høyst 10. De kommer med en gang når regelen eller en dato sier at den er i hvile så lenge, og ellers etter 10 dager.",
           "checklist_back": "Hvert gjøremål får navnet på enheten foran. Et som fortsatt er åpent på listen, legges ikke til på nytt.",
@@ -274,7 +276,10 @@
       "spare_own": "Det er en bryter fra Off Duty selv, så den kan ikke være reserve.",
       "spare_plug": "Det er bryteren til selve enheten. Velg en annen som reserve.",
       "spare_same": "Den bryteren hører til selve enheten eller integrasjonen dens, så den kan være borte samtidig. Velg en annen som reserve.",
-      "spare_unloads": "Off Duty kan laste ut integrasjonen til den bryteren, så den er kanskje ikke der når den trengs. Velg en annen som reserve."
+      "spare_unloads": "Off Duty kan laste ut integrasjonen til den bryteren, så den er kanskje ikke der når den trengs. Velg en annen som reserve.",
+      "app_system": "Den appen hører til systemet eller leverer noe til andre, så Off Duty stopper den aldri.",
+      "app_needed": "Noe annet trenger også den appen, så Off Duty kan ikke stoppe den.",
+      "app_unknown": "Det går ikke an å se nå hva som trenger den appen. Prøv igjen om litt."
     }
   },
   "selector": {

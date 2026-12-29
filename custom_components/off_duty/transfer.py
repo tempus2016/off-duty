@@ -127,6 +127,7 @@ from .const import (
     CONF_SPARE,
     CONF_STAGGER,
     CONF_START_AFTER,
+    CONF_STOP_APP,
     CONF_STORED_AT,
     CONF_SUGGESTIONS,
     CONF_SUMMARY,
@@ -268,6 +269,7 @@ ACT_RUN_BEFORE = "run_before"
 ACT_RUN_AFTER = "run_after"
 # It puts lines of its own on a to-do list: with "entity". Also when it does that today, with other lines.
 ACT_CHECKLIST = "checklist"
+ACT_STOP_APP = "stop_app"
 # It switches automations off while the device is off duty: with "entities", the ones it does not switch today.
 ACT_AUTOMATIONS = "automations"
 # It unloads the integration for the other devices on it as well: with "count", how many those are.
@@ -787,6 +789,9 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
     for what, key in ((ACT_RUN_BEFORE, CONF_RUN_BEFORE), (ACT_RUN_AFTER, CONF_RUN_AFTER)):
         if (script := rule.get(key)) and script != old.get(key):
             found.append({"what": what, "entity": script})
+    if (app := rule.get(CONF_STOP_APP)) and app != old.get(CONF_STOP_APP):
+        # By its slug: whether it is here, and whether it may be stopped, is looked at each time before that.
+        found.append({"what": ACT_STOP_APP, "app": app})
     if (listed := rule.get(CONF_CHECKLIST)) and any(
         rule.get(key) != old.get(key) for key in (CONF_CHECKLIST, *RULE_CHECKLISTS)
     ):
