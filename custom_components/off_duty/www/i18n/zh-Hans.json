@@ -2292,5 +2292,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "该应用属于系统，或为其他东西提供功能，因此 Off Duty 从不停止它。",
   "Something else needs that app too, so Off Duty cannot stop it.": "其他东西也需要该应用，因此 Off Duty 无法停止它。",
   "Nobody can tell now what needs that app. Try again in a moment.": "现在无法判断什么需要该应用。请稍后再试。",
-  "Could not start {name}": "无法启动 {name}"
+  "Could not start {name}": "无法启动 {name}",
+  "Translation": "翻译",
+  "Correct a text": "改进文字",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "有什么读起来不对吗？点一下它，写出更好的文字。随后会打开已填好的 GitHub 页面，在您到那里提交之前不会发送任何内容。",
+  "Choose a text": "选择文字",
+  "All texts here": "此处的所有文字",
+  "Tap the text that reads wrong. Buttons do nothing now.": "请点一下读起来不对的文字。现在按钮不起作用。",
+  "Go to the text that reads wrong, then press “{choose}”.": "请转到读起来不对的文字，然后按“{choose}”。",
+  "Find a text": "查找文字",
+  "Which text?": "哪段文字？",
+  "In English": "英文",
+  "Better text": "更好的文字",
+  "Keep {what} as it is: Off Duty fills something in there.": "请原样保留 {what}：Off Duty 会在那里填入内容。",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub 会在新标签页中打开，内容已填好。请在那里阅读并自行提交。您需要有 GitHub 账号，而且所有人都能看到您提交的内容。",
+  "Open the issue": "打开 issue",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty 无法判断这是它的哪段文字。名称、数字、日期和 Home Assistant 的文字不属于它。",
+  "Write a better text first.": "请先写出更好的文字。",
+  "That is too long for the address GitHub gets. Make it shorter.": "对于传给 GitHub 的地址来说太长了。请缩短。"
 }

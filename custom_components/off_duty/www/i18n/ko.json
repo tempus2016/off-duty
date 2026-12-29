@@ -2292,5 +2292,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "그 앱은 시스템에 속하거나 다른 것에 기능을 제공하므로 Off Duty가 절대 중지하지 않습니다.",
   "Something else needs that app too, so Off Duty cannot stop it.": "다른 것도 그 앱을 필요로 하므로 Off Duty가 중지할 수 없습니다.",
   "Nobody can tell now what needs that app. Try again in a moment.": "지금은 무엇이 그 앱을 필요로 하는지 알 수 없습니다. 잠시 후 다시 시도하세요.",
-  "Could not start {name}": "{name}을(를) 시작할 수 없음"
+  "Could not start {name}": "{name}을(를) 시작할 수 없음",
+  "Translation": "번역",
+  "Correct a text": "텍스트 고치기",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "어색한 표현이 있나요? 누르고 더 나은 텍스트를 쓰세요. 그러면 내용이 채워진 GitHub가 열리며, 거기에서 보내기 전에는 아무것도 전송되지 않습니다.",
+  "Choose a text": "텍스트 선택",
+  "All texts here": "여기 있는 모든 텍스트",
+  "Tap the text that reads wrong. Buttons do nothing now.": "어색한 텍스트를 누르세요. 지금은 버튼이 작동하지 않습니다.",
+  "Go to the text that reads wrong, then press “{choose}”.": "어색한 텍스트가 있는 곳으로 가서 “{choose}”을(를) 누르세요.",
+  "Find a text": "텍스트 찾기",
+  "Which text?": "어떤 텍스트인가요?",
+  "In English": "영어",
+  "Better text": "더 나은 텍스트",
+  "Keep {what} as it is: Off Duty fills something in there.": "{what}은(는) 그대로 두세요. Off Duty가 그 자리에 값을 넣습니다.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "내용이 채워진 GitHub가 새 탭에서 열립니다. 거기에서 읽어 보고 직접 보내세요. 계정이 필요하며, 보낸 내용은 누구나 읽을 수 있습니다.",
+  "Open the issue": "이슈 열기",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty의 어떤 텍스트인지 알 수 없습니다. 이름, 숫자, 날짜와 Home Assistant의 텍스트는 Off Duty의 것이 아닙니다.",
+  "Write a better text first.": "먼저 더 나은 텍스트를 쓰세요.",
+  "That is too long for the address GitHub gets. Make it shorter.": "GitHub에 전달되는 주소로는 너무 깁니다. 줄여 주세요."
 }

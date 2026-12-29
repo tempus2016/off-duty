@@ -22,6 +22,8 @@ _BARS = "off-duty-bars.js"
 _WRAP_EDITOR = "off-duty-wrap-editor.js"
 # The panel loads it when somebody asks for a label to print.
 _LABEL = "off-duty-label.js"
+# The panel loads it when somebody corrects a text.
+_CORRECT = "off-duty-correct.js"
 # The address every page loads the card from, while Off Duty is set up.
 _CARD_URL: HassKey[str] = HassKey(f"{DOMAIN}_card_url")
 # Whether the sidebar entry is there for administrators only, as it was added last.
@@ -31,7 +33,7 @@ _ADMIN_ONLY: HassKey[bool] = HassKey(f"{DOMAIN}_panel_admin_only")
 def _digest(script: Path = _FILE) -> str:
     """Changes when the script, a file it loads later on, or one of its translations does."""
     found = hashlib.sha256()
-    later = [script.with_name(name) for name in (_BARS, _WRAP_EDITOR, _LABEL)]
+    later = [script.with_name(name) for name in (_BARS, _WRAP_EDITOR, _LABEL, _CORRECT)]
     for file in (script, *later, *sorted(script.parent.glob("i18n/*.json"))):
         found.update(file.read_bytes())
     return found.hexdigest()[:10]

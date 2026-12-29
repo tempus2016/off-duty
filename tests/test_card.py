@@ -174,7 +174,7 @@ def test_the_timeline_is_drawn_by_one_file_for_the_panel_and_the_card() -> None:
 
 def test_another_way_to_draw_the_timeline_gives_new_addresses(tmp_path: Path) -> None:
     """The file has the address of who loads it, so that one has to change too."""
-    later = ("off-duty-bars.js", "off-duty-wrap-editor.js", "off-duty-label.js")
+    later = ("off-duty-bars.js", "off-duty-wrap-editor.js", "off-duty-label.js", "off-duty-correct.js")
     for name in ("off-duty-panel.js", "off-duty-card.js", *later):
         (tmp_path / name).write_text(name)
     scripts = [tmp_path / "off-duty-panel.js", tmp_path / "off-duty-card.js"]
@@ -186,7 +186,9 @@ def test_another_way_to_draw_the_timeline_gives_new_addresses(tmp_path: Path) ->
         seen |= after
 
 
-@pytest.mark.parametrize("name", ["off-duty-bars.js", "off-duty-wrap-editor.js", "off-duty-label.js"])
+@pytest.mark.parametrize(
+    "name", ["off-duty-bars.js", "off-duty-wrap-editor.js", "off-duty-label.js", "off-duty-correct.js"]
+)
 async def test_what_the_card_loads_later_is_served(hass: HomeAssistant, hass_client: Any, name: str) -> None:
     await add_off_duty(hass, {})
     answer = await (await hass_client()).get(f"{PANEL_STATIC_URL}/{name}?v=1")

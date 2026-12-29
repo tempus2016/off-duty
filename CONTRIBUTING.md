@@ -80,7 +80,8 @@ needs a file in both folders, named after its code in Home Assistant, and that c
 in the panel and in the dashboard card.
 
 Off Duty has 20 languages besides English. Native speakers have not checked them, so a correction
-is as welcome as a new language. For either one:
+is as welcome as a new language. *Correct a text* in the panel's settings
+opens an issue with one filled in. For either one:
 
 - Use the words Home Assistant itself has in that language for integration, device, entity,
   automation, label, area and Repairs. Its own translations show them.

@@ -2649,5 +2649,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Tato aplikace patří k systému nebo něco poskytuje ostatním, takže ji Off Duty nikdy nezastaví.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Tuto aplikaci potřebuje i něco jiného, takže ji Off Duty nemůže zastavit.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Teď nelze zjistit, co tuto aplikaci potřebuje. Zkuste to za chvíli znovu.",
-  "Could not start {name}": "Nepodařilo se spustit {name}"
+  "Could not start {name}": "Nepodařilo se spustit {name}",
+  "Translation": "Překlad",
+  "Correct a text": "Opravit text",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Zní něco špatně? Klepněte na to a napište lepší text. GitHub se pak otevře s vyplněným textem a nic se neodešle, dokud to neodešlete tam.",
+  "Choose a text": "Vybrat text",
+  "All texts here": "Všechny texty zde",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Klepněte na text, který zní špatně. Tlačítka teď nic nedělají.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Přejděte k textu, který zní špatně, a stiskněte „{choose}“.",
+  "Find a text": "Najít text",
+  "Which text?": "Který text?",
+  "In English": "Anglicky",
+  "Better text": "Lepší text",
+  "Keep {what} as it is: Off Duty fills something in there.": "Ponechte {what} beze změny: Off Duty tam něco doplňuje.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub se otevře na nové kartě s vyplněným textem. Tam si ho přečtěte a sami odešlete. Potřebujete tam účet a to, co odešlete, si může přečíst každý.",
+  "Open the issue": "Otevřít issue",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty nepozná, který z jeho textů to je. Názvy, čísla, data a texty Home Assistantu nejsou jeho vlastní.",
+  "Write a better text first.": "Nejprve napište lepší text.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Na adresu, kterou GitHub dostane, je to příliš dlouhé. Zkraťte to."
 }

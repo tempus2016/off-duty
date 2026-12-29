@@ -544,7 +544,8 @@ Home Assistant names new entities in its own language, so an entity id such as
 `binary_sensor.off_duty_freezer_missing` can end differently on yours. Existing ids do not change.
 
 The translations have not been checked by native speakers. A word that reads wrong in your
-language is a fault like any other: open an issue or a pull request.
+language is a fault like any other. With *Correct a text*, in the panel's settings, you tap it and
+write a better one, and GitHub opens with the issue filled in. Off Duty sends nothing itself.
 [Help with a translation](https://tempus2016.github.io/off-duty/the-panel/#help-with-a-translation)
 says which files to change.
 

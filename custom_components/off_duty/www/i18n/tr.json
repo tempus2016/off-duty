@@ -2337,5 +2337,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Bu uygulama sisteme aittir veya başkalarına bir şey sağlar, bu yüzden Off Duty onu asla durdurmaz.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Bu uygulamaya başka bir şeyin de ihtiyacı var, bu yüzden Off Duty onu durduramaz.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Bu uygulamaya neyin ihtiyaç duyduğu şu anda bilinemiyor. Biraz sonra yeniden deneyin.",
-  "Could not start {name}": "{name} başlatılamadı"
+  "Could not start {name}": "{name} başlatılamadı",
+  "Translation": "Çeviri",
+  "Correct a text": "Bir metni düzelt",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Yanlış gelen bir şey mi var? Ona dokunun ve daha iyi bir metin yazın. GitHub doldurulmuş olarak açılır ve siz orada gönderene kadar hiçbir şey gönderilmez.",
+  "Choose a text": "Metin seç",
+  "All texts here": "Buradaki tüm metinler",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Yanlış gelen metne dokunun. Düğmeler şu anda bir şey yapmaz.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Yanlış gelen metne gidin, sonra “{choose}” düğmesine basın.",
+  "Find a text": "Metin bul",
+  "Which text?": "Hangi metin?",
+  "In English": "İngilizcesi",
+  "Better text": "Daha iyi metin",
+  "Keep {what} as it is: Off Duty fills something in there.": "{what} olduğu gibi kalsın: Off Duty oraya bir şey yazar.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub yeni bir sekmede doldurulmuş olarak açılır. Orada okuyun ve kendiniz gönderin. Orada bir hesabınız olmalı ve gönderdiğinizi herkes okuyabilir.",
+  "Open the issue": "Issue aç",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty bunun hangi metni olduğunu anlayamıyor. Adlar, sayılar, tarihler ve Home Assistant metinleri onun değildir.",
+  "Write a better text first.": "Önce daha iyi bir metin yazın.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Bu, GitHub’ın aldığı adres için çok uzun. Kısaltın."
 }

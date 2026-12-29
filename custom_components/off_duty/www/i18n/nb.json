@@ -2406,5 +2406,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Den appen hører til systemet eller leverer noe til andre, så Off Duty stopper den aldri.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Noe annet trenger også den appen, så Off Duty kan ikke stoppe den.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Det går ikke an å se nå hva som trenger den appen. Prøv igjen om litt.",
-  "Could not start {name}": "Kunne ikke starte {name}"
+  "Could not start {name}": "Kunne ikke starte {name}",
+  "Translation": "Oversettelse",
+  "Correct a text": "Rett en tekst",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Høres noe feil ut? Trykk på det og skriv en bedre tekst. GitHub åpnes da med det fylt ut, og ingenting sendes før du sender det der.",
+  "Choose a text": "Velg en tekst",
+  "All texts here": "Alle tekster her",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Trykk på teksten som høres feil ut. Knapper gjør ingenting nå.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Gå til teksten som høres feil ut, og trykk så på «{choose}».",
+  "Find a text": "Finn en tekst",
+  "Which text?": "Hvilken tekst?",
+  "In English": "På engelsk",
+  "Better text": "Bedre tekst",
+  "Keep {what} as it is: Off Duty fills something in there.": "La {what} stå som det er: Off Duty fyller inn noe der.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub åpnes i en ny fane med dette fylt ut. Les det der og send det selv. Du trenger en konto der, og alle kan lese det du sender.",
+  "Open the issue": "Åpne saken",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty kan ikke avgjøre hvilken av sine tekster dette er. Navn, tall, datoer og tekster fra Home Assistant er ikke dens egne.",
+  "Write a better text first.": "Skriv en bedre tekst først.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Det er for langt for adressen GitHub får. Gjør det kortere."
 }

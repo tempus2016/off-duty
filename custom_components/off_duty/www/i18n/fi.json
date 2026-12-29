@@ -2406,5 +2406,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Tuo sovellus kuuluu järjestelmään tai tarjoaa jotain muille, joten Off Duty ei koskaan pysäytä sitä.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Jokin muukin tarvitsee tuota sovellusta, joten Off Duty ei voi pysäyttää sitä.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Nyt ei voi tietää, mikä tarvitsee tuota sovellusta. Yritä hetken päästä uudelleen.",
-  "Could not start {name}": "Käynnistys ei onnistunut: {name}"
+  "Could not start {name}": "Käynnistys ei onnistunut: {name}",
+  "Translation": "Käännös",
+  "Correct a text": "Korjaa teksti",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Kuulostaako jokin väärältä? Napauta sitä ja kirjoita parempi teksti. GitHub avautuu valmiiksi täytettynä, eikä mitään lähetetä ennen kuin lähetät sen siellä.",
+  "Choose a text": "Valitse teksti",
+  "All texts here": "Kaikki tämän näkymän tekstit",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Napauta tekstiä, joka kuulostaa väärältä. Painikkeet eivät nyt tee mitään.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Siirry tekstiin, joka kuulostaa väärältä, ja paina sitten ”{choose}”.",
+  "Find a text": "Etsi teksti",
+  "Which text?": "Mikä teksti?",
+  "In English": "Englanniksi",
+  "Better text": "Parempi teksti",
+  "Keep {what} as it is: Off Duty fills something in there.": "Jätä {what} ennalleen: Off Duty täyttää siihen jotakin.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub avautuu uuteen välilehteen valmiiksi täytettynä. Lue se siellä ja lähetä se itse. Tarvitset sinne tilin, ja kaikki voivat lukea, mitä lähetät.",
+  "Open the issue": "Avaa issue",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty ei pysty kertomaan, mikä sen teksteistä tämä on. Nimet, luvut, päivämäärät ja Home Assistantin tekstit eivät ole sen omia.",
+  "Write a better text first.": "Kirjoita ensin parempi teksti.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Se on liian pitkä GitHubin saamaan osoitteeseen. Lyhennä sitä."
 }

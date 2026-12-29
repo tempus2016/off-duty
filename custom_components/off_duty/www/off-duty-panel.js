@@ -24,13 +24,22 @@ let formatNumber = String;
 const fill = (text, values) =>
   String(text ?? "").replace(/\{(\w+)\}/g, (all, key) => (typeof values[key] === "number" ? formatNumber(values[key]) : (values[key] ?? all)));
 
+/** While somebody corrects a text (off-duty-correct.js): is told which text gave what. Nothing the rest of the time. */
+let given = null;
+
 /** A text in the user's language, with its {placeholders} filled in. */
-const t = (text, values = {}) => fill(texts[text] ?? text, values);
+const t = (text, values = {}) => {
+  const said = fill(texts[text] ?? text, values);
+  if (given) given(said, text, "", values);
+  return said;
+};
 
 /** The same for a text with a number in it. The translation is under the English text for many. */
 const tn = (n, one, many, values = {}) => {
   const forms = texts[many];
-  return fill(forms ? (forms[plurals.select(n)] ?? forms.other) : n === 1 ? one : many, { n, ...values });
+  const said = fill(forms ? (forms[plurals.select(n)] ?? forms.other) : n === 1 ? one : many, { n, ...values });
+  if (given && forms) given(said, many, forms[plurals.select(n)] ? plurals.select(n) : "other", { n, ...values });
+  return said;
 };
 
 /** Marks a text that t() translates later on. */
@@ -188,6 +197,7 @@ let drawingLoad = null;
 let drawingTries = 0;
 /** How often the file for labels did not load. */
 let labelTries = 0;
+let correctTries = 0;
 
 /* How far back the bars of the timeline go. The first one comes from the recorder (timeline.py), the others from what Off Duty counts itself (daily.py). */
 const REACHES = { week: N("The last 7 days"), month: N("The last 30 days"), year: N("The last 12 months") };
@@ -2170,6 +2180,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** The server said this user may not see Off Duty, at the start or while the panel was open: nothing is kept. */
   _noAccess() {
+    this._correctOver();
     this._denied = true;
     this._data = this._log = this._tl = this._users = this._page = this._then = null;
     this._tlError = this._longError = this._error = "";
@@ -2231,6 +2242,7 @@ class OffDutyPanel extends HTMLElement {
 
   disconnectedCallback() {
     if (this._ready && !this._denied) left = { tab: this._tab, scroll: this._scrolled || 0, at: Date.now() };
+    this._correctOver();
     window.removeEventListener("keydown", this._slash);
     for (const event of ["popstate", "location-changed"]) window.removeEventListener(event, this._went);
     this._followed = false;
@@ -2258,6 +2270,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** Nothing is drawn before this is done, so nobody sees English first. */
   async _loadTexts(language) {
+    this._correctOver();
     this._language = language;
     const name = translationFor(language);
     let found = {};
@@ -2413,6 +2426,7 @@ class OffDutyPanel extends HTMLElement {
     this._data = { groups: [], ...data };
     this._error = "";
     if (this._onlyLooks()) {
+      this._correctOver();
       // Somebody who was an administrator a moment ago: nothing that changes something stays open.
       if (this._tab === "settings") this._tab = "overview";
       if (this._dialog.open && !this._pageShown() && !this._dialog.querySelector(".monthly")) this._dialog.close();
@@ -2576,6 +2590,76 @@ class OffDutyPanel extends HTMLElement {
     style.textContent = drawing.STYLE;
     // Before the panel's own, which has the last word.
     this.shadowRoot.prepend(style);
+  }
+
+  /**
+   * Correct a text: from now on a tap chooses a text, until Done (off-duty-correct.js). Only in a language that has a
+   * file, and never kept: after a reload it is off.
+   */
+  async _correct(button) {
+    if (this._correcting) return;
+    const from = new URL(import.meta.url);
+    const again = correctTries ? `${from.search ? "&" : "?"}again=${correctTries}` : "";
+    let made;
+    button.disabled = true;
+    try {
+      made = await import(new URL(`off-duty-correct.js${from.search}${again}`, from));
+    } catch {
+      correctTries++;
+      this._toast(t(problem()));
+    }
+    button.disabled = false;
+    // Gone to another page while that was loading, or pressed twice.
+    if (!made || !this.isConnected || this._correcting || !this._correctable()) return;
+    if (!this.shadowRoot.querySelector("style.correct")) {
+      const style = document.createElement("style");
+      style.className = "correct";
+      style.textContent = made.STYLE;
+      this.shadowRoot.querySelector("style:last-of-type").after(style);
+    }
+    this._correcting = made.start({
+      host: this,
+      root: this.shadowRoot,
+      dialog: this._dialog,
+      t, esc, texts,
+      code: translationFor(this._language),
+      language: this._locale(),
+      names: () => this._everyName(),
+      over: () => {
+        this._correctOver();
+        (this._main.querySelector("[data-do=correct]") || this.shadowRoot.querySelector(`#tab-${this._tab}`))?.focus();
+      },
+    });
+    given = this._correcting.note;
+    // What is on the page already is drawn again, so that it is noted. Settings only in thought: somebody may have filled in something.
+    this._renderHeader();
+    this._filters = null;
+    this._finder.replaceChildren();
+    if (this._tab === "settings") this._settings();
+    else this._render();
+    this._correcting.focus();
+  }
+
+  _correctOver() {
+    given = null;
+    this._correcting?.stop();
+    this._correcting = null;
+  }
+
+  /** Whether there is a translation to correct. English is what the others are made from. */
+  _correctable() {
+    return !this._onlyLooks() && Boolean(translationFor(this._language)) && Object.keys(texts).length > 0;
+  }
+
+  /** What things are called in this house: a word in a name is no text of the panel. */
+  _everyName() {
+    const { devices = {}, areas = {}, floors = {}, labels = {}, states = {} } = this._hass;
+    return [
+      ...Object.values(devices).flatMap((d) => [d.name_by_user, d.name]),
+      ...[areas, floors, labels].flatMap((all) => Object.values(all).map((one) => one.name)),
+      ...Object.values(states).map((state) => state.attributes.friendly_name),
+      ...(this._data?.devices || []).map((d) => d.name),
+    ].filter((name) => typeof name === "string");
   }
 
   /** What makes labels (off-duty-label.js). Loaded when somebody asks for one, and tried again after it failed, as the bars. */
@@ -6534,6 +6618,8 @@ class OffDutyPanel extends HTMLElement {
       ${card("s-file", t("Rules as a file"), this._fileRows())}
       ${card("s-guide", t("First time guide"), `<div class="set"><div><b>${t("Show it again")}</b><small>${t("A short walk through, with the devices Off Duty found in your history.")}</small></div>
         <button class="btn" type="button" data-do="guide">${t("Open")}</button></div>`)}
+      ${this._correctable() ? card("s-correct", t("Translation"), `<div class="set"><div><b>${t("Correct a text")}</b><small>${t("Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.")}</small></div>
+        <button class="btn" type="button" data-do="correct">${t("Start")}</button></div>`) : ""}
       ${never_unload.length ? part("never", t("Never unloaded"), "") : ""}${this._fold("never", t("Never unloaded"), never_unload, `<div class="empty">${t("Off Duty leaves these alone, because other devices depend on them.")}<br>${never_unload.map(esc).join(", ")}</div>`, false)}
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
@@ -11369,6 +11455,9 @@ class OffDutyPanel extends HTMLElement {
       case "tab":
         if (this._unsaved && el.dataset.tab !== this._tab) this._confirmLeave(el.dataset.tab);
         else this._showTab(el.dataset.tab);
+        return;
+      case "correct":
+        await this._correct(el);
         return;
       case "leave":
         this._dialog.close();

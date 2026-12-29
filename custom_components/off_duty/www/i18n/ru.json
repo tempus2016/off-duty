@@ -2652,5 +2652,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Это приложение относится к системе или предоставляет что-то другим, поэтому Off Duty никогда его не останавливает.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Это приложение нужно и чему-то ещё, поэтому Off Duty не может его остановить.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Сейчас нельзя определить, чему нужно это приложение. Повторите попытку чуть позже.",
-  "Could not start {name}": "Не удалось запустить {name}"
+  "Could not start {name}": "Не удалось запустить {name}",
+  "Translation": "Перевод",
+  "Correct a text": "Исправить текст",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Что-то звучит неправильно? Нажмите на это и напишите текст лучше. GitHub откроется с заполненной формой, и ничего не отправится, пока вы не отправите это там.",
+  "Choose a text": "Выбрать текст",
+  "All texts here": "Все тексты здесь",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Нажмите на текст, который звучит неправильно. Кнопки сейчас ничего не делают.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Перейдите к тексту, который звучит неправильно, и нажмите «{choose}».",
+  "Find a text": "Найти текст",
+  "Which text?": "Какой текст?",
+  "In English": "По-английски",
+  "Better text": "Текст лучше",
+  "Keep {what} as it is: Off Duty fills something in there.": "Оставьте {what} без изменений: Off Duty подставляет туда значение.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub откроется в новой вкладке с заполненной формой. Прочитайте её там и отправьте сами. Там нужна учётная запись, и отправленное смогут прочитать все.",
+  "Open the issue": "Открыть issue",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty не может определить, какой это из его текстов. Имена, числа, даты и тексты Home Assistant ему не принадлежат.",
+  "Write a better text first.": "Сначала напишите текст лучше.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Это слишком длинно для адреса, который получает GitHub. Сократите текст."
 }
