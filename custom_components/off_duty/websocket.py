@@ -92,6 +92,7 @@ from .const import (
     CONF_HOURS,
     CONF_INTERNET,
     CONF_JOIN,
+    CONF_KEEP_LOGIN,
     CONF_LABEL,
     CONF_MARK_ONLY,
     CONF_MINUTES,
@@ -134,6 +135,7 @@ from .const import (
     CONF_TRIES,
     CONF_TURN_ON,
     CONF_UNLESS,
+    CONF_UPDATE_CHECK,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -184,6 +186,7 @@ from .const import (
     MAX_HOLIDAY_PERSONS,
     MAX_HOST_LENGTH,
     MAX_IDLE_HOURS,
+    MAX_KEEP_LOGIN,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
@@ -210,6 +213,7 @@ from .const import (
     MIN_ESCALATE_MINUTES,
     MIN_HOLIDAY_HOURS,
     MIN_IDLE_HOURS,
+    MIN_KEEP_LOGIN,
     MIN_SUN_BELOW,
     NO_BATTERY,
     NO_LAST_SEEN,
@@ -328,6 +332,7 @@ from .rules import (
     stored,
     too_much,
     with_waits,
+    without_power,
 )
 from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
 from .start_order import first_of, refused_order
@@ -773,6 +778,14 @@ _ORDER = {
 }
 
 
+# Its integration runs for a minute at night while the device stays off duty: every so many days for its login, and once a
+# month to look for updates. For the rule of one device: every device of that integration has to ask for it itself.
+_VISITS = {
+    vol.Optional(CONF_KEEP_LOGIN): vol.All(vol.Coerce(int), vol.Range(min=MIN_KEEP_LOGIN, max=MAX_KEEP_LOGIN)),
+    vol.Optional(CONF_UPDATE_CHECK): cv.boolean,
+}
+
+
 def _text(longest: int) -> vol.All:
     """A text somebody wrote, without the space around it. An empty one is not kept: see `_marked_or_not`."""
     return vol.All(str, str.strip, vol.Length(max=longest))
@@ -880,6 +893,7 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
             CONF_START_AFTER,
             CONF_WAKE_LAN,
             CONF_EVENT_SWITCH,
+            CONF_UPDATE_CHECK,
             *RULE_TEXTS,
         )
         if not rule.get(key)
@@ -942,6 +956,13 @@ def _switch_for_an_event(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _updates_with_power(rule: dict[str, Any]) -> dict[str, Any]:
+    """A device without power says nothing about its updates. Its login can be one of the cloud, so that one stays."""
+    if CONF_UPDATE_CHECK in rule and without_power(rule):
+        return {k: v for k, v in rule.items() if k != CONF_UPDATE_CHECK}
+    return rule
+
+
 RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -965,6 +986,7 @@ RULE_SCHEMA = vol.All(
                         **_STORED,
                         **_ANSWER,
                         **_ORDER,
+                        **_VISITS,
                     },
                 )
                 for kind, fields in _CONDITIONS.items()
@@ -985,6 +1007,7 @@ RULE_SCHEMA = vol.All(
                     **_STORED,
                     **_ANSWER,
                     **_ORDER,
+                    **_VISITS,
                 },
             ),
             RULE_COMBINED: _rule_schema(
@@ -1005,6 +1028,7 @@ RULE_SCHEMA = vol.All(
                     **_STORED,
                     **_ANSWER,
                     **_ORDER,
+                    **_VISITS,
                 },
             ),
             RULE_UNLESS: _rule_schema(
@@ -1025,6 +1049,7 @@ RULE_SCHEMA = vol.All(
                     **_STORED,
                     **_ANSWER,
                     **_ORDER,
+                    **_VISITS,
                 },
             ),
             RULE_MANUAL: _rule_schema(
@@ -1041,6 +1066,7 @@ RULE_SCHEMA = vol.All(
                     **_STORED,
                     **_ANSWER,
                     **_ORDER,
+                    **_VISITS,
                 },
             ),
             RULE_MUST_STAY_ON: _rule_schema(
@@ -1085,6 +1111,7 @@ RULE_SCHEMA = vol.All(
     _hours_of_something,
     _early_when_known,
     _switch_for_an_event,
+    _updates_with_power,
     # One or two conditions without a group are kept as ever, however they were sent.
     stored,
 )
@@ -1092,8 +1119,8 @@ RULE_SCHEMA = vol.All(
 # A rule for a label or a room: when its devices are off duty, and how long each one's integration waits before
 # it is set up again. Not must stay on, a switch or by hand, not a whole integration, no switch to turn on when
 # somebody wakes one, no early start, no address to ask, no boot delay that follows the starts, no devices to
-# wait for and no place where it is kept: those are for one device, chosen on purpose. A signal over the network
-# is fine: it goes to the network card of each device itself.
+# wait for, no minute at night for its login or its updates and no place where it is kept: those are for one device,
+# chosen on purpose. A signal over the network is fine: it goes to the network card of each device itself.
 GROUP_RULE_SCHEMA = vol.All(
     _of_its_kind(
         {
@@ -1614,6 +1641,7 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
     Nor when to charge its battery or to run it: the other device may have none, and not suffer from standing still.
     Nor which devices have to be back before it starts: that is about how this one is connected.
+    Nor whether its integration runs for a minute at night: nobody chose that for the other one.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
     """
@@ -1634,6 +1662,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_CHARGE,
         CONF_EXERCISE,
         CONF_EXERCISE_TEXT,
+        CONF_KEEP_LOGIN,
+        CONF_UPDATE_CHECK,
         CONF_STORED_AT,
     )
     kept = {k: v for k, v in old.items() if k in own or (k in (CONF_MARK_ONLY, CONF_NOTE) and v)}

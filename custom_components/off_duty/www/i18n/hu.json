@@ -2063,5 +2063,21 @@
   "days": "nap",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Mikor volt az egyes eszközök pihenőben, sávokkal: 7 nap, 30 nap vagy egy év.",
   "You cannot see the timeline.": "Nem láthatja az idővonalat.",
-  "What the colours mean": "Mit jelentenek a színek"
+  "What the colours mean": "Mit jelentenek a színek",
+  "Keep its login alive": "Bejelentkezés életben tartása",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Éjjel az integrációja egy percig fut, hogy a bejelentkezés ne járjon le. Az eszköz pihenőben marad.",
+  "Look for updates": "Frissítések keresése",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Havonta egyszer, éjjel az integrációja egy percig fut. Amit talál, a sorában látszik. Semmit sem telepít.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Erre vár: {names}. Az integráció minden eszközének kell a két beállítás egyike.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Egy másik szabály vagy beállítás használja az egyik entitását, ezért az integrációja érintetlen marad.",
+  "Update waiting: {versions}": "Frissítés vár: {versions}",
+  "Login kept alive": "Bejelentkezés életben tartva",
+  "Login expired": "Bejelentkezés lejárt",
+  "Looked for updates": "Frissítések keresve",
+  "Short start failed": "A rövid indítás nem sikerült",
+  "Its integration ran for {seconds} s": "Az integrációja {seconds} másodpercig futott",
+  "No update is waiting": "Nem vár frissítés",
+  "Its integration did not start": "Az integrációja nem indult el",
+  "The device did not say whether there is an update": "Az eszköz nem mondta meg, van-e frissítés",
+  "The days for its login": "A bejelentkezés napjainak száma"
 }

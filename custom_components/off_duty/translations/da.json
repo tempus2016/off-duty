@@ -96,6 +96,8 @@
           "charge_reminder": "Mind mig om at oplade batteriet",
           "exercise_reminder": "Mind mig om at lade den køre",
           "exercise_text": "Hvad der skal gøres",
+          "keep_login": "Hold dens login i live",
+          "update_check": "Se efter opdateringer",
           "note": "Note",
           "stored_at": "Hvor den opbevares"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Tæller de dage, den er i hvile, og begynder forfra, når den har været i drift i alt et døgn. Off Duty ved ikke, hvor fuldt batteriet er. Lad feltet være tomt for ingen påmindelse.",
           "exercise_reminder": "For en enhed, der ikke har godt af at stå stille, for eksempel en blækprinter eller en pumpe. Tæller sine egne dage på samme måde. Off Duty tænder den aldrig for det. Lad feltet være tomt for ingen påmindelse.",
           "exercise_text": "For eksempel: udskriv en side, så blækket ikke tørrer ud. Vises sammen med påmindelsen i oversigten, og kun for administratorer. Det står ikke i notifikationen.",
+          "keep_login": "Om natten kører dens integration i et minut, så login ikke udløber. Enheden forbliver i hvile. Alle enheder i integrationen skal have denne indstilling eller den næste. Lad feltet være tomt for aldrig.",
+          "update_check": "En gang om måneden, om natten, kører dens integration i et minut. Det, den finder, vises på dens række. Intet installeres.",
           "note": "For eksempel hvorfor reglen er der. Vises på dens række i oversigten, og kun for administratorer.",
           "stored_at": "For en enhed, der er pakket væk, for eksempel: loftet, blå kasse. Vises på dens række, mens den er i hvile, og kun for administratorer."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} er ikke længere i Home Assistant",
     "season_entity_disabled": "{entity} er deaktiveret i Home Assistant",
     "season_entity_unavailable": "{entity} er utilgængelig",
+    "sign_in_title": "{name} beder om at logge ind igen",
+    "sign_ins_title": "{count} enheder beder om at logge ind igen",
+    "sign_in": "Dens login er udløbet. Væk enheden for at logge ind.",
     "power_title": "Sandsynligvis en strømafbrydelse",
     "power": "Home Assistant gik ned uden varsel, og flere enheder var væk, da den var tilbage.",
     "power_when": "Hvornår: mellem {start} og {end}.",

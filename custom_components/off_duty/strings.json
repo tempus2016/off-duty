@@ -96,6 +96,8 @@
           "charge_reminder": "Remind me to charge its battery",
           "exercise_reminder": "Remind me to run it",
           "exercise_text": "What to do",
+          "keep_login": "Keep its login alive",
+          "update_check": "Look for updates",
           "note": "Note",
           "stored_at": "Where it is kept"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Counts the days it is off duty, and starts again once it was on duty for a day in all. Off Duty does not know how full the battery is. Leave empty for no reminder.",
           "exercise_reminder": "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this. Leave empty for no reminder.",
           "exercise_text": "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.",
+          "keep_login": "At night its integration runs for a minute, so that the login does not expire. The device stays off duty. Every device of the integration needs this setting or the next one. Leave empty for never.",
+          "update_check": "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.",
           "note": "Why the rule is there, for example. Shown on its row in the overview, and only to administrators.",
           "stored_at": "For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} is not in Home Assistant any more",
     "season_entity_disabled": "{entity} is disabled in Home Assistant",
     "season_entity_unavailable": "{entity} is unavailable",
+    "sign_in_title": "{name} asks to sign in again",
+    "sign_ins_title": "{count} devices ask to sign in again",
+    "sign_in": "Its login has expired. Wake the device to sign in.",
     "power_title": "Probably a power cut",
     "power": "Home Assistant went down without warning, and several devices were gone when it was back.",
     "power_when": "When: between {start} and {end}.",

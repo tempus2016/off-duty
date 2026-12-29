@@ -96,6 +96,8 @@
           "charge_reminder": "提醒我给电池充电",
           "exercise_reminder": "提醒我运行它",
           "exercise_text": "要做什么",
+          "keep_login": "保持其登录有效",
+          "update_check": "检查更新",
           "note": "备注",
           "stored_at": "存放位置"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "统计休息中的天数，累计工作满一天后重新计算。Off Duty 不知道电池还有多少电。留空则不提醒。",
           "exercise_reminder": "用于久置会受损的设备，例如喷墨打印机或水泵。以同样的方式单独计算天数。Off Duty 绝不会为此打开它。留空则不提醒。",
           "exercise_text": "例如：打印一页，防止墨水变干。与提醒一起显示在概览中，仅管理员可见。通知中不包含此内容。",
+          "keep_login": "夜间运行其集成一分钟，以免登录过期。设备保持休息中。集成的每个设备都需要此设置或下一项设置。留空表示从不。",
+          "update_check": "每月一次，在夜间运行其集成一分钟。找到的内容显示在其行中。不会安装任何内容。",
           "note": "例如这条规则存在的原因。显示在概览中它的那一行，仅管理员可见。",
           "stored_at": "用于已收起来的设备，例如：阁楼，蓝色箱子。休息中时显示在它的那一行，仅管理员可见。"
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} 已不在 Home Assistant 中",
     "season_entity_disabled": "{entity} 在 Home Assistant 中已被禁用",
     "season_entity_unavailable": "{entity} 不可用",
+    "sign_in_title": "{name} 需要重新登录",
+    "sign_ins_title": "{count} 个设备需要重新登录",
+    "sign_in": "登录已过期。唤醒设备以登录。",
     "power_title": "可能停电了",
     "power": "Home Assistant 毫无预兆地中断，恢复后有多个设备不在。",
     "power_when": "时间：{start} 至 {end} 之间。",

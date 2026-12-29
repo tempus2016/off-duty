@@ -170,6 +170,10 @@ A plug that is `unavailable` says nothing about the device behind it. While the 
 
 An entity that was **deleted or disabled** is different: it will never report again. Its condition counts as not true, so the device goes back on duty. A disabled entity counts at once. A deleted one counts after it has been gone for 5 minutes, or for the boot delay of the device when that is longer: until then the last answer stands, so an entity that disappears for a moment while your YAML reloads changes nothing. Off Duty decides this only once Home Assistant has finished starting, because until then an entity may simply not have been made yet.
 
+## Loaded for a minute
+
+There is one case in which Off Duty loads an integration while its devices stay off duty: when their rules ask to [keep a login alive or to look for updates](rules.md#a-minute-at-night-for-its-login-and-its-updates). That takes a minute, at night, and is off unless you choose it.
+
 ## Restarts
 
 Rules, the log, holiday mode, a [pause](pause.md) and anything set by hand or [planned once](rules.md#off-duty-once) survive a restart. Home Assistant sets up every integration when it starts. Off Duty unloads the ones that are off duty once the start has finished, so a few errors in the log during the start are normal.

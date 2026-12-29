@@ -1964,5 +1964,21 @@
   "days": "日",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "各デバイスが休止していた時間を棒で表示: 7 日間、30 日間、または 1 年。",
   "You cannot see the timeline.": "タイムラインを表示できません。",
-  "What the colours mean": "色の意味"
+  "What the colours mean": "色の意味",
+  "Keep its login alive": "ログインを維持する",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "ログインの期限が切れないように、夜間に統合を 1 分間動かします。デバイスは休止中のままです。",
+  "Look for updates": "アップデートを確認する",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "月に 1 回、夜間に統合を 1 分間動かします。見つかったものはその行に表示されます。何もインストールしません。",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "{names} を待っています。統合のすべてのデバイスに、この 2 つの設定のどちらかが必要です。",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "別のルールまたは設定がこのデバイスのエンティティを使っているため、統合は動かしません。",
+  "Update waiting: {versions}": "アップデートあり: {versions}",
+  "Login kept alive": "ログインを維持",
+  "Login expired": "ログインの期限切れ",
+  "Looked for updates": "アップデートを確認",
+  "Short start failed": "短時間の起動に失敗",
+  "Its integration ran for {seconds} s": "統合を {seconds} 秒間動かしました",
+  "No update is waiting": "アップデートはありません",
+  "Its integration did not start": "統合が起動しませんでした",
+  "The device did not say whether there is an update": "アップデートがあるかどうかをデバイスが知らせませんでした",
+  "The days for its login": "ログイン維持の日数"
 }

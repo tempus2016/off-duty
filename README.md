@@ -177,6 +177,10 @@ Some days before a device comes back from a **season off duty**, Off Duty looks 
 ask to sign in again, was its battery low, is an entity of its rule gone? You get one message when
 something needs a look, and none when nothing does.
 
+The integration of a device that is off duty for months can **run for a minute at night** now and then, so that
+its login does not expire, and once a month to look for updates. The device stays off duty, nothing is ever
+installed, and you hear of a login that has expired long before you need the device. Both are off by default.
+
 A device you lend to somebody can be **lent out**: off duty until you say it is back, with to whom and
 until when in the panel, for administrators only, and a reminder on the day.
 

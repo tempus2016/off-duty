@@ -96,6 +96,8 @@
           "charge_reminder": "Ricordami di caricare la batteria",
           "exercise_reminder": "Ricordami di farlo funzionare",
           "exercise_text": "Cosa fare",
+          "keep_login": "Mantieni attivo il suo accesso",
+          "update_check": "Cerca aggiornamenti",
           "note": "Nota",
           "stored_at": "Dove è conservato"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Conta i giorni a riposo e ricomincia quando è stato in servizio per un giorno in tutto. Off Duty non sa quanto è carica la batteria. Lascia vuoto per non avere promemoria.",
           "exercise_reminder": "Per un dispositivo che soffre a stare fermo, come una stampante a getto d’inchiostro o una pompa. Conta i propri giorni allo stesso modo. Off Duty non lo accende mai per questo. Lascia vuoto per non avere promemoria.",
           "exercise_text": "Per esempio: stampare una pagina perché l’inchiostro non si secchi. Mostrato con il promemoria nella panoramica, e solo agli amministratori. Non è nella notifica.",
+          "keep_login": "Di notte la sua integrazione funziona per un minuto, così l’accesso non scade. Il dispositivo resta a riposo. Ogni dispositivo dell’integrazione ha bisogno di questa impostazione o della successiva. Lascia vuoto per mai.",
+          "update_check": "Una volta al mese, di notte, la sua integrazione funziona per un minuto. Quello che trova appare nella sua riga. Non viene installato nulla.",
           "note": "Per esempio, perché esiste la regola. Mostrata nella sua riga della panoramica, e solo agli amministratori.",
           "stored_at": "Per un dispositivo che è stato riposto, per esempio: soffitta, scatola blu. Mostrato nella sua riga mentre è a riposo, e solo agli amministratori."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} non è più in Home Assistant",
     "season_entity_disabled": "{entity} è disabilitata in Home Assistant",
     "season_entity_unavailable": "{entity} non è disponibile",
+    "sign_in_title": "{name} chiede di accedere di nuovo",
+    "sign_ins_title": "{count} dispositivi chiedono di accedere di nuovo",
+    "sign_in": "L’accesso è scaduto. Risveglia il dispositivo per accedere.",
     "power_title": "Probabilmente un blackout",
     "power": "Home Assistant si è spento senza preavviso, e al suo ritorno mancavano diversi dispositivi.",
     "power_when": "Quando: tra {start} e {end}.",

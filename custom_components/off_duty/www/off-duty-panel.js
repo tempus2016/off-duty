@@ -289,7 +289,7 @@ const MAX_CHECKLIST_LINE = 100;
 const CHECKLIST_DAYS = 10;
 const CHECKLISTS = ["checklist_off", "checklist_back"];
 const MAX_WAITS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "exercise_reminder", "exercise_text", "checklist", "checklist_off", "checklist_back", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "exercise_reminder", "exercise_text", "keep_login", "update_check", "checklist", "checklist_off", "checklist_back", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -312,11 +312,17 @@ const MAX_VERSIONS = 10;
 // To whom a device is lent, and for how many days at most. As in loans.py.
 const MAX_LENT_NAME = 50;
 const MAX_LENT_DAYS = 730;
+// The days after which an integration runs for a minute at night, for its login. As in const.py.
+const MIN_KEEP_LOGIN = 7;
+const MAX_KEEP_LOGIN = 60;
 /** The rule without them: they change nothing about when it holds, and nobody has to ask the server again. */
 const withoutTexts = ({ note, stored_at: place, exercise_text: todo, checklist_off: off, checklist_back: back, ...rule }) => rule;
 
 /** Whether it is known ahead when a condition ends. As known_ahead in rules.py. */
 const knownAhead = (c) => ["times", "dates", "calendar"].includes(c.rule) || (c.rule === "sun_down" && c.below === undefined);
+
+// The conditions that say that the device has no power, or is gone. As without_power in rules.py.
+const NO_POWER = ["plug_off", "plug_power", "no_answer", "gone"];
 
 // The kinds of condition that can be turned round. As TURNABLE in const.py.
 const TURNABLE = ["dates", "sun_down", "entity", "number", "follows", "away", "calendar", "template"];
@@ -662,6 +668,11 @@ const ACTIONS = {
   // Of a device that comes back from a season within days, and something is in the way.
   season_check: N("Needs a look before it is back"),
   season_check_over: N("Looked at before it is back"),
+  // Of the minute its integration runs at night while it is off duty. See visits.py.
+  login_kept: N("Login kept alive"),
+  login_expired: N("Login expired"),
+  updates_read: N("Looked for updates"),
+  visit_failed: N("Short start failed"),
   // Of a device that is lent out, on the day it should be back.
   lent_due: N("Due back"),
   // Of a device that must stay on and is there: two warnings, and their ends.
@@ -686,7 +697,7 @@ const ACTIONS = {
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "checklist_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "login_expired", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "checklist_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -748,6 +759,12 @@ const REASONS = [
   N("Set by hand until seen again"),
   // Of the look ahead before a season ends.
   N("Back on {date}"),
+  // Of the minute its integration runs at night.
+  N("Its integration ran for {seconds} s"),
+  N("Its integration did not start"),
+  N("No update is waiting"),
+  N("Update waiting: {versions}"),
+  N("The device did not say whether there is an update"),
   // Of an off duty time that is planned once: while it goes on, when it is planned, and when nobody was there to start it.
   N("Planned until {date}, {time}"),
   N("From {first}, {start} until {last}, {end}"),
@@ -906,6 +923,7 @@ const VALUES = {
   days: "\\d+",
   old: "[a-z_]+\\.[a-z0-9_]+",
   new: "[a-z_]+\\.[a-z0-9_]+",
+  versions: ".+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
@@ -3437,7 +3455,7 @@ class OffDutyPanel extends HTMLElement {
     // device is doing. Red only when that holds the device off duty.
     const held = (d) => this._ills(d).some((p) => p.stuck);
     // So is a battery that is to be charged, a device that is to be run, and a loan that is over: a device can have all of them, each in a row of its own.
-    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.exercise?.due || d.lent?.due || d.season_start).sort((a, b) => held(b) - held(a));
+    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.exercise?.due || d.lent?.due || d.sign_in || d.season_start).sort((a, b) => held(b) - held(a));
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -3488,7 +3506,7 @@ class OffDutyPanel extends HTMLElement {
     }
     // A cause says how many devices it has in all, also when the search shows only some of them.
     const whole = new Map(this._byCause(all.wrong).filter((item) => item.cause).map((item) => [item.cause.key, item.members.length]));
-    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }, d.exercise?.due && { exercise: d }, d.season_start && { season: d }].filter(Boolean))];
+    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }, d.exercise?.due && { exercise: d }, d.sign_in && { sign: d }, d.season_start && { season: d }].filter(Boolean))];
     const isMust = (d) => d.rule.rule === "must_stay_on";
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
@@ -3526,7 +3544,7 @@ class OffDutyPanel extends HTMLElement {
     this._broad = n === 3;
     // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : item.season ? this._seasonRow(item.season) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : item.sign ? this._signInRow(item.sign) : item.season ? this._seasonRow(item.season) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
@@ -3566,7 +3584,7 @@ class OffDutyPanel extends HTMLElement {
       const shared = this._byCause(lists.wrong).some((item) => item.cause && item.members.some((one) => one.id === id));
       return shared ? `<div data-shared>${this._wrongRow(d, true)}</div>` : this._wrongRow(d);
     }
-    if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : d.charge?.due ? this._chargeRow(d) : d.exercise?.due ? this._exerciseRow(d) : this._seasonRow(d);
+    if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : d.charge?.due ? this._chargeRow(d) : d.exercise?.due ? this._exerciseRow(d) : d.sign_in ? this._signInRow(d) : this._seasonRow(d);
     return { must: () => this._mustRow(d), off: () => this._offRow(d), waking: () => this._wakingRow(d), trial: () => this._trialRow(d), on: () => this._onRow(d) }[list]();
   }
 
@@ -3833,7 +3851,7 @@ class OffDutyPanel extends HTMLElement {
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
     const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
-    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`), ...all.sick.flatMap((d) => (d.season_start?.look || []).map((one) => `season|${d.id}|${one.key}|${one.entity || ""}`))];
+    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`), ...all.sick.filter((d) => d.sign_in).map((d) => `sign|${d.id}`), ...all.sick.flatMap((d) => (d.season_start?.look || []).map((one) => `season|${d.id}|${one.key}|${one.entity || ""}`))];
     if (this._folds.wrong !== false) return;
     const now = this._wrongNow;
     if (now.some((one) => !this._wrongSeen.includes(one))) {
@@ -4607,7 +4625,9 @@ class OffDutyPanel extends HTMLElement {
     const place = d.rule.stored_at;
     const kept = place ? `<small class="about">${t("Kept in: {place}", { place: `<bdi>${esc(place)}</bdi>` })}</small>` : "";
     if (d.lent) return this._row(d, [this._lentSaid(d.lent), note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("lent-back", d, t("It is back")), "", kept);
-    return this._row(d, [this._reason(d.reason), since, note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
+    // What waited for it at the last look. The versions are texts of its integration.
+    const update = d.updates?.length ? lower(t("Update waiting: {versions}", { versions: `\u2068${d.updates.join(", ")}\u2069` })) : "";
+    return this._row(d, [this._reason(d.reason), since, note, update, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
   }
 
   _wakingRow(d) {
@@ -4722,6 +4742,27 @@ class OffDutyPanel extends HTMLElement {
             <small id="exercise-says">${t("For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.")}</small></div>`;
   }
 
+  /** The minute at night for its login and for its updates. Which of the two is there goes by the rule: see _refresh. */
+  _visitFields(rule, info) {
+    const about = info.visits;
+    if (!about || info.never_unloaded) return "";
+    this._visits = { cloud: about.cloud, login: !!rule.keep_login, updates: about.updates || !!rule.update_check };
+    const why = [about.not_yet.length ? t("It waits for {names}: every device of the integration needs one of these two settings.", { names: new Intl.ListFormat(this._locale(), { type: "conjunction" }).format(about.not_yet) }) : "", about.read ? t("Another rule or a setting uses one of its entities, so its integration is left alone.") : ""].filter(Boolean).join(" ");
+    return `<div class="set" data-mode="off" data-unloads data-visit="login"><div><label for="keep-login"><b>${t("Keep its login alive")}</b></label><small>${t("At night its integration runs for a minute, so that the login does not expire. The device stays off duty.")}</small></div>
+            <span class="unit">${t("every {field} days", { field: `<input class="field" id="keep-login" name="keep_login" type="number" inputmode="numeric" min="${MIN_KEEP_LOGIN}" max="${MAX_KEEP_LOGIN}" step="1" value="${esc(rule.keep_login ?? "")}">` })}</span></div>
+          <label class="set" data-mode="off" data-unloads data-visit="updates"><div><b>${t("Look for updates")}</b><small>${t("Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.")}</small></div>
+            <input type="checkbox" name="update_check" role="switch" ${rule.update_check ? "checked" : ""}></label>
+          ${why ? `<p data-mode="off" data-unloads data-visit="why">${esc(why)}</p>` : ""}`;
+  }
+
+  /** Which of the two can work with the rule as it is in the editor. One that is chosen already stays, except the updates of a device without power: that is not kept. */
+  _visitsShown(now) {
+    if (!this._visits || !this._dialog.querySelector("[data-visit]")) return { login: false, updates: false };
+    const mine = now.slice(0, now.length - this._unless.length);
+    const powered = !this._dialog.querySelector("[name=wake_switch]")?.value && !this._dialog.querySelector("[name=wake_lan]")?.checked && !mine.some((c) => NO_POWER.includes(c.rule) && !c.negate);
+    return { login: powered || this._visits.cloud || this._visits.login, updates: powered && this._visits.updates };
+  }
+
   /** A device whose rule cannot work: why, and a button that opens the rule. Red when it is off duty by that very part of its rule. */
   _sickRow(d) {
     const ills = this._ills(d);
@@ -4740,6 +4781,11 @@ class OffDutyPanel extends HTMLElement {
     // Kept apart from the rest, whichever way it is written.
     const todo = d.rule.exercise_text ? `\u2068${d.rule.exercise_text}\u2069` : "";
     return this._row(d, [t("Time to run it"), t("off duty for {time}", { time }), todo].filter(Boolean).join(" · "), this._onlyLooks() ? "" : this._button("exercised", d, t("Done"), t("It has run")));
+  }
+
+  /** "It asks to sign in again: wake it to sign in". Its integration ran for a minute at night, and could not sign in: see visits.py. */
+  _signInRow(d) {
+    return this._row(d, `${t("It asks to sign in again")}: ${t("wake it to sign in")}`, this._button("wake", d, t("Wake"), t("Wake now")));
   }
 
   /** "Back on 1 Apr · it asks to sign in again: wake it to sign in · Garden plug is unavailable", and Done. What Off Duty knows days before a season ends: see season_start.py. */
@@ -5168,6 +5214,8 @@ class OffDutyPanel extends HTMLElement {
         ["charge_reminder", t("Remind me to charge its battery"), rule.charge_reminder ? t("every {field} days", { field: formatNumber(rule.charge_reminder) }) : t("off")],
         ["exercise_reminder", t("Remind me to run it"), rule.exercise_reminder ? t("every {field} days", { field: formatNumber(rule.exercise_reminder) }) : t("off")],
         ["exercise_text", t("What to do"), rule.exercise_text || "–"],
+        ["keep_login", t("Keep its login alive"), rule.keep_login ? t("every {field} days", { field: formatNumber(rule.keep_login) }) : t("off")],
+        ["update_check", t("Look for updates"), yes("update_check")],
         note,
         ["stored_at", t("Where it is kept"), rule.stored_at || "–"],
       ];
@@ -8135,6 +8183,11 @@ class OffDutyPanel extends HTMLElement {
     find("[name=trial_days]").disabled = !find("[name=trial]").checked;
     // The next field for a device to wait for comes when the one before has one.
     this._dialog.querySelectorAll("[name=start_after]").forEach((el, i, all) => (el.hidden = i > 0 && !all[i - 1].value && !el.value));
+    if (kind !== "must_stay_on") {
+      const shown = this._visitsShown(this._leavesChosen());
+      const chosen = !!find("[name=keep_login]")?.value || !!find("[name=update_check]")?.checked;
+      for (const el of this._dialog.querySelectorAll("[data-visit]")) el.hidden ||= !(el.dataset.visit === "why" ? chosen && (shown.login || shown.updates) : shown[el.dataset.visit]);
+    }
     // To start early, somebody has to know when the rule ends.
     const early = find("[name=start_early]");
     if (early && kind !== "must_stay_on") {
@@ -8531,6 +8584,7 @@ class OffDutyPanel extends HTMLElement {
     if (d.lent?.due) rows.push([t(LISTS.wrong), () => this._lentRow(d)]);
     if (d.charge?.due) rows.push([t(LISTS.wrong), () => this._chargeRow(d)]);
     if (d.exercise?.due) rows.push([t(LISTS.wrong), () => this._exerciseRow(d)]);
+    if (d.sign_in) rows.push([t(LISTS.wrong), () => this._signInRow(d)]);
     if (d.season_start) rows.push([t(LISTS.wrong), () => this._seasonRow(d)]);
     const state = rows.map(([title, row]) => {
       this._onPage = title;
@@ -9551,7 +9605,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.keep_login && !rule.update_check && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -9581,6 +9635,7 @@ class OffDutyPanel extends HTMLElement {
           <div class="set" data-mode="off" data-unloads><div><label for="tries"><b>${t("If it does not start")}</b></label><small data-tries></small></div>
             <span class="unit">${t("try {field} times", { field: `<input class="field" id="tries" name="tries" type="number" inputmode="numeric" min="1" max="${MAX_TRIES}" step="1" value="${esc(rule.tries ?? "")}" placeholder="${DEFAULT_TRIES}">` })}</span></div>
           ${this._remindFields(rule, known)}
+          ${group ? "" : this._visitFields(rule, info)}
           ${known && !group ? `<div class="set" data-mode="off"><div><b>${t("Off duty once")}</b><small>${esc(this._planSaid(this._plansOf(known, true)) || t("From one moment to another, whatever its rule says"))}</small></div>
             <button class="btn soft" type="button" data-do="plan" data-id="${esc(id)}">${t("Plan…")}</button></div>` : ""}
           <div class="wakes"><label for="note"><b>${t("Note")}</b></label>
@@ -9861,6 +9916,11 @@ class OffDutyPanel extends HTMLElement {
     const first = new Set([...this._dialog.querySelectorAll("[name=start_after]")].map((el) => el.value).filter(Boolean));
     if (kind !== "must_stay_on" && first.size) rule.start_after = [...first];
     for (const key of ["charge_reminder", "exercise_reminder"]) if (kind !== "must_stay_on" && (field(key).value !== "" || !field(key).checkValidity())) rule[key] = this._readNumber(key, t("The days until a reminder"));
+    if (kind !== "must_stay_on" && field("keep_login")) {
+      const shown = this._visitsShown([...leaves(rule), ...exceptionsOf(rule)]);
+      if (shown.login && typed("keep_login")) rule.keep_login = this._readNumber("keep_login", t("The days for its login"));
+      if (shown.updates && field("update_check").checked) rule.update_check = true;
+    }
     if (rule.exercise_reminder && field("exercise_text").value.trim()) rule.exercise_text = field("exercise_text").value.trim();
     if (kind !== "must_stay_on" && field("whole")?.checked) rule.whole_integration = true;
     // What somebody does on purpose counts at once: a rule with a switch or by hand has no wait.

@@ -2065,5 +2065,21 @@
   "days": "dager",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Når hver enhet var i hvile, som stolper: 7 dager, 30 dager eller et år.",
   "You cannot see the timeline.": "Du kan ikke se tidslinjen.",
-  "What the colours mean": "Hva fargene betyr"
+  "What the colours mean": "Hva fargene betyr",
+  "Keep its login alive": "Hold innloggingen i live",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Om natten kjører integrasjonen i ett minutt, så innloggingen ikke utløper. Enheten forblir i hvile.",
+  "Look for updates": "Se etter oppdateringer",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "En gang i måneden, om natten, kjører integrasjonen i ett minutt. Det den finner, vises på raden. Ingenting installeres.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Den venter på {names}: alle enhetene i integrasjonen trenger en av disse to innstillingene.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "En annen regel eller en innstilling bruker en av entitetene, så integrasjonen får være i fred.",
+  "Update waiting: {versions}": "Oppdatering venter: {versions}",
+  "Login kept alive": "Innlogging holdt i live",
+  "Login expired": "Innlogging utløpt",
+  "Looked for updates": "Så etter oppdateringer",
+  "Short start failed": "Kort start mislyktes",
+  "Its integration ran for {seconds} s": "Integrasjonen kjørte i {seconds} s",
+  "No update is waiting": "Ingen oppdatering venter",
+  "Its integration did not start": "Integrasjonen startet ikke",
+  "The device did not say whether there is an update": "Enheten sa ikke om det finnes en oppdatering",
+  "The days for its login": "Antall dager for innloggingen"
 }

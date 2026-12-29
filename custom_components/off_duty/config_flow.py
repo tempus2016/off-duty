@@ -49,6 +49,7 @@ from .const import (
     CONF_GROUPS,
     CONF_HOST,
     CONF_HOURS,
+    CONF_KEEP_LOGIN,
     CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
@@ -88,6 +89,7 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_TURN_ON,
+    CONF_UPDATE_CHECK,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -132,6 +134,7 @@ from .const import (
     MAX_EXERCISE_TEXT_LENGTH,
     MAX_GONE_MINUTES,
     MAX_IDLE_HOURS,
+    MAX_KEEP_LOGIN,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
     MAX_NUMBER_MINUTES,
@@ -154,6 +157,7 @@ from .const import (
     MIN_CHARGE_DAYS,
     MIN_ESCALATE_MINUTES,
     MIN_IDLE_HOURS,
+    MIN_KEEP_LOGIN,
     MIN_SUN_BELOW,
     NUMBER_DOMAINS,
     ON_FAIL_ALERT,
@@ -197,6 +201,7 @@ from .devices import refused_away, refused_calendar, refused_entity, refused_fol
 from .groups import members
 from .health import battery, quiet_problem
 from .hosts import find_host
+from .internet import needs_internet
 from .pings import clean_host, refused_host
 from .reached import refused_gone
 from .rooms import refused_room
@@ -212,10 +217,12 @@ from .rules import (
     parse_waits,
     plain_wait,
     with_waits,
+    without_power,
 )
 from .spare import refused_spare
 from .start_order import can_be_first, first_of, refused_order
 from .templates import async_check, refused_template
+from .visits import update_entities
 from .wake_lan import addresses
 
 CONF_DEVICE = "device"
@@ -354,6 +361,22 @@ class OffDutyOptionsFlow(OptionsFlow):
         except ValueError:
             return []
         return found
+
+    def _visit_fields(self, written: dict[str, Any], user_input: dict[str, Any] | None) -> dict[Any, Any]:
+        """The minute at night for its login and its updates, where it can work, or where the rule has it already."""
+        fields: dict[Any, Any] = {}
+        powered = not without_power({CONF_RULE: self._rule})
+        if written.get(CONF_KEEP_LOGIN) or powered or needs_internet(self.hass, self._device_id):
+            days = {"suggested_value": (written if user_input is None else user_input).get(CONF_KEEP_LOGIN)}
+            fields[vol.Optional(CONF_KEEP_LOGIN, description=days)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_KEEP_LOGIN, max=MAX_KEEP_LOGIN, step=1, unit_of_measurement="d", mode="box"
+                )
+            )
+        looks = bool(written.get(CONF_UPDATE_CHECK))
+        if powered and (looks or update_entities(self.hass, [self._device_id])):
+            fields[vol.Required(CONF_UPDATE_CHECK, default=looks)] = selector.BooleanSelector()
+        return fields
 
     def _texts(self) -> dict[str, int]:
         """The texts this rule can have, and how long they can be. A device that must stay on is never packed away."""
@@ -584,6 +607,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                     errors[CONF_BOOT_AUTO] = "answer_and_auto"
             if user_input.get(CONF_START_EARLY) and known_ahead(rule):
                 rule[CONF_START_EARLY] = int(user_input[CONF_START_EARLY])
+            if self._rule != RULE_MUST_STAY_ON:
+                if user_input.get(CONF_KEEP_LOGIN):
+                    rule[CONF_KEEP_LOGIN] = int(user_input[CONF_KEEP_LOGIN])
+                # As the panel: a device without power says nothing about its updates.
+                if user_input.get(CONF_UPDATE_CHECK) and not without_power(rule):
+                    rule[CONF_UPDATE_CHECK] = True
             if self._rule != RULE_MUST_STAY_ON and (first := user_input.get(CONF_START_AFTER)):
                 rule[CONF_START_AFTER] = first
                 every = {**self._every_rule(), self._device_id: rule}
@@ -852,6 +881,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                         min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS, step=1, unit_of_measurement="d", mode="box"
                     )
                 )
+            fields.update(self._visit_fields(written, user_input))
         # What somebody wrote about the device: a rule that is changed here keeps it, unless it is emptied.
         for key in self._texts():
             text = {"suggested_value": (written if user_input is None else user_input).get(key)}

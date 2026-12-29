@@ -96,6 +96,8 @@
           "charge_reminder": "Muistuta akun lataamisesta",
           "exercise_reminder": "Muistuta käyttämään sitä",
           "exercise_text": "Mitä tehdä",
+          "keep_login": "Pidä kirjautuminen voimassa",
+          "update_check": "Etsi päivityksiä",
           "note": "Muistiinpano",
           "stored_at": "Missä sitä säilytetään"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Laskee päivät, jotka laite on levossa, ja alkaa alusta, kun se on ollut käytössä yhteensä vuorokauden. Off Duty ei tiedä, kuinka täynnä akku on. Jätä tyhjäksi, jos et halua muistutusta.",
           "exercise_reminder": "Laitteelle, jolle pitkä seisominen on pahaksi, kuten mustesuihkutulostimelle tai pumpulle. Laskee omat päivänsä samalla tavalla. Off Duty ei koskaan kytke sitä päälle tämän vuoksi. Jätä tyhjäksi, jos et halua muistutusta.",
           "exercise_text": "Esimerkiksi: tulosta sivu, jotta muste ei kuivu. Näkyy muistutuksen kanssa yleiskatsauksessa, ja vain järjestelmänvalvojille. Se ei ole ilmoituksessa.",
+          "keep_login": "Yöllä sen integraatio on käynnissä minuutin, jotta kirjautuminen ei vanhene. Laite pysyy levossa. Jokainen integraation laite tarvitsee tämän tai seuraavan asetuksen. Jätä tyhjäksi, jos ei koskaan.",
+          "update_check": "Kerran kuussa yöllä sen integraatio on käynnissä minuutin. Löydöt näkyvät sen rivillä. Mitään ei asenneta.",
           "note": "Esimerkiksi miksi sääntö on olemassa. Näkyy sen rivillä yleiskatsauksessa, ja vain järjestelmänvalvojille.",
           "stored_at": "Laitteelle, joka on pakattu pois, esimerkiksi: ullakko, sininen laatikko. Näkyy sen rivillä, kun se on levossa, ja vain järjestelmänvalvojille."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} ei ole enää Home Assistantissa",
     "season_entity_disabled": "{entity} on poistettu käytöstä Home Assistantissa",
     "season_entity_unavailable": "{entity} ei ole käytettävissä",
+    "sign_in_title": "{name} pyytää kirjautumaan uudelleen",
+    "sign_ins_title": "{count} laitetta pyytää kirjautumaan uudelleen",
+    "sign_in": "Kirjautuminen on vanhentunut. Herätä laite kirjautuaksesi.",
     "power_title": "Todennäköisesti sähkökatko",
     "power": "Home Assistant sammui varoittamatta, ja sen palatessa useita laitteita puuttui.",
     "power_when": "Milloin: välillä {start} ja {end}.",

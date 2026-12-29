@@ -263,6 +263,12 @@ MAX_CHECKLIST_LINE: Final = 100
 TODO_DOMAIN: Final = "todo"
 # So many minutes before the known end of the rule its integration is set up. The device stays off duty until then.
 CONF_START_EARLY: Final = "start_early"
+# While the device stays off duty its integration is loaded for a minute at night: every so many days so that its login
+# does not expire, and once a month to read whether an update waits. See visits.py.
+CONF_KEEP_LOGIN: Final = "keep_login"
+MIN_KEEP_LOGIN: Final = 7
+MAX_KEEP_LOGIN: Final = 60
+CONF_UPDATE_CHECK: Final = "update_check"
 # Optional on every rule but must stay on: ask to charge the battery of the device after so many days off duty, and
 # again after as many. See charge.py.
 CONF_CHARGE: Final = "charge_reminder"

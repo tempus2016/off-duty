@@ -2065,5 +2065,21 @@
   "days": "giorni",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Quando ogni dispositivo era a riposo, a barre: 7 giorni, 30 giorni o un anno.",
   "You cannot see the timeline.": "Non puoi vedere la cronologia.",
-  "What the colours mean": "Che cosa significano i colori"
+  "What the colours mean": "Che cosa significano i colori",
+  "Keep its login alive": "Mantieni attivo il suo accesso",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Di notte la sua integrazione funziona per un minuto, così l’accesso non scade. Il dispositivo resta a riposo.",
+  "Look for updates": "Cerca aggiornamenti",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Una volta al mese, di notte, la sua integrazione funziona per un minuto. Quello che trova appare nella sua riga. Non viene installato nulla.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Aspetta {names}: ogni dispositivo dell’integrazione ha bisogno di una di queste due impostazioni.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Un’altra regola o un’impostazione usa una delle sue entità, quindi la sua integrazione non viene toccata.",
+  "Update waiting: {versions}": "Aggiornamento in attesa: {versions}",
+  "Login kept alive": "Accesso mantenuto attivo",
+  "Login expired": "Accesso scaduto",
+  "Looked for updates": "Aggiornamenti cercati",
+  "Short start failed": "Avvio breve non riuscito",
+  "Its integration ran for {seconds} s": "La sua integrazione ha funzionato per {seconds} s",
+  "No update is waiting": "Nessun aggiornamento in attesa",
+  "Its integration did not start": "La sua integrazione non si è avviata",
+  "The device did not say whether there is an update": "Il dispositivo non ha detto se c’è un aggiornamento",
+  "The days for its login": "I giorni per il suo accesso"
 }

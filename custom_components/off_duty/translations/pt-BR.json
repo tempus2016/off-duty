@@ -96,6 +96,8 @@
           "charge_reminder": "Lembrar de carregar a bateria",
           "exercise_reminder": "Lembrar de colocar para funcionar",
           "exercise_text": "O que fazer",
+          "keep_login": "Manter o login ativo",
+          "update_check": "Procurar atualizações",
           "note": "Nota",
           "stored_at": "Onde fica guardado"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Conta os dias em repouso e recomeça quando ele esteve em serviço por um dia no total. O Off Duty não sabe quanta carga a bateria tem. Deixe vazio para não receber lembrete.",
           "exercise_reminder": "Para um dispositivo que sofre por ficar parado, como uma impressora a jato de tinta ou uma bomba. Conta os próprios dias da mesma forma. O Off Duty nunca o liga por causa disso. Deixe vazio para não receber lembrete.",
           "exercise_text": "Por exemplo: imprimir uma página para a tinta não secar. Aparece com o lembrete na visão geral, e só para administradores. Não está na notificação.",
+          "keep_login": "À noite a integração dele funciona por um minuto, para que o login não expire. O dispositivo continua em repouso. Cada dispositivo da integração precisa desta configuração ou da próxima. Deixe vazio para nunca.",
+          "update_check": "Uma vez por mês, à noite, a integração dele funciona por um minuto. O que ela encontra aparece na linha dele. Nada é instalado.",
           "note": "Por exemplo, por que a regra existe. Aparece na linha dela na visão geral, e só para administradores.",
           "stored_at": "Para um dispositivo que está guardado, por exemplo: sótão, caixa azul. Aparece na linha dele enquanto está em repouso, e só para administradores."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} não está mais no Home Assistant",
     "season_entity_disabled": "{entity} está desativada no Home Assistant",
     "season_entity_unavailable": "{entity} está indisponível",
+    "sign_in_title": "{name} pede para fazer login de novo",
+    "sign_ins_title": "{count} dispositivos pedem para fazer login de novo",
+    "sign_in": "O login expirou. Acorde o dispositivo para fazer login.",
     "power_title": "Provavelmente uma queda de energia",
     "power": "O Home Assistant caiu sem aviso e, quando voltou, faltavam vários dispositivos.",
     "power_when": "Quando: entre {start} e {end}.",

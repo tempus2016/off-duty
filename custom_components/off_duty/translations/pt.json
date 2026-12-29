@@ -96,6 +96,8 @@
           "charge_reminder": "Lembrar-me de carregar a bateria",
           "exercise_reminder": "Lembrar-me de o pôr a funcionar",
           "exercise_text": "O que fazer",
+          "keep_login": "Manter a sessão ativa",
+          "update_check": "Procurar atualizações",
           "note": "Nota",
           "stored_at": "Onde está guardado"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Conta os dias em repouso e recomeça quando tiver estado em serviço um dia no total. O Off Duty não sabe que carga tem a bateria. Deixe vazio para não receber lembretes.",
           "exercise_reminder": "Para um dispositivo que sofre por estar parado, como uma impressora a jato de tinta ou uma bomba. Conta os seus próprios dias da mesma forma. O Off Duty nunca o liga por causa disto. Deixe vazio para não receber lembretes.",
           "exercise_text": "Por exemplo: imprimir uma página para a tinta não secar. Aparece com o lembrete na vista geral, e só para administradores. Não está na notificação.",
+          "keep_login": "À noite a integração dele funciona durante um minuto, para que a sessão não expire. O dispositivo continua em repouso. Cada dispositivo da integração precisa desta definição ou da seguinte. Deixe vazio para nunca.",
+          "update_check": "Uma vez por mês, à noite, a integração dele funciona durante um minuto. O que encontra aparece na linha dele. Nada é instalado.",
           "note": "Por exemplo, porque existe a regra. Aparece na linha dela na vista geral, e só para administradores.",
           "stored_at": "Para um dispositivo que está arrumado, por exemplo: sótão, caixa azul. Aparece na linha dele enquanto está em repouso, e só para administradores."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} já não está no Home Assistant",
     "season_entity_disabled": "{entity} está desativada no Home Assistant",
     "season_entity_unavailable": "{entity} está indisponível",
+    "sign_in_title": "{name} pede para iniciar sessão de novo",
+    "sign_ins_title": "{count} dispositivos pedem para iniciar sessão de novo",
+    "sign_in": "A sessão expirou. Acorde o dispositivo para iniciar sessão.",
     "power_title": "Provavelmente uma falha de energia",
     "power": "O Home Assistant foi abaixo sem aviso e, quando voltou, faltavam vários dispositivos.",
     "power_when": "Quando: entre {start} e {end}.",

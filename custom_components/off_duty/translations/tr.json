@@ -96,6 +96,8 @@
           "charge_reminder": "Pilini şarj etmeyi hatırlat",
           "exercise_reminder": "Çalıştırmayı hatırlat",
           "exercise_text": "Yapılacak iş",
+          "keep_login": "Oturumunu açık tut",
+          "update_check": "Güncellemelere bak",
           "note": "Not",
           "stored_at": "Nerede saklandığı"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Dinlenmede geçen günleri sayar ve toplam bir gün görevde kalınca yeniden başlar. Off Duty pilin ne kadar dolu olduğunu bilmez. Hatırlatma istemiyorsanız boş bırakın.",
           "exercise_reminder": "Mürekkep püskürtmeli yazıcı veya pompa gibi, uzun süre durması zararlı olan bir cihaz için. Kendi günlerini aynı şekilde sayar. Off Duty bunun için onu asla açmaz. Hatırlatma istemiyorsanız boş bırakın.",
           "exercise_text": "Örneğin: mürekkep kurumasın diye bir sayfa yazdır. Genel bakışta hatırlatmayla birlikte ve yalnızca yöneticilere gösterilir. Bildirimde yer almaz.",
+          "keep_login": "Oturumun süresi dolmasın diye entegrasyonu gece bir dakika çalışır. Cihaz dinlenmede kalır. Entegrasyonun her cihazı bu ayara veya sonrakine ihtiyaç duyar. Hiçbir zaman için boş bırakın.",
+          "update_check": "Ayda bir kez, gece, entegrasyonu bir dakika çalışır. Bulduğu şey satırında gösterilir. Hiçbir şey yüklenmez.",
           "note": "Örneğin kuralın neden var olduğu. Genel bakıştaki satırında ve yalnızca yöneticilere gösterilir.",
           "stored_at": "Kaldırılmış bir cihaz için, örneğin: tavan arası, mavi kutu. Dinlenmedeyken satırında ve yalnızca yöneticilere gösterilir."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} artık Home Assistant'ta yok",
     "season_entity_disabled": "{entity} Home Assistant'ta devre dışı",
     "season_entity_unavailable": "{entity} kullanılamıyor",
+    "sign_in_title": "{name} yeniden oturum açmanızı istiyor",
+    "sign_ins_title": "{count} cihaz yeniden oturum açmanızı istiyor",
+    "sign_in": "Oturumun süresi doldu. Oturum açmak için cihazı uyandırın.",
     "power_title": "Muhtemelen elektrik kesintisi",
     "power": "Home Assistant uyarı vermeden kapandı ve geri geldiğinde birkaç cihaz yoktu.",
     "power_when": "Ne zaman: {start} ile {end} arasında.",

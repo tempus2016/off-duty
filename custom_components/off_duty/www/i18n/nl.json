@@ -2065,5 +2065,21 @@
   "days": "dagen",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Wanneer elk apparaat in rust was, als balken: 7 dagen, 30 dagen of een jaar.",
   "You cannot see the timeline.": "Je kunt de tijdlijn niet zien.",
-  "What the colours mean": "Wat de kleuren betekenen"
+  "What the colours mean": "Wat de kleuren betekenen",
+  "Keep its login alive": "Aanmelding in leven houden",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "’s Nachts draait de integratie een minuut, zodat de aanmelding niet verloopt. Het apparaat blijft in rust.",
+  "Look for updates": "Naar updates kijken",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Eén keer per maand draait de integratie ’s nachts een minuut. Wat ze vindt staat op de rij van het apparaat. Er wordt niets geïnstalleerd.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Het wacht op {names}: elk apparaat van de integratie heeft een van deze twee instellingen nodig.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Een andere regel of een instelling gebruikt een van de entiteiten, dus de integratie wordt met rust gelaten.",
+  "Update waiting: {versions}": "Update beschikbaar: {versions}",
+  "Login kept alive": "Aanmelding in leven gehouden",
+  "Login expired": "Aanmelding verlopen",
+  "Looked for updates": "Naar updates gekeken",
+  "Short start failed": "Korte start mislukt",
+  "Its integration ran for {seconds} s": "De integratie draaide {seconds} s",
+  "No update is waiting": "Geen update beschikbaar",
+  "Its integration did not start": "De integratie is niet gestart",
+  "The device did not say whether there is an update": "Het apparaat zei niet of er een update is",
+  "The days for its login": "Het aantal dagen voor de aanmelding"
 }

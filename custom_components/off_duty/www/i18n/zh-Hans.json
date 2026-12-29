@@ -1964,5 +1964,21 @@
   "days": "天",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "以条形显示各设备的休息时间：7 天、30 天或一年。",
   "You cannot see the timeline.": "你无法查看时间线。",
-  "What the colours mean": "颜色的含义"
+  "What the colours mean": "颜色的含义",
+  "Keep its login alive": "保持其登录有效",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "夜间运行其集成一分钟，以免登录过期。设备保持休息中。",
+  "Look for updates": "检查更新",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "每月一次，在夜间运行其集成一分钟。找到的内容显示在其行中。不会安装任何内容。",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "正在等待 {names}：集成的每个设备都需要这两项设置之一。",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "另一条规则或某项设置使用了它的实体，因此不会运行其集成。",
+  "Update waiting: {versions}": "有可用更新：{versions}",
+  "Login kept alive": "已保持登录",
+  "Login expired": "登录已过期",
+  "Looked for updates": "已检查更新",
+  "Short start failed": "短时启动失败",
+  "Its integration ran for {seconds} s": "其集成运行了 {seconds} 秒",
+  "No update is waiting": "没有可用更新",
+  "Its integration did not start": "其集成未启动",
+  "The device did not say whether there is an update": "设备没有说明是否有更新",
+  "The days for its login": "保持登录的天数"
 }

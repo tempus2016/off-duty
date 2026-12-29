@@ -34,6 +34,7 @@ from .const import (
     CONF_HOST,
     CONF_HOURS,
     CONF_JOIN,
+    CONF_KEEP_LOGIN,
     CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_NEGATE,
@@ -51,6 +52,7 @@ from .const import (
     CONF_TRIAL_UNTIL,
     CONF_TRIES,
     CONF_UNLESS,
+    CONF_UPDATE_CHECK,
     CONF_WAIT,
     CONF_WAIT_ELSE,
     CONF_WAITS,
@@ -567,6 +569,8 @@ _OF_THE_RULE = (
     CONF_CHARGE,
     CONF_CHECKLIST,
     CONF_EXERCISE,
+    CONF_KEEP_LOGIN,
+    CONF_UPDATE_CHECK,
     CONF_WAKE_LAN,
     CONF_WHOLE,
     CONF_MARK_ONLY,
@@ -1014,6 +1018,17 @@ def known_ahead(condition: dict) -> bool:
     """
     kind = condition.get(CONF_RULE)
     return kind in (RULE_TIMES, RULE_DATES, RULE_CALENDAR) or (kind == RULE_SUN_DOWN and CONF_BELOW not in condition)
+
+
+def without_power(rule: dict) -> bool:
+    """Whether the rule says that the device cannot be reached while it is off duty: it has no power, or is gone.
+
+    With a switch that is turned on to wake it, or a wake over the network, it is off as well.
+    """
+    says = (RULE_PLUG_OFF, RULE_PLUG_POWER, RULE_NO_ANSWER, RULE_GONE)
+    return bool(rule.get(CONF_WAKE_SWITCH) or rule.get(CONF_WAKE_LAN)) or any(
+        condition.get(CONF_RULE) in says and not condition.get(CONF_NEGATE) for condition in everything(rule)
+    )
 
 
 def early_of(rule: dict) -> timedelta:

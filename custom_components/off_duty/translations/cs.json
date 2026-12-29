@@ -96,6 +96,8 @@
           "charge_reminder": "Připomenout nabití baterie",
           "exercise_reminder": "Připomenout spuštění",
           "exercise_text": "Co udělat",
+          "keep_login": "Udržovat přihlášení",
+          "update_check": "Hledat aktualizace",
           "note": "Poznámka",
           "stored_at": "Kde je uloženo"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Počítá dny, kdy je v klidu, a začne znovu, jakmile bylo celkem den v provozu. Off Duty neví, jak je baterie nabitá. Nechte prázdné, pokud připomínku nechcete.",
           "exercise_reminder": "Pro zařízení, kterému škodí dlouhé stání, například inkoustovou tiskárnu nebo čerpadlo. Počítá stejným způsobem vlastní dny. Off Duty ho kvůli tomu nikdy nezapne. Nechte prázdné, pokud připomínku nechcete.",
           "exercise_text": "Například: vytisknout stránku, aby inkoust nezaschl. Zobrazuje se s připomínkou v přehledu, a jen správcům. V oznámení není.",
+          "keep_login": "V noci jeho integrace na minutu běží, aby přihlášení nevypršelo. Zařízení zůstává v klidu. Toto nebo následující nastavení potřebuje každé zařízení integrace. Prázdné znamená nikdy.",
+          "update_check": "Jednou za měsíc v noci jeho integrace na minutu běží. Co najde, se ukáže na jeho řádku. Nic se neinstaluje.",
           "note": "Například proč tu pravidlo je. Zobrazuje se v jeho řádku v přehledu, a jen správcům.",
           "stored_at": "Pro zařízení, které je uklizené, například: půda, modrá krabice. Zobrazuje se v jeho řádku, dokud je v klidu, a jen správcům."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} už v Home Assistantu není",
     "season_entity_disabled": "{entity} je v Home Assistantu zakázaná",
     "season_entity_unavailable": "{entity} je nedostupná",
+    "sign_in_title": "{name} žádá o nové přihlášení",
+    "sign_ins_title": "Zařízení, která žádají o nové přihlášení: {count}",
+    "sign_in": "Přihlášení vypršelo. Probuďte zařízení a přihlaste se.",
     "power_title": "Pravděpodobně výpadek proudu",
     "power": "Home Assistant přestal bez varování běžet, a když se vrátil, několik zařízení chybělo.",
     "power_when": "Kdy: mezi {start} a {end}.",

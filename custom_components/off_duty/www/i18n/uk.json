@@ -2279,5 +2279,21 @@
   "days": "днів",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Коли кожен пристрій був у спокої, смугами: 7 днів, 30 днів або рік.",
   "You cannot see the timeline.": "Ви не можете бачити часову шкалу.",
-  "What the colours mean": "Що означають кольори"
+  "What the colours mean": "Що означають кольори",
+  "Keep its login alive": "Підтримувати вхід",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Уночі його інтеграція працює одну хвилину, щоб вхід не втратив чинність. Пристрій залишається у спокої.",
+  "Look for updates": "Перевіряти оновлення",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Раз на місяць уночі його інтеграція працює одну хвилину. Знайдене показано в його рядку. Нічого не встановлюється.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Чекає на: {names}. Кожному пристрою інтеграції потрібне одне з цих двох налаштувань.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Інше правило або налаштування використовує одну з його сутностей, тому його інтеграція не запускається.",
+  "Update waiting: {versions}": "Доступне оновлення: {versions}",
+  "Login kept alive": "Вхід підтримано",
+  "Login expired": "Вхід втратив чинність",
+  "Looked for updates": "Перевірка оновлень",
+  "Short start failed": "Короткий запуск не вдався",
+  "Its integration ran for {seconds} s": "Його інтеграція працювала {seconds} с",
+  "No update is waiting": "Оновлень немає",
+  "Its integration did not start": "Його інтеграція не запустилася",
+  "The device did not say whether there is an update": "Пристрій не повідомив, чи є оновлення",
+  "The days for its login": "Кількість днів для входу"
 }
