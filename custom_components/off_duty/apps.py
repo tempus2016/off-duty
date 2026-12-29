@@ -317,7 +317,11 @@ class Judge:
 
 
 def _app_device(hass: HomeAssistant, slug: str) -> dr.DeviceEntry | None:
-    return dr.async_get(hass).async_get_device(identifiers={(HASSIO, slug)})
+    registry = dr.async_get(hass)
+    for entry in hass.config_entries.async_entries(HASSIO):
+        if (device := registry.async_get_device_by_identifier((HASSIO, slug), entry.entry_id)) is not None:
+            return device
+    return None
 
 
 async def _judge(hass: HomeAssistant, manager: OffDutyManager) -> Judge | None:
