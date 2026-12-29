@@ -84,6 +84,7 @@ ADMIN = {
     "off_duty/rule/back",
     "off_duty/check",
     "off_duty/dependencies",
+    "off_duty/yaml",
     "off_duty/tidy/accept",
     "off_duty/tidy/ignore",
 }
