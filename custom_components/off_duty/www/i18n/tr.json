@@ -2054,5 +2054,6 @@
   "asked at {when}, waiting for an answer": "istendi: {when}, yanıt bekleniyor",
   "asked, and nobody answered": "istendi, kimse yanıtlamadı",
   "asked, and the answer was no": "istendi, yanıt hayır oldu",
-  "{who} asks to wake it": "{who} uyandırılmasını istiyor"
+  "{who} asks to wake it": "{who} uyandırılmasını istiyor",
+  "How long to wake it, in minutes": "Kaç dakika uyanık kalsın"
 }

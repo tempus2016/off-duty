@@ -2111,5 +2111,6 @@
   "asked at {when}, waiting for an answer": "kérve: {when}, válaszra vár",
   "asked, and nobody answered": "kérve, de senki sem válaszolt",
   "asked, and the answer was no": "kérve, a válasz nem volt",
-  "{who} asks to wake it": "{who} kéri az ébresztését"
+  "{who} asks to wake it": "{who} kéri az ébresztését",
+  "How long to wake it, in minutes": "Mennyi időre ébressze fel, percben"
 }

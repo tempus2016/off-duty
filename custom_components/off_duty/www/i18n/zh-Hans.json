@@ -2012,5 +2012,6 @@
   "asked at {when}, waiting for an answer": "{when} 已请求，等待答复",
   "asked, and nobody answered": "已请求，没有人答复",
   "asked, and the answer was no": "已请求，答复为否",
-  "{who} asks to wake it": "{who} 请求唤醒它"
+  "{who} asks to wake it": "{who} 请求唤醒它",
+  "How long to wake it, in minutes": "唤醒多久（分钟）"
 }

@@ -5463,6 +5463,8 @@ class OffDutyManager:
             "unloaded": state.unloaded,
             "note": state.note or None,
             "not_back": state.not_back,
+            # On duty only because somebody woke it: its rule, a holiday or something set by hand says off duty.
+            "woken": self._held_awake(state),
             # When a wake for a while ends, or None.
             "woken_until": _iso(state.woken_until),
             "included_devices": self.included(state),

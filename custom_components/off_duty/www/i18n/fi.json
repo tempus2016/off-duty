@@ -2113,5 +2113,6 @@
   "asked at {when}, waiting for an answer": "pyydetty {when}, odottaa vastausta",
   "asked, and nobody answered": "pyydetty, kukaan ei vastannut",
   "asked, and the answer was no": "pyydetty, vastaus oli ei",
-  "{who} asks to wake it": "{who} pyytää herättämään"
+  "{who} asks to wake it": "{who} pyytää herättämään",
+  "How long to wake it, in minutes": "Kuinka pitkäksi aikaa herätetään, minuutteina"
 }

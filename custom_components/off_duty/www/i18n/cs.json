@@ -2324,5 +2324,6 @@
   "asked at {when}, waiting for an answer": "požádáno v {when}, čeká se na odpověď",
   "asked, and nobody answered": "požádáno, nikdo neodpověděl",
   "asked, and the answer was no": "požádáno, odpověď byla ne",
-  "{who} asks to wake it": "{who} žádá o probuzení"
+  "{who} asks to wake it": "{who} žádá o probuzení",
+  "How long to wake it, in minutes": "Na jak dlouho probudit, v minutách"
 }
