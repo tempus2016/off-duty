@@ -299,6 +299,7 @@ LAST = {"rule": "plug_power", "entity": "sensor.x", "watts": 5, "minutes": 5}
         ({"rule": "follows", "device": "x"}, "follows"),
         ({"rule": "idle", "entity": "light.x", "hours": 5}, "idle"),
         ({"rule": "room", "room": "attic", "minutes": 10}, "room"),
+        ({"rule": "gone", "device": "x", "minutes": 10}, "gone"),
         ({"rule": "no_answer", "host": "192.0.2.7"}, "no_answer"),
         ({"rule": "template", "template": "{{ true }}"}, "template"),
         ({**NIGHT, "rule": "weeks", "weeks": "odd"}, "weeks"),

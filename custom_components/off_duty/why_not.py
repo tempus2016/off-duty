@@ -41,6 +41,7 @@ from .const import (
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_NO_ANSWER,
     RULE_ROOM,
@@ -229,7 +230,10 @@ def _condition(
     now = _reads(hass, manager, state, index, condition) if works else None
     # Two kinds are judged without a usable state as well, because their minutes go on.
     unread = now is not None and (
-        now.get("state", "") in (None, *UNSEEN) or now.get("away", True) is None or now.get("occupied", True) is None
+        now.get("state", "") in (None, *UNSEEN)
+        or now.get("away", True) is None
+        or now.get("occupied", True) is None
+        or now.get("gone", True) is None
     )
     return {
         "rule": condition,
@@ -293,6 +297,10 @@ def _reads(
             "off_duty": other.off_duty or other.paused_off,
             "reason": other.reason or other.paused_reason,
         }
+    if kind == RULE_GONE:
+        target = condition.get(CONF_FOLLOWED, "")
+        now = manager.others_now(state.device_id, [target])[target]
+        return {"reached": target, "gone": now["gone"], "since": now["since"], "entity": now["entity"]}
     if kind == RULE_NO_ANSWER:
         answer = manager.pings.answer(condition.get(CONF_HOST, ""))
         return {"answers": answer.answers if answer and not answer.problem else None}

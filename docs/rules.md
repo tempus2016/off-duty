@@ -15,6 +15,7 @@ Each watched device has one rule. To change it, tap the device in the panel and 
 | [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while) | The TV in a study where nobody has moved for 3 hours |
 | [While a room is empty](#while-a-room-is-empty) | A TV that is switched off when nobody has been in the living room for 30 minutes |
 | [When another device is off duty](#when-another-device-is-off-duty) | A monitor that is off whenever the PC is |
+| [While its access point is down](#while-its-access-point-is-down) | The plugs and the camera in a shed, when the access point there has no power |
 | [While somebody is away](#while-somebody-is-away) | A games console, or an office printer while nobody is home |
 | [During events of a calendar](#during-events-of-a-calendar) | A work laptop during the night shifts of a rota |
 | [It does not answer on the network](#it-does-not-answer-on-the-network) | A printer with a fixed address, together with its plug |
@@ -357,6 +358,44 @@ If you stop watching the other device, remove it from Home Assistant or change i
 
 *Stop watching* warns you when other devices follow the one you are about to remove. With a second condition joined by **or**, that condition still works on its own.
 
+## While its access point is down
+
+Off duty while the access point, switch or repeater it is reached through is gone, and back on duty when that is back. Example: the plugs and the camera in a shed, whose access point is switched off for the winter, or loses its power now and then. Without a rule they all show as failed, and none of them is.
+
+Choose the device, and for how many **minutes** it has to be gone, from 1 to 240. The editor begins with 10, because an access point that starts again after an update is back sooner. When Home Assistant knows what the device is reached through (*Connected via* on its device page), that one is chosen already and stands first in the list. Nothing is guessed from names.
+
+**Home Assistant has to have a device for the access point**, with something that says whether it is there. The integration of your network usually gives you one: UniFi Network and TP-Link Omada do, for example. The access point needs no rule of its own. It may have one, and it may be a device that [must stay on](must-stay-on.md): then you hear once that the access point is gone, and the devices behind it are quiet.
+
+Off Duty goes by the first of these it finds:
+
+1. A **device tracker** on that device. Gone is *Away* (`not_home`).
+2. **Its other entities.** Gone is all of them unavailable. A connectivity sensor that is off counts as unavailable here. While another entity of the access point still has a value, it is there. Entities that only name the device do not count, as for [must stay on](must-stay-on.md).
+3. The device tracker of a **router** that sees its network card.
+
+An entity of the integration Off Duty would unload does not count: nobody would see the access point come back. Such an access point can still be chosen when something else sees it.
+
+How it works:
+
+- When the access point is back, the device is back on duty **at once**, and its integration is set up after the boot delay. The devices behind an access point need a moment to connect again, so give them one that is long enough.
+- **When nobody can tell, the last answer stands.** That is so while the integration of the access point is not running, for a moment after a restart, until the access point has reported, and when everything else of that integration is gone as well: then the integration or its bridge is more likely to be down than the access point. The minutes begin again after that.
+- While Home Assistant starts nothing counts as gone.
+- When the access point has a rule that has it off duty, and Off Duty unloaded its integration for that, it counts as gone.
+- **When the access point is deleted**, or nothing says any more whether it is there, the last answer stands for 5 minutes, or for the boot delay when that is longer. Then the device goes back on duty and the overview lists it under [Needs attention](troubleshooting.md#a-rule-that-cannot-work).
+- An access point cannot wait for a device that waits for it, directly or through others.
+- The log and the sensor say *Shed access point has been gone for 10 min*.
+
+It has no [other way round](#the-other-way-round), and it is no [exception](#exceptions): that the access point is there says nothing about the device.
+
+**Is it another rule you want?** [When another device is off duty](#when-another-device-is-off-duty) follows a device that Off Duty watches, and does what its rule does. Take that one when the access point has a rule, a plug for example, and the devices behind it should change with it at once. For a device that must stay on there is no rule like this: [one alert for one cause](alerts-and-notifications.md#one-alert-for-one-cause) does the same there.
+
+!!! warning "You do not hear about a device that breaks in the meantime"
+
+    While the access point is gone nobody can see whether the devices behind it work. If you want to know that the access point itself is down, add it to Off Duty as a device that must stay on.
+
+!!! note "After going back to an older version"
+
+    Off Duty 1.0.1 and older do not know this rule. There it never holds: such a device stays on duty until you update again.
+
 ## While somebody is away
 
 Off duty while one person is away, or while nobody is home. Choose a person by name, or **Everybody (nobody is home)**. A games console can be off duty when Alex is away, an office printer while the house is empty.
@@ -602,7 +641,7 @@ What to know:
 - The reason starts with *Not*, for example *Not: House mode is Guest*.
 - *What happens next*, the timeline, the calendar, *Start early* and *Test on the past* all go by the turned-round condition.
 
-*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration. Nor have [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while) and [While a room is empty](#while-a-room-is-empty), and there it says why.
+*Between two times of day* has no tick, because [On duty between](#on-duty-hours) is the same thing. *Its plug is off*, *Its plug draws less than* and *It does not answer on the network* have none either: that a plug is on says that the device is probably there, so it is no reason to unload its integration. Nor have [When an entity was not used for a while](#when-an-entity-was-not-used-for-a-while), [While a room is empty](#while-a-room-is-empty) and [While its access point is down](#while-its-access-point-is-down), and there it says why.
 
 !!! note "After going back to an older version"
 
@@ -628,7 +667,7 @@ An exception can look at:
 
 Each can be [turned round](#the-other-way-round), as in a condition. The sentence then says *only*: "Off duty between 23:00 and 07:00, only while the sun is down".
 
-A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins. *When an entity was not used for a while* and *While a room is empty* are not in it either: join those to the rule [with **and**](#when-an-entity-was-not-used-for-a-while).
+A plug, its power and a ping are not in the list, because they say whether the device itself is off. To look at how much something draws, use *When a number is above or below* with its power sensor. It cannot be a sensor of the device itself, as in every rule: unloaded, that sensor would never say that the exception begins. *When an entity was not used for a while*, *While a room is empty* and *While its access point is down* are not in it either: join those to the rule [with **and**](#when-an-entity-was-not-used-for-a-while).
 
 ### What goes first
 
@@ -699,7 +738,7 @@ A plug that drops off the network for a moment, or a breaker that trips and is p
 - The whole rule counts, after all its conditions are put together. If it stops holding in between, the count starts again.
 - While it counts, the device is **on duty** in every way: its integration is loaded and its Off Duty sensor is off. The Overview shows it at the top of *On duty*, with what the rule says and how long is left. Nothing is written in the log for a wait that did not finish. If the device is really off, its integration retries for as long as the wait lasts, so keep the wait short: a few minutes is enough for a plug that drops out.
 - **Now** on that row ends the wait: the device goes off duty at once.
-- Conditions with minutes of their own (plug power, a number, not used, an empty room, away, no answer) wait their own time first, and then this one.
+- Conditions with minutes of their own (plug power, a number, not used, an empty room, an access point, away, no answer) wait their own time first, and then this one.
 - Going **back on duty is not delayed**. That is what the boot delay is for.
 - A device whose integration is still unloaded, because its boot delay is running, goes off duty again at once: there is nothing to unload.
 - *Set off*, the `off_duty.set` action, a time that is [planned once](#off-duty-once) and [holiday mode](holiday-mode.md) never wait. Rules **by hand** and **with a switch** have no wait, and neither has a device that must stay on.
@@ -947,7 +986,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
-- With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself.
+- With a rule that [follows another device](#when-another-device-is-off-duty), that device is not in the list, and neither is one it follows: a device cannot follow itself. The same goes for the [access point](#while-its-access-point-is-down) a rule waits for.
 
 If one of the devices cannot use the rule, for example because the entity belongs to its own integration, nothing is saved and the message names the device.
 

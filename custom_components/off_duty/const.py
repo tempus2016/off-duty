@@ -194,6 +194,10 @@ CONF_ROOM: Final = "room"
 MAX_ROOM_LENGTH: Final = 255
 DEFAULT_ROOM_MINUTES: Final = 30
 MAX_ROOM_MINUTES: Final = 240
+# For the rule about an access point: for how many minutes that device, under "device", has to be gone. One that starts
+# again after an update is back sooner.
+DEFAULT_GONE_MINUTES: Final = 10
+MAX_GONE_MINUTES: Final = 240
 # The binary sensors that say whether somebody is in a room.
 ROOM_SENSORS: Final = frozenset({"motion", "occupancy", "presence"})
 # For the template rule: a template of Home Assistant. The device is off duty while it gives true.
@@ -368,6 +372,7 @@ RULE_NUMBER: Final = "number"
 RULE_IDLE: Final = "idle"
 RULE_ROOM: Final = "room"
 RULE_FOLLOWS: Final = "follows"
+RULE_GONE: Final = "gone"
 RULE_AWAY: Final = "away"
 RULE_CALENDAR: Final = "calendar"
 RULE_NO_ANSWER: Final = "no_answer"
@@ -406,6 +411,7 @@ RULES: Final = [
     RULE_IDLE,
     RULE_ROOM,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_AWAY,
     RULE_CALENDAR,
     RULE_NO_ANSWER,
@@ -418,7 +424,8 @@ RULES: Final = [
 # The conditions that can be turned round. Not the times: "on duty between" is that already. Not a plug, its power
 # or a ping: a plug that is on or a host that answers says that the device is there, so it is no reason to unload it.
 # Not "not used for a while" either: its count is too short rather than too long, after a crash for example. Turned
-# round, too short would unload a device for a use nobody saw. The same goes for an empty room.
+# round, too short would unload a device for a use nobody saw. The same goes for an empty room, and for an access
+# point: that it is there is no reason to unload what is behind it.
 TURNABLE: Final = frozenset(
     {
         RULE_DATES,
@@ -485,6 +492,14 @@ CALENDAR_GONE: Final = "calendar_gone"
 ROOM_GONE: Final = "room_gone"
 ROOM_NO_SENSOR: Final = "room_no_sensor"
 ROOM_OWN_SENSOR: Final = "room_own_sensor"
+
+# Why a rule about an access point cannot work: it is the device itself, its own rule waits for this one, it is not in Home
+# Assistant any more, or nothing says whether it is there, or only what goes away with the device.
+GONE_SELF: Final = "gone_self"
+GONE_LOOP: Final = "gone_loop"
+GONE_DEVICE: Final = "gone_device"
+GONE_NOTHING: Final = "gone_nothing"
+GONE_OWN: Final = "gone_own"
 
 # Why the times of a rule treat a public holiday as an ordinary day: nobody says which days those are.
 PUBLIC_UNKNOWN: Final = "public_holidays_unknown"

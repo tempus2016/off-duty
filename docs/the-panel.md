@@ -259,7 +259,7 @@ For a new rule, **Start from an example** fills in the editor for you: a TV behi
 - Dates, and times that [skip weeks](rules.md#every-other-week), or that treat [public holidays](rules.md#public-holidays) in their own way, are looked for up to a year ahead, everything else for a week.
 - With public holidays from a Workday sensor nobody knows the days to come. Where that makes a difference the line says *at the earliest* or *at the latest*, and ends with *the public holidays to come are not known*.
 
-Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity or comes into a room. A rule that has such a condition next to a time says what it can:
+Nobody can know ahead when a plug is switched off, a number passes its limit, somebody leaves, an event starts, a template turns true or somebody uses an entity or comes into a room, or an access point goes down. A rule that has such a condition next to a time says what it can:
 
 | The rule | It says |
 |---|---|
@@ -306,7 +306,7 @@ What stays empty or striped:
 
 - **Empty** is time that is not on record: Home Assistant was not running, the entity is left out of the recorder, the device was not there yet, or the recorder already deleted it.
 - While Off Duty had the integration of the device unloaded, its entities are always unavailable, so nobody can tell whether the device was really off. Those hours are empty too, and the text says how many there were. A device that is watched already therefore has fewer hours to test on than a new one. The minutes in which an integration [started early](rules.md#start-early) count with them.
-- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too, and so is the time an [exception](rules.md#exceptions) like that could have changed. For a rule with [public holidays](rules.md#public-holidays), so are the days nobody can say were one. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
+- **Striped** is time that depends on a condition the past does not tell: a template, a device that does not answer on the network, an access point that is down, another device that is off duty, or the switch for automations. An attribute that Home Assistant leaves out of its records, such as the elevation of the sun, is striped too, and so is the time an [exception](rules.md#exceptions) like that could have changed. For a rule with [public holidays](rules.md#public-holidays), so are the days nobody can say were one. A rule that has only such conditions has no button, and neither has *Must stay on* or a rule for a label or a room.
 
 For a rule that is only [times of day](rules.md#between-two-times-of-day), the same every week and without exceptions, the test also looks for times that fit better. When it finds some, it shows them with their own count, and **Use these times** fills them in and tests again. You still decide whether to save.
 
@@ -326,7 +326,7 @@ For a device that has a rule already, the editor also has **Why is it on duty?**
 
 Each condition has a tick when it holds and a cross when it does not. Under it stands what Off Duty goes by:
 
-- What it reads now: *TV plug is on now*, *Alex is home now*, *Somebody is in Study now* with the sensor that says so, *192.168.1.40 answers now*.
+- What it reads now: *TV plug is on now*, *Alex is home now*, *Somebody is in Study now* with the sensor that says so, *Shed access point is there now*, *192.168.1.40 answers now*.
 - **Holds in 4 min if this lasts**: it is true already, but has to last some minutes. Off Duty's own count is shown, so it also is right after a restart.
 - **The rule keeps its last answer**: what it reads is unavailable. The tick or cross is the answer from before that.
 - Since when the answer is what it is, when Off Duty saw it change.
@@ -367,7 +367,7 @@ The lines with a `#` at the top say what is not in it or works differently. Waki
 
 The one on its own only exists when it does the same as the rule. Otherwise the panel says why there is none, and does not give half of it:
 
-- Rules that only Off Duty can judge: set by hand or with a switch, must stay on, another device is off duty, not used for a while, a room is empty, no answer on the network.
+- Rules that only Off Duty can judge: set by hand or with a switch, must stay on, another device is off duty, not used for a while, a room is empty, its access point is down, no answer on the network.
 - A template. Copy that from the editor yourself.
 - Times that are not the same every week, public holidays, and a word in the events of a calendar.
 - A condition that has to last some minutes, when it is not the only one or is turned round.
@@ -483,7 +483,7 @@ Above the bars you can ask which devices are off duty at another time: choose a 
 
 Only what decides at that moment counts. A device with the rule *between 23:00 and 07:00 and its plug is off* depends on the plug at 23:30, and is on duty for certain at noon.
 
-**What is known ahead** is the clock, dates, the sun, the events that are in a calendar now, public holidays as far as your source knows them, and what was done by hand: a wake, a pause, [holiday mode](holiday-mode.md), a time that is [planned once](rules.md#off-duty-once), or a device set off duty, each until the end that was given. The exceptions and the wait of a rule are counted in, and a device that follows another one goes by what that one does. A plug, a person, a number, a template or an address is never known ahead.
+**What is known ahead** is the clock, dates, the sun, the events that are in a calendar now, public holidays as far as your source knows them, and what was done by hand: a wake, a pause, [holiday mode](holiday-mode.md), a time that is [planned once](rules.md#off-duty-once), or a device set off duty, each until the end that was given. The exceptions and the wait of a rule are counted in, and a device that follows another one goes by what that one does. A plug, a person, a number, an access point, a template or an address is never known ahead.
 
 **What is not counted** is what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. A pause, or a device set off duty, without an end is taken to go on. A holiday that [started by itself](holiday-mode.md#start-by-itself) ends when somebody is home, so its devices are under *It depends*. Devices that must stay on are left out, because they are never off duty.
 

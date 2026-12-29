@@ -39,6 +39,7 @@ from .const import (
     CONF_WAKE_SWITCH,
     DOMAIN,
     RULE_AWAY,
+    RULE_GONE,
     RULE_NO_ANSWER,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
@@ -63,6 +64,7 @@ MAX_NAMES = 5
 
 # The reasons that read well behind "because": the others are put between brackets.
 _BECAUSE = {
+    RULE_GONE,
     RULE_ROOM,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,

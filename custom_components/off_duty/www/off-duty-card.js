@@ -111,6 +111,7 @@ const REASONS = [
   N("{entity} is over {limit} for {minutes} min"),
   N("{entity} was not used for {hours} h"),
   N("{room} has been empty for {minutes} min"),
+  N("{device} has been gone for {minutes} min"),
   N("{entity} is {state}"),
   N("{device} is off duty"),
   N("During an event of {calendar}"),
@@ -154,7 +155,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
 });
 
 /** A reason that begins with the name of an entity, a device or a room keeps its capital in a sentence. As in the panel. */
-const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) | is (off duty|away)$| has been empty for [\d.e+-]+ min$/.test(reason);
+const startsWithName = (reason) => !/^not: /i.test(reason) && /^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) | is (off duty|away)$| has been (?:empty|gone) for [\d.e+-]+ min$/.test(reason);
 
 // What a device is, from the kinds of entities it has. As in the panel.
 const ICONS = [

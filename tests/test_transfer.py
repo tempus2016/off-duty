@@ -691,6 +691,30 @@ async def test_a_followed_device_is_the_one_of_this_house(
     assert od.options["devices"][home["heater"]]["conditions"][2]["conditions"][0]["device"] == home["lounge_tv"]
 
 
+async def test_an_access_point_is_the_one_of_this_house(
+    hass: HomeAssistant, hass_ws_client: Any, home: dict[str, str]
+) -> None:
+    """One with a rule in the file is found by its name. One without is known only in the house the file is from."""
+    od = await add_off_duty(hass, {})
+    client = await hass_ws_client(hass)
+    gone = {"rule": "gone", "minutes": 10.0}
+    file = _file(
+        [
+            (_named("Lounge Tv"), DATES),
+            (_named("Heater"), {**gone, "device": "there_Lounge Tv"}),
+            (_named("Fountain"), {**gone, "device": home["spool"]}),
+            (_named("Freezer"), {**gone, "device": "there_Shed"}),
+        ]
+    )
+    looked = await _check(client, file)
+    assert _statuses(looked) == ["new", "new", "new", "refused"]
+    assert looked["result"]["items"][3]["problem"] == "gone_device"
+    # It needs no rule itself, so this one works alone.
+    assert (await _apply(hass, client, file, rules=[1, 2]))["success"]
+    assert od.options["devices"][home["heater"]] == {**gone, "device": home["lounge_tv"]}
+    assert od.options["devices"][home["fountain"]]["device"] == home["spool"]
+
+
 # ---------------------------------------------------------------------- what is here already
 
 

@@ -151,6 +151,11 @@ from .const import (
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
     FOLLOW_SELF,
+    GONE_DEVICE,
+    GONE_LOOP,
+    GONE_NOTHING,
+    GONE_OWN,
+    GONE_SELF,
     HOST_INVALID,
     HOST_OUTSIDE,
     JOIN_AND,
@@ -165,6 +170,7 @@ from .const import (
     MAX_ENERGY_PRICE,
     MAX_ESCALATE_MINUTES,
     MAX_EXCEPTIONS,
+    MAX_GONE_MINUTES,
     MAX_HOLIDAY_DEVICES,
     MAX_HOLIDAY_HOURS,
     MAX_HOLIDAY_PERSONS,
@@ -219,6 +225,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -269,7 +276,7 @@ from .const import (
     WEEKS_ODD,
 )
 from .daily import SPANS
-from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
+from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity
 from .diary import MAX_NOTE, beside_log
 from .groups import choices, members, name_of, with_group
 from .groups import target as target_of
@@ -292,6 +299,7 @@ from .planned_off import (
     moment,
 )
 from .public_holidays import PUBLIC_GONE, PUBLIC_OWN, PUBLIC_SENSOR, PUBLIC_WORKDAYS, refused_source
+from .reached import refused_others
 from .rooms import RoomTrack, count_for_room, refused_room, room_shown
 from .rules import (
     UNSEEN,
@@ -301,7 +309,6 @@ from .rules import (
     events_of,
     everything,
     exceptions,
-    followed,
     known_ahead,
     parse_clock,
     parse_cycle,
@@ -364,6 +371,12 @@ _REFUSED = {
     ROOM_NO_SENSOR: "That room has no presence or motion sensor, so nobody can say that it is empty.",
     ROOM_OWN_SENSOR: "The only presence and motion sensors in that room go away with this device, "
     "so nobody would be seen to come in.",
+    GONE_SELF: "A device cannot wait for itself to be gone.",
+    GONE_LOOP: "The rule of that device waits for this one, so the two would wait for each other.",
+    GONE_DEVICE: "That device is not in Home Assistant.",
+    GONE_NOTHING: "Nothing in Home Assistant says whether that device is there.",
+    GONE_OWN: "Only the integration Off Duty would unload says whether that device is there, "
+    "so nobody would see it come back.",
     HOLIDAY_CALENDAR_GONE: "That calendar is not in Home Assistant.",
     HOLIDAY_CALENDAR_OWN: "That is Off Duty's own calendar: it shows what Off Duty does.",
     PUBLIC_GONE: "That entity is not in Home Assistant.",
@@ -560,6 +573,11 @@ _CONDITIONS: dict[str, dict] = {
     },
     # The id of another watched device. Which ones can be followed is checked when the rule is saved.
     RULE_FOLLOWS: {vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1))},
+    # The id of any other device, an access point for example, that has been gone for so many minutes. See reached.py.
+    RULE_GONE: {
+        vol.Required(CONF_FOLLOWED): vol.All(cv.string, vol.Length(min=1, max=MAX_ROOM_LENGTH)),
+        vol.Required(CONF_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_GONE_MINUTES)),
+    },
     # Without a person: everybody, so off duty while nobody is home. The minutes are how long away first.
     RULE_AWAY: {
         vol.Optional(CONF_PERSON): cv.entity_domain(PERSON_DOMAIN),
@@ -1293,6 +1311,8 @@ async def ws_coming(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         vol.Optional("plugs", default=[]): vol.All([cv.entity_domain(SWITCH_DOMAINS)], vol.Length(max=MAX_CONDITIONS)),
         # The templates the editor shows the answer of, while somebody types them.
         vol.Optional("templates", default=[]): vol.All([_TEMPLATE], vol.Length(max=MAX_CONDITIONS)),
+        # The devices the editor says of whether they are there.
+        vol.Optional("others", default=[]): vol.All(vol.Length(max=MAX_CONDITIONS), [str]),
     }
 )
 @websocket_api.async_response
@@ -1311,6 +1331,7 @@ async def ws_device(hass: HomeAssistant, connection: websocket_api.ActiveConnect
             text: preview(hass, msg[ATTR_DEVICE_ID], await async_check(hass, text)) for text in msg["templates"]
         }
         # Why Off Duty would not reload the integration of each switch, or "" when it would.
+        info["others_now"] = manager.others_now(msg[ATTR_DEVICE_ID], msg["others"])
         info["plugs"] = {entity: plug_entry(hass, entity)[1] for entity in msg["plugs"]}
         connection.send_result(msg["id"], info)
 
@@ -1555,11 +1576,10 @@ async def refused_rules(
             return refusal(refused, about | ({"name": device_name(device)} if target != device_id else {}))
     # With the new rules in place: a device cannot follow itself, one that is never off duty, or one that follows it.
     for target, new in rules.items():
-        for other in followed(new):
-            # A device that has its rule from a label or a room can be followed like any other.
-            if refused := refused_follow(hass, {**manager.rules, **rules}, target, other):
-                device = dr.async_get(hass).async_get(target)
-                return refusal(refused, {"name": device_name(device)} if target != device_id else None)
+        # A device that has its rule from a label or a room can be followed like any other.
+        if refused := refused_others(hass, {**manager.rules, **rules}, target, new):
+            device = dr.async_get(hass).async_get(target)
+            return refusal(refused, {"name": device_name(device)} if target != device_id else None)
         # Nor can it wait for one that waits for it. One it waited for before may be gone meanwhile.
         old = first_of(manager.watched.get(target, {}))
         if refused := refused_order(hass, {**manager.rules, **rules}, target, old):
@@ -1971,9 +1991,8 @@ async def refused_group(
         names = {"name": device_name(device)} if device else {}
         if refused := _refused(hass, device_id, rule, checked):
             return refusal(refused[0], refused[1] | names), [], []
-        for other in followed(rule):
-            if problem := refused_follow(hass, rules, device_id, other):
-                return refusal(problem, names), [], []
+        if problem := refused_others(hass, rules, device_id, rule):
+            return refusal(problem, names), [], []
     return None, groups, mine
 
 

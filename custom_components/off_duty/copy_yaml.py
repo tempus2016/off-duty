@@ -71,6 +71,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -108,10 +109,10 @@ TEMPLATE, WEEKS, WORD, ATTRIBUTE, MINUTES, SUN, TEXT = (
     "sun",
     "text",
 )
-NOBODY, PUBLIC, ROOM = "nobody", "public_holidays", "room"
+NOBODY, PUBLIC, ROOM, GONE = "nobody", "public_holidays", "room", "gone"
 REASONS = (
     *(KIND, BY_HAND, STAYS_ON, FOLLOWS, IDLE, NO_ANSWER, TEMPLATE, WEEKS, WORD, ATTRIBUTE, MINUTES, SUN, TEXT),
-    *(NOBODY, PUBLIC, ROOM),
+    *(NOBODY, PUBLIC, ROOM, GONE),
 )
 # What is not in it, or is different. The panel writes a line about each above the automation.
 WAIT, WAITS, ACTS, TRIAL, SEVERAL, CAPITALS, PERSONS = (
@@ -131,6 +132,8 @@ NEVER = {
     RULE_MANUAL: BY_HAND,
     RULE_MUST_STAY_ON: STAYS_ON,
     RULE_FOLLOWS: FOLLOWS,
+    # What says whether it is there is looked up on every pass, and an automation cannot tell it from its integration.
+    RULE_GONE: GONE,
     RULE_IDLE: IDLE,
     RULE_NO_ANSWER: NO_ANSWER,
     # Its sensors are looked up on every pass, and its minutes stand still while one of them is unavailable.

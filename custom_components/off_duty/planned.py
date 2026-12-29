@@ -53,6 +53,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_NO_ANSWER,
     RULE_NUMBER,
@@ -211,6 +212,9 @@ def _words(condition: dict, names: dict[str, str]) -> str:
         return f"{room} has been empty for {minutes_of(condition):g} min"
     if kind == RULE_FOLLOWS:
         return f"{names.get(condition.get(CONF_FOLLOWED)) or 'the device it follows'} is off duty"
+    if kind == RULE_GONE:
+        other = names.get(condition.get(CONF_FOLLOWED)) or "its access point"
+        return f"{other} has been gone for {minutes_of(condition):g} min"
     if kind == RULE_AWAY:
         minutes = float(condition.get(CONF_MINUTES, DEFAULT_AWAY_MINUTES))
         who = condition.get(CONF_PERSON)

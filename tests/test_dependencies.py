@@ -294,6 +294,7 @@ KINDS: dict[str, tuple[dict[str, Any], str | None]] = {
     "room": ({"room": "study", "minutes": 30}, "study"),
     "not": ({"condition": {"rule": "entity", "entity": "input_boolean.x", "state": "on"}}, "input_boolean.x"),
     "follows": ({"device": "PRINTER"}, "PRINTER"),
+    "gone": ({"device": "PRINTER", "minutes": 10}, "PRINTER"),
     "away": ({"person": "person.x"}, "person.x"),
     "calendar": ({"entity": "calendar.x"}, "calendar.x"),
     "no_answer": ({"host": "192.0.2.7"}, None),

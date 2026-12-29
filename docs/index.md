@@ -51,6 +51,7 @@ You choose [a rule](rules.md) for each device:
 - nobody has used something for a few hours, such as the motion sensor of a room
 - a room has been empty for some minutes, as all its presence and motion sensors say
 - another device is off duty, such as the TV for the soundbar
+- its access point, switch or repeater is down
 - somebody is away, or nobody is home
 - a calendar has an event, such as a shift rota
 - it does not answer on the network

@@ -126,24 +126,25 @@ from .const import (
     DEFAULT_SUMMARY_DAY,
     DEFAULT_SUMMARY_TIME,
     DOMAIN,
-    FOLLOW_GONE,
     MAX_AUTOMATIONS,
     MAX_CONDITIONS,
     MAX_EXCEPTIONS,
     MAX_GROUPS,
     NO_BATTERY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_MUST_STAY_ON,
     RULE_TEMPLATE,
 )
-from .devices import device_name, refused_follow
+from .devices import device_name
 from .groups import KINDS, members, name_of, rule_of
 from .groups import target as target_of
 from .health import battery, quiet_problem
 from .manager import OffDutyManager
 from .migrate import ENTRY_STEPS, _run
+from .reached import refused_others
 from .rule_health import inputs, is_gone
-from .rules import everything, followed
+from .rules import everything
 from .scripts import scripts_of
 from .spare import refused_spare
 from .start_order import first_of, refused_order
@@ -603,7 +604,7 @@ def _find_group(hass: HomeAssistant, group: dict[str, Any], taken: set[tuple[str
 
 
 def _here(rule: Any, ids: dict[str, str]) -> Any:
-    """The rule with the devices it follows or waits for as they are called here. One that is not known stays, and is refused."""
+    """The rule with the devices it follows, looks at or waits for as they are called here. One that is not known stays, and is refused."""
     if isinstance(rule, list):
         return [_here(item, ids) for item in rule]
     if not isinstance(rule, dict):
@@ -611,7 +612,7 @@ def _here(rule: Any, ids: dict[str, str]) -> Any:
     changed = {key: _here(value, ids) if isinstance(value, dict | list) else value for key, value in rule.items()}
     if first := first_of(rule):
         changed[CONF_START_AFTER] = [ids.get(device_id, device_id) for device_id in first]
-    if rule.get(CONF_RULE) == RULE_FOLLOWS and isinstance(rule.get(CONF_FOLLOWED), str):
+    if rule.get(CONF_RULE) in (RULE_FOLLOWS, RULE_GONE) and isinstance(rule.get(CONF_FOLLOWED), str):
         changed[CONF_FOLLOWED] = ids.get(rule[CONF_FOLLOWED], rule[CONF_FOLLOWED])
     return changed
 
@@ -896,11 +897,8 @@ def _problem(
             return refused, names
         if found := _refused(hass, target, rule, checked, unloads):
             return found[0], found[1] | names
-        for other in followed(rule):
-            if other not in every:
-                return FOLLOW_GONE, names
-            if refused := refused_follow(hass, every, target, other):
-                return refused, names
+        if refused := refused_others(hass, every, target, rule):
+            return refused, names
         if entry.kind == "device" and (refused := refused_order(hass, every, target, first_of(old))):
             return refused, names
     return None
