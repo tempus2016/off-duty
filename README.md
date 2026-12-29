@@ -173,6 +173,10 @@ days, such as a robot mower in winter: one message at 10:00, and a line in the p
 **remind you to run** a device that suffers from standing still, such as an inkjet printer or a pump,
 with what to do in your own words. It never turns the device on by itself.
 
+Some days before a device comes back from a **season off duty**, Off Duty looks ahead: did its integration
+ask to sign in again, was its battery low, is an entity of its rule gone? You get one message when
+something needs a look, and none when nothing does.
+
 A device you lend to somebody can be **lent out**: off duty until you say it is back, with to whom and
 until when in the panel, for administrators only, and a reminder on the day.
 

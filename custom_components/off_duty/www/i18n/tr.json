@@ -1994,5 +1994,14 @@
   "Outages, with a bar for each day": "Kesintiler, her gün için bir çubukla",
   "Battery level": "Pil düzeyi",
   "Last outage {date}": "Son kesinti {date}",
-  "No device here must stay on": "Burada açık kalması gereken cihaz yok"
+  "No device here must stay on": "Burada açık kalması gereken cihaz yok",
+  "Look ahead before a device comes back": "Cihaz dönmeden önce kontrol et",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "10 gün veya daha uzun süre dinlenmede kalan bir cihaz dönmeden bu kadar gün önce Off Duty bildiklerine bakar: oturum açma, pil, kuralının bir varlığı. Yalnızca bakılması gereken bir şey varsa mesaj alırsın. 0 bunu kapatır.",
+  "Back on {date}": "Dönüş: {date}",
+  "wake it to sign in": "oturum açmak için uyandır",
+  "{entity} is unavailable": "{entity} kullanılamıyor",
+  "Needs a look before it is back": "Dönmeden önce bakılmalı",
+  "Looked at before it is back": "Dönmeden önce bakıldı",
+  "It was looked at": "Bakıldı",
+  "days": "gün"
 }

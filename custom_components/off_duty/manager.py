@@ -11,7 +11,6 @@ from functools import partial
 from typing import Any
 
 from homeassistant.config_entries import (
-    SOURCE_REAUTH,
     ConfigEntry,
     ConfigEntryState,
     OperationNotAllowed,
@@ -49,7 +48,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, checklist, disturb, loans, planned_off, sample, scripts, unused, wake_lan
+from . import boot, checklist, disturb, loans, planned_off, sample, scripts, season_start, unused, wake_lan
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -127,6 +126,7 @@ from .const import (
     CONF_RULE,
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
+    CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
     CONF_SPARE,
     CONF_STAGGER,
@@ -510,10 +510,12 @@ class DeviceState:
     exercise: Count = field(default_factory=Count)
     # Since when it is off duty without a break, and what was said about that. See forgotten.py.
     forgotten: Forgotten = field(default_factory=Forgotten)
-    # This time off duty, for a rule with lines for a to-do list. See checklist.py. `season_asked`: when it was last asked
-    # whether it is certain that it lasts. Never stored.
+    # This time off duty, for its next start and for a rule with lines for a to-do list. See checklist.py.
+    # `season_asked`: when it was last asked whether it is certain that it lasts. Never stored.
     season: checklist.Season = field(default_factory=checklist.Season)
     season_asked: datetime | None = None
+    # What is known about its next start. See season_start.py.
+    season_start: season_start.SeasonStart = field(default_factory=season_start.SeasonStart)
     # The off duty times that are planned once, beside its rule, the first one first. See planned_off.py.
     planned: list[PlannedOff] = field(default_factory=list)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
@@ -792,7 +794,9 @@ class DeviceState:
             # Only when something is planned. A device that must stay on has nothing.
             **({"planned_off": [one.saved() for one in self.planned]} if self.planned else {}),
             # Only while it is off duty, or a list still has to be put on its to-do list.
-            **({"season": found} if CONF_CHECKLIST in self.rule and (found := self.season.saved()) else {}),
+            **({"season": found} if not self.must_stay_on and (found := self.season.saved()) else {}),
+            # Only what needs a look before it is back.
+            **({"season_start": found} if not self.must_stay_on and (found := self.season_start.saved()) else {}),
             # Only when it is not what its duty says: a store without it is one from before, or of most devices.
             **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
@@ -902,12 +906,15 @@ class DeviceState:
             # About the device as well: with other days, or another condition, the count goes on.
             setattr(self, kind, Count.restored(saved.get(kind)))
         self.forgotten = Forgotten.restored(saved.get("forgotten"))
-        if CONF_CHECKLIST in self.rule:
-            # Off duty already when its rule got a list: too late for the first one.
+        if not self.must_stay_on:
             since = self.forgotten.since or _parse(saved.get("since")) or dt_util.utcnow()
             gone = since if self.turn == scripts.AWAY else None
             self.season = checklist.Season.restored(saved.get("season"), gone)
-        if not self.must_stay_on:
+            new = CONF_CHECKLIST in self.rule and CONF_CHECKLIST not in (saved.get("rule") or {})
+            if new and self.season.since and not self.season.going:
+                # Off duty already when its rule got a list: too late for the first one.
+                self.season.going = checklist.MISSED
+            self.season_start = season_start.SeasonStart.restored(saved.get("season_start"))
             # About the device, whatever its rule is now. What was missed goes on the first pass.
             self.planned = planned_off.restored(saved.get("planned_off"))
         # What was measured is about the device, whatever its rule is now.
@@ -1075,6 +1082,10 @@ class OffDutyManager:
         self.overrides: dict[str, dict[str, Any]] = {}
         # The devices that should be back from a loan, as of the last pass. See loans.py.
         self._lent_due: set[str] = set()
+        # A message about the next start of a device is out. See season_start.py.
+        self._season_told = False
+        # Since when that is looked at: the start of Home Assistant, or of Off Duty.
+        self._season_from: datetime | None = None
         self.holiday_devices: list[str] | None = None  # the last choice; None before the first
         # Somebody saw the first time guide, or had rules before there was one. See `async_start`.
         self.guide_seen = False
@@ -1186,6 +1197,11 @@ class OffDutyManager:
         return float(self.entry.options.get(CONF_NOT_BACK_MINUTES, DEFAULT_NOT_BACK_MINUTES))
 
     @property
+    def season_check(self) -> int:
+        """How many days before a season ends the next start is looked at. 0: not at all."""
+        return int(self.entry.options.get(CONF_SEASON_CHECK, season_start.DEFAULT_DAYS))
+
+    @property
     def group_alerts(self) -> bool:
         """One alert for one cause, unless somebody wants one for every device."""
         return bool(self.entry.options.get(CONF_GROUP_ALERTS, True))
@@ -1232,6 +1248,11 @@ class OffDutyManager:
         self._lent_due = {k for k, override in self.overrides.items() if loans.is_due(override)}
         switches = dict(stored.get("switches", {}))
         saved = dict(stored.get("states", {}))
+        self._season_told = any(
+            season_start.SeasonStart.restored(one.get("season_start")).told
+            for one in saved.values()
+            if isinstance(one, dict)
+        )
         self.holiday_devices = stored.get("holiday_devices")
         # A store from before the pause has no such key. An end that passed while Home Assistant was down
         # takes effect on the first pass.
@@ -1777,6 +1798,7 @@ class OffDutyManager:
                 self._rule_issues()
                 changed |= await self._act(now)
                 changed |= await self._evaluate_checklists(now)
+                changed |= await self._evaluate_season_starts(now)
                 if not self._stopping:
                     await self._show_reasons()
                     if await self._switch_automations(now):
@@ -1861,7 +1883,7 @@ class OffDutyManager:
             # They do not decide anything, so nothing changes for the device.
             started = scripts.scripts_of(state.rule)
             for entity in [*started, state.rule[CONF_CHECKLIST]] if CONF_CHECKLIST in state.rule else started:
-                if wrong := self._entity_problem(state, entity, now):
+                if wrong := self.entity_problem(state, entity, now):
                     state.health.append(Problem(wrong[0], NO_CONDITION, entity, wrong[1]))
         waits = True
         by_hand = False
@@ -2235,9 +2257,14 @@ class OffDutyManager:
         return state.early_started and entry is not None and entry.state in (*_RETRIED, *_STUCK)
 
     def _read_entities(self) -> set[str]:
-        """Every entity a rule reads: by its id, or in a template. And its scripts: what is wrong with those is told too."""
+        """Every entity a rule reads: by its id, or in a template. And what it uses: what is wrong with that is told too."""
         read = {entity for device_id in self._rules for entity in self._read_by(device_id)}
-        read |= {rule[key] for rule in self._rules.values() for key in (CONF_SPARE, CONF_CHECKLIST) if rule.get(key)}
+        read |= {
+            rule[key]
+            for rule in self._rules.values()
+            for key in (CONF_SPARE, CONF_CHECKLIST, CONF_WAKE_SWITCH)
+            if rule.get(key)
+        }
         return read | {script for rule in self._rules.values() for script in scripts.scripts_of(rule)}
 
     def _read_by(self, device_id: str, skip_rooms: bool = False) -> set[str]:
@@ -2261,20 +2288,20 @@ class OffDutyManager:
         values = {state.rule[key] for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY) if state.rule.get(key)}
         own = {e.entity_id for e in device_entities(er.async_get(self.hass), state.device_id)} if values else set()
         for index, entity in inputs(state.rule):
-            wrong = self._entity_problem(state, entity, now)
+            wrong = self.entity_problem(state, entity, now)
             if wrong and wrong[0] == ENTITY_UNAVAILABLE and state.missing and entity in values & own:
                 # The device itself is gone, and has an alert that says so.
                 continue
             if wrong:
                 found.append(Problem(wrong[0], index, entity, wrong[1]))
         spare = state.rule.get(CONF_SPARE)
-        if spare and (wrong := self._entity_problem(state, spare, now)):
+        if spare and (wrong := self.entity_problem(state, spare, now)):
             found.append(Problem(wrong[0], NO_CONDITION, spare, wrong[1]))
         if state.problem:
             found.append(Problem(state.problem))
         return found
 
-    def _entity_problem(self, state: DeviceState, entity: str, now: datetime) -> tuple[str, datetime | None] | None:
+    def entity_problem(self, state: DeviceState, entity: str, now: datetime) -> tuple[str, datetime | None] | None:
         """What is wrong with an entity the rule of this device reads. See rule_health.py."""
         return entity_problem(
             self.hass,
@@ -2303,7 +2330,7 @@ class OffDutyManager:
             return False
         track.without = None
         for sensor in track.sensors:
-            if wrong := self._entity_problem(state, sensor, now):
+            if wrong := self.entity_problem(state, sensor, now):
                 state.health.append(Problem(wrong[0], index, sensor, wrong[1]))
         return track.look_in(self.hass, now)
 
@@ -2527,7 +2554,7 @@ class OffDutyManager:
                 RULE_AWAY: condition.get(CONF_PERSON),
                 RULE_SUN_DOWN: SUN_ENTITY,
             }.get(kind)
-            wrong = self._entity_problem(state, reads, now) if reads and self._started else None
+            wrong = self.entity_problem(state, reads, now) if reads and self._started else None
             if wrong:
                 broken(wrong[0], index, reads, wrong[1])
                 if wrong[0] in NEVER_AGAIN:
@@ -2580,7 +2607,7 @@ class OffDutyManager:
                     # What the template reads is not rewritten when an entity gets another id, and nothing
                     # changes in what the template does. It is only said.
                     for read in sorted(said.listens.entities):
-                        if found := self._entity_problem(state, read, now):
+                        if found := self.entity_problem(state, read, now):
                             broken(found[0], index, read, found[1])
                 if said.true is None:
                     state.problem = state.problem or TEMPLATE_ERROR
@@ -3932,15 +3959,16 @@ class OffDutyManager:
         return changed
 
     async def _evaluate_checklists(self, now: datetime) -> bool:
-        """Put the lines of a rule on its to-do list, when its device went off duty for long or is back from that."""
+        """Follow the season of each device, and put the lines of its rule on its to-do list: when the device went off duty
+        for long, or is back from that."""
         if self._closed or self._stopping:
             return False
         due: list[tuple[DeviceState, list[str]]] = []
         changed = False
         for state in self.devices.values():
-            if CONF_CHECKLIST not in state.rule or state.must_stay_on:
+            if state.must_stay_on:
                 continue
-            season, entity = state.season, state.rule[CONF_CHECKLIST]
+            season, entity = state.season, state.rule.get(CONF_CHECKLIST)
             if state.on_trial:
                 # Nothing real: what is set by hand meanwhile is not followed either.
                 changed |= season != checklist.Season()
@@ -3952,7 +3980,12 @@ class OffDutyManager:
                 continue
             lasts = False
             asked = state.season_asked
-            if away and season.ask(now) and not (asked and timedelta(0) <= now - asked < checklist.ASK_EVERY):
+            if (
+                entity
+                and away
+                and season.ask(now)
+                and not (asked and timedelta(0) <= now - asked < checklist.ASK_EVERY)
+            ):
                 state.season_asked = now
                 until = (season.since or now) + checklist.LASTS
                 lasts = await checklist.async_will_last(self.hass, self, state, now, until)
@@ -3961,13 +3994,13 @@ class OffDutyManager:
                 state.season_asked = None
             if not (kind := season.now_due):
                 continue
-            lines = state.rule.get(checklist.LISTS[kind]) or []
-            failed = checklist.give_up(self.hass, entity, season, now) if lines else True
+            lines = (state.rule.get(checklist.LISTS[kind]) or []) if entity else []
+            failed = checklist.give_up(self.hass, entity, season, now) if entity and lines else True
             if failed is None:
                 continue
             season.done(not failed)
             changed = True
-            if lines and failed:
+            if entity and lines and failed:
                 self.checklist_done(state.device_id, entity, 0, 0, False)
             elif lines:
                 due.append((state, lines))
@@ -3979,6 +4012,82 @@ class OffDutyManager:
             done = partial(_tell_of_checklist, self.hass, state.device_id, entity)
             checklist.async_put(self.hass, entity, state.name, lines, done)
         return changed
+
+    async def _evaluate_season_starts(self, now: datetime) -> bool:
+        """Some days before a device comes back from a season: look whether it will start, and tell of what is in the way."""
+        if not self._started or self._closed or self._stopping:
+            return False
+        changed = False
+        days = self.season_check
+        due: list[tuple[DeviceState, list[dict[str, Any]]]] = []
+        for state in self.devices.values():
+            if state.must_stay_on:
+                continue
+            start = state.season_start
+            if start.login and self._signed_in(state):
+                start.login = False
+                changed = True
+            if state.season.since is None:
+                changed |= start.over()
+                continue
+            if not days or state.turn != scripts.AWAY or state.on_trial:
+                start.back = start.asked = None
+                continue
+            # Overrides are replaced, never changed: another one is another end.
+            override = self.overrides.get(state.device_id)
+            asked = start.asked
+            if not asked or start.asked_for is not override or not timedelta(0) <= now - asked < season_start.ASK_EVERY:
+                start.asked, start.asked_for = now, override
+                start.back = await season_start.async_back(self.hass, self, state, now, days)
+            if (found := self._season_look(state, now)) and not start.found:
+                start.found = True
+                self.log_action(state, "season_check", f"Back on {dt_util.as_local(start.back).date()}")
+                changed = True
+            if found and not start.told:
+                due.append((state, found))
+        # During Do not disturb it waits here, and after a start of Home Assistant until the phones are there.
+        # And until an entity that is gone counts as gone, or that one would miss the only message there is.
+        self._season_from = self._season_from or now
+        judged = max((gone_wait(self._delay(state)) for state in self.devices.values()), default=timedelta(0))
+        settling = (self._settled_at and now < self._settled_at) or now - self._season_from <= judged
+        if due and not settling and self.alerts.quiet_window is None:
+            for state, _found in due:
+                state.season_start.told = True
+            self.alerts.season_starts([(s.name, dt_util.as_local(s.season_start.back).date(), what) for s, what in due])
+            self._season_told = True
+            changed = True
+        told = [s for s in self.devices.values() if s.season_start.told]
+        if self._season_told and not settling and not any(self._season_look(s, now) for s in told):
+            # Solved, done, or the devices are back.
+            self._season_told = False
+            self.alerts.season_starts_over()
+        return changed
+
+    def _season_look(self, state: DeviceState, now: datetime) -> list[dict[str, Any]]:
+        """What needs a look before this device is back. Empty when it is not time for that, or somebody had that look."""
+        start = state.season_start
+        if start.done or not season_start.is_time(state.season, start.back, now, self.season_check):
+            return []
+        return season_start.look(self.hass, self, state, now)
+
+    def _signed_in(self, state: DeviceState) -> bool:
+        entry = self.hass.config_entries.async_get_entry(state.entry_id) if state.entry_id else None
+        return (
+            entry is not None
+            and entry.state is ConfigEntryState.LOADED
+            and entry.entry_id not in busy_entries(self.hass)
+            and not self._asks_to_sign_in(entry)
+        )
+
+    @callback
+    def async_season_done(self, device_id: str) -> None:
+        """Somebody looked at what is in the way of the next start of this device: not said again this season."""
+        state = self.devices.get(device_id)
+        if state and state.season_start.found and not state.season_start.done:
+            state.season_start.done = True
+            self.log_action(state, "season_check_over", "")
+            self._suggestions_changed()
+            self._debouncer.async_schedule_call()
 
     def _excepted(self, state: DeviceState) -> bool:
         """The device is on duty for an exception of its rule, and would be off duty without that."""
@@ -4504,6 +4613,8 @@ class OffDutyManager:
 
     async def _unload(self, entry: ConfigEntry, states: list[DeviceState]) -> bool:
         reason = states[0].reason if len(states) == 1 else "All its devices are off duty"
+        for s in states:
+            s.season_start.noted(self.hass, entry, s.device_id, s.season.since is None)
 
         @callback
         def late() -> None:
@@ -4632,7 +4743,7 @@ class OffDutyManager:
         return True
 
     def _asks_to_sign_in(self, entry: ConfigEntry) -> bool:
-        return any(entry.async_get_active_flows(self.hass, {SOURCE_REAUTH}))
+        return season_start.asks_to_sign_in(self.hass, entry)
 
     def _end_tries(self, states: list[DeviceState]) -> bool:
         """No more tries for these devices. True when there were any."""
@@ -5311,6 +5422,7 @@ class OffDutyManager:
             "power_report": self.power_report,
             CONF_STAGGER: int(self.order.gap.total_seconds()),
             "battery_forecast": self.forecast.enabled,
+            "season_check": self.season_check,
             "escalate_to": self.escalation.chosen,
             "escalate_minutes": self.escalation.minutes,
             # The last test alert of each place, and whether somebody pressed a button under it. See sample.py.
@@ -5498,11 +5610,18 @@ class OffDutyManager:
             "unused": self._unused(state, dt_util.utcnow()),
             # Off duty for half a year without a break: does anybody still have it? None for every other device.
             "forgotten": self._forgotten(state, dt_util.utcnow()),
+            # Comes back from a season within days, and something needs a look first: when, and what. For administrators.
+            "season_start": self._season_shown(state, dt_util.utcnow()),
             # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
             "lent": loans.shown(self.overrides.get(state.device_id)),
             # How many earlier versions of its own rule there are. The panel asks for them. PRIVATE: see versions.py.
             "earlier": 0 if state.source else self.history.earlier(state.device_id),
         }
+
+    def _season_shown(self, state: DeviceState, now: datetime) -> dict[str, Any] | None:
+        if state.must_stay_on or not (found := self._season_look(state, now)):
+            return None
+        return {"back": _iso(state.season_start.back), "look": found}
 
     def _unused(self, state: DeviceState, now: datetime, kept: bool = False) -> dict[str, Any] | None:
         """What to say about a rule that was not used for 60 days (a year with dates in it). See unused.py.

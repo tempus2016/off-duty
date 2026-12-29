@@ -1952,5 +1952,14 @@
   "Outages, with a bar for each day": "中断记录，每天一条",
   "Battery level": "电池电量",
   "Last outage {date}": "上次中断 {date}",
-  "No device here must stay on": "这里没有必须保持开启的设备"
+  "No device here must stay on": "这里没有必须保持开启的设备",
+  "Look ahead before a device comes back": "设备恢复前提前检查",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "设备休息 10 天或更久后，在恢复前的这些天，Off Duty 会查看它已知的情况：登录、电池、规则使用的实体。只有需要查看时你才会收到消息。0 表示关闭。",
+  "Back on {date}": "{date} 恢复",
+  "wake it to sign in": "唤醒它以登录",
+  "{entity} is unavailable": "{entity} 不可用",
+  "Needs a look before it is back": "恢复前需要查看",
+  "Looked at before it is back": "恢复前已查看",
+  "It was looked at": "已查看",
+  "days": "天"
 }

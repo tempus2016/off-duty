@@ -81,6 +81,7 @@ const SETTING_NAMES = {
   alert_buttons: [N("Buttons on phone alerts")],
   power_report: [N("Report after a power cut")],
   battery_forecast: [N("Tell me when a battery runs out soon")],
+  season_check: [N("Look ahead before a device comes back")],
   notify_repeat: [N("Where alerts go"), N("Repeat every")],
   escalate_minutes: [N("When nobody reacts"), N("Send it on after")],
   do_not_disturb: [N("Do not disturb")],
@@ -94,7 +95,7 @@ const SETTING_NAMES = {
   holiday_hours: [N("Holiday mode"), N("When everybody has been away for")],
   holiday_end_home: [N("Holiday mode"), N("End when the first person is home")],
 };
-const SETTING_UNITS = { boot_delay: N("s"), stagger: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), escalate_minutes: N("min"), holiday_hours: N("h") };
+const SETTING_UNITS = { boot_delay: N("s"), stagger: N("s"), not_back_minutes: N("min"), missing_minutes: N("min"), notify_repeat: N("h"), escalate_minutes: N("min"), holiday_hours: N("h"), season_check: N("days") };
 
 /**
  * A rule of a file that is imported, as text to read before it is saved: every key it has, one on a line.
@@ -653,6 +654,9 @@ const ACTIONS = {
   // Of a device that suffers from standing still.
   exercise_due: N("Reminder to run it"),
   exercise_over: N("Reminder to run it over"),
+  // Of a device that comes back from a season within days, and something is in the way.
+  season_check: N("Needs a look before it is back"),
+  season_check_over: N("Looked at before it is back"),
   // Of a device that is lent out, on the day it should be back.
   lent_due: N("Due back"),
   // Of a device that must stay on and is there: two warnings, and their ends.
@@ -737,6 +741,8 @@ const REASONS = [
   N("Set by hand until {date}"),
   N("Set by hand until it is seen again"),
   N("Set by hand until seen again"),
+  // Of the look ahead before a season ends.
+  N("Back on {date}"),
   // Of an off duty time that is planned once: while it goes on, when it is planned, and when nobody was there to start it.
   N("Planned until {date}, {time}"),
   N("From {first}, {start} until {last}, {end}"),
@@ -3533,7 +3539,7 @@ class OffDutyPanel extends HTMLElement {
     // device is doing. Red only when that holds the device off duty.
     const held = (d) => this._ills(d).some((p) => p.stuck);
     // So is a battery that is to be charged, a device that is to be run, and a loan that is over: a device can have all of them, each in a row of its own.
-    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.exercise?.due || d.lent?.due).sort((a, b) => held(b) - held(a));
+    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.exercise?.due || d.lent?.due || d.season_start).sort((a, b) => held(b) - held(a));
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -3584,7 +3590,7 @@ class OffDutyPanel extends HTMLElement {
     }
     // A cause says how many devices it has in all, also when the search shows only some of them.
     const whole = new Map(this._byCause(all.wrong).filter((item) => item.cause).map((item) => [item.cause.key, item.members.length]));
-    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }, d.exercise?.due && { exercise: d }].filter(Boolean))];
+    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }, d.exercise?.due && { exercise: d }, d.season_start && { season: d }].filter(Boolean))];
     const isMust = (d) => d.rule.rule === "must_stay_on";
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
@@ -3622,7 +3628,7 @@ class OffDutyPanel extends HTMLElement {
     this._broad = n === 3;
     // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : item.season ? this._seasonRow(item.season) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
@@ -3662,7 +3668,7 @@ class OffDutyPanel extends HTMLElement {
       const shared = this._byCause(lists.wrong).some((item) => item.cause && item.members.some((one) => one.id === id));
       return shared ? `<div data-shared>${this._wrongRow(d, true)}</div>` : this._wrongRow(d);
     }
-    if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : d.charge?.due ? this._chargeRow(d) : this._exerciseRow(d);
+    if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : d.charge?.due ? this._chargeRow(d) : d.exercise?.due ? this._exerciseRow(d) : this._seasonRow(d);
     return { must: () => this._mustRow(d), off: () => this._offRow(d), waking: () => this._wakingRow(d), trial: () => this._trialRow(d), on: () => this._onRow(d) }[list]();
   }
 
@@ -3929,7 +3935,7 @@ class OffDutyPanel extends HTMLElement {
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
     const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
-    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`)];
+    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`), ...all.sick.flatMap((d) => (d.season_start?.look || []).map((one) => `season|${d.id}|${one.key}|${one.entity || ""}`))];
     if (this._folds.wrong !== false) return;
     const now = this._wrongNow;
     if (now.some((one) => !this._wrongSeen.includes(one))) {
@@ -4838,6 +4844,23 @@ class OffDutyPanel extends HTMLElement {
     return this._row(d, [t("Time to run it"), t("off duty for {time}", { time }), todo].filter(Boolean).join(" · "), this._onlyLooks() ? "" : this._button("exercised", d, t("Done"), t("It has run")));
   }
 
+  /** "Back on 1 Apr · it asks to sign in again: wake it to sign in · Garden plug is unavailable", and Done. What Off Duty knows days before a season ends: see season_start.py. */
+  _seasonRow(d) {
+    const said = ({ key, entity, level }) => {
+      const named = { entity: entity ? this._entityName(entity) : "" };
+      if (key === "login") return `${t("It asks to sign in again")}: ${t("wake it to sign in")}`;
+      if (key === "disabled") return t("Its integration is disabled in Home Assistant");
+      if (key === "battery") return t("Battery {level}%", { level: formatNumber(level) });
+      if (key === "battery_low") return t("Battery low");
+      if (key === "charge") return t("Charge its battery");
+      if (key === "entity_gone") return t("Its rule uses {entity}, which does not exist any more", named);
+      if (key === "entity_disabled") return t("Its rule uses {entity}, which is disabled in Home Assistant", named);
+      return t("{entity} is unavailable", named);
+    };
+    const { back, look } = d.season_start;
+    return this._row(d, [t("Back on {date}", { date: this._dayAt(back, false) }), ...look.map(said)].join(" · "), this._button("season-done", d, t("Done"), t("It was looked at")));
+  }
+
   /** "Lent to Sam since 27 Dec · due back on 10 Jan". To whom is for administrators only: the server sends it to nobody else. */
   _lentSaid({ to, since, back }) {
     // The name is somebody's own words, in whatever direction they are written.
@@ -5609,6 +5632,7 @@ class OffDutyPanel extends HTMLElement {
         <input id="power" name="power_report" type="checkbox" role="switch" ${this._data.power_report ? "checked" : ""}></label>`}
         ${this._data.battery_forecast === undefined ? "" : `<label class="set" for="forecast"><span><b>${t("Tell me when a battery runs out soon")}</b><small>${t("One message when the battery of a must-stay-on device will probably be under its limit, or empty, within 2 weeks. An estimate from how it went down so far.")}</small></span>
         <input id="forecast" name="battery_forecast" type="checkbox" role="switch" ${this._data.battery_forecast ? "checked" : ""}></label>`}
+        ${this._data.season_check === undefined ? "" : number("season", "season_check", t("Look ahead before a device comes back"), t("This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off."), this._data.season_check, t("days"), 'inputmode="numeric" step="1" min="0" max="30"')}
         ${this._disturb()}`)}
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
@@ -6305,6 +6329,7 @@ class OffDutyPanel extends HTMLElement {
       ...(form.alert_buttons ? { alert_buttons: form.alert_buttons.checked } : {}),
       ...(form.power_report ? { power_report: form.power_report.checked } : {}),
       ...(form.battery_forecast ? { battery_forecast: form.battery_forecast.checked } : {}),
+      ...(form.season_check ? { season_check: number("season_check") } : {}),
       ...(form.do_not_disturb ? { do_not_disturb: form.do_not_disturb.checked, do_not_disturb_from: form.do_not_disturb_from.value, do_not_disturb_to: form.do_not_disturb_to.value } : {}),
       ...(form.internet_entity ? { internet_entity: form.internet_entity.value } : {}),
       ...(form.public_holidays_from ? { public_holidays_from: form.public_holidays_from.value } : {}),
@@ -8608,6 +8633,7 @@ class OffDutyPanel extends HTMLElement {
     if (d.lent?.due) rows.push([t(LISTS.wrong), () => this._lentRow(d)]);
     if (d.charge?.due) rows.push([t(LISTS.wrong), () => this._chargeRow(d)]);
     if (d.exercise?.due) rows.push([t(LISTS.wrong), () => this._exerciseRow(d)]);
+    if (d.season_start) rows.push([t(LISTS.wrong), () => this._seasonRow(d)]);
     const state = rows.map(([title, row]) => {
       this._onPage = title;
       try {
@@ -10056,6 +10082,9 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "exercised":
         await this._run(el, () => send("charged", { device_id: id, reminder: "exercise" }));
+        return;
+      case "season-done":
+        await this._run(el, () => send("season_done", { device_id: id }));
         return;
       case "cause-seen":
         await this._run(el, () => send("seen", { cause: id }));

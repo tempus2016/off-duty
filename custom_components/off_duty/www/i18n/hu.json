@@ -2051,5 +2051,14 @@
   "Outages, with a bar for each day": "Kiesések, minden naphoz egy sávval",
   "Battery level": "Akkumulátor töltöttsége",
   "Last outage {date}": "Utolsó kiesés: {date}",
-  "No device here must stay on": "Itt egyik eszköznek sem kell bekapcsolva maradnia"
+  "No device here must stay on": "Itt egyik eszköznek sem kell bekapcsolva maradnia",
+  "Look ahead before a device comes back": "Előretekintés, mielőtt egy eszköz visszatér",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "Ennyi nappal azelőtt, hogy egy eszköz 10 vagy több pihenőben töltött nap után visszatér, az Off Duty megnézi, amit tud: a bejelentkezést, az akkumulátort, a szabálya egyik entitását. Csak akkor kapsz üzenetet, ha valamit meg kell nézni. A 0 kikapcsolja.",
+  "Back on {date}": "Visszatér: {date}",
+  "wake it to sign in": "ébreszd fel a bejelentkezéshez",
+  "{entity} is unavailable": "{entity} nem elérhető",
+  "Needs a look before it is back": "Visszatérés előtt meg kell nézni",
+  "Looked at before it is back": "Visszatérés előtt megnézve",
+  "It was looked at": "Meg lett nézve",
+  "days": "nap"
 }

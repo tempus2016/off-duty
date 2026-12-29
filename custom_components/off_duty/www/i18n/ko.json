@@ -1952,5 +1952,14 @@
   "Outages, with a bar for each day": "중단 기록(하루마다 막대 하나)",
   "Battery level": "배터리 잔량",
   "Last outage {date}": "마지막 중단 {date}",
-  "No device here must stay on": "여기에는 항상 켜져 있어야 하는 기기가 없습니다"
+  "No device here must stay on": "여기에는 항상 켜져 있어야 하는 기기가 없습니다",
+  "Look ahead before a device comes back": "기기가 돌아오기 전에 확인",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "10일 이상 휴식 중이던 기기가 돌아오기 이만큼의 일수 전에 Off Duty가 알고 있는 것(로그인, 배터리, 규칙의 구성요소)을 살펴봅니다. 확인할 것이 있을 때만 메시지를 받습니다. 0이면 꺼집니다.",
+  "Back on {date}": "{date}에 복귀",
+  "wake it to sign in": "로그인하려면 깨우세요",
+  "{entity} is unavailable": "{entity} 사용할 수 없음",
+  "Needs a look before it is back": "복귀 전에 확인 필요",
+  "Looked at before it is back": "복귀 전에 확인함",
+  "It was looked at": "확인했습니다",
+  "days": "일"
 }

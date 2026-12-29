@@ -63,6 +63,7 @@ ADMIN = {
     "off_duty/maintenance/end",
     "off_duty/seen",
     "off_duty/charged",
+    "off_duty/season_done",
     "off_duty/battery",
     "off_duty/diary",
     "off_duty/diary/note",
@@ -718,7 +719,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "diary", "planned", "earlier",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "season_start", "diary", "planned", "earlier",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -822,6 +823,7 @@ ONLY_FOR_ADMINS = {
         "admins_control",
         "power_report",
         "battery_forecast",
+        "season_check",
         "stagger",
         "escalate_to",
         "escalate_minutes",

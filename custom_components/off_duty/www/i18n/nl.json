@@ -2053,5 +2053,14 @@
   "Outages, with a bar for each day": "Storingen, met een balkje per dag",
   "Battery level": "Batterijniveau",
   "Last outage {date}": "Laatste storing {date}",
-  "No device here must stay on": "Geen apparaat hier moet aan blijven"
+  "No device here must stay on": "Geen apparaat hier moet aan blijven",
+  "Look ahead before a device comes back": "Vooruitkijken voordat een apparaat terugkomt",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "Zoveel dagen voordat een apparaat terugkomt na 10 dagen of langer in rust, kijkt Off Duty naar wat het weet: een aanmelding, een batterij, een entiteit van de regel. Je krijgt alleen een bericht als er iets nagekeken moet worden. 0 zet dit uit.",
+  "Back on {date}": "Terug op {date}",
+  "wake it to sign in": "wek het om je aan te melden",
+  "{entity} is unavailable": "{entity} is niet beschikbaar",
+  "Needs a look before it is back": "Na te kijken voordat het terug is",
+  "Looked at before it is back": "Nagekeken voordat het terug is",
+  "It was looked at": "Het is nagekeken",
+  "days": "dagen"
 }

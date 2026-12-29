@@ -2053,5 +2053,14 @@
   "Outages, with a bar for each day": "Falhas, com uma barra para cada dia",
   "Battery level": "Nível da bateria",
   "Last outage {date}": "Última falha {date}",
-  "No device here must stay on": "Nenhum dispositivo aqui tem de ficar ligado"
+  "No device here must stay on": "Nenhum dispositivo aqui tem de ficar ligado",
+  "Look ahead before a device comes back": "Verificar antes de um dispositivo voltar",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "Este número de dias antes de um dispositivo voltar após 10 dias ou mais em repouso, o Off Duty vê o que sabe: um início de sessão, uma bateria, uma entidade da sua regra. Só recebes uma mensagem se houver algo a verificar. 0 desativa isto.",
+  "Back on {date}": "Volta a {date}",
+  "wake it to sign in": "acorda-o para iniciar sessão",
+  "{entity} is unavailable": "{entity} está indisponível",
+  "Needs a look before it is back": "A verificar antes de voltar",
+  "Looked at before it is back": "Verificado antes de voltar",
+  "It was looked at": "Foi verificado",
+  "days": "dias"
 }

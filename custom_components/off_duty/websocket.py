@@ -16,7 +16,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import sample
+from . import sample, season_start
 from .access import (
     ADMIN,
     COMING_FOR_READERS,
@@ -110,6 +110,7 @@ from .const import (
     CONF_READERS,
     CONF_ROOM,
     CONF_RULE,
+    CONF_SEASON_CHECK,
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_SPARE,
@@ -1158,6 +1159,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_maintenance_end,
         ws_seen,
         ws_charged,
+        ws_season_done,
         ws_lend,
         ws_plan,
         ws_plan_cancel,
@@ -1988,6 +1990,19 @@ async def ws_plan_cancel(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/season_done", vol.Required(ATTR_DEVICE_ID): str})
+@callback
+def ws_season_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Somebody looked at what needs a look before this device is back. One that is over by now is no error."""
+    if manager := _require_manager(hass, connection, msg):
+        if msg[ATTR_DEVICE_ID] not in manager.devices:
+            connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
+            return
+        manager.async_season_done(msg[ATTR_DEVICE_ID])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "off_duty/charged",
@@ -2212,6 +2227,8 @@ SETTINGS: dict[str, Any] = {
     CONF_POWER_REPORT: cv.boolean,
     # Tell of a battery that probably runs out within two weeks. See forecast.py.
     CONF_BATTERY_FORECAST: cv.boolean,
+    # In days. 0: nobody looks ahead. See season_start.py.
+    CONF_SEASON_CHECK: vol.All(vol.Coerce(int), vol.Range(min=0, max=season_start.MAX_DAYS)),
     # Do not disturb: on or off, and from when until when ("HH:MM", local time). Two equal times are no time at all.
     CONF_DND: cv.boolean,
     CONF_DND_FROM: _clock,

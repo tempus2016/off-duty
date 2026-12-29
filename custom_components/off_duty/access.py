@@ -301,6 +301,8 @@ LOG_REASONS = frozenset(
         "charge_over",
         "exercise_due",
         "exercise_over",
+        "season_check",
+        "season_check_over",
         "held_back",
         "power_cut",
         "battery_low",
@@ -460,6 +462,8 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "boot_auto": None,
         "unused": None,
         "forgotten": None,
+        # What needs a look before it is back is for who can do something about it.
+        "season_start": None,
         # To whom a device is lent and until when: they read "Set by hand".
         "lent": None,
         # What somebody wrote about its outages.

@@ -2267,5 +2267,14 @@
   "Outages, with a bar for each day": "Сбои, с полоской на каждый день",
   "Battery level": "Заряд батареи",
   "Last outage {date}": "Последний сбой {date}",
-  "No device here must stay on": "Здесь нет устройств, которые должны быть включены"
+  "No device here must stay on": "Здесь нет устройств, которые должны быть включены",
+  "Look ahead before a device comes back": "Проверять перед возвращением устройства",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "За столько дней до возвращения устройства, которое было в покое 10 дней или дольше, Off Duty смотрит на то, что знает: вход в учётную запись, батарею, объект его правила. Сообщение приходит, только если что-то нужно проверить. 0 отключает это.",
+  "Back on {date}": "Вернётся {date}",
+  "wake it to sign in": "разбудите его, чтобы войти",
+  "{entity} is unavailable": "{entity}: недоступно",
+  "Needs a look before it is back": "Нужно проверить до возвращения",
+  "Looked at before it is back": "Проверено до возвращения",
+  "It was looked at": "Проверено",
+  "days": "дней"
 }
