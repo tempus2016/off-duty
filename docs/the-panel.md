@@ -745,7 +745,7 @@ What is not in it:
 
 ### Rules as a file
 
-At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody.
+At the bottom of the Settings tab: **Export** and **Import**. For a backup before you try something, for a second house with the same devices, or to show your rules to somebody. The [rule gallery](rule-gallery.md) has files that work in any home.
 
 **Export** downloads `off-duty-rules-<date>.json`: every rule and the settings.
 

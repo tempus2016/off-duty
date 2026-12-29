@@ -57,6 +57,7 @@ The editor of a **new** rule has **Start from an example**, above the choice of 
 - Only examples you can use are listed. The ones with a plug need a switch or a power sensor in your home, the 3D printer needs a device whose integration has more devices, the games console needs a person with a device tracker, and the fountain is left out between the tropics.
 - **Use** replaces the condition that is in the editor. A plug you chose already stays when the example needs one too. With a second condition the examples are gone, so nothing you built is thrown away.
 - A new [rule for a label or a room](#a-rule-for-a-label-or-a-room) has the examples without a plug. *Christmas lights* on a label is one rule for all of them.
+- The [rule gallery](rule-gallery.md) has more of them, some with a file to import.
 
 ### Describe it in a sentence
 

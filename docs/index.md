@@ -68,6 +68,7 @@ Not sure which devices need one? Off Duty looks through your history and [sugges
 | --- | --- |
 | Try the panel before I install it | [Try it in the browser](try-it.md) |
 | Set up my first device | [Quick start](quick-start.md) |
+| Start from a ready rule for my kind of device | [Rule gallery](rule-gallery.md) |
 | Know what it does to my integrations | [How it works](how-it-works.md) |
 | Choose who gets alerts | [Alerts and notifications](alerts-and-notifications.md) |
 | Rest several devices while I am away | [Holiday mode](holiday-mode.md) |

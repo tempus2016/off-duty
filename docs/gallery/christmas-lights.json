@@ -1,0 +1,20 @@
+{
+  "format": "off_duty_rules",
+  "format_version": 1,
+  "options_version": [
+    1,
+    1
+  ],
+  "groups": [
+    {
+      "label": {
+        "name": "Christmas lights"
+      },
+      "rule": {
+        "rule": "dates",
+        "start": "01-07",
+        "end": "11-30"
+      }
+    }
+  ]
+}

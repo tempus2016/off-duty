@@ -25,6 +25,7 @@ nav = [
     { "Modes" = "modes.md" },
     { "Pause" = "pause.md" },
     { "Suggestions" = "suggestions.md" },
+    { "Rule gallery" = "rule-gallery.md" },
   ] },
   { "Home Assistant" = [
     { "Entities" = "entities.md" },
