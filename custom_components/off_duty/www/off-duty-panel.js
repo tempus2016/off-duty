@@ -5399,8 +5399,8 @@ class OffDutyPanel extends HTMLElement {
       return `<div class="row ${gone ? "bad" : ""}"><div class="what"><span><b><bdi>${esc(called)}</bdi></b><small>${said}</small></span></div><button class="btn" type="button" data-do="${button[0]}" data-id="${esc(tag)}" aria-label="${button[1]}: ${esc(called)}">${button[1]}</button></div>`;
     });
     const add = d.tags.length < MAX_TAGS ? `<button class="btn soft" type="button" data-do="tag-new" data-id="${esc(d.id)}"><ha-icon aria-hidden="true" icon="mdi:nfc-variant"></ha-icon> ${t("Link a tag")}</button>` : "";
-    const none = `<div class="row"><div class="what"><span><small>${t("Scan a tag at the device to wake it or to set it off duty.")}</small></span></div>${add}</div>`;
-    return `<h3 tabindex="-1">${t("NFC tags")}</h3>${rows.length ? rows.join("") + add : none}`;
+    const none = `<p>${t("Scan a tag at the device to wake it or to set it off duty.")}</p>`;
+    return `<h3 tabindex="-1">${t("NFC tags")}</h3>${rows.join("") || none}${add}`;
   }
 
   /** The dialog of a tag: what a scan does, and for a new link which tag. The tags are Home Assistant's own, and so is the page that makes them. */
