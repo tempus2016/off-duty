@@ -1925,5 +1925,13 @@
   "Reminder to run it": "작동 알림",
   "Reminder to run it over": "작동 알림 종료",
   "Somebody ran it": "누군가 작동시켰습니다",
-  "It has run": "작동시켰습니다"
+  "It has run": "작동시켰습니다",
+  "Uptime by month": "월별 가동 시간",
+  "Uptime of {name}": "{name}의 가동 시간",
+  "The 12 months before": "그 이전 12개월",
+  "Outages: {n}": "중단: {n}",
+  "Worked on: {time}": "작업 중: {time}",
+  "Not watched: {time}": "감시 안 함: {time}",
+  "Copy as text": "텍스트로 복사",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Home Assistant가 꺼져 있던 때처럼 아무도 감시하지 않은 시간과 기기 작업 시간은 백분율에 포함되지 않습니다."
 }

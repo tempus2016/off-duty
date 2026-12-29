@@ -2240,5 +2240,13 @@
   "Reminder to run it": "Нагадування про запуск",
   "Reminder to run it over": "Нагадування про запуск знято",
   "Somebody ran it": "Хтось запустив його",
-  "It has run": "Він попрацював"
+  "It has run": "Він попрацював",
+  "Uptime by month": "Доступність за місяцями",
+  "Uptime of {name}": "Доступність: {name}",
+  "The 12 months before": "Попередні 12 місяців",
+  "Outages: {n}": "Збої: {n}",
+  "Worked on: {time}": "Роботи: {time}",
+  "Not watched: {time}": "Без спостереження: {time}",
+  "Copy as text": "Копіювати як текст",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Час без спостереження, наприклад коли Home Assistant був вимкнений, і роботи на пристрої не входять у відсоток."
 }

@@ -261,7 +261,8 @@ the same figure, with the last 7 days and the number of outages as attributes. D
 the alert: every entity that comes from the device unavailable, or its switch off. Time you were working on it is left out,
 and so is time Home Assistant was not running. Off Duty counts from the day it first watches the device, so the
 first figures are over fewer days. Devices that are off on purpose have no uptime: their time off is
-not downtime.
+not downtime. The page of the device has the same for each month, for two years, with what nobody watched, and copies it
+as text.
 
 ### Outages, with your notes
 

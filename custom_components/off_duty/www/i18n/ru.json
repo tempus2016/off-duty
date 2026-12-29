@@ -2240,5 +2240,13 @@
   "Reminder to run it": "Напоминание о запуске",
   "Reminder to run it over": "Напоминание о запуске снято",
   "Somebody ran it": "Кто-то запустил его",
-  "It has run": "Оно поработало"
+  "It has run": "Оно поработало",
+  "Uptime by month": "Доступность по месяцам",
+  "Uptime of {name}": "Доступность: {name}",
+  "The 12 months before": "Предыдущие 12 месяцев",
+  "Outages: {n}": "Сбои: {n}",
+  "Worked on: {time}": "Работы: {time}",
+  "Not watched: {time}": "Без наблюдения: {time}",
+  "Copy as text": "Копировать как текст",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Время без наблюдения, например когда Home Assistant был выключен, и работы на устройстве не входят в процент."
 }

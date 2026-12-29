@@ -12,7 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.const import DOMAIN
-from custom_components.off_duty.uptime import KEEP_DAYS, Uptime, percent
+from custom_components.off_duty.uptime import KEEP_DAYS, KEEP_MONTHS, Uptime, percent
 
 from .conftest import add_fake_entry, add_off_duty, device_id, install_fake
 from .test_stay_on import PLUG, SENSOR, Freezer
@@ -254,6 +254,117 @@ async def test_old_days_in_the_store_are_dropped(london: None) -> None:
     assert uptime.figures["percent"] == 100.0
 
 
+# ---------------------------------------------------------------------- month by month
+
+
+def _rows(uptime: Uptime) -> dict[str, dict[str, Any]]:
+    return {row.pop("month"): row for row in uptime.by_month()["months"]}
+
+
+async def test_the_months_say_the_same_as_the_30_days(london: None) -> None:
+    """Over the end of a month, with an outage over it, work, and time nobody watched."""
+    uptime = Uptime()
+    start = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
+    at = _watch(uptime, start, 2 * DAY + 14 * HOUR, step=300)
+    at = _watch(uptime, at, 2 * HOUR, down=True, step=60)
+    at = _watch(uptime, at, HOUR, work=True, step=300)
+    at = _watch(uptime, at + timedelta(hours=5), 3 * HOUR, step=300)
+    rows = _rows(uptime)
+    assert list(rows) == ["2026-12", "2026-11"]
+    # 2 days and 15 hours of November were counted, and the outage began in it.
+    assert rows["2026-11"] == {
+        "percent": percent(2 * DAY + 15 * HOUR, HOUR),
+        "down": HOUR,
+        "outages": 1,
+        "work": 0,
+        "unwatched": 0,
+    }
+    assert rows["2026-12"] == {
+        "percent": percent(4 * HOUR, HOUR),
+        "down": HOUR,
+        "outages": 0,
+        "work": HOUR,
+        "unwatched": 5 * HOUR,
+    }
+    [total] = uptime.by_month()["totals"]
+    shown = uptime.figures
+    assert (total["percent"], total["down"], total["outages"], total["work"]) == (
+        shown["percent"],
+        shown["downtime_30"],
+        shown["outages_30"],
+        shown["maintenance_30"],
+    )
+    assert uptime.by_month()["since"] == start.isoformat()
+
+
+async def test_the_months_are_of_the_same_moment_as_the_30_days(london: None) -> None:
+    """The figures are worked out once a minute. On one page the two must not say two things in between."""
+    uptime = Uptime()
+    at = _watch(uptime, datetime(2026, 12, 2, 9, 0, tzinfo=UTC), 2 * HOUR)
+    at = _watch(uptime, at, 600, down=True)
+    for _ in range(30):
+        at = _watch(uptime, at, 7, step=7)
+        [row] = uptime.by_month()["months"]
+        assert (row["percent"], row["down"]) == (uptime.figures["percent"], uptime.figures["downtime_30"])
+        assert row["unwatched"] == 0
+
+
+async def test_two_years_are_kept_and_a_clock_that_is_ahead_does_not_cost_them(london: None) -> None:
+    uptime = Uptime()
+    at = datetime(2027, 1, 10, 12, 0, tzinfo=UTC)
+    for _ in range(30):
+        at = _watch(uptime, at, 2 * HOUR, step=300)
+        at += timedelta(days=30.44)
+    at -= timedelta(days=30.44)
+    # The oldest goes on the day after a new one began.
+    assert KEEP_MONTHS <= len(uptime.months) <= KEEP_MONTHS + 1
+    found = uptime.by_month()
+    assert len(found["months"]) == KEEP_MONTHS and len(found["totals"]) == 2
+    assert found["months"][0]["month"] == "2029-06" and found["months"][-1]["month"] == "2027-07"
+    assert sum(row["unwatched"] for row in found["months"]) == sum(row["unwatched"] for row in found["totals"])
+    before = dict(uptime.months)
+    # Ten years ahead for a moment: the days are gone, the months are not.
+    uptime.note(at + timedelta(days=3650), False, False)
+    uptime.note(at + timedelta(seconds=60), False, False)
+    assert {month: uptime.months[month] for month in list(before)[1:]} == dict(list(before.items())[1:])
+
+
+async def test_since_a_clock_that_was_wrong_at_first(london: None) -> None:
+    uptime = Uptime()
+    uptime.note(datetime(1970, 1, 1, 5, tzinfo=UTC), False, False)
+    assert uptime.since is None and uptime.by_month()["months"] == []
+    uptime.note(datetime(2031, 1, 1, 5, tzinfo=UTC), False, False)
+    now = datetime(2026, 12, 2, tzinfo=UTC)
+    uptime.note(now, False, False)
+    assert uptime.since == now and list(_rows(uptime)) == ["2026-12"]
+
+
+async def test_a_store_from_before_the_months_gives_what_its_days_have(london: None) -> None:
+    now = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
+    # The first day was watched for 10 hours: the count began at 14:00.
+    days = {"2026-11-29": [9 * HOUR, 0, 0, HOUR], "2026-11-30": [DAY, 600, 2, 0], "2026-12-01": [DAY, 0, 0, 0]}
+    uptime = Uptime.restored({"days": days}, False, now)
+    assert uptime.since == datetime(2026, 11, 29, 14, 0, tzinfo=UTC)
+    rows = _rows(uptime)
+    assert rows["2026-11"] == {
+        "percent": percent(DAY + 9 * HOUR, 600),
+        "down": 600,
+        "outages": 2,
+        "work": HOUR,
+        "unwatched": 0,
+    }
+    assert rows["2026-12"]["unwatched"] == 8 * DAY + 12 * HOUR
+    again = Uptime.restored(uptime.saved(), False, now)
+    assert (again.months, again.since) == (uptime.months, uptime.since)
+
+
+async def test_the_change_of_the_clock_is_no_time_that_was_missed(london: None) -> None:
+    uptime = Uptime()
+    _watch(uptime, datetime(2026, 9, 30, 23, 0, tzinfo=UTC), 31 * DAY + HOUR, step=300)
+    row = _rows(uptime)["2026-10"]
+    assert uptime.months["2026-10"][0] == 31 * DAY + HOUR and row["unwatched"] == 0
+
+
 # ---------------------------------------------------------------------- the sensor
 
 
@@ -430,3 +541,60 @@ async def test_the_sensor_goes_with_the_rule(cold: Freezer) -> None:
     assert cold.od.runtime_data.snapshot()["devices"][0]["uptime"] is None
     # And a device with an off-duty rule never has one.
     assert "uptime" not in cold.od.runtime_data.devices[cold.dev].saved()
+
+
+async def _months(cold: Freezer, client: Any) -> dict[str, Any]:
+    await client.send_json_auto_id({"type": "off_duty/uptime/months", "device_id": cold.dev})
+    return await client.receive_json()
+
+
+async def test_the_months_in_the_panel(cold: Freezer, hass_ws_client: Any) -> None:
+    await cold.start()
+    client = await hass_ws_client(cold.hass)
+    await cold.wait(300)
+    found = (await _months(cold, client))["result"]
+    assert found["months"][0]["percent"] is None and found["totals"][0]["down"] == 0
+    await client.send_json_auto_id({"type": "off_duty/uptime/months", "device_id": "nobody"})
+    assert (await client.receive_json())["error"]["code"] == "not_found"
+
+
+async def test_another_rule_stops_the_count_and_keeps_it(cold: Freezer, hass_ws_client: Any) -> None:
+    await cold.start()
+    await _hours(cold, 0.25)
+    before = _tally(cold)
+    entry, must = cold.od, dict(cold.od.options)
+
+    async def rule(options: dict[str, Any]) -> None:
+        cold.hass.config_entries.async_update_entry(entry, options=options)
+        await cold.hass.async_block_till_done()
+
+    await cold.plug("off")
+    await cold.wait(90)
+    down = _tally(cold)
+    assert down[1:3] == [90, 1]
+    await rule({**must, "devices": {cold.dev: {"rule": "dates", "start": "01-01", "end": "01-02"}}})
+    state = cold.od.runtime_data.devices[cold.dev]
+    assert not state.must_stay_on and cold.od.runtime_data.snapshot()["devices"][0]["uptime"] is None
+    await cold.wait(300)
+    assert _tally(cold) == down
+    assert (await _months(cold, await hass_ws_client(cold.hass)))["error"]["code"] == "not_found"
+    await rule(must)
+    # Off again for a minute: another outage, because nobody saw what was in between.
+    await cold.wait(60)
+    await cold.wait(60)
+    assert before[0] < down[0] < _tally(cold)[0] and _tally(cold)[2] == 2
+
+
+async def test_deleted_with_the_rule_and_back_with_the_undo(cold: Freezer, hass_ws_client: Any) -> None:
+    await cold.start()
+    await _hours(cold, 0.25)
+    months = dict(cold.od.runtime_data.devices[cold.dev].uptime.months)
+    client = await hass_ws_client(cold.hass)
+    await client.send_json_auto_id({"type": "off_duty/rule/remove", "device_id": cold.dev})
+    undo = (await client.receive_json())["result"]["undo"]
+    await cold.hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "off_duty/undo", "undo": undo})
+    assert (await client.receive_json())["success"]
+    await cold.hass.async_block_till_done()
+    back = cold.od.runtime_data.devices[cold.dev].uptime.months
+    assert back.keys() == months.keys() and all(back[key][0] >= round(months[key][0]) for key in months)

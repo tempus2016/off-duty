@@ -2026,5 +2026,13 @@
   "Reminder to run it": "Herinnering om te laten draaien",
   "Reminder to run it over": "Herinnering om te laten draaien voorbij",
   "Somebody ran it": "Iemand heeft het laten draaien",
-  "It has run": "Het heeft gedraaid"
+  "It has run": "Het heeft gedraaid",
+  "Uptime by month": "Beschikbaarheid per maand",
+  "Uptime of {name}": "Beschikbaarheid van {name}",
+  "The 12 months before": "De 12 maanden daarvoor",
+  "Outages: {n}": "Storingen: {n}",
+  "Worked on: {time}": "Aan gewerkt: {time}",
+  "Not watched: {time}": "Niet bewaakt: {time}",
+  "Copy as text": "Kopiëren als tekst",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Tijd waarin niemand keek, bijvoorbeeld toen Home Assistant uit was, en werk aan het apparaat tellen niet mee in het percentage."
 }

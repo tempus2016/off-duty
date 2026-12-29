@@ -331,7 +331,23 @@ A day is a day of the clock at home. The 30 days are today and the 29 before it,
 
 The sensor is `unknown` until one hour is known, because the first minute down would otherwise read as a disaster. It never shows 100% when there was any downtime: 99.999% is shown as 99.99%.
 
-Off Duty counts this itself, from the day you install the version that has it or make the rule. It does not read the history: Home Assistant keeps 10 days of it unless you changed that, and after a restart the history looks as if every device had been away. So the first figures are over a few days only, and the row says how many. The numbers survive a restart. They are deleted with the rule.
+Off Duty counts this itself, from the day you install the version that has it or make the rule. It does not read the history: Home Assistant keeps 10 days of it unless you changed that, and after a restart the history looks as if every device had been away. So the first figures are over a few days only, and the row says how many. The numbers survive a restart. They are deleted with the rule, and **Undo** brings them back. When you change the rule so that the device may go off duty, they stay, and the count goes on once it must stay on again.
+
+### Month by month
+
+How was the router over the year? On [the page of a must-stay-on device](the-panel.md#the-page-of-a-device), **Uptime by month** opens the figure for each month, the newest first:
+
+- how long the device was down and how many outages there were;
+- how long you worked on it;
+- how much of the month was **not watched**, because Home Assistant or Off Duty was off, or because the device had a rule that lets it go off duty.
+
+Above the months stand the figures for the last 12 months together, and for the 12 months before once there are that many. They count by the seconds: a month of which only one day was watched weighs as one day.
+
+It is the same count as the 30 days, with the same percentage and the same outages, so the two always agree. The [Timeline](the-panel.md#timeline) of 30 days or a year is another count: there red is an open alert, which begins some minutes after the device went.
+
+**Copy as text** shows the list as plain text, with a button to copy it. Use it for a message to your internet provider, for example. It has the name of the device in it.
+
+Off Duty keeps 24 months. It says since when it counted, and does not make anything up for the time before. If you used a version without the months, the first ones hold the days Off Duty still had, 30 at most.
 
 !!! note "Only for must-stay-on devices"
 

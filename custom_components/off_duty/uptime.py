@@ -1,4 +1,4 @@
-"""How much of the time a must-stay-on device was there, over the last 30 days.
+"""How much of the time a must-stay-on device was there: over the last 30 days, and month by month for two years.
 
 Off Duty looks at every must-stay-on device every few seconds and on each change of its entities. Each look
 adds the time since the look before to the day it falls on, as one of three things:
@@ -20,10 +20,18 @@ is still one outage.
 The recorder is not read for this: it keeps 10 days unless somebody changed that, and after a restart it
 has every state written again, which looks like an outage that was none. So the numbers start on the day
 this is first used, and `since` says which day that was.
+
+The months are counted here and not taken from daily.py, which has the days of the longer timeline. That one counts
+from the alert on and this from the first second, so the two would give another percentage for the same month. Each
+second goes to its day and to its month in the same step, so the 30 days and the months agree as well.
+
+A rule that lets the device go off duty stops the count, and the figures stay: when the device must stay on again,
+the time in between is time nobody watched. They go when the rule is deleted, and an undo brings them back.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -32,6 +40,11 @@ from homeassistant.util import dt as dt_util
 # How many days are kept, today included.
 KEEP_DAYS = 30
 WEEK_DAYS = 7
+# How many months are kept, the one that goes on included. A total is over this many of them.
+KEEP_MONTHS = 24
+YEAR_MONTHS = 12
+# A clock that says it is before this is wrong, as on a small computer that has not asked for the time yet.
+_FIRST_YEAR = 2026
 # An outage is counted once it has lasted this long.
 OUTAGE_SECONDS = 60
 # Before this much time is known there is no percentage: one minute down would read as a disaster.
@@ -47,6 +60,10 @@ SAVE_SECONDS = 3600
 _KNOWN, _DOWN, _OUTAGES, _WORK = range(4)
 
 
+def _month(day: date) -> str:
+    return day.isoformat()[:7]
+
+
 def percent(known: float, down: float) -> float | None:
     """The share of the known time the device was up, or None while too little is known.
 
@@ -58,12 +75,46 @@ def percent(known: float, down: float) -> float | None:
     return min(value, 99.99) if down >= 1 else value
 
 
+def _tally(value: Any) -> list[float] | None:
+    """The four numbers of a day or a month in the store, or None for anything else."""
+    try:
+        numbers = [max(0.0, float(number)) for number in value]
+    except (TypeError, ValueError):
+        return None
+    if len(numbers) != 4:
+        return None
+    return [numbers[_KNOWN], min(numbers[_DOWN], numbers[_KNOWN]), int(numbers[_OUTAGES]), numbers[_WORK]]
+
+
+def _read(saved: Any, read_key: Callable[[str], Any]) -> dict[str, list[float]]:
+    """The tallies in the store whose key `read_key` can read."""
+    found: dict[str, list[float]] = {}
+    for key, value in (saved if isinstance(saved, dict) else {}).items():
+        try:
+            read_key(key)
+        except (TypeError, ValueError):
+            continue
+        if tally := _tally(value):
+            found[key] = tally
+    return found
+
+
+def _add_up(tallies: Iterable[list[float]]) -> list[float]:
+    total = [0.0, 0.0, 0, 0.0]
+    for tally in tallies:
+        total = [a + b for a, b in zip(total, tally, strict=True)]
+    return total
+
+
 class Uptime:
     """The tally of one must-stay-on device."""
 
     def __init__(self) -> None:
         # Local day (ISO) -> seconds known, seconds down, outages counted, seconds worked on.
         self.days: dict[str, list[float]] = {}
+        # The same for each local month ("2026-12"), and from when on they are counted.
+        self.months: dict[str, list[float]] = {}
+        self.since: datetime | None = None
         # The last look, and what was seen then: it holds until the next look.
         self.at: datetime | None = None
         self.down = False
@@ -74,12 +125,17 @@ class Uptime:
         # What the sensor and the panel show. Worked out now and then, not on every look.
         self.figures: dict[str, Any] = {}
         self._shown_at: datetime | None = None
+        # The months as they were when the figures were worked out.
+        self._shown_months: dict[str, list[float]] = {}
         self._save_at: datetime | None = None
 
     def note(self, now: datetime, down: bool, work: bool) -> bool:
         """Add the time since the last look, and remember what is seen now. True when it is worth saving."""
         today = dt_util.as_local(now).date()
         fresh = self.at is None
+        if (self.since is None or now < self.since) and today.year >= _FIRST_YEAR:
+            # Later than now is what a clock that was ahead has left.
+            self.since = now
         changed = (down, work) != (self.down, self.work)
         if self.at is not None and 0 < (now - self.at).total_seconds() <= MAX_GAP_SECONDS:
             self._add(self.at, now)
@@ -107,31 +163,87 @@ class Uptime:
             midnight = dt_util.as_utc(dt_util.start_of_local_day(day + timedelta(days=1)))
             stop = min(end, midnight) if midnight > start else end
             seconds = (stop - start).total_seconds()
-            tally = self.days.setdefault(day.isoformat(), [0.0, 0.0, 0, 0.0])
+            more = [0.0, 0.0, 0, 0.0]
             if self.work:
-                tally[_WORK] += seconds
+                more[_WORK] = seconds
             else:
-                tally[_KNOWN] += seconds
+                more[_KNOWN] = seconds
                 if self.down:
-                    tally[_DOWN] += seconds
+                    more[_DOWN] = seconds
                     self.outage += seconds
                     if self.outage >= OUTAGE_SECONDS and not self.counted:
-                        tally[_OUTAGES] += 1
+                        more[_OUTAGES] = 1
                         self.counted = True
+            for tallies, key in ((self.days, day.isoformat()), (self.months, _month(day))):
+                tally = tallies.setdefault(key, [0.0, 0.0, 0, 0.0])
+                tally[:] = _add_up((tally, more))
             start = stop
 
     def _forget(self, today: date) -> None:
         """Drop the days that are older than what is kept."""
         first = (today - timedelta(days=KEEP_DAYS - 1)).isoformat()
         self.days = {day: tally for day, tally in sorted(self.days.items()) if day >= first}
+        # By their number and not by the date: a clock that is years ahead for a moment must not cost them all.
+        self.months = dict(sorted(self.months.items())[-KEEP_MONTHS:])
+
+    def _begin(self, now: datetime) -> None:
+        """Fill the months from the days: a store from before the months has only those."""
+        if self.months or not self.days:
+            return
+        for day, tally in self.days.items():
+            month = _month(date.fromisoformat(day))
+            self.months[month] = _add_up((self.months.get(month, [0.0, 0.0, 0, 0.0]), tally))
+        first = date.fromisoformat(min(self.days))
+        tally = self.days[first.isoformat()]
+        # The hour is not known. What is missing on the first day is taken to lie before the count began.
+        end = min(now, dt_util.as_utc(dt_util.start_of_local_day(first + timedelta(days=1))))
+        self.since = end - timedelta(seconds=tally[_KNOWN] + tally[_WORK])
+
+    def stop(self) -> None:
+        """Nobody looks at this device any more. What was counted stays, and an outage that went on is over."""
+        self.at, self.down, self.work = None, False, False
+        self.outage, self.counted = 0.0, False
+
+    def by_month(self) -> dict[str, Any]:
+        """The months since the count began, the newest first, and the totals over 12 of them. For the panel.
+
+        `unwatched` is the time of a month since then that nobody watched: not known, and not work on the device.
+        They are of the same moment as `figures`, which are worked out now and then: both are on one page, and must
+        not say two things.
+        """
+        now = self._shown_at
+        if now is None or self.since is None or self.since > now:
+            return {"since": None, "months": [], "totals": []}
+        begun = dt_util.as_local(self.since).date().replace(day=1)
+        start = dt_util.as_local(now).date().replace(day=1)
+        end = now
+        rows: list[tuple[str, list[float], float]] = []
+        while start >= begun and len(rows) < KEEP_MONTHS:
+            opens = dt_util.as_utc(dt_util.start_of_local_day(start))
+            tally = self._shown_months.get(_month(start), [0.0, 0.0, 0, 0.0])
+            whole = (end - max(opens, self.since)).total_seconds()
+            rows.append((_month(start), tally, max(0.0, whole - tally[_KNOWN] - tally[_WORK])))
+            end, start = opens, (start - timedelta(days=1)).replace(day=1)
+
+        def said(tally: list[float], unwatched: float) -> dict[str, Any]:
+            return {
+                "percent": percent(tally[_KNOWN], tally[_DOWN]),
+                "down": round(tally[_DOWN]),
+                "outages": int(tally[_OUTAGES]),
+                "work": round(tally[_WORK]),
+                "unwatched": round(unwatched),
+            }
+
+        years = [rows[n : n + YEAR_MONTHS] for n in range(0, len(rows), YEAR_MONTHS)]
+        return {
+            "since": self.since.isoformat(),
+            "months": [{"month": month, **said(tally, unwatched)} for month, tally, unwatched in rows],
+            "totals": [said(_add_up(row[1] for row in year), sum(row[2] for row in year)) for year in years],
+        }
 
     def _sum(self, today: date, days: int) -> list[float]:
         first = (today - timedelta(days=days - 1)).isoformat()
-        total = [0.0, 0.0, 0, 0.0]
-        for day, tally in self.days.items():
-            if first <= day <= today.isoformat():
-                total = [a + b for a, b in zip(total, tally, strict=True)]
-        return total
+        return _add_up(tally for day, tally in self.days.items() if first <= day <= today.isoformat())
 
     def refresh(self, now: datetime) -> None:
         """Work out what is shown."""
@@ -146,6 +258,7 @@ class Uptime:
                 else None
             )
         self._shown_at = now
+        self._shown_months = {month: list(tally) for month, tally in self.months.items()}
         self.figures = {
             "percent": percent(month[_KNOWN], month[_DOWN]),
             "days_7": percent(week[_KNOWN], week[_DOWN]),
@@ -162,11 +275,16 @@ class Uptime:
         }
 
     def saved(self) -> dict[str, Any]:
+        def whole(tallies: dict[str, list[float]]) -> dict[str, list[int]]:
+            return {
+                key: [round(tally[_KNOWN]), round(tally[_DOWN]), int(tally[_OUTAGES]), round(tally[_WORK])]
+                for key, tally in tallies.items()
+            }
+
         return {
-            "days": {
-                day: [round(tally[_KNOWN]), round(tally[_DOWN]), int(tally[_OUTAGES]), round(tally[_WORK])]
-                for day, tally in self.days.items()
-            },
+            "days": whole(self.days),
+            "months": whole(self.months),
+            "since": self.since.isoformat() if self.since else None,
             "at": self.at.isoformat() if self.at else None,
             "down": self.down,
             "work": self.work,
@@ -184,20 +302,14 @@ class Uptime:
         uptime = cls()
         if not isinstance(saved, dict):
             saved = {}
-        days = saved.get("days")
-        for day, tally in (days if isinstance(days, dict) else {}).items():
-            try:
-                date.fromisoformat(day)
-                numbers = [max(0.0, float(value)) for value in tally]
-            except (TypeError, ValueError):
-                continue
-            if len(numbers) == 4:
-                uptime.days[day] = [
-                    numbers[_KNOWN],
-                    min(numbers[_DOWN], numbers[_KNOWN]),
-                    int(numbers[_OUTAGES]),
-                    numbers[_WORK],
-                ]
+        uptime.days = _read(saved.get("days"), date.fromisoformat)
+        uptime.months = _read(saved.get("months"), lambda month: date.fromisoformat(f"{month}-01"))
+        since = saved.get("since")
+        found = dt_util.parse_datetime(since) if isinstance(since, str) else None
+        uptime.since = found if found and found.tzinfo else None
+        if uptime.since is None:
+            uptime.months = {}
+        uptime._begin(now)
         uptime.down, uptime.work = bool(saved.get("down")), bool(saved.get("work"))
         try:
             uptime.outage = max(0.0, float(saved.get("outage") or 0))

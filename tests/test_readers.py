@@ -41,6 +41,7 @@ READ = {
     "off_duty/timeline/long",
     "off_duty/coming",
     "off_duty/what_if",
+    "off_duty/uptime/months",
 }
 # For administrators only: everything that changes something, and what shows more than the overview does
 # (the file of rules, the users, the editor's answers about hosts, templates and calendars).
@@ -273,9 +274,11 @@ async def test_a_user_who_was_not_chosen_gets_nothing(
     # Opening the panel without being chosen is nothing wrong: no error in the log for what it asks.
     caplog.clear()
     for command in READ:
-        more = {"off_duty/what_if": {"at": "2026-12-31T23:30"}, "off_duty/timeline/long": {"span": "year"}}.get(
-            command, {}
-        )
+        more = {
+            "off_duty/what_if": {"at": "2026-12-31T23:30"},
+            "off_duty/timeline/long": {"span": "year"},
+            "off_duty/uptime/months": {"device_id": "x"},
+        }.get(command, {})
         await client.send_json_auto_id({"type": command, **more})
         assert (await client.receive_json())["error"]["code"] == "unauthorized"
     assert "Error handling message" not in caplog.text

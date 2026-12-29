@@ -647,8 +647,9 @@ class DeviceState:
         return {
             # Only for a rule on trial: a store without it is one from before, or of a rule that is real.
             **({"trial": self.trial.saved()} if self.on_trial else {}),
-            # Only for a must-stay-on device: a store without it is one from before, and starts counting now.
-            **({"uptime": self.uptime.saved()} if self.must_stay_on else {}),
+            # Only for a must-stay-on device, or one that was: a store without it is one from before, and starts
+            # counting now.
+            **({"uptime": self.uptime.saved()} if self.must_stay_on or self.uptime.days or self.uptime.months else {}),
             # Only once it had an outage. Also with a rule that does not look for them: it is about the device.
             **({"diary": self.diary.saved()} if self.diary.outages else {}),
             # Only while somebody works on a must-stay-on device: a store without it is one from before, or of
@@ -811,10 +812,11 @@ class DeviceState:
     def restore(self, saved: dict[str, Any], reloading: bool) -> None:
         """Carry on from what `saved` returned, so a reload is not logged as a change."""
         self.diary = Diary.restored(saved.get("diary"))
+        self.uptime = Uptime.restored(saved.get("uptime"), reloading, dt_util.utcnow())
         if not self.must_stay_on:
             self.diary.unwatched()
+            self.uptime.stop()
         if self.must_stay_on:
-            self.uptime = Uptime.restored(saved.get("uptime"), reloading, dt_util.utcnow())
             # Somebody may still have their hands in it, whatever Off Duty or Home Assistant did meanwhile.
             work = saved.get("maintenance")
             if isinstance(work, dict) and (since := _parse(work.get("since"))):

@@ -2026,5 +2026,13 @@
   "Reminder to run it": "Promemoria di farlo funzionare",
   "Reminder to run it over": "Promemoria di farlo funzionare finito",
   "Somebody ran it": "Qualcuno l’ha fatto funzionare",
-  "It has run": "Ha funzionato"
+  "It has run": "Ha funzionato",
+  "Uptime by month": "Disponibilità per mese",
+  "Uptime of {name}": "Disponibilità di {name}",
+  "The 12 months before": "I 12 mesi precedenti",
+  "Outages: {n}": "Interruzioni: {n}",
+  "Worked on: {time}": "In lavorazione: {time}",
+  "Not watched: {time}": "Non sorvegliato: {time}",
+  "Copy as text": "Copia come testo",
+  "Time nobody watched, for example while Home Assistant was off, and work on the device are not in the percentage.": "Il tempo non sorvegliato, per esempio con Home Assistant spento, e i lavori sul dispositivo non sono nella percentuale."
 }
