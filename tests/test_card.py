@@ -9,14 +9,17 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import voluptuous as vol
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components import frontend
 from homeassistant.config_entries import ConfigEntryDisabler
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockUser
 
+from custom_components.off_duty import WAKE_SCHEMA
 from custom_components.off_duty.const import DOMAIN, PANEL_STATIC_URL
 from custom_components.off_duty.panel import _digest
 from custom_components.off_duty.uptime import OUTAGE_SECONDS
@@ -25,7 +28,7 @@ from .conftest import add_off_duty
 from .test_holiday_auto import AWAY, House, _away_house, _everybody
 from .test_readers import ANYBODY, READ
 from .test_stay_on import Freezer
-from .test_wake_button_switch import PLUG_OFF, SENSOR, _tv
+from .test_wake_button_switch import BY_HAND, PLUG_OFF, SENSOR, _tv
 
 ROOT = Path(__file__).parents[1] / "custom_components/off_duty"
 CARD = (ROOT / "www/off-duty-card.js").read_text(encoding="utf-8")
@@ -33,6 +36,7 @@ PANEL = (ROOT / "www/off-duty-panel.js").read_text(encoding="utf-8")
 BARS = (ROOT / "www/off-duty-bars.js").read_text(encoding="utf-8")
 WRAP_EDITOR = (ROOT / "www/off-duty-wrap-editor.js").read_text(encoding="utf-8")
 WRAP = CARD[CARD.index("/* What the wrapper does") : CARD.index("// Home Assistant loads this file once.")]
+TILE = CARD[CARD.index("/* The lengths a tile offers.") : CARD.index("/* How far back the bars of a timeline go. */")]
 HOLIDAY = "switch.off_duty_holiday"
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
@@ -120,6 +124,9 @@ def test_the_card_asks_nothing_only_an_administrator_may_ask() -> None:
         ("button", "press"),
         ("switch", "turn_on"),
         ("switch", "turn_off"),
+        # From a tile. Home Assistant refuses the second one to whoever may not control Off Duty.
+        ("off_duty", "wake"),
+        ("off_duty", "clear"),
     }
 
 
@@ -135,6 +142,7 @@ def test_all_cards_are_there_and_the_first_one_has_its_name() -> None:
         "off-duty-must-stay-on-card",
         "off-duty-timeline-card",
         "off-duty-wrap",
+        "off-duty-wake",
     ]
     assert re.findall(r'^    type: "([\w-]+)",$', CARD, re.M) == [
         "off-duty-card",
@@ -222,6 +230,110 @@ async def test_the_sensor_of_a_device_that_is_off_duty_has_all_the_wrapper_says(
     assert state.state == "on" and state.attributes["rule"] not in ("must_stay_on", "maintenance")
     assert {"device_id", "reason", "since", "not_back", "included_devices"} <= set(state.attributes)
     assert state.attributes["not_back"] is False
+
+
+# ---------------------------------------------------------------------- the buttons on a tile
+
+
+def test_the_buttons_on_a_tile_are_a_feature_of_home_assistant() -> None:
+    assert re.search(r'^const FEATURE = \{\n  type: "off-duty-wake",', CARD, re.M)
+    assert "window.customCardFeatures.push(FEATURE);" in CARD
+    # What the editor of a tile adds has to say which feature it is.
+    assert 'return { type: "custom:off-duty-wake", lengths: LENGTHS };' in TILE
+    # Everything it puts on the page as HTML goes through esc(): texts, and names from the states.
+    html = [line for line in TILE.splitlines() if re.search(r"return `<|\? `<", line)]
+    assert len(html) == 2
+    for line in html:
+        for part in re.findall(r"\$\{((?:[^{}]|\{[^{}]*\})*)\}", line):
+            assert part.startswith(("esc(", "back ?", "this._running ?")), part
+
+
+async def test_the_lengths_of_a_tile_are_the_ones_of_the_action(hass: HomeAssistant) -> None:
+    offered = json.loads(re.search(r"^const LENGTHS_OFFERED = (\[.*\]);$", CARD, re.M)[1])
+    first = json.loads(re.search(r"^const LENGTHS = (\[.*\]);$", CARD, re.M)[1])
+    assert set(first) <= set(offered) and offered[0] == "rule"
+    for minutes in (1, *map(int, offered[1:]), 1440):
+        WAKE_SCHEMA({"device_id": ["x"], "minutes": minutes})
+    for minutes in (0, 1441):
+        with pytest.raises(vol.Invalid):
+            WAKE_SCHEMA({"device_id": ["x"], "minutes": minutes})
+    assert "one >= 1 && one <= 1440" in TILE
+
+
+async def _act(hass: HomeAssistant, service: str, context: Context | None = None, **data: Any) -> dict[str, Any]:
+    await hass.services.async_call(DOMAIN, service, data, blocking=True, context=context)
+    await hass.async_block_till_done()
+    return dict(hass.states.get(SENSOR).attributes)
+
+
+async def test_the_sensor_says_that_a_device_is_only_on_duty_because_it_was_woken(hass: HomeAssistant) -> None:
+    """The tile has a way back for that, also without an end, and says nothing about one its rule has on duty."""
+    _, od, state = await _tv(hass, {**PLUG_OFF}, plug="off")
+    device = [state.device_id]
+    assert hass.states.get(SENSOR).attributes["woken"] is False, "off duty"
+
+    about = await _act(hass, "wake", device_id=device)
+    assert (hass.states.get(SENSOR).state, about["woken"], about["woken_until"]) == ("off", True, None)
+    about = await _act(hass, "clear", device_id=device)
+    assert (hass.states.get(SENSOR).state, about["woken"]) == ("on", False)
+
+    about = await _act(hass, "wake", device_id=device, minutes=30)
+    assert about["woken"] is True and about["woken_until"]
+    hass.states.async_set("switch.plug", "on")
+    await hass.async_block_till_done()
+    await od.runtime_data.async_evaluate()
+    await hass.async_block_till_done()
+    assert hass.states.get(SENSOR).attributes["woken"] is False, "its rule has it on duty"
+
+
+async def test_a_wake_for_a_while_that_pauses_something_can_be_told(hass: HomeAssistant) -> None:
+    """The action that ends a wake would end a holiday and what was set by hand too: the tile must not offer it then."""
+    _, _, state = await _tv(hass, {**PLUG_OFF})
+    device = [state.device_id]
+    await _act(hass, "set", device_id=device)
+    about = await _act(hass, "wake", device_id=device, minutes=30)
+    assert about["woken"] and about["woken_until"] and hass.states.get(BY_HAND).state == "on"
+    await _act(hass, "clear", device_id=device)
+    assert hass.states.get(BY_HAND).state == "off" and hass.states.get(SENSOR).state == "off"
+
+    await _act(hass, "start_holiday", device_id=device)
+    about = await _act(hass, "wake", device_id=device, minutes=30)
+    assert about["woken"] and hass.states.get(BY_HAND).state == "off"
+    assert hass.states.get(HOLIDAY).attributes["devices"] == device
+
+
+async def test_everybody_may_wake_from_a_tile_and_not_everybody_may_end_it(
+    hass: HomeAssistant, hass_read_only_user: MockUser
+) -> None:
+    _, od, state = await _tv(hass, {**PLUG_OFF}, plug="off")
+    hass.config_entries.async_update_entry(od, options={**od.options, "admins_control": True})
+    await hass.async_block_till_done()
+    assert hass.states.get(HOLIDAY).attributes["admins_only"] is True
+    context = Context(user_id=hass_read_only_user.id)
+    about = await _act(hass, "wake", context, device_id=[state.device_id], minutes=30)
+    assert about["woken"] is True
+    with pytest.raises(ServiceValidationError) as error:
+        await _act(hass, "clear", context, device_id=[state.device_id])
+    assert error.value.translation_key == "admins_only"
+    assert hass.states.get(SENSOR).attributes["woken"] is True
+
+
+async def test_a_wake_from_a_tile_is_refused_to_who_has_to_ask(
+    hass: HomeAssistant, hass_read_only_user: MockUser
+) -> None:
+    """The tile shows what the sensor says, so a refusal has to leave that as it was."""
+    _, od, state = await _tv(hass, {**PLUG_OFF}, plug="off")
+    hass.config_entries.async_update_entry(od, options={**od.options, "admins_control": True, "ask_to_wake": True})
+    await hass.async_block_till_done()
+    before = hass.states.get(SENSOR)
+    context = Context(user_id=hass_read_only_user.id)
+    for more in ({}, {"minutes": 30}):
+        with pytest.raises(ServiceValidationError) as error:
+            await _act(hass, "wake", context, device_id=[state.device_id], **more)
+        assert error.value.translation_key == "ask_to_wake"
+    after = hass.states.get(SENSOR)
+    assert (after.state, after.attributes) == (before.state, before.attributes)
+    assert after.state == "on" and after.attributes["woken"] is False
 
 
 # ---------------------------------------------------------------------- what the card reads from the sensors

@@ -7,6 +7,8 @@ Four cards for any dashboard:
 - **[Off Duty (Timeline)](#timeline)**: when each device was off duty, as the bars of the panel's Timeline.
 - **[Off Duty (Dim or hide a card)](#wrap)**: holds any other card, and dims or hides it while its device is off duty.
 
+And [buttons to wake a device](#tile), for a tile card of Home Assistant.
+
 ![The Off Duty card: two devices off on purpose, each with a Wake button, a freezer that must stay on and is off, a fan that is waking up, and the holiday switch](images/card.png)
 
 The cards come with Off Duty. There is nothing to install and no resource to add: Home Assistant loads them on every page while Off Duty is set up.
@@ -197,9 +199,46 @@ In a sections view, give this card its size under **Layout**, as any other. Unti
 
 It reads states only, so it works for everybody who can open the dashboard.
 
+## Wake from a tile { #tile }
+
+A tile card of Home Assistant can have a **Wake** button, for one device you already have on a dashboard. While the device is off duty its tile says *Unavailable*, and these buttons are under it.
+
+1. Edit the tile card of any entity of the device, and open **Features**.
+2. Choose **Add feature**, then **Off Duty (Wake)**.
+3. Press the pencil beside it to choose how long to wake the device.
+
+```yaml
+type: tile
+entity: media_player.living_room_tv
+features:
+  - type: custom:off-duty-wake
+    lengths:
+      - rule
+      - 30
+      - 120
+```
+
+`lengths` has a button for each entry, 4 at most, in this order. `rule` is the button *Wake*, which lasts until the rule of the device next changes. A number is a wake of so many minutes, from 1 to 1440. Without `lengths` there are two buttons: `rule` and 30 minutes.
+
+The row is always there and always as high, so nothing on the dashboard moves:
+
+| The device is | In the row |
+| --- | --- |
+| Off duty | The buttons |
+| Waking up | When its integration is set up, or what it [waits for](how-it-works.md#one-device-after-another) |
+| Awake because somebody woke it | *Woken by hand*, with the time it ends if it has one, and a button to end it (*Off duty*, only its icon on a narrow tile) |
+| On duty | *On duty* |
+| Not back after its rule ended | *Did not come back* |
+
+**The button to end a wake** does what [`off_duty.clear`](actions-and-events.md#off_dutyclear) does: the rule decides again, and the device goes off duty. It is not there for a wake of some minutes during a [holiday](holiday-mode.md), or of a device that was set off duty by hand or for a planned time: the action would end that too. Such a wake ends by itself. It is also not there for a user who is no administrator when [only those may control Off Duty](the-panel.md#who-may-control-it).
+
+**Which tiles.** The feature is offered for every entity of a device with an off-duty rule, for the entities of Off Duty about that device, and for a device that [follows the rule of another one](rules.md#include-all-devices-of-an-integration): there it wakes that other one, and so both. It is not offered for a device that [must stay on](must-stay-on.md), which is never off duty. An entity that you disabled or deleted has no tile to put a button on. Other cards with features, such as the thermostat card, can have it too.
+
+A wake from a tile is the same as one [from the panel](rules.md#wake-for-a-while), so it also turns on [the plug](rules.md#wake-turns-a-plug-on) and starts [the script](rules.md#scripts-before-and-after) an administrator chose for the device. Everybody who can open the dashboard can press it, unless administrators chose that others [ask for a wake](the-panel.md#ask-for-a-wake). Home Assistant then refuses the press and says why at the bottom of the page. **Ask** is on the [Off Duty card](#what-it-shows) and not on a tile.
+
 ## Who can use it { #who-can-use-it }
 
-This is about the first two cards. [The card with the timeline](#timeline) is for administrators and for users who can look at the panel, and [the one around another card](#wrap) is for everybody and changes nothing.
+This is about the first two cards. [The card with the timeline](#timeline) is for administrators and for users who can look at the panel, and [the one around another card](#wrap) is for everybody and changes nothing. [The buttons on a tile](#tile) are for everybody as well.
 
 The Off Duty panel is for administrators, and for the users an administrator lets [look at it](the-panel.md#who-sees-the-panel), who can change nothing there. The card is not: it works for **everybody who can open the dashboard**, also on a wall tablet that is logged in as an ordinary user. It only reads the states of Off Duty's entities, and presses the same [Wake button](entities.md#wake-button-and-switch) and [holiday switch](entities.md#the-holiday-switch) anybody could put on a dashboard.
 

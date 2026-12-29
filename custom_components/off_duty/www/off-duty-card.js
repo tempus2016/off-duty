@@ -2,14 +2,15 @@
  * Off Duty dashboard cards. off-duty-card: the devices that are off duty, a button to wake each one, and the holiday
  * switch. off-duty-must-stay-on-card: the devices that must stay on, with their uptime, battery and outages.
  * off-duty-timeline-card: the bars of the panel's timeline. off-duty-wrap: holds any other card, and dims or hides it
- * while its device is off duty.
+ * while its device is off duty. And off-duty-wake, which is no card: a row of buttons on a tile card of Home Assistant.
  * Plain web component, no build step. Home Assistant loads it on every page while Off Duty is set up.
  *
- * All but the timeline read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off),
- * so they work for everybody who can see the dashboard, not only for administrators. Where waking is for administrators
- * only, the first card asks for a wake instead: with a command that every user has. The timeline is not in any
- * state: that card asks for it as the panel does, with a command for administrators and the users who may look,
- * and says so to everybody else. What draws it (off-duty-bars.js) is only loaded when there is such a card.
+ * All but the timeline read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off,
+ * and off_duty.wake and off_duty.clear from a tile), so they work for everybody who can see the dashboard, not only for
+ * administrators. Where waking is for administrators only, the first card asks for a wake instead: with a command that
+ * every user has. The timeline is not in any state: that card asks for it as the panel does, with a command for
+ * administrators and the users who may look, and says so to everybody else. What draws it (off-duty-bars.js) is only
+ * loaded when there is such a card.
  */
 
 const esc = (value) =>
@@ -93,6 +94,19 @@ const PICKED = [
 ];
 const DESCRIPTIONS = PICKED.map((card) => card.description);
 
+/** What the editor of a tile card offers under Features. Its name is put in the user's language as those of the cards. */
+const FEATURE = {
+  type: "off-duty-wake",
+  name: "Off Duty (Wake)",
+  isSupported: (hass, context) => {
+    // The first moment somebody asks for the name.
+    useLanguage(hass.locale?.language || "en");
+    const sensor = sensorFor(hass, askedFor(hass, context?.entity_id));
+    return Boolean(sensor) && isOffDutySensor(hass, sensor);
+  },
+  configurable: true,
+};
+
 /** Fetch the texts of a language, once for all cards, and draw them again when they are there. */
 const useLanguage = async (code) => {
   if (code === language || code === loading) return;
@@ -119,6 +133,7 @@ const useLanguage = async (code) => {
   PICKED[1].name = t("{name} (must stay on)", { name: "Off Duty" });
   PICKED[2].name = `Off Duty (${t("Timeline")})`;
   PICKED[3].name = `Off Duty (${t("Dim or hide a card")})`;
+  FEATURE.name = `Off Duty (${t("Wake")})`;
   for (const card of cards) card._draw(true);
 };
 
@@ -219,6 +234,7 @@ const LABELS = {
   show_legend: N("What the colours mean"),
   device: N("Device"),
   when_off: N("While it is off duty"),
+  lengths: N("How long to wake it, in minutes"),
 };
 const SWITCHES = ["show_off_duty", "show_problems", "show_waking", "show_wake", "show_holiday"];
 // The same of the card for devices that must stay on.
@@ -227,6 +243,44 @@ const GONE = new Set(["unavailable", "unknown"]);
 /** Whether a state is of the sensor that says a device is off duty. A device that must stay on has other ones. */
 const isOffDutySensor = (hass, { entity_id: id, attributes }) =>
   id.startsWith("binary_sensor.") && hass.entities?.[id]?.platform === "off_duty" && Boolean(attributes.device_id) && !["must_stay_on", "maintenance"].includes(attributes.rule);
+
+/** The entities of Off Duty, hidden ones too: for what somebody chose one device for. The same list until the registry changes. */
+let mineFrom;
+let mine = [];
+const everyOne = (hass) => {
+  if (mineFrom !== hass.entities) {
+    mineFrom = hass.entities;
+    mine = Object.values(mineFrom || {}).filter((entry) => entry.platform === "off_duty").map((entry) => entry.entity_id);
+  }
+  return mine;
+};
+
+/** The state of the sensor about one of `wanted` (its own id or a device id). Null when there is none, undefined when nobody can tell now. */
+const sensorFor = (hass, wanted) => {
+  let follows = null;
+  let any = false;
+  let gone = false;
+  for (const id of everyOne(hass)) {
+    if (!id.startsWith("binary_sensor.")) continue;
+    const state = hass.states[id];
+    const { device_id: about, included_devices: with_it } = state?.attributes || {};
+    if (state && GONE.has(state.state)) gone = true;
+    if (!about || GONE.has(state.state)) continue;
+    any = true;
+    if (wanted.has(id) || wanted.has(about)) return state;
+    if (with_it?.some((other) => wanted.has(other))) follows = state;
+  }
+  // While Off Duty reloads they go and come one by one: the one that is looked for can be among those.
+  return follows || (any && !gone ? null : undefined);
+};
+
+/** What sensorFor looks for with an entity: that one and its device. One of Off Duty itself says which device it is about. */
+const askedFor = (hass, entity) => {
+  const entry = hass.entities?.[entity];
+  const device = entry?.platform === "off_duty" ? hass.states[entity]?.attributes.device_id : entry?.device_id;
+  return new Set([entity, device].filter(Boolean));
+};
+
 // Off Duty reloads after every change of a rule, and its entities are unavailable for a moment then.
 const RELOAD_MS = 5000;
 
@@ -704,13 +758,15 @@ class OffDutyCard extends HTMLElement {
   }
 
   _wakingRow(device) {
-    const { setup_at: at, waits_for: first } = device.about;
+    return this._row(device, this._wakingText(device.about));
+  }
+
+  _wakingText({ setup_at: at, waits_for: first }) {
     if (first?.length && new Date(at) > Date.now()) {
       const names = first.map((id) => this._hass.devices?.[id]).map((d) => d?.name_by_user || d?.name || t("another device"));
-      return this._row(device, t("Waiting for {names}", { names: names.join(", ") }));
+      return t("Waiting for {names}", { names: names.join(", ") });
     }
-    const text = at && new Date(at) > Date.now() ? t("Setting up again at {time}", { time: this._when(at) }) : t("Waking up");
-    return this._row(device, text);
+    return at && new Date(at) > Date.now() ? t("Setting up again at {time}", { time: this._when(at) }) : t("Waking up");
   }
 
   _holidayRow(state) {
@@ -911,6 +967,191 @@ class MustStayOnCard extends OffDutyCard {
     return this._monthDay(iso.slice(5));
   }
 }
+
+/* The lengths a tile offers. "rule": until the rule of the device next changes. The others are minutes, as off_duty.wake takes them. */
+const LENGTHS = ["rule", "30"];
+const LENGTHS_OFFERED = ["rule", "15", "30", "60", "120", "240", "480"];
+const MOST_LENGTHS = 4;
+// The longest time between the two presses of a double one.
+const TWICE_MS = 700;
+
+// As a row of buttons of Home Assistant (ha-control-button), with the sizes the tile gives its features.
+const WAKE_STYLE = `
+:host { display: block; height: var(--feature-height, 42px); container-type: inline-size; }
+:host([hidden]) { display: none; }
+div { display: flex; align-items: center; gap: var(--feature-button-spacing, 12px); height: 100%; color: var(--primary-text-color); font-size: 14px; line-height: 16px; --mdc-icon-size: 20px; }
+button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; margin: 0; padding: 0 4px; overflow: hidden; border: 0; border-radius: var(--feature-border-radius, 12px); background: none; color: inherit; font: inherit; font-weight: 500; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button::before { content: ""; position: absolute; inset: 0; background: var(--disabled-color); opacity: .2; pointer-events: none; }
+@media (hover: hover) { button:hover::before { opacity: .3; } }
+button:active::before { opacity: .4; }
+button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--feature-color, var(--primary-color)); }
+button[aria-disabled=true] { color: var(--disabled-text-color); cursor: default; }
+p { display: -webkit-box; flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--secondary-text-color); font-size: 12px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+p:focus { outline: none; }
+.back { display: flex; flex: none; gap: 8px; align-items: center; justify-content: center; min-width: 42px; max-width: 50%; padding: 0 12px; }
+@container (max-width: 239px) { div { gap: 8px; font-size: 12px; line-height: 14px; } p { line-height: 13px; -webkit-line-clamp: 3; } .back { padding: 0; } .back span { display: none; } }
+`;
+
+/**
+ * A feature of a tile card, and of every other card with features: buttons to wake the device of its entity.
+ *
+ * The integration of a device that is off duty is unloaded, so the entity of the tile is unavailable then. The tile draws
+ * its features all the same, and this one goes by the sensor of Off Duty. It is as high in every state, so nothing on
+ * the dashboard moves: buttons while the device is off duty, and one line about it at any other time.
+ */
+class WakeFeature extends OffDutyCard {
+  constructor() {
+    super();
+    this.shadowRoot.innerHTML = `<style>${WAKE_STYLE}</style><div role="group"></div>`;
+    this._box = this.shadowRoot.querySelector("div");
+  }
+
+  static getStubConfig() {
+    return { type: "custom:off-duty-wake", lengths: LENGTHS };
+  }
+
+  static getConfigForm() {
+    const options = LENGTHS_OFFERED.map((value) => ({ value, label: lengthName(value) || t("Until its rule next changes") }));
+    return {
+      schema: [{ name: "lengths", selector: { select: { multiple: true, custom_value: true, reorder: true, mode: "dropdown", options } } }],
+      computeLabel: (schema) => (LABELS[schema.name] ? t(LABELS[schema.name]) : undefined),
+    };
+  }
+
+  setConfig(config) {
+    const { lengths = [] } = config || {};
+    // Numbers in YAML, texts from the form.
+    const wanted = Array.isArray(lengths) ? [...new Set(lengths.map(String))] : [""];
+    if (wanted.some((one) => one !== "rule" && !(/^\d{1,4}$/.test(one) && one >= 1 && one <= 1440))) throw new Error('"lengths" must be a list of minutes (1 to 1440) and "rule"');
+    if (wanted.length > MOST_LENGTHS) throw new Error(`"lengths" can have ${MOST_LENGTHS} at most`);
+    this._config = { ...config, lengths: wanted.length ? wanted : LENGTHS };
+    this._draw(true);
+  }
+
+  /** Home Assistant sets this after `hass`. */
+  set context(context) {
+    if (this._entity === context?.entity_id) return;
+    this._entity = context?.entity_id;
+    this._draw(true);
+  }
+
+  /** What it is drawn from: the sensor, and whatever else says if there is a way back. */
+  _read() {
+    const hass = this._hass;
+    const sensor = sensorFor(hass, askedFor(hass, this._entity));
+    const found = { sensor: sensor && isOffDutySensor(hass, sensor) ? sensor : sensor && null };
+    if (!found.sensor?.attributes.woken) return found;
+    for (const id of everyOne(hass)) {
+      const state = id.startsWith("switch.") && hass.states[id];
+      if (!state) continue;
+      if ("chosen" in state.attributes) found.holiday = state;
+      else if ("until_seen" in state.attributes && state.attributes.device_id === found.sensor.attributes.device_id) found.byHand = state;
+    }
+    return found;
+  }
+
+  _draw(always = false) {
+    if (!this._hass || !this._entity || language === undefined) return;
+    const found = this._read();
+    const seen = [found.sensor, found.holiday, found.byHand];
+    if (!always && seen.every((state, index) => state === this._seen[index])) return;
+    // Off Duty is reloading: what is there stays for a moment.
+    if (found.sensor === undefined && !this._over) {
+      this._later ??= setTimeout(() => {
+        this._later = undefined;
+        this._over = true;
+        this._draw(true);
+      }, RELOAD_MS);
+      return;
+    }
+    clearTimeout(this._later);
+    this._later = undefined;
+    this._over = found.sensor === undefined;
+    this._seen = seen;
+    // Nobody watches it, or it must stay on: there is nothing to wake.
+    this.hidden = found.sensor === null;
+    this._show(this.hidden ? "" : this._over ? this._line(t("Off Duty is not loaded")) : this._parts(found));
+  }
+
+  _parts({ sensor, holiday, byHand }) {
+    const about = sensor.attributes;
+    const name = this._deviceName({ id: about.device_id, entity: sensor.entity_id });
+    this._box.setAttribute("aria-label", name);
+    if (sensor.state === "on") {
+      const { lengths } = this._config;
+      return lengths.map((length, index) => {
+        const long = lengthName(length);
+        // One of the buttons has to say what they do.
+        const text = !long ? t("Wake") : index || lengths.includes("rule") ? long : `${t("Wake")} · ${long}`;
+        return this._button(`wake ${length}`, text, `${t("Wake")}: ${name}. ${long || t("Until its rule next changes")}`);
+      }).join("");
+    }
+    if (about.not_back) return this._line(t("Did not come back"));
+    const line = this._line(about.unloaded ? this._wakingText(about) : !about.woken ? t("On duty") : about.woken_until ? t("Woken by hand until {time}", { time: this._when(about.woken_until) }) : t("Woken by hand"));
+    return about.woken && this._mayEnd(about, holiday, byHand) ? line + this._button("back", t("Off duty"), `${t("Off duty")}: ${name}. ${t("The rule decides again")}`) : line;
+  }
+
+  /**
+   * Whether the wake can be ended from here, with off_duty.clear. Not by somebody Home Assistant would refuse. And not a
+   * wake for a while that only pauses a holiday or what was set by hand: the action would end that as well.
+   */
+  _mayEnd(about, holiday, byHand) {
+    if (holiday?.attributes.admins_only && !this._hass.user?.is_admin) return false;
+    if (!about.woken_until) return true;
+    return byHand?.state === "off" && Boolean(holiday) && !GONE.has(holiday.state) && !holiday.attributes.devices?.includes(about.device_id);
+  }
+
+  _line(text) {
+    return `<p tabindex="-1" title="${esc(text)}">${esc(text)}</p>`;
+  }
+
+  /** Not `disabled` while its action runs: the focus would be gone. */
+  _button(key, text, label) {
+    const back = key === "back";
+    return `<button type="button" data-key="${esc(key)}" aria-label="${esc(label)}" title="${esc(label)}"${back ? ' class="back"' : ""}${this._running ? ' aria-disabled="true"' : ""}>${back ? `<ha-icon aria-hidden="true" icon="mdi:sleep"></ha-icon><span>${esc(text)}</span>` : esc(text)}</button>`;
+  }
+
+  /** Put it on the page, and the focus back where it was, or on what came in its place. */
+  _show(html) {
+    if (html === this._shown) return;
+    const focused = this.shadowRoot.activeElement?.dataset.key;
+    this._shown = html;
+    this._box.innerHTML = html;
+    if (focused === undefined) return;
+    const parts = [...this._box.children];
+    (parts.find((el) => el.dataset.key === focused) || parts[0])?.focus();
+  }
+
+  _clicked(ev) {
+    const key = ev.target.closest("button")?.dataset.key;
+    const about = this._seen[0]?.attributes;
+    if (!key || !about) return;
+    const device = { device_id: [about.device_id] };
+    const [, length] = key.split(" ");
+    if (key === "back") this._run(() => this._hass.callService("off_duty", "clear", device));
+    else this._run(() => this._hass.callService("off_duty", "wake", length === "rule" ? device : { ...device, minutes: Number(length) }));
+  }
+
+  /** One action at a time. What it did is shown when the sensor says so, never before. */
+  async _run(action) {
+    if (this._running) return;
+    this._running = true;
+    this._draw(true);
+    this.dispatchEvent(new CustomEvent("haptic", { bubbles: true, composed: true, detail: "light" }));
+    try {
+      await action();
+    } catch {
+      // Home Assistant has told why at the bottom of the page, in the user's language, as for its own features.
+    }
+    // The button to end a wake comes where one of the others was: the second half of a double press must not land on it.
+    await new Promise((done) => setTimeout(done, TWICE_MS));
+    this._running = false;
+    this._draw(true);
+  }
+}
+
+/** "30 min" or "2 h", and nothing for the one that goes by the rule. As in the panel, 90 min is still in minutes. */
+const lengthName = (length) => (length === "rule" ? "" : length >= 120 && length % 60 === 0 ? `${formatNumber(length / 60)} ${t("h")}` : `${formatNumber(Number(length))} ${t("min")}`);
 
 /* How far back the bars of a timeline go. */
 const SPANS = { week: N("The last 7 days"), month: N("The last 30 days"), year: N("The last 12 months") };
@@ -1338,15 +1579,6 @@ class WrapCard extends OffDutyCard {
 
   /* ------------------------------------------------------------------ whether its device is off duty */
 
-  /** Hidden ones too: they are not in a list here, somebody chose this one. */
-  _mine() {
-    if (this._mineFrom !== this._hass.entities) {
-      this._mineFrom = this._hass.entities;
-      this._ids = Object.values(this._mineFrom || {}).filter((entry) => entry.platform === "off_duty" && entry.entity_id.startsWith("binary_sensor.")).map((entry) => entry.entity_id);
-    }
-    return this._ids;
-  }
-
   /** The state of the device's Off Duty sensor. Null when no sensor is about it, undefined when nobody can tell now. */
   _sensor() {
     const { device, card } = this._config;
@@ -1355,21 +1587,9 @@ class WrapCard extends OffDutyCard {
     while (!device && held && typeof held.entity !== "string") held = held.card;
     const asked = device || held?.entity;
     const wanted = new Set([asked, !device && this._hass.entities?.[asked]?.device_id].filter(Boolean));
-    let follows = null;
-    let gone = true;
-    for (const id of this._mine()) {
-      const state = this._hass.states[id];
-      const { device_id: about, included_devices: with_it } = state?.attributes || {};
-      if (!about || GONE.has(state.state)) continue;
-      gone = false;
-      if (wanted.has(id) || wanted.has(about)) {
-        // One that must stay on is never off duty: when it is gone, that has to be seen.
-        if (isOffDutySensor(this._hass, state)) return state;
-        return undefined;
-      }
-      if (with_it?.some((other) => wanted.has(other))) follows = state;
-    }
-    return follows || (gone ? undefined : null);
+    const state = sensorFor(this._hass, wanted);
+    // One that must stay on is never off duty: when it is gone, that has to be seen.
+    return state && !isOffDutySensor(this._hass, state) ? undefined : state;
   }
 
   _draw(always = false) {
@@ -1435,6 +1655,9 @@ if (!customElements.get("off-duty-card")) {
   customElements.define("off-duty-must-stay-on-card", MustStayOnCard);
   customElements.define("off-duty-timeline-card", TimelineCard);
   customElements.define("off-duty-wrap", WrapCard);
+  customElements.define("off-duty-wake", WakeFeature);
   window.customCards = window.customCards || [];
   window.customCards.push(...PICKED);
+  window.customCardFeatures = window.customCardFeatures || [];
+  window.customCardFeatures.push(FEATURE);
 }

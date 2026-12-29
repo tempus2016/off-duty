@@ -2113,5 +2113,6 @@
   "asked at {when}, waiting for an answer": "spurgt kl. {when}, venter på svar",
   "asked, and nobody answered": "spurgt, men ingen svarede",
   "asked, and the answer was no": "spurgt, og svaret var nej",
-  "{who} asks to wake it": "{who} beder om at vække den"
+  "{who} asks to wake it": "{who} beder om at vække den",
+  "How long to wake it, in minutes": "Hvor længe den vækkes, i minutter"
 }

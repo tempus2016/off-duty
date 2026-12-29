@@ -2113,5 +2113,6 @@
   "asked at {when}, waiting for an answer": "pedido às {when}, aguardando resposta",
   "asked, and nobody answered": "pedido, e ninguém respondeu",
   "asked, and the answer was no": "pedido, e a resposta foi não",
-  "{who} asks to wake it": "{who} pede para acordar"
+  "{who} asks to wake it": "{who} pede para acordar",
+  "How long to wake it, in minutes": "Por quanto tempo acordar, em minutos"
 }

@@ -436,6 +436,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - A third card, `custom:off-duty-timeline-card`: when each device was off duty over 7 days, 30 days or
   a year. For administrators, and the users you let look at the panel.
 - `custom:off-duty-wrap`, which holds any other card and dims or hides it while its device is off duty.
+- `custom:off-duty-wake`, a feature for Home Assistant's own tile card: buttons to wake its device, for as
+  long as you choose.
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
   `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
   card's visibility condition to hide tiles while the device is off.

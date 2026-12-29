@@ -2012,5 +2012,6 @@
   "asked at {when}, waiting for an answer": "{when} に依頼、回答待ち",
   "asked, and nobody answered": "依頼しましたが、だれも回答しませんでした",
   "asked, and the answer was no": "依頼しましたが、回答は「いいえ」でした",
-  "{who} asks to wake it": "{who} が起こすよう依頼しています"
+  "{who} asks to wake it": "{who} が起こすよう依頼しています",
+  "How long to wake it, in minutes": "起こしておく時間（分）"
 }

@@ -2012,5 +2012,6 @@
   "asked at {when}, waiting for an answer": "{when}에 요청함, 답을 기다리는 중",
   "asked, and nobody answered": "요청했지만 아무도 답하지 않음",
   "asked, and the answer was no": "요청했지만 거절됨",
-  "{who} asks to wake it": "{who} 님이 깨우기를 요청함"
+  "{who} asks to wake it": "{who} 님이 깨우기를 요청함",
+  "How long to wake it, in minutes": "깨워 둘 시간(분)"
 }

@@ -2113,5 +2113,6 @@
   "asked at {when}, waiting for an answer": "gevraagd om {when}, wacht op antwoord",
   "asked, and nobody answered": "gevraagd, en niemand heeft geantwoord",
   "asked, and the answer was no": "gevraagd, en het antwoord was nee",
-  "{who} asks to wake it": "{who} vraagt om het te wekken"
+  "{who} asks to wake it": "{who} vraagt om het te wekken",
+  "How long to wake it, in minutes": "Hoelang wekken, in minuten"
 }

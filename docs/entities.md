@@ -149,6 +149,7 @@ Everybody who can control this switch can start and end a holiday, unless you le
 | `not_back` | `true` while the *did not come back* alert is active |
 | `setup_at` | While the device is on duty again and waits for its boot delay: when its integration is set up. With [Ready when it answers](how-it-works.md#ready-when-it-answers) it can be sooner, and while it waits for other devices it is the latest moment. Empty otherwise |
 | `waits_for` | The device ids of the devices that [have to be back first](how-it-works.md#one-device-after-another) and are not yet |
+| `woken` | `true` while the device is on duty only because it was woken: without that it would be off duty |
 | `woken_until` | When a [wake for a while](rules.md#wake-for-a-while) ends. Empty otherwise |
 | `included_devices` | The device ids of the devices that follow this one's rule (*Include all devices of this integration*). They have no sensor of their own |
 | `trial` | `true` while the rule is [on trial](rules.md#try-a-rule-first). The sensor then stays `off` whatever the rule says, and only turns `on` for something set by hand or a holiday |
