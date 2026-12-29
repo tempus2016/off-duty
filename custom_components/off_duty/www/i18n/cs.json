@@ -2276,5 +2276,21 @@
   "days": "dní",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Kdy bylo které zařízení v klidu, jako pruhy: 7 dní, 30 dní nebo rok.",
   "You cannot see the timeline.": "Časovou osu nemůžete vidět.",
-  "What the colours mean": "Co znamenají barvy"
+  "What the colours mean": "Co znamenají barvy",
+  "Keep its login alive": "Udržovat přihlášení",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "V noci jeho integrace na minutu běží, aby přihlášení nevypršelo. Zařízení zůstává v klidu.",
+  "Look for updates": "Hledat aktualizace",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Jednou za měsíc v noci jeho integrace na minutu běží. Co najde, se ukáže na jeho řádku. Nic se neinstaluje.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Čeká na: {names}. Jedno z těchto dvou nastavení potřebuje každé zařízení integrace.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Některou z jeho entit používá jiné pravidlo nebo nastavení, proto se jeho integrace nespouští.",
+  "Update waiting: {versions}": "Čeká aktualizace: {versions}",
+  "Login kept alive": "Přihlášení udrženo",
+  "Login expired": "Přihlášení vypršelo",
+  "Looked for updates": "Hledání aktualizací",
+  "Short start failed": "Krátké spuštění selhalo",
+  "Its integration ran for {seconds} s": "Jeho integrace běžela {seconds} s",
+  "No update is waiting": "Žádná aktualizace nečeká",
+  "Its integration did not start": "Jeho integrace se nespustila",
+  "The device did not say whether there is an update": "Zařízení neřeklo, zda je k dispozici aktualizace",
+  "The days for its login": "Počet dní pro přihlášení"
 }

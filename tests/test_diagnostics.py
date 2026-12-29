@@ -256,6 +256,7 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "charge_reminder": 90,
         "exercise_reminder": 45,
         "exercise_text": "SECRETNAME print a page",
+        "keep_login": 14,
         "run_after": "script.secretname_after",
         "checklist": "todo.secretname_list",
         "checklist_off": ["SECRETNAME drain it"],

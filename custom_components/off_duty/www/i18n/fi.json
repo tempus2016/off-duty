@@ -2065,5 +2065,21 @@
   "days": "päivää",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Milloin kukin laite oli levossa, palkkeina: 7 päivää, 30 päivää tai vuosi.",
   "You cannot see the timeline.": "Et voi nähdä aikajanaa.",
-  "What the colours mean": "Mitä värit tarkoittavat"
+  "What the colours mean": "Mitä värit tarkoittavat",
+  "Keep its login alive": "Pidä kirjautuminen voimassa",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Yöllä sen integraatio on käynnissä minuutin, jotta kirjautuminen ei vanhene. Laite pysyy levossa.",
+  "Look for updates": "Etsi päivityksiä",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Kerran kuussa yöllä sen integraatio on käynnissä minuutin. Löydöt näkyvät sen rivillä. Mitään ei asenneta.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Se odottaa näitä: {names}. Jokainen integraation laite tarvitsee toisen näistä kahdesta asetuksesta.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Toinen sääntö tai asetus käyttää yhtä sen entiteeteistä, joten sen integraatioon ei kosketa.",
+  "Update waiting: {versions}": "Päivitys odottaa: {versions}",
+  "Login kept alive": "Kirjautuminen pidetty voimassa",
+  "Login expired": "Kirjautuminen vanhentunut",
+  "Looked for updates": "Päivityksiä etsitty",
+  "Short start failed": "Lyhyt käynnistys epäonnistui",
+  "Its integration ran for {seconds} s": "Sen integraatio oli käynnissä {seconds} s",
+  "No update is waiting": "Mikään päivitys ei odota",
+  "Its integration did not start": "Sen integraatio ei käynnistynyt",
+  "The device did not say whether there is an update": "Laite ei kertonut, onko päivitystä",
+  "The days for its login": "Kirjautumisen päivien määrä"
 }

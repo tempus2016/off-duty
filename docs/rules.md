@@ -976,6 +976,42 @@ The days are [counted in the same way](#what-is-counted) as those for the batter
 !!! note "After going back to an older version"
     Off Duty 1.0.1 and older leave this reminder out, and go by the rest of the rule as before.
 
+## A minute at night, for its login and its updates
+
+An integration that is unloaded all winter does nothing at all. Two things can go wrong in that time: a login that expires because nobody uses it, and an update nobody hears of. Under *More options* in the editor are two settings for that. Both are off until you choose them, and both do the same: **the integration runs for a minute at night, while the device stays off duty.**
+
+| Setting | When | What for |
+| --- | --- | --- |
+| **Keep its login alive** | After so many days, 7 to 60, in which the integration did not run | Many cloud services forget a login that is not used for some weeks. Using it for a minute renews it. A login that has expired is found now, and not on the first warm day |
+| **Look for updates** | Once a month | The row of the device in the Overview says *update waiting: 2.1.0*. Off Duty only reads that. It never installs anything |
+
+### What happens in that minute
+
+Between 02:00 and 05:00 Off Duty loads the integration, waits for a minute, notes what it found and unloads it again. One integration at a time, and only while nothing else is going on. For Off Duty the device is off duty all the while: no event, no alert, no script, and nothing changes in the figures or the reminders.
+
+The [Log](the-panel.md#log) has a line for each time: *Login kept alive*, *Looked for updates*, *Login expired* or *Short start failed*. After a short start that failed there is another one the next night, then after 2 days, after 4, and after that every 7.
+
+!!! warning "Its entities say something for that minute"
+    The entities of the device are not `unavailable` then, so an automation of yours that looks at one of them can start at night. If that is a problem, let Off Duty [switch the automation off](#switch-automations-off-too) while the device is off duty.
+
+### When the login has expired
+
+You get one message, at 10:00 in the morning: [*Robot mower asks to sign in again*](alerts-and-notifications.md#a-login-that-has-expired). The device is under **Needs attention** until somebody signed in. There are no more short starts until then: each of them would be one more login with a password that is wrong.
+
+### When there is no such minute
+
+- **Not every device of the integration asks for it.** An integration is loaded as a whole, so each of its devices needs one of the two settings. A device without a rule that is [included](#include-all-devices-of-an-integration) goes along. The editor names the devices it waits for.
+- **The device has no power.** With a plug that is off, an address that does not answer, an [access point that is down](#while-its-access-point-is-down) or a switch that a wake turns on, nothing could answer. Then the settings are not in the editor. The login is, for an integration that works through the cloud: that can sign in without the device.
+- **Nothing tells of updates.** *Look for updates* is only there for a device with an update entity in use.
+- **Another rule or a setting of Off Duty uses an entity of that integration.** For a minute it would get another answer, and could send another device back on duty at night.
+- **The integration ran not long ago.** The days count from when it last ran, whatever the reason was. If you restart Home Assistant every week, its integrations run each time, and there is no need for more.
+- Not while Off Duty is [paused](pause.md), nor right before the rule ends, nor for a rule [on trial](#try-a-rule-first).
+
+If somebody [wakes](#set-off-and-wake) the device in that very minute, its integration stays loaded. After a restart of Home Assistant or of Off Duty in the middle, everything is as it was, and nothing is repeated that night.
+
+!!! note "After going back to an older version"
+    Off Duty 1.0.1 and older leave these two out, and go by the rest of the rule as before.
+
 ## A season checklist
 
 A pool pump that is put away for the winter has to be drained first, and filled again in spring. Under *More options* in the editor, **Put on a to-do list** takes one of the [to-do lists](https://www.home-assistant.io/integrations/todo/) in Home Assistant. Once there is one, two fields are for your own words, one item on each line:
@@ -1049,7 +1085,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for its [checklist](#a-season-checklist), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for its [checklist](#a-season-checklist), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), for the [minute at night](#a-minute-at-night-for-its-login-and-its-updates), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -1092,6 +1128,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Start after](how-it-works.md#one-device-after-another).** Its devices would have to wait for each other.
 - **[Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself).** Each device needs its own time.
+- **[Keep its login alive and Look for updates](#a-minute-at-night-for-its-login-and-its-updates).** You choose that for each device of an integration.
 - **[Where it is kept](#a-note-and-where-the-device-is-kept).** Each device has its own place. A note is fine, and so are [Remind me to charge its battery](#remind-me-to-charge-its-battery) and [Remind me to run it](#remind-me-to-run-it): each device has its own count. [Wake it over the network](#wake-it-over-the-network) is fine too: each device has its own network card.
 
 The **boot delay**, [Wait before unloading](#wait-before-unloading) and *If it does not start* under *More options* are one setting for all its devices, and so are [Try it first](#try-a-rule-first), [Only mark it](#only-mark-it) and the [automations to switch off](#switch-automations-off-too). Each device counts its own wait. Hubs such as Zigbee2MQTT are [marked only](how-it-works.md#marked-only), as ever.

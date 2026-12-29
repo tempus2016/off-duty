@@ -2065,5 +2065,21 @@
   "days": "Tage",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Wann jedes Gerät außer Dienst war, als Balken: 7 Tage, 30 Tage oder ein Jahr.",
   "You cannot see the timeline.": "Du kannst die Zeitachse nicht sehen.",
-  "What the colours mean": "Was die Farben bedeuten"
+  "What the colours mean": "Was die Farben bedeuten",
+  "Keep its login alive": "Anmeldung erhalten",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Nachts läuft seine Integration eine Minute lang, damit die Anmeldung nicht abläuft. Das Gerät bleibt außer Dienst.",
+  "Look for updates": "Nach Updates sehen",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Einmal im Monat läuft seine Integration nachts eine Minute lang. Was sie findet, steht in seiner Zeile. Nichts wird installiert.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Es wartet auf {names}: Jedes Gerät der Integration braucht eine dieser beiden Einstellungen.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Eine andere Regel oder eine Einstellung verwendet eine seiner Entitäten, deshalb bleibt seine Integration unberührt.",
+  "Update waiting: {versions}": "Update verfügbar: {versions}",
+  "Login kept alive": "Anmeldung erhalten",
+  "Login expired": "Anmeldung abgelaufen",
+  "Looked for updates": "Nach Updates gesehen",
+  "Short start failed": "Kurzer Start fehlgeschlagen",
+  "Its integration ran for {seconds} s": "Seine Integration lief {seconds} s",
+  "No update is waiting": "Kein Update verfügbar",
+  "Its integration did not start": "Seine Integration ist nicht gestartet",
+  "The device did not say whether there is an update": "Das Gerät hat nicht gesagt, ob es ein Update gibt",
+  "The days for its login": "Die Tage für die Anmeldung"
 }

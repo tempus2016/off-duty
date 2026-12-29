@@ -87,6 +87,8 @@ NAMES_NOTHING = {
         "charge_reminder",
         "exercise_reminder",
         "exercise_text",
+        "keep_login",
+        "update_check",
         "checklist_off",
         "checklist_back",
         "wake_lan",

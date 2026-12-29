@@ -121,7 +121,15 @@ PLUG_OFF = {"rule": "plug_off", "entity": "switch.plug"}
 # What another integration said when it failed. It names where alerts go, and could hold a key.
 MARKER = "POST https://api.invalid/botSECRET123/send failed"
 # The lines whose reason can be such a text: a reader gets them without it.
-NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed", "lent_due"} | {
+NO_REASON = {
+    "notify_failed",
+    "unload_failed",
+    "turn_on_failed",
+    "script_started",
+    "script_failed",
+    "lent_due",
+    "updates_read",
+} | {
     "checklist_added",
     "checklist_failed",
     "spare_on",
@@ -719,7 +727,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "season_start", "diary", "planned", "earlier",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "season_start", "sign_in", "updates", "diary", "planned", "earlier",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -795,6 +803,8 @@ ONLY_FOR_ADMINS = {
         "charge_reminder",
         "exercise_reminder",
         "exercise_text",
+        "keep_login",
+        "update_check",
         "note",
         "stored_at",
     },
@@ -987,6 +997,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "charge_reminder": 90,
             "exercise_reminder": 45,
             "exercise_text": "a private thing to do",
+            "keep_login": 14,
+            "update_check": True,
         },  # fmt: skip
         ids["printer"]: {
             **PLUG_OFF,

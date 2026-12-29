@@ -96,6 +96,8 @@
           "charge_reminder": "An das Laden der Batterie erinnern",
           "exercise_reminder": "Daran erinnern, es laufen zu lassen",
           "exercise_text": "Was zu tun ist",
+          "keep_login": "Anmeldung erhalten",
+          "update_check": "Nach Updates sehen",
           "note": "Notiz",
           "stored_at": "Wo es aufbewahrt wird"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Zählt die Tage außer Dienst und beginnt von vorn, sobald es insgesamt einen Tag im Dienst war. Off Duty weiß nicht, wie voll die Batterie ist. Leer lassen für keine Erinnerung.",
           "exercise_reminder": "Für ein Gerät, dem langes Stehen schadet, zum Beispiel ein Tintenstrahldrucker oder eine Pumpe. Zählt auf dieselbe Weise eigene Tage. Off Duty schaltet es dafür nie ein. Leer lassen für keine Erinnerung.",
           "exercise_text": "Zum Beispiel: eine Seite drucken, damit die Tinte nicht eintrocknet. Steht mit der Erinnerung in der Übersicht, und nur für Administratoren. In der Benachrichtigung steht es nicht.",
+          "keep_login": "Nachts läuft seine Integration eine Minute lang, damit die Anmeldung nicht abläuft. Das Gerät bleibt außer Dienst. Jedes Gerät der Integration braucht diese oder die nächste Einstellung. Leer lassen für nie.",
+          "update_check": "Einmal im Monat läuft seine Integration nachts eine Minute lang. Was sie findet, steht in seiner Zeile. Nichts wird installiert.",
           "note": "Zum Beispiel, warum es die Regel gibt. Steht in ihrer Zeile in der Übersicht, und nur für Administratoren.",
           "stored_at": "Für ein Gerät, das weggeräumt ist, zum Beispiel: Dachboden, blaue Kiste. Steht in seiner Zeile, solange es außer Dienst ist, und nur für Administratoren."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} ist nicht mehr in Home Assistant",
     "season_entity_disabled": "{entity} ist in Home Assistant deaktiviert",
     "season_entity_unavailable": "{entity} ist nicht verfügbar",
+    "sign_in_title": "{name} verlangt eine erneute Anmeldung",
+    "sign_ins_title": "{count} Geräte verlangen eine erneute Anmeldung",
+    "sign_in": "Die Anmeldung ist abgelaufen. Wecke das Gerät, um dich anzumelden.",
     "power_title": "Wahrscheinlich ein Stromausfall",
     "power": "Home Assistant ist ohne Vorwarnung ausgefallen, und als es wieder lief, waren mehrere Geräte weg.",
     "power_when": "Wann: zwischen {start} und {end}.",

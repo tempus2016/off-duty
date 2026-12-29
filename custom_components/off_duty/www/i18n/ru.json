@@ -2279,5 +2279,21 @@
   "days": "дней",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Когда каждое устройство было в покое, полосами: 7 дней, 30 дней или год.",
   "You cannot see the timeline.": "Вы не можете видеть хронологию.",
-  "What the colours mean": "Что означают цвета"
+  "What the colours mean": "Что означают цвета",
+  "Keep its login alive": "Поддерживать вход",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Ночью его интеграция работает одну минуту, чтобы вход не истёк. Устройство остаётся в покое.",
+  "Look for updates": "Проверять обновления",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Раз в месяц ночью его интеграция работает одну минуту. Найденное показано в его строке. Ничего не устанавливается.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Ожидает: {names}. Каждому устройству интеграции нужна одна из этих двух настроек.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Другое правило или настройка использует один из его объектов, поэтому его интеграция не запускается.",
+  "Update waiting: {versions}": "Доступно обновление: {versions}",
+  "Login kept alive": "Вход поддержан",
+  "Login expired": "Вход истёк",
+  "Looked for updates": "Проверка обновлений",
+  "Short start failed": "Короткий запуск не удался",
+  "Its integration ran for {seconds} s": "Его интеграция работала {seconds} с",
+  "No update is waiting": "Обновлений нет",
+  "Its integration did not start": "Его интеграция не запустилась",
+  "The device did not say whether there is an update": "Устройство не сообщило, есть ли обновление",
+  "The days for its login": "Число дней для входа"
 }

@@ -1964,5 +1964,21 @@
   "days": "일",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "각 기기가 휴식한 때를 막대로 표시: 7일, 30일 또는 1년.",
   "You cannot see the timeline.": "타임라인을 볼 수 없습니다.",
-  "What the colours mean": "색상의 의미"
+  "What the colours mean": "색상의 의미",
+  "Keep its login alive": "로그인 유지",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "로그인이 만료되지 않도록 밤에 통합구성요소를 1분 동안 실행합니다. 기기는 휴식 중으로 남습니다.",
+  "Look for updates": "업데이트 확인",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "한 달에 한 번 밤에 통합구성요소를 1분 동안 실행합니다. 찾은 내용은 해당 행에 표시됩니다. 아무것도 설치하지 않습니다.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "{names}을(를) 기다립니다. 통합구성요소의 모든 기기에 이 두 설정 중 하나가 필요합니다.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "다른 규칙이나 설정이 이 기기의 엔티티를 사용하므로 통합구성요소를 그대로 둡니다.",
+  "Update waiting: {versions}": "업데이트 대기 중: {versions}",
+  "Login kept alive": "로그인 유지됨",
+  "Login expired": "로그인 만료됨",
+  "Looked for updates": "업데이트 확인함",
+  "Short start failed": "짧은 시작 실패",
+  "Its integration ran for {seconds} s": "통합구성요소가 {seconds}초 동안 실행됨",
+  "No update is waiting": "대기 중인 업데이트 없음",
+  "Its integration did not start": "통합구성요소가 시작되지 않음",
+  "The device did not say whether there is an update": "업데이트가 있는지 기기가 알려 주지 않음",
+  "The days for its login": "로그인 유지 일수"
 }

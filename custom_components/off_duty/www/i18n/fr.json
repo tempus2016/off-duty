@@ -2065,5 +2065,21 @@
   "days": "jours",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Quand chaque appareil était au repos, sous forme de barres : 7 jours, 30 jours ou un an.",
   "You cannot see the timeline.": "Vous ne pouvez pas voir la chronologie.",
-  "What the colours mean": "Ce que signifient les couleurs"
+  "What the colours mean": "Ce que signifient les couleurs",
+  "Keep its login alive": "Garder sa connexion active",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "La nuit, son intégration tourne une minute pour que la connexion n’expire pas. L’appareil reste au repos.",
+  "Look for updates": "Chercher des mises à jour",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Une fois par mois, la nuit, son intégration tourne une minute. Ce qu’elle trouve s’affiche sur sa ligne. Rien n’est installé.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Il attend {names} : chaque appareil de l’intégration a besoin d’un de ces deux réglages.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Une autre règle ou un réglage utilise une de ses entités, donc son intégration n’est pas touchée.",
+  "Update waiting: {versions}": "Mise à jour en attente : {versions}",
+  "Login kept alive": "Connexion gardée active",
+  "Login expired": "Connexion expirée",
+  "Looked for updates": "Recherche de mises à jour",
+  "Short start failed": "Échec du démarrage bref",
+  "Its integration ran for {seconds} s": "Son intégration a tourné {seconds} s",
+  "No update is waiting": "Aucune mise à jour en attente",
+  "Its integration did not start": "Son intégration n’a pas démarré",
+  "The device did not say whether there is an update": "L’appareil n’a pas dit s’il y a une mise à jour",
+  "The days for its login": "Le nombre de jours pour sa connexion"
 }

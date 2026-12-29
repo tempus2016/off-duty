@@ -96,6 +96,8 @@
           "charge_reminder": "Recordarme cargar su batería",
           "exercise_reminder": "Recordarme ponerlo en marcha",
           "exercise_text": "Qué hacer",
+          "keep_login": "Mantener su inicio de sesión",
+          "update_check": "Buscar actualizaciones",
           "note": "Nota",
           "stored_at": "Dónde se guarda"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Cuenta los días en descanso y vuelve a empezar cuando ha estado en servicio un día en total. Off Duty no sabe cuánta carga tiene la batería. Déjalo vacío para no recibir recordatorios.",
           "exercise_reminder": "Para un dispositivo al que le perjudica estar parado, como una impresora de tinta o una bomba. Cuenta sus propios días de la misma manera. Off Duty nunca lo enciende por esto. Déjalo vacío para no recibir recordatorios.",
           "exercise_text": "Por ejemplo: imprimir una página para que la tinta no se seque. Se muestra con el recordatorio en el resumen, y solo a los administradores. No está en la notificación.",
+          "keep_login": "Por la noche su integración funciona un minuto para que la sesión no caduque. El dispositivo sigue en descanso. Cada dispositivo de la integración necesita este ajuste o el siguiente. Déjalo vacío para nunca.",
+          "update_check": "Una vez al mes, por la noche, su integración funciona un minuto. Lo que encuentra se muestra en su fila. No se instala nada.",
           "note": "Por ejemplo, por qué existe la regla. Se muestra en su fila del resumen, y solo a los administradores.",
           "stored_at": "Para un dispositivo que está guardado, por ejemplo: desván, caja azul. Se muestra en su fila mientras está en descanso, y solo a los administradores."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} ya no está en Home Assistant",
     "season_entity_disabled": "{entity} está deshabilitada en Home Assistant",
     "season_entity_unavailable": "{entity} no está disponible",
+    "sign_in_title": "{name} pide iniciar sesión de nuevo",
+    "sign_ins_title": "{count} dispositivos piden iniciar sesión de nuevo",
+    "sign_in": "Su sesión ha caducado. Despierta el dispositivo para iniciar sesión.",
     "power_title": "Probablemente un corte de luz",
     "power": "Home Assistant se apagó sin avisar, y al volver faltaban varios dispositivos.",
     "power_when": "Cuándo: entre las {start} y las {end}.",

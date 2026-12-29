@@ -96,6 +96,8 @@
           "charge_reminder": "Herinner me eraan de batterij op te laden",
           "exercise_reminder": "Herinner me eraan het te laten draaien",
           "exercise_text": "Wat er moet gebeuren",
+          "keep_login": "Aanmelding in leven houden",
+          "update_check": "Naar updates kijken",
           "note": "Notitie",
           "stored_at": "Waar het bewaard wordt"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Telt de dagen dat het in rust is en begint opnieuw zodra het in totaal een dag in dienst was. Off Duty weet niet hoe vol de batterij is. Laat leeg voor geen herinnering.",
           "exercise_reminder": "Voor een apparaat dat slecht tegen stilstaan kan, zoals een inkjetprinter of een pomp. Telt op dezelfde manier zijn eigen dagen. Off Duty zet het hiervoor nooit aan. Laat leeg voor geen herinnering.",
           "exercise_text": "Bijvoorbeeld: print een pagina zodat de inkt niet opdroogt. Staat bij de herinnering in het overzicht, en alleen voor beheerders. Het staat niet in de melding.",
+          "keep_login": "’s Nachts draait de integratie een minuut, zodat de aanmelding niet verloopt. Het apparaat blijft in rust. Elk apparaat van de integratie heeft deze instelling of de volgende nodig. Laat leeg voor nooit.",
+          "update_check": "Eén keer per maand draait de integratie ’s nachts een minuut. Wat ze vindt staat op de rij van het apparaat. Er wordt niets geïnstalleerd.",
           "note": "Bijvoorbeeld waarom de regel er is. Staat op de rij in het overzicht, en alleen voor beheerders.",
           "stored_at": "Voor een apparaat dat is opgeborgen, bijvoorbeeld: zolder, blauwe doos. Staat op de rij zolang het in rust is, en alleen voor beheerders."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} staat niet meer in Home Assistant",
     "season_entity_disabled": "{entity} is uitgeschakeld in Home Assistant",
     "season_entity_unavailable": "{entity} is niet beschikbaar",
+    "sign_in_title": "{name} vraagt om opnieuw aan te melden",
+    "sign_ins_title": "{count} apparaten vragen om opnieuw aan te melden",
+    "sign_in": "De aanmelding is verlopen. Wek het apparaat om je aan te melden.",
     "power_title": "Waarschijnlijk een stroomstoring",
     "power": "Home Assistant viel zonder waarschuwing uit, en toen het terug was, waren meerdere apparaten weg.",
     "power_when": "Wanneer: tussen {start} en {end}.",

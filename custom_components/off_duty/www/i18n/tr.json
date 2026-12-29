@@ -2006,5 +2006,21 @@
   "days": "gün",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Her cihazın ne zaman dinlenmede olduğu, çubuklarla: 7 gün, 30 gün veya bir yıl.",
   "You cannot see the timeline.": "Zaman çizelgesini göremezsiniz.",
-  "What the colours mean": "Renklerin anlamı"
+  "What the colours mean": "Renklerin anlamı",
+  "Keep its login alive": "Oturumunu açık tut",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Oturumun süresi dolmasın diye entegrasyonu gece bir dakika çalışır. Cihaz dinlenmede kalır.",
+  "Look for updates": "Güncellemelere bak",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Ayda bir kez, gece, entegrasyonu bir dakika çalışır. Bulduğu şey satırında gösterilir. Hiçbir şey yüklenmez.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Şunları bekliyor: {names}. Entegrasyonun her cihazı bu iki ayardan birine ihtiyaç duyar.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Başka bir kural veya ayar varlıklarından birini kullanıyor, bu yüzden entegrasyonuna dokunulmaz.",
+  "Update waiting: {versions}": "Bekleyen güncelleme: {versions}",
+  "Login kept alive": "Oturum açık tutuldu",
+  "Login expired": "Oturum süresi doldu",
+  "Looked for updates": "Güncellemelere bakıldı",
+  "Short start failed": "Kısa başlatma başarısız",
+  "Its integration ran for {seconds} s": "Entegrasyonu {seconds} sn çalıştı",
+  "No update is waiting": "Bekleyen güncelleme yok",
+  "Its integration did not start": "Entegrasyonu başlamadı",
+  "The device did not say whether there is an update": "Cihaz güncelleme olup olmadığını söylemedi",
+  "The days for its login": "Oturum için gün sayısı"
 }

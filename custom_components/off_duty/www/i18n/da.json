@@ -2065,5 +2065,21 @@
   "days": "dage",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Hvornår hver enhed var i hvile, som bjælker: 7 dage, 30 dage eller et år.",
   "You cannot see the timeline.": "Du kan ikke se tidslinjen.",
-  "What the colours mean": "Hvad farverne betyder"
+  "What the colours mean": "Hvad farverne betyder",
+  "Keep its login alive": "Hold dens login i live",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "Om natten kører dens integration i et minut, så login ikke udløber. Enheden forbliver i hvile.",
+  "Look for updates": "Se efter opdateringer",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "En gang om måneden, om natten, kører dens integration i et minut. Det, den finder, vises på dens række. Intet installeres.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Den venter på {names}: alle enheder i integrationen skal have en af disse to indstillinger.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "En anden regel eller en indstilling bruger en af dens entiteter, så dens integration får lov at være.",
+  "Update waiting: {versions}": "Opdatering venter: {versions}",
+  "Login kept alive": "Login holdt i live",
+  "Login expired": "Login udløbet",
+  "Looked for updates": "Så efter opdateringer",
+  "Short start failed": "Kort start mislykkedes",
+  "Its integration ran for {seconds} s": "Dens integration kørte i {seconds} s",
+  "No update is waiting": "Ingen opdatering venter",
+  "Its integration did not start": "Dens integration startede ikke",
+  "The device did not say whether there is an update": "Enheden sagde ikke, om der er en opdatering",
+  "The days for its login": "Antallet af dage for dens login"
 }

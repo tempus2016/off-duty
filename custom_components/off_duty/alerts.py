@@ -130,6 +130,7 @@ CHARGE_TAG = "off_duty_charge"
 LENT_TAG = "off_duty_lent"
 FORECAST_TAG = "off_duty_battery_forecast"
 SEASON_TAG = "off_duty_season_start"
+SIGN_IN_TAG = "off_duty_sign_in"
 POWER_TAG = "off_duty_power"
 # Beside the message about the power cut, which may name devices that are still not back.
 POWER_BACK_TAG = "off_duty_power_back"
@@ -1054,6 +1055,33 @@ class Alerts:
         """Nothing of it needs a look any more: take the message away."""
         for target in self.notify:
             self.hass.async_create_task(self._take_away(target, SEASON_TAG), "off_duty notify")
+
+    # ------------------------------------------------------------------ a login that has expired
+
+    def sign_in(self, names: list[str]) -> None:
+        """Tell that the integrations of these devices ask to sign in again: one message for all of them (visits.py)."""
+        for target in self.notify:
+            self.hass.async_create_task(self._send_sign_in(target, names), "off_duty notify")
+
+    async def _send_sign_in(self, target: str, names: list[str]) -> None:
+        try:
+            # The title says which device when there is only one.
+            lines = names[:LINES] if len(names) > 1 else []
+            if len(names) > LINES:
+                lines.append(await message_text(self.hass, "summary_more", count=str(len(names) - LINES)))
+            key = "sign_in_title" if len(names) == 1 else "sign_ins_title"
+            title = await message_text(self.hass, key, name=names[0], count=str(len(names)))
+            lines.append(await message_text(self.hass, "sign_in"))
+            await async_notify(self.hass, target, title, "\n".join(lines), SIGN_IN_TAG)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_summary("notify_failed", f"{target}: {err}")
+
+    @callback
+    def sign_in_over(self) -> None:
+        """Somebody signed in, or the devices are back: take the message away."""
+        for target in self.notify:
+            self.hass.async_create_task(self._take_away(target, SIGN_IN_TAG), "off_duty notify")
 
     # ------------------------------------------------------------------ a power cut
 

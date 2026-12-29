@@ -93,7 +93,7 @@ A robot mower that was off duty all winter comes back on 1 April, and only then 
 
 ### What it looks at
 
-Off Duty does not load the integration for this, so it can only tell what it knew before, or sees without it:
+Off Duty does not load the integration for this (it can on [other nights](rules.md#a-minute-at-night-for-its-login-and-its-updates), if you ask for that), so it can only tell what it knew before, or sees without it:
 
 | | When it needs a look |
 | --- | --- |
@@ -116,6 +116,15 @@ No message is no promise that the device starts. A login that expires during the
 - A device is told **once for each season**. When something goes wrong in the last days, the message comes then.
 - The device is under **Needs attention** in the Overview, in orange, with the day it is back. **Done** there takes the row and the message away until the next season. They also go by themselves when it is solved, or when the device is back.
 - The Log has *Needs a look before it is back*, without what it was. There is no Repairs issue and no event.
+
+## A login that has expired
+
+With [Keep its login alive](rules.md#a-minute-at-night-for-its-login-and-its-updates) in its rule, the integration of a device that is off duty for months runs for a minute now and then. When it cannot sign in any more, you get one message:
+
+> **Robot mower asks to sign in again**
+> Its login has expired. Wake the device to sign in.
+
+It comes **at 10:00**, or later when [Do not disturb](#do-not-disturb) is on at that time. Several devices are one message. It is not repeated, and there is no Repairs issue and no event of Off Duty. The device stays under **Needs attention** until somebody signed in, and then the message goes away as well. The look [before a device comes back](#before-a-device-comes-back) does not tell of the same login a second time, but the row then says when the device is back.
 
 ## One alert for one cause
 

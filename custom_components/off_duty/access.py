@@ -233,7 +233,7 @@ _RULE = (
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), also for an event (CONF_EVENT_SWITCH), its two scripts (RULE_SCRIPTS), its to-do list (CONF_CHECKLIST), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
-# (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE) or to run it (CONF_EXERCISE), that its alerts can wait
+# (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE) or to run it (CONF_EXERCISE), that its integration runs for a minute at night (CONF_KEEP_LOGIN, CONF_UPDATE_CHECK), that its alerts can wait
 # (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
 # Nor the texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
@@ -247,7 +247,8 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # `notify_failed` where the alert was going): `notify_failed`, `unload_failed`, `turn_on_failed`. And the two about
 # the scripts of a rule, because their reason names one: `script_started`, `script_failed`. For the same reason the two
 # about its to-do list, `checklist_added` and `checklist_failed`, and
-# the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. A new kind of line is not here, so
+# the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. And `updates_read`: a version is a text of another
+# integration. A new kind of line is not here, so
 # its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(
     {
@@ -303,6 +304,9 @@ LOG_REASONS = frozenset(
         "exercise_over",
         "season_check",
         "season_check_over",
+        "login_kept",
+        "login_expired",
+        "visit_failed",
         "held_back",
         "power_cut",
         "battery_low",
@@ -464,6 +468,8 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "forgotten": None,
         # What needs a look before it is back is for who can do something about it.
         "season_start": None,
+        "sign_in": False,
+        "updates": [],
         # To whom a device is lent and until when: they read "Set by hand".
         "lent": None,
         # What somebody wrote about its outages.

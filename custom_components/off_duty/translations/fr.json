@@ -96,6 +96,8 @@
           "charge_reminder": "Me rappeler de charger sa batterie",
           "exercise_reminder": "Me rappeler de le faire tourner",
           "exercise_text": "Ce qu’il faut faire",
+          "keep_login": "Garder sa connexion active",
+          "update_check": "Chercher des mises à jour",
           "note": "Note",
           "stored_at": "Où il est rangé"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Compte les jours au repos et recommence dès qu’il a été en service un jour au total. Off Duty ne sait pas si la batterie est pleine. Laissez vide pour ne pas avoir de rappel.",
           "exercise_reminder": "Pour un appareil qui supporte mal de rester à l’arrêt, comme une imprimante à jet d’encre ou une pompe. Compte ses propres jours de la même façon. Off Duty ne l’allume jamais pour cela. Laissez vide pour ne pas avoir de rappel.",
           "exercise_text": "Par exemple : imprimer une page pour que l’encre ne sèche pas. Affiché avec le rappel dans l’aperçu, et seulement aux administrateurs. Ce n’est pas dans la notification.",
+          "keep_login": "La nuit, son intégration tourne une minute pour que la connexion n’expire pas. L’appareil reste au repos. Chaque appareil de l’intégration a besoin de ce réglage ou du suivant. Laissez vide pour jamais.",
+          "update_check": "Une fois par mois, la nuit, son intégration tourne une minute. Ce qu’elle trouve s’affiche sur sa ligne. Rien n’est installé.",
           "note": "Par exemple, pourquoi la règle existe. Affichée sur sa ligne dans l’aperçu, et seulement aux administrateurs.",
           "stored_at": "Pour un appareil qui est rangé, par exemple : grenier, boîte bleue. Affiché sur sa ligne tant qu’il est au repos, et seulement aux administrateurs."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} n'est plus dans Home Assistant",
     "season_entity_disabled": "{entity} est désactivée dans Home Assistant",
     "season_entity_unavailable": "{entity} est indisponible",
+    "sign_in_title": "{name} demande de se reconnecter",
+    "sign_ins_title": "{count} appareils demandent de se reconnecter",
+    "sign_in": "Sa connexion a expiré. Réveillez l’appareil pour vous connecter.",
     "power_title": "Probablement une coupure de courant",
     "power": "Home Assistant s’est arrêté sans prévenir, et plusieurs appareils avaient disparu à son retour.",
     "power_when": "Quand : entre {start} et {end}.",

@@ -96,6 +96,8 @@
           "charge_reminder": "Przypomnij o naładowaniu baterii",
           "exercise_reminder": "Przypomnij o uruchomieniu",
           "exercise_text": "Co zrobić",
+          "keep_login": "Podtrzymuj logowanie",
+          "update_check": "Szukaj aktualizacji",
           "note": "Notatka",
           "stored_at": "Gdzie jest przechowywane"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Liczy dni w spoczynku i zaczyna od nowa, gdy urządzenie było w użyciu łącznie przez dobę. Off Duty nie wie, jak bardzo bateria jest naładowana. Zostaw puste, jeśli nie chcesz przypomnienia.",
           "exercise_reminder": "Dla urządzenia, któremu szkodzi długi postój, na przykład drukarki atramentowej lub pompy. Liczy własne dni w ten sam sposób. Off Duty nigdy go z tego powodu nie włącza. Zostaw puste, jeśli nie chcesz przypomnienia.",
           "exercise_text": "Na przykład: wydrukować stronę, żeby atrament nie zasechł. Widoczne z przypomnieniem w przeglądzie, i tylko dla administratorów. Nie ma tego w powiadomieniu.",
+          "keep_login": "W nocy jego integracja działa przez minutę, aby logowanie nie wygasło. Urządzenie pozostaje w spoczynku. Każde urządzenie integracji potrzebuje tego lub następnego ustawienia. Pozostaw puste, aby nigdy.",
+          "update_check": "Raz w miesiącu, w nocy, jego integracja działa przez minutę. To, co znajdzie, widać w jego wierszu. Nic nie jest instalowane.",
           "note": "Na przykład dlaczego ta reguła istnieje. Widoczna w jej wierszu w przeglądzie, i tylko dla administratorów.",
           "stored_at": "Dla urządzenia, które jest schowane, na przykład: strych, niebieskie pudełko. Widoczne w jego wierszu, gdy jest w spoczynku, i tylko dla administratorów."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} nie ma już w Home Assistant",
     "season_entity_disabled": "{entity} jest wyłączona w Home Assistant",
     "season_entity_unavailable": "{entity} jest niedostępna",
+    "sign_in_title": "{name} wymaga ponownego zalogowania",
+    "sign_ins_title": "Urządzenia, które wymagają ponownego zalogowania: {count}",
+    "sign_in": "Logowanie wygasło. Wybudź urządzenie, aby się zalogować.",
     "power_title": "Prawdopodobnie przerwa w dostawie prądu",
     "power": "Home Assistant przestał działać bez ostrzeżenia, a po jego powrocie brakowało kilku urządzeń.",
     "power_when": "Kiedy: między {start} a {end}.",

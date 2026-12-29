@@ -131,9 +131,9 @@ def _texts_in(node: ast.AST) -> list[str]:
 
 
 def test_the_panel_knows_every_reason() -> None:
-    """Reasons and notes are written in English by the manager and translated by the panel."""
+    """Reasons and notes are written in English by the manager and the visits, and translated by the panel."""
     written: set[str] = set()
-    for name in ("rules.py", "manager.py"):
+    for name in ("rules.py", "manager.py", "visits.py"):
         tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in (

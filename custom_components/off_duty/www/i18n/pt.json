@@ -2065,5 +2065,21 @@
   "days": "dias",
   "When each device was off duty, as bars: 7 days, 30 days or a year.": "Quando cada dispositivo esteve em repouso, em barras: 7 dias, 30 dias ou um ano.",
   "You cannot see the timeline.": "Não pode ver a linha do tempo.",
-  "What the colours mean": "O que significam as cores"
+  "What the colours mean": "O que significam as cores",
+  "Keep its login alive": "Manter a sessão ativa",
+  "At night its integration runs for a minute, so that the login does not expire. The device stays off duty.": "À noite a integração dele funciona durante um minuto, para que a sessão não expire. O dispositivo continua em repouso.",
+  "Look for updates": "Procurar atualizações",
+  "Once a month, at night, its integration runs for a minute. What it finds is shown on its row. Nothing is installed.": "Uma vez por mês, à noite, a integração dele funciona durante um minuto. O que encontra aparece na linha dele. Nada é instalado.",
+  "It waits for {names}: every device of the integration needs one of these two settings.": "Espera por {names}: cada dispositivo da integração precisa de uma destas duas definições.",
+  "Another rule or a setting uses one of its entities, so its integration is left alone.": "Outra regra ou uma definição usa uma das entidades dele, por isso a integração não é tocada.",
+  "Update waiting: {versions}": "Atualização à espera: {versions}",
+  "Login kept alive": "Sessão mantida ativa",
+  "Login expired": "Sessão expirada",
+  "Looked for updates": "Procurou atualizações",
+  "Short start failed": "O arranque breve falhou",
+  "Its integration ran for {seconds} s": "A integração dele funcionou durante {seconds} s",
+  "No update is waiting": "Nenhuma atualização à espera",
+  "Its integration did not start": "A integração dele não arrancou",
+  "The device did not say whether there is an update": "O dispositivo não disse se há uma atualização",
+  "The days for its login": "Os dias para a sessão"
 }

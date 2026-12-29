@@ -96,6 +96,8 @@
           "charge_reminder": "Påminn mig om att ladda batteriet",
           "exercise_reminder": "Påminn mig om att köra den",
           "exercise_text": "Vad som ska göras",
+          "keep_login": "Håll dess inloggning vid liv",
+          "update_check": "Sök efter uppdateringar",
           "note": "Anteckning",
           "stored_at": "Var den förvaras"
         },
@@ -156,6 +158,8 @@
           "charge_reminder": "Räknar dagarna den är i vila och börjar om när den har varit i drift i sammanlagt ett dygn. Off Duty vet inte hur fullt batteriet är. Lämna tomt för ingen påminnelse.",
           "exercise_reminder": "För en enhet som mår dåligt av att stå stilla, till exempel en bläckstråleskrivare eller en pump. Räknar sina egna dagar på samma sätt. Off Duty slår aldrig på den för detta. Lämna tomt för ingen påminnelse.",
           "exercise_text": "Till exempel: skriv ut en sida så att bläcket inte torkar. Visas med påminnelsen i översikten, och bara för administratörer. Det står inte i aviseringen.",
+          "keep_login": "På natten körs dess integration i en minut, så att inloggningen inte går ut. Enheten förblir i vila. Varje enhet i integrationen behöver den här inställningen eller nästa. Lämna tomt för aldrig.",
+          "update_check": "En gång i månaden, på natten, körs dess integration i en minut. Det den hittar visas på dess rad. Inget installeras.",
           "note": "Till exempel varför regeln finns. Visas på dess rad i översikten, och bara för administratörer.",
           "stored_at": "För en enhet som är undanstoppad, till exempel: vinden, blå låda. Visas på dess rad medan den är i vila, och bara för administratörer."
         }
@@ -869,6 +873,9 @@
     "season_entity_gone": "{entity} finns inte längre i Home Assistant",
     "season_entity_disabled": "{entity} är inaktiverad i Home Assistant",
     "season_entity_unavailable": "{entity} är otillgänglig",
+    "sign_in_title": "{name} ber dig logga in igen",
+    "sign_ins_title": "{count} enheter ber dig logga in igen",
+    "sign_in": "Inloggningen har gått ut. Väck enheten för att logga in.",
     "power_title": "Troligen ett strömavbrott",
     "power": "Home Assistant gick ner utan förvarning, och flera enheter var borta när det var tillbaka.",
     "power_when": "När: mellan {start} och {end}.",

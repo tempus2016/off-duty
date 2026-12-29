@@ -11,8 +11,10 @@ from functools import partial
 from typing import Any
 
 from homeassistant.config_entries import (
+    SOURCE_REAUTH,
     ConfigEntry,
     ConfigEntryState,
+    ConfigFlowResult,
     OperationNotAllowed,
     UnknownEntry,
 )
@@ -298,6 +300,7 @@ from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
 from .uptime import Uptime
 from .versions import history
+from .visits import Visited, Visits, wants_visits
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -516,6 +519,8 @@ class DeviceState:
     season_asked: datetime | None = None
     # What is known about its next start. See season_start.py.
     season_start: season_start.SeasonStart = field(default_factory=season_start.SeasonStart)
+    # The nights its integration ran for a minute, for its login or its updates. See visits.py.
+    visited: Visited = field(default_factory=Visited)
     # The off duty times that are planned once, beside its rule, the first one first. See planned_off.py.
     planned: list[PlannedOff] = field(default_factory=list)
     # What a rule on trial would have done so far. Empty for a rule that is real. See trial.py.
@@ -797,6 +802,8 @@ class DeviceState:
             **({"season": found} if not self.must_stay_on and (found := self.season.saved()) else {}),
             # Only what needs a look before it is back.
             **({"season_start": found} if not self.must_stay_on and (found := self.season_start.saved()) else {}),
+            # Only for a rule that asks for it.
+            **({"visited": found} if wants_visits(self.rule) and (found := self.visited.saved()) else {}),
             # Only when it is not what its duty says: a store without it is one from before, or of most devices.
             **({} if self.turn == self._plain_turn else {"turn": self.turn}),
             "switched_off": self.switched_off,
@@ -915,6 +922,8 @@ class DeviceState:
                 # Off duty already when its rule got a list: too late for the first one.
                 self.season.going = checklist.MISSED
             self.season_start = season_start.SeasonStart.restored(saved.get("season_start"))
+            if wants_visits(self.rule):
+                self.visited = Visited.restored(saved.get("visited"))
             # About the device, whatever its rule is now. What was missed goes on the first pass.
             self.planned = planned_off.restored(saved.get("planned_off"))
         # What was measured is about the device, whatever its rule is now.
@@ -1166,6 +1175,9 @@ class OffDutyManager:
         # Which integration starts first when several devices come back, and how far apart. See start_order.py.
         self.order = StartOrder(self)
         self._order_timers: dict[str, tuple[datetime, Any]] = {}
+        # Loads an integration for a minute at night while its devices stay off duty. See visits.py.
+        self.visits = Visits(self)
+        self._visit_timers: dict[str, tuple[datetime, Any]] = {}
         # The last 7 days as bars, read from the recorder when the panel asks. See timeline.py.
         self.timeline = Timeline(hass, self)
         # What is going to change in the next days, worked out when the panel asks. See coming.py.
@@ -1183,6 +1195,10 @@ class OffDutyManager:
         )
 
     # ------------------------------------------------------------------ options
+
+    @property
+    def unloaded(self) -> dict[str, dict[str, Any]]:
+        return unloaded_entries(self.hass)
 
     @property
     def boot_delay(self) -> int:
@@ -1252,6 +1268,9 @@ class OffDutyManager:
             season_start.SeasonStart.restored(one.get("season_start")).told
             for one in saved.values()
             if isinstance(one, dict)
+        )
+        self.visits.out = any(
+            Visited.restored(one.get("visited")).told for one in saved.values() if isinstance(one, dict)
         )
         self.holiday_devices = stored.get("holiday_devices")
         # A store from before the pause has no such key. An end that passed while Home Assistant was down
@@ -1445,6 +1464,7 @@ class OffDutyManager:
             self._wake_timers,
             self._try_timers,
             self._order_timers,
+            self._visit_timers,
             self._early_timers,
             self._planned_timers,
             self._pause_timers,
@@ -1799,6 +1819,7 @@ class OffDutyManager:
                 changed |= await self._act(now)
                 changed |= await self._evaluate_checklists(now)
                 changed |= await self._evaluate_season_starts(now)
+                changed |= self.visits.tell(now)
                 if not self._stopping:
                     await self._show_reasons()
                     if await self._switch_automations(now):
@@ -3809,6 +3830,13 @@ class OffDutyManager:
             if entry_id in busy_entries(self.hass):
                 # It is still starting or stopping: what has to happen to it is decided when that is over.
                 continue
+            if self.visits.on(entry_id):
+                if want_unloaded and not any(s.early_until for s in states):
+                    changed |= await self.visits.go_on(entry, states)
+                    continue
+                changed = True
+                if not await self.visits.give_way(entry, states):
+                    continue
             if want_unloaded and any(s.early_until for s in states):
                 changed |= await self._run_early(entry, states, now)
                 continue
@@ -3907,6 +3935,8 @@ class OffDutyManager:
             changed = True
 
         changed |= await self._start_scripts(scripts.RETURNING, dt_util.utcnow())
+        changed |= await self.visits.look(by_entry)
+        self._plan(self._visit_timers, "visit", self.visits.look_at, dt_util.utcnow())
         self._ask_for_answers(by_entry, dt_util.utcnow())
         for state in self.devices.values():
             changed |= self._time_start(state)
@@ -4043,7 +4073,9 @@ class OffDutyManager:
                 start.found = True
                 self.log_action(state, "season_check", f"Back on {dt_util.as_local(start.back).date()}")
                 changed = True
-            if found and not start.told:
+            told = state.visited.told and all(one["key"] == season_start.LOGIN for one in found)
+            if found and not start.told and not told:
+                # Not once more when a visit at night told of the same login (visits.py).
                 due.append((state, found))
         # During Do not disturb it waits here, and after a start of Home Assistant until the phones are there.
         # And until an entity that is gone counts as gone, or that one would miss the only message there is.
@@ -4486,7 +4518,11 @@ class OffDutyManager:
         """Put the reason behind the names of the entries that are unloaded, if that was asked for."""
         wanted: dict[str, str] = {}
         # One that is waiting for its boot delay has its own name again already.
-        resting = [e for e, info in unloaded_entries(self.hass).items() if info.get("setup_at") is None]
+        # Nor one that asks to sign in again: Home Assistant starts it by itself once somebody did.
+        asking = {flow["context"].get("entry_id") for flow in self._sign_ins()} if self.show_reason else set()
+        resting = [
+            e for e, info in unloaded_entries(self.hass).items() if info.get("setup_at") is None and e not in asking
+        ]
         for entry_id in resting if self.show_reason else []:
             reasons = {
                 await why(
@@ -4575,6 +4611,8 @@ class OffDutyManager:
         """
         unloaded = unloaded_entries(self.hass)
         info = unloaded.get(entry_id) if keep else unloaded.pop(entry_id, None)
+        if not keep:
+            self.visits.forget(entry_id)
         if info and info.get("since"):
             self.figures.ended(info.pop("since"), dt_util.utcnow())
 
@@ -4615,6 +4653,7 @@ class OffDutyManager:
         reason = states[0].reason if len(states) == 1 else "All its devices are off duty"
         for s in states:
             s.season_start.noted(self.hass, entry, s.device_id, s.season.since is None)
+        self.visits.leaving(entry, states)
 
         @callback
         def late() -> None:
@@ -4622,9 +4661,8 @@ class OffDutyManager:
             own = self.hass.config_entries.async_get_entry(self.entry.entry_id)
             if own is not None and own.disabled_by is None:
                 unloaded_entries(self.hass)[entry.entry_id] = {"setup_at": None, "since": dt_util.utcnow()}
-            elif entry.state is ConfigEntryState.NOT_LOADED and entry.disabled_by is None:
-                # Off Duty was turned off or deleted meanwhile: nobody else would set it up again.
-                self.hass.async_create_task(self.hass.config_entries.async_setup(entry.entry_id), "off_duty set up")
+            else:
+                self._left_behind(entry)
 
         try:
             unload = self.hass.config_entries.async_unload(entry.entry_id)
@@ -4639,6 +4677,35 @@ class OffDutyManager:
         for s in states:
             self.log_action(s, "unloaded" if ok else "unload_failed", reason)
         return bool(ok)
+
+    @callback
+    def _left_behind(self, entry: ConfigEntry) -> None:
+        """Off Duty was turned off or deleted while it was being unloaded: nobody else would set it up again."""
+        if entry.state is ConfigEntryState.NOT_LOADED and entry.disabled_by is None:
+            self.hass.async_create_task(self.hass.config_entries.async_setup(entry.entry_id), "off_duty set up")
+
+    async def take_down(self, entry: ConfigEntry) -> None:
+        """Unload an integration after a visit (visits.py). For Off Duty it was unloaded all the time: nothing is noted."""
+
+        @callback
+        def late() -> None:
+            if entry.entry_id not in unloaded_entries(self.hass):
+                self._left_behind(entry)
+
+        await async_in_time(self.hass, entry.entry_id, self.hass.config_entries.async_unload(entry.entry_id), late)
+
+    def taken_over(self, entry: ConfigEntry, states: list[DeviceState]) -> None:
+        """One of its devices is wanted in the middle of a visit, and it runs: as after any other start."""
+        self._runs_again(entry.entry_id)
+        for state in states:
+            # It did not start for the device: nothing is learned from it.
+            state.end_timing()
+        if any(state.paused_off for state in states):
+            for state in states:
+                self.log_action(state, "set_up", "Off Duty is paused")
+            self._end_tries(states)
+        else:
+            self._tried(entry, states, 1, dt_util.utcnow())
 
     async def _start(self, entry_id: str) -> bool:
         """Set an entry up. True when that was tried, however it went: the state of the entry says how."""
@@ -4741,6 +4808,11 @@ class OffDutyManager:
         await self._start(entry.entry_id)
         self._tried(entry, states, done + 1, now)
         return True
+
+    def _sign_ins(self) -> list[ConfigFlowResult]:
+        """The questions to sign in again that are open in Home Assistant."""
+        flows = self.hass.config_entries.flow.async_progress(include_uninitialized=True)
+        return [flow for flow in flows if flow["context"].get("source") == SOURCE_REAUTH]
 
     def _asks_to_sign_in(self, entry: ConfigEntry) -> bool:
         return season_start.asks_to_sign_in(self.hass, entry)
@@ -5612,11 +5684,18 @@ class OffDutyManager:
             "forgotten": self._forgotten(state, dt_util.utcnow()),
             # Comes back from a season within days, and something needs a look first: when, and what. For administrators.
             "season_start": self._season_shown(state, dt_util.utcnow()),
+            # A visit at night found that its login has expired. Not when the row about its season says so.
+            "sign_in": self.visits.expired(state) and not self._season_login(state, dt_util.utcnow()),
+            # The versions that waited for it at the last look, while it is off duty. See visits.py.
+            "updates": state.visited.updates if state.off_duty else [],
             # Lent out: to whom, since when, and when it should be back. PRIVATE: see loans.py.
             "lent": loans.shown(self.overrides.get(state.device_id)),
             # How many earlier versions of its own rule there are. The panel asks for them. PRIVATE: see versions.py.
             "earlier": 0 if state.source else self.history.earlier(state.device_id),
         }
+
+    def _season_login(self, state: DeviceState, now: datetime) -> bool:
+        return any(one["key"] == season_start.LOGIN for one in self._season_look(state, now))
 
     def _season_shown(self, state: DeviceState, now: datetime) -> dict[str, Any] | None:
         if state.must_stay_on or not (found := self._season_look(state, now)):
@@ -5821,6 +5900,8 @@ class OffDutyManager:
             "host": find_host(self.hass, device_id),
             # Whether it can be woken over the network. The address itself stays here.
             "wake_lan": bool(wake_lan.addresses(self.hass, device_id)),
+            # Whether its integration can run for a minute at night, and what is in the way. See visits.py.
+            "visits": self.visits.about(device_id),
             # The rooms with a sensor that says whether somebody is there, for the room rule.
             "rooms": room_choices(self.hass, device_id),
             # The devices it can wait for, for the rule about an access point.

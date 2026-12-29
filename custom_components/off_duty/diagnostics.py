@@ -75,6 +75,7 @@ from .const import (
     CONF_HOURS,
     CONF_INTERNET,
     CONF_JOIN,
+    CONF_KEEP_LOGIN,
     CONF_LABEL,
     CONF_MARK_ONLY,
     CONF_MINUTES,
@@ -115,6 +116,7 @@ from .const import (
     CONF_TRIES,
     CONF_TURN_ON,
     CONF_UNLESS,
+    CONF_UPDATE_CHECK,
     CONF_VALUE_ABOVE,
     CONF_VALUE_BELOW,
     CONF_VALUE_ENTITY,
@@ -193,6 +195,8 @@ _PLAIN = {
     CONF_BOOT_AUTO,
     CONF_CHARGE,
     CONF_EXERCISE,
+    CONF_KEEP_LOGIN,
+    CONF_UPDATE_CHECK,
     CONF_EVENT_SWITCH,
     CONF_WAKE_LAN,
 }
@@ -548,6 +552,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         # This time off duty, and what is known about the next start: moments, a level, and yes or no.
         "season": state.season.saved(),
         "season_start": {**state.season_start.saved(), "back": _iso(state.season_start.back)},
+        # The nights its integration ran for a minute: moments, a count, and how many updates wait. Never which.
+        "visited": {**state.visited.saved(), "updates": len(state.visited.updates)},
         # How many outages are kept, and how many of them have a note. Never what it says.
         "diary": {"outages": len(state.diary.outages), "notes": state.diary.notes},
         "included_devices": len(manager.included(state)),
