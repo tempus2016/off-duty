@@ -1,10 +1,8 @@
 """Voice: ask Assist whether a device is off duty, what is off duty, or to wake a device.
 
 Home Assistant finds this file by its name and calls `async_setup_intents` once. An intent is what a
-sentence means; the sentences themselves are not something an integration can add: the built-in agent
-only reads them from `custom_sentences/` in the user's configuration folder (see
-`custom_sentences/en/off_duty.yaml` beside this file, and the Voice page of the documentation). An
-assistant with a language model gets the same three intents as tools, from `llm.py`.
+sentence means; the sentences themselves come from `sentences.py`. An assistant with a language model gets
+the same three intents as tools, from `llm.py`.
 
 Voice is opt-in: a device can be asked about or woken only when the user exposed its Off Duty sensor to the
 assistant that asks. Home Assistant never exposes that sensor by itself, as it does with new switches, lights
@@ -116,12 +114,14 @@ def reachable(hass: HomeAssistant, assistant: str | None, device_id: str) -> boo
     """
     if not assistant:
         return True
-    return any(
-        entry.domain == "binary_sensor"
-        and entry.unique_id in (f"{device_id}_off_duty", f"{device_id}_missing")
-        and async_should_expose(hass, assistant, entry.entity_id)
-        for entry in entities_of(hass, device_id)
-    )
+    registry = er.async_get(hass)
+    for kind in ("off_duty", "missing"):
+        sensor = registry.async_get_entity_id("binary_sensor", DOMAIN, f"{device_id}_{kind}")
+        if sensor is None or registry.entities[sensor].disabled_by is not None:
+            continue
+        if async_should_expose(hass, assistant, sensor):
+            return True
+    return False
 
 
 @dataclass
@@ -135,21 +135,29 @@ class Found:
         return self.states[0] if len(self.states) == 1 else None
 
 
-@callback
-def find(
-    hass: HomeAssistant, manager: OffDutyManager, assistant: str | None, name: str, area: str | None = None
-) -> Found:
-    """The watched devices that `name` means, of those the assistant may reach.
+@dataclass
+class Known:
+    """A watched device and what it can be called, in words."""
 
-    First a whole name: the device's name, an alias of one of its entities or of one Off Duty made for it, or
-    its room and its name ("office printer"). Then a part of it: every word that was said is in the
-    device's name or its room, and at least one in the name ("the printer" for "Workshop 3D printer").
-    A leading word that no name has ("the", "my") is left out. More than one device: all of them.
-    """
+    state: DeviceState
+    name: str
+    rooms: list[str]
+    aliases: list[str]
+
+    def __post_init__(self) -> None:
+        self.mine = _words(self.name)
+        self.in_rooms = [_words(room) for room in self.rooms]
+        self.as_aliases = [_words(alias) for alias in self.aliases]
+
+
+@callback
+def known_devices(
+    hass: HomeAssistant, manager: OffDutyManager, assistant: str | None, area: str | None = None
+) -> list[Known]:
+    """The watched devices the assistant may reach, with their names, rooms and aliases."""
     devices, areas = dr.async_get(hass), ar.async_get(hass)
     wanted_areas = {a.id for a in intent.find_areas(area, areas)} if area else None
-    asked = _words(name)
-    known: list[tuple[DeviceState, list[str], list[list[str]], list[list[str]]]] = []
+    known = []
     for device_id, state in manager.devices.items():
         device = devices.async_get(device_id)
         if device is None or not reachable(hass, assistant, device_id):
@@ -157,24 +165,35 @@ def find(
         if wanted_areas is not None and device.area_id not in wanted_areas:
             continue
         room = areas.async_get_area(device.area_id) if device.area_id else None
-        rooms = [_words(text) for text in ([room.name, *room.aliases] if room else [])]
+        rooms = [room.name, *room.aliases] if room else []
         entries = entities_of(hass, device_id)
-        aliases = [_words(alias) for entry in entries for alias in er.async_get_entity_aliases(hass, entry)]
-        known.append((state, _words(device_name(device)), rooms, aliases))
+        aliases = [alias for entry in entries for alias in er.async_get_entity_aliases(hass, entry)]
+        known.append(Known(state, device_name(device), rooms, aliases))
+    return known
+
+
+def match(known: list[Known], name: str) -> Found:
+    """The devices of `known` that `name` means.
+
+    First a whole name: the device's name, an alias of one of its entities or of one Off Duty made for it, or
+    its room and its name ("office printer"). Then a part of it: every word that was said is in the
+    device's name or its room, and at least one in the name ("the printer" for "Workshop 3D printer").
+    A leading word that no name has ("the", "my") is left out. More than one device: all of them.
+    """
+    asked = _words(name)
 
     def whole(said: list[str]) -> list[DeviceState]:
         return [
-            state
-            for state, mine, rooms, aliases in known
-            if said == mine or said in aliases or any(said == room + mine for room in rooms)
+            one.state
+            for one in known
+            if said == one.mine or said in one.as_aliases or any(said == room + one.mine for room in one.in_rooms)
         ]
 
     def part(said: list[str]) -> list[DeviceState]:
-        return [
-            state for state, mine, rooms, _ in known if set(said) & set(mine) and set(said) <= set(mine).union(*rooms)
-        ]
+        words = set(said)
+        return [one.state for one in known if words & set(one.mine) and words <= set(one.mine).union(*one.in_rooms)]
 
-    every_word = {word for _, mine, rooms, aliases in known for words in (mine, *rooms, *aliases) for word in words}
+    every_word = {word for one in known for words in (one.mine, *one.in_rooms, *one.as_aliases) for word in words}
     tries = [asked]
     if len(asked) > 1 and asked[0] not in every_word:
         tries.append(asked[1:])
@@ -182,6 +201,14 @@ def find(
         if said and (found := whole(said) or part(said)):
             return Found(found)
     return Found([])
+
+
+@callback
+def find(
+    hass: HomeAssistant, manager: OffDutyManager, assistant: str | None, name: str, area: str | None = None
+) -> Found:
+    """The watched devices that `name` means, of those the assistant may reach."""
+    return match(known_devices(hass, manager, assistant, area), name)
 
 
 class _Texts:

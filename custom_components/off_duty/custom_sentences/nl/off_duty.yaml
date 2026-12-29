@@ -1,0 +1,30 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Dutch.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "nl"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "is [de|het|mijn] {off_duty_name:name} (<off_duty_off>|in dienst)"
+          - "waarom is [de|het|mijn] {off_duty_name:name} <off_duty_off>"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "(wek|wekken) [de|het|mijn] {off_duty_name:name} [<off_duty_please>]"
+          - "maak [de|het|mijn] {off_duty_name:name} wakker [<off_duty_please>]"
+          - "(zet|neem) [de|het|mijn] {off_duty_name:name} weer in dienst [<off_duty_please>]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "wat is [er] [nu|allemaal] <off_duty_off>"
+          - "welke apparaten zijn [er] [nu] <off_duty_off>"
+          - "is er [nu] (iets|een apparaat) <off_duty_off>"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_off: "(in rust|buiten dienst)"
+  off_duty_please: "(alsjeblieft|alstublieft)"

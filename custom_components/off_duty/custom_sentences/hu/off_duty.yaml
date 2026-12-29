@@ -1,0 +1,35 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Hungarian.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "hu"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "[a|az] {off_duty_name:name} (pihenőben|üzemben) van"
+          - "(pihenőben|üzemben) van[ e] [a|az] {off_duty_name:name}"
+          - "miért van [a|az] {off_duty_name:name} pihenőben"
+          - "miért van pihenőben [a|az] {off_duty_name:name}"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[<off_duty_please>] (ébreszd|ébressze|keltsd|keltse) fel [a|az] {off_duty_name:name}[<off_duty_end>] [<off_duty_please>]"
+          - "[<off_duty_please>] (helyezd|helyezze) [újra|ismét] üzembe [a|az] {off_duty_name:name}[<off_duty_end>] [<off_duty_please>]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "mi van [most] pihenőben"
+          - "(milyen|mely) eszközök vannak [most] pihenőben"
+          - "van [most] (valami|valamilyen eszköz) pihenőben"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_end: "(t|ot|et|öt|at)"
+  off_duty_please: "(kérlek|kérem)"
+# How the end of a word of a name can change in these sentences.
+endings:
+  a: "á"
+  e: "é"

@@ -1,0 +1,28 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Swedish.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "sv"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "är [min|mitt] {off_duty_name:name}[<off_duty_end>] i (vila|drift)"
+          - "varför är [min|mitt] {off_duty_name:name}[<off_duty_end>] i vila"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "(väck|väcka) [min|mitt] {off_duty_name:name}[<off_duty_end>] [tack]"
+          - "(ta|sätt|sätta) [min|mitt] {off_duty_name:name}[<off_duty_end>] i drift igen [tack]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "vad är i vila"
+          - "vilka (enheter|apparater) är i vila"
+          - "är (något|någonting|nånting) i vila"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_end: "(en|et|n|t)"

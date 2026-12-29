@@ -478,8 +478,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   must stay on device is missing*, *Wake a device before I need it* and *Holiday mode when everybody
   is away*. A form to fill in, no YAML.
 - [Voice](https://tempus2016.github.io/off-duty/voice/): ask Assist *Is the printer off duty?* or
-  *What is off duty?*, or say *Wake the printer*. Off until you expose the Off Duty sensor of a device to Assist. The English
-  sentences are one file to copy; an assistant with a language model gets the same as tools.
+  *What is off duty?*, or say *Wake the printer*. Off until you expose the Off Duty sensor of a device to Assist. In
+  18 languages, with nothing to copy; an assistant with a language model gets the same as tools.
 - Events `off_duty_changed`, `off_duty_missing` (with the `cause` when devices went missing
   together), `off_duty_switched_off`, `off_duty_not_back`, `off_duty_battery_low`,
   `off_duty_quiet`, `off_duty_signal`, `off_duty_value` and `off_duty_stuck`.

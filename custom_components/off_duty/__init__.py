@@ -53,6 +53,7 @@ from .migrate import async_migrate_entry as _migrate_entry
 from .panel import async_add_card, async_add_panel, async_remove_card, async_remove_panel, async_serve_panel
 from .planned_off import PLAN_NONE, moment
 from .renames import Renames
+from .sentences import Sentences
 from .versions import history
 from .websocket import async_register_commands
 
@@ -253,6 +254,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> b
     await manager.async_evaluate()
     await async_add_panel(hass, admin_only=not await async_any_reader(hass))
     await async_add_card(hass)
+    entry.async_on_unload(Sentences(hass, manager).async_start())
 
     async def users_changed(event: Event) -> None:
         """A user was deleted, made inactive or made an administrator: that one cannot look any more.

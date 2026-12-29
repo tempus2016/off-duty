@@ -1,0 +1,35 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Russian.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "ru"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "[устройство] {off_duty_name:name} [сейчас] в (покое|работе)"
+          - "в (покое|работе) ли [устройство] {off_duty_name:name}"
+          - "почему [устройство] {off_duty_name:name} [сейчас] в покое"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[<off_duty_please>] (разбуди|разбудите|разбудить) [<off_duty_please>] [устройство] {off_duty_name:name} [<off_duty_please>]"
+          - "[<off_duty_please>] (верни|верните|вернуть) [<off_duty_please>] [устройство] {off_duty_name:name} в работу [<off_duty_please>]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "что [сейчас] в покое"
+          - "какие устройства [сейчас] в покое"
+          - "[есть] (что нибудь|что то) [сейчас] в покое"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_please: "(пожалуйста)"
+# How the end of a word of a name can change in these sentences.
+endings:
+  ая: "ую"
+  яя: "юю"
+  а: "у"
+  я: "ю"

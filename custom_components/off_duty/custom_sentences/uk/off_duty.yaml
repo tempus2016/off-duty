@@ -1,0 +1,32 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Ukrainian.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "uk"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "[чи] [пристрій] {off_duty_name:name} [зараз] (у|в) (спокої|роботі)"
+          - "чому [пристрій] {off_duty_name:name} [зараз] (у|в) спокої"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[<off_duty_please>] (розбуди|розбудіть|розбудити) [<off_duty_please>] [пристрій] {off_duty_name:name} [<off_duty_please>]"
+          - "[<off_duty_please>] (поверни|поверніть|повернути) [<off_duty_please>] [пристрій] {off_duty_name:name} (до роботи|(у|в) роботу) [<off_duty_please>]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "що [зараз] (у|в) спокої"
+          - "які пристрої [зараз] (у|в) спокої"
+          - "[чи] [є] (щось|що небудь) [зараз] (у|в) спокої"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_please: "(будь ласка)"
+# How the end of a word of a name can change in these sentences.
+endings:
+  а: "у"
+  я: "ю"

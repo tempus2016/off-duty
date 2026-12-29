@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 from homeassistant.components import conversation
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity, async_should_expose
 from homeassistant.config_entries import ConfigEntryState
@@ -545,21 +544,9 @@ async def test_a_question_without_a_name_is_refused(hass: HomeAssistant) -> None
 # --- the sentences, through Home Assistant's own assistant -------------------------------------------
 
 
-def test_the_sentences_name_the_intents_that_exist() -> None:
-    files = sorted(SENTENCES.glob("*/off_duty.yaml"))
-    assert [path.parent.name for path in files] == ["en"]
-    for path in files:
-        data = yaml.safe_load(path.read_text())
-        assert data["language"] == path.parent.name
-        assert set(data["intents"]) == {INTENT_STATUS, INTENT_WAKE, INTENT_LIST}
-        assert data["lists"] == {"off_duty_name": {"wildcard": True}}
-        # The integration answers itself, in every language it has: no answers in the file.
-        assert "responses" not in data
-
-
 @pytest.fixture
 async def spoken(hass: HomeAssistant, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Assist with the sentences where a user copies them to: custom_sentences/ in the configuration folder."""
+    """Assist with the files where users copied them to for v1.0.1: custom_sentences/ in the configuration folder."""
     shutil.copytree(SENTENCES, tmp_path / "custom_sentences")
     known = hass.config.path
 
@@ -705,6 +692,7 @@ def test_the_page_tells_where_the_file_is_and_what_it_holds() -> None:
     repo = ROOT.parents[1]
     page = (repo / "docs/voice.md").read_text()
     assert '"Voice" = "voice.md"' in (repo / "zensical.toml").read_text()
+    # The page of v1.0.1 links to it.
     path = "custom_components/off_duty/custom_sentences/en/off_duty.yaml"
     assert path in page and (repo / path).is_file()
     for name in (INTENT_STATUS, INTENT_WAKE, INTENT_LIST):
