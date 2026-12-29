@@ -1,0 +1,271 @@
+"""What people say to Assist in each language, for test_sentences.py.
+
+`printer` and `lamp`: the names of two watched devices. `status`, `wake` and `list` have to be understood, and
+the first two mean the printer. `others`: what Home Assistant or somebody else answers, never Off Duty.
+"""
+
+from __future__ import annotations
+
+SAID: dict[str, dict] = {
+    "en": {
+        "printer": "Workshop 3D-Printer",
+        "lamp": "Garden lamp",
+        "status": ["Is the printer off duty?", "is my workshop 3d printer on duty", "Why is the 3D-printer off duty?"],
+        "wake": ["Wake the printer", "please wake up the workshop 3d printer", "Put the printer back on duty, please"],
+        "list": ["What is off duty?", "which devices are off duty", "Is anything off duty?"],
+        "others": ["wake up", "wake me up at seven", "wake the children", "is the printer off", "turn on the printer"],
+    },
+    "de": {
+        "printer": "Werkstatt 3D-Drucker",
+        "lamp": "Gartenlampe",
+        "status": [
+            "Ist der Drucker außer Dienst?",
+            "Ist mein 3D Drucker im Dienst?",
+            "Warum ist der Werkstatt 3D-Drucker außer Dienst?",
+        ],
+        "wake": [
+            "Wecke den Drucker",
+            "Weck bitte den 3D-Drucker auf",
+            "Bitte wecken Sie den Drucker",
+            "den Drucker aufwecken",
+            "Nimm den Drucker wieder in Dienst",
+        ],
+        "list": [
+            "Was ist außer Dienst?",
+            "Was ist gerade außer Dienst?",
+            "Welche Geräte sind außer Dienst?",
+            "Ist etwas außer Dienst?",
+        ],
+        "others": ["Weck mich um sieben Uhr", "Wecke die Kinder", "Ist der Drucker aus?", "Schalte den Drucker ein"],
+    },
+    "nl": {
+        "printer": "Werkplaats printer",
+        "lamp": "Tuinlamp",
+        "status": [
+            "Is de printer in rust?",
+            "Is mijn printer in dienst?",
+            "Is de werkplaats printer buiten dienst?",
+            "Waarom is de printer in rust?",
+        ],
+        "wake": ["Wek de printer", "Maak de printer wakker, alsjeblieft", "Zet de printer weer in dienst"],
+        "list": [
+            "Wat is er in rust?",
+            "Wat is er nu buiten dienst?",
+            "Welke apparaten zijn in rust?",
+            "Is er iets in rust?",
+        ],
+        "others": ["Wek mij om zeven uur", "Maak de kinderen wakker", "Is de printer uit?", "Zet de printer aan"],
+    },
+    "fr": {
+        "printer": "Imprimante atelier",
+        "lamp": "Lampe du jardin",
+        "status": [
+            "L’imprimante est au repos ?",
+            "Est-ce que l'imprimante est en service ?",
+            "L'imprimante atelier est-elle au repos ?",
+            "Pourquoi l'imprimante est-elle au repos ?",
+        ],
+        "wake": ["Réveille l'imprimante", "Réveillez l’imprimante, s'il vous plaît", "Remets l'imprimante en service"],
+        "list": [
+            "Qu'est-ce qui est au repos ?",
+            "Quels appareils sont au repos ?",
+            "Est-ce que quelque chose est au repos ?",
+        ],
+        "others": [
+            "Réveille-moi à sept heures",
+            "Réveille les enfants",
+            "Est-ce que l'imprimante est allumée ?",
+            "Allume l'imprimante",
+        ],
+    },
+    "es": {
+        "printer": "Impresora taller",
+        "lamp": "Lámpara jardín",
+        "status": [
+            "¿Está la impresora en descanso?",
+            "¿La impresora está en servicio?",
+            "¿Por qué está la impresora en descanso?",
+        ],
+        "wake": [
+            "Despierta la impresora",
+            "Despierta a la impresora, por favor",
+            "Pon la impresora taller de nuevo en servicio",
+        ],
+        "list": ["¿Qué está en descanso?", "¿Qué dispositivos están en descanso?", "¿Hay algo en descanso?"],
+        "others": [
+            "Despiértame a las siete",
+            "Despierta a los niños",
+            "¿Está la impresora apagada?",
+            "Enciende la impresora",
+        ],
+    },
+    "it": {
+        "printer": "Stampante officina",
+        "lamp": "Lampada giardino",
+        "status": [
+            "La stampante è a riposo?",
+            "È in servizio la stampante?",
+            "Perché la stampante officina è a riposo?",
+        ],
+        "wake": ["Sveglia la stampante", "Svegli la stampante, per favore", "Rimetti la stampante in servizio"],
+        "list": [
+            "Cosa è a riposo?",
+            "Che cosa c'è a riposo?",
+            "Quali dispositivi sono a riposo?",
+            "C’è qualcosa a riposo?",
+        ],
+        "others": ["Svegliami alle sette", "Sveglia i bambini", "La stampante è spenta?", "Accendi la stampante"],
+    },
+    "pt": {
+        "printer": "Impressora oficina",
+        "lamp": "Candeeiro jardim",
+        "status": [
+            "A impressora está em repouso?",
+            "Está a impressora em serviço?",
+            "Porque é que a impressora está em repouso?",
+        ],
+        "wake": [
+            "Acorda a impressora",
+            "Acorde a impressora oficina, por favor",
+            "Põe a impressora de novo em serviço",
+        ],
+        "list": [
+            "O que está em repouso?",
+            "O que é que está em repouso?",
+            "Que dispositivos estão em repouso?",
+            "Há alguma coisa em repouso?",
+        ],
+        "others": ["Acorda-me às sete", "Acorda as crianças", "A impressora está desligada?", "Liga a impressora"],
+    },
+    "pt-BR": {
+        "printer": "Impressora oficina",
+        "lamp": "Lâmpada jardim",
+        "status": [
+            "A impressora está em repouso?",
+            "A impressora está em serviço?",
+            "Por que a impressora está em repouso?",
+        ],
+        "wake": ["Acorde a impressora", "Por favor, acorda a impressora", "Coloque a impressora novamente em serviço"],
+        "list": ["O que está em repouso?", "Quais dispositivos estão em repouso?", "Tem algo em repouso?"],
+        "others": ["Me acorde às sete", "Acorde as crianças", "A impressora está desligada?", "Ligue a impressora"],
+    },
+    "da": {
+        "printer": "Værksted printer",
+        "lamp": "Havelampe",
+        "status": ["Er printeren i hvile?", "Er værksted printer i drift?", "Hvorfor er printeren i hvile?"],
+        "wake": ["Væk printeren", "Væk venligst printeren", "Sæt printeren i drift igen"],
+        "list": ["Hvad er i hvile?", "Hvilke enheder er i hvile?", "Er der noget i hvile?"],
+        "others": ["Væk mig klokken syv", "Væk børnene", "Er printeren slukket?", "Tænd printeren"],
+    },
+    "nb": {
+        "printer": "Verksted skriver",
+        "lamp": "Hagelampe",
+        "status": ["Er skriveren i hvile?", "Er verksted skriver i drift?", "Hvorfor er skriveren i hvile?"],
+        "wake": ["Vekk skriveren", "Vekk skriveren, er du snill", "Sett skriveren tilbake i drift"],
+        "list": ["Hva er i hvile?", "Hvilke enheter er i hvile?", "Er noe i hvile?"],
+        "others": ["Vekk meg klokken sju", "Vekk barna", "Er skriveren av?", "Slå på skriveren"],
+    },
+    "sv": {
+        "printer": "Verkstad skrivare",
+        "lamp": "Trädgårdslampa",
+        "status": ["Är skrivaren i vila?", "Är verkstad skrivare i drift?", "Varför är skrivaren i vila?"],
+        "wake": ["Väck skrivaren", "Väck skrivaren, tack", "Ta skrivaren i drift igen"],
+        "list": ["Vad är i vila?", "Vilka enheter är i vila?", "Är något i vila?"],
+        "others": ["Väck mig klockan sju", "Väck barnen", "Är skrivaren av?", "Tänd skrivaren"],
+    },
+    "pl": {
+        "printer": "Drukarka biurowa",
+        "lamp": "Lampa ogrodowa",
+        "status": [
+            "Czy drukarka jest w spoczynku?",
+            "Czy drukarka biurowa jest w użyciu?",
+            "Dlaczego drukarka jest w spoczynku?",
+        ],
+        "wake": [
+            "Obudź drukarkę",
+            "Proszę wybudzić drukarkę biurową",
+            "Obudź urządzenie Drukarka biurowa",
+            "Przywróć drukarkę do użycia",
+        ],
+        "list": ["Co jest w spoczynku?", "Które urządzenia są w spoczynku?", "Czy coś jest w spoczynku?"],
+        "others": ["Obudź mnie o siódmej", "Obudź dzieci", "Czy drukarka jest wyłączona?", "Włącz drukarkę"],
+    },
+    "cs": {
+        "printer": "Tiskárna dílna",
+        "lamp": "Zahradní lampa",
+        "status": ["Je tiskárna v klidu?", "Je tiskárna v provozu?", "Proč je tiskárna v klidu?"],
+        "wake": [
+            "Probuď tiskárnu",
+            "Prosím vzbuďte tiskárnu",
+            "Probuď zařízení Tiskárna dílna",
+            "Uveď tiskárnu znovu do provozu",
+        ],
+        "list": ["Co je v klidu?", "Která zařízení jsou v klidu?", "Je něco v klidu?"],
+        "others": ["Vzbuď mě v sedm", "Vzbuď děti", "Je tiskárna vypnutá?", "Zapni tiskárnu"],
+    },
+    "fi": {
+        "printer": "Verstaan tulostin",
+        "lamp": "Pihavalo",
+        "status": ["Onko tulostin levossa?", "Onko verstaan tulostin käytössä?", "Miksi tulostin on levossa?"],
+        "wake": ["Herätä tulostin", "Herätä laite Verstaan tulostin", "Ota tulostin takaisin käyttöön"],
+        "list": ["Mikä on levossa?", "Mitkä laitteet ovat levossa?", "Onko mikään levossa?"],
+        "others": [
+            "Herätä minut kello seitsemän",
+            "Herätä lapset",
+            "Onko tulostin pois päältä?",
+            "Laita tulostin päälle",
+        ],
+    },
+    "hu": {
+        "printer": "Műhely nyomtató",
+        "lamp": "Kerti lámpa",
+        "status": [
+            "Pihenőben van a nyomtató?",
+            "Üzemben van-e a műhely nyomtató?",
+            "Miért van pihenőben a nyomtató?",
+            "A nyomtató pihenőben van?",
+        ],
+        "wake": ["Ébreszd fel a nyomtatót", "Kérem, ébressze fel a nyomtatót", "Helyezd újra üzembe a nyomtatót"],
+        "list": ["Mi van pihenőben?", "Milyen eszközök vannak pihenőben?", "Van valami pihenőben?"],
+        "others": [
+            "Ébressz fel hétkor",
+            "Ébreszd fel a gyerekeket",
+            "Ki van kapcsolva a nyomtató?",
+            "Kapcsold be a nyomtatót",
+        ],
+    },
+    "ru": {
+        "printer": "Лазерная мельница",
+        "lamp": "Садовая лампа",
+        "status": ["Мельница в покое?", "Лазерная мельница сейчас в работе?", "Почему мельница в покое?"],
+        "wake": [
+            "Разбуди мельницу",
+            "Разбудите, пожалуйста, лазерную мельницу",
+            "Разбуди устройство лазерная мельница",
+            "Верни мельницу в работу",
+        ],
+        "list": ["Что в покое?", "Какие устройства сейчас в покое?", "Есть что-нибудь в покое?"],
+        "others": ["Разбуди меня в семь", "Разбуди детей", "Мельница выключена?", "Включи мельницу"],
+    },
+    "uk": {
+        "printer": "Лазерна пилка",
+        "lamp": "Садова лампа",
+        "status": ["Чи пилка у спокої?", "Лазерна пилка зараз у роботі?", "Чому пилка в спокої?"],
+        "wake": [
+            "Розбуди пилку",
+            "Розбудіть лазерну пилку, будь ласка",
+            "Розбуди пристрій лазерна пилка",
+            "Поверни пилку до роботи",
+        ],
+        "list": ["Що у спокої?", "Які пристрої зараз у спокої?", "Чи є щось у спокої?"],
+        "others": ["Розбуди мене о сьомій", "Розбуди дітей", "Пилка вимкнена?", "Увімкни пилку"],
+    },
+    "zh-CN": {
+        "printer": "车间 打印机",
+        "lamp": "花园灯",
+        "status": ["打印机在休息吗？", "请问车间打印机正在工作吗？", "为什么打印机在休息？"],
+        "wake": ["唤醒打印机", "请把打印机叫醒", "让 打印机 恢复工作"],
+        "list": ["哪些设备在休息？", "什么在休息？", "有设备在休息吗？"],
+        "others": ["七点叫醒我", "叫醒孩子们", "打印机关了吗？", "打开打印机"],
+    },
+}

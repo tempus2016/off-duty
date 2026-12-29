@@ -8,6 +8,9 @@ DOMAIN: Final = "off_duty"
 
 PLATFORMS: Final = ["binary_sensor", "button", "calendar", "sensor", "switch"]
 
+# The files in translations/.
+LANGUAGES: Final = tuple("cs da de en es fi fr hu it ja ko nb nl pl pt pt-BR ru sv tr uk zh-Hans".split())
+
 PANEL_URL_PATH: Final = "off-duty"
 PANEL_ELEMENT: Final = "off-duty-panel"
 PANEL_STATIC_URL: Final = "/off_duty_static"

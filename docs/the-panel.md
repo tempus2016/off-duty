@@ -834,7 +834,7 @@ What you should know:
 
 The panel is in 21 languages: English, Brazilian Portuguese, Czech, Danish, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Korean, Norwegian Bokmål, Polish, Portuguese, Russian, Simplified Chinese, Spanish, Swedish, Turkish and Ukrainian. It uses the language of your profile. Norwegian Nynorsk gets the Bokmål texts, and any other language gets English. Dates, times and numbers follow your profile in every language. The [dashboard card](dashboard-card.md), the Repairs issues and the settings are translated too, and notifications use the language of Home Assistant.
 
-Blueprints, the events in Off Duty's calendar, the [voice sentences](voice.md#other-languages) and this site are in English only.
+Blueprints, the events in Off Duty's calendar and this site are in English only. You can [speak to Assist](voice.md#sentences) in 18 of the languages.
 
 ### Help with a translation
 

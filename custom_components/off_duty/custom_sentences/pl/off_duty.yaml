@@ -1,0 +1,29 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Polish.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "pl"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "czy [urządzenie] {off_duty_name:name} jest w (spoczynku|użyciu)"
+          - "(dlaczego|czemu) [urządzenie] {off_duty_name:name} jest w spoczynku"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[proszę] (obudź|wybudź|obudzić|wybudzić) [urządzenie] {off_duty_name:name} [proszę]"
+          - "[proszę] (przywróć|przywrócić) [urządzenie] {off_duty_name:name} do użycia [proszę]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "co jest [teraz] w spoczynku"
+          - "(które|jakie) urządzenia są [teraz] w spoczynku"
+          - "czy (coś|cokolwiek) jest [teraz] w spoczynku"
+lists:
+  off_duty_name:
+    wildcard: true
+# How the end of a word of a name can change in these sentences.
+endings:
+  a: ["ę", "ą"]

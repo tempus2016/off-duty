@@ -15,6 +15,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
+from homeassistant.util.language import matches
 
 from .asking import owners
 from .buttons import (
@@ -51,6 +52,7 @@ from .const import (
     DEFAULT_STUCK_HOURS,
     DEFAULT_VALUE_MINUTES,
     DOMAIN,
+    LANGUAGES,
     PANEL_URL_PATH,
     PUBLIC_UNKNOWN,
     SEEN_HOURS,
@@ -187,6 +189,9 @@ async def message_text(hass: HomeAssistant, key: str, language: str | None = Non
 
     `language`: another one, for an answer to somebody who asked in it (Assist).
     """
+    if language:
+        # An assistant can ask in "zh-CN" or "de-CH", which Home Assistant would answer in English.
+        language = next(iter(matches(language, LANGUAGES)), language)
     # Not from the cache: that can be empty after Home Assistant's language was changed.
     texts = await async_get_translations(hass, language or hass.config.language, "common", {DOMAIN})
     return texts[f"component.{DOMAIN}.common.{key}"].format(**values)

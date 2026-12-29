@@ -1,0 +1,30 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in French.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "fr"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "[est ce que ][<off_duty_the>]{off_duty_name:name} est (au repos|en service)"
+          - "[<off_duty_the>]{off_duty_name:name} est (il|elle) (au repos|en service)"
+          - "pourquoi [est ce que ][<off_duty_the>]{off_duty_name:name} est [il|elle] au repos"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "(réveille|réveillez|réveiller) [<off_duty_the>]{off_duty_name:name} [<off_duty_please>]"
+          - "(remets|remettez|remettre) [<off_duty_the>]{off_duty_name:name} en service [<off_duty_please>]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "qu'est ce qui est au repos"
+          - "(quels|quels sont les) appareils [sont] au repos"
+          - "(est ce que quelque chose est|y a t il quelque chose|y a t il des appareils) au repos"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_the: "(le |la |les |l'|mon |ma )"
+  off_duty_please: "(s'il te plaît|s'il vous plaît)"

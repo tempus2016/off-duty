@@ -1,0 +1,26 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Finnish.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "fi"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "onko [laite] {off_duty_name:name} (levossa|käytössä)"
+          - "miksi [laite] {off_duty_name:name} on levossa"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "(herätä|herättäkää) [laite] {off_duty_name:name}"
+          - "ota [laite] {off_duty_name:name} (takaisin|uudelleen) käyttöön"
+  OffDutyList:
+    data:
+      - sentences:
+          - "mikä on [nyt] levossa"
+          - "mitkä [laitteet] ovat [nyt] levossa"
+          - "onko (mikään|jokin|mikään laite|jokin laite) [nyt] levossa"
+lists:
+  off_duty_name:
+    wildcard: true

@@ -1,0 +1,29 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in German.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "de"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "ist [<off_duty_the>] {off_duty_name:name} (außer|im) Dienst"
+          - "(warum|wieso|weshalb) ist [<off_duty_the>] {off_duty_name:name} außer Dienst"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[bitte] (weck|wecke|wecken Sie) [bitte] [<off_duty_the>] {off_duty_name:name} [bitte] [auf]"
+          - "[bitte] [<off_duty_the>] {off_duty_name:name} [bitte] (wecken|aufwecken)"
+          - "[bitte] (nimm|nehmen Sie) [bitte] [<off_duty_the>] {off_duty_name:name} [bitte] wieder in Dienst"
+  OffDutyList:
+    data:
+      - sentences:
+          - "was ist [alles] [gerade] außer Dienst"
+          - "welche Geräte sind [gerade] außer Dienst"
+          - "ist [gerade] (etwas|irgendetwas|irgendwas|ein Gerät) außer Dienst"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_the: "(der|die|das|den|mein|meine|meinen)"

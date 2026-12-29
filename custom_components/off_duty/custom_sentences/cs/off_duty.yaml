@@ -1,0 +1,31 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Czech.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "cs"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "je [zařízení] {off_duty_name:name} (v klidu|v provozu)"
+          - "proč je [zařízení] {off_duty_name:name} v klidu"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[prosím] (probuď|probuďte|vzbuď|vzbuďte|probudit|vzbudit) [zařízení] {off_duty_name:name} [prosím]"
+          - "[prosím] (uveď|uveďte|vrať|vraťte) [zařízení] {off_duty_name:name} (zpět|znovu|zpátky) do provozu [prosím]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "co je [teď] v klidu"
+          - "(která|jaká) zařízení jsou [teď] v klidu"
+          - "je [teď] (něco|nějaké zařízení) v klidu"
+lists:
+  off_duty_name:
+    wildcard: true
+# How the end of a word of a name can change in these sentences.
+endings:
+  a: "u"
+  á: "ou"
+  e: "i"

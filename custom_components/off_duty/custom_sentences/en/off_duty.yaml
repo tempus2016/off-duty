@@ -1,22 +1,22 @@
-# Sentences for Off Duty, for Home Assistant's own voice assistant (Assist) in English.
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in English.
 #
-# Copy this file to custom_sentences/en/off_duty.yaml in your configuration folder (next to
-# configuration.yaml), then restart Home Assistant or run the action conversation.reload.
-# An assistant with a language model does not need it.
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
 language: "en"
 intents:
   OffDutyStatus:
     data:
       - sentences:
-          - "is [the] {off_duty_name:name} (off|on) duty"
-          - "why is [the] {off_duty_name:name} off duty"
-          - "(what is|what's) the off duty status of [the] {off_duty_name:name}"
+          - "is [the|my] {off_duty_name:name} (off|on) duty"
+          - "why is [the|my] {off_duty_name:name} off duty"
+          - "(what is|what's) the off duty status of [the|my] {off_duty_name:name}"
   OffDutyWake:
     data:
       - sentences:
-          - "wake [up] [the] {off_duty_name:name}"
-          - "wake [the] {off_duty_name:name} up"
-          - "put [the] {off_duty_name:name} [back] on duty"
+          - "[please] wake [up] [the|my] {off_duty_name:name} [please]"
+          - "[please] wake [the|my] {off_duty_name:name} up [please]"
+          - "[please] put [the|my] {off_duty_name:name} [back] on duty [please]"
   OffDutyList:
     data:
       - sentences:

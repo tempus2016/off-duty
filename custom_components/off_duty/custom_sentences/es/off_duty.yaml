@@ -1,0 +1,30 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Spanish.
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "es"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "<off_duty_is> [<off_duty_the>] {off_duty_name:name} en (descanso|servicio)"
+          - "[<off_duty_the>] {off_duty_name:name} <off_duty_is> en (descanso|servicio)"
+          - "por (qué|que) <off_duty_is> [<off_duty_the>] {off_duty_name:name} en descanso"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[por favor] (despierta|despierte|despertar) [a] [<off_duty_the>|al] {off_duty_name:name} [por favor]"
+          - "[por favor] (pon|ponga|poner) [<off_duty_the>] {off_duty_name:name} (de nuevo|otra vez) en servicio [por favor]"
+  OffDutyList:
+    data:
+      - sentences:
+          - "(qué|que) (<off_duty_is>|hay) en descanso"
+          - "(qué|que) (dispositivos|aparatos) (están|estan|hay) en descanso"
+          - "hay (algo|algún dispositivo|algún aparato) en descanso"
+lists:
+  off_duty_name:
+    wildcard: true
+expansion_rules:
+  off_duty_the: "(el|la|mi)"
+  off_duty_is: "(está|esta)"

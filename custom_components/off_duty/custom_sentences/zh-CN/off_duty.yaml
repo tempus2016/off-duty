@@ -1,0 +1,27 @@
+# Off Duty's sentences for Home Assistant's own voice assistant (Assist), in Chinese (simplified).
+#
+# There is no need to copy this file: Off Duty gives the sentences to Assist by itself, with the names of the
+# devices you exposed. See ../../sentences.py, and the Voice page of the documentation.
+# A correction by somebody who speaks the language is welcome.
+language: "zh-CN"
+intents:
+  OffDutyStatus:
+    data:
+      - sentences:
+          - "[请问][ ]{off_duty_name:name}[ ][现在][是不是|是否][正]在(休息|工作)[吗|呢]"
+          - "[请问][ ]为什么[ ]{off_duty_name:name}[ ][现在][正]在休息"
+          - "[请问][ ]{off_duty_name:name}[ ]为什么[现在][正]在休息"
+  OffDutyWake:
+    data:
+      - sentences:
+          - "[请][帮我](唤醒|叫醒)[ ]{off_duty_name:name}"
+          - "[请][帮我]把[ ]{off_duty_name:name}[ ](唤醒|叫醒)"
+          - "[请]让[ ]{off_duty_name:name}[ ]恢复工作"
+  OffDutyList:
+    data:
+      - sentences:
+          - "[现在](什么|哪些|哪些设备|什么设备|哪个设备)[现在][正]在休息"
+          - "[现在]有[没有](设备|什么)[正]在休息[吗]"
+lists:
+  off_duty_name:
+    wildcard: true

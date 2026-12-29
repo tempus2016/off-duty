@@ -45,56 +45,62 @@ Only that sensor counts. Home Assistant exposes many new lights, switches and me
 
 The [by-hand switch](entities.md#wake-button-and-switch) and the [holiday switch](entities.md#the-holiday-switch) are not exposed by themselves either. Expose one if you want to turn it on and off by voice.
 
-A device that is not exposed is answered like one that does not exist: *Off Duty watches no device called dishwasher that I may use.* *What is off duty?* leaves it out.
+A device that is not exposed is like one that does not exist: Off Duty does not hear a question about it, so Assist says in its own words that it does not know it, and *What is off duty?* leaves it out. A sentence of your own or an assistant with a language model gets *Off Duty watches no device called dishwasher that I may use.*
 
-## Install the sentences { #sentences }
+## Languages { #sentences }
 
-An integration can teach Assist what a question *means*, and Off Duty does. It cannot add the *sentences*: Home Assistant only reads those from the folder `custom_sentences` in your own configuration. So this is one file to copy, once:
+There is no file to copy: expose the sensor of a device, and Assist knows the sentences a second later. They are there in the language of Home Assistant and in those of your assistants (*Settings → Voice assistants*). A language you add there is picked up within five minutes. Words such as *please*, *bitte* or *s'il vous plaît* are understood too.
 
-1. Open your configuration folder (where `configuration.yaml` is), with the File editor or Studio Code Server add-on, or over Samba.
-2. Copy `custom_components/off_duty/custom_sentences/en/off_duty.yaml` to `custom_sentences/en/off_duty.yaml`. Make the folders `custom_sentences` and `en` if they are not there.
-3. Restart Home Assistant, or run the action `conversation.reload` under *Developer tools → Actions*.
+| Language | Is it off duty? | Wake it | What is off duty? |
+| --- | --- | --- | --- |
+| [English](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/en/off_duty.yaml) | *Is the printer off duty?* | *Wake the printer* | *What is off duty?* |
+| [Chinese (simplified)](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/zh-CN/off_duty.yaml) | *打印机在休息吗？* | *唤醒打印机* | *哪些设备在休息？* |
+| [Czech](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/cs/off_duty.yaml) | *Je tiskárna v klidu?* | *Probuď tiskárnu* | *Co je v klidu?* |
+| [Danish](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/da/off_duty.yaml) | *Er printeren i hvile?* | *Væk printeren* | *Hvad er i hvile?* |
+| [Dutch](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/nl/off_duty.yaml) | *Is de printer in rust?* | *Wek de printer* | *Wat is er in rust?* |
+| [Finnish](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/fi/off_duty.yaml) | *Onko tulostin levossa?* | *Herätä tulostin* | *Mikä on levossa?* |
+| [French](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/fr/off_duty.yaml) | *L’imprimante est au repos ?* | *Réveille l'imprimante* | *Qu'est-ce qui est au repos ?* |
+| [German](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/de/off_duty.yaml) | *Ist der Drucker außer Dienst?* | *Wecke den Drucker* | *Was ist außer Dienst?* |
+| [Hungarian](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/hu/off_duty.yaml) | *Pihenőben van a nyomtató?* | *Ébreszd fel a nyomtatót* | *Mi van pihenőben?* |
+| [Italian](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/it/off_duty.yaml) | *La stampante è a riposo?* | *Sveglia la stampante* | *Cosa è a riposo?* |
+| [Norwegian](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/nb/off_duty.yaml) | *Er skriveren i hvile?* | *Vekk skriveren* | *Hva er i hvile?* |
+| [Polish](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/pl/off_duty.yaml) | *Czy drukarka jest w spoczynku?* | *Obudź drukarkę* | *Co jest w spoczynku?* |
+| [Portuguese](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/pt/off_duty.yaml) | *A impressora está em repouso?* | *Acorda a impressora* | *O que está em repouso?* |
+| [Portuguese (Brazil)](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/pt-BR/off_duty.yaml) | *A impressora está em repouso?* | *Acorde a impressora* | *O que está em repouso?* |
+| [Russian](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/ru/off_duty.yaml) | *Лампа в покое?* | *Разбуди лампу* | *Что в покое?* |
+| [Spanish](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/es/off_duty.yaml) | *¿Está la impresora en descanso?* | *Despierta la impresora* | *¿Qué está en descanso?* |
+| [Swedish](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/sv/off_duty.yaml) | *Är skrivaren i vila?* | *Väck skrivaren* | *Vad är i vila?* |
+| [Ukrainian](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/uk/off_duty.yaml) | *Чи лампа у спокої?* | *Розбуди лампу* | *Що у спокої?* |
 
-From a terminal that is:
+Behind the name of each language is the file with all its sentences. They were written with care and tried against Home Assistant's own assistant, but not by native speakers. **A correction is very welcome**, as an issue or a pull request: how you would say it is all we need.
 
-```bash
-mkdir -p /config/custom_sentences/en
-cp /config/custom_components/off_duty/custom_sentences/en/off_duty.yaml /config/custom_sentences/en/
-```
+- Where a name changes in a sentence, the usual endings are known: *Obudź drukarkę* for the device *Drukarka*, *Væk printeren* for *Printer*. For a word that changes in another way, say *device* before the name (*Obudź urządzenie …*, *Probuď zařízení …*, *Разбуди устройство …*), or give the sensor an [alias](#which-device-you-mean).
+- In Chinese a part of a name is only known when there is a space before it: *打印机* for *车间 打印机*.
+- **Japanese, Korean and Turkish** are not there yet. Home Assistant itself knows few sentences in them, and we were not sure enough of ours. The answers are in [all languages of Off Duty](the-panel.md#languages), and an assistant with a language model understands any language.
 
-The file is [here on GitHub](https://github.com/tempus2016/off-duty/blob/main/custom_components/off_duty/custom_sentences/en/off_duty.yaml) too. It is yours once copied: an update of Off Duty does not change your copy, so copy it again when the release notes say the sentences changed. You may add sentences of your own to it.
+These sentences go before those of Home Assistant and before an assistant with a language model. They only hold the names of the devices you exposed, so *Wake me at seven* or *Wake the children* goes where it always went. To take voice away again, stop exposing the sensors.
 
-To take voice away again, delete your copy and reload.
+If you copied `off_duty.yaml` to your `custom_sentences` folder for an earlier version, you can delete it. It does no harm.
 
-### Other languages
+### Sentences of your own
 
-The sentences are in **English** only. The answers are in all the [languages Off Duty has](the-panel.md#languages). To ask in your own language, copy the file to `custom_sentences/<language>/off_duty.yaml`, change `language:` and write the sentences as you would say them. Keep the names of the intents and `{off_duty_name:name}`, which stands for the name of the device:
+Write them in `custom_sentences/<language>/<any name>.yaml` in your configuration folder, for one of [the intents](#the-intents), and run the action `conversation.reload`. `{off_duty_name:name}` stands for the name of the device:
 
 ```yaml
-language: "de"
+language: "en"
 intents:
-  OffDutyStatus:
-    data:
-      - sentences:
-          - "ist [der|die|das] {off_duty_name:name} außer dienst"
   OffDutyWake:
     data:
       - sentences:
-          - "wecke [den|die|das] {off_duty_name:name} [auf]"
-  OffDutyList:
-    data:
-      - sentences:
-          - "was ist außer dienst"
+          - "rise and shine {off_duty_name:name}"
 lists:
   off_duty_name:
     wildcard: true
 ```
 
-Sentences that work well in your language are welcome as a pull request.
-
 ## An assistant with a language model { #language-model }
 
-A conversation agent with a language model (OpenAI, Google, Anthropic, Ollama and others) needs no sentences file. When the agent may control Home Assistant (*Assist* under *Control Home Assistant* in its settings), Off Duty gives it three tools: *Is a device off duty*, *What is off duty* and *Wake a device*. The model words the questions and the answers itself, in any language.
+A conversation agent with a language model (OpenAI, Google, Anthropic, Ollama and others) needs no sentences: it words them itself. When the agent may control Home Assistant (*Assist* under *Control Home Assistant* in its settings), Off Duty gives it three tools: *Is a device off duty*, *What is off duty* and *Wake a device*. That works in any language.
 
 The same rule holds for what is exposed: the tools only reach the devices from [Expose the device](#expose), and they are not offered at all when no Off Duty sensor is exposed. When a wake is refused because a plug is off, the model is told which plug, so it can offer to turn it on: it can only do that when the plug is exposed too.
 
