@@ -2125,5 +2125,10 @@
   "For a fall that lasts for days, before the device drops out.": "Päiväkausia kestävään heikkenemiseen, ennen kuin laitteen yhteys katkeaa.",
   "Days on record: {n} of {needs}.": "Tallennettuja päiviä: {n}/{needs}.",
   "The last two weeks": "Kaksi viime viikkoa",
-  "Warn when its signal gets weaker": "Hälytä, kun signaali heikkenee"
+  "Warn when its signal gets weaker": "Hälytä, kun signaali heikkenee",
+  "Before you go": "Ennen kuin lähdet",
+  "Nothing needs a look before you go.": "Mitään ei tarvitse tarkistaa ennen lähtöä.",
+  "{entity} is still on": "{entity} on yhä päällä",
+  "The battery will probably be empty before you are back": "Akku on todennäköisesti tyhjä ennen kuin palaat",
+  "Nobody gets an alert": "Kukaan ei saa hälytyksiä"
 }

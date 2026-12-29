@@ -2024,5 +2024,10 @@
   "For a fall that lasts for days, before the device drops out.": "用于在设备掉线之前发现持续几天的信号下降。",
   "Days on record: {n} of {needs}.": "有记录的天数：{n} / {needs}。",
   "The last two weeks": "最近两周",
-  "Warn when its signal gets weaker": "信号变弱时提醒"
+  "Warn when its signal gets weaker": "信号变弱时提醒",
+  "Before you go": "出发前",
+  "Nothing needs a look before you go.": "出发前没有需要查看的内容。",
+  "{entity} is still on": "{entity} 仍然开启",
+  "The battery will probably be empty before you are back": "电池很可能在您回来之前耗尽",
+  "Nobody gets an alert": "没有人会收到提醒"
 }

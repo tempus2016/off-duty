@@ -2336,5 +2336,10 @@
   "For a fall that lasts for days, before the device drops out.": "Pro pokles, který trvá několik dní, dřív než zařízení vypadne.",
   "Days on record: {n} of {needs}.": "Zaznamenané dny: {n} z {needs}.",
   "The last two weeks": "Poslední dva týdny",
-  "Warn when its signal gets weaker": "Upozornit, když signál zeslábne"
+  "Warn when its signal gets weaker": "Upozornit, když signál zeslábne",
+  "Before you go": "Než odjedete",
+  "Nothing needs a look before you go.": "Před odjezdem není potřeba nic kontrolovat.",
+  "{entity} is still on": "{entity} je stále zapnutá",
+  "The battery will probably be empty before you are back": "Baterie bude pravděpodobně vybitá dřív, než se vrátíte",
+  "Nobody gets an alert": "Upozornění nikdo nedostává"
 }

@@ -231,15 +231,33 @@ class BatteryForecast:
 
     async def async_ask(self, device_id: str, below: float) -> dict[str, Any] | None:
         """The forecast of one device, also of one without a rule. None when there is none."""
+        found = (await self._async_of([device_id], below)).get(device_id)
+        return found.shown() if found else None
+
+    async def async_days(self, device_ids: list[str]) -> dict[str, float]:
+        """In about how many days the batteries of these devices are empty, for those of which that can be said."""
+        return {device_id: found.days for device_id, found in (await self._async_of(device_ids, 0)).items()}
+
+    async def _async_of(self, device_ids: list[str], below: float) -> dict[str, Forecast]:
+        """The forecasts there are. What was read in the last hour is not read again, and the rest at once."""
         now = dt_util.utcnow()
         self._kept = {key: kept for key, kept in self._kept.items() if timedelta(0) <= now - kept[0] < FRESH}
-        sensors = [entity.entity_id for entity in battery_sensors(self.hass, device_id)]
-        if device_id not in self._kept:
-            if (read := await self._read(sensors, now)) is None:
-                return None
-            self._kept[device_id] = (now, read)
-        found = self._of(sensors, self._kept[device_id][1], below, now)
-        return found.shown() if found else None
+        sensors = {
+            device_id: [entity.entity_id for entity in battery_sensors(self.hass, device_id)]
+            for device_id in device_ids
+        }
+        ask = [device_id for device_id in device_ids if device_id not in self._kept]
+        read = await self._read([one for device_id in ask for one in sensors[device_id]], now) if ask else None
+        if read is not None:
+            for device_id in ask:
+                days = {entity_id: read[entity_id] for entity_id in sensors[device_id] if entity_id in read}
+                self._kept[device_id] = (now, days)
+        found = {
+            device_id: self._of(sensors[device_id], self._kept[device_id][1], below, now)
+            for device_id in device_ids
+            if device_id in self._kept
+        }
+        return {device_id: one for device_id, one in found.items() if one}
 
     async def _read(self, sensors: list[str], now: datetime) -> dict[str, dict[int, float]] | None:
         """Read them in the recorder's executor. None: that did not work."""

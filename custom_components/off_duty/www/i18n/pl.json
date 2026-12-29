@@ -2339,5 +2339,10 @@
   "For a fall that lasts for days, before the device drops out.": "Dla spadku, który trwa kilka dni, zanim urządzenie straci połączenie.",
   "Days on record: {n} of {needs}.": "Zapisane dni: {n} z {needs}.",
   "The last two weeks": "Ostatnie dwa tygodnie",
-  "Warn when its signal gets weaker": "Powiadom, gdy sygnał osłabnie"
+  "Warn when its signal gets weaker": "Powiadom, gdy sygnał osłabnie",
+  "Before you go": "Zanim wyjedziesz",
+  "Nothing needs a look before you go.": "Przed wyjazdem nie trzeba niczego sprawdzać.",
+  "{entity} is still on": "{entity} jest nadal włączone",
+  "The battery will probably be empty before you are back": "Bateria prawdopodobnie wyczerpie się przed Twoim powrotem",
+  "Nobody gets an alert": "Nikt nie dostaje alertów"
 }

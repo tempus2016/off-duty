@@ -2125,5 +2125,10 @@
   "For a fall that lasts for days, before the device drops out.": "För en försvagning som varar i flera dagar, innan enheten tappar kontakten.",
   "Days on record: {n} of {needs}.": "Registrerade dagar: {n} av {needs}.",
   "The last two weeks": "De senaste två veckorna",
-  "Warn when its signal gets weaker": "Larma när signalen blir svagare"
+  "Warn when its signal gets weaker": "Larma när signalen blir svagare",
+  "Before you go": "Innan du åker",
+  "Nothing needs a look before you go.": "Inget behöver ses över innan du åker.",
+  "{entity} is still on": "{entity} är fortfarande på",
+  "The battery will probably be empty before you are back": "Batteriet är troligen slut innan du är tillbaka",
+  "Nobody gets an alert": "Ingen får larmen"
 }

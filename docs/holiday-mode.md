@@ -18,6 +18,24 @@ The devices are off duty whatever their rule says. On the day after your last da
 
 Holiday mode does not switch anything off. It tells Off Duty that these devices are off on purpose.
 
+## Before you go
+
+Under the last day the dialog lists what is worth a look while you can still do something about it, the most serious first:
+
+| The list says | When |
+| --- | --- |
+| Off Duty is paused | The [pause](pause.md) has no end, so a holiday would unload nothing |
+| Nobody gets an alert | A device must stay on, and no place for [alerts](alerts-and-notifications.md) is chosen, or none of them is there any more |
+| An open alert or warning of a [must-stay-on](must-stay-on.md) device | It is missing, switched off, quiet, stuck, or has a wrong value or a weaker signal |
+| A must-stay-on device is being worked on | The [work](alerts-and-notifications.md#while-you-work-on-a-device) has no end. Nobody is told about the device until you say that it is done |
+| A low battery of a must-stay-on device | It is under the limit in its rule, or at 20% or less when the rule has none |
+| The battery will probably be empty before you are back | You chose a last day, and the [forecast](alerts-and-notifications.md#a-battery-that-runs-out-soon) ends before it. It is an estimate |
+| A plug is still on | It is the plug of a device you ticked: the one that a wake turns on, or the one whose *off* is in its rule |
+
+The list follows the devices you tick and the day you choose. Choose a line to open [the page of the device](the-panel.md#the-page-of-a-device); when you close that, the dialog is as you left it. When there is nothing, it says *Nothing needs a look before you go*.
+
+It is only a list. **Start** works whatever is on it, and Off Duty switches nothing off for you. A plug that also feeds a must-stay-on device, or a device that stays on duty, is not on it. Neither is work or a pause that ends by itself, nor a rule that is [on trial](rules.md#try-a-rule-first), because a holiday puts that device off duty all the same.
+
 ## From a dashboard or an automation
 
 `switch.off_duty_holiday` is on while a holiday runs. Turning it on starts a holiday for the devices you last chose, without a last day; turning it off ends it. The [dashboard card](dashboard-card.md) has this switch, and [Entities](entities.md#the-holiday-switch) says exactly what it does. Before you have chosen devices once in the dialog above, it cannot be turned on.
@@ -39,6 +57,7 @@ While such a holiday runs, the Overview says *Started by itself*, with since whe
 A house that unloads its devices by itself must not surprise you. So:
 
 - **You are told.** When holiday mode starts or ends by itself, a notification goes to [where alerts go](alerts-and-notifications.md), and the Log has a line with the reason. During [Do not disturb](alerts-and-notifications.md#do-not-disturb) the notification waits until the hours are over. Without a place for alerts there is only the line in the Log.
+- **What needs a look comes in one more message.** When something of the list [Before you go](#before-you-go) is true when a holiday starts by itself, you get it as *Worth a look while you are away*, once for each holiday and with 10 lines at most. When there is nothing, there is no message. It comes a few minutes later when Home Assistant has only just started. A battery that will be empty is only in it when you turned on [that warning](alerts-and-notifications.md#a-battery-that-runs-out-soon). The message goes away when the holiday ends. A holiday you start yourself, or one from an action or the switch, sends none.
 - **A holiday you start, or change, is yours.** It is never ended by this, whoever comes home and whatever the calendar says.
 - **Ended is ended.** When you end a holiday that started by itself, it does not start again while the same people are still away, or during the same calendar event. The next one can start after somebody was home, or with the next event.
 - **Coming home during an event** ends the holiday, and that event does not start it again when you leave once more.

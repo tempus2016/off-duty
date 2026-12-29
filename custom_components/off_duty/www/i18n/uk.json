@@ -2339,5 +2339,10 @@
   "For a fall that lasts for days, before the device drops out.": "Для послаблення, що триває кілька днів, поки зв'язок ще не зник.",
   "Days on record: {n} of {needs}.": "Записано днів: {n} з {needs}.",
   "The last two weeks": "Останні два тижні",
-  "Warn when its signal gets weaker": "Сповіщати, коли сигнал слабшає"
+  "Warn when its signal gets weaker": "Сповіщати, коли сигнал слабшає",
+  "Before you go": "Перед від’їздом",
+  "Nothing needs a look before you go.": "Перед від’їздом нічого перевіряти не потрібно.",
+  "{entity} is still on": "{entity} досі ввімкнено",
+  "The battery will probably be empty before you are back": "Батарея, імовірно, розрядиться до вашого повернення",
+  "Nobody gets an alert": "Сповіщень ніхто не отримує"
 }
