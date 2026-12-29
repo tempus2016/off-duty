@@ -374,6 +374,9 @@ in the panel. A device whose integration cannot connect right now is listed the 
   start: about 95 s, its boot delay is 60 s*. The editor shows the last 8 starts and a button, *Use 120 s*. Off Duty
   only changes a boot delay by itself for a rule with *Make it longer by itself* turned on: once a day at most, and
   never to a shorter one.
+- **What is known about a device.** Of some kinds of devices it is written down how long they take to start, that their
+  devices are parts of one thing, or that they leave the network when they are off. The editor says so, with a link to
+  the source and a button that fills in the field. The list comes with Off Duty and has only what can be checked.
 - **A rule that is not used.** Off Duty keeps when each rule last had its device off duty. After 60 days without
   use (a year for a rule with dates) it says so: *Its rule was last used 74 days ago (Projector plug is never
   off)*. *Review* opens the editor, where you stop watching the device or press *Keep it*. Off Duty never removes

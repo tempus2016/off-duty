@@ -90,6 +90,38 @@ is as welcome as a new language. For either one:
 - Never translate the name Off Duty, and keep every `{placeholder}`.
 - Keep texts short: a button has to fit a phone that is 320 pixels wide.
 
+## Known devices
+
+`custom_components/off_duty/known_devices.json` has what is known about some kinds of devices. The editor shows it as
+a hint. To add one, add an entry:
+
+```json
+{
+  "integration": "fritz",
+  "manufacturer": "FRITZ!",
+  "model": "^FRITZ!Repeater 3000$",
+  "boot_delay": 120,
+  "source": "https://example.com/manual.pdf",
+  "where": "Page 27: The FRITZ!Repeater starts and reconnects to the FRITZ!Box via Wi-Fi. Wait 1-2 minutes."
+}
+```
+
+- `integration` is its domain. `manufacturer` and `model` are as Home Assistant shows them on the page of the device.
+  `model` is a regular expression for the whole name, from `^` to `$`. Leave the two out when the source says it of
+  every device of the integration.
+- One fact in each entry: `boot_delay` (seconds, and always with a manufacturer and a model), `"one_thing": true` (the
+  devices of one entry of the integration are parts of one thing and go off together) or `"leaves_network": true` (it
+  can leave the network when it is switched off).
+- `source` is the page where it is written, and `where` is the sentence or the place in it.
+
+**What counts as a source:** documentation of the maker, and the documentation or the code of the integration. Link to
+code at a release or a commit, with the lines, because a branch changes. When the source gives a range, use its longest
+time. **What does not count:** a forum, a review, a video, an AI, or what you measured at home. That a source only says
+it takes "a moment" is no reason to pick a number. Off Duty times the starts in each house by itself, so an entry that
+is missing does less harm than one that is wrong.
+
+`tests/test_known_devices.py` checks every entry. A reviewer opens every link.
+
 ## Trying it in Home Assistant
 
 Copy `custom_components/off_duty` into your Home Assistant's `custom_components` folder and

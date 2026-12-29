@@ -2292,5 +2292,11 @@
   "Used by {n} rules: {names}": {
     "one": "{n} szabály használja: {names}",
     "other": "{n} szabály használja: {names}"
-  }
+  },
+  "It can leave the network when it is switched off": "Kikapcsolva eltűnhet a hálózatról",
+  "Off Duty can then go by “It does not answer on the network”.": "Az Off Duty ilyenkor ezt veheti alapul: „Nem válaszol a hálózaton”.",
+  "Its devices are parts of one thing and go off together": "Eszközei egy egész részei, és együtt kapcsolnak ki",
+  "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "„Az integráció minden eszközének bevonása” esetén az integrációja ezeknél is leáll: {names}.",
+  "Its documentation says that it can take {seconds} s to start": "A dokumentációja szerint az indulása {seconds} mp-ig is tarthat",
+  "Source: {site}": "Forrás: {site}"
 }
