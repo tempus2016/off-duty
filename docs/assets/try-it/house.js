@@ -277,7 +277,7 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
   const line = (id, action, reason = "", at = now()) => log.push({ at: iso(at), device_id: id, name: id ? THINGS[id][0] : "Off Duty", action, reason });
 
   const about = (id) => {
-    if (!known.has(id)) known.set(id, { past: [], off: false, reason: "", since: null, unloaded: false, setup: null, wake: null, held: null, planned: [], seen: {}, work: null, trial: null, bad: "" });
+    if (!known.has(id)) known.set(id, { past: [], off: false, reason: "", since: null, unloaded: false, setup: null, wake: null, held: null, planned: [], seen: {}, work: null, trial: null, bad: "", from: id in RULES ? midnight(begun, -DAYS_KNOWN) : now() });
     return known.get(id);
   };
   const isMust = (rule) => rule.rule === "must_stay_on";
@@ -461,7 +461,7 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
   /** Seconds known, off duty and in alert between two moments. */
   const share = (id, from, to) => {
     // By the minute: with every second the panel would get another answer each time.
-    const end = Math.min(to, now() - (now() % MINUTE)), start = Math.max(from, midnight(begun, -DAYS_KNOWN));
+    const end = Math.min(to, now() - (now() % MINUTE)), start = Math.max(from, about(id).from);
     const found = [Math.max(0, (end - start) / 1000), 0, 0];
     if (end <= start) return null;
     for (const one of about(id).past) {
@@ -473,21 +473,21 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
   const percent = ([time, , down]) => (time < 3600 ? null : down ? Math.min(99.99, Math.round((10000 * (time - down)) / time) / 100) : 100);
   const outages = (id, from, to = Infinity) => about(id).past.filter((one) => one.kind === BAD && one.start >= from && one.start < to);
   const uptime = (id) => {
-    const at = now(), of = (days) => share(id, midnight(at, 1 - days), at);
+    const at = now(), of = (days) => share(id, midnight(at, 1 - days), at) || [0, 0, 0];
     return {
       percent: percent(of(30)), days_7: percent(of(7)), outages_30: outages(id, midnight(at, -29)).length, outages_7: outages(id, midnight(at, -6)).length, downtime_30: of(30)[2], maintenance_30: of(30)[1],
-      since: dayText(midnight(begun, -DAYS_KNOWN)), today: dayText(at),
-      days: Array.from({ length: 30 }, (_, n) => ((day) => ((s) => [s[2], s[0] - s[1], outages(id, day, midnight(day, 1)).length, s[1]])(share(id, day, midnight(day, 1)) || [0, 0, 0]))(midnight(at, n - 29))),
+      since: dayText(about(id).from), today: dayText(at),
+      days: Array.from({ length: 30 }, (_, n) => ((day) => ((s) => s && [s[2], s[0] - s[1], outages(id, day, midnight(day, 1)).length, s[1]])(share(id, day, midnight(day, 1))))(midnight(at, n - 29))),
     };
   };
   const months = (id) => {
-    const rows = [], at = now(), first = midnight(begun, -DAYS_KNOWN);
+    const rows = [], at = now(), first = about(id).from;
     for (let day = new Date(new Date(at).getFullYear(), new Date(at).getMonth(), 1); ; day = new Date(day.getFullYear(), day.getMonth() - 1, 1)) {
-      const next = new Date(day.getFullYear(), day.getMonth() + 1, 1).getTime(), found = share(id, day.getTime(), next);
-      if (!found || next <= first) break;
+      const next = new Date(day.getFullYear(), day.getMonth() + 1, 1).getTime(), found = share(id, day.getTime(), next) || [0, 0, 0];
+      if (next <= first) break;
       rows.push({ month: dayText(day).slice(0, 7), percent: percent(found), down: found[2], outages: outages(id, day.getTime(), next).length, work: found[1], unwatched: 0 });
     }
-    const all = share(id, first, at);
+    const all = share(id, first, at) || [0, 0, 0];
     return { since: iso(first), months: rows, totals: [{ percent: percent(all), down: all[2], outages: outages(id, 0).length, work: all[1], unwatched: 0 }] };
   };
   const outageShown = (one) => ({ start: iso(one.start), kind: one.what, end: iso(one.end), lost: false, note: one.note });
@@ -640,14 +640,14 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
   const timeline = () => {
     const at = now(), start = midnight(at, -6), end = midnight(at, 1), from = (moment) => Math.floor((moment - start) / 1000);
     const bars = [...watched()].map(([id, { rule }]) => {
-      const segs = [[0, ON]];
+      const segs = about(id).from > start ? [[0, 0], [from(about(id).from), ON]] : [[0, ON]];
       const add = (moment, kind) => (segs.at(-1)[0] >= from(moment) ? (segs[segs.length - 1] = [Math.max(0, from(moment)), kind]) : segs.push([from(moment), kind]));
       const those = about(id).past.filter((one) => (one.end ?? at) > start);
       for (const one of those) {
         add(Math.max(one.start, start), one.kind);
         if (one.end !== null) add(one.end, ON);
       }
-      const [known, off, bad] = share(id, start, at);
+      const [known, off, bad] = share(id, start, at) || [0, 0, 0];
       const spans = !isMust(rule) && spansOf(rule, start, end);
       const planned = about(id).planned.filter((one) => one.start < end);
       return {
@@ -664,7 +664,7 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
     const edges = Array.from({ length: count + 1 }, (_, n) => midnight(first, n * step)), since = dayText(midnight(begun, -DAYS_KNOWN));
     return {
       span, today: dayText(at), since, columns: edges.slice(0, -1).map((day, n) => [dayText(day), Math.round((edges[n + 1] - day) / 1000)]),
-      devices: [...watched().keys()].map((id) => ((whole) => ({ id, from: since, known: whole[0], off: whole[1], bad: whole[2], bars: edges.slice(0, -1).map((day, n) => share(id, day, edges[n + 1])) }))(share(id, first, at))),
+      devices: [...watched().keys()].map((id) => ((whole) => ({ id, from: dayText(about(id).from), known: whole[0], off: whole[1], bad: whole[2], bars: edges.slice(0, -1).map((day, n) => share(id, day, edges[n + 1])) }))(share(id, first, at) || [0, 0, 0])),
     };
   };
 

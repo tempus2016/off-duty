@@ -460,6 +460,13 @@ def test_the_house_is_alive(tmp_path: Path) -> None:
       seen.undone = device("guests").rule;
       await ask("rule/set", { device_id: "lamp", rule: { rule: "plug_off", entity: "switch.radio_plug" } });
       seen.added = device("lamp").rule;
+      // Nothing is known of the time before it was watched.
+      const bars = (await ask("timeline")).devices.find((one) => one.id === "lamp");
+      const long = (await ask("timeline/long", { span: "month" })).devices.find((one) => one.id === "lamp");
+      seen.unknown = [bars.segs[0], bars.known, long.known, long.bars.filter(Boolean).length];
+      await ask("rule/set", { device_id: "radio", rule: { rule: "must_stay_on" } });
+      seen.radio = device("radio").uptime;
+      seen.months = (await ask("uptime/months", { device_id: "radio" })).months;
       await act("start_holiday");
       seen.holiday = house.snapshot().holiday.devices.length;
       await act("end_holiday");
@@ -486,6 +493,9 @@ def test_the_house_is_alive(tmp_path: Path) -> None:
     assert (seen["freezer"], seen["freezer_on"]) == (True, False)
     assert (seen["removed"], seen["undone"]) == (False, {"rule": "manual"})
     assert seen["added"]["entity"] == "switch.radio_plug"
+    assert seen["unknown"] == [[0, 0], 0, 0, 0]
+    assert (seen["radio"]["percent"], seen["radio"]["since"]) == (None, seen["radio"]["today"])
+    assert [(month["month"], month["percent"]) for month in seen["months"]] == [("2026-12", None)]
     assert seen["holiday"] > 5
     assert seen["after"] == 0
     assert seen["woken"] == [True, False]
