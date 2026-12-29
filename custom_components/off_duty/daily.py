@@ -24,7 +24,7 @@ that hour is not known. A file that cannot be read never keeps Off Duty from sta
 
     {"devices": {"<device id>": {"from": "2026-12-29", "days": "51200 3600,86400,,86400 28800 120"}}}
 
-One text for each device and not a line for each day: with 200 devices and 400 days that is 1 MB instead of 6. The days
+One text for each device and not a line for each day: with 200 devices and 460 days that is 1 MB instead of 7. The days
 follow each other from the first one: known, off and bad, without the zeros at the end. Nothing between two commas is a
 day nobody knows anything about.
 
@@ -58,8 +58,9 @@ from .uptime import MAX_GAP_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
 
-# A year in weeks from Monday is up to 371 days. The rest is for whoever compares with the same days of last year.
-KEEP_DAYS = 400
+# A year in weeks from Monday is up to 371 days. The rest is for whoever compares with the same days of last year: a
+# season that began again is seen for three months after that (seasonal.py).
+KEEP_DAYS = 460
 # The days of a device that Home Assistant does not know any more. It gives a device that comes back its old id for
 # about as long.
 KEEP_GONE_DAYS = 30

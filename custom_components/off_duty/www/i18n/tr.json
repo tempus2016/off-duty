@@ -2312,5 +2312,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "Bu adreste kullanıcı adı veya parola var. Off Duty bunları göndermez.",
   "An address can have 500 characters at most.": "Bir adres en fazla 500 karakter olabilir.",
   "There is no address to call.": "Çağrılacak adres yok.",
-  "Calling…": "Çağrılıyor…"
+  "Calling…": "Çağrılıyor…",
+  "No values from about {start} to {end}, and none again since about {since}": "Yaklaşık {start} – {end} arasında değer yok, yaklaşık {since} tarihinden beri yine yok",
+  "Off duty from about {start} to {end}, and again since about {since}": "Yaklaşık {start} – {end} arasında dinlenmede, yaklaşık {since} tarihinden beri yine",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "Yaklaşık {last} tarihine kadar dinlenmede, bir yıl sonra da yaklaşık {start} – {end} arasında",
+  "a rule with dates?": "tarihli bir kural?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "Bu günlerde Home Assistant sensörlerinden hiç değer almadı. Arıza da aynı görünür, bu yüzden tarihleri kontrol edin",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Aşağıdaki kural değiştirildi: bununla cihaz o tarihlerde kendiliğinden dinlenmeye geçer. Kaydet’e basana kadar hiçbir şey kaydedilmez.",
+  "No values": "Değer yok"
 }

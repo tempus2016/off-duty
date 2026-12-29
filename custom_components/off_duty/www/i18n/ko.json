@@ -2267,5 +2267,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "이 주소에는 사용자 이름이나 비밀번호가 들어 있습니다. Off Duty는 그런 것을 보내지 않습니다.",
   "An address can have 500 characters at most.": "주소는 최대 500자입니다.",
   "There is no address to call.": "호출할 주소가 없습니다.",
-  "Calling…": "호출 중…"
+  "Calling…": "호출 중…",
+  "No values from about {start} to {end}, and none again since about {since}": "{start}경부터 {end}까지 값이 없었고, {since}경부터 다시 값이 없음",
+  "Off duty from about {start} to {end}, and again since about {since}": "{start}경부터 {end}까지 휴식 중이었고, {since}경부터 다시 휴식 중",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "{last}경까지 휴식 중이었고, 1년 뒤 {start}경부터 {end}까지 다시 휴식 중",
+  "a rule with dates?": "날짜 규칙을 만들까요?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "Home Assistant가 이 기기의 센서에서 값을 받지 못한 날입니다. 고장도 똑같이 보이므로 날짜를 확인하세요",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "아래 규칙은 변경된 것입니다. 이 규칙이라면 그 날짜에 기기가 스스로 휴식에 들어갑니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다.",
+  "No values": "값 없음"
 }

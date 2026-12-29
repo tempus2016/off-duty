@@ -17,6 +17,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **Something else is off whenever it is** | A router, a second integration of the same device, a remote or receiver, a schedule, or a device you already watch is off at the same times. [What counts](#something-else-is-off-at-the-same-times) |
 | **Offline while the sun is down** | It goes offline around sunset and comes back around sunrise on at least 3 out of 4 nights, and at least 4 times. [Sun or clock](#sun-or-clock) |
 | **Offline now and then** | It was offline for 10 minutes or more on at least 3 different days, no plug or time of day explains it, and a ping can tell whether it is there. [What counts](#a-device-that-is-offline-now-and-then) |
+| **Away for a season every year** | Last year it gave no values for 10 days or more, and this year that began again within three weeks of the same day. [What counts](#away-for-a-season-every-year) |
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
 | **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
@@ -41,7 +42,9 @@ A suggestion that comes from the history has an arrow. It opens a small chart of
 - The upper bar is what it was compared with: the times the plug was off, the times the plug's power was under the suggested number of watts, the suggested hours, the time the sun was down, or the times the other thing was off. When the marks sit above each other, the suggestion fits.
 - The thin lines are midnights. The chart covers the days that were looked at: at most 14, fewer when your recorder keeps less or the device is newer than that.
 
-*Mostly offline* and *offline now and then* have one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
+The chart of [a season](#away-for-a-season-every-year) covers more than a year. Its thin lines are the first days of the months.
+
+*Mostly offline*, *offline now and then* and a season have one bar, because there is nothing to compare with. So has an integration that cannot connect, once it has done so more than once. A label, and a device that must stay on, have no chart.
 
 Below the chart is how sure the suggestion is, with the numbers it comes from:
 
@@ -127,6 +130,38 @@ A solar inverter switches itself off when the light goes. Fixed times would fit 
 - It has to be seen on a workday and in a weekend.
 
 Around midsummer and midwinter the sun hardly moves in two weeks, and a clock can look the same. Times that are the same to a few minutes every day are taken for a clock, and you get **Between two times of day**. Check which of the two it is before you save.
+
+## Away for a season every year
+
+A pool pump that is in the shed all winter, a garden fountain, a string of lights: they need a rule [between two dates](rules.md#between-two-dates-every-year). When Off Duty sees that a device was away last year, and that it went again **within three weeks of the same day**, the Overview offers that rule:
+
+*Pool pump · No values from about 28 Nov 2025 to 28 Mar, and none again since about 2 Dec · a rule with dates?*
+
+**Review** opens the editor with the dates filled in. The rule is never made by itself, and nothing is saved until you press **Save**. **One year alone is never enough**, so the first suggestion can only come in the second year.
+
+There are two places where Off Duty can see a year back:
+
+| Your device | What Off Duty looks at | What it cannot see |
+| --- | --- | --- |
+| **Has no rule**, and is unavailable now | The long-term statistics of Home Assistant. They are kept for ever, and a sensor that is unavailable adds nothing to them. A day without a value from any sensor of the device is a day away | A device without a sensor that has such statistics (temperature, power, signal strength and the like), or whose integration goes on giving the last number while the device is off |
+| **Has a rule, and somebody [sets it off duty by hand](rules.md#set-off-and-wake)** every year | How long it was off duty each day, which Off Duty [counts itself](the-panel.md#30-days-and-a-year) | The time before it began to count, and days on which Off Duty did not run |
+
+**A device with a fault gives no values either.** Off Duty cannot tell that from a device in the shed, so check the dates before you save them. The editor says this too.
+
+**Which dates are offered.** The later of the two beginnings, and the end of last year's season. When both ends are known, it is the earlier one. So the device is rather on duty a few days too long than off duty while you use it. The dates are days that were seen, never an estimate. Move them if you know better.
+
+**What counts as a season:**
+
+- 10 days or longer. A device that is off at night or at the weekend has none.
+- A day or two in between on which somebody tried the device do not end it.
+- Between the two seasons the device was there nearly all the time. One that is away every few weeks has no season.
+- A day on which Home Assistant did not run, or on which nothing in the house gave a value, is *not known*. It is never counted as a day away. When too much is not known, nothing is suggested.
+
+**When your device has a rule already**, the editor says at the top what the rule is now. A rule [by hand](rules.md#i-decide-by-hand-or-with-an-automation) is replaced by the dates. Any other rule stays, and the dates are added with *or*. For a device set by hand that has been back on duty for more than 10 days, the days on which the seasons ended have to agree. The last season has to be longer than 5 weeks then, because nobody can tell a shorter one from your holiday.
+
+**When nothing is suggested.** Not for a rule that has dates already, that sees the season by itself (such as *Its plug is off*), or that has two conditions or an exception. Not for a device that must stay on, is [on trial](rules.md#try-a-rule-first) or is [lent out](rules.md#lent-out), and not for time off duty from a [holiday](holiday-mode.md), a [mode](modes.md) or a time you planned once. A plug, a time of day or something else that explains the outages goes first. Integrations that are [never unloaded](how-it-works.md#never-unloaded) are left out.
+
+**Ignore**, in the editor, stops the suggestion for this device. When a house or a part of it is empty is private: only administrators see the suggestion. The dates are not in the log, a notification or an export, and the diagnostics only have how many there are.
 
 ## An integration that cannot connect
 
@@ -369,14 +404,16 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, rules you correct by hand or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect or fill the log.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, rules you correct by hand, seasons or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect or fill the log.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the integrations that fill the log, the devices you still have, and the rooms and labels you do not want one rule for.
+- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the seasons you ignored, the integrations that fill the log, the devices you still have, and the rooms and labels you do not want one rule for.
 
 ## How far back
 
 The daily look goes back 14 days, or as far as your recorder keeps history. That is 10 days unless you changed it. It needs the recorder, and entities you excluded from it cannot be matched.
 
 An [integration that cannot connect](#an-integration-that-cannot-connect), an [integration that fills the log](#an-integration-that-fills-the-log), a [longer boot delay](#a-longer-boot-delay), a [rule that is not used](#a-rule-that-is-not-used) and a [rule you correct by hand](#a-rule-you-correct-by-hand) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first, 7 days of the second and the last 8 starts of the third.
+
+A [season](#away-for-a-season-every-year) is the exception: for that Off Duty reads the long-term statistics from up to 13 months before the device went away, and only for devices that have been away for 10 days or more. For a device with a rule it reads its own count.
 
 Nothing is sent to the internet. The only thing that leaves Home Assistant is a ping to a device on your own network, before the [network rule](#a-device-that-is-offline-now-and-then) is suggested for it.

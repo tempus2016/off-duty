@@ -11,9 +11,9 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES, ColorMode
-from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_ENTITY_ID, STATE_UNAVAILABLE
+from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -27,6 +27,7 @@ from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL, SUN
 from .devices import device_entities, device_name, is_own_entity, telling_entities
 from .groups import name_of
 from .hosts import find_host
+from .seasonal import look as look_seasons
 from .suggestions import (
     HISTORY_DAYS,
     MIN_MATCHES,
@@ -68,6 +69,11 @@ def _powers_a_port(entity: er.RegistryEntry) -> bool:
     return entity.domain == "switch" and any(_POE.search(str(name).lower()) for name in names if name)
 
 
+def _counted(entity: er.RegistryEntry) -> bool:
+    """True for a sensor that Home Assistant keeps long-term statistics of."""
+    return entity.domain == "sensor" and bool((entity.capabilities or {}).get(ATTR_STATE_CLASS))
+
+
 class SuggestionScanner:
     """Finds devices to suggest, remembers them and leaves out the ones somebody ignored."""
 
@@ -83,6 +89,8 @@ class SuggestionScanner:
         self._ignored_gone: dict[str, datetime] = {}
         # The rooms and labels that get no advice to have one rule, as "area:<id>" or "label:<id>". See tidy.py.
         self.ignored_tidy: set[str] = set()
+        # The devices with a rule that are not offered one with dates again. See seasonal.py.
+        self.ignored_seasons: set[str] = set()
         # What the panel was told last.
         self._told_tidy: list[dict[str, Any]] = []
         # The options they were worked out from, and the rules several devices have: only once for the same options.
@@ -111,6 +119,8 @@ class SuggestionScanner:
         }
         tidy = saved.get("ignored_tidy")
         self.ignored_tidy = {key for key in tidy if isinstance(key, str)} if isinstance(tidy, list) else set()
+        seasons = saved.get("ignored_seasons")
+        self.ignored_seasons = {i for i in seasons if isinstance(i, str)} if isinstance(seasons, list) else set()
 
     def saved(self) -> dict[str, Any]:
         return {
@@ -125,6 +135,7 @@ class SuggestionScanner:
                 else {}
             ),
             **({"ignored_tidy": sorted(self.ignored_tidy)} if self.ignored_tidy else {}),
+            **({"ignored_seasons": sorted(self.ignored_seasons)} if self.ignored_seasons else {}),
         }
 
     # ------------------------------------------------------------------ schedule
@@ -168,6 +179,7 @@ class SuggestionScanner:
         old = {device_id for device_id, at in gone.items() if now - at > KEEP_IGNORED}
         self.ignored -= old
         gone = {device_id: at for device_id, at in gone.items() if device_id not in old}
+        self.ignored_seasons = {i for i in self.ignored_seasons if dev_reg.async_get(i) is not None}
         if gone != self._ignored_gone:
             self._ignored_gone = gone
             self._changed()
@@ -191,6 +203,15 @@ class SuggestionScanner:
         candidates = self._candidates(now)
         entities = sorted({e for c in candidates for e in c.entities})
         plugs = sorted({p for c in candidates for p in c.plugs})
+        # Only what is gone now can be away for a season.
+        away = {
+            c.device_id: sensors
+            for c in candidates
+            if not c.only_watch
+            and None not in c.entities.values()
+            and (sensors := [e.entity_id for e in telling_entities(self.hass, c.device_id) if _counted(e)])
+        }
+        witnesses = self._witnesses() if away else []
         start = (now - timedelta(days=days)).timestamp()
 
         tz = dt_util.get_default_time_zone()
@@ -215,7 +236,13 @@ class SuggestionScanner:
             }
             # Apart: of an entity that is judged itself, the history above has only the outages.
             said = read_history(self.hass, [], sorted(others), start) if others else {}
-            return suggest(candidates, history, now.timestamp(), days, power, tz, sun, said)
+            found = suggest(candidates, history, now.timestamp(), days, power, tz, sun, said)
+            seasons = look_seasons(self.hass, away, witnesses, now.timestamp(), tz) if away else []
+            # Dates say more than "it is offline". A plug or the like says why, so that goes first.
+            told = {item["device_id"] for item in found if item["kind"] not in ("offline", "network")}
+            seasons = [item for item in seasons if item["device_id"] not in told]
+            seasonal = {item["device_id"] for item in seasons}
+            return [item for item in found if item["device_id"] not in seasonal] + seasons
 
         try:
             items = await recorder.async_add_executor_job(look)
@@ -306,6 +333,14 @@ class SuggestionScanner:
                 )
             )
         return found
+
+    def _witnesses(self) -> list[str]:
+        """Sensors that have a number now: their statistics tell when Home Assistant was running."""
+        return [
+            state.entity_id
+            for state in self.hass.states.async_all("sensor")
+            if state.attributes.get(ATTR_STATE_CLASS) and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+        ]
 
     def watch_signal(self, device: dr.DeviceEntry) -> str | None:
         """Why somebody would want to know when this device goes missing, going by what Home Assistant knows.
@@ -408,7 +443,7 @@ class SuggestionScanner:
                 if self._open(device):
                     items[device.id] = {"device_id": device.id, "kind": "label"}
             # What Off Duty sees now goes before "mostly offline" and "now and then", which say less. A plug,
-            # its power or a time of day from the history goes before it: that comes with a rule that fits.
+            # its power, a time of day from the history or a season goes before it: that comes with a rule that fits.
             failing = {item["device_id"]: item for item in self.manager.failing.items()}
             items |= failing
             for item in self.items:
@@ -437,6 +472,7 @@ class SuggestionScanner:
             + self.manager.unused_kept
             + self.manager.forgotten_kept
             + self.manager.better_ignored
+            + self.manager.season_ignored
             + self.manager.new_devices.left_out
             + self.manager.noisy.left_out,
             "items": [self._describe(item) for item in items.values()],
@@ -513,6 +549,7 @@ class SuggestionScanner:
         self.manager.forget_unused_kept()
         self.manager.forget_forgotten_kept()
         self.manager.forget_better_ignored()
+        self.ignored_seasons.clear()
         self.manager.new_devices.async_forget()
         self.manager.noisy.async_forget_ignored()
         self._changed()

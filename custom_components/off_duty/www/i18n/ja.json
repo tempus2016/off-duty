@@ -2267,5 +2267,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "このアドレスにはユーザー名またはパスワードが含まれています。Off Duty はそれらを送信しません。",
   "An address can have 500 characters at most.": "アドレスは 500 文字までです。",
   "There is no address to call.": "呼び出すアドレスがありません。",
-  "Calling…": "呼び出しています…"
+  "Calling…": "呼び出しています…",
+  "No values from about {start} to {end}, and none again since about {since}": "{start} ごろから {end} まで値がなく、{since} ごろから再び値がありません",
+  "Off duty from about {start} to {end}, and again since about {since}": "{start} ごろから {end} まで休止中、{since} ごろから再び休止中",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "{last} ごろまで休止中、その 1 年後は {start} ごろから {end} まで休止中",
+  "a rule with dates?": "日付のルールにしますか?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "Home Assistant がこのデバイスのセンサーから値を受け取らなかった日です。故障でも同じように見えるため、日付を確認してください",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "下のルールは変更済みです。このルールなら、その期間はデバイスが自動で休止します。「保存」を押すまで何も保存されません。",
+  "No values": "値なし"
 }

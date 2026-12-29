@@ -2379,5 +2379,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "A címben felhasználónév vagy jelszó van. Az Off Duty ezeket nem küldi el.",
   "An address can have 500 characters at most.": "Egy cím legfeljebb 500 karakterből állhat.",
   "There is no address to call.": "Nincs meghívandó cím.",
-  "Calling…": "Hívás…"
+  "Calling…": "Hívás…",
+  "No values from about {start} to {end}, and none again since about {since}": "Nincs érték kb. {start} – {end} között, és kb. {since} óta megint nincs",
+  "Off duty from about {start} to {end}, and again since about {since}": "Pihenőben kb. {start} – {end} között, és kb. {since} óta megint",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "Pihenőben kb. eddig: {last}, majd egy évvel később kb. {start} – {end} között",
+  "a rule with dates?": "szabály dátumokkal?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "Ezeken a napokon a Home Assistant nem kapott értéket az érzékelőitől. Egy hiba ugyanígy néz ki, ezért ellenőrizze a dátumokat",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Az alábbi szabály módosítva van: ezzel az eszköz ezeken a napokon magától pihenőbe megy. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot.",
+  "No values": "Nincs érték"
 }

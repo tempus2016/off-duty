@@ -2890,6 +2890,13 @@ class OffDutyPanel extends HTMLElement {
     return new Intl.DateTimeFormat(language, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.UTC(2024, month - 1, day));
   }
 
+  /** A day as "2027-10-03" in words: "3 Oct 2027", without the year when it is this one. */
+  _aboutDay(day) {
+    const [year, month, date] = day.split("-").map(Number);
+    const other = String(year) === new Intl.DateTimeFormat("en", { year: "numeric", timeZone: this._hass.config?.time_zone }).format(new Date()) ? {} : { year: "numeric" };
+    return new Intl.DateTimeFormat(this._locale(), { day: "numeric", month: "short", ...other, timeZone: "UTC" }).format(Date.UTC(year, month - 1, date));
+  }
+
   /** "23:00", or "11:00 pm" for who uses that. */
   _clock(text) {
     const [hour, minute] = text.split(":").map(Number);
@@ -3629,16 +3636,18 @@ class OffDutyPanel extends HTMLElement {
     // With the devices that need a longer boot delay: nobody opens the editor to look for that.
     const slow = devices.filter((d) => d.boot?.card).map((d) => ({ ...d.boot, id: d.id, name: d.name, kind: "boot" }));
     // And the rules nobody has needed for a long time. A device has one row: the boot delay goes first.
-    const idle = devices.filter((d) => d.unused && !d.boot?.card && !d.better).map((d) => ({ ...d.unused, id: d.id, name: d.name, kind: "unused" }));
+    const idle = devices.filter((d) => d.unused && !d.boot?.card && !d.better && !d.season).map((d) => ({ ...d.unused, id: d.id, name: d.name, kind: "unused" }));
     // And the devices that have been off duty for half a year. They have a rule that is used, so never one of the above.
-    const gone = devices.filter((d) => d.forgotten && !d.boot?.card).map((d) => ({ ...d.forgotten, id: d.id, name: d.name, kind: "forgotten" }));
+    const gone = devices.filter((d) => d.forgotten && !d.boot?.card && !d.season).map((d) => ({ ...d.forgotten, id: d.id, name: d.name, kind: "forgotten" }));
     // And the ones people wake again and again at the same hour: another rule would do that.
     const wrong = devices.filter((d) => d.better && !d.boot?.card).map((d) => ({ ...d.better, id: d.id, name: d.name, kind: "better" }));
+    // And the ones somebody sets off duty for the same season every year: a rule with dates would do that.
+    const dated = devices.filter((d) => d.season && !d.boot?.card && !d.better).map((d) => ({ ...d.season, id: d.id, name: d.name, kind: "season", watched: true }));
     // And the integrations that fill the log while their device is away. One row for each device, and this one says the least.
-    const said = new Set([...slow, ...wrong, ...idle, ...gone].map((d) => d.id));
+    const said = new Set([...slow, ...wrong, ...dated, ...idle, ...gone].map((d) => d.id));
     const loud = this._loud().filter((d) => !said.has(d.id));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes()]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...dated, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes()]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -5161,7 +5170,8 @@ class OffDutyPanel extends HTMLElement {
     const why = this._why(d);
     const open = this._whyShown.has(d.id);
     const toggle = why ? `<button class="menu fold" type="button" data-do="why" data-id="${esc(d.id)}" aria-expanded="${open}" aria-controls="why-${esc(d.id)}" aria-label="${t("Timeline")}: ${esc(this._name(d.id, d.name))}" title="${t("Timeline")}"><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></button>` : "";
-    const row = this._row(d, d.kind === "failing" ? `${text} · ${lower(more)}` : text, toggle + this._button("edit", d, t("Review")));
+    const ask = { failing: lower(more), season: d.watched ? t("change its rule?") : t("a rule with dates?") }[d.kind];
+    const row = this._row(d, ask ? `${text} · ${ask}` : text, toggle + this._button(d.kind === "season" && d.watched ? "season" : "edit", d, t("Review")));
     return why ? `<div class="entry">${row}<div id="why-${esc(d.id)}" ${open ? "" : "hidden"}>${open ? why : ""}</div></div>` : row;
   }
 
@@ -5186,9 +5196,9 @@ class OffDutyPanel extends HTMLElement {
         state: () => t("{entity} is {state}", { entity, state: d.state }), follows: () => `${this._watchedName(d.device)}: ${t("Off duty")}` }[d.kind];
       if (label) lanes.push([label(), real(against), "to"]);
     }
-    lanes.push([d.kind === "failing" ? t("Could not connect") : t("{name} offline", { name: this._name(d.id, d.name) }), down, ""]);
+    lanes.push([d.kind === "failing" ? t("Could not connect") : d.kind === "season" ? (d.watched ? t("Off duty") : t("No values")) : t("{name} offline", { name: this._name(d.id, d.name) }), down, ""]);
     const at = (moment) => Math.round((Math.min(Math.max(moment ?? end, start), end) - start) / (end - start) * 10000) / 100;
-    const days = this._midnights(start, end).map((moment) => `<u style="inset-inline-start:${at(moment)}%"></u>`).join("");
+    const days = (d.kind === "season" ? this._months(start, end) : this._midnights(start, end)).map((moment) => `<u style="inset-inline-start:${at(moment)}%"></u>`).join("");
     const bars = (spans) => spans.map(([from, to]) => `<i style="inset-inline-start:${at(from)}%;width:${Math.max(0, at(to) - at(from))}%"></i>`).join("");
     const [first, last] = [start, end].map((moment) => this._dayAt(moment * 1000, false));
     const said = [t("{start} to {end}", { start: first, end: last }), ...lanes.map(([label, spans]) => t("{date}: {what}", { date: label, what: tn(spans.length, "{n} period", "{n} periods") }))].join(". ");
@@ -5196,6 +5206,18 @@ class OffDutyPanel extends HTMLElement {
     return `<div class="why"><div class="lanes" role="img" aria-label="${esc(said)}"><span class="ax"><span>${esc(first)}</span><span>${esc(last)}</span></span>
       ${lanes.map(([label, spans, kind]) => `<span>${esc(label)}</span><div class="lane ${kind}">${days}${bars(spans)}</div>`).join("")}</div>
       ${sentence ? `<p class="sure">${word ? `<span class="chip ${word === SURE[0] ? "very" : ""}">${t(word)}</span>` : ""}${esc(sentence)}</p>` : ""}</div>`;
+  }
+
+  /** The first of each month between two moments, in seconds: the lines of a chart of more than a year. */
+  _months(start, end) {
+    const first = new Date(start * 1000);
+    const found = [];
+    for (let at = 1; found.length < 31; at++) {
+      const moment = Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + at, 1) / 1000;
+      if (!(moment < end)) break;
+      found.push(moment);
+    }
+    return found;
   }
 
   /** Each midnight where Home Assistant is between two moments, in seconds: the lines between the days of a chart. */
@@ -5260,6 +5282,13 @@ class OffDutyPanel extends HTMLElement {
       const days = this._weekdays(d.days);
       const what = tn(d.of, "", "Woken by hand around {time}, {hits} of the last {n} times", { time: this._clock(d.about), hits: d.hits });
       return [days ? t("{date}: {what}", { date: days, what: lower(what) }) : what, ""];
+    }
+    if (d.kind === "season") {
+      const [[first, last], [start, end]] = [d.last, d.now].map((days) => days.map((day) => day && this._aboutDay(day)));
+      if (end) return [t("Off duty until about {last}, and from about {start} to {end} a year later", { last, start, end }), ""];
+      return d.watched
+        ? [t("Off duty from about {start} to {end}, and again since about {since}", { start: first, end: last, since: start }), ""]
+        : [t("No values from about {start} to {end}, and none again since about {since}", { start: first, end: last, since: start }), t("These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates")];
     }
     if (d.kind === "noisy") {
       const said = { lines: this._number(d.lines, 0), gone: this._number(d.gone, 0) };
@@ -5452,7 +5481,7 @@ class OffDutyPanel extends HTMLElement {
     const said = `<small ${device.setup_at && !device.off_duty ? `${device.waits_for?.length ? `data-names="${esc(this._namesOf(device.waits_for))}" data-back` : device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>`;
     // On the page of the device its name is the title, and its note is with its rule.
     if (this._onPage) return `<div class="row ${kind}"><div class="what"><span><b>${this._onPage}</b>${said}${this._planLine(device)}${under}</span></div>${button}</div>`;
-    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${watched ? "device" : device.kind === "better" ? "better" : "edit"}" data-id="${esc(device.id)}"${this._within()}>
+    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${watched ? "device" : device.kind === "better" ? "better" : device.kind === "season" && device.watched ? "season" : "edit"}" data-id="${esc(device.id)}"${this._within()}>
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon>${dots}</span>
       <span><b>${esc(this._name(device.id, device.name))}</b>${said}${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${watched ? this._updateLine(device) : ""}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
   }
@@ -10735,6 +10764,12 @@ class OffDutyPanel extends HTMLElement {
     if (device?.better) await this._edit(id, Boolean(device.from), null, [], device.better);
   }
 
+  /** The editor with the dates of its season filled in (seasonal.py), for a device that has a rule. */
+  async _editSeason(id) {
+    const device = this._data.devices.find((d) => d.id === id);
+    if (device?.season) await this._edit(id, Boolean(device.from), null, [], { ...device.season, kind: "season", watched: true });
+  }
+
   /** What the fields of the editor need to know from the server, about a device and about these conditions. */
   async _askFacts(id, conditions, group, plug) {
     const of = (kind, key) => conditions.filter((condition) => condition.rule === kind).map((condition) => condition[key]);
@@ -10783,6 +10818,7 @@ class OffDutyPanel extends HTMLElement {
     // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
     if (suggestion?.kind === "failing" && suggestion.start) suggested.failing = suggested.times;
     suggested.watch = { rule: "must_stay_on" };
+    suggested.season = { rule: "dates", start: suggestion?.start, end: suggestion?.end };
     suggested.sun = { rule: "sun_down", ...(suggestion?.start_offset ? { start_offset: suggestion.start_offset } : {}), ...(suggestion?.end_offset ? { end_offset: suggestion.end_offset } : {}) };
     suggested.state = { rule: "entity", entity: suggestion?.entity, state: suggestion?.state };
     suggested.follows = { rule: "follows", device: suggestion?.device };
@@ -10794,8 +10830,13 @@ class OffDutyPanel extends HTMLElement {
     const rule = better?.rule || group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion && suggestion.kind !== "noisy" ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     // Its rule was suggested for a look: why, and the two ways out. "Stop watching" is at the bottom as always.
-    const said = better ? this._evidence({ ...better, kind: "better" })[0] : "";
-    const wrong = better
+    const said = better ? this._evidence({ kind: "better", ...better })[0] : "";
+    const dated = better?.kind === "season";
+    const wrong = dated
+      ? `<div class="banner" data-main><span><b>${esc(said)}</b>${t("The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.")}
+          <br>${t("Now: {value}", { value: `<bdi>${esc(this._rule(known.rule))}</bdi>` })}</span>
+          <span class="end"><button class="btn" type="button" data-do="season-ignore" data-id="${esc(id)}">${t("Ignore")}</button></span></div>${this._why({ ...better, id })}`
+      : better
       ? `<div class="banner" data-main><span><b>${esc(said)}</b>${t("The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.")}
           <br>${t("Now: {value}", { value: `<bdi>${esc(this._rule(known.rule))}</bdi>` })}<br>${t("Counted since {date}", { date: esc(this._dayAt(better.since, false)) })}</span>
           <span class="end"><button class="btn" type="button" data-do="better-ignore" data-id="${esc(id)}">${t("Ignore")}</button></span></div>`
@@ -11379,6 +11420,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "better":
         await this._editBetter(id);
+        return;
+      case "season":
+        await this._editSeason(id);
+        return;
+      case "season-ignore":
+        await this._run(el, async () => {
+          await send("suggestions/ignore", { device_id: id, about: "season" });
+          this._toast(t("Ignored. Settings can suggest it again."));
+        });
         return;
       case "better-ignore":
         await this._run(el, async () => {

@@ -2627,5 +2627,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "У цій адресі є ім’я користувача або пароль. Off Duty їх не надсилає.",
   "An address can have 500 characters at most.": "В адресі може бути не більше 500 символів.",
   "There is no address to call.": "Немає адреси для звернень.",
-  "Calling…": "Звернення…"
+  "Calling…": "Звернення…",
+  "No values from about {start} to {end}, and none again since about {since}": "Немає значень приблизно з {start} до {end}, і знову немає приблизно з {since}",
+  "Off duty from about {start} to {end}, and again since about {since}": "У спокої приблизно з {start} до {end}, і знову приблизно з {since}",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "У спокої приблизно до {last}, а через рік приблизно з {start} до {end}",
+  "a rule with dates?": "правило з датами?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "У ці дні Home Assistant не отримував значень від його сенсорів. Несправність виглядає так само, тому перевірте дати",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Правило нижче змінено: з ним пристрій сам переходить у спокій у ці дати. Нічого не зберігається, доки ви не натиснете «Зберегти».",
+  "No values": "Немає значень"
 }
